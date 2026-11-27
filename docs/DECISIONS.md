@@ -12,6 +12,8 @@ The inspected `site03_scene03` file has an empty `cad-model-key`; the public STL
 
 Node.js 24 is available; Python and FFmpeg are absent from `PATH`. Phase 0 validators therefore use only Node built-ins. The target Phase 1 stack remains Python/FastAPI/PyTorch.
 
+This described the original Site03 tools. P0-03 later introduced pinned Ajv for standards-compliant JSON Schema validation; the physical Site03 validator itself remains unchanged.
+
 ## 2026-11-27 — Treat the initial projection as a sanity check
 
 Central optical rays intersecting `z=0` verify pose/extent coherence. They are not reported as reprojection or localization accuracy because independent correspondences are missing.
@@ -27,3 +29,7 @@ P0-02 uses a standard CPython `>=3.12,<3.13` installation to create `.venv`. Exa
 ## 2026-11-28 — Require video tools but defer project PyTorch
 
 FFmpeg and FFprobe are required for the video scope and are verified with a temporary synthetic encode/probe/decode test. OpenCV is installed by the optional `cv` profile. PyTorch and model weights are not installed because no AI workload has selected a supported CPU/CUDA build yet; GPU detection alone is not treated as CUDA readiness.
+
+## 2026-11-28 — Use one Draft 2020-12 manifest schema with a legacy adapter
+
+`schemas/dataset-manifest-1.0.0.schema.json` is the single structural contract, validated in Node with pinned MIT-licensed Ajv 8.20.0. The tracked Site03 `0.1.0` document stays unchanged and is projected deterministically in memory; its complete original content is retained under extensions. Structural validation is kept separate from semantic and physical validation so a schema pass cannot be misreported as reference, path, checksum, or site-consistency evidence.

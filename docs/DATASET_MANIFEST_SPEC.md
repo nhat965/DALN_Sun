@@ -1,4 +1,6 @@
-# Dataset Manifest Specification
+# Dataset Manifest Specification (Legacy 0.1.0)
+
+This document describes the original Site03-specific format. The generalized version `1.0.0` contract, compatibility strategy, and validation layers are documented in `DATASET_MANIFEST_SCHEMA.md`. Do not use this legacy document as the template for a new dataset.
 
 Version `0.1.0` binds assets that are allowed to enter one processing run. The reference instance is `datasets/manifests/perceive-site03-scenario007.json`.
 

@@ -13,12 +13,14 @@ The sample is **not sufficient for the final digital twin requirement**: its `si
 Requirements are Git, Node.js 20 or newer, standard CPython 3.12, and working FFmpeg plus FFprobe. On Windows, create the isolated project environment with:
 
 ```powershell
+npm ci
 & .\scripts\setup_environment.ps1 -Profile cv -DoctorScope all
 npm run env:doctor
 npm run env:ffmpeg-smoke
+npm run validate:manifests
 ```
 
-The bootstrap uses exact lock files, retains an existing valid `.venv`, handles spaces and Unicode paths, and does not install PyTorch, pretrained weights, drivers, or CUDA. See `docs/ENVIRONMENT_SETUP.md` for prerequisites, FFmpeg discovery, CPU/GPU interpretation, JSON reports, and troubleshooting.
+`npm ci` installs the locked Node validation dependency. The PowerShell bootstrap uses exact Python lock files, retains an existing valid `.venv`, handles spaces and Unicode paths, and does not install PyTorch, pretrained weights, drivers, or CUDA. See `docs/ENVIRONMENT_SETUP.md` for prerequisites, FFmpeg discovery, CPU/GPU interpretation, JSON reports, and troubleshooting.
 
 ## Reproduce the current Phase 0 checks
 
@@ -27,6 +29,8 @@ npm run phase0:verify
 ```
 
 The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
+
+The versioned Draft 2020-12 manifest schema and synthetic examples validate without raw data. See `docs/DATASET_MANIFEST_SCHEMA.md`. Structural validation does not replace semantic reference checks or physical asset validation.
 
 A clean environment setup does not provide the raw dataset. The full command below succeeds only after the approved site03 assets have been acquired and verified locally.
 

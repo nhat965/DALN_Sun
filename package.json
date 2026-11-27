@@ -2,10 +2,11 @@
   "name": "smartstore-ai-phase0",
   "private": true,
   "version": "0.1.0",
-  "description": "Dependency-free Phase 0 validation utilities for SmartStore AI",
+  "description": "Phase 0 validation utilities for SmartStore AI",
   "type": "module",
   "scripts": {
     "validate:dataset": "node scripts/validate_dataset.mjs",
+    "validate:manifests": "node scripts/validate_manifest_schema.mjs datasets/manifests/perceive-site03-scenario007.json datasets/examples/synthetic-monocular.json datasets/examples/synthetic-multicamera.json datasets/examples/synthetic-stereo.json",
     "inspect:videos": "node scripts/inspect_mp4.mjs",
     "inspect:cad": "node scripts/inspect_stl.mjs datasets/raw/perceive/calibration/cad-models/site08_model_v3.few-triangles.stl datasets/raw/perceive/calibration/cad-models/site08_model_v4.few-triangles.stl --svg",
     "verify:projection": "node scripts/verify_projection.mjs",
@@ -17,5 +18,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
   }
 }

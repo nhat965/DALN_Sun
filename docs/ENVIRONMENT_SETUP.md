@@ -29,8 +29,11 @@ Python 3.12 is selected because it has a standard Windows installer, remains sup
 4. From the repository root, run:
 
 ```powershell
+npm ci
 & .\scripts\setup_environment.ps1 -Profile cv -DoctorScope all
 ```
+
+`npm ci` installs the exact Node dependency graph from `package-lock.json`. The PowerShell script manages the Python environment separately.
 
 The script does not change system `PATH`, PowerShell execution policy, GPU drivers, or CUDA. If local policy prevents script execution, follow the organization's approved per-process or signed-script procedure; the script does not modify that policy automatically.
 

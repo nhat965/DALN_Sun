@@ -1,0 +1,85 @@
+{
+  "$schema": "../../schemas/dataset-manifest-1.0.0.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "dataset_id": "example-synthetic-multicamera",
+    "revision": "1",
+    "name": "Synthetic heterogeneous multi-camera structural example",
+    "description": "Metadata-only example with different camera resolutions and frame rates.",
+    "source": { "name": "SmartStore AI schema fixture" },
+    "provenance": "synthetic",
+    "license": { "identifier": "project-test-fixture", "verification_status": "not_applicable" },
+    "data_classification": "public"
+  },
+  "site": {
+    "site_id": "synthetic-site-b",
+    "scenario_id": "synthetic-scenario-b",
+    "scene_id": "synthetic-scene-b",
+    "scene_revision": "2"
+  },
+  "dataset_root": "fixtures/synthetic-multicamera",
+  "assets": [
+    {
+      "asset_id": "video-wide",
+      "relative_path": "videos/wide.webm",
+      "asset_type": "video",
+      "file_format": "webm",
+      "provenance": "synthetic",
+      "availability_status": "not_acquired"
+    },
+    {
+      "asset_id": "video-detail",
+      "relative_path": "videos/detail.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "provenance": "synthetic",
+      "availability_status": "not_acquired"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "wide-camera",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "wide-sensor",
+          "sensor_type": "image",
+          "encoded_resolution": { "width": 640, "height": 480 }
+        }
+      ]
+    },
+    {
+      "camera_id": "detail-camera",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "detail-sensor",
+          "sensor_type": "image",
+          "encoded_resolution": { "width": 1920, "height": 1080 }
+        }
+      ]
+    }
+  ],
+  "video_streams": [
+    {
+      "stream_id": "wide-stream",
+      "camera_ref": "wide-camera",
+      "sensor_refs": ["wide-sensor"],
+      "asset_ref": "video-wide",
+      "encoded_resolution": { "width": 640, "height": 480 },
+      "frame_rate": 15,
+      "synchronization": { "group_id": "capture-b", "method": "declared", "verification_status": "unverified" },
+      "metadata_status": "unverified"
+    },
+    {
+      "stream_id": "detail-stream",
+      "camera_ref": "detail-camera",
+      "sensor_refs": ["detail-sensor"],
+      "asset_ref": "video-detail",
+      "encoded_resolution": { "width": 1920, "height": 1080 },
+      "frame_rate": 25,
+      "synchronization": { "group_id": "capture-b", "method": "declared", "verification_status": "unverified" },
+      "metadata_status": "unverified"
+    }
+  ]
+}

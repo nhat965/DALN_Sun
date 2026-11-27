@@ -6,7 +6,8 @@
 - System Python has PyTorch 2.5.1+cu121 with working CUDA, but project `.venv` intentionally has no PyTorch. This external observation is not reproducible project AI readiness.
 - The P0-01 baseline is local only; no Git remote is configured and nothing has been pushed.
 - The full Phase 0 gate requires ignored Perceive raw assets, so a clean clone needs a documented acquisition/verification workflow before it can reproduce all tests.
-- The current dataset validator is site03-specific, uses prefix-based scene matching, and does not yet enforce that resolved manifest paths stay inside the declared dataset root.
+- The unified `1.0.0` schema now provides general structural validation, but the existing physical dataset validator remains site03-specific, uses prefix-based scene matching, and does not enforce canonical root containment.
+- P0-03 intentionally does not reject duplicate IDs, broken references, traversal in a relative path, symlink/junction escapes, cross-site assets, or inconsistent scene revisions. These require semantic and filesystem-aware validation in P0-04.
 - The integrated browser blocks local `file://` playback, so downloaded MP4 content has not been visually inspected; container metadata and publisher hashes were verified.
 - Perceive site03 has no same-site CAD model or background image in the inspected scene calibration.
 - Site08 has matching scene/CAD assets, but its public clips explicitly have no scene key, calibration association, or ground truth; three possible camera revisions make automatic alignment unsafe.

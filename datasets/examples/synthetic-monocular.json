@@ -1,0 +1,57 @@
+{
+  "$schema": "../../schemas/dataset-manifest-1.0.0.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "dataset_id": "example-synthetic-monocular",
+    "revision": "1",
+    "name": "Synthetic monocular structural example",
+    "description": "Metadata-only example. No real recording or physical asset is claimed.",
+    "source": { "name": "SmartStore AI schema fixture" },
+    "provenance": "synthetic",
+    "license": { "identifier": "project-test-fixture", "verification_status": "not_applicable" },
+    "data_classification": "public"
+  },
+  "site": {
+    "site_id": "synthetic-site-a",
+    "scenario_id": "synthetic-scenario-a",
+    "scene_id": "synthetic-scene-a",
+    "scene_revision": "1",
+    "recording_session_id": "synthetic-session-a"
+  },
+  "dataset_root": "fixtures/synthetic-monocular",
+  "assets": [
+    {
+      "asset_id": "video-cam-a",
+      "relative_path": "videos/cam-a.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "provenance": "synthetic",
+      "availability_status": "not_acquired"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "cam-a",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "cam-a-rgb",
+          "sensor_type": "image",
+          "native_resolution": { "width": 1920, "height": 1080 },
+          "encoded_resolution": { "width": 1280, "height": 720 }
+        }
+      ]
+    }
+  ],
+  "video_streams": [
+    {
+      "stream_id": "stream-cam-a",
+      "camera_ref": "cam-a",
+      "sensor_refs": ["cam-a-rgb"],
+      "asset_ref": "video-cam-a",
+      "encoded_resolution": { "width": 1280, "height": 720 },
+      "frame_rate": { "numerator": 30000, "denominator": 1001 },
+      "metadata_status": "unverified"
+    }
+  ]
+}

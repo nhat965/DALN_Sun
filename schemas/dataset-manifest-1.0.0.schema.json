@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore-ai.local/schemas/dataset-manifest-1.0.0.schema.json",
+  "title": "SmartStore AI Unified Dataset Manifest",
+  "description": "Structural contract for dataset, site, capture, asset, calibration, coordinate and annotation metadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset", "site", "dataset_root", "assets", "cameras", "video_streams"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schema_version": { "const": "1.0.0" },
+    "dataset": { "$ref": "#/$defs/dataset" },
+    "site": { "$ref": "#/$defs/site" },
+    "dataset_root": { "$ref": "#/$defs/relativePath" },
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+    "cameras": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/camera" } },
+    "video_streams": { "type": "array", "items": { "$ref": "#/$defs/videoStream" } },
+    "calibrations": { "type": "array", "items": { "$ref": "#/$defs/calibration" } },
+    "coordinate_systems": { "type": "array", "items": { "$ref": "#/$defs/coordinateSystem" } },
+    "ground_truth": { "type": "array", "items": { "$ref": "#/$defs/groundTruth" } },
+    "spatial_assets": { "type": "array", "items": { "$ref": "#/$defs/spatialAsset" } },
+    "extensions": { "type": "object", "additionalProperties": true }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?![\\\\/]).+"
+    },
+    "verificationStatus": {
+      "enum": ["verified", "unverified", "partially_verified", "unknown", "not_applicable"]
+    },
+    "provenance": {
+      "enum": ["real", "reconstructed", "synthetic", "mixed", "unknown"]
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "frameRate": {
+      "oneOf": [
+        { "type": "number", "exclusiveMinimum": 0 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numerator", "denominator"],
+          "properties": {
+            "numerator": { "type": "integer", "minimum": 1 },
+            "denominator": { "type": "integer", "minimum": 1 }
+          }
+        }
+      ]
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "revision", "name", "source", "provenance", "license", "data_classification"],
+      "properties": {
+        "dataset_id": { "$ref": "#/$defs/identifier" },
+        "revision": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "uri": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string", "minLength": 1 }
+          }
+        },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "license": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["identifier", "verification_status"],
+          "properties": {
+            "identifier": { "type": "string", "minLength": 1 },
+            "verification_status": { "$ref": "#/$defs/verificationStatus" },
+            "use_scope": { "type": "string" },
+            "source_uri": { "type": "string", "minLength": 1 }
+          }
+        },
+        "data_classification": { "enum": ["public", "restricted", "confidential", "unknown"] }
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["site_id", "scenario_id", "scene_id", "scene_revision"],
+      "properties": {
+        "site_id": { "$ref": "#/$defs/identifier" },
+        "scenario_id": { "$ref": "#/$defs/identifier" },
+        "scene_id": { "$ref": "#/$defs/identifier" },
+        "scene_revision": { "type": "string", "minLength": 1 },
+        "recording_session_id": { "$ref": "#/$defs/identifier" },
+        "recording_duration_seconds": { "type": "number", "exclusiveMinimum": 0 },
+        "recording_time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["value", "verification_status"],
+          "properties": {
+            "value": { "type": "string", "minLength": 1 },
+            "verification_status": { "$ref": "#/$defs/verificationStatus" }
+          }
+        }
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "relative_path", "asset_type", "file_format", "provenance", "availability_status"],
+      "properties": {
+        "asset_id": { "$ref": "#/$defs/identifier" },
+        "relative_path": { "$ref": "#/$defs/relativePath" },
+        "asset_type": {
+          "enum": ["video", "calibration", "annotation", "cad", "floor_plan", "source_manifest", "image", "other"]
+        },
+        "file_format": { "type": "string", "minLength": 1 },
+        "file_size_bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "availability_status": { "enum": ["available", "unavailable", "not_acquired", "unknown"] }
+      }
+    },
+    "sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sensor_id", "sensor_type"],
+      "properties": {
+        "sensor_id": { "$ref": "#/$defs/identifier" },
+        "sensor_type": { "enum": ["image", "depth", "infrared", "other", "unknown"] },
+        "native_resolution": { "$ref": "#/$defs/resolution" },
+        "encoded_resolution": { "$ref": "#/$defs/resolution" },
+        "calibration_ref": { "$ref": "#/$defs/identifier" },
+        "configuration": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["camera_id", "camera_type", "sensors"],
+      "properties": {
+        "camera_id": { "$ref": "#/$defs/identifier" },
+        "camera_type": { "enum": ["monocular", "stereo", "multi_sensor", "unknown"] },
+        "sensors": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/sensor" } },
+        "configuration": { "type": "object", "additionalProperties": true },
+        "stereo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sensor_refs", "verification_status"],
+          "properties": {
+            "sensor_refs": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/identifier" } },
+            "baseline": { "type": "number", "exclusiveMinimum": 0 },
+            "baseline_unit": { "type": "string", "minLength": 1 },
+            "verification_status": { "$ref": "#/$defs/verificationStatus" }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "camera_type": { "const": "monocular" } }, "required": ["camera_type"] },
+          "then": { "properties": { "sensors": { "type": "array", "maxItems": 1 } } }
+        },
+        {
+          "if": { "properties": { "camera_type": { "const": "stereo" } }, "required": ["camera_type"] },
+          "then": {
+            "required": ["stereo"],
+            "properties": {
+              "stereo": true,
+              "sensors": { "type": "array", "minItems": 2, "maxItems": 2 }
+            }
+          }
+        }
+      ]
+    },
+    "videoStream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream_id", "camera_ref", "sensor_refs", "asset_ref", "frame_rate", "metadata_status"],
+      "properties": {
+        "stream_id": { "$ref": "#/$defs/identifier" },
+        "camera_ref": { "$ref": "#/$defs/identifier" },
+        "sensor_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } },
+        "asset_ref": { "$ref": "#/$defs/identifier" },
+        "encoded_resolution": { "$ref": "#/$defs/resolution" },
+        "frame_rate": { "$ref": "#/$defs/frameRate" },
+        "frame_count": { "type": "integer", "minimum": 0 },
+        "duration_seconds": { "type": "number", "minimum": 0 },
+        "timestamp_reference": { "type": "string", "minLength": 1 },
+        "synchronization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "verification_status"],
+          "properties": {
+            "group_id": { "$ref": "#/$defs/identifier" },
+            "method": { "enum": ["hardware", "software", "declared", "none", "unknown"] },
+            "verification_status": { "$ref": "#/$defs/verificationStatus" }
+          }
+        },
+        "metadata_status": { "$ref": "#/$defs/verificationStatus" }
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calibration_id", "camera_ref", "sensor_refs", "revision", "asset_ref", "camera_model", "distortion_model", "verification_status"],
+      "properties": {
+        "calibration_id": { "$ref": "#/$defs/identifier" },
+        "camera_ref": { "$ref": "#/$defs/identifier" },
+        "sensor_refs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } },
+        "revision": { "type": "string", "minLength": 1 },
+        "asset_ref": { "$ref": "#/$defs/identifier" },
+        "camera_model": { "type": "string", "minLength": 1 },
+        "distortion_model": { "type": "string", "minLength": 1 },
+        "native_resolution": { "$ref": "#/$defs/resolution" },
+        "coordinate_system_ref": { "$ref": "#/$defs/identifier" },
+        "verification_status": { "$ref": "#/$defs/verificationStatus" }
+      }
+    },
+    "coordinateSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinate_system_id", "units", "handedness", "verification_status"],
+      "properties": {
+        "coordinate_system_id": { "$ref": "#/$defs/identifier" },
+        "units": { "enum": ["metre", "millimetre", "centimetre", "pixel", "unitless", "unknown"] },
+        "origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "type": "string" },
+            "position": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" } }
+          }
+        },
+        "axes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "x": { "type": "string" }, "y": { "type": "string" }, "z": { "type": "string" } }
+        },
+        "handedness": { "enum": ["right", "left", "unknown"] },
+        "floor_plane": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "description": { "type": "string" },
+            "equation": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" } }
+          }
+        },
+        "floor_extent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum", "maximum"],
+          "properties": {
+            "minimum": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" } },
+            "maximum": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" } }
+          }
+        },
+        "grid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["resolution", "origin", "size"],
+          "properties": {
+            "resolution": { "type": "number", "exclusiveMinimum": 0 },
+            "origin": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "number" } },
+            "size": { "type": "array", "minItems": 2, "maxItems": 3, "items": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "transform_refs": { "type": "array", "items": { "$ref": "#/$defs/identifier" } },
+        "verification_status": { "$ref": "#/$defs/verificationStatus" }
+      }
+    },
+    "groundTruth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ground_truth_id", "annotation_type", "asset_ref", "annotation_format", "provenance", "verification_status"],
+      "properties": {
+        "ground_truth_id": { "$ref": "#/$defs/identifier" },
+        "annotation_type": { "enum": ["bounding_boxes", "local_tracks", "global_tracks", "floor_trajectories", "other"] },
+        "asset_ref": { "$ref": "#/$defs/identifier" },
+        "annotation_format": { "type": "string", "minLength": 1 },
+        "coordinate_system_ref": { "$ref": "#/$defs/identifier" },
+        "frame_reference": { "type": "string", "minLength": 1 },
+        "coverage": { "type": "object", "additionalProperties": true },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "verification_status": { "$ref": "#/$defs/verificationStatus" }
+      }
+    },
+    "spatialAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spatial_asset_id", "kind", "asset_ref", "site_ref", "scene_revision_ref", "alignment_verification_status"],
+      "properties": {
+        "spatial_asset_id": { "$ref": "#/$defs/identifier" },
+        "kind": { "enum": ["cad", "floor_plan"] },
+        "asset_ref": { "$ref": "#/$defs/identifier" },
+        "site_ref": { "$ref": "#/$defs/identifier" },
+        "scene_revision_ref": { "type": "string", "minLength": 1 },
+        "coordinate_system_ref": { "$ref": "#/$defs/identifier" },
+        "alignment_verification_status": { "$ref": "#/$defs/verificationStatus" }
+      }
+    }
+  }
+}

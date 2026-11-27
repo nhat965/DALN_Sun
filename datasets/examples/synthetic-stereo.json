@@ -1,0 +1,88 @@
+{
+  "$schema": "../../schemas/dataset-manifest-1.0.0.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "dataset_id": "example-synthetic-stereo",
+    "revision": "1",
+    "name": "Synthetic stereo structural example",
+    "description": "Metadata-only stereo example. Values describe a schema fixture, not a captured store.",
+    "source": { "name": "SmartStore AI schema fixture" },
+    "provenance": "synthetic",
+    "license": { "identifier": "project-test-fixture", "verification_status": "not_applicable" },
+    "data_classification": "public"
+  },
+  "site": {
+    "site_id": "synthetic-site-c",
+    "scenario_id": "synthetic-scenario-c",
+    "scene_id": "synthetic-scene-c",
+    "scene_revision": "1"
+  },
+  "dataset_root": "fixtures/synthetic-stereo",
+  "assets": [
+    {
+      "asset_id": "stereo-video",
+      "relative_path": "videos/stereo.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "provenance": "synthetic",
+      "availability_status": "not_acquired"
+    },
+    {
+      "asset_id": "stereo-calibration-file",
+      "relative_path": "calibration/stereo.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "provenance": "synthetic",
+      "availability_status": "not_acquired"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "stereo-camera",
+      "camera_type": "stereo",
+      "sensors": [
+        {
+          "sensor_id": "left-sensor",
+          "sensor_type": "image",
+          "native_resolution": { "width": 1280, "height": 720 },
+          "calibration_ref": "stereo-calibration"
+        },
+        {
+          "sensor_id": "right-sensor",
+          "sensor_type": "image",
+          "native_resolution": { "width": 1280, "height": 720 },
+          "calibration_ref": "stereo-calibration"
+        }
+      ],
+      "stereo": {
+        "sensor_refs": ["left-sensor", "right-sensor"],
+        "baseline": 0.12,
+        "baseline_unit": "metre",
+        "verification_status": "unverified"
+      }
+    }
+  ],
+  "video_streams": [
+    {
+      "stream_id": "stereo-stream",
+      "camera_ref": "stereo-camera",
+      "sensor_refs": ["left-sensor", "right-sensor"],
+      "asset_ref": "stereo-video",
+      "encoded_resolution": { "width": 2560, "height": 720 },
+      "frame_rate": 30,
+      "metadata_status": "unverified"
+    }
+  ],
+  "calibrations": [
+    {
+      "calibration_id": "stereo-calibration",
+      "camera_ref": "stereo-camera",
+      "sensor_refs": ["left-sensor", "right-sensor"],
+      "revision": "fixture-1",
+      "asset_ref": "stereo-calibration-file",
+      "camera_model": "unknown",
+      "distortion_model": "unknown",
+      "verification_status": "unverified"
+    }
+  ]
+}
