@@ -8,15 +8,27 @@ The local sample is Perceive scenario `007_site03_sparse_tracks`: six synchroniz
 
 The sample is **not sufficient for the final digital twin requirement**: its `site03` scene explicitly has no CAD model, while the public STL files belong to `site08`. The repository therefore refuses to attach those STL files to this session.
 
-## Reproduce the current checks
+## Environment setup
 
-Requirements: Node.js 20 or newer. The checked machine has Node.js 24.16.0. Python and FFmpeg are not currently available in `PATH`.
+Requirements are Git, Node.js 20 or newer, standard CPython 3.12, and working FFmpeg plus FFprobe. On Windows, create the isolated project environment with:
+
+```powershell
+& .\scripts\setup_environment.ps1 -Profile cv -DoctorScope all
+npm run env:doctor
+npm run env:ffmpeg-smoke
+```
+
+The bootstrap uses exact lock files, retains an existing valid `.venv`, handles spaces and Unicode paths, and does not install PyTorch, pretrained weights, drivers, or CUDA. See `docs/ENVIRONMENT_SETUP.md` for prerequisites, FFmpeg discovery, CPU/GPU interpretation, JSON reports, and troubleshooting.
+
+## Reproduce the current Phase 0 checks
 
 ```powershell
 npm run phase0:verify
 ```
 
 The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
+
+A clean environment setup does not provide the raw dataset. The full command below succeeds only after the approved site03 assets have been acquired and verified locally.
 
 ## Current status
 

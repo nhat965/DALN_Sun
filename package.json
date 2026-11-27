@@ -9,6 +9,9 @@
     "inspect:videos": "node scripts/inspect_mp4.mjs",
     "inspect:cad": "node scripts/inspect_stl.mjs datasets/raw/perceive/calibration/cad-models/site08_model_v3.few-triangles.stl datasets/raw/perceive/calibration/cad-models/site08_model_v4.few-triangles.stl --svg",
     "verify:projection": "node scripts/verify_projection.mjs",
+    "env:doctor": "node scripts/environment_doctor.mjs",
+    "env:test": "node --test tests/environment_doctor.test.mjs",
+    "env:ffmpeg-smoke": "node scripts/ffmpeg_smoke_test.mjs",
     "test": "node --test tests/*.test.mjs",
     "phase0:verify": "npm run validate:dataset && npm run inspect:videos && npm run verify:projection && npm test"
   },

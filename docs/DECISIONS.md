@@ -19,3 +19,11 @@ Central optical rays intersecting `z=0` verify pose/extent coherence. They are n
 ## 2026-11-27 — Keep site03 benchmark and site08 spatial assets separate
 
 Site08 has CAD and scene calibration, but its two public video segments are single-camera, unversioned, explicitly uncalibrated, scene-less, and unlabeled. The CAD may be explored independently; it cannot be aligned to those clips without new publisher evidence.
+
+## 2026-11-28 — Standardize the project on CPython 3.12 virtual environments
+
+P0-02 uses a standard CPython `>=3.12,<3.13` installation to create `.venv`. Exact core, development, and CV versions are locked separately. Portable Python under `.tools` is ignored and explicitly rejected as a bootstrap source.
+
+## 2026-11-28 — Require video tools but defer project PyTorch
+
+FFmpeg and FFprobe are required for the video scope and are verified with a temporary synthetic encode/probe/decode test. OpenCV is installed by the optional `cv` profile. PyTorch and model weights are not installed because no AI workload has selected a supported CPU/CUDA build yet; GPU detection alone is not treated as CUDA readiness.

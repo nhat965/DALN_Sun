@@ -1,6 +1,9 @@
 # Known Issues
 
-- A portable Python 3.12 runtime works under ignored `.tools`, but Python is not available in the current `PATH`, its dependencies are not declared reproducibly, and FFmpeg/FFprobe are not installed. Detector/tracker execution and frame extraction have not started.
+- P0-02 was verified on Windows x64. Linux/macOS bootstrap scripts are not implemented; their environment doctor paths are designed but unverified.
+- A portable Python remains under ignored `.tools`, but the bootstrap rejects it and the project uses a standard CPython 3.12 `.venv` instead.
+- FFmpeg/FFprobe are installed on the current machine and pass a synthetic smoke test, but a clean clone must install or explicitly configure trusted binaries separately.
+- System Python has PyTorch 2.5.1+cu121 with working CUDA, but project `.venv` intentionally has no PyTorch. This external observation is not reproducible project AI readiness.
 - The P0-01 baseline is local only; no Git remote is configured and nothing has been pushed.
 - The full Phase 0 gate requires ignored Perceive raw assets, so a clean clone needs a documented acquisition/verification workflow before it can reproduce all tests.
 - The current dataset validator is site03-specific, uses prefix-based scene matching, and does not yet enforce that resolved manifest paths stay inside the declared dataset root.

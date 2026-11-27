@@ -21,7 +21,7 @@ As of 2026-11-27, the site03 manifest, six publisher-hash-matched MP4 containers
 | P0-07 | Verify decoded video content | P0-02 | FFmpeg/OpenCV decodes all six files; left/right stereo dimensions and frame counts are checked; a privacy-safe contact sheet is visually reviewed and labeled as evidence without entering Git if restricted. |
 | P0-08 | Confirm calibration conventions | P0-06, P0-07 | Quaternion order, local optical axis, polynomial pixel-to-ray semantics, and native-to-encoded resize/crop transform are confirmed from publisher code or independent correspondences and documented with executable tests. |
 
-Phase 0 closes when P0-01 through P0-08 pass and `npm run phase0:verify` remains green. The current repository has only partial evidence for P0-02 and does not satisfy this exit gate yet.
+Phase 0 closes when P0-01 through P0-08 pass and `npm run phase0:verify` remains green. P0-01 and P0-02 are complete with local executed evidence; P0-03 through P0-08 remain open, so the Phase 0 exit gate is not yet satisfied.
 
 ## Phase 1 — offline AI vertical slice
 

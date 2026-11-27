@@ -1,0 +1,2 @@
+--only-binary=:all:
+pip==26.3
