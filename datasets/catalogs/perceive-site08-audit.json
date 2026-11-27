@@ -1,0 +1,67 @@
+{
+  "dataset_id": "prcvlabs/multiview-retail-tracking",
+  "dataset_revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+  "audited_on": "2026-11-27",
+  "site_id": "site08",
+  "setting": "office (2018, ArUco calibration tests)",
+  "provenance": "real_privacy_processed",
+  "segments": [
+    {
+      "segment_id": "site08_u01_s01",
+      "camera_ids_without_revision": ["C0000048"],
+      "fps": 15,
+      "frames": 4051,
+      "seconds": 270.1,
+      "stereo": true,
+      "calibrated": false,
+      "scene_key": null,
+      "ground_truth": false,
+      "video_bytes": 82632953,
+      "video_sha256": "ab19e141bc83fa5b183a6bad7a9b62983ef86bb12310e07829d85c6f98b36c2c"
+    },
+    {
+      "segment_id": "site08_u01_s02",
+      "camera_ids_without_revision": ["C0000048"],
+      "fps": 15,
+      "frames": 1364,
+      "seconds": 90.9,
+      "stereo": true,
+      "calibrated": false,
+      "scene_key": null,
+      "ground_truth": false,
+      "video_bytes": 36743292,
+      "video_sha256": "2e2227faf3cd290df3606537686a274d77357454094059eaa56e5a2bbc8effe1"
+    }
+  ],
+  "candidate_camera_calibrations": [
+    {"key": "C0000048_v1", "embedded_camera_id": "C000000048_v1", "sensors": ["STR00002", "STR00005"]},
+    {"key": "C0000048_v2", "embedded_camera_id": "C000000048_v2", "sensors": ["STR00002", "STR00005"]},
+    {"key": "C0000048_v3", "embedded_camera_id": "C000000048_v3", "sensors": ["STR00023", "STR00011"]}
+  ],
+  "cad": {
+    "selected_audit_file": "site08_model_v4.few-triangles.stl",
+    "format": "ASCII STL",
+    "triangles": 10892,
+    "bounds_file_units": {"min": [-127, -127, -127], "max": [7889, 9273, 2872], "size": [8016, 9400, 2999]},
+    "scene_scale_to_world": 0.001,
+    "bounds_after_scene_scale_m": [8.016, 9.4, 2.999],
+    "watertight_by_edge_count": true,
+    "semantic_labels": false
+  },
+  "scene_evidence": {
+    "strongest_cad_scene": "site08_scene01_v3",
+    "cad_key": "site08_model_v4.few-triangles.stl",
+    "cad_scale": 0.001,
+    "camera_keys": ["C000000041_v1", "C000000047_v1", "C000000048_v1", "C000000049_v1"],
+    "public_segment_scene_link": null,
+    "notable_inconsistency": "File site08_scene02_v1.json embeds scene-key site08_scene01_v3"
+  },
+  "decision": "NO_GO_FOR_ALIGNED_VIDEO_CAD_TRACKING",
+  "reasons": [
+    "No labeled testcase belongs to site08.",
+    "Both public site08 video segments contain one camera only.",
+    "Both segment metadata files explicitly mark calibrated=false, scene_key=null, and ground_truth=false.",
+    "The video camera ID omits a calibration revision, while three incompatible C0000048 revisions exist.",
+    "CAD and scene assets may be explored independently but cannot be aligned to these clips without additional publisher evidence."
+  ]
+}

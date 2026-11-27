@@ -1,0 +1,11 @@
+# Dataset Manifest Specification
+
+Version `0.1.0` binds assets that are allowed to enter one processing run. The reference instance is `datasets/manifests/perceive-site03-scenario007.json`.
+
+Required identity fields are `dataset_id`, immutable `dataset_revision`, `site_id`, `session_id`, and `scene_id`. `provenance` must be one of `real`, `real_privacy_processed`, `reconstructed`, or `synthetic`. License and permitted use must be recorded.
+
+Every camera entry must contain a unique camera ID, video path, matching calibration path, and an integrity hash when the publisher supplies one. The source manifest camera set and scene-calibration camera set must match exactly.
+
+Timebase records the master clock, FPS, epoch semantics, and expected frames. If dates are anonymized, the manifest must say so. Coordinates record world unit, ground plane, grid origin/cell/size, axis convention, and layout version/source.
+
+Layout assets are site-scoped. A missing layout is represented by `cad_file: null`; a file from another site is invalid. A validator must reject missing files, duplicate cameras, mismatched scene IDs, bad hashes, incompatible FPS, invalid coordinates, and a CAD/site mismatch.

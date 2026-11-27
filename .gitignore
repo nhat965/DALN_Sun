@@ -1,0 +1,52 @@
+# Local data and generated outputs
+datasets/raw/
+datasets/processed/
+models/
+weights/
+checkpoints/
+reports/generated/
+
+# Model artifacts (regardless of directory)
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.safetensors
+*.weights
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+
+# Node/frontend
+node_modules/
+.next/
+dist/
+coverage/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+.tools/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

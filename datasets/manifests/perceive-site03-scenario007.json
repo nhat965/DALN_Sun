@@ -1,0 +1,48 @@
+{
+  "$schema_version": "0.1.0",
+  "dataset_id": "perceive-multiview-retail-tracking",
+  "dataset_revision": "6cf0e10",
+  "license": "CC-BY-NC-4.0",
+  "use_scope": "non-commercial research and education",
+  "provenance": "real_privacy_processed",
+  "site_id": "site03",
+  "session_id": "007_site03_sparse_tracks",
+  "scene_id": "site03_scene03",
+  "root": "datasets/raw/perceive",
+  "manifest_file": "testcases/007_site03_sparse_tracks/manifest.json",
+  "annotation_file": "testcases/007_site03_sparse_tracks/ground-truth.json",
+  "scene_calibration_file": "calibration/scenes/site03_scene03.json",
+  "layout": {
+    "cad_file": null,
+    "status": "not_provided_for_site03",
+    "floor_extent_source": "scene.hist-aabb and ground-truth grid",
+    "floor_extent_m": [-6.0, -3.0, 3.0, 10.0]
+  },
+  "timebase": {
+    "master": "frame_index",
+    "fps": 15,
+    "epoch": "anonymized_1970-01-01T00:00:00.000000Z",
+    "expected_frames": 500
+  },
+  "coordinates": {
+    "world_unit": "metre",
+    "ground_plane": "z=0",
+    "grid_cell_m": 0.1,
+    "grid_top_left_m": [-6.0, -3.0],
+    "grid_size": [90, 130]
+  },
+  "cameras": [
+    {"id": "C0001020_v1", "video": "testcases/007_site03_sparse_tracks/C0001020_v1.mp4", "calibration": "calibration/binocular/C0001020_v1.json", "sha256": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa"},
+    {"id": "C0001025_v1", "video": "testcases/007_site03_sparse_tracks/C0001025_v1.mp4", "calibration": "calibration/binocular/C0001025_v1.json", "sha256": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df"},
+    {"id": "C0001029_v2", "video": "testcases/007_site03_sparse_tracks/C0001029_v2.mp4", "calibration": "calibration/binocular/C0001029_v2.json", "sha256": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68"},
+    {"id": "C0001053_v5", "video": "testcases/007_site03_sparse_tracks/C0001053_v5.mp4", "calibration": "calibration/binocular/C0001053_v5.json", "sha256": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6"},
+    {"id": "C0001055_v4", "video": "testcases/007_site03_sparse_tracks/C0001055_v4.mp4", "calibration": "calibration/binocular/C0001055_v4.json", "sha256": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28"},
+    {"id": "C0001056_v2", "video": "testcases/007_site03_sparse_tracks/C0001056_v2.mp4", "calibration": "calibration/binocular/C0001056_v2.json", "sha256": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048"}
+  ],
+  "verified_on": "2026-11-27",
+  "notes": [
+    "All six MP4 files are side-by-side stereo and privacy processed by the publisher.",
+    "The public site03 scene has no CAD model key; do not use the site08 STL with this session.",
+    "Ground truth contains two anonymous floor-plane tracks, not per-camera 2D boxes."
+  ]
+}
