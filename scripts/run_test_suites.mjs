@@ -65,7 +65,11 @@ function parseTapSummary(output) {
 }
 
 function gitCommit() {
-  const result = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" });
+  const safeDirectory = repoRoot.replaceAll("\\", "/");
+  const result = spawnSync("git", ["-c", `safe.directory=${safeDirectory}`, "rev-parse", "HEAD"], {
+    cwd: repoRoot,
+    encoding: "utf8"
+  });
   return result.status === 0 ? result.stdout.trim() : "unavailable";
 }
 
