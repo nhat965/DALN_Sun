@@ -33,3 +33,11 @@ FFmpeg and FFprobe are required for the video scope and are verified with a temp
 ## 2026-11-28 — Use one Draft 2020-12 manifest schema with a legacy adapter
 
 `schemas/dataset-manifest-1.0.0.schema.json` is the single structural contract, validated in Node with pinned MIT-licensed Ajv 8.20.0. The tracked Site03 `0.1.0` document stays unchanged and is projected deterministically in memory; its complete original content is retained under extensions. Structural validation is kept separate from semantic and physical validation so a schema pass cannot be misreported as reference, path, checksum, or site-consistency evidence.
+
+## 2026-11-28 — Authorize roots externally and allow only contained links
+
+Physical validation never trusts manifest `dataset_root` as authority. Runtime configuration supplies an explicit root, and manifest metadata must match it exactly. The common resolver uses lexical checks plus native canonical paths and permits a symlink/junction only when its target remains inside the canonical root. This preserves legitimate internal organization while rejecting outside redirection. The implementation does not claim TOCTOU immunity.
+
+## 2026-11-28 — Keep Perceive rules in an exact profile
+
+Generic validation no longer assumes Site03, `polynomial<8>`, a 0.1–0.2 metre baseline, or absent CAD. The explicit Perceive profile preserves those audited checks and maps testcase scene `site03_scene03` only to exact publisher scene key `site03_scene03_v1`; prefix collisions are rejected.

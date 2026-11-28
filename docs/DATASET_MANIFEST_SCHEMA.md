@@ -9,8 +9,8 @@ Status date: 2026-11-28. Schema version: `1.0.0`. Validation standard: JSON Sche
 Validation is deliberately separated into three layers:
 
 1. **Structural (P0-03, implemented):** JSON types, required properties, enums, supported schema version, numeric ranges, SHA-256 syntax, relative-path syntax, camera/sensor shape, and optional sections.
-2. **Semantic (P0-04, not implemented):** unique IDs, reference resolution, exact site/scene/revision consistency, sensor membership, cross-entity consistency, and domain-specific numeric relationships.
-3. **Physical assets (P0-04 and later, not implemented by this schema):** filesystem containment, junction/symlink handling, existence, checksum, file integrity, and decoded media metadata.
+2. **Semantic (P0-04, implemented):** unique IDs, reference resolution, exact site/scene/revision consistency, sensor membership, cross-entity consistency, and bounded metadata relationships.
+3. **Physical assets (P0-04, implemented with one test limitation):** authorized-root enforcement, lexical/canonical containment, junction handling, existence, regular-file checks, streaming checksum, and file size. File-symlink escape code exists but its Windows fixture is skipped because the OS denied link creation.
 
 A structural `PASS` does not mean referenced files exist, references resolve, assets belong to the same site, or metadata was independently verified.
 
@@ -45,7 +45,7 @@ dataset + site
       +-- coordinate_systems
 ```
 
-References are identifier strings. Structural validation checks their syntax, not their targets. P0-04 must reject duplicates and broken or cross-site references.
+References are identifier strings. Structural validation checks their syntax, while the P0-04 semantic layer rejects duplicates and broken, wrong-owner, wrong-type, or cross-site references.
 
 ### Cameras and sensors
 
@@ -71,7 +71,7 @@ Ground truth is optional and supports bounding boxes, local tracks, global track
 
 Assets have a stable ID, relative path, type, format, provenance, and availability. File size and SHA-256 are optional; when present, size is non-negative and SHA-256 is 64 hexadecimal characters. Windows drive paths and rooted paths are rejected structurally.
 
-The schema does not prove path containment. Relative paths containing traversal, symlink/junction escapes, case aliases, or paths that resolve outside `dataset_root` require canonical filesystem checks in P0-04.
+The schema does not prove path containment. The P0-04 physical layer applies one shared lexical and canonical resolver against an explicit authorized root. See `DATASET_VALIDATION.md` for policy and residual TOCTOU risk.
 
 ## Legacy Site03 compatibility
 
@@ -111,12 +111,9 @@ node scripts/validate_manifest_schema.mjs path/to/manifest.json
 
 The command emits JSON and returns exit code `0` only when every requested document passes structural validation. It returns `1` for invalid or unreadable documents.
 
-## Deferred to P0-04
+## Validation beyond the schema
 
-- Duplicate IDs and broken references.
-- Exact scene and revision matching, replacing legacy prefix matching.
-- Same-site CAD/video/calibration/annotation enforcement.
-- Canonical root containment, traversal, symlink, and junction protection.
-- File existence, checksum recomputation, and media integrity.
-- Cross-field duration/FPS/frame-count consistency and synchronization evidence.
-- Calibration quaternion, units, numeric ranges, and dataset-specific semantic rules.
+- P0-04 now handles duplicate IDs, references/ownership/types, exact scene revision, same-site spatial assets, secure paths, file readiness, streaming hashes, and bounded cross-field checks.
+- Dataset-specific rules live in explicit profiles rather than the generic schema.
+- File-symlink execution remains unverified on the current Windows host because link creation returned `EPERM`.
+- P0-05 will provide a broader reusable negative-fixture corpus; decoded media and calibration math remain separate tasks.

@@ -10,4 +10,4 @@ Every camera entry must contain a unique camera ID, video path, matching calibra
 
 Timebase records the master clock, FPS, epoch semantics, and expected frames. If dates are anonymized, the manifest must say so. Coordinates record world unit, ground plane, grid origin/cell/size, axis convention, and layout version/source.
 
-Layout assets are site-scoped. A missing layout is represented by `cad_file: null`; a file from another site is invalid. A validator must reject missing files, duplicate cameras, mismatched scene IDs, bad hashes, incompatible FPS, invalid coordinates, and a CAD/site mismatch.
+Layout assets are site-scoped. A missing layout is represented by `cad_file: null`; a file from another site is invalid. The compatibility adapter normalizes this document before the common validation pipeline. Perceive-only scene, camera, calibration, MP4-header, grid, and timebase checks are retained in the explicit Site03 profile; generic path, identity, reference, file, and checksum checks are not duplicated here.

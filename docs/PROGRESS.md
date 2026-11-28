@@ -13,6 +13,7 @@ Status date: 2026-11-28.
 - Verified the project `.venv` with Python 3.12.10, pip 26.3, Pydantic 2.14.4, pytest 9.2.0, Ruff 0.17.6, NumPy 2.5.5, and headless OpenCV 5.1.0.
 - Observed system Python PyTorch 2.5.1+cu121 complete CPU and CUDA tensor smoke tests on the RTX 3050, but kept PyTorch outside the project `.venv` and out of the P0-02 dependency locks.
 - Completed P0-03 structural manifest validation using one JSON Schema Draft 2020-12 contract and pinned Ajv 8.20.0. The unchanged Site03 legacy manifest validates through a deterministic adapter, and three metadata-only synthetic fixtures cover monocular, heterogeneous multi-camera, and stereo configurations.
+- Completed P0-04 with the semantic graph, authorized-root resolver, canonical link/junction containment, streaming physical validation, structured scopes/reports, and exact Perceive profile. The initial Windows file-symlink fixture failed with `EPERM`; after symbolic-link capability became available, a Node smoke test proved creation of a real file symlink and the escape regression executed successfully.
 - Researched official Perceive, MMPTRACK, WILDTRACK, MultiviewX, and MOT17 sources.
 - Downloaded Perceive scenario 007: six MP4s, source manifest, floor-track ground truth, scene calibration, and six stereo calibrations.
 - Validated publisher SHA-256 for every MP4, camera/scene linkage, synchronized 500-frame/15 FPS streams, fisheye model declarations, grid geometry, and ground-track presence.
@@ -23,8 +24,8 @@ Status date: 2026-11-28.
 
 ## Test evidence
 
-`npm run phase0:verify` passes 33 tests: four original Phase 0 checks, eleven environment-doctor tests, and eighteen manifest-schema tests. The schema tests include raw-data-independent positive and negative cases. `npm run inspect:cad`, `pip check`, Ruff, and the synthetic FFmpeg smoke test also complete. No CV/ML benchmark metrics exist yet.
+The complete Node suite now contains 94 tests: 94 pass, 0 fail, and 0 skip. The original 33 tests remain present. Focused P0-04 coverage includes semantic references, ownership, exact revisions, path forms, authorized-root mismatch, streaming hashes, physical failure classes, real file-symlink escape, junctions, metadata tolerances, pipeline prerequisites, and Perceive profile rules. Final regression commands are recorded in the task report. No CV/ML benchmark metrics exist yet.
 
 ## Not completed
 
-Semantic manifest validation, filesystem/path hardening, dataset acquisition from a clean clone, full Perceive frame decoding, pixel-level projection/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+Reusable P0-05 negative-fixture corpus, race-free filesystem capabilities, dataset acquisition from a clean clone, full Perceive frame decoding, pixel-level projection/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.

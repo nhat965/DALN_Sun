@@ -30,7 +30,14 @@ npm run phase0:verify
 
 The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
 
-The versioned Draft 2020-12 manifest schema and synthetic examples validate without raw data. See `docs/DATASET_MANIFEST_SCHEMA.md`. Structural validation does not replace semantic reference checks or physical asset validation.
+The Draft 2020-12 schema and semantic checks validate tracked manifests without raw data. Physical/full scopes require an explicit authorized dataset root and never fall back silently:
+
+```powershell
+node scripts/validate_manifest_schema.mjs --scope semantic datasets/examples/synthetic-monocular.json
+node scripts/validate_manifest_schema.mjs --scope physical --dataset-root "D:\approved\dataset" "path\to\manifest.json"
+```
+
+See `docs/DATASET_MANIFEST_SCHEMA.md` and `docs/DATASET_VALIDATION.md`. Current P0-04 status is PARTIAL because Windows denied creation of the real file-symlink security fixture; junction and canonical-containment tests pass.
 
 A clean environment setup does not provide the raw dataset. The full command below succeeds only after the approved site03 assets have been acquired and verified locally.
 
