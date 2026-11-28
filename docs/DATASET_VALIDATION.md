@@ -122,5 +122,5 @@ The implemented controls address malicious manifest paths, confused-deputy roots
 
 Remaining work:
 
-- P0-05 adds a reusable clean-clone fixture corpus and broader negative integration cases; it must not weaken these focused P0-04 tests.
+- P0-05 preserves these focused P0-04 tests in the zero-skip `test:security` suite and adds isolated negative CLI, propagation, legacy/profile-boundary, ground-truth, and physical-state coverage. See `TESTING.md`.
 - Full media decoding, calibration algorithms, and annotation adapters remain later tasks.

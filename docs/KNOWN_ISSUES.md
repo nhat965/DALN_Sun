@@ -6,6 +6,8 @@
 - System Python has PyTorch 2.5.1+cu121 with working CUDA, but project `.venv` intentionally has no PyTorch. This external observation is not reproducible project AI readiness.
 - The P0-01 baseline is local only; no Git remote is configured and nothing has been pushed.
 - The full Phase 0 gate requires ignored Perceive raw assets, so a clean clone needs a documented acquisition/verification workflow before it can reproduce all tests.
+- P0-05 clean-clone verification covers the current Windows host only. Linux, macOS, other filesystems, and Windows environments without symlink privilege remain unverified; `test:security` blocks acceptance when required checks skip.
+- Schema `1.0.0` has no quaternion/transform entity, so invalid quaternion fixtures are not representable until the P0-08 calibration-convention work introduces a versioned contract.
 - P0-04 semantic and physical validation now reject duplicate/broken/wrong-owner references, cross-site/revision mismatch, unsafe paths, unauthorized roots, and canonical junction escapes. The generic pipeline is dataset-independent; Perceive-only checks live in an exact profile.
 - Windows initially denied creation of the real file-symlink escape fixture with `EPERM`. After symbolic-link capability became available, a Node smoke test verified a genuine file symlink with `lstat` and `realpath`, and the outside-root file-symlink escape test executed and passed. Environments that run this suite without equivalent capability may still skip that platform-specific test and must not report P0-04 acceptance from such a run.
 - Filesystem validation is not TOCTOU-proof against a concurrent process mutating paths after validation. No OS directory-handle/no-follow capability is implemented.

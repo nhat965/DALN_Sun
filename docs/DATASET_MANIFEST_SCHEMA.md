@@ -10,7 +10,7 @@ Validation is deliberately separated into three layers:
 
 1. **Structural (P0-03, implemented):** JSON types, required properties, enums, supported schema version, numeric ranges, SHA-256 syntax, relative-path syntax, camera/sensor shape, and optional sections.
 2. **Semantic (P0-04, implemented):** unique IDs, reference resolution, exact site/scene/revision consistency, sensor membership, cross-entity consistency, and bounded metadata relationships.
-3. **Physical assets (P0-04, implemented with one test limitation):** authorized-root enforcement, lexical/canonical containment, junction handling, existence, regular-file checks, streaming checksum, and file size. File-symlink escape code exists but its Windows fixture is skipped because the OS denied link creation.
+3. **Physical assets (P0-04, implemented and executed):** authorized-root enforcement, lexical/canonical containment, real file-symlink/junction handling, existence, regular-file checks, streaming checksum, and file size. The current Windows acceptance run executed the required link fixtures with no skips.
 
 A structural `PASS` does not mean referenced files exist, references resolve, assets belong to the same site, or metadata was independently verified.
 
@@ -115,5 +115,5 @@ The command emits JSON and returns exit code `0` only when every requested docum
 
 - P0-04 now handles duplicate IDs, references/ownership/types, exact scene revision, same-site spatial assets, secure paths, file readiness, streaming hashes, and bounded cross-field checks.
 - Dataset-specific rules live in explicit profiles rather than the generic schema.
-- File-symlink execution remains unverified on the current Windows host because link creation returned `EPERM`.
-- P0-05 will provide a broader reusable negative-fixture corpus; decoded media and calibration math remain separate tasks.
+- P0-05 provides isolated negative fixtures, dependency-scoped commands, zero-skip security acceptance, and clean-clone verification. See `TESTING.md`.
+- Decoded media, calibration math, and quaternion/transform conventions remain separate tasks.

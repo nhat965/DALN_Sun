@@ -13,7 +13,14 @@
     "env:doctor": "node scripts/environment_doctor.mjs",
     "env:test": "node --test tests/environment_doctor.test.mjs",
     "env:ffmpeg-smoke": "node scripts/ffmpeg_smoke_test.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test:unit": "node scripts/run_test_suites.mjs unit",
+    "test:synthetic": "node scripts/run_test_suites.mjs synthetic",
+    "test:environment": "node scripts/run_test_suites.mjs environment",
+    "test:security": "node scripts/run_test_suites.mjs security",
+    "test:dataset": "node scripts/run_test_suites.mjs dataset",
+    "test:clean": "node scripts/run_test_suites.mjs clean",
+    "test:all": "node scripts/run_test_suites.mjs all",
+    "test": "npm run test:all",
     "phase0:verify": "npm run validate:dataset && npm run inspect:videos && npm run verify:projection && npm test"
   },
   "engines": {

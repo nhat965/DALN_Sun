@@ -41,3 +41,7 @@ Physical validation never trusts manifest `dataset_root` as authority. Runtime c
 ## 2026-11-28 — Keep Perceive rules in an exact profile
 
 Generic validation no longer assumes Site03, `polynomial<8>`, a 0.1–0.2 metre baseline, or absent CAD. The explicit Perceive profile preserves those audited checks and maps testcase scene `site03_scene03` only to exact publisher scene key `site03_scene03_v1`; prefix collisions are rejected.
+
+## 2026-11-28 — Separate test evidence by dependency boundary
+
+Unit, synthetic, environment-capability, platform-security, and real-dataset tests use non-overlapping file lists. `test:clean` excludes real-dataset evidence, while `test:all` and `phase0:verify` retain it. Required security skips are blocking rather than successful. Synthetic fixtures are generated under verified OS temporary roots; raw data is never copied into clean-clone tests.

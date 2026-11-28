@@ -22,7 +22,21 @@ npm run validate:manifests
 
 `npm ci` installs the locked Node validation dependency. The PowerShell bootstrap uses exact Python lock files, retains an existing valid `.venv`, handles spaces and Unicode paths, and does not install PyTorch, pretrained weights, drivers, or CUDA. See `docs/ENVIRONMENT_SETUP.md` for prerequisites, FFmpeg discovery, CPU/GPU interpretation, JSON reports, and troubleshooting.
 
-## Reproduce the current Phase 0 checks
+## Test scopes and Phase 0 checks
+
+The test suites make raw-data and platform dependencies explicit:
+
+```powershell
+npm run test:unit
+npm run test:synthetic
+npm run test:environment
+npm run test:security
+npm run test:clean
+```
+
+`test:clean` runs the non-dataset suites plus tracked metadata validation. It does not claim real-dataset verification. `test:security` treats a skipped symlink/junction check as a blocking failure. Machine-readable reports are available with `-- --json`. See `docs/TESTING.md` for classification, prerequisites, missing-data behavior, and the executed clean-clone procedure.
+
+To run the full Phase 0 checks, including the ignored real dataset:
 
 ```powershell
 npm run phase0:verify
@@ -37,7 +51,7 @@ node scripts/validate_manifest_schema.mjs --scope semantic datasets/examples/syn
 node scripts/validate_manifest_schema.mjs --scope physical --dataset-root "D:\approved\dataset" "path\to\manifest.json"
 ```
 
-See `docs/DATASET_MANIFEST_SCHEMA.md` and `docs/DATASET_VALIDATION.md`. Current P0-04 status is PARTIAL because Windows denied creation of the real file-symlink security fixture; junction and canonical-containment tests pass.
+See `docs/DATASET_MANIFEST_SCHEMA.md` and `docs/DATASET_VALIDATION.md`. P0-04 is complete: real file-symlink and junction security fixtures execute on the current Windows host. P0-05 keeps those checks isolated and requires zero security skips for acceptance.
 
 A clean environment setup does not provide the raw dataset. The full command below succeeds only after the approved site03 assets have been acquired and verified locally.
 

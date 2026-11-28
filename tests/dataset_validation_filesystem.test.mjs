@@ -94,6 +94,52 @@ test("existing regular file validates size and streaming SHA-256", () => withFix
   assert.equal(result.assets[0].checksum_match, true);
 }));
 
+test("empty regular file is valid when zero size and SHA-256 are declared", () => withFixture(({ root }) => {
+  const content = Buffer.alloc(0);
+  fs.writeFileSync(path.join(root, "empty.txt"), content);
+  const sha256 = crypto.createHash("sha256").update(content).digest("hex");
+  const result = validatePhysicalAssets(
+    physicalDocument("empty.txt", { file_size_bytes: 0, sha256 }),
+    { workspaceRoot: root, authorizedRoot: root }
+  );
+  assert.equal(result.assets[0].status, "PASS", JSON.stringify(result.issues));
+  assert.equal(result.assets[0].size_bytes, 0);
+  assert.equal(result.assets[0].checksum_match, true);
+}));
+
+test("missing checksum remains a stable warning without hiding file readiness", () => withFixture(({ root }) => {
+  fs.writeFileSync(path.join(root, "asset.txt"), "synthetic", "utf8");
+  const result = validatePhysicalAssets(physicalDocument("asset.txt"), {
+    workspaceRoot: root,
+    authorizedRoot: root
+  });
+  const warning = result.issues.find((item) => item.code === "ASSET_CHECKSUM_NOT_PROVIDED");
+  assert.equal(result.assets[0].status, "PASS");
+  assert.deepEqual(
+    [warning.layer, warning.severity, warning.entity_id, warning.json_path],
+    ["physical", "WARNING", "asset", "/assets/0"]
+  );
+}));
+
+test("streaming hash read failure is distinct from checksum mismatch", () => withFixture(({ root }) => {
+  fs.writeFileSync(path.join(root, "asset.txt"), "synthetic", "utf8");
+  const result = validatePhysicalAssets(
+    physicalDocument("asset.txt", { sha256: "0".repeat(64) }),
+    {
+      workspaceRoot: root,
+      authorizedRoot: root,
+      hashFile: () => { throw new Error("synthetic read failure"); }
+    }
+  );
+  const issue = result.issues.find((item) => item.code === "ASSET_HASH_UNREADABLE");
+  assert.equal(result.assets[0].status, "FAIL");
+  assert.deepEqual(
+    [issue.layer, issue.severity, issue.entity_id, issue.json_path],
+    ["physical", "FAIL", "asset", "/assets/0/sha256"]
+  );
+  assert.equal(result.issues.some((item) => item.code === "ASSET_CHECKSUM_MISMATCH"), false);
+}));
+
 test("missing file, directory, size mismatch, checksum mismatch, and not-acquired are distinct", async (t) => {
   await t.test("missing", () => withFixture(({ root }) => {
     const result = validatePhysicalAssets(physicalDocument("missing.txt"), { workspaceRoot: root, authorizedRoot: root });

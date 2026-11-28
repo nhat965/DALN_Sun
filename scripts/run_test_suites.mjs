@@ -1,0 +1,211 @@
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+const SUITES = Object.freeze({
+  unit: {
+    classification: "unit",
+    files: [
+      "tests/dataset_manifest_schema.test.mjs",
+      "tests/dataset_validation_semantic.test.mjs"
+    ],
+    dependencies: ["Node.js >=20", "npm dependencies from package-lock.json"],
+    rawDatasetRequired: false
+  },
+  synthetic: {
+    classification: "synthetic integration",
+    files: [
+      "tests/dataset_validation_pipeline.test.mjs",
+      "tests/dataset_validation_negative.test.mjs",
+      "tests/perceive_validation_profile.test.mjs",
+      "tests/stl.test.mjs"
+    ],
+    dependencies: ["Node.js >=20", "writable OS temporary directory"],
+    rawDatasetRequired: false
+  },
+  environment: {
+    classification: "environment capability",
+    files: ["tests/environment_doctor.test.mjs"],
+    dependencies: ["Node.js >=20", "writable OS temporary directory"],
+    rawDatasetRequired: false
+  },
+  security: {
+    classification: "platform-specific filesystem security",
+    files: ["tests/dataset_validation_filesystem.test.mjs"],
+    dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
+    rawDatasetRequired: false,
+    requireNoSkips: true
+  },
+  dataset: {
+    classification: "real-dataset integration",
+    files: ["tests/phase0.test.mjs"],
+    dependencies: ["Node.js >=20", "approved Perceive Site03 raw assets"],
+    rawDatasetRequired: true
+  }
+});
+
+const MODES = Object.freeze({
+  clean: ["unit", "synthetic", "environment", "security"],
+  all: ["unit", "synthetic", "environment", "security", "dataset"]
+});
+
+function parseTapSummary(output) {
+  const number = (label) => Number(new RegExp(`^# ${label} (\\d+)$`, "m").exec(output)?.[1] ?? 0);
+  const duration = Number(/^# duration_ms ([0-9.]+)$/m.exec(output)?.[1] ?? 0);
+  return {
+    total: number("tests"),
+    passed: number("pass"),
+    failed: number("fail"),
+    skipped: number("skipped"),
+    duration_ms: duration
+  };
+}
+
+function gitCommit() {
+  const result = spawnSync("git", ["rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" });
+  return result.status === 0 ? result.stdout.trim() : "unavailable";
+}
+
+function rawDatasetAvailable() {
+  try {
+    const legacy = JSON.parse(fs.readFileSync(path.join(
+      repoRoot,
+      "datasets/manifests/perceive-site03-scenario007.json"
+    ), "utf8"));
+    const root = path.resolve(repoRoot, legacy.root);
+    const required = [
+      legacy.manifest_file,
+      legacy.annotation_file,
+      legacy.scene_calibration_file,
+      ...legacy.cameras.flatMap((camera) => [camera.video, camera.calibration])
+    ];
+    return required.every((relativePath) => fs.existsSync(path.resolve(root, relativePath)));
+  } catch {
+    return false;
+  }
+}
+
+function runSuite(name) {
+  const definition = SUITES[name];
+  const started = performance.now();
+  const child = spawnSync(process.execPath, [
+    "--test",
+    "--test-reporter=tap",
+    ...definition.files
+  ], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    windowsHide: true
+  });
+  const tests = parseTapSummary(child.stdout ?? "");
+  if (tests.duration_ms === 0) tests.duration_ms = Number((performance.now() - started).toFixed(3));
+  const skippedSecurityChecks = definition.requireNoSkips ? tests.skipped : 0;
+  const processFailed = child.status !== 0 || child.error || tests.failed > 0;
+  return {
+    suite_name: name,
+    classification: definition.classification,
+    files: definition.files,
+    required_external_dependencies: definition.dependencies,
+    raw_dataset_required: definition.rawDatasetRequired,
+    platform_capabilities: name === "security"
+      ? { real_symlink_and_junction_tests_required: true, executed_without_skips: tests.skipped === 0 }
+      : null,
+    ...tests,
+    blocked_checks: skippedSecurityChecks,
+    exit_code: processFailed || skippedSecurityChecks > 0 ? 1 : 0,
+    diagnostics: processFailed
+      ? `${child.error?.message ?? ""}\n${child.stdout ?? ""}\n${child.stderr ?? ""}`.trim().slice(0, 8000)
+      : null
+  };
+}
+
+function runManifestCheck() {
+  const manifests = [
+    "datasets/manifests/perceive-site03-scenario007.json",
+    "datasets/examples/synthetic-monocular.json",
+    "datasets/examples/synthetic-multicamera.json",
+    "datasets/examples/synthetic-stereo.json"
+  ];
+  const started = performance.now();
+  const child = spawnSync(process.execPath, [
+    "scripts/validate_manifest_schema.mjs",
+    "--scope",
+    "semantic",
+    "--json",
+    ...manifests
+  ], { cwd: repoRoot, encoding: "utf8", windowsHide: true });
+  return {
+    check_name: "tracked-manifest-metadata",
+    scope: "structural and semantic; no physical assets",
+    raw_dataset_required: false,
+    duration_ms: Number((performance.now() - started).toFixed(3)),
+    exit_code: child.status ?? 1,
+    diagnostics: child.status === 0 ? null : `${child.stdout ?? ""}\n${child.stderr ?? ""}`.trim().slice(0, 8000)
+  };
+}
+
+export function runTestMode(mode) {
+  const suiteNames = SUITES[mode] ? [mode] : MODES[mode];
+  if (!suiteNames) throw new Error(`Unknown test suite or mode '${mode}'.`);
+  const suites = suiteNames.map(runSuite);
+  const checks = ["clean", "all"].includes(mode) ? [runManifestCheck()] : [];
+  const summary = suites.reduce((result, suite) => ({
+    total: result.total + suite.total,
+    passed: result.passed + suite.passed,
+    failed: result.failed + suite.failed,
+    skipped: result.skipped + suite.skipped,
+    blocked_checks: result.blocked_checks + suite.blocked_checks,
+    duration_ms: result.duration_ms + suite.duration_ms
+  }), { total: 0, passed: 0, failed: 0, skipped: 0, blocked_checks: 0, duration_ms: 0 });
+  const exitCode = suites.some((suite) => suite.exit_code !== 0)
+    || checks.some((check) => check.exit_code !== 0) ? 1 : 0;
+  return {
+    report_version: "1.0.0",
+    mode,
+    commit_hash: gitCommit(),
+    platform: { os: process.platform, architecture: process.arch, node: process.version },
+    raw_dataset_available: rawDatasetAvailable(),
+    scope_statement: mode === "clean"
+      ? "No real-dataset verification is included. Security acceptance requires zero skipped checks."
+      : null,
+    suites,
+    checks,
+    summary: { ...summary, duration_ms: Number(summary.duration_ms.toFixed(3)), exit_code: exitCode }
+  };
+}
+
+function render(report) {
+  const rows = report.suites.map((suite) =>
+    `${suite.suite_name}: ${suite.passed}/${suite.total} passed, ${suite.failed} failed, ${suite.skipped} skipped, ${suite.blocked_checks} blocked, exit ${suite.exit_code}`
+  );
+  for (const check of report.checks) rows.push(`${check.check_name}: exit ${check.exit_code}`);
+  return [
+    `SmartStore test report (${report.mode})`,
+    `Commit: ${report.commit_hash}`,
+    `Raw dataset available: ${report.raw_dataset_available}`,
+    ...rows,
+    `TOTAL: ${report.summary.passed}/${report.summary.total} passed, ${report.summary.failed} failed, ${report.summary.skipped} skipped, ${report.summary.blocked_checks} blocked`,
+    report.scope_statement ?? ""
+  ].filter(Boolean).join("\n");
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  try {
+    const args = process.argv.slice(2);
+    const positional = args.filter((argument) => !argument.startsWith("-"));
+    const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|dataset|clean|all] [--json]");
+    const mode = positional[0] ?? "all";
+    const report = runTestMode(mode);
+    process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);
+    for (const suite of report.suites) if (suite.diagnostics) process.stderr.write(`${suite.diagnostics}\n`);
+    for (const check of report.checks) if (check.diagnostics) process.stderr.write(`${check.diagnostics}\n`);
+    process.exitCode = report.summary.exit_code;
+  } catch (error) {
+    process.stderr.write(`Test suite error: ${error.message}\n`);
+    process.exitCode = 2;
+  }
+}

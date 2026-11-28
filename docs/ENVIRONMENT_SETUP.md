@@ -37,6 +37,17 @@ npm ci
 
 The script does not change system `PATH`, PowerShell execution policy, GPU drivers, or CUDA. If local policy prevents script execution, follow the organization's approved per-process or signed-script procedure; the script does not modify that policy automatically.
 
+For test-infrastructure verification without raw data, use the `dev` profile and core doctor in a fresh clone-local environment:
+
+```powershell
+npm ci
+& .\scripts\setup_environment.ps1 -Profile dev -DoctorScope core
+npm run env:doctor -- --scope core
+npm run test:clean
+```
+
+This creates a new ignored `.venv`; do not copy or reuse another checkout's environment. `test:clean` does not require FFmpeg, raw data, GPU, or OpenCV and does not claim full Phase 0 readiness. The separately documented `phase0:verify` still requires the approved Site03 raw assets.
+
 The bootstrap locates a standard Python in this order: `-PythonExecutable`, `SMARTSTORE_PYTHON`, `python` on `PATH`, then the Python launcher for 3.12. It creates `.venv` only when absent. If `.venv` exists but is invalid, it stops without deleting or overwriting it.
 
 ## Dependency profiles and locking
