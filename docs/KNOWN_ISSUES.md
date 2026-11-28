@@ -2,7 +2,7 @@
 
 - P0-02 was verified on Windows x64. Linux/macOS bootstrap scripts are not implemented; their environment doctor paths are designed but unverified.
 - A portable Python remains under ignored `.tools`, but the bootstrap rejects it and the project uses a standard CPython 3.12 `.venv` instead.
-- FFmpeg/FFprobe are installed on the current machine and pass a synthetic smoke test, but a clean clone must install or explicitly configure trusted binaries separately.
+- The task brief referenced an earlier FFmpeg 9.0.1 observation, but that executable was not discoverable. An available Remotion `n7.1` build could inspect packets but failed the project smoke test because it lacked `testsrc2`, so it was rejected as the final toolchain. P0-06 finished with ignored FFmpeg/FFprobe 9.1 essentials enabled explicitly through `SMARTSTORE_USE_PROJECT_TOOLS=1`; synthetic encode/probe/decode and the real six-video inspection passed. A clean clone must install or explicitly configure trusted binaries separately.
 - System Python has PyTorch 2.5.1+cu121 with working CUDA, but project `.venv` intentionally has no PyTorch. This external observation is not reproducible project AI readiness.
 - The P0-01 baseline is local only; no Git remote is configured and nothing has been pushed.
 - The full Phase 0 gate requires ignored Perceive raw assets, so a clean clone needs a documented acquisition/verification workflow before it can reproduce all tests.
@@ -11,7 +11,9 @@
 - P0-04 semantic and physical validation now reject duplicate/broken/wrong-owner references, cross-site/revision mismatch, unsafe paths, unauthorized roots, and canonical junction escapes. The generic pipeline is dataset-independent; Perceive-only checks live in an exact profile.
 - Windows initially denied creation of the real file-symlink escape fixture with `EPERM`. After symbolic-link capability became available, a Node smoke test verified a genuine file symlink with `lstat` and `realpath`, and the outside-root file-symlink escape test executed and passed. Environments that run this suite without equivalent capability may still skip that platform-specific test and must not report P0-04 acceptance from such a run.
 - Filesystem validation is not TOCTOU-proof against a concurrent process mutating paths after validation. No OS directory-handle/no-follow capability is implemented.
-- The integrated browser blocks local `file://` playback, so downloaded MP4 content has not been visually inspected; container metadata and publisher hashes were verified.
+- P0-06 inspected every Site03 MP4 container, selected stream, and video packet with FFprobe, but it intentionally did not decode frames or visually inspect content. Decoded frame counts, frame-level timing, and privacy-safe contact-sheet review remain P0-07.
+- All six cameras have equal reported stream-local timing and equal publisher-declared anonymized timestamps, but physical synchronization remains unverified without independent clock, trigger, or observable-event evidence. No camera offset or master timeline exists.
+- Every stream shows B-frame presentation reordering and two negative initial DTS values. DTS remains monotonic and presentation-order intervals are stable; these are retained as decode-order evidence, not labeled dropped frames.
 - Perceive site03 has no same-site CAD model or background image in the inspected scene calibration.
 - Site08 has matching scene/CAD assets, but its public clips explicitly have no scene key, calibration association, or ground truth; three possible camera revisions make automatic alignment unsafe.
 - `site08_scene02_v1.json` contains the different embedded scene key `site08_scene01_v3`; strict adapters must report this rather than normalize it silently.

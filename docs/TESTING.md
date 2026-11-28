@@ -1,6 +1,6 @@
 # Testing
 
-Status date: 2026-11-28. P0-05 defines isolated test suites, synthetic negative fixtures, platform-security acceptance, missing-dataset behavior, and a clean-clone procedure.
+Status date: 2026-11-28. P0-05 defines isolated suites and clean-clone behavior. P0-06 adds video-inspection unit, synthetic integration, and real-dataset FFprobe coverage while preserving the clean/raw-data boundary.
 
 ## Test architecture
 
@@ -8,15 +8,15 @@ The original 94 tests were audited by file and dependency. They map to five non-
 
 | Suite | Original tests | Current scope | Raw data | External capability |
 |---|---:|---|---|---|
-| `unit` | 43 | Manifest structure and semantic rules | No | Node and locked npm dependencies |
-| `synthetic` | 10 | Pipeline, CLI, Perceive-profile fixtures, synthetic STL | No | Writable OS temporary directory |
+| `unit` | 43 | Manifest rules plus rational timebase, timestamp, packet-ordering, and FFprobe JSON logic; 57 tests after P0-06 | No | Node and locked npm dependencies |
+| `synthetic` | 10 | Pipeline, CLI, profile/STL fixtures plus mocked FFprobe process, timeout, stream-selection, Unicode-path, partial-result, discovery, and alignment cases; 32 tests after P0-06 | No | Writable OS temporary directory |
 | `environment` | 11 | Discovery, version/status logic, doctor CLI parsing | No | Current Node process; mocked commands except one Node smoke test |
 | `security` | 27 | Lexical/canonical paths, real symlinks and junctions, physical files | No | Filesystem link capability and temporary directory |
-| `dataset` | 3 | Site03 manifest/profile, six MP4 containers, projection sanity check | Yes | Approved Perceive Site03 assets |
+| `dataset` | 3 | Site03 manifest/profile, six MP4 containers, projection sanity check, and real FFprobe packet inspection; 4 tests after P0-06 | Yes | Approved Perceive Site03 assets and working FFprobe |
 
-P0-05 adds focused synthetic and security cases without removing or weakening any original test. The task report records the final counts and the exact clean-clone commit.
+P0-05 adds focused synthetic and security cases without removing or weakening any original test. Its verified increase is 15 tests: 94 to 109. P0-06 adds 25 more (14 unit, 10 synthetic integration, 1 real-dataset integration). The final executed totals are 130/130 for `test:clean` and 134/134 for `test:all`, with zero failures, skips, or blocked checks.
 
-Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. Unit, synthetic, and security tests do not require Python, FFmpeg, GPU, pretrained weights, generated reports, or project-local portable tools.
+Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. Unit, synthetic, and security tests do not require Python, FFmpeg, GPU, pretrained weights, generated reports, or project-local portable tools. P0-06 synthetic tests inject FFprobe process results and use synthetic marker files under the OS temporary root; they do not pretend to be real media inspection. `test:dataset` performs the non-mocked FFprobe run on all six approved videos.
 
 ## Commands
 
@@ -48,7 +48,7 @@ The runner exits `0` only when all requested tests/checks pass. It exits `1` for
 
 Executed coverage includes structural required/type/enum/range/checksum/frame-rate/sensor failures; duplicate IDs; broken and wrong-type references; ownership; exact revisions and prefix collisions; cross-site assets; ground-truth and coordinate references; grid/FPS/synchronization consistency; unauthorized roots; path traversal and Windows path forms; real link/junction escapes; missing/directory/empty/unreadable-hash/size/hash/no-checksum/not-acquired physical states; pipeline short-circuiting; legacy and profile security boundaries; and CLI exit-code behavior.
 
-Schema `1.0.0` has no quaternion or transform entity, so it cannot accept or reject a manifest quaternion. Quaternion convention and validation belong to P0-08 and must not be fabricated in P0-05. A portable permission-denied regular-file fixture is also unavailable on current Windows because the owner can still read files after basic mode changes; the deterministic streaming-read failure classification is tested through the physical validator's injected reader boundary.
+Schema `1.0.0` has no quaternion or transform entity, so it cannot accept or reject a manifest quaternion. Quaternion convention and validation belong to P0-09 and must not be fabricated in P0-05. A portable permission-denied regular-file fixture is also unavailable on current Windows because the owner can still read files after basic mode changes; the deterministic streaming-read failure classification is tested through the physical validator's injected reader boundary.
 
 ## Missing dataset contract
 
@@ -80,3 +80,5 @@ This is a clean-clone verification on the current Windows host, not proof for a 
 ## Full project gate
 
 `npm run phase0:verify` retains its real-data scope: full Site03 validation, MP4 inspection, projection sanity check, and all tests. Clean verification does not replace it. Test coverage is engineering evidence only; it is not AI accuracy, production readiness, or proof that no defects remain.
+
+For P0-06, the final `phase0:verify` run passed and included the real six-video FFprobe integration. `test:security` separately passed 30/30 with zero skips/blocks. The generated inspection report is evidence output, not an input fixture.

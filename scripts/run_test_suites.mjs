@@ -10,7 +10,8 @@ const SUITES = Object.freeze({
     classification: "unit",
     files: [
       "tests/dataset_manifest_schema.test.mjs",
-      "tests/dataset_validation_semantic.test.mjs"
+      "tests/dataset_validation_semantic.test.mjs",
+      "tests/video_inspection.test.mjs"
     ],
     dependencies: ["Node.js >=20", "npm dependencies from package-lock.json"],
     rawDatasetRequired: false
@@ -21,7 +22,8 @@ const SUITES = Object.freeze({
       "tests/dataset_validation_pipeline.test.mjs",
       "tests/dataset_validation_negative.test.mjs",
       "tests/perceive_validation_profile.test.mjs",
-      "tests/stl.test.mjs"
+      "tests/stl.test.mjs",
+      "tests/video_inspection_integration.test.mjs"
     ],
     dependencies: ["Node.js >=20", "writable OS temporary directory"],
     rawDatasetRequired: false
@@ -41,8 +43,8 @@ const SUITES = Object.freeze({
   },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs"],
-    dependencies: ["Node.js >=20", "approved Perceive Site03 raw assets"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "approved Perceive Site03 raw assets", "working FFprobe executable"],
     rawDatasetRequired: true
   }
 });

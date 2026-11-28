@@ -48,7 +48,7 @@ Downloaded size: 68,061,647 bytes of MP4 plus approximately 153 KB of JSON/text 
 | Requirement | Finding |
 |---|---|
 | 1. Multiple videos from the same store | **Verified locally.** Six videos all reference `site03_scene03`. |
-| 2. Timestamp/synchronization | **Verified locally.** Shared anonymized epoch, 15 FPS, 500 samples each, equal duration. Real collection dates were deliberately removed. |
+| 2. Timestamp/timebase alignment | **Verified locally at metadata/packet level.** Shared publisher-declared anonymized epoch, stream timebase `1/15360`, 15 FPS, 500 packets and stream-reported frames each, equal 33.333333 s coverage. **Physical synchronization remains unverified** without independent clock/trigger evidence. |
 | 3. Camera intrinsics | **Verified locally.** Each stereo calibration contains two `polynomial<8>` sensor models, image format, center, scale, calibration region/hull, and coefficients. |
 | 4. Camera extrinsics | **Verified locally.** Stereo relative rotation/translation and per-camera scene pose are present. |
 | 5. Lens distortion | **Verified locally.** This is a generic polynomial fisheye model, not an OpenCV pinhole assumption. |
@@ -64,14 +64,14 @@ Downloaded size: 68,061,647 bytes of MP4 plus approximately 153 KB of JSON/text 
 
 Using an explicit working convention that camera-local `+Z` is the optical axis, each axis was rotated by the stored quaternion and intersected with world plane `z=0`. All six inferred axes point downward and all six intersection points lie inside the scene extent. This supports basic pose/ground coherence but does not prove the axis convention and does **not** measure reprojection error; both require publisher code confirmation and independent labeled image/world correspondences.
 
-The MP4 containers were opened and parsed programmatically. A visual preview was attempted, but the integrated browser blocks local `file://` URLs and FFmpeg is unavailable, so frame content was **not visually verified in this environment**. Privacy blurring is therefore publisher-stated, not independently confirmed by eye in this pass.
+The MP4 containers were parsed independently by the lightweight box reader and FFprobe. P0-06 inspected selected-stream and packet timestamps for all six assets but did not decode frames by design. Frame content and privacy blurring therefore remain publisher-stated rather than independently confirmed by eye. See `VIDEO_INSPECTION.md`.
 
 ### Limitations and response
 
 - No same-site CAD: use a plain verified coordinate grid for the first 2D vertical slice. Do not attach site08 STL. Obtain a same-site layout from the publisher, reconstruct site03 with explicitly labeled uncertainty, or switch to an approved dataset/collection with a layout.
 - No 2D bounding-box GT in scenario 007: use its floor tracks for spatial trajectory evaluation; acquire MMPTRACK/WILDTRACK or derive an auditable annotation subset for detector/tracker evaluation.
 - Privacy blur degrades detection: report results as blurred-release results and avoid comparison with publisher numbers on originals.
-- Original timestamps are anonymized: master synchronization is frame-index based within a scenario, not wall-clock based.
+- Original timestamps are anonymized. The publisher declares a common scenario/frame timebase, and P0-06 found equal stream-local metadata and packet coverage, but no verified wall-clock or physical synchronization is claimed.
 
 Decision: **GO** for a Phase 1 data adapter, fisheye calibration parser, ground-plane map, synchronized playback, and floor-track analytics. **NO-GO** for claiming a faithful site03 CAD/3D digital twin.
 

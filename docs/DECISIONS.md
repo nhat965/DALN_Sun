@@ -45,3 +45,9 @@ Generic validation no longer assumes Site03, `polynomial<8>`, a 0.1–0.2 metre 
 ## 2026-11-28 — Separate test evidence by dependency boundary
 
 Unit, synthetic, environment-capability, platform-security, and real-dataset tests use non-overlapping file lists. `test:clean` excludes real-dataset evidence, while `test:all` and `phase0:verify` retain it. Required security skips are blocking rather than successful. Synthetic fixtures are generated under verified OS temporary roots; raw data is never copied into clean-clone tests.
+
+## 2026-11-28 — Preserve rational packet time and leave physical synchronization unverified
+
+P0-06 uses FFprobe as the structured metadata source while retaining the lightweight MP4 parser as an independent container check. Timestamp calculations preserve integer ticks plus a rational stream timebase; PTS intervals are evaluated in presentation order and DTS in decode order. Packet count, stream `nb_frames`, and decoded frame count are separate evidence categories.
+
+The six Site03 streams have equal reported rates, timebases, starts, counts, coverage, and publisher-declared anonymized timestamps. This is recorded as metadata-level alignment only. Without independent hardware clock, trigger, or observable-event evidence, physical synchronization stays `UNVERIFIED`; no offsets or master timeline are invented.

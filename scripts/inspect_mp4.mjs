@@ -1,6 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  inspectManifestVideos,
+  renderInspectionMarkdown,
+  VideoInspectionError
+} from "../packages/video_inspection/index.mjs";
 
 function readBoxHeader(buffer, offset) {
   let size = buffer.readUInt32BE(offset);
@@ -78,7 +83,55 @@ export function inspectMp4(filePath) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const directory = process.argv[2] ?? "datasets/raw/perceive/testcases/007_site03_sparse_tracks";
-  const files = fs.readdirSync(directory).filter((name) => name.endsWith(".mp4")).sort();
-  console.log(JSON.stringify(files.map((name) => inspectMp4(path.join(directory, name))), null, 2));
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const defaults = {
+    manifest: path.join(repoRoot, "datasets", "manifests", "perceive-site03-scenario007.json"),
+    datasetRoot: path.join(repoRoot, "datasets", "raw", "perceive"),
+    json: path.join(repoRoot, "reports", "generated", "site03-scenario007-video-inspection.json"),
+    markdown: path.join(repoRoot, "reports", "generated", "site03-scenario007-video-inspection.md"),
+    stream: 0,
+    timeout: 30_000
+  };
+  const options = { ...defaults };
+  const args = process.argv.slice(2);
+  try {
+    for (let index = 0; index < args.length; index += 1) {
+      const key = args[index];
+      const value = args[index + 1];
+      if (key === "--manifest") options.manifest = path.resolve(value), index += 1;
+      else if (key === "--dataset-root") options.datasetRoot = path.resolve(value), index += 1;
+      else if (key === "--output-json") options.json = path.resolve(value), index += 1;
+      else if (key === "--output-md") options.markdown = path.resolve(value), index += 1;
+      else if (key === "--stream") options.stream = Number(value), index += 1;
+      else if (key === "--timeout-ms") options.timeout = Number(value), index += 1;
+      else throw new Error(`Unknown or incomplete argument '${key}'.`);
+    }
+    if (!Number.isInteger(options.stream) || options.stream < 0 || !Number.isFinite(options.timeout) || options.timeout <= 0) {
+      throw new Error("--stream must be a non-negative integer and --timeout-ms must be positive.");
+    }
+    const report = inspectManifestVideos({
+      manifestPath: options.manifest,
+      authorizedRoot: options.datasetRoot,
+      repoRoot,
+      streamOrdinal: options.stream,
+      timeoutMs: options.timeout
+    });
+    fs.mkdirSync(path.dirname(options.json), { recursive: true });
+    fs.mkdirSync(path.dirname(options.markdown), { recursive: true });
+    fs.writeFileSync(options.json, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    fs.writeFileSync(options.markdown, renderInspectionMarkdown(report), "utf8");
+    process.stdout.write(`${JSON.stringify({
+      status: report.verification_status,
+      videos_inspected: report.videos.length,
+      physical_synchronization: report.multi_camera.physical_synchronization_status,
+      json_report: path.relative(repoRoot, options.json),
+      markdown_report: path.relative(repoRoot, options.markdown),
+      runtime_ms: report.inspection_runtime_ms
+    }, null, 2)}\n`);
+    if (report.inspection_completion.failed_assets > 0) process.exitCode = 1;
+  } catch (error) {
+    const code = error instanceof VideoInspectionError ? error.code : "INSPECTION_CLI_ERROR";
+    process.stderr.write(`${JSON.stringify({ code, message: error.message, details: error.details ?? null }, null, 2)}\n`);
+    process.exitCode = 1;
+  }
 }

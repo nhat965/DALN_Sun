@@ -4,7 +4,7 @@ SmartStore AI is a research-oriented system for anonymous multi-camera customer 
 
 ## Verified Phase 0 result
 
-The local sample is Perceive scenario `007_site03_sparse_tracks`: six synchronized, privacy-processed stereo MP4 streams, matching fisheye/stereo calibration, scene camera poses, and two anonymous floor-plane ground-truth tracks. Publisher SHA-256 hashes, MP4 structure, frame count, FPS, camera IDs, scene IDs, grid geometry, and a central-ray-to-ground sanity projection are validated automatically.
+The local sample is Perceive scenario `007_site03_sparse_tracks`: six publisher-declared synchronized, privacy-processed stereo MP4 streams, matching fisheye/stereo calibration, scene camera poses, and two anonymous floor-plane ground-truth tracks. Publisher SHA-256 hashes, MP4 structure, stream-reported counts/rates, packet timing, camera IDs, scene IDs, grid geometry, and a central-ray-to-ground sanity projection are validated automatically. Metadata alignment is verified; physical camera synchronization is not.
 
 The sample is **not sufficient for the final digital twin requirement**: its `site03` scene explicitly has no CAD model, while the public STL files belong to `site08`. The repository therefore refuses to attach those STL files to this session.
 
@@ -42,6 +42,15 @@ To run the full Phase 0 checks, including the ignored real dataset:
 npm run phase0:verify
 ```
 
+P0-06 adds manifest-driven FFprobe inspection with explicit stream selection, rational timestamp analysis, and ignored JSON/Markdown reports:
+
+```powershell
+$env:SMARTSTORE_FFMPEG_DIR = 'C:\trusted\ffmpeg\bin' # only when not already on PATH
+npm run inspect:videos
+```
+
+The inspection summarizes packet evidence without decoding frames. See `docs/VIDEO_INSPECTION.md` for timestamp semantics, the six-camera results, generated report locations, and the unverified physical-synchronization conclusion.
+
 The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
 
 The Draft 2020-12 schema and semantic checks validate tracked manifests without raw data. Physical/full scopes require an explicit authorized dataset root and never fall back silently:
@@ -59,6 +68,7 @@ A clean environment setup does not provide the raw dataset. The full command bel
 
 - Phase 0 metadata research: complete for the shortlisted sources at the level documented in `docs/DATASET_FEASIBILITY_REPORT.md`.
 - Perceive sample download and consistency validation: complete.
+- Container/stream/packet inspection of all six videos: complete; physical synchronization and decoded frame evidence remain unverified.
 - Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
 - Person detector, tracker, API, database, and dashboard: not started.
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
