@@ -1,6 +1,6 @@
 # Progress
 
-Status date: 2026-11-29.
+Status date: 2026-11-30.
 
 ## Completed and executed
 
@@ -50,3 +50,15 @@ Race-free filesystem capabilities, automated licensed dataset acquisition from a
 - Added secure Node authorization and a JSON-only Python numerical boundary, Calibration Contract 1.0.0, readiness gates, generated JSON/Markdown evidence, focused security/synthetic/real tests, and npm commands.
 - Verified active `xyzw`, scene eye→world direction, left→sensor0/right→sensor1, and region→native origin scaling `81/28`.
 - Real geometry is READY WITH WARNINGS. Six legacy calibration-revision warnings remain because the manifest field is absent; no physical accuracy benchmark or ground mapping was claimed.
+
+## 2026-11-30 — ARCH-01 research-integrated architecture alignment
+
+- Verified the starting repository at `c69c9601c724e1dc47134cfec56e935bc5cd28f7` on `master`, with a clean working tree, nine local commits, no configured remote, and no push.
+- Audited tracked packages, scripts, schemas, tests, manifests, project instructions, Git history, current documentation, and ignored real-data capabilities. P0-01 through P0-08 remain accepted; P0-09 remains the Phase 0 gate.
+- Mapped all ten logical architecture layers to executable evidence. Data infrastructure and camera geometry are implemented with warnings; spatial localization and research/evaluation are partial; perception, association, fusion, analytics, and application runtime remain planned; visualization has only coordinate/STL audit foundations.
+- Adopted a tracking-first offline vertical slice and geometric late fusion as the primary path. Neural BEV feature fusion is a conditional research extension, not an MVP prerequisite.
+- Recorded exact observed revisions and license/reuse decisions for PRCV Multiview, Ultralytics, ByteTrack, BoT-SORT, TorchReID/OSNet, BoxMOT, TrackEval, MVDet, MVDeTr, TrackTacular, RetailVision, Perceive, and NVIDIA PhysicalAI-SmartSpaces. No external repository, dependency, weight, or dataset was installed or downloaded.
+- Kept PRCV as an adapted source reference; selected ByteTrack and TrackEval as later adapter candidates; kept BoT-SORT as a benchmark; deferred Ultralytics pending AGPL/weight review; rejected BoxMOT from the current production graph; kept unclear-license BEV repositories reference-only.
+- Defined P0-09 as the exact next milestone: evidence-backed floor constraint, status-bearing ray/plane intersection, independent-correspondence audit, and honest physical-metric availability. Detector/tracker implementation remains out of ARCH-01 scope.
+- Pre-change and post-change `npm run phase0:verify` each passed 168/168 with zero failures, skips, or blocked checks; the dataset retained 21 documented legacy warnings and physical synchronization remained `UNVERIFIED`.
+- ARCH-01 changes documentation and project instructions only. It adds no production code, schema, dependency, raw data, generated artifact, or benchmark result.

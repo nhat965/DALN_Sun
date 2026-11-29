@@ -2,83 +2,123 @@
 
 ## Scope and status
 
-SmartStore AI is a planned modular system, but the repository currently implements only a Phase 0 data-validation slice. The architecture below separates running code from target components so that design documents are not mistaken for deployed functionality.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository remains an offline Phase 0 AI/data foundation; the revision is an alignment of responsibilities and integration decisions, not a claim that all layers exist. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
-Status legend: **implemented** means code exists and was executed in the current repository; **design only** means a contract or document exists without runtime code; **not started** means neither an executable module nor verified output exists.
+```text
+Immutable assets + versioned manifests
+  -> secure validation and capability report
+  -> metadata-aligned decode + explicit stereo regions
+  -> source-verified camera geometry
+  -> evidence-backed spatial localization                 [P0-09 open]
+  -> detection -> local tracking -> optional appearance   [planned]
+  -> geometry/time/motion/topology association            [planned]
+  -> global spatial fusion and trajectories               [planned]
+  -> reproducible evaluation                              [planned]
+  -> trajectory analytics -> 2D replay                    [deferred]
+  -> application/POS/operations adapters                  [deferred]
+```
+
+The first evidence-complete vertical slice ends at versioned global trajectories plus evaluation artifacts. It does not require a backend, database, browser UI, POS connection, forecasting service, route optimizer, or workforce scheduler.
 
 ## Current executable architecture
 
 ```text
-Versioned site03 manifest
-  + ignored local raw videos/calibration/ground truth
-        |
-        +--> Node dataset validator --> structured check list
-        +--> dependency-free MP4 parser --> dimensions/frame count/FPS
-        +--> streaming FFmpeg decode --> frame timeline + stereo regions
-        +--> secure calibration contract --> NumPy model/transform verification
-        +--> scene poses + spatial_mapping --> central-ray floor sanity check
+Tracked Site03 legacy manifest --deterministic adapter--> Manifest 1.0.0 view
+          |                                      |
+          |                                      +--> structural + semantic validation
+          +--> runtime-authorized dataset root -------> canonical physical validation
+          |                                      |
+          |                                      +--> hashes and Perceive exact profile
+          +--> FFprobe packet/frame evidence
+          +--> bounded FFmpeg RGB decode + geometric regions
+          +--> Calibration Contract 1.0.0
+                    |
+                    +--> NumPy polynomial<8> pixel/ray geometry
+                    +--> active xyzw and rigid transforms
+                    +--> encoded pixel -> dataset-world ray
 
-Ignored site08 CAD/calibration assets
-        |
-        +--> ASCII STL inspector --> geometry summary + generated top-down preview
+Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 
-All executable paths --> Node/pytest Phase 0 gate
+All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Implemented modules include dataset validation, MP4 inspection, full streaming decode, calibration verification, the legacy central-ray check, and the separate Site08 STL inspector. P0-08 implements publisher `polynomial<8>` projection/unprojection and encoded-pixel→world-ray geometry for Site03. The repository still does not infer ground positions from arbitrary pixels, detect or track people, associate cameras, or provide an application service.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-08 makes encoded-pixel-to-world-ray ready inside the calibrated domain. It does not infer a unique world point or physical accuracy.
 
-## Target AI/data pipeline
+## Logical layers and ownership
+
+| Layer | Current owner | State | Next boundary |
+|---|---|---|---|
+| Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
+| Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
+| Spatial Localization | legacy sanity functions plus P0-08 world rays | partial | P0-09 constraint/result contract |
+| Visual Perception | none | planned | P1 prediction contract, then one detector/tracker baseline |
+| Hybrid Multi-camera Association | none; requirements document only | planned | tracklet evidence and association contract |
+| Global Spatial Fusion | none | planned | versioned fused estimate/global trajectory |
+| Retail Intelligence | none | planned | analytics from accepted trajectories only |
+| Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
+| Application Platform | design documents only | planned/deferred | offline artifact consumers first |
+| Research and Evaluation | test runner and Phase 0 reports | partial | experiment/prediction schema and compatible metric adapters |
+
+These are logical responsibilities. A new layer does not automatically justify a package, service, database table, process, or dependency.
+
+## Runtime and trust boundaries
+
+### Dataset and filesystem
+
+Manifests are untrusted. Node supplies the authorized root, resolves canonical paths, enforces containment/site/revision/asset limits, and hashes streams. Raw data, model artifacts, generated reports, caches, secrets, and temporary external repositories remain outside Git. The current boundary reduces path abuse but does not claim race-free TOCTOU protection.
+
+### Node and Python
+
+Node remains the filesystem authority and orchestration layer. Python workers receive narrow JSON contracts and validated values, then independently recheck required invariants. Future model adapters must not reintroduce unrestricted path authority, remote-code execution, unsafe deserialization, or implicit downloads.
+
+### Geometry
+
+The following frames are distinct and versioned: encoded video, stereo region, native sensor pixel, ideal camera ray, sensor optical, dataset world, declared floor constraint, floor-map, and BEV grid. Transforms use `T_target_from_source`. Operations must return validity/status and must not default silently to an assumed floor, pinhole model, homography, or depth.
+
+### Observation and identity
+
+Raw observation, predicted detection, local track, association, fused estimate, global trajectory, ground truth, and derived analytic are separate contracts. Each relevant record retains dataset/site/session, camera/sensor, frame and timestamp provenance, coordinate frame/units, producer revision, confidence/validity, and source provenance.
+
+Global IDs are anonymous random identifiers scoped to one processing session. Association exposes matched, unmatched, and ambiguous states plus an evidence breakdown. Appearance is an optional ephemeral signal, never a real identity or the sole match authority.
+
+### Evaluation
+
+Experiments bind Git revision, dataset/manifest revision, asset provenance, split, model/artifact revision, configuration, seed, environment, raw outputs, timing, summary, and failure cases. Dataset splits are by session/site. Numerical round trips are not physical accuracy; metadata alignment is not physical synchronization; image metrics require compatible image ground truth.
+
+## Primary pipeline and research extension
+
+The production-oriented baseline is tracking-first:
 
 ```text
-Source registry and immutable assets
-  -> generalized manifest/schema validation
-  -> dataset-specific adapters
-  -> synchronized decode and stereo-view separation
-  -> calibration model + encoded-view transform
-  -> normalized annotations and ground truth
-  -> person detection
-  -> per-camera local tracking
-  -> pixel/ray/ground projection with uncertainty
-  -> session-scoped cross-camera association
-  -> normalized trajectories and quality metadata
-  -> reproducible experiment/evaluation artifacts
-  -> analytics-ready feature contracts
+verified frames -> person detections -> per-camera tracks
+ -> optional tracklet appearance -> valid spatial localization
+ -> hard gates -> normalized evidence costs -> association/lifecycle
+ -> fused global trajectories -> evaluation -> analytics/replay
 ```
 
-The first vertical slice ends at reproducible trajectories and evaluation artifacts. It does not require an HTTP API, database, browser UI, POS connection, forecasting service, route optimizer, or workforce scheduler.
+Geometry, time, topology, motion, observation quality, and optional appearance remain separable evidence channels. Costs with different units must be normalized or modeled; missing evidence cannot be converted into false certainty; assignment may leave observations unmatched.
 
-## Core boundaries and contracts
+The fusion-first BEV path from MVDet, MVDeTr, EarlyBird, or TrackTacular is a conditional research extension. It cannot precede a working geometric baseline, license approval, camera-model adapter, compatible dataset, and resource/evaluation plan.
 
-### Asset and manifest boundary
+## Application and storage direction
 
-Raw assets are immutable and referenced by manifest. Adapters may normalize publisher schemas but may not repair site or revision conflicts silently. Resolved paths must remain inside the declared dataset root. Every output records manifest hash, dataset revision, adapter version, and provenance.
+Offline reproducible inference and precomputed artifacts are the MVP execution model. Stable domain records may later feed an event/feature store, synchronized 2D replay, API, database, or dashboard. Internal tensors and raw tracker objects are never frontend contracts.
 
-### Calibration boundary
+Previously proposed FastAPI, PostgreSQL/PostGIS, Redis workers, React, Parquet, WebSocket, SVG/Canvas/WebGL, and Three.js remain possible design choices, not selected or implemented technologies. Technology selection must follow a demonstrated consumer and must not block the AI/data critical path.
 
-Native polynomial coefficients, sensor dimensions, stereo transforms, scene poses, and resize/crop transforms are retained in Calibration Contract 1.0.0. Pixel-to-ray and world-ray operations live behind verified readiness gates and numerical tests against publisher source. Pixel-to-unique-world-point mapping and the existing central-ray/floor check remain outside any accuracy claim.
+## Deployment, privacy, and provenance rules
 
-### Observation and trajectory boundary
+- CPU correctness is mandatory; GPU is an optional measured optimization.
+- No face recognition, demographic/sensitive inference, durable appearance template, real-world identity, or cross-visit linking.
+- Raw-image retention is minimized and access-controlled. Appearance artifacts, if approved, are session-scoped with an explicit deletion policy.
+- Model code, weights, datasets, and generated artifacts have separate licenses and integrity records.
+- Ground truth, predictions, and synthetic fixtures remain visibly distinct in storage, evaluation, and visualization.
+- Site08 CAD and Site03 video/calibration/annotations may never be joined without new same-site evidence.
 
-Detections, local tracks, associations, and trajectory points are separate records. Each retains source camera, frame/time, confidence, model/config version, and coordinate version. Association may be `matched`, `unmatched`, or `ambiguous`; global IDs are random and valid only within one session.
+## Architecture references
 
-### Evaluation boundary
-
-Experiments consume immutable manifests and versioned predictions. Dataset splits are by session/site. Reports store command, environment, seed, configuration, timings, inputs, and output hashes. Metrics unavailable from the selected annotation format are reported as unavailable, not estimated.
-
-### Privacy boundary
-
-The pipeline excludes face recognition, demographic inference, persistent identity, and cross-visit linking. Any approved appearance embedding is ephemeral and session-scoped. Aggregate business features must not make raw identity reconstruction possible.
-
-## Future integration architecture
-
-After the AI/data foundation is accepted, normalized trajectories and quality summaries may feed versioned event/feature stores. Later adapters may add POS, catalog, inventory, staffing, and store-layout signals. Business optimization services must consume these stable contracts rather than raw tracker objects or model tensors.
-
-The previously documented FastAPI, PostgreSQL/PostGIS, Redis workers, React client, Parquet trajectory store, and WebSocket timeline remain possible target technologies, all **design only**. Their implementation is deferred and must not block the current offline vertical slice.
-
-## Deployment and storage rules
-
-- Git contains source, schemas, small fixtures, and documentation only.
-- Raw videos, datasets, model weights, caches, secrets, and generated reports stay in ignored or external storage.
-- CPU correctness paths are mandatory; GPU execution is an optional optimized path.
-- Heavy processing will eventually run outside request/response handlers, but no backend or job system is implemented in the current phase.
-- Site08 CAD and site03 video/ground truth remain distinct records and may never be joined without new verified evidence.
+- `ARCHITECTURE_ALIGNMENT.md`: layer mapping, conflicts, critical path, and P0-09 acceptance.
+- `RESEARCH_AND_OPEN_SOURCE.md`: pinned observations, licenses, reuse decisions, and dataset candidates.
+- `DECISIONS.md`: durable ADR-style decisions.
+- `EXPERIMENT_PLAN.md`: hypotheses, ablations, metrics, and reproducibility.
+- `PRIVACY_AND_SECURITY.md`: prohibited uses and trust boundaries.

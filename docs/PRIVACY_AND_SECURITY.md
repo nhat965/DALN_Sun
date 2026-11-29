@@ -13,3 +13,9 @@ Manifest file references are untrusted input. Physical validation requires a run
 Internal links are permitted only when native `realpath` remains inside the canonical authorized root. Junction escape, redirected missing-parent, internal junction, broken junction, and a real outside-root file-symlink escape are executed in tests. Windows initially returned `EPERM` for the file-symlink fixture; after symbolic-link capability became available, a Node smoke test verified genuine file-symlink creation and the security regression passed.
 
 These checks reduce unintended disclosure but do not eliminate TOCTOU races when another process can mutate the filesystem concurrently. Validators do not log file contents or environment variables, and the normalized legacy payload is excluded from serialized reports. See `DATASET_VALIDATION.md` for the full policy.
+
+## Model and research supply chain
+
+External code, model weights, datasets, and generated artifacts have separate provenance and licenses. Before use, record the exact revision, source URI, SHA-256, license/use scope, expected format/size, loader, and retention policy. Do not enable repository install scripts, remote model code, implicit downloads, or unsafe pickle-style deserialization merely to reproduce a paper.
+
+Untrusted model/config inputs require bounded resource use, schema validation, structured errors, and an approved loader. Secrets belong in ignored local configuration or a future secrets manager, never manifests, logs, experiment reports, or Git. An npm audit result is one dependency signal and not a substitute for this cross-language/artifact review.

@@ -1,7 +1,23 @@
 # Multi-Camera Tracking
 
-The primary baseline is independent per-camera tracking followed by naive count summation. The research method associates tracklets using time compatibility, camera topology, ground-plane distance, velocity continuity, entry/exit regions, and uncertainty. Appearance similarity is optional, session-scoped, ephemeral, and must be ablated separately.
+Status: design only. No detector, local tracker, appearance model, association engine, or tracking metric has executed in this repository.
 
-Association produces a score breakdown and one of `matched`, `unmatched`, or `ambiguous`; it must not force a merge. Global IDs are random anonymous identifiers valid only within one video/shopping session. Track points retain their local-camera evidence.
+## Primary baseline
 
-Evaluation plan: compare independent tracking, spatial-temporal association, and permitted fused signals using IDF1, HOTA, ID switches, duplicate-count rate, global-ID precision/recall, and trajectory position/completeness. Scenario 007 supplies global floor tracks but no per-camera 2D boxes, so it alone cannot support every standard metric.
+The tracking-first pipeline uses one detector and one per-camera tracker, then associates tracklets with separate evidence channels: time, camera topology, calibrated position and uncertainty, motion, observation quality, and optional appearance. Independent per-camera outputs and naive count summation are control baselines, not the target result.
+
+Before a soft cost is evaluated, hard gates reject impossible time overlap/handover, invalid coordinates, impossible motion, camera/track conflicts, and duplicate observations. Overlapping cameras may produce simultaneous observations of one person; non-overlapping cameras may produce sequential handovers. Those cases require different constraints.
+
+A candidate cost is a normalized, configuration-recorded combination of appearance, geometry, time, and motion distances. Cosine distance, metres, and seconds are never added in raw units. Missing evidence remains missing and changes confidence; it is not replaced by a favorable default. Thresholds/weights are tuned on training/validation data, never the test set.
+
+## Identity and lifecycle
+
+Association produces a per-channel score/gate breakdown and one of `matched`, `unmatched`, or `ambiguous`; it must not force a merge. Hungarian assignment is a baseline tool, not a complete lifecycle design. The implementation must handle many cameras observing one person, conflict resolution, termination, re-entry, occlusion, variable frame intervals, and duplicate prevention.
+
+Global IDs are random anonymous identifiers scoped to one dataset session and processing run. They are not real identities and cannot be linked across visits. Track points retain local-camera/frame/timestamp/coordinate/model evidence. Appearance, if approved, is aggregated at tracklet level, session-scoped, ephemeral, and ablated separately.
+
+## Evaluation
+
+Controlled ablations compare geometry-only, geometry+time/topology, +motion, and permitted appearance fusion with identical observations/splits. Metrics may include IDF1, HOTA, ID switches, fragmentation, duplicate-count error, global-ID precision/recall, trajectory completeness and spatial error only when the ground-truth/evaluator semantics are compatible.
+
+Scenario 007 supplies global floor tracks but no per-camera 2D boxes, so it cannot alone support detector AP or conventional image-space HOTA/IDF1. See `EXPERIMENT_PLAN.md` and `RESEARCH_AND_OPEN_SOURCE.md`.

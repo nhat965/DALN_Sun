@@ -67,3 +67,19 @@ P0-07 verifies a metadata-declared side-by-side split and half-open encoded↔re
 We use PRCV Labs `multiview` commit `7e334db96ca7ab685628365a2eaa2d5e8117eac3` as the exact model reference because the local calibration/scene assets match its Git blobs. `polynomial<8>` is implemented as the official two-dimensional degree-eight distorted-pixel→ideal-ray mapping, not OpenCV fisheye, Brown-Conrady, Kannala-Brandt, or a guessed radial polynomial. Ray→pixel is a bounded numerical inverse inside `calib-hull`.
 
 Calibration Contract 1.0.0 is separate from Unified Dataset Manifest 1.0.0 to preserve backward compatibility. Node retains filesystem authority; Python receives only validated JSON values. Capability readiness is granular. Manifest revision metadata and physical accuracy remain unverified even when the geometry operation is ready. Synthetic pinhole exists only for framework tests and is never a fallback for real fisheye assets.
+
+## 2026-11-30 — Align on logical hybrid architecture without package proliferation
+
+ARCH-01 adopts the ten-layer Research-Integrated Hybrid Architecture v2.0 as a responsibility map, not as ten services or packages. Existing Node authorization/orchestration and narrow Python pixel/numerical workers remain the executable foundation. New package or schema boundaries require a concrete consumer and compatibility plan.
+
+The primary vertical slice is tracking-first: verified frames → one detector → one local tracker → valid localization → evidence-aware association → global trajectories → evaluation. Neural BEV/fusion-first systems remain research references until the geometric late-fusion baseline works and resource, license, camera-model, and dataset assumptions are evaluated.
+
+## 2026-11-30 — Keep P0-09 as the next implementation gate
+
+P0-08 proves encoded-pixel-to-world-ray geometry, not a unique world point. P0-09 remains next because downstream footpoint localization and geometry-aware association require an evidence-backed floor constraint, structured invalid states, and independent spatial evidence. Detector/tracker work may be planned but does not bypass this critical path.
+
+## 2026-11-30 — Gate open-source integration by license, revision, and adapter
+
+External components are not dependencies merely because they appear in the research register. PRCV semantics remain adapted locally. ByteTrack and TrackEval are preferred later adapter candidates under MIT; BoT-SORT is a comparison baseline. Ultralytics and BoxMOT are not approved production dependencies because their inspected repositories are AGPL-3.0. MVDet and TrackTacular remain reference-only because a clear repository license was not established. Model weights require a separate license/provenance decision from source code.
+
+Perceive remains the real privacy-processed reference. NVIDIA PhysicalAI-SmartSpaces is a deferred synthetic dataset candidate and MMPTRACK remains access/terms-gated. No dataset may be blended across sites or presented as another dataset's ground truth.

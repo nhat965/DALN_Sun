@@ -1,17 +1,88 @@
-# Experiment Plan
+# Experiment and Evaluation Strategy
 
-## Main hypothesis
+## Research questions and limits
 
-Spatial-temporal association across calibrated cameras reduces duplicate counts and global-ID errors and improves reconstructed customer journeys compared with independent per-camera tracking.
+Primary question: under privacy-processed, calibrated retail video, does combining geometry, time, topology, motion, observation quality, and optional appearance improve anonymous session-scoped multi-camera association over independent-camera and single-evidence baselines?
 
-## Controlled experiments
+Secondary questions:
 
-1. YOLO versus RT-DETR where compute permits: precision, recall, mAP50, mAP50-95, latency, FPS.
-2. ByteTrack versus BoT-SORT: HOTA, IDF1, MOTA, ID switches, fragmentation.
-3. Independent cameras versus spatial-temporal association versus permitted fused association.
-4. Coordinate projection: reprojection error and ground localization error when suitable correspondences exist.
-5. Behavior clustering: silhouette, Davies–Bouldin, stability, and feature-level interpretation.
-6. Next-zone prediction: most-frequent, Markov, then sequence models only with sufficient data; accuracy, macro F1, top-k accuracy, log loss.
-7. Scale test by number of cameras: throughput, latency, memory, association quality.
+1. Does source-verified fisheye localization improve association and trajectory quality relative to an appearance-only or time-only baseline?
+2. How much does privacy processing/domain shift affect detector, tracker, and appearance evidence?
+3. Can uncertainty/confidence-aware gating reduce false merges without unacceptable fragmentation?
+4. Which failures come from detection, local tracking, localization, synchronization assumptions, or association?
 
-Splits are by session or site, never by randomly mixing frames from one session. Each run records dataset revision, manifest hash, split, seed, model/config/code revision, environment, timing, and artifacts. No metric is reported until an executable evaluation produces it.
+This is a proposed integration study, not yet a novelty claim. Literature review must establish any claimed research gap. No CV/ML experiment has run in the current repository.
+
+## Experiment contract
+
+Every run records:
+
+- experiment ID and purpose;
+- Git revision and dirty status;
+- dataset/site/session/scene revision, manifest hash, asset provenance and license;
+- train/validation/test split and leakage checks;
+- model/code/weight revisions, hashes and licenses;
+- full configuration, random seed and deterministic settings where applicable;
+- OS, CPU, GPU, VRAM, RAM, Python/runtime/dependency versions;
+- camera count, frame range, input resolution, batch/workers and processing mode;
+- warm-up protocol, end-to-end latency, throughput and peak memory definition;
+- raw predictions, raw metric output, summary, failures and artifact hashes.
+
+Reports include negative results. Test data is never used to tune weights or thresholds. Runs with materially different inputs, detectors, splits, preprocessing, or hardware are not presented as controlled ablations.
+
+## Ground-truth compatibility gate
+
+Before a metric runs, its required observation and coordinate semantics are matched to actual labels. Scenario 007 has global floor trajectories but no per-camera 2D boxes. Therefore detector AP and conventional image-box HOTA/IDF1 are `NOT EVALUATED` on this scenario unless an independently approved compatible annotation source is added. Ground truth is never substituted into a predicted pipeline to make it appear accurate.
+
+Numerical pixel/ray round trips, reprojection residuals, and physical localization error are separate. Metadata-aligned frame indices are not physical synchronization proof. World-space positions are not passed into an image-box metric adapter.
+
+## Staged evaluations
+
+### Geometry and localization
+
+P0-09 evaluates synthetic numerical correctness, invalid-state handling, real transform/constraint coverage, and any compatible independent correspondences. When supported, report position MAE/RMSE/median/percentiles, reprojection residual, success/invalid rate, and uncertainty calibration with units and sample count. Otherwise report the physical metric `NOT EVALUATED` and why.
+
+### Detection
+
+Run one pinned pretrained baseline first. Compare distorted region images with a geometrically transformed view only when the transformation is valid and both use the same labels/split. Candidate metrics are precision, recall, AP/mAP, latency, throughput, memory, and downstream localization impact. A second detector is justified only by a measured gap.
+
+### Local tracking
+
+Primary candidate: detector outputs plus a ByteTrack adapter. BoT-SORT is a later comparison, with camera-motion compensation disabled unless measured evidence supports it. Candidate metrics are HOTA, IDF1, MOTA, ID switches, fragmentation, and runtime, only on compatible annotations.
+
+### Multi-camera association ablation
+
+Use identical input observations, splits, detector/local tracker, lifecycle policy, metric semantics, and runtime measurement:
+
+| Variant | Evidence |
+|---|---|
+| A | appearance only, when an approved embedding exists |
+| B | geometry only |
+| C | geometry + time/topology |
+| D | geometry + time/topology + motion |
+| E | appearance + geometry + time/topology + motion |
+| F | confidence/uncertainty-aware fusion, only after A–E |
+
+Each evidence channel has explicit units, normalization, validity, confidence, and missing-value behavior. Hard gates precede soft costs. Association may remain unmatched or ambiguous. Overlapping-camera simultaneous observations and non-overlapping handovers are evaluated with different feasibility rules.
+
+Candidate MTMC outputs include global-ID precision/recall where definable, IDF1/HOTA where format-compatible, ID switches, fragmentation, duplicate-count error, trajectory completeness and position error. Exact evaluator semantics must be documented.
+
+### Global fusion and analytics
+
+Fusion evaluates spatial duplicate suppression, continuity, confidence propagation, smoothing error, missing observations and failure cases. Analytics are evaluated only after accepted trajectories: visitor-count, occupancy, zone classification, dwell, journey and transition errors when compatible ground truth exists. No transaction conversion or intent metric exists without POS/label evidence.
+
+### Performance
+
+Report both stage and end-to-end measurements, including decode, preprocessing, inference, localization, association, serialization and evaluation. “Real-time” requires measured end-to-end throughput/latency at a stated camera count and hardware, not a model-only FPS number.
+
+## Dataset strategy
+
+- Perceive Site03 Scenario 007 remains the real privacy-processed geometry/trajectory reference and is restricted to non-commercial research/education.
+- NVIDIA PhysicalAI-SmartSpaces is a deferred synthetic controlled benchmark candidate; a separate task must pin one small scene/revision and validate its contract before download.
+- MMPTRACK is deferred until signed terms, access, package contents, and exact license/annotation semantics are approved.
+
+Results across these sources are reported separately. Cross-dataset generalization may be a later experiment, never a merged-site ground truth.
+
+## Artifact and privacy policy
+
+Raw video, crops, embeddings, weights, caches, external repositories and generated reports remain outside Git. Approved appearance embeddings are ephemeral and session-scoped; retention and deletion are experiment configuration. Reports do not expose restricted imagery, personal identity, demographic attributes, or reconstructable biometric templates.

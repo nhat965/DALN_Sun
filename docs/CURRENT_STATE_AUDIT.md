@@ -1,5 +1,7 @@
 # Current State Audit
 
+> Historical snapshot: this file records the pre-baseline audit of 2026-11-27. Its statements about no commits, missing environment/video/calibration implementation, and recommended P0-01 work are superseded by P0-01 through P0-08 and the 2026-11-30 ARCH-01 review. Use `PROGRESS.md`, `ARCHITECTURE_ALIGNMENT.md`, `SYSTEM_ARCHITECTURE.md`, and `ROADMAP.md` for current status. It is retained as audit history rather than rewritten as if its original evidence were current.
+
 Audit date: 2026-11-27 (Asia/Bangkok). Audited repository: `D:\Đồ án liên ngành`.
 
 ## Executive result

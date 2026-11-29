@@ -2,6 +2,8 @@
 
 SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository is currently at **Phase 0: feasibility research**. It does not claim an MVP or production readiness.
 
+The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, complete evidence-backed spatial localization, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. The next implementation milestone is P0-09; ARCH-01 does not install or implement AI models.
+
 ## Verified Phase 0 result
 
 The local sample is Perceive scenario `007_site03_sparse_tracks`: six publisher-declared synchronized, privacy-processed stereo MP4 streams, matching fisheye/stereo calibration, scene camera poses, and two anonymous floor-plane ground-truth tracks. Publisher SHA-256 hashes, MP4 structure, stream-reported counts/rates, packet timing, camera IDs, scene IDs, grid geometry, and the source-defined camera geometry are validated automatically. Metadata alignment and calibration geometry are verified; physical camera synchronization and physical accuracy are not.
@@ -85,3 +87,5 @@ Generated calibration JSON/Markdown stay under `reports/generated/` and are igno
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
 
 Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.
+
+Architecture decisions and external-component licensing/reuse status are maintained in `docs/ARCHITECTURE_ALIGNMENT.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/RESEARCH_AND_OPEN_SOURCE.md`.

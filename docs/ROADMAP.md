@@ -2,52 +2,73 @@
 
 ## Planning rules
 
-This roadmap prioritizes the AI and data foundation. Backend, frontend, POS, inventory operations, forecasting, routing, and workforce modules are deferred. A task is complete only when its acceptance criteria have been executed and recorded; documentation or scaffolding alone is not completion. Existing Node Phase 0 checks remain a regression gate.
+This roadmap preserves existing milestone IDs and the P0-01 through P0-08 acceptance history. A task is complete only when its criteria were executed and recorded; documentation, scaffolding, or an unexecuted external claim is not completion. Phase 0 gates Phase 1. Backend, frontend, POS, business optimization, and production deployment remain deferred.
+
+Research and open-source names are decision inputs, not dependencies. Any integration requires a pinned revision, license/artifact review, adapter contract, environment/resource evidence, tests, and rollback. See `RESEARCH_AND_OPEN_SOURCE.md`.
 
 ## Verified baseline
 
-As of 2026-11-30, the Site03 manifest, six publisher-hash-matched MP4 containers, packet metadata, decoded-frame timelines, stereo regions, source-verified calibration geometry, floor-grid ground truth, and the separate Site08 ASCII STL inspector execute successfully. Physical synchronization and physical reprojection accuracy remain unverified. Ground-plane mapping, detector/tracker execution, cross-camera association, and AI metrics have not been implemented.
+At `c69c9601c724e1dc47134cfec56e935bc5cd28f7`, P0-01 through P0-08 are complete. On 2026-11-30 ARCH-01 re-ran `npm run phase0:verify`: 168/168 tests passed with zero failure, skip, or blocked check. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, unique pixel-to-world localization, independent physical accuracy, and same-site CAD remain unverified.
 
-## Phase 0 closure — reproducible data gate
+## Phase 0 closure — reproducible data and geometry gate
 
-| ID | Task | Depends on | Acceptance criteria |
+| ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
+|---|---|---|---|---|---|---|
+| P0-01 | Safe source-control baseline | PASS | none | Git allowlist/ignore policy | Intentional baseline; source/tests/config/manifests tracked; data, tools, weights, reports and secrets excluded | retained |
+| P0-02 | Reproducible environment/bootstrap | PASS | P0-01 | CPython, FFmpeg/FFprobe | Supported Windows setup and doctor report exact tools/capability and fail clearly | retained |
+| P0-03 | Generalized dataset manifest schema | PASS | P0-01 | JSON Schema + Ajv | Site-independent Draft 2020-12 contract; legacy Site03 validates through deterministic adapter | retained |
+| P0-04 | Secure semantic/physical validation | PASS | P0-03 | existing Node boundary | Exact references, authorized roots, canonical containment, numeric/time/coordinate checks and structured failures | retained |
+| P0-05 | Negative fixtures and clean-clone isolation | PASS | P0-03, P0-04 | existing test runner | Required malformed/site/path/link cases execute; clean scope does not claim raw-data evidence | retained |
+| P0-06 | Video/timestamp/timebase analysis | PASS | P0-02, P0-04, P0-05 | FFprobe | Rational packet evidence and metadata alignment reported without claiming physical synchronization | retained |
+| P0-07 | Full decoding and stereo extraction | PASS | P0-06 | FFmpeg + NumPy/OpenCV artifact path | 3,000 frames/6,000 regions verified; timestamps/pixels linked; security fixture executes with zero skip/block | retained |
+| P0-08 | Camera calibration and transforms | PASS | P0-02, P0-03, P0-07 | PRCV Multiview pinned semantics | Polynomial model, sensor order, active `xyzw`, encoded/native mapping and world-ray readiness verified on CPU | retained |
+| P0-09 | Verify floor-constraint mapping and independent spatial evidence | OPEN — NEXT | P0-08 | existing calibration; PRCV source; projective geometry; NumPy | Explicit evidence-backed plane; status-bearing ray intersection; domain/behind-camera/parallel rejection; coordinate/provenance contract; independent residual if compatible correspondences exist, otherwise `NOT EVALUATED`; focused/security/full gates pass | P0 critical |
+
+### P0-09 work breakdown
+
+| Task | Depends on | Output | Acceptance |
 |---|---|---|---|
-| P0-01 | Establish a source-control baseline | None | Repository has an intentional initial commit or documented equivalent; `git status` is understood; raw data, `.tools`, generated reports, secrets, and weights remain ignored. |
-| P0-02 | Add reproducible environment bootstrap and doctor command | P0-01 | A clean Windows setup installs or discovers supported Python and FFmpeg/FFprobe; reports versions and CPU/GPU capability; portable Python is not assumed from an ignored directory; command fails clearly when a tool is missing. |
-| P0-03 | Define a generalized manifest schema | P0-01 | Schema covers provenance, license, revision, site/session/scene, cameras, layout, timebase, coordinates, and hashes without site03 constants; the current manifest validates unchanged. |
-| P0-04 | Harden Node validation and paths | P0-03 | Exact scene/revision matching replaces prefix matching; resolved assets cannot escape dataset root; quaternion/timebase/numeric ranges are checked; validation remains structured and nonzero on failure. |
-| P0-05 | Add self-contained negative fixtures | P0-03, P0-04 | Tests reject duplicate cameras, missing assets, bad hash, wrong site/CAD, wrong scene revision, invalid quaternion/grid/FPS, path traversal, and unsupported provenance; tests do not require modifying raw data. |
-| P0-06 | Inspect video containers, packets, and multi-camera timebases | P0-02, P0-04, P0-05 | A generic secure FFprobe module inspects all six streams; rational timestamp, packet ordering, FPS/duration, stereo metadata, and alignment evidence are reported without equating packets with decoded frames or metadata alignment with physical synchronization; focused and regression tests pass. |
-| P0-07 | Verify decoded video content — **complete** | P0-06 | FFmpeg/OpenCV decodes every frame in all six files; decoded counts and frame-level timestamps are checked against P0-06 packet/container evidence; left/right stereo dimensions are verified without assuming sensor order; a privacy-safe contact sheet is reviewed and kept outside Git if restricted. Final acceptance additionally requires the Windows file-symlink security fixture to execute without skip. |
-| P0-08 | Camera calibration, fisheye geometry, and coordinate transforms | P0-02, P0-03, P0-07 | **Complete.** Secure contract, generic math, verified publisher model, sensor order, pixel mapping, real readiness report, and executable tests pass on CPU. |
-| P0-09 | Verify floor-constraint mapping and independent spatial correspondences | P0-08 | Encoded rays may meet a declared floor constraint only through an explicit, tested chain; independent landmarks/annotations quantify physical error; missing Site03 CAD and synchronization remain explicit. |
+| P0-09a Evidence trace | P0-08 | publisher floor/grid evidence register | Site/scene/revision and meaning of `z=0`/grid are cited; no CAD substitution |
+| P0-09b Constraint contract | P0-09a | additive versioned constraint/localization record | units, frame, equation/revision, provenance, validity reasons, and compatibility policy are explicit |
+| P0-09c Intersection implementation | P0-09b | reusable ray/plane operation | finite/domain/parallel/behind-camera checks; no implicit default constraint |
+| P0-09d Correspondence audit | P0-09a | compatibility matrix and optional evaluation adapter | source and semantics of every correspondence are verified; absence is reported, not filled synthetically |
+| P0-09e Evidence and regression | P0-09c, P0-09d | ignored JSON/Markdown report and tests | synthetic numerical/negative tests, real chain execution, security and 168-test baseline remain green or increased honestly |
 
-Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains green. P0-01 through P0-08 are complete. P0-08 produces a verified world-ray chain but deliberately does not perform floor intersection or claim physical accuracy. P0-09 remains open, so the Phase 0 exit gate is not satisfied.
+Phase 0 closes only after P0-09 passes. A central-ray coherence check or P0-08 numerical round trip is not sufficient acceptance.
 
-## Phase 1 — offline AI vertical slice
+## Phase 1 — offline tracking-first vertical slice
 
-| ID | Task | Depends on | Acceptance criteria |
-|---|---|---|---|
-| P1-01 | Build metadata-aligned multi-camera frame iterator | P0-07, P0-08 | Iterator yields per-camera records against an explicitly metadata-aligned replay coordinate, reuses verified 896×672 geometric regions, preserves missing/ambiguous state, and never labels same-index frames physically synchronized without new evidence. |
-| P1-02 | Normalize ground-truth trajectories | P0-08 | Scenario 007 annotations become typed `(session, global_track, frame, x, y)` records with source/provenance and round-trip/grid-coordinate tests. |
-| P1-03 | Define prediction and experiment schemas | P0-08 | Detection, local-track, association, trajectory, run-config, timing, and artifact schemas are versioned and validated; no database or API is required. |
-| P1-04 | Run a person-detector baseline | P1-01, P1-03 | One pinned model runs on a documented subset and CPU fallback; outputs and latency are stored through the prediction schema; only metrics supported by available labels are reported. |
-| P1-05 | Run a per-camera tracking baseline | P1-04 | One pinned tracker consumes saved detections, emits deterministic local tracks for a fixed seed/config, and records runtime and failure cases. |
-| P1-06 | Integrate verified pixel-to-ray mapping into perception adapters | P0-09 | Downstream adapters consume P0-08 readiness without bypassing domain/status checks; no duplicate camera-model implementation is introduced. |
-| P1-07 | Project supported observations to the floor | P1-05, P1-06 | Footpoint policy and uncertainty are explicit; projected records preserve evidence; independent correspondences or ground tracks produce an executed localization evaluation where valid. |
-| P1-08 | Implement spatial-temporal association baseline | P1-02, P1-03, P1-07 | Association uses time/topology/distance/velocity gates, emits score breakdown plus matched/unmatched/ambiguous state, and never creates cross-session identity. |
-| P1-09 | Build evaluation harness | P1-02, P1-03, P1-05, P1-08 | Reproducible commands compare independent-camera and associated outputs; unavailable metrics are explicitly skipped; run manifest, environment, timings, hashes, and real results are saved. |
-| P1-10 | Package one evidence-complete vertical slice | P1-09 | One command executes validation through evaluation on the approved subset, produces an auditable report, preserves all provenance restrictions, and keeps all Phase 0 tests green. |
+| ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
+|---|---|---|---|---|---|---|
+| P1-01 | Metadata-aligned multi-camera frame iterator | PLANNED | P0-07, P0-08 | existing decoder/timebase | Per-camera records preserve missing/ambiguous state and never label same-index frames physically synchronized without evidence | high; parallel after P0 |
+| P1-02 | Normalize ground-truth trajectories | PLANNED | P0-08 | PRCV annotation semantics | Typed anonymous floor-track records preserve source, grid/world transform, provenance, and round trip | high; parallel after P0 |
+| P1-03 | Version prediction and experiment contracts | PLANNED | P0-08; architecture approval | existing manifest/calibration patterns | Detection, local track, association, fused point, trajectory, run config/timing/artifacts are separated and migration-tested | high; enables AI/eval |
+| P1-04 | Select and run one person-detector baseline | PLANNED | P1-01, P1-03 | detector spike; Ultralytics is DEFER pending license | Approved code/weight licenses and hashes; fixed subset; CPU correctness path; saved outputs/latency; only supported metrics | high |
+| P1-05 | Run one per-camera tracker baseline | PLANNED | P1-04 | adapt ByteTrack; BoT-SORT benchmark later | Pinned adapter consumes saved detections, emits deterministic local tracks/config/runtime/failures, and does not download implicitly | high |
+| P1-06 | Perception-to-geometry adapter | PLANNED | P0-09, P1-03 | reuse P0-08/P0-09 | Consumes readiness/status and coordinate contracts; no duplicate camera model; footpoint input provenance explicit | critical |
+| P1-07 | Localize supported observations | PLANNED | P1-05, P1-06 | projective geometry | Footpoint/constraint/uncertainty policy explicit; invalid results retained; localization evaluated only against compatible evidence | critical |
+| P1-08 | Hybrid spatial-temporal association baseline | PLANNED | P1-02, P1-03, P1-07 | Kalman/assignment baseline; optional later OSNet | Hard gates plus normalized evidence; score breakdown; matched/unmatched/ambiguous; anonymous session-scoped IDs; no forced match | critical |
+| P1-09 | Reproducible evaluation harness | PLANNED | P1-02, P1-03, P1-05, P1-08 | adapt TrackEval only where semantics match | Run manifest, raw outputs, timings/hashes/environment; compatible metrics; unavailable metrics explicit; negative results retained | critical |
+| P1-10 | Evidence-complete vertical slice | PLANNED | P1-09 | existing gates and artifacts | One command executes approved subset from validation through evaluation and preserves all Phase 0/security/provenance gates | MVP gate |
 
-## Phase 2 — dataset and behavior foundation
+## Phase 2 — dataset, fusion, analytics, and visualization foundation
 
-| ID | Task | Depends on | Acceptance criteria |
-|---|---|---|---|
-| P2-01 | Acquire an approved 2D/global-ID evaluation source | P1-03 | License and site/session split are documented; manifest passes the same gates; per-camera boxes/global IDs or an approved annotation plan support the selected metrics. |
-| P2-02 | Acquire or reconstruct a same-site layout | P0-03 | Asset is publisher-linked or labeled `reconstructed`; scale/alignment uncertainty and semantic coverage are recorded; it is never mixed with another site. |
-| P2-03 | Extract analytics-ready anonymous features | P1-10 | Dwell, zone transition, path, and visit-level features have definitions, units, missing-data rules, uncertainty, provenance, and fixture tests. |
-| P2-04 | Evaluate behavior grouping and next-zone baselines | P2-01, P2-03 | Baselines precede complex models; splits avoid frame leakage; executed stability/prediction metrics and limitations are recorded. |
+| ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
+|---|---|---|---|---|---|---|
+| P2-01 | Add an approved compatible evaluation source | PLANNED | P1-03 | small NVIDIA synthetic scene candidate; MMPTRACK access-gated | Exact revision/license/size/scene selected; manifest passes gates; labels support named metrics; source remains separate from Perceive | medium |
+| P2-02 | Acquire or reconstruct a same-site layout | BLOCKED | manifest capability | publisher layout or explicit reconstruction | Provenance class, scale/alignment uncertainty, semantic coverage and site binding verified; never mixed across sites | medium |
+| P2-03 | Fuse global observations/trajectories | PLANNED | P1-08, P1-09 | geometric late fusion | Duplicate suppression, smoothing, missing observations, confidence/uncertainty and continuity are evaluated | high after MVP |
+| P2-04 | Extract analytics-ready anonymous features | PLANNED | P1-10, P2-03 | NumPy/Pandas/Shapely only if justified | Dwell, occupancy, zones, transitions and paths have units, missing/uncertain rules, provenance and fixture tests | medium |
+| P2-05 | Build synchronized 2D replay | PLANNED | P1-10; P2-02 optional | existing stack selected later | Ground-truth/predicted/synthetic modes are distinct; one timeline; world-coordinate view does not claim CAD | medium |
+| P2-06 | Evaluate behavior grouping/next-zone baselines | PLANNED | P2-01, P2-04 | statistical baseline before complex models | Site/session splits, simple baselines, stability/error metrics and limitations recorded; no intent profiling | low |
+| P2-07 | Advanced BEV/fusion benchmark | DEFERRED | P1-10, P2-01, resource/license approval | MVDet/MVDeTr/TrackTacular as references | Explicit research question, compatible camera adapter/data, budget and fair benchmark; does not replace the primary baseline by default | research |
+
+## Critical path and parallelization
+
+Critical path: `P0-09 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`.
+
+After P0-09 contracts stabilize, P1-01/P1-02 (data), P1-03/P1-04/P1-05 (perception), and evaluation-format research may proceed in parallel. They converge at P1-07/P1-08. Dashboard/backend work is not on the MVP path; building it now would create mock-driven integration and duplicate contract risk.
 
 ## Deferred product phases
 
-Only after the AI/data contracts and evidence gates above are accepted should the project plan backend/database/job infrastructure, synchronized user interfaces, POS joins, placement optimization, demand and stockout forecasting, replenishment batching, employee routing, or checkout/support allocation. Each future module requires its own data owner, privacy review, offline baseline, operational KPI, rollback strategy, and acceptance test. None is currently implemented.
+Only after the AI/data vertical slice is accepted should the project authorize application infrastructure, POS/time-bounded joins, product-placement optimization, demand/stockout forecasting, replenishment batching, employee routing, or checkout/support allocation. Each requires a data owner, privacy/legal review, versioned contract, offline baseline, operational KPI, rollback, and acceptance test. None is implemented.

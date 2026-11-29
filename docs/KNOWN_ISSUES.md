@@ -20,10 +20,14 @@
 - Site08 has matching scene/CAD assets, but its public clips explicitly have no scene key, calibration association, or ground truth; three possible camera revisions make automatic alignment unsafe.
 - `site08_scene02_v1.json` contains the different embedded scene key `site08_scene01_v3`; strict adapters must report this rather than normalize it silently.
 - Scenario 007 ground truth is floor-track based and lacks per-camera 2D bounding boxes, constraining HOTA/IDF1 evaluation.
-- The publisher's generic `polynomial<8>` fisheye model still needs a verified arbitrary pixel↔ray implementation; only a central-ray working convention has been tested.
+- The publisher's `polynomial<8>` arbitrary native-pixel↔ray implementation and encoded-to-native mapping are verified by P0-08 inside the calibrated hull. This does not supply depth, a unique world point, floor localization, or physical accuracy; those remain P0-09 work.
 - P0-08 has verified native/working scaling and sensor order from publisher source. Residual calibration issues are the absent legacy revision fields, lack of independent physical reprojection correspondences, no same-site CAD, and no measured real-world accuracy.
 - Numerical ray→pixel inversion is limited to the publisher `calib-hull`; out-of-domain rays and non-convergence are deliberately blocked.
 - Perceive's dataset card subtotal (2.36 GB) and current repository tree size (4.64 GB) differ because the repository evolved; use file-level metadata for downloads.
 - MMPTRACK requires signed terms and maintainer approval; its actual package and license text were not inspected.
 - WILDTRACK and MultiviewX official pages/repositories do not expose sufficiently clear dataset-license terms for unqualified use.
 - No detector, tracker, backend, database, frontend, ML model, or benchmark metric is implemented yet.
+- The project has no approved detector implementation or weights. The inspected Ultralytics repository is AGPL-3.0; source and model-artifact licensing must be resolved before any production integration. BoxMOT has the same current license blocker.
+- MVDet and TrackTacular did not expose a clear license in the inspected repository roots, so they are reference-only. TorchReID code is MIT, but OSNet checkpoint and training-dataset terms, domain shift, retention, and privacy controls remain unverified.
+- Scenario 007 cannot independently support detector AP or conventional image-space tracking HOTA/IDF1 because it has no per-camera 2D boxes. A compatible benchmark/annotation source is required; unsupported metrics must remain `NOT EVALUATED`.
+- The current architecture has no versioned detection, local-track, association, fused-position, global-trajectory, or experiment schema. Adding them before concrete consumers and migration rules would risk premature or incompatible contracts.

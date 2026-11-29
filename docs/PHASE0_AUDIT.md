@@ -1,5 +1,7 @@
 # Phase 0 Audit
 
+> Historical snapshot: this audit predates the P0-01 Git baseline and the completed P0-02 through P0-08 milestones. Use `PROGRESS.md`, `ARCHITECTURE_ALIGNMENT.md`, and `ROADMAP.md` for current status. The original evidence is retained unchanged below.
+
 Audit date: 2026-11-27. Repository state: no commits yet; all project files are untracked, while raw datasets are intentionally ignored. No user files were deleted or overwritten.
 
 ## Re-executed quality gate

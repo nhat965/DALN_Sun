@@ -31,12 +31,23 @@ The current project stage is narrower: establish trustworthy AI and data foundat
 - Scenario 007 may support synchronization and floor-trajectory work, but its lack of per-camera 2D boxes must be reflected in metric selection. Unsupported HOTA/IDF1 claims are prohibited.
 - CPU execution must be supported for correctness checks. GPU acceleration is optional until the CUDA/PyTorch environment is explicitly verified.
 
+### Research-integrated architecture
+
+- The ten architecture layers are logical responsibilities and must be mapped to demonstrated consumers; they do not require one package or service per layer.
+- The primary MVP path is tracking-first: verified frames, one detector, one local tracker, valid localization, evidence-aware session-scoped association, global trajectories, and reproducible evaluation.
+- Geometry, time, topology, motion, observation quality, and optional appearance are separate association evidence channels. Costs require explicit units/normalization and missing-evidence behavior; unmatched and ambiguous outcomes are required.
+- Neural BEV or feature-fusion methods are research extensions after the geometric late-fusion baseline, not prerequisites for the vertical slice.
+- External source, model, weight, and dataset artifacts each require a pinned revision, license/use scope, checksum/provenance, safe loader policy, environment compatibility, and adapter tests before integration.
+- Ground truth, predictions, reconstructed data, and synthetic fixtures must remain distinct in contracts, storage, visualization, and evaluation.
+
 ### Quality and reproducibility
 
 - Preserve the dependency-free Node Phase 0 verifier until an independent typed adapter reaches parity and both positive and negative tests pass.
 - A clean setup must document exact runtime versions, dependencies, external tools, data prerequisites, and commands. A local ignored tool directory is not by itself a reproducible installation.
 - Tests must include self-contained negative fixtures for malformed manifests, site/revision mismatches, path escape attempts, coordinate errors, and unsupported calibration/layout combinations.
 - Documentation must distinguish `implemented and executed`, `documented only`, `blocked`, and `not started`.
+- An experiment must retain Git/dataset/model revisions, manifest and artifact hashes, split, configuration, seed where applicable, environment, raw metric output, timings, failures, and limitations. Unsupported metrics are `NOT EVALUATED`.
+- Metadata synchronization, numerical consistency, reprojection residual, and physical accuracy are distinct evidence categories and may not be substituted for one another.
 
 ## Privacy and safety requirements
 
@@ -57,4 +68,4 @@ Each deferred capability requires an approved data contract, quality baseline, p
 
 ## Current-stage exit criteria
 
-The AI/data foundation stage exits only when: the reference manifest passes generalized positive and negative validation; video decoding and view separation are verified; the publisher calibration model and preprocessing transform are confirmed; normalized ground truth can be reproduced; at least one detector/tracker/projection vertical slice runs end to end; real evaluation output is recorded without unsupported claims; and all existing Phase 0 tests remain green.
+Phase 0 exits only when P0-09 adds an explicit evidence-backed floor constraint, status-bearing localization, and honest independent-spatial-evidence result while all existing security/data/geometry gates remain green. The broader AI/data foundation exits only when normalized ground truth is reproducible; at least one approved detector/tracker/localization/association vertical slice runs end to end; compatible real evaluation output is recorded without unsupported claims; and all Phase 0 tests remain green.
