@@ -14,16 +14,18 @@ Versioned site03 manifest
         |
         +--> Node dataset validator --> structured check list
         +--> dependency-free MP4 parser --> dimensions/frame count/FPS
+        +--> streaming FFmpeg decode --> frame timeline + stereo regions
+        +--> secure calibration contract --> NumPy model/transform verification
         +--> scene poses + spatial_mapping --> central-ray floor sanity check
 
 Ignored site08 CAD/calibration assets
         |
         +--> ASCII STL inspector --> geometry summary + generated top-down preview
 
-All executable paths --> node:test Phase 0 gate
+All executable paths --> Node/pytest Phase 0 gate
 ```
 
-Implemented modules are `scripts/validate_dataset.mjs`, `scripts/inspect_mp4.mjs`, `scripts/verify_projection.mjs`, `scripts/inspect_stl.mjs`, and `packages/spatial_mapping/index.mjs`. They validate one site03 sample and inspect separate site08 CAD assets. They do not decode video pixels, implement the publisher polynomial projection, detect or track people, associate cameras, or provide an application service.
+Implemented modules include dataset validation, MP4 inspection, full streaming decode, calibration verification, the legacy central-ray check, and the separate Site08 STL inspector. P0-08 implements publisher `polynomial<8>` projection/unprojection and encoded-pixel→world-ray geometry for Site03. The repository still does not infer ground positions from arbitrary pixels, detect or track people, associate cameras, or provide an application service.
 
 ## Target AI/data pipeline
 
@@ -53,7 +55,7 @@ Raw assets are immutable and referenced by manifest. Adapters may normalize publ
 
 ### Calibration boundary
 
-Native polynomial coefficients, sensor dimensions, stereo transforms, scene poses, and resize/crop transforms are retained in typed records. Pixel-to-ray and world projection live behind a calibration interface and require numerical tests against publisher code or independent correspondences. The existing central-ray check remains a sanity test, not an accuracy metric.
+Native polynomial coefficients, sensor dimensions, stereo transforms, scene poses, and resize/crop transforms are retained in Calibration Contract 1.0.0. Pixel-to-ray and world-ray operations live behind verified readiness gates and numerical tests against publisher source. Pixel-to-unique-world-point mapping and the existing central-ray/floor check remain outside any accuracy claim.
 
 ### Observation and trajectory boundary
 

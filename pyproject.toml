@@ -22,6 +22,8 @@ testpaths = ["tests"]
 markers = [
   "unit: pure decoding contract, timing, crop, and security-boundary tests",
   "synthetic: FFmpeg-backed temporary synthetic video integration tests",
+  "calibration_unit: pure camera geometry and calibration contract tests",
+  "calibration_synthetic: synthetic camera-chain numerical tests",
 ]
 
 [tool.ruff]

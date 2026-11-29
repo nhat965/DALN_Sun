@@ -49,7 +49,7 @@ Downloaded size: 68,061,647 bytes of MP4 plus approximately 153 KB of JSON/text 
 |---|---|
 | 1. Multiple videos from the same store | **Verified locally.** Six videos all reference `site03_scene03`. |
 | 2. Timestamp/timebase alignment | **Verified locally at metadata/packet level.** Shared publisher-declared anonymized epoch, stream timebase `1/15360`, 15 FPS, 500 packets and stream-reported frames each, equal 33.333333 s coverage. **Physical synchronization remains unverified** without independent clock/trigger evidence. |
-| 3. Camera intrinsics | **Verified locally.** Each stereo calibration contains two `polynomial<8>` sensor models, image format, center, scale, calibration region/hull, and coefficients. |
+| 3. Camera intrinsics | **Verified locally and against publisher source.** Each stereo calibration contains two `polynomial<8>` models; P0-08 verifies exact coefficient semantics, domain, projection/unprojection, and all twelve parameter structures. |
 | 4. Camera extrinsics | **Verified locally.** Stereo relative rotation/translation and per-camera scene pose are present. |
 | 5. Lens distortion | **Verified locally.** This is a generic polynomial fisheye model, not an OpenCV pinhole assumption. |
 | 6. Camera position/orientation | **Verified locally.** Six world translations and quaternions exist in the scene file. |
@@ -62,7 +62,7 @@ Downloaded size: 68,061,647 bytes of MP4 plus approximately 153 KB of JSON/text 
 
 ### Direct geometric check
 
-Using an explicit working convention that camera-local `+Z` is the optical axis, each axis was rotated by the stored quaternion and intersected with world plane `z=0`. All six inferred axes point downward and all six intersection points lie inside the scene extent. This supports basic pose/ground coherence but does not prove the axis convention and does **not** measure reprojection error; both require publisher code confirmation and independent labeled image/world correspondences.
+The original audit used camera-local `+Z` as an explicit working convention, rotated each axis by the stored quaternion, and intersected world plane `z=0`; all six rays landed inside the scene extent. P0-08 subsequently confirmed `+Z` and active `xyzw` from publisher code. The result still measures only pose/ground coherence, not reprojection or physical localization accuracy; those require independent labeled image/world correspondences.
 
 The MP4 containers were parsed independently by the lightweight box reader and FFprobe. P0-06 inspected selected-stream and packet timestamps for all six assets but did not decode frames by design. Frame content and privacy blurring therefore remain publisher-stated rather than independently confirmed by eye. See `VIDEO_INSPECTION.md`.
 
@@ -74,6 +74,8 @@ The MP4 containers were parsed independently by the lightweight box reader and F
 - Original timestamps are anonymized. The publisher declares a common scenario/frame timebase, and P0-06 found equal stream-local metadata and packet coverage, but no verified wall-clock or physical synchronization is claimed.
 
 Decision: **GO** for a Phase 1 data adapter, fisheye calibration parser, ground-plane map, synchronized playback, and floor-track analytics. **NO-GO** for claiming a faithful site03 CAD/3D digital twin.
+
+P0-08 update: exact official Git-blob identity was established for the Site03 scene and six binocular calibration assets at PRCV Labs commit `7e334db96ca7ab685628365a2eaa2d5e8117eac3`. Publisher code verifies left→sensor0, right→sensor1, 896×672 working pixels→2592×1944 native pixels by `81/28` origin scaling, active `xyzw`, and eye→world scene poses. Geometry is ready with warnings; physical synchronization, same-site CAD, independent physical accuracy, and the six legacy manifest revision fields remain unresolved.
 
 ### Full site08 audit
 

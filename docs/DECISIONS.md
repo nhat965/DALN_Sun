@@ -60,4 +60,10 @@ FFprobe `show_frames` is the decoded-frame timestamp source; FFmpeg raw `RGB24` 
 
 ## 2026-11-29 — Treat stereo halves as geometric regions, not calibrated sensors
 
-P0-07 verifies a metadata-declared side-by-side split and half-open encoded↔region pixel transforms. It names the crops `left_region` and `right_region`, keeps output as explicit RGB uint8, and performs no default transform. The crops are not promoted to `sensor0`/`sensor1`, and 2592×1944 calibration coordinates are not scaled to 896×672 without publisher or independent evidence.
+P0-07 verifies a metadata-declared side-by-side split and half-open encoded↔region pixel transforms. It names the crops `left_region` and `right_region`, keeps output as explicit RGB uint8, and performs no default transform. P0-08 supplies later publisher evidence: official `hsplit` assigns left→sensor0/right→sensor1, and `set_working_format` maps 896×672 coordinates to 2592×1944 by origin scale `81/28`. The decoder itself remains transform-free.
+
+## 2026-11-30 — Source-backed Perceive calibration, separate versioned contract
+
+We use PRCV Labs `multiview` commit `7e334db96ca7ab685628365a2eaa2d5e8117eac3` as the exact model reference because the local calibration/scene assets match its Git blobs. `polynomial<8>` is implemented as the official two-dimensional degree-eight distorted-pixel→ideal-ray mapping, not OpenCV fisheye, Brown-Conrady, Kannala-Brandt, or a guessed radial polynomial. Ray→pixel is a bounded numerical inverse inside `calib-hull`.
+
+Calibration Contract 1.0.0 is separate from Unified Dataset Manifest 1.0.0 to preserve backward compatibility. Node retains filesystem authority; Python receives only validated JSON values. Capability readiness is granular. Manifest revision metadata and physical accuracy remain unverified even when the geometry operation is ready. Synthetic pinhole exists only for framework tests and is never a fallback for real fisheye assets.

@@ -35,8 +35,8 @@ export function verifyProjection(manifestPath = "datasets/manifests/perceive-sit
   });
 
   return {
-    method: "inferred central optical ray (+Z camera axis) intersected with world z=0",
-    limitation: "The +Z convention is an explicit working assumption supported by all six downward poses; this is not a reprojection-error benchmark.",
+    method: "publisher-defined central optical ray (+Z sensor axis) intersected with world z=0",
+    limitation: "P0-08 confirms +Z and active xyzw from publisher source; this legacy floor intersection remains a coherence check, not a reprojection-error benchmark.",
     all_inside_floor_extent: cameras.every((camera) => camera.inside_floor_extent),
     cameras
   };

@@ -59,7 +59,18 @@ The runner exits `0` only when all requested tests/checks pass. It exits `1` for
 
 Executed coverage includes structural required/type/enum/range/checksum/frame-rate/sensor failures; duplicate IDs; broken and wrong-type references; ownership; exact revisions and prefix collisions; cross-site assets; ground-truth and coordinate references; grid/FPS/synchronization consistency; unauthorized roots; path traversal and Windows path forms; real link/junction escapes; missing/directory/empty/unreadable-hash/size/hash/no-checksum/not-acquired physical states; pipeline short-circuiting; legacy and profile security boundaries; and CLI exit-code behavior.
 
-Schema `1.0.0` has no quaternion or transform entity, so it cannot accept or reject a manifest quaternion. Quaternion convention and validation belong to P0-09 and must not be fabricated in P0-05. A portable permission-denied regular-file fixture is also unavailable on current Windows because the owner can still read files after basic mode changes; the deterministic streaming-read failure classification is tested through the physical validator's injected reader boundary.
+Unified Dataset Manifest `1.0.0` has no quaternion or transform entity. P0-08 therefore tests quaternion/transform semantics through the additive Calibration Contract `1.0.0`, without mutating the manifest version. A portable permission-denied regular-file fixture is also unavailable on current Windows because the owner can still read files after basic mode changes; the deterministic streaming-read failure classification is tested through the physical validator's injected reader boundary.
+
+## Calibration suites
+
+```powershell
+npm run test:calibration
+npm run verify:calibration
+```
+
+`calibration-unit` covers quaternion order, invalid matrices/quaternions, transform composition/inversion, point versus direction, pixel affine transforms, and official monomial order. `calibration-synthetic` covers pinhole and polynomial round trips, domain rejection, malformed parameters, and unsupported models. `calibration-real` authorizes and parses all twelve approved sensor assets through the secure Node→Python chain. The Node security suite covers traversal, unauthorized roots, cross-site scenes, malformed/excessive JSON, and the JSON-only Python boundary. The dataset suite runs the same full six-camera readiness chain.
+
+Calibration Python suites are part of `test:all` but not `test:clean`, because the clean-clone contract intentionally requires only Node/npm dependencies. Security fixtures remain in `test:clean` and must have zero skips. Generated reports are not test inputs and stay ignored.
 
 ## Missing dataset contract
 

@@ -6,7 +6,7 @@ This roadmap prioritizes the AI and data foundation. Backend, frontend, POS, inv
 
 ## Verified baseline
 
-As of 2026-11-29, the Site03 manifest, six publisher-hash-matched MP4 containers, packet metadata, full decoded-frame timelines, geometric stereo regions, calibration/scene linkage, floor-grid ground truth, central-ray sanity projection, and the separate Site08 ASCII STL inspector execute successfully. All six streams are aligned by reported and decoded metadata; physical synchronization, sensor ordering, and native-to-encoded calibration mapping remain unverified. Pixel projection, detector/tracker execution, cross-camera association, and AI metrics have not been implemented.
+As of 2026-11-30, the Site03 manifest, six publisher-hash-matched MP4 containers, packet metadata, decoded-frame timelines, stereo regions, source-verified calibration geometry, floor-grid ground truth, and the separate Site08 ASCII STL inspector execute successfully. Physical synchronization and physical reprojection accuracy remain unverified. Ground-plane mapping, detector/tracker execution, cross-camera association, and AI metrics have not been implemented.
 
 ## Phase 0 closure — reproducible data gate
 
@@ -19,10 +19,10 @@ As of 2026-11-29, the Site03 manifest, six publisher-hash-matched MP4 containers
 | P0-05 | Add self-contained negative fixtures | P0-03, P0-04 | Tests reject duplicate cameras, missing assets, bad hash, wrong site/CAD, wrong scene revision, invalid quaternion/grid/FPS, path traversal, and unsupported provenance; tests do not require modifying raw data. |
 | P0-06 | Inspect video containers, packets, and multi-camera timebases | P0-02, P0-04, P0-05 | A generic secure FFprobe module inspects all six streams; rational timestamp, packet ordering, FPS/duration, stereo metadata, and alignment evidence are reported without equating packets with decoded frames or metadata alignment with physical synchronization; focused and regression tests pass. |
 | P0-07 | Verify decoded video content — **complete** | P0-06 | FFmpeg/OpenCV decodes every frame in all six files; decoded counts and frame-level timestamps are checked against P0-06 packet/container evidence; left/right stereo dimensions are verified without assuming sensor order; a privacy-safe contact sheet is reviewed and kept outside Git if restricted. Final acceptance additionally requires the Windows file-symlink security fixture to execute without skip. |
-| P0-08 | Implement typed Python adapters with Node parity | P0-02, P0-03, P0-06 | Pydantic models parse the reference manifest, source metadata, scene, calibration, ground truth, and inspection contract; parity fixtures produce equivalent accept/reject decisions; Python tests pass on CPU. |
-| P0-09 | Confirm calibration conventions | P0-07, P0-08 | Quaternion order, local optical axis, polynomial pixel-to-ray semantics, sensor ordering, and native-to-encoded resize/crop transform are confirmed from publisher code or independent correspondences and documented with executable tests. |
+| P0-08 | Camera calibration, fisheye geometry, and coordinate transforms | P0-02, P0-03, P0-07 | **Complete.** Secure contract, generic math, verified publisher model, sensor order, pixel mapping, real readiness report, and executable tests pass on CPU. |
+| P0-09 | Verify floor-constraint mapping and independent spatial correspondences | P0-08 | Encoded rays may meet a declared floor constraint only through an explicit, tested chain; independent landmarks/annotations quantify physical error; missing Site03 CAD and synchronization remain explicit. |
 
-Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains green. P0-01 through P0-07 are complete. P0-07 verified all 3,000 decoded frames, 6,000 geometric regions, and the required Windows file-symlink escape fixture with zero skipped or blocked checks after Developer Mode was enabled and the process restarted. P0-08 and P0-09 remain open. The Phase 0 exit gate is not satisfied.
+Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains green. P0-01 through P0-08 are complete. P0-08 produces a verified world-ray chain but deliberately does not perform floor intersection or claim physical accuracy. P0-09 remains open, so the Phase 0 exit gate is not satisfied.
 
 ## Phase 1 — offline AI vertical slice
 
@@ -33,7 +33,7 @@ Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains
 | P1-03 | Define prediction and experiment schemas | P0-08 | Detection, local-track, association, trajectory, run-config, timing, and artifact schemas are versioned and validated; no database or API is required. |
 | P1-04 | Run a person-detector baseline | P1-01, P1-03 | One pinned model runs on a documented subset and CPU fallback; outputs and latency are stored through the prediction schema; only metrics supported by available labels are reported. |
 | P1-05 | Run a per-camera tracking baseline | P1-04 | One pinned tracker consumes saved detections, emits deterministic local tracks for a fixed seed/config, and records runtime and failure cases. |
-| P1-06 | Implement polynomial pixel-to-ray mapping | P0-09 | Numerical tests cover image center, calibration hull, invalid pixels, both sensors, and encoded/native transform; results agree with verified reference behavior within a declared tolerance. |
+| P1-06 | Integrate verified pixel-to-ray mapping into perception adapters | P0-09 | Downstream adapters consume P0-08 readiness without bypassing domain/status checks; no duplicate camera-model implementation is introduced. |
 | P1-07 | Project supported observations to the floor | P1-05, P1-06 | Footpoint policy and uncertainty are explicit; projected records preserve evidence; independent correspondences or ground tracks produce an executed localization evaluation where valid. |
 | P1-08 | Implement spatial-temporal association baseline | P1-02, P1-03, P1-07 | Association uses time/topology/distance/velocity gates, emits score breakdown plus matched/unmatched/ambiguous state, and never creates cross-session identity. |
 | P1-09 | Build evaluation harness | P1-02, P1-03, P1-05, P1-08 | Reproducible commands compare independent-camera and associated outputs; unavailable metrics are explicitly skipped; run manifest, environment, timings, hashes, and real results are saved. |

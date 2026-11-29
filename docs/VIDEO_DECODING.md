@@ -36,7 +36,7 @@ The extractor consumes declared `side-by-side` layout metadata and verifies the 
 
 Pixel indices are zero-based. For the right crop, `x_region = x_encoded - 896`, `y_region = y_encoded`; the inverse adds the crop origin. Unit tests cover both boundaries and round trips. The generic implementation computes the half-width from verified even encoded width; it does not hard-code 896 for other datasets.
 
-The names are geometric only. They are not mapped to calibration `sensor0`/`sensor1`. Native 2592×1944 calibration pixels are a third coordinate system, and no resize/crop model from native pixels to encoded regions is inferred. No rotate, mirror, resize, undistort, rectify, disparity, depth, calibration, detector, or tracker operation occurs.
+P0-07 extraction itself remains a pure geometric split and performs no rotate, mirror, resize, undistort, rectify, disparity, depth, detector, or tracker operation. P0-08 independently verifies from publisher source that the left output is `sensor0`, the right output is `sensor1`, and working coordinates map to native 2592×1944 coordinates by origin scaling `81/28`. The decoder still emits unmodified region pixels; calibration is an explicit downstream operation.
 
 ## Streaming, resources, and artifacts
 

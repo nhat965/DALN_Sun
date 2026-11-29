@@ -116,4 +116,8 @@ The command emits JSON and returns exit code `0` only when every requested docum
 - P0-04 now handles duplicate IDs, references/ownership/types, exact scene revision, same-site spatial assets, secure paths, file readiness, streaming hashes, and bounded cross-field checks.
 - Dataset-specific rules live in explicit profiles rather than the generic schema.
 - P0-05 provides isolated negative fixtures, dependency-scoped commands, zero-skip security acceptance, and clean-clone verification. See `TESTING.md`.
-- Decoded media, calibration math, and quaternion/transform conventions remain separate tasks.
+- Decoded media remains a separate task. P0-08 adds `schemas/calibration-contract-1.0.0.schema.json` for calibration math and transforms without changing Unified Dataset Manifest 1.0.0.
+
+## Calibration contract 1.0.0
+
+The additive contract carries dataset/site/scene identity, securely resolved scene and calibration payloads, SHA-256 local integrity hashes, coordinate frames, source/target transform directions, units, quaternion ordering, provenance policy, and verification requirements. It is intentionally separate because Manifest 1.0.0 cannot represent a complete transform graph without a breaking change. Unsupported contract versions are rejected; a later change requires a new schema/version. Legacy normalization never upgrades unknown revision metadata to verified.

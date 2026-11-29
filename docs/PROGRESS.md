@@ -22,7 +22,7 @@ Status date: 2026-11-29.
 - Final P0-06 regression evidence: focused video inspection 25/25, clean suite 130/130, security 30/30 with zero skips/blocks, full suite and `phase0:verify` 134/134, manifest/dataset validation, CAD inspection, npm audit, Ruff, pip check, and `git diff --check` all passed.
 - Implemented P0-07 with a secure Node-authorized/Python-revalidated contract, FFprobe decoded-frame metadata, bounded FFmpeg RGB24 streaming, explicit frame provenance, geometric stereo extraction, tested pixel-coordinate transforms, cleanup/error handling, JSONL timeline, and ignored preview/contact-sheet artifacts.
 - Fully decoded all six real Site03 videos: 3,000 FFprobe decoded-frame records equaled 3,000 complete FFmpeg RGB frames; 6,000 896×672 geometric regions were extracted. Every camera had PTS `0…510976`, timebase `1/15360`, uniform 1024-tick intervals, and 33.333333 s decoded coverage, with no missing effective timestamps, duplicates, non-monotonic PTS, short buffers, or decoder errors.
-- Visually reviewed the six-camera middle-frame contact sheet. Publisher privacy blur remained present and no obvious left/right boundary, orientation, or RGB/BGR swap error was observed. Sensor identity and native-to-encoded calibration mapping remain unverified.
+- Visually reviewed the six-camera middle-frame contact sheet. Publisher privacy blur remained present and no obvious boundary, orientation, or RGB/BGR swap error was observed. P0-08 later verified sensor identity and native-to-encoded mapping from official source rather than visual inference.
 - Measured the artifact-producing CPU run on the current Ryzen 5 6600H host: 105.309 s, 28.488 decoded frames/s, 56.975 regions/s, batch 1, one worker, and 23,219,726 bytes Python tracemalloc peak. Child FFmpeg peak memory was not measured; no GPU acceleration was requested or claimed.
 - The initial P0-07 acceptance attempt was blocked by Windows `EPERM` on the required real file-symlink escape fixture: 150/151 tests passed, with 0 failures, 1 skipped, and 1 blocked. No commit was created from that blocked run.
 - P0-07.1 reproduced and diagnosed the blocker in both sandbox and approved non-elevated Admin contexts while Developer Mode was disabled (`AllowDevelopmentWithoutDevLicense=0`) and neither token held `SeCreateSymbolicLinkPrivilege`. After the user enabled Developer Mode and restarted the process, the registry value was `1`; a real Node preflight verified file-symlink identity, canonical target resolution, non-copy semantics, and cleanup. The unchanged security fixture then passed 33/33 with zero skips/blocks.
@@ -41,4 +41,12 @@ The P0-04 baseline contained 94 tests. P0-05 increased this to 109 and P0-06 to 
 
 ## Not completed
 
-Race-free filesystem capabilities, automated licensed dataset acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, sensor ordering, native-to-encoded calibration transform, pixel-level projection/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+Race-free filesystem capabilities, automated licensed dataset acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, independent physical calibration accuracy/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+
+## 2026-11-30 — P0-08 camera calibration and coordinate transforms
+
+- Audited six binocular assets, twelve sensors, and the Site03 scene; all seven local JSON files match official Git blobs at commit `7e334db96ca7ab685628365a2eaa2d5e8117eac3`.
+- Implemented reusable NumPy quaternion, rotation, rigid transform, pixel transform, synthetic pinhole, and source-verified `polynomial<8>` geometry.
+- Added secure Node authorization and a JSON-only Python numerical boundary, Calibration Contract 1.0.0, readiness gates, generated JSON/Markdown evidence, focused security/synthetic/real tests, and npm commands.
+- Verified active `xyzw`, scene eye→world direction, left→sensor0/right→sensor1, and region→native origin scaling `81/28`.
+- Real geometry is READY WITH WARNINGS. Six legacy calibration-revision warnings remain because the manifest field is absent; no physical accuracy benchmark or ground mapping was claimed.
