@@ -6,7 +6,7 @@ This roadmap prioritizes the AI and data foundation. Backend, frontend, POS, inv
 
 ## Verified baseline
 
-As of 2026-11-28, the Site03 manifest, six publisher-hash-matched MP4 containers, selected-stream and packet metadata, calibration/scene linkage, floor-grid ground truth, central-ray sanity projection, and the separate Site08 ASCII STL inspector execute successfully. All six streams are aligned by reported metadata and CFR-like packet timing; physical synchronization and decoded-frame evidence remain unverified. Pixel decoding/projection, detector/tracker execution, cross-camera association, and AI metrics have not been implemented.
+As of 2026-11-29, the Site03 manifest, six publisher-hash-matched MP4 containers, packet metadata, full decoded-frame timelines, geometric stereo regions, calibration/scene linkage, floor-grid ground truth, central-ray sanity projection, and the separate Site08 ASCII STL inspector execute successfully. All six streams are aligned by reported and decoded metadata; physical synchronization, sensor ordering, and native-to-encoded calibration mapping remain unverified. Pixel projection, detector/tracker execution, cross-camera association, and AI metrics have not been implemented.
 
 ## Phase 0 closure — reproducible data gate
 
@@ -18,17 +18,17 @@ As of 2026-11-28, the Site03 manifest, six publisher-hash-matched MP4 containers
 | P0-04 | Harden Node validation and paths | P0-03 | Exact scene/revision matching replaces prefix matching; resolved assets cannot escape dataset root; quaternion/timebase/numeric ranges are checked; validation remains structured and nonzero on failure. |
 | P0-05 | Add self-contained negative fixtures | P0-03, P0-04 | Tests reject duplicate cameras, missing assets, bad hash, wrong site/CAD, wrong scene revision, invalid quaternion/grid/FPS, path traversal, and unsupported provenance; tests do not require modifying raw data. |
 | P0-06 | Inspect video containers, packets, and multi-camera timebases | P0-02, P0-04, P0-05 | A generic secure FFprobe module inspects all six streams; rational timestamp, packet ordering, FPS/duration, stereo metadata, and alignment evidence are reported without equating packets with decoded frames or metadata alignment with physical synchronization; focused and regression tests pass. |
-| P0-07 | Verify decoded video content | P0-06 | FFmpeg/OpenCV decodes every frame in all six files; decoded counts and frame-level timestamps are checked against P0-06 packet/container evidence; left/right stereo dimensions are verified without assuming sensor order; a privacy-safe contact sheet is reviewed and kept outside Git if restricted. |
+| P0-07 | Verify decoded video content — **complete** | P0-06 | FFmpeg/OpenCV decodes every frame in all six files; decoded counts and frame-level timestamps are checked against P0-06 packet/container evidence; left/right stereo dimensions are verified without assuming sensor order; a privacy-safe contact sheet is reviewed and kept outside Git if restricted. Final acceptance additionally requires the Windows file-symlink security fixture to execute without skip. |
 | P0-08 | Implement typed Python adapters with Node parity | P0-02, P0-03, P0-06 | Pydantic models parse the reference manifest, source metadata, scene, calibration, ground truth, and inspection contract; parity fixtures produce equivalent accept/reject decisions; Python tests pass on CPU. |
 | P0-09 | Confirm calibration conventions | P0-07, P0-08 | Quaternion order, local optical axis, polynomial pixel-to-ray semantics, sensor ordering, and native-to-encoded resize/crop transform are confirmed from publisher code or independent correspondences and documented with executable tests. |
 
-Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains green. P0-01 through P0-06 are complete. P0-06 inspected every Site03 video at container, selected-stream, and packet level and concluded that the six streams are metadata-aligned while physical synchronization remains unverified. P0-07 through P0-09 remain open. The Phase 0 exit gate is not satisfied.
+Phase 0 closes when P0-01 through P0-09 pass and `npm run phase0:verify` remains green. P0-01 through P0-07 are complete. P0-07 verified all 3,000 decoded frames, 6,000 geometric regions, and the required Windows file-symlink escape fixture with zero skipped or blocked checks after Developer Mode was enabled and the process restarted. P0-08 and P0-09 remain open. The Phase 0 exit gate is not satisfied.
 
 ## Phase 1 — offline AI vertical slice
 
 | ID | Task | Depends on | Acceptance criteria |
 |---|---|---|---|
-| P1-01 | Build synchronized frame iterator and stereo splitter | P0-07 | Iterator yields six-camera frames on one master frame index, splits each 1792×672 frame into verified 896×672 views, detects missing/desynchronized frames, and has fixture tests. |
+| P1-01 | Build metadata-aligned multi-camera frame iterator | P0-07, P0-08 | Iterator yields per-camera records against an explicitly metadata-aligned replay coordinate, reuses verified 896×672 geometric regions, preserves missing/ambiguous state, and never labels same-index frames physically synchronized without new evidence. |
 | P1-02 | Normalize ground-truth trajectories | P0-08 | Scenario 007 annotations become typed `(session, global_track, frame, x, y)` records with source/provenance and round-trip/grid-coordinate tests. |
 | P1-03 | Define prediction and experiment schemas | P0-08 | Detection, local-track, association, trajectory, run-config, timing, and artifact schemas are versioned and validated; no database or API is required. |
 | P1-04 | Run a person-detector baseline | P1-01, P1-03 | One pinned model runs on a documented subset and CPU fallback; outputs and latency are stored through the prediction schema; only metrics supported by available labels are reported. |

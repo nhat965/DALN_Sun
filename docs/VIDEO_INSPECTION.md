@@ -1,6 +1,6 @@
 # Video Inspection and Timebase Analysis
 
-Status date: 2026-11-28. P0-06 inspects containers, selected video streams, and packet timestamps without decoding frames. It does not establish physical camera synchronization.
+Status date: 2026-11-29. P0-06 inspects containers, selected video streams, and packet timestamps. P0-07 now supplies separate decoded-frame evidence; neither stage establishes physical camera synchronization.
 
 ## Architecture
 
@@ -64,7 +64,7 @@ The report separates:
 - stream duration;
 - container duration;
 - manifest-derived CFR duration; and
-- decoded duration, which remains `null` until P0-07.
+- decoded duration, which P0-07 records separately from this packet report.
 
 The comparison tolerance is one selected-stream timebase tick. Suspected discontinuities are positive presentation intervals greater than `1.5 ×` the median packet PTS interval. This is an inspection flag, not proof of dropped frames.
 
@@ -91,7 +91,7 @@ For every camera, packet presentation intervals were exactly 1024 ticks (`0.0666
 | `C0001055_v4` | 220 | 2 | 0 |
 | `C0001056_v2` | 220 | 2 | 0 |
 
-These are packet-level observations. Full decoding, decoded frame counts, frame-level timestamps, and visual content verification remain P0-07 work.
+These are packet-level observations. P0-07 subsequently verified 500 decoded frames per camera, the same `1/15360` timebase, PTS `0…510976`, 1024-tick intervals, and 33.333333 s decoded coverage. See `VIDEO_DECODING.md`; the evidence categories remain separate.
 
 ## Multi-camera conclusion
 
@@ -101,11 +101,11 @@ All six streams have equal reported timebase, start time, average and nominal fr
 
 The tracked manifest declares side-by-side stereo. An encoded width of 1792 is divisible into two 896×672 regions. Each publisher calibration has `sensor0` and `sensor1` references and declares native format 2592×1944. These facts do not establish which encoded half maps to which sensor, nor the crop/resize transform from native calibration pixels to encoded pixels.
 
-P0-06 performs no stereo extraction, undistortion, rectification, disparity, depth, or calibration transform.
+P0-06 performs no stereo extraction. P0-07 performs only the verified geometric left/right split; it still performs no undistortion, rectification, disparity, depth, or calibration transform.
 
 ## Dataset warning impact
 
-- Six missing-duration warnings gained container-, stream-, and packet-reported evidence in a separate derived report. The legacy manifest was not overwritten, and decoded duration is still unverified.
+- Six missing-duration warnings first gained container-, stream-, and packet-reported evidence here. P0-07 adds decoded-frame coverage evidence in another generated report. The legacy manifest remains unchanged.
 - Six unknown calibration revisions remain unchanged.
 - Nine source/calibration assets without publisher checksums remain unchanged. Locally computed hashes are not relabeled as publisher checksums.
 
@@ -118,4 +118,4 @@ The ignored artifacts are:
 
 The JSON records the tested Git commit, FFprobe version/discovery source, arguments, provenance, per-camera metadata, packet statistics, comparisons, warning evidence, synchronization status, timeline contract, limitations, and runtime. Raw packet rows are intentionally not committed.
 
-P0-07 must decode every frame, verify decoded counts and frame-level timestamps, validate stereo halves without assuming sensor order, and create privacy-safe visual evidence outside Git when license/privacy policy requires it.
+P0-07 completed full decoding, stereo-region extraction, frame-level timing checks, and ignored privacy-safe visual evidence. Physical synchronization, sensor ordering, and native-to-encoded calibration mapping remain later evidence gates.

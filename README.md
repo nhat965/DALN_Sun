@@ -42,14 +42,16 @@ To run the full Phase 0 checks, including the ignored real dataset:
 npm run phase0:verify
 ```
 
-P0-06 adds manifest-driven FFprobe inspection with explicit stream selection, rational timestamp analysis, and ignored JSON/Markdown reports:
+P0-06 adds manifest-driven FFprobe inspection with explicit stream selection and rational packet timestamp analysis. P0-07 adds secure Node-authorized, Python/FFmpeg streaming decode with frame-level timestamps and geometric stereo extraction:
 
 ```powershell
 $env:SMARTSTORE_FFMPEG_DIR = 'C:\trusted\ffmpeg\bin' # only when not already on PATH
 npm run inspect:videos
+npm run test:decoding
+npm run decode:videos
 ```
 
-The inspection summarizes packet evidence without decoding frames. See `docs/VIDEO_INSPECTION.md` for timestamp semantics, the six-camera results, generated report locations, and the unverified physical-synchronization conclusion.
+See `docs/VIDEO_INSPECTION.md` for packet semantics and `docs/VIDEO_DECODING.md` for the frame contract, pixel/timestamp association, executed 3,000-frame result, ignored preview artifacts, and the unverified physical-synchronization conclusion.
 
 The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
 
@@ -68,7 +70,7 @@ A clean environment setup does not provide the raw dataset. The full command bel
 
 - Phase 0 metadata research: complete for the shortlisted sources at the level documented in `docs/DATASET_FEASIBILITY_REPORT.md`.
 - Perceive sample download and consistency validation: complete.
-- Container/stream/packet inspection of all six videos: complete; physical synchronization and decoded frame evidence remain unverified.
+- Container/packet inspection and full CPU decoding of all six videos: complete; 3,000 decoded frames and 6,000 geometric stereo regions verified. Sensor ordering, native-to-encoded calibration transform, and physical synchronization remain unverified.
 - Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
 - Person detector, tracker, API, database, and dashboard: not started.
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.

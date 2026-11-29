@@ -36,22 +36,39 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
   },
+  "decoding-unit": {
+    classification: "Python decoding unit",
+    runner: "pytest",
+    marker: "unit",
+    files: ["tests/python/test_video_decoding.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "NumPy and OpenCV from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "decoding-synthetic": {
+    classification: "Python synthetic video decoding integration",
+    runner: "pytest",
+    marker: "synthetic",
+    files: ["tests/python/test_video_decoding.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "locked cv profile", "working FFmpeg and FFprobe"],
+    rawDatasetRequired: false
+  },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs"],
-    dependencies: ["Node.js >=20", "approved Perceive Site03 raw assets", "working FFprobe executable"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   }
 });
 
 const MODES = Object.freeze({
   clean: ["unit", "synthetic", "environment", "security"],
-  all: ["unit", "synthetic", "environment", "security", "dataset"]
+  decoding: ["decoding-unit", "decoding-synthetic"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -97,16 +114,30 @@ function rawDatasetAvailable() {
 function runSuite(name) {
   const definition = SUITES[name];
   const started = performance.now();
-  const child = spawnSync(process.execPath, [
-    "--test",
-    "--test-reporter=tap",
-    ...definition.files
-  ], {
+  const pythonPath = process.platform === "win32"
+    ? path.join(repoRoot, ".venv", "Scripts", "python.exe")
+    : path.join(repoRoot, ".venv", "bin", "python");
+  const executable = definition.runner === "pytest" ? pythonPath : process.execPath;
+  const args = definition.runner === "pytest"
+    ? ["-m", "pytest", "-q", "-m", definition.marker, ...definition.files]
+    : ["--test", "--test-reporter=tap", ...definition.files];
+  const child = spawnSync(executable, args, {
     cwd: repoRoot,
     encoding: "utf8",
-    windowsHide: true
+    windowsHide: true,
+    env: { ...process.env, PYTHONUTF8: "1", PYTHONIOENCODING: "utf-8" }
   });
-  const tests = parseTapSummary(child.stdout ?? "");
+  let tests;
+  if (definition.runner === "pytest") {
+    const output = `${child.stdout ?? ""}\n${child.stderr ?? ""}`;
+    const count = (label) => Number(new RegExp(`(\\d+) ${label}`).exec(output)?.[1] ?? 0);
+    const passed = count("passed");
+    const failed = count("failed") + count("error(?:s)?");
+    const skipped = count("skipped");
+    tests = { total: passed + failed + skipped, passed, failed, skipped, duration_ms: Number((performance.now() - started).toFixed(3)) };
+  } else {
+    tests = parseTapSummary(child.stdout ?? "");
+  }
   if (tests.duration_ms === 0) tests.duration_ms = Number((performance.now() - started).toFixed(3));
   const skippedSecurityChecks = definition.requireNoSkips ? tests.skipped : 0;
   const processFailed = child.status !== 0 || child.error || tests.failed > 0;
@@ -203,7 +234,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

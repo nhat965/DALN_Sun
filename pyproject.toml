@@ -19,6 +19,10 @@ cv = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+  "unit: pure decoding contract, timing, crop, and security-boundary tests",
+  "synthetic: FFmpeg-backed temporary synthetic video integration tests",
+]
 
 [tool.ruff]
 line-length = 100

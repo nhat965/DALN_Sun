@@ -1,6 +1,6 @@
 # Environment Setup
 
-Status date: 2026-11-28. The Windows workflow below was executed on the current development machine. It establishes environment reproducibility only; raw dataset acquisition and AI model readiness are separate gates.
+Status date: 2026-11-29. The Windows workflow below was executed on the current development machine. It establishes environment reproducibility only; raw dataset acquisition and AI model readiness are separate gates.
 
 ## Reproducibility boundaries
 
@@ -17,7 +17,7 @@ Status date: 2026-11-28. The Windows workflow below was executed on the current 
 | Node.js | 20 or newer; current verification used 24.16.0 |
 | npm | Installed with Node.js; current verification used 11.13.0 |
 | Python | Standard CPython `>=3.12,<3.13`; current verification used 3.12.10 |
-| FFmpeg/FFprobe | Both executable; current verification used Gyan FFmpeg 9.0.1 |
+| FFmpeg/FFprobe | Both executable; current verification used matching Gyan 9.1 essentials |
 
 Python 3.12 is selected because it has a standard Windows installer, remains supported, has compatible OpenCV wheels, and is covered by the current PyTorch compatibility guidance. Portable Python under `.tools` is rejected by the bootstrap and is not part of the reproducible environment.
 
@@ -86,6 +86,16 @@ npm run env:ffmpeg-smoke
 
 This smoke test uses a Unicode path, labels the video `synthetic`, deletes it afterward, and is not evidence that Perceive footage has been decoded correctly.
 
+P0-07 real decoding additionally requires the `cv` profile because the Python worker uses locked NumPy/OpenCV for explicit RGB arrays, stereo views, and preview encoding. It discovers tools through the same policy and never requires ignored project tools:
+
+```powershell
+$env:SMARTSTORE_FFMPEG_DIR = 'C:\trusted\ffmpeg\bin' # preferred clean-clone example
+npm run test:decoding
+npm run decode:videos
+```
+
+The current machine used ignored `.tools/ffmpeg/bin` only after explicit `SMARTSTORE_USE_PROJECT_TOOLS=1`. This is a local configuration, not a portable dependency. The earlier task observation named FFmpeg 9.0.1, but that binary was no longer discoverable; a reduced Remotion n7.1 build was rejected after smoke-test failure, and the final P0-06/P0-07 tool pair is 9.1 essentials.
+
 ## Environment doctor
 
 ```powershell
@@ -113,3 +123,5 @@ CPU execution is the correctness baseline. NVIDIA GPU discovery alone does not p
 - **FFmpeg found but fails:** run `ffmpeg -version` and `ffprobe -version`, then configure the explicit environment variables above.
 - **Doctor reports project PyTorch as `NOT INSTALLED`:** expected for P0-02. Do not install an arbitrary CUDA wheel merely to make the status green.
 - **Full Phase 0 gate fails on a clean clone:** acquire the approved Perceive assets according to the manifest first. Environment setup does not redistribute dataset files.
+- **Security suite reports a file-symlink skip with `EPERM`:** first query Developer Mode without changing it: `reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense`, then inspect the current token with `whoami /priv`. A value of `0x0` together with no `SeCreateSymbolicLinkPrivilege` explains why a non-elevated process cannot create the required file symlink. Enable Developer Mode manually in Windows **Settings → Privacy & security → For developers**, or use an organization-approved process with the privilege, then restart Codex/terminal. Do not edit the registry automatically, weaken the fixture, or treat a junction-only run as acceptance. On the P0-07.1 acceptance host, the user-enabled value `0x1`, a restarted process, and the documented real-symlink preflight preceded a 33/33 zero-skip security run.
+- **Symlink preflight:** after the restart, run the temporary Node smoke shown in `docs/TESTING.md`. It must prove `lstat().isSymbolicLink()` and canonical `realpath` before `npm run test:security`. Preflight success does not replace the required security test.

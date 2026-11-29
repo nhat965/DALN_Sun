@@ -1,6 +1,6 @@
 # Testing
 
-Status date: 2026-11-28. P0-05 defines isolated suites and clean-clone behavior. P0-06 adds video-inspection unit, synthetic integration, and real-dataset FFprobe coverage while preserving the clean/raw-data boundary.
+Status date: 2026-11-29. P0-05 defines isolated suites and clean-clone behavior. P0-06 adds video inspection. P0-07 adds capability-scoped Python decoding tests, Node/Python boundary security tests, and a real six-video full-decode test without making the clean suite depend on Python CV or FFmpeg.
 
 ## Test architecture
 
@@ -11,12 +11,14 @@ The original 94 tests were audited by file and dependency. They map to five non-
 | `unit` | 43 | Manifest rules plus rational timebase, timestamp, packet-ordering, and FFprobe JSON logic; 57 tests after P0-06 | No | Node and locked npm dependencies |
 | `synthetic` | 10 | Pipeline, CLI, profile/STL fixtures plus mocked FFprobe process, timeout, stream-selection, Unicode-path, partial-result, discovery, and alignment cases; 32 tests after P0-06 | No | Writable OS temporary directory |
 | `environment` | 11 | Discovery, version/status logic, doctor CLI parsing | No | Current Node process; mocked commands except one Node smoke test |
-| `security` | 27 | Lexical/canonical paths, real symlinks and junctions, physical files | No | Filesystem link capability and temporary directory |
-| `dataset` | 3 | Site03 manifest/profile, six MP4 containers, projection sanity check, and real FFprobe packet inspection; 4 tests after P0-06 | Yes | Approved Perceive Site03 assets and working FFprobe |
+| `security` | 27 | Filesystem controls plus 3 decoder authorization/boundary cases; 33 tests after P0-07 | No | Filesystem link capability and temporary directory |
+| `decoding-unit` | 0 | 9 Python frame-contract, rational timing, crop/mapping, color, and boundary tests | No | Project Python with locked CV profile |
+| `decoding-synthetic` | 0 | 5 generated tests covering FFV1 full decode, H.264 B-frame presentation order, frame color/order, early cleanup, and truncated input | No | Project Python CV profile and FFmpeg/FFprobe |
+| `dataset` | 3 | Site03/profile, MP4/projection, packet inspection, and fresh full decoding; 5 tests after P0-07 | Yes | Approved Site03 assets, Python CV profile, FFmpeg/FFprobe |
 
-P0-05 adds focused synthetic and security cases without removing or weakening any original test. Its verified increase is 15 tests: 94 to 109. P0-06 adds 25 more (14 unit, 10 synthetic integration, 1 real-dataset integration). The final executed totals are 130/130 for `test:clean` and 134/134 for `test:all`, with zero failures, skips, or blocked checks.
+P0-05 adds 15 tests: 94 to 109. P0-06 adds 25 more: 134 total. P0-07 adds 3 Node security, 9 Python unit, 5 Python synthetic, and 1 real-dataset test. Final P0-07.1 evidence is 133/133 for `test:clean`, 152/152 for `test:all`, 33/33 for `test:security`, 14/14 for `test:decoding`, and 5/5 for `test:dataset`, all with zero failures, skips, or blocked checks. The earlier `EPERM` run remains historical evidence and is not used for acceptance.
 
-Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. Unit, synthetic, and security tests do not require Python, FFmpeg, GPU, pretrained weights, generated reports, or project-local portable tools. P0-06 synthetic tests inject FFprobe process results and use synthetic marker files under the OS temporary root; they do not pretend to be real media inspection. `test:dataset` performs the non-mocked FFprobe run on all six approved videos.
+Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. The original Node unit/synthetic and `test:clean` contract still do not require Python CV or FFmpeg. `test:decoding` explicitly requires the locked CV profile and FFmpeg/FFprobe. Its videos are generated in the OS temporary directory and never committed. When using the ignored local toolchain on this machine, set `SMARTSTORE_USE_PROJECT_TOOLS=1` in the same process before decoding/full gates; otherwise configure the portable `SMARTSTORE_FFMPEG_DIR` option. `test:dataset` performs non-mocked packet inspection and a fresh full decode of all six approved videos; it does not trust a previous generated report.
 
 ## Commands
 
@@ -25,11 +27,20 @@ npm run test:unit         # no raw data
 npm run test:synthetic    # generated synthetic fixtures and temporary files
 npm run test:environment  # environment-doctor logic, not full machine readiness
 npm run test:security     # no skips permitted for security acceptance
+npm run test:decoding     # Python unit + temporary synthetic video decode
 npm run test:dataset      # requires approved Site03 raw assets
 npm run test:clean        # unit + synthetic + environment + security + metadata manifests
 npm run test:all          # clean scope plus real-dataset tests
 npm test                  # compatibility alias for test:all
 ```
+
+On Windows, check file-symlink capability before a long acceptance run. This creates only a synthetic sentinel under the OS temporary directory and removes the directory in `finally`:
+
+```powershell
+node -e "const fs=require('fs'),os=require('os'),path=require('path');const d=fs.mkdtempSync(path.join(os.tmpdir(),'smartstore-symlink-preflight-')),t=path.join(d,'sentinel.txt'),l=path.join(d,'link.txt');try{fs.writeFileSync(t,'synthetic');fs.symlinkSync(t,l,'file');if(!fs.lstatSync(l).isSymbolicLink()||path.normalize(fs.realpathSync.native(l))!==path.normalize(t))throw new Error('symlink verification failed');console.log('file-symlink capability: PASS')}finally{fs.rmSync(d,{recursive:true,force:true})}"
+```
+
+An `EPERM` result is a blocked capability, not a passed test. Check Developer Mode and the process token as described in `ENVIRONMENT_SETUP.md`, restart the process after the user-approved policy change, and retry once. Do not loop indefinitely, substitute a junction/mock, or change the runner to ignore the skip.
 
 Add `-- --json` to any command backed by `run_test_suites.mjs` for a machine-readable report. It includes suite, classification, total/pass/fail/skip/blocked counts, duration, exit code, external dependencies, raw-data availability, platform information, and tested Git commit.
 
@@ -81,4 +92,4 @@ This is a clean-clone verification on the current Windows host, not proof for a 
 
 `npm run phase0:verify` retains its real-data scope: full Site03 validation, MP4 inspection, projection sanity check, and all tests. Clean verification does not replace it. Test coverage is engineering evidence only; it is not AI accuracy, production readiness, or proof that no defects remain.
 
-For P0-06, the final `phase0:verify` run passed and included the real six-video FFprobe integration. `test:security` separately passed 30/30 with zero skips/blocks. The generated inspection report is evidence output, not an input fixture.
+P0-07 preserves generated reports as evidence outputs rather than test inputs. The dataset suite always launches a new worker, verifies all 3,000 frames and 6,000 regions, and checks PTS/count/dimension consistency. `test:clean` intentionally excludes the Python decoding suites, while `test:all` and `phase0:verify` include them.

@@ -1,6 +1,6 @@
 # Progress
 
-Status date: 2026-11-28.
+Status date: 2026-11-29.
 
 ## Completed and executed
 
@@ -20,6 +20,13 @@ Status date: 2026-11-28.
 - Verified metadata-level alignment across the six cameras but retained physical synchronization as `UNVERIFIED`; equal timestamps, FPS, counts, and coverage are not independent clock/trigger evidence.
 - Rejected an available reduced FFmpeg `n7.1` build after it failed the synthetic encode smoke test, then verified ignored FFmpeg/FFprobe 9.1 essentials with Unicode-path encode, probe, and decode before the final real-data run.
 - Final P0-06 regression evidence: focused video inspection 25/25, clean suite 130/130, security 30/30 with zero skips/blocks, full suite and `phase0:verify` 134/134, manifest/dataset validation, CAD inspection, npm audit, Ruff, pip check, and `git diff --check` all passed.
+- Implemented P0-07 with a secure Node-authorized/Python-revalidated contract, FFprobe decoded-frame metadata, bounded FFmpeg RGB24 streaming, explicit frame provenance, geometric stereo extraction, tested pixel-coordinate transforms, cleanup/error handling, JSONL timeline, and ignored preview/contact-sheet artifacts.
+- Fully decoded all six real Site03 videos: 3,000 FFprobe decoded-frame records equaled 3,000 complete FFmpeg RGB frames; 6,000 896×672 geometric regions were extracted. Every camera had PTS `0…510976`, timebase `1/15360`, uniform 1024-tick intervals, and 33.333333 s decoded coverage, with no missing effective timestamps, duplicates, non-monotonic PTS, short buffers, or decoder errors.
+- Visually reviewed the six-camera middle-frame contact sheet. Publisher privacy blur remained present and no obvious left/right boundary, orientation, or RGB/BGR swap error was observed. Sensor identity and native-to-encoded calibration mapping remain unverified.
+- Measured the artifact-producing CPU run on the current Ryzen 5 6600H host: 105.309 s, 28.488 decoded frames/s, 56.975 regions/s, batch 1, one worker, and 23,219,726 bytes Python tracemalloc peak. Child FFmpeg peak memory was not measured; no GPU acceleration was requested or claimed.
+- The initial P0-07 acceptance attempt was blocked by Windows `EPERM` on the required real file-symlink escape fixture: 150/151 tests passed, with 0 failures, 1 skipped, and 1 blocked. No commit was created from that blocked run.
+- P0-07.1 reproduced and diagnosed the blocker in both sandbox and approved non-elevated Admin contexts while Developer Mode was disabled (`AllowDevelopmentWithoutDevLicense=0`) and neither token held `SeCreateSymbolicLinkPrivilege`. After the user enabled Developer Mode and restarted the process, the registry value was `1`; a real Node preflight verified file-symlink identity, canonical target resolution, non-copy semantics, and cleanup. The unchanged security fixture then passed 33/33 with zero skips/blocks.
+- Completed P0-07 final acceptance with the project FFmpeg toolchain explicitly enabled through `SMARTSTORE_USE_PROJECT_TOOLS=1`: focused Python decoding 14/14; clean 133/133; full 152/152; security 33/33; real-dataset 5/5; manifest/dataset validation, environment doctor, FFmpeg smoke, CAD inspection, npm audit, Ruff, pip check, and `git diff --check` all passed. No test or security requirement was weakened.
 - Researched official Perceive, MMPTRACK, WILDTRACK, MultiviewX, and MOT17 sources.
 - Downloaded Perceive scenario 007: six MP4s, source manifest, floor-track ground truth, scene calibration, and six stereo calibrations.
 - Validated publisher SHA-256 for every MP4, camera/scene linkage, publisher-declared synchronization metadata, aligned 500-packet/15 FPS stream metadata, fisheye model declarations, grid geometry, and ground-track presence. Physical synchronization is not independently verified.
@@ -30,8 +37,8 @@ Status date: 2026-11-28.
 
 ## Test evidence
 
-The P0-04 baseline contained 94 tests. P0-05 preserves all of them and increased the executable total to 109, so the verified increase is **15 tests**, not 14. Those cases cover ground-truth references, CLI process contracts, legacy/profile security propagation, missing raw data, empty files, checksum warnings, and streaming-read failure. P0-06 adds 25 focused tests: 14 unit, 10 synthetic integration, and 1 real-dataset FFprobe integration. No CV/ML benchmark metrics exist yet.
+The P0-04 baseline contained 94 tests. P0-05 increased this to 109 and P0-06 to 134. P0-07 adds 18 tests: 3 Node security, 9 Python unit, 5 Python synthetic integration, and 1 real-dataset full decode. Final P0-07.1 evidence is clean 133/133 and full 152/152, with zero failures, skips, or blocked checks. No CV/ML benchmark metrics exist yet.
 
 ## Not completed
 
-Race-free filesystem capabilities, automated licensed dataset acquisition from a clean clone, cross-platform test verification, full Perceive frame decoding, independently verified camera synchronization, pixel-level projection/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+Race-free filesystem capabilities, automated licensed dataset acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, sensor ordering, native-to-encoded calibration transform, pixel-level projection/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
