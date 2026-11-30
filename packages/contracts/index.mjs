@@ -13,7 +13,8 @@ const schemaFiles = Object.freeze({
   prediction: "prediction-record-1.0.0.schema.json",
   artifact: "prediction-artifact-manifest-1.0.0.schema.json",
   experiment: "experiment-contract-1.0.0.schema.json",
-  evaluation: "evaluation-result-1.0.0.schema.json"
+  evaluation: "evaluation-result-1.0.0.schema.json",
+  ground_truth: "ground-truth-trajectory-1.0.0.schema.json"
 });
 
 export const contractSchemas = Object.freeze(Object.fromEntries(
@@ -26,7 +27,8 @@ const validators = Object.freeze({
   prediction: ajv.compile(contractSchemas.prediction),
   artifact: ajv.compile(contractSchemas.artifact),
   experiment: ajv.compile(contractSchemas.experiment),
-  evaluation: ajv.compile(contractSchemas.evaluation)
+  evaluation: ajv.compile(contractSchemas.evaluation),
+  ground_truth: ajv.compile(contractSchemas.ground_truth)
 });
 
 const SECRET_KEY = /(?:^|[_-])(api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|private[_-]?key|credential)(?:$|[_-])/i;
@@ -152,6 +154,7 @@ export const validatePredictionRecord = (document) => validateContract("predicti
 export const validateArtifactManifest = (document) => validateContract("artifact", document);
 export const validateExperimentContract = (document) => validateContract("experiment", document);
 export const validateEvaluationResult = (document) => validateContract("evaluation", document);
+export const validateGroundTruthRecord = (document) => validateContract("ground_truth", document);
 
 export function assertValidContract(kind, document) {
   const result = validateContract(kind, document);

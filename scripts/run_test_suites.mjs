@@ -14,6 +14,7 @@ const SUITES = Object.freeze({
       "tests/calibration_contract.test.mjs",
       "tests/spatial_localization_contract.test.mjs",
       "tests/multi_camera_iterator.test.mjs",
+      "tests/ground_truth.test.mjs",
       "tests/contracts.test.mjs",
       "tests/video_inspection.test.mjs"
     ],
@@ -40,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -127,9 +128,16 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 videos", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
+  "ground-truth": {
+    classification: "publisher Ground Truth normalization and integration",
+    files: ["tests/ground_truth.test.mjs", "tests/ground_truth_security.test.mjs", "tests/ground_truth_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "approved Perceive Site03 publisher annotations"],
+    rawDatasetRequired: true,
+    requireNoSkips: true
+  },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs"],
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
@@ -148,6 +156,7 @@ const MODES = Object.freeze({
   calibration: ["calibration-unit", "calibration-synthetic", "calibration-real"],
   spatial: ["spatial-unit", "spatial-synthetic", "spatial-real"],
   iterator: ["iterator-unit", "iterator-synthetic", "iterator-real"],
+  "ground-truth": ["ground-truth"],
   all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "dataset"]
 });
 
@@ -314,7 +323,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);
