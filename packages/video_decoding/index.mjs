@@ -136,6 +136,7 @@ export function buildDecodingContract({
         dataset_id: authorization.manifest.dataset_id,
         dataset_revision: authorization.manifest.dataset_revision,
         site_id: authorization.manifest.site_id,
+        scene_id: authorization.manifest.scene_id,
         session_id: authorization.manifest.session_id,
         provenance: authorization.manifest.provenance,
         license: authorization.manifest.license,

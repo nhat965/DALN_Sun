@@ -13,6 +13,7 @@ const SUITES = Object.freeze({
       "tests/dataset_validation_semantic.test.mjs",
       "tests/calibration_contract.test.mjs",
       "tests/spatial_localization_contract.test.mjs",
+      "tests/multi_camera_iterator.test.mjs",
       "tests/contracts.test.mjs",
       "tests/video_inspection.test.mjs"
     ],
@@ -104,9 +105,31 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 assets"],
     rawDatasetRequired: true
   },
+  "iterator-unit": {
+    classification: "Python metadata-aligned iterator unit",
+    runner: "pytest",
+    marker: "iterator_unit",
+    files: ["tests/python/test_multi_camera_iterator.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "NumPy from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "iterator-synthetic": {
+    classification: "Python bounded multi-camera iterator synthetic",
+    runner: "pytest",
+    marker: "iterator_synthetic",
+    files: ["tests/python/test_multi_camera_iterator.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "NumPy from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "iterator-real": {
+    classification: "secure real Site03 multi-camera iterator",
+    files: ["tests/multi_camera_iterator_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 videos", "working FFmpeg and FFprobe"],
+    rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs"],
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
@@ -124,7 +147,8 @@ const MODES = Object.freeze({
   decoding: ["decoding-unit", "decoding-synthetic"],
   calibration: ["calibration-unit", "calibration-synthetic", "calibration-real"],
   spatial: ["spatial-unit", "spatial-synthetic", "spatial-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "dataset"]
+  iterator: ["iterator-unit", "iterator-synthetic", "iterator-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -290,7 +314,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

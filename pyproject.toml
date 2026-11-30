@@ -26,6 +26,8 @@ markers = [
   "calibration_synthetic: synthetic camera-chain numerical tests",
   "spatial_unit: pure explicit ray-plane geometry and failure-status tests",
   "spatial_synthetic: synthetic spatial localization integration tests",
+  "iterator_unit: pure metadata-alignment and request-contract tests",
+  "iterator_synthetic: bounded synthetic multi-camera streaming tests",
 ]
 
 [tool.ruff]
