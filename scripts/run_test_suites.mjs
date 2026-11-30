@@ -12,6 +12,7 @@ const SUITES = Object.freeze({
       "tests/dataset_manifest_schema.test.mjs",
       "tests/dataset_validation_semantic.test.mjs",
       "tests/calibration_contract.test.mjs",
+      "tests/spatial_localization_contract.test.mjs",
       "tests/video_inspection.test.mjs"
     ],
     dependencies: ["Node.js >=20", "npm dependencies from package-lock.json"],
@@ -37,7 +38,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -80,9 +81,31 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 calibration assets"],
     rawDatasetRequired: true
   },
+  "spatial-unit": {
+    classification: "Python spatial geometry unit",
+    runner: "pytest",
+    marker: "spatial_unit",
+    files: ["tests/python/test_spatial_localization.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "NumPy from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "spatial-synthetic": {
+    classification: "Python synthetic spatial integration",
+    runner: "pytest",
+    marker: "spatial_synthetic",
+    files: ["tests/python/test_spatial_localization.py"],
+    dependencies: ["standard CPython 3.12 project .venv", "NumPy from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "spatial-real": {
+    classification: "secure Node/Python real spatial integration",
+    files: ["tests/spatial_localization_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 assets"],
+    rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs"],
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   }
@@ -92,7 +115,8 @@ const MODES = Object.freeze({
   clean: ["unit", "synthetic", "environment", "security"],
   decoding: ["decoding-unit", "decoding-synthetic"],
   calibration: ["calibration-unit", "calibration-synthetic", "calibration-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "dataset"]
+  spatial: ["spatial-unit", "spatial-synthetic", "spatial-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -258,7 +282,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

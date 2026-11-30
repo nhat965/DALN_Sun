@@ -13,7 +13,8 @@
 | `native_sensor` | publisher image origin; +x right, +y down | pixel | verified |
 | `sensor_optical` | optical center; ideal x/y and publisher +Z ray | metre for points, unitless ray | verified |
 | `dataset_world` | publisher scene origin, right-handed | metre | verified |
-| `store_floor` | dataset world plane `z=0` | metre | declared; P0-09 mapping not implemented |
+| `publisher_localization_plane` | dataset-world computational plane `z=0` | metre | verified publisher semantics; not a surveyed physical-floor claim |
+| `store_floor` | real physical floor surface | metre | not independently verified |
 | `cad` | unavailable for Site03 | unknown | not available |
 
 `T_target_from_source` means `p_target = R p_source + t`. Directions use `d_target = R d_source`; translation is never added. Publisher quaternions are active `[x,y,z,w]`. Scene `bcam-transforms` are `dataset_world_from_sensor0_optical`. The sensor1 pose is derived only through the source-defined stereo transform. P0-08 does not change the legacy central-ray implementation silently; it supersedes its earlier working assumption with source evidence while preserving its behavior.
@@ -24,4 +25,4 @@
 - Ground-truth grid: origin `(-6,-3)`, cell size 0.1 m, width 90, height 130. A grid point `(gx, gy)` maps to `(x,y)=(-6+0.1·gx,-3+0.1·gy)`.
 - Rendering: the first vertical slice should use world `(x,y)` directly and apply only a documented viewport transform. No unexplained axis flip is permitted.
 
-The Phase 0 central-ray test rotates `[0,0,1]` by each camera quaternion and intersects the ray with `z=0`. Publisher semantics are now verified, but the floor intersection remains only a coherence check. Reprojection and ground-localization errors remain unmeasured until independent correspondence labels are available.
+P0-09 accepts no implicit ground plane. A caller must name the versioned Site03 publisher-localization constraint, whose normal is `[0,0,1]`, offset is `0`, frame is `dataset_world`, unit is metre, and valid XY region is `[-6,-3,3,10]`. The encoded-pixel chain retains camera, sensor, region/native pixel, transform, calibration hash, constraint revision, and result status. All twelve sensor-center samples intersected the valid region; that is executable coverage, not physical accuracy. Physical pixel-to-floor residual remains `NOT EVALUATED` because no independent pixel/world correspondences exist.

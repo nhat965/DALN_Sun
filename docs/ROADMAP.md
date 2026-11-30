@@ -2,13 +2,13 @@
 
 ## Planning rules
 
-This roadmap preserves existing milestone IDs and the P0-01 through P0-08 acceptance history. A task is complete only when its criteria were executed and recorded; documentation, scaffolding, or an unexecuted external claim is not completion. Phase 0 gates Phase 1. Backend, frontend, POS, business optimization, and production deployment remain deferred.
+This roadmap preserves existing milestone IDs and the P0-01 through P0-09 acceptance history. A task is complete only when its criteria were executed and recorded; documentation, scaffolding, or an unexecuted external claim is not completion. Phase 0 gates Phase 1. Backend, frontend, POS, business optimization, and production deployment remain deferred.
 
 Research and open-source names are decision inputs, not dependencies. Any integration requires a pinned revision, license/artifact review, adapter contract, environment/resource evidence, tests, and rollback. See `RESEARCH_AND_OPEN_SOURCE.md`.
 
 ## Verified baseline
 
-At `c69c9601c724e1dc47134cfec56e935bc5cd28f7`, P0-01 through P0-08 are complete. On 2026-11-30 ARCH-01 re-ran `npm run phase0:verify`: 168/168 tests passed with zero failure, skip, or blocked check. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, unique pixel-to-world localization, independent physical accuracy, and same-site CAD remain unverified.
+P0-09 started from ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132`, where P0-01 through P0-08 were complete. On 2026-11-30 P0-09 executed the explicit Site03 publisher localization constraint through all 12 calibrated sensors and increased the full suite to 184/184 with zero failure, skip, or blocked check under the approved project FFmpeg toolchain. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, independently measured physical localization accuracy, and same-site CAD remain unverified.
 
 ## Phase 0 closure — reproducible data and geometry gate
 
@@ -22,19 +22,19 @@ At `c69c9601c724e1dc47134cfec56e935bc5cd28f7`, P0-01 through P0-08 are complete.
 | P0-06 | Video/timestamp/timebase analysis | PASS | P0-02, P0-04, P0-05 | FFprobe | Rational packet evidence and metadata alignment reported without claiming physical synchronization | retained |
 | P0-07 | Full decoding and stereo extraction | PASS | P0-06 | FFmpeg + NumPy/OpenCV artifact path | 3,000 frames/6,000 regions verified; timestamps/pixels linked; security fixture executes with zero skip/block | retained |
 | P0-08 | Camera calibration and transforms | PASS | P0-02, P0-03, P0-07 | PRCV Multiview pinned semantics | Polynomial model, sensor order, active `xyzw`, encoded/native mapping and world-ray readiness verified on CPU | retained |
-| P0-09 | Verify floor-constraint mapping and independent spatial evidence | OPEN — NEXT | P0-08 | existing calibration; PRCV source; projective geometry; NumPy | Explicit evidence-backed plane; status-bearing ray intersection; domain/behind-camera/parallel rejection; coordinate/provenance contract; independent residual if compatible correspondences exist, otherwise `NOT EVALUATED`; focused/security/full gates pass | P0 critical |
+| P0-09 | Verify floor-constraint mapping and independent spatial evidence | PASS | P0-08 | existing calibration; PRCV source; projective geometry; NumPy | Explicit publisher localization plane and status results; all 12 real sensors execute; physical accuracy honestly `NOT EVALUATED`; focused/security/full gates pass | retained |
 
 ### P0-09 work breakdown
 
 | Task | Depends on | Output | Acceptance |
 |---|---|---|---|
-| P0-09a Evidence trace | P0-08 | publisher floor/grid evidence register | Site/scene/revision and meaning of `z=0`/grid are cited; no CAD substitution |
-| P0-09b Constraint contract | P0-09a | additive versioned constraint/localization record | units, frame, equation/revision, provenance, validity reasons, and compatibility policy are explicit |
-| P0-09c Intersection implementation | P0-09b | reusable ray/plane operation | finite/domain/parallel/behind-camera checks; no implicit default constraint |
-| P0-09d Correspondence audit | P0-09a | compatibility matrix and optional evaluation adapter | source and semantics of every correspondence are verified; absence is reported, not filled synthetically |
-| P0-09e Evidence and regression | P0-09c, P0-09d | ignored JSON/Markdown report and tests | synthetic numerical/negative tests, real chain execution, security and 168-test baseline remain green or increased honestly |
+| P0-09a Evidence trace | P0-08 | publisher floor/grid evidence register | PASS — exact Site03 asset/source semantics cited; no CAD substitution |
+| P0-09b Constraint contract | P0-09a | additive versioned constraint/localization record | PASS — units, frame, equation/revision, provenance, validity and compatibility explicit |
+| P0-09c Intersection implementation | P0-09b | reusable ray/plane operation | PASS — finite/domain/parallel/behind-camera checks; no implicit default constraint |
+| P0-09d Correspondence audit | P0-09a | compatibility matrix and optional evaluation adapter | PASS — no compatible independent correspondences; physical metric `NOT EVALUATED` |
+| P0-09e Evidence and regression | P0-09c, P0-09d | ignored JSON/Markdown report and tests | PASS — spatial 12/12 and full 184/184, zero skip/block |
 
-Phase 0 closes only after P0-09 passes. A central-ray coherence check or P0-08 numerical round trip is not sufficient acceptance.
+Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert computational consistency into physical accuracy.
 
 ## Phase 1 — offline tracking-first vertical slice
 
@@ -65,7 +65,7 @@ Phase 0 closes only after P0-09 passes. A central-ray coherence check or P0-08 n
 
 ## Critical path and parallelization
 
-Critical path: `P0-09 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`.
+Critical path after Phase 0: `P1-03 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-01/P1-02 can proceed in parallel.
 
 After P0-09 contracts stabilize, P1-01/P1-02 (data), P1-03/P1-04/P1-05 (perception), and evaluation-format research may proceed in parallel. They converge at P1-07/P1-08. Dashboard/backend work is not on the MVP path; building it now would create mock-driven integration and duplicate contract risk.
 

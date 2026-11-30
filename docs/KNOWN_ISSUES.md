@@ -20,8 +20,10 @@
 - Site08 has matching scene/CAD assets, but its public clips explicitly have no scene key, calibration association, or ground truth; three possible camera revisions make automatic alignment unsafe.
 - `site08_scene02_v1.json` contains the different embedded scene key `site08_scene01_v3`; strict adapters must report this rather than normalize it silently.
 - Scenario 007 ground truth is floor-track based and lacks per-camera 2D bounding boxes, constraining HOTA/IDF1 evaluation.
-- The publisher's `polynomial<8>` arbitrary native-pixel↔ray implementation and encoded-to-native mapping are verified by P0-08 inside the calibrated hull. This does not supply depth, a unique world point, floor localization, or physical accuracy; those remain P0-09 work.
+- The publisher's `polynomial<8>` arbitrary native-pixel↔ray implementation and encoded-to-native mapping are verified by P0-08 inside the calibrated hull. P0-09 can produce a unique point only against an explicit verified constraint; it does not supply unconstrained depth.
 - P0-08 has verified native/working scaling and sensor order from publisher source. Residual calibration issues are the absent legacy revision fields, lack of independent physical reprojection correspondences, no same-site CAD, and no measured real-world accuracy.
+- P0-09 verifies the Site03 `z=0` publisher computational localization/grid semantics and 12-sensor execution, but physical floor planarity and pixel-to-floor accuracy remain unmeasured. Scenario 007 has no matched image/world correspondences; `PHYSICAL_LOCALIZATION_ACCURACY` is `NOT EVALUATED`, sample count 0.
+- The P0-09 valid region is the rectangular publisher `hist-aabb`, not a semantic walkable-floor polygon. A later consumer must not reinterpret every in-bounds point as accessible retail floor.
 - Numerical ray→pixel inversion is limited to the publisher `calib-hull`; out-of-domain rays and non-convergence are deliberately blocked.
 - Perceive's dataset card subtotal (2.36 GB) and current repository tree size (4.64 GB) differ because the repository evolved; use file-level metadata for downloads.
 - MMPTRACK requires signed terms and maintainer approval; its actual package and license text were not inspected.

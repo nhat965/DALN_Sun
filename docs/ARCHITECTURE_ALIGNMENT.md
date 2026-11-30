@@ -22,7 +22,7 @@ Status vocabulary is evidence-based:
 |---|---|---|---|---|
 | 01 Data Infrastructure | `dataset_manifest`, `dataset_validation`, `video_inspection`, `video_decoding`; two versioned schemas; scripts and positive/negative/security/real-data suites | IMPLEMENTED WITH WARNINGS | Clean-clone data acquisition, cross-platform evidence, physical synchronization, and complete legacy metadata remain unresolved | Preserve modules and contracts; add only downstream-required adapters and capabilities |
 | 02 Camera Geometry | `packages/calibration`, Calibration Contract 1.0.0, source-backed polynomial model, transforms, security boundary, 8 calibration tests | IMPLEMENTED WITH WARNINGS | Six legacy calibration revisions and physical accuracy are unverified | Reuse unchanged; no generic fisheye substitution or duplicate geometry implementation |
-| 03 Spatial Localization | World-ray output plus legacy central-ray/`z=0` coherence check in `spatial_mapping` | PARTIALLY IMPLEMENTED | No accepted arbitrary ray-to-floor product, correspondence evaluation, triangulation, residual, or uncertainty contract | P0-09 verifies the publisher floor constraint and independent spatial evidence before downstream use |
+| 03 Spatial Localization | P0-09 explicit publisher constraint and status-bearing ray/plane mapping reusing P0-08 | IMPLEMENTED WITH EVIDENCE LIMITS | No independent physical residual, arbitrary depth, triangulation, or uncertainty model | P1-06 consumes this boundary for explicit observation footpoints |
 | 04 Visual Perception | Environment can support later CV work; no model, weights, prediction schema, or executed perception metric | PLANNED | Detector, local tracker, Re-ID, footpoint policy, and supported labels are absent | Tracking-first vertical slice; select one detector after license/runtime spike, then ByteTrack baseline; appearance is optional and separately ablated |
 | 05 Hybrid Multi-camera Association | Requirements in `MULTI_CAMERA_TRACKING.md`; no runtime module | PLANNED | No tracklets, topology, normalized costs, gates, assignment, or lifecycle implementation | Geometry/temporal hard gates first; confidence-aware appearance only when present; preserve matched/unmatched/ambiguous outcomes |
 | 06 Global Spatial Fusion | No fusion or global trajectory runtime | PLANNED | Observation fusion, duplicate suppression, smoothing, uncertainty propagation, and continuity are absent | Geometric late fusion first; neural BEV is a conditional research extension |
@@ -48,7 +48,7 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 - The existing repository is Node orchestration plus narrow Python numerical/pixel workers. External Python trackers require adapters; they do not justify replacing the validated Node filesystem boundary.
 - Perceive uses a publisher polynomial camera model. Pinhole/homography and BEV repositories may be research references, but their camera assumptions are not compatible without an explicit projection adapter and validation.
-- Site03 declares a `z=0` floor/grid in publisher-linked metadata, but P0-08 proves only the world-ray chain. P0-09 must trace and test the floor constraint and quantify whatever independent spatial evidence is actually available.
+- Site03 `z=0` is now traced to publisher localization/grid code and tested by P0-09. It remains a computational constraint, not an independently surveyed physical-floor or accuracy claim.
 - Same-index and equal-rate Site03 frames are metadata-aligned. Physical synchronization remains `UNVERIFIED`; P1-01 must preserve that label.
 - Scenario 007 ground truth contains anonymous floor trajectories, not per-camera boxes. It cannot alone support detector AP or standard image-space tracking HOTA/IDF1.
 - Site08 CAD is never an adapter for Site03. A world-coordinate visualization without CAD must be labeled as such.
@@ -57,7 +57,7 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 ## Critical path and parallel work
 
-The critical path is `P0-09 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`. It gates valid world localization, geometry-aware association, and evidence-complete trajectories.
+After P0-09 acceptance, the critical path is `P1-03 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`. P0-09 remains the retained geometry gate for valid world localization.
 
 Work may proceed in parallel only after its contracts are approved:
 
@@ -83,11 +83,11 @@ Work may proceed in parallel only after its contracts are approved:
 | Offline artifacts before platform | Build services/UI now or stabilize domain outputs first | Reproducible batch artifacts first | Delays interactive demo but prevents mock-driven contracts | Versioned predictions/experiments and one evidence-complete command before platform authorization |
 | License-gated open source | Vendor whole frameworks, port selected code, or use references only | Narrow adapters for approved permissive components; AGPL/unclear-license candidates deferred/rejected | More local integration work; detector choice remains open | Exact code/weight licenses, revision, hash, safe loader, environment and adapter tests |
 
-## Next milestone: P0-09
+## Completed milestone: P0-09
 
-Objective: verify floor-constraint mapping and independent spatial correspondence evidence without expanding into person detection or tracking.
+P0-09 verified floor-constraint mapping and audited independent spatial correspondence evidence without expanding into person detection or tracking.
 
-Required implementation:
+Delivered implementation:
 
 1. Trace the publisher evidence for the Site03 world floor/grid and record its provenance and scope.
 2. Add a typed, status-bearing ray/plane intersection that consumes P0-08 world rays, rejects parallel/behind-camera/out-of-domain results, and never defaults silently to `z=0`.
@@ -95,7 +95,7 @@ Required implementation:
 4. Inventory independent landmarks or annotation correspondences. If none support pixel-to-floor physical error, report the metric `NOT EVALUATED`; do not synthesize it.
 5. Test synthetic geometry, failure/security cases, the real constraint chain, and regression suites. Keep Site08 assets separate.
 
-Acceptance criteria:
+Acceptance evidence:
 
 - Every floor intersection names an evidence-backed plane/constraint and complete transform chain.
 - Synthetic intersections and negative cases have numerical tests; invalid and behind-camera results fail closed.
@@ -104,4 +104,4 @@ Acceptance criteria:
 - `npm run phase0:verify`, security tests, manifest validation, and `git diff --check` remain green with zero required skips/blocks.
 - No detector/tracker, external model dependency, large weight, backend, frontend, or cross-site asset is introduced.
 
-Expected artifacts are a versioned floor-constraint/localization contract or an additive equivalent, reusable localization code, focused tests, an ignored generated evidence report, and updated coordinate/roadmap/progress documentation.
+Delivered artifacts are Spatial Localization Contract 1.0.0, reusable status-bearing geometry, the secure real-data chain, focused tests, an ignored generated evidence report, and updated coordinate/roadmap/progress documentation. All 12 real sensors executed; physical accuracy remains `NOT EVALUATED` because compatible independent correspondences are absent.

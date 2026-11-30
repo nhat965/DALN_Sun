@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/spatial-localization-contract-1.0.0.schema.json",
+  "title": "SmartStore Spatial Localization Contract 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "generated_at", "calibration", "constraint", "independent_evidence_inventory"],
+  "properties": {
+    "contract_version": { "const": "1.0.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "calibration": { "type": "object" },
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraint_id", "revision", "site_id", "scene_id", "semantic_type", "physical_floor_claim", "frame", "unit", "equation", "normal", "offset", "valid_region_xy", "verified", "provenance", "grid"],
+      "properties": {
+        "constraint_id": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "site_id": { "type": "string", "minLength": 1 },
+        "scene_id": { "type": "string", "minLength": 1 },
+        "semantic_type": { "const": "publisher_localization_plane" },
+        "physical_floor_claim": { "const": "NOT VERIFIED" },
+        "frame": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "equation": { "const": "n dot p + offset = 0" },
+        "normal": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+        "offset": { "type": "number" },
+        "valid_region_xy": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "number" } },
+        "verified": { "const": true },
+        "provenance": { "type": "object" },
+        "grid": { "type": "object" }
+      }
+    },
+    "independent_evidence_inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["matched_pixel_world_correspondences", "per_camera_boxes", "surveyed_landmarks"],
+      "properties": {
+        "matched_pixel_world_correspondences": { "type": "integer", "minimum": 0 },
+        "per_camera_boxes": { "type": "boolean" },
+        "surveyed_landmarks": { "type": "boolean" }
+      }
+    }
+  }
+}

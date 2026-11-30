@@ -83,3 +83,9 @@ P0-08 proves encoded-pixel-to-world-ray geometry, not a unique world point. P0-0
 External components are not dependencies merely because they appear in the research register. PRCV semantics remain adapted locally. ByteTrack and TrackEval are preferred later adapter candidates under MIT; BoT-SORT is a comparison baseline. Ultralytics and BoxMOT are not approved production dependencies because their inspected repositories are AGPL-3.0. MVDet and TrackTacular remain reference-only because a clear repository license was not established. Model weights require a separate license/provenance decision from source code.
 
 Perceive remains the real privacy-processed reference. NVIDIA PhysicalAI-SmartSpaces is a deferred synthetic dataset candidate and MMPTRACK remains access/terms-gated. No dataset may be blended across sites or presented as another dataset's ground truth.
+
+## 2026-11-30 — Treat Site03 z=0 as a publisher localization constraint, not a physical-floor measurement
+
+PRCV `FloorHistogram` source at the pinned revision defines metre-scale XY grid conversion and emits `z=0` when unprojecting histogram coordinates. Together with the Site03 `hist-aabb` and scenario 007 track grid, this is sufficient to execute a versioned publisher-localization-plane constraint. The scene has no known plane or same-site CAD, so the constraint is not labeled an independently surveyed physical floor.
+
+Every pixel-to-plane operation must receive an explicit constraint and preserve frame, unit, revision, provenance, valid region, calibration identity, and failure status. It reuses P0-08 world rays rather than duplicating the camera model. Because scenario 007 has no image/world correspondence, synthetic or round-trip agreement is never promoted to physical accuracy; that metric remains `NOT EVALUATED`.

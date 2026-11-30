@@ -9,7 +9,7 @@ Immutable assets + versioned manifests
   -> secure validation and capability report
   -> metadata-aligned decode + explicit stereo regions
   -> source-verified camera geometry
-  -> evidence-backed spatial localization                 [P0-09 open]
+  -> evidence-backed spatial localization                 [P0-09 implemented]
   -> detection -> local tracking -> optional appearance   [planned]
   -> geometry/time/motion/topology association            [planned]
   -> global spatial fusion and trajectories               [planned]
@@ -36,13 +36,18 @@ Tracked Site03 legacy manifest --deterministic adapter--> Manifest 1.0.0 view
                     +--> NumPy polynomial<8> pixel/ray geometry
                     +--> active xyzw and rigid transforms
                     +--> encoded pixel -> dataset-world ray
+                    +--> Spatial Localization Contract 1.0.0
+                              |
+                              +--> explicit publisher plane + valid region
+                              +--> status-bearing ray/plane intersection
+                              +--> ignored evidence report
 
 Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-08 makes encoded-pixel-to-world-ray ready inside the calibrated domain. It does not infer a unique world point or physical accuracy.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, `spatial_localization`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. Its Site03 plane is verified as publisher computational localization semantics; physical localization accuracy remains `NOT EVALUATED`.
 
 ## Logical layers and ownership
 
@@ -50,7 +55,7 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 |---|---|---|---|
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
-| Spatial Localization | legacy sanity functions plus P0-08 world rays | partial | P0-09 constraint/result contract |
+| Spatial Localization | P0-09 explicit constraint/result contract reusing P0-08 rays | implemented with evidence limits | P1-06 observation/footpoint adapter |
 | Visual Perception | none | planned | P1 prediction contract, then one detector/tracker baseline |
 | Hybrid Multi-camera Association | none; requirements document only | planned | tracklet evidence and association contract |
 | Global Spatial Fusion | none | planned | versioned fused estimate/global trajectory |

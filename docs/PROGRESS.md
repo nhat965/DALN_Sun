@@ -62,3 +62,14 @@ Race-free filesystem capabilities, automated licensed dataset acquisition from a
 - Defined P0-09 as the exact next milestone: evidence-backed floor constraint, status-bearing ray/plane intersection, independent-correspondence audit, and honest physical-metric availability. Detector/tracker implementation remains out of ARCH-01 scope.
 - Pre-change and post-change `npm run phase0:verify` each passed 168/168 with zero failures, skips, or blocked checks; the dataset retained 21 documented legacy warnings and physical synchronization remained `UNVERIFIED`.
 - ARCH-01 changes documentation and project instructions only. It adds no production code, schema, dependency, raw data, generated artifact, or benchmark result.
+
+## 2026-11-30 — P0-09 floor-constraint spatial mapping
+
+- Verified the starting ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132` and retained the P0-08 calibration boundary.
+- Traced PRCV Multiview commit `7e334db96ca7ab685628365a2eaa2d5e8117eac3`: floor-histogram cell size is in metres, XY/grid conversion is explicit, and `unproject_hist_xyz` uses `z=0`. Site03 has `hist-aabb=[-6,-3,3,10]`, no known planes, and no CAD.
+- Classified `z=0` as the publisher computational localization/grid plane, not an independently surveyed physical floor. Site08 assets were not used.
+- Added Spatial Localization Contract 1.0.0, a generic normalized ray/plane intersection with explicit constraint/frame/unit/provenance and structured invalid statuses, plus a secure Node/Python worker that reuses the P0-08 encoded-pixel-to-world-ray chain.
+- Executed all six cameras/twelve sensors at their encoded region centers; 12/12 produced forward intersections inside the declared histogram extent. This is coverage only.
+- Audited scenario 007 ground truth: it has two anonymous grid trajectories but no per-camera boxes, matched pixels, surveyed landmarks, or independent pixel/world correspondences. Physical localization accuracy is `NOT EVALUATED` with sample count 0 and explicit data requirements.
+- Focused spatial tests passed 12/12 and calibration regression passed 8/8. A first full run without the documented portable-tool opt-in exposed three missing-FFmpeg environment failures (181/184); with `SMARTSTORE_USE_PROJECT_TOOLS=1`, full regression passed 184/184 with zero failures, skips, or blocked checks.
+- Final `phase0:verify` passed 184/184 under the approved toolchain. Security passed 40/40; manifest validation, real dataset validation, environment doctor, Site08-independent CAD inspection, Ruff, `pip check`, `npm audit`, and `git diff --check` all exited successfully. The 21 legacy dataset warnings remain unchanged.

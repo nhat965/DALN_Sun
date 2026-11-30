@@ -57,6 +57,104 @@ def _source() -> dict[str, Any]:
     }
 
 
+def world_ray_from_encoded_pixel(
+    contract: dict[str, Any], camera_id: str, encoded_pixel: list[float]
+) -> dict[str, Any]:
+    """Build a world ray through the verified P0-08 calibration chain.
+
+    The input is a continuous coordinate in one side-by-side encoded camera
+    frame.  This deliberately exposes a ray, not a world point: callers must
+    supply their own verified depth or geometric constraint.
+    """
+
+    if contract.get("contract_version") != "1.0.0":
+        raise ValueError("Unsupported calibration contract version.")
+    pixel = np.asarray(encoded_pixel, dtype=float)
+    if pixel.shape != (2,) or not np.all(np.isfinite(pixel)):
+        raise ValueError("Encoded pixel must contain two finite coordinates.")
+    if not (0.0 <= pixel[0] < 1792.0 and 0.0 <= pixel[1] < 672.0):
+        raise ValueError("Encoded pixel is outside the 1792x672 frame.")
+
+    scene = contract["scene"]["payload"]
+    try:
+        camera_index = scene["bcam-keys"].index(camera_id)
+    except ValueError as error:
+        raise ValueError(f"Camera {camera_id!r} is not in the scene.") from error
+    asset = contract["calibrations"][camera_index]
+    if asset["camera_id"] != camera_id:
+        raise ValueError("Calibration contract camera ordering is inconsistent.")
+
+    sensor_index = 0 if pixel[0] < 896.0 else 1
+    region_name = "left_region" if sensor_index == 0 else "right_region"
+    region_pixel = pixel.copy()
+    if sensor_index == 1:
+        region_pixel[0] -= 896.0
+
+    payload = asset["payload"]
+    model = Polynomial8Model.from_publisher_json(payload[f"sensor{sensor_index}"])
+    region_to_native = PixelTransform.resize_origin_scale(
+        region_name, f"{model.sensor_id}_native", 2592 / 896, 1944 / 672
+    )
+    native_pixel = region_to_native.apply(region_pixel)
+    if not model.is_pixel_in_domain(native_pixel):
+        return {
+            "status": "OUTSIDE_CALIBRATED_DOMAIN",
+            "camera_id": camera_id,
+            "sensor_index": sensor_index,
+            "sensor_id": model.sensor_id,
+            "encoded_pixel": pixel.tolist(),
+            "region_pixel": region_pixel.tolist(),
+            "native_pixel": native_pixel.tolist(),
+        }
+
+    pose = scene["bcam-transforms"][camera_index]
+    sensor0_to_scene = RigidTransform.from_quaternion_xyzw(
+        "sensor0_optical", "scene_before_global", pose["rotation"], pose["translation"]
+    )
+    global_pose = scene.get("global-transformation", {})
+    global_scale = float(global_pose.get("scale", 1.0))
+    if abs(global_scale - 1.0) > 1e-12:
+        raise ValueError("Scaled scene transforms are unsupported by rigid calibration geometry.")
+    scene_to_world = RigidTransform.from_quaternion_xyzw(
+        "scene_before_global",
+        "dataset_world",
+        global_pose.get("rotation", [0, 0, 0, 1]),
+        global_pose.get("translation", [0, 0, 0]),
+    )
+    sensor0_to_world = sensor0_to_scene.then(scene_to_world)
+    sensor_to_world = (
+        sensor0_to_world
+        if sensor_index == 0
+        else _sensor1_from_sensor0(payload).then(sensor0_to_world)
+    )
+    direction_sensor = model.unproject(native_pixel)
+    direction_world = sensor_to_world.transform_direction(direction_sensor)
+    direction_world /= np.linalg.norm(direction_world)
+    return {
+        "status": "VALID_RAY",
+        "camera_id": camera_id,
+        "sensor_index": sensor_index,
+        "sensor_id": model.sensor_id,
+        "input_frame": "encoded_video",
+        "encoded_pixel": pixel.tolist(),
+        "region_frame": region_name,
+        "region_pixel": region_pixel.tolist(),
+        "native_frame": f"{model.sensor_id}_native",
+        "native_pixel": native_pixel.tolist(),
+        "world_frame": "dataset_world",
+        "world_unit": "metre",
+        "origin_world": sensor_to_world.translation.tolist(),
+        "direction_world": direction_world.tolist(),
+        "calibration_asset_sha256": asset["sha256"],
+        "transform_chain": [
+            "encoded_video_crop_to_sensor_region",
+            "region_to_native_origin_scale_81_over_28",
+            "polynomial8_native_pixel_to_sensor_ray",
+            "sensor_optical_to_dataset_world",
+        ],
+    }
+
+
 def build_calibration_report(contract: dict[str, Any]) -> dict[str, Any]:
     if contract.get("contract_version") != "1.0.0":
         raise ValueError("Unsupported calibration contract version.")

@@ -24,6 +24,8 @@ markers = [
   "synthetic: FFmpeg-backed temporary synthetic video integration tests",
   "calibration_unit: pure camera geometry and calibration contract tests",
   "calibration_synthetic: synthetic camera-chain numerical tests",
+  "spatial_unit: pure explicit ray-plane geometry and failure-status tests",
+  "spatial_synthetic: synthetic spatial localization integration tests",
 ]
 
 [tool.ruff]
