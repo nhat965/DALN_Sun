@@ -1,6 +1,6 @@
 # Research and Open-source Register
 
-Review date: 2026-11-30. Revisions below are read-only remote `HEAD` observations on that date unless an existing project decision pins another revision. A listed project is not a dependency. No external repository, model weight, or dataset was downloaded or executed during ARCH-01.
+Review date: 2026-11-30. Revisions below are read-only remote `HEAD` observations on that date unless an existing project decision pins another revision. A listed project is not a dependency. No external repository, model weight, or dataset was downloaded or executed during ARCH-01 or P1-03. P1-03 inspected official I/O semantics solely to define adapter-neutral contracts.
 
 ## Selection policy
 
@@ -11,6 +11,10 @@ Every candidate is assigned one decision: `ADOPT`, `ADAPT`, `PORT`, `REFERENCE`,
 | Component / method | Paper / official source | Repository revision | License evidence | Decision | Rationale and verification status |
 |---|---|---:|---|---|---|
 | PRCV Multiview | Official PRCV source and Perceive dataset | `7e334db96ca7ab685628365a2eaa2d5e8117eac3` | Apache-2.0 code; dataset CC-BY-NC-4.0 | ADAPT | Primary camera/scene semantics and downstream geometry reference. P0-08 adapted calibration math; P0-09 additionally traced `floor-histogram.hpp::{Params::hist_sz,project_to_histogram_f,unproject_hist_xyz}` and Site03 scene/grid assets. The accepted `z=0` meaning is publisher computational localization, not surveyed physical accuracy. The legacy runtime is not adopted. |
+| YOLOX | Official repository/source | `6ddff4824372906469a7fae2dc3206c7aa4bbaee` | Apache-2.0 code; weights remain per-artifact review | REFERENCE | P1-03 observed xyxy plus object/class confidence and preprocessing-dependent mapping. This informed the canonical detection adapter boundary only; it is not selected, installed, or executed. |
+| RT-DETR | Official repository/source | `df2a96c8c3a098567a1149bf0248da6efe6d495d` | Apache-2.0 code; weights remain per-artifact review | REFERENCE | P1-03 observed labels/boxes/scores and original-image scaling semantics. Compatible through an adapter; no runtime or accuracy claim. |
+| torchvision detection API | Official source/documentation | `4174d08e42fb04453a373a1208bb086913347adf` | BSD-3-Clause code; weights/datasets have separate terms | REFERENCE | Common boxes/labels/scores output supports the canonical boundary. It is not added to the project environment. |
+| MMDetection | Official repository/source | `cfd5d3a985b0249de009b67d04f37263e11cdf3d` | Apache-2.0 code; model artifacts/config dependencies require separate review | REFERENCE | Confirms the need for adapters around preprocessing, coordinate restoration, class, score, and box outputs. Not installed or selected. |
 | Ultralytics YOLO family | YOLO paper lineage; current implementation is a separate evolving family | `9955dd0b003f4e39bb09076aa3c9350b021ba4a4` | AGPL-3.0 repository; enterprise option; weight terms require per-artifact review | DEFER | Useful pretrained detector candidate, but it is not selected or installed. P1-04 needs a detector/license/runtime spike and an approved model/weight revision before integration. |
 | ByteTrack | arXiv:2110.06864 | `d1bf0191adff59bc8fcfeaa0b33d3d1642552a99` | MIT | ADAPT | Preferred local-tracking baseline after saved detections and P1-03 contracts exist. Adapter must isolate detection format, timestamps, lifecycle, and configuration; not executed here. |
 | BoT-SORT | arXiv:2206.14651 | `251985436d6712aaf682aaaf5f71edb4987224bd` | MIT | BENCHMARK | Comparative tracker only after ByteTrack baseline. Camera-motion compensation is off by default for fixed cameras unless evidence supports it; not executed here. |
@@ -25,7 +29,7 @@ Every candidate is assigned one decision: `ADOPT`, `ADAPT`, `PORT`, `REFERENCE`,
 
 `ADAPT` does not authorize installation. Each implementation milestone must pin a reviewed revision rather than silently following the observed `HEAD`.
 
-Official links: [PRCV Multiview](https://github.com/prcvlabs/multiview), [Perceive dataset](https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking), [Ultralytics](https://github.com/ultralytics/ultralytics), [ByteTrack](https://github.com/FoundationVision/ByteTrack), [BoT-SORT](https://github.com/NirAharon/BoT-SORT), [TorchReID](https://github.com/KaiyangZhou/deep-person-reid), [BoxMOT](https://github.com/mikel-brostrom/boxmot), [TrackEval](https://github.com/JonathonLuiten/TrackEval), [MVDet](https://github.com/hou-yz/MVDet), [MVDeTr](https://github.com/hou-yz/MVDeTr), [TrackTacular](https://github.com/tteepe/TrackTacular), and [RetailVision](https://github.com/Jay14090/retailvision).
+Official links: [PRCV Multiview](https://github.com/prcvlabs/multiview), [Perceive dataset](https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking), [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX), [RT-DETR](https://github.com/lyuwenyu/RT-DETR), [torchvision](https://github.com/pytorch/vision), [MMDetection](https://github.com/open-mmlab/mmdetection), [Ultralytics](https://github.com/ultralytics/ultralytics), [ByteTrack](https://github.com/FoundationVision/ByteTrack), [BoT-SORT](https://github.com/NirAharon/BoT-SORT), [TorchReID](https://github.com/KaiyangZhou/deep-person-reid), [BoxMOT](https://github.com/mikel-brostrom/boxmot), [TrackEval](https://github.com/JonathonLuiten/TrackEval), [MVDet](https://github.com/hou-yz/MVDet), [MVDeTr](https://github.com/hou-yz/MVDeTr), [TrackTacular](https://github.com/tteepe/TrackTacular), and [RetailVision](https://github.com/Jay14090/retailvision).
 
 ## Dataset register
 
@@ -42,7 +46,8 @@ Dataset links: [NVIDIA PhysicalAI-SmartSpaces](https://huggingface.co/datasets/n
 ## Integration decisions and risks
 
 - **Immediate architecture reuse:** existing local validators, decoder, calibration adapter, NumPy geometry, and test runner.
-- **Next external integration candidate:** none for P0-09. P1-04 first selects one detector; P1-05 may adapt ByteTrack; P1-09 may adapt TrackEval.
+- **P1-03 boundary:** detector outputs normalize to canonical xyxy/score/class plus preprocessing provenance; trackers normalize box/lifecycle/ID scope; appearance stores artifact references rather than embedded model objects; evaluators receive explicit coordinate/data-mode adapters.
+- **Next external integration candidate:** P1-04 must select exactly one detector through a separate license/weight/runtime decision; P1-05 may adapt ByteTrack; P1-09 may adapt TrackEval.
 - **Future appearance candidate:** OSNet only after a privacy/weights/domain-shift spike. Appearance is optional evidence, never identity truth.
 - **Research-only fusion:** MVDet, MVDeTr, TrackTacular, and EarlyBird concepts remain behind the geometric late-fusion baseline and resource gate.
 - **License blockers:** Ultralytics and BoxMOT are AGPL-3.0; MVDet and TrackTacular lack a clear inspected license; model weights and their training datasets may differ from repository licenses.

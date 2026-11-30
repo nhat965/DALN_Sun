@@ -15,6 +15,10 @@ This is a proposed integration study, not yet a novelty claim. Literature review
 
 ## Experiment contract
 
+P1-03 implements the metadata boundary as Experiment Contract 1.0.0, Prediction Artifact Manifest 1.0.0, and Evaluation Result 1.0.0. The first records dataset/source/component/configuration/environment/execution state; the second binds one typed JSONL artifact to data mode, scope, completion, checksum, size, and record count; the third prevents an unavailable metric from being represented as zero. See `PREDICTION_AND_EXPERIMENT_CONTRACTS.md`.
+
+Timing, throughput, memory, and metric computation remain responsibilities of later executable milestones. When produced, they must be referenced as explicit artifacts or added through a versioned compatible extension; P1-03 contains no fabricated performance record.
+
 Every run records:
 
 - experiment ID and purpose;

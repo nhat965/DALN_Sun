@@ -81,10 +81,22 @@ function validateBbox(record, semantic) {
   }
 }
 
+function validateObservationPoint(record, semantic) {
+  const point = record.payload?.observation_point;
+  const frame = record.frame;
+  if (point?.status !== "AVAILABLE" || !frame) return;
+  const [x, y] = point.values;
+  if (x < 0 || y < 0 || x > frame.image.width || y > frame.image.height) semantic.push({ code: "OBSERVATION_POINT_OUT_OF_BOUNDS", path: "$.payload.observation_point.values", message: "Observation point must be within the declared observation image bounds." });
+  if (point.coordinate_space !== frame.image.coordinate_space) semantic.push({ code: "OBSERVATION_POINT_COORDINATE_MISMATCH", path: "$.payload.observation_point.coordinate_space", message: "Observation point must be mapped to the observation coordinate space." });
+}
+
 function predictionSemantics(document, semantic) {
   if (document.frame?.synchronization_status === "VERIFIED_PHYSICAL" && document.frame.timestamp?.source !== "VERIFIED_PHYSICAL_TIMESTAMP") semantic.push({ code: "PHYSICAL_SYNC_EVIDENCE_MISSING", path: "$.frame", message: "Verified physical synchronization requires a verified physical timestamp source." });
   if (document.data_mode === "SYNTHETIC" && document.provenance?.classification !== "SYNTHETIC") semantic.push({ code: "DATA_MODE_PROVENANCE_MISMATCH", path: "$.provenance.classification", message: "Synthetic records require synthetic provenance." });
-  if (document.record_type === "DETECTION" || document.record_type === "LOCAL_TRACK_OBSERVATION") validateBbox(document, semantic);
+  if (document.record_type === "DETECTION" || document.record_type === "LOCAL_TRACK_OBSERVATION") {
+    validateBbox(document, semantic);
+    validateObservationPoint(document, semantic);
+  }
   if (document.record_type === "LOCAL_TRACK_OBSERVATION") {
     const scope = document.payload.track_scope;
     if (scope.dataset_id !== document.dataset_scope.dataset_id || scope.session_id !== document.dataset_scope.session_id || scope.camera_id !== document.frame.camera_id || scope.sensor_id !== document.frame.sensor_id) semantic.push({ code: "TRACK_SCOPE_MISMATCH", path: "$.payload.track_scope", message: "Local-track scope must match dataset, frame camera, and sensor identity." });

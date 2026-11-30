@@ -23,6 +23,7 @@
     "test:decoding": "node scripts/run_test_suites.mjs decoding",
     "test:calibration": "node scripts/run_test_suites.mjs calibration",
     "test:spatial": "node scripts/run_test_suites.mjs spatial",
+    "test:contracts": "node scripts/run_test_suites.mjs contracts",
     "test:dataset": "node scripts/run_test_suites.mjs dataset",
     "test:clean": "node scripts/run_test_suites.mjs clean",
     "test:all": "node scripts/run_test_suites.mjs all",

@@ -10,10 +10,11 @@ Immutable assets + versioned manifests
   -> metadata-aligned decode + explicit stereo regions
   -> source-verified camera geometry
   -> evidence-backed spatial localization                 [P0-09 implemented]
-  -> detection -> local tracking -> optional appearance   [planned]
-  -> geometry/time/motion/topology association            [planned]
-  -> global spatial fusion and trajectories               [planned]
-  -> reproducible evaluation                              [planned]
+  -> versioned prediction/experiment artifact boundary    [P1-03 implemented]
+  -> detection -> local tracking -> optional appearance   [contracts only]
+  -> geometry/time/motion/topology association            [contracts only]
+  -> global spatial fusion and trajectories               [contracts only]
+  -> reproducible evaluation                              [contracts only]
   -> trajectory analytics -> 2D replay                    [deferred]
   -> application/POS/operations adapters                  [deferred]
 ```
@@ -42,12 +43,18 @@ Tracked Site03 legacy manifest --deterministic adapter--> Manifest 1.0.0 view
                               +--> status-bearing ray/plane intersection
                               +--> ignored evidence report
 
+Prediction/Experiment Contract 1.0.0
+          +--> deterministic typed JSONL records + artifact integrity
+          +--> detection/local-track/spatial/extension boundaries
+          +--> experiment source/config/environment/artifact state
+          +--> evidence-aware evaluation status
+
 Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, `spatial_localization`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. Its Site03 plane is verified as publisher computational localization semantics; physical localization accuracy remains `NOT EVALUATED`.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, `spatial_localization`, `contracts`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-03 validates interchange records only: it does not execute perception, association, fusion, or evaluation algorithms. The Site03 plane is verified as publisher computational localization semantics; physical localization accuracy remains `NOT_EVALUATED`.
 
 ## Logical layers and ownership
 
@@ -56,13 +63,13 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
 | Spatial Localization | P0-09 explicit constraint/result contract reusing P0-08 rays | implemented with evidence limits | P1-06 observation/footpoint adapter |
-| Visual Perception | none | planned | P1 prediction contract, then one detector/tracker baseline |
-| Hybrid Multi-camera Association | none; requirements document only | planned | tracklet evidence and association contract |
-| Global Spatial Fusion | none | planned | versioned fused estimate/global trajectory |
+| Visual Perception | P1-03 canonical detection/local-track records; no model | contract implemented, runtime planned | P1-01 frames then one approved detector/tracker adapter |
+| Hybrid Multi-camera Association | P1-03 extension records; no algorithm | contract implemented, runtime planned | P1-08 evidence/scoring/assignment implementation |
+| Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
 | Application Platform | design documents only | planned/deferred | offline artifact consumers first |
-| Research and Evaluation | test runner and Phase 0 reports | partial | experiment/prediction schema and compatible metric adapters |
+| Research and Evaluation | test runner plus P1-03 experiment/artifact/evaluation contracts | contract implemented, evaluator planned | P1-09 compatible metric adapters |
 
 These are logical responsibilities. A new layer does not automatically justify a package, service, database table, process, or dependency.
 
@@ -82,13 +89,13 @@ The following frames are distinct and versioned: encoded video, stereo region, n
 
 ### Observation and identity
 
-Raw observation, predicted detection, local track, association, fused estimate, global trajectory, ground truth, and derived analytic are separate contracts. Each relevant record retains dataset/site/session, camera/sensor, frame and timestamp provenance, coordinate frame/units, producer revision, confidence/validity, and source provenance.
+Raw observation, predicted detection, local track, association, fused estimate, global trajectory, ground truth, and derived analytic are separate record types. P1-03 carries dataset/site/session, camera/sensor, zero-based source frame and timestamp provenance, coordinate frame/units, producer revision, confidence/validity, data mode, and source provenance. Model-specific objects remain behind adapters. Bottom-center image points remain image-space observations and are never silently promoted to physical footpoints.
 
 Global IDs are anonymous random identifiers scoped to one processing session. Association exposes matched, unmatched, and ambiguous states plus an evidence breakdown. Appearance is an optional ephemeral signal, never a real identity or the sole match authority.
 
 ### Evaluation
 
-Experiments bind Git revision, dataset/manifest revision, asset provenance, split, model/artifact revision, configuration, seed, environment, raw outputs, timing, summary, and failure cases. Dataset splits are by session/site. Numerical round trips are not physical accuracy; metadata alignment is not physical synchronization; image metrics require compatible image ground truth.
+Experiment Contract 1.0.0 binds Git revision/dirty state, dataset revision and selection, producer/artifact state, requested/resolved/actual configuration, fallback events, seed, environment, dependency locks, data modes, outputs, and execution/scientific status. Prediction artifacts use bounded streaming JSONL with explicit completion and integrity. Evaluation Result 1.0.0 requires compatible coordinates and distinct prediction/ground-truth evidence before a value exists. Dataset splits are by session/site. Numerical round trips are not physical accuracy; metadata alignment is not physical synchronization; image metrics require compatible image ground truth.
 
 ## Primary pipeline and research extension
 
@@ -124,6 +131,7 @@ Previously proposed FastAPI, PostgreSQL/PostGIS, Redis workers, React, Parquet, 
 
 - `ARCHITECTURE_ALIGNMENT.md`: layer mapping, conflicts, critical path, and P0-09 acceptance.
 - `RESEARCH_AND_OPEN_SOURCE.md`: pinned observations, licenses, reuse decisions, and dataset candidates.
+- `PREDICTION_AND_EXPERIMENT_CONTRACTS.md`: P1-03 record, artifact, experiment, evaluation, adapter, and security semantics.
 - `DECISIONS.md`: durable ADR-style decisions.
 - `EXPERIMENT_PLAN.md`: hypotheses, ablations, metrics, and reproducibility.
 - `PRIVACY_AND_SECURITY.md`: prohibited uses and trust boundaries.

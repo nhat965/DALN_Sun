@@ -80,6 +80,23 @@
         { "if": { "properties": { "status": { "enum": ["MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] } }, "required": ["status"] }, "then": { "not": { "required": ["record_ref"] } } }
       ]
     },
+    "observationPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["AVAILABLE", "MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] },
+        "kind": { "enum": ["BOUNDING_BOX_CENTER", "BOUNDING_BOX_BOTTOM_CENTER", "ESTIMATED_FOOTPOINT", "POSE_DERIVED_GROUND_CONTACT", "EXPLICIT_ANNOTATED_IMAGE_POINT"] },
+        "values": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+        "coordinate_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "interpretation": { "const": "IMAGE_SPACE_OBSERVATION_ONLY" },
+        "evidence_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["kind", "values", "coordinate_space", "interpretation"] } },
+        { "if": { "properties": { "status": { "enum": ["MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] } }, "required": ["status"] }, "then": { "not": { "anyOf": [{ "required": ["kind"] }, { "required": ["values"] }, { "required": ["coordinate_space"] }, { "required": ["interpretation"] }, { "required": ["evidence_ref"] }] } } }
+      ]
+    },
     "detection": {
       "type": "object",
       "additionalProperties": false,
@@ -90,6 +107,7 @@
         "detection_score": { "$ref": "contract-common-1.0.0.schema.json#/$defs/score" },
         "validity_status": { "enum": ["VALID", "INVALID", "UNVERIFIED"] },
         "preprocessing": { "$ref": "#/$defs/preprocessing" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
         "appearance_evidence": { "$ref": "#/$defs/appearanceRef" }
       }
     },
@@ -117,6 +135,7 @@
         "detection_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
         "bounding_box": { "$ref": "contract-common-1.0.0.schema.json#/$defs/bbox" },
         "track_confidence": { "$ref": "contract-common-1.0.0.schema.json#/$defs/score" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
         "appearance_evidence": { "$ref": "#/$defs/appearanceRef" }
       },
       "allOf": [

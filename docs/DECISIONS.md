@@ -89,3 +89,11 @@ Perceive remains the real privacy-processed reference. NVIDIA PhysicalAI-SmartSp
 PRCV `FloorHistogram` source at the pinned revision defines metre-scale XY grid conversion and emits `z=0` when unprojecting histogram coordinates. Together with the Site03 `hist-aabb` and scenario 007 track grid, this is sufficient to execute a versioned publisher-localization-plane constraint. The scene has no known plane or same-site CAD, so the constraint is not labeled an independently surveyed physical floor.
 
 Every pixel-to-plane operation must receive an explicit constraint and preserve frame, unit, revision, provenance, valid region, calibration identity, and failure status. It reuses P0-08 world rays rather than duplicating the camera model. Because scenario 007 has no image/world correspondence, synthetic or round-trip agreement is never promoted to physical accuracy; that metric remains `NOT EVALUATED`.
+
+## 2026-11-30 — Use canonical versioned records and bounded JSONL at the model boundary
+
+P1-03 uses one Prediction Record 1.0.0 schema with typed payloads plus separate artifact, experiment, and evaluation schemas. Model/tracker-specific tensors and classes remain behind adapters. Calibration and spatial localization are linked by versioned references and are not duplicated. The first version has no predecessor to migrate; future breaking changes require a new schema version and explicit compatibility tests.
+
+Potentially large prediction output uses deterministic newline-terminated JSONL, one record type/data mode/dataset scope per artifact. A separate manifest records completion and integrity. The validator consumes an already-authorized stream, applies resource limits, rejects malformed/partial/duplicate/mixed records, and verifies SHA-256/size/count for complete artifacts. Filesystem authorization and atomic creation remain the caller's responsibility.
+
+Canonical boxes are continuous half-open floating-point xyxy in an explicit observation coordinate space. Optional observation points remain `IMAGE_SPACE_OBSERVATION_ONLY`; bottom-center is not physical footpoint evidence. Local IDs are dataset/session/camera/sensor/tracker-run scoped. `GROUND_TRUTH`, `PREDICTED`, and `SYNTHETIC` remain separate modes, and non-evaluated metrics cannot carry a numeric value.

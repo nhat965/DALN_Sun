@@ -8,7 +8,7 @@ Research and open-source names are decision inputs, not dependencies. Any integr
 
 ## Verified baseline
 
-P0-09 started from ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132`, where P0-01 through P0-08 were complete. On 2026-11-30 P0-09 executed the explicit Site03 publisher localization constraint through all 12 calibrated sensors and increased the full suite to 184/184 with zero failure, skip, or blocked check under the approved project FFmpeg toolchain. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, independently measured physical localization accuracy, and same-site CAD remain unverified.
+P0-09 started from ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132`, where P0-01 through P0-08 were complete. On 2026-11-30 P0-09 executed the explicit Site03 publisher localization constraint through all 12 calibrated sensors and increased the full suite to 184/184 with zero failure, skip, or blocked check under the approved project FFmpeg toolchain. P1-03 subsequently established versioned prediction, artifact, experiment, and evaluation contracts without running a model or changing Phase 0 geometry. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, independently measured physical localization accuracy, and same-site CAD remain unverified.
 
 ## Phase 0 closure — reproducible data and geometry gate
 
@@ -42,7 +42,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 |---|---|---|---|---|---|---|
 | P1-01 | Metadata-aligned multi-camera frame iterator | PLANNED | P0-07, P0-08 | existing decoder/timebase | Per-camera records preserve missing/ambiguous state and never label same-index frames physically synchronized without evidence | high; parallel after P0 |
 | P1-02 | Normalize ground-truth trajectories | PLANNED | P0-08 | PRCV annotation semantics | Typed anonymous floor-track records preserve source, grid/world transform, provenance, and round trip | high; parallel after P0 |
-| P1-03 | Version prediction and experiment contracts | PLANNED | P0-08; architecture approval | existing manifest/calibration patterns | Detection, local track, association, fused point, trajectory, run config/timing/artifacts are separated and migration-tested | high; enables AI/eval |
+| P1-03 | Version prediction and experiment contracts | PASS | P0-08; architecture approval | existing manifest/calibration patterns | Contract 1.0.0 separates detection, local track, spatial/appearance/association/fused/trajectory records and experiment/artifact/evaluation metadata; canonical adapters, JSONL security, status semantics, and regressions execute without model dependencies | retained; enables AI/eval |
 | P1-04 | Select and run one person-detector baseline | PLANNED | P1-01, P1-03 | detector spike; Ultralytics is DEFER pending license | Approved code/weight licenses and hashes; fixed subset; CPU correctness path; saved outputs/latency; only supported metrics | high |
 | P1-05 | Run one per-camera tracker baseline | PLANNED | P1-04 | adapt ByteTrack; BoT-SORT benchmark later | Pinned adapter consumes saved detections, emits deterministic local tracks/config/runtime/failures, and does not download implicitly | high |
 | P1-06 | Perception-to-geometry adapter | PLANNED | P0-09, P1-03 | reuse P0-08/P0-09 | Consumes readiness/status and coordinate contracts; no duplicate camera model; footpoint input provenance explicit | critical |

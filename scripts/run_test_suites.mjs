@@ -13,6 +13,7 @@ const SUITES = Object.freeze({
       "tests/dataset_validation_semantic.test.mjs",
       "tests/calibration_contract.test.mjs",
       "tests/spatial_localization_contract.test.mjs",
+      "tests/contracts.test.mjs",
       "tests/video_inspection.test.mjs"
     ],
     dependencies: ["Node.js >=20", "npm dependencies from package-lock.json"],
@@ -38,7 +39,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -108,6 +109,13 @@ const SUITES = Object.freeze({
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs"],
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
+  },
+  contracts: {
+    classification: "versioned prediction and experiment contracts",
+    files: ["tests/contracts.test.mjs", "tests/contracts_security.test.mjs"],
+    dependencies: ["Node.js >=20", "npm dependencies from package-lock.json"],
+    rawDatasetRequired: false,
+    requireNoSkips: true
   }
 });
 
