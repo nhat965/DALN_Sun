@@ -1,6 +1,6 @@
 # SmartStore AI
 
-SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and is at the **early Phase 1 contract foundation**. It does not claim an MVP or production readiness.
+SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, and contract foundations** (P1-01–P1-03). It does not claim an MVP, detector/tracker result, benchmark, or production readiness.
 
 The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P0-09 closed the Phase 0 geometry gate, and P1-03 now defines versioned prediction, artifact, experiment, and evaluation contracts. No detector, tracker, model weight, benchmark, backend, or frontend is implemented by that contract milestone.
 

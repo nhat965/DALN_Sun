@@ -97,3 +97,13 @@ P1-03 uses one Prediction Record 1.0.0 schema with typed payloads plus separate 
 Potentially large prediction output uses deterministic newline-terminated JSONL, one record type/data mode/dataset scope per artifact. A separate manifest records completion and integrity. The validator consumes an already-authorized stream, applies resource limits, rejects malformed/partial/duplicate/mixed records, and verifies SHA-256/size/count for complete artifacts. Filesystem authorization and atomic creation remain the caller's responsibility.
 
 Canonical boxes are continuous half-open floating-point xyxy in an explicit observation coordinate space. Optional observation points remain `IMAGE_SPACE_OBSERVATION_ONLY`; bottom-center is not physical footpoint evidence. Local IDs are dataset/session/camera/sensor/tracker-run scoped. `GROUND_TRUTH`, `PREDICTED`, and `SYNTHETIC` remain separate modes, and non-evaluated metrics cannot carry a numeric value.
+
+## 2026-11-30 — Freeze the MVP to one tracking-first baseline
+
+The authorized MVP sequence is metadata-aligned frames → one approved person detector → ByteTrack local tracking → optional approved OSNet appearance evidence → geometry/time/motion association → global trajectory fusion → compatible evaluation. Only one baseline per component is integrated until P1-10 exposes a measured gap. Alternative trackers, neural BEV fusion, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed runtime and POS integration are deferred.
+
+P1-01 source-frame-index groups are metadata-aligned only; physical synchronization remains `UNVERIFIED`. P1-02 publisher IDs remain Ground Truth provenance and never become predicted global identity. Their frame-index join is evaluation-only and cannot enter inference.
+
+## 2026-11-30 — Reconstruct same-site geometry only from observed evidence
+
+The later spatial direction is static observations → calibrated stereo depth → multi-view geometry → point-cloud fusion → metric geometry → 2D floor plan → mesh. Traditional geometry is preferred first and must reuse P0-08/P0-09 coordinate/provenance contracts. Unobserved regions remain unknown. Open3D and Three.js are candidates only; no runtime is selected here. Digital Twin delivery should progress from world-space 2D to verified reconstruction, mesh interaction, camera-view verification and dynamic overlays without mixing Site08 CAD into Site03.

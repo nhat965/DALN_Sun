@@ -38,6 +38,8 @@ Reports include negative results. Test data is never used to tune weights or thr
 
 Before a metric runs, its required observation and coordinate semantics are matched to actual labels. Scenario 007 has global floor trajectories but no per-camera 2D boxes. Therefore detector AP and conventional image-box HOTA/IDF1 are `NOT EVALUATED` on this scenario unless an independently approved compatible annotation source is added. Ground truth is never substituted into a predicted pipeline to make it appear accurate.
 
+P1-02 provides 910 typed `GROUND_TRUTH_TRAJECTORY_POINT` records from two anonymous publisher tracks. Each retains the raw tuple, source hash/revision, source grid, publisher-plane metres and derived frame time. P1-01 association is permitted only as `PUBLISHER_SOURCE_FRAME_INDEX_EVALUATION_JOIN`; it is not physical synchronization and never injects Ground Truth into inference. The current capability matrix leaves detection/local image tracking not ready, global/world trajectory contract-ready but not evaluated, and physical localization not evaluated.
+
 Numerical pixel/ray round trips, reprojection residuals, and physical localization error are separate. Metadata-aligned frame indices are not physical synchronization proof. World-space positions are not passed into an image-box metric adapter.
 
 ## Staged evaluations

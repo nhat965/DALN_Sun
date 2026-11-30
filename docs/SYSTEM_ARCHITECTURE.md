@@ -2,15 +2,16 @@
 
 ## Scope and status
 
-SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository remains an offline Phase 0 AI/data foundation; the revision is an alignment of responsibilities and integration decisions, not a claim that all layers exist. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-03 accepted; this is not a claim that perception, association, fusion, analytics, or application layers exist. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
 ```text
 Immutable assets + versioned manifests
   -> secure validation and capability report
-  -> metadata-aligned decode + explicit stereo regions
+  -> metadata-aligned multi-camera iterator + explicit stereo regions [P1-01 implemented]
   -> source-verified camera geometry
   -> evidence-backed spatial localization                 [P0-09 implemented]
   -> versioned prediction/experiment artifact boundary    [P1-03 implemented]
+  -> normalized publisher floor-track ground truth        [P1-02 implemented]
   -> detection -> local tracking -> optional appearance   [contracts only]
   -> geometry/time/motion/topology association            [contracts only]
   -> global spatial fusion and trajectories               [contracts only]
@@ -49,12 +50,18 @@ Prediction/Experiment Contract 1.0.0
           +--> experiment source/config/environment/artifact state
           +--> evidence-aware evaluation status
 
+P1-01 iterator + Ground Truth Trajectory Contract 1.0.0
+          +--> deterministic bounded multi-camera frame groups
+          +--> explicit missing/ambiguous/timestamp/sync states
+          +--> publisher grid/source tuple -> publisher-plane metres
+          +--> evaluation-only source-frame-index join
+
 Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `calibration`, `spatial_localization`, `contracts`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-03 validates interchange records only: it does not execute perception, association, fusion, or evaluation algorithms. The Site03 plane is verified as publisher computational localization semantics; physical localization accuracy remains `NOT_EVALUATED`.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-01/P1-02 supply frames and typed evaluation labels, not a perception model or metric. Physical synchronization and physical localization accuracy remain unverified/not evaluated.
 
 ## Logical layers and ownership
 
@@ -63,13 +70,13 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
 | Spatial Localization | P0-09 explicit constraint/result contract reusing P0-08 rays | implemented with evidence limits | P1-06 observation/footpoint adapter |
-| Visual Perception | P1-03 canonical detection/local-track records; no model | contract implemented, runtime planned | P1-01 frames then one approved detector/tracker adapter |
+| Visual Perception | P1-01 frames plus P1-03 canonical detection/local-track records; no model | input/runtime contract implemented; model planned | P1-04 one approved detector, then P1-05 ByteTrack adapter |
 | Hybrid Multi-camera Association | P1-03 extension records; no algorithm | contract implemented, runtime planned | P1-08 evidence/scoring/assignment implementation |
 | Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
 | Application Platform | design documents only | planned/deferred | offline artifact consumers first |
-| Research and Evaluation | test runner plus P1-03 experiment/artifact/evaluation contracts | contract implemented, evaluator planned | P1-09 compatible metric adapters |
+| Research and Evaluation | test runner, P1-02 typed Ground Truth, P1-03 experiment/artifact/evaluation contracts | data/contract implemented; evaluator planned | P1-09 compatible metric adapters only |
 
 These are logical responsibilities. A new layer does not automatically justify a package, service, database table, process, or dependency.
 
@@ -111,6 +118,8 @@ verified frames -> person detections -> per-camera tracks
 Geometry, time, topology, motion, observation quality, and optional appearance remain separable evidence channels. Costs with different units must be normalized or modeled; missing evidence cannot be converted into false certainty; assignment may leave observations unmatched.
 
 The fusion-first BEV path from MVDet, MVDeTr, EarlyBird, or TrackTacular is a conditional research extension. It cannot precede a working geometric baseline, license approval, camera-model adapter, compatible dataset, and resource/evaluation plan.
+
+The later same-site reconstruction direction is static camera observations → calibrated stereo depth → multi-view geometry → point-cloud fusion → metric geometry → 2D floor plan → mesh-based 3D. It prioritizes traditional geometry and reuses P0-08/P0-09 frames/transforms. Coverage is limited to observed evidence; no unseen geometry is fabricated. Open3D is only a candidate. Digital Twin consumers progress from world-space 2D visualization to verified reconstructed geometry, interactive mesh, camera-view verification and finally dynamic trajectory overlays. Three.js is a rendering candidate, not a dependency.
 
 ## Application and storage direction
 

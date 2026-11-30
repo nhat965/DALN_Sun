@@ -10,6 +10,8 @@ Research and open-source names are decision inputs, not dependencies. Any integr
 
 P0-09 started from ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132`, where P0-01 through P0-08 were complete. On 2026-11-30 P0-09 executed the explicit Site03 publisher localization constraint through all 12 calibrated sensors and increased the full suite to 184/184 with zero failure, skip, or blocked check under the approved project FFmpeg toolchain. P1-03 subsequently established versioned prediction, artifact, experiment, and evaluation contracts without running a model or changing Phase 0 geometry. Dataset validation remains `READY WITH WARNINGS` with 21 legacy warnings. Physical synchronization, independently measured physical localization accuracy, and same-site CAD remain unverified.
 
+P1-01/P1-02 subsequently completed the bounded real multi-camera iterator and publisher Ground Truth normalization. Final batch regression and `phase0:verify` each passed 231/231 with zero failure, skip, or blocked check. No model, weight, detector/tracker metric, physical synchronization claim, or reconstructed layout was introduced.
+
 ## Phase 0 closure — reproducible data and geometry gate
 
 | ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
@@ -40,8 +42,8 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 | ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
 |---|---|---|---|---|---|---|
-| P1-01 | Metadata-aligned multi-camera frame iterator | PLANNED | P0-07, P0-08 | existing decoder/timebase | Per-camera records preserve missing/ambiguous state and never label same-index frames physically synchronized without evidence | high; parallel after P0 |
-| P1-02 | Normalize ground-truth trajectories | PLANNED | P0-08 | PRCV annotation semantics | Typed anonymous floor-track records preserve source, grid/world transform, provenance, and round trip | high; parallel after P0 |
+| P1-01 | Metadata-aligned multi-camera frame iterator | PASS | P0-07, P0-08 | existing decoder/timebase | Per-camera records preserve missing/ambiguous state and never label same-index frames physically synchronized without evidence | completed; 6 cameras/12 sensors executed |
+| P1-02 | Normalize ground-truth trajectories | PASS | P0-08 | PRCV annotation semantics | Typed anonymous floor-track records preserve source, grid/world transform, provenance, and round trip | completed; 910/910 records normalized |
 | P1-03 | Version prediction and experiment contracts | PASS | P0-08; architecture approval | existing manifest/calibration patterns | Contract 1.0.0 separates detection, local track, spatial/appearance/association/fused/trajectory records and experiment/artifact/evaluation metadata; canonical adapters, JSONL security, status semantics, and regressions execute without model dependencies | retained; enables AI/eval |
 | P1-04 | Select and run one person-detector baseline | PLANNED | P1-01, P1-03 | detector spike; Ultralytics is DEFER pending license | Approved code/weight licenses and hashes; fixed subset; CPU correctness path; saved outputs/latency; only supported metrics | high |
 | P1-05 | Run one per-camera tracker baseline | PLANNED | P1-04 | adapt ByteTrack; BoT-SORT benchmark later | Pinned adapter consumes saved detections, emits deterministic local tracks/config/runtime/failures, and does not download implicitly | high |
@@ -56,7 +58,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 | ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
 |---|---|---|---|---|---|---|
 | P2-01 | Add an approved compatible evaluation source | PLANNED | P1-03 | small NVIDIA synthetic scene candidate; MMPTRACK access-gated | Exact revision/license/size/scene selected; manifest passes gates; labels support named metrics; source remains separate from Perceive | medium |
-| P2-02 | Acquire or reconstruct a same-site layout | BLOCKED | manifest capability | publisher layout or explicit reconstruction | Provenance class, scale/alignment uncertainty, semantic coverage and site binding verified; never mixed across sites | medium |
+| P2-02 | Acquire or reconstruct a same-site layout | BLOCKED | manifest capability | publisher layout or explicit traditional calibrated reconstruction | Static same-site observations → stereo depth → multi-view point-cloud fusion → metric geometry → 2D floor plan → mesh; provenance class, scale/alignment uncertainty, observed coverage and site binding verified; never invent unseen geometry or mix sites | medium after tracking MVP |
 | P2-03 | Fuse global observations/trajectories | PLANNED | P1-08, P1-09 | geometric late fusion | Duplicate suppression, smoothing, missing observations, confidence/uncertainty and continuity are evaluated | high after MVP |
 | P2-04 | Extract analytics-ready anonymous features | PLANNED | P1-10, P2-03 | NumPy/Pandas/Shapely only if justified | Dwell, occupancy, zones, transitions and paths have units, missing/uncertain rules, provenance and fixture tests | medium |
 | P2-05 | Build synchronized 2D replay | PLANNED | P1-10; P2-02 optional | existing stack selected later | Ground-truth/predicted/synthetic modes are distinct; one timeline; world-coordinate view does not claim CAD | medium |
@@ -65,9 +67,11 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 ## Critical path and parallelization
 
-Critical path after Phase 0: `P1-03 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-01/P1-02 can proceed in parallel.
+Critical path after Phase 0: `P1-01 + P1-03 → P1-04 → P1-05 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-02 is complete and feeds P1-08/P1-09.
 
-After P0-09 contracts stabilize, P1-01/P1-02 (data), P1-03/P1-04/P1-05 (perception), and evaluation-format research may proceed in parallel. They converge at P1-07/P1-08. Dashboard/backend work is not on the MVP path; building it now would create mock-driven integration and duplicate contract risk.
+P1-01, P1-02, and P1-03 are now accepted. The next authorized implementation milestone is P1-04: select and run exactly one detector baseline with code/weight license, hash, fixed subset, CPU correctness, canonical output, and measured resource evidence. Dashboard/backend and reconstruction work remain off the tracking MVP critical path.
+
+MVP scope is frozen to one tracking-first baseline: frames → one person detector → ByteTrack local tracking → optional approved OSNet appearance → geometry-aware hybrid association → global trajectory fusion. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until P1-10 evidence identifies a concrete gap.
 
 ## Deferred product phases
 

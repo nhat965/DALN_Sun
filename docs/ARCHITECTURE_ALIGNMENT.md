@@ -20,16 +20,16 @@ Status vocabulary is evidence-based:
 
 | Layer | Repository evidence | Status | Gap | Strategy |
 |---|---|---|---|---|
-| 01 Data Infrastructure | `dataset_manifest`, `dataset_validation`, `video_inspection`, `video_decoding`; two versioned schemas; scripts and positive/negative/security/real-data suites | IMPLEMENTED WITH WARNINGS | Clean-clone data acquisition, cross-platform evidence, physical synchronization, and complete legacy metadata remain unresolved | Preserve modules and contracts; add only downstream-required adapters and capabilities |
+| 01 Data Infrastructure | Existing validation/inspection/decoding plus P1-01 bounded multi-camera iterator and P1-02 normalized Ground Truth; versioned schemas and positive/negative/security/real-data suites | IMPLEMENTED WITH WARNINGS | Clean-clone data acquisition, cross-platform evidence, physical synchronization, and complete legacy metadata remain unresolved | Preserve modules and contracts; add only downstream-required adapters and capabilities |
 | 02 Camera Geometry | `packages/calibration`, Calibration Contract 1.0.0, source-backed polynomial model, transforms, security boundary, 8 calibration tests | IMPLEMENTED WITH WARNINGS | Six legacy calibration revisions and physical accuracy are unverified | Reuse unchanged; no generic fisheye substitution or duplicate geometry implementation |
 | 03 Spatial Localization | P0-09 explicit publisher constraint and status-bearing ray/plane mapping reusing P0-08 | IMPLEMENTED WITH EVIDENCE LIMITS | No independent physical residual, arbitrary depth, triangulation, or uncertainty model | P1-06 consumes this boundary for explicit observation footpoints |
-| 04 Visual Perception | Environment can support later CV work; no model, weights, prediction schema, or executed perception metric | PLANNED | Detector, local tracker, Re-ID, footpoint policy, and supported labels are absent | Tracking-first vertical slice; select one detector after license/runtime spike, then ByteTrack baseline; appearance is optional and separately ablated |
+| 04 Visual Perception | P1-01 verified frame input and P1-03 prediction contracts; no model, weight or executed metric | PARTIALLY IMPLEMENTED | Detector, local tracker, Re-ID, footpoint policy, and supported image labels are absent | Select exactly one detector in P1-04, then ByteTrack; appearance remains optional and separately ablated |
 | 05 Hybrid Multi-camera Association | Requirements in `MULTI_CAMERA_TRACKING.md`; no runtime module | PLANNED | No tracklets, topology, normalized costs, gates, assignment, or lifecycle implementation | Geometry/temporal hard gates first; confidence-aware appearance only when present; preserve matched/unmatched/ambiguous outcomes |
 | 06 Global Spatial Fusion | No fusion or global trajectory runtime | PLANNED | Observation fusion, duplicate suppression, smoothing, uncertainty propagation, and continuity are absent | Geometric late fusion first; neural BEV is a conditional research extension |
 | 07 Retail Intelligence | Requirements and target analytics only | PLANNED | No verified global trajectories or zone definitions | Explainable trajectory statistics first; no conversion claims without POS evidence |
 | 08 Digital Twin and Visualization | Site03 world/grid conventions and separate Site08 STL inspector; no synchronized app | PARTIALLY IMPLEMENTED | No verified Site03 CAD/floor image, replay UI, or overlay | First render a labeled 2D dataset-world coordinate view; 3D waits for same-site verified or explicitly reconstructed layout |
 | 09 Application Platform | API/database/dashboard documents are design only | PLANNED | No backend, persistence, frontend, orchestration, or observability runtime | Keep offline batch artifacts and reproducible replay as MVP boundary; do not choose production stack in ARCH-01 |
-| 10 Research and Evaluation | Phase gates, test runner, manifest provenance, calibration/video reports, and experiment plan exist | PARTIALLY IMPLEMENTED | No CV/MTMC metric adapter, immutable experiment contract, ablation runner, or real AI result | Add evaluation contracts before models; use compatible ground truth only; retain negative results and unavailable metrics |
+| 10 Research and Evaluation | Phase gates, runner, provenance, P1-02 Ground Truth and P1-03 experiment/evaluation contracts | PARTIALLY IMPLEMENTED | No CV/MTMC metric adapter, ablation runner, prediction result or real AI metric | Use only compatible Ground Truth; retain negative results and unavailable metrics |
 
 Security, privacy, provenance, versioned contracts, logging, and testing remain cross-cutting. No face recognition, persistent identity, demographic inference, or cross-visit linking is allowed.
 
@@ -49,7 +49,7 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 - The existing repository is Node orchestration plus narrow Python numerical/pixel workers. External Python trackers require adapters; they do not justify replacing the validated Node filesystem boundary.
 - Perceive uses a publisher polynomial camera model. Pinhole/homography and BEV repositories may be research references, but their camera assumptions are not compatible without an explicit projection adapter and validation.
 - Site03 `z=0` is now traced to publisher localization/grid code and tested by P0-09. It remains a computational constraint, not an independently surveyed physical-floor or accuracy claim.
-- Same-index and equal-rate Site03 frames are metadata-aligned. Physical synchronization remains `UNVERIFIED`; P1-01 must preserve that label.
+- P1-01 executes same-index metadata alignment and preserves physical synchronization as `UNVERIFIED`; same-index/equal-rate evidence is never upgraded to a physical clock claim.
 - Scenario 007 ground truth contains anonymous floor trajectories, not per-camera boxes. It cannot alone support detector AP or standard image-space tracking HOTA/IDF1.
 - Site08 CAD is never an adapter for Site03. A world-coordinate visualization without CAD must be labeled as such.
 - AGPL code or weights cannot enter the production dependency graph without an explicit licensing decision. Repositories without a clear license remain reference-only.
@@ -57,7 +57,7 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 ## Critical path and parallel work
 
-After P0-09 acceptance, the critical path is `P1-03 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`. P0-09 remains the retained geometry gate for valid world localization.
+After P1-01/P1-02/P1-03 acceptance, the immediate next milestone is P1-04, followed by P1-05 and the existing localization/association/evaluation path. P0-09 remains the retained geometry gate for valid world localization.
 
 Work may proceed in parallel only after its contracts are approved:
 
@@ -73,6 +73,8 @@ Work may proceed in parallel only after its contracts are approved:
 - Reuse PRCV semantics through the existing calibration adapter; do not depend on its legacy full runtime.
 - Use geometry, time, topology, motion, observation quality, and optional appearance as separate evidence channels. Normalize costs and allow missing evidence; do not hardcode an unvalidated weighted sum.
 - Defer backend/frontend/POS/business optimization until the AI/data vertical slice emits reproducible global trajectories and evaluation artifacts.
+- Freeze the MVP to one detector and one ByteTrack baseline. Optional OSNet appearance requires separate weight/license/privacy approval; alternative trackers, neural BEV, neural reconstruction, advanced trajectory prediction and distributed processing remain deferred.
+- Keep spatial reconstruction outside the tracking critical path: traditional same-site calibrated stereo/multi-view geometry first, observed coverage only, then 2D floor plan and mesh-based 3D. Open3D/Three.js remain candidates rather than selected runtimes.
 
 | Decision | Context and alternatives | Selected approach / rationale | Trade-offs and risks | Validation requirement |
 |---|---|---|---|---|
