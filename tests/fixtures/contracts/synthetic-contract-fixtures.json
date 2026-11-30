@@ -1,0 +1,142 @@
+{
+  "fixture_classification": "SYNTHETIC",
+  "frame": {
+    "camera_id": "fixture-camera",
+    "sensor_id": "fixture-camera:sensor0",
+    "video_asset_id": "fixture-video",
+    "source_frame_index": 7,
+    "frame_index_scope": "VIDEO_ASSET_ZERO_BASED",
+    "sampling": { "method": "ALL_FRAMES" },
+    "image": { "width": 896, "height": 672, "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS" },
+    "timestamp": {
+      "status": "AVAILABLE",
+      "source": "PRESENTATION_TIMESTAMP",
+      "ticks": 7168,
+      "timebase": { "numerator": 1, "denominator": 15360, "unit": "second" }
+    },
+    "synchronization_status": "UNVERIFIED"
+  },
+  "detection": {
+    "schema_version": "1.0.0",
+    "record_type": "DETECTION",
+    "record_id": "detection:fixture:7:0",
+    "data_mode": "SYNTHETIC",
+    "dataset_scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+    "frame": {
+      "camera_id": "fixture-camera",
+      "sensor_id": "fixture-camera:sensor0",
+      "video_asset_id": "fixture-video",
+      "source_frame_index": 7,
+      "frame_index_scope": "VIDEO_ASSET_ZERO_BASED",
+      "sampling": { "method": "ALL_FRAMES" },
+      "image": { "width": 896, "height": 672, "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS" },
+      "timestamp": { "status": "AVAILABLE", "source": "PRESENTATION_TIMESTAMP", "ticks": 7168, "timebase": { "numerator": 1, "denominator": 15360, "unit": "second" } },
+      "synchronization_status": "UNVERIFIED"
+    },
+    "producer": { "producer_id": "fixture-detector", "kind": "FIXTURE", "revision_status": "NOT_APPLICABLE", "artifact_status": "NOT_APPLICABLE", "license_status": "NOT_APPLICABLE" },
+    "provenance": { "classification": "SYNTHETIC", "source_artifact_refs": ["fixture-video"], "experiment_ref": "experiment:fixture-contract" },
+    "payload": {
+      "class": { "class_id": 0, "name_status": "KNOWN", "class_name": "person" },
+      "bounding_box": { "format": "XYXY", "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "edge_convention": "CONTINUOUS_HALF_OPEN", "values": [100.25, 80.5, 180.75, 300.5], "image_width": 896, "image_height": 672, "clipping_policy": "REJECT" },
+      "detection_score": { "status": "AVAILABLE", "value": 0.8 },
+      "validity_status": "VALID",
+      "preprocessing": { "model_input_width": 640, "model_input_height": 640, "input_coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "output_coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "steps": [{ "operation": "LETTERBOX", "parameters": { "scale": 0.714285714, "pad_y": 80 } }], "inverse_mapping_status": "VERIFIED", "inverse_transform_ref": "transform:fixture-letterbox-inverse" },
+      "appearance_evidence": { "status": "MISSING" }
+    }
+  },
+  "local_track": {
+    "schema_version": "1.0.0",
+    "record_type": "LOCAL_TRACK_OBSERVATION",
+    "record_id": "track-observation:fixture:7:1",
+    "data_mode": "SYNTHETIC",
+    "dataset_scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+    "frame": {
+      "camera_id": "fixture-camera", "sensor_id": "fixture-camera:sensor0", "video_asset_id": "fixture-video", "source_frame_index": 7, "frame_index_scope": "VIDEO_ASSET_ZERO_BASED",
+      "image": { "width": 896, "height": 672, "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS" },
+      "timestamp": { "status": "AVAILABLE", "source": "PRESENTATION_TIMESTAMP", "ticks": 7168, "timebase": { "numerator": 1, "denominator": 15360, "unit": "second" } },
+      "synchronization_status": "UNVERIFIED"
+    },
+    "producer": { "producer_id": "fixture-tracker", "kind": "FIXTURE", "revision_status": "NOT_APPLICABLE", "artifact_status": "NOT_APPLICABLE", "license_status": "NOT_APPLICABLE" },
+    "provenance": { "classification": "SYNTHETIC", "source_artifact_refs": ["artifact:fixture-detections"], "experiment_ref": "experiment:fixture-contract" },
+    "payload": {
+      "local_track_id": "track-1",
+      "track_scope": { "tracker_run_id": "tracker-run:fixture", "dataset_id": "fixture-dataset", "session_id": "fixture-session", "camera_id": "fixture-camera", "sensor_id": "fixture-camera:sensor0" },
+      "track_state": "ACTIVE", "observation_status": "OBSERVED", "detection_ref": "detection:fixture:7:0",
+      "bounding_box": { "format": "XYXY", "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "edge_convention": "CONTINUOUS_HALF_OPEN", "values": [100.25, 80.5, 180.75, 300.5], "image_width": 896, "image_height": 672, "clipping_policy": "REJECT" },
+      "track_confidence": { "status": "AVAILABLE", "value": 0.8 },
+      "appearance_evidence": { "status": "NOT_APPLICABLE" }
+    }
+  },
+  "spatial_observation": {
+    "schema_version": "1.0.0",
+    "record_type": "SPATIAL_OBSERVATION",
+    "record_id": "spatial:fixture:7:1",
+    "data_mode": "SYNTHETIC",
+    "dataset_scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+    "frame": {
+      "camera_id": "fixture-camera", "sensor_id": "fixture-camera:sensor0", "video_asset_id": "fixture-video", "source_frame_index": 7, "frame_index_scope": "VIDEO_ASSET_ZERO_BASED",
+      "image": { "width": 896, "height": 672, "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS" },
+      "timestamp": { "status": "AVAILABLE", "source": "PRESENTATION_TIMESTAMP", "ticks": 7168, "timebase": { "numerator": 1, "denominator": 15360, "unit": "second" } },
+      "synchronization_status": "UNVERIFIED"
+    },
+    "producer": { "producer_id": "fixture-geometry", "kind": "FIXTURE", "revision_status": "NOT_APPLICABLE", "artifact_status": "NOT_APPLICABLE", "license_status": "NOT_APPLICABLE" },
+    "provenance": { "classification": "SYNTHETIC", "source_artifact_refs": ["artifact:fixture-calibration"], "experiment_ref": "experiment:fixture-contract" },
+    "payload": {
+      "source_observation_ref": "track-observation:fixture:7:1", "source_observation_type": "LOCAL_TRACK_OBSERVATION",
+      "calibration_contract_ref": { "artifact_id": "artifact:fixture-calibration", "schema_id": "https://smartstore.local/schemas/calibration-contract-1.0.0.schema.json", "schema_version": "1.0.0" },
+      "constraint_ref": { "constraint_id": "constraint:fixture-z0", "revision": "synthetic-1", "frame": "fixture-world", "unit": "metre", "provenance_status": "VERIFIED" },
+      "localization_status": "VALID_INTERSECTION",
+      "position": { "values": [1.0, 2.0, 0.0], "coordinate_frame": "fixture-world", "unit": "metre", "interpretation": "COMPUTATIONAL_CONSTRAINT_INTERSECTION" },
+      "physical_accuracy_status": "NOT_EVALUATED"
+    }
+  },
+  "artifact_manifest": {
+    "schema_version": "1.0.0",
+    "artifact_id": "artifact:fixture-detections",
+    "record_schema_id": "https://smartstore.local/schemas/prediction-record-1.0.0.schema.json",
+    "record_schema_version": "1.0.0",
+    "record_type": "DETECTION",
+    "data_mode": "SYNTHETIC",
+    "dataset_scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+    "media_type": "application/x-ndjson",
+    "relative_path": "artifacts/synthetic/detections.jsonl",
+    "artifact_status": "INCOMPLETE",
+    "integrity": { "status": "UNVERIFIED" },
+    "producer": { "producer_id": "fixture-detector", "kind": "FIXTURE", "revision_status": "NOT_APPLICABLE", "artifact_status": "NOT_APPLICABLE", "license_status": "NOT_APPLICABLE" },
+    "write_policy": { "partial_write_handling": "TEMPORARY_FILE_THEN_ATOMIC_RENAME", "ordering": "SOURCE_FRAME_THEN_RECORD_ID" }
+  },
+  "experiment": {
+    "schema_version": "1.0.0",
+    "experiment_id": "experiment:fixture-contract",
+    "experiment_type": "CONTRACT_TEST",
+    "purpose": "Synthetic contract validation only; not a model benchmark.",
+    "dataset_selection": {
+      "scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+      "split": "SYNTHETIC_FIXTURE", "camera_ids": ["fixture-camera"], "sensor_ids": ["fixture-camera:sensor0"],
+      "frame_selection": { "method": "RANGE", "start_inclusive": 0, "end_exclusive": 10, "stride": 1 }
+    },
+    "source_snapshot": { "git_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "working_tree_status": "CLEAN" },
+    "components": [{ "component_role": "OTHER", "applicability": "APPLICABLE", "producer": { "producer_id": "fixture-validator", "kind": "FIXTURE", "revision_status": "NOT_APPLICABLE", "artifact_status": "NOT_APPLICABLE", "license_status": "NOT_APPLICABLE" } }],
+    "configuration": { "requested": { "validation": true }, "resolved": { "validation": true }, "actual": {}, "fallback_events": [] },
+    "random_seed": { "status": "NOT_APPLICABLE" },
+    "environment": { "os": "synthetic", "architecture": "synthetic", "runtime_versions": { "node": "fixture" }, "hardware": { "classification": "synthetic" }, "dependency_lock_refs": ["package-lock.json"] },
+    "input_artifacts": [], "output_artifacts": [],
+    "data_mode_policy": { "input_modes": ["SYNTHETIC"], "output_mode": "SYNTHETIC", "ground_truth_used_as_prediction": false },
+    "execution": { "status": "NOT_RUN", "scientific_acceptance": "NOT_EVALUATED" }
+  },
+  "evaluation_not_evaluated": {
+    "schema_version": "1.0.0",
+    "evaluation_id": "evaluation:fixture-physical-rmse",
+    "experiment_ref": "experiment:fixture-contract",
+    "metric": { "name": "physical_localization_rmse", "implementation": "not-run", "implementation_version": "NOT_APPLICABLE", "coordinate_domain": "WORLD_SPACE_TRACKING" },
+    "protocol": "No metric execution; fixture verifies NOT_EVALUATED semantics.",
+    "prediction_artifact": { "artifact_id": "artifact:fixture-spatial-predictions", "schema_id": "https://smartstore.local/schemas/prediction-artifact-manifest-1.0.0.schema.json", "schema_version": "1.0.0" },
+    "ground_truth_artifact": { "artifact_id": "artifact:fixture-independent-ground-truth", "schema_id": "https://smartstore.local/schemas/dataset-manifest-1.0.0.schema.json", "schema_version": "1.0.0" },
+    "dataset_scope": { "dataset_id": "fixture-dataset", "dataset_revision": "1", "site_id": "fixture-site", "scene_id": "fixture-scene", "session_id": "fixture-session" },
+    "dataset_split": "SYNTHETIC_FIXTURE",
+    "coordinate_representation": { "prediction_space": "DATASET_WORLD_METRES", "ground_truth_space": "DATASET_WORLD_METRES", "unit": "metre" },
+    "matching_criteria": {}, "sample_count": 0, "status": "NOT_EVALUATED",
+    "reason": "No independent pixel-to-world correspondences exist in this synthetic contract fixture.",
+    "limitations": ["This fixture is not a benchmark result."]
+  }
+}

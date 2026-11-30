@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/evaluation-result-1.0.0.schema.json",
+  "title": "SmartStore Evaluation Result 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_id", "experiment_ref", "metric", "protocol", "prediction_artifact", "ground_truth_artifact", "dataset_scope", "dataset_split", "coordinate_representation", "matching_criteria", "sample_count", "status", "limitations"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "evaluation_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "experiment_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "implementation", "implementation_version", "coordinate_domain"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "implementation": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "implementation_version": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "coordinate_domain": { "enum": ["IMAGE_DETECTION", "SINGLE_CAMERA_TRACKING", "CROSS_CAMERA_ASSOCIATION", "WORLD_SPACE_TRACKING", "TRAJECTORY"] }
+      }
+    },
+    "protocol": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "prediction_artifact": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" },
+    "prediction_data_mode": { "const": "PREDICTED" },
+    "ground_truth_artifact": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" },
+    "ground_truth_data_mode": { "const": "GROUND_TRUTH" },
+    "dataset_scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+    "dataset_split": { "enum": ["TRAIN", "VALIDATION", "TEST", "UNSPLIT", "SYNTHETIC_FIXTURE"] },
+    "coordinate_representation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prediction_space", "ground_truth_space", "unit"],
+      "properties": {
+        "prediction_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "ground_truth_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "unit": { "enum": ["pixel", "metre", "unitless"] }
+      }
+    },
+    "matching_criteria": { "type": "object", "maxProperties": 100 },
+    "sample_count": { "type": "integer", "minimum": 0 },
+    "status": { "enum": ["EVALUATED", "NOT_EVALUATED", "INCOMPATIBLE_GROUND_TRUTH", "INSUFFICIENT_EVIDENCE", "FAILED"] },
+    "value": { "type": "number" },
+    "unit": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "reason": { "type": "string", "minLength": 1, "maxLength": 2000 },
+    "limitations": { "type": "array", "maxItems": 1000, "items": { "type": "string", "minLength": 1, "maxLength": 2000 } }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "EVALUATED" } }, "required": ["status"] }, "then": { "required": ["prediction_data_mode", "ground_truth_data_mode", "value", "unit"], "properties": { "sample_count": { "type": "integer", "minimum": 1 } }, "not": { "required": ["reason"] } }, "else": { "required": ["reason"], "not": { "anyOf": [{ "required": ["value"] }, { "required": ["unit"] }] } } }
+  ]
+}

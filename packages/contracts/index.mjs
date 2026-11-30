@@ -1,0 +1,212 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import Ajv2020 from "ajv/dist/2020.js";
+import { validateRelativeAssetPath } from "../dataset_validation/secure_path.mjs";
+
+export const CONTRACT_VERSION = "1.0.0";
+const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
+const schemaDirectory = path.resolve(moduleDirectory, "../../schemas");
+const schemaFiles = Object.freeze({
+  common: "contract-common-1.0.0.schema.json",
+  prediction: "prediction-record-1.0.0.schema.json",
+  artifact: "prediction-artifact-manifest-1.0.0.schema.json",
+  experiment: "experiment-contract-1.0.0.schema.json",
+  evaluation: "evaluation-result-1.0.0.schema.json"
+});
+
+export const contractSchemas = Object.freeze(Object.fromEntries(
+  Object.entries(schemaFiles).map(([name, file]) => [name, JSON.parse(fs.readFileSync(path.join(schemaDirectory, file), "utf8"))])
+));
+
+const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, formats: { "date-time": true } });
+ajv.addSchema(contractSchemas.common);
+const validators = Object.freeze({
+  prediction: ajv.compile(contractSchemas.prediction),
+  artifact: ajv.compile(contractSchemas.artifact),
+  experiment: ajv.compile(contractSchemas.experiment),
+  evaluation: ajv.compile(contractSchemas.evaluation)
+});
+
+const SECRET_KEY = /(?:^|[_-])(api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|private[_-]?key|credential)(?:$|[_-])/i;
+const MAX_DEPTH = 32;
+const MAX_NODES = 100_000;
+const MAX_STRING_LENGTH = 1_000_000;
+
+export class ContractValidationError extends Error {
+  constructor(code, message, details = null) {
+    super(message); this.name = "ContractValidationError"; this.code = code; this.details = details;
+  }
+}
+
+function structuralErrors(validator) {
+  return (validator.errors ?? []).map((error) => ({
+    code: `STRUCTURAL_${String(error.keyword).toUpperCase()}`,
+    path: error.instancePath,
+    message: error.message,
+    params: error.params
+  }));
+}
+
+function inspectValue(value, semantic, pathValue = "$", depth = 0, counter = { value: 0 }) {
+  counter.value += 1;
+  if (counter.value > MAX_NODES) semantic.push({ code: "OBJECT_TOO_COMPLEX", path: pathValue, message: `Contract exceeds ${MAX_NODES} nodes.` });
+  if (depth > MAX_DEPTH) semantic.push({ code: "OBJECT_TOO_DEEP", path: pathValue, message: `Contract exceeds depth ${MAX_DEPTH}.` });
+  if (typeof value === "number" && !Number.isFinite(value)) semantic.push({ code: "NON_FINITE_NUMBER", path: pathValue, message: "NaN and Infinity are forbidden." });
+  if (typeof value === "string" && value.length > MAX_STRING_LENGTH) semantic.push({ code: "STRING_TOO_LARGE", path: pathValue, message: `String exceeds ${MAX_STRING_LENGTH} characters.` });
+  if (!value || typeof value !== "object" || depth > MAX_DEPTH || counter.value > MAX_NODES) return;
+  for (const [key, child] of Object.entries(value)) {
+    if (SECRET_KEY.test(key)) semantic.push({ code: "SENSITIVE_FIELD_FORBIDDEN", path: `${pathValue}.${key}`, message: "Secret-bearing fields are forbidden in contracts." });
+    inspectValue(child, semantic, `${pathValue}.${key}`, depth + 1, counter);
+  }
+}
+
+function sameScope(left, right) {
+  return ["dataset_id", "dataset_revision", "site_id", "scene_id", "session_id"].every((key) => left?.[key] === right?.[key]);
+}
+
+function validateBbox(record, semantic) {
+  const bbox = record.payload?.bounding_box;
+  const frame = record.frame;
+  if (!bbox || !frame) return;
+  const [x1, y1, x2, y2] = bbox.values;
+  if (!(x1 < x2 && y1 < y2)) semantic.push({ code: "BBOX_DEGENERATE", path: "$.payload.bounding_box.values", message: "XYXY must have strictly positive width and height." });
+  if (x1 < 0 || y1 < 0 || x2 > bbox.image_width || y2 > bbox.image_height) semantic.push({ code: "BBOX_OUT_OF_BOUNDS", path: "$.payload.bounding_box.values", message: "Canonical bounding boxes must be within observation image bounds." });
+  if (bbox.image_width !== frame.image.width || bbox.image_height !== frame.image.height) semantic.push({ code: "BBOX_IMAGE_MISMATCH", path: "$.payload.bounding_box", message: "Bounding-box and observation image dimensions differ." });
+  if (bbox.coordinate_space !== frame.image.coordinate_space) semantic.push({ code: "BBOX_COORDINATE_MISMATCH", path: "$.payload.bounding_box.coordinate_space", message: "Bounding box must be mapped back to the observation coordinate space." });
+  if (bbox.clipping_policy === "CLIP_RECORDED") {
+    const [ux1, uy1, ux2, uy2] = bbox.unclipped_values;
+    if (ux1 >= 0 && uy1 >= 0 && ux2 <= bbox.image_width && uy2 <= bbox.image_height) semantic.push({ code: "CLIP_PROVENANCE_INCONSISTENT", path: "$.payload.bounding_box.unclipped_values", message: "Recorded unclipped box does not require clipping." });
+  }
+}
+
+function predictionSemantics(document, semantic) {
+  if (document.frame?.synchronization_status === "VERIFIED_PHYSICAL" && document.frame.timestamp?.source !== "VERIFIED_PHYSICAL_TIMESTAMP") semantic.push({ code: "PHYSICAL_SYNC_EVIDENCE_MISSING", path: "$.frame", message: "Verified physical synchronization requires a verified physical timestamp source." });
+  if (document.data_mode === "SYNTHETIC" && document.provenance?.classification !== "SYNTHETIC") semantic.push({ code: "DATA_MODE_PROVENANCE_MISMATCH", path: "$.provenance.classification", message: "Synthetic records require synthetic provenance." });
+  if (document.record_type === "DETECTION" || document.record_type === "LOCAL_TRACK_OBSERVATION") validateBbox(document, semantic);
+  if (document.record_type === "LOCAL_TRACK_OBSERVATION") {
+    const scope = document.payload.track_scope;
+    if (scope.dataset_id !== document.dataset_scope.dataset_id || scope.session_id !== document.dataset_scope.session_id || scope.camera_id !== document.frame.camera_id || scope.sensor_id !== document.frame.sensor_id) semantic.push({ code: "TRACK_SCOPE_MISMATCH", path: "$.payload.track_scope", message: "Local-track scope must match dataset, frame camera, and sensor identity." });
+  }
+  if (document.record_type === "SPATIAL_OBSERVATION") {
+    const payload = document.payload;
+    if (payload.localization_status === "VALID_INTERSECTION") {
+      if (payload.constraint_ref.provenance_status !== "VERIFIED") semantic.push({ code: "VALID_SPATIAL_CONSTRAINT_UNVERIFIED", path: "$.payload.constraint_ref", message: "A valid position requires verified constraint provenance." });
+      if (payload.position.coordinate_frame !== payload.constraint_ref.frame || payload.position.unit !== payload.constraint_ref.unit) semantic.push({ code: "SPATIAL_FRAME_UNIT_MISMATCH", path: "$.payload.position", message: "Position frame and unit must match the explicit constraint." });
+    }
+  }
+}
+
+function artifactSemantics(document, semantic) {
+  try { validateRelativeAssetPath(document.relative_path); }
+  catch (error) { semantic.push({ code: error.code ?? "ARTIFACT_PATH_INVALID", path: "$.relative_path", message: error.message }); }
+  if (document.relative_path?.includes("\\")) semantic.push({ code: "ARTIFACT_PATH_SEPARATOR_INVALID", path: "$.relative_path", message: "Artifact contracts use portable forward-slash paths." });
+}
+
+function experimentSemantics(document, semantic) {
+  const componentRoles = document.components?.map((component) => component.component_role) ?? [];
+  if (new Set(componentRoles).size !== componentRoles.length) semantic.push({ code: "DUPLICATE_COMPONENT_ROLE", path: "$.components", message: "Each canonical component role may appear once." });
+  const artifactIds = [...(document.input_artifacts ?? []), ...(document.output_artifacts ?? [])].map((item) => item.artifact_id);
+  if (new Set(artifactIds).size !== artifactIds.length) semantic.push({ code: "DUPLICATE_ARTIFACT_REFERENCE", path: "$.input_artifacts", message: "Input/output artifact identities must be unique." });
+  const selection = document.dataset_selection?.frame_selection;
+  if (selection?.method === "RANGE" && !(Number.isInteger(selection.start_inclusive) && Number.isInteger(selection.end_exclusive) && selection.start_inclusive < selection.end_exclusive)) semantic.push({ code: "FRAME_RANGE_INVALID", path: "$.dataset_selection.frame_selection", message: "RANGE requires start_inclusive < end_exclusive." });
+  if (selection?.method === "EXPLICIT" && !selection.indices_artifact_ref) semantic.push({ code: "FRAME_SELECTION_ARTIFACT_REQUIRED", path: "$.dataset_selection.frame_selection", message: "EXPLICIT selection requires an indices artifact." });
+  if (["ALL", "NOT_APPLICABLE"].includes(selection?.method) && ("start_inclusive" in selection || "end_exclusive" in selection || "indices_artifact_ref" in selection)) semantic.push({ code: "FRAME_SELECTION_FIELDS_NOT_APPLICABLE", path: "$.dataset_selection.frame_selection", message: "Frame selection contains fields not applicable to its method." });
+  if (document.execution?.status === "COMPLETED" && document.execution.scientific_acceptance === "NOT_EVALUATED" && document.output_artifacts.length === 0) semantic.push({ code: "COMPLETED_OUTPUT_MISSING", path: "$.output_artifacts", message: "A completed run must reference its output artifacts even when scientific acceptance is not evaluated." });
+}
+
+function evaluationSemantics(document, semantic) {
+  if (document.status === "EVALUATED" && document.coordinate_representation.prediction_space !== document.coordinate_representation.ground_truth_space) semantic.push({ code: "EVALUATION_COORDINATE_INCOMPATIBLE", path: "$.coordinate_representation", message: "Evaluated metrics require an explicit compatible coordinate representation." });
+  if (document.status === "EVALUATED" && document.prediction_artifact.artifact_id === document.ground_truth_artifact.artifact_id) semantic.push({ code: "GROUND_TRUTH_PREDICTION_ALIAS", path: "$.ground_truth_artifact", message: "Prediction and ground-truth artifacts must be distinct." });
+}
+
+export function validateContract(kind, document) {
+  const validator = validators[kind];
+  if (!validator) throw new ContractValidationError("CONTRACT_KIND_UNSUPPORTED", `Unsupported contract kind '${kind}'.`);
+  const semantic = [];
+  inspectValue(document, semantic);
+  const structurallyValid = validator(document);
+  if (structurallyValid) {
+    if (kind === "prediction") predictionSemantics(document, semantic);
+    if (kind === "artifact") artifactSemantics(document, semantic);
+    if (kind === "experiment") experimentSemantics(document, semantic);
+    if (kind === "evaluation") evaluationSemantics(document, semantic);
+  }
+  return { ok: Boolean(structurallyValid) && semantic.length === 0, kind, schema_version: CONTRACT_VERSION, structural_errors: structuralErrors(validator), semantic_errors: semantic };
+}
+
+export const validatePredictionRecord = (document) => validateContract("prediction", document);
+export const validateArtifactManifest = (document) => validateContract("artifact", document);
+export const validateExperimentContract = (document) => validateContract("experiment", document);
+export const validateEvaluationResult = (document) => validateContract("evaluation", document);
+
+export function assertValidContract(kind, document) {
+  const result = validateContract(kind, document);
+  if (!result.ok) throw new ContractValidationError("CONTRACT_INVALID", `${kind} contract validation failed.`, result);
+  return document;
+}
+
+function canonicalValue(value) {
+  if (Array.isArray(value)) return value.map(canonicalValue);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonicalValue(value[key])]));
+}
+
+export function serializePredictionRecord(record) {
+  assertValidContract("prediction", record);
+  return `${JSON.stringify(canonicalValue(record))}\n`;
+}
+
+export async function validatePredictionJsonlStream(readable, artifactManifest, { maxLineBytes = 1024 * 1024, maxRecords = 1_000_000 } = {}) {
+  assertValidContract("artifact", artifactManifest);
+  if (!readable || typeof readable[Symbol.asyncIterator] !== "function") throw new ContractValidationError("STREAM_INVALID", "A readable async byte stream is required.");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const hash = crypto.createHash("sha256");
+  const ids = new Set();
+  let buffer = "";
+  let count = 0;
+  let bytes = 0;
+  let lineNumber = 0;
+
+  const validateLine = (line) => {
+    lineNumber += 1;
+    if (line.length === 0) throw new ContractValidationError("JSONL_EMPTY_LINE", `Empty line ${lineNumber} is forbidden.`);
+    if (Buffer.byteLength(line, "utf8") > maxLineBytes) throw new ContractValidationError("JSONL_LINE_TOO_LARGE", `Line ${lineNumber} exceeds ${maxLineBytes} bytes.`);
+    let record;
+    try { record = JSON.parse(line); }
+    catch (error) { throw new ContractValidationError("JSONL_MALFORMED", `Line ${lineNumber} is invalid JSON.`, error.message); }
+    const validation = validatePredictionRecord(record);
+    if (!validation.ok) throw new ContractValidationError("JSONL_RECORD_INVALID", `Line ${lineNumber} failed validation.`, validation);
+    if (record.record_type !== artifactManifest.record_type) throw new ContractValidationError("ARTIFACT_RECORD_TYPE_MISMATCH", `Line ${lineNumber} has the wrong record type.`);
+    if (record.data_mode !== artifactManifest.data_mode) throw new ContractValidationError("ARTIFACT_DATA_MODE_MISMATCH", `Line ${lineNumber} has the wrong data mode.`);
+    if (!sameScope(record.dataset_scope, artifactManifest.dataset_scope)) throw new ContractValidationError("ARTIFACT_DATASET_SCOPE_MISMATCH", `Line ${lineNumber} has the wrong dataset scope.`);
+    if (ids.has(record.record_id)) throw new ContractValidationError("DUPLICATE_RECORD_ID", `Duplicate record_id '${record.record_id}'.`);
+    ids.add(record.record_id);
+    count += 1;
+    if (count > maxRecords) throw new ContractValidationError("JSONL_RECORD_LIMIT", `Artifact exceeds ${maxRecords} records.`);
+  };
+
+  try {
+    for await (const chunkValue of readable) {
+      const chunk = typeof chunkValue === "string" ? Buffer.from(chunkValue, "utf8") : Buffer.from(chunkValue);
+      bytes += chunk.length; hash.update(chunk); buffer += decoder.decode(chunk, { stream: true });
+      let newline;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newline).replace(/\r$/, ""); buffer = buffer.slice(newline + 1); validateLine(line);
+      }
+      if (Buffer.byteLength(buffer, "utf8") > maxLineBytes) throw new ContractValidationError("JSONL_LINE_TOO_LARGE", `Buffered line exceeds ${maxLineBytes} bytes.`);
+    }
+    buffer += decoder.decode();
+  } catch (error) {
+    if (error instanceof ContractValidationError) throw error;
+    throw new ContractValidationError("JSONL_STREAM_FAILED", "Prediction stream could not be decoded.", error.message);
+  }
+  if (buffer.length !== 0) throw new ContractValidationError("JSONL_PARTIAL_FINAL_LINE", "JSONL artifact must end with a newline; partial final records fail closed.");
+  const sha256 = hash.digest("hex");
+  if (artifactManifest.artifact_status === "COMPLETE") {
+    const integrity = artifactManifest.integrity;
+    if (integrity.record_count !== count || integrity.size_bytes !== bytes || integrity.sha256 !== sha256) throw new ContractValidationError("ARTIFACT_INTEGRITY_MISMATCH", "Stream count, byte size, or SHA-256 differs from the complete artifact manifest.", { count, bytes, sha256 });
+  }
+  return { ok: true, record_count: count, size_bytes: bytes, sha256 };
+}
