@@ -24,6 +24,8 @@ Input is one 896×672 `SENSOR_REGION_DISTORTED_PIXELS` RGB image, never the 1792
 
 Fixed execution is CPU, FP32, batch 1, one warm-up image, 416×416 input, person class 0, NMS 0.45 and at most 300 detections per image. The request boundary limits a run to 1,000 observations and the worker output buffer to 64 MiB.
 
+P1-05 adds a separate explicit tracking-input threshold of 0.10 so ByteTrack can receive its low-confidence candidates. It does not change or overwrite the accepted P1-04 threshold of 0.30, model, weights, preprocessing, NMS, device, precision, or coordinate semantics.
+
 ## Reproduction
 
 The approved model must already exist locally; inference never downloads it. With a valid CV environment and authorized raw dataset:

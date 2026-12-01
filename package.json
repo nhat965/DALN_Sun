@@ -27,13 +27,15 @@
     "test:ground-truth": "node scripts/run_test_suites.mjs ground-truth",
     "test:contracts": "node scripts/run_test_suites.mjs contracts",
     "test:detector": "node scripts/run_test_suites.mjs detector",
+    "test:tracker": "node scripts/run_test_suites.mjs tracker",
     "test:dataset": "node scripts/run_test_suites.mjs dataset",
     "test:clean": "node scripts/run_test_suites.mjs clean",
     "test:all": "node scripts/run_test_suites.mjs all",
     "test": "npm run test:all",
     "phase0:verify": "npm run validate:dataset && npm run inspect:videos && npm run verify:projection && npm test",
     "detect:persons:smoke": "node scripts/detect_persons.mjs smoke",
-    "detect:persons:baseline": "node scripts/detect_persons.mjs baseline"
+    "detect:persons:baseline": "node scripts/detect_persons.mjs baseline",
+    "track:persons:baseline": "node scripts/track_persons.mjs baseline"
   },
   "engines": {
     "node": ">=20"

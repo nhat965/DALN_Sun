@@ -41,7 +41,16 @@ The P0-04 baseline contained 94 tests. P0-05 increased this to 109 and P0-06 to 
 
 ## Not completed
 
-Race-free filesystem capabilities, automated licensed dataset/model acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, independent physical calibration/detection accuracy, tracker, cross-camera association, database, API, worker service, UI, analytics, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+Race-free filesystem capabilities, automated licensed dataset/model acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, independent physical calibration/detection/tracking accuracy, cross-camera association, database, API, worker service, UI, analytics, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+
+## 2026-12-01 — P1-05 ByteTrack local tracking
+
+- Adapted only FoundationVision ByteTrack revision `d1bf0191adff59bc8fcfeaa0b33d3d1642552a99` (MIT) into a tracking-only NumPy port; no PyTorch, SciPy, LAP, training stack, Re-ID, cross-camera identity, or tracker-supplied detector was added.
+- Added explicit tracking detector threshold 0.10 while preserving the accepted P1-04 baseline at 0.30. High/low/new-track thresholds are 0.25/0.10/0.35 and NMS remains 0.45.
+- Executed a 10-frame real smoke and a two-camera, 200-frame continuous baseline. The baseline processed 200/200 frames, 360 detections, four valid empty frames, zero missing/failed frames, 197 track records and seven camera/sensor-scoped local tracks.
+- Deterministic replay from saved detections produced seven initializations, five lost events, one reactivation and three terminations. Artifact integrity is verified at 412,336 bytes, 197 records, SHA-256 `efeaf9dcdef308ae795db9eb42ceeaf8aecd7765fcd1630e4f06c18d63d2a56c`.
+- Independent FFmpeg extraction reproduced corruption at frame 0 for C0001029_v2 and C0001053_v5 while later sampled frames were normal; both are classified `SOURCE_IMAGE_ANOMALY_CONFIRMED` for the initial frame and were excluded from the accepted two-camera run.
+- Focused tracker tests passed 20/20, detector regression passed 18/18, security passed 56/56, and both full regression and `phase0:verify` passed 271/271 with zero failure, skip, or blocked check. The dataset retains 21 legacy warnings. Actual contact sheets were generated from real privacy-processed frames. No tracking accuracy metric or unique-customer count is claimed.
 
 ## 2026-11-30 — P0-08 camera calibration and coordinate transforms
 

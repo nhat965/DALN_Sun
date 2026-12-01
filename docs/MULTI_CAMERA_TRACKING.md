@@ -1,6 +1,6 @@
 # Multi-Camera Tracking
 
-Status: design only. No detector, local tracker, appearance model, association engine, or tracking metric has executed in this repository.
+Status: local tracking executed in P1-05. One YOLOX-Tiny detector and independent per-camera ByteTrack instances now run; appearance, cross-camera association, global identity and compatible tracking metrics remain unimplemented.
 
 ## Primary baseline
 

@@ -115,3 +115,9 @@ P1-04 adopts only the official YOLOX-Tiny `0.1.1rc0` ONNX release asset through 
 The adapter reuses the authorized Node boundary, P1-01 iterator and P1-03 contracts. OpenCV loads an authorized byte buffer; pickle, remote code, runtime download and silent device/precision fallback are prohibited. The baseline operates on original 896×672 distorted sensor regions and maps top-left-letterboxed 416×416 model coordinates back to continuous half-open sensor xyxy. It adds no footpoint, tracker, Re-ID or identity semantics.
 
 Scenario 007 lacks per-camera 2D boxes, so detection accuracy remains `NOT_EVALUATED`. The accepted result is operational evidence only: deterministic inference/empty/failure counts, canonical record validity, artifact integrity, visualization and machine-specific runtime. P1-05 may consume saved detections but may not reinterpret confidence as accuracy or publisher track IDs as predictions.
+
+## 2026-12-01 — Adapt ByteTrack as the only local tracker baseline
+
+P1-05 pins FoundationVision ByteTrack revision `d1bf0191adff59bc8fcfeaa0b33d3d1642552a99` under MIT and ports only the tracking semantics needed by canonical detections. NumPy plus deterministic assignment replaces the upstream PyTorch/SciPy/LAP/cython dependencies; the implementation is labeled ADAPTED, not an unqualified official package.
+
+The P1-04 threshold 0.30 remains accepted and unchanged. Tracking uses an explicit 0.10 detector candidate threshold so ByteTrack can consume lower-score boxes; high/low/new-track thresholds are 0.25/0.10/0.35. Each camera/sensor has separate state, input must be contiguous at stride 1, empty frames advance state, and missing/failed frames never masquerade as empty detections. Local numeric IDs are anonymous and never cross camera, session, or visit boundaries.

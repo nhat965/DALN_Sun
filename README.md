@@ -89,4 +89,6 @@ Generated calibration JSON/Markdown stay under `reports/generated/` and are igno
 
 Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.
 
+P1-05 now provides an executed CPU ByteTrack local-tracking baseline over continuous real frames. See `docs/LOCAL_TRACKING_BASELINE.md`. Local IDs are camera/sensor/run scoped and are not unique customers or cross-camera identities.
+
 Architecture decisions and external-component licensing/reuse status are maintained in `docs/ARCHITECTURE_ALIGNMENT.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/RESEARCH_AND_OPEN_SOURCE.md`.

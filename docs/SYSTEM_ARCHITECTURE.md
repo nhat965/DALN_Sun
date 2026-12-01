@@ -70,7 +70,7 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
 | Spatial Localization | P0-09 explicit constraint/result contract reusing P0-08 rays | implemented with evidence limits | P1-06 observation/footpoint adapter |
-| Visual Perception | P1-01 frames, P1-03 canonical records, P1-04 YOLOX-Tiny CPU detector | one detector runtime implemented; tracker planned | P1-05 ByteTrack adapter consuming saved detections |
+| Visual Perception | P1-01 frames, P1-03 canonical records, P1-04 YOLOX-Tiny CPU detector, P1-05 independent ByteTrack local trackers | detector and one tracker runtime implemented | P1-06 perception-to-geometry adapter |
 | Hybrid Multi-camera Association | P1-03 extension records; no algorithm | contract implemented, runtime planned | P1-08 evidence/scoring/assignment implementation |
 | Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |

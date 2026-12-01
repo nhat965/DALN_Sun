@@ -56,6 +56,8 @@ The pinned first baseline is YOLOX-Tiny `0.1.1rc0` on original distorted sensor 
 
 Primary candidate: detector outputs plus a ByteTrack adapter. BoT-SORT is a later comparison, with camera-motion compensation disabled unless measured evidence supports it. Candidate metrics are HOTA, IDF1, MOTA, ID switches, fragmentation, and runtime, only on compatible annotations.
 
+P1-05 executed the ByteTrack baseline on two independent real camera/sensor scopes for frames 0–99 with stride 1. Scenario 007 cannot support the candidate accuracy metrics because it lacks per-camera box/track GT; only execution counts, lifecycle events, runtime, integrity and qualitative visualization are reported. No GT enters detector or tracker decisions.
+
 ### Multi-camera association ablation
 
 Use identical input observations, splits, detector/local tracker, lifecycle policy, metric semantics, and runtime measurement:

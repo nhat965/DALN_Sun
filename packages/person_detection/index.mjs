@@ -286,6 +286,8 @@ export async function detectPersons({
   start = 0,
   endExclusive,
   stride = 1,
+  detectorConfidenceThreshold = 0.3,
+  captureVisualizationFrames = 0,
   runName,
   workerTimeoutMs = 15 * 60_000,
   now = () => new Date()
@@ -295,6 +297,22 @@ export async function detectPersons({
   const selection = validateIteratorRequest({ start, endExclusive, stride, cameraIds, sensorIds });
   validateDetectionObservationBudget(selection, cameraIds, sensorIds);
   const authorization = authorizeModelArtifact({ repoRoot, modelRoot });
+  if (![0.1, 0.3].includes(detectorConfidenceThreshold)) {
+    throw new PersonDetectionError(
+      "DETECTION_THRESHOLD_UNAPPROVED",
+      "Only the accepted 0.30 baseline or explicit 0.10 ByteTrack input threshold is allowed."
+    );
+  }
+  const detectorConfiguration = {
+    ...authorization.model.baseline_configuration,
+    confidence_threshold: detectorConfidenceThreshold
+  };
+  if (!Number.isInteger(captureVisualizationFrames)
+      || captureVisualizationFrames < 0 || captureVisualizationFrames > 60) {
+    throw new PersonDetectionError(
+      "VISUALIZATION_FRAME_LIMIT_INVALID", "Visualization capture must be an integer from 0 to 60."
+    );
+  }
   const artifactRoot = prepareDetectionArtifactRoot(repoRoot, runName);
   const built = buildDecodingContract({
     manifestPath, authorizedRoot, repoRoot, artifactRoot, timeoutSecondsPerAsset: 120
@@ -316,6 +334,8 @@ export async function detectPersons({
     artifact_root: artifactRoot,
     canonical_model_path: authorization.canonicalModelPath,
     model: authorization.model,
+    detector_configuration: detectorConfiguration,
+    capture_visualization_frames: captureVisualizationFrames,
     experiment_id: experimentId
   }, {
     pythonPath: built.python.path, repoRoot, timeoutMs: workerTimeoutMs
@@ -345,6 +365,17 @@ export async function detectPersons({
   const relativePredictionPath = path.relative(repoRoot, predictionPath).replaceAll("\\", "/");
   const bytes = Buffer.byteLength(jsonl, "utf8");
   const digest = crypto.createHash("sha256").update(jsonl).digest("hex");
+  worker.frame_accounting.sort((left, right) =>
+    left.source_frame_index - right.source_frame_index
+    || left.camera_id.localeCompare(right.camera_id)
+    || left.sensor_id.localeCompare(right.sensor_id)
+  );
+  const frameAccountingJsonl = worker.frame_accounting
+    .map((item) => `${JSON.stringify(item)}\n`).join("");
+  const frameAccountingPath = path.join(artifactRoot, "frame-accounting.jsonl");
+  atomicWrite(frameAccountingPath, frameAccountingJsonl);
+  const frameAccountingDigest = crypto.createHash("sha256")
+    .update(frameAccountingJsonl).digest("hex");
   const scope = built.contract.dataset;
   const datasetScope = Object.fromEntries(
     ["dataset_id", "dataset_revision", "site_id", "scene_id", "session_id"]
@@ -395,8 +426,8 @@ export async function detectPersons({
     components: [{ component_role: "DETECTOR", applicability: "APPLICABLE", producer: producer(authorization.model) }],
     configuration: {
       requested: { model_id: authorization.model.model_id, device: "CPU", precision: "FP32", batch_size: 1 },
-      resolved: authorization.model.baseline_configuration,
-      actual: { device: worker.environment.device, precision: worker.environment.precision, batch_size: worker.environment.batch_size },
+      resolved: detectorConfiguration,
+      actual: { ...detectorConfiguration, device: worker.environment.device, precision: worker.environment.precision, batch_size: worker.environment.batch_size },
       fallback_events: []
     },
     random_seed: { status: "NOT_APPLICABLE" },
@@ -413,6 +444,12 @@ export async function detectPersons({
       schema_version: "1.0.0",
       relative_path: authorization.model.artifact_relative_path,
       sha256: authorization.actualHash
+    }, {
+      artifact_id: `artifact:p1-04:${runName}:frame-accounting`,
+      schema_id: "https://smartstore.local/schemas/detection-frame-accounting-1.0.0",
+      schema_version: "1.0.0",
+      relative_path: path.relative(repoRoot, frameAccountingPath).replaceAll("\\", "/"),
+      sha256: frameAccountingDigest
     }],
     output_artifacts: [{
       artifact_id: artifactId,
@@ -450,6 +487,7 @@ export async function detectPersons({
       publisher_checksum_available: authorization.model.publisher_checksum_available,
       approval_scope: authorization.model.approval_scope
     },
+    detector_configuration: detectorConfiguration,
     dataset_scope: datasetScope,
     selection: { camera_ids: cameraIds, sensor_ids: sensorIds, ...selection },
     summary: worker.summary,
@@ -465,6 +503,7 @@ export async function detectPersons({
     environment: worker.environment,
     artifacts: {
       predictions: predictionPath,
+      frame_accounting: frameAccountingPath,
       prediction_manifest: artifactManifestPath,
       experiment_contract: experimentPath,
       visualizations: worker.visualization_paths

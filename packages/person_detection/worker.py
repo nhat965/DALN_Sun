@@ -113,9 +113,9 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     config = DetectorConfig(
         input_width=model["input"]["width"],
         input_height=model["input"]["height"],
-        confidence_threshold=model["baseline_configuration"]["confidence_threshold"],
-        nms_threshold=model["baseline_configuration"]["nms_threshold"],
-        maximum_detections=model["baseline_configuration"]["maximum_detections_per_image"],
+        confidence_threshold=request["detector_configuration"]["confidence_threshold"],
+        nms_threshold=request["detector_configuration"]["nms_threshold"],
+        maximum_detections=request["detector_configuration"]["maximum_detections_per_image"],
     )
     detector = YoloXTinyDetector(
         request["canonical_model_path"], model["artifact_sha256"], config
@@ -144,6 +144,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     ))
     experiment_id = request["experiment_id"]
     records: list[dict[str, Any]] = []
+    frame_accounting: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
     counts: dict[str, dict[str, Any]] = {}
     visualized_cameras: set[str] = set()
@@ -157,6 +158,8 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     visualization_seconds = 0.0
     processed_observations = 0
     empty_observations = 0
+    capture_limit = int(request.get("capture_visualization_frames", 0))
+    captured_by_scope: dict[str, int] = {}
 
     def save_visual(image_rgb: np.ndarray, detections: list[dict[str, Any]], frame: dict[str, Any]) -> None:
         nonlocal visualization_seconds
@@ -202,9 +205,29 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
                         "frame_index": observation["requested_source_frame_index"],
                         "code": observation["reason"],
                     })
+                    frame_accounting.append({
+                        "camera_id": observation["camera_id"],
+                        "sensor_id": observation["sensor_id"],
+                        "source_frame_index": observation["requested_source_frame_index"],
+                        "status": "MISSING",
+                        "reason": observation["reason"],
+                        "frame": None,
+                        "detection_refs": [],
+                    })
                     continue
                 frame = observation["frame"]
                 detections, performance = detector.infer(observation["pixels"])
+                capture_path: str | None = None
+                capture_key = f"{observation['camera_id']}:{observation['sensor_id']}"
+                if captured_by_scope.get(capture_key, 0) < capture_limit:
+                    source_path = (
+                        artifact_root / "tracking-frames" /
+                        f"{observation['camera_id']}-{observation['sensor_id']}-"
+                        f"frame-{frame['source_frame_index']:06d}.png"
+                    )
+                    _write_png(source_path, observation["pixels"])
+                    capture_path = str(source_path)
+                    captured_by_scope[capture_key] = captured_by_scope.get(capture_key, 0) + 1
                 processed_observations += 1
                 entry["frames_processed"] += 1
                 entry["person_detections"] += len(detections)
@@ -224,6 +247,22 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
                         model=model,
                         experiment_id=experiment_id,
                     ))
+                frame_accounting.append({
+                    "camera_id": observation["camera_id"],
+                    "sensor_id": observation["sensor_id"],
+                    "source_frame_index": frame["source_frame_index"],
+                    "status": (
+                        "PROCESSED_WITH_DETECTIONS" if detections else "PROCESSED_EMPTY"
+                    ),
+                    "reason": None,
+                    "frame": frame,
+                    "visualization_source_path": capture_path,
+                    "detection_refs": [
+                        f"detection:yolox-tiny:{observation['camera_id']}:"
+                        f"{observation['sensor_id']}:frame:{frame['source_frame_index']}:{index}"
+                        for index in range(len(detections))
+                    ],
+                })
                 if observation["camera_id"] not in visualized_cameras:
                     fallback_visuals.setdefault(
                         observation["camera_id"], (observation["pixels"].copy(), frame)
@@ -248,6 +287,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
     total_seconds = time.perf_counter() - started
     return {
         "records": records,
+        "frame_accounting": frame_accounting,
         "summary": {
             "requested_observations": len(camera_ids) * len(sensor_ids)
             * len(range(selection.start, selection.end_exclusive or 0, selection.stride)),
