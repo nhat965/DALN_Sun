@@ -1,5 +1,8 @@
 # Known Issues
 
+- The official OSNet x0.25 Market1501 checkpoint has no separate distribution terms found in the official model zoo. P1-07 use is limited to local non-commercial research with no redistribution; this is not relabeled as MIT weight licensing.
+- Scenario007 has no verified per-camera local-to-global identity correspondence for Re-ID evaluation. Appearance Rank-1, Rank-5, mAP and cross-camera identity accuracy remain not evaluated, and observed cosine overlap must not be interpreted as calibrated identity probability.
+
 - P1-06 physical localization accuracy is not evaluated. One of 189 eligible observations is outside the verified calibration domain and is retained as invalid evidence.
 - The moved `.venv` launcher again referenced a missing base CPython path during P1-06; the existing ignored Python 3.12 toolchain executed the evidence. Clean clones must use the documented bootstrap.
 

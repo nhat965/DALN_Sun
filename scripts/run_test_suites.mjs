@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -187,6 +187,22 @@ const SUITES = Object.freeze({
     files: ["tests/perception_geometry_security.test.mjs"],
     dependencies: ["Node.js >=20"], rawDatasetRequired: false, requireNoSkips: true
   },
+  "appearance-reid-unit": {
+    classification: "Python OSNet appearance adapter unit",
+    runner: "pytest", marker: "appearance_reid_unit",
+    files: ["tests/python/test_appearance_reid.py"],
+    dependencies: ["CPython 3.12", "NumPy", "OpenCV"], rawDatasetRequired: false
+  },
+  "appearance-reid-contract": {
+    classification: "appearance contracts and security",
+    files: ["tests/appearance_reid.test.mjs", "tests/appearance_reid_security.test.mjs"],
+    dependencies: ["Node.js >=20"], rawDatasetRequired: false, requireNoSkips: true
+  },
+  "appearance-reid-real": {
+    classification: "actual Site03 OSNet appearance integration",
+    files: ["tests/appearance_reid_dataset.test.mjs"],
+    dependencies: ["approved P1-05/P1-06 artifacts", "approved OSNet ONNX", "real Site03 videos"], rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -212,7 +228,8 @@ const MODES = Object.freeze({
   detector: ["detector-unit", "detector-security", "detector-real"],
   tracker: ["tracker-unit", "tracker-contract"],
   "geometry-adapter": ["geometry-adapter-unit", "geometry-adapter-contract", "geometry-adapter-security"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "dataset"]
+  "appearance-reid": ["appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -378,7 +395,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|contracts|detector|tracker|geometry-adapter|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|contracts|detector|tracker|geometry-adapter|appearance-reid|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

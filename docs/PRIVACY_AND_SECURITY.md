@@ -1,5 +1,7 @@
 # Privacy and Security
 
+P1-07 appearance embeddings are linkability-capable data and are restricted to anonymous session-scoped P1-08 support. Processing is local; raw person crops are in-memory only; embeddings and inspection images remain ignored generated artifacts. Face recognition, personal identity, demographics, cross-visit linking, persistent customer profiles and external uploads are forbidden. Model paths, hashes, input artifacts, record scopes, vector dimension/finiteness/norm and resource limits fail closed. Filesystem authorization is not claimed TOCTOU-proof.
+
 SmartStore AI performs anonymous spatial analytics, not identity recognition. Face recognition, cross-visit linkage, real names, sensitive-attribute inference, and durable biometric/appearance templates are prohibited. Appearance features, if an approved experiment needs them, are session-scoped, encrypted in transit/storage as applicable, and deleted with the processing job.
 
 Raw video access is least-privilege and auditable. Display paths support face blurring. Retention applies separately to raw video, per-person trajectories, aggregate analytics, model artifacts, and logs. Public reports use aggregates and do not redistribute restricted footage.

@@ -1,5 +1,7 @@
 # Experiment and Evaluation Strategy
 
+P1-07 evaluates implementation readiness only: fixed P1-05 observations, one OSNet x0.25 revision, exact crop/preprocessing, 512-D L2 output, artifact replay, runtime and descriptive cosine distributions. Publisher GT, spatial proximity, thresholds and identity matches are excluded from inference and evaluation.
+
 P1-06 is deterministic saved-artifact replay: fixed P1-05 tracks/detections, one bottom-center policy, verified calibration/constraint revisions, complete outcome accounting, contract/integrity checks and descriptive spatial inspection. Ground truth, tuning, accuracy metrics and cross-camera identity are excluded.
 
 ## Research questions and limits

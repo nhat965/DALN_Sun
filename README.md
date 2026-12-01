@@ -1,5 +1,7 @@
 # SmartStore AI
 
+P1-07 adds local, session-scoped OSNet x0.25 appearance feature extraction for future association without creating identities. See [Appearance Re-ID Baseline](docs/APPEARANCE_REID_BASELINE.md).
+
 P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
 
 SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, contract, and one-detector foundations** (P1-01–P1-04). It does not claim a complete MVP, tracker result, accuracy benchmark, or production readiness.

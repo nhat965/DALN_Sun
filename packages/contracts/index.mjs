@@ -123,6 +123,20 @@ function predictionSemantics(document, semantic) {
       if (payload.position.coordinate_frame !== payload.constraint_ref.frame || payload.position.unit !== payload.constraint_ref.unit) semantic.push({ code: "SPATIAL_FRAME_UNIT_MISMATCH", path: "$.payload.position", message: "Position frame and unit must match the explicit constraint." });
     }
   }
+  if (document.record_type === "APPEARANCE_EVIDENCE") {
+    const payload = document.payload;
+    if (payload.local_track_identity) {
+      const scope = payload.local_track_identity.track_scope;
+      if (scope.dataset_id !== document.dataset_scope.dataset_id
+          || scope.session_id !== document.dataset_scope.session_id
+          || scope.camera_id !== document.frame.camera_id
+          || scope.sensor_id !== document.frame.sensor_id) {
+        semantic.push({ code: "APPEARANCE_TRACK_SCOPE_MISMATCH", path: "$.payload.local_track_identity.track_scope", message: "Appearance local-track scope must match dataset and frame identity." });
+      }
+    }
+    if (payload.crop && payload.crop.coordinate_space !== document.frame.image.coordinate_space) semantic.push({ code: "APPEARANCE_CROP_SPACE_MISMATCH", path: "$.payload.crop.coordinate_space", message: "Appearance crop must use the source frame coordinate space." });
+    if (payload.quality_status === "VALID" && payload.normalization_policy !== "L2") semantic.push({ code: "APPEARANCE_NORMALIZATION_REQUIRED", path: "$.payload.normalization_policy", message: "Valid P1-07 appearance evidence must be L2-normalized." });
+  }
 }
 
 function artifactSemantics(document, semantic) {

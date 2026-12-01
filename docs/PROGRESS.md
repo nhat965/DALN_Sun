@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-02 — P1-07 OSNet x0.25 appearance baseline
+
+- Pinned official TorchReID revision `f8cd150fdf77e8d9e1ed143b7f308c2c609ded50`, MIT code, official Market1501 checkpoint and separate limited checkpoint governance. The unrestricted upstream loader is not used.
+- Safely loaded the 567-tensor checkpoint with `weights_only=True`, exported ONNX opset 17, and verified OpenCV against PyTorch at max absolute error `4.0531e-6` and cosine `0.99999994`.
+- Replayed accepted P1-05/P1-06 evidence: 197 input, 189 detection-supported, 189 valid crops/512-D L2 embeddings, eight motion-predicted ineligible, zero failures. Spatial validity did not filter appearance eligibility.
+- Final verified CPU FP32 batch-one evidence: 200 sensor frames, model initialization 0.1000 s, metadata probe 2.8961 s, crop 0.0288 s, preprocessing 0.1724 s, inference 0.6627 s, normalization 0.0112 s and end-to-end 14.3384 s; model-only 285.20 embeddings/s and end-to-end 13.18 embeddings/s. The 7.8142 s iterator measurement includes frame decoding plus feature-loop orchestration and is not presented as decode-only time; memory was not measured.
+- Similarity inspection is descriptive only; Rank-1/Rank-5/mAP/cross-camera identity accuracy remain `NOT_EVALUATED`. No face recognition, association threshold, Global ID, raw crop persistence or external upload was added.
+- Final gates: appearance Re-ID 19/19, geometry adapter 9/9, tracker 20/20, detector 18/18, iterator 7/7, Ground Truth 13/13, contracts 18/18, calibration 8/8, spatial 12/12, security 60/60, full regression and `phase0:verify` 302/302; zero failed, skipped or blocked checks. Manifest/dataset validation retained the 21 documented legacy warnings. Environment Doctor had zero required failures, Ruff and `pip check` passed, `npm audit --omit=dev` found zero vulnerabilities, and `git diff --check` passed.
+
 ## 2026-12-01 — P1-06 perception-to-geometry adapter
 
 - Reused P0-08 Polynomial<8> rays and the P0-09 Site03 z=0 publisher constraint with one original-detection bottom-center policy.
@@ -9,7 +18,7 @@
 - Final accepted atomic replay mapped at 1,884 records/s in 0.884 s end-to-end on an AMD Ryzen 5 6600H; normalized geometry matched an independent replay at SHA-256 `d4f91dcf60efa9dee0afa93984fb34729963c8ed8ed4e483c1ddbbb2809929a8`.
 - Final gates: geometry adapter 9/9, contracts 18/18, calibration 8/8, spatial 12/12, tracker 20/20, detector 18/18, iterator 7/7, Ground Truth 13/13, security 57/57, full regression and `phase0:verify` 280/280; zero failed, skipped or blocked checks. Dataset remains `READY WITH WARNINGS` with 21 legacy warnings. Ruff, Environment Doctor, `pip check`, `npm audit --omit=dev`, and `git diff --check` passed.
 
-Status date: 2026-12-01.
+Status date: 2026-12-02.
 
 ## Completed and executed
 

@@ -12,7 +12,7 @@ Immutable assets + versioned manifests
   -> evidence-backed spatial localization                 [P0-09 implemented]
   -> versioned prediction/experiment artifact boundary    [P1-03 implemented]
   -> normalized publisher floor-track ground truth        [P1-02 implemented]
-  -> detection -> local tracking -> optional appearance   [contracts only]
+  -> detection -> local tracking -> appearance features   [P1-04/P1-05/P1-07 implemented]
   -> geometry/time/motion/topology association            [contracts only]
   -> global spatial fusion and trajectories               [contracts only]
   -> reproducible evaluation                              [contracts only]
@@ -69,8 +69,8 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 |---|---|---|---|
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
-| Spatial Localization | P0-09 constraint plus P1-06 bottom-center adapter reusing P0-08 rays | implemented with evidence limits | P1-07 |
-| Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack and P1-06 geometry adapter | tracking-to-world vertical slice implemented | P1-07 |
+| Spatial Localization | P0-09 constraint plus P1-06 bottom-center adapter reusing P0-08 rays | implemented with evidence limits | retained as an independent P1-08 evidence channel |
+| Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter and P1-07 OSNet x0.25 appearance features | tracking-to-world and appearance-evidence slices implemented | P1-08 association; no identity claim |
 | Hybrid Multi-camera Association | P1-03 extension records; no algorithm | contract implemented, runtime planned | P1-08 evidence/scoring/assignment implementation |
 | Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |

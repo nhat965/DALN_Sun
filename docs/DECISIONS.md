@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2026-12-01 — Use one safely converted OSNet x0.25 appearance baseline
+
+P1-07 adopts only the official TorchReID OSNet x0.25 Market1501 checkpoint at revision `f8cd150f`. Code license and checkpoint governance remain separate. Conversion rejects the upstream unrestricted loader and uses `weights_only=True`, strict tensor state, ONNX opset 17, and a numerical PyTorch/OpenCV comparison. Runtime remains OpenCV DNN CPU FP32. Appearance evidence is session-scoped and descriptive; no identity decision is made.
+
 ## 2026-12-01 — Original detection bottom-center is the only P1-06 baseline
 
 Use the linked canonical detection bbox and `(x1+x2)/2, y2` without clamping. Reuse P0-08 rays and P0-09 plane; retain motion-predicted inputs as accounting-only. Additive spatial payload fields preserve evidence without breaking older records. The result is a computational proxy with no physical accuracy claim.

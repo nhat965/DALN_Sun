@@ -29,6 +29,7 @@
     "test:detector": "node scripts/run_test_suites.mjs detector",
     "test:tracker": "node scripts/run_test_suites.mjs tracker",
     "test:geometry-adapter": "node scripts/run_test_suites.mjs geometry-adapter",
+    "test:appearance-reid": "node scripts/run_test_suites.mjs appearance-reid",
     "test:dataset": "node scripts/run_test_suites.mjs dataset",
     "test:clean": "node scripts/run_test_suites.mjs clean",
     "test:all": "node scripts/run_test_suites.mjs all",
@@ -38,7 +39,9 @@
     "detect:persons:baseline": "node scripts/detect_persons.mjs baseline",
     "track:persons:baseline": "node scripts/track_persons.mjs baseline",
     "map:geometry:smoke": "node scripts/map_perception_geometry.mjs smoke",
-    "map:geometry:baseline": "node scripts/map_perception_geometry.mjs baseline"
+    "map:geometry:baseline": "node scripts/map_perception_geometry.mjs baseline",
+    "extract:appearance:smoke": "node scripts/extract_appearance.mjs smoke",
+    "extract:appearance:baseline": "node scripts/extract_appearance.mjs baseline"
   },
   "engines": {
     "node": ">=20"

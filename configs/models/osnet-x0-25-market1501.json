@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "osnet-x0-25-market1501",
+  "architecture": "osnet_x0_25",
+  "official_repository": "https://github.com/KaiyangZhou/deep-person-reid",
+  "source_revision": "f8cd150fdf77e8d9e1ed143b7f308c2c609ded50",
+  "source_file": "torchreid/models/osnet.py",
+  "source_file_sha256": "887a1365a26787fcce3e5c2f69262439e7ebf47f4e454bfc2a6387b52cd56e0f",
+  "code_license": "MIT",
+  "checkpoint": {
+    "official_model_zoo_url": "https://drive.google.com/file/d/1z1UghYvOTtjx7kEoRfmqSMu-z62J6MAj/view?usp=sharing",
+    "training_dataset": "Market1501",
+    "distribution_terms_status": "NO_SEPARATE_CHECKPOINT_TERMS_FOUND",
+    "approval_scope": "LOCAL_NON_COMMERCIAL_RESEARCH_NO_REDISTRIBUTION",
+    "relative_path": "models/appearance-reid/osnet_x0_25_market1501.pth",
+    "sha256": "c0ff09177a21417a19bc73bbf5af4eb5d2b097c2074ed35e67819ee6cd93612c",
+    "size_bytes": 2462783,
+    "loader_policy": "torch.load(weights_only=True), tensor-only OrderedDict, strict state_dict; conversion only"
+  },
+  "runtime_artifact": {
+    "relative_path": "models/appearance-reid/osnet_x0_25_market1501_opset17.onnx",
+    "sha256": "afec46de284d0f11f4c3e74082f75499bd59f914cc6f4aebd5dd2cf1a1a8f503",
+    "size_bytes": 891544,
+    "opset": 17,
+    "runtime": "OpenCV DNN CPU FP32",
+    "conversion_torch": "2.7.1+cpu",
+    "conversion_onnx": "1.18.0",
+    "reference_max_abs_error": 0.0000040531158447265625,
+    "reference_cosine_similarity": 0.9999999403953552
+  },
+  "preprocessing": {
+    "input_color": "RGB",
+    "height": 256,
+    "width": 128,
+    "interpolation": "BILINEAR",
+    "scale": "UINT8_TO_FLOAT32_DIVIDE_255",
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225],
+    "layout": "NCHW"
+  },
+  "output": {"feature_dimension": 512, "normalization": "L2"}
+}
