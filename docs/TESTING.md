@@ -20,6 +20,8 @@ P0-05 adds 15 tests: 94 to 109. P0-06 adds 25 more: 134 total. P0-07 adds 3 Node
 
 Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. The original Node unit/synthetic and `test:clean` contract still do not require Python CV or FFmpeg. `test:decoding` explicitly requires the locked CV profile and FFmpeg/FFprobe. Its videos are generated in the OS temporary directory and never committed. When using the ignored local toolchain on this machine, set `SMARTSTORE_USE_PROJECT_TOOLS=1` in the same process before decoding/full gates; otherwise configure the portable `SMARTSTORE_FFMPEG_DIR` option. `test:dataset` performs non-mocked packet inspection and a fresh full decode of all six approved videos; it does not trust a previous generated report.
 
+`npm run test:detector` runs pure Python detector tests, model/output security tests, and one non-skipped real Site03 inference integration. It additionally requires the exact ignored YOLOX-Tiny ONNX artifact described in `PERSON_DETECTION_BASELINE.md`. The `detector-unit` and `detector-security` suites do not require the real weight; the `detector-real` gate does. Generated predictions and visualizations stay under ignored `reports/generated/person-detection/`.
+
 ## Commands
 
 ```powershell

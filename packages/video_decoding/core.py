@@ -362,7 +362,13 @@ def _working_set_bytes() -> int | None:
                     ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
     counters = Counters()
     counters.cb = ctypes.sizeof(counters)
-    if ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+    get_process = ctypes.windll.kernel32.GetCurrentProcess
+    get_process.argtypes = []
+    get_process.restype = ctypes.c_void_p
+    get_memory = ctypes.windll.psapi.GetProcessMemoryInfo
+    get_memory.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+    get_memory.restype = ctypes.c_int
+    if get_memory(get_process(), ctypes.byref(counters), counters.cb):
         return int(counters.PeakWorkingSetSize)
     return None
 

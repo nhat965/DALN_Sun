@@ -1,0 +1,42 @@
+{
+  "model_id": "yolox-tiny-0.1.1rc0",
+  "architecture": "YOLOX-Tiny",
+  "source_repository": "https://github.com/Megvii-BaseDetection/YOLOX",
+  "adapter_source_revision": "6ddff4824372906469a7fae2dc3206c7aa4bbaee",
+  "release_tag": "0.1.1rc0",
+  "release_revision": "e1052df71842031413f6030723c3607b839c80ce",
+  "artifact_uri": "https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_tiny.onnx",
+  "artifact_relative_path": "yolox/0.1.1rc0/yolox_tiny.onnx",
+  "artifact_size_bytes": 20219662,
+  "artifact_sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+  "checksum_provenance": "LOCALLY_COMPUTED_FROM_OFFICIAL_RELEASE_ASSET",
+  "publisher_checksum_available": false,
+  "format": "ONNX",
+  "loader": "OpenCV DNN readNetFromONNX byte-buffer",
+  "loader_policy": "LOCAL_ONLY_NO_AUTO_DOWNLOAD_NO_PICKLE",
+  "code_license": "Apache-2.0",
+  "checkpoint_terms": "Official repository release asset; no separate checkpoint terms were published.",
+  "approval_scope": "LOCAL_NON_COMMERCIAL_RESEARCH_NO_REDISTRIBUTION",
+  "input": {
+    "width": 416,
+    "height": 416,
+    "channel_order": "BGR",
+    "dtype": "float32",
+    "normalization": "NONE_0_TO_255",
+    "letterbox_anchor": "TOP_LEFT",
+    "padding_value": 114
+  },
+  "output": {
+    "shape": [1, 3549, 85],
+    "classes": "COCO_80",
+    "person_class_index": 0
+  },
+  "baseline_configuration": {
+    "confidence_threshold": 0.3,
+    "nms_threshold": 0.45,
+    "device": "CPU",
+    "precision": "FP32",
+    "batch_size": 1,
+    "maximum_detections_per_image": 300
+  }
+}

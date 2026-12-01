@@ -23,7 +23,7 @@ Status vocabulary is evidence-based:
 | 01 Data Infrastructure | Existing validation/inspection/decoding plus P1-01 bounded multi-camera iterator and P1-02 normalized Ground Truth; versioned schemas and positive/negative/security/real-data suites | IMPLEMENTED WITH WARNINGS | Clean-clone data acquisition, cross-platform evidence, physical synchronization, and complete legacy metadata remain unresolved | Preserve modules and contracts; add only downstream-required adapters and capabilities |
 | 02 Camera Geometry | `packages/calibration`, Calibration Contract 1.0.0, source-backed polynomial model, transforms, security boundary, 8 calibration tests | IMPLEMENTED WITH WARNINGS | Six legacy calibration revisions and physical accuracy are unverified | Reuse unchanged; no generic fisheye substitution or duplicate geometry implementation |
 | 03 Spatial Localization | P0-09 explicit publisher constraint and status-bearing ray/plane mapping reusing P0-08 | IMPLEMENTED WITH EVIDENCE LIMITS | No independent physical residual, arbitrary depth, triangulation, or uncertainty model | P1-06 consumes this boundary for explicit observation footpoints |
-| 04 Visual Perception | P1-01 verified frame input and P1-03 prediction contracts; no model, weight or executed metric | PARTIALLY IMPLEMENTED | Detector, local tracker, Re-ID, footpoint policy, and supported image labels are absent | Select exactly one detector in P1-04, then ByteTrack; appearance remains optional and separately ablated |
+| 04 Visual Perception | P1-01 verified frame input, P1-03 contracts, and one P1-04 YOLOX-Tiny CPU detector with ignored weight and actual canonical outputs | PARTIALLY IMPLEMENTED | Local tracker, Re-ID, footpoint policy and compatible image-box evaluation labels are absent | Adapt ByteTrack in P1-05; appearance remains optional and separately ablated |
 | 05 Hybrid Multi-camera Association | Requirements in `MULTI_CAMERA_TRACKING.md`; no runtime module | PLANNED | No tracklets, topology, normalized costs, gates, assignment, or lifecycle implementation | Geometry/temporal hard gates first; confidence-aware appearance only when present; preserve matched/unmatched/ambiguous outcomes |
 | 06 Global Spatial Fusion | No fusion or global trajectory runtime | PLANNED | Observation fusion, duplicate suppression, smoothing, uncertainty propagation, and continuity are absent | Geometric late fusion first; neural BEV is a conditional research extension |
 | 07 Retail Intelligence | Requirements and target analytics only | PLANNED | No verified global trajectories or zone definitions | Explainable trajectory statistics first; no conversion claims without POS evidence |
@@ -57,12 +57,12 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 ## Critical path and parallel work
 
-After P1-01/P1-02/P1-03 acceptance, the immediate next milestone is P1-04, followed by P1-05 and the existing localization/association/evaluation path. P0-09 remains the retained geometry gate for valid world localization.
+After P1-01 through P1-04 acceptance, the immediate next milestone is P1-05 and the existing localization/association/evaluation path. P0-09 remains the retained geometry gate for valid world localization.
 
 Work may proceed in parallel only after its contracts are approved:
 
 - Data/geometry: P0-09, then P1-01/P1-02/P1-06.
-- Perception: P1-03, detector selection spike/P1-04, then P1-05.
+- Perception: P1-03 contracts and P1-04 detector are complete; P1-05 tracker is next.
 - Evaluation: P1-03 and ground-truth compatibility mapping, then P1-09.
 - Visualization: contract fixtures labeled `synthetic` or `ground_truth` may be designed, but application implementation remains deferred and cannot be used to claim predicted capability.
 
@@ -104,6 +104,6 @@ Acceptance evidence:
 - Real Site03 execution reports coverage and validity without claiming physical accuracy from round-trip consistency.
 - Any independent correspondence metric states source, sample count, units, method, residual definition, and limitations; otherwise the report explicitly records why it is unavailable.
 - `npm run phase0:verify`, security tests, manifest validation, and `git diff --check` remain green with zero required skips/blocks.
-- No detector/tracker, external model dependency, large weight, backend, frontend, or cross-site asset is introduced.
+- No tracker, backend, frontend, or cross-site asset is introduced. P1-04 is the sole approved detector; its large weight and generated outputs remain ignored.
 
 Delivered artifacts are Spatial Localization Contract 1.0.0, reusable status-bearing geometry, the secure real-data chain, focused tests, an ignored generated evidence report, and updated coordinate/roadmap/progress documentation. All 12 real sensors executed; physical accuracy remains `NOT EVALUATED` because compatible independent correspondences are absent.

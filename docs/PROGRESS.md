@@ -1,6 +1,6 @@
 # Progress
 
-Status date: 2026-11-30.
+Status date: 2026-12-01.
 
 ## Completed and executed
 
@@ -41,7 +41,7 @@ The P0-04 baseline contained 94 tests. P0-05 increased this to 109 and P0-06 to 
 
 ## Not completed
 
-Race-free filesystem capabilities, automated licensed dataset acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, independent physical calibration accuracy/overlay, detector, tracker, cross-camera association, database, API, worker, UI, analytics, ML, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
+Race-free filesystem capabilities, automated licensed dataset/model acquisition from a clean clone, cross-platform test verification, independently verified camera synchronization, independent physical calibration/detection accuracy, tracker, cross-camera association, database, API, worker service, UI, analytics, and digital-twin rendering. Project PyTorch/CUDA is intentionally not configured. The MVP is not complete.
 
 ## 2026-11-30 — P0-08 camera calibration and coordinate transforms
 
@@ -94,3 +94,15 @@ Race-free filesystem capabilities, automated licensed dataset acquisition from a
 - Targeted evidence before final batch regression: iterator 7/7, Ground Truth 13/13, contracts 18/18, and security 48/48, all with zero failures/skips/blocked checks.
 - Final evidence with `SMARTSTORE_USE_PROJECT_TOOLS=1`: full regression 231/231 and `phase0:verify` 231/231; calibration 8/8; spatial 12/12; contracts 18/18; security 48/48. Manifest and full dataset validation, environment doctor, Ruff, `pip check`, `npm audit --omit=dev`, and `git diff --check` passed. Dataset readiness remains `READY WITH WARNINGS` with the unchanged 21 legacy warnings.
 - MVP scope is frozen to one tracking-first baseline. Same-site reconstruction and digital-twin directions are documented for later phases only; no detector, tracker, reconstruction, frontend, backend, POS, weight, PyTorch dependency, or benchmark was added.
+
+## 2026-12-01 — P1-04 YOLOX-Tiny person detector
+
+- Selected exactly one detector: official YOLOX-Tiny release `0.1.1rc0`. Pinned source/release revisions, official asset URI, size, local SHA-256, Apache-2.0 code evidence, separate checkpoint-terms limitation, local-only no-redistribution scope and safe ONNX loader policy are recorded in a tracked config. The 20,219,662-byte weight remains ignored.
+- Added a minimal OpenCV DNN CPU/FP32 adapter that consumes P1-01 sensor pixels, implements official RGB→BGR/top-left 416 letterbox semantics, filters COCO person class 0, maps boxes back to continuous half-open distorted sensor coordinates, and distinguishes empty results from failures. It adds no tracker, Re-ID, footpoint or global/local ID.
+- Added secure model authorization, exact config/size/hash checks, junction escape rejection, no-auto-download policy, explicit 1,000-observation/64 MiB limits, atomic JSONL writing, Prediction Artifact Manifest and Experiment Contract validation, integrity hashes/counts/bytes and actual inference visualizations under ignored generated output.
+- Stage A processed one real C0001020/sensor0 frame with zero failure and a valid empty result. Stage B deterministically processed frames 0/100/200/300/400 for sensor0 across six cameras: 30/30 processed, 0 failed, 22 empty and 8 person detections. Confidence range/mean/median were 0.355671/0.524433/0.515678; these are model scores, not accuracy.
+- Accepted Stage B CPU evidence: model load 0.1153 s, warm-up 0.0446 s, metadata probe 9.7254 s, decode/stereo 93.7211 s, preprocessing 0.1332 s, inference 0.7777 s, postprocessing 0.0443 s, artifact writing 0.0037 s and end-to-end worker 104.8607 s. Mean/median inference were 25.92/26.08 ms, model-only inference throughput 38.57 images/s, end-to-end 0.286 images/s, and Python peak working set 149,278,720 bytes excluding FFmpeg children.
+- Visually inspected the contact sheet. Representative boxes were plausible on three cameras. Severe striping/color artifacts on C0001029/C0001053 match earlier P0-07 source-decode artifacts and are recorded as qualitative input-quality evidence; no image correction or accuracy conclusion was invented.
+- The moved repository initially exposed a broken standard-Python installation and `.venv` launcher. Inference tests used the ignored portable Python while diagnosis proceeded; cached CPython 3.12.10 repair restored the standard project `.venv`, and Environment Doctor then passed all required checks. No new Python/Node dependency or lockfile change was required.
+- Detector targeted gate passed 18/18 (11 unit, 6 security, 1 real integration) with zero failure/skip/block. Full regression, Phase 0 verification and ancillary gates are recorded after final execution below.
+- Final evidence with the standard repaired `.venv` and `SMARTSTORE_USE_PROJECT_TOOLS=1`: full regression 249/249 and `phase0:verify` 249/249; detector 18/18; iterator 7/7; Ground Truth 13/13; contracts 18/18; calibration 8/8; spatial 12/12; security 54/54. All had zero failure, skip or blocked check. Manifest/full dataset validation, Environment Doctor, Ruff, `pip check`, `npm audit --omit=dev` and `git diff --check` passed. Dataset readiness remains `READY WITH WARNINGS` with the unchanged 21 legacy warnings.

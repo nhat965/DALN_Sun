@@ -1,8 +1,8 @@
 # SmartStore AI
 
-SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, and contract foundations** (P1-01–P1-03). It does not claim an MVP, detector/tracker result, benchmark, or production readiness.
+SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, contract, and one-detector foundations** (P1-01–P1-04). It does not claim a complete MVP, tracker result, accuracy benchmark, or production readiness.
 
-The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P0-09 closed the Phase 0 geometry gate, and P1-03 now defines versioned prediction, artifact, experiment, and evaluation contracts. No detector, tracker, model weight, benchmark, backend, or frontend is implemented by that contract milestone.
+The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P1-04 now executes one approved YOLOX-Tiny ONNX detector through the existing iterator and P1-03 contracts. The weight remains ignored and local; no tracker, accuracy benchmark, backend, or frontend is implemented.
 
 ## Verified Phase 0 result
 
@@ -33,6 +33,7 @@ npm run test:unit
 npm run test:synthetic
 npm run test:environment
 npm run test:security
+npm run test:detector
 npm run test:clean
 ```
 
@@ -83,7 +84,7 @@ npm run verify:calibration
 
 Generated calibration JSON/Markdown stay under `reports/generated/` and are ignored by Git.
 - Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
-- Person detector, tracker, API, database, and dashboard: not started.
+- Person detector: one CPU correctness baseline complete; see `docs/PERSON_DETECTION_BASELINE.md`. Tracker, API, database, and dashboard are not started.
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
 
 Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.

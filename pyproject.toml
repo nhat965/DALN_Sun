@@ -28,6 +28,7 @@ markers = [
   "spatial_synthetic: synthetic spatial localization integration tests",
   "iterator_unit: pure metadata-alignment and request-contract tests",
   "iterator_synthetic: bounded synthetic multi-camera streaming tests",
+  "detector_unit: pure YOLOX preprocessing, decoding, canonicalization, and provenance tests",
 ]
 
 [tool.ruff]

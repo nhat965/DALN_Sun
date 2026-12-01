@@ -1,6 +1,6 @@
 # Research and Open-source Register
 
-Review date: 2026-11-30. Revisions below are read-only remote `HEAD` observations on that date unless an existing project decision pins another revision. A listed project is not a dependency. No external repository, model weight, or dataset was downloaded or executed during ARCH-01 or P1-03. P1-03 inspected official I/O semantics solely to define adapter-neutral contracts.
+Review date: 2026-12-01. Revisions below are read-only observations unless an implementation decision pins a release. A listed project is not automatically a dependency. P1-04 approves only the exact YOLOX-Tiny artifact described below; every other candidate remains unchanged.
 
 ## Selection policy
 
@@ -11,7 +11,7 @@ Every candidate is assigned one decision: `ADOPT`, `ADAPT`, `PORT`, `REFERENCE`,
 | Component / method | Paper / official source | Repository revision | License evidence | Decision | Rationale and verification status |
 |---|---|---:|---|---|---|
 | PRCV Multiview | Official PRCV source and Perceive dataset | `7e334db96ca7ab685628365a2eaa2d5e8117eac3` | Apache-2.0 code; dataset CC-BY-NC-4.0 | ADAPT | Primary camera/scene semantics and downstream geometry reference. P0-08 adapted calibration math; P0-09 additionally traced `floor-histogram.hpp::{Params::hist_sz,project_to_histogram_f,unproject_hist_xyz}` and Site03 scene/grid assets. The accepted `z=0` meaning is publisher computational localization, not surveyed physical accuracy. The legacy runtime is not adopted. |
-| YOLOX | Official repository/source | `6ddff4824372906469a7fae2dc3206c7aa4bbaee` | Apache-2.0 code; weights remain per-artifact review | REFERENCE | P1-03 observed xyxy plus object/class confidence and preprocessing-dependent mapping. This informed the canonical detection adapter boundary only; it is not selected, installed, or executed. |
+| YOLOX | Official repository/source; release `0.1.1rc0` | adapter source `6ddff4824372906469a7fae2dc3206c7aa4bbaee`; release `e1052df71842031413f6030723c3607b839c80ce` | Apache-2.0 code; official ONNX release asset reviewed separately, with no separate checkpoint statement or publisher checksum | ADAPT | P1-04 selects only YOLOX-Tiny. The 20,219,662-byte official ONNX has local SHA-256 `427cc366…70b0f7`, runs locally through OpenCV DNN with no pickle/auto-download, and is approved only for local non-commercial research/no redistribution. CPU execution and canonical P1-03 output were verified; no accuracy metric is claimed. |
 | RT-DETR | Official repository/source | `df2a96c8c3a098567a1149bf0248da6efe6d495d` | Apache-2.0 code; weights remain per-artifact review | REFERENCE | P1-03 observed labels/boxes/scores and original-image scaling semantics. Compatible through an adapter; no runtime or accuracy claim. |
 | torchvision detection API | Official source/documentation | `4174d08e42fb04453a373a1208bb086913347adf` | BSD-3-Clause code; weights/datasets have separate terms | REFERENCE | Common boxes/labels/scores output supports the canonical boundary. It is not added to the project environment. |
 | MMDetection | Official repository/source | `cfd5d3a985b0249de009b67d04f37263e11cdf3d` | Apache-2.0 code; model artifacts/config dependencies require separate review | REFERENCE | Confirms the need for adapters around preprocessing, coordinate restoration, class, score, and box outputs. Not installed or selected. |
@@ -48,7 +48,7 @@ Dataset links: [NVIDIA PhysicalAI-SmartSpaces](https://huggingface.co/datasets/n
 
 - **Immediate architecture reuse:** existing local validators, decoder, calibration adapter, NumPy geometry, and test runner.
 - **P1-03 boundary:** detector outputs normalize to canonical xyxy/score/class plus preprocessing provenance; trackers normalize box/lifecycle/ID scope; appearance stores artifact references rather than embedded model objects; evaluators receive explicit coordinate/data-mode adapters.
-- **Next external integration candidate:** P1-04 must select exactly one detector through a separate license/weight/runtime decision; P1-05 may adapt ByteTrack; P1-09 may adapt TrackEval.
+- **Next external integration candidate:** P1-05 may adapt ByteTrack to saved P1-04 detections; P1-09 may adapt TrackEval only where labels are compatible.
 - **Future appearance candidate:** OSNet only after a privacy/weights/domain-shift spike. Appearance is optional evidence, never identity truth.
 - **Research-only fusion:** MVDet, MVDeTr, TrackTacular, and EarlyBird concepts remain behind the geometric late-fusion baseline and resource gate.
 - **License blockers:** Ultralytics and BoxMOT are AGPL-3.0; MVDet and TrackTacular lack a clear inspected license; model weights and their training datasets may differ from repository licenses.

@@ -1,9 +1,9 @@
 # Local data and generated outputs
 datasets/raw/
 datasets/processed/
-models/
-weights/
-checkpoints/
+/models/
+/weights/
+/checkpoints/
 reports/generated/
 
 # Model artifacts (regardless of directory)

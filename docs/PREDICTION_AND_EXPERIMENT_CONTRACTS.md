@@ -1,6 +1,6 @@
 # Prediction and Experiment Contracts 1.0.0
 
-Status: implemented and validated in P1-03. This specification defines data interchange only. No detector, tracker, Re-ID model, association algorithm, model weight, or benchmark result is included.
+Status: implemented and validated in P1-03. This specification defines data interchange only. P1-04 now consumes it through a separate detector adapter; no tracker, Re-ID model, association algorithm, embedded model weight, or benchmark result is included in this contract milestone.
 
 ## Contract inventory
 
@@ -119,4 +119,4 @@ Concise synthetic examples are in `tests/fixtures/contracts/synthetic-contract-f
 
 Adapters must emit an exact supported `schema_version`. Unknown versions fail closed. Additive optional fields may be introduced only when old consumers retain their meaning; a breaking identity, coordinate, time, status, or required-field change requires a new schema version and explicit migration tests. Model-specific tensors/classes never become canonical dependencies.
 
-P1-01 can emit frame identity consumed by these contracts; P1-02 can provide separately typed ground truth; P1-04/P1-05 can add detector/tracker adapters; P1-06 consumes observation-point, calibration, and constraint references; P1-08 consumes association extension records; P1-09 consumes experiment/artifact/evaluation contracts. None of those implementations is part of P1-03.
+P1-01 emits frame identity consumed by these contracts; P1-02 provides separately typed ground truth; P1-04 now emits validated detector records/artifacts through an external adapter; P1-05 can add a tracker adapter; P1-06 consumes observation-point, calibration, and constraint references; P1-08 consumes association extension records; P1-09 consumes experiment/artifact/evaluation contracts. None of those implementations is part of P1-03 itself.

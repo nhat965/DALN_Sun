@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -135,9 +135,30 @@ const SUITES = Object.freeze({
     rawDatasetRequired: true,
     requireNoSkips: true
   },
+  "detector-unit": {
+    classification: "Python person-detector unit",
+    runner: "pytest",
+    marker: "detector_unit",
+    files: ["tests/python/test_person_detection.py"],
+    dependencies: ["CPython 3.12", "NumPy and OpenCV from the locked cv profile"],
+    rawDatasetRequired: false
+  },
+  "detector-security": {
+    classification: "person-detector model and output security",
+    files: ["tests/person_detection_security.test.mjs"],
+    dependencies: ["Node.js >=20", "writable OS temporary directory"],
+    rawDatasetRequired: false,
+    requireNoSkips: true
+  },
+  "detector-real": {
+    classification: "secure real Site03 person-detector integration",
+    files: ["tests/person_detection_dataset.test.mjs"],
+    dependencies: ["Node.js >=20", "project Python cv profile", "approved YOLOX-Tiny ONNX", "approved Site03 videos", "working FFmpeg and FFprobe"],
+    rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
-    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs"],
+    files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
@@ -157,7 +178,8 @@ const MODES = Object.freeze({
   spatial: ["spatial-unit", "spatial-synthetic", "spatial-real"],
   iterator: ["iterator-unit", "iterator-synthetic", "iterator-real"],
   "ground-truth": ["ground-truth"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "dataset"]
+  detector: ["detector-unit", "detector-security", "detector-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -203,9 +225,9 @@ function rawDatasetAvailable() {
 function runSuite(name) {
   const definition = SUITES[name];
   const started = performance.now();
-  const pythonPath = process.platform === "win32"
+  const pythonPath = process.env.SMARTSTORE_PYTHON || (process.platform === "win32"
     ? path.join(repoRoot, ".venv", "Scripts", "python.exe")
-    : path.join(repoRoot, ".venv", "bin", "python");
+    : path.join(repoRoot, ".venv", "bin", "python"));
   const executable = definition.runner === "pytest" ? pythonPath : process.execPath;
   const args = definition.runner === "pytest"
     ? ["-m", "pytest", "-q", "-m", definition.marker, ...definition.files]
@@ -323,7 +345,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|contracts|detector|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

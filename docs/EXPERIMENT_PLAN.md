@@ -11,13 +11,13 @@ Secondary questions:
 3. Can uncertainty/confidence-aware gating reduce false merges without unacceptable fragmentation?
 4. Which failures come from detection, local tracking, localization, synchronization assumptions, or association?
 
-This is a proposed integration study, not yet a novelty claim. Literature review must establish any claimed research gap. No CV/ML experiment has run in the current repository.
+This is a proposed integration study, not yet a novelty claim. Literature review must establish any claimed research gap. P1-04 has run a detector correctness baseline, but no compatible accuracy evaluation or controlled model comparison has run.
 
 ## Experiment contract
 
 P1-03 implements the metadata boundary as Experiment Contract 1.0.0, Prediction Artifact Manifest 1.0.0, and Evaluation Result 1.0.0. The first records dataset/source/component/configuration/environment/execution state; the second binds one typed JSONL artifact to data mode, scope, completion, checksum, size, and record count; the third prevents an unavailable metric from being represented as zero. See `PREDICTION_AND_EXPERIMENT_CONTRACTS.md`.
 
-Timing, throughput, memory, and metric computation remain responsibilities of later executable milestones. When produced, they must be referenced as explicit artifacts or added through a versioned compatible extension; P1-03 contains no fabricated performance record.
+P1-04 now records detector/decode timing, throughput and process working set in an ignored run report. Metric computation remains a later responsibility and P1-03 itself contains no fabricated performance record.
 
 Every run records:
 
@@ -50,7 +50,7 @@ P0-09 evaluates synthetic numerical correctness, invalid-state handling, real tr
 
 ### Detection
 
-Run one pinned pretrained baseline first. Compare distorted region images with a geometrically transformed view only when the transformation is valid and both use the same labels/split. Candidate metrics are precision, recall, AP/mAP, latency, throughput, memory, and downstream localization impact. A second detector is justified only by a measured gap.
+The pinned first baseline is YOLOX-Tiny `0.1.1rc0` on original distorted sensor regions, CPU FP32 batch one. P1-04's deterministic Site03 subset reports successful/empty/failed inference, confidence distribution, latency, throughput and working set only. Precision, recall and AP/mAP remain `NOT_EVALUATED` because compatible per-camera boxes do not exist. A second detector or transformed-view comparison requires a measured gap and compatible labels.
 
 ### Local tracking
 

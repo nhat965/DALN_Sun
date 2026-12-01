@@ -107,3 +107,11 @@ P1-01 source-frame-index groups are metadata-aligned only; physical synchronizat
 ## 2026-11-30 — Reconstruct same-site geometry only from observed evidence
 
 The later spatial direction is static observations → calibrated stereo depth → multi-view geometry → point-cloud fusion → metric geometry → 2D floor plan → mesh. Traditional geometry is preferred first and must reuse P0-08/P0-09 coordinate/provenance contracts. Unobserved regions remain unknown. Open3D and Three.js are candidates only; no runtime is selected here. Digital Twin delivery should progress from world-space 2D to verified reconstruction, mesh interaction, camera-view verification and dynamic overlays without mixing Site08 CAD into Site03.
+
+## 2026-12-01 — Adopt one YOLOX-Tiny CPU detector baseline
+
+P1-04 adopts only the official YOLOX-Tiny `0.1.1rc0` ONNX release asset through OpenCV DNN. The source adapter is pinned to `6ddff4824372906469a7fae2dc3206c7aa4bbaee`; the release revision is `e1052df71842031413f6030723c3607b839c80ce`. Repository code is Apache-2.0. The checkpoint is an official project release asset, but no separate checkpoint statement or publisher checksum was found, so the recorded SHA-256 is explicitly local and approval is limited to local non-commercial research with no redistribution.
+
+The adapter reuses the authorized Node boundary, P1-01 iterator and P1-03 contracts. OpenCV loads an authorized byte buffer; pickle, remote code, runtime download and silent device/precision fallback are prohibited. The baseline operates on original 896×672 distorted sensor regions and maps top-left-letterboxed 416×416 model coordinates back to continuous half-open sensor xyxy. It adds no footpoint, tracker, Re-ID or identity semantics.
+
+Scenario 007 lacks per-camera 2D boxes, so detection accuracy remains `NOT_EVALUATED`. The accepted result is operational evidence only: deterministic inference/empty/failure counts, canonical record validity, artifact integrity, visualization and machine-specific runtime. P1-05 may consume saved detections but may not reinterpret confidence as accuracy or publisher track IDs as predictions.
