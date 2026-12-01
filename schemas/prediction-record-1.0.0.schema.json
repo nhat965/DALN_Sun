@@ -162,6 +162,44 @@
       "properties": {
         "source_observation_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
         "source_observation_type": { "enum": ["DETECTION", "LOCAL_TRACK_OBSERVATION", "EXPLICIT_IMAGE_POINT"] },
+        "local_track_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "local_track_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["local_track_id", "track_scope"],
+          "properties": {
+            "local_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+            "track_scope": { "$ref": "#/$defs/trackScope" }
+          }
+        },
+        "detection_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
+        "native_pixel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "coordinate_space"],
+          "properties": {
+            "values": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+            "coordinate_space": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "world_ray": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "direction", "coordinate_frame", "unit"],
+          "properties": {
+            "origin": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] }
+          }
+        },
+        "quality_flags": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
         "calibration_contract_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" },
         "constraint_ref": { "$ref": "#/$defs/constraintRef" },
         "localization_status": { "enum": ["VALID_INTERSECTION", "INVALID_INPUT", "INVALID_RAY", "INVALID_PLANE", "FRAME_MISMATCH", "UNIT_MISMATCH", "PARALLEL", "COPLANAR", "BEHIND_CAMERA", "OUTSIDE_CALIBRATED_DOMAIN", "CONSTRAINT_UNVERIFIED", "OUTSIDE_VALID_REGION", "NUMERICALLY_UNSTABLE", "MISSING_SPATIAL_EVIDENCE"] },

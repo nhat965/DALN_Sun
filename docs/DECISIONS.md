@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2026-12-01 — Original detection bottom-center is the only P1-06 baseline
+
+Use the linked canonical detection bbox and `(x1+x2)/2, y2` without clamping. Reuse P0-08 rays and P0-09 plane; retain motion-predicted inputs as accounting-only. Additive spatial payload fields preserve evidence without breaking older records. The result is a computational proxy with no physical accuracy claim.
+
 ## 2026-11-27 — Perceive scenario 007 is the Phase 0 reference
 
 Chosen because it is publicly accessible, small (~68 MB video), truly multi-camera, synchronized, calibrated, and includes global floor tracks. It is not declared sufficient for the final MVP.

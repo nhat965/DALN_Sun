@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -171,6 +171,22 @@ const SUITES = Object.freeze({
     rawDatasetRequired: false,
     requireNoSkips: true
   },
+  "geometry-adapter-unit": {
+    classification: "Python perception-to-geometry unit",
+    runner: "pytest", marker: "geometry_adapter_unit",
+    files: ["tests/python/test_perception_geometry.py"],
+    dependencies: ["CPython 3.12", "NumPy"], rawDatasetRequired: false
+  },
+  "geometry-adapter-contract": {
+    classification: "perception-to-geometry contracts",
+    files: ["tests/perception_geometry.test.mjs"],
+    dependencies: ["Node.js >=20", "npm dependencies"], rawDatasetRequired: false
+  },
+  "geometry-adapter-security": {
+    classification: "perception-to-geometry filesystem security",
+    files: ["tests/perception_geometry_security.test.mjs"],
+    dependencies: ["Node.js >=20"], rawDatasetRequired: false, requireNoSkips: true
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -195,7 +211,8 @@ const MODES = Object.freeze({
   "ground-truth": ["ground-truth"],
   detector: ["detector-unit", "detector-security", "detector-real"],
   tracker: ["tracker-unit", "tracker-contract"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "dataset"]
+  "geometry-adapter": ["geometry-adapter-unit", "geometry-adapter-contract", "geometry-adapter-security"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -361,7 +378,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const args = process.argv.slice(2);
     const positional = args.filter((argument) => !argument.startsWith("-"));
     const unknown = args.filter((argument) => argument.startsWith("-") && argument !== "--json");
-    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|contracts|detector|tracker|dataset|clean|all] [--json]");
+    if (positional.length > 1 || unknown.length > 0) throw new Error("Usage: run_test_suites.mjs [unit|synthetic|environment|security|decoding|calibration|spatial|iterator|ground-truth|contracts|detector|tracker|geometry-adapter|dataset|clean|all] [--json]");
     const mode = positional[0] ?? "all";
     const report = runTestMode(mode);
     process.stdout.write(args.includes("--json") ? `${JSON.stringify(report, null, 2)}\n` : `${render(report)}\n`);

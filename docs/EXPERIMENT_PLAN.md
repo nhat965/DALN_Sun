@@ -1,5 +1,7 @@
 # Experiment and Evaluation Strategy
 
+P1-06 is deterministic saved-artifact replay: fixed P1-05 tracks/detections, one bottom-center policy, verified calibration/constraint revisions, complete outcome accounting, contract/integrity checks and descriptive spatial inspection. Ground truth, tuning, accuracy metrics and cross-camera identity are excluded.
+
 ## Research questions and limits
 
 Primary question: under privacy-processed, calibrated retail video, does combining geometry, time, topology, motion, observation quality, and optional appearance improve anonymous session-scoped multi-camera association over independent-camera and single-evidence baselines?

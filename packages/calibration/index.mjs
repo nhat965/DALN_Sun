@@ -23,9 +23,9 @@ function gitCommit(repoRoot) {
 }
 
 function pythonPath(repoRoot) {
-  return process.platform === "win32"
+  return process.env.SMARTSTORE_PYTHON ?? (process.platform === "win32"
     ? path.join(repoRoot, ".venv", "Scripts", "python.exe")
-    : path.join(repoRoot, ".venv", "bin", "python");
+    : path.join(repoRoot, ".venv", "bin", "python"));
 }
 
 function secureJson({ canonicalRoot, relativePath, expectedType }) {

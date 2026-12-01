@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-01 — P1-06 perception-to-geometry adapter
+
+- Reused P0-08 Polynomial<8> rays and the P0-09 Site03 z=0 publisher constraint with one original-detection bottom-center policy.
+- Verified 197 P1-05 records (412,336 bytes; SHA-256 `efeaf9dcdef308ae795db9eb42ceeaf8aecd7765fcd1630e4f06c18d63d2a56c`) and the linked 360-detection artifact (`53c846b919de771c36f7f2cb83ab208b52431c3ac160eba82d1eb4a9f35ff3f0`).
+- Actual replay: 189 eligible, 188 valid, one outside calibrated domain, eight motion-predicted/ineligible, zero failures. Bounds: X `[-3.752997, 0.496543]`, Y `[-0.916903, 6.336503]` metres. Physical accuracy remains `NOT_EVALUATED`.
+- Generated contract-valid spatial JSONL, complete accounting and actual world/trajectory/image visualizations under ignored output. No GT, global identity, fake uncertainty, pose, depth or Site08 geometry was used.
+- Final accepted atomic replay mapped at 1,884 records/s in 0.884 s end-to-end on an AMD Ryzen 5 6600H; normalized geometry matched an independent replay at SHA-256 `d4f91dcf60efa9dee0afa93984fb34729963c8ed8ed4e483c1ddbbb2809929a8`.
+- Final gates: geometry adapter 9/9, contracts 18/18, calibration 8/8, spatial 12/12, tracker 20/20, detector 18/18, iterator 7/7, Ground Truth 13/13, security 57/57, full regression and `phase0:verify` 280/280; zero failed, skipped or blocked checks. Dataset remains `READY WITH WARNINGS` with 21 legacy warnings. Ruff, Environment Doctor, `pip check`, `npm audit --omit=dev`, and `git diff --check` passed.
+
 Status date: 2026-12-01.
 
 ## Completed and executed

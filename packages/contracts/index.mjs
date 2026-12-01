@@ -105,6 +105,19 @@ function predictionSemantics(document, semantic) {
   }
   if (document.record_type === "SPATIAL_OBSERVATION") {
     const payload = document.payload;
+    if (payload.local_track_identity) {
+      const scope = payload.local_track_identity.track_scope;
+      if (scope.dataset_id !== document.dataset_scope.dataset_id
+          || scope.session_id !== document.dataset_scope.session_id
+          || scope.camera_id !== document.frame.camera_id
+          || scope.sensor_id !== document.frame.sensor_id) {
+        semantic.push({ code: "SPATIAL_TRACK_SCOPE_MISMATCH", path: "$.payload.local_track_identity.track_scope", message: "Spatial local-track scope must match dataset and frame identity." });
+      }
+    }
+    if (payload.observation_point?.status === "AVAILABLE"
+        && payload.observation_point.coordinate_space !== document.frame.image.coordinate_space) {
+      semantic.push({ code: "SPATIAL_OBSERVATION_POINT_SPACE_MISMATCH", path: "$.payload.observation_point.coordinate_space", message: "Spatial observation point must use the source frame coordinate space." });
+    }
     if (payload.localization_status === "VALID_INTERSECTION") {
       if (payload.constraint_ref.provenance_status !== "VERIFIED") semantic.push({ code: "VALID_SPATIAL_CONSTRAINT_UNVERIFIED", path: "$.payload.constraint_ref", message: "A valid position requires verified constraint provenance." });
       if (payload.position.coordinate_frame !== payload.constraint_ref.frame || payload.position.unit !== payload.constraint_ref.unit) semantic.push({ code: "SPATIAL_FRAME_UNIT_MISMATCH", path: "$.payload.position", message: "Position frame and unit must match the explicit constraint." });

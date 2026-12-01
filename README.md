@@ -1,5 +1,7 @@
 # SmartStore AI
 
+P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
+
 SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, contract, and one-detector foundations** (P1-01–P1-04). It does not claim a complete MVP, tracker result, accuracy benchmark, or production readiness.
 
 The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P1-04 now executes one approved YOLOX-Tiny ONNX detector through the existing iterator and P1-03 contracts. The weight remains ignored and local; no tracker, accuracy benchmark, backend, or frontend is implemented.

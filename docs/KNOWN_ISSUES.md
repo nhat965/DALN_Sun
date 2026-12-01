@@ -1,5 +1,8 @@
 # Known Issues
 
+- P1-06 physical localization accuracy is not evaluated. One of 189 eligible observations is outside the verified calibration domain and is retained as invalid evidence.
+- The moved `.venv` launcher again referenced a missing base CPython path during P1-06; the existing ignored Python 3.12 toolchain executed the evidence. Clean clones must use the documented bootstrap.
+
 - P0-02 was verified on Windows x64. Linux/macOS bootstrap scripts are not implemented; their environment doctor paths are designed but unverified.
 - A portable Python remains under ignored `.tools`, but the bootstrap rejects it and the project uses a standard CPython 3.12 `.venv` instead.
 - FFmpeg discovery changed over time. The earlier Remotion `n7.1` build failed the project smoke test and was rejected; P0-06 and the final P1 batch gates used ignored FFmpeg/FFprobe 9.1 essentials explicitly through `SMARTSTORE_USE_PROJECT_TOOLS=1`. The current environment doctor also discovers a system WinGet FFmpeg/FFprobe 9.0.1 full build, but that does not remove the clean-clone requirement to install or configure trusted binaries explicitly.

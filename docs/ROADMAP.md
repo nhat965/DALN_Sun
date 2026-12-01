@@ -47,7 +47,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 | P1-03 | Version prediction and experiment contracts | PASS | P0-08; architecture approval | existing manifest/calibration patterns | Contract 1.0.0 separates detection, local track, spatial/appearance/association/fused/trajectory records and experiment/artifact/evaluation metadata; canonical adapters, JSONL security, status semantics, and regressions execute without model dependencies | retained; enables AI/eval |
 | P1-04 | Select and run one person-detector baseline | PASS | P1-01, P1-03 | YOLOX-Tiny `0.1.1rc0`, OpenCV DNN | Official release/source reviewed separately; local digest and no-auto-download ONNX loader; 30/30 fixed real observations; canonical validated artifacts/visuals/runtime; unsupported accuracy metrics remain `NOT_EVALUATED` | completed |
 | P1-05 | Run one per-camera tracker baseline | PASS | P1-04 | ByteTrack `d1bf019`; tracking-only NumPy port | 200 continuous real frames across two independent scopes; 360 detections, 197 valid track records, seven scoped tracks, explicit empty/failure accounting, deterministic replay, actual visualization, and zero runtime failure | completed |
-| P1-06 | Perception-to-geometry adapter | PLANNED | P0-09, P1-03 | reuse P0-08/P0-09 | Consumes readiness/status and coordinate contracts; no duplicate camera model; footpoint input provenance explicit | critical |
+| P1-06 | Perception-to-geometry adapter | PASS | P0-09, P1-03 | reused P0-08/P0-09 | 197 real outcomes: 188 valid, 1 invalid, 8 ineligible; validated contracts, integrity and visualization | critical |
 | P1-07 | Localize supported observations | PLANNED | P1-05, P1-06 | projective geometry | Footpoint/constraint/uncertainty policy explicit; invalid results retained; localization evaluated only against compatible evidence | critical |
 | P1-08 | Hybrid spatial-temporal association baseline | PLANNED | P1-02, P1-03, P1-07 | Kalman/assignment baseline; optional later OSNet | Hard gates plus normalized evidence; score breakdown; matched/unmatched/ambiguous; anonymous session-scoped IDs; no forced match | critical |
 | P1-09 | Reproducible evaluation harness | PLANNED | P1-02, P1-03, P1-05, P1-08 | adapt TrackEval only where semantics match | Run manifest, raw outputs, timings/hashes/environment; compatible metrics; unavailable metrics explicit; negative results retained | critical |
@@ -69,7 +69,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 Critical path after Phase 0: `P1-01 + P1-03 → P1-04 → P1-05 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-02 is complete and feeds P1-08/P1-09.
 
-P1-01 through P1-05 are accepted. The next authorized implementation milestone is P1-06: connect supported image observations to the existing calibration/localization contracts without adding cross-camera identity. Dashboard/backend and reconstruction work remain off the tracking MVP critical path.
+P1-01 through P1-06 are accepted. P1-07 is next; dashboard/backend and reconstruction remain off the tracking MVP critical path.
 
 MVP scope is frozen to one tracking-first baseline: frames → one person detector → ByteTrack local tracking → optional approved OSNet appearance → geometry-aware hybrid association → global trajectory fusion. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until P1-10 evidence identifies a concrete gap.
 
