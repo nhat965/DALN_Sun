@@ -5,6 +5,8 @@ import {
   EvaluationHarnessError,
   evaluatePairedWorldPoints,
   operationalRate,
+  requireAcceptedSha256,
+  semanticBaselineInputs,
   stableJson,
   validateConfiguration,
   validateEvaluationBundleManifest,
@@ -61,11 +63,26 @@ test("stable serialization makes replay comparison deterministic", () => {
   assert.equal(stableJson({ b: 2, a: { d: 4, c: 3 } }), stableJson({ a: { c: 3, d: 4 }, b: 2 }));
 });
 
+test("semantic baseline excludes source repository revision but retains pinned inputs", () => {
+  const inputs = { repository_revision: "a".repeat(40), evaluation_config_sha256: "b".repeat(64), predictions: { detection: { sha256: "c".repeat(64) } } };
+  assert.deepEqual(semanticBaselineInputs(inputs), { evaluation_config_sha256: "b".repeat(64), predictions: { detection: { sha256: "c".repeat(64) } } });
+  assert.deepEqual(semanticBaselineInputs({ ...inputs, repository_revision: "d".repeat(40) }), semanticBaselineInputs(inputs));
+});
+
+test("accepted input anchors fail closed on any hash drift", () => {
+  const accepted = "a".repeat(64);
+  assert.equal(requireAcceptedSha256(accepted, accepted, "fixture"), accepted);
+  assert.throws(() => requireAcceptedSha256("b".repeat(64), accepted, "fixture"), { code: "EVALUATION_ACCEPTED_INPUT_MISMATCH" });
+  assert.throws(() => requireAcceptedSha256("invalid", accepted, "fixture"), { code: "EVALUATION_ACCEPTED_INPUT_MISMATCH" });
+});
+
 test("evaluation configuration validation rejects changed policy and invalid limits", () => {
-  const base = { schema_version: "1.0.0", dataset_scope: scope, prediction_scope: { frame_start_inclusive: 0, frame_end_exclusive: 1, stride: 1 }, scientific_metric_policy: "COMPUTE_ONLY_WITH_EXPLICIT_COMPATIBLE_CORRESPONDENCE", zero_denominator_policy: "NOT_EVALUATED_NO_NUMERIC_VALUE", limits: { maximum_input_bytes: 1, maximum_jsonl_records: 1, maximum_metrics: 1, maximum_output_artifacts: 1 } };
+  const anchor = { report_sha256: "a".repeat(64), manifest_sha256: "b".repeat(64), artifact_sha256: "c".repeat(64) };
+  const base = { schema_version: "1.0.0", dataset_scope: scope, prediction_scope: { frame_start_inclusive: 0, frame_end_exclusive: 1, stride: 1 }, accepted_input_integrity: { detection: anchor, tracking: anchor, spatial: anchor, appearance: anchor, association: anchor }, scientific_metric_policy: "COMPUTE_ONLY_WITH_EXPLICIT_COMPATIBLE_CORRESPONDENCE", zero_denominator_policy: "NOT_EVALUATED_NO_NUMERIC_VALUE", limits: { maximum_input_bytes: 1, maximum_jsonl_records: 1, maximum_metrics: 1, maximum_output_artifacts: 1 } };
   assert.equal(validateConfiguration(base), base);
   assert.throws(() => validateConfiguration({ ...base, scientific_metric_policy: "ALWAYS_COMPUTE" }), EvaluationHarnessError);
   assert.throws(() => validateConfiguration({ ...base, limits: { ...base.limits, maximum_metrics: 0 } }), EvaluationHarnessError);
+  assert.throws(() => validateConfiguration({ ...base, accepted_input_integrity: {} }), EvaluationHarnessError);
 });
 
 test("evaluation bundle manifest accepts bounded safe entries", () => {

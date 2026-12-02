@@ -25,9 +25,17 @@ export class EvaluationHarnessError extends Error {
 }
 
 const SCOPE_KEYS = ["dataset_id", "dataset_revision", "site_id", "scene_id", "session_id"];
+const ACCEPTED_INPUT_KEYS = ["detection", "tracking", "spatial", "appearance", "association"];
+const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+const SEMANTIC_PROTOCOL_REVISION = "p1-09-semantic-1.0.1";
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const fileHash = (filePath) => sha256(fs.readFileSync(filePath));
 const sameScope = (left, right) => SCOPE_KEYS.every((key) => left?.[key] === right?.[key]);
+
+export function requireAcceptedSha256(actual, expected, label) {
+  if (!SHA256_PATTERN.test(actual ?? "") || !SHA256_PATTERN.test(expected ?? "") || actual !== expected) throw new EvaluationHarnessError("EVALUATION_ACCEPTED_INPUT_MISMATCH", `${label} differs from the frozen accepted input.`);
+  return actual;
+}
 
 function canonical(value) {
   if (Array.isArray(value)) return value.map(canonical);
@@ -75,6 +83,11 @@ export function validateConfiguration(config) {
     if (!Number.isInteger(limits[key]) || limits[key] <= 0) throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", `Invalid resource limit '${key}'.`);
   }
   if (config.scientific_metric_policy !== "COMPUTE_ONLY_WITH_EXPLICIT_COMPATIBLE_CORRESPONDENCE" || config.zero_denominator_policy !== "NOT_EVALUATED_NO_NUMERIC_VALUE") throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", "Scientific or zero-denominator policy changed.");
+  const integrity = config.accepted_input_integrity;
+  if (!integrity || !ACCEPTED_INPUT_KEYS.every((key) => integrity[key])) throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", "Accepted input integrity anchors are incomplete.");
+  for (const [component, anchors] of Object.entries(integrity)) {
+    if (!Object.values(anchors).every((value) => typeof value === "string" && SHA256_PATTERN.test(value))) throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", `Accepted input integrity anchor '${component}' is invalid.`);
+  }
   const text = JSON.stringify(config);
   if (/(?:api[_-]?key|password|secret|access[_-]?token)/i.test(text)) throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", "Secret-bearing evaluation configuration is forbidden.");
   return config;
@@ -90,24 +103,26 @@ function parseJsonl(filePath, maximumRecords) {
   return { text, rows };
 }
 
-async function loadPredictionArtifact(generatedRoot, reportPath, artifactKey, config) {
+async function loadPredictionArtifact(generatedRoot, reportPath, artifactKey, config, expected) {
   const reportFile = authorizeContainedFile(generatedRoot, reportPath, config.limits.maximum_input_bytes);
+  requireAcceptedSha256(fileHash(reportFile), expected.report_sha256, `${artifactKey} run report`);
   const report = JSON.parse(fs.readFileSync(reportFile, "utf8"));
   const manifestFile = authorizeContainedFile(generatedRoot, report.artifacts.prediction_manifest, config.limits.maximum_input_bytes);
+  requireAcceptedSha256(fileHash(manifestFile), expected.manifest_sha256, `${artifactKey} manifest`);
   const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
   const manifestValidation = validateArtifactManifest(manifest);
   if (!manifestValidation.ok || manifest.artifact_status !== "COMPLETE") throw new EvaluationHarnessError("EVALUATION_MANIFEST_INVALID", `${artifactKey} manifest is invalid or incomplete.`, manifestValidation);
   const artifactFile = authorizeContainedFile(generatedRoot, report.artifacts[artifactKey], config.limits.maximum_input_bytes);
   const parsed = parseJsonl(artifactFile, config.limits.maximum_jsonl_records);
-  if (fileHash(artifactFile) !== manifest.integrity.sha256 || Buffer.byteLength(parsed.text) !== manifest.integrity.size_bytes || parsed.rows.length !== manifest.integrity.record_count) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", `${artifactKey} integrity mismatch.`);
+  if (manifest.integrity.sha256 !== expected.artifact_sha256 || fileHash(artifactFile) !== manifest.integrity.sha256 || Buffer.byteLength(parsed.text) !== manifest.integrity.size_bytes || parsed.rows.length !== manifest.integrity.record_count) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", `${artifactKey} integrity mismatch.`);
   await validatePredictionJsonlStream(Readable.from([parsed.text]), manifest, { maxRecords: config.limits.maximum_jsonl_records });
   return { report, reportFile, manifest, manifestFile, artifactFile, parsed };
 }
 
-function loadAuxiliary(generatedRoot, filePath, integrity, config, label) {
+function loadAuxiliary(generatedRoot, filePath, integrity, config, label, expectedSha256) {
   const file = authorizeContainedFile(generatedRoot, filePath, config.limits.maximum_input_bytes);
   const parsed = parseJsonl(file, config.limits.maximum_jsonl_records);
-  if (fileHash(file) !== integrity.sha256 || fs.statSync(file).size !== integrity.size_bytes || parsed.rows.length !== integrity.record_count) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", `${label} integrity mismatch.`);
+  if (integrity.sha256 !== expectedSha256 || fileHash(file) !== integrity.sha256 || fs.statSync(file).size !== integrity.size_bytes || parsed.rows.length !== integrity.record_count) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", `${label} integrity mismatch.`);
   return { file, parsed, integrity };
 }
 
@@ -222,11 +237,38 @@ function metricDefinitions(refs, groundTruthRef, scope) {
   });
 }
 
+function hashFileStreaming(filePath) {
+  const digest = crypto.createHash("sha256");
+  const descriptor = fs.openSync(filePath, "r");
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  try {
+    let count;
+    while ((count = fs.readSync(descriptor, buffer, 0, buffer.length, null)) > 0) digest.update(buffer.subarray(0, count));
+  } finally { fs.closeSync(descriptor); }
+  return digest.digest("hex");
+}
+
 function sourceSnapshot(repoRoot) {
   const safe = repoRoot.replaceAll("\\", "/");
   const revision = spawnSync("git", ["-c", `safe.directory=${safe}`, "rev-parse", "HEAD"], { cwd: repoRoot, encoding: "utf8" });
-  const status = spawnSync("git", ["-c", `safe.directory=${safe}`, "status", "--porcelain=v1"], { cwd: repoRoot, encoding: "utf8" });
-  return { git_revision: revision.stdout.trim(), working_tree_status: status.stdout ? "DIRTY" : "CLEAN", ...(status.stdout ? { dirty_diff_sha256: sha256(status.stdout) } : {}) };
+  if (revision.status !== 0 || !/^[0-9a-f]{40}$/.test(revision.stdout.trim())) throw new EvaluationHarnessError("EVALUATION_SOURCE_SNAPSHOT_INVALID", "Git source revision is unavailable.");
+  const status = spawnSync("git", ["-c", `safe.directory=${safe}`, "status", "--porcelain=v1", "--untracked-files=all"], { cwd: repoRoot, encoding: "utf8" });
+  if (status.status !== 0) throw new EvaluationHarnessError("EVALUATION_SOURCE_SNAPSHOT_INVALID", "Git working-tree status is unavailable.");
+  if (!status.stdout) return { git_revision: revision.stdout.trim(), working_tree_status: "CLEAN" };
+  const diff = spawnSync("git", ["-c", `safe.directory=${safe}`, "diff", "--binary", "HEAD"], { cwd: repoRoot, encoding: "utf8" });
+  const untracked = spawnSync("git", ["-c", `safe.directory=${safe}`, "ls-files", "--others", "--exclude-standard", "-z"], { cwd: repoRoot, encoding: "utf8" });
+  if (diff.status !== 0 || untracked.status !== 0) throw new EvaluationHarnessError("EVALUATION_SOURCE_SNAPSHOT_INVALID", "Git dirty source evidence is unavailable.");
+  const evidence = crypto.createHash("sha256").update(status.stdout).update("\0TRACKED_DIFF\0").update(diff.stdout ?? "");
+  for (const relativePath of untracked.stdout.split("\0").filter(Boolean).sort()) {
+    const absolutePath = path.resolve(repoRoot, relativePath);
+    const relative = path.relative(repoRoot, absolutePath);
+    if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) throw new EvaluationHarnessError("EVALUATION_SOURCE_SNAPSHOT_INVALID", "Untracked source path escapes the repository.");
+    const stat = fs.lstatSync(absolutePath);
+    if (stat.isSymbolicLink()) throw new EvaluationHarnessError("EVALUATION_SOURCE_SNAPSHOT_INVALID", "Untracked symbolic links cannot enter source evidence.");
+    if (!stat.isFile()) continue;
+    evidence.update(`\0UNTRACKED\0${relativePath}\0${stat.size}:${hashFileStreaming(absolutePath)}`);
+  }
+  return { git_revision: revision.stdout.trim(), working_tree_status: "DIRTY", dirty_diff_sha256: evidence.digest("hex") };
 }
 
 function evaluatorProducer(configHash) {
@@ -246,8 +288,23 @@ function buildOperationalMetrics(actual, refs) {
   ];
 }
 
+export function semanticBaselineInputs(baselineInputs) {
+  const { repository_revision: sourceRepositoryRevision, ...semanticInputs } = baselineInputs;
+  void sourceRepositoryRevision;
+  return semanticInputs;
+}
+
 function normalizedEvaluation({ compatibility, readiness, operational, associationDiagnostics, performanceInventory, baselineInputs }) {
-  return canonical({ compatibility, readiness: readiness.map(({ result, ...entry }) => ({ ...entry, result })), operational, associationDiagnostics, performanceInventory, baselineInputs });
+  return canonical({ semantic_protocol_revision: SEMANTIC_PROTOCOL_REVISION, compatibility, readiness: readiness.map(({ result, ...entry }) => ({ ...entry, result })), operational, associationDiagnostics, performanceInventory, baselineInputs: semanticBaselineInputs(baselineInputs) });
+}
+
+function compareAcceptedSemanticBaseline(generatedRoot, currentHash, maximumBytes) {
+  const referencePath = path.join(generatedRoot, "evaluation", "p1-09-baseline-accepted", "reproducibility.json");
+  if (!fs.existsSync(referencePath)) return { status: "NOT_AVAILABLE", current_sha256: currentHash };
+  const referenceFile = authorizeContainedFile(generatedRoot, referencePath, maximumBytes);
+  const reference = JSON.parse(fs.readFileSync(referenceFile, "utf8"));
+  if (!SHA256_PATTERN.test(reference.normalized_sha256 ?? "")) throw new EvaluationHarnessError("EVALUATION_ACCEPTED_BASELINE_INVALID", "Accepted semantic baseline hash is invalid.");
+  return { status: reference.normalized_sha256 === currentHash ? "MATCH" : "REACCEPTANCE_REQUIRED", accepted_sha256: reference.normalized_sha256, current_sha256: currentHash };
 }
 
 export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }) {
@@ -266,22 +323,23 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
   try {
     const inputStarted = performance.now();
     const reports = config.accepted_inputs;
-    const detection = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.detection_report), "predictions", config);
-    const tracking = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.tracking_report), "local_tracks", config);
-    const spatial = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.spatial_report), "spatial_observations", config);
-    const appearance = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.appearance_report), "appearance_records", config);
-    const association = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.association_report), "association_decisions", config);
+    const anchors = config.accepted_input_integrity;
+    const detection = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.detection_report), "predictions", config, anchors.detection);
+    const tracking = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.tracking_report), "local_tracks", config, anchors.tracking);
+    const spatial = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.spatial_report), "spatial_observations", config, anchors.spatial);
+    const appearance = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.appearance_report), "appearance_records", config, anchors.appearance);
+    const association = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.association_report), "association_decisions", config, anchors.association);
     for (const input of [detection, tracking, spatial, appearance, association]) if (!sameScope(config.dataset_scope, input.manifest.dataset_scope)) throw new EvaluationHarnessError("EVALUATION_SCOPE_MISMATCH", "Accepted prediction artifact scope differs from evaluation configuration.");
     const frozenAssociationFile = authorizeContainedFile(repoRoot, path.join(repoRoot, config.frozen_association_config.relative_path), 1024 * 1024);
     if (!isDeepStrictEqual(JSON.parse(fs.readFileSync(frozenAssociationFile, "utf8")), association.report.resolved_configuration)) throw new EvaluationHarnessError("EVALUATION_CONFIGURATION_MISMATCH", "Accepted P1-08 resolved configuration differs from the frozen tracked configuration.");
-    const candidates = loadAuxiliary(generatedRoot, association.report.artifacts.candidate_accounting, association.report.output_integrity.candidates, config, "candidate accounting");
-    const mapping = loadAuxiliary(generatedRoot, association.report.artifacts.local_to_global_mapping, association.report.output_integrity.mapping, config, "local/global mapping");
-    const tracklets = loadAuxiliary(generatedRoot, association.report.artifacts.tracklets, association.report.output_integrity.tracklets, config, "tracklets");
+    const candidates = loadAuxiliary(generatedRoot, association.report.artifacts.candidate_accounting, association.report.output_integrity.candidates, config, "candidate accounting", anchors.association.candidates_sha256);
+    const mapping = loadAuxiliary(generatedRoot, association.report.artifacts.local_to_global_mapping, association.report.output_integrity.mapping, config, "local/global mapping", anchors.association.mapping_sha256);
+    const tracklets = loadAuxiliary(generatedRoot, association.report.artifacts.tracklets, association.report.output_integrity.tracklets, config, "tracklets", anchors.association.tracklets_sha256);
     const embeddingRef = appearance.parsed.rows[0]?.payload?.embedding_artifact_ref;
     if (!embeddingRef || appearance.parsed.rows.some((row) => !isDeepStrictEqual(row.payload.embedding_artifact_ref, embeddingRef))) throw new EvaluationHarnessError("EVALUATION_EMBEDDING_REFERENCE_INVALID", "Appearance records do not share one embedding artifact reference.");
     const embeddingFile = authorizeContainedFile(generatedRoot, path.join(repoRoot, embeddingRef.relative_path), config.limits.maximum_input_bytes);
     const embeddings = parseJsonl(embeddingFile, config.limits.maximum_jsonl_records);
-    if (fileHash(embeddingFile) !== embeddingRef.sha256 || embeddings.rows.length !== appearance.parsed.rows.length) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", "Embedding artifact integrity or accounting mismatch.");
+    if (embeddingRef.sha256 !== anchors.appearance.embeddings_sha256 || fileHash(embeddingFile) !== embeddingRef.sha256 || embeddings.rows.length !== appearance.parsed.rows.length) throw new EvaluationHarnessError("EVALUATION_ARTIFACT_INTEGRITY_INVALID", "Embedding artifact integrity or accounting mismatch.");
     const gt = loadAndNormalizeGroundTruth({ repoRoot, manifestPath: path.join(repoRoot, config.ground_truth.manifest_relative_path), authorizedRoot: path.join(repoRoot, config.ground_truth.authorized_root_relative_path) });
     if (gt.source.sha256 !== config.ground_truth.expected_raw_sha256 || gt.source.publisher_source_revision !== config.ground_truth.publisher_source_revision || gt.rejections.length) throw new EvaluationHarnessError("EVALUATION_GROUND_TRUTH_INVALID", "Normalized publisher Ground Truth provenance or accounting differs from the frozen protocol.");
     const groundTruthFile = path.join(temporaryRoot, "normalized-ground-truth.jsonl");
@@ -354,6 +412,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     const firstHash = sha256(JSON.stringify(firstReplay));
     const secondHash = sha256(JSON.stringify(secondReplay));
     if (!isDeepStrictEqual(firstReplay, secondReplay) || firstHash !== secondHash) throw new EvaluationHarnessError("EVALUATION_REPLAY_MISMATCH", "Normalized evaluation replays differ.");
+    const acceptedBaselineComparison = compareAcceptedSemanticBaseline(generatedRoot, firstHash, config.limits.maximum_input_bytes);
     const inputValidationSeconds = (performance.now() - inputStarted) / 1000;
     const compatibilityFile = path.join(temporaryRoot, "input-compatibility.json");
     const readinessFile = path.join(temporaryRoot, "metric-readiness.json");
@@ -364,7 +423,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     atomicWrite(readinessFile, stableJson(readiness.map(({ result, ...entry }) => entry)));
     atomicWrite(operationalFile, stableJson(operational));
     atomicWrite(resultsFile, readiness.map((entry) => `${JSON.stringify(canonical(entry.result))}\n`).join(""));
-    atomicWrite(reproducibilityFile, stableJson({ status: "PASS", replay_count: 2, normalized_sha256: firstHash, excluded_nondeterministic_fields: ["timestamps", "wall_clock_runtime", "output_run_name"] }));
+    atomicWrite(reproducibilityFile, stableJson({ status: "PASS", semantic_protocol_revision: SEMANTIC_PROTOCOL_REVISION, replay_count: 2, normalized_sha256: firstHash, excluded_nondeterministic_fields: ["timestamps", "wall_clock_runtime", "output_run_name", "source_repository_revision"], accepted_baseline_comparison: acceptedBaselineComparison }));
     const baselineReference = { schema_version: "1.0.0", baseline_id: "baseline:p1-09:site03-scenario007:p1-04-through-p1-08", immutability_policy: "NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE", protocol_compatibility_required_for_comparison: true, inputs: baselineInputs, evaluation_scope: compatibility.resolved_scope, metric_registry_sha256: sha256(stableJson(readiness.map(({ result, ...entry }) => entry))), normalized_evaluation_sha256: firstHash, operational_results: operational, scientific_status: "NOT_EVALUATED", limitations: ["No compatible scientific accuracy metric is computed.", "Physical synchronization is UNVERIFIED.", "P2-03 global spatial fusion is not implemented."] };
     const baselineFile = path.join(temporaryRoot, "baseline-reference.json");
     atomicWrite(baselineFile, stableJson(baselineReference));
@@ -413,7 +472,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
       report_version: "1.0.0", task: "P1-09", implementation_status: "PASS", operational_evaluation_status: "EVALUATED", scientific_evaluation_status: "NOT_EVALUATED", dataset_scope: config.dataset_scope,
       evaluation_scope: compatibility, input_integrity: { predictions: baselineInputs.predictions, ground_truth: baselineInputs.ground_truth },
       metric_summary: { registry_size: readiness.length, evaluated_scientific_metrics: 0, incompatible_ground_truth: readiness.filter((item) => item.evaluation_status === "INCOMPATIBLE_GROUND_TRUTH").length, insufficient_evidence: readiness.filter((item) => item.evaluation_status === "INSUFFICIENT_EVIDENCE").length },
-      operational_metrics: operational, association_diagnostics: associationDiagnostics, reproducibility: { status: "PASS", replay_count: 2, normalized_sha256: firstHash }, performance: { input_validation_and_evaluation_seconds: inputValidationSeconds, harness_end_to_end_seconds: (performance.now() - started) / 1000, historical_stage_measurements: performanceInventory },
+      operational_metrics: operational, association_diagnostics: associationDiagnostics, reproducibility: { status: "PASS", semantic_protocol_revision: SEMANTIC_PROTOCOL_REVISION, replay_count: 2, normalized_sha256: firstHash, accepted_baseline_comparison: acceptedBaselineComparison }, performance: { input_validation_and_evaluation_seconds: inputValidationSeconds, harness_end_to_end_seconds: (performance.now() - started) / 1000, historical_stage_measurements: performanceInventory },
       artifacts: { evaluation_manifest: path.join(finalRoot, "evaluation-artifact-manifest.json"), experiment_contract: path.join(finalRoot, "experiment-contract.json"), compatibility_report: path.join(finalRoot, "input-compatibility.json"), metric_readiness: path.join(finalRoot, "metric-readiness.json"), operational_metrics: path.join(finalRoot, "operational-metrics.json"), evaluation_results: path.join(finalRoot, "evaluation-results.jsonl"), normalized_ground_truth: path.join(finalRoot, "normalized-ground-truth.jsonl"), baseline_reference: path.join(finalRoot, "baseline-reference.json"), reproducibility: path.join(finalRoot, "reproducibility.json"), visualizations: Object.fromEntries(Object.entries(visualizations).map(([key, file]) => [key, path.join(finalRoot, "visualizations", path.basename(file))])) },
       limitations: ["No compatible scientific accuracy metric is computed.", "Operational ratios are diagnostics, not accuracy.", "Publisher source-frame alignment is computational; physical synchronization is UNVERIFIED.", "P2-03 fused global trajectories are not implemented.", "Filesystem authorization is not claimed TOCTOU-proof."],
     };

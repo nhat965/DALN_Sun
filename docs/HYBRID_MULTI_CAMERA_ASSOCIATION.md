@@ -71,4 +71,4 @@ Acceptance verification passed association 29/29, security 64/64, full regressio
 - no compatible association accuracy Ground Truth exists; and
 - P2-03 fusion/global trajectories are not implemented.
 
-P1-09 is next: a reproducible evaluation harness must preserve raw outputs, hashes, timing/environment evidence, metric compatibility decisions and explicit `NOT_EVALUATED` results.
+P1-09 subsequently supplied the reproducible compatibility/operational evaluation harness while preserving this negative association result. P1-10 is next and must orchestrate the accepted stages without changing these thresholds or identity semantics.

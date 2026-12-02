@@ -34,6 +34,37 @@
     "appearance_report": "reports/generated/appearance-reid/p1-07-baseline-accepted-verified/run-report.json",
     "association_report": "reports/generated/multi-camera-association/p1-08-baseline-accepted/run-report.json"
   },
+  "accepted_input_integrity": {
+    "detection": {
+      "report_sha256": "41f39b78d6b19da258e76e972feab2c50fac43e0a12bc5a4fb37728520b0892d",
+      "manifest_sha256": "8b71e1bedf3d8370b7ecd28d27b4f8436265b6582da5f20dc44f5f810275c5b0",
+      "artifact_sha256": "53c846b919de771c36f7f2cb83ab208b52431c3ac160eba82d1eb4a9f35ff3f0"
+    },
+    "tracking": {
+      "report_sha256": "e6ee2724688dc8106c56dfd886cc7acae9dc1a1d18c620f11b105a0d85ce64f7",
+      "manifest_sha256": "6a3ee79e51f4ac212638dd64413fe0446ada101d1de661815cf4eb3bb2d8fd1f",
+      "artifact_sha256": "efeaf9dcdef308ae795db9eb42ceeaf8aecd7765fcd1630e4f06c18d63d2a56c"
+    },
+    "spatial": {
+      "report_sha256": "011487397c04b1762367440bd139fd7c15c8447c7cc49534632e873cd76a02cd",
+      "manifest_sha256": "4ac7117573553d9734b534e42526362e51e745980c9ca699bbff75898e677a95",
+      "artifact_sha256": "b14efb2339ace0609affb8ce7d387ee36e6ba715739bfbbe98b3bcb20f8a561f"
+    },
+    "appearance": {
+      "report_sha256": "54ac8ea7da0cbedf3706151da7b5a4aa4f955b7bd9d10b9ec823782f19f96f56",
+      "manifest_sha256": "0a8063e19579f14fb6d286851865ff3e94168610e42731e1202ec5eb6ea40ade",
+      "artifact_sha256": "a936613745b3e2736446dbe325fb3f761137792714e22925d831ca3745f9e374",
+      "embeddings_sha256": "b316911868456c4b610fa53cf0b9f944ae8fbc21be09db47bb20e974ef54861b"
+    },
+    "association": {
+      "report_sha256": "3859d176bde0e62a5a5468ccb28e3108e959d60b2d561ed568a27ebf9cda96c8",
+      "manifest_sha256": "9ad99d145e3b3ba80135d73947d69ff769626140d7578f2975dfd5ab5ffa0bd2",
+      "artifact_sha256": "fcaeb86abc932137c54d0a7f8919676c58433e02654ca1ce225ec926bdd1a53c",
+      "candidates_sha256": "01fa0d8816d1757fd1662ead6f933d2977f77f792b97ee057a61a94d4fd24834",
+      "mapping_sha256": "97bb791cb246ee903aa0634a6fd8d0d9f94dee21697f8a0cee4b16724178032d",
+      "tracklets_sha256": "a175f88d246fd6a56c1db20b18ee2e242c25a3327451b76b0bb59bf8c0e62ca1"
+    }
+  },
   "frozen_association_config": {
     "relative_path": "configs/association/hybrid-spatiotemporal-1.0.0.json",
     "calibration_status": "PROVISIONAL_UNCALIBRATED"

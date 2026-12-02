@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-02 — Post-P1-09 architecture audit and stabilization
+
+- Reconstructed the executable Node/Python architecture and P1-04 through P1-09 artifact lineage from source, configs, contracts, tests and accepted ignored evidence. Added verified Mermaid context, component, lineage, association and evaluation diagrams without implementing P1-10 or P2-03.
+- Reproduced a P1-09 semantic replay defect after commit: the committed HEAD produced `3d145144...acf08` instead of accepted `d61f6899...bb5` because current Git revision was included in semantic content. Semantic protocol `p1-09-semantic-1.0.1` now excludes source revision while retaining provenance, and deterministically produces candidate `8e8e6c62...e177`. The accepted baseline remains unchanged and explicit re-acceptance is required.
+- Pinned accepted P1-04–P1-08 report, manifest, primary-artifact and auxiliary-artifact SHA-256 values in the tracked evaluation configuration. Hardened dirty source snapshots to hash tracked diffs and untracked regular-file content instead of status text alone.
+- Confirmed the two eligible P1-08 candidates are real competitors because both share source tracklet `C0001055_v4/sensor0/.../2`; their `0.026264` cost delta is within the frozen `0.05` ambiguity margin. Thresholds/configuration and the retained zero-link result were unchanged.
+- Final evidence: evaluation 17/17, association 29/29, contracts 18/18, security 68/68, full regression 356/356 and independent `phase0:verify` 356/356, all with zero failure, skip or blocked check. Manifest validation, Environment Doctor, Ruff, `pip check`, `npm audit --omit=dev` and `git diff --check` passed; dataset readiness retains the same 21 legacy warnings.
+
 ## 2026-12-02 — P1-09 reproducible evaluation harness
 
 - Implemented one saved-artifact evaluation path that validates accepted P1-04–P1-08 manifests/integrity plus P1-02 publisher Ground Truth, freezes the two-camera `[0,100)` scope and P1-08 configuration, and writes compatibility, readiness, operational, contract, baseline-reference, reproducibility and SVG evidence without rerunning AI models.

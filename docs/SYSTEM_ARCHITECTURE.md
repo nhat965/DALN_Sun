@@ -15,7 +15,7 @@ Immutable assets + versioned manifests
   -> detection -> local tracking -> appearance features   [P1-04/P1-05/P1-07 implemented]
   -> geometry/time/motion/appearance association          [P1-08 implemented]
   -> global spatial fusion and trajectories               [contracts only]
-  -> reproducible evaluation                              [contracts only]
+  -> reproducible compatibility/operational evaluation    [P1-09 implemented]
   -> trajectory analytics -> 2D replay                    [deferred]
   -> application/POS/operations adapters                  [deferred]
 ```
@@ -61,7 +61,7 @@ Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, the legacy `spatial_mapping` coherence check, and the STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-01/P1-02 supply frames and typed evaluation labels, not a perception model or metric. Physical synchronization and physical localization accuracy remain unverified/not evaluated.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, `person_detection`, `local_tracking`, `perception_geometry`, `appearance_reid`, `multi_camera_association`, and `evaluation_harness`, plus the retained `spatial_mapping` coherence check and STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-09 evaluates saved artifacts and compatible accounting; it does not turn publisher floor points into per-camera boxes or identities. Physical synchronization, scientific accuracy and global trajectory fusion remain unverified/not evaluated/unimplemented respectively.
 
 ## Logical layers and ownership
 
@@ -70,8 +70,8 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Data Infrastructure | existing manifest/validation/video packages | implemented with warnings | capability-driven adapters only |
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
 | Spatial Localization | P0-09 constraint plus P1-06 bottom-center adapter reusing P0-08 rays | implemented with evidence limits | retained as an independent P1-08 evidence channel |
-| Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter and P1-07 OSNet x0.25 appearance features | tracking-to-world and appearance-evidence slices implemented | P1-08 association; no identity claim |
-| Hybrid Multi-camera Association | P1-08 validated tracklets, hard gates, normalized geometry/appearance costs, deterministic assignment and ambiguity retention | implemented with evidence limits | P1-09 compatible evaluation; no accuracy claim |
+| Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter and P1-07 OSNet x0.25 appearance features | tracking-to-world and appearance-evidence slices implemented | preserve interfaces for P1-10; no identity claim |
+| Hybrid Multi-camera Association | P1-08 validated tracklets, hard gates, normalized geometry/appearance costs, deterministic assignment and ambiguity retention | implemented with evidence limits | preserve negative result for P1-10; no accuracy claim |
 | Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
@@ -79,6 +79,8 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Research and Evaluation | P1-09 integrity/compatibility audit, readiness registry, operational metrics, Evaluation Result records, baseline reference and semantic replay hash | implementation and operational evaluation implemented; scientific metrics unavailable | P1-10 orchestration; add scientific adapters only with compatible labels |
 
 These are logical responsibilities. A new layer does not automatically justify a package, service, database table, process, or dependency.
+
+The verified post-P1-09 dependency map, data lineage, findings and Mermaid diagrams are recorded in `POST_P1_09_ARCHITECTURE_AUDIT.md`.
 
 ## Runtime and trust boundaries
 

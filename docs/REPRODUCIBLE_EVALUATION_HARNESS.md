@@ -83,6 +83,8 @@ npm run test:evaluation
 
 Run names are path-safe and existing output directories fail closed. Input paths must remain within authorized roots; canonical escapes, partial/malformed/tampered/oversized artifacts, mixed scopes, incompatible configuration and non-finite values fail closed. Ground Truth is evaluation-only and cannot enter prediction or threshold selection.
 
+The post-P1-09 stabilization pins the accepted report, manifest, primary-artifact and auxiliary-artifact SHA-256 values in the tracked evaluation configuration. Semantic protocol `p1-09-semantic-1.0.1` excludes the current source repository revision from the semantic payload while retaining it in provenance. This corrects a demonstrated replay failure after the P1-09 commit. The immutable accepted `1.0.0` artifact remains unchanged at `d61f6899...bb5`; the stabilized candidate is `8e8e6c62...e177` and requires explicit baseline re-acceptance rather than silent replacement.
+
 Final acceptance passed targeted evaluation 15/15, security 68/68, full regression 354/354 and independent `phase0:verify` 354/354, with zero failure, skip or blocked check. Manifest and dataset validation, environment doctor, Ruff, `pip check`, `npm audit --omit=dev` and `git diff --check` are ancillary release gates rather than scientific accuracy evidence.
 
 P1-10 is the next roadmap milestone: one evidence-complete command may orchestrate the already accepted vertical slice without changing these evaluation semantics.

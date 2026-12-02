@@ -10,7 +10,7 @@ P1-06 provides an evidence-preserving local-track-to-world adapter. See [Percept
 
 SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and accepted P1-01 through P1-09. It does not claim a complete MVP, scientific accuracy benchmark, physical synchronization, global trajectory fusion, or production readiness.
 
-The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P1-04 now executes one approved YOLOX-Tiny ONNX detector through the existing iterator and P1-03 contracts. The weight remains ignored and local; no tracker, accuracy benchmark, backend, or frontend is implemented.
+The current target is P1-10 within the logical **Research-Integrated Hybrid Architecture v2.0**: orchestrate the already accepted detector, local tracker, geometry, appearance, association and evaluation stages without changing their scientific meaning. Model weights remain ignored and local. No scientific accuracy benchmark, global spatial fusion, backend or frontend is implemented.
 
 ## Verified Phase 0 result
 

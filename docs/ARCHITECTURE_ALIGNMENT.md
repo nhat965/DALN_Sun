@@ -1,6 +1,6 @@
 # Architecture Alignment — Research-Integrated Hybrid Architecture v2.0
 
-Status date: 2026-11-30. Architecture revision label: `Smart Store AI — Research-Integrated Hybrid Architecture v2.0`. This label does not change the software package version.
+Status date: 2026-12-02. Architecture revision label: `Smart Store AI — Research-Integrated Hybrid Architecture v2.0`. ARCH-01 remains the original checkpoint; post-P1-09 executable evidence is reconciled in `POST_P1_09_ARCHITECTURE_AUDIT.md`.
 
 ## Scope and evidence base
 
@@ -29,7 +29,7 @@ Status vocabulary is evidence-based:
 | 07 Retail Intelligence | Requirements and target analytics only | PLANNED | No verified global trajectories or zone definitions | Explainable trajectory statistics first; no conversion claims without POS evidence |
 | 08 Digital Twin and Visualization | Site03 world/grid conventions and separate Site08 STL inspector; no synchronized app | PARTIALLY IMPLEMENTED | No verified Site03 CAD/floor image, replay UI, or overlay | First render a labeled 2D dataset-world coordinate view; 3D waits for same-site verified or explicitly reconstructed layout |
 | 09 Application Platform | API/database/dashboard documents are design only | PLANNED | No backend, persistence, frontend, orchestration, or observability runtime | Keep offline batch artifacts and reproducible replay as MVP boundary; do not choose production stack in ARCH-01 |
-| 10 Research and Evaluation | Phase gates, runner, provenance, P1-02 Ground Truth and P1-03 experiment/evaluation contracts | PARTIALLY IMPLEMENTED | No CV/MTMC metric adapter, ablation runner, prediction result or real AI metric | Use only compatible Ground Truth; retain negative results and unavailable metrics |
+| 10 Research and Evaluation | Phase gates, runner, provenance, P1-02 Ground Truth, P1-03 contracts and P1-09 compatibility/operational evaluator | IMPLEMENTED WITH EVIDENCE LIMITS | Current labels support no scientific detection/tracking/Re-ID/association metric; no ablation runner | Preserve `NOT_EVALUATED`; add metric adapters only with compatible independent labels |
 
 Security, privacy, provenance, versioned contracts, logging, and testing remain cross-cutting. No face recognition, persistent identity, demographic inference, or cross-visit linking is allowed.
 
@@ -57,13 +57,13 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 ## Critical path and parallel work
 
-After P1-01 through P1-08 acceptance, P1-09 is the immediate next milestone. P0-09 remains the retained geometry gate for valid world localization.
+After P1-01 through P1-09 acceptance, P1-10 is the immediate next milestone. P0-09 remains the retained geometry gate for valid world localization.
 
 Work may proceed in parallel only after its contracts are approved:
 
 - Data/geometry: P0-09, then P1-01/P1-02/P1-06.
-- Perception: P1-03 contracts, P1-04 detector, and P1-05 local tracker are complete; P1-06 geometry adapter is next.
-- Evaluation: P1-03 and ground-truth compatibility mapping, then P1-09.
+- Perception: P1-03 through P1-07 are complete; P1-10 may orchestrate them but must not change their accepted semantics.
+- Evaluation: P1-09 is implemented; scientific adapters remain blocked on compatible independent labels.
 - Visualization: contract fixtures labeled `synthetic` or `ground_truth` may be designed, but application implementation remains deferred and cannot be used to claim predicted capability.
 
 ## Architecture review decisions
