@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-03 accepted; this is not a claim that perception, association, fusion, analytics, or application layers exist. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-08 accepted; fusion, compatible scientific evaluation, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
 ```text
 Immutable assets + versioned manifests
@@ -13,7 +13,7 @@ Immutable assets + versioned manifests
   -> versioned prediction/experiment artifact boundary    [P1-03 implemented]
   -> normalized publisher floor-track ground truth        [P1-02 implemented]
   -> detection -> local tracking -> appearance features   [P1-04/P1-05/P1-07 implemented]
-  -> geometry/time/motion/topology association            [contracts only]
+  -> geometry/time/motion/appearance association          [P1-08 implemented]
   -> global spatial fusion and trajectories               [contracts only]
   -> reproducible evaluation                              [contracts only]
   -> trajectory analytics -> 2D replay                    [deferred]
@@ -71,7 +71,7 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Camera Geometry | existing calibration package and contract | implemented with warnings | reused by localization; no duplicate model |
 | Spatial Localization | P0-09 constraint plus P1-06 bottom-center adapter reusing P0-08 rays | implemented with evidence limits | retained as an independent P1-08 evidence channel |
 | Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter and P1-07 OSNet x0.25 appearance features | tracking-to-world and appearance-evidence slices implemented | P1-08 association; no identity claim |
-| Hybrid Multi-camera Association | P1-03 extension records; no algorithm | contract implemented, runtime planned | P1-08 evidence/scoring/assignment implementation |
+| Hybrid Multi-camera Association | P1-08 validated tracklets, hard gates, normalized geometry/appearance costs, deterministic assignment and ambiguity retention | implemented with evidence limits | P1-09 compatible evaluation; no accuracy claim |
 | Global Spatial Fusion | P1-03 extension records; no algorithm | contract implemented, runtime planned | P2-03 fusion behavior and evaluation |
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |

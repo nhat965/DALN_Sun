@@ -1,5 +1,9 @@
 # Known Issues
 
+- P1-08 passes implementation gates but the accepted Site03 evidence produces no accepted cross-camera link: two eligible candidates differ by only `0.026264`, below the provisional `0.05` ambiguity margin. They remain ambiguous and all seven tracklets remain singleton Global IDs. This negative result must not be rewritten as association accuracy or matching success.
+- P1-08 publisher source-frame-index alignment is computational only; physical synchronization is still `UNVERIFIED`. Its gates, weights and thresholds are `PROVISIONAL_UNCALIBRATED`, and scenario 007 has no compatible predicted-local-track-to-global-identity labels. Global-ID precision/recall, IDF1, HOTA and threshold quality are therefore `NOT_EVALUATED`.
+- P1-08 does not fuse positions, smooth/interpolate paths or create global trajectories. Those operations remain P2-03. One input spatial observation is invalid and two short tracklets have limited evidence; both states are retained explicitly.
+
 - The official OSNet x0.25 Market1501 checkpoint has no separate distribution terms found in the official model zoo. P1-07 use is limited to local non-commercial research with no redistribution; this is not relabeled as MIT weight licensing.
 - Scenario007 has no verified per-camera local-to-global identity correspondence for Re-ID evaluation. Appearance Rank-1, Rank-5, mAP and cross-camera identity accuracy remain not evaluated, and observed cosine overlap must not be interpreted as calibrated identity probability.
 

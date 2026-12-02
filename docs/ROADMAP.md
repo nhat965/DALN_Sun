@@ -12,6 +12,8 @@ P0-09 started from ARCH-01 commit `ed3b7f81661d42cd3851f83319dafcead9aaa132`, wh
 
 P1-01/P1-02 subsequently completed the bounded real multi-camera iterator and publisher Ground Truth normalization. Final batch regression and `phase0:verify` each passed 231/231 with zero failure, skip, or blocked check. No model, weight, detector/tracker metric, physical synchronization claim, or reconstructed layout was introduced.
 
+P1-08 subsequently completed the first hybrid association runtime. Its focused gate passed 29/29 and both full regression and `phase0:verify` passed 335/335 with zero failure, skip or blocked check. The real-data run retained two eligible candidates as ambiguous and accepted no cross-camera link; physical synchronization and association accuracy remain unverified/not evaluated.
+
 ## Phase 0 closure — reproducible data and geometry gate
 
 | ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
@@ -49,7 +51,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 | P1-05 | Run one per-camera tracker baseline | PASS | P1-04 | ByteTrack `d1bf019`; tracking-only NumPy port | 200 continuous real frames across two independent scopes; 360 detections, 197 valid track records, seven scoped tracks, explicit empty/failure accounting, deterministic replay, actual visualization, and zero runtime failure | completed |
 | P1-06 | Perception-to-geometry adapter | PASS | P0-09, P1-03 | reused P0-08/P0-09 | 197 real outcomes: 188 valid, 1 invalid, 8 ineligible; validated contracts, integrity and visualization | critical |
 | P1-07 | Appearance Re-ID feature extraction baseline | PASS | P1-05, P1-06 | OSNet x0.25, OpenCV DNN | 197 outcomes; 189 actual 512-D L2 embeddings, 8 ineligible, zero failure; no identity decisions or fake metrics | critical |
-| P1-08 | Hybrid spatial-temporal association baseline | PLANNED | P1-02, P1-03, P1-07 | Kalman/assignment baseline; optional later OSNet | Hard gates plus normalized evidence; score breakdown; matched/unmatched/ambiguous; anonymous session-scoped IDs; no forced match | critical |
+| P1-08 | Hybrid spatial-temporal association baseline | PASS | P1-02, P1-03, P1-07 | deterministic Hungarian; OSNet evidence | Ten candidates fully accounted; hard gates and normalized costs; two eligible pairs retained ambiguous; zero forced matches; seven anonymous run-scoped IDs | completed |
 | P1-09 | Reproducible evaluation harness | PLANNED | P1-02, P1-03, P1-05, P1-08 | adapt TrackEval only where semantics match | Run manifest, raw outputs, timings/hashes/environment; compatible metrics; unavailable metrics explicit; negative results retained | critical |
 | P1-10 | Evidence-complete vertical slice | PLANNED | P1-09 | existing gates and artifacts | One command executes approved subset from validation through evaluation and preserves all Phase 0/security/provenance gates | MVP gate |
 
@@ -69,7 +71,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 Critical path after Phase 0: `P1-01 + P1-03 → P1-04 → P1-05 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-02 is complete and feeds P1-08/P1-09.
 
-P1-01 through P1-07 are accepted. P1-08 hybrid spatial-temporal association is next; dashboard/backend and reconstruction remain off the tracking MVP critical path.
+P1-01 through P1-08 are accepted. P1-09 reproducible evaluation harness is next; dashboard/backend and reconstruction remain off the tracking MVP critical path.
 
 MVP scope is frozen to one tracking-first baseline: frames → one person detector → ByteTrack local tracking → optional approved OSNet appearance → geometry-aware hybrid association → global trajectory fusion. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until P1-10 evidence identifies a concrete gap.
 

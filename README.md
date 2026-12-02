@@ -1,10 +1,12 @@
 # SmartStore AI
 
+P1-08 implements deterministic hybrid geometry/time/motion/appearance association with complete candidate accounting and anonymous run-scoped Global IDs. The accepted real-data run correctly retained two competing candidates as ambiguous and accepted no cross-camera link. See [Hybrid Multi-camera Association](docs/HYBRID_MULTI_CAMERA_ASSOCIATION.md).
+
 P1-07 adds local, session-scoped OSNet x0.25 appearance feature extraction for future association without creating identities. See [Appearance Re-ID Baseline](docs/APPEARANCE_REID_BASELINE.md).
 
 P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
 
-SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and now includes the **early Phase 1 frame, Ground Truth, contract, and one-detector foundations** (P1-01–P1-04). It does not claim a complete MVP, tracker result, accuracy benchmark, or production readiness.
+SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and accepted P1-01 through P1-08. It does not claim a complete MVP, scientific accuracy benchmark, physical synchronization, global trajectory fusion, or production readiness.
 
 The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P1-04 now executes one approved YOLOX-Tiny ONNX detector through the existing iterator and P1-03 contracts. The weight remains ignored and local; no tracker, accuracy benchmark, backend, or frontend is implemented.
 
@@ -88,7 +90,7 @@ npm run verify:calibration
 
 Generated calibration JSON/Markdown stay under `reports/generated/` and are ignored by Git.
 - Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
-- Person detector: one CPU correctness baseline complete; see `docs/PERSON_DETECTION_BASELINE.md`. Tracker, API, database, and dashboard are not started.
+- Perception/association slice: YOLOX-Tiny detection, ByteTrack local tracking, spatial and OSNet appearance adapters, and hybrid tracklet association are executed. Accuracy remains unavailable where compatible labels do not exist; global fusion, API, database and dashboard are not started.
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
 
 Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.

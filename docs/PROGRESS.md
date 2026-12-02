@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-02 — P1-08 hybrid multi-camera association baseline
+
+- Implemented bounded saved-artifact replay over accepted P1-05/P1-06/P1-07 evidence with upstream manifest/hash/scope/signature validation, exact observation joins, tracklet construction, temporal/geometry/motion gates, provisional geometry/appearance costs, deterministic Hungarian assignment and explicit matched/unmatched/ambiguous lifecycle outcomes.
+- The accepted Site03 run consumed 197 local-track records, formed seven tracklets, joined 189 observed records, retained one invalid spatial observation and 189 appearance-supported observations, and fully accounted for ten cross-camera candidate pairs: four no-overlap, two geometry-rejected, two insufficient-evidence and two eligible.
+- The two eligible pairs cost `0.415959` and `0.442223`, within the configured `0.05` ambiguity margin. The implementation correctly accepted zero links, retained both pairs as ambiguous, reported zero conflicts and emitted seven anonymous singleton Global IDs. This is a retained negative association result, not a failed implementation or an identity claim.
+- Physical synchronization remains `UNVERIFIED`; source-frame indices are an offline computational alignment assumption. Thresholds are `PROVISIONAL_UNCALIBRATED`; publisher Ground Truth was not used for inference or tuning. Global-ID accuracy and compatible IDF1/HOTA remain `NOT_EVALUATED`. Spatial fusion/global trajectories remain P2-03.
+- Accepted-run CPU evidence: artifact validation `0.085739 s`, tracklet/evidence join `0.163758 s`, candidate/gating/cost `0.002497 s`, assignment `0.000789 s`, association core `0.171029 s`, visualization `0.480909 s`, complete command `1.421197 s`, Python `tracemalloc` peak `9,801,720` bytes. These are single-run implementation measurements, not a real-time claim.
+- Final gates: association 29/29, security 64/64, full regression 335/335 and independent `phase0:verify` 335/335; zero failure, skip or blocked check. Ruff, environment doctor, semantic manifest validation, `pip check` and `npm audit --audit-level=high` passed; npm reported zero vulnerabilities. Dataset validation remains `READY WITH WARNINGS` with the same 21 legacy warnings. P1-09 reproducible evaluation harness is next.
+
 ## 2026-12-02 — P1-07 OSNet x0.25 appearance baseline
 
 - Pinned official TorchReID revision `f8cd150fdf77e8d9e1ed143b7f308c2c609ded50`, MIT code, official Market1501 checkpoint and separate limited checkpoint governance. The unrestricted upstream loader is not used.

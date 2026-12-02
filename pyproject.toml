@@ -32,6 +32,7 @@ markers = [
   "tracker_unit: synthetic ByteTrack association, lifecycle, isolation, and validation tests",
   "geometry_adapter_unit: perception-to-geometry observation and validity tests",
   "appearance_reid_unit: OSNet crop, preprocessing, feature, and eligibility tests",
+  "association_unit: hybrid multi-camera association analytical fixtures",
 ]
 
 [tool.ruff]

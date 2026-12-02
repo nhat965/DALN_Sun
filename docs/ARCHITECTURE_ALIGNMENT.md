@@ -24,7 +24,7 @@ Status vocabulary is evidence-based:
 | 02 Camera Geometry | `packages/calibration`, Calibration Contract 1.0.0, source-backed polynomial model, transforms, security boundary, 8 calibration tests | IMPLEMENTED WITH WARNINGS | Six legacy calibration revisions and physical accuracy are unverified | Reuse unchanged; no generic fisheye substitution or duplicate geometry implementation |
 | 03 Spatial Localization | P0-09 constraint and P1-06 bottom-center mapping reusing P0-08 | IMPLEMENTED WITH EVIDENCE LIMITS | No independent physical residual, arbitrary depth, triangulation, or uncertainty model | Preserve as an independent P1-08 evidence channel |
 | 04 Visual Perception | P1-01 frames, P1-03 contracts, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter, and P1-07 OSNet x0.25 512-D appearance extraction | IMPLEMENTED WITH EVIDENCE LIMITS | Detector/tracker/identity accuracy and appearance Rank-1/Rank-5/mAP are not evaluated | P1-08 may consume session-scoped appearance as optional evidence; no identity claim |
-| 05 Hybrid Multi-camera Association | Requirements in `MULTI_CAMERA_TRACKING.md`; no runtime module | PLANNED | No tracklets, topology, normalized costs, gates, assignment, or lifecycle implementation | Geometry/temporal hard gates first; confidence-aware appearance only when present; preserve matched/unmatched/ambiguous outcomes |
+| 05 Hybrid Multi-camera Association | P1-08 bounded tracklets, exact computational-timeline gate, geometry/motion gates, optional appearance cost, deterministic Hungarian assignment, complete candidate accounting and anonymous run-scoped IDs | IMPLEMENTED WITH EVIDENCE LIMITS | Physical synchronization and compatible identity GT unavailable; thresholds provisional; accepted run has zero accepted links because two candidates are ambiguous | Preserve negative result; P1-09 evaluates only compatible semantics; fusion remains P2-03 |
 | 06 Global Spatial Fusion | No fusion or global trajectory runtime | PLANNED | Observation fusion, duplicate suppression, smoothing, uncertainty propagation, and continuity are absent | Geometric late fusion first; neural BEV is a conditional research extension |
 | 07 Retail Intelligence | Requirements and target analytics only | PLANNED | No verified global trajectories or zone definitions | Explainable trajectory statistics first; no conversion claims without POS evidence |
 | 08 Digital Twin and Visualization | Site03 world/grid conventions and separate Site08 STL inspector; no synchronized app | PARTIALLY IMPLEMENTED | No verified Site03 CAD/floor image, replay UI, or overlay | First render a labeled 2D dataset-world coordinate view; 3D waits for same-site verified or explicitly reconstructed layout |
@@ -57,7 +57,7 @@ Candidate interfaces are deliberately not promoted to new schemas in ARCH-01. P1
 
 ## Critical path and parallel work
 
-After P1-01 through P1-07 acceptance, P1-08 is the immediate next milestone. P0-09 remains the retained geometry gate for valid world localization.
+After P1-01 through P1-08 acceptance, P1-09 is the immediate next milestone. P0-09 remains the retained geometry gate for valid world localization.
 
 Work may proceed in parallel only after its contracts are approved:
 

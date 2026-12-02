@@ -129,3 +129,11 @@ Scenario 007 lacks per-camera 2D boxes, so detection accuracy remains `NOT_EVALU
 P1-05 pins FoundationVision ByteTrack revision `d1bf0191adff59bc8fcfeaa0b33d3d1642552a99` under MIT and ports only the tracking semantics needed by canonical detections. NumPy plus deterministic assignment replaces the upstream PyTorch/SciPy/LAP/cython dependencies; the implementation is labeled ADAPTED, not an unqualified official package.
 
 The P1-04 threshold 0.30 remains accepted and unchanged. Tracking uses an explicit 0.10 detector candidate threshold so ByteTrack can consume lower-score boxes; high/low/new-track thresholds are 0.25/0.10/0.35. Each camera/sensor has separate state, input must be contiguous at stride 1, empty frames advance state, and missing/failed frames never masquerade as empty detections. Local numeric IDs are anonymous and never cross camera, session, or visit boundaries.
+
+## 2026-12-02 — Retain ambiguity in the first hybrid association baseline
+
+P1-08 uses accepted saved P1-05/P1-06/P1-07 artifacts and validates their integrity, dataset scope, calibration/constraint signatures, appearance model/preprocessing signatures and observation references before association. Tracklets are camera-scoped. Publisher source-frame indices provide only an offline computational alignment; physical synchronization remains `UNVERIFIED`.
+
+Temporal, geometry and motion hard gates precede a provisional normalized geometry/appearance cost. Deterministic Hungarian assignment enforces one-to-one edges, but any competing eligible edge within the configured ambiguity margin prevents a merge. Ambiguous and unmatched tracklets receive separate random anonymous IDs scoped to the dataset session and processing run. These IDs are technical grouping labels, not customers, verified identities or cross-visit identifiers.
+
+The accepted run produces two eligible competing candidates and zero accepted links. This is retained as the correct negative result. Thresholds are not tuned with Ground Truth, association accuracy remains `NOT_EVALUATED`, and spatial fusion/global trajectories remain P2-03. P1-09 must evaluate only metrics whose label and coordinate semantics are compatible.

@@ -1,5 +1,7 @@
 # Experiment and Evaluation Strategy
 
+P1-08 evaluates association implementation readiness, not identity accuracy: it replays fixed accepted P1-05/P1-06/P1-07 artifacts, validates their integrity/signatures, accounts for every pair, applies fixed provisional gates/costs and retains ambiguous outcomes. Publisher Ground Truth is excluded from inference and threshold selection. The accepted run has two eligible ambiguous pairs and zero accepted links; Global-ID accuracy is `NOT_EVALUATED` because compatible identity labels do not exist. Physical synchronization is `UNVERIFIED`, and P2-03 fusion is outside the run.
+
 P1-07 evaluates implementation readiness only: fixed P1-05 observations, one OSNet x0.25 revision, exact crop/preprocessing, 512-D L2 output, artifact replay, runtime and descriptive cosine distributions. Publisher GT, spatial proximity, thresholds and identity matches are excluded from inference and evaluation.
 
 P1-06 is deterministic saved-artifact replay: fixed P1-05 tracks/detections, one bottom-center policy, verified calibration/constraint revisions, complete outcome accounting, contract/integrity checks and descriptive spatial inspection. Ground truth, tuning, accuracy metrics and cross-camera identity are excluded.
@@ -76,6 +78,8 @@ Use identical input observations, splits, detector/local tracker, lifecycle poli
 | F | confidence/uncertainty-aware fusion, only after A–E |
 
 Each evidence channel has explicit units, normalization, validity, confidence, and missing-value behavior. Hard gates precede soft costs. Association may remain unmatched or ambiguous. Overlapping-camera simultaneous observations and non-overlapping handovers are evaluated with different feasibility rules.
+
+The P1-08 baseline currently executes only the fixed hybrid variant needed to validate integration. Its exact-frame computational alignment, mean world-distance evidence, motion-consistency gate and optional aggregated OSNet cosine evidence are individually exposed in candidate records so P1-09 can add controlled compatible ablations without changing inputs. No A–F ablation result or scientific improvement claim exists yet.
 
 Candidate MTMC outputs include global-ID precision/recall where definable, IDF1/HOTA where format-compatible, ID switches, fragmentation, duplicate-count error, trajectory completeness and position error. Exact evaluator semantics must be documented.
 
