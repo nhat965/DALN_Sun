@@ -6,6 +6,7 @@ import {
   evaluatePairedWorldPoints,
   operationalRate,
   requireAcceptedSha256,
+  runEvaluationHarness,
   semanticBaselineInputs,
   stableJson,
   validateConfiguration,
@@ -88,4 +89,9 @@ test("evaluation configuration validation rejects changed policy and invalid lim
 test("evaluation bundle manifest accepts bounded safe entries", () => {
   const manifest = { schema_version: "1.0.0", manifest_type: "EVALUATION_BUNDLE", artifact_status: "COMPLETE", dataset_scope: scope, entries: [{ artifact_id: "artifact:fixture", relative_path: "reports/generated/evaluation/fixture.json", sha256: "a".repeat(64), size_bytes: 1 }] };
   assert.equal(validateEvaluationBundleManifest(manifest), manifest);
+});
+
+test("accepted-baseline mode forbids input overrides and fresh mode requires explicit anchors", async () => {
+  await assert.rejects(runEvaluationHarness({ runName: "fixture", inputReports: { detection_report: "x" }, inputIntegrity: {} }), { code: "EVALUATION_ACCEPTED_MODE_OVERRIDE_FORBIDDEN" });
+  await assert.rejects(runEvaluationHarness({ runName: "fixture", inputMode: "FRESH_PIPELINE" }), { code: "EVALUATION_FRESH_INPUTS_REQUIRED" });
 });

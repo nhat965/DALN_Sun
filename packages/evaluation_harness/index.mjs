@@ -26,6 +26,7 @@ export class EvaluationHarnessError extends Error {
 
 const SCOPE_KEYS = ["dataset_id", "dataset_revision", "site_id", "scene_id", "session_id"];
 const ACCEPTED_INPUT_KEYS = ["detection", "tracking", "spatial", "appearance", "association"];
+const INPUT_MODES = Object.freeze(["ACCEPTED_BASELINE", "FRESH_PIPELINE"]);
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const SEMANTIC_PROTOCOL_REVISION = "p1-09-semantic-1.0.1";
 const ACCEPTED_BASELINE_RUN_NAME = "p1-09-baseline-accepted-1.0.1";
@@ -93,6 +94,18 @@ export function validateConfiguration(config) {
   const text = JSON.stringify(config);
   if (/(?:api[_-]?key|password|secret|access[_-]?token)/i.test(text)) throw new EvaluationHarnessError("EVALUATION_CONFIG_INVALID", "Secret-bearing evaluation configuration is forbidden.");
   return config;
+}
+
+export function validateInputIntegrityAnchors(integrity) {
+  if (!integrity || !ACCEPTED_INPUT_KEYS.every((key) => integrity[key])) {
+    throw new EvaluationHarnessError("EVALUATION_INPUT_INTEGRITY_INVALID", "Input integrity anchors are incomplete.");
+  }
+  for (const [component, anchors] of Object.entries(integrity)) {
+    if (!anchors || !Object.values(anchors).every((value) => typeof value === "string" && SHA256_PATTERN.test(value))) {
+      throw new EvaluationHarnessError("EVALUATION_INPUT_INTEGRITY_INVALID", `Input integrity anchor '${component}' is invalid.`);
+    }
+  }
+  return integrity;
 }
 
 function parseJsonl(filePath, maximumRecords) {
@@ -311,9 +324,22 @@ function compareAcceptedSemanticBaseline(generatedRoot, currentHash, maximumByte
   return { status: reference.normalized_sha256 === currentHash ? "MATCH" : "REACCEPTANCE_REQUIRED", accepted_sha256: reference.normalized_sha256, current_sha256: currentHash };
 }
 
-export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }) {
+export async function runEvaluationHarness({
+  repoRoot = process.cwd(),
+  runName,
+  inputMode = "ACCEPTED_BASELINE",
+  inputReports = null,
+  inputIntegrity = null,
+}) {
   const started = performance.now();
   validateRunName(runName);
+  if (!INPUT_MODES.includes(inputMode)) throw new EvaluationHarnessError("EVALUATION_INPUT_MODE_INVALID", "Evaluation input mode is invalid.");
+  if (inputMode === "ACCEPTED_BASELINE" && (inputReports || inputIntegrity)) {
+    throw new EvaluationHarnessError("EVALUATION_ACCEPTED_MODE_OVERRIDE_FORBIDDEN", "Accepted-baseline mode cannot override frozen inputs or integrity anchors.");
+  }
+  if (inputMode === "FRESH_PIPELINE" && (!inputReports || !inputIntegrity)) {
+    throw new EvaluationHarnessError("EVALUATION_FRESH_INPUTS_REQUIRED", "Fresh-pipeline mode requires explicit reports and integrity anchors.");
+  }
   const configFile = path.join(repoRoot, "configs", "evaluation", "p1-09-baseline-1.0.0.json");
   const config = validateConfiguration(JSON.parse(fs.readFileSync(configFile, "utf8")));
   const configHash = fileHash(configFile);
@@ -326,8 +352,11 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
   fs.mkdirSync(temporaryRoot, { recursive: false });
   try {
     const inputStarted = performance.now();
-    const reports = config.accepted_inputs;
-    const anchors = config.accepted_input_integrity;
+    const reports = inputMode === "FRESH_PIPELINE" ? inputReports : config.accepted_inputs;
+    const anchors = validateInputIntegrityAnchors(inputMode === "FRESH_PIPELINE" ? inputIntegrity : config.accepted_input_integrity);
+    if (!["detection_report", "tracking_report", "spatial_report", "appearance_report", "association_report"].every((key) => typeof reports?.[key] === "string" && reports[key])) {
+      throw new EvaluationHarnessError("EVALUATION_INPUT_REPORTS_INVALID", "Evaluation input report references are incomplete.");
+    }
     const detection = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.detection_report), "predictions", config, anchors.detection);
     const tracking = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.tracking_report), "local_tracks", config, anchors.tracking);
     const spatial = await loadPredictionArtifact(generatedRoot, path.join(repoRoot, reports.spatial_report), "spatial_observations", config, anchors.spatial);
@@ -416,7 +445,14 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     const firstHash = sha256(JSON.stringify(firstReplay));
     const secondHash = sha256(JSON.stringify(secondReplay));
     if (!isDeepStrictEqual(firstReplay, secondReplay) || firstHash !== secondHash) throw new EvaluationHarnessError("EVALUATION_REPLAY_MISMATCH", "Normalized evaluation replays differ.");
-    const acceptedBaselineComparison = compareAcceptedSemanticBaseline(generatedRoot, firstHash, config.limits.maximum_input_bytes);
+    const acceptedBaselineComparison = inputMode === "ACCEPTED_BASELINE"
+      ? compareAcceptedSemanticBaseline(generatedRoot, firstHash, config.limits.maximum_input_bytes)
+      : {
+          status: "NOT_COMPARABLE_FRESH_INPUTS",
+          accepted_sha256: ACCEPTED_SEMANTIC_BASELINE_SHA256,
+          current_sha256: firstHash,
+          reason: "Fresh P1-10 pipeline artifacts are evaluated independently and are not accepted-baseline replacements.",
+        };
     const inputValidationSeconds = (performance.now() - inputStarted) / 1000;
     const compatibilityFile = path.join(temporaryRoot, "input-compatibility.json");
     const readinessFile = path.join(temporaryRoot, "metric-readiness.json");
@@ -428,7 +464,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     atomicWrite(operationalFile, stableJson(operational));
     atomicWrite(resultsFile, readiness.map((entry) => `${JSON.stringify(canonical(entry.result))}\n`).join(""));
     atomicWrite(reproducibilityFile, stableJson({ status: "PASS", semantic_protocol_revision: SEMANTIC_PROTOCOL_REVISION, replay_count: 2, normalized_sha256: firstHash, excluded_nondeterministic_fields: ["timestamps", "wall_clock_runtime", "output_run_name", "source_repository_revision"], accepted_baseline_comparison: acceptedBaselineComparison }));
-    const baselineReference = { schema_version: "1.0.0", baseline_id: "baseline:p1-09:site03-scenario007:p1-04-through-p1-08", immutability_policy: "NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE", protocol_compatibility_required_for_comparison: true, inputs: baselineInputs, evaluation_scope: compatibility.resolved_scope, metric_registry_sha256: sha256(stableJson(readiness.map(({ result, ...entry }) => entry))), normalized_evaluation_sha256: firstHash, operational_results: operational, scientific_status: "NOT_EVALUATED", limitations: ["No compatible scientific accuracy metric is computed.", "Physical synchronization is UNVERIFIED.", "P2-03 global spatial fusion is not implemented."] };
+    const baselineReference = { schema_version: "1.0.0", ...(inputMode === "FRESH_PIPELINE" ? { reference_kind: "FRESH_PIPELINE_EVALUATION_NOT_ACCEPTED" } : {}), baseline_id: inputMode === "ACCEPTED_BASELINE" ? "baseline:p1-09:site03-scenario007:p1-04-through-p1-08" : `candidate:p1-10:${runName}`, immutability_policy: "NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE", protocol_compatibility_required_for_comparison: true, inputs: baselineInputs, evaluation_scope: compatibility.resolved_scope, metric_registry_sha256: sha256(stableJson(readiness.map(({ result, ...entry }) => entry))), normalized_evaluation_sha256: firstHash, operational_results: operational, scientific_status: "NOT_EVALUATED", limitations: ["No compatible scientific accuracy metric is computed.", "Physical synchronization is UNVERIFIED.", "P2-03 global spatial fusion is not implemented.", ...(inputMode === "FRESH_PIPELINE" ? ["This fresh-run reference is not an accepted semantic baseline."] : [])] };
     const baselineFile = path.join(temporaryRoot, "baseline-reference.json");
     atomicWrite(baselineFile, stableJson(baselineReference));
     const visualizations = writeEvaluationVisualizations({ outputRoot: path.join(temporaryRoot, "visualizations"), readiness, operational, associationDiagnostics });
@@ -452,7 +488,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     const manifestRef = outputArtifact(repoRoot, artifactManifestFile, artifactManifest.artifact_id, "https://smartstore.local/artifacts/evaluation-bundle-manifest-1.0.0", "1.0.0");
     manifestRef.relative_path = replaceTemporary(manifestRef.relative_path);
     const experiment = {
-      schema_version: "1.0.0", experiment_id: "experiment:p1-09:baseline", experiment_type: "EVALUATION", purpose: "Reproducible compatibility audit and operational evaluation of accepted P1-04 through P1-08 artifacts without changing inference or fabricating scientific accuracy.",
+      schema_version: "1.0.0", experiment_id: inputMode === "ACCEPTED_BASELINE" ? "experiment:p1-09:baseline" : `experiment:p1-10:${runName}:evaluation`, experiment_type: "EVALUATION", purpose: inputMode === "ACCEPTED_BASELINE" ? "Reproducible compatibility audit and operational evaluation of accepted P1-04 through P1-08 artifacts without changing inference or fabricating scientific accuracy." : "Operational evaluation of one freshly executed P1-10 vertical slice; this does not accept or replace the P1-09 semantic baseline and does not fabricate scientific accuracy.",
       dataset_selection: { scope: config.dataset_scope, split: "UNSPLIT", camera_ids: config.prediction_scope.camera_ids, sensor_ids: config.prediction_scope.sensor_ids, frame_selection: { method: "RANGE", start_inclusive: 0, end_exclusive: 100, stride: 1 } },
       source_snapshot: sourceSnapshot(repoRoot), components: [{ component_role: "EVALUATOR", applicability: "APPLICABLE", producer, contract_ref: { artifact_id: `config:${config.config_id}`, schema_id: "https://smartstore.local/configs/evaluation-1.0.0", schema_version: "1.0.0", relative_path: "configs/evaluation/p1-09-baseline-1.0.0.json", sha256: configHash } }],
       configuration: { requested: config, resolved: config, actual: config, fallback_events: [] }, random_seed: { status: "NOT_APPLICABLE" },
@@ -473,7 +509,7 @@ export async function runEvaluationHarness({ repoRoot = process.cwd(), runName }
     const experimentFile = path.join(temporaryRoot, "experiment-contract.json");
     atomicWrite(experimentFile, stableJson(experiment));
     const report = {
-      report_version: "1.0.0", task: "P1-09", implementation_status: "PASS", operational_evaluation_status: "EVALUATED", scientific_evaluation_status: "NOT_EVALUATED", dataset_scope: config.dataset_scope,
+      report_version: "1.0.0", task: "P1-09", ...(inputMode === "FRESH_PIPELINE" ? { input_mode: inputMode, baseline_acceptance_status: "NOT_ACCEPTED_FRESH_RUN" } : {}), implementation_status: "PASS", operational_evaluation_status: "EVALUATED", scientific_evaluation_status: "NOT_EVALUATED", dataset_scope: config.dataset_scope,
       evaluation_scope: compatibility, input_integrity: { predictions: baselineInputs.predictions, ground_truth: baselineInputs.ground_truth },
       metric_summary: { registry_size: readiness.length, evaluated_scientific_metrics: 0, incompatible_ground_truth: readiness.filter((item) => item.evaluation_status === "INCOMPATIBLE_GROUND_TRUTH").length, insufficient_evidence: readiness.filter((item) => item.evaluation_status === "INSUFFICIENT_EVIDENCE").length },
       operational_metrics: operational, association_diagnostics: associationDiagnostics, reproducibility: { status: "PASS", semantic_protocol_revision: SEMANTIC_PROTOCOL_REVISION, replay_count: 2, normalized_sha256: firstHash, accepted_baseline_comparison: acceptedBaselineComparison }, performance: { input_validation_and_evaluation_seconds: inputValidationSeconds, harness_end_to_end_seconds: (performance.now() - started) / 1000, historical_stage_measurements: performanceInventory },

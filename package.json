@@ -32,6 +32,7 @@
     "test:appearance-reid": "node scripts/run_test_suites.mjs appearance-reid",
     "test:association": "node scripts/run_test_suites.mjs association",
     "test:evaluation": "node scripts/run_test_suites.mjs evaluation",
+    "test:vertical-slice": "node scripts/run_test_suites.mjs vertical-slice",
     "test:dataset": "node scripts/run_test_suites.mjs dataset",
     "test:clean": "node scripts/run_test_suites.mjs clean",
     "test:all": "node scripts/run_test_suites.mjs all",
@@ -45,7 +46,8 @@
     "extract:appearance:smoke": "node scripts/extract_appearance.mjs smoke",
     "extract:appearance:baseline": "node scripts/extract_appearance.mjs baseline",
     "associate:multicamera": "node scripts/associate_multicamera.mjs",
-    "evaluate:baseline": "node scripts/evaluate_baseline.mjs"
+    "evaluate:baseline": "node scripts/evaluate_baseline.mjs",
+    "vertical-slice:run": "node scripts/run_vertical_slice.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -153,3 +153,9 @@ The user explicitly approved semantic candidate `8e8e6c62dff7f5fce9163b18ca0e8e3
 The migration changes only semantic protocol metadata, provenance treatment of source revision, and integrity metadata. Repository revision remains in the Experiment Contract and baseline provenance but no longer changes semantic equality. Accepted artifact hashes, the frozen P1-08 configuration, operational results, compatibility statuses and all scientific readiness results remain semantic inputs and fail closed on drift. Configuration schema/id remain 1.0.0 because scope, metrics and policies did not change; the changed config content is distinguished by its SHA-256.
 
 This approval closes the post-P1-09 stabilization task. It authorizes neither threshold tuning nor P1-10/P2-03 implementation. P1-10 is implementation-ready against the current roadmap dependency and gate criteria, but remains `PLANNED` until separately started.
+
+## 2026-12-02 — Keep P1-10 orchestration separate from algorithms and baseline acceptance
+
+P1-10 adds one orchestration package and command. It reuses the existing validation, detection, tracking, geometry, appearance, association and evaluation packages without moving algorithm logic into the orchestrator or changing frozen P1-08 weights, gates, thresholds or ambiguity margin.
+
+Fresh evaluation inputs are authorized only through explicit same-run report paths and integrity anchors. They are labeled `NOT_ACCEPTED_FRESH_RUN` and cannot overwrite or silently regenerate the P1-09 trust anchor. A P1-10 bundle becomes `COMPLETE` only after all stages and required invariants pass, then is published by atomic directory rename under `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`.

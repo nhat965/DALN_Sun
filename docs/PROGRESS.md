@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-02 — P1-10 evidence-complete vertical slice
+
+- Implemented `npm run vertical-slice:run -- --run-name <new-name> --json` as the single orchestration command for the approved `C0001055_v4/sensor0` and `C0001056_v2/sensor0`, frames `[0,100)`, stride-one subset. The command performs environment, dataset and video preflight before fresh detection, tracking, spatial mapping, appearance extraction, association and operational evaluation.
+- Executed final fresh run `p1-10-evidence-complete-20261203`: 200/200 frames, 360 detections, 197 local-track records, 188/189 valid spatial intersections, 189 embeddings, seven tracklets, zero accepted links, two ambiguous candidates and seven anonymous singleton Global IDs. End-to-end time before bundle publication was `45.613212 s`; this is one host measurement, not a real-time claim. The earlier new-name run remains preserved and was not overwritten.
+- Published an ignored 86-entry evidence bundle through a temporary directory and atomic rename. Every referenced stage report, manifest, primary artifact, auxiliary artifact, visualization and outer Experiment Contract is size/hash verified. Existing output names fail closed under `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`; failed runs never publish a complete P1-10 bundle.
+- Added the explicit evaluator input mode `FRESH_PIPELINE`. It accepts only caller-supplied report paths plus freshly captured integrity anchors and records `NOT_ACCEPTED_FRESH_RUN` / `NOT_COMPARABLE_FRESH_INPUTS`. Default `ACCEPTED_BASELINE` mode still forbids overrides and reproduces accepted hash `8e8e6c62...e177`; no baseline was replaced or accepted by P1-10.
+- Project-local portable CPython 3.12.10 and configured FFmpeg/FFprobe 9.1 passed all required preflight checks. The broken local `.venv` remains a documented workstation limitation and was not rebuilt. Physical synchronization remains `UNVERIFIED`, scientific evaluation remains `NOT_EVALUATED`, and P2-03 remains `PLANNED`.
+- Final gates passed vertical-slice 6/6, evaluation 18/18, security 68/68, full regression 364/364 and `phase0:verify` 364/364, all with zero failure, skip or blocked check. The 21 existing dataset warnings remain non-blocking.
+
 ## 2026-12-02 — P1-09 semantic baseline 1.0.1 re-acceptance closure
 
 - Recorded explicit user approval for semantic candidate `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177`, protocol `p1-09-semantic-1.0.1`, verified source revision `c2a6551f9b74a3ec56e3bb423590186b8c9fd4fa`, and migration from historical accepted hash `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5`.

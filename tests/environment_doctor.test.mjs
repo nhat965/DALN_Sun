@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   STATUS,
+  buildDoctorReport,
   commandCheck,
   discoverExecutable,
   ffmpegDiscoveries,
@@ -165,4 +166,26 @@ test("real process runner executes the current Node binary", () => {
   const result = runProcess(process.execPath, ["--version"]);
   assert.equal(result.ok, true, result.stderr);
   assert.match(result.stdout, /^v\d+/);
+});
+
+test("explicit SMARTSTORE_PYTHON selects supported portable CPython without requiring venv isolation", () => {
+  withTempDirectory((root) => {
+    const tools = path.join(root, "tools");
+    const scripts = path.join(root, ".venv", "Scripts");
+    fs.mkdirSync(tools, { recursive: true }); fs.mkdirSync(scripts, { recursive: true });
+    for (const name of ["git.exe", "node.exe", "npm.cmd", "python.exe"]) fs.writeFileSync(path.join(tools, name), "fixture");
+    fs.writeFileSync(path.join(scripts, "ruff.exe"), "fixture");
+    const python = path.join(tools, "python.exe");
+    const runner = (executable, args) => {
+      if (args[0] !== "-c") return { ok: true, exitCode: 0, stdout: path.basename(executable).startsWith("node") ? "v20.0.0" : "1.0.0", stderr: "", error: null };
+      const code = args[1];
+      const details = code.includes("sys.version_info") ? { version: "3.12.8", isolated: false, supported: true, prefix: "portable" } : { version: "1.0.0" };
+      return { ok: true, exitCode: 0, stdout: JSON.stringify(details), stderr: "", error: null };
+    };
+    const report = buildDoctorReport({ scope: "core", repoRoot: root, platform: "win32", env: { PATH: tools, SMARTSTORE_PYTHON: python }, runner });
+    const selected = report.checks.find((check) => check.component === "project-python");
+    assert.equal(selected.status, STATUS.PASS);
+    assert.equal(selected.source, "SMARTSTORE_PYTHON");
+    assert.equal(report.summary.exit_code, 0);
+  });
 });

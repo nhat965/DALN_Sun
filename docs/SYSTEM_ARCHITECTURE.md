@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-09 accepted; fusion, compatible scientific accuracy evidence, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-10 implemented and verified; fusion, compatible scientific accuracy evidence, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
 ```text
 Immutable assets + versioned manifests
@@ -16,6 +16,7 @@ Immutable assets + versioned manifests
   -> geometry/time/motion/appearance association          [P1-08 implemented]
   -> global spatial fusion and trajectories               [contracts only]
   -> reproducible compatibility/operational evaluation    [P1-09 implemented]
+  -> one-command evidence envelope over the approved slice[P1-10 implemented]
   -> trajectory analytics -> 2D replay                    [deferred]
   -> application/POS/operations adapters                  [deferred]
 ```
@@ -61,7 +62,25 @@ Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, `person_detection`, `local_tracking`, `perception_geometry`, `appearance_reid`, `multi_camera_association`, and `evaluation_harness`, plus the retained `spatial_mapping` coherence check and STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-09 evaluates saved artifacts and compatible accounting; it does not turn publisher floor points into per-camera boxes or identities. Physical synchronization, scientific accuracy and global trajectory fusion remain unverified/not evaluated/unimplemented respectively.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, `person_detection`, `local_tracking`, `perception_geometry`, `appearance_reid`, `multi_camera_association`, `evaluation_harness`, and `vertical_slice`, plus the retained `spatial_mapping` coherence check and STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-09 evaluates accepted saved artifacts by default; P1-10 uses an explicit fresh-input mode and never treats its output as an accepted baseline. Physical synchronization, scientific accuracy and global trajectory fusion remain unverified/not evaluated/unimplemented respectively.
+
+### P1-10 orchestration and publication boundary
+
+```mermaid
+flowchart LR
+    A[Environment + dataset + video preflight] --> B[Fresh P1-04 detection]
+    B --> C[P1-05 tracking]
+    C --> D[P1-06 geometry]
+    C --> E[P1-07 appearance]
+    D --> F[P1-08 association]
+    E --> F
+    F --> G[P1-09 evaluator\nFRESH_PIPELINE]
+    G --> H[Outer Experiment Contract]
+    H --> I[86-entry evidence manifest]
+    I --> J[Atomic publish\nP1-10 COMPLETE]
+```
+
+The orchestrator owns sequencing, fixed subset authorization, fail-fast propagation, fresh integrity anchors and the outer evidence envelope only. It does not own detector/tracker/geometry/appearance/association algorithms. Stage artifacts keep their existing contracts and directories. The final P1-10 directory is absent unless every stage, invariant and evidence hash passes.
 
 ## Logical layers and ownership
 

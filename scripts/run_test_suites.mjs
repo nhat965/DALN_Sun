@@ -234,6 +234,12 @@ const SUITES = Object.freeze({
     files: ["tests/evaluation_harness_dataset.test.mjs"],
     dependencies: ["accepted P1-04 through P1-08 artifacts", "approved normalized publisher Ground Truth"], rawDatasetRequired: true
   },
+  "vertical-slice": {
+    classification: "P1-10 cross-module orchestration and failure-path integration",
+    files: ["tests/vertical_slice.test.mjs"],
+    dependencies: ["Node.js >=20", "writable OS temporary directory", "Git"],
+    rawDatasetRequired: false
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -262,7 +268,8 @@ const MODES = Object.freeze({
   "appearance-reid": ["appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real"],
   association: ["association-unit", "association-contract", "association-real"],
   evaluation: ["evaluation-unit", "evaluation-security", "evaluation-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "dataset"]
+  "vertical-slice": ["vertical-slice"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "dataset"]
 });
 
 function parseTapSummary(output) {

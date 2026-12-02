@@ -91,6 +91,12 @@ npm run evaluate:baseline -- --run-name <fresh-review-run-name> --json
 npm run test:evaluation
 ```
 
+## P1-10 fresh-input mode
+
+P1-10 invokes the same evaluator with `inputMode: FRESH_PIPELINE`, explicit stage report paths and report/manifest/artifact SHA-256 anchors captured after each new stage completes. This is deliberately separate from the default accepted-baseline replay. `ACCEPTED_BASELINE` rejects all caller input overrides; `FRESH_PIPELINE` rejects missing anchors and records `NOT_ACCEPTED_FRESH_RUN` plus `NOT_COMPARABLE_FRESH_INPUTS`.
+
+The final executed fresh evaluation produced normalized hash `6846cb418e4a9af637bea448fddd0365958d2208e7f94a7a66a99eed36367db8`. It is reproducible evidence for that fresh pipeline run, not a candidate automatically compared with or promoted over accepted semantic baseline `8e8e6c62...e177`. Baseline acceptance still requires the separate explicit approval process.
+
 Run names are path-safe and existing output directories fail closed. Input paths must remain within authorized roots; canonical escapes, partial/malformed/tampered/oversized artifacts, mixed scopes, incompatible configuration and non-finite values fail closed. Ground Truth is evaluation-only and cannot enter prediction or threshold selection.
 
 The post-P1-09 stabilization pins the accepted report, manifest, primary-artifact and auxiliary-artifact SHA-256 values in the tracked evaluation configuration. Semantic protocol `p1-09-semantic-1.0.1` excludes the current source repository revision from the semantic payload while retaining it in provenance. This corrects the demonstrated replay failure after the P1-09 commit. Candidate `8e8e6c62...e177` is explicitly accepted and pinned in tracked evaluator code; it is not regenerated from the ignored run. Runtime comparisons use the new 1.0.1 accepted run, reject any reference hash/protocol drift, and must return `MATCH`.
