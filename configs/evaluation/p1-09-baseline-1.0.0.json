@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "p1-09-reproducible-evaluation-1.0.0",
+  "protocol_revision": "p1-09-baseline-1.0.0",
+  "execution_mode": "SAVED_ARTIFACT_REPLAY",
+  "dataset_scope": {
+    "dataset_id": "perceive-multiview-retail-tracking",
+    "dataset_revision": "6cf0e10",
+    "site_id": "site03",
+    "scene_id": "site03_scene03",
+    "session_id": "007_site03_sparse_tracks"
+  },
+  "prediction_scope": {
+    "camera_ids": ["C0001055_v4", "C0001056_v2"],
+    "sensor_ids": ["sensor0"],
+    "frame_start_inclusive": 0,
+    "frame_end_exclusive": 100,
+    "stride": 1
+  },
+  "timeline": {
+    "join_method": "PUBLISHER_SOURCE_FRAME_INDEX_EVALUATION_JOIN",
+    "physical_synchronization_status": "UNVERIFIED"
+  },
+  "ground_truth": {
+    "manifest_relative_path": "datasets/manifests/perceive-site03-scenario007.json",
+    "authorized_root_relative_path": "datasets/raw/perceive",
+    "expected_raw_sha256": "a7bb188d6841c54c62b9673f761e1fcbc060b6f62b361a61fbe372fca03df0fc",
+    "publisher_source_revision": "7e334db96ca7ab685628365a2eaa2d5e8117eac3"
+  },
+  "accepted_inputs": {
+    "detection_report": "reports/generated/person-detection/p1-05-baseline-accepted-continuous-detections/run-report.json",
+    "tracking_report": "reports/generated/local-tracking/p1-05-baseline-replay-accepted/run-report.json",
+    "spatial_report": "reports/generated/perception-geometry/p1-06-baseline-accepted-atomic/run-report.json",
+    "appearance_report": "reports/generated/appearance-reid/p1-07-baseline-accepted-verified/run-report.json",
+    "association_report": "reports/generated/multi-camera-association/p1-08-baseline-accepted/run-report.json"
+  },
+  "frozen_association_config": {
+    "relative_path": "configs/association/hybrid-spatiotemporal-1.0.0.json",
+    "calibration_status": "PROVISIONAL_UNCALIBRATED"
+  },
+  "scientific_metric_policy": "COMPUTE_ONLY_WITH_EXPLICIT_COMPATIBLE_CORRESPONDENCE",
+  "zero_denominator_policy": "NOT_EVALUATED_NO_NUMERIC_VALUE",
+  "limits": {
+    "maximum_input_bytes": 67108864,
+    "maximum_jsonl_records": 100000,
+    "maximum_metrics": 100,
+    "maximum_output_artifacts": 100
+  }
+}

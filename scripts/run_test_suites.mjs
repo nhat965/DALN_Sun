@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -219,6 +219,21 @@ const SUITES = Object.freeze({
     files: ["tests/multi_camera_association_dataset.test.mjs"],
     dependencies: ["accepted P1-05/P1-06/P1-07 artifacts", "accepted P1-08 baseline artifact"], rawDatasetRequired: true
   },
+  "evaluation-unit": {
+    classification: "evaluation analytical fixtures and contracts",
+    files: ["tests/evaluation_harness.test.mjs"],
+    dependencies: ["Node.js >=20", "existing Evaluation Result and Experiment Contract 1.0.0"], rawDatasetRequired: false
+  },
+  "evaluation-security": {
+    classification: "evaluation artifact and filesystem security",
+    files: ["tests/evaluation_harness_security.test.mjs"],
+    dependencies: ["Node.js >=20", "filesystem symlink capability"], rawDatasetRequired: false, requireNoSkips: true
+  },
+  "evaluation-real": {
+    classification: "actual accepted-artifact evaluation replay",
+    files: ["tests/evaluation_harness_dataset.test.mjs"],
+    dependencies: ["accepted P1-04 through P1-08 artifacts", "approved normalized publisher Ground Truth"], rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -246,7 +261,8 @@ const MODES = Object.freeze({
   "geometry-adapter": ["geometry-adapter-unit", "geometry-adapter-contract", "geometry-adapter-security"],
   "appearance-reid": ["appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real"],
   association: ["association-unit", "association-contract", "association-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "dataset"]
+  evaluation: ["evaluation-unit", "evaluation-security", "evaluation-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "dataset"]
 });
 
 function parseTapSummary(output) {

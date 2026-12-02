@@ -1,5 +1,7 @@
 # Experiment and Evaluation Strategy
 
+P1-09 executes the compatibility gate and operational protocol. It validates fixed accepted artifacts, classifies 24 scientific metrics without numeric placeholders, computes eight explicit operational ratios and verifies two normalized semantic replays. Current scientific status is `NOT_EVALUATED`: no per-camera bbox/local-track GT, no independent prediction-to-publisher correspondence, unverified physical synchronization and no P2-03 fused trajectories. The harness PASS must not be reported as scientific benchmark acceptance.
+
 P1-08 evaluates association implementation readiness, not identity accuracy: it replays fixed accepted P1-05/P1-06/P1-07 artifacts, validates their integrity/signatures, accounts for every pair, applies fixed provisional gates/costs and retains ambiguous outcomes. Publisher Ground Truth is excluded from inference and threshold selection. The accepted run has two eligible ambiguous pairs and zero accepted links; Global-ID accuracy is `NOT_EVALUATED` because compatible identity labels do not exist. Physical synchronization is `UNVERIFIED`, and P2-03 fusion is outside the run.
 
 P1-07 evaluates implementation readiness only: fixed P1-05 observations, one OSNet x0.25 revision, exact crop/preprocessing, 512-D L2 output, artifact replay, runtime and descriptive cosine distributions. Publisher GT, spatial proximity, thresholds and identity matches are excluded from inference and evaluation.

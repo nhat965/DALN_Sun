@@ -1,6 +1,6 @@
 # Prediction and Experiment Contracts 1.0.0
 
-Status: implemented and validated in P1-03. This specification defines data interchange only. P1-04 now consumes it through a separate detector adapter; no tracker, Re-ID model, association algorithm, embedded model weight, or benchmark result is included in this contract milestone.
+Status: implemented and validated in P1-03. P1-09 now consumes the unchanged Evaluation Result and Experiment Contract 1.0.0 through a separate harness; the contract milestone itself still contains no model or benchmark claim.
 
 ## Contract inventory
 
@@ -65,6 +65,8 @@ An experiment records the exact dataset/site/scene/session selection, split, cam
 Configuration has three views: `requested`, `resolved`, and `actual`. Any fallback records its field, requested value, actual value, and reason. Secret-bearing keys are rejected recursively. `COMPLETED` is an execution outcome, not scientific acceptance, and must reference output artifacts.
 
 Evaluation is separate from execution. `EVALUATED` requires distinct prediction and ground-truth artifacts, explicit `PREDICTED`/`GROUND_TRUTH` modes, compatible coordinate spaces, a positive sample count, value, and unit. Other statuses require a reason and forbid value/unit. Therefore unavailable physical RMSE or detection AP is `NOT_EVALUATED`, never zero.
+
+P1-09 validates 24 real-dataset readiness records with `INCOMPATIBLE_GROUND_TRUTH` or `INSUFFICIENT_EVIDENCE`; all omit value/unit as required. Operational numerator/denominator diagnostics use a separate bounded representation because they are not scientific Ground-Truth metrics. Its evaluation bundle manifest is an implementation artifact, not a parallel replacement for the versioned Evaluation Result contract.
 
 ## JSONL artifact and security rules
 

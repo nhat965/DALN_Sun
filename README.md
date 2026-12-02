@@ -1,12 +1,14 @@
 # SmartStore AI
 
+P1-09 adds a reproducible compatibility/operational evaluation harness over the accepted P1-04–P1-08 artifacts and P1-02 Ground Truth. The harness passes while all incompatible scientific accuracy metrics remain explicitly unevaluated. See [Reproducible Evaluation Harness](docs/REPRODUCIBLE_EVALUATION_HARNESS.md).
+
 P1-08 implements deterministic hybrid geometry/time/motion/appearance association with complete candidate accounting and anonymous run-scoped Global IDs. The accepted real-data run correctly retained two competing candidates as ambiguous and accepted no cross-camera link. See [Hybrid Multi-camera Association](docs/HYBRID_MULTI_CAMERA_ASSOCIATION.md).
 
 P1-07 adds local, session-scoped OSNet x0.25 appearance feature extraction for future association without creating identities. See [Appearance Re-ID Baseline](docs/APPEARANCE_REID_BASELINE.md).
 
 P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
 
-SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and accepted P1-01 through P1-08. It does not claim a complete MVP, scientific accuracy benchmark, physical synchronization, global trajectory fusion, or production readiness.
+SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and accepted P1-01 through P1-09. It does not claim a complete MVP, scientific accuracy benchmark, physical synchronization, global trajectory fusion, or production readiness.
 
 The current target is the logical **Research-Integrated Hybrid Architecture v2.0**: preserve the verified data/calibration foundation, then build one tracking-first offline vertical slice before advanced BEV fusion or application modules. P1-04 now executes one approved YOLOX-Tiny ONNX detector through the existing iterator and P1-03 contracts. The weight remains ignored and local; no tracker, accuracy benchmark, backend, or frontend is implemented.
 

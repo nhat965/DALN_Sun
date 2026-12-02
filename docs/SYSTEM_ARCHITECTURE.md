@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-08 accepted; fusion, compatible scientific evaluation, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0 closed and P1-01 through P1-09 accepted; fusion, compatible scientific accuracy evidence, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
 ```text
 Immutable assets + versioned manifests
@@ -76,7 +76,7 @@ Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doct
 | Retail Intelligence | none | planned | analytics from accepted trajectories only |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
 | Application Platform | design documents only | planned/deferred | offline artifact consumers first |
-| Research and Evaluation | test runner, P1-02 typed Ground Truth, P1-03 experiment/artifact/evaluation contracts | data/contract implemented; evaluator planned | P1-09 compatible metric adapters only |
+| Research and Evaluation | P1-09 integrity/compatibility audit, readiness registry, operational metrics, Evaluation Result records, baseline reference and semantic replay hash | implementation and operational evaluation implemented; scientific metrics unavailable | P1-10 orchestration; add scientific adapters only with compatible labels |
 
 These are logical responsibilities. A new layer does not automatically justify a package, service, database table, process, or dependency.
 

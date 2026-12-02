@@ -1,5 +1,9 @@
 # Known Issues
 
+- P1-09 has zero compatible scientific accuracy metrics on the current accepted subset: Site03 GT has global publisher-plane tracks but no per-camera boxes/local identities, predictions have no independently verified publisher correspondence, physical synchronization is unverified, and P2-03 fused trajectories do not exist. The harness PASS is implementation/operational readiness, not scientific validation.
+- The evaluation scope is two sensor0 cameras over frames 0–99, not the six-camera/500-frame dataset. Of 910 GT records, 710 are outside prediction frames; 200 frame-intersection records still cannot be paired scientifically. Seven predicted technical Global IDs must not be compared directly with two publisher tracks as customer-count error.
+- TrackEval remains uninstalled because current representations are incompatible. Installing it would not make MOTA/IDF1/HOTA evaluable and would add dependency surface without evidence value.
+
 - P1-08 passes implementation gates but the accepted Site03 evidence produces no accepted cross-camera link: two eligible candidates differ by only `0.026264`, below the provisional `0.05` ambiguity margin. They remain ambiguous and all seven tracklets remain singleton Global IDs. This negative result must not be rewritten as association accuracy or matching success.
 - P1-08 publisher source-frame-index alignment is computational only; physical synchronization is still `UNVERIFIED`. Its gates, weights and thresholds are `PROVISIONAL_UNCALIBRATED`, and scenario 007 has no compatible predicted-local-track-to-global-identity labels. Global-ID precision/recall, IDF1, HOTA and threshold quality are therefore `NOT_EVALUATED`.
 - P1-08 does not fuse positions, smooth/interpolate paths or create global trajectories. Those operations remain P2-03. One input spatial observation is invalid and two short tracklets have limited evidence; both states are retained explicitly.

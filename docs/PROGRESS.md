@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-02 — P1-09 reproducible evaluation harness
+
+- Implemented one saved-artifact evaluation path that validates accepted P1-04–P1-08 manifests/integrity plus P1-02 publisher Ground Truth, freezes the two-camera `[0,100)` scope and P1-08 configuration, and writes compatibility, readiness, operational, contract, baseline-reference, reproducibility and SVG evidence without rerunning AI models.
+- Normalized all 910 publisher annotations with the verified raw SHA-256 `a7bb188d...df0fc`; 200 GT records intersect the prediction frame scope and 710 lie outside it. No per-camera boxes or independent prediction/identity correspondence exists, so no Ground Truth is injected into inference and no nearest-neighbor pseudo-correspondence is created.
+- Registered 24 scientific metrics: 17 `INCOMPATIBLE_GROUND_TRUTH`, seven `INSUFFICIENT_EVIDENCE`, zero evaluated. Unevaluated records carry no value/unit. Operational diagnostics include 200/200 processed frames, 189/197 detection-supported tracks, 188/189 valid spatial intersections, 189/189 embeddings, 2/10 eligible candidates, 2/10 ambiguous candidates, 0/10 accepted candidates and 3/7 ambiguous tracklets.
+- Two normalized semantic replays matched SHA-256 `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5`. Accepted harness timing was 0.384945 s input validation/evaluation and 0.504327 s end to end; historical component timings remain separate measurement scopes.
+- Final acceptance passed targeted evaluation 15/15, security 68/68, full regression 354/354 and independent `phase0:verify` 354/354, all with zero failure, skip or blocked check. Detector 18/18, tracker 20/20, geometry 9/9, appearance 19/19, association 29/29, iterator 7/7, Ground Truth 13/13, contracts 18/18, calibration 8/8 and spatial 12/12 also passed. P1-10 is next.
+
 ## 2026-12-02 — P1-08 hybrid multi-camera association baseline
 
 - Implemented bounded saved-artifact replay over accepted P1-05/P1-06/P1-07 evidence with upstream manifest/hash/scope/signature validation, exact observation joins, tracklet construction, temporal/geometry/motion gates, provisional geometry/appearance costs, deterministic Hungarian assignment and explicit matched/unmatched/ambiguous lifecycle outcomes.

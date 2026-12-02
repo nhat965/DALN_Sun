@@ -52,7 +52,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 | P1-06 | Perception-to-geometry adapter | PASS | P0-09, P1-03 | reused P0-08/P0-09 | 197 real outcomes: 188 valid, 1 invalid, 8 ineligible; validated contracts, integrity and visualization | critical |
 | P1-07 | Appearance Re-ID feature extraction baseline | PASS | P1-05, P1-06 | OSNet x0.25, OpenCV DNN | 197 outcomes; 189 actual 512-D L2 embeddings, 8 ineligible, zero failure; no identity decisions or fake metrics | critical |
 | P1-08 | Hybrid spatial-temporal association baseline | PASS | P1-02, P1-03, P1-07 | deterministic Hungarian; OSNet evidence | Ten candidates fully accounted; hard gates and normalized costs; two eligible pairs retained ambiguous; zero forced matches; seven anonymous run-scoped IDs | completed |
-| P1-09 | Reproducible evaluation harness | PLANNED | P1-02, P1-03, P1-05, P1-08 | adapt TrackEval only where semantics match | Run manifest, raw outputs, timings/hashes/environment; compatible metrics; unavailable metrics explicit; negative results retained | critical |
+| P1-09 | Reproducible evaluation harness | PASS | P1-02, P1-03, P1-05, P1-08 | existing contracts; TrackEval deferred for incompatible labels | Verified input bundle; 24 readiness results; eight operational diagnostics; zero fabricated scientific values; two-replay normalized hash; immutable baseline reference | completed |
 | P1-10 | Evidence-complete vertical slice | PLANNED | P1-09 | existing gates and artifacts | One command executes approved subset from validation through evaluation and preserves all Phase 0/security/provenance gates | MVP gate |
 
 ## Phase 2 — dataset, fusion, analytics, and visualization foundation
@@ -71,7 +71,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 Critical path after Phase 0: `P1-01 + P1-03 → P1-04 → P1-05 → P1-06 → P1-07 → P1-08 → P1-09 → P1-10`; P1-02 is complete and feeds P1-08/P1-09.
 
-P1-01 through P1-08 are accepted. P1-09 reproducible evaluation harness is next; dashboard/backend and reconstruction remain off the tracking MVP critical path.
+P1-01 through P1-09 are accepted. P1-10 evidence-complete vertical slice is next; dashboard/backend and reconstruction remain off the tracking MVP critical path.
 
 MVP scope is frozen to one tracking-first baseline: frames → one person detector → ByteTrack local tracking → optional approved OSNet appearance → geometry-aware hybrid association → global trajectory fusion. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until P1-10 evidence identifies a concrete gap.
 

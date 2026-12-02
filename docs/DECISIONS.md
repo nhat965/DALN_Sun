@@ -137,3 +137,11 @@ P1-08 uses accepted saved P1-05/P1-06/P1-07 artifacts and validates their integr
 Temporal, geometry and motion hard gates precede a provisional normalized geometry/appearance cost. Deterministic Hungarian assignment enforces one-to-one edges, but any competing eligible edge within the configured ambiguity margin prevents a merge. Ambiguous and unmatched tracklets receive separate random anonymous IDs scoped to the dataset session and processing run. These IDs are technical grouping labels, not customers, verified identities or cross-visit identifiers.
 
 The accepted run produces two eligible competing candidates and zero accepted links. This is retained as the correct negative result. Thresholds are not tuned with Ground Truth, association accuracy remains `NOT_EVALUATED`, and spatial fusion/global trajectories remain P2-03. P1-09 must evaluate only metrics whose label and coordinate semantics are compatible.
+
+## 2026-12-02 — Separate operational evaluation from scientific accuracy
+
+P1-09 uses the existing Evaluation Result and Experiment Contract 1.0.0 rather than creating a competing scientific schema. A metric is computed only when prediction type, independent Ground Truth, correspondence, coordinates, time and scope are compatible. Current Site03 evidence fails those prerequisites for every requested scientific metric, so 24 results remain explicitly unevaluated with no numeric value or unit.
+
+Operational ratios retain numerator, denominator, population, scope and source artifact in a separate diagnostic representation. Zero accepted candidates out of ten is a valid operational observation, not association accuracy zero. Two canonical semantic replays exclude timestamp, runtime and run-name metadata and must share a SHA-256. Existing output directories cannot be overwritten; future comparisons require protocol compatibility.
+
+TrackEval is not installed merely to produce unavailable metrics. P2-03 fusion remains outside P1-09, publisher identities never enter inference or threshold tuning, and P1-10 is the next authorized milestone.
