@@ -1,5 +1,14 @@
 # Progress
 
+## 2026-12-02 — P1-09 semantic baseline 1.0.1 re-acceptance closure
+
+- Recorded explicit user approval for semantic candidate `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177`, protocol `p1-09-semantic-1.0.1`, verified source revision `c2a6551f9b74a3ec56e3bb423590186b8c9fd4fa`, and migration from historical accepted hash `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5`.
+- Created the new ignored accepted run `reports/generated/evaluation/p1-09-baseline-accepted-1.0.1/` under `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`. The historical `p1-09-baseline-accepted/` run, its artifacts, configuration provenance and Experiment Contract remain unchanged.
+- Preserved the reviewed field-level migration: add `semantic_protocol_revision` (`EXPECTED_PROTOCOL_CHANGE`), exclude repository revision from semantic equality while retaining it in provenance (`PROVENANCE_ONLY_CHANGE`), and update the evaluation-config digest because tracked fail-closed input anchors were added (`EXPECTED_INTEGRITY_METADATA_CHANGE`). No unexpected or unverified semantic difference remains.
+- Accepted reference validation and independent replay reproduce `8e8e6c62...e177`. Operational evidence remains 200/200 frames, 360 detections, 197 local-track records, 189 observed plus eight predicted records, 188/189 valid spatial observations, 189 embeddings, seven tracklets, 2/10 eligible and ambiguous candidates, zero accepted links, three ambiguous tracklets and seven anonymous singleton Global IDs. Scientific evaluation remains `NOT_EVALUATED` with 24 readiness records and no numeric scientific result.
+- Architecture stabilization is closed with its documented non-blocking warnings. P1-10 prerequisites in the official roadmap are satisfied, so P1-10 is `READY` to start but its implementation remains `PLANNED`; P2-03 also remains `PLANNED`.
+- Final acceptance gates passed evaluation 17/17, security 68/68, full regression 356/356 and `phase0:verify` 356/356 with zero failure, skip or block; `git diff --check` passed. The documented project-local FFmpeg 9.1 and provisioned portable Python were used. The broken local `.venv` remains a workstation limitation and was not modified.
+
 ## 2026-12-02 — Post-P1-09 architecture audit and stabilization
 
 - Reconstructed the executable Node/Python architecture and P1-04 through P1-09 artifact lineage from source, configs, contracts, tests and accepted ignored evidence. Added verified Mermaid context, component, lineage, association and evaluation diagrams without implementing P1-10 or P2-03.

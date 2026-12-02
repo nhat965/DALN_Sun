@@ -28,6 +28,8 @@ const SCOPE_KEYS = ["dataset_id", "dataset_revision", "site_id", "scene_id", "se
 const ACCEPTED_INPUT_KEYS = ["detection", "tracking", "spatial", "appearance", "association"];
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const SEMANTIC_PROTOCOL_REVISION = "p1-09-semantic-1.0.1";
+const ACCEPTED_BASELINE_RUN_NAME = "p1-09-baseline-accepted-1.0.1";
+const ACCEPTED_SEMANTIC_BASELINE_SHA256 = "8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177";
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const fileHash = (filePath) => sha256(fs.readFileSync(filePath));
 const sameScope = (left, right) => SCOPE_KEYS.every((key) => left?.[key] === right?.[key]);
@@ -299,11 +301,13 @@ function normalizedEvaluation({ compatibility, readiness, operational, associati
 }
 
 function compareAcceptedSemanticBaseline(generatedRoot, currentHash, maximumBytes) {
-  const referencePath = path.join(generatedRoot, "evaluation", "p1-09-baseline-accepted", "reproducibility.json");
+  const referencePath = path.join(generatedRoot, "evaluation", ACCEPTED_BASELINE_RUN_NAME, "reproducibility.json");
   if (!fs.existsSync(referencePath)) return { status: "NOT_AVAILABLE", current_sha256: currentHash };
   const referenceFile = authorizeContainedFile(generatedRoot, referencePath, maximumBytes);
   const reference = JSON.parse(fs.readFileSync(referenceFile, "utf8"));
   if (!SHA256_PATTERN.test(reference.normalized_sha256 ?? "")) throw new EvaluationHarnessError("EVALUATION_ACCEPTED_BASELINE_INVALID", "Accepted semantic baseline hash is invalid.");
+  if (reference.semantic_protocol_revision !== SEMANTIC_PROTOCOL_REVISION) throw new EvaluationHarnessError("EVALUATION_ACCEPTED_BASELINE_INVALID", "Accepted semantic baseline protocol is incompatible.");
+  if (reference.normalized_sha256 !== ACCEPTED_SEMANTIC_BASELINE_SHA256) throw new EvaluationHarnessError("EVALUATION_ACCEPTED_BASELINE_INVALID", "Accepted semantic baseline differs from the explicitly approved hash.");
   return { status: reference.normalized_sha256 === currentHash ? "MATCH" : "REACCEPTANCE_REQUIRED", accepted_sha256: reference.normalized_sha256, current_sha256: currentHash };
 }
 

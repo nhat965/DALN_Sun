@@ -52,13 +52,23 @@ These values describe execution and evidence availability, not detector/tracker/
 
 ## Reproducibility and baseline reference
 
-Two semantic replays are constructed from the same verified inputs. Timestamps, wall-clock runtime and output run name are excluded before canonical key ordering and SHA-256 comparison. The accepted normalized hash is `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5`; both replays match.
+Two semantic replays are constructed from the same verified inputs. Timestamps, wall-clock runtime, output run name and source repository revision are excluded before canonical key ordering and SHA-256 comparison. Source revision remains mandatory provenance in the Experiment Contract and baseline reference. The accepted normalized hash under `p1-09-semantic-1.0.1` is `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177`; independent review runs `p1-09-reacceptance-review-a` and `p1-09-reacceptance-review-b` both reproduced it.
 
 `baseline-reference.json` is immutable by convention: an existing run directory cannot be overwritten, and future comparisons require compatible protocol, scope, input hashes and metric definitions. A changed scope is a new baseline, not an automatic improvement.
 
+The user explicitly approved the candidate on 2026-12-02 against verified source revision `c2a6551f9b74a3ec56e3bb423590186b8c9fd4fa`. The field-level migration is limited to:
+
+| Field | Historical value | Accepted 1.0.1 value | Classification |
+|---|---|---|---|
+| `semantic_protocol_revision` | absent | `p1-09-semantic-1.0.1` | `EXPECTED_PROTOCOL_CHANGE` |
+| `baselineInputs.repository_revision` | semantic input | provenance only | `PROVENANCE_ONLY_CHANGE` |
+| `baselineInputs.evaluation_config_sha256` | `600c1759...ca9eb` | `cc0229f5...42675` | `EXPECTED_INTEGRITY_METADATA_CHANGE` |
+
+There are no unexpected or unverified semantic changes. The configuration digest changed because fixed accepted-input trust anchors were added; evaluation scope, metric definitions, policies, P1-08 configuration and all operational/scientific outcomes remain unchanged.
+
 ## Outputs
 
-The ignored directory `reports/generated/evaluation/p1-09-baseline-accepted/` contains:
+The ignored directory `reports/generated/evaluation/p1-09-baseline-accepted-1.0.1/` is the current accepted reference and contains:
 
 - input compatibility, metric readiness and operational reports;
 - 24 validated Evaluation Result records;
@@ -68,7 +78,7 @@ The ignored directory `reports/generated/evaluation/p1-09-baseline-accepted/` co
 - run report; and
 - readiness, operational-accounting and association-outcome SVG visualizations.
 
-The accepted compatibility/readiness/operational/result hashes are respectively `3ff6234a73671f66c1db7166c1755bc6be910dde4651f24bdb5933094e2ba970`, `8e45d069a74b08e30f8ec6e30de8b40c6b335e285b90b43ded0ecacd334e7136`, `0f825fa18409cca61690f4e53e5aec1709ef07a6cc152177acc6f42f6905d3d8` and `79f9eafcf87d52313bef57df5e1898494550d033fbddad9423225b545f39e2cd`.
+The accepted compatibility/readiness/operational/result hashes are respectively `3ff6234a73671f66c1db7166c1755bc6be910dde4651f24bdb5933094e2ba970`, `8e45d069a74b08e30f8ec6e30de8b40c6b335e285b90b43ded0ecacd334e7136`, `0f825fa18409cca61690f4e53e5aec1709ef07a6cc152177acc6f42f6905d3d8` and `79f9eafcf87d52313bef57df5e1898494550d033fbddad9423225b545f39e2cd`. The historical `reports/generated/evaluation/p1-09-baseline-accepted/` run and `d61f6899...bb5` hash remain unchanged as the protocol 1.0.0 rollback/reference record.
 
 ## Performance and interpretation
 
@@ -77,14 +87,14 @@ The accepted saved-artifact evaluation measured `0.384945 s` for input validatio
 ## Reproduce
 
 ```powershell
-npm run evaluate:baseline -- --run-name p1-09-baseline-accepted --json
+npm run evaluate:baseline -- --run-name <fresh-review-run-name> --json
 npm run test:evaluation
 ```
 
 Run names are path-safe and existing output directories fail closed. Input paths must remain within authorized roots; canonical escapes, partial/malformed/tampered/oversized artifacts, mixed scopes, incompatible configuration and non-finite values fail closed. Ground Truth is evaluation-only and cannot enter prediction or threshold selection.
 
-The post-P1-09 stabilization pins the accepted report, manifest, primary-artifact and auxiliary-artifact SHA-256 values in the tracked evaluation configuration. Semantic protocol `p1-09-semantic-1.0.1` excludes the current source repository revision from the semantic payload while retaining it in provenance. This corrects a demonstrated replay failure after the P1-09 commit. The immutable accepted `1.0.0` artifact remains unchanged at `d61f6899...bb5`; the stabilized candidate is `8e8e6c62...e177` and requires explicit baseline re-acceptance rather than silent replacement.
+The post-P1-09 stabilization pins the accepted report, manifest, primary-artifact and auxiliary-artifact SHA-256 values in the tracked evaluation configuration. Semantic protocol `p1-09-semantic-1.0.1` excludes the current source repository revision from the semantic payload while retaining it in provenance. This corrects the demonstrated replay failure after the P1-09 commit. Candidate `8e8e6c62...e177` is explicitly accepted and pinned in tracked evaluator code; it is not regenerated from the ignored run. Runtime comparisons use the new 1.0.1 accepted run, reject any reference hash/protocol drift, and must return `MATCH`.
 
-Final acceptance passed targeted evaluation 15/15, security 68/68, full regression 354/354 and independent `phase0:verify` 354/354, with zero failure, skip or blocked check. Manifest and dataset validation, environment doctor, Ruff, `pip check`, `npm audit --omit=dev` and `git diff --check` are ancillary release gates rather than scientific accuracy evidence.
+Final re-acceptance passed targeted evaluation 17/17, security 68/68, full regression 356/356 and independent `phase0:verify` 356/356, with zero failure, skip or blocked check. The approved project-local FFmpeg and provisioned portable Python were used; the broken local `.venv` is a workstation limitation and was not changed. Dataset validation retains the same 21 legacy warnings. These release gates are implementation/reproducibility evidence rather than scientific accuracy evidence.
 
-P1-10 is the next roadmap milestone: one evidence-complete command may orchestrate the already accepted vertical slice without changing these evaluation semantics.
+The architecture stabilization task is closed. P1-10 has met the official roadmap prerequisites and is ready to start, but remains unimplemented and `PLANNED`; it may orchestrate the accepted vertical slice only without changing these evaluation semantics.

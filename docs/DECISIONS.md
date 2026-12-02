@@ -145,3 +145,11 @@ P1-09 uses the existing Evaluation Result and Experiment Contract 1.0.0 rather t
 Operational ratios retain numerator, denominator, population, scope and source artifact in a separate diagnostic representation. Zero accepted candidates out of ten is a valid operational observation, not association accuracy zero. Two canonical semantic replays exclude timestamp, runtime and run-name metadata and must share a SHA-256. Existing output directories cannot be overwritten; future comparisons require protocol compatibility.
 
 TrackEval is not installed merely to produce unavailable metrics. P2-03 fusion remains outside P1-09, publisher identities never enter inference or threshold tuning, and P1-10 is the next authorized milestone.
+
+## 2026-12-02 — Re-accept P1-09 semantic baseline under protocol 1.0.1
+
+The user explicitly approved semantic candidate `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177` under `p1-09-semantic-1.0.1`, tied to verified source revision `c2a6551f9b74a3ec56e3bb423590186b8c9fd4fa`. The new accepted run is `reports/generated/evaluation/p1-09-baseline-accepted-1.0.1/`. It is created as a new immutable ignored run under `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`; the historical accepted run and hash `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5` remain preserved.
+
+The migration changes only semantic protocol metadata, provenance treatment of source revision, and integrity metadata. Repository revision remains in the Experiment Contract and baseline provenance but no longer changes semantic equality. Accepted artifact hashes, the frozen P1-08 configuration, operational results, compatibility statuses and all scientific readiness results remain semantic inputs and fail closed on drift. Configuration schema/id remain 1.0.0 because scope, metrics and policies did not change; the changed config content is distinguished by its SHA-256.
+
+This approval closes the post-P1-09 stabilization task. It authorizes neither threshold tuning nor P1-10/P2-03 implementation. P1-10 is implementation-ready against the current roadmap dependency and gate criteria, but remains `PLANNED` until separately started.

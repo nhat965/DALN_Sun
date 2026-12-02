@@ -1,6 +1,6 @@
 # Post-P1-09 Architecture Audit and Stabilization
 
-Status date: 2026-12-02. Scope: architecture audit and minimal stabilization only. P1-10 and P2-03 are not implemented here.
+Status date: 2026-12-02. Status: `CLOSED` after explicit semantic baseline 1.0.1 re-acceptance. Scope: architecture audit and minimal stabilization only. P1-10 and P2-03 are not implemented here.
 
 ## 1. Result and evidence boundary
 
@@ -154,7 +154,7 @@ Ground Truth is loaded only inside `evaluation_harness`; P1-08 experiment inputs
 
 | ID | Severity | Evidence and actual behavior | Correction / disposition | Blocks P1-10? |
 |---|---|---|---|---|
-| POST-ARCH-001 | HIGH | `normalizedEvaluation` included the current repository revision. At committed P1-09 HEAD, `npm run test:evaluation` failed 14/15: current `3d1451...` versus accepted `d61f68...`, although artifacts and metric semantics were unchanged. | Semantic protocol 1.0.1 excludes source repository revision while preserving it in Experiment Contract/baseline provenance. A regression test proves revision invariance. The new candidate hash is `8e8e6c62...e177`; accepted 1.0.0 remains immutable and re-acceptance is explicit. | Fixed; re-acceptance decision remains before claiming accepted semantic equivalence. |
+| POST-ARCH-001 | HIGH | `normalizedEvaluation` included the current repository revision. At committed P1-09 HEAD, `npm run test:evaluation` failed 14/15: current `3d1451...` versus accepted `d61f68...`, although artifacts and metric semantics were unchanged. | Semantic protocol 1.0.1 excludes source repository revision while preserving it in Experiment Contract/baseline provenance. A regression test proves revision invariance. Candidate `8e8e6c62...e177` was explicitly re-accepted; historical 1.0.0 remains immutable. | Fixed and closed. |
 | POST-ARCH-002 | HIGH | Configuration named accepted report paths but did not contain immutable report/manifest/artifact anchors. A mutually modified report-manifest-artifact chain could be internally consistent and accepted. | Pin SHA-256 for five reports, five manifests, five primary artifacts and four auxiliary artifacts. Runtime comparisons fail closed; focused tests cover hash drift. | Fixed. |
 | POST-ARCH-003 | MEDIUM | Evaluation source snapshot hashed only `git status` text for dirty trees, not tracked diff or untracked file content. | Snapshot now checks Git command success and hashes status, binary diff and bounded filesystem evidence for untracked regular files; symlink evidence fails closed. | Fixed. |
 | POST-ARCH-004 | MEDIUM | Association imports private tracker helper `_linear_assignment`; person detection similarly consumes a private video-decoding memory helper. These internal imports create change coupling. | Deferred. Current behavior is tested and extracting a shared infrastructure package would be a broader refactor without P1-10 evidence. | No. |
@@ -184,8 +184,10 @@ Planned, not present:
 - P2-03: duplicate suppression, spatial fusion and global trajectories;
 - analytics, synchronized replay, same-site layout/digital twin, API/database/UI/POS runtime.
 
-P1-10 may begin only after this stabilization change is accepted and the semantic baseline re-acceptance decision is recorded. It must not use P1-10 orchestration to change thresholds, rerun models for favorable outcomes, or reinterpret operational ratios as accuracy.
+The stabilization change and semantic baseline re-acceptance decision are now recorded, so the actual P1-10 roadmap prerequisites are satisfied and P1-10 is `READY` to start. Its implementation remains `PLANNED`. P1-10 must not change thresholds, rerun models for favorable outcomes, or reinterpret operational ratios as accuracy.
 
 ## 10. Verification record
 
 Executed acceptance evidence: association 29/29, evaluation 17/17, contracts 18/18, security 68/68, full regression 356/356 and independent `phase0:verify` 356/356, with zero failed, skipped or blocked checks. Manifest validation passed; full dataset validation remains `READY WITH WARNINGS` with the same 21 legacy warnings. Environment doctor reported zero required failures. Ruff, `pip check`, `npm audit --omit=dev` and `git diff --check` passed; npm reported zero vulnerabilities. The accepted P1-08 and P1-09 directories are read-only evidence and were not overwritten by this stabilization.
+
+Closure evidence revalidated accepted candidate `8e8e6c62...e177` under `p1-09-semantic-1.0.1`, created the separate ignored run `p1-09-baseline-accepted-1.0.1`, preserved historical `d61f6899...bb5`, and made fresh semantic comparisons return `MATCH`. Evaluation 17/17, security 68/68, full regression 356/356, `phase0:verify` 356/356 and `git diff --check` passed. Project-local FFmpeg 9.1 and provisioned portable Python were used. The local `.venv` currently points to a removed workstation Python installation; this non-blocking workstation limitation was documented and not repaired during baseline closure.
