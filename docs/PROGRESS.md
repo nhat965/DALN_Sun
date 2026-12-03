@@ -1,5 +1,13 @@
 # Progress
 
+## 2026-12-03 — Post-P2-03 contract and downstream readiness review
+
+- Reproduced a strict-wire incompatibility: P2-03 fields had been added under Prediction Record 1.0.0 even though the original payload schemas use `additionalProperties: false`. Restored 1.0.0 byte-for-byte from parent `fe561247` and introduced explicit Prediction Record/Artifact Manifest 1.1.0 with version-aware dispatch, manifest/record version matching and compatibility regression tests.
+- P2-03 1.1.0 makes missing-evidence semantics fail closed, marks centered smoothing as offline future-observation use with no evaluated accuracy effect, and reports different-camera maximum pairwise distance as `UNASSESSED_NO_CALIBRATED_THRESHOLD` without inventing a spatial threshold.
+- Independent corrected runs `p2-03-contract-review-a-20261203` and `p2-03-contract-review-b-20261203` reproduced semantic SHA-256 `e70ad156c594a032bfc027c2fa10a8d8ca1a69f6ad8c770fbbe6cfa7079e13da` under `p2-03-semantic-1.1.0`. Numerical fused and smoothed positions are unchanged from the historical 1.0.0 run; all input/output counts and operational/scientific statuses are unchanged.
+- Verification passed fusion 34/34, contracts 18/18, association 29/29, evaluation 18/18, security 72/72, full regression 402/402 and `phase0:verify` 402/402 with zero failure, skip or blocked check when using the documented project-local FFmpeg configuration.
+- P2-04 input readiness is `CONDITIONAL_READY`: metre-scale world positions, presentation timestamps/timebase, missing state, continuity and provenance are sufficient for missing-aware segment analytics, but no authorized zones/floor plan exist, physical synchronization is unverified, all seven real IDs are singleton and spatial disagreement has no calibrated threshold. P2-04 remains `PLANNED`.
+
 ## 2026-12-03 — P2-03 global observation and trajectory fusion
 
 - Added `packages/global_trajectory_fusion` and a dedicated `fuse:trajectories` saved-artifact CLI. It verifies all 86 P1-10 evidence entries, frozen P1-08 hash `4a17bb8e...2c43`, accepted P1-09 `8e8e6c62...e177`, historical baseline `d61f6899...bb5`, scope, manifests, auxiliary hashes and mapping authority without rerunning Phase 1 inference.

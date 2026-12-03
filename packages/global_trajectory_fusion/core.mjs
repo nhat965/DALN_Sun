@@ -15,6 +15,21 @@ const meanVector = (items, weights) => {
 };
 
 const finiteVector = (value) => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+const euclideanDistance = (left, right) => Math.sqrt(left.reduce((sum, value, axis) => sum + (value - right[axis]) ** 2, 0));
+
+function spatialConsistency(valid) {
+  if (valid.length === 0) return { status: "NOT_APPLICABLE_NO_VALID_POSITION" };
+  if (valid.length === 1) return { status: "NOT_APPLICABLE_SINGLE_SOURCE" };
+  let maximum = 0;
+  for (let left = 0; left < valid.length; left += 1) {
+    for (let right = left + 1; right < valid.length; right += 1) maximum = Math.max(maximum, euclideanDistance(valid[left].position, valid[right].position));
+  }
+  return {
+    status: "UNASSESSED_NO_CALIBRATED_THRESHOLD",
+    max_pairwise_distance: maximum,
+    unit: valid[0].unit,
+  };
+}
 
 function canonicalObservation(value) {
   if (Array.isArray(value)) return value.map(canonicalObservation);
@@ -61,6 +76,7 @@ export function fuseCompatibleObservations(observations) {
       duplicateSuppression: deduplicated,
       reliability: { status: "UNKNOWN", interpretation: "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY" },
       uncertainty: { status: "UNKNOWN", reason: "NO_VALID_SOURCE_POSITION" },
+      spatialConsistency: spatialConsistency(valid),
     };
   }
   const framesOfReference = new Set(valid.map((row) => row.coordinateFrame));
@@ -101,6 +117,7 @@ export function fuseCompatibleObservations(observations) {
       ? { status: "AVAILABLE", value: totalWeight, interpretation: "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY" }
       : { status: "UNKNOWN", interpretation: "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY" },
     uncertainty,
+    spatialConsistency: spatialConsistency(valid),
   };
 }
 

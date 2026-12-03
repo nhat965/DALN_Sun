@@ -171,3 +171,11 @@ Unknown source measurement uncertainty remains `UNKNOWN` without covariance or n
 The real input has zero accepted links and seven singleton Global IDs, so its valid outputs are pass-through estimates rather than multi-view fusion. Multi-camera evaluation is `NOT_EVALUATED_ZERO_DENOMINATOR`; scientific accuracy remains `NOT_EVALUATED`. Synthetic analytical fixtures test multi-source behavior but are not real-data scientific evidence.
 
 Prediction Record 1.0.0 receives additive optional P2-03 fields because existing identity, coordinate, time, status and required-field meanings remain unchanged. The P2-03 producer is subject to stricter semantic validation. Outputs follow `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`; P1-09 and P1-10 evidence remain immutable.
+
+## 2026-12-03 — Correct P2-03 strict-wire versioning before downstream use
+
+The post-P2-03 review reproduced that the original Prediction Record 1.0.0 validator rejects P2-03 fields under `additionalProperties: false`. This violates the documented rule that an in-version additive field is allowed only when old consumers still accept and preserve the wire meaning. Prediction Record 1.0.0 is therefore restored byte-for-byte, while P2-03 records and their manifests move to explicit version 1.1.0 with version-aware dispatch and manifest/record matching.
+
+The historical `p2-03-semantic-1.0.0` evidence remains immutable as audit evidence but is not the downstream contract reference. A new run and semantic protocol 1.1.0 record the contract correction without changing upstream inputs or the numerical singleton positions.
+
+Multi-source observations from different cameras are legitimate distinct evidence, not duplicates. Because no calibrated spatial-disagreement threshold exists, 1.1.0 reports maximum pairwise distance with `UNASSESSED_NO_CALIBRATED_THRESHOLD`. It does not label the mean spatially verified. Offline centered smoothing explicitly records future-observation use and `accuracy_effect: NOT_EVALUATED`.

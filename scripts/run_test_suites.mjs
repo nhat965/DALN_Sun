@@ -243,7 +243,7 @@ const SUITES = Object.freeze({
   "fusion-unit": {
     classification: "P2-03 analytical fusion, continuity, uncertainty and contract fixtures",
     files: ["tests/global_trajectory_fusion.test.mjs"],
-    dependencies: ["Node.js >=20", "existing Prediction Record 1.0.0"],
+    dependencies: ["Node.js >=20", "Prediction Record 1.0.0 and 1.1.0"],
     rawDatasetRequired: false
   },
   "fusion-real": {

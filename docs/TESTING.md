@@ -4,6 +4,8 @@
 
 The P2-03 acceptance run adds `npm run test:fusion`: 26 deterministic analytical/contract tests plus four verified P1-10 saved-artifact integration and failure-atomicity tests. Fusion security cases are also included in `npm run test:security`; fusion unit and real-data suites are included in `npm run test:all` and `npm run phase0:verify`. The 2026-12-03 closure passed fusion 30/30, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 398/398 and `phase0:verify` 398/398, all with zero failures, skips or blocked checks.
 
+The post-P2-03 strict-wire review adds four fusion tests for spatial-disagreement reporting and Prediction Record 1.0.0/1.1.0 compatibility dispatch. The corrected gate is fusion 34/34, contracts 18/18, security 72/72, full regression 402/402 and `phase0:verify` 402/402, all with zero failures, skips or blocked checks.
+
 Status date: 2026-11-29. P0-05 defines isolated suites and clean-clone behavior. P0-06 adds video inspection. P0-07 adds capability-scoped Python decoding tests, Node/Python boundary security tests, and a real six-video full-decode test without making the clean suite depend on Python CV or FFmpeg.
 
 ## Test architecture

@@ -60,6 +60,18 @@ test("overlapping cameras remain distinct legitimate sources", () => {
   assert.equal(result.duplicateSuppression.unique_count, 2);
 });
 
+test("spatial disagreement is reported without an invented acceptance threshold", () => {
+  const result = fuseCompatibleObservations([
+    observation({ id: "spatial:camera-a", position: [0, 0, 0], associationStatus: "MATCHED", mergeStatus: "MERGED" }),
+    observation({ id: "spatial:camera-b", position: [3, 4, 0], associationStatus: "MATCHED", mergeStatus: "MERGED" }),
+  ]);
+  assert.deepEqual(result.spatialConsistency, {
+    status: "UNASSESSED_NO_CALIBRATED_THRESHOLD",
+    max_pairwise_distance: 5,
+    unit: "metre",
+  });
+});
+
 test("ambiguous mappings cannot authorize multi-source fusion", () => {
   assert.throws(() => fuseCompatibleObservations([observation(), observation({ id: "spatial:b" })]), { code: "FUSION_UNAUTHORIZED_GROUP" });
 });
@@ -127,6 +139,8 @@ test("centered smoothing has documented boundary behavior", () => {
   const points = [0, 2, 4].map((x, index) => ({ globalId: "g", continuitySegmentId: "g:s0", frameIndex: index, sourceOrder: String(index), fusedId: `f${index}`, position: [x, 0, 0] }));
   const smoothed = smoothWithinContinuity(points, 3);
   assert.deepEqual(smoothed.map((row) => row.smoothing.values[0]), [1, 2, 3]);
+  assert.deepEqual(smoothed.map((row) => row.position[0]), [0, 2, 4]);
+  assert.deepEqual(points.map((row) => row.position[0]), [0, 2, 4]);
 });
 
 test("unknown source uncertainty remains unknown", () => {
@@ -160,17 +174,47 @@ test("cross-session identity fusion is forbidden", () => {
   assert.throws(() => fuseCompatibleObservations([observation(), observation({ id: "b", sessionId: "other" })]), { code: "FUSION_CROSS_SESSION_FORBIDDEN" });
 });
 
-test("extended P2-03 fused-position fields remain backward-compatible optional Prediction Record 1.0.0 fields", () => {
-  const record = {
-    schema_version: "1.0.0", record_type: "FUSED_POSITION", record_id: "fused:synthetic:1", data_mode: "SYNTHETIC",
+const p203Record = () => ({
+    schema_version: "1.1.0", record_type: "FUSED_POSITION", record_id: "fused:synthetic:1", data_mode: "SYNTHETIC",
     dataset_scope: { dataset_id: "d", dataset_revision: "r", site_id: "s", scene_id: "c", session_id: "session" },
     producer: { producer_id: "fixture:fusion", kind: "FIXTURE", revision_status: "KNOWN", revision: "1", artifact_status: "NOT_APPLICABLE", license_status: "NOT_APPLICABLE" },
     provenance: { classification: "SYNTHETIC", source_artifact_refs: ["spatial:a"] },
     payload: {
       source_spatial_observation_refs: ["spatial:a"], fusion_status: "VALID", fusion_method: "SINGLE_SOURCE_PASSTHROUGH", configuration_ref: "fusion:1", timeline_id: "timeline", physical_synchronization_status: "UNVERIFIED", estimate_state: "OBSERVED_SINGLE_SOURCE",
       duplicate_suppression: { input_count: 1, unique_count: 1, suppressed_count: 0, policy: "SOURCE_RECORD_ID_EXACT_DUPLICATE_ONLY" }, reliability: { status: "UNKNOWN", interpretation: "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY" }, uncertainty: { status: "UNKNOWN", reason: "SOURCE_MEASUREMENT_UNCERTAINTY_UNAVAILABLE" },
+      spatial_consistency: { status: "NOT_APPLICABLE_SINGLE_SOURCE" },
       position: { values: [1, 2, 0], coordinate_frame: "dataset_world", unit: "metre" },
     },
+});
+
+test("current validator dispatches old Phase 1 records to the preserved 1.0.0 schema", () => {
+  const record = p203Record();
+  record.schema_version = "1.0.0";
+  record.producer.producer_id = "fixture:phase1";
+  record.payload = {
+    source_spatial_observation_refs: ["spatial:a"],
+    fusion_status: "VALID",
+    position: { values: [1, 2, 0], coordinate_frame: "dataset_world", unit: "metre" },
   };
   assert.equal(validatePredictionRecord(record).ok, true);
+});
+
+test("original Phase 1 schema rejects new P2-03 wire fields under 1.0.0", () => {
+  const record = p203Record();
+  record.schema_version = "1.0.0";
+  const result = validatePredictionRecord(record);
+  assert.equal(result.ok, false);
+  assert.ok(result.structural_errors.some((error) => error.code === "STRUCTURAL_ADDITIONALPROPERTIES"));
+});
+
+test("Prediction Record 1.1.0 accepts the versioned P2-03 record", () => {
+  assert.equal(validatePredictionRecord(p203Record()).ok, true);
+});
+
+test("prediction version dispatch fails closed for unknown versions", () => {
+  const record = p203Record();
+  record.schema_version = "1.2.0";
+  const result = validatePredictionRecord(record);
+  assert.equal(result.ok, false);
+  assert.ok(result.semantic_errors.some((error) => error.code === "CONTRACT_VERSION_UNSUPPORTED"));
 });

@@ -24,7 +24,7 @@ flowchart LR
 
 ## Contract evolution
 
-Prediction Record 1.0.0 retains every Phase 1 field and adds optional P2-03 fields. Old records keep their meaning. The P2-03 producer is semantically required to emit method/config provenance, computational timeline and synchronization state, duplicate accounting, observed/derived state, reliability, uncertainty, smoothing provenance, lifecycle, missing reason, gap and continuity segment. A new schema version was unnecessary because identity, coordinate, time and existing required-field semantics are unchanged.
+Prediction Record 1.0.0 is immutable and remains byte-identical to the Phase 1 parent. The post-P2-03 review reproduced that the original strict validator rejects the new fields because payloads use `additionalProperties: false`; consequently the first P2-03 run's unchanged 1.0.0 identifier was not a compatible wire contract. Prediction Record and Artifact Manifest 1.1.0 now carry P2-03 method/config provenance, computational timeline and synchronization state, duplicate accounting, observed/derived state, reliability, uncertainty, spatial-consistency, smoothing provenance, lifecycle, missing reason, gap and continuity segment. Validation dispatches by declared version and fails closed for unknown or manifest/record-mismatched versions.
 
 Missing trajectory points never contain a fused-position reference. Unknown uncertainty contains no covariance or numeric value. `HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY` is not an accuracy probability.
 
@@ -53,9 +53,11 @@ Known independent isotropic standard deviations propagate as `sqrt(sum((a_i*sigm
 
 Exact duplicate source IDs with identical content are counted once. Conflicting duplicate content is rejected. Distinct camera observations are not duplicates.
 
+Different-camera spatial disagreement has no calibrated acceptance threshold. For a multi-source group, 1.1.0 reports the maximum pairwise distance and marks consistency `UNASSESSED_NO_CALIBRATED_THRESHOLD`; it neither invents a threshold nor claims the arithmetic mean is spatially verified. Current real evidence has no multi-source group, so this limitation does not alter its numerical positions.
+
 ## Smoothing, missing state and continuity
 
-The original position is preserved. A separate `smoothed_position` is a centered moving average over at most three available points inside the same Global ID and continuity segment. At a boundary it uses only points present within that segment. There is no Ground Truth tuning.
+The original position is preserved. A separate `smoothed_position` is a centered moving average over at most three available points inside the same Global ID and continuity segment. At a boundary it uses only points present within that segment. This is explicitly offline: a centered window may use the next observation. It carries `accuracy_effect: NOT_EVALUATED`; smoothing does not imply improved measurement accuracy. There is no Ground Truth tuning.
 
 ```mermaid
 stateDiagram-v2
@@ -70,13 +72,17 @@ stateDiagram-v2
 
 Interpolation is disabled. A missing point records duration in frames and either `MOTION_PREDICTED_WITHOUT_SPATIAL_EVIDENCE` or `INVALID_SPATIAL_OBSERVATION`. Missing observations break continuity. A frame gap greater than one also starts a new segment. Physical synchronization remains `UNVERIFIED`; source-frame equality is only computational alignment.
 
+`observation_state` answers whether position evidence exists; `lifecycle_state` independently records active/missing/terminated tracker lifecycle. A missing point never references a fused position. It means absence of position evidence, not evidence that a person is physically absent.
+
 ## Synthetic correctness
 
 Deterministic `SYNTHETIC` fixtures cover singleton and accepted merged groups, analytical equal/weighted means, duplicates/conflicts, overlapping cameras, ambiguous/rejected links, coordinate/unit incompatibility, invalid/missing/predicted observations, short/long gaps, termination, smoothing boundaries, unknown/known uncertainty, deterministic ordering/replay, conflicting ownership and cross-session isolation. These fixtures prove implementation behavior, not Site03 scientific accuracy.
 
 ## Real-data result
 
-Runs `p2-03-final-a-20261203` and `p2-03-final-b-20261203` independently consumed `reports/generated/vertical-slice/p1-10-postcommit-fe56124/`. Both produced semantic SHA-256 `49e11f5b06f5d07e0f07eb3feeb734512ffe594063efe567a659ad07d79f39bb` under `p2-03-semantic-1.0.0`.
+The historical runs `p2-03-final-a-20261203`, `p2-03-final-b-20261203` and `p2-03-postcommit-39d0be9` remain preserved with semantic SHA-256 `49e11f5b06f5d07e0f07eb3feeb734512ffe594063efe567a659ad07d79f39bb` under `p2-03-semantic-1.0.0`. Their numerical evidence remains valid, but their P2-03 wire fields used an incompatible unchanged 1.0.0 identifier and they are not the downstream contract reference.
+
+Corrected runs `p2-03-contract-review-a-20261203` and `p2-03-contract-review-b-20261203` independently consumed `reports/generated/vertical-slice/p1-10-postcommit-fe56124/`. Both produced semantic SHA-256 `e70ad156c594a032bfc027c2fa10a8d8ca1a69f6ad8c770fbbe6cfa7079e13da` under `p2-03-semantic-1.1.0`, using configuration SHA-256 `d93cea70d507dc67d33fa5af97dcacac2efadc9f5fa88b7064a8dfb4a741af02`. All fused and smoothed numerical positions match the historical run.
 
 | Accounting | Actual |
 |---|---:|
@@ -97,7 +103,7 @@ Runs `p2-03-final-a-20261203` and `p2-03-final-b-20261203` independently consume
 
 The multi-camera denominator is zero, so no multi-camera success percentage exists. Ground Truth is not an input. Scientific accuracy remains `NOT_EVALUATED`.
 
-Final verification passed fusion 30/30, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 398/398 and `phase0:verify` 398/398 with zero failure, skip or blocked check. Environment Doctor, Ruff, `pip check` and `git diff --check` also passed. The existing 21 dataset warnings remain explicit and non-blocking.
+Post-review verification passed fusion 34/34, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 402/402 and `phase0:verify` 402/402 with zero failure, skip or blocked check. The existing 21 dataset warnings remain explicit and non-blocking.
 
 ## Artifacts and security
 
@@ -120,3 +126,5 @@ flowchart LR
 ```
 
 P2-04 and P2-05 must consume versioned artifacts rather than internal fusion objects. No analytics or visualization is implemented by P2-03.
+
+For P2-04, valid positions are in `dataset_world` metres and every real trajectory point carries an available presentation timestamp with rational `1/15360 second` timebase. Duration must use timestamp/timebase evidence within a continuity segment, never bare frame indices or unverified cross-camera simultaneity. No zone geometry is present; zone analytics require a separately authorized, site-bound versioned input. Current readiness is therefore `CONDITIONAL_READY`, not permission to invent zones or cross-camera paths.

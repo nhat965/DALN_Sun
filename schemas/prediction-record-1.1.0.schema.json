@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/prediction-record-1.1.0.schema.json",
+  "title": "SmartStore Prediction Record 1.1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_type", "record_id", "data_mode", "dataset_scope", "producer", "provenance", "payload"],
+  "properties": {
+    "schema_version": { "const": "1.1.0" },
+    "record_type": { "enum": ["DETECTION", "LOCAL_TRACK_OBSERVATION", "SPATIAL_OBSERVATION", "APPEARANCE_EVIDENCE", "ASSOCIATION_DECISION", "FUSED_POSITION", "GLOBAL_TRAJECTORY_POINT"] },
+    "record_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "data_mode": { "$ref": "contract-common-1.0.0.schema.json#/$defs/dataMode" },
+    "dataset_scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+    "frame": { "$ref": "contract-common-1.0.0.schema.json#/$defs/frameIdentity" },
+    "producer": { "$ref": "contract-common-1.0.0.schema.json#/$defs/producerRef" },
+    "provenance": { "$ref": "contract-common-1.0.0.schema.json#/$defs/provenance" },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "record_type": { "enum": ["DETECTION", "LOCAL_TRACK_OBSERVATION", "SPATIAL_OBSERVATION", "APPEARANCE_EVIDENCE"] } }, "required": ["record_type"] }, "then": { "required": ["frame"] } },
+    { "if": { "properties": { "record_type": { "const": "DETECTION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/detection" } } } },
+    { "if": { "properties": { "record_type": { "const": "LOCAL_TRACK_OBSERVATION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/localTrack" } } } },
+    { "if": { "properties": { "record_type": { "const": "SPATIAL_OBSERVATION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/spatialObservation" } } } },
+    { "if": { "properties": { "record_type": { "const": "APPEARANCE_EVIDENCE" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/appearanceEvidence" } } } },
+    { "if": { "properties": { "record_type": { "const": "ASSOCIATION_DECISION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/associationDecision" } } } },
+    { "if": { "properties": { "record_type": { "const": "FUSED_POSITION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/fusedPosition" } } } },
+    { "if": { "properties": { "record_type": { "const": "GLOBAL_TRAJECTORY_POINT" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/globalTrajectoryPoint" } } } }
+  ],
+  "$defs": {
+    "classLabel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class_id", "name_status"],
+      "properties": {
+        "class_id": { "type": "integer", "minimum": 0 },
+        "name_status": { "enum": ["KNOWN", "UNKNOWN"] },
+        "class_name": { "type": "string", "minLength": 1, "maxLength": 200 }
+      },
+      "allOf": [
+        { "if": { "properties": { "name_status": { "const": "KNOWN" } }, "required": ["name_status"] }, "then": { "required": ["class_name"] } },
+        { "if": { "properties": { "name_status": { "const": "UNKNOWN" } }, "required": ["name_status"] }, "then": { "not": { "required": ["class_name"] } } }
+      ]
+    },
+    "preprocessing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_input_width", "model_input_height", "input_coordinate_space", "output_coordinate_space", "steps", "inverse_mapping_status"],
+      "properties": {
+        "model_input_width": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "model_input_height": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "input_coordinate_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "output_coordinate_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "steps": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["operation", "parameters"],
+            "properties": {
+              "operation": { "enum": ["IDENTITY", "RESIZE", "LETTERBOX", "PAD", "CROP", "RECTIFY", "OTHER"] },
+              "parameters": { "type": "object", "maxProperties": 32 }
+            }
+          }
+        },
+        "inverse_mapping_status": { "enum": ["VERIFIED", "UNVERIFIED", "NOT_APPLICABLE"] },
+        "inverse_transform_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" }
+      }
+    },
+    "appearanceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["AVAILABLE", "MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] },
+        "record_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["record_ref"] } },
+        { "if": { "properties": { "status": { "enum": ["MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] } }, "required": ["status"] }, "then": { "not": { "required": ["record_ref"] } } }
+      ]
+    },
+    "observationPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["AVAILABLE", "MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] },
+        "kind": { "enum": ["BOUNDING_BOX_CENTER", "BOUNDING_BOX_BOTTOM_CENTER", "ESTIMATED_FOOTPOINT", "POSE_DERIVED_GROUND_CONTACT", "EXPLICIT_ANNOTATED_IMAGE_POINT"] },
+        "values": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+        "coordinate_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" },
+        "interpretation": { "const": "IMAGE_SPACE_OBSERVATION_ONLY" },
+        "evidence_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["kind", "values", "coordinate_space", "interpretation"] } },
+        { "if": { "properties": { "status": { "enum": ["MISSING", "UNKNOWN", "NOT_APPLICABLE", "INVALID"] } }, "required": ["status"] }, "then": { "not": { "anyOf": [{ "required": ["kind"] }, { "required": ["values"] }, { "required": ["coordinate_space"] }, { "required": ["interpretation"] }, { "required": ["evidence_ref"] }] } } }
+      ]
+    },
+    "detection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class", "bounding_box", "detection_score", "validity_status", "preprocessing", "appearance_evidence"],
+      "properties": {
+        "class": { "$ref": "#/$defs/classLabel" },
+        "bounding_box": { "$ref": "contract-common-1.0.0.schema.json#/$defs/bbox" },
+        "detection_score": { "$ref": "contract-common-1.0.0.schema.json#/$defs/score" },
+        "validity_status": { "enum": ["VALID", "INVALID", "UNVERIFIED"] },
+        "preprocessing": { "$ref": "#/$defs/preprocessing" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
+        "appearance_evidence": { "$ref": "#/$defs/appearanceRef" }
+      }
+    },
+    "trackScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tracker_run_id", "dataset_id", "session_id", "camera_id", "sensor_id"],
+      "properties": {
+        "tracker_run_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "dataset_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "session_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "camera_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "sensor_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" }
+      }
+    },
+    "localTrack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local_track_id", "track_scope", "track_state", "observation_status", "bounding_box", "track_confidence", "appearance_evidence"],
+      "properties": {
+        "local_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "track_scope": { "$ref": "#/$defs/trackScope" },
+        "track_state": { "enum": ["UNCONFIRMED", "ACTIVE", "LOST", "TERMINATED"] },
+        "observation_status": { "enum": ["OBSERVED", "PREDICTED"] },
+        "detection_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "bounding_box": { "$ref": "contract-common-1.0.0.schema.json#/$defs/bbox" },
+        "track_confidence": { "$ref": "contract-common-1.0.0.schema.json#/$defs/score" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
+        "appearance_evidence": { "$ref": "#/$defs/appearanceRef" }
+      },
+      "allOf": [
+        { "if": { "properties": { "observation_status": { "const": "OBSERVED" } }, "required": ["observation_status"] }, "then": { "required": ["detection_ref"] } },
+        { "if": { "properties": { "observation_status": { "const": "PREDICTED" } }, "required": ["observation_status"] }, "then": { "not": { "required": ["detection_ref"] } } }
+      ]
+    },
+    "constraintRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["constraint_id", "revision", "frame", "unit", "provenance_status"],
+      "properties": {
+        "constraint_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "revision": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "unit": { "enum": ["metre", "millimetre", "centimetre"] },
+        "provenance_status": { "enum": ["VERIFIED", "UNVERIFIED", "MISSING"] }
+      }
+    },
+    "spatialObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_observation_ref", "source_observation_type", "calibration_contract_ref", "constraint_ref", "localization_status", "physical_accuracy_status"],
+      "properties": {
+        "source_observation_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "source_observation_type": { "enum": ["DETECTION", "LOCAL_TRACK_OBSERVATION", "EXPLICIT_IMAGE_POINT"] },
+        "local_track_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "local_track_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["local_track_id", "track_scope"],
+          "properties": {
+            "local_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+            "track_scope": { "$ref": "#/$defs/trackScope" }
+          }
+        },
+        "detection_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "observation_point": { "$ref": "#/$defs/observationPoint" },
+        "native_pixel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "coordinate_space"],
+          "properties": {
+            "values": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+            "coordinate_space": { "type": "string", "minLength": 1, "maxLength": 200 }
+          }
+        },
+        "world_ray": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["origin", "direction", "coordinate_frame", "unit"],
+          "properties": {
+            "origin": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] }
+          }
+        },
+        "quality_flags": {
+          "type": "array",
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 100 }
+        },
+        "calibration_contract_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" },
+        "constraint_ref": { "$ref": "#/$defs/constraintRef" },
+        "localization_status": { "enum": ["VALID_INTERSECTION", "INVALID_INPUT", "INVALID_RAY", "INVALID_PLANE", "FRAME_MISMATCH", "UNIT_MISMATCH", "PARALLEL", "COPLANAR", "BEHIND_CAMERA", "OUTSIDE_CALIBRATED_DOMAIN", "CONSTRAINT_UNVERIFIED", "OUTSIDE_VALID_REGION", "NUMERICALLY_UNSTABLE", "MISSING_SPATIAL_EVIDENCE"] },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "coordinate_frame", "unit", "interpretation"],
+          "properties": {
+            "values": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] },
+            "interpretation": { "const": "COMPUTATIONAL_CONSTRAINT_INTERSECTION" }
+          }
+        },
+        "physical_accuracy_status": { "enum": ["NOT_EVALUATED", "UNVERIFIED", "VERIFIED"] },
+        "physical_accuracy_evidence_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" }
+      },
+      "allOf": [
+        { "if": { "properties": { "localization_status": { "const": "VALID_INTERSECTION" } }, "required": ["localization_status"] }, "then": { "required": ["position"] }, "else": { "not": { "required": ["position"] } } },
+        { "if": { "properties": { "physical_accuracy_status": { "const": "VERIFIED" } }, "required": ["physical_accuracy_status"] }, "then": { "required": ["physical_accuracy_evidence_ref"] } }
+      ]
+    },
+    "appearanceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["observation_ref", "embedding_artifact_ref", "embedding_index", "embedding_dimension", "normalization_policy", "quality_status", "retention_scope"],
+      "properties": {
+        "observation_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "local_track_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "local_track_identity": {
+          "type": "object", "additionalProperties": false,
+          "required": ["local_track_id", "track_scope"],
+          "properties": {
+            "local_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+            "track_scope": { "$ref": "#/$defs/trackScope" }
+          }
+        },
+        "detection_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "crop": {
+          "type": "object", "additionalProperties": false,
+          "required": ["rounding_policy", "unclipped_xyxy", "clipped_xyxy", "clipped", "width", "height", "coordinate_space"],
+          "properties": {
+            "rounding_policy": { "const": "FLOOR_MIN_CEIL_MAX" },
+            "unclipped_xyxy": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+            "clipped_xyxy": { "type": "array", "minItems": 4, "maxItems": 4, "items": { "type": "integer" } },
+            "clipped": { "type": "boolean" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "coordinate_space": { "$ref": "contract-common-1.0.0.schema.json#/$defs/coordinateSpace" }
+          }
+        },
+        "model": {
+          "type": "object", "additionalProperties": false,
+          "required": ["architecture", "source_revision", "checkpoint_sha256", "runtime_artifact_sha256"],
+          "properties": {
+            "architecture": { "const": "osnet_x0_25" },
+            "source_revision": { "type": "string", "minLength": 40, "maxLength": 40 },
+            "checkpoint_sha256": { "$ref": "contract-common-1.0.0.schema.json#/$defs/sha256" },
+            "runtime_artifact_sha256": { "$ref": "contract-common-1.0.0.schema.json#/$defs/sha256" }
+          }
+        },
+        "preprocessing_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "detection_score": { "$ref": "contract-common-1.0.0.schema.json#/$defs/score" },
+        "quality_flags": { "type": "array", "maxItems": 32, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 100 } },
+        "embedding_artifact_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/artifactRef" },
+        "embedding_index": { "type": "integer", "minimum": 0 },
+        "embedding_dimension": { "type": "integer", "minimum": 1, "maximum": 65536 },
+        "normalization_policy": { "enum": ["L2", "NONE", "UNKNOWN"] },
+        "quality_status": { "enum": ["VALID", "INVALID", "UNVERIFIED"] },
+        "retention_scope": { "const": "SESSION_EPHEMERAL" }
+      }
+    },
+    "associationDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_observation_refs", "decision", "evidence_refs"],
+      "properties": {
+        "candidate_observation_refs": { "type": "array", "minItems": 1, "maxItems": 1000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+        "decision": { "enum": ["MATCHED", "UNMATCHED", "AMBIGUOUS"] },
+        "evidence_refs": { "type": "array", "maxItems": 1000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+        "anonymous_global_track_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "local_track_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["local_track_id", "track_scope"],
+          "properties": {
+            "local_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+            "track_scope": { "$ref": "#/$defs/trackScope" }
+          }
+        },
+        "candidate_track_refs": { "type": "array", "maxItems": 1000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+        "decision_reasons": { "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 200 } },
+        "configuration_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "physical_synchronization_status": { "enum": ["UNVERIFIED", "VERIFIED_PHYSICAL"] },
+        "merge_status": { "enum": ["MERGED", "SINGLETON"] }
+      }
+    },
+    "fusedPosition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_spatial_observation_refs", "fusion_status"],
+      "properties": {
+        "source_spatial_observation_refs": { "type": "array", "minItems": 1, "maxItems": 1000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+        "fusion_status": { "enum": ["VALID", "INVALID", "INSUFFICIENT_EVIDENCE"] },
+        "fusion_method": { "enum": ["SINGLE_SOURCE_PASSTHROUGH", "EQUAL_WEIGHT_ARITHMETIC_MEAN", "EXPLICIT_RELIABILITY_WEIGHTED_MEAN"] },
+        "configuration_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "physical_synchronization_status": { "enum": ["UNVERIFIED", "VERIFIED_PHYSICAL"] },
+        "estimate_state": { "enum": ["OBSERVED_SINGLE_SOURCE", "DERIVED_MULTI_SOURCE", "INVALID_SOURCE"] },
+        "duplicate_suppression": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["input_count", "unique_count", "suppressed_count", "policy"],
+          "properties": {
+            "input_count": { "type": "integer", "minimum": 1 },
+            "unique_count": { "type": "integer", "minimum": 1 },
+            "suppressed_count": { "type": "integer", "minimum": 0 },
+            "policy": { "const": "SOURCE_RECORD_ID_EXACT_DUPLICATE_ONLY" }
+          }
+        },
+        "reliability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "interpretation"],
+          "properties": {
+            "status": { "enum": ["AVAILABLE", "UNKNOWN"] },
+            "interpretation": { "const": "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY" },
+            "value": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "allOf": [
+            { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["value"] }, "else": { "not": { "required": ["value"] } } }
+          ]
+        },
+        "uncertainty": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["AVAILABLE", "UNKNOWN"] },
+            "representation": { "const": "ISOTROPIC_STANDARD_DEVIATION" },
+            "value": { "type": "number", "minimum": 0 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] },
+            "assumption": { "const": "INDEPENDENT_SOURCE_ERRORS" },
+            "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+          },
+          "allOf": [
+            { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["representation", "value", "unit", "assumption"] }, "else": { "required": ["reason"], "not": { "anyOf": [{ "required": ["value"] }, { "required": ["representation"] }, { "required": ["unit"] }, { "required": ["assumption"] }] } } }
+          ]
+        },
+        "spatial_consistency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "enum": ["NOT_APPLICABLE_SINGLE_SOURCE", "NOT_APPLICABLE_NO_VALID_POSITION", "UNASSESSED_NO_CALIBRATED_THRESHOLD"] },
+            "max_pairwise_distance": { "type": "number", "minimum": 0 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] }
+          },
+          "allOf": [
+            { "if": { "properties": { "status": { "const": "UNASSESSED_NO_CALIBRATED_THRESHOLD" } }, "required": ["status"] }, "then": { "required": ["max_pairwise_distance", "unit"] }, "else": { "not": { "anyOf": [{ "required": ["max_pairwise_distance"] }, { "required": ["unit"] }] } } }
+          ]
+        },
+        "smoothed_position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "coordinate_frame", "unit", "method", "window_size", "temporal_mode", "accuracy_effect", "source_fused_position_refs"],
+          "properties": {
+            "values": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] },
+            "method": { "const": "CENTERED_MOVING_AVERAGE" },
+            "window_size": { "type": "integer", "minimum": 1, "maximum": 101 },
+            "temporal_mode": { "const": "OFFLINE_CENTERED_WINDOW_USES_FUTURE_OBSERVATIONS" },
+            "accuracy_effect": { "const": "NOT_EVALUATED" },
+            "source_fused_position_refs": { "type": "array", "minItems": 1, "maxItems": 101, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } }
+          }
+        },
+        "position": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "coordinate_frame", "unit"],
+          "properties": {
+            "values": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+            "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "unit": { "enum": ["metre", "millimetre", "centimetre"] }
+          }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "fusion_status": { "const": "VALID" } }, "required": ["fusion_status"] }, "then": { "required": ["position"] }, "else": { "not": { "required": ["position"] } } }
+      ]
+    },
+    "globalTrajectoryPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_track_id", "processing_run_id", "timestamp", "lifecycle_state", "source_observation_refs"],
+      "properties": {
+        "anonymous_global_track_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "processing_run_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "lifecycle_state": { "enum": ["ACTIVE", "MISSING", "TERMINATED"] },
+        "fused_position_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "source_observation_refs": { "type": "array", "maxItems": 1000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "physical_synchronization_status": { "enum": ["UNVERIFIED", "VERIFIED_PHYSICAL"] },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "observation_state": { "enum": ["OBSERVED", "DERIVED", "MISSING"] },
+        "missing_reason": { "enum": ["MOTION_PREDICTED_WITHOUT_SPATIAL_EVIDENCE", "INVALID_SPATIAL_OBSERVATION", "NO_OBSERVATION_IN_TIMELINE", "NOT_APPLICABLE"] },
+        "gap": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["duration", "unit", "interpolation_status"],
+          "properties": {
+            "duration": { "type": "integer", "minimum": 0 },
+            "unit": { "const": "frame" },
+            "interpolation_status": { "const": "DISABLED" }
+          }
+        },
+        "continuity_break_reason": { "enum": ["TRACK_START", "CONSECUTIVE", "MISSING_OBSERVATION", "FRAME_GAP", "TRACK_TERMINATED"] }
+      }
+    }
+  }
+}

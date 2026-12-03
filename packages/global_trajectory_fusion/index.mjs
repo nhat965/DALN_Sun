@@ -16,7 +16,7 @@ import { assignContinuity, fuseCompatibleObservations, smoothWithinContinuity } 
 const ACCEPTED_BASELINE = "8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177";
 const HISTORICAL_BASELINE = "d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5";
 const ASSOCIATION_CONFIG_HASH = "4a17bb8e7e5d4f2787388bdadda3c49f3e2b10bf048621e0963b444027b62c43";
-const SEMANTIC_PROTOCOL = "p2-03-semantic-1.0.0";
+const SEMANTIC_PROTOCOL = "p2-03-semantic-1.1.0";
 
 export class GlobalTrajectoryFusionError extends Error {
   constructor(code, message, details = null) {
@@ -119,12 +119,12 @@ function canonicalTimestamp(frame) {
   return frame.timestamp;
 }
 
-function producer(configHash) {
+function producer(configHash, revision) {
   return {
     producer_id: "fusion:geometric-late-fusion-baseline",
     kind: "FUSION",
     revision_status: "KNOWN",
-    revision: "p2-03-geometric-late-fusion-1.0.0",
+    revision,
     artifact_status: "VERIFIED",
     artifact_sha256: configHash,
     license_status: "NOT_APPLICABLE",
@@ -133,10 +133,10 @@ function producer(configHash) {
 
 function artifactManifest({ repoRoot, filePath, content, records, type, scope, producerRef, runName }) {
   return {
-    schema_version: "1.0.0",
+    schema_version: "1.1.0",
     artifact_id: `artifact:p2-03:${runName}:${type.toLowerCase()}`,
-    record_schema_id: "https://smartstore.local/schemas/prediction-record-1.0.0.schema.json",
-    record_schema_version: "1.0.0",
+    record_schema_id: "https://smartstore.local/schemas/prediction-record-1.1.0.schema.json",
+    record_schema_version: "1.1.0",
     record_type: type,
     data_mode: "PREDICTED",
     dataset_scope: scope,
@@ -197,7 +197,7 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
 
   const associationConfigFile = path.join(repoRoot, "configs", "association", "hybrid-spatiotemporal-1.0.0.json");
   if (fileHash(associationConfigFile) !== ASSOCIATION_CONFIG_HASH) throw new GlobalTrajectoryFusionError("FUSION_ASSOCIATION_CONFIG_CHANGED", "Frozen P1-08 configuration hash changed.");
-  const configFile = path.join(repoRoot, "configs", "fusion", "global-trajectory-fusion-1.0.0.json");
+  const configFile = path.join(repoRoot, "configs", "fusion", "global-trajectory-fusion-1.1.0.json");
   const config = parseJson(configFile);
   const configHash = fileHash(configFile);
   const scope = spatial.manifest.dataset_scope;
@@ -247,7 +247,7 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  const producerRef = producer(configHash);
+  const producerRef = producer(configHash, config.algorithm_revision);
   const fusedDrafts = [];
   for (const rows of [...groups.values()].sort((a, b) => a[0].globalId.localeCompare(b[0].globalId) || a[0].frameIndex - b[0].frameIndex)) {
     const result = fuseCompatibleObservations(rows);
@@ -268,11 +268,12 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
       },
       reliability: result.reliability,
       uncertainty: result.uncertainty,
+      spatial_consistency: result.spatialConsistency,
     };
     if (result.method) payload.fusion_method = result.method;
     if (result.position) payload.position = { values: result.position, coordinate_frame: result.coordinateFrame, unit: result.unit };
     const record = {
-      schema_version: "1.0.0", record_type: "FUSED_POSITION", record_id: recordId, data_mode: "PREDICTED", dataset_scope: scope,
+      schema_version: "1.1.0", record_type: "FUSED_POSITION", record_id: recordId, data_mode: "PREDICTED", dataset_scope: scope,
       frame: first.sourceRecord.frame,
       producer: producerRef,
       provenance: { classification: "REAL", source_artifact_refs: result.sourceRefs, experiment_ref: `experiment:p2-03:${runName}` },
@@ -319,6 +320,8 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
       unit: record.payload.position.unit,
       method: "CENTERED_MOVING_AVERAGE",
       window_size: config.smoothing.window_size,
+      temporal_mode: "OFFLINE_CENTERED_WINDOW_USES_FUTURE_OBSERVATIONS",
+      accuracy_effect: "NOT_EVALUATED",
       source_fused_position_refs: smoothing.sourceRefs,
     };
     const validation = validatePredictionRecord(record);
@@ -346,7 +349,7 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
     };
     if (point.fusedId) payload.fused_position_ref = point.fusedId;
     const record = {
-      schema_version: "1.0.0", record_type: "GLOBAL_TRAJECTORY_POINT", record_id: `global-trajectory-point:p2-03:${runName}:${String(index).padStart(6, "0")}`,
+      schema_version: "1.1.0", record_type: "GLOBAL_TRAJECTORY_POINT", record_id: `global-trajectory-point:p2-03:${runName}:${String(index).padStart(6, "0")}`,
       data_mode: "PREDICTED", dataset_scope: scope, frame: point.frame, producer: producerRef,
       provenance: { classification: "REAL", source_artifact_refs: point.sourceRefs, experiment_ref: `experiment:p2-03:${runName}` }, payload,
     };
@@ -466,7 +469,7 @@ export async function runGlobalTrajectoryFusion({ repoRoot = process.cwd(), evid
     atomicWrite(path.join(temporaryRoot, "experiment-contract.json"), `${JSON.stringify(experiment, null, 2)}\n`);
 
     const evaluation = {
-      protocol: "p2-03-operational-1.0.0",
+      protocol: "p2-03-operational-1.1.0",
       synthetic_correctness_status: "EVALUATED_BY_TEST_SUITE",
       real_operational_status: "EVALUATED",
       real_multi_camera_fusion_status: "NOT_EVALUATED_ZERO_DENOMINATOR",

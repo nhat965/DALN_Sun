@@ -77,6 +77,8 @@ The executed P1-10 slice remains frozen to frames → one person detector → By
 
 P2-03 is implemented as deterministic saved-artifact geometric late fusion. The real P1-10 input retains zero accepted links, two ambiguous candidates and seven singleton Global IDs; therefore 188 valid observations are explicitly single-source pass-throughs, one invalid observation has no coordinate, nine trajectory points are missing, and the real multi-camera denominator and scientific accuracy remain unevaluated. P2-04 now satisfies its roadmap dependencies but remains `PLANNED`.
 
+The post-P2-03 review moved strict P2-03 wire fields to Prediction Record/Artifact Manifest 1.1.0 and preserved 1.0.0. P2-04 is `CONDITIONAL_READY`: it may consume 1.1.0 for missing-aware anonymous segment/path and timebase work, but real zone acceptance requires authorized same-site zone geometry, and cross-camera analytics must retain the zero-link and unverified-synchronization limitations.
+
 ## Deferred product phases
 
 Only after the AI/data vertical slice is accepted should the project authorize application infrastructure, POS/time-bounded joins, product-placement optimization, demand/stockout forecasting, replenishment batching, employee routing, or checkout/support allocation. Each requires a data owner, privacy/legal review, versioned contract, offline baseline, operational KPI, rollback, and acceptance test. None is implemented.

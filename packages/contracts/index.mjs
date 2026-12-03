@@ -6,12 +6,15 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { validateRelativeAssetPath } from "../dataset_validation/secure_path.mjs";
 
 export const CONTRACT_VERSION = "1.0.0";
+export const SUPPORTED_PREDICTION_VERSIONS = Object.freeze(["1.0.0", "1.1.0"]);
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 const schemaDirectory = path.resolve(moduleDirectory, "../../schemas");
 const schemaFiles = Object.freeze({
   common: "contract-common-1.0.0.schema.json",
-  prediction: "prediction-record-1.0.0.schema.json",
-  artifact: "prediction-artifact-manifest-1.0.0.schema.json",
+  prediction_1_0: "prediction-record-1.0.0.schema.json",
+  prediction_1_1: "prediction-record-1.1.0.schema.json",
+  artifact_1_0: "prediction-artifact-manifest-1.0.0.schema.json",
+  artifact_1_1: "prediction-artifact-manifest-1.1.0.schema.json",
   experiment: "experiment-contract-1.0.0.schema.json",
   evaluation: "evaluation-result-1.0.0.schema.json",
   ground_truth: "ground-truth-trajectory-1.0.0.schema.json"
@@ -24,11 +27,17 @@ export const contractSchemas = Object.freeze(Object.fromEntries(
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, formats: { "date-time": true } });
 ajv.addSchema(contractSchemas.common);
 const validators = Object.freeze({
-  prediction: ajv.compile(contractSchemas.prediction),
-  artifact: ajv.compile(contractSchemas.artifact),
-  experiment: ajv.compile(contractSchemas.experiment),
-  evaluation: ajv.compile(contractSchemas.evaluation),
-  ground_truth: ajv.compile(contractSchemas.ground_truth)
+  prediction: Object.freeze({
+    "1.0.0": ajv.compile(contractSchemas.prediction_1_0),
+    "1.1.0": ajv.compile(contractSchemas.prediction_1_1),
+  }),
+  artifact: Object.freeze({
+    "1.0.0": ajv.compile(contractSchemas.artifact_1_0),
+    "1.1.0": ajv.compile(contractSchemas.artifact_1_1),
+  }),
+  experiment: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.experiment) }),
+  evaluation: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.evaluation) }),
+  ground_truth: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.ground_truth) }),
 });
 
 const SECRET_KEY = /(?:^|[_-])(api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|private[_-]?key|credential)(?:$|[_-])/i;
@@ -139,7 +148,7 @@ function predictionSemantics(document, semantic) {
   }
   if (document.record_type === "FUSED_POSITION" && document.producer?.producer_id === "fusion:geometric-late-fusion-baseline") {
     const payload = document.payload;
-    for (const field of ["configuration_ref", "timeline_id", "physical_synchronization_status", "estimate_state", "duplicate_suppression", "reliability", "uncertainty"]) {
+    for (const field of ["configuration_ref", "timeline_id", "physical_synchronization_status", "estimate_state", "duplicate_suppression", "reliability", "uncertainty", "spatial_consistency"]) {
       if (!(field in payload)) semantic.push({ code: "P2_03_FUSION_FIELD_REQUIRED", path: `$.payload.${field}`, message: `P2-03 fused positions require '${field}'.` });
     }
     if (payload.fusion_status === "VALID" && !payload.fusion_method) semantic.push({ code: "P2_03_FUSION_METHOD_REQUIRED", path: "$.payload.fusion_method", message: "Valid P2-03 fused positions require an explicit method." });
@@ -153,6 +162,10 @@ function predictionSemantics(document, semantic) {
     }
     if (payload.observation_state === "MISSING" && payload.fused_position_ref) semantic.push({ code: "P2_03_MISSING_POSITION_FORBIDDEN", path: "$.payload.fused_position_ref", message: "Missing trajectory points cannot reference a fabricated fused position." });
     if (payload.observation_state !== "MISSING" && !payload.fused_position_ref) semantic.push({ code: "P2_03_ACTIVE_POSITION_REQUIRED", path: "$.payload.fused_position_ref", message: "Observed or derived P2-03 trajectory points require a fused position reference." });
+    if (payload.observation_state === "MISSING" && payload.missing_reason === "NOT_APPLICABLE") semantic.push({ code: "P2_03_MISSING_REASON_REQUIRED", path: "$.payload.missing_reason", message: "Missing observations require an explicit evidence-absence reason." });
+    if (payload.observation_state !== "MISSING" && payload.missing_reason !== "NOT_APPLICABLE") semantic.push({ code: "P2_03_NON_MISSING_REASON_FORBIDDEN", path: "$.payload.missing_reason", message: "Observed or derived points must use NOT_APPLICABLE as missing reason." });
+    if (payload.observation_state === "MISSING" && payload.gap?.duration < 1) semantic.push({ code: "P2_03_MISSING_GAP_INVALID", path: "$.payload.gap.duration", message: "Missing observations require a positive frame-gap duration." });
+    if (payload.observation_state !== "MISSING" && payload.gap?.duration !== 0) semantic.push({ code: "P2_03_ACTIVE_GAP_INVALID", path: "$.payload.gap.duration", message: "Observed or derived points require a zero missing-gap duration." });
   }
 }
 
@@ -180,10 +193,16 @@ function evaluationSemantics(document, semantic) {
 }
 
 export function validateContract(kind, document) {
-  const validator = validators[kind];
-  if (!validator) throw new ContractValidationError("CONTRACT_KIND_UNSUPPORTED", `Unsupported contract kind '${kind}'.`);
+  const family = validators[kind];
+  if (!family) throw new ContractValidationError("CONTRACT_KIND_UNSUPPORTED", `Unsupported contract kind '${kind}'.`);
   const semantic = [];
   inspectValue(document, semantic);
+  const declaredVersion = document?.schema_version;
+  const validator = family[declaredVersion];
+  if (!validator) {
+    semantic.push({ code: "CONTRACT_VERSION_UNSUPPORTED", path: "$.schema_version", message: `Unsupported ${kind} schema version '${declaredVersion ?? "missing"}'.` });
+    return { ok: false, kind, schema_version: declaredVersion ?? null, structural_errors: [], semantic_errors: semantic };
+  }
   const structurallyValid = validator(document);
   if (structurallyValid) {
     if (kind === "prediction") predictionSemantics(document, semantic);
@@ -191,7 +210,7 @@ export function validateContract(kind, document) {
     if (kind === "experiment") experimentSemantics(document, semantic);
     if (kind === "evaluation") evaluationSemantics(document, semantic);
   }
-  return { ok: Boolean(structurallyValid) && semantic.length === 0, kind, schema_version: CONTRACT_VERSION, structural_errors: structuralErrors(validator), semantic_errors: semantic };
+  return { ok: Boolean(structurallyValid) && semantic.length === 0, kind, schema_version: declaredVersion, structural_errors: structuralErrors(validator), semantic_errors: semantic };
 }
 
 export const validatePredictionRecord = (document) => validateContract("prediction", document);
@@ -237,6 +256,7 @@ export async function validatePredictionJsonlStream(readable, artifactManifest, 
     catch (error) { throw new ContractValidationError("JSONL_MALFORMED", `Line ${lineNumber} is invalid JSON.`, error.message); }
     const validation = validatePredictionRecord(record);
     if (!validation.ok) throw new ContractValidationError("JSONL_RECORD_INVALID", `Line ${lineNumber} failed validation.`, validation);
+    if (record.schema_version !== artifactManifest.record_schema_version) throw new ContractValidationError("ARTIFACT_RECORD_SCHEMA_MISMATCH", `Line ${lineNumber} schema version does not match the artifact manifest.`);
     if (record.record_type !== artifactManifest.record_type) throw new ContractValidationError("ARTIFACT_RECORD_TYPE_MISMATCH", `Line ${lineNumber} has the wrong record type.`);
     if (record.data_mode !== artifactManifest.data_mode) throw new ContractValidationError("ARTIFACT_DATA_MODE_MISMATCH", `Line ${lineNumber} has the wrong data mode.`);
     if (!sameScope(record.dataset_scope, artifactManifest.dataset_scope)) throw new ContractValidationError("ARTIFACT_DATASET_SCOPE_MISMATCH", `Line ${lineNumber} has the wrong dataset scope.`);

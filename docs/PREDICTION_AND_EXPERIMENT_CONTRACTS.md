@@ -7,12 +7,13 @@ Status: implemented and validated in P1-03. P1-09 now consumes the unchanged Eva
 | Contract | Version | Purpose | Storage |
 |---|---:|---|---|
 | Common definitions | 1.0.0 | Dataset/frame identity, timestamps, producer/provenance, coordinates, boxes, scores | referenced JSON Schema |
-| Prediction record | 1.0.0 | Typed detection, local-track, spatial, appearance, association, fused-position, and trajectory records | one record per JSONL line |
-| Prediction artifact manifest | 1.0.0 | Type/mode/scope, path, completion, integrity, ordering, and write policy for one JSONL artifact | JSON |
+| Prediction record | 1.0.0 | Immutable Phase 1 typed records and original narrow fusion extension points | one record per JSONL line |
+| Prediction record | 1.1.0 | P2-03 fusion/trajectory method, lifecycle, uncertainty, smoothing and spatial-consistency semantics | one record per JSONL line |
+| Prediction artifact manifest | 1.0.0 / 1.1.0 | Version-matched type/mode/scope, path, completion, integrity, ordering, and write policy for one JSONL artifact | JSON |
 | Experiment contract | 1.0.0 | Dataset selection, source snapshot, components, requested/resolved/actual configuration, environment, artifacts, mode policy, and execution status | JSON |
 | Evaluation result | 1.0.0 | Metric implementation/protocol, inputs, coordinate compatibility, sample count, status, value, and limitations | JSON |
 
-Schemas are Draft 2020-12 documents in `schemas/`. `packages/contracts/index.mjs` is the single Ajv and semantic-validation entry point. There was no older SmartStore prediction schema to migrate; 1.0.0 is the first canonical version. Calibration Contract 1.0.0 and Spatial Localization Contract 1.0.0 remain unchanged and are referenced instead of copied.
+Schemas are Draft 2020-12 documents in `schemas/`. `packages/contracts/index.mjs` is the single Ajv and semantic-validation entry point. Prediction Record 1.0.0 is preserved byte-for-byte from the Phase 1 parent revision. Prediction Record 1.1.0 is the explicit P2-03 wire contract because the payload schemas use `additionalProperties: false`; therefore new P2-03 fields cannot truthfully share the old version identifier. Calibration Contract 1.0.0 and Spatial Localization Contract 1.0.0 remain unchanged and are referenced instead of copied.
 
 ## Canonical identity and data modes
 
@@ -53,8 +54,8 @@ The remaining types are deliberately narrow extension points:
 
 - `APPEARANCE_EVIDENCE` references an external, session-ephemeral numeric artifact plus model producer metadata; embedding arrays and model objects are not embedded in JSON.
 - `ASSOCIATION_DECISION` records candidate/evidence references and `MATCHED`, `UNMATCHED`, or `AMBIGUOUS`; it does not implement a scoring algorithm or force a global ID.
-- `FUSED_POSITION` records source spatial observations and status; only valid fusion carries a position. P2-03 adds optional method/config/timeline, duplicate accounting, observed/derived, reliability, uncertainty and separately derived smoothing fields while preserving the 1.0.0 meaning for existing records.
-- `GLOBAL_TRAJECTORY_POINT` links an anonymous run-scoped track, timestamp, source observations, and optional fused position. P2-03 adds optional explicit missing/gap, lifecycle, synchronization and continuity fields; the P2-03 producer is semantically required to populate them.
+- Prediction Record 1.0.0 `FUSED_POSITION` and `GLOBAL_TRAJECTORY_POINT` remain the original narrow Phase 1 extension points.
+- Prediction Record 1.1.0 adds P2-03 method/config/timeline, duplicate accounting, observed/derived, reliability, uncertainty, spatial-consistency, separately derived offline smoothing, explicit missing/gap, lifecycle, synchronization and continuity fields. The P2-03 producer is semantically required to populate them.
 
 P2-03 now implements deterministic geometric late fusion and uncertainty availability semantics without changing association. Model-specific association features, persistent retention and calibrated scientific uncertainty remain outside these contracts.
 
@@ -119,6 +120,6 @@ Concise synthetic examples are in `tests/fixtures/contracts/synthetic-contract-f
 
 ## Versioning and downstream rules
 
-Adapters must emit an exact supported `schema_version`. Unknown versions fail closed. Additive optional fields may be introduced only when old consumers retain their meaning; a breaking identity, coordinate, time, status, or required-field change requires a new schema version and explicit migration tests. Model-specific tensors/classes never become canonical dependencies.
+Adapters must emit an exact supported `schema_version`. Unknown versions fail closed. Artifact manifests and every contained record must declare the same record schema version. Additive optional fields may be introduced under an existing version only when old consumers both accept the wire representation and retain its meaning. Because strict payloads reject unknown fields, P2-03 uses 1.1.0 rather than mutating 1.0.0. Breaking identity, coordinate, time, status, required-field or strict-wire changes require a new schema version and explicit compatibility/dispatch tests. Model-specific tensors/classes never become canonical dependencies.
 
 P1-01 emits frame identity consumed by these contracts; P1-02 provides separately typed ground truth; P1-04 emits validated detector records/artifacts; P1-05 now emits validated local-track records and preserves explicit frame accounting through a separate adapter; P1-06 consumes observation-point, calibration, and constraint references; P1-08 consumes association extension records; P1-09 consumes experiment/artifact/evaluation contracts. None of those runtime implementations is part of P1-03 itself.

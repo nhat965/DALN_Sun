@@ -12,7 +12,8 @@ import {
   validateEvaluationResult,
   validateExperimentContract,
   validatePredictionJsonlStream,
-  validatePredictionRecord
+  validatePredictionRecord,
+  SUPPORTED_PREDICTION_VERSIONS,
 } from "../packages/contracts/index.mjs";
 
 const fixtures = JSON.parse(fs.readFileSync(new URL("./fixtures/contracts/synthetic-contract-fixtures.json", import.meta.url), "utf8"));
@@ -21,9 +22,10 @@ const codes = (result) => [...result.structural_errors, ...result.semantic_error
 
 test("P1-03 schemas are versioned Draft 2020-12 contracts", () => {
   assert.equal(CONTRACT_VERSION, "1.0.0");
+  assert.deepEqual(SUPPORTED_PREDICTION_VERSIONS, ["1.0.0", "1.1.0"]);
   for (const schema of Object.values(contractSchemas)) {
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
-    assert.match(schema.$id, /-1\.0\.0\.schema\.json$/);
+    assert.match(schema.$id, /-1\.[01]\.0\.schema\.json$/);
   }
 });
 
@@ -160,4 +162,8 @@ test("streaming JSONL validates record type, mode, identity, and integrity", asy
   const wrongType = copy(fixtures.artifact_manifest);
   wrongType.record_type = "LOCAL_TRACK_OBSERVATION";
   await assert.rejects(() => validatePredictionJsonlStream(Readable.from([text]), wrongType), { code: "ARTIFACT_RECORD_TYPE_MISMATCH" });
+
+  const wrongSchemaVersion = copy(fixtures.artifact_manifest);
+  wrongSchemaVersion.record_schema_version = "1.1.0";
+  assert.equal(validateArtifactManifest(wrongSchemaVersion).ok, false);
 });
