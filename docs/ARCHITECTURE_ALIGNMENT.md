@@ -107,3 +107,17 @@ Acceptance evidence:
 - No tracker, backend, frontend, or cross-site asset is introduced. P1-04 is the sole approved detector; its large weight and generated outputs remain ignored.
 
 Delivered artifacts are Spatial Localization Contract 1.0.0, reusable status-bearing geometry, the secure real-data chain, focused tests, an ignored generated evidence report, and updated coordinate/roadmap/progress documentation. All 12 real sensors executed; physical accuracy remains `NOT EVALUATED` because compatible independent correspondences are absent.
+
+## 2026-12-03 — P2-01 Stage C implementation alignment (acceptance BLOCKED)
+
+The NVIDIA source is implemented through packages/physicalai_source, a source manifest/profile and evaluation-only contracts, rather than a service, broad framework or replacement Perceive pipeline. Existing decoding, Ajv validation, secure path handling and ByteTrack are reused. Node retains orchestration/filesystem authority; bounded Python workers have separate FRAMES, GT and no-observation RUNTIME roles. No model entry point is called.
+
+Prediction 1.2.0 explicitly introduces full mono encoded coordinates; historical schemas and Perceive evidence are unchanged. Raw projective calibration has fail-closed world capabilities. The source-specific 30 FPS binding is separate from the frozen Perceive configuration and actual rational PTS supplies time. The existing 15 Hz replay remains Perceive-specific and is not enabled for NVIDIA.
+
+Two source executions validate actual full-pilot decode and deterministic GT/availability. Stage C's scientific protocol document is a proposal only. 507 permitted regression tests pass; two mandatory real-model test files are blocked by the authorization boundary. Stage C is BLOCKED; P2-01 remains incomplete. See PHYSICALAI_SOURCE_INTEGRATION.md and P2_01_STAGE_C_REPORT.md.
+
+## 2026-12-03 — Current P2-01 Stage C-R acceptance
+
+Stage C technical integration is IMPLEMENTED WITH WARNINGS / PASS_WITH_WARNINGS after the separately authorized historical Perceive model regressions: phase0:verify full regression 515/515 with zero failures/skips/blocked, source 58/58, contracts 19/19 and security 92/92. The earlier Stage C BLOCKED entry records the superseded authorization boundary. Existing Perceive behavior, 15 historical schema bytes, source frame/decoder functions, 30 FPS binding and frozen thresholds are preserved.
+
+The only source correction binds GT provenance to consumed bytes and reuses existing video/path authorization at GT consumption boundaries. Strict code pathways isolate GT from frame/prediction requests, while same-account filesystem access is not OS-sandboxed. P2-01 remains PARTIALLY IMPLEMENTED; scientific semantics/protocols remain unresolved and scoring/world capabilities remain disabled. No Stage D begins. See P2_01_STAGE_CR_REPORT.md.

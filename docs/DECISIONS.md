@@ -191,3 +191,25 @@ P2-04 consumes the corrected immutable P2-03 1.1.0 bundle through a new strict A
 Occupancy is defined as a per-camera, sensor, timeline and timestamp observation count. It is not a unique-person or physically simultaneous cross-camera count. Unknown upstream position uncertainty remains unknown and no threshold or confidence is invented.
 
 Zone Config 1.0.0 requires explicit same-site scope and provenance. Synthetic polygons validate general membership, boundary, overlap, dwell and transition behavior but never enter real Site03 outputs. Without authorized real geometry, the real zone/dwell/transition artifacts are published as zero-record unavailable artifacts with `UNAVAILABLE_NO_AUTHORIZED_ZONE_GEOMETRY`; zero records do not mean measured zero activity. This permits the official implementation criterion to pass with warnings without misrepresenting real-world availability or scientific accuracy.
+
+## 2026-12-03 — Isolate the approved NVIDIA source and keep Stage C acceptance blocked
+
+Use a narrow versioned source policy with exact revision, 21 paths/sizes/hashes, camera/session identity and pilot selection; reuse the existing official manifest pipeline and raw decoder. The acquired P/H matrices remain publisher projective metadata, without a fabricated K/R/t decomposition or metre-scale capability. Do not apply Perceive stereo, polynomial calibration, world gates or 15 Hz replay assumptions.
+
+Dataset Manifest 1.0.0 truthfully represents source metadata through its explicit extension point. Mono encoded pixels require new Common 1.1.0 and Prediction/Artifact 1.2.0 versions; old 1.0.0/1.1.0 schemas are unchanged. Publisher GT uses separate strict 1.0.0 evaluation-only observation, availability and artifact contracts. GT namespaces/fields cannot enter prediction or frame-worker inputs.
+
+The 69,702,246-byte GT input has one exact-path/size/SHA source-policy exception, not a global size-limit increase. Bounded line/row streaming and a temporary SQLite duplicate index normalize only the approved pilot. Preserve raw lexical fields, XYWH, arithmetic extents, source line, timestamp and provenance. Missing rows never establish verified negatives or automatic FP accounting. Endpoint/clipping/completeness decisions and all metric protocols remain proposed, not enabled.
+
+Resolve only NVIDIA ByteTrack nominal_frame_rate=30, keeping buffer/thresholds frozen; instantiate the existing tracker without observations to confirm its runtime limit. This does not establish scientific equivalence to the Perceive 15 FPS baseline.
+
+Stage C sections 1, 15 and 17 forbid model inference while requiring existing regression. The opt-in SMARTSTORE_FORBID_MODEL_INFERENCE=1 runner explicitly blocks the existing detector/Re-ID inference files, runs all permitted files and returns nonzero. Default runner behavior and legitimate tests remain intact. 507 executed tests pass but two mandatory files remain blocked; Stage C is BLOCKED, scientific evaluation NOT_EVALUATED and P2-01 incomplete. Later authorization must explicitly resolve these regression files before acceptance; Stage D does not start automatically.
+
+## 2026-12-03 — Close Stage C acceptance after the authorized Perceive regressions
+
+Stage C-R explicitly permits the two existing detector/Re-ID regression files and their normal official full-suite execution. Remove SMARTSTORE_FORBID_MODEL_INFERENCE only in the authorized child environment; do not persistently change it or expand selection to NVIDIA. Verified local CPU ONNX weights and all model/association/tracker parameters remain unchanged. Focused tests each pass 1/1, and phase0:verify includes the full 515/515 regression with no skips or blocks.
+
+The focused review reproduced a GT validation/consumption race: checking a file path before and after reading does not prove that the consumed bytes were the pinned content if a writer restores the original path. Bind the digest and exact input-byte ceiling to the bytes actually read. Reuse authorize_asset for GT video-timeline probes and the final GT path/size/hash check. Six synthetic regression tests cover the correction; two fresh real-source normalizations preserve the original output hashes. No global file-size limit, schema, coordinate policy or output semantics changes.
+
+Worker modes and strict request/record contracts enforce application data-flow separation. They do not provide OS-level filesystem confinement against a malicious same-account process; external FFmpeg access assumes an immutable trusted local raw tree during execution. Do not describe the WeakSet or JSON worker modes as a sandbox.
+
+Stage C acceptance is PASS_WITH_WARNINGS, superseding its authorization-only blocker. This accepts technical integration/regression evidence, not a scientific metric protocol or P2-01 completion. Annotation/box/world semantics remain unresolved, capabilities fail closed and scientific evaluation is NOT_EVALUATED. Stage D and NVIDIA inference remain separately unapproved.

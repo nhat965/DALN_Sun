@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-12-03 — P2-01 Stage C-R acceptance PASS_WITH_WARNINGS
+
+- The user explicitly authorized only the existing Perceive YOLOX and OSNet model regression files, including official verification. Focused CPU regressions each passed 1/1 using verified local ONNX weights and unchanged parameters. No NVIDIA model inference, scientific scoring, training, downloads, installation, commit or push occurred.
+- Reviewed all 35 original Stage C source/doc changes, explicit contract version dispatch, source authorization, raw paths, GT/prediction separation, subprocess/timeline behavior and the runner/fixture edits. All 15 historical schema files remain byte-identical to HEAD. Runtime pathway separation is enforced; the workers are not OS-sandboxed from the same account's filesystem.
+- Corrected two demonstrated GT-boundary defects: hash and exact byte limit now cover the consumed stream, and GT timeline probes authorize their video assets using existing guards. Added six synthetic regression tests; no acquired raw asset was modified. Source suite 58/58; contracts 19/19; security 92/92; full official regression through phase0:verify 515/515, zero failures/skips/blocked, exit 0. Environment Doctor, manifest profile, Ruff, syntax and offline dependency checks passed.
+- Two fresh GT normalizations preserve the exact Stage C GT/availability hashes and all pilot counts. Frame/decoder ASTs are unchanged, so existing A/B full-pilot decode evidence was retained and revalidated. Stage C's 116-entry evidence inventory, upstream 86/11/19/204-entry bundles, all Stage B evidence, frozen P1-08/P1-09 and 21 raw assets were verified before/after.
+- Stage C is now PASS_WITH_WARNINGS. World semantics, box evaluation protocol, annotation completeness and physical synchronization remain unresolved/fail closed; scientific evaluation stays NOT_EVALUATED. P2-01 is only PARTIALLY IMPLEMENTED and remains incomplete. See P2_01_STAGE_CR_REPORT.md and the separate ignored reports/generated/physicalai-integration/p2-01-stage-cr-20261203/ evidence. The earlier BLOCKED entry below is historical.
+
+
+## 2026-12-03 — P2-01 Stage C source integration, acceptance BLOCKED
+
+- Added the isolated synthetic NVIDIA MTMC_Tracking_2024 val/scene_041 source at immutable revision d38193be60906679124732a4be9a6516821e2bed: unchanged Dataset Manifest 1.0.0 plus an exact source profile/policy, full mono RGB adapter, actual-PTS timeline, raw projective calibration and independently versioned evaluation-only GT/availability contracts. Prediction 1.2.0 adds mono coordinates through Common 1.1.0; previous strict wire schemas remain unchanged.
+- Two independent source runs each decoded 3,000 full 1920x1080 pilot frames without retaining RGB and produced identical frame/GT/availability hashes. Independent lexical-source reconciliation reproduced 18,611 pilot observations, 28 publisher IDs, 109 camera-scoped tracks, 77 annotation gaps, 186 segments, 20,191 positive observation pairs and 1,724 partial boxes. These are coverage/integrity counts, not scientific results.
+- Source-specific ByteTrack resolves 30 FPS once, preserves track_buffer=30 and frozen thresholds, confirms max_time_lost=30 and strict expiry after 31 absent updates. Unknown world units/axes/origin, box endpoints and annotation completeness stay unresolved; world scoring, geometry association and official 3D-box HOTA fail closed. Scientific evaluation remains NOT_EVALUATED.
+- Fresh official phase0:verify: 507/507 executed tests passed, zero failures/skips, two existing real-model regression files explicitly BLOCKED by Stage C's inference prohibition. The source suite passed 52/52; contracts 19/19; security 92/92. Environment Doctor, Ruff, syntax, offline dependency checks and manifest gates passed (two source semantic warnings). No dependency installation, model inference, scoring, commit or push occurred.
+- Stage C verdict is BLOCKED because mandatory full regression cannot be established without separately authorizing the two model test files. P2-01 remains incomplete; prior accepted roadmap verdicts and historical evidence are preserved. See P2_01_STAGE_C_REPORT.md and reports/generated/physicalai-integration/p2-01-stage-c-20261203/.
+
 ## 2026-12-03 — P2-05 canonical finalization
 
 - Integrated the 15 reviewed P2-05 files from the preserved isolated checkout into canonical master at fa09252. Four historical path-authorization failures disappeared at the canonical root without modifying validators or historical evidence.

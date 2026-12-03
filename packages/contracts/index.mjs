@@ -6,11 +6,17 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { validateRelativeAssetPath } from "../dataset_validation/secure_path.mjs";
 
 export const CONTRACT_VERSION = "1.0.0";
-export const SUPPORTED_PREDICTION_VERSIONS = Object.freeze(["1.0.0", "1.1.0"]);
+export const SUPPORTED_PREDICTION_VERSIONS = Object.freeze(["1.0.0", "1.1.0", "1.2.0"]);
 const moduleDirectory = path.dirname(fileURLToPath(import.meta.url));
 const schemaDirectory = path.resolve(moduleDirectory, "../../schemas");
 const schemaFiles = Object.freeze({
   common: "contract-common-1.0.0.schema.json",
+  common_1_1: "contract-common-1.1.0.schema.json",
+  prediction_1_2: "prediction-record-1.2.0.schema.json",
+  artifact_1_2: "prediction-artifact-manifest-1.2.0.schema.json",
+  physicalai_gt: "physicalai-gt-observation-1.0.0.schema.json",
+  physicalai_availability: "physicalai-annotation-availability-1.0.0.schema.json",
+  physicalai_artifact: "physicalai-source-artifact-1.0.0.schema.json",
   prediction_1_0: "prediction-record-1.0.0.schema.json",
   prediction_1_1: "prediction-record-1.1.0.schema.json",
   artifact_1_0: "prediction-artifact-manifest-1.0.0.schema.json",
@@ -29,14 +35,17 @@ export const contractSchemas = Object.freeze(Object.fromEntries(
 
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, formats: { "date-time": true } });
 ajv.addSchema(contractSchemas.common);
+ajv.addSchema(contractSchemas.common_1_1);
 const validators = Object.freeze({
   prediction: Object.freeze({
     "1.0.0": ajv.compile(contractSchemas.prediction_1_0),
     "1.1.0": ajv.compile(contractSchemas.prediction_1_1),
+    "1.2.0": ajv.compile(contractSchemas.prediction_1_2),
   }),
   artifact: Object.freeze({
     "1.0.0": ajv.compile(contractSchemas.artifact_1_0),
     "1.1.0": ajv.compile(contractSchemas.artifact_1_1),
+    "1.2.0": ajv.compile(contractSchemas.artifact_1_2),
   }),
   analytics: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.analytics) }),
   analytics_artifact: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.analytics_artifact) }),
@@ -44,6 +53,9 @@ const validators = Object.freeze({
   experiment: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.experiment) }),
   evaluation: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.evaluation) }),
   ground_truth: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.ground_truth) }),
+  physicalai_gt: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.physicalai_gt) }),
+  physicalai_availability: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.physicalai_availability) }),
+  physicalai_artifact: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.physicalai_artifact) }),
 });
 
 const SECRET_KEY = /(?:^|[_-])(api[_-]?key|access[_-]?token|refresh[_-]?token|password|passwd|secret|private[_-]?key|credential)(?:$|[_-])/i;
@@ -210,6 +222,26 @@ function evaluationSemantics(document, semantic) {
   if (document.status === "EVALUATED" && document.prediction_artifact.artifact_id === document.ground_truth_artifact.artifact_id) semantic.push({ code: "GROUND_TRUTH_PREDICTION_ALIAS", path: "$.ground_truth_artifact", message: "Prediction and ground-truth artifacts must be distinct." });
 }
 
+
+function physicalaiSemantics(document, semantic) {
+  const frame=document.frame;
+  const fail=(code,path,message)=>semantic.push({code,path,message});
+  if(frame.sensor_id!==`${frame.camera_id}:rgb` || frame.publisher_camera_id!==Number(frame.camera_id.split('_')[1])) fail("PHYSICALAI_CAMERA_BINDING_INVALID","$.frame","Canonical and publisher camera binding disagree.");
+  if(frame.timestamp.status!=="AVAILABLE" || frame.timestamp.source!=="PRESENTATION_TIMESTAMP" || frame.timestamp.ticks!==frame.source_frame_index*512 || frame.timestamp.timebase?.numerator!==1 || frame.timestamp.timebase?.denominator!==15360 || frame.timestamp.timebase?.unit!=="second") fail("PHYSICALAI_TIMELINE_INVALID","$.frame.timestamp","Source PTS binding differs from the verified pilot.");
+  if(document.record_type==="PHYSICALAI_ANNOTATION_AVAILABILITY") {
+    const status=document.annotation_status,count=document.observed_annotation_count;
+    if(status==="VERIFIED_NEGATIVE" || (status==="ANNOTATION_PRESENT_COMPLETENESS_UNRESOLVED" && count===0) || (status==="ANNOTATION_ABSENT_COMPLETENESS_UNRESOLVED" && count!==0)) fail("ANNOTATION_COMPLETENESS_UNVERIFIED","$.annotation_status","No verified-negative protocol exists for this source; annotation presence does not establish completeness.");
+    return;
+  }
+  const box=document.raw_box,[x,y,w,h]=box.xywh;
+  if(w<=0 || h<=0 || box.arithmetic_xyxy.some((v,i)=>v!==[x,y,x+w,y+h][i])) fail("PHYSICALAI_RAW_BOX_INVALID","$.raw_box","Raw XYWH must stay positive and arithmetic extents must remain traceable.");
+  const boundary=x+w<=0 || y+h<=0 || x>=1920 || y>=1080 ? "FULLY_OUTSIDE" : x<0 || y<0 || x+w>1920 || y+h>1080 ? "PARTIALLY_OUTSIDE" : x===0 || y===0 || x+w===1920 || y+h===1080 ? "TOUCHING_BOUNDARY" : "INSIDE";
+  if(boundary!==box.boundary_status) fail("PHYSICALAI_BOUNDARY_ACCOUNTING_INVALID","$.raw_box","Boundary status does not match the preserved raw box.");
+  const raw=document.source_annotation.raw_fields.map(Number);
+  if(raw.some(v=>!Number.isFinite(v)) || raw[0]!==frame.publisher_camera_id || raw[1]!==document.publisher_object_id || raw[2]!==frame.source_frame_index || box.xywh.some((v,i)=>v!==raw[i+3]) || document.raw_world.xy.some((v,i)=>v!==raw[i+7])) fail("PHYSICALAI_RAW_PROVENANCE_MISMATCH","$.source_annotation.raw_fields","Normalized values must exactly preserve the publisher numeric tuple.");
+  if(document.camera_scoped_gt_id!==`gt:${document.dataset_scope.session_id}:${frame.camera_id}:${document.publisher_object_id}`) fail("PHYSICALAI_GT_SCOPE_INVALID","$.camera_scoped_gt_id","GT camera-scoped identity is not a prediction ID.");
+}
+
 export function validateContract(kind, document) {
   const family = validators[kind];
   if (!family) throw new ContractValidationError("CONTRACT_KIND_UNSUPPORTED", `Unsupported contract kind '${kind}'.`);
@@ -224,6 +256,17 @@ export function validateContract(kind, document) {
   const structurallyValid = validator(document);
   if (structurallyValid) {
     if (kind === "prediction") predictionSemantics(document, semantic);
+    if (kind === "prediction" && document.schema_version === "1.2.0") {
+      const visit = value => {
+        if (typeof value === "string" && /^(gt:|gtavail:)/.test(value)) semantic.push({code:"GT_IDENTITY_IN_PREDICTION",path:"$",message:"GT namespaces are forbidden in prediction1.2 inputs and references."});
+        if (value && typeof value === "object") for (const [key,child] of Object.entries(value)) {
+          if (/^(publisher_(object|track)_id|camera_scoped_gt_id|source_annotation|raw_world|raw_box)$/.test(key)) semantic.push({code:"GT_FIELD_IN_PREDICTION",path:"$",message:"Publisher GT fields are evaluation-only."});
+          visit(child);
+        }
+      };visit(document);
+    }
+    if (["physicalai_gt", "physicalai_availability"].includes(kind)) physicalaiSemantics(document, semantic);
+    if (kind === "physicalai_artifact") artifactSemantics(document, semantic);
     if (kind === "artifact") artifactSemantics(document, semantic);
     if (kind === "analytics") analyticsSemantics(document, semantic);
     if (kind === "analytics_artifact") artifactSemantics(document, semantic);

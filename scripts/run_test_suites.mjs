@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs", "tests/global_trajectory_fusion_security.test.mjs", "tests/anonymous_spatial_analytics_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs", "tests/global_trajectory_fusion_security.test.mjs", "tests/anonymous_spatial_analytics_security.test.mjs", "tests/physicalai_source_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -276,6 +276,9 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
+  "physicalai-contract": { classification: "NVIDIA source contracts and runtime binding", files: ["tests/physicalai_source.test.mjs"], dependencies: ["Node.js >=20", "existing Python/NumPy"], rawDatasetRequired: false },
+  "physicalai-python": { classification: "NVIDIA parser, mono streaming and synthetic ByteTrack timing", runner: "pytest", marker: "physicalai_unit", files: ["tests/python/test_physicalai_source.py"], dependencies: ["existing Python/NumPy/FFmpeg"], rawDatasetRequired: true },
+  "physicalai-security": { classification: "NVIDIA source isolation and bounded GT security", files: ["tests/physicalai_source_security.test.mjs"], dependencies: ["Node.js >=20"], rawDatasetRequired: false, requireNoSkips: true },
   contracts: {
     classification: "versioned prediction and experiment contracts",
     files: ["tests/contracts.test.mjs", "tests/contracts_security.test.mjs"],
@@ -302,7 +305,8 @@ const MODES = Object.freeze({
   fusion: ["fusion-unit", "fusion-real"],
   analytics: ["analytics-unit", "analytics-real"],
   replay: ["replay-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "replay-real", "dataset"]
+  physicalai: ["physicalai-contract", "physicalai-python", "physicalai-security"],
+  all: ["physicalai-contract", "physicalai-python","unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "replay-real", "dataset"]
 });
 
 function parseTapSummary(output) {
@@ -352,10 +356,13 @@ function runSuite(name) {
     ? path.join(repoRoot, ".venv", "Scripts", "python.exe")
     : path.join(repoRoot, ".venv", "bin", "python"));
   const executable = definition.runner === "pytest" ? pythonPath : process.execPath;
+  const prohibitedFiles = process.env.SMARTSTORE_FORBID_MODEL_INFERENCE === "1"
+    ? definition.files.filter(file => ["tests/appearance_reid_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"].includes(file)) : [];
+  const activeFiles = definition.files.filter(file => !prohibitedFiles.includes(file));
   const args = definition.runner === "pytest"
-    ? ["-m", "pytest", "-q", "-m", definition.marker, ...definition.files]
-    : ["--test", "--test-reporter=tap", ...definition.files];
-  const child = spawnSync(executable, args, {
+    ? ["-m", "pytest", "-q", "-m", definition.marker, ...activeFiles]
+    : ["--test", "--test-reporter=tap", ...activeFiles];
+  const child = activeFiles.length === 0 ? {status:0,stdout:"",stderr:""} : spawnSync(executable, args, {
     cwd: repoRoot,
     encoding: "utf8",
     windowsHide: true,
@@ -379,15 +386,17 @@ function runSuite(name) {
     suite_name: name,
     classification: definition.classification,
     files: definition.files,
+    executed_files: activeFiles,
+    blocked_model_inference_files: prohibitedFiles,
     required_external_dependencies: definition.dependencies,
     raw_dataset_required: definition.rawDatasetRequired,
     platform_capabilities: name === "security"
       ? { real_symlink_and_junction_tests_required: true, executed_without_skips: tests.skipped === 0 }
       : null,
     ...tests,
-    blocked_checks: skippedSecurityChecks,
-    exit_code: processFailed || skippedSecurityChecks > 0 ? 1 : 0,
-    diagnostics: processFailed
+    blocked_checks: skippedSecurityChecks + prohibitedFiles.length,
+    exit_code: processFailed || skippedSecurityChecks > 0 || prohibitedFiles.length > 0 ? 1 : 0,
+    diagnostics: prohibitedFiles.length > 0 ? `BLOCKED_UNAUTHORIZED_MODEL_INFERENCE: ${prohibitedFiles.join(", ")}. No inference process was launched for these files.` : processFailed
       ? `${child.error?.message ?? ""}\n${child.stdout ?? ""}\n${child.stderr ?? ""}`.trim().slice(0, 8000)
       : null
   };
@@ -398,7 +407,8 @@ function runManifestCheck() {
     "datasets/manifests/perceive-site03-scenario007.json",
     "datasets/examples/synthetic-monocular.json",
     "datasets/examples/synthetic-multicamera.json",
-    "datasets/examples/synthetic-stereo.json"
+    "datasets/examples/synthetic-stereo.json",
+    "datasets/manifests/physicalai-smartspaces-scene041.json"
   ];
   const started = performance.now();
   const child = spawnSync(process.execPath, [

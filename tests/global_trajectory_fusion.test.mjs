@@ -213,7 +213,7 @@ test("Prediction Record 1.1.0 accepts the versioned P2-03 record", () => {
 
 test("prediction version dispatch fails closed for unknown versions", () => {
   const record = p203Record();
-  record.schema_version = "1.2.0";
+  record.schema_version = "1.3.0";
   const result = validatePredictionRecord(record);
   assert.equal(result.ok, false);
   assert.ok(result.semantic_errors.some((error) => error.code === "CONTRACT_VERSION_UNSUPPORTED"));

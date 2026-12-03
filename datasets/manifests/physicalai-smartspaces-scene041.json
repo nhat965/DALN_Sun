@@ -1,0 +1,937 @@
+{
+  "$schema": "../../schemas/dataset-manifest-1.0.0.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "dataset_id": "physicalai-smartspaces-mtmc2024-scene041",
+    "revision": "d38193be60906679124732a4be9a6516821e2bed",
+    "name": "NVIDIA PhysicalAI SmartSpaces MTMC Tracking 2024 scene041",
+    "source": {
+      "name": "nvidia/PhysicalAI-SmartSpaces",
+      "uri": "https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces/tree/d38193be60906679124732a4be9a6516821e2bed/MTMC_Tracking_2024/val/scene_041",
+      "revision": "d38193be60906679124732a4be9a6516821e2bed"
+    },
+    "provenance": "synthetic",
+    "license": {
+      "identifier": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_uri": "https://huggingface.co/datasets/nvidia/PhysicalAI-SmartSpaces/raw/d38193be60906679124732a4be9a6516821e2bed/README.md",
+      "use_scope": "Attribution required: NVIDIA PhysicalAI-SmartSpaces; synthetic IsaacSim data; local research integration."
+    },
+    "data_classification": "public"
+  },
+  "site": {
+    "site_id": "physicalai-mtmc2024-scene041",
+    "scenario_id": "MTMC_Tracking_2024-val",
+    "scene_id": "scene_041",
+    "scene_revision": "d38193be60906679124732a4be9a6516821e2bed",
+    "recording_session_id": "physicalai-mtmc2024-val-scene041-session",
+    "recording_duration_seconds": 799.8
+  },
+  "dataset_root": "datasets/raw/physicalai-smartspaces/d38193be60906679124732a4be9a6516821e2bed/MTMC_Tracking_2024/val/scene_041",
+  "assets": [
+    {
+      "asset_id": "calibration:camera_0361",
+      "relative_path": "camera_0361/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 711,
+      "sha256": "16f1177c87ad5fb4993ff144bc4ea9db3d8455e1d81da2f1a3b6b2387cec0285",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0361",
+      "relative_path": "camera_0361/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 211092386,
+      "sha256": "db8f05d9d23577712c6ae91c27668573a89b17ffce6d58ef9b613d4e63138658",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0362",
+      "relative_path": "camera_0362/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 705,
+      "sha256": "03beb93ea406620a706a7e6d79ffa8eed4d1b965c88af81a9b081c61499ff872",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0362",
+      "relative_path": "camera_0362/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 196838146,
+      "sha256": "7af0d571ca4d572159e4df4f2c176448241d87978ecdb40349586a7e329efc7a",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0363",
+      "relative_path": "camera_0363/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 704,
+      "sha256": "3281254784f67435d15a39fb54e664ca1680461408eab14f30770c5ef9076cb3",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0363",
+      "relative_path": "camera_0363/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 142815015,
+      "sha256": "9958fd1027eb22e82e6b019cd59cec1f1ffcb8f60f295f6d0b4cedbf07af3e54",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0364",
+      "relative_path": "camera_0364/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 713,
+      "sha256": "c5e94271992b644e8b9f1c9f9e5a0188bd0e003504b6c5b3a0c88c7f73438327",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0364",
+      "relative_path": "camera_0364/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 232666878,
+      "sha256": "d41dc37d680d9b1fc9c6467dd77d842a555d55ff469a2c0329faae9b7a06cdcf",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0365",
+      "relative_path": "camera_0365/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 707,
+      "sha256": "9e920738ac01374d5b597af1dae5ed3226fb3b8d53ed5d7c86274ed4ffa32ae1",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0365",
+      "relative_path": "camera_0365/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 286074353,
+      "sha256": "bec8ed5c9aa18d9392fc06f14a37b7f8b07368cee7a804d63eab02ff4b58aa25",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0366",
+      "relative_path": "camera_0366/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 703,
+      "sha256": "53db6aa6528dc10d845670d3703c16b9bb98931e78f235558eda04b908054f2a",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0366",
+      "relative_path": "camera_0366/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 261097817,
+      "sha256": "ec6805f471e5f3f7f37a1f59f02801131709a1531bd982b0934e6a788f9a305d",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0367",
+      "relative_path": "camera_0367/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 715,
+      "sha256": "56d69fc28e14537e172aea71aec0fb4b35fc5de90fdce67e835f08ea8220e2fb",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0367",
+      "relative_path": "camera_0367/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 146104629,
+      "sha256": "c211fe295813839f5d7c27864b908ae41637ac8286aade21da123cf70d866028",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0368",
+      "relative_path": "camera_0368/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 714,
+      "sha256": "e485db3855878bb7a69d8769832686c43faaa5aea337ba61c5d3563b78d10377",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0368",
+      "relative_path": "camera_0368/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 195157501,
+      "sha256": "c8f382352cbb9c1e277376edda3f2feda5981e58f9da9ee9173e68b7e38b6fc3",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0369",
+      "relative_path": "camera_0369/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 707,
+      "sha256": "d12e4f163e192bd1c725239255028fceef626d7a85e1f00a974cdcf808f0bbae",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0369",
+      "relative_path": "camera_0369/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 150919991,
+      "sha256": "259c21e574f010035d24a91c7fae7a2e62754acc4ea0051bd5b1a88af260ddcd",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:camera_0370",
+      "relative_path": "camera_0370/calibration.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 712,
+      "sha256": "5a1038737e20fb1323b00d983d012df966d65bd4285c8dec6036fa456208e248",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:camera_0370",
+      "relative_path": "camera_0370/video.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 206939213,
+      "sha256": "434cdacd764c251ecf8e0616e98c8b5107412d18a92c12668a427cc2731409c4",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "gt:scene041",
+      "relative_path": "ground_truth.txt",
+      "asset_type": "annotation",
+      "file_format": "text",
+      "file_size_bytes": 69702246,
+      "sha256": "4cefe073422690d6aa13cd5f41885fc46006b5d3e0b80d46d6aada5db466b5bb",
+      "provenance": "synthetic",
+      "availability_status": "available"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "camera_0361",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0361:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0361"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 361,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0362",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0362:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0362"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 362,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0363",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0363:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0363"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 363,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0364",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0364:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0364"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 364,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0365",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0365:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0365"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 365,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0366",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0366:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0366"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 366,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0367",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0367:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0367"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 367,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0368",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0368:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0368"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 368,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0369",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0369:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0369"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 369,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    },
+    {
+      "camera_id": "camera_0370",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "camera_0370:rgb",
+          "sensor_type": "image",
+          "native_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "encoded_resolution": {
+            "width": 1920,
+            "height": 1080
+          },
+          "calibration_ref": "calibration:camera_0370"
+        }
+      ],
+      "configuration": {
+        "publisher_camera_id": 370,
+        "layout": "FULL_MONO_VIEW_NO_CROP"
+      }
+    }
+  ],
+  "video_streams": [
+    {
+      "stream_id": "physicalai:camera_0361:rgb",
+      "camera_ref": "camera_0361",
+      "sensor_refs": [
+        "camera_0361:rgb"
+      ],
+      "asset_ref": "video:camera_0361",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0362:rgb",
+      "camera_ref": "camera_0362",
+      "sensor_refs": [
+        "camera_0362:rgb"
+      ],
+      "asset_ref": "video:camera_0362",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0363:rgb",
+      "camera_ref": "camera_0363",
+      "sensor_refs": [
+        "camera_0363:rgb"
+      ],
+      "asset_ref": "video:camera_0363",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0364:rgb",
+      "camera_ref": "camera_0364",
+      "sensor_refs": [
+        "camera_0364:rgb"
+      ],
+      "asset_ref": "video:camera_0364",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0365:rgb",
+      "camera_ref": "camera_0365",
+      "sensor_refs": [
+        "camera_0365:rgb"
+      ],
+      "asset_ref": "video:camera_0365",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0366:rgb",
+      "camera_ref": "camera_0366",
+      "sensor_refs": [
+        "camera_0366:rgb"
+      ],
+      "asset_ref": "video:camera_0366",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0367:rgb",
+      "camera_ref": "camera_0367",
+      "sensor_refs": [
+        "camera_0367:rgb"
+      ],
+      "asset_ref": "video:camera_0367",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0368:rgb",
+      "camera_ref": "camera_0368",
+      "sensor_refs": [
+        "camera_0368:rgb"
+      ],
+      "asset_ref": "video:camera_0368",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0369:rgb",
+      "camera_ref": "camera_0369",
+      "sensor_refs": [
+        "camera_0369:rgb"
+      ],
+      "asset_ref": "video:camera_0369",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "physicalai:camera_0370:rgb",
+      "camera_ref": "camera_0370",
+      "sensor_refs": [
+        "camera_0370:rgb"
+      ],
+      "asset_ref": "video:camera_0370",
+      "encoded_resolution": {
+        "width": 1920,
+        "height": 1080
+      },
+      "frame_rate": {
+        "numerator": 30,
+        "denominator": 1
+      },
+      "frame_count": 23994,
+      "duration_seconds": 799.8,
+      "timestamp_reference": "physicalai:scene041:d38193b:source-pts",
+      "synchronization": {
+        "group_id": "physicalai:scene041:d38193b:source-pts",
+        "method": "declared",
+        "verification_status": "partially_verified"
+      },
+      "metadata_status": "verified"
+    }
+  ],
+  "calibrations": [
+    {
+      "calibration_id": "calibration:camera_0361",
+      "camera_ref": "camera_0361",
+      "sensor_refs": [
+        "camera_0361:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0361",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0362",
+      "camera_ref": "camera_0362",
+      "sensor_refs": [
+        "camera_0362:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0362",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0363",
+      "camera_ref": "camera_0363",
+      "sensor_refs": [
+        "camera_0363:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0363",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0364",
+      "camera_ref": "camera_0364",
+      "sensor_refs": [
+        "camera_0364:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0364",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0365",
+      "camera_ref": "camera_0365",
+      "sensor_refs": [
+        "camera_0365:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0365",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0366",
+      "camera_ref": "camera_0366",
+      "sensor_refs": [
+        "camera_0366:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0366",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0367",
+      "camera_ref": "camera_0367",
+      "sensor_refs": [
+        "camera_0367:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0367",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0368",
+      "camera_ref": "camera_0368",
+      "sensor_refs": [
+        "camera_0368:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0368",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0369",
+      "camera_ref": "camera_0369",
+      "sensor_refs": [
+        "camera_0369:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0369",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:camera_0370",
+      "camera_ref": "camera_0370",
+      "sensor_refs": [
+        "camera_0370:rgb"
+      ],
+      "revision": "d38193be60906679124732a4be9a6516821e2bed",
+      "asset_ref": "calibration:camera_0370",
+      "camera_model": "PUBLISHER_PROJECTIVE_3X4_HOMOGRAPHY_3X3",
+      "distortion_model": "unknown",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "verification_status": "partially_verified"
+    }
+  ],
+  "coordinate_systems": [
+    {
+      "coordinate_system_id": "physicalai-scene041-publisher-world",
+      "units": "unknown",
+      "handedness": "unknown",
+      "verification_status": "unverified",
+      "origin": {
+        "description": "Undocumented in acquired 2024 source; no metre/origin inference."
+      }
+    }
+  ],
+  "ground_truth": [
+    {
+      "ground_truth_id": "physicalai-scene041-gt",
+      "annotation_type": "other",
+      "asset_ref": "gt:scene041",
+      "annotation_format": "physicalai-mtmc2024-nine-column-xywh-worldpoint",
+      "coordinate_system_ref": "physicalai-scene041-publisher-world",
+      "frame_reference": "PUBLISHER_ZERO_BASED_SOURCE_FRAME_INDEX_NO_SHIFT",
+      "coverage": {
+        "pilot": {
+          "start": 0,
+          "end_exclusive": 300,
+          "stride": 1
+        },
+        "contract_id": "physicalai-gt-observation",
+        "contract_version": "1.0.0",
+        "annotation_completeness": "UNRESOLVED"
+      },
+      "provenance": "synthetic",
+      "verification_status": "partially_verified"
+    }
+  ],
+  "extensions": {
+    "physicalai": {
+      "profile_id": "physicalai-scene041-1.0.0",
+      "policy_sha256": "67075e9e93699b65a4e02bae36d066537e4c3092def38d4cc294481c5216a3d6",
+      "edition": "MTMC_Tracking_2024",
+      "split": "val",
+      "timeline": {
+        "timeline_id": "physicalai:scene041:d38193b:source-pts",
+        "timebase": {
+          "numerator": 1,
+          "denominator": 15360,
+          "unit": "second"
+        },
+        "frame_rate": {
+          "numerator": 30,
+          "denominator": 1
+        },
+        "first_pts": 0,
+        "pilot_pts_step": 512,
+        "container_frame_count": 23994,
+        "width": 1920,
+        "height": 1080,
+        "physical_sync": "UNVERIFIED"
+      },
+      "pilot": {
+        "start": 0,
+        "end_exclusive": 300,
+        "stride": 1
+      },
+      "calibration_representation": "PUBLISHER_PROJECTION_3X4_AND_HOMOGRAPHY_3X3",
+      "capabilities": {
+        "world_localization": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+        "geometry_association": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+        "global_world_scoring": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+        "official_3d_box_hota": "BLOCKED_NO_3D_BOX_PREDICTIONS"
+      },
+      "limitations": [
+        "WORLD_UNITS_AXES_ORIGIN_UNRESOLVED",
+        "BBOX_ENDPOINT_CONVENTION_UNRESOLVED",
+        "ANNOTATION_COMPLETENESS_VISIBILITY_IGNORE_UNRESOLVED",
+        "PHYSICAL_SYNC_UNVERIFIED"
+      ],
+      "attribution": "NVIDIA PhysicalAI-SmartSpaces, MTMC_Tracking_2024, CC BY 4.0; label provenance synthetic."
+    }
+  }
+}

@@ -1,0 +1,663 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/contract-common-1.1.0.schema.json",
+  "title": "SmartStore Common Contract Definitions1.1.0 \u2014 explicit mono encoded pixels",
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?![A-Za-z]:[\\\\/])(?![\\\\/])(?!.*(?:^|[\\\\/])\\.\\.(?:[\\\\/]|$)).+"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dataMode": {
+      "enum": [
+        "GROUND_TRUTH",
+        "PREDICTED",
+        "SYNTHETIC"
+      ]
+    },
+    "coordinateSpace": {
+      "enum": [
+        "ENCODED_COMPOSITE_PIXELS",
+        "SENSOR_REGION_DISTORTED_PIXELS",
+        "NATIVE_SENSOR_DISTORTED_PIXELS",
+        "RECTIFIED_SENSOR_PIXELS",
+        "MODEL_INPUT_PIXELS",
+        "DATASET_WORLD_METRES",
+        "PUBLISHER_LOCALIZATION_PLANE_METRES",
+        "MONO_ENCODED_PIXELS"
+      ]
+    },
+    "datasetScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataset_id",
+        "dataset_revision",
+        "site_id",
+        "scene_id",
+        "session_id"
+      ],
+      "properties": {
+        "dataset_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "dataset_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "site_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scene_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "session_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "availabilityValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "MISSING",
+            "UNKNOWN",
+            "NOT_APPLICABLE",
+            "UNVERIFIED"
+          ]
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "AVAILABLE"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "MISSING",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE",
+                  "UNVERIFIED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "timestamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "MISSING",
+            "UNKNOWN",
+            "NOT_APPLICABLE",
+            "UNVERIFIED"
+          ]
+        },
+        "source": {
+          "enum": [
+            "PRESENTATION_TIMESTAMP",
+            "CONTAINER_TIMESTAMP",
+            "DATASET_TIMESTAMP",
+            "NOMINAL_FRAME_DERIVED",
+            "VERIFIED_PHYSICAL_TIMESTAMP",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        },
+        "ticks": {
+          "type": "integer"
+        },
+        "timebase": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator",
+            "unit"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "unit": {
+              "const": "second"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "AVAILABLE"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "ticks",
+              "timebase"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "MISSING",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE",
+                  "UNVERIFIED"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ticks"
+                  ]
+                },
+                {
+                  "required": [
+                    "timebase"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "frameIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera_id",
+        "sensor_id",
+        "video_asset_id",
+        "source_frame_index",
+        "frame_index_scope",
+        "image",
+        "timestamp",
+        "synchronization_status"
+      ],
+      "properties": {
+        "camera_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sensor_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "video_asset_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_frame_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "derived_frame_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "frame_index_scope": {
+          "const": "VIDEO_ASSET_ZERO_BASED"
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "ALL_FRAMES",
+                "FIXED_STRIDE",
+                "EXPLICIT_SELECTION"
+              ]
+            },
+            "stride": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height",
+            "coordinate_space"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "coordinate_space": {
+              "$ref": "#/$defs/coordinateSpace"
+            }
+          }
+        },
+        "timestamp": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "synchronization_status": {
+          "enum": [
+            "VERIFIED_PHYSICAL",
+            "METADATA_ALIGNED",
+            "UNVERIFIED",
+            "NOT_APPLICABLE"
+          ]
+        }
+      }
+    },
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "schema_id",
+        "schema_version"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "schema_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "relative_path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "producerRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "producer_id",
+        "kind",
+        "revision_status",
+        "artifact_status",
+        "license_status"
+      ],
+      "properties": {
+        "producer_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "enum": [
+            "MODEL",
+            "TRACKER",
+            "GEOMETRY",
+            "ASSOCIATOR",
+            "FUSION",
+            "EVALUATOR",
+            "FIXTURE",
+            "OTHER"
+          ]
+        },
+        "revision_status": {
+          "enum": [
+            "KNOWN",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artifact_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "license_status": {
+          "enum": [
+            "VERIFIED",
+            "UNVERIFIED",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "license_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision_status": {
+                "const": "KNOWN"
+              }
+            },
+            "required": [
+              "revision_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "revision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "artifact_status": {
+                "const": "VERIFIED"
+              }
+            },
+            "required": [
+              "artifact_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "artifact_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "license_status": {
+                "const": "VERIFIED"
+              }
+            },
+            "required": [
+              "license_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "license_id"
+            ]
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "source_artifact_refs"
+      ],
+      "properties": {
+        "classification": {
+          "enum": [
+            "REAL",
+            "RECONSTRUCTED",
+            "SYNTHETIC"
+          ]
+        },
+        "source_artifact_refs": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "uniqueItems": true
+        },
+        "experiment_ref": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "bbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "coordinate_space",
+        "edge_convention",
+        "values",
+        "image_width",
+        "image_height",
+        "clipping_policy"
+      ],
+      "properties": {
+        "format": {
+          "const": "XYXY"
+        },
+        "coordinate_space": {
+          "$ref": "#/$defs/coordinateSpace"
+        },
+        "edge_convention": {
+          "const": "CONTINUOUS_HALF_OPEN"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "image_width": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "image_height": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "clipping_policy": {
+          "enum": [
+            "REJECT",
+            "CLIP_RECORDED"
+          ]
+        },
+        "unclipped_values": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "clipping_policy": {
+                "const": "CLIP_RECORDED"
+              }
+            },
+            "required": [
+              "clipping_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "unclipped_values"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "clipping_policy": {
+                "const": "REJECT"
+              }
+            },
+            "required": [
+              "clipping_policy"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "unclipped_values"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "MISSING",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "AVAILABLE"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "MISSING",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

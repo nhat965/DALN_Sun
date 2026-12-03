@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "physicalai-scene041-1.0.0",
+  "scope": {
+    "dataset_id": "physicalai-smartspaces-mtmc2024-scene041",
+    "dataset_revision": "d38193be60906679124732a4be9a6516821e2bed",
+    "site_id": "physicalai-mtmc2024-scene041",
+    "scene_id": "scene_041",
+    "session_id": "physicalai-mtmc2024-val-scene041-session"
+  },
+  "raw_root": "datasets/raw/physicalai-smartspaces/d38193be60906679124732a4be9a6516821e2bed/MTMC_Tracking_2024/val/scene_041",
+  "camera_ids": [
+    "camera_0361",
+    "camera_0362",
+    "camera_0363",
+    "camera_0364",
+    "camera_0365",
+    "camera_0366",
+    "camera_0367",
+    "camera_0368",
+    "camera_0369",
+    "camera_0370"
+  ],
+  "assets": {
+    "camera_0361/calibration.json": {
+      "size_bytes": 711,
+      "sha256": "16f1177c87ad5fb4993ff144bc4ea9db3d8455e1d81da2f1a3b6b2387cec0285"
+    },
+    "camera_0361/video.mp4": {
+      "size_bytes": 211092386,
+      "sha256": "db8f05d9d23577712c6ae91c27668573a89b17ffce6d58ef9b613d4e63138658"
+    },
+    "camera_0362/calibration.json": {
+      "size_bytes": 705,
+      "sha256": "03beb93ea406620a706a7e6d79ffa8eed4d1b965c88af81a9b081c61499ff872"
+    },
+    "camera_0362/video.mp4": {
+      "size_bytes": 196838146,
+      "sha256": "7af0d571ca4d572159e4df4f2c176448241d87978ecdb40349586a7e329efc7a"
+    },
+    "camera_0363/calibration.json": {
+      "size_bytes": 704,
+      "sha256": "3281254784f67435d15a39fb54e664ca1680461408eab14f30770c5ef9076cb3"
+    },
+    "camera_0363/video.mp4": {
+      "size_bytes": 142815015,
+      "sha256": "9958fd1027eb22e82e6b019cd59cec1f1ffcb8f60f295f6d0b4cedbf07af3e54"
+    },
+    "camera_0364/calibration.json": {
+      "size_bytes": 713,
+      "sha256": "c5e94271992b644e8b9f1c9f9e5a0188bd0e003504b6c5b3a0c88c7f73438327"
+    },
+    "camera_0364/video.mp4": {
+      "size_bytes": 232666878,
+      "sha256": "d41dc37d680d9b1fc9c6467dd77d842a555d55ff469a2c0329faae9b7a06cdcf"
+    },
+    "camera_0365/calibration.json": {
+      "size_bytes": 707,
+      "sha256": "9e920738ac01374d5b597af1dae5ed3226fb3b8d53ed5d7c86274ed4ffa32ae1"
+    },
+    "camera_0365/video.mp4": {
+      "size_bytes": 286074353,
+      "sha256": "bec8ed5c9aa18d9392fc06f14a37b7f8b07368cee7a804d63eab02ff4b58aa25"
+    },
+    "camera_0366/calibration.json": {
+      "size_bytes": 703,
+      "sha256": "53db6aa6528dc10d845670d3703c16b9bb98931e78f235558eda04b908054f2a"
+    },
+    "camera_0366/video.mp4": {
+      "size_bytes": 261097817,
+      "sha256": "ec6805f471e5f3f7f37a1f59f02801131709a1531bd982b0934e6a788f9a305d"
+    },
+    "camera_0367/calibration.json": {
+      "size_bytes": 715,
+      "sha256": "56d69fc28e14537e172aea71aec0fb4b35fc5de90fdce67e835f08ea8220e2fb"
+    },
+    "camera_0367/video.mp4": {
+      "size_bytes": 146104629,
+      "sha256": "c211fe295813839f5d7c27864b908ae41637ac8286aade21da123cf70d866028"
+    },
+    "camera_0368/calibration.json": {
+      "size_bytes": 714,
+      "sha256": "e485db3855878bb7a69d8769832686c43faaa5aea337ba61c5d3563b78d10377"
+    },
+    "camera_0368/video.mp4": {
+      "size_bytes": 195157501,
+      "sha256": "c8f382352cbb9c1e277376edda3f2feda5981e58f9da9ee9173e68b7e38b6fc3"
+    },
+    "camera_0369/calibration.json": {
+      "size_bytes": 707,
+      "sha256": "d12e4f163e192bd1c725239255028fceef626d7a85e1f00a974cdcf808f0bbae"
+    },
+    "camera_0369/video.mp4": {
+      "size_bytes": 150919991,
+      "sha256": "259c21e574f010035d24a91c7fae7a2e62754acc4ea0051bd5b1a88af260ddcd"
+    },
+    "camera_0370/calibration.json": {
+      "size_bytes": 712,
+      "sha256": "5a1038737e20fb1323b00d983d012df966d65bd4285c8dec6036fa456208e248"
+    },
+    "camera_0370/video.mp4": {
+      "size_bytes": 206939213,
+      "sha256": "434cdacd764c251ecf8e0616e98c8b5107412d18a92c12668a427cc2731409c4"
+    },
+    "ground_truth.txt": {
+      "size_bytes": 69702246,
+      "sha256": "4cefe073422690d6aa13cd5f41885fc46006b5d3e0b80d46d6aada5db466b5bb"
+    }
+  },
+  "edition": "MTMC_Tracking_2024",
+  "split": "val",
+  "scene": "scene_041",
+  "provenance": "synthetic",
+  "license": "CC-BY-4.0",
+  "timeline": {
+    "timeline_id": "physicalai:scene041:d38193b:source-pts",
+    "timebase": {
+      "numerator": 1,
+      "denominator": 15360,
+      "unit": "second"
+    },
+    "frame_rate": {
+      "numerator": 30,
+      "denominator": 1
+    },
+    "first_pts": 0,
+    "pilot_pts_step": 512,
+    "container_frame_count": 23994,
+    "width": 1920,
+    "height": 1080,
+    "physical_sync": "UNVERIFIED"
+  },
+  "pilot": {
+    "start": 0,
+    "end_exclusive": 300,
+    "stride": 1
+  },
+  "gt": {
+    "contract_id": "physicalai-gt-observation",
+    "contract_version": "1.0.0",
+    "maximum_bytes": 69702246,
+    "maximum_rows": 2000000,
+    "maximum_line_bytes": 4096,
+    "maximum_pilot_records": 100000,
+    "role": "EVALUATION_ONLY"
+  },
+  "capabilities": {
+    "world_localization": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+    "geometry_association": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+    "global_world_scoring": "BLOCKED_UNRESOLVED_WORLD_SEMANTICS",
+    "official_3d_box_hota": "BLOCKED_NO_3D_BOX_PREDICTIONS"
+  },
+  "limitations": [
+    "WORLD_UNITS_AXES_ORIGIN_UNRESOLVED",
+    "BBOX_ENDPOINT_CONVENTION_UNRESOLVED",
+    "ANNOTATION_COMPLETENESS_VISIBILITY_IGNORE_UNRESOLVED",
+    "PHYSICAL_SYNC_UNVERIFIED"
+  ]
+}

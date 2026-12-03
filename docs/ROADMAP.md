@@ -59,7 +59,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 
 | ID | Objective | Status | Dependencies | Research/reuse | Acceptance criteria | Priority |
 |---|---|---|---|---|---|---|
-| P2-01 | Add an approved compatible evaluation source | PLANNED | P1-03 | small NVIDIA synthetic scene candidate; MMPTRACK access-gated | Exact revision/license/size/scene selected; manifest passes gates; labels support named metrics; source remains separate from Perceive | medium |
+| P2-01 | Add an approved compatible evaluation source | PARTIALLY IMPLEMENTED | P1-03 | approved scene_041 acquisition and Stage C integration accepted with warnings; scientific protocols pending | Exact revision/license/size/scene selected; manifest passes gates; labels support named metrics; source remains separate from Perceive | medium |
 | P2-02 | Acquire or reconstruct a same-site layout | BLOCKED | manifest capability | publisher layout or explicit traditional calibrated reconstruction | Static same-site observations → stereo depth → multi-view point-cloud fusion → metric geometry → 2D floor plan → mesh; provenance class, scale/alignment uncertainty, observed coverage and site binding verified; never invent unseen geometry or mix sites | medium after tracking MVP |
 | P2-03 | Fuse global observations/trajectories | PASS | P1-08, P1-09 | geometric late fusion | Duplicate suppression, smoothing, missing observations, confidence/uncertainty and continuity are evaluated | completed; deterministic contracts and honest singleton real run |
 | P2-04 | Extract analytics-ready anonymous features | PASS_WITH_WARNINGS | P1-10, P2-03 | dependency-free deterministic Node baseline | Dwell, occupancy, zones, transitions and paths have units, missing/uncertain rules, provenance and fixture tests | completed; real zone groups unavailable without authorized geometry |
@@ -82,3 +82,11 @@ The post-P2-03 review moved strict P2-03 wire fields to Prediction Record/Artifa
 ## Deferred product phases
 
 Only after the AI/data vertical slice is accepted should the project authorize application infrastructure, POS/time-bounded joins, product-placement optimization, demand/stockout forecasting, replenishment batching, employee routing, or checkout/support allocation. Each requires a data owner, privacy/legal review, versioned contract, offline baseline, operational KPI, rollback, and acceptance test. None is implemented.
+
+## 2026-12-03 — P2-01 staged integration note
+
+Stage B acquisition is accepted PASS_WITH_WARNINGS. Stage C source integration/contracts/adapters are implemented for the approved synthetic scene_041 pilot, with deterministic generated evidence and 507 permitted tests passing. Stage C acceptance is BLOCKED by two mandatory existing real-model regression files that the Stage C instruction does not authorize. Scientific evaluation remains NOT_EVALUATED and P2-01 remains incomplete; its task row and previously accepted task verdicts are unchanged. P2-06 dependencies are therefore not cleared. No Stage D, scientific inference, scoring or new model execution is authorized by this note.
+
+## 2026-12-03 — P2-01 Stage C-R acceptance closure
+
+Stage C is PASS_WITH_WARNINGS after the authorized Perceive YOLOX/OSNet regressions and complete phase0:verify/full regression 515/515, with zero required failures/skips/blocks. Source integration 58/58, contracts 19/19, security 92/92 and preservation gates pass. The prior Stage C BLOCKED note above is historical. P2-01 is PARTIALLY IMPLEMENTED, not PASS: scientific protocols and NVIDIA evaluation remain pending, scientific evaluation NOT_EVALUATED. Previously accepted task verdicts are unchanged and P2-06 dependencies are not cleared. No Stage D inference/scoring or later task is authorized here.

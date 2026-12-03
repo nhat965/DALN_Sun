@@ -5,6 +5,7 @@ import {
   VALIDATION_SCOPES
 } from "../packages/dataset_validation/pipeline.mjs";
 import { validatePerceiveSite03Profile } from "../packages/dataset_validation/profiles/perceive_site03.mjs";
+import { validatePhysicalaiScene041Profile } from "../packages/dataset_validation/profiles/physicalai_scene041.mjs";
 import { renderValidationConsole } from "../packages/dataset_validation/report.mjs";
 
 const defaultManifest = "datasets/manifests/perceive-site03-scenario007.json";
@@ -39,7 +40,7 @@ export function parseValidationArguments(args) {
   if (!VALIDATION_SCOPES.includes(options.scope)) throw new Error(`--scope must be one of ${VALIDATION_SCOPES.join(", ")}.`);
   if (options.authorizedRoot === undefined) throw new Error("--dataset-root requires a path.");
   if (options.profile === undefined) throw new Error("--profile requires a name.");
-  if (options.profile && options.profile !== "perceive-site03") throw new Error(`Unsupported profile: ${options.profile}`);
+  if (options.profile && !["perceive-site03", "physicalai-scene041"].includes(options.profile)) throw new Error(`Unsupported profile: ${options.profile}`);
   if (options.profile && options.scope !== "full") throw new Error("Dataset-specific profiles require --scope full.");
   return options;
 }
@@ -50,7 +51,7 @@ export function validationHelp() {
 Options:
   --scope <structural|semantic|physical|full>  Validation scope (default: semantic)
   --dataset-root <path>                       Explicit authorized root for physical/full
-  --profile <perceive-site03>                 Dataset-specific profile for full scope
+  --profile <perceive-site03|physicalai-scene041>                 Dataset-specific profile for full scope
   --json                                      Emit machine-readable JSON
   --help                                      Show this help
 `;
@@ -60,7 +61,7 @@ export function runManifestValidation(args, { workspaceRoot = process.cwd() } = 
   const options = parseValidationArguments(args);
   if (options.help) return { output: validationHelp(), exitCode: 0, reports: [] };
   const paths = options.paths.length > 0 ? options.paths : [defaultManifest];
-  const profile = options.profile === "perceive-site03" ? validatePerceiveSite03Profile : null;
+  const profile = options.profile === "perceive-site03" ? validatePerceiveSite03Profile : options.profile === "physicalai-scene041" ? validatePhysicalaiScene041Profile : null;
   const reports = paths.map((manifestPath) => loadAndValidateDataset(manifestPath, {
     scope: options.scope,
     workspaceRoot,
