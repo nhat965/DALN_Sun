@@ -264,6 +264,12 @@ const SUITES = Object.freeze({
     dependencies: ["verified P2-03 corrective evidence bundle"],
     rawDatasetRequired: true
   },
+  "replay-real": {
+    classification: "P2-05 offline replay contracts, timeline, mode isolation, rendering geometry and verified evidence",
+    files: ["tests/replay2d.test.mjs"],
+    dependencies: ["verified P1-10, P2-03 and P2-04 saved evidence bundles"],
+    rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -295,7 +301,8 @@ const MODES = Object.freeze({
   "vertical-slice": ["vertical-slice"],
   fusion: ["fusion-unit", "fusion-real"],
   analytics: ["analytics-unit", "analytics-real"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "dataset"]
+  replay: ["replay-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "replay-real", "dataset"]
 });
 
 function parseTapSummary(output) {

@@ -51,7 +51,9 @@
     "evaluate:baseline": "node scripts/evaluate_baseline.mjs",
     "vertical-slice:run": "node scripts/run_vertical_slice.mjs",
     "fuse:trajectories": "node scripts/fuse_global_trajectories.mjs",
-    "extract:analytics": "node scripts/extract_spatial_analytics.mjs"
+    "extract:analytics": "node scripts/extract_spatial_analytics.mjs",
+    "replay:build": "node scripts/build_replay2d.mjs",
+    "test:replay": "node scripts/run_test_suites.mjs replay"
   },
   "engines": {
     "node": ">=20"

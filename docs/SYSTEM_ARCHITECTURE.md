@@ -18,7 +18,7 @@ Immutable assets + versioned manifests
   -> reproducible compatibility/operational evaluation    [P1-09 implemented]
   -> one-command evidence envelope over the approved slice[P1-10 implemented]
   -> anonymous trajectory analytics                       [P2-04 implemented with zone warnings]
-  -> 2D replay                                            [deferred]
+  -> offline mode-scoped 2D replay                         [P2-05 implemented with warnings]
   -> application/POS/operations adapters                  [deferred]
 ```
 
@@ -127,7 +127,7 @@ P2-04 does not associate identities or change fused positions. It separates impl
 | Hybrid Multi-camera Association | P1-08 validated tracklets, hard gates, normalized geometry/appearance costs, deterministic assignment and ambiguity retention | implemented with evidence limits | preserve negative result for P1-10; no accuracy claim |
 | Global Spatial Fusion | P2-03 deterministic duplicate handling, geometric estimator, smoothing, explicit missing/continuity and uncertainty state | implementation and operational evaluation implemented; real multi-camera denominator zero | P2-04/P2-05 consume versioned trajectories; scientific validation requires compatible evidence |
 | Retail Intelligence | P2-04 deterministic anonymous path/temporal/occupancy plus zone/dwell/transition engine | implementation and synthetic correctness pass; applicable real groups evaluated; real zone groups unavailable | P2-05 consumes versioned features; P2-06 also requires P2-01 |
-| Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
+| Digital Twin / Visualization | P2-05 static offline viewer: verified predicted, publisher Ground Truth and synthetic adapters; one active computational timeline; camera frames/overlays and metre grid | implemented with browser interaction and screenshot evidence | no real Site03 CAD; P2-02 optional and blocked; physical synchronization unverified |
 | Application Platform | design documents only | planned/deferred | offline artifact consumers first |
 | Research and Evaluation | P1-09 integrity/compatibility audit, readiness registry, operational metrics, Evaluation Result records, baseline reference and semantic replay hash | implementation and operational evaluation implemented; scientific metrics unavailable | P1-10 orchestration; add scientific adapters only with compatible labels |
 

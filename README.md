@@ -1,5 +1,7 @@
 # SmartStore AI
 
+P2-05 offline replay implementation and evidence instructions: see [docs/SYNCHRONIZED_2D_REPLAY.md](docs/SYNCHRONIZED_2D_REPLAY.md). Canonical browser acceptance and regression gates passed; see the finalization evidence in that document.
+
 P1-09 adds a reproducible compatibility/operational evaluation harness over the accepted P1-04–P1-08 artifacts and P1-02 Ground Truth. The harness passes while all incompatible scientific accuracy metrics remain explicitly unevaluated. See [Reproducible Evaluation Harness](docs/REPRODUCIBLE_EVALUATION_HARNESS.md).
 
 P1-08 implements deterministic hybrid geometry/time/motion/appearance association with complete candidate accounting and anonymous run-scoped Global IDs. The accepted real-data run correctly retained two competing candidates as ambiguous and accepted no cross-camera link. See [Hybrid Multi-camera Association](docs/HYBRID_MULTI_CAMERA_ASSOCIATION.md).

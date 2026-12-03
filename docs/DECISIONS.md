@@ -1,5 +1,9 @@
 # Decision Log
 
+## 2026-12-03 — P2-05 uses a static offline evidence viewer
+
+Node verifies P1-10/P2-03/P2-04 input hashes, schemas, scope and mode before publishing a versioned presentation bundle. Browser-native HTML/CSS/JavaScript/SVG uses one mode-scoped computational timeline; decoded images and prediction boxes share an SVG sensor-pixel `viewBox`. Publisher floor tracks and synthetic geometry remain isolated. This stack meets the roadmap criterion without React, a service, database, CAD invention or inference rerun. A separate replay contract preserves strict existing wire versions. The initial file-URL limitation was resolved during canonical finalization using a temporary Python static server bound to 127.0.0.1 and serving only the verified replay directory. Actual browser inspection found and corrected a full-stereo versus sensor0 crop mismatch; the image crop now follows the existing iterator sensor0 left-region convention. Semantic replay data is unchanged; decoded JPEG hashes change. See `SYNCHRONIZED_2D_REPLAY.md`.
+
 ## 2026-12-01 — Use one safely converted OSNet x0.25 appearance baseline
 
 P1-07 adopts only the official TorchReID OSNet x0.25 Market1501 checkpoint at revision `f8cd150f`. Code license and checkpoint governance remain separate. Conversion rejects the upstream unrestricted loader and uses `weights_only=True`, strict tensor state, ONNX opset 17, and a numerical PyTorch/OpenCV comparison. Runtime remains OpenCV DNN CPU FP32. Appearance evidence is session-scoped and descriptive; no identity decision is made.
