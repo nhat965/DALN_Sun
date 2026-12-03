@@ -90,3 +90,8 @@ Stage B acquisition is accepted PASS_WITH_WARNINGS. Stage C source integration/c
 ## 2026-12-03 — P2-01 Stage C-R acceptance closure
 
 Stage C is PASS_WITH_WARNINGS after the authorized Perceive YOLOX/OSNet regressions and complete phase0:verify/full regression 515/515, with zero required failures/skips/blocks. Source integration 58/58, contracts 19/19, security 92/92 and preservation gates pass. The prior Stage C BLOCKED note above is historical. P2-01 is PARTIALLY IMPLEMENTED, not PASS: scientific protocols and NVIDIA evaluation remain pending, scientific evaluation NOT_EVALUATED. Previously accepted task verdicts are unchanged and P2-06 dependencies are not cleared. No Stage D inference/scoring or later task is authorized here.
+
+
+## 2026-12-03 — P2-01 Stage D-1 technical implementation
+
+Stage C-F integration remains accepted; Stage C remains PASS_WITH_WARNINGS. D-1 approved detection protocol, source mono wrapper, complete-prediction coverage/integrity, EvaluationResult1.1 and bounded NumPy evaluator are PASS_WITH_WARNINGS after88/88 model-free targeted tests and603/603 official full regression, zero failures/skips/blocks. Secondary sensitivity changes GT boundary handling only. All actual NVIDIA inference/smoke/scoring remains separately gated; scientific evaluation NOT_EVALUATED and P2-01 PARTIALLY IMPLEMENTED. P2-06 and Stage E are not cleared. No commit/push is performed; D-2 command specification is preparation only.

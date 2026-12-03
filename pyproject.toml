@@ -20,6 +20,7 @@ cv = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
+  "physicalai_detection: model-free approved detection evaluator and mono adapter",
   "physicalai_unit: NVIDIA source parsing, isolation, mono streaming and synthetic tracker binding",
   "unit: pure decoding contract, timing, crop, and security-boundary tests",
   "synthetic: FFmpeg-backed temporary synthetic video integration tests",

@@ -55,7 +55,8 @@
     "replay:build": "node scripts/build_replay2d.mjs",
     "test:replay": "node scripts/run_test_suites.mjs replay",
     "integrate:physicalai": "node scripts/integrate_physicalai.mjs",
-    "test:physicalai": "node scripts/run_test_suites.mjs physicalai"
+    "test:physicalai": "node scripts/run_test_suites.mjs physicalai",
+    "test:physicalai-detection": "node scripts/run_test_suites.mjs physicalai-detection"
   },
   "engines": {
     "node": ">=20"

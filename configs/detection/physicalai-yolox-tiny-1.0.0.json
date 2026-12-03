@@ -1,0 +1,38 @@
+{
+  "base_source_commit": "7d17ca488a8728345ace500ae3f42ba252bce0a6",
+  "document_kind": "FROZEN_SOURCE_PRODUCER",
+  "execution_enabled": false,
+  "inferencing_authorized_by_this_document": false,
+  "input": {
+    "channel_order": "BGR",
+    "dtype": "float32",
+    "height": 416,
+    "letterbox_anchor": "TOP_LEFT",
+    "normalization": "NONE_0_TO_255",
+    "padding_value": 114,
+    "width": 416
+  },
+  "model_config_sha256": "3019b21f154224512f82428bcd2710547042892f456b2a3b0e5cc4a4b2c2ca9d",
+  "model_id": "yolox-tiny-0.1.1rc0",
+  "model_onnx_sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+  "person_class_index": 0,
+  "postprocess": "existing clipped continuous XYXY, local NumPy NMS on clipped boxes; IoU>0.45 suppressed; cap300",
+  "prediction_wire_target": "Prediction1.2/PREDICTED/SYNTHETIC/MONO_ENCODED_PIXELS",
+  "python_version": "3.12.10",
+  "resolved_producer_parameters": {
+    "batch_size": 1,
+    "confidence_threshold": 0.1,
+    "device": "CPU",
+    "maximum_detections_per_image": 300,
+    "nms_threshold": 0.45,
+    "precision": "FP32"
+  },
+  "runtime_versions": {
+    "numpy": "2.5.5",
+    "opencv-python-headless": "5.1.0.95",
+    "pycocotools": "NOT_INSTALLED"
+  },
+  "schema_version": "1.0.0",
+  "score_semantics": "YOLOX objectness multiplied by COCO person-class value; not calibrated probability",
+  "status": "APPROVED_STAGE_D1"
+}

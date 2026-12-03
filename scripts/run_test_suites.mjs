@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs", "tests/global_trajectory_fusion_security.test.mjs", "tests/anonymous_spatial_analytics_security.test.mjs", "tests/physicalai_source_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs", "tests/global_trajectory_fusion_security.test.mjs", "tests/anonymous_spatial_analytics_security.test.mjs", "tests/physicalai_source_security.test.mjs", "tests/physicalai_detection_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -276,6 +276,9 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "project Python cv profile", "approved Perceive Site03 raw assets", "working FFmpeg and FFprobe"],
     rawDatasetRequired: true
   },
+  "physicalai-detection-node": { classification: "model-free detection contracts and saved synthetic replay", files: ["tests/physicalai_detection.test.mjs"], dependencies: ["Node.js >=20", "existing Python/NumPy/OpenCV"], rawDatasetRequired: false },
+  "physicalai-detection-python": { classification: "hand-calculated detection metrics and stub mono adapter", runner: "pytest", marker: "physicalai_detection", files: ["tests/python/test_physicalai_detection.py"], dependencies: ["existing Python/NumPy/OpenCV"], rawDatasetRequired: false },
+  "physicalai-detection-security": { classification: "detection authorization and artifact boundaries", files: ["tests/physicalai_detection_security.test.mjs"], dependencies: ["Node.js >=20", "existing Python"], rawDatasetRequired: false, requireNoSkips: true },
   "physicalai-contract": { classification: "NVIDIA source contracts and runtime binding", files: ["tests/physicalai_source.test.mjs"], dependencies: ["Node.js >=20", "existing Python/NumPy"], rawDatasetRequired: false },
   "physicalai-python": { classification: "NVIDIA parser, mono streaming and synthetic ByteTrack timing", runner: "pytest", marker: "physicalai_unit", files: ["tests/python/test_physicalai_source.py"], dependencies: ["existing Python/NumPy/FFmpeg"], rawDatasetRequired: true },
   "physicalai-security": { classification: "NVIDIA source isolation and bounded GT security", files: ["tests/physicalai_source_security.test.mjs"], dependencies: ["Node.js >=20"], rawDatasetRequired: false, requireNoSkips: true },
@@ -305,8 +308,9 @@ const MODES = Object.freeze({
   fusion: ["fusion-unit", "fusion-real"],
   analytics: ["analytics-unit", "analytics-real"],
   replay: ["replay-real"],
+  "physicalai-detection": ["physicalai-detection-node", "physicalai-detection-python", "physicalai-detection-security"],
   physicalai: ["physicalai-contract", "physicalai-python", "physicalai-security"],
-  all: ["physicalai-contract", "physicalai-python","unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "replay-real", "dataset"]
+  all: ["physicalai-detection-node", "physicalai-detection-python", "physicalai-contract", "physicalai-python","unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "analytics-unit", "analytics-real", "replay-real", "dataset"]
 });
 
 function parseTapSummary(output) {

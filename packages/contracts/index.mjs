@@ -26,6 +26,10 @@ const schemaFiles = Object.freeze({
   zone_config: "zone-config-1.0.0.schema.json",
   experiment: "experiment-contract-1.0.0.schema.json",
   evaluation: "evaluation-result-1.0.0.schema.json",
+  evaluation_1_1: "evaluation-result-1.1.0.schema.json",
+  detection_coverage: "physicalai-detection-coverage-1.0.0.schema.json",
+  detection_run: "physicalai-detection-run-1.0.0.schema.json",
+  detection_fixture: "physicalai-detection-fixture-1.0.0.schema.json",
   ground_truth: "ground-truth-trajectory-1.0.0.schema.json"
 });
 
@@ -51,7 +55,10 @@ const validators = Object.freeze({
   analytics_artifact: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.analytics_artifact) }),
   zone_config: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.zone_config) }),
   experiment: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.experiment) }),
-  evaluation: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.evaluation) }),
+  evaluation: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.evaluation), "1.1.0": ajv.compile(contractSchemas.evaluation_1_1) }),
+  detection_coverage: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.detection_coverage) }),
+  detection_run: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.detection_run) }),
+  detection_fixture: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.detection_fixture) }),
   ground_truth: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.ground_truth) }),
   physicalai_gt: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.physicalai_gt) }),
   physicalai_availability: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.physicalai_availability) }),
@@ -218,6 +225,17 @@ function experimentSemantics(document, semantic) {
 }
 
 function evaluationSemantics(document, semantic) {
+  if (document.schema_version === "1.1.0") {
+    const d = document.detection_context, c = d.counts;
+    const fail = (code) => semantic.push({code, path:"$.detection_context", message:code});
+    if (!sameScope(document.dataset_scope,d.dataset_scope)) fail("DETECTION_RESULT_SCOPE_MISMATCH");
+    if (document.protocol !== d.box_policy) fail("DETECTION_RESULT_POLICY_MISMATCH");
+    if (c.TP+c.FP !== c.predictions || c.TP+c.FN !== c.GT) fail("DETECTION_RESULT_COUNT_MISMATCH");
+    if (d.evidence_class === "SYNTHETIC_FIXTURE" && (document.dataset_split !== "SYNTHETIC_FIXTURE" || document.dataset_scope.dataset_id !== "synthetic-d1-detection-fixture")) fail("DETECTION_FIXTURE_RESULT_CONTAMINATION");
+    if (d.evidence_class === "MODEL_PREDICTION" && (document.dataset_split !== "VALIDATION" || document.dataset_scope.dataset_id !== "physicalai-smartspaces-mtmc2024-scene041")) fail("DETECTION_SOURCE_RESULT_CONTAMINATION");
+    if ((d.scope_kind === "CAMERA") !== (d.camera_ordinal !== null)) fail("DETECTION_CAMERA_SCOPE_MISMATCH");
+    if (d.scope_kind === "MACRO" && (d.defined_cameras === null || d.total_cameras === null || d.defined_cameras > d.total_cameras || Object.keys(d.undefined_cameras).length !== d.total_cameras-d.defined_cameras)) fail("DETECTION_MACRO_DEFINEDNESS_MISMATCH");
+  }
   if (document.status === "EVALUATED" && document.coordinate_representation.prediction_space !== document.coordinate_representation.ground_truth_space) semantic.push({ code: "EVALUATION_COORDINATE_INCOMPATIBLE", path: "$.coordinate_representation", message: "Evaluated metrics require an explicit compatible coordinate representation." });
   if (document.status === "EVALUATED" && document.prediction_artifact.artifact_id === document.ground_truth_artifact.artifact_id) semantic.push({ code: "GROUND_TRUTH_PREDICTION_ALIAS", path: "$.ground_truth_artifact", message: "Prediction and ground-truth artifacts must be distinct." });
 }

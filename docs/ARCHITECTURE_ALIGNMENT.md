@@ -121,3 +121,10 @@ Two source executions validate actual full-pilot decode and deterministic GT/ava
 Stage C technical integration is IMPLEMENTED WITH WARNINGS / PASS_WITH_WARNINGS after the separately authorized historical Perceive model regressions: phase0:verify full regression 515/515 with zero failures/skips/blocked, source 58/58, contracts 19/19 and security 92/92. The earlier Stage C BLOCKED entry records the superseded authorization boundary. Existing Perceive behavior, 15 historical schema bytes, source frame/decoder functions, 30 FPS binding and frozen thresholds are preserved.
 
 The only source correction binds GT provenance to consumed bytes and reuses existing video/path authorization at GT consumption boundaries. Strict code pathways isolate GT from frame/prediction requests, while same-account filesystem access is not OS-sandboxed. P2-01 remains PARTIALLY IMPLEMENTED; scientific semantics/protocols remain unresolved and scoring/world capabilities remain disabled. No Stage D begins. See P2_01_STAGE_CR_REPORT.md.
+
+
+## 2026-12-03 — P2-01 Stage D-1 detection slice
+
+The research/evaluation layer now has a bounded source-specific image-detection implementation in packages/physicalai_detection. It reuses existing YOLOX preprocessing/postprocessing, source mono decoding, contract authority and Node/Python orchestration. No framework/service, dependency or downstream world capability is added. Separate coverage/run contracts establish successful empty frames and complete 3000-frame accounting; EvaluationResult1.1 adds MONO coordinates and provenance/population without modifying historical schemas.
+
+Only synthetic frames, deterministic stubs and saved synthetic predictions exercise NVIDIA adapter/evaluator tests. Previously authorized Perceive regressions retain their original data/model scope. Annotation-relative semantics are fixed before actual NVIDIA predictions; secondary changes GT only. Detection execution gates remain closed for D-1, and scientific evaluation NOT_EVALUATED/P2-01 PARTIALLY IMPLEMENTED. Current acceptance evidence is in P2_01_STAGE_D1_REPORT.md.

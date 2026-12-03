@@ -213,3 +213,12 @@ The focused review reproduced a GT validation/consumption race: checking a file 
 Worker modes and strict request/record contracts enforce application data-flow separation. They do not provide OS-level filesystem confinement against a malicious same-account process; external FFmpeg access assumes an immutable trusted local raw tree during execution. Do not describe the WeakSet or JSON worker modes as a sandbox.
 
 Stage C acceptance is PASS_WITH_WARNINGS, superseding its authorization-only blocker. This accepts technical integration/regression evidence, not a scientific metric protocol or P2-01 completion. Annotation/box/world semantics remain unresolved, capabilities fail closed and scientific evaluation is NOT_EVALUATED. Stage D and NVIDIA inference remain separately unapproved.
+
+
+## 2026-12-03 — Approved D-1 annotation-relative detection protocol
+
+Approve a narrow NumPy image-detection evaluator and full-mono source wrapper, preserving frozen YOLOX numerics and historical schemas. The D-0 secondary proposal is superseded only for prediction boxes: both policies use identical retained canonical postprocessing predictions/scores; secondary changes GT to raw arithmetic extents. Pin the approved protocol and resolved producer by byte SHA; no runtime policy override, extra NMS, truncation, Hungarian matching or best-score selection.
+
+Add EvaluationResult1.1/Common1.1, explicit frame coverage and sealed prediction-run contracts. Missing records do not establish processed-empty frames. Fail invalid/incomplete/cross-source inputs before accepted metrics. Use bounded streams, per-image IoU, compact NumPy flags and a temporary SQLite index. Synthetic fixture namespaces and result provenance remain separate from NVIDIA model artifacts. Reuse consumed-byte integrity checks and canonical semantic digests; local evidence seals do not provide external authentication or OS sandboxing.
+
+D-1 authorizes synthetic/stub verification and the existing Perceive YOLOX/OSNet regression files only. NVIDIA construction/warmup/inference, smoke, actual scoring, new acquisition/dependencies, training/tuning, commit and push remain unapproved. Scientific evaluation NOT_EVALUATED; P2-01 PARTIALLY IMPLEMENTED. See PHYSICALAI_DETECTION_PROTOCOL.md and PHYSICALAI_STAGE_D2_EXECUTION.md.

@@ -1,0 +1,280 @@
+{
+  "aggregation": {
+    "adjacent_frame_independence_assumed": false,
+    "confidence_intervals": "NOT_REQUESTED_NOT_JUSTIFIED_BY_IID_FRAMES",
+    "macro": "ARITHMETIC_MEAN_OF_DEFINED_CAMERA_METRICS_WITH_COUNT_AND_EXCLUSIONS",
+    "per_camera": true,
+    "pooled_ap": "GLOBAL_SCORE_ORDER_OF_WITHIN_IMAGE_MATCH_RESULTS_AND_TOTAL_ELIGIBLE_GT",
+    "pooled_ap_is_mean_camera_ap": false,
+    "pooled_precision_recall": "SUM_COUNTS_THEN_DIVIDE"
+  },
+  "approval_decisions": [
+    "APPROVED_ANNOTATION_RELATIVE_ELIGIBILITY_2980_OF_3000_COMPLETENESS_UNRESOLVED",
+    "APPROVED_PRIMARY_B_SECONDARY_RAW_GT_WITH_IDENTICAL_CANONICAL_PREDICTIONS",
+    "APPROVED_CONFIDENCE_0.10_IOU_0.50_AP101_NMS_0.45_CAP300_AND_TIES",
+    "APPROVED_D1_MODEL_FREE_IMPLEMENTATION_AND_EXISTING_PERCEIVE_REGRESSION_ONLY",
+    "D2_SMOKE_FULL_INFERENCE_AND_ACTUAL_SCORING_REQUIRE_SEPARATE_AUTHORIZATION"
+  ],
+  "approval_delta": {
+    "approved_change": "Secondary changes GT only. Same canonical boxes, scores, population, eligibility and matching as primary; never use unclipped_values for predictions, restore NMS or rerun inference.",
+    "d0_protocol_sha256": "6545462cecce9d0a135b6ba8e48da068772ec37d818e3b0de072be8285cdf4cf",
+    "no_actual_execution_authorized": true
+  },
+  "boxes": {
+    "fully_outside_gt_policy": "FAIL_PINNED_PILOT_RECONCILIATION_IF_ANY",
+    "inclusive_pixel_plus_one": false,
+    "invalid_input_policy": "FAIL_NO_PRIMARY_METRIC",
+    "known_fully_outside_gt": 0,
+    "known_partial_gt": 1724,
+    "primary": "B_IMAGE_CLIPPED_CONTINUOUS_XYXY",
+    "primary_policy_id": "B_IMAGE_CLIPPED",
+    "raw_gt_immutable": true,
+    "rounding": false,
+    "secondary_policy_id": "A_RAW_GT_SAME_PREDICTIONS",
+    "secondary_prediction_box_field": "payload.bounding_box.values",
+    "secondary_sensitivity": "A_RAW_GT_SAME_RETAINED_CANONICAL_POSTPROCESSING_PREDICTIONS",
+    "transform_id": "raw-xywh-to-xyxy-clip-image-continuous-1.0.0"
+  },
+  "diagnostics": {
+    "area_bins_primary_clipped_gt_px2": {
+      "large": "A>=9216",
+      "medium": "1024<=A<9216",
+      "small": "0<A<1024"
+    },
+    "boundary_flags": [
+      "raw_gt_partially_outside",
+      "inside_or_touching"
+    ],
+    "density_bins_observed_annotation_count": [
+      "1-4",
+      "5-9",
+      "10+"
+    ],
+    "formal_subset_ap": false
+  },
+  "document_kind": "APPROVED_DETECTION_PROTOCOL",
+  "downstream": {
+    "appearance_association_behavior_metrics": "OUT_OF_SCOPE",
+    "bytetrack_run": false,
+    "geometry_association": "BLOCKED",
+    "global_world_scoring": "BLOCKED",
+    "gt_ids_in_prediction": false,
+    "retain_30fps_binding": true,
+    "world_localization": "BLOCKED"
+  },
+  "eligibility": {
+    "claims": "ANNOTATION_RELATIVE_ONLY",
+    "completeness": "UNRESOLVED",
+    "excluded_annotation_absent_camera_frames": 20,
+    "excluded_source_indices": [
+      0,
+      1
+    ],
+    "expected_gt_observations": 18611,
+    "ignore_or_crowd_flags_available": false,
+    "inference_camera_frames": 3000,
+    "invent_negative_frames": false,
+    "primary_scoring_camera_frames": 2980,
+    "reconstruct_visibility_labels": false
+  },
+  "evaluator": {
+    "existing_base_commit": "7d17ca488a8728345ace500ae3f42ba252bce0a6",
+    "new_dependency_requested": false,
+    "optional_reference_only": {
+      "installed": false,
+      "license": "BSD-2-Clause/Simplified BSD;package metadata FreeBSD",
+      "package": "pycocotools",
+      "source_commit": "ac87f5077ad6b8864c2dc5e93d14cae62d1db05a",
+      "version": "2.0.11"
+    },
+    "production_implementation_written_in_d0": false,
+    "recommended": "PROJECT_SPECIFIC_NUMPY_METRIC_CORE_WITH_EXISTING_NODE_VALIDATION_ORCHESTRATION"
+  },
+  "execution_enabled": false,
+  "frozen_detector": {
+    "change_parameters": false,
+    "config_file": "configs/detection/physicalai-yolox-tiny-1.0.0.json",
+    "model_sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+    "nms_iou": 0.45,
+    "producer_confidence_floor": 0.1,
+    "producer_max_detections_per_image": 300,
+    "sha256": "512fbce36d92ade67b1aad472bb603c3ed4318c28a3435da1fc1cbfcfea3c04d"
+  },
+  "future_d1_implementation_commit": null,
+  "future_full_experiment": {
+    "camera_frames": 3000,
+    "evaluation_semantic_replays": 2,
+    "full_inference_wall_time_cap_seconds": 3600,
+    "host_incremental_budget_bytes": 12000000000,
+    "inference_passes": 1,
+    "inference_repeatability_claim": "NOT_ESTABLISHED_BY_REPLAYING_SAVED_PREDICTIONS",
+    "max_artifact_bytes": 67108864,
+    "max_record_bytes": 16384,
+    "maximum_records_per_shard": 3000,
+    "missing_decode_or_contract_error": "FAIL_NO_COMPLETE_PRIMARY_SCORES",
+    "rgb_persistence": false,
+    "shard_source_frames": 10,
+    "status": "NOT_AUTHORIZED_STAGE_D2",
+    "total_experiment_output_cap_bytes": 2500000000
+  },
+  "future_smoke": {
+    "all_ten_cameras": true,
+    "camera_frames": 30,
+    "include_smoke_in_primary_denominator": false,
+    "purpose": "FUNCTIONAL_INPUT_OUTPUT_AND_CONTRACT_CHECK_ONLY",
+    "source_frames": [
+      0,
+      1,
+      2
+    ],
+    "status": "NOT_AUTHORIZED_STAGE_D2",
+    "use_for_tuning": false
+  },
+  "integration_commit": "7d17ca488a8728345ace500ae3f42ba252bce0a6",
+  "matching": {
+    "algorithm": "GREEDY_HIGHEST_IOU_UNMATCHED_GT_PER_CONFIDENCE_ORDERED_PREDICTION",
+    "comparison_epsilon": 0,
+    "duplicate_boxes_count_as_predictions": true,
+    "duplicate_record_ids": "FAIL_INTEGRITY",
+    "gt_tie_order": [
+      "publisher_object_id_numeric_asc",
+      "source_line_numeric_asc"
+    ],
+    "iou_comparison": ">= threshold",
+    "one_to_one": true,
+    "person_class_id": 0,
+    "person_class_name": "person",
+    "prediction_order": [
+      "score_desc",
+      "camera_ordinal_asc",
+      "source_frame_index_asc",
+      "record_id_utf8_byte_lex_asc"
+    ],
+    "reset_matches_at_each_iou_threshold": true,
+    "unexpected_nonperson_class": "FAIL_SOURCE_PROTOCOL",
+    "unit": "EXACT_SOURCE_SESSION_CAMERA_SOURCE_FRAME"
+  },
+  "metrics": {
+    "ap50_95_ious": [
+      "0.50",
+      "0.55",
+      "0.60",
+      "0.65",
+      "0.70",
+      "0.75",
+      "0.80",
+      "0.85",
+      "0.90",
+      "0.95"
+    ],
+    "ap50_iou": 0.5,
+    "ap_confidence_truncation_disclosed": true,
+    "ap_interpolation": "101-point monotone precision envelope at r=j/100,j=0..100;zero for unattained recall",
+    "claim_prefix": "annotation_relative",
+    "f1": "2TP/(2TP+FP+FN),undefined when denominator0",
+    "fn": "Unmatched eligible annotation",
+    "fp": "Unmatched emitted person detection relative to available annotation,not verified background false alarm",
+    "max_detections": 300,
+    "no_extra_score_cut": true,
+    "operating_confidence": 0.1,
+    "operating_iou": 0.5,
+    "precision": "TP/(TP+FP),undefined when no predictions",
+    "recall": "TP/(TP+FN),undefined when no eligible GT",
+    "threshold_generation": "integer percentages 50..95 step5 /100; recall integer j0..100 /100",
+    "tn_or_classification_accuracy": false,
+    "tp": "Matched emitted person detection against one eligible recorded GT box",
+    "undefined_wire": "INSUFFICIENT_EVIDENCE with reason,no numeric value/unit;summary may use JSON null with status"
+  },
+  "protocol_id": "physicalai-scene041-person-detection-annotation-relative-1.0.0",
+  "schema_version": "1.0.0",
+  "scientific_evaluation": "NOT_EVALUATED",
+  "scoring_enabled": false,
+  "semantic_digest": {
+    "encoding": "UTF8_JSON_SORT_KEYS_COMPACT_ENSURE_ASCII_FALSE_ALLOW_NAN_FALSE",
+    "excluded_fields": [
+      "semantic_sha256_self",
+      "input_bundle_byte_sha256",
+      "timestamps",
+      "run_ids",
+      "absolute_paths",
+      "durations"
+    ],
+    "logical_order": "camera ordinal,frame; GT numeric objectID/line; predictions confidence desc,camera/frame/UTF8 byte recordID; coverage canonical key order",
+    "model_inference_determinism_claim": false,
+    "provenance_fields": [
+      "dataset_scope",
+      "evidence_class",
+      "protocol_sha256",
+      "producer_sha256",
+      "source_policy_sha256",
+      "manifest_sha256",
+      "model_sha256",
+      "gt_sha256",
+      "raw_gt_sha256",
+      "availability_sha256",
+      "coverage_sha256"
+    ],
+    "result_fields": [
+      "policies",
+      "exclusions",
+      "image_count",
+      "eligible_images_by_camera",
+      "exclusions_by_camera",
+      "input_validation",
+      "diagnostics",
+      "gt_transform_sha256",
+      "logical_input_sha256"
+    ],
+    "top_level_fields": [
+      "implementation_version",
+      "provenance",
+      "results",
+      "scientific_evaluation",
+      "limitations"
+    ]
+  },
+  "source": {
+    "availability_sha256": "7778b89037b245616e1bb90d788a6f7f0a207cd8ba1cac05f519b28e3e5d8cbf",
+    "camera_frames": 3000,
+    "camera_ids": [
+      "camera_0361",
+      "camera_0362",
+      "camera_0363",
+      "camera_0364",
+      "camera_0365",
+      "camera_0366",
+      "camera_0367",
+      "camera_0368",
+      "camera_0369",
+      "camera_0370"
+    ],
+    "dataset_id": "physicalai-smartspaces-mtmc2024-scene041",
+    "dataset_revision": "d38193be60906679124732a4be9a6516821e2bed",
+    "edition": "MTMC_Tracking_2024",
+    "frames": {
+      "end_exclusive": 300,
+      "start": 0,
+      "stride": 1
+    },
+    "image": {
+      "coordinate_space": "MONO_ENCODED_PIXELS",
+      "height": 1080,
+      "width": 1920
+    },
+    "license": "CC-BY-4.0",
+    "manifest_sha256": "cb67fac4b1f02f38057e54e35f7efe6915e63e397bde90cb78bf3bdb1757c465",
+    "normalized_gt_sha256": "0aae621a4f86e2dfb57e09f3ecd86695439d59bbb8db57d714c6a01a63dfddb3",
+    "provenance": "synthetic",
+    "pts_step": 512,
+    "raw_gt_sha256": "4cefe073422690d6aa13cd5f41885fc46006b5d3e0b80d46d6aada5db466b5bb",
+    "scene": "scene_041",
+    "split": "val",
+    "timebase": {
+      "denominator": 15360,
+      "numerator": 1,
+      "unit": "second"
+    },
+    "timeline_id": "physicalai:scene041:d38193b:source-pts"
+  },
+  "status": "APPROVED_STAGE_D1"
+}
