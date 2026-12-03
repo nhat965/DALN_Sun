@@ -15,6 +15,9 @@ const schemaFiles = Object.freeze({
   prediction_1_1: "prediction-record-1.1.0.schema.json",
   artifact_1_0: "prediction-artifact-manifest-1.0.0.schema.json",
   artifact_1_1: "prediction-artifact-manifest-1.1.0.schema.json",
+  analytics: "analytics-record-1.0.0.schema.json",
+  analytics_artifact: "analytics-artifact-manifest-1.0.0.schema.json",
+  zone_config: "zone-config-1.0.0.schema.json",
   experiment: "experiment-contract-1.0.0.schema.json",
   evaluation: "evaluation-result-1.0.0.schema.json",
   ground_truth: "ground-truth-trajectory-1.0.0.schema.json"
@@ -35,6 +38,9 @@ const validators = Object.freeze({
     "1.0.0": ajv.compile(contractSchemas.artifact_1_0),
     "1.1.0": ajv.compile(contractSchemas.artifact_1_1),
   }),
+  analytics: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.analytics) }),
+  analytics_artifact: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.analytics_artifact) }),
+  zone_config: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.zone_config) }),
   experiment: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.experiment) }),
   evaluation: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.evaluation) }),
   ground_truth: Object.freeze({ "1.0.0": ajv.compile(contractSchemas.ground_truth) }),
@@ -175,6 +181,18 @@ function artifactSemantics(document, semantic) {
   if (document.relative_path?.includes("\\")) semantic.push({ code: "ARTIFACT_PATH_SEPARATOR_INVALID", path: "$.relative_path", message: "Artifact contracts use portable forward-slash paths." });
 }
 
+function analyticsSemantics(document, semantic) {
+  const payload = document.payload;
+  if (document.record_type === "PATH_FEATURE") {
+    if (payload.valid_position_count > payload.source_observation_count) semantic.push({ code: "ANALYTICS_COVERAGE_COUNT_INVALID", path: "$.payload.valid_position_count", message: "Valid positions cannot exceed source observations." });
+    if (payload.observed_interval_count === 0 && payload.mean_observed_speed.status === "AVAILABLE") semantic.push({ code: "ANALYTICS_SPEED_ZERO_DENOMINATOR", path: "$.payload.mean_observed_speed", message: "Mean speed is unavailable without a positive observed duration." });
+  }
+  if (document.record_type === "OCCUPANCY_OBSERVATION") {
+    if (payload.valid_position_observations > payload.anonymous_global_id_observation_count) semantic.push({ code: "ANALYTICS_OCCUPANCY_COUNT_INVALID", path: "$.payload.valid_position_observations", message: "Valid observations cannot exceed anonymous-ID observations in one camera/timestamp scope." });
+  }
+  if (document.record_type === "ZONE_MEMBERSHIP" && payload.membership_state === "MISSING" && payload.zone_ids.length !== 0) semantic.push({ code: "ANALYTICS_MISSING_ZONE_FORBIDDEN", path: "$.payload.zone_ids", message: "Missing positions cannot claim zone membership." });
+}
+
 function experimentSemantics(document, semantic) {
   const componentRoles = document.components?.map((component) => component.component_role) ?? [];
   if (new Set(componentRoles).size !== componentRoles.length) semantic.push({ code: "DUPLICATE_COMPONENT_ROLE", path: "$.components", message: "Each canonical component role may appear once." });
@@ -207,6 +225,8 @@ export function validateContract(kind, document) {
   if (structurallyValid) {
     if (kind === "prediction") predictionSemantics(document, semantic);
     if (kind === "artifact") artifactSemantics(document, semantic);
+    if (kind === "analytics") analyticsSemantics(document, semantic);
+    if (kind === "analytics_artifact") artifactSemantics(document, semantic);
     if (kind === "experiment") experimentSemantics(document, semantic);
     if (kind === "evaluation") evaluationSemantics(document, semantic);
   }
@@ -218,6 +238,9 @@ export const validateArtifactManifest = (document) => validateContract("artifact
 export const validateExperimentContract = (document) => validateContract("experiment", document);
 export const validateEvaluationResult = (document) => validateContract("evaluation", document);
 export const validateGroundTruthRecord = (document) => validateContract("ground_truth", document);
+export const validateAnalyticsRecord = (document) => validateContract("analytics", document);
+export const validateAnalyticsArtifactManifest = (document) => validateContract("analytics_artifact", document);
+export const validateZoneConfig = (document) => validateContract("zone_config", document);
 
 export function assertValidContract(kind, document) {
   const result = validateContract(kind, document);
@@ -233,6 +256,12 @@ function canonicalValue(value) {
 
 export function serializePredictionRecord(record) {
   assertValidContract("prediction", record);
+  return `${JSON.stringify(canonicalValue(record))}\n`;
+}
+
+export function serializeAnalyticsRecord(record) {
+  const result = validateAnalyticsRecord(record);
+  if (!result.ok) throw new ContractValidationError("CONTRACT_INVALID", "analytics contract validation failed.", result);
   return `${JSON.stringify(canonicalValue(record))}\n`;
 }
 
@@ -288,4 +317,55 @@ export async function validatePredictionJsonlStream(readable, artifactManifest, 
     if (integrity.record_count !== count || integrity.size_bytes !== bytes || integrity.sha256 !== sha256) throw new ContractValidationError("ARTIFACT_INTEGRITY_MISMATCH", "Stream count, byte size, or SHA-256 differs from the complete artifact manifest.", { count, bytes, sha256 });
   }
   return { ok: true, record_count: count, size_bytes: bytes, sha256 };
+}
+
+export async function validateAnalyticsJsonlStream(readable, artifactManifest, { maxLineBytes = 1024 * 1024, maxRecords = 500_000 } = {}) {
+  const manifestValidation = validateAnalyticsArtifactManifest(artifactManifest);
+  if (!manifestValidation.ok) throw new ContractValidationError("CONTRACT_INVALID", "analytics_artifact contract validation failed.", manifestValidation);
+  if (!readable || typeof readable[Symbol.asyncIterator] !== "function") throw new ContractValidationError("STREAM_INVALID", "A readable async byte stream is required.");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const hash = crypto.createHash("sha256");
+  const ids = new Set();
+  let buffer = "";
+  let count = 0;
+  let bytes = 0;
+  let lineNumber = 0;
+  const validateLine = (line) => {
+    lineNumber += 1;
+    if (line.length === 0) throw new ContractValidationError("JSONL_EMPTY_LINE", `Empty line ${lineNumber} is forbidden.`);
+    if (Buffer.byteLength(line, "utf8") > maxLineBytes) throw new ContractValidationError("JSONL_LINE_TOO_LARGE", `Line ${lineNumber} exceeds ${maxLineBytes} bytes.`);
+    let record;
+    try { record = JSON.parse(line); }
+    catch (error) { throw new ContractValidationError("JSONL_MALFORMED", `Line ${lineNumber} is invalid JSON.`, error.message); }
+    const validation = validateAnalyticsRecord(record);
+    if (!validation.ok) throw new ContractValidationError("JSONL_RECORD_INVALID", `Line ${lineNumber} failed validation.`, validation);
+    if (record.schema_version !== artifactManifest.record_schema_version) throw new ContractValidationError("ARTIFACT_RECORD_SCHEMA_MISMATCH", `Line ${lineNumber} schema version does not match the artifact manifest.`);
+    if (record.record_type !== artifactManifest.record_type) throw new ContractValidationError("ARTIFACT_RECORD_TYPE_MISMATCH", `Line ${lineNumber} has the wrong record type.`);
+    if (record.data_mode !== artifactManifest.data_mode) throw new ContractValidationError("ARTIFACT_DATA_MODE_MISMATCH", `Line ${lineNumber} has the wrong data mode.`);
+    if (!sameScope(record.dataset_scope, artifactManifest.dataset_scope)) throw new ContractValidationError("ARTIFACT_DATASET_SCOPE_MISMATCH", `Line ${lineNumber} has the wrong dataset scope.`);
+    if (ids.has(record.record_id)) throw new ContractValidationError("DUPLICATE_RECORD_ID", `Duplicate record_id '${record.record_id}'.`);
+    ids.add(record.record_id);
+    count += 1;
+    if (count > maxRecords) throw new ContractValidationError("JSONL_RECORD_LIMIT", `Artifact exceeds ${maxRecords} records.`);
+  };
+  try {
+    for await (const chunkValue of readable) {
+      const chunk = typeof chunkValue === "string" ? Buffer.from(chunkValue, "utf8") : Buffer.from(chunkValue);
+      bytes += chunk.length; hash.update(chunk); buffer += decoder.decode(chunk, { stream: true });
+      let newline;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        const line = buffer.slice(0, newline).replace(/\r$/, ""); buffer = buffer.slice(newline + 1); validateLine(line);
+      }
+      if (Buffer.byteLength(buffer, "utf8") > maxLineBytes) throw new ContractValidationError("JSONL_LINE_TOO_LARGE", `Buffered line exceeds ${maxLineBytes} bytes.`);
+    }
+    buffer += decoder.decode();
+  } catch (error) {
+    if (error instanceof ContractValidationError) throw error;
+    throw new ContractValidationError("JSONL_STREAM_FAILED", "Analytics stream could not be decoded.", error.message);
+  }
+  if (buffer.length !== 0) throw new ContractValidationError("JSONL_PARTIAL_FINAL_LINE", "JSONL artifact must end with a newline.");
+  const digest = hash.digest("hex");
+  const integrity = artifactManifest.integrity;
+  if (integrity.record_count !== count || integrity.size_bytes !== bytes || integrity.sha256 !== digest) throw new ContractValidationError("ARTIFACT_INTEGRITY_MISMATCH", "Stream count, byte size, or SHA-256 differs from the complete artifact manifest.", { count, bytes, sha256: digest });
+  return { ok: true, record_count: count, size_bytes: bytes, sha256: digest };
 }

@@ -14,6 +14,8 @@ import {
   validatePredictionJsonlStream,
   validatePredictionRecord,
   SUPPORTED_PREDICTION_VERSIONS,
+  validateAnalyticsRecord,
+  validateZoneConfig,
 } from "../packages/contracts/index.mjs";
 
 const fixtures = JSON.parse(fs.readFileSync(new URL("./fixtures/contracts/synthetic-contract-fixtures.json", import.meta.url), "utf8"));
@@ -70,6 +72,28 @@ test("prediction records reject invalid data modes, negative frames, and non-fin
   const nonFinite = copy(fixtures.detection);
   nonFinite.payload.bounding_box.values[0] = Number.NaN;
   assert.ok(codes(validatePredictionRecord(nonFinite)).includes("NON_FINITE_NUMBER"));
+});
+
+test("analytics and zone contracts dispatch independently without changing prediction versions", () => {
+  const scope = { dataset_id: "d", dataset_revision: "r", site_id: "s", scene_id: "c", session_id: "session" };
+  const record = {
+    schema_version: "1.0.0", record_type: "OCCUPANCY_OBSERVATION", record_id: "occupancy:synthetic:1", data_mode: "SYNTHETIC",
+    dataset_scope: scope, analytics_run_id: "synthetic-run",
+    producer: { producer_id: "fixture:analytics", kind: "FIXTURE", revision_status: "KNOWN", revision: "1", artifact_status: "NOT_APPLICABLE", license_status: "NOT_APPLICABLE" },
+    provenance: { classification: "SYNTHETIC", source_artifact_refs: ["trajectory:synthetic:1"] },
+    payload: {
+      camera_id: "camera", sensor_id: "sensor", timeline_id: "timeline",
+      timestamp: { status: "AVAILABLE", source: "NOMINAL_FRAME_DERIVED", ticks: 1, timebase: { numerator: 1, denominator: 10, unit: "second" } },
+      scope: "PER_CAMERA_TIMESTAMP_OBSERVATION", valid_position_observations: 1, active_track_observations: 1,
+      missing_position_observations: 0, terminated_lifecycle_observations: 0, anonymous_global_id_observation_count: 1,
+      unique_person_count_status: "UNAVAILABLE_NO_INDEPENDENT_IDENTITY_EVIDENCE", physical_simultaneity_status: "UNVERIFIED",
+      source_trajectory_refs: ["trajectory:synthetic:1"],
+    },
+  };
+  assert.equal(validateAnalyticsRecord(record).ok, true);
+  assert.equal(validateAnalyticsRecord({ ...record, schema_version: "2.0.0" }).ok, false);
+  assert.equal(validateZoneConfig({ schema_version: "2.0.0" }).ok, false);
+  assert.deepEqual(SUPPORTED_PREDICTION_VERSIONS, ["1.0.0", "1.1.0"]);
 });
 
 test("bbox semantics reject degenerate, out-of-bounds, and mismatched coordinates", () => {

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "anonymous-spatial-analytics-1.0.0",
+  "algorithm_revision": "p2-04-anonymous-spatial-analytics-1.0.0",
+  "path": {
+    "position_source": "ORIGINAL",
+    "distance_unit": "metre",
+    "duration_source": "PRESENTATION_TIMESTAMP_RATIONAL_TIMEBASE",
+    "duration_unit": "second",
+    "bridge_missing": false,
+    "bridge_continuity_segments": false,
+    "final_observation_extrapolation": false
+  },
+  "occupancy": {
+    "scope": "PER_CAMERA_TIMESTAMP_OBSERVATION",
+    "cross_camera_simultaneous_aggregation": false,
+    "unique_person_metric": "UNAVAILABLE_WITHOUT_INDEPENDENT_IDENTITY_EVIDENCE",
+    "missing_means_absent": false
+  },
+  "zones": {
+    "boundary_policy": "INCLUDE",
+    "overlap_policy": "MULTI_MEMBERSHIP",
+    "real_geometry_policy": "EXPLICIT_AUTHORIZED_INPUT_ONLY",
+    "default_real_geometry": "NONE"
+  },
+  "dwell": {
+    "interval_attribution": "BOTH_ENDPOINTS_IN_SAME_ZONE",
+    "crossing_time": "INTERVAL_CENSORED_NO_INTERPOLATION",
+    "bridge_missing": false,
+    "extrapolate_track_ends": false
+  },
+  "uncertainty": {
+    "unknown_source_policy": "PRESERVE_UNKNOWN",
+    "zone_membership_interpretation": "POINT_ESTIMATE_ONLY_WHEN_UNCERTAINTY_UNKNOWN",
+    "calibrated_confidence": "NOT_AVAILABLE"
+  },
+  "limits": {
+    "maximum_input_bytes": 67108864,
+    "maximum_records_per_input": 200000,
+    "maximum_output_records": 500000,
+    "maximum_zones": 10000,
+    "maximum_vertices_per_zone": 10000
+  }
+}

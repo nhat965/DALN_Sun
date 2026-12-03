@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/analytics-record-1.0.0.schema.json",
+  "title": "SmartStore Anonymous Spatial Analytics Record 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_type", "record_id", "data_mode", "dataset_scope", "analytics_run_id", "producer", "provenance", "payload"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "record_type": { "enum": ["PATH_FEATURE", "TEMPORAL_FEATURE", "OCCUPANCY_OBSERVATION", "ZONE_MEMBERSHIP", "DWELL_INTERVAL", "TRANSITION_EVENT"] },
+    "record_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "data_mode": { "$ref": "contract-common-1.0.0.schema.json#/$defs/dataMode" },
+    "dataset_scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+    "analytics_run_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "producer": { "$ref": "contract-common-1.0.0.schema.json#/$defs/producerRef" },
+    "provenance": { "$ref": "contract-common-1.0.0.schema.json#/$defs/provenance" },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    { "if": { "properties": { "record_type": { "const": "PATH_FEATURE" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/pathFeature" } } } },
+    { "if": { "properties": { "record_type": { "const": "TEMPORAL_FEATURE" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/temporalFeature" } } } },
+    { "if": { "properties": { "record_type": { "const": "OCCUPANCY_OBSERVATION" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/occupancyObservation" } } } },
+    { "if": { "properties": { "record_type": { "const": "ZONE_MEMBERSHIP" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/zoneMembership" } } } },
+    { "if": { "properties": { "record_type": { "const": "DWELL_INTERVAL" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/dwellInterval" } } } },
+    { "if": { "properties": { "record_type": { "const": "TRANSITION_EVENT" } }, "required": ["record_type"] }, "then": { "properties": { "payload": { "$ref": "#/$defs/transitionEvent" } } } }
+  ],
+  "$defs": {
+    "timebase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["numerator", "denominator", "unit"],
+      "properties": {
+        "numerator": { "type": "integer", "minimum": 1 },
+        "denominator": { "type": "integer", "minimum": 1 },
+        "unit": { "const": "second" }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "unit"],
+      "properties": {
+        "status": { "enum": ["AVAILABLE", "UNAVAILABLE_ZERO_DENOMINATOR", "UNAVAILABLE_NO_AUTHORIZED_EVIDENCE"] },
+        "value": { "type": "number" },
+        "unit": { "enum": ["metre", "second", "metre_per_second", "ratio", "count"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "AVAILABLE" } }, "required": ["status"] }, "then": { "required": ["value"], "not": { "required": ["reason"] } }, "else": { "required": ["reason"], "not": { "required": ["value"] } } }
+      ]
+    },
+    "sourceRefs": { "type": "array", "minItems": 1, "maxItems": 10000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+    "zoneIds": { "type": "array", "maxItems": 10000, "uniqueItems": true, "items": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" } },
+    "pathFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_id", "continuity_segment_id", "observed_span_id", "position_source", "coordinate_frame", "position_unit", "timeline_id", "timebase", "valid_position_count", "source_observation_count", "missing_observation_count", "observed_interval_count", "zero_duration_interval_count", "observed_path_length", "observed_duration", "net_displacement", "mean_observed_speed", "observation_coverage", "uncertainty_status", "source_trajectory_refs"],
+      "properties": {
+        "anonymous_global_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "observed_span_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "position_source": { "enum": ["ORIGINAL", "SMOOTHED_DERIVED"] },
+        "coordinate_frame": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "position_unit": { "const": "metre" },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timebase": { "$ref": "#/$defs/timebase" },
+        "valid_position_count": { "type": "integer", "minimum": 1 },
+        "source_observation_count": { "type": "integer", "minimum": 1 },
+        "missing_observation_count": { "type": "integer", "minimum": 0 },
+        "observed_interval_count": { "type": "integer", "minimum": 0 },
+        "zero_duration_interval_count": { "type": "integer", "minimum": 0 },
+        "observed_path_length": { "$ref": "#/$defs/measurement" },
+        "observed_duration": { "$ref": "#/$defs/measurement" },
+        "net_displacement": { "$ref": "#/$defs/measurement" },
+        "mean_observed_speed": { "$ref": "#/$defs/measurement" },
+        "observation_coverage": { "$ref": "#/$defs/measurement" },
+        "uncertainty_status": { "enum": ["AVAILABLE", "UNKNOWN"] },
+        "source_trajectory_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    },
+    "temporalFeature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_id", "continuity_segment_id", "observed_span_id", "timeline_id", "start_timestamp", "end_timestamp", "observed_duration", "observed_interval_count", "final_observation_extrapolated", "source_trajectory_refs"],
+      "properties": {
+        "anonymous_global_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "observed_span_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "start_timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "end_timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "observed_duration": { "$ref": "#/$defs/measurement" },
+        "observed_interval_count": { "type": "integer", "minimum": 0 },
+        "final_observation_extrapolated": { "const": false },
+        "source_trajectory_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    },
+    "occupancyObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["camera_id", "sensor_id", "timeline_id", "timestamp", "scope", "valid_position_observations", "active_track_observations", "missing_position_observations", "terminated_lifecycle_observations", "anonymous_global_id_observation_count", "unique_person_count_status", "physical_simultaneity_status", "source_trajectory_refs"],
+      "properties": {
+        "camera_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "sensor_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timeline_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "scope": { "const": "PER_CAMERA_TIMESTAMP_OBSERVATION" },
+        "valid_position_observations": { "type": "integer", "minimum": 0 },
+        "active_track_observations": { "type": "integer", "minimum": 0 },
+        "missing_position_observations": { "type": "integer", "minimum": 0 },
+        "terminated_lifecycle_observations": { "type": "integer", "minimum": 0 },
+        "anonymous_global_id_observation_count": { "type": "integer", "minimum": 0 },
+        "unique_person_count_status": { "const": "UNAVAILABLE_NO_INDEPENDENT_IDENTITY_EVIDENCE" },
+        "physical_simultaneity_status": { "const": "UNVERIFIED" },
+        "source_trajectory_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    },
+    "zoneMembership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_id", "continuity_segment_id", "timestamp", "membership_state", "zone_ids", "position_source", "uncertainty_status", "geometry_provenance", "source_trajectory_refs"],
+      "properties": {
+        "anonymous_global_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "membership_state": { "enum": ["KNOWN", "KNOWN_POINT_ESTIMATE_UNCERTAINTY_UNKNOWN", "MISSING", "UNKNOWN"] },
+        "zone_ids": { "$ref": "#/$defs/zoneIds" },
+        "position_source": { "enum": ["ORIGINAL", "SMOOTHED_DERIVED"] },
+        "uncertainty_status": { "enum": ["AVAILABLE", "UNKNOWN"] },
+        "geometry_provenance": { "enum": ["REAL_AUTHORIZED", "SYNTHETIC_FIXTURE"] },
+        "source_trajectory_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    },
+    "dwellInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_id", "continuity_segment_id", "zone_id", "start_timestamp", "end_timestamp", "observed_duration", "observed_interval_count", "left_censored", "right_censored", "boundary_time_status", "source_membership_refs"],
+      "properties": {
+        "anonymous_global_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "zone_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "start_timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "end_timestamp": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "observed_duration": { "$ref": "#/$defs/measurement" },
+        "observed_interval_count": { "type": "integer", "minimum": 1 },
+        "left_censored": { "type": "boolean" },
+        "right_censored": { "type": "boolean" },
+        "boundary_time_status": { "const": "INTERVAL_CENSORED_NO_CROSSING_INTERPOLATION" },
+        "source_membership_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    },
+    "transitionEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["anonymous_global_id", "continuity_segment_id", "event_type", "from_zone_ids", "to_zone_ids", "interval_start", "interval_end", "exact_crossing_time_available", "source_membership_refs"],
+      "properties": {
+        "anonymous_global_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "continuity_segment_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+        "event_type": { "enum": ["ENTRY", "EXIT", "OBSERVED_ZONE_CHANGE"] },
+        "from_zone_ids": { "$ref": "#/$defs/zoneIds" },
+        "to_zone_ids": { "$ref": "#/$defs/zoneIds" },
+        "interval_start": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "interval_end": { "$ref": "contract-common-1.0.0.schema.json#/$defs/timestamp" },
+        "exact_crossing_time_available": { "const": false },
+        "source_membership_refs": { "$ref": "#/$defs/sourceRefs" }
+      }
+    }
+  }
+}

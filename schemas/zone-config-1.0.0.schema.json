@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/zone-config-1.0.0.schema.json",
+  "title": "SmartStore Authorized Zone Configuration 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "config_id", "data_mode", "scope", "boundary_policy", "overlap_policy", "zones"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "config_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "data_mode": { "enum": ["REAL", "SYNTHETIC"] },
+    "scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+    "boundary_policy": { "enum": ["INCLUDE", "EXCLUDE"] },
+    "overlap_policy": { "const": "MULTI_MEMBERSHIP" },
+    "zones": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["zone_id", "scope", "coordinate_frame", "unit", "provenance_classification", "geometry_source_ref", "vertices"],
+        "properties": {
+          "zone_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+          "scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+          "coordinate_frame": { "const": "dataset_world" },
+          "unit": { "const": "metre" },
+          "provenance_classification": { "enum": ["REAL", "SYNTHETIC"] },
+          "geometry_source_ref": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+          "vertices": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 10000,
+            "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+          }
+        }
+      }
+    }
+  }
+}

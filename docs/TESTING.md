@@ -1,5 +1,9 @@
 # Testing
 
+## P2-04 anonymous analytics acceptance
+
+`npm run test:analytics` runs 29 deterministic synthetic numerical/geometry/contract fixtures and four verified P2-03 saved-artifact integration, replay and failure-atomicity tests. Four analytics filesystem/contract cases are also included in `npm run test:security`; analytics unit and real suites are included in `test:all` and `phase0:verify`. The new contract dispatch case brings `test:contracts` to 19 tests. P2-04 closure passed analytics 33/33, contracts 19/19, fusion 34/34, association 29/29, evaluation 18/18, security 76/76, full regression 440/440 and `phase0:verify` 440/440, all with zero failures, skips or blocked checks.
+
 ## P2-03 fusion acceptance
 
 The P2-03 acceptance run adds `npm run test:fusion`: 26 deterministic analytical/contract tests plus four verified P1-10 saved-artifact integration and failure-atomicity tests. Fusion security cases are also included in `npm run test:security`; fusion unit and real-data suites are included in `npm run test:all` and `npm run phase0:verify`. The 2026-12-03 closure passed fusion 30/30, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 398/398 and `phase0:verify` 398/398, all with zero failures, skips or blocked checks.

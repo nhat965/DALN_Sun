@@ -179,3 +179,11 @@ The post-P2-03 review reproduced that the original Prediction Record 1.0.0 valid
 The historical `p2-03-semantic-1.0.0` evidence remains immutable as audit evidence but is not the downstream contract reference. A new run and semantic protocol 1.1.0 record the contract correction without changing upstream inputs or the numerical singleton positions.
 
 Multi-source observations from different cameras are legitimate distinct evidence, not duplicates. Because no calibrated spatial-disagreement threshold exists, 1.1.0 reports maximum pairwise distance with `UNASSESSED_NO_CALIBRATED_THRESHOLD`. It does not label the mean spatially verified. Offline centered smoothing explicitly records future-observation use and `accuracy_effect: NOT_EVALUATED`.
+
+## 2026-12-03 — Separate anonymous analytics implementation from real-zone availability
+
+P2-04 consumes the corrected immutable P2-03 1.1.0 bundle through a new strict Analytics Record/Artifact Manifest 1.0.0 boundary. It uses original positions by default, rational timestamp differences, metre/second units and observed-span accounting. Missing evidence, session/identity/continuity/frame/timeline incompatibility always breaks an interval; final observations are never extrapolated. Smoothed positions are permitted only as an explicitly labeled derived mode.
+
+Occupancy is defined as a per-camera, sensor, timeline and timestamp observation count. It is not a unique-person or physically simultaneous cross-camera count. Unknown upstream position uncertainty remains unknown and no threshold or confidence is invented.
+
+Zone Config 1.0.0 requires explicit same-site scope and provenance. Synthetic polygons validate general membership, boundary, overlap, dwell and transition behavior but never enter real Site03 outputs. Without authorized real geometry, the real zone/dwell/transition artifacts are published as zero-record unavailable artifacts with `UNAVAILABLE_NO_AUTHORIZED_ZONE_GEOMETRY`; zero records do not mean measured zero activity. This permits the official implementation criterion to pass with warnings without misrepresenting real-world availability or scientific accuracy.

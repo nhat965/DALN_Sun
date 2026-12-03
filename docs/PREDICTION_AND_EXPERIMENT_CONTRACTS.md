@@ -10,10 +10,13 @@ Status: implemented and validated in P1-03. P1-09 now consumes the unchanged Eva
 | Prediction record | 1.0.0 | Immutable Phase 1 typed records and original narrow fusion extension points | one record per JSONL line |
 | Prediction record | 1.1.0 | P2-03 fusion/trajectory method, lifecycle, uncertainty, smoothing and spatial-consistency semantics | one record per JSONL line |
 | Prediction artifact manifest | 1.0.0 / 1.1.0 | Version-matched type/mode/scope, path, completion, integrity, ordering, and write policy for one JSONL artifact | JSON |
+| Anonymous spatial analytics record | 1.0.0 | Strict path, temporal, occupancy, zone-membership, dwell and transition records | one record per JSONL line |
+| Analytics artifact manifest | 1.0.0 | Record type/mode/scope/version, availability, integrity, ordering and immutable write policy | JSON |
+| Zone configuration | 1.0.0 | Explicit scoped polygon geometry, units, provenance, boundary and overlap policy | JSON |
 | Experiment contract | 1.0.0 | Dataset selection, source snapshot, components, requested/resolved/actual configuration, environment, artifacts, mode policy, and execution status | JSON |
 | Evaluation result | 1.0.0 | Metric implementation/protocol, inputs, coordinate compatibility, sample count, status, value, and limitations | JSON |
 
-Schemas are Draft 2020-12 documents in `schemas/`. `packages/contracts/index.mjs` is the single Ajv and semantic-validation entry point. Prediction Record 1.0.0 is preserved byte-for-byte from the Phase 1 parent revision. Prediction Record 1.1.0 is the explicit P2-03 wire contract because the payload schemas use `additionalProperties: false`; therefore new P2-03 fields cannot truthfully share the old version identifier. Calibration Contract 1.0.0 and Spatial Localization Contract 1.0.0 remain unchanged and are referenced instead of copied.
+Schemas are Draft 2020-12 documents in `schemas/`. `packages/contracts/index.mjs` is the single Ajv and semantic-validation entry point. Prediction Record 1.0.0 is preserved byte-for-byte from the Phase 1 parent revision. Prediction Record 1.1.0 is the explicit P2-03 wire contract because the payload schemas use `additionalProperties: false`; therefore new P2-03 fields cannot truthfully share the old version identifier. P2-04 uses a separate strict Analytics Record 1.0.0 rather than extending Prediction Record again. Calibration Contract 1.0.0 and Spatial Localization Contract 1.0.0 remain unchanged and are referenced instead of copied.
 
 ## Canonical identity and data modes
 
@@ -58,6 +61,8 @@ The remaining types are deliberately narrow extension points:
 - Prediction Record 1.1.0 adds P2-03 method/config/timeline, duplicate accounting, observed/derived, reliability, uncertainty, spatial-consistency, separately derived offline smoothing, explicit missing/gap, lifecycle, synchronization and continuity fields. The P2-03 producer is semantically required to populate them.
 
 P2-03 now implements deterministic geometric late fusion and uncertainty availability semantics without changing association. Model-specific association features, persistent retention and calibrated scientific uncertainty remain outside these contracts.
+
+Analytics Record 1.0.0 requires explicit unit-bearing measurements, dataset/run scope, anonymous Global ID and continuity references, coordinate frame, rational timeline/timebase, original/derived position provenance, coverage, missing/uncertainty state, zone provenance and source trajectory references. Its Artifact Manifest represents either an available validated stream or an explicitly unavailable zone-dependent group; a zero-record unavailable artifact is not a numeric zero. Zone configurations fail closed for unknown versions, malformed/non-finite/self-intersecting polygons, incompatible scope/frame/unit or unsupported policy.
 
 ## Experiment and evaluation semantics
 

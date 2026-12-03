@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0, P1-01 through P1-10 and P2-03 implemented and verified; compatible scientific accuracy evidence, analytics and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
+SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0, P1-01 through P1-10, P2-03 and P2-04 implemented and verified; compatible scientific accuracy evidence, real zone geometry and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.
 
 ```text
 Immutable assets + versioned manifests
@@ -17,7 +17,8 @@ Immutable assets + versioned manifests
   -> global spatial fusion and trajectories               [P2-03 implemented]
   -> reproducible compatibility/operational evaluation    [P1-09 implemented]
   -> one-command evidence envelope over the approved slice[P1-10 implemented]
-  -> trajectory analytics -> 2D replay                    [deferred]
+  -> anonymous trajectory analytics                       [P2-04 implemented with zone warnings]
+  -> 2D replay                                            [deferred]
   -> application/POS/operations adapters                  [deferred]
 ```
 
@@ -62,7 +63,7 @@ Separate ignored Site08 assets --> ASCII STL audit only (never joined to Site03)
 All paths --> dependency-scoped Node/pytest suites --> Phase 0 gate
 ```
 
-Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, `person_detection`, `local_tracking`, `perception_geometry`, `appearance_reid`, `multi_camera_association`, `evaluation_harness`, `vertical_slice`, and `global_trajectory_fusion`, plus the retained `spatial_mapping` coherence check and STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-09 evaluates accepted saved artifacts by default; P1-10 uses an explicit fresh-input mode and never treats its output as an accepted baseline. P2-03 separately consumes verified saved P1-10 artifacts. Physical synchronization and scientific accuracy remain unverified/not evaluated.
+Executed modules are `dataset_manifest`, `dataset_validation`, `environment_doctor`, `video_inspection`, `video_decoding`, `multi_camera_iterator`, `calibration`, `spatial_localization`, `ground_truth`, `contracts`, `person_detection`, `local_tracking`, `perception_geometry`, `appearance_reid`, `multi_camera_association`, `evaluation_harness`, `vertical_slice`, `global_trajectory_fusion`, and `anonymous_spatial_analytics`, plus the retained `spatial_mapping` coherence check and STL inspection script. P0-09 adds a unique point only when an explicit evidence-bearing plane is supplied. P1-09 evaluates accepted saved artifacts by default; P1-10 uses an explicit fresh-input mode and never treats its output as an accepted baseline. P2-03 separately consumes verified saved P1-10 artifacts, and P2-04 consumes only the verified corrected P2-03 bundle. Physical synchronization and scientific accuracy remain unverified/not evaluated.
 
 ### P1-10 orchestration and publication boundary
 
@@ -97,6 +98,24 @@ flowchart LR
 
 P2-03 never performs association. Only upstream `MATCHED/MERGED` mappings can form a multi-source group; ambiguous and unmatched mappings remain singleton. The real accepted input has no such group, so the runtime emits honest pass-through/invalid/missing states and reports the multi-camera denominator as zero. See `GLOBAL_TRAJECTORY_FUSION.md`.
 
+### P2-04 anonymous analytics boundary
+
+```mermaid
+flowchart LR
+    A[Verified corrected P2-03 bundle] --> B[Strict trajectory validation]
+    B --> C[Missing-aware path + temporal extraction]
+    B --> D[Per-camera observation occupancy]
+    B --> E{Explicit authorized zone config}
+    E -- absent --> F[Unavailable zone/dwell/transition artifacts]
+    E -- present --> G[Polygon membership + dwell + events]
+    C --> H[Atomic immutable P2-04 bundle]
+    D --> H
+    F --> H
+    G --> H
+```
+
+P2-04 does not associate identities or change fused positions. It separates implementation capability from evidence availability: synthetic zone fixtures exercise the general engine, while real Site03 zone outputs remain unavailable because P2-02 has not supplied authorized geometry. See `ANONYMOUS_SPATIAL_ANALYTICS.md`.
+
 ## Logical layers and ownership
 
 | Layer | Current owner | State | Next boundary |
@@ -107,7 +126,7 @@ P2-03 never performs association. Only upstream `MATCHED/MERGED` mappings can fo
 | Visual Perception | P1-01 frames, P1-03 records, P1-04 YOLOX-Tiny, P1-05 ByteTrack, P1-06 geometry adapter and P1-07 OSNet x0.25 appearance features | tracking-to-world and appearance-evidence slices implemented | preserve interfaces for P1-10; no identity claim |
 | Hybrid Multi-camera Association | P1-08 validated tracklets, hard gates, normalized geometry/appearance costs, deterministic assignment and ambiguity retention | implemented with evidence limits | preserve negative result for P1-10; no accuracy claim |
 | Global Spatial Fusion | P2-03 deterministic duplicate handling, geometric estimator, smoothing, explicit missing/continuity and uncertainty state | implementation and operational evaluation implemented; real multi-camera denominator zero | P2-04/P2-05 consume versioned trajectories; scientific validation requires compatible evidence |
-| Retail Intelligence | none | planned | analytics from accepted trajectories only |
+| Retail Intelligence | P2-04 deterministic anonymous path/temporal/occupancy plus zone/dwell/transition engine | implementation and synthetic correctness pass; applicable real groups evaluated; real zone groups unavailable | P2-05 consumes versioned features; P2-06 also requires P2-01 |
 | Digital Twin / Visualization | world/grid docs and separate STL audit | partial | labeled 2D coordinate replay before 3D |
 | Application Platform | design documents only | planned/deferred | offline artifact consumers first |
 | Research and Evaluation | P1-09 integrity/compatibility audit, readiness registry, operational metrics, Evaluation Result records, baseline reference and semantic replay hash | implementation and operational evaluation implemented; scientific metrics unavailable | P1-10 orchestration; add scientific adapters only with compatible labels |

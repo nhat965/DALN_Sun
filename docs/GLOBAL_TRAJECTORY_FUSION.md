@@ -125,6 +125,6 @@ flowchart LR
     TP -. no backend contract yet .-> Future[Future offline consumers]
 ```
 
-P2-04 and P2-05 must consume versioned artifacts rather than internal fusion objects. No analytics or visualization is implemented by P2-03.
+P2-04 and P2-05 must consume versioned artifacts rather than internal fusion objects. P2-04 now implements its separate anonymous analytics stage; no analytics or visualization is implemented inside P2-03.
 
-For P2-04, valid positions are in `dataset_world` metres and every real trajectory point carries an available presentation timestamp with rational `1/15360 second` timebase. Duration must use timestamp/timebase evidence within a continuity segment, never bare frame indices or unverified cross-camera simultaneity. No zone geometry is present; zone analytics require a separately authorized, site-bound versioned input. Current readiness is therefore `CONDITIONAL_READY`, not permission to invent zones or cross-camera paths.
+P2-04 consumes valid `dataset_world` metre positions and presentation timestamps with rational `1/15360 second` timebase. It uses timestamp/timebase evidence within continuity segments, never bare frame indices or unverified cross-camera simultaneity. No zone geometry is present, so its real zone/dwell/transition groups remain explicitly unavailable and require a separately authorized, site-bound versioned input; synthetic zone fixtures do not authorize real zones.
