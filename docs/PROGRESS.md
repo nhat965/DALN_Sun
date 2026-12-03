@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-03 — P2-03 global observation and trajectory fusion
+
+- Added `packages/global_trajectory_fusion` and a dedicated `fuse:trajectories` saved-artifact CLI. It verifies all 86 P1-10 evidence entries, frozen P1-08 hash `4a17bb8e...2c43`, accepted P1-09 `8e8e6c62...e177`, historical baseline `d61f6899...bb5`, scope, manifests, auxiliary hashes and mapping authority without rerunning Phase 1 inference.
+- Extended Prediction Record 1.0.0 additively for fusion method/config, computational timeline, duplicate accounting, observed/derived state, reliability/uncertainty, separate smoothing estimate, lifecycle, missing/gap and continuity. Existing Phase 1 records remain valid; the P2-03 producer has stricter semantic requirements.
+- Implemented deterministic source-ID duplicate suppression, singleton pass-through, accepted-group equal/explicit-reliability means, three-point centered smoothing within continuity segments, disabled interpolation, explicit missing/termination state and independent-isotropic uncertainty propagation only when inputs provide it. Ambiguous/unmatched associations cannot merge.
+- Real saved-artifact execution retained zero accepted links, two ambiguous candidates, three ambiguous tracklets and seven singleton Global IDs. It produced 189 fused-position records (188 valid singleton pass-through, one invalid), 197 trajectory points (188 active and nine missing observations; three of the missing points also carry terminated lifecycle state), ten continuity segments, 188 separate smoothed estimates, zero interpolation and zero multi-source fused positions. All 189 uncertainty states remain `UNKNOWN` because source measurement uncertainty is unavailable.
+- Independent runs `p2-03-final-a-20261203` and `p2-03-final-b-20261203` reproduced semantic SHA-256 `49e11f5b06f5d07e0f07eb3feeb734512ffe594063efe567a659ad07d79f39bb` under `p2-03-semantic-1.0.0`. Real operational evaluation is `EVALUATED`; real multi-camera fusion is `NOT_EVALUATED_ZERO_DENOMINATOR`; scientific accuracy remains `NOT_EVALUATED`.
+- Final gates passed fusion 30/30, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 398/398 and `phase0:verify` 398/398, all with zero failure, skip or blocked check. Environment Doctor, Ruff, `pip check` and `git diff --check` also passed; the existing 21 dataset warnings remain non-blocking.
+- P2-04 now has both official dependencies satisfied but remains `PLANNED`; P2-03 does not implement analytics or replay.
+
 ## 2026-12-02 — P1-10 evidence-complete vertical slice
 
 - Implemented `npm run vertical-slice:run -- --run-name <new-name> --json` as the single orchestration command for the approved `C0001055_v4/sensor0` and `C0001056_v2/sensor0`, frames `[0,100)`, stride-one subset. The command performs environment, dataset and video preflight before fresh detection, tracking, spatial mapping, appearance extraction, association and operational evaluation.

@@ -53,10 +53,10 @@ The remaining types are deliberately narrow extension points:
 
 - `APPEARANCE_EVIDENCE` references an external, session-ephemeral numeric artifact plus model producer metadata; embedding arrays and model objects are not embedded in JSON.
 - `ASSOCIATION_DECISION` records candidate/evidence references and `MATCHED`, `UNMATCHED`, or `AMBIGUOUS`; it does not implement a scoring algorithm or force a global ID.
-- `FUSED_POSITION` records source spatial observations and status; only valid fusion carries a position.
-- `GLOBAL_TRAJECTORY_POINT` links an anonymous run-scoped track, timestamp, source observations, and optional fused position.
+- `FUSED_POSITION` records source spatial observations and status; only valid fusion carries a position. P2-03 adds optional method/config/timeline, duplicate accounting, observed/derived, reliability, uncertainty and separately derived smoothing fields while preserving the 1.0.0 meaning for existing records.
+- `GLOBAL_TRAJECTORY_POINT` links an anonymous run-scoped track, timestamp, source observations, and optional fused position. P2-03 adds optional explicit missing/gap, lifecycle, synchronization and continuity fields; the P2-03 producer is semantically required to populate them.
 
-Association features, weights, Kalman/Hungarian logic, uncertainty estimation, global fusion behavior, and retention implementation are deferred to their roadmap milestones.
+P2-03 now implements deterministic geometric late fusion and uncertainty availability semantics without changing association. Model-specific association features, persistent retention and calibrated scientific uncertainty remain outside these contracts.
 
 ## Experiment and evaluation semantics
 

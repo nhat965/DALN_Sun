@@ -14,7 +14,7 @@ Existing run names are never overwritten. A failure stops downstream execution a
 
 ## Executed evidence
 
-Final run `p1-10-evidence-complete-20261203` used source revision `ac05b39e1a194e0f272e334f61d5b1682871b652` plus recorded dirty-diff SHA-256 `11c43fb80dfca9fe53b3644787201d6aa3068d61b3697bd95ddec1cf6785e1e1`. Its 86-entry ignored evidence manifest covers every referenced stage report and artifact plus the outer Experiment Contract and run report. The earlier new-name run is preserved rather than overwritten.
+The verified clean post-commit run `p1-10-postcommit-fe56124` uses source revision `fe5612475f9e34bd3e6958766a83bc0d14213b40` with working tree `CLEAN`. Its 86-entry ignored evidence manifest verifies 86/86 referenced stage reports, manifests, artifacts, visualizations, the outer Experiment Contract and run report. Earlier runs, including `p1-10-evidence-complete-20261203`, remain preserved rather than overwritten.
 
 | Result | Actual |
 |---|---:|
@@ -33,7 +33,7 @@ The runtime is a single CPU host measurement, not a throughput or real-time clai
 
 ## Baseline separation
 
-The P1-10 evaluator output is `FRESH_PIPELINE`, `NOT_ACCEPTED_FRESH_RUN` and `NOT_COMPARABLE_FRESH_INPUTS`. Its normalized hash is `6846cb418e4a9af637bea448fddd0365958d2208e7f94a7a66a99eed36367db8`. The accepted P1-09 semantic hash remains `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177`; the historical hash `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5` remains preserved.
+The post-commit P1-10 evaluator output is `FRESH_PIPELINE`, `NOT_ACCEPTED_FRESH_RUN` and `NOT_COMPARABLE_FRESH_INPUTS`. Its normalized hash is `eadcb9d3bdda760bfa8b51c64dccd8455e49fdfd76ca9c263a0d71d969d2663a`. The accepted P1-09 semantic hash remains `8e8e6c62dff7f5fce9163b18ca0e8e3331acccd85113af169f274ba3bb38e177`; the historical hash `d61f68990983428d555f8ee326f4f124f23b0566a2d857057cd3c540488dbbb5` remains preserved.
 
 ## Verification
 

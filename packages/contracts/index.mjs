@@ -137,6 +137,23 @@ function predictionSemantics(document, semantic) {
     if (payload.crop && payload.crop.coordinate_space !== document.frame.image.coordinate_space) semantic.push({ code: "APPEARANCE_CROP_SPACE_MISMATCH", path: "$.payload.crop.coordinate_space", message: "Appearance crop must use the source frame coordinate space." });
     if (payload.quality_status === "VALID" && payload.normalization_policy !== "L2") semantic.push({ code: "APPEARANCE_NORMALIZATION_REQUIRED", path: "$.payload.normalization_policy", message: "Valid P1-07 appearance evidence must be L2-normalized." });
   }
+  if (document.record_type === "FUSED_POSITION" && document.producer?.producer_id === "fusion:geometric-late-fusion-baseline") {
+    const payload = document.payload;
+    for (const field of ["configuration_ref", "timeline_id", "physical_synchronization_status", "estimate_state", "duplicate_suppression", "reliability", "uncertainty"]) {
+      if (!(field in payload)) semantic.push({ code: "P2_03_FUSION_FIELD_REQUIRED", path: `$.payload.${field}`, message: `P2-03 fused positions require '${field}'.` });
+    }
+    if (payload.fusion_status === "VALID" && !payload.fusion_method) semantic.push({ code: "P2_03_FUSION_METHOD_REQUIRED", path: "$.payload.fusion_method", message: "Valid P2-03 fused positions require an explicit method." });
+    if (payload.fusion_method === "SINGLE_SOURCE_PASSTHROUGH" && payload.source_spatial_observation_refs.length !== 1) semantic.push({ code: "P2_03_SINGLETON_SOURCE_COUNT_INVALID", path: "$.payload.source_spatial_observation_refs", message: "Singleton pass-through requires exactly one unique spatial source." });
+    if (payload.duplicate_suppression && payload.duplicate_suppression.input_count !== payload.duplicate_suppression.unique_count + payload.duplicate_suppression.suppressed_count) semantic.push({ code: "P2_03_DUPLICATE_ACCOUNTING_INVALID", path: "$.payload.duplicate_suppression", message: "Duplicate accounting must balance." });
+  }
+  if (document.record_type === "GLOBAL_TRAJECTORY_POINT" && document.producer?.producer_id === "fusion:geometric-late-fusion-baseline") {
+    const payload = document.payload;
+    for (const field of ["timeline_id", "physical_synchronization_status", "continuity_segment_id", "observation_state", "missing_reason", "gap", "continuity_break_reason"]) {
+      if (!(field in payload)) semantic.push({ code: "P2_03_TRAJECTORY_FIELD_REQUIRED", path: `$.payload.${field}`, message: `P2-03 trajectory points require '${field}'.` });
+    }
+    if (payload.observation_state === "MISSING" && payload.fused_position_ref) semantic.push({ code: "P2_03_MISSING_POSITION_FORBIDDEN", path: "$.payload.fused_position_ref", message: "Missing trajectory points cannot reference a fabricated fused position." });
+    if (payload.observation_state !== "MISSING" && !payload.fused_position_ref) semantic.push({ code: "P2_03_ACTIVE_POSITION_REQUIRED", path: "$.payload.fused_position_ref", message: "Observed or derived P2-03 trajectory points require a fused position reference." });
+  }
 }
 
 function artifactSemantics(document, semantic) {

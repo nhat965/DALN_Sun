@@ -41,7 +41,7 @@ const SUITES = Object.freeze({
   },
   security: {
     classification: "platform-specific filesystem security",
-    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs"],
+    files: ["tests/dataset_validation_filesystem.test.mjs", "tests/video_decoding_security.test.mjs", "tests/calibration_security.test.mjs", "tests/spatial_localization_security.test.mjs", "tests/contracts_security.test.mjs", "tests/ground_truth_security.test.mjs", "tests/person_detection_security.test.mjs", "tests/local_tracking_security.test.mjs", "tests/perception_geometry_security.test.mjs", "tests/appearance_reid_security.test.mjs", "tests/multi_camera_association_security.test.mjs", "tests/evaluation_harness_security.test.mjs", "tests/global_trajectory_fusion_security.test.mjs"],
     dependencies: ["Node.js >=20", "filesystem symlink and junction capability"],
     rawDatasetRequired: false,
     requireNoSkips: true
@@ -240,6 +240,18 @@ const SUITES = Object.freeze({
     dependencies: ["Node.js >=20", "writable OS temporary directory", "Git"],
     rawDatasetRequired: false
   },
+  "fusion-unit": {
+    classification: "P2-03 analytical fusion, continuity, uncertainty and contract fixtures",
+    files: ["tests/global_trajectory_fusion.test.mjs"],
+    dependencies: ["Node.js >=20", "existing Prediction Record 1.0.0"],
+    rawDatasetRequired: false
+  },
+  "fusion-real": {
+    classification: "P2-03 verified P1-10 saved-artifact integration",
+    files: ["tests/global_trajectory_fusion_dataset.test.mjs"],
+    dependencies: ["verified P1-10 post-commit evidence bundle"],
+    rawDatasetRequired: true
+  },
   dataset: {
     classification: "real-dataset integration",
     files: ["tests/phase0.test.mjs", "tests/video_inspection_dataset.test.mjs", "tests/video_decoding_dataset.test.mjs", "tests/calibration_dataset.test.mjs", "tests/spatial_localization_dataset.test.mjs", "tests/multi_camera_iterator_dataset.test.mjs", "tests/ground_truth_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"],
@@ -269,7 +281,8 @@ const MODES = Object.freeze({
   association: ["association-unit", "association-contract", "association-real"],
   evaluation: ["evaluation-unit", "evaluation-security", "evaluation-real"],
   "vertical-slice": ["vertical-slice"],
-  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "dataset"]
+  fusion: ["fusion-unit", "fusion-real"],
+  all: ["unit", "synthetic", "environment", "security", "decoding-unit", "decoding-synthetic", "calibration-unit", "calibration-synthetic", "spatial-unit", "spatial-synthetic", "iterator-unit", "iterator-synthetic", "detector-unit", "tracker-unit", "tracker-contract", "geometry-adapter-unit", "geometry-adapter-contract", "appearance-reid-unit", "appearance-reid-contract", "appearance-reid-real", "association-unit", "association-contract", "association-real", "evaluation-unit", "evaluation-security", "evaluation-real", "vertical-slice", "fusion-unit", "fusion-real", "dataset"]
 });
 
 function parseTapSummary(output) {

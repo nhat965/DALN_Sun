@@ -61,7 +61,7 @@ Phase 0 data/geometry gate is closed. This does not close the AI MVP or convert 
 |---|---|---|---|---|---|---|
 | P2-01 | Add an approved compatible evaluation source | PLANNED | P1-03 | small NVIDIA synthetic scene candidate; MMPTRACK access-gated | Exact revision/license/size/scene selected; manifest passes gates; labels support named metrics; source remains separate from Perceive | medium |
 | P2-02 | Acquire or reconstruct a same-site layout | BLOCKED | manifest capability | publisher layout or explicit traditional calibrated reconstruction | Static same-site observations → stereo depth → multi-view point-cloud fusion → metric geometry → 2D floor plan → mesh; provenance class, scale/alignment uncertainty, observed coverage and site binding verified; never invent unseen geometry or mix sites | medium after tracking MVP |
-| P2-03 | Fuse global observations/trajectories | PLANNED | P1-08, P1-09 | geometric late fusion | Duplicate suppression, smoothing, missing observations, confidence/uncertainty and continuity are evaluated | high after MVP |
+| P2-03 | Fuse global observations/trajectories | PASS | P1-08, P1-09 | geometric late fusion | Duplicate suppression, smoothing, missing observations, confidence/uncertainty and continuity are evaluated | completed; deterministic contracts and honest singleton real run |
 | P2-04 | Extract analytics-ready anonymous features | PLANNED | P1-10, P2-03 | NumPy/Pandas/Shapely only if justified | Dwell, occupancy, zones, transitions and paths have units, missing/uncertain rules, provenance and fixture tests | medium |
 | P2-05 | Build synchronized 2D replay | PLANNED | P1-10; P2-02 optional | existing stack selected later | Ground-truth/predicted/synthetic modes are distinct; one timeline; world-coordinate view does not claim CAD | medium |
 | P2-06 | Evaluate behavior grouping/next-zone baselines | PLANNED | P2-01, P2-04 | statistical baseline before complex models | Site/session splits, simple baselines, stability/error metrics and limitations recorded; no intent profiling | low |
@@ -73,7 +73,9 @@ Critical path after Phase 0: `P1-01 + P1-03 → P1-04 → P1-05 → P1-06 → P1
 
 P1-01 through P1-10 are implemented and verified, including the explicit P1-09 semantic baseline 1.0.1 re-acceptance and one fresh P1-10 run from validation through evaluation. P1-10 does not implement P2-03 global trajectory fusion; dashboard/backend and reconstruction remain off the completed evidence-slice path.
 
-The executed P1-10 slice is frozen to frames → one person detector → ByteTrack local tracking → approved OSNet appearance → geometry-aware hybrid association → operational evaluation. Global trajectory fusion remains P2-03. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until evidence identifies a concrete gap.
+The executed P1-10 slice remains frozen to frames → one person detector → ByteTrack local tracking → approved OSNet appearance → geometry-aware hybrid association → operational evaluation. P2-03 consumes those saved artifacts as a separate downstream fusion stage and does not change P1-10 orchestration. Alternative trackers, neural BEV, NeRF, Gaussian Splatting, DUSt3R/MASt3R, advanced trajectory models, behavior clustering, distributed processing, and POS remain deferred until evidence identifies a concrete gap.
+
+P2-03 is implemented as deterministic saved-artifact geometric late fusion. The real P1-10 input retains zero accepted links, two ambiguous candidates and seven singleton Global IDs; therefore 188 valid observations are explicitly single-source pass-throughs, one invalid observation has no coordinate, nine trajectory points are missing, and the real multi-camera denominator and scientific accuracy remain unevaluated. P2-04 now satisfies its roadmap dependencies but remains `PLANNED`.
 
 ## Deferred product phases
 

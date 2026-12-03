@@ -159,3 +159,15 @@ This approval closes the post-P1-09 stabilization task. It authorizes neither th
 P1-10 adds one orchestration package and command. It reuses the existing validation, detection, tracking, geometry, appearance, association and evaluation packages without moving algorithm logic into the orchestrator or changing frozen P1-08 weights, gates, thresholds or ambiguity margin.
 
 Fresh evaluation inputs are authorized only through explicit same-run report paths and integrity anchors. They are labeled `NOT_ACCEPTED_FRESH_RUN` and cannot overwrite or silently regenerate the P1-09 trust anchor. A P1-10 bundle becomes `COMPLETE` only after all stages and required invariants pass, then is published by atomic directory rename under `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`.
+
+## 2026-12-03 — Keep P2-03 fusion downstream of association authority
+
+P2-03 consumes only verified saved P1-10 artifacts. Association remains the sole identity-link authority: only `MATCHED/MERGED` mappings can form multi-source groups, while `AMBIGUOUS` and `UNMATCHED` mappings remain singleton. Candidate costs cannot create a merge and the frozen P1-08 configuration is unchanged.
+
+The baseline uses source-record-ID exact duplicate suppression, single-source pass-through, and an arithmetic mean for compatible accepted multi-source groups. Explicit reliability weighting is used only when every source supplies a positive reliability with documented semantics; otherwise weights are equal. A centered moving average with window three is stored separately from original positions and never crosses a missing observation, frame gap, continuity segment or identity boundary. Interpolation is disabled.
+
+Unknown source measurement uncertainty remains `UNKNOWN` without covariance or numeric accuracy. Known isotropic standard deviations may propagate only under the explicit independent-error assumption. Heuristic reliability is never described as calibrated probability.
+
+The real input has zero accepted links and seven singleton Global IDs, so its valid outputs are pass-through estimates rather than multi-view fusion. Multi-camera evaluation is `NOT_EVALUATED_ZERO_DENOMINATOR`; scientific accuracy remains `NOT_EVALUATED`. Synthetic analytical fixtures test multi-source behavior but are not real-data scientific evidence.
+
+Prediction Record 1.0.0 receives additive optional P2-03 fields because existing identity, coordinate, time, status and required-field meanings remain unchanged. The P2-03 producer is subject to stricter semantic validation. Outputs follow `NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE`; P1-09 and P1-10 evidence remain immutable.
