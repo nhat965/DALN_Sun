@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhysicalAI Replay · SmartStore</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f2f4f2;
+      --surface: #fff;
+      --ink: #172921;
+      --subtle: #4b6054;
+      --line: #d9e2db;
+      --accent: #146148;
+      --accent-hover: #0f513c;
+      --accent-surface: #e4f2e9;
+      --dark: #172621;
+      --on-dark: #f1f9f3;
+      --overlay: #a7f59d;
+      --detection: #287954;
+      --empty: #286a95;
+      --failed: #ab4940;
+      --unprocessed: #8c621f;
+      --unavailable: #66716a;
+      --sans: "Atkinson Hyperlegible Next", "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", Consolas, monospace;
+      font: 100%/1.45 var(--sans);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--ink); }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; }
+    button, select {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    button { cursor: pointer; padding: 0 .78rem; }
+    button:hover:enabled, select:hover:enabled { background: var(--accent-surface); }
+    button:disabled, select:disabled { opacity: .48; cursor: default; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .shell { max-width: 1320px; margin-inline: auto; padding-inline: 2rem; }
+    .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .masthead .shell { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 60px; }
+    .brand { display: flex; gap: .65rem; align-items: center; font-weight: 730; }
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: var(--on-dark);
+      border-radius: 6px;
+    }
+    .badge { border: 1px solid var(--line); border-radius: 999px; padding: .2rem .65rem; font-size: .79rem; font-weight: 700; }
+    .badge.fixture { background: var(--accent-surface); color: var(--accent); border-color: transparent; }
+    main { padding-block: 2.3rem 2.75rem; }
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    h1 { font-size: 2.25rem; line-height: 1.12; letter-spacing: -.035em; }
+    h2 { font-size: 1rem; line-height: 1.25; }
+    .intro { margin-bottom: 1.5rem; }
+    .intro p { margin-top: .45rem; color: var(--subtle); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 304px); gap: 1.15rem; align-items: start; }
+    .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+    .player { overflow: clip; }
+    .player-head, .transport { padding: .8rem 1rem; }
+    .player-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+    .section-note { margin-top: .15rem; color: var(--subtle); font-size: .79rem; }
+    .camera-picker { display: flex; align-items: center; gap: .5rem; font-size: .84rem; font-weight: 650; }
+    select { max-width: 100%; padding-inline: .55rem; }
+    .image-space { position: relative; display: grid; aspect-ratio: 16 / 9; background: var(--dark); }
+    canvas, .overlay { grid-area: 1 / 1; display: block; width: 100%; height: auto; }
+    .overlay { position: absolute; inset: 0; height: 100%; pointer-events: none; }
+    .overlay rect { fill: none; stroke: var(--overlay); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .camera-stamp {
+      position: absolute;
+      inset: .7rem auto auto .7rem;
+      padding: .2rem .45rem;
+      background: var(--dark);
+      color: var(--on-dark);
+      font: 650 .73rem/1.4 var(--sans);
+      border-radius: 4px;
+    }
+    .transport { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: center; }
+    .buttons { display: flex; align-items: center; gap: .4rem; }
+    .icon-button { display: grid; place-items: center; padding: 0; width: 44px; }
+    .play { min-width: 76px; background: var(--accent); color: var(--on-dark); border-color: transparent; font-weight: 700; }
+    .play:hover:enabled { background: var(--accent-hover); }
+    .scrub { min-width: 0; }
+    .scrub input { display: block; width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
+    .coverage { display: flex; height: 5px; margin-inline: 7px; border-radius: 2px; overflow: clip; background: var(--line); }
+    .scrub-scale { display: flex; justify-content: space-between; color: var(--subtle); font: .72rem/1.3 var(--mono); margin-top: .3rem; }
+    .legend {
+      margin: 0;
+      border-top: 1px solid var(--line);
+      padding: .72rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem 1rem;
+      list-style: none;
+      color: var(--subtle);
+      font-size: .76rem;
+    }
+    .legend li { display: flex; align-items: center; gap: .35rem; }
+    .legend li::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--state-color); }
+    .coverage span { background: var(--state-color); }
+    [data-status="PROCESSED_DETECTIONS"] { --state-color: var(--detection); }
+    [data-status="PROCESSED_EMPTY"] { --state-color: var(--empty); }
+    [data-status="FAILED"] { --state-color: var(--failed); }
+    [data-status="UNPROCESSED"] { --state-color: var(--unprocessed); }
+    [data-status="UNAVAILABLE"] { --state-color: var(--unavailable); }
+    .inspector { overflow: clip; }
+    .inspector section { padding: 1rem 1.1rem; }
+    .inspector section + section { border-top: 1px solid var(--line); }
+    .inspector dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: .65rem .65rem; margin-top: .85rem; align-items: baseline; }
+    dt { color: var(--subtle); font-size: .79rem; }
+    dd { font-size: .84rem; overflow-wrap: anywhere; }
+    .measurement { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    .coordinate-value { font-size: .77rem; }
+    .observation-status { margin-top: .68rem; color: var(--state-color); font-weight: 720; font-size: .93rem; }
+    .observation-detail { margin-top: .3rem; color: var(--subtle); font-size: .83rem; }
+    .load-message { padding: 1rem; color: var(--subtle); }
+    @media (max-width: 940px) {
+      .shell { padding-inline: 1.2rem; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .inspector { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .inspector section + section { border-top: 0; border-left: 1px solid var(--line); }
+    }
+    @media (max-width: 650px) {
+      main { padding-block: 1.55rem 1.7rem; }
+      .shell { padding-inline: .8rem; }
+      h1 { font-size: 1.8rem; }
+      .intro { margin-bottom: 1rem; }
+      .inspector { display: block; }
+      .inspector section + section { border-top: 1px solid var(--line); border-left: 0; }
+    }
+    @media (max-width: 400px) {
+      .transport { gap: .6rem; padding-inline: .65rem; }
+      .play { min-width: 64px; padding-inline: .4rem; }
+      .player-head { padding-inline: .65rem; }
+    }
+  </style>
+  <script src="/physicalai-viewer.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>
+        SmartStore
+      </div>
+      <span class="badge fixture">Synthetic fixture</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>PhysicalAI Replay</h1>
+      <p>Generated camera frames and hand-authored boxes. No model inference was run.</p>
+    </div>
+    <p class="load-message panel" id="load-message" role="status">Preparing synthetic replay…</p>
+    <div class="workspace" id="workspace" hidden>
+      <section class="panel player" aria-labelledby="player-title">
+        <div class="player-head">
+          <div>
+            <h2 id="player-title">Camera replay</h2>
+            <p class="section-note" id="image-format"></p>
+          </div>
+          <label class="camera-picker" for="camera">Camera <select id="camera"></select></label>
+        </div>
+        <figure class="image-space">
+          <canvas id="image" aria-label="Generated synthetic camera frame" role="img"></canvas>
+          <svg id="overlay" class="overlay" aria-hidden="true"></svg>
+          <figcaption class="camera-stamp" id="camera-stamp">Synthetic RGB</figcaption>
+        </figure>
+        <div class="transport">
+          <div class="buttons">
+            <button id="back" class="icon-button" aria-label="Previous frame" title="Previous frame">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M4 4h2v12H4zm10 0L6 10l8 6z"/></svg>
+            </button>
+            <button id="play" class="play">Play</button>
+            <button id="next" class="icon-button" aria-label="Next frame" title="Next frame">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path d="M14 4h2v12h-2zM6 4l8 6-8 6z"/></svg>
+            </button>
+          </div>
+          <div class="scrub">
+            <input id="seek" type="range" aria-label="Source frame" step="1">
+            <div id="coverage" class="coverage" aria-hidden="true"></div>
+            <div class="scrub-scale" aria-hidden="true"><span id="first-frame"></span><span id="last-frame"></span></div>
+          </div>
+        </div>
+        <ul class="legend" aria-label="Timeline observation states">
+          <li data-status="PROCESSED_DETECTIONS">Detections</li>
+          <li data-status="PROCESSED_EMPTY">Empty</li>
+          <li data-status="FAILED">Failed</li>
+          <li data-status="UNPROCESSED">Unprocessed</li>
+          <li data-status="UNAVAILABLE">Unavailable</li>
+        </ul>
+      </section>
+      <aside class="panel inspector" aria-label="Frame inspection">
+        <section>
+          <h2>Frame details</h2>
+          <dl>
+            <dt>Source frame</dt><dd class="measurement" id="source-frame"></dd>
+            <dt>Source PTS</dt><dd class="measurement" id="source-pts"></dd>
+            <dt>PTS timebase</dt><dd class="measurement" id="pts-timebase"></dd>
+            <dt>Playback cadence</dt><dd id="cadence"></dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Observation</h2>
+          <div id="observation" role="status">
+            <p id="observation-status" class="observation-status"></p>
+            <p id="observation-detail" class="observation-detail"></p>
+          </div>
+          <dl>
+            <dt>Box format</dt><dd class="measurement">XYXY</dd>
+            <dt>Coordinates</dt><dd class="measurement coordinate-value">MONO_ENCODED_PIXELS</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Evidence status</h2>
+          <dl>
+            <dt>Provenance</dt><dd id="provenance"></dd>
+            <dt>Scientific evaluation</dt><dd id="scientific-status"></dd>
+            <dt>Physical synchronization</dt><dd id="sync-status"></dd>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

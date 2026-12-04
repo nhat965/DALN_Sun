@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/physicalai-replay-bundle-1.0.0.schema.json",
+  "title": "PhysicalAI Replay2D image-space fixture bundle 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "contract_id", "evidence_class", "provenance", "scope",
+    "nominal_playback_hz", "image", "physical_synchronization_status",
+    "scientific_accuracy_status", "cameras"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "contract_id": { "const": "smartstore-physicalai-replay-bundle-1.0.0" },
+    "evidence_class": { "const": "SYNTHETIC_FIXTURE" },
+    "provenance": { "const": "SYNTHETIC" },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset_id", "dataset_revision", "site_id", "scene_id", "session_id"],
+      "properties": {
+        "dataset_id": { "$ref": "#/$defs/fixtureId" },
+        "dataset_revision": { "$ref": "#/$defs/fixtureId" },
+        "site_id": { "$ref": "#/$defs/fixtureId" },
+        "scene_id": { "$ref": "#/$defs/fixtureId" },
+        "session_id": { "$ref": "#/$defs/fixtureId" }
+      }
+    },
+    "nominal_playback_hz": { "const": 30 },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "color_model", "width", "height", "coordinate_space"],
+      "properties": {
+        "layout": { "const": "FULL_MONO_VIEW_NO_CROP" },
+        "color_model": { "const": "RGB" },
+        "width": { "const": 1920 },
+        "height": { "const": 1080 },
+        "coordinate_space": { "const": "MONO_ENCODED_PIXELS" }
+      }
+    },
+    "physical_synchronization_status": { "const": "UNVERIFIED" },
+    "scientific_accuracy_status": { "const": "NOT_EVALUATED" },
+    "cameras": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "$ref": "#/$defs/camera" }
+    }
+  },
+  "$defs": {
+    "fixtureId": { "type": "string", "pattern": "^synthetic-[a-z0-9][a-z0-9-]{0,62}$" },
+    "sensorId": { "type": "string", "pattern": "^synthetic-[a-z0-9][a-z0-9-]{0,62}:rgb$" },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["camera_id", "sensor_id", "video_id"],
+      "properties": {
+        "camera_id": { "$ref": "#/$defs/fixtureId" },
+        "sensor_id": { "$ref": "#/$defs/sensorId" },
+        "video_id": { "$ref": "#/$defs/fixtureId" }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding", "frames"],
+      "properties": {
+        "binding": { "$ref": "#/$defs/binding" },
+        "frames": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 300,
+          "items": { "$ref": "#/$defs/frame" }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["binding", "source_frame_index", "timestamp", "observation"],
+      "properties": {
+        "binding": { "$ref": "#/$defs/binding" },
+        "source_frame_index": { "type": "integer", "minimum": 0, "maximum": 299 },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "observation": { "$ref": "#/$defs/observation" }
+      }
+    },
+    "timestamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "source", "ticks", "timebase"],
+      "properties": {
+        "status": { "const": "AVAILABLE" },
+        "source": { "const": "PRESENTATION_TIMESTAMP" },
+        "ticks": { "type": "integer", "minimum": 0, "maximum": 153088 },
+        "timebase": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["numerator", "denominator", "unit"],
+          "properties": {
+            "numerator": { "const": 1 },
+            "denominator": { "const": 15360 },
+            "unit": { "const": "second" }
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "boxes", "reason"],
+      "properties": {
+        "status": {
+          "enum": ["PROCESSED_DETECTIONS", "PROCESSED_EMPTY", "FAILED", "UNPROCESSED", "UNAVAILABLE"]
+        },
+        "boxes": {
+          "type": ["array", "null"],
+          "maxItems": 300,
+          "items": { "$ref": "#/$defs/box" }
+        },
+        "reason": { "type": ["string", "null"], "minLength": 1, "maxLength": 200, "pattern": "\\S" }
+      },
+      "if": { "properties": { "status": { "const": "PROCESSED_DETECTIONS" } } },
+      "then": {
+        "properties": {
+          "boxes": { "type": "array", "minItems": 1 },
+          "reason": { "const": null }
+        }
+      },
+      "else": {
+        "if": { "properties": { "status": { "const": "PROCESSED_EMPTY" } } },
+        "then": {
+          "properties": {
+            "boxes": { "const": [] },
+            "reason": { "const": null }
+          }
+        },
+        "else": {
+          "properties": {
+            "boxes": { "const": null },
+            "reason": { "type": "string" }
+          }
+        }
+      }
+    },
+    "box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "coordinate_space", "image_width", "image_height", "values"],
+      "properties": {
+        "format": { "const": "XYXY" },
+        "coordinate_space": { "const": "MONO_ENCODED_PIXELS" },
+        "image_width": { "const": 1920 },
+        "image_height": { "const": 1080 },
+        "values": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            { "type": "number", "minimum": 0, "maximum": 1920 },
+            { "type": "number", "minimum": 0, "maximum": 1080 },
+            { "type": "number", "minimum": 0, "maximum": 1920 },
+            { "type": "number", "minimum": 0, "maximum": 1080 }
+          ]
+        }
+      }
+    }
+  }
+}
