@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { seconds } from './core.mjs';
 import { loadPhysicalaiExperiment } from './physicalai-experiment.mjs';
+import { loadPhysicalaiMedia, servePhysicalaiMedia } from './physicalai-media.mjs';
 
 const schemaUrl = new URL('../../schemas/physicalai-replay-bundle-1.0.0.schema.json', import.meta.url);
 const ajv = new Ajv2020({ strict: true, ownProperties: true });
@@ -155,21 +156,44 @@ export function createPhysicalaiDemoFixture() {
   });
 }
 
-export function createPhysicalaiDemoServer({ experiment = false } = {}) {
+export function createPhysicalaiDemoServer({ experiment = false, defense = false } = {}) {
+  const experimentMode = experiment || defense;
+  const data = experimentMode ? loadPhysicalaiExperiment(undefined, { annotations: defense }) : createPhysicalaiDemoFixture();
+  let media = new Map();
+  if (defense) {
+    try {
+      media = loadPhysicalaiMedia(data);
+    } catch {
+      // The verified prediction view remains available in box-only mode.
+    }
+  }
   const page = readFileSync(new URL('./physicalai-viewer.html', import.meta.url), 'utf8');
   const responses = new Map([
-    ['/', ['text/html; charset=utf-8', experiment ? page.replace('<body>', '<body data-replay-mode="experiment">') : page]],
+    ['/', ['text/html; charset=utf-8', experimentMode ? page.replace('<body>', '<body data-replay-mode="experiment">') : page]],
     ['/physicalai-viewer.js', ['text/javascript; charset=utf-8', readFileSync(new URL('./physicalai-viewer.js', import.meta.url))]],
-    [experiment ? '/experiment.json' : '/fixture.json',
-      ['application/json; charset=utf-8', JSON.stringify(experiment ? loadPhysicalaiExperiment() : createPhysicalaiDemoFixture())]],
+    [experimentMode ? '/experiment.json' : '/fixture.json',
+      ['application/json; charset=utf-8', JSON.stringify(data)]],
   ]);
   responses.set('/physicalai-viewer.html', responses.get('/'));
 
   return createServer((request, response) => {
     response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     response.setHeader('Content-Security-Policy',
       "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'");
+    const port = request.socket.localPort;
+    if (defense && (request.socket.remoteAddress !== '127.0.0.1' ||
+        ![`127.0.0.1:${port}`, `localhost:${port}`].includes(request.headers.host) ||
+        request.headers['sec-fetch-site'] === 'cross-site')) {
+      response.writeHead(403).end();
+      return;
+    }
+    const video = media.get(request.url);
+    if (video) {
+      servePhysicalaiMedia(request, response, video);
+      return;
+    }
     if (request.method !== 'GET') {
       response.writeHead(405, { Allow: 'GET' }).end();
       return;
@@ -186,12 +210,13 @@ export function createPhysicalaiDemoServer({ experiment = false } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  if (args.length && (args.length !== 1 || args[0] !== '--experiment')) {
-    throw new Error('Usage: node packages/replay2d/physicalai.mjs [--experiment]');
+  if (args.length && (args.length !== 1 || !['--experiment', '--defense'].includes(args[0]))) {
+    throw new Error('Usage: node packages/replay2d/physicalai.mjs [--experiment|--defense]');
   }
-  const experiment = args.length === 1;
+  const experiment = args[0] === '--experiment';
+  const defense = args[0] === '--defense';
   const port = 18766;
-  createPhysicalaiDemoServer({ experiment }).listen(port, '127.0.0.1', () => {
-    console.log(`PhysicalAI ${experiment ? 'experiment' : 'fixture'} replay at http://127.0.0.1:${port}/`);
+  createPhysicalaiDemoServer({ experiment, defense }).listen(port, '127.0.0.1', () => {
+    console.log(`PhysicalAI ${defense ? 'defense' : experiment ? 'experiment' : 'fixture'} replay at http://127.0.0.1:${port}/`);
   });
 }

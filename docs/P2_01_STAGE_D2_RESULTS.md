@@ -53,9 +53,9 @@ Preflight SCORING ghi tổng logical bytes 4.012.712.417 B, dung lượng trốn
 
 ## Trình bày khi bảo vệ
 
-1. Mở demo cục bộ bằng `node packages/replay2d/physicalai.mjs --experiment`, rồi truy cập `http://127.0.0.1:18766/`. Chế độ này cần bundle và kết quả SCORING đã lưu trong workspace, vì các artifact thực nghiệm không được đưa vào Git.
-2. Chọn camera, tua tới frame 299 và đối chiếu source PTS. Khung replay vẽ box theo tọa độ mono 1920×1080. Chế độ hiển thị này chỉ sử dụng prediction đã lưu và không nạp video.
+1. Mở demo cục bộ bằng `node packages/replay2d/physicalai.mjs --defense`, rồi truy cập `http://127.0.0.1:18766/`. Workspace cần bundle, video nguồn và kết quả SCORING đã lưu. [Hướng dẫn bảo vệ](PHYSICALAI_DEFENSE.md)
+2. Chọn camera, tua tới frame 299 và đối chiếu source PTS. Khung video vẽ box theo tọa độ mono 1920×1080 sau khi xác nhận PTS. Thử lớp GT và lớp so sánh, hoặc dùng Box-only khi không phát được video.
 3. Dùng bảng kết quả để giải thích 3.000 frame đã inference, 2.980 frame có annotation và 20 frame bị loại. So sánh pooled với camera đang chọn. Phân biệt hai policy GT và giới hạn của TP, FP, FN.
 4. Khi được hỏi về tái lập, mở [SCORING summary](../reports/generated/physicalai-detection/p2-01-stage-d2-full-02.scoring-evidence/scoring-summary.json) và chỉ vào digest chung của hai lượt.
 
-Chạy cùng lệnh không có `--experiment` để trình bày fixture tổng hợp đã có, với provenance và trạng thái đánh giá riêng.
+Chạy với `--experiment` để mở chế độ prediction box-only ban đầu. Bỏ cả hai cờ để trình bày fixture tổng hợp với provenance và trạng thái đánh giá riêng.
