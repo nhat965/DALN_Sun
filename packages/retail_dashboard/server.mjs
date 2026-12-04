@@ -6,6 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { authorizedFile } from '../replay2d/index.mjs';
 import { loadPhysicalaiExperiment } from '../replay2d/physicalai-experiment.mjs';
 import { loadRetailOverview } from './data.mjs';
+import { buildCommerce } from './commerce.mjs';
+import { makeCommerceFixture } from './commerce_fixture.mjs';
+import { buildCommerceIntelligence, buildDemandForecast, makeCommerceBehavior } from './commerce_intelligence.mjs';
 import { buildSimulationInsights } from './decision_support.mjs';
 import { loadRetailSimulation } from './simulation.mjs';
 
@@ -57,12 +60,13 @@ const pilot = {
     { id: 'layout', label: 'Mặt bằng và vùng', requirement: 'Cần mặt bằng đúng cửa hàng, hiệu chuẩn ảnh–sàn, ranh giới vùng và hướng qua cửa.' },
     { id: 'labels', label: 'Nhãn kiểm chứng', requirement: 'Cần lượt vào/ra, mốc hàng đợi/phục vụ và phiên độc lập để kiểm chứng chỉ số.' },
     { id: 'privacy', label: 'Quyền và riêng tư', requirement: 'Cần phê duyệt mục đích sử dụng, thời hạn lưu trữ, quyền truy cập và quy trình ẩn danh.' },
-    { id: 'pos', label: 'POS và tồn kho', requirement: 'Cần tổng giao dịch, tồn kho, mã cửa hàng và cửa sổ thời gian tương thích trước khi nối dữ liệu.' },
+    { id: 'pos', label: 'POS và tồn kho', requirement: 'Cần biên lai và dòng SKU đã bỏ thông tin khách hàng, trạng thái hoàn/hủy, tồn đầu kỳ, biến động và đơn đang về. Đối chiếu cửa hàng, múi giờ và ngày đủ dữ liệu trước khi tổng hợp.' },
   ],
 };
 
 export function createRetailProductServer(repoRoot = root) {
   const simulation = loadRetailSimulation();
+  const commerce = buildCommerce(makeCommerceFixture());
   const available = 'AVAILABLE';
   const research = {
     mode: 'RESEARCH',
@@ -90,11 +94,14 @@ export function createRetailProductServer(repoRoot = root) {
   for (const [route, file, type] of [
     ['/product/', 'product.html', html],
     ['/product/product.js', 'product.js', javascript],
+    ['/product/commerce-view.js', 'commerce-view.js', javascript],
     ['/product/product.css', 'product.css', 'text/css; charset=utf-8'],
   ]) {
     assets.set(route, [type, readFileSync(new URL(file, import.meta.url))]);
   }
   assets.set('/product/overview.json', json({ ...simulation, insights: buildSimulationInsights(simulation) }));
+  assets.set('/product/commerce.json', json({ ...commerce,
+    intelligence: buildCommerceIntelligence(commerce, makeCommerceBehavior()), forecast: buildDemandForecast(commerce) }));
   assets.set('/product/research.json', json(research));
   assets.set('/product/pilot.json', json(pilot));
   return createLocalServer(assets);

@@ -6,6 +6,7 @@
   <title>SmartStore · Phân tích cửa hàng</title>
   <link rel="stylesheet" href="product.css">
   <script src="product.js" defer></script>
+  <script src="commerce-view.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -25,12 +26,13 @@
         <div><h1>Phân tích cửa hàng</h1><p id="scope">Kịch bản mô phỏng cửa hàng</p></div>
         <div class="window" id="window" hidden></div>
       </div>
+      <nav class="section-nav" aria-label="Phân tích mô phỏng">
+        <div><a href="#floor">Mặt bằng</a><a href="#zones">Khu vực</a><a href="#occupancy">Hiện diện</a><a href="#insights">Giả thuyết</a></div>
+        <div><a href="#sales">Bán hàng</a><a href="#inventory">Tồn kho</a><a href="#forecast">Dự báo</a><a href="#commerce-insights">Phân tích thương mại</a></div>
+      </nav>
       <p id="simulation-status" role="status">Đang tải kịch bản mô phỏng…</p>
       <button id="retry" type="button" hidden>Thử tải lại</button>
       <div id="simulation-content" hidden>
-        <nav class="section-nav" aria-label="Phân tích mô phỏng">
-          <a href="#floor">Mặt bằng</a><a href="#zones">Khu vực</a><a href="#occupancy">Hiện diện</a><a href="#insights">Giả thuyết</a>
-        </nav>
         <dl class="kpis" id="kpis"></dl>
         <div class="floor-layout">
           <section class="panel floor" id="floor" aria-labelledby="floor-heading">
@@ -68,6 +70,61 @@
         <section class="panel lower-panel" id="insights" aria-labelledby="insights-title">
           <div class="panel-heading"><div><h2 id="insights-title">Giả thuyết vận hành</h2><p>Các hành động có điều kiện từ dữ liệu mô phỏng</p></div></div>
           <div id="insight-list"></div>
+        </section>
+      </div>
+      <div class="commerce-heading" id="sales">
+        <div><h2>Kịch bản bán lẻ theo ngày</h2><p>Mô phỏng giao dịch và tồn kho với cửa sổ riêng.</p></div>
+        <p class="commerce-scope" id="commerce-scope" hidden></p>
+      </div>
+      <p class="source-status" id="commerce-status" role="status">Đang tải dữ liệu thương mại mô phỏng…</p>
+      <button id="commerce-retry" type="button" hidden>Thử tải lại</button>
+      <div id="commerce-content" hidden>
+        <section class="panel commerce-panel" aria-labelledby="sales-title">
+          <div class="panel-heading"><div><h2 id="sales-title">Bán hàng</h2><p>Giao dịch mô phỏng · VND</p></div></div>
+          <dl class="kpis commerce-kpis" id="sales-kpis"></dl>
+          <figure><svg class="commerce-plot" id="sales-chart" role="img" aria-label="Doanh thu sau hoàn theo ngày"></svg><figcaption>Doanh thu sau hoàn theo ngày, đơn vị VND.</figcaption></figure>
+          <div class="commerce-split">
+            <section><h3>Doanh thu theo nhóm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Doanh thu theo nhóm"><table id="sales-groups"></table></div></section>
+            <section><h3>Doanh thu theo sản phẩm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Doanh thu theo sản phẩm"><table id="sales-products"></table></div></section>
+          </div>
+          <details><summary>Xem giao dịch và hoàn tiền theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Bán hàng theo ngày"><table id="sales-daily"></table></div></details>
+        </section>
+        <section class="panel commerce-panel" id="inventory" aria-labelledby="inventory-title">
+          <div class="panel-heading"><div><h2 id="inventory-title">Tồn kho</h2><p>Tồn cuối kỳ, ngưỡng và đề xuất bổ sung theo SKU. Đơn vị sản phẩm.</p></div></div>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Tồn kho cuối kỳ"><table id="inventory-table"></table></div>
+          <div class="commerce-subheading">
+            <h3>Biến động tồn kho</h3>
+            <label class="field"><span>Sản phẩm</span><select id="inventory-select"></select></label>
+          </div>
+          <p class="source-status" id="inventory-empty" hidden>Chưa có sự kiện tồn kho cho SKU này.</p>
+          <div class="table-wrap commerce-history" role="region" tabindex="0" aria-label="Lịch sử tồn kho"><table id="inventory-history"></table></div>
+        </section>
+        <section class="panel commerce-panel" id="forecast" aria-labelledby="forecast-title">
+          <div class="panel-heading"><div><h2 id="forecast-title">Dự báo nhu cầu</h2><p>Dùng lượng bán ghi nhận làm biến đại diện. Hết hàng có thể làm lượng bán thấp hơn nhu cầu.</p></div></div>
+          <p class="source-status" id="forecast-status" role="status"></p>
+          <div id="forecast-content" hidden>
+            <div class="commerce-subheading">
+              <p id="forecast-scope"></p>
+              <label class="field"><span>Phương pháp</span><select id="forecast-model"></select></label>
+            </div>
+            <figure><svg class="commerce-plot" id="forecast-chart" role="img" aria-label="Lượng bán mô phỏng và dự báo trên tập kiểm tra"></svg><figcaption>Nét liền là quan sát mô phỏng. Nét đứt là dự báo trên tập giữ lại.</figcaption></figure>
+            <div class="table-wrap" role="region" tabindex="0" aria-label="Sai số từng phương pháp"><table id="forecast-table"></table></div>
+            <details><summary>Xem giá trị kiểm tra theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Dự báo theo ngày"><table id="forecast-predictions"></table></div></details>
+          </div>
+        </section>
+        <section class="panel commerce-panel" id="commerce-insights" aria-labelledby="commerce-insights-title">
+          <div class="panel-heading"><div><h2 id="commerce-insights-title">Phân tích thương mại</h2><p>Đối chiếu các tổng hợp theo ngày và khu vực trong kịch bản bán lẻ.</p></div></div>
+          <p class="source-status" id="commerce-insights-status" role="status"></p>
+          <div id="commerce-insights-content" hidden>
+            <dl class="kpis commerce-kpis" id="commerce-traffic-kpis"></dl>
+            <p class="commerce-caption">Tỷ lệ là số giao dịch chia số lượt vào cùng cửa sổ. Một lượt vào có thể tạo nhiều giao dịch, nên tỷ lệ tổng hợp có thể vượt 100%.</p>
+            <details><summary>Xem lượt vào và giao dịch theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Lượt vào theo ngày"><table id="commerce-traffic"></table></div></details>
+            <div class="commerce-split">
+              <section><h3>Khu vực và sản phẩm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Khu vực và sản phẩm"><table id="commerce-zones"></table></div><p class="commerce-caption">Tỷ lệ lượt vào khu vực tính trên tổng lượt vào cửa hàng.</p></section>
+              <section><h3>So sánh hai kỳ</h3><div class="table-wrap" role="region" tabindex="0" aria-label="So sánh hai kỳ"><table id="commerce-comparison"></table></div><p class="commerce-caption">Mỗi kỳ kết thúc trước ngày cuối ghi trong bảng. Chênh lệch mang tính mô tả.</p></section>
+            </div>
+            <h3>Giả thuyết cần kiểm chứng</h3><div id="commerce-insight-list"></div>
+          </div>
         </section>
       </div>
     </div>

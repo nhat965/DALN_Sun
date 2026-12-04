@@ -1,6 +1,6 @@
 # SmartStore AI
 
-SmartStore is a privacy-preserving retail decision-support project. Run `node packages/retail_dashboard/server.mjs --product` and open `http://127.0.0.1:18767/product/` for the simulated floor, zone analytics, and conditional operational insights. The Research tab can open the Site03 dashboard and offline replay when the verified local artifacts are present. [Dashboard 02 and pilot readiness](docs/SMARTSTORE_DASHBOARD_02.md) · [Product requirements and roadmap](docs/SMARTSTORE_PRODUCT_ROADMAP.md)
+SmartStore is a privacy-preserving retail decision-support project. Run `node packages/retail_dashboard/server.mjs --product` and open `http://127.0.0.1:18767/product/` for simulated floor analytics, sales, inventory, forecasting, and operational insights. The Research tab can open the Site03 dashboard and offline replay when the verified local artifacts are present. [Dashboard 03 and commerce contracts](docs/SMARTSTORE_DASHBOARD_03.md) · [Product requirements and roadmap](docs/SMARTSTORE_PRODUCT_ROADMAP.md)
 
 P2-05 offline replay implementation and evidence instructions: see [docs/SYNCHRONIZED_2D_REPLAY.md](docs/SYNCHRONIZED_2D_REPLAY.md). Canonical browser acceptance and regression gates passed; see the finalization evidence in that document.
 
