@@ -52,6 +52,9 @@
           <div class="playback">
             <div class="playback-controls" role="group" aria-label="Điều khiển thời gian">
               <button id="frame-prev" type="button" aria-label="Khung trước">←</button><button id="play" type="button">Phát</button><button id="frame-next" type="button" aria-label="Khung sau">→</button>
+              <label class="playback-rate" for="playback-rate">Tốc độ
+                <select id="playback-rate"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+              </label>
             </div>
             <div class="scrubber"><label for="seek">Khung nguồn</label><input id="seek" type="range" min="0" max="0" value="0"></div>
             <p id="readout" aria-live="polite" aria-atomic="true"></p>

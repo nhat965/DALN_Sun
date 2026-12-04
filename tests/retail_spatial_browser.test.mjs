@@ -87,6 +87,76 @@ test('Chrome coordinates the Site03 map, PTS and both verified camera images', {
       assert.deepEqual(errors, []);
     });
   }
+  await context.test('playback scales source PTS and owns a single timer across rate changes', async current => {
+    const page = await browser.newPage();
+    current.after(() => page.close());
+    await page.clock.install({ time: 0 });
+    await page.clock.pauseAt(1000);
+    await page.goto(`${origin}/twin/`);
+    await page.locator('#workspace').waitFor({ state: 'visible' });
+    const play = page.locator('#play');
+    const rate = page.getByLabel('Tốc độ');
+    const seek = page.locator('#seek');
+    const click = locator => locator.evaluate(button => button.click());
+    const seekTo = value => seek.evaluate((input, position) => {
+      input.value = position;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    }, value);
+    const expectFrame = async expected => {
+      assert.equal(await seek.inputValue(), String(expected));
+      assert.equal(await page.locator('#twin-map').getAttribute('data-frame-index'), String(expected));
+      for (const view of await page.locator('#camera-feeds article').all()) {
+        assert.equal(await view.getAttribute('data-frame-index'), String(expected));
+      }
+    };
+
+    assert.equal(await rate.inputValue(), '1');
+    await click(play);
+    await page.clock.runFor(65);
+    await expectFrame(0);
+    await page.clock.runFor(3);
+    await expectFrame(1);
+    assert.match(await page.locator('#readout').textContent(), /Khung 1 · PTS 0,0667 giây/u);
+
+    await rate.selectOption('0.5');
+    await page.clock.runFor(132);
+    await expectFrame(1);
+    await page.clock.runFor(3);
+    await expectFrame(2);
+    await rate.selectOption('2');
+    await page.clock.runFor(32);
+    await expectFrame(2);
+    await page.clock.runFor(3);
+    await expectFrame(3);
+    await page.clock.runFor(33);
+    await expectFrame(4);
+    await click(play);
+    await page.clock.runFor(150);
+    await expectFrame(4);
+
+    await click(play);
+    await seekTo(95);
+    await page.clock.runFor(150);
+    await expectFrame(95);
+    await click(play);
+    await click(page.locator('#frame-next'));
+    await page.clock.runFor(150);
+    await expectFrame(96);
+
+    await seekTo(98);
+    await click(play);
+    await page.clock.runFor(35);
+    await expectFrame(99);
+    assert.equal(await play.textContent(), 'Phát');
+    assert.ok(await page.locator('#frame-next').isDisabled());
+    await page.clock.runFor(150);
+    await expectFrame(99);
+    await click(play);
+    await expectFrame(0);
+    assert.equal(await rate.inputValue(), '2');
+    await page.clock.runFor(35);
+    await expectFrame(1);
+  });
   await context.test('unavailable Site03 retains working links to product modes', async current => {
     const emptyRoot = await mkdtemp(path.join(tmpdir(), 'smartstore-twin-browser-'));
     current.after(() => rmdir(emptyRoot));

@@ -5,6 +5,7 @@ const map = byId('twin-map');
 const cameraSelect = byId('camera-select');
 const trackSelect = byId('track-select');
 const seek = byId('seek');
+const playbackRate = byId('playback-rate');
 const formatter = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 4 });
 const fmt = (value) => formatter.format(value);
 const view = { oblique: false, angle: -.46, zoom: 1, x: 0, y: 0 };
@@ -277,12 +278,13 @@ function stopPlayback() {
 }
 
 function scheduleFrame() {
+  clearTimeout(timer);
   const frames = data.timeline.frames;
   if (!running || cursor >= frames.length - 1) {
     stopPlayback();
     return;
   }
-  const delay = 1000 * seconds(frames[cursor + 1].ticks - frames[cursor].ticks);
+  const delay = 1000 * seconds(frames[cursor + 1].ticks - frames[cursor].ticks) / Number(playbackRate.value);
   timer = setTimeout(() => {
     cursor += 1;
     renderFrame();
@@ -371,6 +373,9 @@ byId('heat-toggle').addEventListener('change', renderMap);
 cameraSelect.addEventListener('change', renderFrame);
 trackSelect.addEventListener('change', () => selectTrack(trackSelect.value));
 seek.addEventListener('input', () => changeFrame(Number(seek.value)));
+playbackRate.addEventListener('change', () => {
+  if (running) scheduleFrame();
+});
 byId('frame-prev').addEventListener('click', () => changeFrame(cursor - 1));
 byId('frame-next').addEventListener('click', () => changeFrame(cursor + 1));
 byId('play').addEventListener('click', () => {
