@@ -193,7 +193,8 @@ def iter_mono_frames(video: Path, camera: str, ffmpeg: str, ffprobe: str, end: i
         try:
             decoder = RawVideoDecoder(ffmpeg_path=ffmpeg, asset_path=str(video), stream_ordinal=0,
                                       width=stream["width"], height=stream["height"],
-                                      timeout_seconds=FFMPEG_TIMEOUT_SECONDS, deadline=deadline)
+                                      timeout_seconds=FFMPEG_TIMEOUT_SECONDS, deadline=deadline,
+                                      count_wait_only=True)
         except DecodingError as error:
             failure = {"status": "DECODE_FAILED", "error_code": error.code}
         for index in range(end):
