@@ -12,8 +12,6 @@ from pathlib import Path
 from .metrics import box
 
 ROOT = Path(__file__).resolve().parents[2]
-PINS = json.loads((ROOT / "configs/evaluation/physicalai-detection-pins-1.0.0.json").read_bytes())
-SOURCE = json.loads((ROOT / "configs/sources/physicalai-scene041-1.0.0.json").read_bytes())
 FIXTURE_SCOPE = {
     "dataset_id": "synthetic-d1-detection-fixture",
     "dataset_revision": "1.0.0",
@@ -37,11 +35,15 @@ def strict(value, keys):
     require(isinstance(value, dict) and set(value) == set(keys), "UNEXPECTED_FIELDS")
 
 
-def file_hash(path):
+def file_hash(path, expected_size=None):
     h = hashlib.sha256()
+    size = 0
     with Path(path).open("rb") as f:
         for data in iter(lambda: f.read(1048576), b""):
+            size += len(data)
+            require(expected_size is None or size <= expected_size, "ARTIFACT_SIZE")
             h.update(data)
+    require(expected_size is None or size == expected_size, "ARTIFACT_SIZE")
     return h.hexdigest()
 
 
@@ -73,15 +75,25 @@ def disk_budget(reserve=0):
 
 
 def frozen():
-    for name, rel in [
+    paths = [
         ("protocol", "configs/evaluation/physicalai-detection-1.0.0.json"),
         ("producer", "configs/detection/physicalai-yolox-tiny-1.0.0.json"),
         ("source_policy", "configs/sources/physicalai-scene041-1.0.0.json"),
         ("manifest", "datasets/manifests/physicalai-smartspaces-scene041.json"),
         ("model_config", "configs/models/yolox-tiny-0.1.1rc0.json"),
-    ]:
-        require(file_hash(ROOT / rel) == PINS[name + "_sha256"], "FROZEN_" + name.upper())
-    return json.loads((ROOT / "configs/evaluation/physicalai-detection-1.0.0.json").read_bytes())
+    ]
+    return {name: read_pinned_json(rel, name) for name, rel in paths}
+
+
+def source_policy():
+    return read_pinned_json("configs/sources/physicalai-scene041-1.0.0.json", "source_policy")
+
+
+def __getattr__(name):
+    # The existing synthetic fixture imports SOURCE directly.
+    if name == "SOURCE":
+        return source_policy()
+    raise AttributeError(name)
 
 
 def execution_gate(token):
@@ -127,17 +139,45 @@ def no_duplicate_keys(items):
     return d
 
 
-def read_json(path, max_bytes=1024 * 1024, with_digest=False):
+def parse_json(data):
+    def reject_constant(_):
+        raise ValueError("NON_FINITE")
+
+    def finite_float(text):
+        value = float(text)
+        require(math.isfinite(value), "NON_FINITE")
+        return value
+
+    return json.loads(
+        data.decode("utf-8", errors="strict"),
+        object_pairs_hook=no_duplicate_keys,
+        parse_constant=reject_constant,
+        parse_float=finite_float,
+    )
+
+
+def read_json_bytes(path, max_bytes):
     p = plain_path(path)
     require(p.is_file() and p.stat().st_size <= max_bytes, "JSON_SIZE")
-    b = p.read_bytes()
-    require(len(b) <= max_bytes, "JSON_SIZE")
-    value = json.loads(
-        b,
-        object_pairs_hook=no_duplicate_keys,
-        parse_constant=lambda x: (_ for _ in ()).throw(ValueError("NON_FINITE")),
-    )
-    return (value, hashlib.sha256(b).hexdigest()) if with_digest else value
+    with p.open("rb") as stream:
+        data = stream.read(max_bytes + 1)
+    require(len(data) <= max_bytes, "JSON_SIZE")
+    return data
+
+
+def read_json(path, max_bytes=1024 * 1024, with_digest=False):
+    data = read_json_bytes(path, max_bytes)
+    value = parse_json(data)
+    return (value, hashlib.sha256(data).hexdigest()) if with_digest else value
+
+
+PINS = read_json(ROOT / "configs/evaluation/physicalai-detection-pins-1.0.0.json")
+
+
+def read_pinned_json(relative, name):
+    data = read_json_bytes(ROOT / relative, 1024 * 1024)
+    require(hashlib.sha256(data).hexdigest() == PINS[name + "_sha256"], "FROZEN_" + name.upper())
+    return parse_json(data)
 
 
 def jsonl(path, integrity, max_rows=100000):
@@ -151,7 +191,7 @@ def jsonl(path, integrity, max_rows=100000):
         and 0 <= integrity["record_count"] <= max_rows,
         "ARTIFACT_BOUNDS",
     )
-    require(p.stat().st_size == integrity["size_bytes"], "ARTIFACT_SIZE")
+    require(p.is_file() and p.stat().st_size == integrity["size_bytes"], "ARTIFACT_SIZE")
     h, size, count = hashlib.sha256(), 0, 0
     with p.open("rb") as f:
         while data := f.readline(MAX_LINE + 1):
@@ -166,12 +206,7 @@ def jsonl(path, integrity, max_rows=100000):
                 and count <= max_rows,
                 "ARTIFACT_STREAM_BOUND",
             )
-            value = json.loads(
-                data,
-                object_pairs_hook=no_duplicate_keys,
-                parse_constant=lambda x: (_ for _ in ()).throw(ValueError("NON_FINITE")),
-            )
-            yield value
+            yield parse_json(data)
     require(
         size == integrity["size_bytes"]
         and count == integrity["record_count"]
@@ -189,7 +224,9 @@ def integrity(path, count):
     }
 
 
-def expected_keys(selection, evidence):
+def expected_keys(selection, evidence, source=None):
+    if source is None:
+        source = source_policy()
     strict(selection, ("kind", "camera_ids", "start", "end_exclusive", "stride"))
     cams = selection["camera_ids"]
     require(
@@ -197,7 +234,7 @@ def expected_keys(selection, evidence):
         and cams
         and len(set(cams)) == len(cams)
         and cams == sorted(cams)
-        and set(cams) <= set(SOURCE["camera_ids"]),
+        and set(cams) <= set(source["camera_ids"]),
         "CAMERA_SELECTION",
     )
     a, b = selection["start"], selection["end_exclusive"]
@@ -207,7 +244,7 @@ def expected_keys(selection, evidence):
     )
     if evidence == "MODEL_PREDICTION":
         require(
-            cams == SOURCE["camera_ids"]
+            cams == source["camera_ids"]
             and a == 0
             and (
                 (selection["kind"] == "FULL" and b == 300)
@@ -222,41 +259,64 @@ def expected_keys(selection, evidence):
     return [(c, f) for c in cams for f in range(a, b)]
 
 
-def frame(context, scope):
-    from packages.physicalai_source.core import frame_context
-
-    keys = {
-        "dataset_scope",
-        "camera_id",
-        "sensor_id",
-        "publisher_camera_id",
-        "source_frame_index",
-        "timeline_id",
-        "video_asset_id",
-        "timestamp",
-        "image",
-        "status",
-        "physical_synchronization",
-        "layout",
-    }
-    require(set(context) in (keys, keys | {"pixel_sha256"}), "GT_FREE_CONTEXT_ALLOWLIST")
-    c, f = context["camera_id"], context["source_frame_index"]
-    expected = frame_context(c, f, f * 512)
-    if scope == FIXTURE_SCOPE:
-        expected.update(
-            dataset_scope=FIXTURE_SCOPE,
-            timeline_id="synthetic:d1:pts",
-            video_asset_id="synthetic:video:" + c,
-        )
-    require(
-        scope in (FIXTURE_SCOPE, SOURCE["scope"]) and {k: context[k] for k in keys} == expected,
-        "SOURCE_FRAME_BINDING",
-    )
+def frame_timestamp(index, source):
+    timeline = source["timeline"]
     return {
-        "camera_id": c,
+        "status": "AVAILABLE",
+        "source": "PRESENTATION_TIMESTAMP",
+        "ticks": timeline["first_pts"] + index * timeline["pilot_pts_step"],
+        "timebase": dict(timeline["timebase"]),
+    }
+
+
+def expected_frame_context(camera, index, scope, source):
+    pilot = source["pilot"]
+    timeline = source["timeline"]
+    require(
+        camera in source["camera_ids"]
+        and type(index) is int
+        and pilot["start"] <= index < pilot["end_exclusive"],
+        "SOURCE_CAMERA_FRAME_INVALID",
+    )
+    require(scope in (FIXTURE_SCOPE, source["scope"]), "SOURCE_FRAME_BINDING")
+    fixture = scope == FIXTURE_SCOPE
+    return {
+        "dataset_scope": dict(scope),
+        "camera_id": camera,
+        "sensor_id": camera + ":rgb",
+        "publisher_camera_id": int(camera.split("_")[1]),
+        "source_frame_index": index,
+        "timeline_id": "synthetic:d1:pts" if fixture else timeline["timeline_id"],
+        "video_asset_id": ("synthetic:video:" if fixture else "video:") + camera,
+        "timestamp": frame_timestamp(index, source),
+        "image": {
+            "width": timeline["width"],
+            "height": timeline["height"],
+            "coordinate_space": "MONO_ENCODED_PIXELS",
+        },
+        "status": "AVAILABLE",
+        "physical_synchronization": timeline["physical_sync"],
+        "layout": "FULL_MONO_VIEW_NO_CROP",
+    }
+
+
+def frame(context, scope, source):
+    require(
+        "camera_id" in context and "source_frame_index" in context, "GT_FREE_CONTEXT_ALLOWLIST"
+    )
+    expected = expected_frame_context(context["camera_id"], context["source_frame_index"], scope, source)
+    keys = set(expected)
+    require(set(context) in (keys, keys | {"pixel_sha256"}), "GT_FREE_CONTEXT_ALLOWLIST")
+    require({k: context[k] for k in keys} == expected, "SOURCE_FRAME_BINDING")
+    return prediction_frame(expected)
+
+
+def prediction_frame(context):
+    return {
+        "camera_id": context["camera_id"],
         "sensor_id": context["sensor_id"],
         "video_asset_id": context["video_asset_id"],
-        "source_frame_index": f,
+        "source_frame_index": context["source_frame_index"],
         "frame_index_scope": "VIDEO_ASSET_ZERO_BASED",
         "sampling": {"method": "ALL_FRAMES", "stride": 1},
         "image": context["image"],
@@ -266,18 +326,10 @@ def frame(context, scope):
 
 
 def fixture_context(camera="camera_0361", index=2):
-    from packages.physicalai_source.core import frame_context
-
-    c = frame_context(camera, index, index * 512)
-    c.update(
-        dataset_scope=FIXTURE_SCOPE,
-        timeline_id="synthetic:d1:pts",
-        video_asset_id="synthetic:video:" + camera,
-    )
-    return c
+    return expected_frame_context(camera, index, FIXTURE_SCOPE, source_policy())
 
 
-def validate_record(r, scope):
+def validate_record(r, scope, source):
     require(
         r.get("schema_version") == "1.2.0"
         and r.get("record_type") == "DETECTION"
@@ -303,12 +355,8 @@ def validate_record(r, scope):
     )
     f = r["frame"]
     c, n = f["camera_id"], f["source_frame_index"]
-    ctx = fixture_context(c, n)
-    if scope == SOURCE["scope"]:
-        from packages.physicalai_source.core import frame_context
-
-        ctx = frame_context(c, n, n * 512)
-    require(f == frame(ctx, scope), "PREDICTION_FRAME_BINDING")
+    ctx = expected_frame_context(c, n, scope, source)
+    require(f == prediction_frame(ctx), "PREDICTION_FRAME_BINDING")
     p = r["payload"]
     require(
         p["class"] == {"class_id": 0, "name_status": "KNOWN", "class_name": "person"}
@@ -367,7 +415,7 @@ def validate_record(r, scope):
     require(r["producer"]["artifact_sha256"] == PINS["model_sha256"], "MODEL_PROVENANCE")
     return {
         "id": r["record_id"],
-        "camera": SOURCE["camera_ids"].index(c),
+        "camera": source["camera_ids"].index(c),
         "frame": n,
         "score": s["value"],
         "box": a.tolist(),
@@ -383,10 +431,21 @@ def id_digest(ids):
 class Bundle:
     """Validated small SQLite index, bounded cache; raw records never accumulated in RAM."""
 
-    def __init__(self, root, temp_directory, token=None, manifest_name="run-manifest.json"):
-        frozen()
+    def __init__(
+        self, root, temp_directory, token=None, *, prepared=False, manifest_sha256=None, configuration=None
+    ):
+        self.configuration = frozen() if configuration is None else configuration
+        source = self.configuration["source_policy"]
         self.root = plain_path(root)
-        self.manifest = read_json(child(self.root, manifest_name))
+        private = any(p.lower().startswith(".physicalai-stage-") for p in self.root.parts)
+        require(prepared or not private, "PRIVATE_STAGING")
+        self.manifest_name = "run-manifest.pending.json" if prepared else "run-manifest.json"
+        manifest_path = child(self.root, self.manifest_name)
+        self.manifest, self.manifest_sha256 = read_json(manifest_path, with_digest=True)
+        require(
+            manifest_sha256 is None or self.manifest_sha256 == manifest_sha256,
+            "RUN_MANIFEST_BINDING",
+        )
         m = self.manifest
         strict(
             m,
@@ -409,27 +468,18 @@ class Bundle:
         self.actual = m["evidence_class"] == "MODEL_PREDICTION"
         if self.actual:
             execution_gate(token)
-        scope = SOURCE["scope"] if self.actual else FIXTURE_SCOPE
+            require(not prepared or private, "PRIVATE_STAGING_REQUIRED")
+        scope = source["scope"] if self.actual else FIXTURE_SCOPE
         require(m["dataset_scope"] == scope, "DATASET_CONTAMINATION")
         for name in ("protocol", "producer", "source_policy", "manifest", "model"):
             require(m[name + "_sha256"] == PINS[name + "_sha256"], "HASH_PIN_" + name)
-        self.keys = expected_keys(m["selection"], m["evidence_class"])
+        self.keys = expected_keys(m["selection"], m["evidence_class"], source)
         self.key_set = set(self.keys)
         require(isinstance(m["shards"], list) and len(m["shards"]) <= 300, "SHARD_BOUND")
         expected_shards = {f"shards/{c}-{n // 10:03d}.jsonl" for c, n in self.keys}
         names = [s["relative_path"] for s in m["shards"]]
         require(len(set(names)) == len(names) and set(names) == expected_shards, "SHARD_SET")
-        files = set()
-        total = 0
-        for p in self.root.rglob("*"):
-            plain_path(p)
-            if p.is_file():
-                files.add(p.relative_to(self.root).as_posix())
-                total += p.stat().st_size
-        require(
-            files == expected_shards | {"coverage.jsonl", manifest_name} and total <= MAX_OUTPUT,
-            "UNEXPECTED_OR_OVERSIZED_RUN_FILES",
-        )
+        initial_inventory = self.check_inventory(expected_shards)
         import tempfile
 
         temp = plain_path(temp_directory)
@@ -440,15 +490,16 @@ class Bundle:
         handle, name = tempfile.mkstemp(prefix="detection-", suffix=".sqlite", dir=temp)
         os.close(handle)
         self.db_path = Path(name)
-        self.db = sqlite3.connect(name)
-        self.db.execute("pragma cache_size=-8192")
-        self.db.execute("pragma temp_store=FILE")
-        self.db.execute(
-            "create table predictions(id text primary key, camera integer, frame integer, score real, box text)"
-        )
-        self.db.execute("create index image_index on predictions(camera,frame)")
+        self.db = None
         self.coverage = {}
         try:
+            self.db = sqlite3.connect(name)
+            self.db.execute("pragma cache_size=-8192")
+            self.db.execute("pragma temp_store=FILE")
+            self.db.execute(
+                "create table predictions(id text primary key, camera integer, frame integer, score real, box text)"
+            )
+            self.db.execute("create index image_index on predictions(camera,frame)")
             for shard in m["shards"]:
                 require(
                     shard["dataset_scope"] == scope
@@ -459,8 +510,8 @@ class Bundle:
                     "SHARD_CONTRACT_SCOPE",
                 )
                 for r in jsonl(child(self.root, shard["relative_path"]), shard["integrity"], 3000):
-                    p = validate_record(r, scope)
-                    c = SOURCE["camera_ids"][p["camera"]]
+                    p = validate_record(r, scope, source)
+                    c = source["camera_ids"][p["camera"]]
                     require(
                         (c, p["frame"]) in self.key_set
                         and shard["relative_path"] == f"shards/{c}-{p['frame'] // 10:03d}.jsonl",
@@ -497,7 +548,7 @@ class Bundle:
                 require(
                     c["status"] in STATES[:2] and c["reason"] is None, "UNPROCESSED_OR_FAILED_FRAME"
                 )
-                ci = SOURCE["camera_ids"].index(key[0])
+                ci = source["camera_ids"].index(key[0])
                 ids = [
                     r[0]
                     for r in self.db.execute(
@@ -511,7 +562,7 @@ class Bundle:
                     and (c["status"] == STATES[0]) == bool(ids),
                     "COVERAGE_PREDICTION_RECONCILIATION",
                 )
-                require(c["timestamp"] == fixture_context(*key)["timestamp"], "COVERAGE_PTS")
+                require(c["timestamp"] == frame_timestamp(key[1], source), "COVERAGE_PTS")
                 self.coverage[key] = c
             require(set(self.coverage) == set(self.keys), "INCOMPLETE_COVERAGE")
             self.db.execute(
@@ -519,9 +570,41 @@ class Bundle:
             )
             self.db.execute("create unique index rank_ids on ranks(id)")
             self.db.commit()
+            # Reconcile after indexing to catch changes to files already consumed.
+            for artifact in [*m["shards"], m["coverage"]]:
+                item = artifact["integrity"]
+                require(
+                    file_hash(child(self.root, artifact["relative_path"]), item["size_bytes"])
+                    == item["sha256"],
+                    "ADMISSION_ARTIFACT_CHANGED",
+                )
+            _, final_digest = read_json(child(self.root, self.manifest_name), with_digest=True)
+            require(final_digest == self.manifest_sha256, "ADMISSION_MANIFEST_CHANGED")
+            require(self.check_inventory(expected_shards) == initial_inventory, "ADMISSION_INVENTORY_CHANGED")
         except BaseException:
             self.close()
             raise
+
+    def check_inventory(self, expected_shards):
+        expected = {Path(name).name for name in expected_shards}
+        main = {self.manifest_name, "coverage.jsonl", "shards"}
+        shards = plain_path(self.root / "shards")
+        require(shards.is_dir(), "SHARD_DIRECTORY_REQUIRED")
+        for directory, remaining in ((self.root, main), (shards, expected)):
+            for entry in directory.iterdir():
+                require(entry.name in remaining, "UNEXPECTED_OR_OVERSIZED_RUN_FILES")
+                remaining.remove(entry.name)
+            require(not remaining, "UNEXPECTED_OR_OVERSIZED_RUN_FILES")
+        inventory = {}
+        total = 0
+        for name in expected_shards | {self.manifest_name, "coverage.jsonl"}:
+            stat = child(self.root, name).stat()
+            total += stat.st_size
+            inventory[name] = (
+                stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+            )
+        require(total <= MAX_OUTPUT, "UNEXPECTED_OR_OVERSIZED_RUN_FILES")
+        return inventory
 
     def predictions(self, camera, frame_index):
         return [
@@ -540,7 +623,8 @@ class Bundle:
         ]
 
     def close(self):
-        self.db.close()
+        if self.db is not None:
+            self.db.close()
         self.db_path.unlink(missing_ok=True)
 
     def __enter__(self):

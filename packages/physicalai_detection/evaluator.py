@@ -1,17 +1,16 @@
 """Authorized inputs → eligibility → pure metrics → versioned scalar serialization."""
 
 import json
+from hashlib import sha256
 
 from .authority import (
     FIXTURE_SCOPE,
     PINS,
-    SOURCE,
+    ROOT,
     Bundle,
-    child,
     execution_gate,
-    file_hash,
-    frozen,
     jsonl,
+    parse_json,
     plain_path,
     read_json,
     require,
@@ -27,11 +26,13 @@ LIMITATIONS = [
     "Evaluation replay determinism does not establish full model inference determinism.",
     "No TN, classification accuracy, world localization, association, trajectory or official 3D HOTA.",
 ]
+SCALAR_METRICS = ("precision", "recall", "f1", "ap50", "ap50_95")
 
 
-def load_ground_truth(bundle, gt_path, availability_path=None, token=None):
+def load_ground_truth(bundle, gt_path, availability_path=None, token=None, *, expected=None):
     """Only evaluator can see GT. Actual normalized artifacts have exact existing hashes."""
     db = bundle.db
+    source = bundle.configuration["source_policy"]
     db.execute(
         "create table gt(camera integer, frame integer, object_id integer, line integer, xywh text, primary key(camera,frame,object_id), unique(line))"
     )
@@ -39,59 +40,66 @@ def load_ground_truth(bundle, gt_path, availability_path=None, token=None):
     if bundle.actual:
         execution_gate(token)
         require(bundle.manifest["selection"]["kind"] == "FULL", "SMOKE_SCORING_FORBIDDEN")
-        protocol = frozen()
+        protocol = bundle.configuration["protocol"]
+        eligibility = protocol["eligibility"]
+        excluded = set(eligibility["excluded_source_indices"])
         gti = {
             "status": "VERIFIED",
             "size_bytes": 30743117,
-            "record_count": 18611,
+            "record_count": eligibility["expected_gt_observations"],
             "sha256": protocol["source"]["normalized_gt_sha256"],
         }
         avi = {
             "status": "VERIFIED",
             "size_bytes": 3533205,
-            "record_count": 3000,
+            "record_count": eligibility["inference_camera_frames"],
             "sha256": protocol["source"]["availability_sha256"],
         }
+        require(
+            expected is None or expected == (gti["sha256"], avi["sha256"]),
+            "GT_AVAILABILITY_BINDING",
+        )
         for g in jsonl(gt_path, gti):
             require(
-                g["dataset_scope"] == SOURCE["scope"]
+                g["dataset_scope"] == source["scope"]
                 and g["data_mode"] == "GROUND_TRUTH"
                 and g["source_annotation"]["sha256"] == protocol["source"]["raw_gt_sha256"],
                 "GT_PROVENANCE",
             )
             f = g["frame"]
             c, n = f["camera_id"], f["source_frame_index"]
-            require((c, n) in bundle.keys and n >= 2, "GT_FRAME")
+            require((c, n) in bundle.key_set and n not in excluded, "GT_FRAME")
             raw = g["raw_box"]["xywh"]
             transform_gt(raw, POLICIES[0])
             db.execute(
                 "insert into gt values(?,?,?,?,?)",
                 (
-                    SOURCE["camera_ids"].index(c),
+                    source["camera_ids"].index(c),
                     n,
                     g["publisher_object_id"],
                     g["source_annotation"]["source_line"],
                     json.dumps(raw),
                 ),
             )
-        for a in jsonl(availability_path, avi, 3000):
+        for a in jsonl(availability_path, avi, eligibility["inference_camera_frames"]):
             c, n = a["frame"]["camera_id"], a["frame"]["source_frame_index"]
             key = (c, n)
             require(
-                key in bundle.keys
+                key in bundle.key_set
                 and key not in availability
-                and a["dataset_scope"] == SOURCE["scope"]
+                and a["dataset_scope"] == source["scope"]
                 and a["verified_negative"] is False
                 and a["completeness"] == "UNRESOLVED",
                 "AVAILABILITY_SCOPE",
             )
             count = db.execute(
                 "select count(*) from gt where camera=? and frame=?",
-                (SOURCE["camera_ids"].index(c), n),
+                (source["camera_ids"].index(c), n),
             ).fetchone()[0]
+            eligible = n not in excluded
             require(
                 count == a["observed_annotation_count"]
-                and (count > 0) == (n >= 2)
+                and (count > 0) == eligible
                 and a["annotation_status"]
                 == (
                     "ANNOTATION_PRESENT_COMPLETENESS_UNRESOLVED"
@@ -100,14 +108,17 @@ def load_ground_truth(bundle, gt_path, availability_path=None, token=None):
                 ),
                 "AVAILABILITY_GT_RECONCILIATION",
             )
-            availability[key] = n >= 2
+            availability[key] = eligible
         require(
-            sum(availability.values()) == 2980 and len(availability) == 3000, "PINNED_ELIGIBILITY"
+            sum(availability.values()) == eligibility["primary_scoring_camera_frames"]
+            and len(availability) == eligibility["inference_camera_frames"],
+            "PINNED_ELIGIBILITY",
         )
         gt_hash, av_hash = gti["sha256"], avi["sha256"]
     else:
         require(availability_path is None, "FIXTURE_INPUT_ISOLATION")
         g, gt_hash = read_json(gt_path, 4 * 1024 * 1024, with_digest=True)
+        require(expected is None or expected == (gt_hash, None), "GT_AVAILABILITY_BINDING")
         strict(g, ("schema_version", "evidence_class", "dataset_scope", "images"))
         require(
             g["schema_version"] == "1.0.0"
@@ -121,7 +132,7 @@ def load_ground_truth(bundle, gt_path, availability_path=None, token=None):
             c, n = item["camera_id"], item["source_frame_index"]
             key = (c, n)
             require(
-                key in bundle.keys and key not in availability and type(item["eligible"]) is bool,
+                key in bundle.key_set and key not in availability and type(item["eligible"]) is bool,
                 "FIXTURE_GT_KEY",
             )
             availability[key] = item["eligible"]
@@ -141,26 +152,30 @@ def load_ground_truth(bundle, gt_path, availability_path=None, token=None):
                 db.execute(
                     "insert into gt values(?,?,?,?,?)",
                     (
-                        SOURCE["camera_ids"].index(c),
+                        source["camera_ids"].index(c),
                         n,
                         row["object_id"],
                         row["line"],
                         json.dumps(row["xywh"]),
                     ),
                 )
-        require(file_hash(gt_path) == gt_hash, "FIXTURE_GT_CHANGED_DURING_READ")
+        _, final_digest = read_json(gt_path, 4 * 1024 * 1024, with_digest=True)
+        require(final_digest == gt_hash, "FIXTURE_GT_CHANGED_DURING_READ")
         av_hash = digest([[c, n, availability[c, n]] for c, n in sorted(availability)])
     require(set(availability) == set(bundle.keys), "MISSING_GT_AVAILABILITY")
     db.commit()
     return availability, gt_hash, av_hash
 
 
-def evaluate_bundle(bundle, gt_path, availability_path=None, token=None):
-    availability, gt_hash, av_hash = load_ground_truth(bundle, gt_path, availability_path, token)
+def evaluate_bundle(bundle, gt_path, availability_path=None, token=None, *, expected=None):
+    availability, gt_hash, av_hash = load_ground_truth(
+        bundle, gt_path, availability_path, token, expected=expected
+    )
+    camera_ids = bundle.configuration["source_policy"]["camera_ids"]
 
     def images():
         for c, n in bundle.keys:
-            ci = SOURCE["camera_ids"].index(c)
+            ci = camera_ids.index(c)
             gt = [
                 {"object_id": i, "line": line, "xywh": json.loads(xywh)}
                 for i, line, xywh in bundle.db.execute(
@@ -177,7 +192,7 @@ def evaluate_bundle(bundle, gt_path, availability_path=None, token=None):
             }
 
     cameras = tuple(
-        SOURCE["camera_ids"].index(c) for c in bundle.manifest["selection"]["camera_ids"]
+        camera_ids.index(c) for c in bundle.manifest["selection"]["camera_ids"]
     )
     numerical = evaluate_images(images(), cameras)
     proof = {
@@ -195,7 +210,8 @@ def evaluate_bundle(bundle, gt_path, availability_path=None, token=None):
         availability_sha256=av_hash,
         evidence_class=bundle.manifest["evidence_class"],
         dataset_scope=bundle.manifest["dataset_scope"],
-        raw_gt_sha256=frozen()["source"]["raw_gt_sha256"] if bundle.actual else gt_hash,
+        raw_gt_sha256=bundle.configuration["protocol"]["source"]["raw_gt_sha256"]
+        if bundle.actual else gt_hash,
         coverage_sha256=digest([bundle.coverage[k] for k in bundle.keys]),
     )
     content = {
@@ -210,7 +226,7 @@ def evaluate_bundle(bundle, gt_path, availability_path=None, token=None):
     return {
         **content,
         "semantic_sha256": digest(content),
-        "input_bundle_byte_sha256": file_hash(child(bundle.root, "run-manifest.json")),
+        "input_bundle_byte_sha256": bundle.manifest_sha256,
     }
 
 
@@ -231,12 +247,14 @@ def scalar_results(report):
         "schema_version": "1.0.0",
         "sha256": proof["gt_sha256"],
     }
-    for policy, data in report["results"]["policies"].items():
+    for policy in POLICIES:
+        data = report["results"]["policies"][policy]
         scopes = [("POOLED", None, data["pooled"]["metrics"], data["pooled"]["counts"])]
         scopes += [("CAMERA", c, r["metrics"], r["counts"]) for c, r in data["per_camera"].items()]
         scopes += [("MACRO", None, data["macro"], data["pooled"]["counts"])]
         for kind, camera, metrics, counts in scopes:
-            for name, metric in metrics.items():
+            for name in SCALAR_METRICS:
+                metric = metrics[name]
                 defined = metric["value"] is not None
                 result = {
                     "schema_version": "1.1.0",
@@ -280,7 +298,7 @@ def scalar_results(report):
                         **proof,
                         "semantic_sha256": report["semantic_sha256"],
                         "scope_kind": kind,
-                        "camera_ordinal": camera,
+                        "camera_ordinal": int(camera) if camera is not None else None,
                         "box_policy": policy,
                         "counts": counts,
                         "exclusions": report["results"]["exclusions_by_camera"][camera]
@@ -304,29 +322,43 @@ def write_evaluation(
     bundle_root, gt_path, output, temp_directory, availability_path=None, token=None
 ):
     output = plain_path(output, exists=False)
-    from .authority import ROOT
-
     require(
         output.is_relative_to(ROOT / "reports/generated") and not output.exists(),
         "FRESH_OUTPUT_REQUIRED",
     )
-    output.mkdir()
     with Bundle(bundle_root, temp_directory, token) as bundle:
-        report = evaluate_bundle(bundle, gt_path, availability_path, token)
-    (output / "results.json").write_bytes(canonical(report) + b"\n")
-    scalars = list(scalar_results(report))
-    (output / "scalar-results.jsonl").write_bytes(b"".join(canonical(s) + b"\n" for s in scalars))
-    # Node validates all scalar contracts before the final completion marker is renamed.
-    (output / "evaluation.pending.json").write_bytes(
-        canonical(
-            {
-                "status": "PENDING_CONTRACT_VALIDATION",
-                "semantic_sha256": report["semantic_sha256"],
-                "scalar_count": len(scalars),
-                "results_sha256": file_hash(output / "results.json"),
-                "scalar_sha256": file_hash(output / "scalar-results.jsonl"),
-            }
-        )
-        + b"\n"
-    )
-    return {"semantic_sha256": report["semantic_sha256"], "scalar_count": len(scalars)}
+        prepared = write_admitted_evaluation(bundle, gt_path, output, availability_path, token)
+        return {key: prepared[key] for key in ("semantic_sha256", "scalar_count")}
+
+
+def write_admitted_evaluation(bundle, gt_path, output, availability_path, token, *, expected=None):
+    output = plain_path(output, exists=False)
+    require(output.is_relative_to(ROOT / "reports/generated"), "FRESH_OUTPUT_REQUIRED")
+    if expected is not None:
+        require(output.parent.name.startswith(".physicalai-stage-"), "PRIVATE_STAGING_REQUIRED")
+    output.mkdir()
+    report = evaluate_bundle(bundle, gt_path, availability_path, token, expected=expected)
+    report_bytes = canonical(report) + b"\n"
+    scalars = list(scalar_results(parse_json(report_bytes)))
+    scalar_bytes = b"".join(canonical(s) + b"\n" for s in scalars)
+
+    evidence = {
+        "semantic_sha256": report["semantic_sha256"],
+        "scalar_count": len(scalars),
+        "results_sha256": sha256(report_bytes).hexdigest(),
+        "scalar_sha256": sha256(scalar_bytes).hexdigest(),
+    }
+    marker = canonical({"status": "PENDING_CONTRACT_VALIDATION", **evidence}) + b"\n"
+    for name, data in (
+        ("results.json", report_bytes),
+        ("scalar-results.jsonl", scalar_bytes),
+        ("evaluation.pending.json", marker),
+    ):
+        with (output / name).open("xb") as stream:
+            stream.write(data)
+    return {
+        "status": "EVALUATION_PREPARED",
+        "manifest_sha256": bundle.manifest_sha256,
+        "pending_sha256": sha256(marker).hexdigest(),
+        **evidence,
+    }
