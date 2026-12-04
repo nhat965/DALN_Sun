@@ -1,5 +1,7 @@
 # SmartStore AI · Từ camera đến quyết định vận hành
 
+Dashboard 02 triển khai mặt bằng, analytics và quy tắc hỗ trợ quyết định trên fixture xác định. Retail Pilot vẫn cần quyền truy cập và bằng chứng đúng site để sử dụng chỉ số thực. [Dashboard 02 và điều kiện pilot](SMARTSTORE_DASHBOARD_02.md)
+
 ## Mục tiêu đề tài
 
 SmartStore AI hỗ trợ chủ cửa hàng ra quyết định bằng cách chuyển video nhiều camera thành dữ liệu hành vi ẩn danh, gắn với không gian cửa hàng. Mục tiêu dài hạn là kết hợp dữ liệu hành vi, mặt bằng, POS và tồn kho để hỗ trợ bố trí hàng, dự báo nhu cầu và thiếu hàng, lập nhóm và tuyến bổ sung hàng, phân bổ nhân viên hoặc quầy thanh toán. Hiệu quả kinh doanh cần được kiểm chứng qua doanh thu, lợi nhuận, mức sẵn có, khối lượng công việc và chất lượng phục vụ. Camera cung cấp bằng chứng quan sát phục vụ các quyết định đó. [Yêu cầu chính thức](PROJECT_REQUIREMENTS.md) · [README](../README.md)
