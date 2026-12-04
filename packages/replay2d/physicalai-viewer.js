@@ -7,6 +7,34 @@ const statuses = {
   UNAVAILABLE: 'Unavailable',
 };
 
+const policyLabels = {
+  B_IMAGE_CLIPPED: 'Primary · clipped GT',
+  A_RAW_GT_SAME_PREDICTIONS: 'Sensitivity · raw GT',
+};
+const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat('en');
+
+function updateEvaluation(evaluation, cameraId) {
+  const body = document.getElementById('evaluation-rows');
+  const renderRow = (label, scores) => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th');
+    th.scope = 'row';
+    th.textContent = label;
+    tr.append(th);
+    for (const key of ['ap50', 'ap50_95', 'precision', 'recall', 'tp', 'fp', 'fn']) {
+      const td = document.createElement('td');
+      td.textContent = (key.length === 2 ? number : percent).format(scores[key]);
+      tr.append(td);
+    }
+    return tr;
+  };
+  body.replaceChildren(...evaluation.policies.flatMap(policy => [
+    renderRow(`Pooled · ${policyLabels[policy.id]}`, policy.pooled),
+    renderRow(`${cameraId} · ${policyLabels[policy.id]}`, policy.cameras[cameraId]),
+  ]));
+}
+
 function polygon(ctx, points, fill) {
   ctx.beginPath();
   ctx.moveTo(...points[0]);
@@ -128,6 +156,7 @@ function startReplay(bundle) {
   const overlay = element('overlay');
   const coverage = element('coverage');
   const { width, height, color_model: colorModel } = bundle.image;
+  const experiment = bundle.evidence_class === 'MODEL_PREDICTION';
   const cadence = bundle.nominal_playback_hz;
   const setText = (id, value) => {
     const node = element(id);
@@ -138,18 +167,26 @@ function startReplay(bundle) {
   canvas.width = width;
   canvas.height = height;
   overlay.setAttribute('viewBox', `0 0 ${width} ${height}`);
-  setText('image-format', `Mono ${colorModel} · ${width} × ${height}`);
+  setText('image-format', experiment ? `Box-only replay · ${width} × ${height}` : `Mono ${colorModel} · ${width} × ${height}`);
   setText('cadence', `${cadence} Hz nominal`);
-  setText('provenance', bundle.provenance);
+  setText('provenance', experiment ? 'Model predictions · synthetic source' : bundle.provenance);
   setText('scientific-status', bundle.scientific_accuracy_status);
   setText('sync-status', bundle.physical_synchronization_status);
 
+  if (experiment) {
+    setText('mode-label', 'Scene041 · FULL-02');
+    setText('intro-copy', 'Stored person detections displayed in source-frame coordinates. Camera imagery is not shown.');
+    canvas.setAttribute('aria-label', 'Source-frame coordinate canvas with prediction boxes');
+    const { eligible_frames: eligible, processed_frames: total, gt_boxes: gt } = bundle.evaluation;
+    setText('evaluation-denominator', `${number.format(eligible)} of ${number.format(total)} frames with annotations · ${number.format(gt)} supplied GT boxes`);
+    element('evaluation').hidden = false;
+  }
   const cameras = new Map(bundle.cameras.map((camera, index) => [
     camera.binding.camera_id,
-    { ...camera, scene: drawScene(width, height, index === 1) },
+    { ...camera, scene: experiment ? null : drawScene(width, height, index === 1) },
   ]));
   for (const [index, cameraId] of [...cameras.keys()].entries()) {
-    cameraSelect.add(new Option(`Camera ${String.fromCharCode(65 + index)}`, cameraId));
+    cameraSelect.add(new Option(experiment ? cameraId : `Camera ${String.fromCharCode(65 + index)}`, cameraId));
   }
 
   let camera;
@@ -161,9 +198,14 @@ function startReplay(bundle) {
     const { status, boxes, reason } = frame.observation;
     const { ticks, timebase } = frame.timestamp;
     const ptsSeconds = ticks * timebase.numerator / timebase.denominator;
-    ctx.drawImage(camera.scene, 0, 0);
+    if (experiment) {
+      ctx.fillStyle = '#172720';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.drawImage(camera.scene, 0, 0);
+    }
     const rectangles = (boxes ?? []).map(({ values }, boxIndex) => {
-      drawSubject(ctx, values, boxIndex === 1);
+      if (!experiment) drawSubject(ctx, values, boxIndex === 1);
       const [x0, y0, x1, y1] = values;
       const rectangle = document.createElementNS(svgNamespace, 'rect');
       for (const [key, value] of Object.entries({ x: x0, y: y0, width: x1 - x0, height: y1 - y0 })) {
@@ -182,7 +224,7 @@ function startReplay(bundle) {
     const label = element('observation-status');
     label.dataset.status = status;
     setText('observation-status', statuses[status]);
-    setText('observation-detail', reason ?? `${boxes.length} fixture boxes on this frame.`);
+    setText('observation-detail', reason ?? `${boxes.length} ${experiment ? 'predicted detections' : 'fixture boxes'} on this frame.`);
   }
 
   function pause() {
@@ -201,7 +243,8 @@ function startReplay(bundle) {
     seek.max = last;
     setText('first-frame', String(first));
     setText('last-frame', String(last));
-    setText('camera-stamp', `${cameraSelect.selectedOptions[0].textContent} · Synthetic RGB`);
+    setText('camera-stamp', `${cameraSelect.selectedOptions[0].textContent} · ${experiment ? 'Box overlay' : 'Synthetic RGB'}`);
+    if (experiment) updateEvaluation(bundle.evaluation, cameraSelect.value);
 
     coverage.replaceChildren();
     let previous;
@@ -258,19 +301,23 @@ function startReplay(bundle) {
 
 async function loadReplay() {
   const message = document.getElementById('load-message');
+  const experiment = document.body.dataset.replayMode === 'experiment';
+  if (experiment) message.textContent = 'Loading Scene041 predictions…';
   try {
-    const response = await fetch('/fixture.json');
-    if (!response.ok) throw new Error('Fixture request failed.');
+    const response = await fetch(experiment ? '/experiment.json' : '/fixture.json');
+    if (!response.ok) throw new Error('Replay request failed.');
     const bundle = await response.json();
-    if (bundle.contract_id !== 'smartstore-physicalai-replay-bundle-1.0.0' ||
-        bundle.evidence_class !== 'SYNTHETIC_FIXTURE' || bundle.provenance !== 'SYNTHETIC') {
-      throw new Error('Expected a PhysicalAI synthetic fixture.');
+    const contract = experiment ? 'smartstore-physicalai-experiment-view-1.0.0' : 'smartstore-physicalai-replay-bundle-1.0.0';
+    if (bundle.contract_id !== contract || bundle.evidence_class !== (experiment ? 'MODEL_PREDICTION' : 'SYNTHETIC_FIXTURE') ||
+        bundle.provenance !== 'SYNTHETIC') {
+      throw new Error('Unexpected PhysicalAI replay evidence.');
     }
     startReplay(bundle);
     message.hidden = true;
     document.getElementById('workspace').hidden = false;
   } catch {
-    message.textContent = 'Synthetic replay unavailable. Open this page from the local PhysicalAI demo server and reload.';
+    message.textContent = experiment ? 'Scene041 predictions unavailable. Check the local run artifacts and reload.'
+      : 'Synthetic replay unavailable. Open this page from the local PhysicalAI demo server and reload.';
   }
 }
 

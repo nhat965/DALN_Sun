@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { seconds } from './core.mjs';
+import { loadPhysicalaiExperiment } from './physicalai-experiment.mjs';
 
 const schemaUrl = new URL('../../schemas/physicalai-replay-bundle-1.0.0.schema.json', import.meta.url);
 const ajv = new Ajv2020({ strict: true, ownProperties: true });
@@ -154,11 +155,13 @@ export function createPhysicalaiDemoFixture() {
   });
 }
 
-export function createPhysicalaiDemoServer() {
+export function createPhysicalaiDemoServer({ experiment = false } = {}) {
+  const page = readFileSync(new URL('./physicalai-viewer.html', import.meta.url), 'utf8');
   const responses = new Map([
-    ['/', ['text/html; charset=utf-8', readFileSync(new URL('./physicalai-viewer.html', import.meta.url))]],
+    ['/', ['text/html; charset=utf-8', experiment ? page.replace('<body>', '<body data-replay-mode="experiment">') : page]],
     ['/physicalai-viewer.js', ['text/javascript; charset=utf-8', readFileSync(new URL('./physicalai-viewer.js', import.meta.url))]],
-    ['/fixture.json', ['application/json; charset=utf-8', JSON.stringify(createPhysicalaiDemoFixture())]],
+    [experiment ? '/experiment.json' : '/fixture.json',
+      ['application/json; charset=utf-8', JSON.stringify(experiment ? loadPhysicalaiExperiment() : createPhysicalaiDemoFixture())]],
   ]);
   responses.set('/physicalai-viewer.html', responses.get('/'));
 
@@ -182,8 +185,13 @@ export function createPhysicalaiDemoServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== '--experiment')) {
+    throw new Error('Usage: node packages/replay2d/physicalai.mjs [--experiment]');
+  }
+  const experiment = args.length === 1;
   const port = 18766;
-  createPhysicalaiDemoServer().listen(port, '127.0.0.1', () => {
-    console.log(`PhysicalAI synthetic replay at http://127.0.0.1:${port}/`);
+  createPhysicalaiDemoServer({ experiment }).listen(port, '127.0.0.1', () => {
+    console.log(`PhysicalAI ${experiment ? 'experiment' : 'fixture'} replay at http://127.0.0.1:${port}/`);
   });
 }

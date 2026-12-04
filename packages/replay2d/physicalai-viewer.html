@@ -57,6 +57,13 @@
     }
     .badge { border: 1px solid var(--line); border-radius: 999px; padding: .2rem .65rem; font-size: .79rem; font-weight: 700; }
     .badge.fixture { background: var(--accent-surface); color: var(--accent); border-color: transparent; }
+    .evaluation { margin-top: 1.2rem; padding: 1rem 1.2rem; }
+    .evaluation h2 { margin: 0 0 .2rem; }
+    .evaluation > p { color: var(--subtle); margin: .35rem 0; }
+    .score-scroll { max-width: 100%; overflow-x: auto; margin: .9rem 0; }
+    .score-table { width: 100%; min-width: 620px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .score-table :is(th, td) { padding: .55rem .6rem; text-align: right; border-bottom: 1px solid var(--line); }
+    .score-table th:first-child { text-align: left; }
     main { padding-block: 2.3rem 2.75rem; }
     h1, h2, p, figure, dl, dd { margin: 0; }
     h1 { font-size: 2.25rem; line-height: 1.12; letter-spacing: -.035em; }
@@ -156,13 +163,13 @@
         </span>
         SmartStore
       </div>
-      <span class="badge fixture">Synthetic fixture</span>
+      <span class="badge fixture" id="mode-label">Synthetic fixture</span>
     </div>
   </header>
   <main class="shell">
     <div class="intro">
       <h1>PhysicalAI Replay</h1>
-      <p>Generated camera frames and hand-authored boxes. No model inference was run.</p>
+      <p id="intro-copy">Generated camera frames and hand-authored boxes. No model inference was run.</p>
     </div>
     <p class="load-message panel" id="load-message" role="status">Preparing synthetic replay…</p>
     <div class="workspace" id="workspace" hidden>
@@ -234,6 +241,21 @@
         </section>
       </aside>
     </div>
+    <section class="panel evaluation" id="evaluation" aria-labelledby="evaluation-title" hidden>
+      <h2 id="evaluation-title">Detection evaluation</h2>
+      <p id="evaluation-denominator"></p>
+      <div class="score-scroll" role="region" aria-label="Pooled and selected camera scores" tabindex="0">
+        <table class="score-table" aria-label="Annotation-relative detection metrics">
+          <thead>
+            <tr><th scope="col">Scope and GT policy</th><th scope="col">AP50</th><th scope="col">AP50:95</th>
+              <th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">TP</th>
+              <th scope="col">FP</th><th scope="col">FN</th></tr>
+          </thead>
+          <tbody id="evaluation-rows"></tbody>
+        </table>
+      </div>
+      <p>Scores are relative to supplied annotations. Completeness, visibility and ignore regions are unresolved.</p>
+    </section>
   </main>
 </body>
 </html>
