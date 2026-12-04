@@ -1,5 +1,7 @@
 # SmartStore AI
 
+SmartStore is a privacy-preserving retail decision-support project. Start the Site03 Business Dashboard with `node packages/retail_dashboard/server.mjs` and open `http://127.0.0.1:18767/`. It reads verified saved analytics and links to the accepted offline replay. See the [product requirements traceability matrix, evidence limits, and roadmap](docs/SMARTSTORE_PRODUCT_ROADMAP.md).
+
 P2-05 offline replay implementation and evidence instructions: see [docs/SYNCHRONIZED_2D_REPLAY.md](docs/SYNCHRONIZED_2D_REPLAY.md). Canonical browser acceptance and regression gates passed; see the finalization evidence in that document.
 
 P1-09 adds a reproducible compatibility/operational evaluation harness over the accepted P1-04–P1-08 artifacts and P1-02 Ground Truth. The harness passes while all incompatible scientific accuracy metrics remain explicitly unevaluated. See [Reproducible Evaluation Harness](docs/REPRODUCIBLE_EVALUATION_HARNESS.md).
@@ -10,9 +12,9 @@ P1-07 adds local, session-scoped OSNet x0.25 appearance feature extraction for f
 
 P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
 
-SmartStore AI is a research-oriented system for anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin. The repository has closed its Phase 0 data/geometry gate and accepted P1-01 through P1-09. It does not claim a complete MVP, scientific accuracy benchmark, physical synchronization, global trajectory fusion, or production readiness.
+SmartStore AI uses anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin to support store operations. The repository has accepted Phase 0, P1-01 through P1-10, saved-artifact trajectory fusion, and the P2-04/P2-05 analytics and replay pilot. Site03 physical synchronization and store-level KPI accuracy remain unevaluated.
 
-The current target is P1-10 within the logical **Research-Integrated Hybrid Architecture v2.0**: orchestrate the already accepted detector, local tracker, geometry, appearance, association and evaluation stages without changing their scientific meaning. Model weights remain ignored and local. No scientific accuracy benchmark, global spatial fusion, backend or frontend is implemented.
+P1-10 orchestrates the accepted detector, local tracker, geometry, appearance, association, and evaluation stages in the **Research-Integrated Hybrid Architecture v2.0**. The Business Dashboard reads downstream P2-04 evidence without model execution. The separate [Scene041 detection experiment](docs/P2_01_STAGE_D2_RESULTS.md) reports annotation-relative results for synthetic warehouse imagery.
 
 ## Verified Phase 0 result
 
@@ -94,7 +96,7 @@ npm run verify:calibration
 
 Generated calibration JSON/Markdown stay under `reports/generated/` and are ignored by Git.
 - Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
-- Perception/association slice: YOLOX-Tiny detection, ByteTrack local tracking, spatial and OSNet appearance adapters, and hybrid tracklet association are executed. Accuracy remains unavailable where compatible labels do not exist; global fusion, API, database and dashboard are not started.
+- Perception and association: YOLOX-Tiny, ByteTrack, localization, OSNet appearance, hybrid association, and geometric fusion have saved Site03 evidence. The dashboard runs locally on that evidence. POS integration, the production API, and persistent application storage remain planned.
 - Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
 
 Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.

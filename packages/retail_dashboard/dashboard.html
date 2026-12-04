@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SmartStore · Tổng quan cửa hàng</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+      --bg: #0d1820; --panel: #13242c; --plot: #102029;
+      --line: #36505b; --grid: #2b424c; --ink: #eaf4f0;
+      --muted: #b8ccc9; --mint: #78e1cc; --amber: #ffd47e;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    ::selection { background: var(--mint); color: var(--bg); }
+    :focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    a { color: var(--mint); text-underline-offset: .2em; }
+    a:hover { color: var(--ink); }
+    button, select, input { font: inherit; }
+    button, select { color: var(--ink); background: var(--plot); border: 1px solid var(--line); border-radius: 6px; min-height: 44px; padding: .45rem .8rem; }
+    button { cursor: pointer; }
+    button:hover, select:hover { border-color: var(--mint); }
+    main, .masthead { max-width: 1320px; margin: auto; padding-inline: 2rem; }
+    .masthead { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); }
+    .wordmark { font-weight: 700; letter-spacing: -.025em; }
+    .wordmark span { color: var(--mint); }
+    .masthead a { font-size: .9rem; }
+    main { padding-block: 2.5rem; }
+    h1, h2, p, figure, dl, dd { margin: 0; }
+    h1 { font-size: 2.25rem; line-height: 1.18; letter-spacing: -.035em; }
+    h2 { font-size: 1.15rem; line-height: 1.35; letter-spacing: -.018em; }
+    .muted, .intro p, figcaption, .hint { color: var(--muted); }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 1.35rem; }
+    .intro p { margin-top: .45rem; max-width: 65ch; overflow-wrap: anywhere; }
+    .input-label { display: grid; gap: .25rem; font-size: .875rem; color: var(--muted); }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .workspace section { min-width: 0; padding: 1.2rem; }
+    .workspace section + section { border-left: 1px solid var(--line); }
+    .section-head { margin-bottom: .85rem; }
+    .section-head p { margin-top: .2rem; font-size: .875rem; }
+    .plot { width: 100%; height: 245px; display: block; border-radius: 6px; background: var(--plot); }
+    .plot text { fill: var(--muted); font: 12px "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    .plot .grid { stroke: var(--grid); }
+    .plot .axis { stroke: var(--line); }
+    .plot .cursor { stroke: var(--ink); stroke-dasharray: 4 4; }
+    .plot .valid { stroke: var(--mint); }
+    .plot .missing { stroke: var(--amber); stroke-dasharray: 4 3; }
+    #timeline { cursor: crosshair; }
+    .legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .55rem; font-size: .85rem; }
+    .legend span::before { content: ""; display: inline-block; width: 14px; margin-right: 6px; vertical-align: middle; border-top: 2px solid var(--mint); }
+    .legend .missing::before { border-top: 2px dashed var(--amber); }
+    .scrubber { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .8rem; align-items: center; margin-block: .9rem; font-size: .875rem; }
+    .scrubber input { width: 100%; min-height: 32px; margin: 0; accent-color: var(--mint); }
+    .frame-selection { padding-top: .75rem; border-top: 1px solid var(--line); font-size: .875rem; }
+    output { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .counts { display: flex; flex-wrap: wrap; gap: .45rem 1.45rem; margin-top: .55rem; font-size: .875rem; }
+    .counts dt { color: var(--muted); }
+    .counts dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .counts .missing dd, .warning { color: var(--amber); }
+    figcaption { font-size: .875rem; margin-top: .65rem; }
+    .limits { margin-top: 1.7rem; }
+    .limits dl { margin-top: .55rem; }
+    .limits dl div { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(0, 2.5fr); gap: .25rem 1rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
+    .limits dt { font-size: .9rem; font-weight: 600; }
+    .limits dd { color: var(--muted); font-size: .9rem; }
+    details { margin-top: 1.35rem; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+    details p { margin-top: .45rem; }
+    summary { cursor: pointer; color: var(--ink); }
+    .loading { margin-top: 1rem; color: var(--muted); }
+    .loading button { margin-top: .65rem; }
+    @media (max-width: 850px) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .workspace section + section { border-left: 0; border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 560px) {
+      main, .masthead { padding-inline: 1rem; }
+      main { padding-block: 1.5rem; }
+      h1 { font-size: 1.8rem; }
+      .intro { display: grid; }
+      .workspace section { padding: .85rem; }
+      .plot { height: 215px; }
+      .limits dl div { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <span class="wordmark">Smart<span>Store</span></span>
+    <a href="/replay/">Mở bản phát lại 2D</a>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Tổng quan cửa hàng</h1>
+        <p id="context">Bản ghi thử nghiệm ngoại tuyến</p>
+      </div>
+      <label class="input-label" id="camera-control" hidden>Camera
+        <select id="camera"></select>
+      </label>
+    </div>
+    <div class="loading" id="load-panel">
+      <p id="load-status" role="status">Đang tải dữ liệu đã lưu…</p>
+      <button id="retry" type="button" hidden>Thử tải lại</button>
+    </div>
+    <div id="overview" hidden>
+      <div class="workspace">
+        <section aria-labelledby="timeline-heading">
+          <header class="section-head">
+            <h2 id="timeline-heading">Quan sát theo thời gian</h2>
+            <p class="muted">Số quan sát dự đoán tại từng khung hình của camera đang chọn.</p>
+          </header>
+          <figure>
+            <svg id="timeline" class="plot" role="img" aria-label="Biểu đồ số quan sát theo khung hình"></svg>
+            <figcaption class="legend"><span>Có vị trí hợp lệ</span><span class="missing">Thiếu vị trí</span></figcaption>
+          </figure>
+          <div class="scrubber">
+            <label for="frame">Chọn khung hình</label>
+            <input id="frame" type="range" step="1" value="0">
+          </div>
+          <div class="frame-selection" aria-live="polite" aria-atomic="true">
+            <output id="frame-label" for="frame camera"></output>
+            <p class="hint" id="frame-status"></p>
+            <dl class="counts" id="counts" hidden>
+              <div><dt>Có vị trí hợp lệ</dt><dd id="valid-count"></dd></div>
+              <div class="missing"><dt>Thiếu vị trí</dt><dd id="missing-count"></dd></div>
+              <div><dt>Track kết thúc (trong số thiếu)</dt><dd id="terminated-count"></dd></div>
+            </dl>
+          </div>
+        </section>
+        <section aria-labelledby="path-heading">
+          <header class="section-head">
+            <h2 id="path-heading">Quỹ đạo ẩn danh</h2>
+            <p class="muted">Các đoạn có vị trí quan sát được trong camera đang chọn.</p>
+          </header>
+          <figure>
+            <svg id="journey" class="plot" role="img" aria-label="Các đoạn quỹ đạo quan sát trên lưới mét"></svg>
+            <figcaption id="path-caption"></figcaption>
+          </figure>
+        </section>
+      </div>
+      <section class="limits" aria-labelledby="limits-heading">
+        <h2 id="limits-heading">Chỉ số chưa khả dụng</h2>
+        <dl id="limits"></dl>
+      </section>
+      <details>
+        <summary>Nguồn dữ liệu và mốc thời gian</summary>
+        <p id="provenance"></p>
+        <p id="timebase"></p>
+        <p id="checksum"></p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
