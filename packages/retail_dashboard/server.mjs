@@ -11,6 +11,7 @@ import { makeCommerceFixture } from './commerce_fixture.mjs';
 import { buildCommerceIntelligence, buildDemandForecast, makeCommerceBehavior } from './commerce_intelligence.mjs';
 import { buildSimulationInsights } from './decision_support.mjs';
 import { loadRetailSimulation } from './simulation.mjs';
+import { loadSite03Spatial } from './spatial_data.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
 const replayManifestSha = '0368adeb36230b32b128ff667ca4505e4251aa67d0cb6e36adc170d232a6652d';
@@ -74,11 +75,23 @@ export function createRetailProductServer(repoRoot = root) {
     scene041: { status: 'UNAVAILABLE', label: 'PhysicalAI Scene041', classification: 'SYNTHETIC_RESEARCH' },
   };
   let assets = new Map();
+  let spatial = { schemaVersion: 1, status: 'UNAVAILABLE' };
   try {
     assets = researchDashboardAssets(repoRoot, '/research/');
     Object.assign(research.site03, { status: available, dashboardUrl: '/research/', replayUrl: '/replay/' });
   } catch {
     // The simulation can run without the optional verified research artifacts.
+  }
+  if (research.site03.status === available) {
+    try {
+      const candidate = loadSite03Spatial(repoRoot);
+      if (!candidate.cameras.every(camera => camera.frames.every(frame => assets.has(frame.url)))) {
+        throw new Error('RETAIL_SPATIAL_FRAME_NOT_ALLOWLISTED');
+      }
+      spatial = candidate;
+    } catch {
+      // Spatial evidence has its own gate and must not disable the accepted replay routes.
+    }
   }
   try {
     const evidence = path.join(realpathSync.native(repoRoot), 'reports', 'generated', 'physicalai-detection');
@@ -96,6 +109,9 @@ export function createRetailProductServer(repoRoot = root) {
     ['/product/product.js', 'product.js', javascript],
     ['/product/commerce-view.js', 'commerce-view.js', javascript],
     ['/product/product.css', 'product.css', 'text/css; charset=utf-8'],
+    ['/twin/', 'twin.html', html],
+    ['/twin/twin.js', 'twin.js', javascript],
+    ['/twin/twin.css', 'twin.css', 'text/css; charset=utf-8'],
   ]) {
     assets.set(route, [type, readFileSync(new URL(file, import.meta.url))]);
   }
@@ -104,6 +120,7 @@ export function createRetailProductServer(repoRoot = root) {
     intelligence: buildCommerceIntelligence(commerce, makeCommerceBehavior()), forecast: buildDemandForecast(commerce) }));
   assets.set('/product/research.json', json(research));
   assets.set('/product/pilot.json', json(pilot));
+  assets.set('/twin/site03.json', json(spatial));
   return createLocalServer(assets);
 }
 
@@ -137,10 +154,11 @@ function createLocalServer(assets) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const product = args[0] === '--product';
-  if (args.length && (!product || args.length !== 1)) throw new Error('Usage: node packages/retail_dashboard/server.mjs [--product]');
+  const product = ['--product', '--spatial'].includes(args[0]);
+  if (args.length && (!product || args.length !== 1)) throw new Error('Usage: node packages/retail_dashboard/server.mjs [--product|--spatial]');
+  const route = args[0] === '--spatial' ? 'twin/' : product ? 'product/' : '';
   const server = product ? createRetailProductServer() : createRetailDashboardServer();
   server.listen(18767, '127.0.0.1', () => {
-    console.log(`SmartStore Business Dashboard at http://127.0.0.1:18767/${product ? 'product/' : ''}`);
+    console.log(`SmartStore at http://127.0.0.1:18767/${route}`);
   });
 }
