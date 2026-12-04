@@ -4,23 +4,32 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import {syncBuiltinESMExports} from 'node:module';
 import path from 'node:path';
+import {PassThrough} from 'node:stream';
 import {after, before, test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SCRATCH = path.join(ROOT, 'reports', 'generated', 'm5-qa-02');
 const PY_TEST = path.join(ROOT, 'tests', 'python', 'test_ai02_acceptance.py');
+const INSTRUMENTED_WORKER = [
+  'import runpy, sys',
+  'from pathlib import Path',
+  'from packages.physicalai_detection import authority, worker',
+  'worker.main = authority.authorized_worker_main',
+  'script, directory, scenario, gt = sys.argv[1:]',
+  'harness = runpy.run_path(script)',
+  'raise SystemExit(harness["instrument_worker"](scenario, Path(directory), Path(gt)))',
+].join('\n');
 const LIMIT = 64 * 1024 * 1024;
 const originalSpawn = childProcess.spawn;
 const originalSpawnSync = childProcess.spawnSync;
 const originalTimeout = globalThis.setTimeout;
 const python = process.env.SMARTSTORE_PYTHON;
 const api = await import('../packages/physicalai_detection/index.mjs');
-const candidate = api.evaluate.toString().includes('ADMIT_PREDICTIONS');
-const candidateRequired = !candidate && 'NOT_RUN: candidate admission/publication interface unavailable';
-const windowsRequired = process.platform !== 'win32' && 'NOT_RUN: candidate publication uses Windows Directory.Move';
+const windowsRequired = (process.platform !== 'win32' || !process.env.SystemRoot) &&
+  'NOT_RUN: candidate publication uses Windows Directory.Move';
 const pythonRequired = !python && 'NOT_RUN: SMARTSTORE_PYTHON must point to canonical Python';
-const integration = {skip: candidateRequired || windowsRequired || pythonRequired};
+const integration = {skip: windowsRequired || pythonRequired};
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -42,30 +51,45 @@ function pythonEnv(directory) {
 }
 
 function pythonTool(...args) {
-  return childProcess.execFileSync(python, ['-B', PY_TEST, ...args], {
-    cwd:ROOT, env:pythonEnv(suite), encoding:'utf8', timeout:30000, maxBuffer:65536,
-  }).trim();
+  try {
+    return childProcess.execFileSync(python, ['-B', PY_TEST, ...args], {
+      cwd:ROOT, env:pythonEnv(suite), encoding:'utf8', timeout:30000, maxBuffer:65536,
+    }).trim();
+  } catch (error) {
+    throw new Error(`HARNESS: Python ${args[0]} command failed: ${error.message}`, {cause:error});
+  }
 }
 
 before(() => {
   assert.equal(process.env.SMARTSTORE_NVIDIA_DETECTION_EXECUTION, undefined);
   if (integration.skip) return;
+  for (const name of ['evaluate', 'validateBundle', 'publishPreparedPrediction']) {
+    assert.equal(typeof api[name], 'function', `PRODUCTION: missing public entrypoint ${name}`);
+  }
   api.safePath(SCRATCH, false);
   fs.mkdirSync(SCRATCH, {recursive:true});
   assert.ok(bytesBelow(SCRATCH) < LIMIT);
   suite = fs.mkdtempSync(path.join(SCRATCH, 'node-'));
   childProcess.spawn = function (executable, args, options) {
-    if (args?.[2] !== 'packages.physicalai_detection.worker') {
-      return originalSpawn.call(this, executable, args, options);
-    }
-    assert.ok(active, 'evaluation worker must have a test case');
+    assert.ok(active, 'HARNESS: evaluation worker must have a test case');
+    assert.equal(executable, python, 'HARNESS: unexpected worker executable');
+    assert.equal(args?.[0], '-B', 'HARNESS: unexpected worker launcher');
+    assert.equal(args[1], '-c', 'HARNESS: expected the authorized evaluation worker launcher');
+    assert.ok(options.env.SQLITE_TMPDIR, 'HARNESS: worker scratch path missing');
     const c = active;
     c.workers++;
     c.events.push('SPAWN');
     const launched = originalSpawn.call(this, executable,
-      ['-B', PY_TEST, 'worker', c.directory, c.scenario, c.gt],
+      ['-B', '-c', INSTRUMENTED_WORKER, PY_TEST, c.directory, c.scenario, c.gt],
       {...options, env:{...options.env, PYTHONPATH:ROOT}});
     c.workerScratch = options.env.SQLITE_TMPDIR;
+    if (c.onProof) {
+      const stdout = launched.stdout;
+      const stalled = new PassThrough();
+      launched.stdout = stalled;
+      stdout.once('data', c.onProof);
+      launched.once('close', () => stalled.end());
+    }
     if (c.scenario === 'gt-deadline') {
       const end = launched.stdin.end;
       launched.stdin.end = function (chunk, ...args) {
@@ -75,7 +99,7 @@ before(() => {
     }
     launched.once('close', () => {
       c.closed = true;
-      if (c.scenario === 'timeout' || c.scenario === 'gt-deadline') {
+      if (c.onProof || c.scenario === 'gt-deadline') {
         c.scratchAtExit = fs.existsSync(c.workerScratch);
       }
     });
@@ -145,7 +169,7 @@ async function watchGroundTruth(t, c, operation) {
         if (file === c.gt) {
           const admitted = trace(c).includes('ADMITTED');
           c.gtAccesses.push({name, admitted});
-          assert.ok(admitted, 'Node accessed GT before Python admission');
+          assert.ok(admitted, 'PRODUCTION: Node accessed GT before Python admission');
           if (['openSync', 'readFileSync', 'createReadStream', 'open', 'readFile'].includes(name)) {
             c.events.push('NODE_GT_READ');
           }
@@ -261,11 +285,6 @@ function publication(c, response) {
 }
 
 
-const preparationIntegration = {
-  skip: integration.skip || (typeof api.publishPreparedPrediction !== 'function' &&
-    'NOT_RUN: candidate lacks shared model-free publishPreparedPrediction({outputDirectory, prepare})'),
-};
-
 function rejectPrepared(c) {
   const prepared = {stage:undefined, calls:0};
   const run = () => api.publishPreparedPrediction({
@@ -292,7 +311,7 @@ function rejectPrepared(c) {
 }
 
 test('AI-R01 / PUB-1 Node rejects after PREPARED and retains only bounded diagnostics',
-  preparationIntegration, async () => {
+  integration, async () => {
     const c = fixture('prepared-reject');
     const attempt = rejectPrepared(c);
     await assert.rejects(attempt.run(), /ARTIFACT_SIZE|JSONL_INTEGRITY/);
@@ -310,7 +329,7 @@ test('AI-R01 / PUB-1 Node rejects after PREPARED and retains only bounded diagno
   });
 
 test('AI-R01 retention failure discards unverified staging and keeps only a bounded fallback',
-  preparationIntegration, async t => {
+  integration, async t => {
     const c = fixture('retention-failure');
     const attempt = rejectPrepared(c);
     const write = fs.writeFileSync;
@@ -447,45 +466,51 @@ test('ADM-1 separate availability artifact', {
   skip:'NOT_RUN: the synthetic contract encodes availability in the GT fixture',
 }, () => {});
 
-async function waitFor(file) {
-  for (let attempt = 0; attempt < 400; attempt++) {
-    if (fs.existsSync(file)) return fs.readFileSync(file, 'utf8');
-    await new Promise(resolve => originalTimeout(resolve, 25));
-  }
-  assert.fail('SQLite readiness marker missing');
-}
-
 test('AI-R04 closes the timed-out worker before removing only its SQLite scratch', integration, async () => {
-  const c = fixture('timeout');
-  const neighbor = fixture('neighbor');
-  const neighborTask = evaluate(neighbor, {tempDirectory:suite});
-  // Attach a handler immediately so an unexpected worker exit is reported here.
-  const neighborResult = neighborTask.then(value => ({value}), error => ({error}));
-  let timedOut;
+  const c = fixture('stalled-proof');
+  const proof = new Promise(resolve => { c.onProof = resolve; });
+  const neighbor = fs.mkdtempSync(path.join(suite, '.physicalai-sqlite-neighbor-'));
+  const sentinel = path.join(neighbor, 'sentinel');
+  const siblingDb = path.join(neighbor, 'neighbor.sqlite');
+  fs.writeFileSync(sentinel, 'neighbor');
+  childProcess.execFileSync(python, ['-B', '-c',
+    'import sqlite3, sys; sqlite3.connect(sys.argv[1]).execute("CREATE TABLE neighbor (id INTEGER)")', siblingDb],
+  {cwd:ROOT, env:pythonEnv(suite), timeout:30000});
+  const siblingDigest = sha(fs.readFileSync(siblingDb));
+  let expire, watchdog;
   try {
-    const sibling = await waitFor(path.join(neighbor.directory, 'neighbor.ready'));
-    const db = fs.readdirSync(sibling).find(name => name.endsWith('.sqlite'));
-    assert.ok(db);
-    const sentinel = path.join(sibling, 'sentinel');
-    fs.writeFileSync(sentinel, 'neighbor');
-    globalThis.setTimeout = (callback, delay, ...args) =>
-      originalTimeout(callback, delay === 300000 ? 6000 : delay, ...args);
-    timedOut = evaluate(c, {tempDirectory:suite});
-    await assert.rejects(timedOut, /WORKER_TIMEOUT/);
-    const abandoned = await waitFor(path.join(c.directory, 'timeout.ready'));
-    assert.ok(c.closed && c.scratchAtExit);
-    assert.ok(!fs.existsSync(abandoned));
-    assert.ok(fs.existsSync(path.join(sibling, db)));
+    globalThis.setTimeout = (callback, delay, ...args) => {
+      if (delay !== 300000) return originalTimeout(callback, delay, ...args);
+      expire = () => callback(...args);
+      watchdog = originalTimeout(expire, 15000);
+      return watchdog;
+    };
+    const rejection = assert.rejects(evaluate(c, {tempDirectory:suite}), /WORKER_TIMEOUT/);
+    // The aggregate lock permits one live worker; preserve another invocation's scratch on disk.
+    try {
+      await Promise.race([
+        proof,
+        rejection.then(() => assert.fail('HARNESS: deadline fired before the worker sent its proof')),
+      ]);
+      assert.deepEqual(trace(c), ['FIRST_REQUEST', 'ADMITTED']);
+      assert.ok(fs.existsSync(c.workerScratch));
+      expire();
+      await rejection;
+      assert.ok(c.closed && c.scratchAtExit);
+      assert.ok(!fs.existsSync(c.workerScratch));
+      assert.equal(sha(fs.readFileSync(siblingDb)), siblingDigest);
+    } finally {
+      expire?.();
+      await rejection;
+    }
     assert.equal(fs.readFileSync(sentinel, 'utf8'), 'neighbor');
     expectAbsent(c);
   } finally {
+    clearTimeout(watchdog);
     globalThis.setTimeout = originalTimeout;
-    fs.writeFileSync(path.join(neighbor.directory, 'neighbor.release'), '');
-    await timedOut?.catch(() => {});
-    const result = await neighborResult;
-    if (result.error) throw result.error;
-    publication(neighbor, result.value);
   }
+  const retry = fixture('timeout-retry');
+  publication(retry, await evaluate(retry, {tempDirectory:suite}));
 });
 
 

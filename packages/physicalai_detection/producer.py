@@ -1,19 +1,27 @@
 """Source-only mono wrapper around the unchanged YOLOX numerical producer."""
 
 import copy
+import hashlib
+import os
+import re
+import shutil
+import stat
+import sys
 import time
+from pathlib import Path
 
 import numpy as np
 
 from .authority import (
     FIXTURE_SCOPE,
+    MAX_BYTES,
     MAX_LINE,
     MAX_OUTPUT,
     PINS,
     ROOT,
     Bundle,
-    disk_budget,
     execution_gate,
+    expected_frame_context,
     expected_keys,
     frame,
     frame_timestamp,
@@ -26,6 +34,104 @@ from .authority import (
     validate_record,
 )
 from .metrics import canonical
+
+MAX_AGGREGATE = 12_000_000_000
+FREE_RESERVE = 1_000_000_000
+# Match the allowance used by the Node failure collector for its metadata.
+DIAGNOSTIC_RESERVE = 65_536
+PRODUCER_WALL_SECONDS = 3600
+MISSING_TIMESTAMP = {"status": "MISSING", "source": "UNKNOWN"}
+
+
+def _require_time(deadline):
+    require(time.monotonic() < deadline, "PRODUCER_WALL_LIMIT")
+
+
+def _directory_bytes(root, *, missing_ok=False):
+    def fail(error):
+        raise error
+
+    try:
+        root.stat()
+    except FileNotFoundError:
+        if missing_ok:
+            return 0
+        raise
+    require(root.is_dir(), "DISK_BUDGET_DIRECTORY")
+    total = 0
+    for directory, directories, files in os.walk(root, followlinks=False, onerror=fail):
+        parent = Path(directory)
+        directories[:] = [
+            name for name in directories
+            if not (parent / name).is_symlink() and not (parent / name).is_junction()
+        ]
+        for name in files:
+            item = os.lstat(os.path.join(directory, name))
+            if stat.S_ISREG(item.st_mode):
+                total += item.st_size
+    return total
+
+
+def _disk_usage(run_root):
+    generated = plain_path(ROOT / "reports/generated")
+    raw = plain_path(ROOT / "datasets/raw/physicalai-smartspaces", exists=False)
+    # A sibling publisher can move its bundle while this scan is in progress.
+    # Restart the inventory so a rename does not silently omit its bytes.
+    for attempt in range(3):
+        try:
+            generated_bytes = _directory_bytes(generated)
+            break
+        except FileNotFoundError:
+            if attempt == 2:
+                raise
+    return {
+        "run_file_bytes": _directory_bytes(run_root, missing_ok=True),
+        "aggregate_file_bytes": generated_bytes + _directory_bytes(raw, missing_ok=True),
+        "output_volume_free_bytes": shutil.disk_usage(run_root.parent).free,
+    }
+
+
+def _check_write(run_root, additional_bytes, *, keep_diagnostic_room=True, minimum_run_bytes=0):
+    usage = _disk_usage(run_root)
+    reserve = DIAGNOSTIC_RESERVE if keep_diagnostic_room else 0
+    projected = max(additional_bytes + reserve, minimum_run_bytes - usage["run_file_bytes"])
+    require(usage["run_file_bytes"] + projected <= MAX_OUTPUT, "OUTPUT_RESOURCE_CAP")
+    require(
+        usage["aggregate_file_bytes"] + projected <= MAX_AGGREGATE
+        and usage["output_volume_free_bytes"] >= FREE_RESERVE + projected,
+        "DATASET_DISK_BUDGET",
+    )
+    return usage
+
+
+def _resource_sample(started, cpu_started, phase, usage, camera=None):
+    peak_rss = None
+    if sys.platform == "win32":
+        from packages.video_decoding.core import _working_set_bytes
+
+        peak_rss = _working_set_bytes()
+    elif sys.platform in ("darwin", "linux"):
+        import resource
+
+        peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform == "linux":
+            peak_rss *= 1024
+    sample = {
+        "event": "PRODUCER_RESOURCES",
+        "phase": phase,
+        "camera_id": camera,
+        "wall_seconds": time.monotonic() - started,
+        "worker_cpu_seconds": time.process_time() - cpu_started,
+        "worker_lifetime_peak_rss_bytes": peak_rss,
+        "process_scope": "PYTHON_WORKER_ONLY",
+        "disk_scope": "LOGICAL_FILE_BYTES_AND_OUTPUT_VOLUME_FREE_BYTES",
+        **usage,
+    }
+    print(canonical(sample).decode("utf-8"), file=sys.stderr, flush=True)
+
+
+def _write(stream, data):
+    require(stream.write(data) == len(data), "SHORT_ARTIFACT_WRITE")
 
 
 def resolved_detector_config(configuration=None):
@@ -42,14 +148,41 @@ def resolved_detector_config(configuration=None):
     )
 
 
-def load_real_detector(token, configuration=None):
+def load_real_detector(token, configuration=None, *, deadline=None):
     # Gate precedes import of the class, weight loading AND constructor warmup.
     execution_gate(token)
+    if deadline is not None:
+        _require_time(deadline)
     from packages.person_detection.core import YoloXTinyDetector
 
     config = resolved_detector_config(configuration)
     path = plain_path(ROOT / "models/yolox/0.1.1rc0/yolox_tiny.onnx")
-    return YoloXTinyDetector(str(path), PINS["model_sha256"], config)
+    if deadline is not None:
+        _require_time(deadline)
+    return YoloXTinyDetector.from_model_file(str(path), PINS["model_sha256"], config, deadline=deadline)
+
+
+def _decoder_failure(observation, scope, source):
+    context = observation["context"]
+    status = context["status"]
+    require(
+        status in ("TIMESTAMP_PROBE_FAILED", "DECODE_FAILED", "MISSING_DECODED_FRAME")
+        and observation["rgb"] is None,
+        "DECODER_FAILURE_CONTEXT",
+    )
+    expected = expected_frame_context(
+        context["camera_id"], context["source_frame_index"], scope, source
+    )
+    expected["status"] = status
+    if status == "TIMESTAMP_PROBE_FAILED":
+        expected["timestamp"] = MISSING_TIMESTAMP
+    error_code = context.get("error_code")
+    require(
+        isinstance(error_code, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,127}", error_code),
+        "DECODER_ERROR_CODE",
+    )
+    require(context == {**expected, "error_code": error_code}, "DECODER_FAILURE_CONTEXT")
+    return context["timestamp"], error_code
 
 
 def adapt_observation(observation, detector, scope, configuration=None):
@@ -112,14 +245,16 @@ def adapt_observation(observation, detector, scope, configuration=None):
 
 def write_bundle(
     output, observations, detector, selection, evidence="SYNTHETIC_FIXTURE", token=None,
-    *, configuration=None, temp_directory=None,
+    *, configuration=None, temp_directory=None, measurement_start=None, deadline=None,
 ):
+    started, cpu_started = measurement_start or (time.monotonic(), time.process_time())
+    if deadline is None:
+        deadline = started + PRODUCER_WALL_SECONDS
     configuration = frozen() if configuration is None else configuration
     source = configuration["source_policy"]
     actual = evidence == "MODEL_PREDICTION"
     if actual:
         execution_gate(token)
-        disk_budget(2500000000)
     scope = source["scope"] if actual else FIXTURE_SCOPE
     keys = expected_keys(selection, evidence, source)
     output = plain_path(output, exists=False)
@@ -129,14 +264,21 @@ def write_bundle(
     )
     if actual:
         require(output.parent.name.startswith(".physicalai-stage-"), "PRIVATE_STAGING_REQUIRED")
+    run_root = output.parent if actual else output
+    _check_write(run_root, 0)
+    last_sample = started
+    previous_camera = None
     output.mkdir()
     (output / "shards").mkdir()
-    coverage, manifests, total, started = [], [], 0, time.monotonic()
-    opened, current, count = None, None, 0
+    coverage, manifests = [], []
+    opened, current, count, shard_bytes = None, None, 0, 0
     iterator = iter(observations)
     model = configuration["model_config"]
     coverage_path = output / "coverage.jsonl"
     pending = output / "run-manifest.pending.json"
+    frame_in_progress = False
+    failure_timestamp = MISSING_TIMESTAMP
+    failure_reason = "INTERRUPTED_OR_REJECTED"
     producer_ref = {
         "producer_id": "model:yolox-tiny-0.1.1rc0-opencv-dnn",
         "kind": "MODEL",
@@ -157,11 +299,14 @@ def write_bundle(
         opened.close()
         opened = None
         partial = output / (current + ".partial")
-        partial.rename(output / current)
-        shard_integrity = integrity(output / current, count)
+        shard_integrity = integrity(partial, count)
         if actual:
-            with (output.parent / "checkpoint.jsonl").open("ab") as checkpoint:
-                checkpoint.write(canonical({"relative_path": current, "integrity": shard_integrity}) + b"\n")
+            entry = canonical({"relative_path": current, "integrity": shard_integrity}) + b"\n"
+            _check_write(run_root, len(entry))
+        partial.rename(output / current)
+        if actual:
+            with (output.parent / "checkpoint.jsonl").open("ab", buffering=0) as checkpoint:
+                _write(checkpoint, entry)
         manifests.append(
             {
                 "schema_version": "1.2.0",
@@ -186,46 +331,72 @@ def write_bundle(
     try:
         coverage_path.touch(exist_ok=False)
         for camera, index in keys:
-            require(time.monotonic() - started <= 3600, "PRODUCER_WALL_LIMIT")
+            _require_time(deadline)
+            now = time.monotonic()
+            if actual and (camera != previous_camera or now - last_sample >= 10):
+                _resource_sample(started, cpu_started, "FRAMES", _disk_usage(run_root), camera)
+                previous_camera, last_sample = camera, now
             shard = f"shards/{camera}-{index // 10:03d}.jsonl"
             if shard != current:
-                if actual:
-                    disk_budget()
+                require(opened is None, "UNSEALED_SHARD")
                 current = shard
                 count = 0
-                opened = (output / (shard + ".partial")).open("xb")
+                shard_bytes = 0
+            _require_time(deadline)
+            frame_in_progress = True
             obs = next(iterator)
+            strict(obs, ("context", "rgb"))
+            context = obs["context"]
             require(
-                (obs["context"]["camera_id"], obs["context"]["source_frame_index"])
-                == (camera, index),
+                (context["camera_id"], context["source_frame_index"]) == (camera, index),
                 "OBSERVATION_ORDER_OR_MISSING",
             )
+            if context["status"] != "AVAILABLE":
+                failure_timestamp, failure_reason = _decoder_failure(obs, scope, source)
+                raise ValueError(failure_reason)
+            require(context["timestamp"] == frame_timestamp(index, source), "SOURCE_FRAME_BINDING")
+            failure_timestamp = context["timestamp"]
+            _require_time(deadline)
             records = adapt_observation(obs, detector, scope, configuration)
-            for r in records:
-                data = canonical(r) + b"\n"
-                require(len(data) <= MAX_LINE, "RECORD_SIZE")
-                total += len(data)
-                count += 1
-                require(total <= MAX_OUTPUT - 5000000 and count <= 3000, "OUTPUT_RESOURCE_CAP")
-                opened.write(data)
-            opened.flush()
+            lines = [canonical(record) + b"\n" for record in records]
+            require(all(len(line) <= MAX_LINE for line in lines), "RECORD_SIZE")
+            frame_bytes = sum(map(len, lines))
+            require(
+                count + len(lines) <= 3000 and shard_bytes + frame_bytes <= MAX_BYTES,
+                "SHARD_RESOURCE_CAP",
+            )
             row = {
                 "schema_version": "1.0.0",
                 "dataset_scope": scope,
                 "camera_id": camera,
                 "source_frame_index": index,
-                "timestamp": obs["context"]["timestamp"],
+                "timestamp": context["timestamp"],
                 "status": "PROCESSED_DETECTIONS" if records else "PROCESSED_EMPTY",
                 "prediction_count": len(records),
                 "prediction_ids_sha256": id_digest([r["record_id"] for r in records]),
                 "reason": None,
             }
-            with coverage_path.open("ab") as stream:
-                stream.write(canonical(row) + b"\n")
+            coverage_data = canonical(row) + b"\n"
+            _check_write(run_root, frame_bytes + len(coverage_data))
+            _require_time(deadline)
+            if opened is None:
+                opened = (output / (shard + ".partial")).open("xb", buffering=0)
+            for line in lines:
+                _write(opened, line)
+            with coverage_path.open("ab", buffering=0) as stream:
+                _write(stream, coverage_data)
+            count += len(lines)
+            shard_bytes += frame_bytes
             coverage.append(row)
+            frame_in_progress = False
+            failure_timestamp = MISSING_TIMESTAMP
             if index % 10 == 9 or index + 1 == selection["end_exclusive"]:
                 seal_shard()
+        _require_time(deadline)
         require(next(iterator, None) is None, "UNEXPECTED_OBSERVATION")
+        if hasattr(iterator, "close"):
+            iterator.close()
+        _require_time(deadline)
         manifest = {
             "schema_version": "1.0.0",
             "status": "COMPLETE",
@@ -242,59 +413,97 @@ def write_bundle(
             },
             "shards": manifests,
         }
-        with pending.open("xb") as stream:
-            stream.write(canonical(manifest) + b"\n")
+        data = canonical(manifest) + b"\n"
+        _check_write(run_root, len(data))
+        _require_time(deadline)
+        with pending.open("xb", buffering=0) as stream:
+            _write(stream, data)
+        if actual:
+            # Node re-reads and verifies the prepared bundle before publishing.
+            # Evaluation builds its SQLite index only after prediction admission.
+            _resource_sample(started, cpu_started, "PREPARED", _check_write(run_root, 0))
+            _require_time(deadline)
+            return {
+                "status": "PREPARED",
+                "manifest_sha256": hashlib.sha256(data).hexdigest(),
+                "images": len(keys),
+                "records": sum(item["integrity"]["record_count"] for item in manifests),
+                "shards": len(manifests),
+            }
         with Bundle(
             output, output.parent if temp_directory is None else temp_directory, token,
             prepared=True, configuration=configuration,
-        ) as bundle:
-            if actual:
-                return {
-                    "status": "PREPARED",
-                    "manifest_sha256": bundle.manifest_sha256,
-                    "images": len(bundle.keys),
-                    "records": bundle.db.execute("select count(*) from predictions").fetchone()[0],
-                    "shards": len(manifests),
-                }
+        ):
+            pass
+        _require_time(deadline)
         pending.rename(output / "run-manifest.json")
         return manifest
     except BaseException as error:
+        if hasattr(iterator, "close"):
+            try:
+                iterator.close()
+            except Exception:
+                pass
         if opened:
-            opened.close()
-        pending.unlink(missing_ok=True)
+            try:
+                opened.close()
+            except OSError:
+                pass
+        try:
+            pending.unlink(missing_ok=True)
+        except OSError:
+            pass
         # No COMPLETE manifest on interruption. Existing processed records remain audit evidence.
         remaining = keys[len(coverage) :]
         for missing_ordinal, (camera, index) in enumerate(remaining):
+            failed = frame_in_progress and missing_ordinal == 0
             coverage.append(
                 {
                     "schema_version": "1.0.0",
                     "dataset_scope": scope,
                     "camera_id": camera,
                     "source_frame_index": index,
-                    "timestamp": frame_timestamp(index, source),
-                    "status": "FAILED" if missing_ordinal == 0 else "UNPROCESSED",
+                    "timestamp": failure_timestamp if failed else MISSING_TIMESTAMP,
+                    "status": "FAILED" if failed else "UNPROCESSED",
                     "prediction_count": 0,
                     "prediction_ids_sha256": id_digest([]),
-                    "reason": "INTERRUPTED_OR_REJECTED",
+                    "reason": failure_reason if failed else "INTERRUPTED_OR_REJECTED",
                 }
             )
-        (output / "FAILED.json").write_bytes(
-            canonical({"status": "FAILED", "reason": type(error).__name__}) + b"\n"
-        )
+        failure = canonical({"status": "FAILED", "reason": str(error)[:512],
+                             "error_type": type(error).__name__}) + b"\n"
+        try:
+            _check_write(run_root, len(failure), keep_diagnostic_room=False)
+            with (output / "FAILED.json").open("xb", buffering=0) as stream:
+                _write(stream, failure)
+        except (OSError, ValueError):
+            pass
         # Atomically replace the incremental journal, so a failed write leaves
         # the already recorded coverage available to the diagnostic collector.
         failed_coverage = output / "coverage.jsonl.partial"
-        failed_coverage.write_bytes(b"".join(canonical(c) + b"\n" for c in coverage))
-        failed_coverage.replace(coverage_path)
+        try:
+            data = b"".join(canonical(c) + b"\n" for c in coverage)
+            _check_write(run_root, len(data), keep_diagnostic_room=False)
+            with failed_coverage.open("xb", buffering=0) as stream:
+                _write(stream, data)
+            failed_coverage.replace(coverage_path)
+        except (OSError, ValueError):
+            pass
+        if actual:
+            try:
+                _resource_sample(started, cpu_started, "FAILED", _disk_usage(run_root))
+            except (OSError, ValueError):
+                pass
         raise
-    finally:
-        if hasattr(iterator, "close"):
-            iterator.close()
 
 
-def produce_real(source_request, output, kind, token, temp_directory):
+def produce_real(source_request, output, kind, token, temp_directory, *, measurement_start=None, deadline=None):
     execution_gate(token)
-    disk_budget(2500000000)
+    if measurement_start is None:
+        measurement_start = (time.monotonic(), time.process_time())
+    if deadline is None:
+        deadline = measurement_start[0] + PRODUCER_WALL_SECONDS
+    _require_time(deadline)
     destination = plain_path(output, exists=False)
     require(
         destination.is_relative_to(ROOT / "reports/generated")
@@ -303,6 +512,10 @@ def produce_real(source_request, output, kind, token, temp_directory):
         and not destination.exists(),
         "FRESH_OUTPUT_REQUIRED",
     )
+    stage = destination.parent
+    usage = _check_write(stage, 0, keep_diagnostic_room=False, minimum_run_bytes=MAX_OUTPUT)
+    _resource_sample(*measurement_start, "BEFORE_MODEL", usage)
+    _require_time(deadline)
     from packages.physicalai_source.core import authorize_asset, authorize_request, iter_mono_frames
 
     configuration = frozen()
@@ -310,17 +523,22 @@ def produce_real(source_request, output, kind, token, temp_directory):
     root = authorize_request(source_request, "FRAMES")
     require(kind in ("SMOKE", "FULL"), "SELECTION_KIND")
     end = 3 if kind == "SMOKE" else 300
-    detector = load_real_detector(token, configuration)
+    _require_time(deadline)
+    detector = load_real_detector(token, configuration, deadline=deadline)
+    _require_time(deadline)
 
     def observations():
         for camera in source["camera_ids"]:
+            _require_time(deadline)
             video = authorize_asset(root, camera + "/video.mp4")
+            _require_time(deadline)
             yield from iter_mono_frames(
                 video,
                 camera,
                 source_request["toolchain"]["ffmpeg_path"],
                 source_request["toolchain"]["ffprobe_path"],
                 end=end,
+                deadline=deadline,
             )
 
     return write_bundle(
@@ -338,4 +556,6 @@ def produce_real(source_request, output, kind, token, temp_directory):
         token,
         configuration=configuration,
         temp_directory=temp_directory,
+        measurement_start=measurement_start,
+        deadline=deadline,
     )

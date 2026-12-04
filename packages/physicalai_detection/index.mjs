@@ -5,7 +5,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { validateContract } from '../contracts/index.mjs';
-import { assertAnnotationAvailability, authorizeSource, frameRequest } from '../physicalai_source/index.mjs';
+import { assertAnnotationAvailability } from '../physicalai_source/index.mjs';
+import { validatePhysicalaiScene041Profile } from '../dataset_validation/profiles/physicalai_scene041.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GENERATED = path.join(ROOT, 'reports', 'generated');
@@ -15,6 +16,13 @@ const MAX_RESULT = 4 * 1024 * 1024;
 const MAX_JSON = 1024 * 1024;
 const MAX_REQUEST = 32768;
 const MAX_OUTPUT = 2500000000;
+const MAX_AGGREGATE = 12000000000n;
+const FREE_RESERVE = 1000000000n;
+const ALLOCATION_ROOM = 16n * 1024n * 1024n;
+const EVALUATION_ROOM = 16 * 1024 * 1024;
+const BUDGET_LOCK = path.join(GENERATED, '.physicalai-budget-lock');
+const RESOURCE_LOG = 'producer-resources.jsonl';
+const MAX_TELEMETRY = MAX_JSON;
 const SCRATCH_PREFIX = '.physicalai-scratch-';
 const FIXTURE_SCOPE = {
   dataset_id:'synthetic-d1-detection-fixture', dataset_revision:'1.0.0', site_id:'synthetic-d1-site',
@@ -26,12 +34,20 @@ const EVALUATION_PENDING = 'evaluation.pending.json';
 const EVALUATION_MANIFEST = 'evaluation-manifest.json';
 const SCALAR_POLICIES = ['B_IMAGE_CLIPPED', 'A_RAW_GT_SAME_PREDICTIONS'];
 const SCALAR_METRICS = ['precision', 'recall', 'f1', 'ap50', 'ap50_95'];
+const PHASE_IMAGES = Object.freeze({SMOKE:30, FULL:3000});
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const equal = isDeepStrictEqual;
 export function requireThat(ok, code) { if (!ok) throw new Error(code); }
-export function executionGate(authorization) {
-  requireThat(authorization === 'AUTHORIZED_STAGE_D2' && process.env.SMARTSTORE_NVIDIA_DETECTION_EXECUTION === authorization,
+export function executionGate(authorization, phase) {
+  const pin = process.env[`SMARTSTORE_NVIDIA_DETECTION_${phase}_AUTHORIZATION_SHA256`];
+  requireThat(typeof authorization === 'string' && /^[a-f0-9]{64}$/.test(pin ?? ''),
     'NVIDIA_EXECUTION_REQUIRES_SEPARATE_STAGE_D2_AUTHORIZATION');
+  const file = safePath(authorization);
+  const bytes = readBytes(file, MAX_REQUEST);
+  requireThat(sha256(bytes) === pin, 'NVIDIA_STAGE_D2_AUTHORIZATION_DIGEST');
+  const grant = parseJson(bytes);
+  requireThat(grant?.schema_version === '1.0.0' && grant.phase === phase, 'AUTHORIZATION_PHASE');
+  return {token:{path:file, sha256:pin}, grant};
 }
 export function safePath(value, exists=true) {
   requireThat(typeof value === 'string' && !value.split(/[\\/]/).includes('..'), 'TRAVERSAL');
@@ -169,10 +185,12 @@ async function validateJsonl(file, integrity, maxRecords, validate, maxBytes=MAX
   }
   requireThat(buffer.length===0 && count===integrity.record_count && size===integrity.size_bytes && hash.digest('hex')===integrity.sha256,'JSONL_INTEGRITY');
 }
-function workerOptions(scratch) {
+function workerOptions(scratch, budget) {
   const python=process.env.SMARTSTORE_PYTHON ?? path.join(ROOT,'.tools/python-embed/python.exe');
-  return [python, ['-B','-m','packages.physicalai_detection.worker'], {
+  return [python, ['-B','-c',
+    'from packages.physicalai_detection.authority import authorized_worker_main; raise SystemExit(authorized_worker_main())'], {
     cwd:ROOT, windowsHide:true, env:{...process.env,PYTHONUTF8:'1',PYTHONDONTWRITEBYTECODE:'1',
+      SMARTSTORE_PHYSICALAI_BUDGET_OWNER:budget?.owner ?? '',
       ...(scratch ? {SQLITE_TMPDIR:scratch, TMPDIR:scratch, TMP:scratch, TEMP:scratch} : {})},
   }];
 }
@@ -181,14 +199,32 @@ function requestFrame(request) {
   requireThat(bytes.length <= MAX_REQUEST, 'WORKER_REQUEST_BOUND');
   return bytes;
 }
-export function worker(request, timeout=300000, scratch) {
-  const [python, args, options] = workerOptions(scratch);
-  const result = spawnSync(python, args, {
-    ...options, input:requestFrame(request), timeout, killSignal:'SIGKILL', maxBuffer:MAX_JSON,
-  });
-  requireThat(!result.error && result.status===0,`DETECTION_WORKER_FAILED: ${result.error?.message ?? ''} ${result.stderr}`);
+function runWorker(request, timeout, scratch, budget, telemetry) {
+  const [python, args, options] = workerOptions(scratch, budget);
+  let result;
+  try {
+    result = spawnSync(python, args, {
+      ...options, input:requestFrame(request), timeout, killSignal:'SIGKILL', maxBuffer:MAX_JSON,
+    });
+  } catch (error) {
+    telemetry?.discard();
+    throw error;
+  }
+  let stderr = result.stderr;
+  if (telemetry) {
+    try { stderr = telemetry.capture(stderr ?? Buffer.alloc(0)); }
+    catch (error) {
+      if (!result.error && result.status === 0) throw error;
+      stderr = `PRODUCER_TELEMETRY_FAILED: ${error.message}`;
+    }
+  }
+  requireThat(!result.error && result.status===0,`DETECTION_WORKER_FAILED: ${result.error?.message ?? ''} ${stderr}`);
   requireThat(result.stdout?.at(-1) === 10 && result.stdout.indexOf(10) === result.stdout.length - 1, 'WORKER_RESPONSE_FRAME');
   return parseJson(result.stdout);
+}
+
+export function worker(request, timeout=300000, scratch) {
+  return runWorker(request, timeout, scratch);
 }
 
 async function* responseFrames(stdout) {
@@ -207,9 +243,9 @@ async function* responseFrames(stdout) {
   requireThat(!remaining.length, 'WORKER_RESPONSE_FRAME');
 }
 
-async function evaluationSession(request, readAdmission, prepareRequest, scratch) {
+async function evaluationSession(request, readAdmission, prepareRequest, scratch, budget) {
   const first = requestFrame(request);
-  const process = spawn(...workerOptions(scratch));
+  const process = spawn(...workerOptions(scratch, budget));
   let failure, stderr = Buffer.alloc(0);
   const controller = new AbortController();
   const timeoutMs = 300000;
@@ -323,7 +359,7 @@ function selectedFrames(manifest, source) {
   return frames;
 }
 
-async function scanBundle(directory, authorization, prepared=false, expectedEvidenceClass=null) {
+async function scanBundle(directory, authorize, prepared=false, expectedEvidenceClass=null) {
   const root = safePath(directory);
   const privateStage = root.split(path.sep).some(part => part.toLowerCase().startsWith(PRIVATE_PREFIX));
   requireThat(privateStage === prepared, 'PRIVATE_STAGING');
@@ -332,11 +368,13 @@ async function scanBundle(directory, authorization, prepared=false, expectedEvid
   const manifest = assertContract('detection_run', parseJson(bytes));
   requireThat(expectedEvidenceClass === null || manifest.evidence_class === expectedEvidenceClass,
     'PREPARED_EVIDENCE_CLASS');
-  if (manifest.evidence_class === 'MODEL_PREDICTION') executionGate(authorization);
+  const actual = manifest.evidence_class === 'MODEL_PREDICTION';
+  const authorization = actual ? authorize(manifest, root) : null;
   const fixturePublication = expectedEvidenceClass === 'SYNTHETIC_FIXTURE';
   requireThat(manifest.status === 'COMPLETE', 'INCOMPLETE_RUN');
   const source = readPinnedJson('configs/sources/physicalai-scene041-1.0.0.json', 'source_policy');
   const selected = selectedFrames(manifest, source);
+  requireThat(!actual || selected.size === PHASE_IMAGES[manifest.selection.kind], 'FIXED_SOURCE_SELECTION');
   const expectedShards = new Set([...selected.values()].map(frame => frame.shard));
   requireThat(expectedShards.size === manifest.shards.length &&
     manifest.shards.every(shard => expectedShards.delete(shard.relative_path)), 'SHARD_SET');
@@ -346,6 +384,7 @@ async function scanBundle(directory, authorization, prepared=false, expectedEvid
   for (const shard of manifest.shards) {
     assertContract('artifact', shard);
     requireThat(!fixturePublication || shard.producer.kind === 'FIXTURE', 'FIXTURE_SHARD_PRODUCER');
+    requireThat(!actual || shard.producer.kind === 'MODEL', 'MODEL_SHARD_PRODUCER');
     requireThat(shard.artifact_status === 'COMPLETE' && !shardIds.has(shard.artifact_id) &&
       equal(shard.dataset_scope, manifest.dataset_scope) && shard.record_schema_version === '1.2.0' &&
       shard.record_type === 'DETECTION' && shard.data_mode === 'PREDICTED', 'SHARD_STATUS_OR_SCOPE');
@@ -358,6 +397,7 @@ async function scanBundle(directory, authorization, prepared=false, expectedEvid
       assertContract('prediction', record);
       requireThat(!fixturePublication || (record.producer.kind === 'FIXTURE' &&
         record.provenance.classification === 'SYNTHETIC'), 'FIXTURE_RECORD_PRODUCER');
+      requireThat(!actual || record.producer.kind === 'MODEL', 'MODEL_RECORD_PRODUCER');
       requireThat(record.schema_version === shard.record_schema_version && record.record_type === shard.record_type &&
         record.data_mode === shard.data_mode && equal(record.dataset_scope, shard.dataset_scope), 'SHARD_RECORD_BINDING');
       requireThat(!ids.has(record.record_id), 'DUPLICATE_RECORD_ID');
@@ -387,25 +427,53 @@ async function scanBundle(directory, authorization, prepared=false, expectedEvid
     frames.add(key);
   });
   requireThat(frames.size === selected.size, 'INCOMPLETE_COVERAGE');
-  return {root, manifest, manifest_sha256:sha256(bytes), images:frames.size, records, selected,
+  return {root, manifest, manifest_sha256:sha256(bytes), images:frames.size, records, selected, authorization,
     cameraIds:source.camera_ids};
 }
 
-function predictionRequest(mode, admitted, scratch, authorization) {
+function predictionRequest(mode, admitted, scratch) {
   return {mode, bundle_directory:admitted.root, temp_directory:scratch,
-    authorization, manifest_sha256:admitted.manifest_sha256};
+    authorization:admitted.authorization, manifest_sha256:admitted.manifest_sha256};
 }
 
-export async function validateBundle(directory,{tempDirectory,authorization=null}={}) {
-  const admission = await scanBundle(directory, authorization);
+async function validatePrediction(directory, {tempDirectory, authorization=null}, sealing) {
+  const admission = await scanBundle(directory, manifest => {
+    if (sealing) requireThat(manifest.selection.kind === 'FULL', 'FULL_SEAL_REQUIRED');
+    const phase = manifest.selection.kind === 'SMOKE' ? 'SMOKE' : 'SEAL';
+    return executionGate(authorization, phase).token;
+  }, false, sealing ? 'MODEL_PREDICTION' : null);
+  requireThat(admission.authorization || authorization === null, 'FIXTURE_ISOLATION');
+  return withResourceBudget(budget => validateAdmittedPrediction(admission, tempDirectory, sealing, budget),
+    {predictionAdmission:true});
+}
+
+function validateAdmittedPrediction(admission, tempDirectory, sealing, budget) {
   const {manifest_sha256, images, records} = admission;
-  const scratch = reserveScratch(tempDirectory ?? path.dirname(admission.root));
+  const scratch = reserveScratch(tempDirectory ?? path.dirname(admission.root), budget);
   try {
-    const result = worker(predictionRequest('VALIDATE', admission, scratch.directory, authorization),
-      undefined, scratch.directory);
-    requireThat(equal(result, {status:'VALIDATED', manifest_sha256, images, records}), 'PREDICTION_ADMISSION_BINDING');
-    return {status:'VALIDATED', images, records};
+    const result = runWorker(predictionRequest(sealing ? 'SEAL' : 'VALIDATE', admission, scratch.directory),
+      300000, scratch.directory, budget);
+    const {seal, ...proof} = result;
+    requireThat(equal(proof, {status:'VALIDATED', manifest_sha256, images, records}), 'PREDICTION_ADMISSION_BINDING');
+    if (sealing) {
+      requireThat(seal?.status === 'SEALED_FULL' && seal.full_receipt?.run_manifest_sha256 === manifest_sha256 &&
+        seal.seal_authorization_sha256 === admission.authorization.sha256, 'FULL_SEAL_BINDING');
+    } else requireThat(seal === undefined, 'UNEXPECTED_SEAL');
+    budget.check();
+    return sealing ? seal : {status:'VALIDATED', images, records};
   } finally { scratch.cleanup(); }
+}
+
+export async function validateBundle(directory, options={}) {
+  return validatePrediction(directory, options, false);
+}
+
+export async function sealBundle(directory, options={}) {
+  return validatePrediction(directory, options, true);
+}
+
+export function executionEvidence() {
+  return worker({mode:'EXECUTION_EVIDENCE'});
 }
 
 function statIfPresent(file) {
@@ -417,13 +485,126 @@ function sameEntry(left, right) {
   return Boolean(left && right && left.ino !== 0n && left.dev === right.dev && left.ino === right.ino);
 }
 
-function reserveScratch(directory, insidePublication = false) {
+function directoryBytes(directory) {
+  let bytes = 0n;
+  for (const entry of fs.readdirSync(directory, {withFileTypes:true})) {
+    const item = path.join(directory, entry.name);
+    if (entry.isFile()) bytes += fs.lstatSync(item, {bigint:true}).size;
+    else if (entry.isDirectory()) bytes += directoryBytes(item);
+  }
+  return bytes;
+}
+
+async function withResourceBudget(operation, {predictionAdmission=false}={}) {
+  const generated = safePath(GENERATED);
+  function checkVolume(growth=0n) {
+    const volume = fs.statfsSync(generated, {bigint:true});
+    requireThat(volume.bavail * volume.bsize >= FREE_RESERVE + growth + ALLOCATION_ROOM, 'DATASET_DISK_BUDGET');
+  }
+  checkVolume();
+  // A crashed owner leaves the lock behind; a worker may still be writing.
+  try { fs.mkdirSync(BUDGET_LOCK, {mode:0o700}); }
+  catch (error) {
+    if (error.code === 'EEXIST') throw new Error('PHYSICALAI_RESOURCE_BUDGET_BUSY');
+    throw error;
+  }
+  const entry = statIfPresent(BUDGET_LOCK);
+  const owner = crypto.randomBytes(32).toString('hex');
+  // Admission can allocate filesystem metadata only. The nonce in the name
+  // binds the worker to this lock without writing any logical file bytes.
+  const marker = path.join(BUDGET_LOCK, predictionAdmission ? `owner-${owner}` : 'owner');
+  function checkLock() {
+    requireThat(sameEntry(entry, statIfPresent(BUDGET_LOCK)), 'RESOURCE_BUDGET_LOCK_IDENTITY');
+  }
+  function check(additional=0, stage=null) {
+    checkLock();
+    const raw = path.join(ROOT, 'datasets/raw/physicalai-smartspaces');
+    const rawBytes = statIfPresent(raw) ? directoryBytes(safePath(raw)) : 0n;
+    if (stage) {
+      requireThat(directoryBytes(stage) + BigInt(additional) <= BigInt(MAX_OUTPUT), 'OUTPUT_RESOURCE_CAP');
+    }
+    const growth = BigInt(additional);
+    requireThat(directoryBytes(generated) + rawBytes + growth <= MAX_AGGREGATE, 'DATASET_DISK_BUDGET');
+    checkVolume(growth);
+  }
+  function checkScratch() {
+    if (predictionAdmission) {
+      checkLock();
+      checkVolume();
+    } else {
+      check();
+    }
+  }
+  try {
+    if (!predictionAdmission) check(owner.length);
+    fs.writeFileSync(marker, predictionAdmission ? '' : owner, {flag:'wx'});
+    return await operation({owner, check, checkScratch, device:entry.dev});
+  } finally {
+    if (sameEntry(entry, statIfPresent(BUDGET_LOCK))) {
+      try {
+        if (statIfPresent(marker)) fs.unlinkSync(child(BUDGET_LOCK, path.basename(marker)));
+        fs.rmdirSync(BUDGET_LOCK);
+      } catch (error) { process.emitWarning(`PhysicalAI resource lock cleanup failed: ${error.message}`); }
+    }
+  }
+}
+
+function reserveTelemetry(stage, budget) {
+  const file = path.join(stage, RESOURCE_LOG);
+  budget.check(MAX_TELEMETRY, stage);
+  const fd = fs.openSync(file, 'wx');
+  const entry = statIfPresent(file);
+  function discard() {
+    if (sameEntry(entry, statIfPresent(file))) fs.unlinkSync(file);
+  }
+  try {
+    try { fs.ftruncateSync(fd, MAX_TELEMETRY); }
+    finally { fs.closeSync(fd); }
+  } catch (error) {
+    discard();
+    throw error;
+  }
+  return {discard, capture(stderr=Buffer.alloc(0)) {
+    const events = [], diagnostics = [];
+    let offset = 0, length = 0;
+    for (let end; (end = stderr.indexOf(10, offset)) !== -1; offset = end + 1) {
+      const line = stderr.subarray(offset, end + 1);
+      let event;
+      try { event = parseJson(line)?.event; } catch { /* Ordinary worker stderr. */ }
+      if (event === 'PRODUCER_RESOURCES' && length + line.length <= MAX_TELEMETRY) {
+        events.push(line);
+        length += line.length;
+      } else if (event !== 'PRODUCER_RESOURCES') diagnostics.push(line);
+    }
+    if (offset < stderr.length) diagnostics.push(stderr.subarray(offset));
+    requireThat(sameEntry(entry, statIfPresent(file)) && safePath(file) === file, 'TELEMETRY_IDENTITY');
+    if (!length) discard();
+    else {
+      // Replace the charged bytes in place, including when the child exited on timeout.
+      try {
+        const output = fs.openSync(file, 'r+');
+        try {
+          const bytes = Buffer.concat(events, length);
+          requireThat(fs.writeSync(output, bytes, 0, length, 0) === length, 'TELEMETRY_WRITE');
+          fs.ftruncateSync(output, length);
+        } finally { fs.closeSync(output); }
+      } catch (error) {
+        discard();
+        throw error;
+      }
+    }
+    return Buffer.concat(diagnostics);
+  }};
+}
+
+function reserveScratch(directory, budget, insidePublication = false) {
   const parent = safePath(directory);
   const relative = path.relative(GENERATED, parent);
   const parts = relative.toLowerCase().split(path.sep);
   requireThat(!path.isAbsolute(relative) && parts[0] !== '..' && parts.every(part =>
     !part.startsWith('.physicalai-') || (insidePublication && part.startsWith(PRIVATE_PREFIX))) &&
-    fs.statSync(parent).isDirectory(), 'AUTHORIZED_TEMP_REQUIRED');
+    fs.statSync(parent).isDirectory() && statIfPresent(parent).dev === budget.device, 'AUTHORIZED_TEMP_REQUIRED');
+  budget.checkScratch();
   const scratch = fs.mkdtempSync(path.join(parent, SCRATCH_PREFIX));
   const entry = statIfPresent(scratch);
   return {directory:scratch, cleanup() {
@@ -463,7 +644,7 @@ function verifyDirectoryMove(stage) {
   fs.rmdirSync(destination);
 }
 
-function reservePublication(directory) {
+function reservePublication(directory, budget) {
   const destination = safePath(directory, false);
   const relative = path.relative(GENERATED, destination);
   requireThat(relative && !path.isAbsolute(relative) && relative.split(path.sep).every(part =>
@@ -471,7 +652,8 @@ function reservePublication(directory) {
     !part.toLowerCase().startsWith('.physicalai-') &&
     !/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part)), 'FRESH_OUTPUT_REQUIRED');
   const parent = safePath(path.dirname(destination));
-  requireThat(fs.statSync(parent).isDirectory() && !statIfPresent(destination), 'FRESH_OUTPUT_REQUIRED');
+  requireThat(fs.statSync(parent).isDirectory() && statIfPresent(parent).dev === budget.device &&
+    !statIfPresent(destination), 'FRESH_OUTPUT_REQUIRED');
   requireThat(process.platform === 'win32' && process.env.SystemRoot, 'NO_REPLACE_PUBLICATION_UNAVAILABLE');
   const lock = path.join(parent, `.physicalai-reservation-${sha256(path.basename(destination).toLowerCase())}`);
   try { fs.mkdirSync(lock, {mode:0o700}); }
@@ -525,7 +707,7 @@ function reservePublication(directory) {
   return {root, commit, cleanup, stage, stageEntry};
 }
 
-function retainPredictionFailure({root, stage, stageEntry}, reason) {
+function retainPredictionFailure({root, stage, stageEntry}, reason, budget) {
   requireThat(safePath(stage) === stage && sameEntry(stageEntry, statIfPresent(stage)), 'DIAGNOSTIC_STAGE_IDENTITY');
   const omitted = {markers:0, unexpected:0, budget:0};
   const files = [];
@@ -557,7 +739,7 @@ function retainPredictionFailure({root, stage, stageEntry}, reason) {
       }
     }
   }
-  collect(stage, name => name === 'checkpoint.jsonl', name => name === 'bundle');
+  collect(stage, name => ['checkpoint.jsonl', RESOURCE_LOG].includes(name), name => name === 'bundle');
   if (!statIfPresent(root)) fs.mkdirSync(root, {mode:0o700});
   collect(root, name => ['coverage.jsonl', 'coverage.jsonl.partial', 'FAILED.json'].includes(name),
     name => name === 'shards');
@@ -571,7 +753,8 @@ function retainPredictionFailure({root, stage, stageEntry}, reason) {
   const priority = file => path.dirname(file) !== shards ? 0 : file.endsWith('.partial') ? 2 : 1;
   files.sort((a, b) => priority(a.file) - priority(b.file));
   for (const {file, size} of files) {
-    const limit = path.dirname(file) === shards ? MAX_ARTIFACT : MAX_RESULT;
+    const limit = path.basename(file) === RESOURCE_LOG ? MAX_TELEMETRY :
+      path.dirname(file) === shards ? MAX_ARTIFACT : MAX_RESULT;
     if (size > limit || retainedBytes + size > MAX_OUTPUT - metadataReserve) {
       fs.unlinkSync(file);
       omitted.budget++;
@@ -585,6 +768,7 @@ function retainPredictionFailure({root, stage, stageEntry}, reason) {
   const failurePath = path.join(root, 'FAILED.json');
   const summary = Buffer.from(JSON.stringify(failure) + '\n');
   const summaryPath = path.join(stage, 'failure-evidence.json');
+  budget.check(summary.length * (retained.has(failurePath) ? 1 : 2), stage);
   if (!retained.has(failurePath)) {
     fs.writeFileSync(failurePath, summary, {flag:'wx'});
     retained.set(failurePath, summary.length);
@@ -609,7 +793,7 @@ function retainPredictionFailure({root, stage, stageEntry}, reason) {
   return failure.retention;
 }
 
-function recordDiscardedDiagnostics(stage, reason, retentionError, cleanupFailures) {
+function recordDiscardedDiagnostics(stage, reason, retentionError, cleanupFailures, budget) {
   const parent = safePath(path.dirname(stage));
   const directory = fs.mkdtempSync(path.join(parent, PRIVATE_PREFIX));
   try {
@@ -617,6 +801,7 @@ function recordDiscardedDiagnostics(stage, reason, retentionError, cleanupFailur
       status:'FAILED', retention:'INCOMPLETE', reason:String(reason).slice(0, 1000),
       retention_error:String(retentionError).slice(0, 1000), staging_cleanup_failed:cleanupFailures.includes(stage),
     }) + '\n');
+    budget.check(bytes.length, directory);
     fs.writeFileSync(path.join(directory, 'failure-evidence.json'), bytes, {flag:'wx'});
     exactInventory(directory, ['failure-evidence.json']);
     requireThat(fs.statSync(path.join(directory, 'failure-evidence.json')).size === bytes.length, 'DIAGNOSTIC_SIZE');
@@ -627,15 +812,15 @@ function recordDiscardedDiagnostics(stage, reason, retentionError, cleanupFailur
   }
 }
 
-function diagnosePredictionFailure(publication, reason) {
+function diagnosePredictionFailure(publication, reason, budget) {
   try {
-    const retention = retainPredictionFailure(publication, reason);
+    const retention = retainPredictionFailure(publication, reason, budget);
     return {keepStage:true, detail:`${retention}: ${publication.stage}`};
   } catch (error) {
     const failures = publication.cleanup();
     let detail = `INCOMPLETE: ${error.message}`;
     if (failures.includes(publication.stage)) detail += `; UNVERIFIED_STAGING_CLEANUP: ${publication.stage}`;
-    try { detail += `; summary: ${recordDiscardedDiagnostics(publication.stage, reason, error.message, failures)}`; }
+    try { detail += `; summary: ${recordDiscardedDiagnostics(publication.stage, reason, error.message, failures, budget)}`; }
     catch (summaryError) { detail += `; summary unavailable: ${summaryError.message}`; }
     return {keepStage:false, detail};
   }
@@ -659,16 +844,32 @@ function reconcileFile(root, name, expected, maxSize) {
 }
 
 async function publishPredictionRun({outputDirectory, evidenceClass, selectionKind, authorization, prepare}) {
-  const publication = reservePublication(outputDirectory);
+  return withResourceBudget(budget => publishPredictionWithBudget({
+    outputDirectory, evidenceClass, selectionKind, authorization, prepare, budget,
+  }));
+}
+
+async function publishPredictionWithBudget({outputDirectory, evidenceClass, selectionKind, authorization, prepare, budget}) {
+  // The legacy producer also asks for a whole run of space after telemetry is reserved.
+  budget.check(MAX_OUTPUT + (evidenceClass === 'MODEL_PREDICTION' ? MAX_TELEMETRY : 0));
+  const publication = reservePublication(outputDirectory, budget);
   const root = publication.root;
   let keepStage = false;
   try {
-    const prepared = prepare({stageDirectory:publication.stage, bundleDirectory:root});
+    const prepared = prepare({stageDirectory:publication.stage, bundleDirectory:root}, budget);
     requireThat(sameEntry(publication.stageEntry, statIfPresent(publication.stage)), 'PUBLICATION_STAGE_IDENTITY');
-    const {manifest, manifest_sha256, images, records} = await scanBundle(root, authorization, true, evidenceClass);
+    budget.check(0, publication.stage);
+    const {manifest, manifest_sha256, images, records} = await scanBundle(root, () => authorization, true, evidenceClass);
     const shards = manifest.shards.length;
-    requireThat(equal(prepared, {status:'PREPARED', manifest_sha256, images, records, shards}) &&
+    const {receipt, ...proof} = prepared;
+    requireThat(equal(proof, {status:'PREPARED', manifest_sha256, images, records, shards}) &&
       manifest.selection.kind === selectionKind, 'PREPARED_RUN_BINDING');
+    if (evidenceClass === 'MODEL_PREDICTION') {
+      requireThat(receipt?.kind === selectionKind && receipt.images === images &&
+        receipt.bundle_directory === safePath(outputDirectory, false) &&
+        receipt.run_manifest_sha256 === manifest_sha256 && receipt.authorization_sha256 === authorization.sha256,
+      'PRODUCTION_RECEIPT_BINDING');
+    } else requireThat(receipt === undefined, 'FIXTURE_ISOLATION');
     fs.renameSync(child(root, RUN_PENDING), path.join(root, RUN_MANIFEST));
     predictionInventory(root, RUN_MANIFEST, manifest);
     for (const artifact of [...manifest.shards, manifest.coverage]) {
@@ -676,10 +877,15 @@ async function publishPredictionRun({outputDirectory, evidenceClass, selectionKi
     }
     reconcileFile(root, RUN_MANIFEST, {sha256:manifest_sha256}, MAX_JSON);
     predictionInventory(root, RUN_MANIFEST, manifest);
+    const resourceLog = path.join(publication.stage, RESOURCE_LOG);
+    const hasTelemetry = evidenceClass === 'MODEL_PREDICTION' && Boolean(statIfPresent(resourceLog));
+    budget.check(0, publication.stage);
     publication.commit();
-    return {status:'COMPLETE', images, shards};
+    keepStage = hasTelemetry;
+    return {status:'COMPLETE', images, shards, ...(receipt ? {receipt} : {}),
+      ...(hasTelemetry ? {producer_resources_path:resourceLog} : {})};
   } catch (error) {
-    const diagnostic = diagnosePredictionFailure(publication, error.message);
+    const diagnostic = diagnosePredictionFailure(publication, error.message, budget);
     keepStage = diagnostic.keepStage;
     throw new Error(`${error.message}; PREDICTION_FAILURE_EVIDENCE ${diagnostic.detail}`, {cause:error});
   } finally { publication.cleanup(keepStage); }
@@ -691,25 +897,33 @@ export async function publishPreparedPrediction(options) {
     typeof options.prepare === 'function', 'FIXTURE_PUBLICATION_ARGUMENTS');
   const {outputDirectory, prepare} = options;
   return publishPredictionRun({
-    outputDirectory, prepare, evidenceClass:'SYNTHETIC_FIXTURE', selectionKind:'FIXTURE', authorization:null,
+    outputDirectory, prepare:paths => prepare(paths),
+    evidenceClass:'SYNTHETIC_FIXTURE', selectionKind:'FIXTURE', authorization:null,
   });
 }
 
 export async function produce({outputDirectory,selectionKind,authorization}) {
-  executionGate(authorization);
-  requireThat(['SMOKE','FULL'].includes(selectionKind),'FIXED_SELECTION_REQUIRED');
-  return publishPredictionRun({outputDirectory, evidenceClass:'MODEL_PREDICTION', selectionKind, authorization,
-    prepare({stageDirectory, bundleDirectory}) {
-      const manifestPath = 'datasets/manifests/physicalai-smartspaces-scene041.json';
-      const frozenManifest = readPinnedJson(manifestPath, 'manifest');
-      const auth = authorizeSource({manifestPath:path.join(ROOT, manifestPath)});
-      requireThat(equal(auth.manifest, frozenManifest), 'SOURCE_MANIFEST_BINDING');
-      const scratch = reserveScratch(stageDirectory, true);
+  requireThat(Object.hasOwn(PHASE_IMAGES, selectionKind),'FIXED_SELECTION_REQUIRED');
+  const {token, grant} = executionGate(authorization, selectionKind);
+  requireThat(grant.bundle_directory === safePath(outputDirectory, false), 'AUTHORIZED_OUTPUT_BINDING');
+  return publishPredictionRun({outputDirectory, evidenceClass:'MODEL_PREDICTION', selectionKind, authorization:token,
+    prepare({stageDirectory, bundleDirectory}, budget) {
+      const manifest = readPinnedJson('datasets/manifests/physicalai-smartspaces-scene041.json', 'manifest');
+      const source = readPinnedJson('configs/sources/physicalai-scene041-1.0.0.json', 'source_policy');
+      const authorizedRoot = safePath(path.join(ROOT, source.raw_root));
+      const profile = validatePhysicalaiScene041Profile(manifest, {canonicalRoot:authorizedRoot});
+      requireThat(profile.issues.every(issue => issue.severity === 'WARNING'), 'SOURCE_MANIFEST_GATE_FAILED');
+      const extension = process.platform === 'win32' ? '.exe' : '';
+      const toolchain = Object.fromEntries(['ffmpeg', 'ffprobe'].map(name =>
+        [`${name}_path`, child(ROOT, `.tools/ffmpeg/bin/${name}${extension}`)]));
+      const sourceRequest = {mode:'FRAMES', dataset_scope:source.scope, policy_sha256:PINS.source_policy_sha256,
+        authorized_root:authorizedRoot, toolchain};
+      const scratch = reserveScratch(stageDirectory, budget, true);
       try {
-        const sourceRequest = frameRequest(auth);
-        requireThat(sourceRequest.policy_sha256 === PINS.source_policy_sha256, 'FROZEN_SOURCE_POLICY');
-        return worker({mode:'PRODUCE',source_request:sourceRequest,output_directory:bundleDirectory,
-          selection_kind:selectionKind,authorization,temp_directory:scratch.directory}, 3630000, scratch.directory);
+        const telemetry = reserveTelemetry(stageDirectory, budget);
+        return runWorker({mode:'PRODUCE',source_request:sourceRequest,output_directory:bundleDirectory,
+          selection_kind:selectionKind,authorization:token,temp_directory:scratch.directory},
+        3630000, scratch.directory, budget, telemetry);
       } finally { scratch.cleanup(); }
     },
   });
@@ -892,7 +1106,7 @@ function* reportScalars(report, admission, gt) {
   }
 }
 
-async function publishEvaluation(publication, response, admission, gt) {
+async function publishEvaluation(publication, response, admission, gt, budget) {
   const root = publication.root;
   const {status, manifest_sha256, pending_sha256, ...evidence} = response;
   const {scalar_count, semantic_sha256, results_sha256, scalar_sha256} = evidence;
@@ -931,6 +1145,9 @@ async function publishEvaluation(publication, response, admission, gt) {
   // Only Node creates the final marker, inside private staging before the move.
   reconcileFile(root, EVALUATION_PENDING, {sha256:pending_sha256}, MAX_JSON);
   const marker = Buffer.from(JSON.stringify({status:'COMPLETE', ...evidence}) + '\n');
+  requireThat(directoryBytes(publication.stage) + BigInt(marker.length) <= BigInt(EVALUATION_ROOM),
+    'EVALUATION_RESOURCE_CAP');
+  budget.check(marker.length, publication.stage);
   fs.writeFileSync(path.join(root, EVALUATION_MANIFEST), marker, {flag:'wx'});
   fs.unlinkSync(child(root, EVALUATION_PENDING));
   exactInventory(root, [...artifacts, EVALUATION_MANIFEST]);
@@ -938,18 +1155,27 @@ async function publishEvaluation(publication, response, admission, gt) {
   reconcileFile(root, 'scalar-results.jsonl', {sha256:scalar_sha256, size_bytes:scalarSize}, MAX_RESULT);
   reconcileFile(root, EVALUATION_MANIFEST, {sha256:sha256(marker), size_bytes:marker.length}, MAX_JSON);
   exactInventory(root, [...artifacts, EVALUATION_MANIFEST]);
+  budget.check(0, publication.stage);
   publication.commit();
   return {semantic_sha256, scalar_count};
 }
 
 export async function evaluate({bundleDirectory,gtPath,availabilityPath=null,outputDirectory,tempDirectory,authorization=null}) {
-  const admission = await scanBundle(bundleDirectory, authorization);
-  requireThat(admission.manifest.evidence_class !== 'MODEL_PREDICTION' || admission.manifest.selection.kind === 'FULL',
-    'SMOKE_SCORING_FORBIDDEN');
+  const admission = await scanBundle(bundleDirectory, manifest => {
+    requireThat(manifest.selection.kind === 'FULL', 'SMOKE_SCORING_FORBIDDEN');
+    return executionGate(authorization, 'SCORING').token;
+  });
+  requireThat(admission.authorization || authorization === null, 'FIXTURE_ISOLATION');
+  return withResourceBudget(budget => evaluateAdmitted({
+    admission, gtPath, availabilityPath, outputDirectory, tempDirectory, budget,
+  }), {predictionAdmission:true});
+}
+
+async function evaluateAdmitted({admission, gtPath, availabilityPath, outputDirectory, tempDirectory, budget}) {
   let publication, gt;
-  const scratch = reserveScratch(tempDirectory ?? path.dirname(admission.root));
+  const scratch = reserveScratch(tempDirectory ?? path.dirname(admission.root), budget);
   try {
-    const request = predictionRequest('ADMIT_PREDICTIONS', admission, scratch.directory, authorization);
+    const request = predictionRequest('ADMIT_PREDICTIONS', admission, scratch.directory);
     const response = await evaluationSession(request, async (accepted, deadline) => {
       const {challenge, ...proof} = accepted;
       requireThat(typeof challenge === 'string' && /^[0-9a-f]{32}$/.test(challenge) &&
@@ -958,12 +1184,15 @@ export async function evaluate({bundleDirectory,gtPath,availabilityPath=null,out
       return {challenge, groundTruth:await admitGroundTruth(gtPath, availabilityPath, admission, deadline)};
     }, ({challenge, groundTruth}) => {
       gt = groundTruth;
-      publication = reservePublication(outputDirectory);
+      // The worker has admitted predictions without writing any disk payload.
+      // Charge the full raw/generated inventory before allocating evaluation output.
+      budget.check(EVALUATION_ROOM);
+      publication = reservePublication(outputDirectory, budget);
       const {gt_path, gt_sha256, availability_path, availability_sha256} = gt;
       return {mode:'EVALUATE_ADMITTED', manifest_sha256:admission.manifest_sha256, challenge, gt_path, gt_sha256,
         availability_path, availability_sha256, output_directory:publication.root};
-    }, scratch.directory);
-    return await publishEvaluation(publication, response, admission, gt);
+    }, scratch.directory, budget);
+    return await publishEvaluation(publication, response, admission, gt, budget);
   } finally {
     scratch.cleanup();
     publication?.cleanup();

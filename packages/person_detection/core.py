@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
+import stat
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -11,6 +13,8 @@ from typing import Any
 
 import cv2
 import numpy as np
+
+YOLOX_TINY_ONNX_SIZE = 20_219_662
 
 
 class DetectionError(RuntimeError):
@@ -215,6 +219,37 @@ def person_detections_from_output(
     ]
 
 
+def _check_model_deadline(deadline: float | None) -> None:
+    if deadline is not None and time.monotonic() >= deadline:
+        raise DetectionError("PRODUCER_WALL_LIMIT", "PRODUCER_WALL_LIMIT")
+
+
+def _verified_model_bytes(
+    model_path: str, expected_sha256: str, *, deadline: float | None = None,
+) -> bytes:
+    _check_model_deadline(deadline)
+    # Unbuffered I/O prevents read-ahead past the one-byte oversize probe.
+    with Path(model_path).open("rb", buffering=0) as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise DetectionError("MODEL_FILE_INVALID", "Expected a regular ONNX file.")
+        limit = YOLOX_TINY_ONNX_SIZE + 1
+        model_bytes = stream.read(limit)
+        _check_model_deadline(deadline)
+        if len(model_bytes) == limit or (
+            len(model_bytes) == YOLOX_TINY_ONNX_SIZE and stream.read(1)
+        ):
+            raise DetectionError("MODEL_SIZE_MISMATCH", "Model size differs from the approved ONNX.")
+    # Preserve the legacy checksum error for callers passing a truncated,
+    # wrong-digest artifact. A matching digest still requires the exact size.
+    digest = hashlib.sha256(model_bytes).hexdigest()
+    _check_model_deadline(deadline)
+    if digest != expected_sha256:
+        raise DetectionError("MODEL_CHECKSUM_MISMATCH", "Model SHA-256 verification failed.")
+    if len(model_bytes) != YOLOX_TINY_ONNX_SIZE:
+        raise DetectionError("MODEL_SIZE_MISMATCH", "Model size differs from the approved ONNX.")
+    return model_bytes
+
+
 class YoloXTinyDetector:
     """Local-only OpenCV DNN loader for one authorized ONNX model."""
 
@@ -223,11 +258,24 @@ class YoloXTinyDetector:
     ) -> None:
         config.validate()
         started = time.perf_counter()
-        path = Path(model_path)
-        model_bytes = path.read_bytes()
-        actual_hash = hashlib.sha256(model_bytes).hexdigest()
-        if actual_hash != expected_sha256:
-            raise DetectionError("MODEL_CHECKSUM_MISMATCH", "Model SHA-256 verification failed.")
+        self._initialize(_verified_model_bytes(model_path, expected_sha256), config, started)
+
+    @classmethod
+    def from_model_file(
+        cls, model_path: str, expected_sha256: str, config: DetectorConfig, *, deadline: float | None = None,
+    ) -> YoloXTinyDetector:
+        config.validate()
+        started = time.perf_counter()
+        model_bytes = _verified_model_bytes(model_path, expected_sha256, deadline=deadline)
+        _check_model_deadline(deadline)
+        detector = cls.__new__(cls)
+        detector._initialize(model_bytes, config, started, deadline=deadline)
+        return detector
+
+    def _initialize(
+        self, model_bytes: bytes, config: DetectorConfig, started: float, *, deadline: float | None = None,
+    ) -> None:
+        _check_model_deadline(deadline)
         try:
             self.net = cv2.dnn.readNetFromONNX(np.frombuffer(model_bytes, dtype=np.uint8))
         except cv2.error as error:
@@ -236,12 +284,14 @@ class YoloXTinyDetector:
         self.net.setPreferableTarget(cv2.dnn.DNN_TARGET_CPU)
         self.config = config
         self.load_seconds = time.perf_counter() - started
+        _check_model_deadline(deadline)
         warmup_started = time.perf_counter()
         self.net.setInput(
             np.full(
                 (1, 3, config.input_height, config.input_width), 114, dtype=np.float32
             )
         )
+        _check_model_deadline(deadline)
         warmup_output = self.net.forward()
         decode_yolox_output(warmup_output, (config.input_height, config.input_width))
         self.warmup_seconds = time.perf_counter() - warmup_started

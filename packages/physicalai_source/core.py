@@ -13,9 +13,16 @@ from pathlib import Path
 
 import numpy as np
 
-from packages.video_decoding.core import DecodingError, RawVideoDecoder
+from packages.video_decoding.core import (
+    FFMPEG_TIMEOUT_SECONDS,
+    FFPROBE_TIMEOUT_SECONDS,
+    DecodingError,
+    RawVideoDecoder,
+    subprocess_timeout,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
+PRODUCER_TIMEOUT_SECONDS = 3600
 POLICY_SHA256 = "67075e9e93699b65a4e02bae36d066537e4c3092def38d4cc294481c5216a3d6"
 POLICY_FILE = ROOT / "configs/sources/physicalai-scene041-1.0.0.json"
 POLICY_BYTES = POLICY_FILE.read_bytes()
@@ -97,20 +104,39 @@ def inspect_box(xywh, width=1920, height=1080) -> dict:
             "boundary_status": status, "transform": "RAW_XYWH_PRESERVED_ARITHMETIC_EXTENTS_ONLY"}
 
 
-def probe_mono(video: Path, ffprobe: str, end: int = 300) -> tuple[dict, list[int]]:
-    if not 0 < end <= 300:
+def probe_mono(video: Path, ffprobe: str, end: int = 300,
+               *, deadline: float | None = None) -> tuple[dict, list[int]]:
+    if type(end) is not int or not 0 < end <= 300:
         raise SourceError("SOURCE_FRAME_RANGE_INVALID")
-    process = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-read_intervals", f"%+#{end + 30}",
-                              "-show_streams", "-show_frames", "-show_entries", "stream=width,height,time_base,r_frame_rate,avg_frame_rate,start_pts,nb_frames:frame=pts", "-of", "json", str(video)],
-                             check=False, capture_output=True, timeout=30)
+    args = [ffprobe, "-v", "error", "-select_streams", "v:0", "-read_intervals", f"%+#{end + 30}",
+            "-show_streams", "-show_frames", "-show_entries",
+            "stream=width,height,time_base,r_frame_rate,avg_frame_rate,start_pts,nb_frames:frame=pts",
+            "-of", "json", str(video)]
+    timeout_code = "SOURCE_TIMESTAMP_PROBE_TIMEOUT"
+    try:
+        timeout = subprocess_timeout(FFPROBE_TIMEOUT_SECONDS, deadline, error_code=timeout_code)
+        process = subprocess.run(args, check=False, capture_output=True, timeout=timeout)
+    except (DecodingError, subprocess.TimeoutExpired) as error:
+        raise SourceError(timeout_code, f"{timeout_code}: {error}") from error
+    except OSError as error:
+        raise SourceError("SOURCE_TIMESTAMP_PROBE_FAILED", str(error)) from error
     if process.returncode != 0:
         raise SourceError("SOURCE_TIMESTAMP_PROBE_FAILED", process.stderr.decode(errors="replace")[-2000:])
-    data = json.loads(process.stdout)
-    if len(data.get("streams", [])) != 1:
+    try:
+        data = json.loads(process.stdout)
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise SourceError("SOURCE_TIMESTAMP_PROBE_INVALID") from error
+    if not isinstance(data, dict):
+        raise SourceError("SOURCE_TIMESTAMP_PROBE_INVALID")
+    streams = data.get("streams")
+    if not isinstance(streams, list) or len(streams) != 1 or not isinstance(streams[0], dict):
         raise SourceError("SOURCE_STREAM_INVALID")
-    stream = data["streams"][0]
-    frames = data.get("frames", [])[:end]
-    if len(frames) != end or any(type(f.get("pts")) is not int for f in frames):
+    stream = streams[0]
+    frames = data.get("frames")
+    if not isinstance(frames, list) or len(frames) < end:
+        raise SourceError("SOURCE_TIMESTAMP_MISSING")
+    frames = frames[:end]
+    if any(not isinstance(f, dict) or type(f.get("pts")) is not int for f in frames):
         raise SourceError("SOURCE_TIMESTAMP_MISSING")
     pts = [f["pts"] for f in frames]
     if any(b <= a for a, b in itertools.pairwise(pts)):
@@ -125,41 +151,67 @@ def require_source_timeline(stream: dict, pts: list[int]) -> None:
         raise SourceError("SOURCE_ACTUAL_PTS_BINDING_MISMATCH")
 
 
-def frame_context(camera: str, index: int, pts: int, *, width: int = 1920, height: int = 1080, status="AVAILABLE") -> dict:
-    if camera not in POLICY["camera_ids"] or type(index) is not int or not 0 <= index < 300 or type(pts) is not int:
+def frame_context(camera: str, index: int, pts: int | None, *, width: int = 1920, height: int = 1080, status="AVAILABLE") -> dict:
+    if camera not in POLICY["camera_ids"] or type(index) is not int or not 0 <= index < 300:
         raise SourceError("SOURCE_CAMERA_FRAME_INVALID")
+    if type(pts) is not int and (pts is not None or status == "AVAILABLE"):
+        raise SourceError("SOURCE_CAMERA_FRAME_INVALID")
+    timestamp = {"status": "MISSING", "source": "UNKNOWN"}
+    if pts is not None:
+        timestamp = {"status": "AVAILABLE", "source": "PRESENTATION_TIMESTAMP", "ticks": pts,
+                     "timebase": POLICY["timeline"]["timebase"]}
     return {"dataset_scope": POLICY["scope"], "camera_id": camera, "sensor_id": camera + ":rgb", "publisher_camera_id": int(camera.split("_")[1]),
             "source_frame_index": index, "timeline_id": POLICY["timeline"]["timeline_id"], "video_asset_id": "video:" + camera,
-            "timestamp": {"status": "AVAILABLE", "source": "PRESENTATION_TIMESTAMP", "ticks": pts, "timebase": POLICY["timeline"]["timebase"]},
+            "timestamp": timestamp,
             "image": {"width": width, "height": height, "coordinate_space": "MONO_ENCODED_PIXELS"}, "status": status,
             "physical_synchronization": "UNVERIFIED", "layout": "FULL_MONO_VIEW_NO_CROP"}
 
 
-def iter_mono_frames(video: Path, camera: str, ffmpeg: str, ffprobe: str, end=300):
-    """Camera-major consumer holds at most one full RGB frame. No GT arguments."""
-    stream, pts = probe_mono(video, ffprobe, end)
-    require_source_timeline(stream, pts)
-    decoder = RawVideoDecoder(ffmpeg_path=ffmpeg, asset_path=str(video), stream_ordinal=0,
-                              width=stream["width"], height=stream["height"], timeout_seconds=90)
-    failure = None
+def iter_mono_frames(video: Path, camera: str, ffmpeg: str, ffprobe: str, end: int = 300,
+                     *, deadline: float | None = None):
+    """Yield camera-local observations with verified PTS or MISSING/UNKNOWN.
+
+    Pass the same absolute monotonic deadline for every camera in a producer run.
+    Failed observations carry their reason in context.error_code and have rgb=None.
+    """
+    if camera not in POLICY["camera_ids"]:
+        raise SourceError("SOURCE_CAMERA_FRAME_INVALID")
+    if type(end) is not int or not 0 < end <= 300:
+        raise SourceError("SOURCE_FRAME_RANGE_INVALID")
     try:
+        stream, pts = probe_mono(video, ffprobe, end, deadline=deadline)
+        require_source_timeline(stream, pts)
+    except SourceError as error:
+        for index in range(end):
+            context = frame_context(camera, index, None, status="TIMESTAMP_PROBE_FAILED")
+            yield {"context": {**context, "error_code": error.code}, "rgb": None}
+        return
+
+    failure = None
+    decoder = None
+    try:
+        try:
+            decoder = RawVideoDecoder(ffmpeg_path=ffmpeg, asset_path=str(video), stream_ordinal=0,
+                                      width=stream["width"], height=stream["height"],
+                                      timeout_seconds=FFMPEG_TIMEOUT_SECONDS, deadline=deadline)
+        except DecodingError as error:
+            failure = {"status": "DECODE_FAILED", "error_code": error.code}
         for index in range(end):
             context = frame_context(camera, index, pts[index])
-            if failure:
-                yield {"context": {**context, "status": failure}, "rgb": None}
-                continue
-            try:
-                pixels = next(decoder)
-                rgb = np.frombuffer(pixels, dtype=np.uint8).reshape(stream["height"], stream["width"], 3)
-                yield {"context": context, "rgb": rgb}
-            except StopIteration:
-                failure = "MISSING_DECODED_FRAME"
-                yield {"context": {**context, "status": failure}, "rgb": None}
-            except DecodingError as error:
-                failure = "DECODE_FAILED"
-                yield {"context": {**context, "status": failure, "error_code": error.code}, "rgb": None}
+            rgb = None
+            if failure is None:
+                assert decoder is not None
+                try:
+                    pixels = next(decoder)
+                    rgb = np.frombuffer(pixels, dtype=np.uint8).reshape(stream["height"], stream["width"], 3)
+                except StopIteration:
+                    failure = {"status": "MISSING_DECODED_FRAME", "error_code": "MISSING_DECODED_FRAME"}
+                except DecodingError as error:
+                    failure = {"status": "DECODE_FAILED", "error_code": error.code}
+            yield {"context": {**context, **failure} if failure else context, "rgb": rgb}
     finally:
-        decoder.close()
+        if decoder is not None:
+            decoder.close()
 
 
 def run_frame_adapter(request: dict) -> dict:

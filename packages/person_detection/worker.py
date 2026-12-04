@@ -117,7 +117,7 @@ def run(request: dict[str, Any]) -> dict[str, Any]:
         nms_threshold=request["detector_configuration"]["nms_threshold"],
         maximum_detections=request["detector_configuration"]["maximum_detections_per_image"],
     )
-    detector = YoloXTinyDetector(
+    detector = YoloXTinyDetector.from_model_file(
         request["canonical_model_path"], model["artifact_sha256"], config
     )
     timings: dict[str, list[dict[str, Any]]] = {}
