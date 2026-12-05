@@ -5,6 +5,10 @@
   "description": "Phase 0 validation utilities for SmartStore AI",
   "type": "module",
   "scripts": {
+    "spatial:citic": "node packages/retail_dashboard/server.mjs --citic",
+    "spatial:citic:build": "node scripts/build_citic_spatial.mjs",
+    "spatial:setup:validate": "node scripts/validate_spatial_setup.mjs",
+    "test:spatial-foundation": "node --test tests/spatial_foundation_geometry.test.mjs tests/spatial_foundation_qa.test.mjs tests/spatial_foundation_setup.test.mjs",
     "validate:dataset": "node scripts/validate_dataset.mjs",
     "validate:manifests": "node scripts/validate_manifest_schema.mjs --scope semantic --json datasets/manifests/perceive-site03-scenario007.json datasets/examples/synthetic-monocular.json datasets/examples/synthetic-multicamera.json datasets/examples/synthetic-stereo.json datasets/manifests/physicalai-smartspaces-scene041.json",
     "inspect:videos": "node scripts/inspect_mp4.mjs",

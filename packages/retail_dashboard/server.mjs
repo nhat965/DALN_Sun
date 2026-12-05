@@ -12,6 +12,7 @@ import { buildCommerceIntelligence, buildDemandForecast, makeCommerceBehavior } 
 import { buildSimulationInsights } from './decision_support.mjs';
 import { loadRetailSimulation } from './simulation.mjs';
 import { loadSite03Spatial } from './spatial_data.mjs';
+import { loadCITICAssets } from '../spatial_foundation/bundle.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
 const replayManifestSha = '0368adeb36230b32b128ff667ca4505e4251aa67d0cb6e36adc170d232a6652d';
@@ -76,6 +77,7 @@ export function createRetailProductServer(repoRoot = root) {
   };
   let assets = new Map();
   let spatial = { schemaVersion: 1, status: 'UNAVAILABLE' };
+  let citic = { schemaVersion: 1, status: 'UNAVAILABLE' };
   try {
     assets = researchDashboardAssets(repoRoot, '/research/');
     Object.assign(research.site03, { status: available, dashboardUrl: '/research/', replayUrl: '/replay/' });
@@ -92,6 +94,15 @@ export function createRetailProductServer(repoRoot = root) {
     } catch {
       // Spatial evidence has its own gate and must not disable the accepted replay routes.
     }
+  }
+  try {
+    const verified = loadCITICAssets(repoRoot);
+    citic = verified.view;
+    for (const [route, asset] of verified.assets) assets.set(route, asset);
+    research.citic = { label: 'CITIC capture3', classification: 'REAL_NON_RETAIL_RESEARCH', status: available, twinUrl: '/twin/?dataset=citic',
+      manifestSha256: verified.manifestSha256, physicalSynchronization: 'UNVERIFIED', scientificAccuracy: 'NOT_EVALUATED' };
+  } catch {
+    // A missing or modified research bundle must not become plausible empty data.
   }
   try {
     const evidence = path.join(realpathSync.native(repoRoot), 'reports', 'generated', 'physicalai-detection');
@@ -121,6 +132,9 @@ export function createRetailProductServer(repoRoot = root) {
   assets.set('/product/research.json', json(research));
   assets.set('/product/pilot.json', json(pilot));
   assets.set('/twin/site03.json', json(spatial));
+  assets.set('/twin/citic.json', json(citic));
+  assets.set('/twin/?dataset=citic', assets.get('/twin/'));
+  assets.set('/twin/?dataset=site03', assets.get('/twin/'));
   return createLocalServer(assets);
 }
 
@@ -154,9 +168,9 @@ function createLocalServer(assets) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
-  const product = ['--product', '--spatial'].includes(args[0]);
-  if (args.length && (!product || args.length !== 1)) throw new Error('Usage: node packages/retail_dashboard/server.mjs [--product|--spatial]');
-  const route = args[0] === '--spatial' ? 'twin/' : product ? 'product/' : '';
+  const product = ['--product', '--spatial', '--citic'].includes(args[0]);
+  if (args.length && (!product || args.length !== 1)) throw new Error('Usage: node packages/retail_dashboard/server.mjs [--product|--spatial|--citic]');
+  const route = args[0] === '--citic' ? 'twin/?dataset=citic' : args[0] === '--spatial' ? 'twin/' : product ? 'product/' : '';
   const server = product ? createRetailProductServer() : createRetailDashboardServer();
   server.listen(18767, '127.0.0.1', () => {
     console.log(`SmartStore at http://127.0.0.1:18767/${route}`);

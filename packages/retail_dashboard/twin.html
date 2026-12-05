@@ -18,15 +18,19 @@
   </header>
   <main class="shell">
     <header class="page-heading">
-      <div><h1>Không gian Site03</h1><p id="scope">Perceive · Dữ liệu nghiên cứu thật đã xử lý quyền riêng tư</p></div>
-      <span class="badge">Dự đoán trên dữ liệu thật</span>
+      <div><h1 id="page-title">Không gian Site03</h1><p id="scope">Perceive · Dữ liệu nghiên cứu thật đã xử lý quyền riêng tư</p></div>
+      <span class="badge" id="source-badge">Dự đoán trên dữ liệu thật</span>
     </header>
+    <nav class="dataset-switch" aria-label="Nguồn nghiên cứu">
+      <a id="source-site03" href="/twin/">Perceive Site03</a>
+      <a id="source-citic" href="/twin/?dataset=citic">CITIC · Capture 3</a>
+    </nav>
     <p class="status" id="load-status" role="status">Đang tải bằng chứng đã xác minh…</p>
     <button id="retry" type="button" hidden>Thử tải lại</button>
     <div id="workspace" hidden>
       <div class="workbench">
         <section class="panel map-panel" aria-labelledby="map-title">
-          <div class="panel-heading"><div><h2 id="map-title">Lưới tọa độ theo mét</h2><p>Phạm vi hệ tọa độ Site03 · Chưa có mặt bằng CAD cùng địa điểm. Góc nghiêng minh họa độ cao camera.</p></div></div>
+          <div class="panel-heading"><div><h2 id="map-title">Lưới tọa độ theo mét</h2><p id="map-description">Phạm vi hệ tọa độ Site03 · Chưa có mặt bằng CAD cùng địa điểm. Góc nghiêng minh họa độ cao camera.</p></div></div>
           <div class="map-controls">
             <div class="view-switch" role="group" aria-label="Góc nhìn">
               <button id="view-top" type="button" aria-pressed="true">Từ trên</button><button id="view-oblique" type="button" aria-pressed="false">Phối cảnh 2.5D</button>
@@ -58,18 +62,23 @@
             </div>
             <div class="scrubber"><label for="seek">Khung nguồn</label><input id="seek" type="range" min="0" max="0" value="0"></div>
             <p id="readout" aria-live="polite" aria-atomic="true"></p>
-            <p class="status">Canh theo PTS · Đồng bộ vật lý chưa xác minh.</p>
+            <p class="status" id="synchronization">Canh theo PTS · Đồng bộ vật lý chưa xác minh.</p>
           </div>
         </section>
         <section class="panel camera-panel" aria-labelledby="camera-title">
-          <div class="panel-heading"><div><h2 id="camera-title">Khung camera dự đoán</h2><p>Hai ảnh đã xác minh cho cùng chỉ số khung nguồn.</p></div></div>
+          <div class="panel-heading"><div><h2 id="camera-title">Khung camera dự đoán</h2><p id="camera-description">Hai ảnh đã xác minh cho cùng chỉ số khung nguồn.</p></div></div>
           <div id="camera-feeds" class="camera-feeds"></div>
+          <section class="track-detail" id="camera-observations" hidden>
+            <h3 id="camera-observation-title">Quan sát theo camera</h3>
+            <dl id="camera-facts" class="camera-facts"></dl>
+            <p id="camera-dwell"></p>
+          </section>
           <div class="track-detail"><h3>Chi tiết quỹ đạo</h3><p id="track-status" role="status"></p></div>
         </section>
       </div>
       <section class="evidence" aria-labelledby="evidence-heading">
         <div><h2 id="evidence-heading">Phạm vi bằng chứng</h2><p id="evidence"></p></div>
-        <a href="/replay/">Mở Replay 2D và Ground Truth riêng</a>
+        <a id="site03-replay" href="/replay/">Mở Replay 2D và Ground Truth riêng</a>
       </section>
     </div>
     <p id="related-views" class="related" hidden><a href="/product/#research">Kiểm tra trạng thái dữ liệu nghiên cứu</a><a href="/product/#floor">Mở mặt bằng mô phỏng riêng</a></p>

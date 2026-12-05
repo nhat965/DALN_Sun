@@ -1,0 +1,372 @@
+{
+  "$schema": "../../schemas/dataset-manifest-1.0.0.schema.json",
+  "schema_version": "1.0.0",
+  "dataset": {
+    "dataset_id": "citic-mtmc",
+    "revision": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+    "name": "CITIC-MTMC",
+    "description": "Real indoor research-centre recording. This is a spatial research source.",
+    "source": {
+      "name": "GTEC-UDC / CITIC-MTMC",
+      "uri": "https://doi.org/10.5281/zenodo.17512043",
+      "revision": "7b2f3a6e2564f179ef33947bf2ef890d82817b02"
+    },
+    "provenance": "real",
+    "license": {
+      "identifier": "CC-BY-NC-SA-4.0",
+      "verification_status": "verified",
+      "source_uri": "https://zenodo.org/records/17512043",
+      "use_scope": "Non-commercial research with attribution and share-alike for shared adaptations; source code has separate MIT terms."
+    },
+    "data_classification": "public"
+  },
+  "site": {
+    "site_id": "citic-research-center",
+    "scenario_id": "capture3",
+    "scene_id": "entrance-hall",
+    "scene_revision": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+    "recording_session_id": "citic-capture3",
+    "recording_duration_seconds": 163.76,
+    "recording_time": {
+      "value": "2021-10-06T20:29:58.560Z",
+      "verification_status": "partially_verified"
+    }
+  },
+  "dataset_root": "datasets/raw/citic-mtmc/7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+  "assets": [
+    {
+      "asset_id": "code-license",
+      "relative_path": "CODE_LICENSE",
+      "asset_type": "other",
+      "file_format": "text",
+      "file_size_bytes": 1131,
+      "sha256": "01e2faa96aa50a5c1639d160ed4a1bd1a0ab943477052514a051dd8b7f58c6d0",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "dataset-readme",
+      "relative_path": "Readme.md",
+      "asset_type": "other",
+      "file_format": "md",
+      "file_size_bytes": 4863,
+      "sha256": "a1ed13645c449ca6a378a33dfba8640601ac368509bf307e63901106ec02113e",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:HallSeg",
+      "relative_path": "capture3/HallSeg.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 16033382,
+      "sha256": "9bed29beb83c4a8288f14b836c34109f44c5212f5adfc2bcb1a4c8f10d9c9572",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "video:HallWide",
+      "relative_path": "capture3/HallWide.mp4",
+      "asset_type": "video",
+      "file_format": "mp4",
+      "file_size_bytes": 42338847,
+      "sha256": "c9a70b0c72199f4c5d1816904e5522f58c43669d22633fa35bc861c80358717d",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "annotation:floor",
+      "relative_path": "capture3_gt.mot.txt",
+      "asset_type": "annotation",
+      "file_format": "txt",
+      "file_size_bytes": 371262,
+      "sha256": "d647024ab1cb3712f239db2a8c304572a7c5fe625e20c9f705e197ba9d85ebc0",
+      "provenance": "reconstructed",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:HallSeg",
+      "relative_path": "map_config/NodeHallSeg.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 712,
+      "sha256": "170d15bb37e8e94b141157decc3c463fa9f876158ee101a2f23eae1d8a07b330",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "calibration:HallWide",
+      "relative_path": "map_config/NodeHallWide.json",
+      "asset_type": "calibration",
+      "file_format": "json",
+      "file_size_bytes": 1040,
+      "sha256": "68f483f683a9784cfecd090403c3eaf4c55033b86aa9c788f6fa5d5ca1063962",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "layout:pdf",
+      "relative_path": "map_config/citic_map.pdf",
+      "asset_type": "floor_plan",
+      "file_format": "pdf",
+      "file_size_bytes": 11129,
+      "sha256": "9836724c628f16ec9b9f95ad5f71bb201c4a650649abd9c309d3df5b59a2e575",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "layout:svg",
+      "relative_path": "map_config/citic_map.svg",
+      "asset_type": "floor_plan",
+      "file_format": "svg",
+      "file_size_bytes": 298855,
+      "sha256": "b26641e0a043f0f7dbe41f90955639308914d618874d6eb3a72d1a18a491c5c9",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "layout:raster",
+      "relative_path": "map_config/citic_map_765x405_cps.png",
+      "asset_type": "floor_plan",
+      "file_format": "png",
+      "file_size_bytes": 38843,
+      "sha256": "0c422fcc653d9366cde3809c3ff3ce7a1f42be55735e186abd3eb4b842cefba0",
+      "provenance": "real",
+      "availability_status": "available"
+    },
+    {
+      "asset_id": "layout:rooms",
+      "relative_path": "map_config/room_map.json",
+      "asset_type": "floor_plan",
+      "file_format": "json",
+      "file_size_bytes": 1127,
+      "sha256": "07220c8c36a761d978dda8d90dd269566ca0fb605b0fef4b3993b2a64233852a",
+      "provenance": "real",
+      "availability_status": "available"
+    }
+  ],
+  "cameras": [
+    {
+      "camera_id": "HallSeg",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "HallSeg:mono",
+          "sensor_type": "image",
+          "encoded_resolution": {
+            "width": 720,
+            "height": 576
+          },
+          "calibration_ref": "calibration:HallSeg"
+        }
+      ]
+    },
+    {
+      "camera_id": "HallWide",
+      "camera_type": "monocular",
+      "sensors": [
+        {
+          "sensor_id": "HallWide:mono",
+          "sensor_type": "image",
+          "encoded_resolution": {
+            "width": 1280,
+            "height": 720
+          },
+          "calibration_ref": "calibration:HallWide"
+        }
+      ]
+    }
+  ],
+  "video_streams": [
+    {
+      "stream_id": "HallSeg:video0",
+      "camera_ref": "HallSeg",
+      "sensor_refs": [
+        "HallSeg:mono"
+      ],
+      "asset_ref": "video:HallSeg",
+      "encoded_resolution": {
+        "width": 720,
+        "height": 576
+      },
+      "frame_rate": {
+        "numerator": 25,
+        "denominator": 1
+      },
+      "frame_count": 4094,
+      "duration_seconds": 163.76,
+      "timestamp_reference": "Video-local decoded display PTS, time base 1/12800, origin zero. No physical intercamera offset established.",
+      "synchronization": {
+        "group_id": "citic-capture3-video-local-pts",
+        "method": "declared",
+        "verification_status": "unverified"
+      },
+      "metadata_status": "verified"
+    },
+    {
+      "stream_id": "HallWide:video0",
+      "camera_ref": "HallWide",
+      "sensor_refs": [
+        "HallWide:mono"
+      ],
+      "asset_ref": "video:HallWide",
+      "encoded_resolution": {
+        "width": 1280,
+        "height": 720
+      },
+      "frame_rate": {
+        "numerator": 25,
+        "denominator": 1
+      },
+      "frame_count": 4094,
+      "duration_seconds": 163.76,
+      "timestamp_reference": "Video-local decoded display PTS, time base 1/12800, origin zero. No physical intercamera offset established.",
+      "synchronization": {
+        "group_id": "citic-capture3-video-local-pts",
+        "method": "declared",
+        "verification_status": "unverified"
+      },
+      "metadata_status": "verified"
+    }
+  ],
+  "calibrations": [
+    {
+      "calibration_id": "calibration:HallSeg",
+      "camera_ref": "HallSeg",
+      "sensor_refs": [
+        "HallSeg:mono"
+      ],
+      "revision": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "asset_ref": "calibration:HallSeg",
+      "camera_model": "publisher_planar_homography",
+      "distortion_model": "unknown_in_calibration_json_publisher_video_preprocessed",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "verification_status": "partially_verified"
+    },
+    {
+      "calibration_id": "calibration:HallWide",
+      "camera_ref": "HallWide",
+      "sensor_refs": [
+        "HallWide:mono"
+      ],
+      "revision": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "asset_ref": "calibration:HallWide",
+      "camera_model": "publisher_intrinsic_and_extrinsic",
+      "distortion_model": "publisher_distortion_false_publisher_video_preprocessed",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "verification_status": "partially_verified"
+    }
+  ],
+  "coordinate_systems": [
+    {
+      "coordinate_system_id": "citic-publisher-map-m",
+      "units": "metre",
+      "origin": {
+        "description": "Top-left of publisher floor grid for display raster. Physical survey origin unknown.",
+        "position": [
+          0,
+          0
+        ]
+      },
+      "axes": {
+        "x": "right in publisher raster",
+        "y": "down in publisher raster",
+        "z": "positive camera height in publisher metadata"
+      },
+      "handedness": "left",
+      "floor_plane": {
+        "description": "Publisher floor annotation plane z=0. Independent physical accuracy unverified.",
+        "equation": [
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "floor_extent": {
+        "minimum": [
+          0,
+          0
+        ],
+        "maximum": [
+          30.6,
+          16.2
+        ]
+      },
+      "verification_status": "partially_verified"
+    }
+  ],
+  "ground_truth": [
+    {
+      "ground_truth_id": "citic-capture3-floor",
+      "annotation_type": "floor_trajectories",
+      "asset_ref": "annotation:floor",
+      "annotation_format": "MOT15 world columns and placeholder -1 bbox/conf; interpolated publisher checkpoint position",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "frame_reference": "Publisher 1-based nominal 25 Hz annotation timeline, never used as predictions",
+      "coverage": {
+        "rows": 7631,
+        "minimum_frame": 77,
+        "maximum_frame": 4062,
+        "anonymous_trajectory_count": 2
+      },
+      "provenance": "reconstructed",
+      "verification_status": "partially_verified"
+    }
+  ],
+  "spatial_assets": [
+    {
+      "spatial_asset_id": "citic:rooms",
+      "kind": "floor_plan",
+      "asset_ref": "layout:rooms",
+      "site_ref": "citic-research-center",
+      "scene_revision_ref": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "alignment_verification_status": "partially_verified"
+    },
+    {
+      "spatial_asset_id": "citic:svg",
+      "kind": "floor_plan",
+      "asset_ref": "layout:svg",
+      "site_ref": "citic-research-center",
+      "scene_revision_ref": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "alignment_verification_status": "partially_verified"
+    },
+    {
+      "spatial_asset_id": "citic:pdf",
+      "kind": "floor_plan",
+      "asset_ref": "layout:pdf",
+      "site_ref": "citic-research-center",
+      "scene_revision_ref": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "alignment_verification_status": "partially_verified"
+    },
+    {
+      "spatial_asset_id": "citic:raster",
+      "kind": "floor_plan",
+      "asset_ref": "layout:raster",
+      "site_ref": "citic-research-center",
+      "scene_revision_ref": "7b2f3a6e2564f179ef33947bf2ef890d82817b02",
+      "coordinate_system_ref": "citic-publisher-map-m",
+      "alignment_verification_status": "partially_verified"
+    }
+  ],
+  "extensions": {
+    "citic_mtmc": {
+      "dataset_version": "v2025-11-03_lfs",
+      "concept_doi": "10.5281/zenodo.17511785",
+      "site_classification": "REAL_NON_RETAIL",
+      "data_mode": "RESEARCH",
+      "physical_synchronization": "UNVERIFIED",
+      "spatial_accuracy": "NOT_EVALUATED",
+      "annotation_timeline": {
+        "epoch": "2021-10-06T20:29:58.560Z",
+        "endExclusive": "2021-10-06T20:32:42.060Z",
+        "frameBase": 1,
+        "fps": 25
+      },
+      "publication_source_policy": "configs/sources/citic-capture3-1.0.0.json"
+    }
+  }
+}

@@ -332,7 +332,12 @@ async function loadResearch() {
   try {
     const response = await fetch('/product/research.json');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const { scene041, site03 } = await response.json();
+    const { scene041, site03, citic } = await response.json();
+    if (citic?.status === 'AVAILABLE' || citic?.status === 'UNAVAILABLE') {
+      const citicStatus = byId('citic-status');
+      citicStatus.hidden = false;
+      citicStatus.textContent = citic.status === 'AVAILABLE' ? 'Đã có bằng chứng phát lại.' : 'Bằng chứng phát lại hiện chưa khả dụng.';
+    }
     const siteAvailable = site03.status === 'AVAILABLE';
     byId('site03-links').hidden = !siteAvailable;
     siteStatus.hidden = siteAvailable;
