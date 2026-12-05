@@ -1,5 +1,7 @@
 # SmartStore AI
 
+Run `npm run product:start` for the main Visual Intelligence interface at <http://127.0.0.1:18767/app/>. Run `npm run spatial:citic` for the real-source CITIC research Twin in that same interface. Frontend build/setup: [frontend/README.md](frontend/README.md). R1 source, coordinates and validation limits: [docs/SMARTSTORE_R1.md](docs/SMARTSTORE_R1.md).
+
 SmartStore is a privacy-preserving retail decision-support project. Run `node packages/retail_dashboard/server.mjs --spatial` and open `http://127.0.0.1:18767/twin/` to inspect the Site03 coordinate extent, camera frames and anonymous trajectories from verified local artifacts. The product route `http://127.0.0.1:18767/product/` presents separately scoped behavior and commerce fixtures. [Spatial research decisions](docs/ALGORITHM_DECISION_RECORD.md) · [Dashboard 03 and commerce contracts](docs/SMARTSTORE_DASHBOARD_03.md) · [Product roadmap](docs/SMARTSTORE_PRODUCT_ROADMAP.md)
 
 P2-05 offline replay implementation and evidence instructions: see [docs/SYNCHRONIZED_2D_REPLAY.md](docs/SYNCHRONIZED_2D_REPLAY.md). Canonical browser acceptance and regression gates passed; see the finalization evidence in that document.

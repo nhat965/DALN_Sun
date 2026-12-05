@@ -8,7 +8,7 @@ From the canonical repository `D:\Đồ án liên ngành`:
 npm run spatial:citic
 ```
 
-Open <http://127.0.0.1:18767/twin/?dataset=citic>. The existing product is at `/product/`; its Research panel links this source. Site03 remains `/twin/`. CITIC uses 750 decoded frames per camera, source indices [0,750), video-local 25 Hz, with source images, YOLOX-Tiny detections, camera-local ByteTrack events and derived ground projections. Seek to frame261 for visible tracked people. Replay uses verified proportional JPEGs and native-coordinate SVG overlays under a shared PTS cursor. It is an offline frame replay, not live video ingestion.
+Open <http://127.0.0.1:18767/app/?source=RESEARCH&dataset=citic#twin>. The main product now uses the previously accepted Visual Intelligence interface at `/app/`, including its blue/slate sidebar, 3D simulation and business views. The Research source selector keeps Site03 and CITIC separate while the Twin and Camera views share the selected source clock. The old `/product/` and `/twin/` routes remain available for compatibility. CITIC uses 750 decoded frames per camera, source indices [0,750), video-local 25 Hz, with source images, YOLOX-Tiny detections, camera-local ByteTrack events and derived ground projections. Seek to frame261 for visible tracked people. Replay uses verified proportional JPEGs and native-coordinate SVG overlays under a shared PTS cursor. It is an offline frame replay, not live video ingestion.
 
 ## Provenance and limits
 
