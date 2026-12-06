@@ -161,6 +161,12 @@ function ComparisonMetrics({evaluation, selectedModel}: {evaluation: Overview['e
             <td>{percent(reference.precision)}</td><td>{percent(reference.recall)}</td><td>{percent(reference.f1)}</td></tr>}</tbody>
       </table>
       <p className="ra-note">Precision tính trên dự đoán có thao tác. Recall tính trên clip có nhãn thao tác. F1 kết hợp hai giá trị này.</p>
+      {selectedPresence?.specificity != null && <p className="ra-note">
+        Nhận đúng clip không thao tác {percent(selectedPresence.specificity)} · Báo nhầm {number(selectedPresence.fp_negative)} / {number(selectedPresence.negative_clips)} clip âm tính.
+      </p>}
+      {selectedDetail?.gate && <p className="ra-note" role="status">
+        Bộ lọc bỏ sót {number(selectedDetail.gate.positive_false_negatives)} / {number(selectedDetail.gate.positive_clips)} clip có thao tác. Recall còn {percent(selectedPresence?.recall)}.
+      </p>}
       {reference?.f1 != null && selectedPresence?.f1 != null && reference.f1 > selectedPresence.f1 &&
         <p className="ra-note">Ở phép kiểm tra clip có thao tác, F1 của đối chứng cao hơn cấu hình mô hình đang chọn.</p>}
       {perClass && <>
@@ -237,14 +243,18 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
   const events = data ? channelEvents(channel, data[channel]) : [];
   const selected = events.find(event => event.event_id === eventId) ?? events[0];
   const sampleScope = 'Mẫu ' + sampleId + ' · tập kiểm định';
+  const researchModels = {candidate: overview.data?.candidate, candidate_ra04: overview.data?.candidate_ra04};
   const modelControls = <label className="ra-model-select">Mô hình và góc nhìn đầu vào
     <select value={model} onChange={event => updateModel(event.target.value as ModelChoice)}>
-      {models.filter(choice => choice !== 'candidate' || model === 'candidate' || overview.data?.candidate?.status === 'AVAILABLE')
-        .map(choice => <option value={choice} key={choice}>{modelLabel[choice]}{overview.data?.candidate && choice !== 'candidate' ? ' · RA-02' : ''}
-          {choice === 'candidate' && !overview.data?.candidate && ' · chưa khả dụng'}</option>)}
+      {models.filter(choice => !(choice in researchModels) || model === choice
+        || researchModels[choice as keyof typeof researchModels]?.status === 'AVAILABLE')
+        .map(choice => <option value={choice} key={choice}>{modelLabel[choice]}
+          {choice === 'masked_mean_pair' && ' · RA-02 mặc định'}
+          {choice in researchModels && !researchModels[choice as keyof typeof researchModels] && ' · chưa khả dụng'}
+        </option>)}
     </select>
   </label>;
-  const candidateDetails = model === 'candidate' && data?.model.qualification === 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE'
+  const candidateDetails = (model === 'candidate' || model === 'candidate_ra04') && data?.model.qualification
     ? <p className="ra-note">Ứng viên được chọn trên tập phát triển. Phạm vi hiển thị gồm {number(data.model.sample_count)} clip kiểm định. Phiên bản <code>{data.model.revision}</code>.</p>
     : null;
 

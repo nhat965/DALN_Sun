@@ -1,6 +1,6 @@
 export const actions = ['take', 'put', 'touch'] as const;
 export const ranks = ['rank0', 'rank1'] as const;
-export const models = ['masked_mean_pair', 'rank0', 'rank1', 'candidate'] as const;
+export const models = ['masked_mean_pair', 'rank0', 'rank1', 'candidate', 'candidate_ra04'] as const;
 
 export type Action = typeof actions[number];
 export type Rank = typeof ranks[number];
@@ -16,6 +16,7 @@ export const rankLabel: Record<Rank, string> = {rank0: 'Góc nhìn 1', rank1: 'G
 export const modelLabel: Record<ModelChoice, string> = {
   masked_mean_pair: 'Hai góc nhìn', rank0: 'Chỉ góc nhìn 1', rank1: 'Chỉ góc nhìn 2',
   candidate: 'Ứng viên RA-03',
+  candidate_ra04: 'Ứng viên RA-04',
 };
 export const channelLabel = {annotation: 'Nhãn dữ liệu', prediction: 'Dự đoán AI'} as const;
 
@@ -28,7 +29,8 @@ export type View = {
   error?: string;
 };
 type Model = { status: 'AVAILABLE' | 'MODEL_NOT_AVAILABLE'; name: string; revision?: string; task?: EventTask;
-  qualification?: 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE'; split?: 'validation'; sample_count?: number };
+  qualification?: 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE' | 'BEST_OBSERVED_TRAIN_DEVELOPMENT_CANDIDATE';
+  split?: 'validation'; sample_count?: number };
 type Metrics = {
   precision: number | null;
   recall: number | null;
@@ -36,11 +38,15 @@ type Metrics = {
   support?: number;
   false_positives_no_action?: number;
   false_negatives_positive?: number;
+  specificity?: number | null;
+  fp_negative?: number;
+  negative_clips?: number;
 };
 type Evaluation = {
   protocol: string;
   official_benchmark: false;
   models: Record<string, {presence?: Metrics; per_class?: Partial<Record<Action, Metrics>>;
+    gate?: {positive_false_negatives: number; positive_clips: number};
     temporal?: {status: string; micro?: Metrics | null; threshold: number};
     point_error_by_view?: Partial<Record<Rank, {status: string; mean?: number | null;
       support?: number | null; temporal_match_count?: number | null}>>;
@@ -69,6 +75,7 @@ export type Overview = {
   quality: {null_timestamp_views: number; frame_timestamp_mismatch_views: number; over32_frame_views: number};
   model: Model;
   candidate?: Model;
+  candidate_ra04?: Model;
   evaluation?: Evaluation;
   analytics?: Partial<Record<Channel, Summary>>;
   limitations: string[];

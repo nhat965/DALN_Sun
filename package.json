@@ -70,7 +70,9 @@
     "test:historical-isolated": "node scripts/run_retailaction.mjs historical-isolated",
     "retailaction:research": "node scripts/run_retailaction_research.mjs experiment",
     "retailaction:training:manifests": "node scripts/run_retailaction_research.mjs manifests",
-    "test:retailaction:research": "node scripts/run_retailaction_research.mjs test"
+    "test:retailaction:research": "node scripts/run_retailaction_research.mjs test",
+    "test:retailaction:reliability": "node scripts/run_retailaction_reliability.mjs test",
+    "retailaction:reliability": "node scripts/run_retailaction_reliability.mjs experiment"
   },
   "engines": {
     "node": ">=20"
