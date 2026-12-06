@@ -1,5 +1,16 @@
 # Decision Log
 
+## 2026-12-06 — RetailAction-only action/event foundation after RA-01
+
+Use only RetailAction in the newly authorized development cycle; preserve all historical code/data/evidence without treating PRCV, CITIC, NVIDIA or MMPTRACK as inputs to RetailAction experiments. Legacy full-regression checks are baseline preservation evidence, never RetailAction science.
+
+Allow bounded paired-clip loading, normalized annotation review and sample-scoped event/class summaries. Keep annotations distinct from model predictions, physical camera/store IDs unavailable, and normalized label time separate from encoded FPS/source timestamps. Do not infer physical action duration until the paper/README time and endpoint semantics are reconciled. Null timestamps, missing/null poses and 45 frame-count mismatches must remain explicit; do not enforce an incorrect <=32-frame assumption.
+
+Prioritize a proposed lightweight X3D-XS shared-feature/event-head baseline, the paper's RetailAction DETR-style multi-view head and a VideoMAEv2-S candidate only after exact checkpoint/license/preprocess/evaluation/resource gates. No verified RetailAction checkpoint was located in inspected official sources, so inference stays blocked and scientific metrics remain NOT_EVALUATED. Code license does not authorize arbitrary weight distribution or commercial dataset usage.
+
+No camera registry/calibration/floorplan/metric world/continuous tracks are released in this revision. Do not create a fake store or Digital Twin, use bone-length metric proxy as map calibration, count unique customers, infer purchases/revenue/demand from take events, or join simulated POS to these clips. Future production contracts need a new event family/version; preserve strict historical schemas. Full regression remains 558/603 with the known 45 fixture/access failures, not overall PASS. [RA-01 roadmap](../reports/generated/ra-01-retailaction/IMPLEMENTATION_ROADMAP.md) records readiness and blockers separately.
+
+
 ## 2026-12-03 — P2-05 uses a static offline evidence viewer
 
 Node verifies P1-10/P2-03/P2-04 input hashes, schemas, scope and mode before publishing a versioned presentation bundle. Browser-native HTML/CSS/JavaScript/SVG uses one mode-scoped computational timeline; decoded images and prediction boxes share an SVG sensor-pixel `viewBox`. Publisher floor tracks and synthetic geometry remain isolated. This stack meets the roadmap criterion without React, a service, database, CAD invention or inference rerun. A separate replay contract preserves strict existing wire versions. The initial file-URL limitation was resolved during canonical finalization using a temporary Python static server bound to 127.0.0.1 and serving only the verified replay directory. Actual browser inspection found and corrected a full-stereo versus sensor0 crop mismatch; the image crop now follows the existing iterator sensor0 left-region convention. Semantic replay data is unchanged; decoded JPEG hashes change. See `SYNCHRONIZED_2D_REPLAY.md`.

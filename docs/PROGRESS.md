@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-06 — RA-01 RetailAction research foundation, conditional GO
+
+- Active new research scope is RetailAction only, revision `49cb590723db921a4bd5a38adea92f6abd3f7a00`; historical sources/baselines remain preserved. Three working-tree TAR archives total 31,858,078,208 bytes and match full pinned LFS SHA-256/size. TAR safety/readability and LFS fsck passed; no dataset redownload or full extraction.
+- Payload audit counted 21,000 samples, 42,000 videos and 20,512 events: 19,944 take, 488 put, 80 touch. Actual video is 600x600 H.264 at encoded 6 FPS, 9-63 frames; 343 views exceed the README's 32-frame description. 5,014 views have null frame timestamps, 45 have frame/timestamp count mismatches, 181 lack poses and 22,990 pose frame elements are null. No exact video/metadata hash duplicates or unsafe TAR entries were found.
+- Decoded and preprocessed 7 validation samples / 14 views / 487 frames, independently checked ffprobe/FFmpeg/OpenCV counts, and visually reviewed normalized annotation point/timeline output. No RetailAction model inference, training, accuracy result or production feature was executed. Generic pretrained classes were not substituted for RetailAction predictions.
+- Local research license review is conditional; commercial threshold/attribution/de-identification and per-weight terms remain release gates. Sample-local paired views are available, but physical camera/store mapping, calibration/layout, continuous tracking and metric world coordinates are not released. Spatial Digital Twin is BLOCKED. Frame-normalized versus physical-time annotation semantics still require clarification; seconds-based interaction metrics are not claimed.
+- Audit tests 7/7 and canonical unit 94/94 passed. Full historical regression actually executed: 558/603 passed, 45 failed, zero skips, exit 1. The failures remain in PhysicalAI detection fixture placement/FRESH_OUTPUT_REQUIRED and historical generated-tree access during the disk-budget scan; no guard/ACL/evidence was changed to force PASS. Corrected FFmpeg configuration removed three additional failures from the first attempt.
+- Native specialist spawn was rejected before creation (unknown inherited model); main completed the domain work sequentially. Architecture/contracts/12-task roadmap are proposals; no commit or push. [Executive report](../reports/generated/ra-01-retailaction/RA01_EXECUTIVE_REPORT.md), capability matrix, gates, evidence hashes and reproducible commands are in the same ignored report bundle.
+
+
 ## 2026-12-03 — P2-01 Stage C-R acceptance PASS_WITH_WARNINGS
 
 - The user explicitly authorized only the existing Perceive YOLOX and OSNet model regression files, including official verification. Focused CPU regressions each passed 1/1 using verified local ONNX weights and unchanged parameters. No NVIDIA model inference, scientific scoring, training, downloads, installation, commit or push occurred.
