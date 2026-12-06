@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ArrowRight, Film, Layers3, ShieldCheck } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Section, Stat, Status, number } from '../ui/primitives';
-import { actionLabel, actions, channelLabel, modelLabel, models, type Channel, type EventChannel,
+import { actionLabel, actions, channelLabel, modelLabel, models, rankLabel, ranks, type Channel, type EventChannel,
   type EventTask, type ModelChoice, type Overview, type RetailEvent, type Sample, type Summary } from './contract';
 import { PairPlayer } from './PairPlayer';
 import { retailSampleQuery, retailSamplesQuery } from './queries';
@@ -21,6 +21,7 @@ type Panel = typeof panels[number][0];
 
 const percent = (value: number | null | undefined) =>
   value == null || !Number.isFinite(value) ? '—' : number(value * 100) + '%';
+const normalizedDistance = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 3});
 
 function unavailable(status?: EventChannel['status']) {
   if (status === 'MODEL_NOT_AVAILABLE') return 'Chưa có mô hình khả dụng cho phạm vi này.';
@@ -144,6 +145,7 @@ function ComparisonMetrics({evaluation, selectedModel}: {evaluation: Overview['e
   const perClass = evaluation?.models[selectedModel]?.per_class;
   const reference = evaluation?.reference?.presence;
   const selectedPresence = evaluation?.models[selectedModel]?.presence;
+  const selectedDetail = evaluation?.models[selectedModel];
   const touchClips = evaluation?.support?.action_clip_support?.touch;
   const touchEvents = evaluation?.support?.action_event_support?.touch;
   if (!rows.length) return <Section title="Kết quả kiểm định nội bộ">
@@ -172,6 +174,19 @@ function ComparisonMetrics({evaluation, selectedModel}: {evaluation: Overview['e
             <td>{number(perClass[action]?.support ?? evaluation?.support?.action_clip_support?.[action])}</td>
           </tr>)}</tbody>
         </table>
+      </>}
+      {selectedDetail?.temporal && <>
+        <h3>Định vị khoảng thao tác</h3>
+        <p className="ra-note">F1 {percent(selectedDetail.temporal.micro?.f1)} ở ngưỡng chồng lấp {percent(selectedDetail.temporal.threshold)}.</p>
+      </>}
+      {selectedDetail?.point_error_by_view && <>
+        <h3>Điểm chạm của sự kiện ghép được</h3>
+        {ranks.map(rank => {
+          const point = selectedDetail.point_error_by_view?.[rank];
+          return <p key={rank} className="ra-note">{rankLabel[rank]} · {point?.mean == null
+            ? 'Chưa đo được sai số'
+            : 'Sai số trung bình ' + normalizedDistance.format(point.mean) + ' theo tọa độ ảnh chuẩn hóa'} · {number(point?.support)} / {number(point?.temporal_match_count)} sự kiện có điểm để so sánh.</p>;
+        })}
       </>}
       {touchClips != null && touchEvents != null &&
         <p className="ra-note">Nhãn chạm chỉ có {number(touchClips)} clip và {number(touchEvents)} sự kiện trong tập kiểm định.</p>}
@@ -222,11 +237,16 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
   const events = data ? channelEvents(channel, data[channel]) : [];
   const selected = events.find(event => event.event_id === eventId) ?? events[0];
   const sampleScope = 'Mẫu ' + sampleId + ' · tập kiểm định';
-  const modelControls = <label className="ra-model-select">Góc nhìn đầu vào mô hình
+  const modelControls = <label className="ra-model-select">Mô hình và góc nhìn đầu vào
     <select value={model} onChange={event => updateModel(event.target.value as ModelChoice)}>
-      {models.map(choice => <option value={choice} key={choice}>{modelLabel[choice]}</option>)}
+      {models.filter(choice => choice !== 'candidate' || model === 'candidate' || overview.data?.candidate?.status === 'AVAILABLE')
+        .map(choice => <option value={choice} key={choice}>{modelLabel[choice]}{overview.data?.candidate && choice !== 'candidate' ? ' · RA-02' : ''}
+          {choice === 'candidate' && !overview.data?.candidate && ' · chưa khả dụng'}</option>)}
     </select>
   </label>;
+  const candidateDetails = model === 'candidate' && data?.model.qualification === 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE'
+    ? <p className="ra-note">Ứng viên được chọn trên tập phát triển. Phạm vi hiển thị gồm {number(data.model.sample_count)} clip kiểm định. Phiên bản <code>{data.model.revision}</code>.</p>
+    : null;
 
   return <div className="ra-workspace">
     <nav className="sub-navigation ra-panels" aria-label="Khám phá RetailAction">
@@ -248,7 +268,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
                 {(['annotation', 'prediction'] as const).map(kind => <button type="button" key={kind} aria-pressed={kind === channel}
                   className={kind === channel ? 'active ra-contact--' + kind : ''} onClick={() => showEvidence(kind)}>{channelLabel[kind]}</button>)}
               </div>
-              {channel === 'prediction' && modelControls}
+              {channel === 'prediction' && <>{modelControls}{candidateDetails}</>}
             </div>
             {channel === 'prediction' && <p className="ra-note">{data.model.status === 'AVAILABLE'
               ? 'Mô hình CPU thử nghiệm. Điểm mô hình chưa được hiệu chuẩn.'
@@ -264,6 +284,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
           <Section title="Cùng mẫu, hai nguồn kết quả" description={sampleScope + ' · nhãn và thao tác dự đoán.'}>
             <div className="ra-body">
               {modelControls}
+              {candidateDetails}
               <p className="ra-note">Xem loại thao tác, khoảng và điểm chạm khi nguồn cung cấp. Điểm mô hình chưa được hiệu chuẩn.</p>
             </div>
           </Section>

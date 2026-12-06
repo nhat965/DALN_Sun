@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const defaultRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const SUITES = Object.freeze({
   unit: {
@@ -325,7 +326,7 @@ function parseTapSummary(output) {
   };
 }
 
-function gitCommit() {
+function gitCommit(repoRoot) {
   const safeDirectory = repoRoot.replaceAll("\\", "/");
   const result = spawnSync("git", ["-c", `safe.directory=${safeDirectory}`, "rev-parse", "HEAD"], {
     cwd: repoRoot,
@@ -334,7 +335,7 @@ function gitCommit() {
   return result.status === 0 ? result.stdout.trim() : "unavailable";
 }
 
-function rawDatasetAvailable() {
+function rawDatasetAvailable(repoRoot) {
   try {
     const legacy = JSON.parse(fs.readFileSync(path.join(
       repoRoot,
@@ -353,7 +354,26 @@ function rawDatasetAvailable() {
   }
 }
 
-function runSuite(name) {
+function physicalAiPytestBase(repoRoot) {
+  let generated = repoRoot;
+  for (const segment of ["reports", "generated"]) {
+    generated = path.join(generated, segment);
+    if (!fs.existsSync(generated)) {
+      try {
+        fs.mkdirSync(generated);
+      } catch (error) {
+        if (error.code !== "EEXIST") throw error;
+      }
+    }
+    const info = fs.lstatSync(generated);
+    if (!info.isDirectory() || info.isSymbolicLink()) {
+      throw new Error("PhysicalAI fixture parent must be an unlinked project directory");
+    }
+  }
+  return path.join(generated, `pytest-physicalai-${randomUUID()}`);
+}
+
+function runSuite(name, repoRoot) {
   const definition = SUITES[name];
   const started = performance.now();
   const pythonPath = process.env.SMARTSTORE_PYTHON || (process.platform === "win32"
@@ -363,8 +383,14 @@ function runSuite(name) {
   const prohibitedFiles = process.env.SMARTSTORE_FORBID_MODEL_INFERENCE === "1"
     ? definition.files.filter(file => ["tests/appearance_reid_dataset.test.mjs", "tests/person_detection_dataset.test.mjs"].includes(file)) : [];
   const activeFiles = definition.files.filter(file => !prohibitedFiles.includes(file));
+  // The historical fixture producer authorizes generated output only inside its project.
+  // Give pytest a fresh child path and leave the full project budget scan in force.
+  const pytestBaseTemp = name === "physicalai-detection-python"
+    ? physicalAiPytestBase(repoRoot)
+    : null;
+  const pytestTempArgs = pytestBaseTemp ? ["--basetemp", pytestBaseTemp] : [];
   const args = definition.runner === "pytest"
-    ? ["-m", "pytest", "-q", "-m", definition.marker, ...activeFiles]
+    ? ["-m", "pytest", "-q", "-m", definition.marker, ...pytestTempArgs, ...activeFiles]
     : ["--test", "--test-reporter=tap", ...activeFiles];
   const child = activeFiles.length === 0 ? {status:0,stdout:"",stderr:""} : spawnSync(executable, args, {
     cwd: repoRoot,
@@ -388,6 +414,8 @@ function runSuite(name) {
   const processFailed = child.status !== 0 || child.error || tests.failed > 0;
   return {
     suite_name: name,
+    execution_root: repoRoot,
+    ...(pytestBaseTemp ? { pytest_base_temp: pytestBaseTemp } : {}),
     classification: definition.classification,
     files: definition.files,
     executed_files: activeFiles,
@@ -406,7 +434,7 @@ function runSuite(name) {
   };
 }
 
-function runManifestCheck() {
+function runManifestCheck(repoRoot) {
   const manifests = [
     "datasets/manifests/perceive-site03-scenario007.json",
     "datasets/examples/synthetic-monocular.json",
@@ -432,11 +460,12 @@ function runManifestCheck() {
   };
 }
 
-export function runTestMode(mode) {
+export function runTestMode(mode, { root = defaultRepoRoot } = {}) {
+  const repoRoot = path.resolve(root);
   const suiteNames = SUITES[mode] ? [mode] : MODES[mode];
   if (!suiteNames) throw new Error(`Unknown test suite or mode '${mode}'.`);
-  const suites = suiteNames.map(runSuite);
-  const checks = ["clean", "all"].includes(mode) ? [runManifestCheck()] : [];
+  const suites = suiteNames.map((name) => runSuite(name, repoRoot));
+  const checks = ["clean", "all"].includes(mode) ? [runManifestCheck(repoRoot)] : [];
   const summary = suites.reduce((result, suite) => ({
     total: result.total + suite.total,
     passed: result.passed + suite.passed,
@@ -450,9 +479,9 @@ export function runTestMode(mode) {
   return {
     report_version: "1.0.0",
     mode,
-    commit_hash: gitCommit(),
+    commit_hash: gitCommit(repoRoot),
     platform: { os: process.platform, architecture: process.arch, node: process.version },
-    raw_dataset_available: rawDatasetAvailable(),
+    raw_dataset_available: rawDatasetAvailable(repoRoot),
     scope_statement: mode === "clean"
       ? "No real-dataset verification is included. Security acceptance requires zero skipped checks."
       : null,

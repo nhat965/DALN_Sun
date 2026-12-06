@@ -1,6 +1,6 @@
 export const actions = ['take', 'put', 'touch'] as const;
 export const ranks = ['rank0', 'rank1'] as const;
-export const models = ['masked_mean_pair', 'rank0', 'rank1'] as const;
+export const models = ['masked_mean_pair', 'rank0', 'rank1', 'candidate'] as const;
 
 export type Action = typeof actions[number];
 export type Rank = typeof ranks[number];
@@ -15,6 +15,7 @@ export const actionLabel: Record<Action, string> = {
 export const rankLabel: Record<Rank, string> = {rank0: 'Góc nhìn 1', rank1: 'Góc nhìn 2'};
 export const modelLabel: Record<ModelChoice, string> = {
   masked_mean_pair: 'Hai góc nhìn', rank0: 'Chỉ góc nhìn 1', rank1: 'Chỉ góc nhìn 2',
+  candidate: 'Ứng viên RA-03',
 };
 export const channelLabel = {annotation: 'Nhãn dữ liệu', prediction: 'Dự đoán AI'} as const;
 
@@ -26,7 +27,8 @@ export type View = {
   video_url?: string | null;
   error?: string;
 };
-type Model = { status: 'AVAILABLE' | 'MODEL_NOT_AVAILABLE'; name: string; revision?: string; task?: EventTask };
+type Model = { status: 'AVAILABLE' | 'MODEL_NOT_AVAILABLE'; name: string; revision?: string; task?: EventTask;
+  qualification?: 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE'; split?: 'validation'; sample_count?: number };
 type Metrics = {
   precision: number | null;
   recall: number | null;
@@ -38,7 +40,11 @@ type Metrics = {
 type Evaluation = {
   protocol: string;
   official_benchmark: false;
-  models: Record<string, {presence?: Metrics; per_class?: Partial<Record<Action, Metrics>>}>;
+  models: Record<string, {presence?: Metrics; per_class?: Partial<Record<Action, Metrics>>;
+    temporal?: {status: string; micro?: Metrics | null; threshold: number};
+    point_error_by_view?: Partial<Record<Rank, {status: string; mean?: number | null;
+      support?: number | null; temporal_match_count?: number | null}>>;
+  }>;
   reference?: {presence: Metrics};
   support?: {action_event_support: Counts; action_clip_support: Counts};
 };
@@ -62,6 +68,7 @@ export type Overview = {
   counts: {train: number; validation: number; test: number; videos: number; events: number; classes: Counts};
   quality: {null_timestamp_views: number; frame_timestamp_mismatch_views: number; over32_frame_views: number};
   model: Model;
+  candidate?: Model;
   evaluation?: Evaluation;
   analytics?: Partial<Record<Channel, Summary>>;
   limitations: string[];

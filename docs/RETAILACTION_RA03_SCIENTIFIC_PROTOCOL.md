@@ -1,0 +1,26 @@
+# Giao thức chẩn đoán RetailAction RA-03
+
+Tài liệu `synthetic`. Giao thức `ra03-internal-normalized-diagnostics-1.0` bổ sung chỉ số trên cùng artifact của `ra02-internal-evaluator-1.0`. Không sửa công thức, kết quả đã lưu hoặc contract RA-02. Scope đánh giá là đúng bộ 1.277 mẫu validation tự nhiên của revision `49cb590723db921a4bd5a38adea92f6abd3f7a00`. API chẩn đoán yêu cầu hai bundle độc lập cùng revision, cùng tập sample ID, mọi mẫu có coverage `PROCESSED`, và split `validation`.
+
+## Quy ước từ nguồn
+
+| Vấn đề | Bằng chứng | Quyết định |
+|---|---|---|
+| Thời gian và endpoint | Dataset card định nghĩa start/end chuẩn hóa theo độ dài đoạn. Paper §5 nói khoảng ở frame, và §3 nói frame được chọn thưa, không đồng đều. Release tree đã pin chỉ có card, license và chỉ dẫn archive. | Giữ nguyên `u` trong [0,1]. Dùng quy ước nội bộ nửa mở [start,end) cho độ dài giao/hợp. Endpoint và phép đổi frame/giây của publisher chưa xác định. |
+| Điểm tiếp xúc | Card mô tả (x,y) chuẩn hóa theo từng view. Paper §5 gọi điểm theo pixel và §7 chấm trên mặt phẳng ảnh, dùng proxy đổi mét theo độ dài xương. | Khoảng cách Euclid ảnh chuẩn hóa với x sang phải, y xuống. Hai view chấm riêng. Không dùng mét hoặc giả định camera calibration. |
+| Thứ tự pose | Card nêu 18 điểm cơ thể. Union payload RA-01 quan sát 24 tên joint, có phần tử null. Card và paper không chốt thứ tự cặp tọa độ 2D hoặc thứ tự tensor. | Pose loại khỏi đầu vào RGB. Pose do estimator sinh cũng không dùng làm nhãn độc lập. |
+| Hai view | Paper §3 và §5 mô tả hai góc xếp hạng của cùng mẫu. Card nói video đồng bộ. Public metadata không có camera ID cố định, đồng hồ chuẩn hoặc kiểm chứng capture độc lập. | Gộp bằng revision/split/sample, tách theo rank. Không dùng rank làm camera registry. Không coi đồng bộ vật lý đã được kiểm định. Bootstrap giữ hai view trong một mẫu. |
+| Timestamp thiếu/lệch | Baseline RA-02 xác minh 2.239 view validation có số mốc khớp số frame, 314 null, một lệch. Khớp số lượng chỉ cho phép tham chiếu mảng mốc nguồn theo chỉ số trong view. | Giữ riêng `null`, lệch số lượng và khớp. Không điền thiếu từ clip duration, view còn lại hay mốc 1970 ẩn danh. Đánh giá tiếp trên `u` gốc, không loại mẫu vì thiếu timestamp. |
+
+Source identifiers and semantics were checked against the pinned official release tree and sealed RA-01 copies. The tree contains no evaluator or loader implementation. Official §7 describes strict tIoU and distance inequalities, per-view bone normalization, an at-least-one-view match and averaging across threshold settings. The exact conversion and evaluator parity remain unresolved. No official AP/mAP is reported. [Dataset card](https://huggingface.co/datasets/standard-cognition/RetailAction/blob/49cb590723db921a4bd5a38adea92f6abd3f7a00/README.md) · [ICCVW paper §3, §5, §7–8](https://openaccess.thecvf.com/content/ICCV2025W/RetailVision/papers/Mazzini_RetailAction_Dataset_for_Multi-View_Spatio-Temporal_Localization_of_Human-Object_Interactions_in_ICCVW_2025_paper.pdf)
+
+## Công thức và kiểm tra
+
+- Nhận biết clip có thao tác và phân loại nhiều nhãn dùng kết quả RA-02. Báo precision, recall, F1, support của cả take, put và touch. Macro-F1 là trung bình ba lớp. Specificity = TN / số clip âm. Balanced accuracy là trung bình sensitivity và specificity. Mẫu số rỗng hiển thị null cho chỉ số bổ sung.
+- PR nội bộ của proposal artifact dùng max confidence theo clip và lớp, hoặc max mọi lớp cho presence. Quét các ngưỡng khác nhau quan sát trong artifact, xử lý giá trị hòa cùng nhóm. Clip không có proposal đạt ngưỡng xuất bản luôn không dự đoán trong đường cong này. Báo tổng support, coverage và recall tối đa quan sát. Không gán score cho proposal không xuất; không suy AP đầy đủ hoặc kết quả paper.
+- Định vị giữ matching một-một RA-02 trong cùng clip và lớp, sắp theo confidence rồi chọn tIoU tốt nhất ở ngưỡng ≥0,50; ID phá hòa. Tách FP và FN theo thứ tự ưu tiên: clip thiếu kênh đối diện, cạnh tranh/duplicate cùng lớp đủ tIoU, khác lớp đủ tIoU, cùng lớp thấp tIoU, khác lớp tIoU thấp, không giao. Mỗi event chưa ghép có đúng một lý do. Lý do mô tả cấu trúc matching, không khẳng định nguyên nhân huấn luyện.
+- Báo recall theo độ dài nhãn `u` với các khoảng [0,0,125), [0,125,0,375), [0,375,1] và theo clip có một hoặc nhiều nhãn. Sai số biên trên cặp đã ghép gồm signed/absolute start và end theo `u`. Temporal diagnostics tôn trọng trạng thái unavailable của RA-02 khi khoảng thiếu hoặc độ dài 0.
+- Contact error đo trên cặp ghép theo lớp và thời gian, báo mean, median, p25/p75/p90/p95 nội suy tuyến tính, theo view và lớp. Báo cỡ mẫu, coverage trên toàn bộ annotation và coverage trên temporal match. Không diễn giải mean lỗi nhỏ hơn như tốt hơn nếu coverage/đám event ghép khác nhau. View không dự đoán có null cho sai số.
+- Bootstrap so sánh cấu hình của RA-02 lấy mẫu ghép theo clip với 500 lần lặp và seed 1702. ID người/cửa hàng bị ẩn nên không có bootstrap theo nhóm người hoặc site. Đánh giá nhiều seed báo toàn bộ seed đã đăng ký và giữ tách bất định giữa seed với khoảng bootstrap theo clip.
+
+Test split đóng. Các so sánh trên validation được gọi là nghiên cứu phát triển, giữ nguyên hỗ trợ lớp hiếm và không gắn claim hiệu năng triển khai. Bằng chứng baseline thi hành nằm trong `reports/generated/ra-03-retailaction/BASELINE_REPRODUCTION.json` và `EVIDENCE/baseline-supplemental-validation.json`.

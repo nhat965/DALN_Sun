@@ -11,6 +11,7 @@ const revision = '49cb590723db921a4bd5a38adea92f6abd3f7a00';
 const actions = ['take', 'put', 'touch'];
 const ranks = ['rank0', 'rank1'];
 const models = ['rank0', 'rank1', 'masked_mean_pair'];
+const candidate = 'candidate';
 const paired = 'masked_mean_pair';
 const filenames = ['overview.json', 'samples.json', 'events.json', 'media.json'];
 const prefix = '/retailaction/';
@@ -145,7 +146,9 @@ function validateSnapshot(state, manifest, schema) {
       }
     }
   };
-  insist(exactKeys(events, ['annotation', 'models']) && exactKeys(events.models, models)
+  const hasCandidate = Boolean(manifest.inputs?.ra03_candidate);
+  const modelKeys = hasCandidate ? [...models, candidate] : models;
+  insist(exactKeys(events, ['annotation', 'models']) && exactKeys(events.models, modelKeys)
     && exactKeys(media, [...byId.keys()]), 'Incomplete product evidence scope');
   for (const [id, pair] of Object.entries(media)) {
     insist(byId.has(id) && exactKeys(pair, ranks), 'Unexpected media pair');
@@ -169,6 +172,23 @@ function validateSnapshot(state, manifest, schema) {
       && typeof entry.model.revision === 'string' && typeof entry.model.name === 'string'
       && summaryValid(entry.summary, samples.length, 'PREDICTION'), 'Invalid product model');
     checkRows(entry.events, 'PREDICTION', entry.model);
+  }
+  if (hasCandidate) {
+    const model = events.models[candidate]?.model;
+    const lineage = manifest.inputs.ra03_candidate;
+    const hashes = ['baseline_product_manifest_sha256', 'result_sha256', 'evaluation_sha256',
+      'prediction_manifest_sha256', 'checkpoint_sha256'];
+    insist(model?.qualification === 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE'
+      && lineage.qualification === model.qualification && model.split === 'validation'
+      && model.sample_count === samples.length && overview.candidate?.revision === model.revision
+      && hashes.every((key) => typeof lineage[key] === 'string' && shaPattern.test(lineage[key]))
+      && overview.candidate?.qualification === model.qualification && overview.evaluation?.models?.candidate,
+    'Invalid research candidate scope');
+    insist(Object.values(events.models[candidate].events).every((rows) => rows.every(
+      (row) => row.model.checkpoint_sha256 === lineage.checkpoint_sha256,
+    )), 'Candidate checkpoint lineage mismatch');
+  } else {
+    insist(!overview.candidate, 'Candidate lacks verified manifest lineage');
   }
   if (events.models[paired] !== null) {
     insist(overview.analytics.prediction.status === 'AVAILABLE'
@@ -360,7 +380,7 @@ export function createRetailActionHandler(root, options = {}) {
       const fields = parseQuery(query, ['split', 'sample', 'model']);
       const mode = fields?.model ?? paired;
       if (fields?.split !== 'validation' || typeof fields.sample !== 'string'
-          || !samplePattern.test(fields.sample) || !models.includes(mode)) {
+          || !samplePattern.test(fields.sample) || !(models.includes(mode) || mode === candidate)) {
         json(response, 400, { status: 'INVALID_SCOPE' });
       } else {
         const id = fields.sample;

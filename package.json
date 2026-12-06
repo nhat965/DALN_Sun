@@ -67,7 +67,10 @@
     "retailaction:baseline": "node scripts/run_retailaction.mjs baseline",
     "retailaction:product:build": "node scripts/run_retailaction.mjs product",
     "test:retailaction": "node scripts/run_retailaction.mjs test",
-    "test:historical-isolated": "node scripts/run_retailaction.mjs historical-isolated"
+    "test:historical-isolated": "node scripts/run_retailaction.mjs historical-isolated",
+    "retailaction:research": "node scripts/run_retailaction_research.mjs experiment",
+    "retailaction:training:manifests": "node scripts/run_retailaction_research.mjs manifests",
+    "test:retailaction:research": "node scripts/run_retailaction_research.mjs test"
   },
   "engines": {
     "node": ">=20"

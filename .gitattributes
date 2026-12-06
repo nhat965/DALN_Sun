@@ -1,0 +1,3 @@
+# Preserve the byte-pinned RA-03 experiment source across Windows checkouts.
+scripts/retailaction_research.py text eol=lf
+packages/retailaction_research_model/__init__.py text eol=lf
