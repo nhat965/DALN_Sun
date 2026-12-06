@@ -75,7 +75,9 @@
     "retailaction:reliability": "node scripts/run_retailaction_reliability.mjs experiment",
     "test:retailaction:learned": "node scripts/run_retailaction_learned.mjs test",
     "retailaction:learned": "node scripts/run_retailaction_learned.mjs train",
-    "retailaction:learned:matrix": "node scripts/run_retailaction_learned.mjs matrix"
+    "retailaction:learned:matrix": "node scripts/run_retailaction_learned.mjs matrix",
+    "test:retailaction:diagnostics": "node scripts/run_retailaction_diagnostics.mjs test",
+    "retailaction:diagnostics": "node scripts/run_retailaction_diagnostics.mjs"
   },
   "engines": {
     "node": ">=20"

@@ -16,3 +16,27 @@ scripts/evaluate_ra05_learned.py text eol=lf
 scripts/diagnose_ra05_gpu_worker.py text eol=lf
 scripts/build_ra05_video_cache.py text eol=lf
 packages/retailaction_learned_video/__init__.py text eol=lf
+
+# Preserve byte-pinned RA-06 diagnostic source.
+packages/retailaction_component_diagnostics/__init__.py text eol=lf
+packages/retailaction_diagnostic_audit/__init__.py text eol=lf
+packages/retailaction_oracle_classifier/__init__.py text eol=lf
+packages/retailaction_presence_diagnostic/__init__.py text eol=lf
+packages/retailaction_spatial_diagnostics/__init__.py text eol=lf
+scripts/audit_ra06_learning.py text eol=lf
+scripts/audit_ra06_regression_access.ps1 text eol=lf
+scripts/build_ra06_oracle_cache.py text eol=lf
+scripts/extract_ra06_features.py text eol=lf
+scripts/qualify_ra06_frozen_encoder.py text eol=lf
+scripts/qualify_ra06_gpu_worker.py text eol=lf
+scripts/replay_ra06_diagnostics_qa.py text eol=lf
+scripts/review_ra06_annotations.py text eol=lf
+scripts/run_ra06_gpu_stability.py text eol=lf
+scripts/run_ra06_oracle_classifier.py text eol=lf
+scripts/run_ra06_presence_diagnostic.py text eol=lf
+scripts/run_ra06_spatial_diagnostics.py text eol=lf
+scripts/run_retailaction_diagnostics.mjs text eol=lf
+tests/python/test_ra06_learning_audit.py text eol=lf
+tests/python/test_ra06_oracle_classifier.py text eol=lf
+tests/python/test_ra06_presence_diagnostic.py text eol=lf
+tests/python/test_ra06_spatial_diagnostics.py text eol=lf
