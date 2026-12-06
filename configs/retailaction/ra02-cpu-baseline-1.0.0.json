@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "asset_class": "synthetic",
+  "dataset": "RetailAction",
+  "revision": "49cb590723db921a4bd5a38adea92f6abd3f7a00",
+  "protocol": "RA02_INTERNAL_NORMALIZED_EVENT_V1",
+  "test_policy": "CLOSED_NO_TEST_TUNING_OR_EVALUATION",
+  "selection": {
+    "training": "lexicographically first 64 sample IDs per mutually exclusive train stratum: touch, put_without_touch, negative, take_only",
+    "max_train_per_stratum": 64,
+    "smoke_per_stratum": 2,
+    "validation": "all 1277 original validation samples; no rebalancing, exclusions, or threshold tuning",
+    "failures": "retain failed sample as unavailable and report coverage; never drop hard samples silently"
+  },
+  "encoder": {
+    "name": "RA02_FIXED_RGB_GRID_MOTION_V1",
+    "kind": "deterministic nonlearned feature encoder; no external weights",
+    "temporal_samples": 8,
+    "sampling": "round linspace(0, decoded_frame_count-1, 8); recorded original frame indices; no claim about physical time",
+    "resize": [64,64],
+    "color": "RGB / 255",
+    "grid": [4,4],
+    "features": "per-frame grid RGB mean and standard deviation; absolute consecutive selected-frame grid-mean differences; zero first difference is algorithmic boundary, not a missing observation",
+    "publisher_pose_face_labels_as_features": false
+  },
+  "head": {
+    "queries": 5,
+    "hidden": 64,
+    "classes": ["take","put","touch","null"],
+    "outputs_per_query": "four class logits, two sorted sigmoid interval endpoints, four sigmoid normalized contact coordinates",
+    "training_matching": "minimum sum cost over exact injective assignments (at most 5P4), computed only in training from labels",
+    "matching_cost": {"class_negative_log_probability":1.0,"interval_l1":2.0,"available_view_point_l1":1.0},
+    "loss": "class-weighted cross entropy all queries + 2*mean interval L1 + mean available-view point L1 on matched positives",
+    "class_weighting": "inverse sqrt observed selected-train class counts including null queries, normalized to mean 1",
+    "optimizer": "Adam",
+    "learning_rate": 0.003,
+    "batch_size": 32,
+    "smoke_epochs": 2,
+    "epochs": 30,
+    "seed": 1702,
+    "checkpoint_selection": "final epoch only; no early stopping or validation selection",
+    "event_confidence_threshold": 0.3,
+    "threshold_policy": "fixed before any model evaluation; select argmax class including null; nonnull and confidence >= 0.3",
+    "views": ["rank0","rank1","masked_mean_pair"],
+    "fusion": "mean available view feature vectors plus two availability mask values; same input dimension and trainable parameter count for all three heads"
+  },
+  "evaluation": {
+    "class_presence_threshold": 0.3,
+    "temporal_iou": 0.5,
+    "temporal_convention": "RA02_INTERNAL_HALF_OPEN on unchanged normalized raw bounds",
+    "point_threshold": null,
+    "point_policy": "per-view normalized Euclidean error on class+temporal matches; unpredicted view unavailable, never filled",
+    "official_retailaction_metric": false,
+    "uncertainty": "per-class support and paired sample bootstrap 95% percentile interval for clip-presence F1 differences, 500 replicates seed 1702"
+  },
+  "resources": {"device":"cpu","torch_threads":2,"max_parent_ram_bytes":1500000000,"wall_budget_seconds":1200,"max_cache_bytes":100000000,"max_member_bytes":33554432},
+  "license_scope": "local research under reviewed Standard.AI Dataset License; no product/weight redistribution approval",
+  "x3d_status": "SEPARATE_WEIGHT_QUALIFICATION_GATE; this fallback is not pretrained X3D"
+}

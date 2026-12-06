@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRetailProductServer } from '../packages/retail_dashboard/server.mjs';
 import { buildModernData } from '../packages/retail_dashboard/modern_data.mjs';
+import { createRetailActionHandler } from '../packages/retailaction_product/server.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
@@ -19,9 +20,11 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist)
   }
   const modern = buildModernData();
   const server = createRetailProductServer(dataRoot);
+  const retailAction = createRetailActionHandler(dataRoot);
   const [legacyRequest] = server.listeners('request');
   server.removeListener('request', legacyRequest);
   server.on('request', (request,response) => {
+    if (retailAction(request,response)) return;
     const question=request.url.indexOf('?'),route=question<0?request.url:request.url.slice(0,question);
     const isApp=route==='/'||route==='/app'||route.startsWith('/app/');
     const isModernData=modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json';

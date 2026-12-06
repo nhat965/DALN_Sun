@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/retail-event-summary-1.0.0.schema.json",
+  "title": "SmartStore RetailAction Evidence Summary 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "source_type",
+    "status",
+    "asset_class",
+    "metrics",
+    "manifest_sha256"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "RETAIL_EVENT_SUMMARY"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_type": {
+      "const": "DERIVED_ANALYTICS"
+    },
+    "status": {
+      "enum": [
+        "AVAILABLE",
+        "NOT_AVAILABLE"
+      ]
+    },
+    "asset_class": {
+      "enum": [
+        "real",
+        "synthetic"
+      ]
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "dataset",
+          "sample_ids",
+          "channel",
+          "value",
+          "numerator",
+          "denominator",
+          "unit",
+          "validity",
+          "limitations"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "dataset": {
+            "$ref": "#/$defs/dataset"
+          },
+          "sample_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{6}$"
+            },
+            "uniqueItems": true
+          },
+          "channel": {
+            "enum": [
+              "ANNOTATION",
+              "PREDICTION",
+              "SIMULATION"
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "denominator": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unit": {
+            "enum": [
+              "event",
+              "sample",
+              "class_score",
+              "fraction"
+            ]
+          },
+          "validity": {
+            "enum": [
+              "VALID",
+              "NO_DENOMINATOR",
+              "INCOMPLETE_COVERAGE",
+              "NOT_APPLICABLE",
+              "NO_CHANNEL"
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "manifest_sha256": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "split"
+      ],
+      "properties": {
+        "id": {
+          "const": "RetailAction"
+        },
+        "revision": {
+          "const": "49cb590723db921a4bd5a38adea92f6abd3f7a00"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
+        }
+      }
+    }
+  }
+}

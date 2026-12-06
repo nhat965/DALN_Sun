@@ -62,7 +62,12 @@
     "test:replay": "node scripts/run_test_suites.mjs replay",
     "integrate:physicalai": "node scripts/integrate_physicalai.mjs",
     "test:physicalai": "node scripts/run_test_suites.mjs physicalai",
-    "test:physicalai-detection": "node scripts/run_test_suites.mjs physicalai-detection"
+    "test:physicalai-detection": "node scripts/run_test_suites.mjs physicalai-detection",
+    "retailaction:source": "node scripts/run_retailaction.mjs source",
+    "retailaction:baseline": "node scripts/run_retailaction.mjs baseline",
+    "retailaction:product:build": "node scripts/run_retailaction.mjs product",
+    "test:retailaction": "node scripts/run_retailaction.mjs test",
+    "test:historical-isolated": "node scripts/run_retailaction.mjs historical-isolated"
   },
   "engines": {
     "node": ">=20"

@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/retail-event-artifact-1.0.0.schema.json",
+  "title": "SmartStore RetailAction Event Artifact 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "record_schema_version",
+    "run_id",
+    "source_type",
+    "asset_class",
+    "dataset",
+    "sample_ids",
+    "coverage",
+    "model",
+    "annotation_lineage",
+    "events"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "RETAIL_EVENT_ARTIFACT"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_schema_version": {
+      "const": "1.0.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "source_type": {
+      "enum": [
+        "ANNOTATION",
+        "PREDICTION",
+        "SIMULATION"
+      ]
+    },
+    "asset_class": {
+      "enum": [
+        "real",
+        "synthetic"
+      ]
+    },
+    "dataset": {
+      "$ref": "#/$defs/dataset"
+    },
+    "sample_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{6}$"
+      },
+      "uniqueItems": true
+    },
+    "coverage": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[0-9]{6}$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "PROCESSED",
+          "UNAVAILABLE"
+        ]
+      }
+    },
+    "model": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/model"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "annotation_lineage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/annotation"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "sha256",
+        "bytes",
+        "count"
+      ],
+      "properties": {
+        "file": {
+          "const": "events.jsonl"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "ANNOTATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "real"
+          },
+          "model": {
+            "type": "null"
+          },
+          "annotation_lineage": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[0-9]{6}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/annotation"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "PREDICTION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "real"
+          },
+          "model": {
+            "$ref": "#/$defs/model"
+          },
+          "annotation_lineage": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "SIMULATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "synthetic"
+          },
+          "model": {
+            "type": "null"
+          },
+          "annotation_lineage": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "split"
+      ],
+      "properties": {
+        "id": {
+          "const": "RetailAction"
+        },
+        "revision": {
+          "const": "49cb590723db921a4bd5a38adea92f6abd3f7a00"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "checkpoint_sha256",
+        "preprocess_sha256",
+        "output_capabilities"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checkpoint_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "preprocess_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ACTION_CLASS",
+              "TEMPORAL_INTERVAL",
+              "CONTACT_POINTS"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "contains": {
+            "const": "ACTION_CLASS"
+          }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata_sha256",
+        "archive_sha256",
+        "member_path"
+      ],
+      "properties": {
+        "metadata_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "member_path": {
+          "type": "string",
+          "pattern": "^(train|validation|test)/[0-9]{6}/metadata\\.json$"
+        }
+      }
+    }
+  }
+}
