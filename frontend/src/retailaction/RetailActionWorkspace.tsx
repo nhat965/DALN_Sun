@@ -167,6 +167,10 @@ function ComparisonMetrics({evaluation, selectedModel}: {evaluation: Overview['e
       {selectedDetail?.gate && <p className="ra-note" role="status">
         Bộ lọc bỏ sót {number(selectedDetail.gate.positive_false_negatives)} / {number(selectedDetail.gate.positive_clips)} clip có thao tác. Recall còn {percent(selectedPresence?.recall)}.
       </p>}
+      {selectedDetail?.count_error && <p className="ra-note">
+        Trên {number(selectedDetail.count_error.samples)} clip, sai số đếm tuyệt đối trung bình {normalizedDistance.format(selectedDetail.count_error.mae)} thao tác/clip.
+        Chênh lệch có dấu giữa dự đoán và nhãn {normalizedDistance.format(selectedDetail.count_error.bias)} thao tác/clip.
+      </p>}
       {reference?.f1 != null && selectedPresence?.f1 != null && reference.f1 > selectedPresence.f1 &&
         <p className="ra-note">Ở phép kiểm tra clip có thao tác, F1 của đối chứng cao hơn cấu hình mô hình đang chọn.</p>}
       {perClass && <>
@@ -243,7 +247,8 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
   const events = data ? channelEvents(channel, data[channel]) : [];
   const selected = events.find(event => event.event_id === eventId) ?? events[0];
   const sampleScope = 'Mẫu ' + sampleId + ' · tập kiểm định';
-  const researchModels = {candidate: overview.data?.candidate, candidate_ra04: overview.data?.candidate_ra04};
+  const researchModels = {candidate: overview.data?.candidate, candidate_ra04: overview.data?.candidate_ra04,
+    candidate_ra05: overview.data?.candidate_ra05};
   const modelControls = <label className="ra-model-select">Mô hình và góc nhìn đầu vào
     <select value={model} onChange={event => updateModel(event.target.value as ModelChoice)}>
       {models.filter(choice => !(choice in researchModels) || model === choice
@@ -254,8 +259,11 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
         </option>)}
     </select>
   </label>;
-  const candidateDetails = (model === 'candidate' || model === 'candidate_ra04') && data?.model.qualification
+  const candidateDetails = model in researchModels && data?.model.qualification
     ? <p className="ra-note">Ứng viên được chọn trên tập phát triển. Phạm vi hiển thị gồm {number(data.model.sample_count)} clip kiểm định. Phiên bản <code>{data.model.revision}</code>.</p>
+    : null;
+  const reviewGuidance = data?.model.prediction_review_state === 'UNREVIEWED'
+    ? 'Dự đoán chưa được người xem xác nhận. Hãy đối chiếu clip trước khi dùng kết quả. Điểm mô hình chưa được hiệu chuẩn.'
     : null;
 
   return <div className="ra-workspace">
@@ -281,7 +289,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
               {channel === 'prediction' && <>{modelControls}{candidateDetails}</>}
             </div>
             {channel === 'prediction' && <p className="ra-note">{data.model.status === 'AVAILABLE'
-              ? 'Mô hình CPU thử nghiệm. Điểm mô hình chưa được hiệu chuẩn.'
+              ? reviewGuidance ?? 'Mô hình thử nghiệm. Điểm mô hình chưa được hiệu chuẩn.'
               : unavailable(data.prediction.status)}</p>}
             <div className="ra-event-panel">
               <h3>{channelLabel[channel]}</h3>
@@ -295,12 +303,12 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
             <div className="ra-body">
               {modelControls}
               {candidateDetails}
-              <p className="ra-note">Xem loại thao tác, khoảng và điểm chạm khi nguồn cung cấp. Điểm mô hình chưa được hiệu chuẩn.</p>
+              <p className="ra-note">{reviewGuidance ?? 'Xem loại thao tác, khoảng và điểm chạm khi nguồn cung cấp. Điểm mô hình chưa được hiệu chuẩn.'}</p>
             </div>
           </Section>
           <div className="ra-columns">
             {(['annotation', 'prediction'] as const).map(kind => <Section key={kind} title={channelLabel[kind]}
-              description={kind === 'annotation' ? 'Nhãn do nhà phát hành cung cấp.' : 'Đầu ra từ mô hình CPU thử nghiệm.'}
+              description={kind === 'annotation' ? 'Nhãn do nhà phát hành cung cấp.' : 'Đầu ra từ mô hình thử nghiệm.'}
               action={<Status tone={data[kind].status === 'AVAILABLE' ? 'neutral' : 'warning'}>{data[kind].status === 'AVAILABLE' ? 'Có dữ liệu' : 'Chưa khả dụng'}</Status>}>
               <div className="ra-body">
                 <EventList channel={kind} result={data[kind]} events={channelEvents(kind, data[kind])} modelTask={data.model.task} choose={event => showEvidence(kind, event)}/>

@@ -7,3 +7,12 @@ scripts/run_ra04_reliability.py text eol=lf
 packages/retailaction_reliable_model/__init__.py text eol=lf
 scripts/build_ra04_features.py text eol=lf
 packages/retailaction_representation/__init__.py text eol=lf
+
+# Preserve byte-pinned RA-05 video, training and evaluation sources.
+scripts/train_ra05_learned.py text eol=lf
+packages/retailaction_learned_model/__init__.py text eol=lf
+packages/retailaction_learned_evaluation/__init__.py text eol=lf
+scripts/evaluate_ra05_learned.py text eol=lf
+scripts/diagnose_ra05_gpu_worker.py text eol=lf
+scripts/build_ra05_video_cache.py text eol=lf
+packages/retailaction_learned_video/__init__.py text eol=lf

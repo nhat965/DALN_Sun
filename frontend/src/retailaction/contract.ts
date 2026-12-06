@@ -1,6 +1,6 @@
 export const actions = ['take', 'put', 'touch'] as const;
 export const ranks = ['rank0', 'rank1'] as const;
-export const models = ['masked_mean_pair', 'rank0', 'rank1', 'candidate', 'candidate_ra04'] as const;
+export const models = ['masked_mean_pair', 'rank0', 'rank1', 'candidate', 'candidate_ra04', 'candidate_ra05'] as const;
 
 export type Action = typeof actions[number];
 export type Rank = typeof ranks[number];
@@ -17,6 +17,7 @@ export const modelLabel: Record<ModelChoice, string> = {
   masked_mean_pair: 'Hai góc nhìn', rank0: 'Chỉ góc nhìn 1', rank1: 'Chỉ góc nhìn 2',
   candidate: 'Ứng viên RA-03',
   candidate_ra04: 'Ứng viên RA-04',
+  candidate_ra05: 'Ứng viên video RA-05',
 };
 export const channelLabel = {annotation: 'Nhãn dữ liệu', prediction: 'Dự đoán AI'} as const;
 
@@ -30,7 +31,7 @@ export type View = {
 };
 type Model = { status: 'AVAILABLE' | 'MODEL_NOT_AVAILABLE'; name: string; revision?: string; task?: EventTask;
   qualification?: 'BEST_OBSERVED_DEVELOPMENT_CANDIDATE' | 'BEST_OBSERVED_TRAIN_DEVELOPMENT_CANDIDATE';
-  split?: 'validation'; sample_count?: number };
+  split?: 'validation'; sample_count?: number; prediction_review_state?: 'UNREVIEWED' };
 type Metrics = {
   precision: number | null;
   recall: number | null;
@@ -47,6 +48,7 @@ type Evaluation = {
   official_benchmark: false;
   models: Record<string, {presence?: Metrics; per_class?: Partial<Record<Action, Metrics>>;
     gate?: {positive_false_negatives: number; positive_clips: number};
+    count_error?: {mae: number; bias: number; samples: number};
     temporal?: {status: string; micro?: Metrics | null; threshold: number};
     point_error_by_view?: Partial<Record<Rank, {status: string; mean?: number | null;
       support?: number | null; temporal_match_count?: number | null}>>;
@@ -76,6 +78,7 @@ export type Overview = {
   model: Model;
   candidate?: Model;
   candidate_ra04?: Model;
+  candidate_ra05?: Model;
   evaluation?: Evaluation;
   analytics?: Partial<Record<Channel, Summary>>;
   limitations: string[];

@@ -13,6 +13,7 @@ const ranks = ['rank0', 'rank1'];
 const models = ['rank0', 'rank1', 'masked_mean_pair'];
 const candidate = 'candidate';
 const ra04Candidate = 'candidate_ra04';
+const ra05Candidate = 'candidate_ra05';
 const paired = 'masked_mean_pair';
 const filenames = ['overview.json', 'samples.json', 'events.json', 'media.json'];
 const prefix = '/retailaction/';
@@ -149,7 +150,9 @@ function validateSnapshot(state, manifest, schema) {
   };
   const hasCandidate = Boolean(manifest.inputs?.ra03_candidate);
   const hasRa04 = Boolean(manifest.inputs?.ra04_candidate);
-  const modelKeys = [...models, ...(hasCandidate ? [candidate] : []), ...(hasRa04 ? [ra04Candidate] : [])];
+  const hasRa05 = Boolean(manifest.inputs?.ra05_candidate);
+  const modelKeys = [...models, ...(hasCandidate ? [candidate] : []), ...(hasRa04 ? [ra04Candidate] : []),
+    ...(hasRa05 ? [ra05Candidate] : [])];
   insist(exactKeys(events, ['annotation', 'models']) && exactKeys(events.models, modelKeys)
     && exactKeys(media, [...byId.keys()]), 'Incomplete product evidence scope');
   for (const [id, pair] of Object.entries(media)) {
@@ -209,6 +212,28 @@ function validateSnapshot(state, manifest, schema) {
     )), 'RA04 candidate checkpoint lineage mismatch');
   } else {
     insist(!overview.candidate_ra04, 'RA04 candidate lacks verified manifest lineage');
+  }
+  if (hasRa05) {
+    const model = events.models[ra05Candidate]?.model;
+    const lineage = manifest.inputs.ra05_candidate;
+    const detail = overview.evaluation?.models?.candidate_ra05;
+    const hashes = ['baseline_product_manifest_sha256', 'result_sha256', 'evaluation_sha256',
+      'prediction_manifest_sha256', 'checkpoint_sha256', 'selection_sha256', 'threshold_receipt_sha256'];
+    insist(hasCandidate && hasRa04 && model?.qualification === 'BEST_OBSERVED_TRAIN_DEVELOPMENT_CANDIDATE'
+      && lineage.qualification === model.qualification && model.split === 'validation'
+      && model.sample_count === samples.length && overview.candidate_ra05?.revision === model.revision
+      && overview.candidate_ra05?.qualification === model.qualification
+      && model.prediction_review_state === 'UNREVIEWED'
+      && hashes.every((key) => typeof lineage[key] === 'string' && shaPattern.test(lineage[key]))
+      && detail?.gate && detail.count_error?.samples === samples.length
+      && Number.isFinite(detail.count_error.mae) && Number.isFinite(detail.count_error.bias)
+      && detail.count_error.mae >= Math.abs(detail.count_error.bias),
+    'Invalid RA05 research candidate scope');
+    insist(Object.values(events.models[ra05Candidate].events).every((rows) => rows.every(
+      (row) => row.model.checkpoint_sha256 === lineage.checkpoint_sha256,
+    )), 'RA05 candidate checkpoint lineage mismatch');
+  } else {
+    insist(!overview.candidate_ra05, 'RA05 candidate lacks verified manifest lineage');
   }
   if (events.models[paired] !== null) {
     insist(overview.analytics.prediction.status === 'AVAILABLE'
@@ -400,7 +425,7 @@ export function createRetailActionHandler(root, options = {}) {
       const fields = parseQuery(query, ['split', 'sample', 'model']);
       const mode = fields?.model ?? paired;
       if (fields?.split !== 'validation' || typeof fields.sample !== 'string'
-          || !samplePattern.test(fields.sample) || !(models.includes(mode) || mode === candidate || mode === ra04Candidate)) {
+          || !samplePattern.test(fields.sample) || ![...models, candidate, ra04Candidate, ra05Candidate].includes(mode)) {
         json(response, 400, { status: 'INVALID_SCOPE' });
       } else {
         const id = fields.sample;

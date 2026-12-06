@@ -72,7 +72,10 @@
     "retailaction:training:manifests": "node scripts/run_retailaction_research.mjs manifests",
     "test:retailaction:research": "node scripts/run_retailaction_research.mjs test",
     "test:retailaction:reliability": "node scripts/run_retailaction_reliability.mjs test",
-    "retailaction:reliability": "node scripts/run_retailaction_reliability.mjs experiment"
+    "retailaction:reliability": "node scripts/run_retailaction_reliability.mjs experiment",
+    "test:retailaction:learned": "node scripts/run_retailaction_learned.mjs test",
+    "retailaction:learned": "node scripts/run_retailaction_learned.mjs train",
+    "retailaction:learned:matrix": "node scripts/run_retailaction_learned.mjs matrix"
   },
   "engines": {
     "node": ">=20"

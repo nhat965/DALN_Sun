@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "product_root": "reports/generated/ra-04-retailaction/product-v4",
-  "manifest_sha256": "86be320a9210b6b65ba5a36ba000190280ac94163c8093e8c217cfbf14d562d5",
+  "product_root": "reports/generated/ra-05-retailaction/product-v5",
+  "manifest_sha256": "4ede5f07e0b299a9721483c47b1cbff0bfe2ade85a5b95a3c9eef8e120e9078c",
   "media": {
     "data_root": "D:/RetailAction",
     "index": "reports/generated/ra-02-retailaction/data/retailaction.sqlite3",
