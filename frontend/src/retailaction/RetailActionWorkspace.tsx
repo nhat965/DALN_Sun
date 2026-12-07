@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ArrowRight, Film, Layers3, ShieldCheck } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Section, Stat, Status, number } from '../ui/primitives';
-import { actionLabel, actions, channelLabel, modelLabel, models, rankLabel, ranks, type Channel, type EventChannel,
-  type EventTask, type ModelChoice, type Overview, type RetailEvent, type Sample, type Summary } from './contract';
+import { actionLabel, actions, channelLabel, defaultRetailActionSelection, modelLabel, models, rankLabel, ranks, type Channel, type EventChannel,
+  type EventTask, type ModelChoice, type Overview, type RetailActionSelection, type RetailEvent, type Sample, type Summary } from './contract';
 import { PairPlayer } from './PairPlayer';
 import { HumanReview, HumanReviewAnalytics } from './HumanReviewPanel';
 import { retailSampleQuery, retailSamplesQuery } from './queries';
@@ -228,11 +228,14 @@ function SummaryCard({summary, channel, scope, openEvidence}: {
   </Section>;
 }
 
-export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Overview, Error>}) {
-  const [panel, setPanel] = useState<Panel>('overview');
-  const [sampleId, setSampleId] = useState('000000');
-  const [model, setModel] = useState<ModelChoice>('masked_mean_pair');
-  const [channel, setChannel] = useState<Channel>('annotation');
+export function RetailActionWorkspace({overview, selection, onSelectionChange, initialPanel = 'overview'}: {
+  overview: UseQueryResult<Overview, Error>; selection?: RetailActionSelection;
+  onSelectionChange?: (selection: RetailActionSelection) => void; initialPanel?: Panel;
+}) {
+  const [panel, setPanel] = useState<Panel>(initialPanel);
+  const [localSelection, setLocalSelection] = useState(defaultRetailActionSelection);
+  const {sampleId, model} = selection ?? localSelection;
+  const [channel, setChannel] = useState<Channel>(initialPanel === 'evidence' ? 'prediction' : 'annotation');
   const [eventId, setEventId] = useState<string | null>(null);
   const [eventSelection, setEventSelection] = useState(0);
   const sample = useQuery({...retailSampleQuery(sampleId, model), enabled: panel !== 'overview'});
@@ -242,8 +245,13 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
     setEventSelection(value => value + 1);
     setPanel('evidence');
   };
-  const updateSample = (id: string) => {setSampleId(id);setEventId(null);};
-  const updateModel = (value: ModelChoice) => {setModel(value);setEventId(null);};
+  const updateSelection = (next: RetailActionSelection) => {
+    setLocalSelection(next);
+    onSelectionChange?.(next);
+    setEventId(null);
+  };
+  const updateSample = (id: string) => updateSelection({sampleId: id, model});
+  const updateModel = (value: ModelChoice) => updateSelection({sampleId, model: value});
   const data: Sample | undefined = sample.data;
   const events = data ? channelEvents(channel, data[channel]) : [];
   const selected = events.find(event => event.event_id === eventId) ?? events[0];
@@ -303,7 +311,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
             </div>
             <PairPlayer key={sampleId + ':' + model} sample={data} event={selected} channel={channel} eventSelection={eventSelection}/>
             {reviewEvent && <HumanReview key={sampleId + ':' + model + ':' + reviewEvent.event_id}
-              sample={sampleId} model={model} event={reviewEvent}/>}
+              sample={sampleId} model={model} event={reviewEvent} refreshEvidence={() => void sample.refetch()}/>}
           </div>
         </Section>}
         {panel === 'comparison' && <>

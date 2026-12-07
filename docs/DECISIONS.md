@@ -311,3 +311,11 @@ Prioritize a coherent thesis demo, evidence review and reuse of working retail s
 Add humanreview as a fourth channel with exact model/event/snapshot lineage, append-only local history, optimistic concurrency, scoped latest-only counts and explicit self-declared reviewer. Raw predictions/annotation remain immutable. Hash chaining is corruption detection under trusted local filesystem, not authenticated/tamperproof audit; mutable journals stay outside static evidence seal and Git. Automated demo UNCERTAIN is labeled and never described as human-confirmed data.
 
 Keep RA02 default and RA03–05 opt-in. RA07 AI branch NOT_RUN because RA06 learnability/foreground/temporal evidence does not justify a combined E2E candidate. Do not substitute oracle metrics or aggregate Take for promotion. Separate scientific, engineering, product and demonstration readiness. Operator authorization gates narrow ACL remediation; no broadgrants, guardbypass, evidence deletion or repeatedfullsuite while blocker unchanged. No push/merge.
+
+## 2026-12-07 — RA-08 scope, decisions and recoverable errors
+
+Reuse canonical information architecture/components. Research sample/model/review progress describes evidence scope. Review history remains separate from prediction and annotation; confirmed fraction is not accuracy, and reviewer identity is self-declared. Preserve wire 1.0.0. Retain drafts and require explicit acknowledgement after version conflict; block save on digest or state errors.
+
+Explain three existing deterministic scenarios using committed inputs, current/trial results, assumptions, unmodeled factors and operator checks. Do not infer wait time from queue count, revenue from exposure or guaranteed demand. Workforce remains DATA_REQUIREMENT. Prepare future spatial boundaries without MMPTRACK payload, geometry/identity linkage or needless schema changes.
+
+Use an isolated temporary fault harness for QA. Report actual IAB scope, per-measurement timing methods/repeats, excluded scenario CUA timing and cross-browser NOT_RUN. No after-the-fact acceptance threshold. Preserve history and guards. Operator authorization still gates narrow ACL remediation and full regression. No AI training, driver/dependency change, push or merge.

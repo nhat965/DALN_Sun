@@ -21,8 +21,23 @@ const dataset = z.object({
   split: z.literal('validation'),
 });
 const record = z.object({
+  schema_version: z.literal('1.0.0'),
+  mode: z.literal('RESEARCH'),
+  source_channel: z.literal('HUMAN_REVIEW'),
+  asset_class: z.literal('real'),
+  dataset,
+  snapshot_sha256: sha,
+  sample_id: sampleId,
+  model_key: z.enum(models),
+  model_revision: z.string().min(1),
+  checkpoint_sha256: sha,
+  event_id: z.string().min(1),
+  event_sha256: sha,
+  action_class: z.enum(actions),
+  status: z.enum(reviewStatuses),
   record_id: z.string().min(1),
   record_version: z.number().int().positive(),
+  previous_record_id: z.string().min(1).nullable(),
   reviewer_id: z.string().regex(reviewerIdPattern),
   created_at: z.string().refine(value => Number.isFinite(Date.parse(value))),
   note: z.string().max(reviewNoteLimit),
@@ -35,7 +50,7 @@ const item = z.object({
   status: z.enum(reviewStatuses),
   review: record.nullable(),
 }).refine(value => value.review
-  ? value.version === value.review.record_version
+  ? value.version === value.review.record_version && value.status === value.review.status
   : value.version === 0 && value.status === 'PENDING');
 const provenance = {
   source_channel: z.literal('HUMAN_REVIEW'),
@@ -50,7 +65,24 @@ const sampleReview = z.object({
   asset_class: z.literal('real'),
   sample_id: sampleId,
   items: z.array(item),
-}).refine(value => new Set(value.items.map(entry => entry.event_id)).size === value.items.length);
+  history: z.array(record),
+}).refine(value => {
+  const events = new Map(value.items.map(entry => [entry.event_id, entry]));
+  if (events.size !== value.items.length) return false;
+  const latest = new Map<string, z.infer<typeof record>>();
+  const ids = new Set<string>();
+  for (const entry of value.history) {
+    const event = events.get(entry.event_id);
+    const previous = latest.get(entry.event_id);
+    if (!event || !matchesReview(value, event, entry)
+        || ids.has(entry.record_id)
+        || entry.record_version !== (previous?.record_version ?? 0) + 1
+        || entry.previous_record_id !== (previous?.record_id ?? null)) return false;
+    latest.set(entry.event_id, entry);
+    ids.add(entry.record_id);
+  }
+  return value.items.every(entry => JSON.stringify(entry.review) === JSON.stringify(latest.get(entry.event_id) ?? null));
+});
 const reviewWrite = z.object({record, item});
 const counts = z.record(z.enum(reviewStatuses), count);
 const actionCounts = z.record(z.enum(actions), count);
@@ -80,6 +112,18 @@ export type SampleReview = z.infer<typeof sampleReview>;
 export type ReviewItem = z.infer<typeof item>;
 export type ReviewSummary = z.infer<typeof reviewSummary>;
 
+function matchesReview(snapshot: {snapshot_sha256: string; dataset: {revision: string}; sample_id: string; model_key: ModelChoice},
+  event: ReviewItem, entry: z.infer<typeof record>) {
+  return entry.snapshot_sha256 === snapshot.snapshot_sha256 && entry.dataset.revision === snapshot.dataset.revision
+    && entry.sample_id === snapshot.sample_id && entry.model_key === snapshot.model_key
+    && entry.event_id === event.event_id && entry.event_sha256 === event.event_sha256
+    && entry.action_class === event.action_class;
+}
+
+export function reviewHistoryForEvent(snapshot: SampleReview, event: ReviewItem) {
+  return snapshot.history.filter(entry => matchesReview(snapshot, event, entry)).reverse();
+}
+
 export class ReviewRequestError extends Error {
   conflict: boolean;
 
@@ -105,7 +149,10 @@ async function reviewRequest(path: string, init?: RequestInit) {
     if (response.status === 409 && result?.status === 'REVIEW_STORE_BUSY') {
       throw new ReviewRequestError('Kho rà soát đang ghi bản khác. Hãy tải lại rồi thử lưu.');
     }
-    if (response.status === 409) throw new ReviewRequestError(
+    if (response.status === 409 && result?.status === 'PREDICTION_LINEAGE_CHANGED') {
+      throw new ReviewRequestError('Bản dự đoán đã thay đổi. Hãy mở lại bằng chứng trước khi rà soát.');
+    }
+    if (response.status === 409 && result?.status === 'VERSION_CONFLICT') throw new ReviewRequestError(
       'Sự kiện vừa thay đổi. Kiểm tra trạng thái hiện tại trước khi lưu lại.', true,
     );
     if (response.status === 503) {
@@ -141,7 +188,13 @@ export async function getReviewSummary(model: ModelChoice, sample: string | null
 
 export function reviewItemForEvent(snapshot: SampleReview, event: RetailEvent) {
   if (event.source_type !== 'PREDICTION') return undefined;
-  return snapshot.items.find(entry => entry.event_id === event.event_id && entry.action_class === event.action_class);
+  return snapshot.items.find(entry => entry.event_id === event.event_id && entry.action_class === event.action_class
+    && (!entry.review || entry.review.model_revision === event.model?.revision));
+}
+
+export async function predictionDigest(event: RetailEvent) {
+  const value = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(event)));
+  return Array.from(new Uint8Array(value), byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 export async function saveReview(snapshot: SampleReview, event: ReviewItem, status: ReviewStatus,
@@ -176,7 +229,9 @@ export async function saveReview(snapshot: SampleReview, event: ReviewItem, stat
       || result.data.item.action_class !== event.action_class
       || result.data.item.version !== event.version + 1
       || result.data.item.status !== status
-      || result.data.item.review?.record_id !== result.data.record.record_id
+      || JSON.stringify(result.data.item.review) !== JSON.stringify(result.data.record)
+      || !matchesReview(snapshot, event, result.data.record)
+      || result.data.record.previous_record_id !== (event.review?.record_id ?? null)
       || result.data.record.reviewer_id !== reviewerId
       || result.data.record.note !== cleanNote) {
     throw new ReviewRequestError('Phản hồi lưu chưa xác minh được. Hãy tải lại trạng thái rà soát.');

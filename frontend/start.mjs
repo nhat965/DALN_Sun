@@ -10,7 +10,7 @@ const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -20,7 +20,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist)
   }
   const modern = buildModernData();
   const server = createRetailProductServer(dataRoot);
-  const retailAction = createRetailActionHandler(dataRoot);
+  const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
   server.removeListener('request', legacyRequest);
   server.on('request', (request,response) => {
@@ -50,11 +50,69 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist)
   return server;
 }
 
-if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const args=process.argv.slice(2);if(args.length&&!(args.length===1&&args[0]==='--citic'))throw new Error('Usage: node frontend/start.mjs [--citic]');
-  const port=Number(process.env.SMARTSTORE_FRONTEND_PORT??18767);
-  if(!Number.isInteger(port)||port<0||port>65535)throw new Error('Invalid local port');
-  const server=createModernFrontendServer(process.env.SMARTSTORE_DATA_ROOT??repoRoot);
-  const route=args[0]==='--citic'?'/app/?source=RESEARCH&dataset=citic#twin':'/app/';
-  server.listen(port,'127.0.0.1',()=>console.log('SmartStore at http://127.0.0.1:'+server.address().port+route));
+export function stopModernFrontendServer(server, timeoutMs = 5000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => server.closeAllConnections(), timeoutMs);
+    timer.unref();
+    server.close(error => {
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve();
+    });
+  });
+}
+
+export async function startModernFrontend({ env = process.env, args = process.argv.slice(2), distRoot = dist } = {}) {
+  if (args.length && !(args.length === 1 && args[0] === '--citic')) {
+    throw new Error('Usage: node frontend/start.mjs [--citic]');
+  }
+  const requested = env.SMARTSTORE_FRONTEND_PORT ?? '18767';
+  const port = Number(requested);
+  if (!/^(?:0|[1-9][0-9]{0,4})$/u.test(requested) || port > 65535) {
+    throw new Error('Invalid SMARTSTORE_FRONTEND_PORT; expected 0–65535');
+  }
+  let server;
+  try {
+    server = createModernFrontendServer(env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot);
+  } catch (error) {
+    if (error.code === 'ENOENT' && typeof error.path === 'string'
+        && path.resolve(error.path).startsWith(path.resolve(distRoot) + path.sep)) {
+      throw new Error('Frontend build missing; run npm --prefix frontend run build first.');
+    }
+    throw error;
+  }
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', () => {
+      server.removeListener('error', reject);
+      resolve();
+    });
+  }).catch(error => {
+    if (error.code === 'EADDRINUSE') {
+      throw new Error('Local port ' + port + ' is already in use. Set SMARTSTORE_FRONTEND_PORT to a free port.');
+    }
+    throw error;
+  });
+  const route = args[0] === '--citic' ? '/app/?source=RESEARCH&dataset=citic#twin' : '/app/';
+  return { server, url: 'http://127.0.0.1:' + server.address().port + route };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    const { server, url } = await startModernFrontend();
+    const shutdown = () => {
+      process.off('SIGINT', shutdown);
+      process.off('SIGTERM', shutdown);
+      stopModernFrontendServer(server).catch(error => {
+        console.error('SmartStore shutdown failed: ' + error.message);
+        process.exitCode = 1;
+      });
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+    console.log('SmartStore at ' + url);
+  } catch (error) {
+    console.error('SmartStore startup failed: ' + error.message);
+    process.exitCode = 1;
+  }
 }

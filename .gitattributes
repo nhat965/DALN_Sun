@@ -56,3 +56,24 @@ tests/retailaction_review.test.mjs text eol=lf
 tests/ra07_product_integrity.test.mjs text eol=lf
 scripts/audit_ra07_regression_paths.ps1 text eol=lf
 scripts/verify_ra07_preservation.py text eol=lf
+
+# Preserve RA-08 reviewed source bytes.
+frontend/src/App.tsx text eol=lf
+frontend/src/ProductFlow.tsx text eol=lf
+frontend/src/Scenario.tsx text eol=lf
+frontend/src/product-flow.css text eol=lf
+frontend/src/retailaction/HumanReviewPanel.tsx text eol=lf
+frontend/src/retailaction/RetailActionWorkspace.tsx text eol=lf
+frontend/src/retailaction/contract.ts text eol=lf
+frontend/src/retailaction/humanReview.ts text eol=lf
+frontend/src/retailaction/retailaction.css text eol=lf
+frontend/src/scenario.css text eol=lf
+frontend/start.mjs text eol=lf
+frontend/tests/retailaction-human-review.test.mjs text eol=lf
+scripts/measure_ra08_loopback.mjs text eol=lf
+scripts/measure_ra08_startup.mjs text eol=lf
+scripts/qa_ra08_mode_scenarios.mjs text eol=lf
+scripts/serve_ra08_fault_fixture.mjs text eol=lf
+scripts/verify_ra08_preservation.py text eol=lf
+tests/ra08_fault_fixture.test.mjs text eol=lf
+tests/ra08_frontend_lifecycle.test.mjs text eol=lf
