@@ -318,11 +318,11 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
           <label>Nguồn mật độ và chỉ số<select aria-label="Nguồn mật độ và chỉ số" value={scopedId} onChange={event => setHeatId(event.target.value)}>
             <option value={left.id}>{left.id}</option>{right && <option value={right.id}>{right.id}</option>}
           </select></label>
-          </>}
           <label>Quỹ đạo camera<select aria-label="Quỹ đạo camera" value={selectedTrack} onChange={event => setSelectedTrack(event.target.value)}>
             <option value="">Chọn quỹ đạo</option>
             {trackChoices.map(id => <option key={id} value={id}>{shortCamera(id)} · {id.split(':').at(-1)}</option>)}
           </select></label>
+          </>}
           <details><summary>Lớp hiển thị</summary><div className="st-checkboxes">
             {(Object.keys(layers) as (keyof typeof layers)[]).map(key => <label key={key}>
               <input type="checkbox" checked={layer[key]} onChange={event => setLayer({ ...layer, [key]: event.target.checked })}/>{layers[key]}
