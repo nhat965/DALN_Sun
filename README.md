@@ -1,108 +1,68 @@
-# SmartStore AI
+# SmartStore
 
-Run `npm run product:start` for the main Visual Intelligence interface at <http://127.0.0.1:18767/app/>. Run `npm run spatial:citic` for the real-source CITIC research Twin in that same interface. Frontend build/setup: [frontend/README.md](frontend/README.md). R1 source, coordinates and validation limits: [docs/SMARTSTORE_R1.md](docs/SMARTSTORE_R1.md).
+Đồ án liên ngành hỗ trợ quản lý cửa hàng: xem bằng chứng camera, theo dõi nghiệp vụ trong mô phỏng và so sánh phương án vận hành trong một ứng dụng.
 
-SmartStore is a privacy-preserving retail decision-support project. Run `node packages/retail_dashboard/server.mjs --spatial` and open `http://127.0.0.1:18767/twin/` to inspect the Site03 coordinate extent, camera frames and anonymous trajectories from verified local artifacts. The product route `http://127.0.0.1:18767/product/` presents separately scoped behavior and commerce fixtures. [Spatial research decisions](docs/ALGORITHM_DECISION_RECORD.md) · [Dashboard 03 and commerce contracts](docs/SMARTSTORE_DASHBOARD_03.md) · [Product roadmap](docs/SMARTSTORE_PRODUCT_ROADMAP.md)
+## Chạy ứng dụng
 
-P2-05 offline replay implementation and evidence instructions: see [docs/SYNCHRONIZED_2D_REPLAY.md](docs/SYNCHRONIZED_2D_REPLAY.md). Canonical browser acceptance and regression gates passed; see the finalization evidence in that document.
-
-P1-09 adds a reproducible compatibility/operational evaluation harness over the accepted P1-04–P1-08 artifacts and P1-02 Ground Truth. The harness passes while all incompatible scientific accuracy metrics remain explicitly unevaluated. See [Reproducible Evaluation Harness](docs/REPRODUCIBLE_EVALUATION_HARNESS.md).
-
-P1-08 implements deterministic hybrid geometry/time/motion/appearance association with complete candidate accounting and anonymous run-scoped Global IDs. The accepted real-data run correctly retained two competing candidates as ambiguous and accepted no cross-camera link. See [Hybrid Multi-camera Association](docs/HYBRID_MULTI_CAMERA_ASSOCIATION.md).
-
-P1-07 adds local, session-scoped OSNet x0.25 appearance feature extraction for future association without creating identities. See [Appearance Re-ID Baseline](docs/APPEARANCE_REID_BASELINE.md).
-
-P1-06 provides an evidence-preserving local-track-to-world adapter. See [Perception-to-Geometry Adapter](docs/PERCEPTION_TO_GEOMETRY_ADAPTER.md).
-
-SmartStore AI uses anonymous multi-camera customer tracking, spatial analytics, and a retail digital twin to support store operations. The repository has accepted Phase 0, P1-01 through P1-10, saved-artifact trajectory fusion, and the P2-04/P2-05 analytics and replay pilot. Site03 physical synchronization and store-level KPI accuracy remain unevaluated.
-
-P1-10 orchestrates the accepted detector, local tracker, geometry, appearance, association, and evaluation stages in the **Research-Integrated Hybrid Architecture v2.0**. The Business Dashboard reads downstream P2-04 evidence without model execution. The separate [Scene041 detection experiment](docs/P2_01_STAGE_D2_RESULTS.md) reports annotation-relative results for synthetic warehouse imagery.
-
-## Verified Phase 0 result
-
-The local sample is Perceive scenario `007_site03_sparse_tracks`: six publisher-declared synchronized, privacy-processed stereo MP4 streams, matching fisheye/stereo calibration, scene camera poses, and two anonymous floor-plane ground-truth tracks. Publisher SHA-256 hashes, MP4 structure, stream-reported counts/rates, packet timing, camera IDs, scene IDs, grid geometry, and the source-defined camera geometry are validated automatically. Metadata alignment and calibration geometry are verified; physical camera synchronization and physical accuracy are not.
-
-The sample is **not sufficient for the final digital twin requirement**: its `site03` scene explicitly has no CAD model, while the public STL files belong to `site08`. The repository therefore refuses to attach those STL files to this session.
-
-## Environment setup
-
-Requirements are Git, Node.js 20 or newer, standard CPython 3.12, and working FFmpeg plus FFprobe. On Windows, create the isolated project environment with:
+Dùng **Node.js 24** (phiên bản đã kiểm chứng) và Git. Chạy từ thư mục repository:
 
 ```powershell
 npm ci
-& .\scripts\setup_environment.ps1 -Profile cv -DoctorScope all
-npm run env:doctor
-npm run env:ffmpeg-smoke
+npm --prefix frontend ci
+npm run frontend:build
+npm run product:start
+```
+
+Mở **http://127.0.0.1:18767/app/**. Thay cổng nếu cần:
+
+```powershell
+$env:SMARTSTORE_FRONTEND_PORT = '18787'
+npm run product:start
+```
+
+Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research cần dữ liệu/artifact cục bộ đã được cấp quyền; clone GitHub không kèm video, weights hoặc kết quả nghiên cứu. Nếu chưa có các nguồn này, Research hiển thị trạng thái chưa khả dụng; không tự tải hoặc thay bằng dữ liệu giả.
+
+## Ba chế độ dữ liệu
+
+| Chế độ | Chức năng hiện có | Giới hạn |
+|---|---|---|
+| **SIMULATION** | Tổng quan, hành trình/khu vực, sales, inventory, forecast proxy, checkout/display/replenishment scenarios | Nguồn synthetic; chưa chứng minh tác động kinh doanh thật |
+| **RESEARCH** | RetailAction video hai view, annotation/prediction riêng, human review/history và thống kê theo scope; nguồn spatial lịch sử được chọn riêng | Prediction từ artifact đã lưu; không chạy training khi mở UI; không ghép RetailAction với POS hoặc geometry mô phỏng |
+| **RETAIL_PILOT** | Checklist nguồn và readiness | Chưa kết nối cửa hàng thật, không có KPI vận hành thực |
+
+RetailAction RA-01–08 đã đóng ở phạm vi research/demo. RA-02 là model mặc định; RA-03/04/05 là lựa chọn nghiên cứu. SS-01 chốt baseline hệ thống. Phần SS-02 đang phát triển được giữ riêng; không xem là tính năng đã hoàn thành.
+
+## Cấu trúc chính
+
+```text
+frontend/       React UI, API client, playback, scenario và review
+packages/       Module nghiệp vụ, dữ liệu, CV/tracking/spatial và evaluation
+scripts/        Entrypoint CLI, setup, build, test và công cụ nghiên cứu
+schemas/        JSON Schema của các contract phiên bản hóa
+configs/        Cấu hình model, source, runtime và evaluation đã pin
+datasets/       Manifest và fixture metadata; raw/processed chỉ nằm cục bộ
+requirements/   Lockfile môi trường Python
+tests/          Kiểm thử Node/Python và integration
+docs/           Kiến trúc, hướng dẫn và lịch sử quyết định
+reports/        Hướng dẫn kết quả cục bộ; generated/ không đưa lên Git
+```
+
+[Mô tả chi tiết toàn bộ cấu trúc](docs/REPOSITORY_STRUCTURE.md) · [Baseline hệ thống](docs/SMARTSTORE_SYSTEM_BASELINE.md) · [Giao diện](frontend/README.md)
+
+## Kiểm thử
+
+```powershell
+npm --prefix frontend test
+node --test tests/retail_modern_data.test.mjs tests/retail_modern_server.test.mjs tests/retailaction_review.test.mjs
 npm run validate:manifests
 ```
 
-`npm ci` installs the locked Node validation dependency. The PowerShell bootstrap uses exact Python lock files, retains an existing valid `.venv`, handles spaces and Unicode paths, and does not install PyTorch, pretrained weights, drivers, or CUDA. See `docs/ENVIRONMENT_SETUP.md` for prerequisites, FFmpeg discovery, CPU/GPU interpretation, JSON reports, and troubleshooting.
+Các suite Python/CV yêu cầu **Python 3.12**, dependency từ `requirements/`, FFmpeg và FFprobe. Hướng dẫn: [Environment setup](docs/ENVIRONMENT_SETUP.md) và [Testing](docs/TESTING.md).
 
-## Test scopes and Phase 0 checks
+Canonical full regression lịch sử RA-06 là **558/603**, còn 45 lỗi quyền ở generated directories. Việc xử lý ACL hiện được chủ dự án tạm hoãn; không đổi quyền, xóa dữ liệu hoặc bỏ guard để làm đẹp kết quả. Các workflow độc lập vẫn tiếp tục phát triển và kiểm thử. Không coi số lịch sử này là kết quả chạy mới.
 
-The test suites make raw-data and platform dependencies explicit:
+## Những gì nằm ngoài Git
 
-```powershell
-npm run test:unit
-npm run test:synthetic
-npm run test:environment
-npm run test:security
-npm run test:detector
-npm run test:clean
-```
+Video/dataset raw, weights/checkpoints, feature caches, generated reports và journal review chỉ nằm cục bộ. `node_modules/`, `.venv/`, `.tools/`, `frontend/dist/` và cache có thể lớn nhưng phục vụ runtime hoặc có thể tái tạo theo hướng dẫn. Không đưa credential, `.env` hoặc cấu hình agent cá nhân lên GitHub.
 
-`test:clean` runs the non-dataset suites plus tracked metadata validation. It does not claim real-dataset verification. `test:security` treats a skipped symlink/junction check as a blocking failure. Machine-readable reports are available with `-- --json`. See `docs/TESTING.md` for classification, prerequisites, missing-data behavior, and the executed clean-clone procedure.
-
-To run the full Phase 0 checks, including the ignored real dataset:
-
-```powershell
-npm run phase0:verify
-```
-
-P0-06 adds manifest-driven FFprobe inspection with explicit stream selection and rational packet timestamp analysis. P0-07 adds secure Node-authorized, Python/FFmpeg streaming decode with frame-level timestamps and geometric stereo extraction:
-
-```powershell
-$env:SMARTSTORE_FFMPEG_DIR = 'C:\trusted\ffmpeg\bin' # only when not already on PATH
-npm run inspect:videos
-npm run test:decoding
-npm run decode:videos
-```
-
-See `docs/VIDEO_INSPECTION.md` for packet semantics and `docs/VIDEO_DECODING.md` for the frame contract, pixel/timestamp association, executed 3,000-frame result, ignored preview artifacts, and the unverified physical-synchronization conclusion.
-
-The raw sample lives under `datasets/raw/` and is intentionally ignored by Git. Its declarative linkage is in `datasets/manifests/perceive-site03-scenario007.json`.
-
-The Draft 2020-12 schema and semantic checks validate tracked manifests without raw data. Physical/full scopes require an explicit authorized dataset root and never fall back silently:
-
-```powershell
-node scripts/validate_manifest_schema.mjs --scope semantic datasets/examples/synthetic-monocular.json
-node scripts/validate_manifest_schema.mjs --scope physical --dataset-root "D:\approved\dataset" "path\to\manifest.json"
-```
-
-See `docs/DATASET_MANIFEST_SCHEMA.md` and `docs/DATASET_VALIDATION.md`. P0-04 is complete: real file-symlink and junction security fixtures execute on the current Windows host. P0-05 keeps those checks isolated and requires zero security skips for acceptance.
-
-A clean environment setup does not provide the raw dataset. The full command below succeeds only after the approved site03 assets have been acquired and verified locally.
-
-## Current status
-
-- Phase 0 metadata research: complete for the shortlisted sources at the level documented in `docs/DATASET_FEASIBILITY_REPORT.md`.
-- Perceive sample download and consistency validation: complete.
-- Container/packet inspection and full CPU decoding of all six videos: complete; 3,000 decoded frames and 6,000 stereo regions verified. P0-08 verifies left→`sensor0`, right→`sensor1`, the 81/28 origin-scale mapping to native pixels, and encoded-pixel→world-ray geometry. Physical synchronization remains unverified.
-
-Calibration commands:
-
-```powershell
-npm run test:calibration
-npm run verify:calibration
-```
-
-Generated calibration JSON/Markdown stay under `reports/generated/` and are ignored by Git.
-- Camera pose to ground-plane sanity projection: complete; not a reprojection benchmark.
-- Perception and association: YOLOX-Tiny, ByteTrack, localization, OSNet appearance, hybrid association, and geometric fusion have saved Site03 evidence. The dashboard runs locally on that evidence. POS integration, the production API, and persistent application storage remain planned.
-- Full same-site CAD digital twin: blocked for Perceive site03; requires another verified dataset/site or a clearly labeled reconstruction.
-
-Read `docs/PROGRESS.md`, `docs/KNOWN_ISSUES.md`, and `docs/ROADMAP.md` before extending the project.
-
-P1-05 now provides an executed CPU ByteTrack local-tracking baseline over continuous real frames. See `docs/LOCAL_TRACKING_BASELINE.md`. Local IDs are camera/sensor/run scoped and are not unique customers or cross-camera identities.
-
-Architecture decisions and external-component licensing/reuse status are maintained in `docs/ARCHITECTURE_ALIGNMENT.md`, `docs/SYSTEM_ARCHITECTURE.md`, and `docs/RESEARCH_AND_OPEN_SOURCE.md`.
+Giữ thông tin `real`, `reconstructed`, `synthetic` và nguồn theo từng site. Không nhận diện khuôn mặt, suy nhân khẩu học hoặc liên kết người qua nhiều lượt ghé. License của code, model và dataset là các phạm vi riêng; xem [Research/Open-source register](docs/RESEARCH_AND_OPEN_SOURCE.md), [Third-party notices](frontend/THIRD_PARTY_NOTICES.md).

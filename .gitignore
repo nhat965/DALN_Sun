@@ -50,3 +50,7 @@ service-account*.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Per-machine agent configuration and compiler intermediates
+.codex/
+*.tsbuildinfo
