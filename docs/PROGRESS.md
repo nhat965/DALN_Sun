@@ -397,3 +397,7 @@ Nhánh DT-01 giữ checkpoint SS-08 và bổ sung tuyến Research Site03. Từ 
 ## 2026-12-08 — DT-02 Semantic Digital Twin Site03
 
 Showroom có năm polygon sàn quan sát được, mười đối tượng ước lượng để trình diễn và một vùng thăm dò. Sáu camera sensor0 phát lại đồng mốc PTS từ video thật. YOLOX-Tiny/ByteTrack CPU xử lý 2.998/3.000 khung, 1.011 detections và 867 điểm chiếu hợp lệ. Hai khung vỡ hình được chừa null. 2D/3D dùng chung geometry; editor lưu ứng viên ngoài bản gốc. Heat, occupancy và dwell giữ theo camera. Webcam và RTSP chưa chạy. [Hướng dẫn](SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md)
+
+## 2026-12-08 — DT-02 Recovery
+
+Thêm kiểm camera native/rectified/ảo, chiếu ngược wireframe và hai camera đánh dấu mốc. File stream 1056 chạy mới 150 khung từ decode đến detection/tracking/chiếu rồi trả từng ảnh và observation theo PTS. Stereo hai rig có depth và PLY chẩn đoán. Mốc phản chiếu và kiểm footpoint chưa đủ căn cứ nâng qualification vùng sàn, chiều cao hoặc hành vi. Dừng để reviewer nghiệm thu. [Chạy Recovery](SMARTSTORE_DT02_RECOVERY.md)

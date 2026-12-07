@@ -3,12 +3,13 @@ import { RotateCcw } from 'lucide-react';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Button } from '../ui/primitives';
+import type { Inspection } from './recoveryData';
 import { heatColor, vector } from './sceneMaterials';
 import { shortCamera, type Heat, type Manifest, type ObjectGeometry, type Point } from './semanticTwinData';
 
 const palette: Record<string, string> = {
   floor: '#eaf1f1', walkable_region: '#7dd3fc', wall: '#64748b', shelf: '#d7e9ed',
-  shelving: '#d7e9ed', display_table: '#92400e', seating: '#155f64', rug: '#46546a',
+  shelving: '#d7e9ed', display_table: '#92400e', display_cluster: '#d97706', seating: '#155f64', rug: '#46546a',
   floor_landmark: '#2563eb', obstacle: '#59677d', table: '#92400e',
 };
 const xz = ([x, y]: Point) => [x, -y];
@@ -50,7 +51,7 @@ export function SemanticPlan(props: MapProps) {
     if (point.x >= x0 && point.x <= x1 && -point.y >= y0 && -point.y <= y1) floorClick([point.x, -point.y]);
   }
   return <div className="st-stage">
-    <svg className={'st-map' + (floorClick ? ' st-annotating' : '')} aria-label="Mặt bằng Site03 theo hệ mét" data-revision={revision}
+    <svg className={'st-map' + (floorClick ? ' st-annotating' : '')} aria-label="Mặt bằng Site03 theo hệ mét" data-revision={revision} data-marks={marks.length}
       viewBox={`${midX - dx / 2} ${-midY - dy / 2} ${dx} ${dy}`} onClick={click}>
       <defs><pattern id="semantic-grid" patternUnits="userSpaceOnUse" width="1" height="1">
         <path d="M 1 0 H 0 V 1" fill="none" stroke="var(--color-baseline)" strokeOpacity=".32" strokeWidth=".025"/>
@@ -134,7 +135,7 @@ function objectView(object: ObjectGeometry, selected: boolean) {
     group.add(line(points, selected ? '#2563eb' : color, .018));
     return group;
   }
-  if (height && ['display_table', 'table', 'shelf', 'shelving'].includes(object.type)) {
+  if (height && ['display_table', 'table', 'shelf', 'shelving', 'display_cluster'].includes(object.type)) {
     const [cx, cy] = center(points);
     const shelf = object.type === 'shelf' || object.type === 'shelving';
     for (const fraction of shelf ? [.06, .34, .63, .94] : [.94]) group.add(slab(points, height * .06, height * fraction, color));
@@ -143,11 +144,61 @@ function objectView(object: ObjectGeometry, selected: boolean) {
       support.position.copy(vector(cx + (x - cx) * .88, cy + (y - cy) * .88, height * .475));
       group.add(support);
     }
+    if (shelf && points.length === 4) {
+      const [a, b, c, d] = points;
+      const edge = (p: Point, q: Point) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+      const [leftFront, rightFront, rightBack, leftBack] = edge(a, b) >= edge(b, c) ? [a, b, c, d] : [b, c, d, a];
+      const along = ([x, y]: Point, [u, v]: Point, t: number): Point => [x + (u - x) * t, y + (v - y) * t];
+      for (const divider of [.2, .4, .6, .8]) group.add(slab([
+        along(leftFront, rightFront, divider - .008), along(leftFront, rightFront, divider + .008),
+        along(leftBack, rightBack, divider + .008), along(leftBack, rightBack, divider - .008),
+      ], height * .91, height * .045, color));
+    }
   } else {
     group.add(slab(points, height ?? 0, height ? 0 : .009, color, object.type === 'walkable_region' ? .45 : 1));
   }
   group.add(line(points, selected ? '#2563eb' : color, height ? .016 : .022, true));
   return group;
+}
+
+export function CalibratedScene({ view, objects, selected }: { view: Inspection; objects: ObjectGeometry[]; selected: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    const target = host.current;
+    if (!target) return;
+    let renderer: T.WebGLRenderer;
+    try { renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'low-power' }); }
+    catch { setError(true); return; }
+    const { width, height, fx, fy, cx, cy } = view.rectified;
+    const { center: origin, right, down, forward } = view.pose;
+    renderer.setSize(width, height, false);
+    renderer.setClearColor('#eef3f9');
+    target.append(renderer.domElement);
+    const scene = new T.Scene();
+    const geometry = new T.Group();
+    for (const object of objects) geometry.add(objectView(object, object.id === selected));
+    const sun = new T.DirectionalLight(0xffffff, 2);
+    sun.position.set(-4, 9, 6);
+    scene.add(geometry, sun, new T.HemisphereLight(0xffffff, 0x64748b, 2.2));
+    const near = .025, far = 100;
+    const camera = new T.PerspectiveCamera();
+    camera.position.copy(vector(...origin));
+    // Optical right/down/forward becomes the camera's right/up/back in Three.
+    camera.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(
+      vector(...right), vector(...down).negate(), vector(...forward).negate()));
+    camera.near = near;
+    camera.far = far;
+    camera.projectionMatrix.makePerspective(-cx * near / fx, (width - cx) * near / fx,
+      cy * near / fy, -(height - cy) * near / fy, near, far);
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    renderer.render(scene, camera);
+    return () => { dispose(geometry); renderer.dispose(); renderer.domElement.remove(); };
+  }, [view, objects, selected]);
+  return <div className="st-calibrated-view" style={{ aspectRatio: view.rectified.width / view.rectified.height }}>
+    {error ? <p role="alert">WebGL chưa khả dụng cho góc nhìn hiệu chuẩn.</p> :
+      <div ref={host} aria-label="WebGL góc nhìn camera đã hiệu chuẩn" role="img" data-camera={view.cameraId} data-frame={view.sourceFrame}/>}
+  </div>;
 }
 
 export function SemanticScene(props: MapProps) {
@@ -277,7 +328,7 @@ export function SemanticScene(props: MapProps) {
 
   return unavailable ? <><p role="status">WebGL chưa khả dụng. Đang hiển thị mặt bằng 2D.</p><SemanticPlan {...props}/></>
     : <div className="st-stage"><div ref={host} className="st-map" role="img" aria-label="Mô hình 3D Site03 theo hệ mét"
-      data-revision={revision} data-object-ids={objects.filter(object => object.coordinates).map(object => object.id).join(' ')}/>
+      data-revision={revision} data-marks={marks.length} data-object-ids={objects.filter(object => object.coordinates).map(object => object.id).join(' ')}/>
       <div className="st-map-tools"><Button aria-label="Đặt lại góc nhìn 3D" onClick={() => runtime.current?.reset()}>
         <RotateCcw size={15} aria-hidden/></Button></div></div>;
 }

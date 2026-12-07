@@ -5,6 +5,7 @@ import { existsSync, linkSync, lstatSync, readdirSync, readFileSync, realpathSyn
 import path from 'node:path';
 import { dt02DataPath, dt02SourceRoot, loadDT02Bundle } from './dt02_bundle.mjs';
 import { dt02InBounds, dt02Scope, finiteTuple, validateDT02Objects } from './dt02_analysis.mjs';
+import { createRecoveryApi } from './recovery_api.mjs';
 
 const candidatePath = '/twin/dt02-candidate.json';
 const projectPath = '/twin/dt02-ground.json';
@@ -148,6 +149,7 @@ export function createDT02Api({ bundle, candidates, python, dataRoot, policy } =
   }
   const defaultPython = dataRoot && path.join(dataRoot, '.tools','python-embed','python.exe');
   const executable = python ?? (defaultPython && existsSync(defaultPython) ? defaultPython : undefined);
+  const recovery = createRecoveryApi({ loaded, dataRoot, python: executable });
   let projecting = false;
   async function handle(request, res) {
     const route = request.url;
@@ -195,6 +197,7 @@ export function createDT02Api({ bundle, candidates, python, dataRoot, policy } =
     }
   }
   return { assets, videos, handle: (request, res) => {
+    if (recovery(request, res)) return true;
     if (request.url !== candidatePath && request.url !== projectPath) return false;
     void handle(request, res);
     return true;

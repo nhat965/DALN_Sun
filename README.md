@@ -28,6 +28,8 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn DT-02 Showroom Site03](docs/SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md) có lệnh chạy bản đồ semantic, phát lại nhiều camera và lưu bản hình học ứng viên.
 
+[Hướng dẫn Recovery](docs/SMARTSTORE_DT02_RECOVERY.md) mô tả đối chiếu góc nhìn camera, chiếu ngược hình học và suy luận liên tục từ tệp Site03.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |

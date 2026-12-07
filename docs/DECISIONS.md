@@ -361,3 +361,7 @@ Chọn phương pháp chú thích mốc sàn và chiếu tia qua model polynomia
 ## 2026-12-08 — DT-02 tách geometry và camera clocks
 
 Giữ một mô hình 2D/3D cho Site03. Tách floor proxy có bằng chứng ảnh khỏi nội thất/chiều cao ước lượng, vùng trưng bày thăm dò và ứng viên lưu từ editor. Các ảnh/clip giữ source cùng phiên; timeline dùng PTS tương đối, đồng bộ vật lý vẫn chưa đánh giá. Dùng local ID và heatmap theo camera. Điều kiện trước khi phân tích engagement chính thức là vùng có geometry được qualify. [Hợp đồng và lệnh chạy](SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md)
+
+## 2026-12-08 — DT-02 Recovery giữ ranh giới dữ liệu
+
+Đối chiếu camera ảo trên ảnh rectified từ cùng optical pose và lens nguồn. Pixel native dùng nghịch đảo Polynomial<8>. Tách số dư các mốc độc lập khỏi residual tự nhất quán. Giữ bản hình học đủ điều kiện DT-02 làm gốc vì stereo và footpoint chẩn đoán chưa cung cấp phép đo độc lập cho vùng mới. Suy luận liên tục giới hạn vào file, một camera, theo PTS và có backpressure. [Quy trình](SMARTSTORE_DT02_RECOVERY.md)

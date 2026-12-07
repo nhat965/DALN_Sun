@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Box, Map } from 'lucide-react';
+import { Box, Map as MapIcon } from 'lucide-react';
 import { PlaybackBar } from '../playback/PlaybackBar';
 import type { PlaybackSpeed } from '../playback/clock';
 import { Button, ErrorState, Loading, Status, number } from '../ui/primitives';
 import { SemanticEditor } from './SemanticEditor';
 import { SemanticPlan, SemanticScene, type MapProps } from './SemanticMap';
 import { SemanticCamera, type Presented } from './SemanticReplay';
+import { RecoveryInspection } from './RecoveryInspection';
+import { RecoveryInference } from './RecoveryInference';
+import type { StreamFrame } from './recoveryData';
 import {
   candidateSchema, frameStep, manifestSchema, projectedSchema, readReplay, readTwin, shortCamera, trail, TwinError,
   type Candidate, type Manifest, type ObjectGeometry, type Point, type Replay,
@@ -53,6 +56,9 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
   const object = objects.find(item => item.id === selected) ?? objects[0];
   const [layer, setLayer] = useState(defaults);
   const [view, setView] = useState<'2d' | '3d'>('3d');
+  const [inspecting, setInspecting] = useState(false);
+  const [inference, setInference] = useState(false);
+  const [continuous, setContinuous] = useState<StreamFrame[]>([]);
   const [heatId, setHeatId] = useState(primary.id);
   const [focus, setFocus] = useState<string>();
   const [selectedTrack, setSelectedTrack] = useState('');
@@ -255,14 +261,30 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
       const current = index === 0 ? leftFrame : aligned ? rightFrame : undefined;
       return data && current ? trail(data.replay.frames, selectedTrack, current.index).map(points => ({ points, color: colors[index] })) : [];
     }) : [], [selectedTrack, layer.tracks, leftData.data, rightData.data, leftFrame, rightFrame, aligned]);
-  const markers = ([leftFrame, aligned ? rightFrame : undefined] as const).flatMap((item, index) => item?.boxes.flatMap((row, boxIndex) =>
+  const streamFrame = continuous.at(-1);
+  const sourceFrames = inference ? [streamFrame] : [leftFrame, aligned ? rightFrame : undefined];
+  const markers = sourceFrames.flatMap((item, index) => item?.boxes.flatMap((row, boxIndex) =>
     row.floorPoint ? [{ key: index + ':' + boxIndex, point: [row.floorPoint[0], row.floorPoint[1]] as Point, color: colors[index] }] : []) ?? []);
+  const streamTrails = useMemo(() => {
+    if (!inference || !layer.tracks) return [];
+    const paths = new Map<string, { last: number; segments: Point[][] }>();
+    for (const row of continuous) for (const box of row.boxes) {
+      if (!box.localId || !box.floorPoint) continue;
+      const track = paths.get(box.localId) ?? { last: -2, segments: [] };
+      if (track.last + 1 !== row.index) track.segments.push([]);
+      track.segments.at(-1)?.push([box.floorPoint[0], box.floorPoint[1]]);
+      track.last = row.index;
+      paths.set(box.localId, track);
+    }
+    return [...paths.values()].flatMap(track => track.segments.filter(points => points.length > 1).map(points => ({ points, color: colors[0] })));
+  }, [continuous, inference, layer.tracks]);
   const trackChoices = useMemo(() => [leftData.data, rightData.data].flatMap(data => data ?
     [...new Set(data.replay.frames.flatMap(frame => frame.boxes.flatMap(box => box.localId ? [box.localId] : [])))] : []), [leftData.data, rightData.data]);
   const map: MapProps = {
     bounds: floorBounds, objects: shownObjects, zones: shownZones.length ? shownZones : noZones, cameras: shownCameras,
     coverage: layer.coverage ? geometry.coverage?.byCamera[scopedId] : undefined, cellSize: geometry.coverage?.cellSize ?? .5,
-    heat: layer.heat ? heatData?.analysis.heat : undefined, marks: layer.people ? markers : [], tracks, guides,
+    heat: layer.heat && !inference ? heatData?.analysis.heat : undefined, marks: layer.people ? markers : [],
+    tracks: inference ? streamTrails : tracks, guides,
     selected: object?.id ?? '', showUnknown: layer.unknown, floorClick: annotating ? addGuide : undefined,
     onPick: selectObject, focus, revision: draft || candidate?.revision ? `${geometry.geometryRevision}/candidate-${candidate?.revision ?? 0}` : geometry.geometryRevision,
   };
@@ -271,23 +293,32 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
   return <section className="sc-card st-twin" aria-label="Digital Twin showroom Site03">
     <header className="sc-heading st-heading">
       <div><h2>Showroom Site03</h2><p>Video thực · Phiên 007 · Đồng mốc PTS</p></div>
-      <Button onClick={onReturn}>Về mặt bằng DT-01</Button>
+      <div className="st-view">
+        <Button aria-expanded={inspecting} onClick={() => { pause(); setInspecting(!inspecting); }}>
+          {inspecting ? 'Đóng đối chiếu' : 'Đối chiếu camera'}
+        </Button>
+        <Button onClick={onReturn}>Về mặt bằng DT-01</Button>
+      </div>
     </header>
+    {inspecting && <RecoveryInspection cameras={cameras} initialCamera={left.id} frame={frame}
+      objects={shownObjects} selected={object?.id ?? ''} onGuide={addGuide}/>}
     <div className="st-layout">
       <section className="st-spatial" aria-label="Không gian showroom">
         <div className="st-panel-title">
           <h3>Mặt bằng showroom</h3>
           <div className="st-view" role="group" aria-label="Góc nhìn không gian">
-            <Button aria-pressed={view === '2d'} onClick={() => setView('2d')}><Map size={15} aria-hidden/>2D</Button>
+            <Button aria-pressed={view === '2d'} onClick={() => setView('2d')}><MapIcon size={15} aria-hidden/>2D</Button>
             <Button aria-pressed={view === '3d'} onClick={() => setView('3d')}><Box size={15} aria-hidden/>3D</Button>
           </div>
         </div>
         {view === '2d' ? <SemanticPlan {...map}/> : <SemanticScene {...map}/>}
         <p className="st-map-caption">Sàn đã tái dựng, vật thể ước lượng và miền lưới tham chiếu. Điểm chiếu có thể nằm trong vùng chưa rõ.</p>
         <div className="st-layer-controls">
+          {inference ? <p className="st-map-caption">Điểm và quỹ đạo lấy từ khung vừa suy luận. Heatmap chỉ hiển thị trong chế độ phát lại.</p> : <>
           <label>Nguồn mật độ và chỉ số<select aria-label="Nguồn mật độ và chỉ số" value={scopedId} onChange={event => setHeatId(event.target.value)}>
             <option value={left.id}>{left.id}</option>{right && <option value={right.id}>{right.id}</option>}
           </select></label>
+          </>}
           <label>Quỹ đạo camera<select aria-label="Quỹ đạo camera" value={selectedTrack} onChange={event => setSelectedTrack(event.target.value)}>
             <option value="">Chọn quỹ đạo</option>
             {trackChoices.map(id => <option key={id} value={id}>{shortCamera(id)} · {id.split(':').at(-1)}</option>)}
@@ -300,9 +331,18 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
         </div>
       </section>
       <section className="st-replay" aria-label="Phát lại hai camera">
-        <div className="st-panel-title"><h3>Bản ghi camera</h3><Status tone={aligned ? 'success' : 'neutral'}>
+        <div className="st-panel-title"><h3>{inference ? 'Suy luận liên tục' : 'Bản ghi camera'}</h3>
+          {!inference && <Status tone={aligned ? 'success' : 'neutral'}>
           {aligned ? 'Cùng mốc PTS' : 'Đang đối chiếu mốc'}
-        </Status></div>
+        </Status>}</div>
+        <div className="st-source-mode" role="group" aria-label="Nguồn dữ liệu không gian">
+          <Button aria-pressed={!inference} onClick={() => { setInference(false); setContinuous([]); }}>Bản ghi đồng PTS</Button>
+          <Button aria-pressed={inference} disabled={!cameras.some(camera => camera.id === 'C0001056_v2')}
+            onClick={() => { pause(); setAnnotating(false); setInference(true); }}>Suy luận từ tệp</Button>
+        </div>
+        {inference && <RecoveryInference cameraId="C0001056_v2" boxes={layer.boxes} frame={streamFrame}
+          onFrame={value => setContinuous(previous => value ? [...previous.slice(-89), value] : [])}/>}
+        <div hidden={inference}>
         <div className="st-camera-grid" data-aligned={aligned}>
           <SemanticCamera key={left.id + '-left'} camera={left} options={cameras} label="Camera A" video={leftVideo}
             current={leftFrame} time={leftSeen?.time} boxes={layer.boxes} selectedTrack={selectedTrack} selectedCamera={focus === left.id}
@@ -325,6 +365,7 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
               for (const node of [leftVideo.current, rightVideo.current]) if (node) node.playbackRate = value;
             } }}/>
         <p className="st-map-caption">Đồng mốc trong tệp. Đồng bộ vật lý giữa camera chưa được xác minh.</p>
+        </div>
       </section>
     </div>
     <div className="st-detail">
@@ -333,7 +374,7 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
         guides={guides} annotating={annotating} groundStatus={groundStatus} onSelect={selectObject} onNew={newObject}
         onChange={changeObject} onSave={() => void save()} onReset={() => { setDraft(undefined); setNotice('Đã đặt lại thay đổi chưa lưu.'); clearGuides(); }}
         onReload={() => void reload()} onAnnotate={value => { pause(); setAnnotating(value); if (value) setView('2d'); }} onClearGuides={clearGuides}/>
-      <BehaviorSummary data={heatData} cameraId={scopedId} selected={object?.id}/>
+      {!inference && <BehaviorSummary data={heatData} cameraId={scopedId} selected={object?.id}/>}
     </div>
     <details className="st-source-notes"><summary>Nguồn và giới hạn</summary>
       <p>Perceive Site03 · {geometry.scope.coordinateFrame} · mét · mặt phẳng z=0 theo nguồn.</p>
