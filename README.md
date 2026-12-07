@@ -22,6 +22,8 @@ npm run product:start
 
 Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research cần dữ liệu/artifact cục bộ đã được cấp quyền; clone GitHub không kèm video, weights hoặc kết quả nghiên cứu. Nếu chưa có các nguồn này, Research hiển thị trạng thái chưa khả dụng; không tự tải hoặc thay bằng dữ liệu giả.
 
+[Hướng dẫn bàn giao trình diễn](docs/SMARTSTORE_CAPSTONE_RELEASE.md) có các bước kiểm nguồn CITIC, chạy kiểm thử release và mở kho cấu hình tạm để thử sửa mặt bằng.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |
