@@ -365,3 +365,7 @@ Current Lead tests review 4/4, frontend 22/22, product/business/contracts 27/27 
 ## 2026-12-07 — Repository cleanup and GitHub packaging
 
 Prioritize a source-only publishable repository and documented product entry. Remove only verified rebuildable caches and clean or byte-identical duplicate temporary worktrees; preserve datasets, models, environments, historical seals and user untracked work. Rewrite root/frontend READMEs and add REPOSITORY_STRUCTURE.md plus reports/README.md. Keep ACL regression work deferred, SS02 drafts separate, and publish the cleanup branch without merging master. Actual checks and cleanup totals are recorded locally.
+
+## 2026-12-07 — SS-02 Unified Store & Camera Foundation
+
+Thêm cấu hình cửa hàng mô phỏng dùng chung cho Store Setup và bản mặt bằng trong Digital Twin. Cấu hình được kiểm tra theo scope, quan hệ, hình học và phiên bản. API lưu cục bộ theo revision. Setup cho phép sửa khu vực, đăng ký hoặc dời camera, kiểm tra, lưu và tải lại. Kiểm thử API, build và Chrome xác minh trên bộ dữ liệu synthetic, gồm tải lại sau restart. Tình trạng regression và giới hạn nguồn được lưu trong báo cáo SS-02. Xem SMARTSTORE_SS02_STORE_FOUNDATION.md.

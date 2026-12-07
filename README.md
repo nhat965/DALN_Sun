@@ -30,7 +30,7 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 | **RESEARCH** | RetailAction video hai view, annotation/prediction riêng, human review/history và thống kê theo scope; nguồn spatial lịch sử được chọn riêng | Prediction từ artifact đã lưu; không chạy training khi mở UI; không ghép RetailAction với POS hoặc geometry mô phỏng |
 | **RETAIL_PILOT** | Checklist nguồn và readiness | Chưa kết nối cửa hàng thật, không có KPI vận hành thực |
 
-RetailAction RA-01–08 đã đóng ở phạm vi research/demo. RA-02 là model mặc định; RA-03/04/05 là lựa chọn nghiên cứu. SS-01 chốt baseline hệ thống. Phần SS-02 đang phát triển được giữ riêng; không xem là tính năng đã hoàn thành.
+RetailAction RA-01–08 đã đóng ở phạm vi research/demo. RA-02 là model mặc định; RA-03/04/05 là lựa chọn nghiên cứu. SS-01 chốt baseline hệ thống. SS-02 có luồng cấu hình cửa hàng mô phỏng và xem mặt bằng đã lưu trong Digital Twin. [Hướng dẫn SS-02](docs/SMARTSTORE_SS02_STORE_FOUNDATION.md).
 
 ## Cấu trúc chính
 

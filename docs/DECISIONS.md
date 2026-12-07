@@ -329,3 +329,7 @@ Reuse canonical app and current artifacts; no redesign or new dashboard. Simulat
 ## 2026-12-07 — Preserve recoverable source and local research assets during cleanup
 
 Do not equate .cache with disposable data: dirty historical worktrees and decoder forensics remain local. Remove clean or byte-identical duplicate temporary checkouts via Git only after scope/status checks; retain branch history. Keep source modules, versioned schemas and third-party notices while referenced by commands, tests or evidence. Publish source/docs on a dedicated branch; keep local agent configuration and generated intermediates ignored. The user authorizes this GitHub push, without a master merge or force update.
+
+## 2026-12-07 — SS-02 versioned simulation setup
+
+Dùng cấu hình v1 cho một profile synthetic đã có hình học và nghiệp vụ nhất quán. Giao diện cấu hình và chế độ xem bố trí trong Digital Twin đọc cùng bản lưu. Tách cú pháp cấu hình khỏi chất lượng calibration và dữ liệu quan sát thực. Giữ phép tính hành trình và commerce trong cửa sổ fixture gốc. Lưu phiên bản vào thư mục local cố định, từ chối bản sửa dựa trên revision cũ. Nguồn research theo site và pilot tiếp tục dùng cổng bằng chứng riêng.

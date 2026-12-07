@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, FileCheck2, Package } from 'lucide-react';
+import { ArrowRight, Package } from 'lucide-react';
 import { api, sameStoreScope } from '../api';
 import type { StoreCommand, StoreContext } from '../types';
 import type { Evidence, Selection, WorkspaceProps } from '../types-ui';
@@ -10,6 +10,7 @@ import { Chart } from '../ui/Chart';
 import { JourneyFlow, ZoneRanking, ProductComposition } from './VisualAnalytics';
 import { PlaybackBar } from '../playback/PlaybackBar';
 import { visualPalette } from '../visual/palette';
+import { StoreSetup } from './StoreSetup';
 import './business.css';
 
 type BinWindow = 'all' | 'first' | 'last';
@@ -362,49 +363,9 @@ function Recommendations({ context, onEvidence, onNavigate, onSelect }: SimProps
   </Section>;
 }
 
-type RegistrationResult = {
-  status: 'CONFIGURED' | 'INVALID';
-  issues: string[];
-  readiness?: { status: string; gaps: string[] };
-};
-const validatorUrl = '/store/store_camera_registration.mjs';
-const registrationLabels: Record<string, string> = {
-  CONFIG_SCHEMA_VERSION: 'Dùng phiên bản 1 của cấu hình đăng ký camera.',
-  CONFIG_SCOPE: 'Kiểm tra mã tổ chức, cửa hàng, tầng, phiên bản, hệ tọa độ và đồng hồ của hồ sơ.',
-  FLOOR_GEOMETRY: 'Kiểm tra polygon mặt bằng và đơn vị mét.',
-  ZONE_GEOMETRY: 'Kiểm tra mã và ranh giới của các vùng. Tất cả vùng phải nằm trong mặt bằng.',
-  CAMERA_REGISTRY: 'Hồ sơ cần từ 1 đến 32 camera có mã riêng.',
-};
-
-function Setup() {
+function PilotSetup() {
   const pilot = useQuery({ queryKey: ['sources', 'pilot'], queryFn: ({ signal }) => api.pilot(signal) });
-  const [manifest, setManifest] = useState('');
-  const [result, setResult] = useState<RegistrationResult>();
-  const [validationError, setValidationError] = useState('');
-  const [checking, setChecking] = useState(false);
-  async function validate() {
-    setResult(undefined);
-    setValidationError('');
-    let config: unknown;
-    try {
-      config = JSON.parse(manifest);
-    } catch {
-      setValidationError('JSON chưa hợp lệ. Kiểm tra cú pháp và thử lại.');
-      return;
-    }
-    setChecking(true);
-    try {
-      const { validateStoreCameraConfig } = await import(/* @vite-ignore */ validatorUrl) as {
-        validateStoreCameraConfig: (input: unknown) => RegistrationResult;
-      };
-      setResult(validateStoreCameraConfig(config));
-    } catch {
-      setValidationError('Chưa kiểm tra được cấu hình. Tải lại trang rồi thử lại.');
-    } finally {
-      setChecking(false);
-    }
-  }
-  return <div className="business-split business-setup">
+  return <div className="business-setup">
     <Section title="Hồ sơ triển khai cửa hàng" description="Chuẩn bị dữ liệu đúng cửa hàng, đúng mặt bằng và đúng kỳ trước khi đưa vào sử dụng.">
       <div className="business-section-body">
       {pilot.isPending && <p role="status">Đang tải yêu cầu triển khai…</p>}
@@ -413,30 +374,6 @@ function Setup() {
         <Status tone="warning">Chưa kết nối cửa hàng</Status>
         <ol className="business-checklist">{pilot.data.items.map(item => <li key={item.id}><strong>{item.label}</strong><p>{item.requirement}</p></li>)}</ol>
       </>}
-      </div>
-    </Section>
-    <Section title="Kiểm tra cấu hình camera" description="Dùng cấu hình JSON đăng ký camera và mặt bằng. SmartStore kiểm tra metadata ngay trên trình duyệt.">
-      <div className="business-section-body">
-      <form onSubmit={event => { event.preventDefault(); void validate(); }} className="business-form">
-        <label htmlFor="camera-manifest">Cấu hình camera JSON</label>
-        <textarea id="camera-manifest" value={manifest} onChange={event => { setManifest(event.currentTarget.value); setResult(undefined); setValidationError(''); }}
-          spellCheck={false} maxLength={262144} rows={8} disabled={checking} placeholder='{ "schemaVersion": 1, "scope": { ... } }'/>
-        <Button variant="primary" type="submit" disabled={checking || !manifest.trim()}><FileCheck2 aria-hidden="true" size={16}/> {checking ? 'Đang kiểm tra…' : 'Kiểm tra cấu hình'}</Button>
-      </form>
-      {validationError && <p role="alert" className="business-error">{validationError}</p>}
-      {result && <div className="business-validation" role="status">
-        <Status tone={result.status === 'INVALID' || result.readiness?.status === 'BLOCKED' ? 'warning' : 'neutral'}>
-          {result.status === 'INVALID' ? 'Cấu hình chưa hợp lệ' : result.readiness?.status === 'BLOCKED' ? 'Hồ sơ triển khai còn thiếu' :
-            result.readiness?.status === 'SIMULATION_ONLY' ? 'Cấu hình mô phỏng hợp lệ' : 'Cần thẩm định bằng chứng'}
-        </Status>
-        {result.issues.length > 0 && <ul>{result.issues.map(issue => <li key={issue}>{registrationLabels[issue] ??
-          (/^CAMERA_\d+_SOURCE_OR_CALIBRATION$/u.test(issue) ? 'Kiểm tra tệp nguồn và hiệu chuẩn của camera tương ứng.' : issue)}</li>)}</ul>}
-        {(result.issues.length > 0 || result.readiness?.gaps.length) ? <details>
-          <summary>Xem mã lỗi và hồ sơ thiếu</summary>
-          <ul>{[...result.issues, ...(result.readiness?.gaps ?? [])].map(issue => <li key={issue}><code>{issue}</code></li>)}</ul>
-        </details> : null}
-        <p className="business-note">Cần kiểm chứng độ chính xác và đồng bộ vật lý tại cửa hàng trước khi ghi nhận kết quả thực tế.</p>
-      </div>}
       </div>
     </Section>
   </div>;
@@ -489,7 +426,7 @@ function Research({ onEvidence, onNavigate, onResearchDatasetChange }: Pick<Prop
 
 function Quality({ mode, context, onNavigate, onEvidence, onResearchDatasetChange }: Pick<Props, 'mode' | 'context' | 'onNavigate' | 'onEvidence' | 'onResearchDatasetChange'>) {
   if (mode === 'RESEARCH') return <Research onEvidence={onEvidence} onNavigate={onNavigate} onResearchDatasetChange={onResearchDatasetChange}/>;
-  if (mode === 'RETAIL_PILOT') return <Setup/>;
+  if (mode === 'RETAIL_PILOT') return <PilotSetup/>;
   if (!context) return <Empty title="Chưa tải được chất lượng dữ liệu" description="Mở lại tổng quan để kiểm tra nguồn cửa hàng." action={<Button onClick={() => onNavigate('overview')}>Về tổng quan</Button>}/>;
   return <div className="business-split">
     <Section title="Phạm vi sử dụng dữ liệu" description="Dữ liệu phục vụ xem và thử phương án trong cửa hàng mô phỏng.">
@@ -510,11 +447,13 @@ function Quality({ mode, context, onNavigate, onEvidence, onResearchDatasetChang
 export function BusinessWorkspace(props: Props) {
   const { route, mode, context, command, onEvidence, onNavigate } = props;
   let content: ReactNode;
-  if (route === 'setup') content = <Setup/>;
+  if (route === 'setup') content = mode === 'SIMULATION' ? <StoreSetup onNavigate={props.onNavigate}/> : mode === 'RETAIL_PILOT' ?
+    <PilotSetup/> : <Empty title="Cấu hình theo nguồn nghiên cứu" description="Xem mặt bằng và camera cùng site trong mục Nghiên cứu."
+      action={<Button onClick={() => props.onNavigate('research')}>Mở Nghiên cứu</Button>}/>;
   else if (route === 'research') content = <Research {...props}/>;
   else if (route === 'quality') content = <Quality mode={mode} context={context} onNavigate={onNavigate} onEvidence={onEvidence} onResearchDatasetChange={props.onResearchDatasetChange}/>;
   else if (mode === 'RESEARCH') content = <Research {...props}/>;
-  else if (mode === 'RETAIL_PILOT') content = <Setup/>;
+  else if (mode === 'RETAIL_PILOT') content = <PilotSetup/>;
   else if (!context || !command || !sameStoreScope(context.scope, command.scope)) {
     content = <Empty title="Chưa có dữ liệu nghiệp vụ cùng cửa hàng" description="Kiểm tra lại trạng thái của nguồn dữ liệu đang chọn."
       action={<Button onClick={() => onNavigate('overview')}>Về tổng quan</Button>}/>;

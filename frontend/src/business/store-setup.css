@@ -1,0 +1,42 @@
+.store-setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.store-plan { background: var(--color-canvas); border-radius: var(--radius); padding: .75rem; }
+.store-plan svg { display: block; width: 100%; overflow: hidden; }
+.store-plan-floor { fill: var(--color-surface); stroke: var(--color-secondary); stroke-width: .035; }
+.store-plan-zone { fill: var(--color-tint); fill-opacity: .82; stroke: var(--color-accent); stroke-width: .023; }
+.store-plan-zone.entrance, .store-plan-zone.exit { fill: var(--color-success-bg); stroke: var(--color-success); }
+.store-plan-zone.checkout, .store-plan-zone.queue { fill: var(--color-warn-bg); stroke: var(--color-warn); }
+.store-plan-zone[data-selected='true'] { stroke-width: .065; }
+.store-plan-coverage { fill: var(--color-accent); fill-opacity: .1; stroke: var(--color-accent); stroke-width: .04; stroke-dasharray: .12 .08; }
+.store-plan-shelf { fill: var(--color-secondary); }
+.store-plan-checkout { fill: var(--color-warn); }
+.store-plan-camera { fill: var(--color-ink); stroke: var(--color-surface); stroke-width: .035; }
+.store-plan-camera[data-selected='true'] { fill: var(--color-accent); stroke-width: .06; }
+.store-plan text { fill: var(--color-ink); font-size: .21px; text-anchor: middle; pointer-events: none; }
+.store-plan text.store-plan-camera-label { fill: var(--color-surface); font-size: .22px; font-weight: 700; }
+.store-plan-legend { display: grid; gap: .5rem; margin: .75rem 0 1rem; overflow-wrap: anywhere; }
+.store-plan-legend div { display: grid; grid-template-columns: minmax(6rem, auto) 1fr; gap: .75rem; }
+.store-plan-legend dt { font-weight: 600; }
+.store-plan-legend dd { margin: 0; color: var(--color-muted); }
+.store-editor { border: 0; padding: 0; margin: 0; min-width: 0; }
+.store-editor label { display: grid; gap: .25rem; min-width: 0; }
+.store-editor input, .store-editor select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .45rem .55rem;
+  border: 1px solid var(--color-rule);
+  border-radius: .375rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 400;
+}
+.store-coordinates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.store-setup-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.configured-twin-link { margin-bottom: .75rem; }
+@media (max-width: 960px) { .store-setup-grid { grid-template-columns: minmax(0, 1fr); } }
