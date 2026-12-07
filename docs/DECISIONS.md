@@ -337,3 +337,7 @@ Dùng cấu hình v1 cho một profile synthetic đã có hình học và nghi�
 ## 2026-12-07 — SS-03 camera-local video replay
 
 Ràng buộc phát lại MP4 vào canonical CITIC Capture 3, clip 750 khung không tiếng và nguồn calibration đã pin. Tái dựng view để kiểm lại lineage trước khi cấp URL. Dùng PTS của khung thực tế trong video cho cả box và bản đồ. Quỹ đạo giữ camera/session scope. Giữ calibration và accuracy vật lý ở phạm vi chưa xác minh và chưa đánh giá tương ứng.
+
+## 2026-12-07 — SS-04 scoped behavior aggregates
+
+Dùng half-open windows và một engine cho các metric cùng semantics. Chỉ nhận canonical CITIC đã qualified hoặc fixture R11 synthetic cùng store, floor và clock. Occupancy có mẫu số processed samples riêng với thời lượng valid adjacent spans. Bố trí lưu chỉ reclassify, không thay movement, POS hoặc checkout assumptions.

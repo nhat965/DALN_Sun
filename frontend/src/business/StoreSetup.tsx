@@ -147,6 +147,7 @@ export function StoreSetup({ onNavigate }: { onNavigate: (route: string) => void
       if (save && checked.valid) {
         const next = await configurationApi.save(snapshot);
         client.setQueryData(configurationKey, next);
+        void client.invalidateQueries({ queryKey: ['behavior', 'SIMULATION'] });
         setDraft(undefined);
         setMessage(`Đã lưu cấu hình · Bản ${next.revision}`);
       }

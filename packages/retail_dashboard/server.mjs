@@ -14,6 +14,7 @@ import { loadRetailSimulation } from './simulation.mjs';
 import { loadSite03Spatial } from './spatial_data.mjs';
 import { loadCITICAssets } from '../spatial_foundation/bundle.mjs';
 import { qualifyCITICReplay, serveCITICVideo } from '../spatial_foundation/citic_replay.mjs';
+import { behaviorPath, createBehaviorQuery } from './behavior_api.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
 const replayManifestSha = '0368adeb36230b32b128ff667ca4505e4251aa67d0cb6e36adc170d232a6652d';
@@ -142,10 +143,10 @@ export function createRetailProductServer(repoRoot = root, { nativeCITIC = false
   if (nativeCITIC) assets.set('/twin/citic-video.json', json(videoReplay?.metadata ?? { schemaVersion: 1, status: 'UNAVAILABLE' }));
   assets.set('/twin/?dataset=citic', assets.get('/twin/'));
   assets.set('/twin/?dataset=site03', assets.get('/twin/'));
-  return createLocalServer(assets, videoReplay?.videos);
+  return createLocalServer(assets, videoReplay?.videos, nativeCITIC ? createBehaviorQuery(repoRoot, citic, videoReplay?.metadata) : undefined);
 }
 
-function createLocalServer(assets, videos) {
+function createLocalServer(assets, videos, behaviorQuery) {
   return createServer((request, response) => {
     const hosts = [`127.0.0.1:${request.socket.localPort}`, `localhost:${request.socket.localPort}`];
     const { host, origin, 'sec-fetch-site': site } = request.headers;
@@ -166,6 +167,12 @@ function createLocalServer(assets, videos) {
     }
     if (request.method !== 'GET') {
       response.writeHead(405, { Allow: 'GET' }).end();
+      return;
+    }
+    const [pathname, query = ''] = request.url.split(/\?(.*)/su, 2);
+    if (behaviorQuery && pathname === behaviorPath) {
+      const { status, body } = behaviorQuery(query);
+      response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify(body));
       return;
     }
     const asset = assets.get(request.url);

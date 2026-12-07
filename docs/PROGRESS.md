@@ -373,3 +373,7 @@ Thêm cấu hình cửa hàng mô phỏng dùng chung cho Store Setup và bản 
 ## 2026-12-07 — SS-03 AI Spatial Integration
 
 Digital Twin Research phát lại hai clip không tiếng, có cùng PTS với box và điểm chiếu CITIC Capture 3. Dùng artifact YOLOX-Tiny/ByteTrack đã pin, calibration nhà phát hành, camera-local tracks và map cùng site. Trình duyệt kiểm mốc video thật qua callback, xử lý vùng phủ thiếu và phân biệt layout SS-02 với fixture R11. Kết quả trong SMARTSTORE_SS03_AI_SPATIAL_INTEGRATION.md và báo cáo SS-03.
+
+## 2026-12-07 — SS-04 Customer Behavior Intelligence
+
+Thêm Phân tích hiện diện vào SmartStore. Kiểm đếm occupancy theo mẫu xử lý và heatmap, dwell, chuyển vùng trên các khoảng liền kề hợp lệ. CITIC giữ scope camera riêng, Simulation phân loại lại quỹ đạo fixture theo vùng SS-02 đã lưu. Oracle và workflow Chrome có bằng chứng, xem SMARTSTORE_SS04_BEHAVIOR_METRICS.md và hồ sơ SS-04.

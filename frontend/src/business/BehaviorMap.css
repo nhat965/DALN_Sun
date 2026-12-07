@@ -1,0 +1,71 @@
+.behavior-map {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+}
+.behavior-map-floor {
+  fill: var(--color-canvas);
+  stroke: var(--color-rule);
+}
+.behavior-map-shade {
+  fill: var(--color-secondary);
+  opacity: .23;
+  pointer-events: none;
+}
+.behavior-map-coverage {
+  fill: none;
+  stroke: var(--color-camera);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+.behavior-map-heat rect {
+  opacity: .74;
+  stroke: #fff;
+  stroke-opacity: .27;
+  stroke-width: .5;
+}
+.behavior-map-zone {
+  cursor: pointer;
+}
+.behavior-map-zone polygon {
+  fill: var(--color-tint);
+  fill-opacity: .17;
+  stroke: var(--color-muted);
+  stroke-width: 1.4;
+}
+.behavior-map-zone.has-heat polygon {
+  pointer-events: visibleStroke;
+}
+.behavior-map-zone[aria-pressed="true"] polygon,
+.behavior-map-zone:hover polygon,
+.behavior-map-zone:focus-visible polygon {
+  fill-opacity: .32;
+  stroke: var(--color-accent);
+  stroke-width: 3;
+}
+.behavior-map-zone text {
+  fill: var(--color-ink);
+  stroke: var(--color-surface);
+  stroke-width: 3;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-size: 13px;
+  font-weight: 600;
+}
+.behavior-map-fragment {
+  pointer-events: none;
+}
+.behavior-map-fragment polyline {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.behavior-map-fragment circle {
+  fill: var(--color-ink);
+  stroke: #fff;
+  stroke-width: 1.5;
+}

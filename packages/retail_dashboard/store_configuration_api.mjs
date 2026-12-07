@@ -43,6 +43,10 @@ function readCurrent(directory) {
   return { revision, configuration };
 }
 
+export function readStoreConfiguration(dataRoot) {
+  return readCurrent(storageDirectory(dataRoot));
+}
+
 function save(dataRoot, revision, configuration) {
   const directory = storageDirectory(dataRoot, true);
   const current = readCurrent(directory);
@@ -100,7 +104,7 @@ export async function handleStoreConfiguration(request, response, dataRoot, rout
       return;
     }
     if (request.method === 'GET') {
-      send(response, 200, readCurrent(storageDirectory(dataRoot)));
+      send(response, 200, readStoreConfiguration(dataRoot));
       return;
     }
     const payload = await readJson(request);

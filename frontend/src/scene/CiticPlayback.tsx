@@ -9,6 +9,7 @@ type Props = {
   site: CITICSite;
   video: CITICVideo;
   cameraId: CITICVideo['cameras'][number]['id'];
+  initialFrame?: number;
   trackId?: string;
   onCamera: (id: string) => void;
   onTrack: (id: string) => void;
@@ -16,10 +17,10 @@ type Props = {
   renderFacts: (frame: number | undefined) => ReactNode;
 };
 
-export function CiticPlayback({ site, video, cameraId, trackId, onCamera, onTrack, renderMap, renderFacts }: Props) {
+export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId, onCamera, onTrack, renderMap, renderFacts }: Props) {
   const media = useRef<HTMLVideoElement>(null);
-  const requested = useRef<number | null>(0);
-  const [target, setTarget] = useState(0);
+  const requested = useRef<number | null>(initialFrame);
+  const [target, setTarget] = useState(initialFrame);
   const [presented, setPresented] = useState<{ offset: number; time: number }>();
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -113,7 +114,10 @@ export function CiticPlayback({ site, video, cameraId, trackId, onCamera, onTrac
               if (!element.requestVideoFrameCallback || element.videoWidth !== camera.width || element.videoHeight !== camera.height ||
                 !Number.isFinite(element.duration) || Math.abs(element.duration - frames.length * stepSeconds) > stepSeconds / 2) {
                 setError('Bản ghi không khớp hình học, thời gian hoặc khả năng giải mã của trình duyệt.');
-              } else setReady(true);
+              } else {
+                setReady(true);
+                if (initialFrame > 0) element.currentTime = initialFrame * stepSeconds + stepSeconds / 2;
+              }
             }} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)}
             onError={() => { setReady(false); setPlaying(false); setPresented(undefined); setError('Chưa tải được bản ghi camera đã xác minh.'); }}/>
           {frame && !error && overlay && <svg viewBox={`0 0 ${camera.width} ${camera.height}`} aria-label="Phát hiện AI" data-frame={frame.index}>

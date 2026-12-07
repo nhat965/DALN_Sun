@@ -237,8 +237,11 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
           site.timeline.frames[0].index === video.frameWindow[0] && video.cameras.some(row => row.id === citicCamera.id)) {
         const onCamera = (id: string) => select('camera', id);
         const onTrack = (id: string) => select('track', id);
+        const params = new URLSearchParams(location.search);
+        const frame = Number(params.get('frame'));
+        const initialFrame = params.get('camera') === citicCamera.id && Number.isInteger(frame) && frame >= 0 && frame < video.frameWindow[1] ? frame : 0;
         return <CiticPlayback key={citicCamera.id} site={citic} video={video} cameraId={citicCamera.id} trackId={selectedTrack?.id}
-          onCamera={onCamera} onTrack={onTrack} renderMap={(frameIndex, heat) => <ResearchMap site={citic} cameraId={citicCamera.id}
+          initialFrame={initialFrame} onCamera={onCamera} onTrack={onTrack} renderMap={(frameIndex, heat) => <ResearchMap site={citic} cameraId={citicCamera.id}
             trackId={selectedTrack?.id} frameIndex={frameIndex} heat={heat} onPick={onCamera} onTrack={onTrack}/>}
           renderFacts={frameIndex => <CITICCameraFacts site={citic} camera={citicCamera} frameIndex={frameIndex}/>}/>;
       }
