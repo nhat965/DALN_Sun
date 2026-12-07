@@ -26,6 +26,8 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn DT-01 Site03](docs/SMARTSTORE_DT01_CAMERA_FLOORPLAN.md) mô tả cách mở bản đồ 2D/3D tái dựng và phát lại cùng camera, quỹ đạo và heatmap.
 
+[Hướng dẫn DT-02 Showroom Site03](docs/SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md) có lệnh chạy bản đồ semantic, phát lại nhiều camera và lưu bản hình học ứng viên.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |

@@ -25,17 +25,19 @@ import { initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWo
   type Camera, type DecisionKind, type WorkspaceContext } from './workspaceContext';
 import './workspace.css';
 import { ReconstructedTwin } from './scene/ReconstructedTwin';
+import { SemanticTwin } from './scene/SemanticTwin';
 
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
   'twin-reconstructed': 'Digital Twin · Site03 tái dựng',
+  'twin-semantic': 'Digital Twin · Showroom Site03',
   behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
   operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
   quality: 'Chất lượng dữ liệu', research: 'Nghiên cứu', retailaction: 'Hành vi tương tác',
 };
 const businessRoutes = ['sales', 'retail', 'inventory', 'operations'];
 const researchPanels = ['twin', 'camera', 'research', 'retailaction'];
-const isSourceRoute = (route: string) => route === 'research' || route === 'retailaction' || route === 'twin-reconstructed';
+const isSourceRoute = (route: string) => ['research', 'retailaction', 'twin-reconstructed', 'twin-semantic'].includes(route);
 const pageKey = (route: string) => route.startsWith('what-if-') ? 'whatif' : route === 'twin-config' ? 'twin' : route;
 
 function withSelection(view: WorkspaceContext, selection: Selection): WorkspaceContext {
@@ -143,7 +145,7 @@ export function App() {
     commit({ ...fresh, route: keep ? current.route : 'overview' }, true);
   }
 
-  function openResearch(dataset: ResearchDataset, nextRoute: 'twin' | 'twin-reconstructed' | 'behavior' | 'camera' | 'research') {
+  function openResearch(dataset: ResearchDataset, nextRoute: 'twin' | 'twin-reconstructed' | 'twin-semantic' | 'behavior' | 'camera' | 'research') {
     const current = live.current;
     const fresh = current.mode === 'RESEARCH' ? current : readWorkspace(new URL('?source=RESEARCH', location.href));
     const sameDataset = fresh.dataset === dataset;
@@ -288,8 +290,13 @@ export function App() {
           onResearchChange={applyResearch} onRetailChange={applyAnalytics}
           onOpenRetail={next => { applyAnalytics(next); navigate('retail'); }}
           onNavigate={navigate} onOpenTwin={openBehaviorTwin}/>;
+  } else if (route === 'twin-semantic' && mode === 'RESEARCH') {
+    content = <SemanticTwin onReturn={() => openResearch('site03', 'twin-reconstructed')}/>;
   } else if (route === 'twin-reconstructed' && mode === 'RESEARCH') {
-    content = <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>;
+    content = <>
+      <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
+      <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
+    </>;
   } else if (retailAction && mode === 'RESEARCH') {
     content = <RetailActionWorkspace overview={retailOverview} selection={retailSelection} onSelectionChange={setRetailSelection} initialPanel={retailPanel}/>;
   } else if (mode === 'RESEARCH' && !legacyResearch && !['setup', 'quality'].includes(key)) {
@@ -303,8 +310,10 @@ export function App() {
   } else if (key === 'twin' && mode !== 'RETAIL_PILOT') {
     content = <>
       {normal && <Button className="configured-twin-link" onClick={() => navigate('twin-config')}>Xem mặt bằng đã cấu hình</Button>}
-      {mode === 'RESEARCH' && view.dataset === 'site03' &&
-        <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-reconstructed')}>Mở mặt bằng Site03 tái dựng</Button>}
+      {mode === 'RESEARCH' && view.dataset === 'site03' && <>
+        <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
+        <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-reconstructed')}>Mở mặt bằng Site03 tái dựng</Button>
+      </>}
       <SpatialWorkspace {...props} researchFrameIndex={view.dataset === 'citic' ? researchContext.frame : undefined}
         onOpenResearchBehavior={openTwinBehavior} onOpenZone={(destination, zone) => {
           const next = destination === 'layout' || destination === 'checkout' ? 'what-if-' + destination : destination;
@@ -331,10 +340,10 @@ export function App() {
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
   const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality'].includes(id)
-    : mode === 'RESEARCH' ? ['overview', 'twin', 'twin-reconstructed', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'twin', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
       : !isSourceRoute(id));
 
-  return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : route === 'twin-reconstructed' ? 'twin' : key} mode={mode} onNavigate={navigate}
+  return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : ['twin-reconstructed', 'twin-semantic'].includes(route) ? 'twin' : key} mode={mode} onNavigate={navigate}
     onSourceChange={changeSource} onSearch={() => { setSearch(''); searchDialog.current?.showModal(); }}>
     <a className="skip-link" href="#content" onClick={event => { event.preventDefault(); document.getElementById('content')?.focus(); }}>Đến nội dung chính</a>
     <main id="content" tabIndex={-1}>

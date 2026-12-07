@@ -53,3 +53,14 @@ test('reconstructed twin forces Site03 Research and clears stale workspace scope
   const serialized = makeWorkspaceUrl(original, state);
   assert.equal(serialized.search, '?source=RESEARCH&dataset=site03');
 });
+
+test('semantic twin scopes stale workspace links to Site03 without carrying research selections', () => {
+  const original = url('?source=RETAIL_PILOT&dataset=citic&camera=HallWide&frame=261&zone=HA3&sku=VN-MAT-01#twin-semantic');
+  const state = readWorkspace(original);
+  assert.equal(knownRoute('twin-semantic'), true);
+  assert.equal(state.mode, 'RESEARCH');
+  assert.equal(state.dataset, 'site03');
+  assert.equal(state.selected, null);
+  assert.deepEqual(state.research, readWorkspace(url('#twin-semantic')).research);
+  assert.equal(makeWorkspaceUrl(original, state).search, '?source=RESEARCH&dataset=site03');
+});

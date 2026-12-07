@@ -29,7 +29,7 @@ export type WorkspaceContext = {
 export const initialAnalytics: AnalyticsContext = { start: 0, end: 240, layout: 'fixture', zone: '', sku: '' };
 export const initialResearch: ResearchContext = { camera: 'HallSeg', frame: 0, start: 0, end: 750, zone: '' };
 
-const routeSet = new Set(['overview', 'twin', 'twin-config', 'twin-reconstructed', 'camera', 'customers', 'behavior', 'sales', 'retail',
+const routeSet = new Set(['overview', 'twin', 'twin-config', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'sales', 'retail',
   'inventory', 'operations', 'recommendations', 'whatif', 'what-if-checkout', 'what-if-inventory', 'what-if-layout',
   'what-if-staffing', 'what-if-replay-checkout', 'what-if-replay-inventory', 'what-if-replay-layout',
   'setup', 'quality', 'research', 'retailaction']);
@@ -45,7 +45,7 @@ const scopedId = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/u;
 const decimal = /^\d{1,15}$/u;
 
 export function researchDatasetFor(route: string, dataset?: ResearchDataset): ResearchDataset | undefined {
-  if (route === 'twin-reconstructed') return 'site03';
+  if (route === 'twin-reconstructed' || route === 'twin-semantic') return 'site03';
   if (route === 'retailaction') return undefined;
   return dataset ?? (researchRoutes.has(route) ? 'citic' : undefined);
 }
@@ -77,7 +77,7 @@ export function readWorkspace(url: URL): WorkspaceContext {
   const rawDataset = value('dataset');
   const requestedMode = rawMode === 'RESEARCH' || rawMode === 'RETAIL_PILOT' || rawMode === 'SIMULATION' ? rawMode : undefined;
   if (rawMode !== undefined && requestedMode === undefined) invalid = true;
-  const mode: SourceMode = route === 'research' || route === 'retailaction' || route === 'twin-reconstructed' ? 'RESEARCH'
+  const mode: SourceMode = ['research', 'retailaction', 'twin-reconstructed', 'twin-semantic'].includes(route) ? 'RESEARCH'
     : requestedMode ?? (rawDataset === 'citic' ? 'RESEARCH' : 'SIMULATION');
   const requestedDataset = rawDataset === 'citic' || rawDataset === 'site03' ? rawDataset : undefined;
   if (mode === 'RESEARCH' && rawDataset !== undefined && requestedDataset === undefined) invalid = true;

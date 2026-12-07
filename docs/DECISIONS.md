@@ -357,3 +357,7 @@ Dùng URL cho mode, site, cửa sổ, SKU/vùng, revision và phương án đã 
 ## 2026-12-08 — DT-01 Site03 theo bằng chứng camera
 
 Chọn phương pháp chú thích mốc sàn và chiếu tia qua model polynomial của Perceive. Dùng chung geometry cho 2D và 3D. Chỉ dựng phần nhìn thấy, giữ kệ/tường và chiều cao ở trạng thái chưa xác định. Stereo thăm dò dùng riêng để đánh giá tính khả thi. Seal kiểm ba artifact cùng camera và timeline trước khi app phục vụ một clip H.264 local. Mã track chỉ trong một camera/phiên. Heatmap tính các cặp điểm hợp lệ liền khung, ngắt khi thiếu quan sát. [Quy ước và lệnh chạy](SMARTSTORE_DT01_CAMERA_FLOORPLAN.md)
+
+## 2026-12-08 — DT-02 tách geometry và camera clocks
+
+Giữ một mô hình 2D/3D cho Site03. Tách floor proxy có bằng chứng ảnh khỏi nội thất/chiều cao ước lượng, vùng trưng bày thăm dò và ứng viên lưu từ editor. Các ảnh/clip giữ source cùng phiên; timeline dùng PTS tương đối, đồng bộ vật lý vẫn chưa đánh giá. Dùng local ID và heatmap theo camera. Điều kiện trước khi phân tích engagement chính thức là vùng có geometry được qualify. [Hợp đồng và lệnh chạy](SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md)

@@ -393,3 +393,7 @@ Tổng quan mở trực tiếp SKU, khu vực và phương án từ chỉ số �
 ## 2026-12-08 — DT-01 lát cắt camera đến mặt bằng
 
 Nhánh DT-01 giữ checkpoint SS-08 và bổ sung tuyến Research Site03. Từ sáu video stereo và 12 sensor, chọn C0001056_v2/sensor0 cho một polygon sàn nhìn thấy và mốc mép thảm. Stereomatching thăm dò và đối chiếu ảnh phải ghi riêng. Lát cắt CPU 90 khung có 75 box, 69 quan sát được chiếu và 61 cặp khung liền cho 4,0667 track-seconds. Browser kiểm video, vị trí, heatmap và geometry dùng chung 2D/3D. Phạm vi triển khai hiện tại là FILE_REPLAY. [Hướng dẫn chạy](SMARTSTORE_DT01_CAMERA_FLOORPLAN.md)
+
+## 2026-12-08 — DT-02 Semantic Digital Twin Site03
+
+Showroom có năm polygon sàn quan sát được, mười đối tượng ước lượng để trình diễn và một vùng thăm dò. Sáu camera sensor0 phát lại đồng mốc PTS từ video thật. YOLOX-Tiny/ByteTrack CPU xử lý 2.998/3.000 khung, 1.011 detections và 867 điểm chiếu hợp lệ. Hai khung vỡ hình được chừa null. 2D/3D dùng chung geometry; editor lưu ứng viên ngoài bản gốc. Heat, occupancy và dwell giữ theo camera. Webcam và RTSP chưa chạy. [Hướng dẫn](SMARTSTORE_DT02_SEMANTIC_SHOWROOM.md)

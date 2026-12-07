@@ -13,7 +13,7 @@ const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle } = {}) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02 } = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -24,7 +24,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const modern = buildModernData();
   const retailContext = createRetailContextQuery(dataRoot);
   const decisionContext = createDecisionContextQuery(dataRoot);
-  const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle });
+  const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
   const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
   server.removeListener('request', legacyRequest);
@@ -82,6 +82,11 @@ export async function startModernFrontend({ env = process.env, args = process.ar
   try {
     server = createModernFrontendServer(env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,
+      dt02: { bundle: env.SMARTSTORE_DT02_BUNDLE, candidates: env.SMARTSTORE_DT02_CANDIDATES,
+        python: env.SMARTSTORE_PYTHON, policy: {
+          minimumStopSeconds: Number(env.SMARTSTORE_DT02_STOP_SECONDS ?? '2'),
+          maximumApproachMetres: Number(env.SMARTSTORE_DT02_APPROACH_METRES ?? '0.75'),
+        } },
     });
   } catch (error) {
     if (error.code === 'ENOENT' && typeof error.path === 'string'

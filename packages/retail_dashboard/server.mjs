@@ -15,6 +15,7 @@ import { loadSite03Spatial } from './spatial_data.mjs';
 import { loadCITICAssets } from '../spatial_foundation/bundle.mjs';
 import { qualifyCITICReplay, serveCITICVideo } from '../spatial_foundation/citic_replay.mjs';
 import { dt01DataPath, dt01VideoPath, loadDT01Bundle } from '../spatial_foundation/dt01_replay.mjs';
+import { createDT02Api } from '../spatial_foundation/dt02_api.mjs';
 import { behaviorPath, createBehaviorQuery } from './behavior_api.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
@@ -69,7 +70,7 @@ const pilot = {
   ],
 };
 
-export function createRetailProductServer(repoRoot = root, { nativeCITIC = false, dt01Bundle } = {}) {
+export function createRetailProductServer(repoRoot = root, { nativeCITIC = false, dt01Bundle, dt02 } = {}) {
   const simulation = loadRetailSimulation();
   const commerce = buildCommerce(makeCommerceFixture());
   const available = 'AVAILABLE';
@@ -156,10 +157,14 @@ export function createRetailProductServer(repoRoot = root, { nativeCITIC = false
     }
   }
   assets.set(dt01DataPath, json(dt01));
-  return createLocalServer(assets, videos, nativeCITIC ? createBehaviorQuery(repoRoot, citic, videoReplay?.metadata) : undefined);
+  const semantic = createDT02Api({ ...dt02, dataRoot: repoRoot });
+  for (const [route, asset] of semantic.assets) assets.set(route, asset);
+  for (const [route, video] of semantic.videos) videos.set(route, video);
+  const behavior = nativeCITIC ? createBehaviorQuery(repoRoot, citic, videoReplay?.metadata) : undefined;
+  return createLocalServer(assets, videos, behavior, semantic.handle);
 }
 
-function createLocalServer(assets, videos, behaviorQuery) {
+function createLocalServer(assets, videos, behaviorQuery, semantic) {
   return createServer((request, response) => {
     const hosts = [`127.0.0.1:${request.socket.localPort}`, `localhost:${request.socket.localPort}`];
     const { host, origin, 'sec-fetch-site': site } = request.headers;
@@ -173,6 +178,7 @@ function createLocalServer(assets, videos, behaviorQuery) {
       response.writeHead(403).end();
       return;
     }
+    if (semantic?.(request, response)) return;
     const video = videos?.get(request.url);
     if (video && ['GET', 'HEAD'].includes(request.method)) {
       serveCITICVideo(request, response, video);
