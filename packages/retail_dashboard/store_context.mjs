@@ -44,28 +44,28 @@ function verifyScope(scope, commerceScope) {
     scope.startSeconds === 0 && scope.endSeconds === 240, 'Unsupported store context');
 }
 
-export function summarizeCompatibleCommerce(fixture) {
+export function summarizeCompatibleCommerce(fixture, { reconcileInventory = true } = {}) {
   const { scope, layout, commerce, placements } = fixture;
   verifyScope(scope, commerce.scope);
   const zones = unique(layout.zones, 'id', 64, 'zone');
   const products = unique(commerce.products, 'sku', 100, 'SKU');
-  const inventory = unique(commerce.inventory, 'sku', 100, 'inventory SKU');
+  const inventory = reconcileInventory ? unique(commerce.inventory, 'sku', 100, 'inventory SKU') : null;
   const mapped = unique(placements, 'sku', 100, 'placement SKU');
   const receipts = unique(commerce.receipts, 'id', 1000, 'receipt');
   const aggregates = new Map();
-  require(products.size > 0 && products.size === inventory.size && products.size === mapped.size, 'Incomplete SKU mapping');
+  require(products.size > 0 && (!reconcileInventory || products.size === inventory.size) && products.size === mapped.size, 'Incomplete SKU mapping');
   for (const [sku, product] of products) {
     const placement = mapped.get(sku);
-    const stock = inventory.get(sku);
+    const stock = inventory?.get(sku);
     require(ownKeys(placement, ['sku', 'zoneId', 'fromSeconds', 'toSeconds']) &&
       zones.get(placement.zoneId)?.kind === 'product' &&
       placement.fromSeconds === scope.startSeconds && placement.toSeconds === scope.endSeconds, 'Invalid effective placement');
-    require(ownKeys(stock, ['sku', 'openingUnits', 'receivedUnits']) &&
+    if (reconcileInventory) require(ownKeys(stock, ['sku', 'openingUnits', 'receivedUnits']) &&
       count(stock.openingUnits) && count(stock.receivedUnits) && count(stock.openingUnits + stock.receivedUnits), 'Invalid stock balance');
     require(ownKeys(product, ['sku', 'name']) && typeof product.name === 'string' &&
       product.name.trim().length > 0, 'Invalid product name');
     aggregates.set(sku, { sku, name: product.name, zoneId: placement.zoneId, unitsSold: 0,
-      revenueMinor: 0, endingStock: stock.openingUnits + stock.receivedUnits });
+      revenueMinor: 0, endingStock: reconcileInventory ? stock.openingUnits + stock.receivedUnits : null });
   }
   let revenueMinor = 0;
   for (const receipt of receipts.values()) {
@@ -78,11 +78,11 @@ export function summarizeCompatibleCommerce(fixture) {
       require(ownKeys(line, ['sku', 'quantity', 'unitPriceMinor']) && row && count(line.quantity) && line.quantity > 0 &&
         count(line.unitPriceMinor) && count(line.quantity * line.unitPriceMinor), 'Invalid receipt line');
       row.unitsSold += line.quantity;
-      row.endingStock -= line.quantity;
+      if (reconcileInventory) row.endingStock -= line.quantity;
       const value = line.quantity * line.unitPriceMinor;
       row.revenueMinor += value;
       revenueMinor += value;
-      require(count(row.unitsSold) && count(row.endingStock) && count(revenueMinor), 'Unreconciled stock or revenue');
+      require(count(row.unitsSold) && (!reconcileInventory || count(row.endingStock)) && count(revenueMinor), 'Unreconciled stock or revenue');
     }
   }
   return { transactions: receipts.size, revenueMinor, rows: [...aggregates.values()] };

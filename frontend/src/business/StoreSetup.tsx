@@ -148,6 +148,7 @@ export function StoreSetup({ onNavigate }: { onNavigate: (route: string) => void
         const next = await configurationApi.save(snapshot);
         client.setQueryData(configurationKey, next);
         void client.invalidateQueries({ queryKey: ['behavior', 'SIMULATION'] });
+        void client.invalidateQueries({ queryKey: ['retail-context'] });
         setDraft(undefined);
         setMessage(`Đã lưu cấu hình · Bản ${next.revision}`);
       }

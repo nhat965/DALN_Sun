@@ -341,3 +341,7 @@ Ràng buộc phát lại MP4 vào canonical CITIC Capture 3, clip 750 khung khô
 ## 2026-12-07 — SS-04 scoped behavior aggregates
 
 Dùng half-open windows và một engine cho các metric cùng semantics. Chỉ nhận canonical CITIC đã qualified hoặc fixture R11 synthetic cùng store, floor và clock. Occupancy có mẫu số processed samples riêng với thời lượng valid adjacent spans. Bố trí lưu chỉ reclassify, không thay movement, POS hoặc checkout assumptions.
+
+## 2026-12-07 — SS-05 ngữ cảnh bán lẻ
+
+Đặt tổng hiện diện cạnh POS khi cùng fixture R11/R12, cửa sổ half-open, hình học và placement revision 0. Bố trí lưu chưa có placement tương thích vẫn tính hiện diện và hiển thị POS mẫu riêng. Giữ số dư tại giây 240 và lịch bán R13 theo ngày kinh doanh. Forecast là đại diện theo số lượng bán, dùng MA3 và đối chứng giá trị ngày trước trên cùng rolling origins. Tách thiếu trước ETA khỏi thiếu ròng của kỳ chờ. Đầu vào SS-06 đủ điều kiện có giới hạn trong Simulation.

@@ -377,3 +377,7 @@ Digital Twin Research phát lại hai clip không tiếng, có cùng PTS với b
 ## 2026-12-07 — SS-04 Customer Behavior Intelligence
 
 Thêm Phân tích hiện diện vào SmartStore. Kiểm đếm occupancy theo mẫu xử lý và heatmap, dwell, chuyển vùng trên các khoảng liền kề hợp lệ. CITIC giữ scope camera riêng, Simulation phân loại lại quỹ đạo fixture theo vùng SS-02 đã lưu. Oracle và workflow Chrome có bằng chứng, xem SMARTSTORE_SS04_BEHAVIOR_METRICS.md và hồ sơ SS-04.
+
+## 2026-12-07 — SS-05 phân tích kinh doanh
+
+Mở Bán hàng → Phân tích kinh doanh để chọn cửa sổ, khu vực, SKU rồi xem sổ POS, tồn tại giây 240 và dự báo lượng bán theo lịch ngày. Toàn kỳ có 7 biên lai, 10 dòng, 13 sản phẩm, tổng ghi trên POS 689.000 VND. Ba SKU gắn với ba kệ của mặt bằng mẫu. Bố trí đã lưu bản 1 hiển thị hiện diện đã phân loại riêng và ngừng liên kết POS theo vùng. Bảy kiểm thử SS-05 và luồng Chrome desktop/mobile được ghi trong hồ sơ SS-05. Xem [hợp đồng dữ liệu](SMARTSTORE_SS05_RETAIL_DATA_CONTRACT.md) và [báo cáo nghiệm thu](../reports/generated/ss-05/2026-12-07-retail/SS_05_FINAL_REPORT.md).

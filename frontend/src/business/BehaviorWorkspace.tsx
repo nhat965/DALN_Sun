@@ -5,6 +5,7 @@ import { Button, Empty, ErrorState, Loading, Section, Stat, Status } from '../ui
 import { heatColor } from '../scene/sceneMaterials';
 import { BehaviorMap, type BehaviorMapProps } from './BehaviorMap';
 import './behavior-workspace.css';
+import type { RetailSelection } from './RetailWorkspace';
 
 type Mode = 'SIMULATION' | 'RESEARCH' | 'RETAIL_PILOT';
 type Camera = 'HallSeg' | 'HallWide';
@@ -48,25 +49,28 @@ async function loadBehavior(mode: Exclude<Mode, 'RETAIL_PILOT'>, filters: Filter
   return data;
 }
 
-export function BehaviorWorkspace({ mode, initialCamera, onOpenTwin, onNavigate }: {
-  mode: Mode; initialCamera?: Camera; onOpenTwin: (camera: Camera | null, frame: number) => void; onNavigate: (route: string) => void;
+export function BehaviorWorkspace({ mode, initialCamera, retailContext, onOpenRetail, onOpenTwin, onNavigate }: {
+  mode: Mode; initialCamera?: Camera; retailContext: RetailSelection; onOpenRetail: (value: RetailSelection) => void;
+  onOpenTwin: (camera: Camera | null, frame: number) => void; onNavigate: (route: string) => void;
 }) {
   if (mode === 'RETAIL_PILOT') return <Empty title="Cửa hàng pilot chưa kết nối" description="Cần nguồn camera và mặt bằng đủ điều kiện."
     action={<Button onClick={() => onNavigate('setup')}>Xem yêu cầu triển khai</Button>}/>;
-  return <BehaviorView key={mode} mode={mode} initialCamera={initialCamera} onOpenTwin={onOpenTwin} onNavigate={onNavigate}/>;
+  return <BehaviorView key={mode} mode={mode} initialCamera={initialCamera} retailContext={retailContext} onOpenRetail={onOpenRetail} onOpenTwin={onOpenTwin} onNavigate={onNavigate}/>;
 }
 
-function BehaviorView({ mode, initialCamera, onOpenTwin, onNavigate }: {
+function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpenTwin, onNavigate }: {
   mode: Exclude<Mode, 'RETAIL_PILOT'>; initialCamera?: Camera;
+  retailContext: RetailSelection; onOpenRetail: (value: RetailSelection) => void;
   onOpenTwin: (camera: Camera | null, frame: number) => void; onNavigate: (route: string) => void;
 }) {
   const research = mode === 'RESEARCH';
   const maximum = research ? 750 : 240;
-  const [filters, setFilters] = useState<Filters>({ camera: initialCamera ?? 'HallSeg', start: 0, end: maximum, cell: research ? .5 : 1, layout: 'fixture' });
-  const [start, setStart] = useState('0');
-  const [end, setEnd] = useState(String(maximum));
+  const [filters, setFilters] = useState<Filters>({ camera: initialCamera ?? 'HallSeg', start: research ? 0 : retailContext.start,
+    end: research ? maximum : retailContext.end, cell: research ? .5 : 1, layout: research ? 'fixture' : retailContext.layout });
+  const [start, setStart] = useState(String(filters.start));
+  const [end, setEnd] = useState(String(filters.end));
   const [showHeat, setShowHeat] = useState(true);
-  const [zoneId, setZoneId] = useState('');
+  const [zoneId, setZoneId] = useState(research ? '' : retailContext.zone);
   const [fragmentId, setFragmentId] = useState('');
   const request = useQuery({ queryKey: ['behavior', mode, filters], queryFn: ({ signal }) => loadBehavior(mode, filters, signal),
     retry: false, staleTime: 0, refetchOnMount: 'always' });
@@ -102,6 +106,8 @@ function BehaviorView({ mode, initialCamera, onOpenTwin, onNavigate }: {
         }}><option value="0.5">0,5 m</option><option value="1">1 m</option><option value="2">2 m</option></select></label>
         <Button type="submit" variant="primary" disabled={!validWindow}>Áp dụng cửa sổ</Button>
         {!research && <Button type="button" onClick={() => void request.refetch()}>Tải lại bố trí</Button>}
+        {!research && result && <Button type="button" onClick={() => onOpenRetail({ start: filters.start, end: filters.end,
+          layout: filters.layout, zone: zone?.id ?? '', sku: zoneId === retailContext.zone ? retailContext.sku : '' })}>Mở phân tích kinh doanh</Button>}
       </form>
       {!validWindow && <p className="behavior-message" role="alert">Mốc bắt đầu phải nhỏ hơn mốc kết thúc trong phạm vi 0–{maximum}.</p>}
       {result && <p className="behavior-message" data-window={`${result.window.start},${result.window.end}`}>
