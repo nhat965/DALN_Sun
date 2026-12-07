@@ -13,3 +13,8 @@
 .sc-citic-replay-status p:first-child { color: var(--color-ink); }
 .sc-citic-replay-status [role='alert'] { color: var(--color-danger); }
 @media (max-width: 830px) { .sc-citic-panels { grid-template-columns: minmax(0, 1fr); } }
+.sc-citic-layers { align-items: center; row-gap: .45rem; }
+.sc-citic-legend { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin: .45rem 0 0; color: var(--color-muted); font-size: .8rem; }
+.sc-citic-video .sc-detection:focus-visible rect,
+.sc-research-map [data-projected][role='button']:focus-visible,
+.sc-research-map .sc-plan-camera:focus-visible circle { stroke: #1d4ed8; stroke-width: 4; }

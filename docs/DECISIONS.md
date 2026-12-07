@@ -349,3 +349,7 @@ Dùng half-open windows và một engine cho các metric cùng semantics. Chỉ 
 ## 2026-12-07 — SS-06 so sánh quyết định
 
 Tái dùng FCFS R11, lịch tồn và dự báo R13, và hai preset quảng bá trên đồ thị R11 đã xác minh. Dùng toàn kỳ fixture cho hồ sơ quầy và layout. R13 tiếp tục tính theo ngày kinh doanh. Nhân sự chỉ xếp ưu tiên khung theo lượt vào. Mục tiêu so sánh hiển thị cùng giới hạn và đánh đổi. Kết quả phục vụ quản lý xem xét. Cấu hình lưu bản khác 0 cần nguồn graph và placement tương thích trước khi dùng cho so sánh.
+
+## 2026-12-07 — SS-07 ngữ cảnh và điều hướng
+
+Dùng URL cho mode, site, cửa sổ, SKU/vùng, revision và phương án đã tính. Chuyển màn thêm mục lịch sử. Áp dụng bộ lọc cập nhật mục đang xem. Tách camera-local selection khỏi liên kết. Tổng quan đọc API hiện có, ghi rõ scope và mở kịch bản liên quan. Saved revision dùng khóa hiện tại đã xác minh và có nút tải bản mới. Các thuật toán, contract số học và dữ liệu không đổi.

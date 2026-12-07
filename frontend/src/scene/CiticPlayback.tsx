@@ -1,9 +1,12 @@
+import { ArrowUpRight } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PlaybackBar } from '../playback/PlaybackBar';
 import type { PlaybackSpeed } from '../playback/clock';
 import { frameAtPresentedTime } from '../playback/research';
 import type { CITICSite, CITICVideo } from '../citic';
 import './citic-playback.css';
+
+const legendNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
 
 type Props = {
   site: CITICSite;
@@ -13,11 +16,12 @@ type Props = {
   trackId?: string;
   onCamera: (id: string) => void;
   onTrack: (id: string) => void;
-  renderMap: (frame: number, heat: boolean) => ReactNode;
+  onOpenBehavior?: (camera: CITICVideo['cameras'][number]['id'], frame?: number) => void;
+  renderMap: (frame: number, layers: { heat: boolean; paths: boolean; positions: boolean; coverage: boolean }) => ReactNode;
   renderFacts: (frame: number | undefined) => ReactNode;
 };
 
-export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId, onCamera, onTrack, renderMap, renderFacts }: Props) {
+export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId, onCamera, onTrack, onOpenBehavior, renderMap, renderFacts }: Props) {
   const media = useRef<HTMLVideoElement>(null);
   const requested = useRef<number | null>(initialFrame);
   const [target, setTarget] = useState(initialFrame);
@@ -28,6 +32,9 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
   const [error, setError] = useState('');
   const [overlay, setOverlay] = useState(true);
   const [heat, setHeat] = useState(false);
+  const [paths, setPaths] = useState(true);
+  const [positions, setPositions] = useState(true);
+  const [coverage, setCoverage] = useState(true);
   const { timeline } = site;
   const { frames, timebase } = timeline;
   const last = frames.length - 1;
@@ -36,6 +43,7 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
   const binding = video.cameras.find(row => row.id === cameraId)!;
   const track = site.tracks.find(row => row.id === trackId && row.cameraId === cameraId);
   const cameraTracks = site.tracks.filter(row => row.cameraId === cameraId);
+  const peakHeat = Math.max(1, ...site.heatmap.cameras.flatMap(row => row.cells.map(cell => cell.seconds)));
   const frame = presented ? frames[presented.offset] : undefined;
   const boxes = presented ? camera.frames[presented.offset].boxes : [];
   const point = track?.points.find(point => point.frame === frame?.index);
@@ -91,7 +99,9 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
     boxes.length ? `${boxes.length} phát hiện AI tại khung này.` : 'Không có phát hiện AI tại khung này.');
   return <section className="sc-card sc-citic-replay" aria-label="Phát lại video và mặt bằng CITIC">
     <div className="sc-heading"><div><h2>CITIC Capture 3 · Sảnh HA</h2>
-      <p>Nghiên cứu phi bán lẻ · Bản ghi ngoại tuyến · Dự đoán YOLOX-Tiny và ByteTrack</p></div></div>
+      <p>Nghiên cứu phi bán lẻ · Bản ghi ngoại tuyến · Quỹ đạo ẩn danh theo từng camera</p></div>
+      {onOpenBehavior&&<button type="button" className="sc-evidence-action" onClick={()=>onOpenBehavior(cameraId,frame?.index)}>Phân tích hiện diện <ArrowUpRight size={14}/></button>}
+    </div>
     <div className="sc-citic-controls">
       <label>Camera<select aria-label="Camera nghiên cứu" value={cameraId} onChange={event => onCamera(event.currentTarget.value)}>
         {video.cameras.map(row => <option key={row.id} value={row.id}>{row.id}</option>)}
@@ -102,7 +112,13 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
       }}><option value="">Tất cả quỹ đạo</option>
         {cameraTracks.map(row => <option key={row.id} value={row.id}>{row.id.split(':')[1]}</option>)}
       </select></label>
+      {track&&<button type="button" className="sc-evidence-action" onClick={()=>onCamera(cameraId)}>Bỏ chọn quỹ đạo</button>}
+    </div>
+    <div className="sc-citic-controls sc-citic-layers" role="group" aria-label="Lớp video và mặt bằng">
       <label className="sc-camera-overlay-option"><input type="checkbox" checked={overlay} onChange={event => setOverlay(event.currentTarget.checked)}/> Khung phát hiện</label>
+      <label className="sc-camera-overlay-option"><input type="checkbox" checked={paths} onChange={event => setPaths(event.currentTarget.checked)}/> Vệt quỹ đạo</label>
+      <label className="sc-camera-overlay-option"><input type="checkbox" checked={positions} onChange={event => setPositions(event.currentTarget.checked)}/> Vị trí chiếu</label>
+      <label className="sc-camera-overlay-option"><input type="checkbox" checked={coverage} onChange={event => setCoverage(event.currentTarget.checked)}/> Vùng phủ công bố</label>
       <label className="sc-camera-overlay-option"><input type="checkbox" checked={heat} onChange={event => setHeat(event.currentTarget.checked)}/> Mật độ cả đoạn</label>
     </div>
     <div className="sc-citic-panels" data-frame={frame?.index} data-pts={frame?.ticks} data-media-time={presented?.time}>
@@ -132,7 +148,12 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
           </svg>}
         </div>
       </div>
-      <div><h3>Mặt bằng và vị trí chiếu</h3>{renderMap(error ? -1 : frame?.index ?? -1, heat)}</div>
+      <div><h3>Mặt bằng và vị trí chiếu</h3>{renderMap(error ? -1 : frame?.index ?? -1, { heat, paths, positions, coverage })}
+        {(coverage||heat)&&<p className="sc-citic-legend">
+          {coverage&&<span>Viền nét đứt · Vùng quan sát do nguồn công bố</span>}
+          {heat&&<span>Màu đậm · 0–{legendNumber.format(peakHeat)} quỹ đạo·giây/ô · thang chung hai camera</span>}
+        </p>}
+      </div>
     </div>
     <PlaybackBar label="Mốc bản ghi CITIC" stamp={frame ? `Khung ${frame.index}` : `Khung ${frames[offset].index} đang chờ`} detail={detail}
       sliderStep={stepSeconds} controller={{ start: 0, end: ready && !error ? last * stepSeconds : 0, time: offset * stepSeconds,
@@ -144,7 +165,8 @@ export function CiticPlayback({ site, video, cameraId, initialFrame = 0, trackId
       <p>{camera.calibrationKind === 'IMAGE_TO_MAP_HOMOGRAPHY' ? 'Homography do nguồn công bố' : 'Pinhole chiếu xuống z = 0'} · Mét, trục Y hướng xuống. Quỹ đạo ẩn danh theo camera và phiên. Đồng bộ vật lý giữa các camera chưa xác minh. Độ chính xác định vị chưa đánh giá.</p>
       <p>Video và mặt bằng gốc: {video.provenance.sourceVideo}. Bản phát không tiếng và dữ liệu suy ra từ mô hình: {video.provenance.playbackClip}.</p>
       <p>{site.source.attribution} · {site.source.license}</p>
-      <details><summary>Chi tiết camera và số liệu quan sát</summary>{renderFacts(frame?.index)}</details>
+      <details><summary>Chi tiết camera và số liệu quan sát</summary>
+        <p>Mô hình dự đoán YOLOX-Tiny và ByteTrack.</p>{renderFacts(frame?.index)}</details>
     </div>
   </section>;
 }

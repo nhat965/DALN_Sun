@@ -1,19 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { SourceMode } from '../types-ui';
 import { Button, Empty, ErrorState, Loading, Section, Status, money, number } from '../ui/primitives';
 import { BehaviorMap, type BehaviorMapProps } from './BehaviorMap';
+import type { AnalyticsContext } from '../workspaceContext';
 import './retail-workspace.css';
 
-export type RetailSelection = {
-  start: number;
-  end: number;
-  layout: 'fixture' | 'saved';
-  zone: string;
-  sku: string;
-};
-
-export const initialRetailSelection: RetailSelection = { start: 0, end: 240, layout: 'fixture', zone: '', sku: '' };
+type RetailSelection = AnalyticsContext;
 
 type Score = { mae: number | null; wape: number | null; bias: number | null; n: number };
 type Forecast = {
@@ -58,14 +51,16 @@ const date = (value: string | null) => value === null ? 'chưa có dữ liệu' 
 const scoreNumber = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
 const scoreValue = (value: number | null) => value === null ? '—' : scoreNumber.format(value);
 
-async function loadReport(selection: Pick<RetailSelection, 'start' | 'end' | 'layout'>, signal: AbortSignal): Promise<RetailReport> {
-  const { start, end, layout } = selection;
+async function loadReport(selection: Pick<RetailSelection, 'start' | 'end' | 'layout' | 'revision'>, signal: AbortSignal): Promise<RetailReport> {
+  const { start, end, layout, revision } = selection;
   const filters = new URLSearchParams({ mode: 'SIMULATION', start: String(start), end: String(end), layout });
+  if (layout === 'saved' && revision !== undefined) filters.set('revision', String(revision));
   const response = await fetch('/store/retail-context.json?' + filters, { signal });
   const report = await response.json();
   if (!response.ok || report.status !== 'AVAILABLE') throw new Error(report.message || 'Chưa có dữ liệu nghiệp vụ đủ điều kiện.');
   if (report.schemaVersion !== 1 || report.mode !== 'SIMULATION' || report.provenance !== 'synthetic' ||
-      report.scope?.start !== start || report.scope?.end !== end || report.layout !== layout) {
+      report.scope?.start !== start || report.scope?.end !== end || report.layout !== layout ||
+      (revision !== undefined && report.behaviorScope?.layoutRevision !== revision)) {
     throw new Error('Phản hồi ngoài phạm vi đã chọn.');
   }
   return report;
@@ -77,6 +72,7 @@ type Props = {
   onChange: (value: RetailSelection) => void;
   onNavigate: (route: string) => void;
   onOpenInventory: (sku: string) => void;
+  onOpenReplenishment: (sku: string) => void;
 };
 
 export function RetailWorkspace({ mode, ...props }: Props) {
@@ -89,11 +85,11 @@ export function RetailWorkspace({ mode, ...props }: Props) {
   return <SimulationRetail {...props}/>;
 }
 
-function SimulationRetail({ selection, onChange, onNavigate, onOpenInventory }: Omit<Props, 'mode'>) {
+function SimulationRetail({ selection, onChange, onNavigate, onOpenInventory, onOpenReplenishment }: Omit<Props, 'mode'>) {
   const [start, setStart] = useState(String(selection.start));
   const [end, setEnd] = useState(String(selection.end));
-  const { layout, zone, sku } = selection;
-  const window = { start: selection.start, end: selection.end, layout };
+  const { layout, zone, sku, revision } = selection;
+  const window = { start: selection.start, end: selection.end, layout, revision };
   const query = useQuery({
     queryKey: ['retail-context', window],
     queryFn: ({ signal }) => loadReport(window, signal),
@@ -101,6 +97,11 @@ function SimulationRetail({ selection, onChange, onNavigate, onOpenInventory }: 
     refetchOnMount: 'always',
   });
   const report = layout === 'saved' && query.isFetching ? undefined : query.data;
+  useEffect(() => {
+    if (layout === 'saved' && revision === undefined && report && !query.isError) {
+      onChange({ ...selection, revision: report.behaviorScope.layoutRevision });
+    }
+  }, [layout, revision, report, query.isError, onChange, selection]);
   const validWindow = /^\d+$/.test(start) && /^\d+$/.test(end) && Number(start) < Number(end) && Number(end) <= 240;
   const selectedZone = report?.behavior.zones.find(item => item.id === zone);
   const selectedSku = report?.catalog.find(item => item.sku === sku);
@@ -115,19 +116,25 @@ function SimulationRetail({ selection, onChange, onNavigate, onOpenInventory }: 
         if (validWindow) onChange({ ...selection, start: Number(start), end: Number(end) });
       }}>
         <label>Bố trí phân tích<select aria-label="Bố trí phân tích" value={layout} onChange={event => onChange({ ...selection,
-          layout: event.currentTarget.value as RetailSelection['layout'], zone: '', sku: '' })}>
+          layout: event.currentTarget.value as RetailSelection['layout'], revision: undefined, zone: '', sku: '' })}>
           <option value="fixture">Mặt bằng mẫu</option><option value="saved">Bản cấu hình mới nhất</option>
         </select></label>
         <label>Bắt đầu (s)<input type="number" min={0} max={239} value={start} onChange={event => setStart(event.currentTarget.value)}/></label>
         <label>Đến trước (s)<input type="number" min={1} max={240} value={end} onChange={event => setEnd(event.currentTarget.value)}/></label>
         <Button type="submit" variant="primary" disabled={!validWindow}>Áp dụng cửa sổ</Button>
-        {layout === 'saved' && <Button type="button" onClick={() => void query.refetch()}>Tải lại bố trí</Button>}
+        {layout === 'saved' && <Button type="button" onClick={() => {
+          if (revision === undefined) void query.refetch();
+          else onChange({ ...selection, revision: undefined });
+        }}>Tải lại bố trí</Button>}
       </form>
       {!validWindow && <p className="retail-alert" role="status">Nhập hai mốc nguyên từ 0 đến 240. Mốc kết thúc phải lớn hơn mốc bắt đầu.</p>}
       {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()}/>}
     </Section>
     {!report && !query.isError && <Loading label="Đang tổng hợp dữ liệu bán hàng và hiện diện…"/>}
     {report && !query.isError && <>
+      {((zone && !selectedZone) || (sku && !selectedSku)) && <p className="retail-alert" role="status">
+        Khu vực hoặc SKU trong liên kết không có ở phạm vi này. <Button variant="ghost" onClick={() => selectZone('')}>Xóa lựa chọn</Button>
+      </p>}
       <Section title="Bán hàng và hiện diện" description={`[${report.scope.start}, ${report.scope.end}) giây · bao phủ toàn bộ cửa sổ đã chọn`}
         action={<Status>Bố trí {report.behaviorScope.layoutRevision}</Status>}>
         {report.compatibility.status === 'INCOMPATIBLE' && <p className="retail-alert" role="status">
@@ -178,7 +185,8 @@ function SimulationRetail({ selection, onChange, onNavigate, onOpenInventory }: 
           </button>)}
         </div>
       </Section>
-      {active && <SkuDetail product={active} inventory={report.inventory} onOpenInventory={onOpenInventory}/>}
+      {active && <SkuDetail product={active} inventory={report.inventory} onOpenInventory={onOpenInventory}
+        onOpenReplenishment={onOpenReplenishment}/>}
     </>}
   </div>;
 }
@@ -187,16 +195,20 @@ function Value({ label, value }: { label: string; value: string }) {
   return <div><dt>{label}</dt><dd>{value}</dd></div>;
 }
 
-function SkuDetail({ product, inventory, onOpenInventory }: {
+function SkuDetail({ product, inventory, onOpenInventory, onOpenReplenishment }: {
   product: Sku;
   inventory: RetailReport['inventory'];
   onOpenInventory: (sku: string) => void;
+  onOpenReplenishment: (sku: string) => void;
 }) {
   const { placement, forecast, inventory: stock } = product;
   const { cutoff, historyPeriod, evaluation, replenishment } = forecast;
   const stockLabel = stock?.status === 'STOCKOUT' ? 'Hết hàng' : stock?.status === 'LOW_STOCK' ? 'Tồn thấp' : 'Còn hàng';
   return <Section title={product.name + ' · ' + product.sku} className="retail-sku-detail"
-    action={<Button onClick={() => onOpenInventory(product.sku)}>Mở chi tiết tồn kho</Button>}>
+    action={<div className="button-row">
+      <Button onClick={() => onOpenInventory(product.sku)}>Mở chi tiết tồn kho</Button>
+      {forecast.status === 'AVAILABLE' && <Button variant="primary" onClick={() => onOpenReplenishment(product.sku)}>Thử phương án nhập hàng</Button>}
+    </div>}>
     <dl className="retail-pairs" data-retail-sku={product.sku}>
       <Value label="Bán trong cửa sổ đã chọn" value={number(product.units) + ' sản phẩm · ' + money(product.revenueMinor)}/>
       <Value label="Kệ trên mặt bằng mẫu" value={placement.shelfAttribution === 'AVAILABLE' ? (product.shelves[0]?.name ?? placement.shelfIds[0])

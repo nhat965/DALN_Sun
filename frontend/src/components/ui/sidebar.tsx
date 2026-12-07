@@ -185,6 +185,12 @@ function Sidebar({
           data-sidebar='sidebar'
           data-slot='sidebar'
           data-mobile='true'
+          onCloseAutoFocus={(event) => {
+            const trigger = document.querySelector<HTMLButtonElement>('[data-sidebar="trigger"]')
+            if (!trigger) return
+            event.preventDefault()
+            trigger.focus()
+          }}
           className='w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden'
           style={
             {

@@ -385,3 +385,7 @@ Mở Bán hàng → Phân tích kinh doanh để chọn cửa sổ, khu vực, S
 ## 2026-12-07 — SS-06 hỗ trợ quyết định
 
 Thử phương án tích hợp bốn nhóm quầy, nhập hàng, ưu tiên theo dõi nhân sự và bố trí quảng bá trên graph fixture. So sánh 1→2 quầy tại 45 giây/lượt cho 4→8 lượt hoàn tất, 18→13 lượt chờ cuối kỳ. Tồn theo ngày đối soát được từng lần nhận và lượng thiếu. Layout hỗ trợ hai điểm quảng bá đã qualify. Xem [hợp đồng SS-06](SMARTSTORE_SS06_DECISION_CONTRACT.md) và [hồ sơ nghiệm thu](../reports/generated/ss-06/2026-12-07-decision/SS_06_FINAL_REPORT.md).
+
+## 2026-12-07 — SS-07 trải nghiệm sản phẩm
+
+Tổng quan mở trực tiếp SKU, khu vực và phương án từ chỉ số đúng nguồn. Digital Twin có lựa chọn lớp độc lập và nút qua Phân tích hiện diện. Retail và Behavior dùng chung cửa sổ/vùng hợp lệ, còn What-if giữ tham số đã tính qua refresh và Back/Forward. Nguồn, layout revision và đơn vị thời gian vẫn có gate riêng. Xem [hướng dẫn ngữ cảnh](SMARTSTORE_SS07_PRODUCT_EXPERIENCE.md) và [bằng chứng SS-07](../reports/generated/ss-07/2026-12-07-product/SS_07_FINAL_REPORT.md).

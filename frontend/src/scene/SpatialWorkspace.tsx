@@ -23,6 +23,9 @@ export type SpatialWorkspaceProps={
   selected:Selection|null; onSelect:(selection:Selection|null)=>void;
   mode:'SIMULATION'|'RESEARCH'|'RETAIL_PILOT'; onNavigate:(route:string)=>void;
   playhead?:number; onPlayheadChange?:(time:number)=>void; playback?:PlaybackController;
+  researchFrameIndex?:number;
+  onOpenZone?:(destination:'behavior'|'retail'|'layout'|'checkout',zoneId:string)=>void;
+  onOpenResearchBehavior?:(camera:'HallSeg'|'HallWide',frame?:number)=>void;
 };
 export type ResearchSite=Extract<Site03,{status:'AVAILABLE'}>|CITICSite;
 export const isCITIC=(site:ResearchSite):site is CITICSite=>'sourceKind' in site;
@@ -113,9 +116,9 @@ export function frameSeconds(site:ResearchSite,index:number){
   return now?(now.ticks-site.timeline.frames[0].ticks)*site.timeline.timebase.numerator/site.timeline.timebase.denominator:0;
 }
 
-export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,onTrack,heat=false,paths=true,compact=false}:{
+export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,onTrack,heat=false,paths=true,positions=paths,coverage=true,focusTrail=false,compact=false}:{
   site:ResearchSite;cameraId?:string;trackId?:string;frameIndex:number;
-  onPick:(id:string)=>void;onTrack?:(id:string)=>void;heat?:boolean;paths?:boolean;compact?:boolean;
+  onPick:(id:string)=>void;onTrack?:(id:string)=>void;heat?:boolean;paths?:boolean;positions?:boolean;coverage?:boolean;focusTrail?:boolean;compact?:boolean;
 }){
   const citic=isCITIC(site)?site:undefined;
   const [x0,y0,x1,y1]=site.bounds,w=citic?800:600,h=citic?466:440,s=Math.min((w-(citic?36:100))/(x1-x0),(h-36)/(y1-y0));
@@ -135,7 +138,7 @@ export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,onTrack,hea
           {room.doors.map(([x,y],index)=><circle key={index} cx={X(x)} cy={Y(y)} r={3}/>)}
           <title>{room.label}</title>
         </g>)}
-        {citic.cameras.filter(camera=>camera.id===cameraId).map(camera=><polygon key={camera.id}
+        {coverage&&citic.cameras.filter(camera=>camera.id===cameraId).map(camera=><polygon key={camera.id}
           className="sc-citic-coverage" data-coverage-camera={camera.id}
           points={camera.coveragePolygon.map(([x,y])=>X(x)+','+Y(y)).join(' ')}><title>Vùng quan sát công bố · {camera.id}</title></polygon>)}
       </g>:<g className="sc-plan-grid">
@@ -144,15 +147,15 @@ export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,onTrack,hea
       </g>}
       {heat&&cells.map(cell=><rect key={cell.x+','+cell.y} x={X(cell.x)} y={Math.min(Y(cell.y),Y(cell.y+size))} width={size*s} height={size*s}
         fill="#d28c37" opacity={.15+.58*cell.seconds/maximum}><title>{fmt(cell.seconds)} {citic?'quỹ đạo·giây':'người·giây'}</title></rect>)}
-      {paths&&records.map(track=>{
+      {(paths||positions)&&records.map(track=>{
         const observed=track.points.filter(point=>point.frame<=frameIndex);
         return <g key={track.id} data-track={track.id} className={track.id===trackId?'sc-research-track is-active':'sc-research-track'}>
-          {observed.map((point,i)=>{
+          {paths&&(!focusTrail||!trackId||track.id===trackId)&&observed.map((point,i)=>{
             const before=observed[i-1],pos=point.position,prior=before?.position;
             if(!pos||!prior||point.frame!==before.frame+1||point.segment!==before.segment)return null;
             return <line key={point.frame} data-end-frame={point.frame} x1={X(prior[0])} y1={Y(prior[1])} x2={X(pos[0])} y2={Y(pos[1])}/>;
           })}
-          {observed.filter(point=>point.frame===frameIndex&&point.position).map(point=><circle key={point.frame}
+          {positions&&observed.filter(point=>point.frame===frameIndex&&point.position).map(point=><circle key={point.frame}
             data-projected={track.id} data-coordinate={point.position!.join(',')}
             role={onTrack?'button':undefined} tabIndex={onTrack?0:undefined} aria-label={onTrack?`Vị trí quỹ đạo ${track.id}`:undefined}
             onClick={onTrack?()=>onTrack(track.id):undefined} onKeyDown={event=>{
@@ -238,11 +241,12 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
         const onCamera = (id: string) => select('camera', id);
         const onTrack = (id: string) => select('track', id);
         const params = new URLSearchParams(location.search);
-        const frame = Number(params.get('frame'));
-        const initialFrame = params.get('camera') === citicCamera.id && Number.isInteger(frame) && frame >= 0 && frame < video.frameWindow[1] ? frame : 0;
-        return <CiticPlayback key={citicCamera.id} site={citic} video={video} cameraId={citicCamera.id} trackId={selectedTrack?.id}
-          initialFrame={initialFrame} onCamera={onCamera} onTrack={onTrack} renderMap={(frameIndex, heat) => <ResearchMap site={citic} cameraId={citicCamera.id}
-            trackId={selectedTrack?.id} frameIndex={frameIndex} heat={heat} onPick={onCamera} onTrack={onTrack}/>}
+        const frame = props.researchFrameIndex ?? (params.get('camera') === citicCamera.id ? Number(params.get('frame')) : 0);
+        const initialFrame = Number.isInteger(frame) && frame >= 0 && frame < video.frameWindow[1] ? frame : 0;
+        return <CiticPlayback key={citicCamera.id+'/'+initialFrame} site={citic} video={video} cameraId={citicCamera.id} trackId={selectedTrack?.id}
+          initialFrame={initialFrame} onCamera={onCamera} onTrack={onTrack}
+          onOpenBehavior={props.onOpenResearchBehavior} renderMap={(frameIndex, {heat,paths,positions,coverage}) => <ResearchMap site={citic} cameraId={citicCamera.id}
+            trackId={selectedTrack?.id} frameIndex={frameIndex} heat={heat} paths={paths} positions={positions} coverage={coverage} focusTrail onPick={onCamera} onTrack={onTrack}/>}
           renderFacts={frameIndex => <CITICCameraFacts site={citic} camera={citicCamera} frameIndex={frameIndex}/>}/>;
       }
       if (nativeVideo.isPending) return <Unavailable title="Đang xác minh bản ghi CITIC" detail="Capture 3 · Sảnh HA"/>;
@@ -255,7 +259,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
           onPick={id=>select('camera',id)} heat={layers.heat} paths={layers.routes||Boolean(selectedTrack)}/></div>
         {playback?<PlaybackBar controller={playback} label={citic?'Mốc CITIC':'Mốc Site03'}
           stamp={researchFrame?`${citic?'Khung nguồn '+researchFrame.index:'Khung '+(researchFrame.index+1)} · +${fmt(timestamps[frameOffset])} s`:'Khung chưa khả dụng'}
-          detail={researchFrame?'PTS '+researchFrame.ticks:undefined}/>:<Timeline replay={replay} label="Mốc Site03" end={playEnd} stamp={`${citic?'Khung nguồn '+site.timeline.frames[replay.position]?.index:'Khung '+(replay.position+1)} · +${fmt(frameSeconds(site,replay.position))} s`}
+          detail={researchFrame?'PTS '+researchFrame.ticks:undefined}/>:<Timeline replay={replay} label={citic?'Mốc CITIC':'Mốc Site03'} end={playEnd} stamp={`${citic?'Khung nguồn '+site.timeline.frames[replay.position]?.index:'Khung '+(replay.position+1)} · +${fmt(frameSeconds(site,replay.position))} s`}
           detail={'PTS '+site.timeline.frames[replay.position]?.ticks}/>}
       </section>
       <aside className="sc-card sc-inspect"><div className="sc-heading"><h2>Nguồn nghiên cứu</h2><Camera size={19}/></div>
@@ -264,6 +268,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
         <Facts rows={camera?[['Cảm biến',camera.sensor],['Vị trí XYZ',camera.position.map(fmt).join(' · ')+' m'],['Hiệu chuẩn',citicCamera?registrationLabel(citicCamera):'Tọa độ nguồn'],['Đồng bộ vật lý','Chưa xác minh'],['Độ chính xác','Chưa đánh giá']]:[]} />
         {citic&&selectedTrack&&<p className="sc-note" role="status">{selectedTrack.points.some(point=>point.frame===researchFrame?.index&&point.position)?'Có vị trí dự đoán tại khung đang chọn.':'Chưa có vị trí của quỹ đạo tại khung đang chọn.'}</p>}
         {citic&&citicCamera&&<CITICCameraFacts site={citic} camera={citicCamera} frameIndex={researchFrame?.index}/>}
+        {citicCamera&&props.onOpenResearchBehavior&&<button className="sc-evidence-action" onClick={()=>props.onOpenResearchBehavior?.(citicCamera.id,researchFrame?.index)}>Phân tích hiện diện <ArrowUpRight size={14}/></button>}
         {camera&&<button className="sc-primary" onClick={()=>{select('camera',camera.id);onNavigate('camera');}}>Mở nguồn camera <ArrowUpRight size={16}/></button>}
       </aside>
     </div></div>;
@@ -278,7 +283,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
   const heatmap:Heatmap|undefined=wantsBaseline?baselineHeat:dynamicHeat;
   const mobileZone=selectedHere?.kind==='zone'?selectedHere.id:'';
   return <div className="sc-space"><div className="sc-space-grid">
-    <section className="sc-card sc-mobile-twin"><div className="sc-heading"><div><h2>Mặt bằng tầng chính</h2><p>Mô phỏng · {context.scope.layoutVersion}</p></div>
+    <section className="sc-card sc-mobile-twin"><div className="sc-heading"><div><h2>Mặt bằng tầng chính</h2><p>Mặt bằng mẫu · Bố trí 0 · Đồng hồ mô phỏng</p></div>
       <div className="sc-switch" aria-label="Chế độ mặt bằng">
         <button aria-pressed={view==='2d'} onClick={()=>setView('2d')}><MapIcon size={15}/>2D</button>
         <button aria-pressed={view==='3d'&&projection==='orthographic'} onClick={()=>{setView('3d');setProjection('orthographic');}}><Box size={15}/>3D</button>
@@ -321,6 +326,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
       </div>
       {playback?<PlaybackBar controller={playback} label="Mốc mô phỏng Digital Twin" stamp={clock(now-origin)} detail={'Đồng hồ mô phỏng · '+clock(end-origin)} sliderStep={.1}/>:
         <Timeline replay={replay} label="Mốc mô phỏng Digital Twin" stamp={clock(replay.position)} detail={'Đồng hồ mô phỏng · '+clock(playEnd)} end={playEnd}/>}
+      {layers.coverage&&<p className="sc-note">Vùng phủ camera mô phỏng theo hình học mẫu.</p>}
       {layers.flow&&<p className="sc-note">Luồng đi mô phỏng · Mũi tên từ các đoạn đã hoàn tất giữa hai nút. Độ rộng biểu thị số lượt.</p>}
       {layers.heat&&(heatmap?<div className="sc-heat-legend">
         <span>0</span><div style={{background:'linear-gradient(to right, '+densityPalette.join(', ')+')'}}/>
@@ -339,7 +345,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
 }
 
 
-export function EntityInspector({context,command,geometry,spatial,selected,onSelect,mode,onNavigate,onEvidence,onBack,time,inspectorId}:
+export function EntityInspector({context,command,geometry,spatial,selected,onSelect,mode,onNavigate,onEvidence,onBack,time,inspectorId,onOpenZone}:
   SpatialWorkspaceProps & {onEvidence?:(evidence:Evidence)=>void;onBack?:()=>void;time?:number;inspectorId?:string}){
   if(!context||mode!=='SIMULATION')return null;
   const model=scopedSpatial(context,spatial);
@@ -359,15 +365,20 @@ export function EntityInspector({context,command,geometry,spatial,selected,onSel
     const point=activePosition(path,now);return count+(point&&contains(point,zone.vertices)?1:0);
   },0):undefined;
   const recommendation=context.recommendations.find(row=>row.id===(zone?.kind==='checkout'?'review-checkout':zone?.kind==='product'?'review-zone':''));
-  return <aside id={inspectorId} tabIndex={inspectorId?-1:undefined} className="sc-card sc-inspect"><div className="sc-heading"><h2>Chi tiết không gian</h2><Focus size={19}/></div>
-      {camera?<><h3>{camera.label}</h3><Facts rows={[['Nguồn','Synthetic · chưa có video'],['Hiệu chuẩn',camera.calibrationRef],['Vị trí XYZ',camera.position.map(fmt).join(' · ')+' m'],['Vùng phủ lý tưởng',fmt(camera.footprintAreaSquareMetres)+' m²']]}/>
+  return <aside id={inspectorId} tabIndex={inspectorId?-1:undefined} className="sc-card sc-inspect"><div className="sc-heading"><h2>Chi tiết không gian</h2>{selectedHere?<button type="button" onClick={()=>onSelect(null)}>Bỏ chọn</button>:<Focus size={19}/>}</div>
+      {camera?<><h3>{camera.label}</h3><Facts rows={[['Nguồn','Camera mô phỏng'],['Hiệu chuẩn',camera.calibrationRef],['Vị trí XYZ',camera.position.map(fmt).join(' · ')+' m'],['Vùng phủ hình học mô phỏng',fmt(camera.footprintAreaSquareMetres)+' m²']]}/>
         <button className="sc-primary" onClick={()=>onNavigate('camera')}>Mở nguồn camera <ArrowUpRight size={16}/></button></>:zone?<>
         <h3>{fixture?.label??product?.name??zone.label}</h3><Facts rows={[
           ...(fixture?[['Khu vực',zone.label],['Chiều cao',fmt(fixture.heightMetres)+' m']] as [string,ReactNode][]:[]),
-          ['Khách ghé',zoneStats?.visitors??'Chưa có'],['Lượt ghé',zoneStats?.visits??'Chưa có'],
-          ['Thời gian dừng',zoneStats?fmt(zoneStats.stationaryDwellSeconds)+' s':'Chưa có'],
+          ['Quỹ đạo ghé vùng',zoneStats?.visitors??'Chưa có'],['Lượt ghé',zoneStats?.visits??'Chưa có'],
+          ['Thời gian dừng tại các điểm',zoneStats?fmt(zoneStats.stationaryDwellSeconds)+' s':'Chưa có'],
           ['Hiện diện lúc '+clock(now-context.scope.startSeconds),occupancy??'Chưa có'],
         ]}/>
+        {zoneId&&onOpenZone&&<div className="sc-actions" aria-label="Phân tích khu vực">
+          <button type="button" onClick={()=>onOpenZone('behavior',zoneId)}>Phân tích hiện diện <ArrowUpRight size={14}/></button>
+          {zone.kind==='product'&&<button type="button" onClick={()=>onOpenZone('retail',zoneId)}>Xem bán hàng <ArrowUpRight size={14}/></button>}
+          {(zone.kind==='checkout'||zone.kind==='product')&&<button type="button" onClick={()=>onOpenZone(zone.kind==='checkout'?'checkout':'layout',zoneId)}>Thử phương án <ArrowUpRight size={14}/></button>}
+        </div>}
         <h4>Camera liên quan</h4>
         <div className="sc-actions">{related.length?related.map(row=><button key={row.cameraId} onClick={()=>select('camera',row.cameraId)}>
           <Camera size={14}/>{context.geometry.cameras.find(item=>item.id===row.cameraId)?.label} · {fmt(100*row.coverageRatio)}%</button>):<small>Chưa có vùng phủ mô hình.</small>}</div>

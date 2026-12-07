@@ -1,15 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { EChart } from '../ui/Chart';
 import { Button, Empty, ErrorState, Loading, Section, Stat, Status } from '../ui/primitives';
 import { heatColor } from '../scene/sceneMaterials';
 import { BehaviorMap, type BehaviorMapProps } from './BehaviorMap';
 import './behavior-workspace.css';
-import type { RetailSelection } from './RetailWorkspace';
+import type { AnalyticsContext, Camera, ResearchContext } from '../workspaceContext';
 
 type Mode = 'SIMULATION' | 'RESEARCH' | 'RETAIL_PILOT';
-type Camera = 'HallSeg' | 'HallWide';
-type Filters = { camera: Camera; start: number; end: number; cell: number; layout: 'fixture' | 'saved' };
+type Filters = { camera: Camera; start: number; end: number; cell: number; layout: 'fixture' | 'saved'; revision?: number };
 type Behavior = {
   schemaVersion: 1; status: 'AVAILABLE' | 'NO_PROCESSED_FRAMES'; metricVersion: string;
   scope: { mode: Mode; cameraId: Camera | null; datasetId: string; siteId: string; floorId: string; layoutRevision: string | number;
@@ -40,7 +39,10 @@ async function loadBehavior(mode: Exclude<Mode, 'RETAIL_PILOT'>, filters: Filter
   const query = new URLSearchParams({ mode, source: mode === 'RESEARCH' ? 'citic' : 'r11',
     start: String(filters.start), end: String(filters.end), cell: String(filters.cell) });
   if (mode === 'RESEARCH') query.set('camera', filters.camera);
-  else query.set('layout', filters.layout);
+  else {
+    query.set('layout', filters.layout);
+    if (filters.layout === 'saved' && filters.revision !== undefined) query.set('revision', String(filters.revision));
+  }
   const response = await fetch('/behavior/analytics.json?' + query, { signal });
   const data = await response.json();
   if (!response.ok) throw new Error(data.message ?? 'Chưa tải được phân tích.');
@@ -49,28 +51,31 @@ async function loadBehavior(mode: Exclude<Mode, 'RETAIL_PILOT'>, filters: Filter
   return data;
 }
 
-export function BehaviorWorkspace({ mode, initialCamera, retailContext, onOpenRetail, onOpenTwin, onNavigate }: {
-  mode: Mode; initialCamera?: Camera; retailContext: RetailSelection; onOpenRetail: (value: RetailSelection) => void;
+type BehaviorProps = {
+  mode: Mode; researchContext: ResearchContext; retailContext: AnalyticsContext;
+  onResearchChange: (value: ResearchContext) => void; onRetailChange: (value: AnalyticsContext) => void;
+  onOpenRetail: (value: AnalyticsContext) => void;
   onOpenTwin: (camera: Camera | null, frame: number) => void; onNavigate: (route: string) => void;
-}) {
+};
+
+export function BehaviorWorkspace({ mode, ...props }: BehaviorProps) {
   if (mode === 'RETAIL_PILOT') return <Empty title="Cửa hàng pilot chưa kết nối" description="Cần nguồn camera và mặt bằng đủ điều kiện."
-    action={<Button onClick={() => onNavigate('setup')}>Xem yêu cầu triển khai</Button>}/>;
-  return <BehaviorView key={mode} mode={mode} initialCamera={initialCamera} retailContext={retailContext} onOpenRetail={onOpenRetail} onOpenTwin={onOpenTwin} onNavigate={onNavigate}/>;
+    action={<Button onClick={() => props.onNavigate('setup')}>Xem yêu cầu triển khai</Button>}/>;
+  return <BehaviorView key={mode} mode={mode} {...props}/>;
 }
 
-function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpenTwin, onNavigate }: {
-  mode: Exclude<Mode, 'RETAIL_PILOT'>; initialCamera?: Camera;
-  retailContext: RetailSelection; onOpenRetail: (value: RetailSelection) => void;
-  onOpenTwin: (camera: Camera | null, frame: number) => void; onNavigate: (route: string) => void;
-}) {
+function BehaviorView({ mode, researchContext, retailContext, onResearchChange, onRetailChange, onOpenRetail, onOpenTwin, onNavigate }:
+  Omit<BehaviorProps, 'mode'> & { mode: Exclude<Mode, 'RETAIL_PILOT'> }) {
   const research = mode === 'RESEARCH';
   const maximum = research ? 750 : 240;
-  const [filters, setFilters] = useState<Filters>({ camera: initialCamera ?? 'HallSeg', start: research ? 0 : retailContext.start,
-    end: research ? maximum : retailContext.end, cell: research ? .5 : 1, layout: research ? 'fixture' : retailContext.layout });
+  const [filters, setFilters] = useState<Filters>({ camera: researchContext.camera,
+    start: research ? researchContext.start : retailContext.start, end: research ? researchContext.end : retailContext.end,
+    cell: research ? .5 : 1, layout: research ? 'fixture' : retailContext.layout,
+    revision: research ? undefined : retailContext.revision });
   const [start, setStart] = useState(String(filters.start));
   const [end, setEnd] = useState(String(filters.end));
   const [showHeat, setShowHeat] = useState(true);
-  const [zoneId, setZoneId] = useState(research ? '' : retailContext.zone);
+  const [zoneId, setZoneId] = useState(research ? researchContext.zone : retailContext.zone);
   const [fragmentId, setFragmentId] = useState('');
   const request = useQuery({ queryKey: ['behavior', mode, filters], queryFn: ({ signal }) => loadBehavior(mode, filters, signal),
     retry: false, staleTime: 0, refetchOnMount: 'always' });
@@ -82,9 +87,28 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
   const validWindow = start !== '' && end !== '' && Number.isInteger(Number(start)) && Number.isInteger(Number(end)) &&
     Number(start) >= 0 && Number(start) < Number(end) && Number(end) <= maximum;
   const queue = result?.capabilities.queue.comparison;
+  const retailScope = (next: Filters, zone: string): AnalyticsContext => ({
+    start: next.start, end: next.end, revision: next.revision, layout: next.layout, zone,
+    sku: zone === retailContext.zone ? retailContext.sku : '',
+  });
+  const apply = (next: Filters, zone: string) => {
+    setFilters(next);
+    setZoneId(zone);
+    if (research) onResearchChange({ ...researchContext, camera: next.camera, start: next.start, end: next.end, zone });
+    else onRetailChange(retailScope(next, zone));
+  };
+  useEffect(() => {
+    const revision = result?.scope.layoutRevision;
+    if (!research && filters.layout === 'saved' && filters.revision === undefined && typeof revision === 'number' && !request.isError) {
+      const next = { ...filters, revision };
+      setFilters(next);
+      onRetailChange({ ...retailContext, revision });
+    }
+  }, [research, filters, result, onRetailChange, retailContext, request.isError]);
+  const selectZone = (id: string) => apply(filters, id);
   function applyWindow() {
     setFragmentId('');
-    setFilters(current => ({ ...current, start: Number(start), end: Number(end) }));
+    apply({ ...filters, start: Number(start), end: Number(end) }, zoneId);
   }
   return <div className="behavior-workspace">
     <Section title={research ? 'CITIC Capture 3 · Sảnh HA' : 'Hiện diện trong cửa hàng mô phỏng'}
@@ -93,11 +117,11 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
       <form className="behavior-filters" onSubmit={event => { event.preventDefault(); if (validWindow) applyWindow(); }}>
         {research ? <label>Camera<select value={filters.camera} onChange={event => {
           const camera = event.currentTarget.value as Camera;
-          setFragmentId(''); setFilters(current => ({ ...current, camera }));
+          setFragmentId(''); apply({ ...filters, camera }, '');
         }} aria-label="Camera phân tích"><option>HallSeg</option><option>HallWide</option></select></label>
           : <label>Bố trí<select aria-label="Bố trí phân tích" value={filters.layout} onChange={event => {
             const layout = event.currentTarget.value as Filters['layout'];
-            setZoneId(''); setFragmentId(''); setFilters(current => ({ ...current, layout }));
+            setFragmentId(''); apply({ ...filters, layout, revision: undefined }, '');
           }}><option value="fixture">Mặt bằng mẫu</option><option value="saved">Bản cấu hình mới nhất</option></select></label>}
         <label>Bắt đầu ({research ? 'khung' : 's'})<input aria-label="Mốc bắt đầu" type="number" min={0} max={maximum - 1} value={start} onChange={event => setStart(event.currentTarget.value)}/></label>
         <label>Đến trước ({research ? 'khung' : 's'})<input aria-label="Mốc kết thúc" type="number" min={1} max={maximum} value={end} onChange={event => setEnd(event.currentTarget.value)}/></label>
@@ -105,9 +129,11 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
           const cell = Number(event.currentTarget.value); setFilters(current => ({ ...current, cell }));
         }}><option value="0.5">0,5 m</option><option value="1">1 m</option><option value="2">2 m</option></select></label>
         <Button type="submit" variant="primary" disabled={!validWindow}>Áp dụng cửa sổ</Button>
-        {!research && <Button type="button" onClick={() => void request.refetch()}>Tải lại bố trí</Button>}
-        {!research && result && <Button type="button" onClick={() => onOpenRetail({ start: filters.start, end: filters.end,
-          layout: filters.layout, zone: zone?.id ?? '', sku: zoneId === retailContext.zone ? retailContext.sku : '' })}>Mở phân tích kinh doanh</Button>}
+        {!research && <Button type="button" onClick={() => {
+          if (filters.revision === undefined) void request.refetch();
+          else apply({ ...filters, revision: undefined }, zoneId);
+        }}>Tải lại bố trí</Button>}
+        {!research && result && <Button type="button" onClick={() => onOpenRetail(retailScope(filters, zone?.id ?? ''))}>Mở phân tích kinh doanh</Button>}
       </form>
       {!validWindow && <p className="behavior-message" role="alert">Mốc bắt đầu phải nhỏ hơn mốc kết thúc trong phạm vi 0–{maximum}.</p>}
       {result && <p className="behavior-message" data-window={`${result.window.start},${result.window.end}`}>
@@ -125,7 +151,7 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
       <div className="behavior-grid">
         <Section title="Mặt bằng và mật độ" description={research ? 'Nét đứt là vùng phủ công bố của camera. Vùng xám chưa được quan sát.' : 'Mặt bằng tổng hợp, trục Y hướng lên.'}
           action={<label className="behavior-toggle"><input type="checkbox" checked={showHeat} onChange={event => setShowHeat(event.currentTarget.checked)}/> Hiện mật độ</label>}>
-          <BehaviorMap map={result.map} heatmap={result.heatmap} showHeat={showHeat} selectedZone={zone?.id ?? ''} onZone={setZoneId} fragment={fragment?.points}/>
+          <BehaviorMap map={result.map} heatmap={result.heatmap} showHeat={showHeat} selectedZone={zone?.id ?? ''} onZone={selectZone} fragment={fragment?.points}/>
           {showHeat && <div className="behavior-message behavior-legend">
             {result.quality.eligiblePairs > 0 ? <>
               <div aria-hidden="true">{[0, .2, .4, .6, .8, 1].map(ratio => <span key={ratio} style={{ background: heatColor(ratio * 100, 100).getStyle() }}/>)}</div>
@@ -135,7 +161,7 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
         </Section>
         <Section title="Thời gian hiện diện theo khu vực" description="Chỉ cộng khoảng giữa hai quan sát liên tiếp, hợp lệ và cùng khu vực.">
           <div className="behavior-detail">
-            <label>Khu vực<select aria-label="Khu vực phân tích" value={zone?.id ?? ''} onChange={event => setZoneId(event.currentTarget.value)}>
+            <label>Khu vực<select aria-label="Khu vực phân tích" value={zone?.id ?? ''} onChange={event => selectZone(event.currentTarget.value)}>
               <option value="">Tất cả khu vực</option>{result.dwell.zones.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}
             </select></label>
             {zone ? <>
@@ -146,7 +172,7 @@ function BehaviorView({ mode, initialCamera, retailContext, onOpenRetail, onOpen
               {!!zone.visits.length && <details><summary>Biên quan sát từng đoạn</summary><ul>{zone.visits.map((visit, index) =>
                 <li key={index}>{fmt(visit.seconds)} s · {names[visit.left]} / {names[visit.right]}</li>)}</ul></details>}
             </> : <ol className="behavior-zone-list">{[...result.dwell.zones].sort((a, b) => b.observedSeconds - a.observedSeconds).map(row =>
-              <li key={row.id}><button type="button" onClick={() => setZoneId(row.id)}>{row.label}</button><span>{row.validSamples ? `${fmt(row.observedSeconds)} s` : 'Chưa có quan sát'}</span></li>)}</ol>}
+              <li key={row.id}><button type="button" onClick={() => selectZone(row.id)}>{row.label}</button><span>{row.validSamples ? `${fmt(row.observedSeconds)} s` : 'Chưa có quan sát'}</span></li>)}</ol>}
           </div>
         </Section>
       </div>

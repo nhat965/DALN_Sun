@@ -1,123 +1,390 @@
-import { defaultRetailActionSelection, type RetailActionSelection } from './retailaction/contract';
-import { ProductEntry, ProductFlow } from './ProductFlow';
-import { AnimatePresence, animate, motion, useReducedMotion } from 'motion/react';
-import { AppShell } from './AppShell';
-import { RetailActionWorkspace, retailOverviewQuery } from './retailaction/RetailActionWorkspace';
-import { usePlayback } from './playback/usePlayback';
-import { PlaybackBar } from './playback/PlaybackBar';
-import { researchFrameTimes } from './playback/research';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Activity, ArrowUpRight, Box, Camera, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, CircleHelp, Clock3, Download, FileCheck2, FlaskConical, Layers3, Lightbulb, Menu, Package, Pause, Play, Search, Settings2, ShieldCheck, ShoppingBag, SlidersHorizontal, Store, Users, X } from 'lucide-react';
+import { ChevronRight, Clock3, Download, FileCheck2, Search, ShieldCheck, X } from 'lucide-react';
 import { api, sameStoreScope } from './api';
+import { AppShell } from './AppShell';
+import { ProductOverview } from './ProductOverview';
+import { ProductFlow } from './ProductFlow';
+import { defaultRetailActionSelection, type RetailActionSelection } from './retailaction/contract';
+import { RetailActionWorkspace, retailOverviewQuery } from './retailaction/RetailActionWorkspace';
+import { usePlayback } from './playback/usePlayback';
+import { researchFrameTimes } from './playback/research';
 import type { ResearchDataset } from './citic';
 import type { Evidence, Selection, SourceMode, WorkspaceProps } from './types-ui';
-import { StoreScene } from './scene/StoreScene';
-import { SpatialWorkspace, EntityInspector } from './scene/SpatialWorkspace';
+import { SpatialWorkspace } from './scene/SpatialWorkspace';
 import { CameraWorkspace } from './scene/CameraWorkspace';
 import { BusinessWorkspace } from './business/Business';
 import { BehaviorWorkspace } from './business/BehaviorWorkspace';
-import { initialRetailSelection, RetailWorkspace } from './business/RetailWorkspace';
+import { RetailWorkspace } from './business/RetailWorkspace';
 import { ConfiguredTwin } from './business/StoreSetup';
 import { ScenarioWorkspace } from './Scenario';
-import { DecisionWorkspace, decisionRoute, type DecisionKind } from './business/DecisionWorkspace';
-import { Chart } from './ui/Chart';
-import { Button, Empty, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
+import { DecisionWorkspace, decisionRoute } from './business/DecisionWorkspace';
+import { Button, Empty, ErrorState, Loading, Status } from './ui/primitives';
+import { initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWorkspace, researchDatasetFor,
+  type Camera, type DecisionKind, type WorkspaceContext } from './workspaceContext';
+import './workspace.css';
 
-const routes=[['overview','Tổng quan',ChartNoAxesCombined],['twin','Digital Twin',Box],['camera','Camera',Camera],['customers','Khách hàng',Users],['sales','Bán hàng',ShoppingBag],['inventory','Tồn kho',Package],['operations','Vận hành',Activity],['recommendations','Đề xuất',Lightbulb],['whatif','Thử phương án',SlidersHorizontal],['setup','Cấu hình cửa hàng',Settings2],['quality','Chất lượng dữ liệu',ShieldCheck],['research','Nghiên cứu',FlaskConical],['retailaction','Hành vi tương tác',Activity]] as const;
-const title:Record<string,string>={...Object.fromEntries(routes.map(([key,label])=>[key,label])),behavior:'Phân tích hiện diện',retail:'Phân tích kinh doanh'};
-const descriptions:Record<string,string>={retail:'Xem hiện diện, bán hàng và tồn kho theo phạm vi từng nguồn.',behavior:'Theo dõi mức hiện diện, thời gian theo khu vực và chuyển vùng theo đúng nguồn dữ liệu.',overview:'Quan sát không gian. Hiểu hoạt động. Biết việc cần ưu tiên.',twin:'Đi từ khu vực đến camera, sản phẩm và bằng chứng.',camera:'Đúng camera, đúng mốc thời gian, rõ nguồn ghi hình.',customers:'Khách đi đâu, ghé khu nào và dừng lại bao lâu?',sales:'Đọc hoạt động bán hàng trong đúng cửa sổ dữ liệu.',inventory:'Tìm hàng cần kiểm tra và xem lịch nhận tiếp theo.',operations:'Hiểu tải đến quầy trước khi thử phương án phục vụ.',recommendations:'Mỗi đề xuất bắt đầu từ một vấn đề có bằng chứng.',whatif:'Thử thay đổi trên cùng dữ liệu trước khi cân nhắc áp dụng.',setup:'Chuẩn bị mặt bằng, camera và sổ dữ liệu cùng cửa hàng.',quality:'Biết dữ liệu nào đủ điều kiện và điều gì còn thiếu.',research:'Giữ riêng phạm vi, camera và kết quả của từng site.',retailaction:'Xem thao tác lấy, đặt và chạm sản phẩm qua hai góc nhìn của cùng một mẫu.'};
-const initialMode=():SourceMode=>{const mode=new URLSearchParams(location.search).get('source');if(['#research','#retailaction'].includes(location.hash)||new URLSearchParams(location.search).get('dataset')==='citic'&&mode===null)return 'RESEARCH';return mode==='RESEARCH'||mode==='RETAIL_PILOT'?mode:'SIMULATION';};
-const message=(error:unknown)=>error instanceof Error?error.message:'Chưa có dữ liệu phù hợp.';
+const titles: Record<string, string> = {
+  overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
+  behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
+  operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
+  quality: 'Chất lượng dữ liệu', research: 'Nghiên cứu', retailaction: 'Hành vi tương tác',
+};
+const businessRoutes = ['sales', 'retail', 'inventory', 'operations'];
+const researchPanels = ['twin', 'camera', 'research', 'retailaction'];
+const isSourceRoute = (route: string) => route === 'research' || route === 'retailaction';
+const pageKey = (route: string) => route.startsWith('what-if-') ? 'whatif' : route === 'twin-config' ? 'twin' : route;
 
-export function App(){
- const [retailContext,setRetailContext]=useState(initialRetailSelection);
- const [retailSelection,setRetailSelection]=useState<RetailActionSelection>(defaultRetailActionSelection);
- const [retailInitialPanel,setRetailInitialPanel]=useState<'overview'|'evidence'>('overview');
- const [legacyResearch,setLegacyResearch]=useState(()=>initialMode()==='RESEARCH'&&location.hash!=='#retailaction'&&['site03','citic'].includes(new URLSearchParams(location.search).get('dataset')??''));
- const [researchDataset,setResearchDataset]=useState<ResearchDataset>(()=>new URLSearchParams(location.search).get('dataset')==='citic'?'citic':'site03');
- const [binWindow,setBinWindow]=useState<'all'|'first'|'last'>('all');const [route,setRoute]=useState(location.hash.slice(1)||'overview');const [mode,setMode]=useState<SourceMode>(initialMode);const [selected,setSelected]=useState<Selection>(()=>{const url=new URL(location.href);const camera=url.searchParams.get('camera');return initialMode()==='RESEARCH'&&url.searchParams.get('dataset')==='citic'&&(camera==='HallSeg'||camera==='HallWide')?{kind:'camera',id:camera,source:'real'}:null;});const [navOpen,setNavOpen]=useState(false);const [evidence,setEvidence]=useState<Evidence|null>(null);const [search,setSearch]=useState('');const searchDialog=useRef<HTMLDialogElement>(null);const evidenceDialog=useRef<HTMLDialogElement>(null);const query=useQueryClient();
- const store=useQuery({queryKey:['store','context'],queryFn:({signal})=>api.context(signal),enabled:mode==='SIMULATION'});
- const command=useQuery({queryKey:['store','command'],queryFn:({signal})=>api.command(signal),enabled:mode==='SIMULATION'});
- const geometry=useQuery({queryKey:['store','geometry'],queryFn:({signal})=>api.geometry(signal),enabled:mode==='SIMULATION'});
- const spatial=useQuery({queryKey:['store','spatial'],queryFn:({signal})=>api.spatial(signal),enabled:mode==='SIMULATION'});
- const research=useQuery({queryKey:['sources','research'],queryFn:({signal})=>api.research(signal),enabled:mode==='RESEARCH'&&legacyResearch});
- const pilot=useQuery({queryKey:['sources','pilot'],queryFn:({signal})=>api.pilot(signal),enabled:mode==='RETAIL_PILOT'});
- const retailRoute=route==='retailaction';
- const retailOverview=useQuery({...retailOverviewQuery,enabled:mode==='RESEARCH'&&(retailRoute||!legacyResearch)});
- const changeSource=(value:SourceMode)=>{evidenceDialog.current?.close();setEvidence(null);setMode(value);setLegacyResearch(false);setSelected(null);setBinWindow('all');setRetailContext(initialRetailSelection);const url=new URL(location.href);url.searchParams.set('source',value);url.searchParams.delete('dataset');url.searchParams.delete('camera');url.searchParams.delete('frame');history.replaceState(null,'',url);};
- const changeDataset=(value:ResearchDataset)=>{
-  if(value===researchDataset&&mode==='RESEARCH'&&legacyResearch&&!retailRoute)return;
-  if(retailRoute)navigate('research');
-  changeSource('RESEARCH');setLegacyResearch(true);setResearchDataset(value);
-  const url=new URL(location.href);url.searchParams.set('dataset',value);history.replaceState(null,'',url);
- };
- const navigate=(next:string)=>{if(next==='research'||next==='retailaction')changeSource('RESEARCH');setRoute(next);location.hash=next;setNavOpen(false);document.querySelectorAll('details.navigation-menu[open]').forEach(el=>el.removeAttribute('open'));window.scrollTo({top:0});};
- useEffect(()=>{const changed=()=>{const next=location.hash.slice(1)||'overview';if(next==='retailaction')changeSource('RESEARCH');setRoute(next);setNavOpen(false);};const keys=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();searchDialog.current?.showModal();}if(event.key==='Escape')setNavOpen(false);};window.addEventListener('hashchange',changed);window.addEventListener('keydown',keys);return()=>{window.removeEventListener('hashchange',changed);window.removeEventListener('keydown',keys);};},[]);
- const context=mode==='SIMULATION'?store.data:undefined;
- const siteQuery=useQuery({queryKey:['research-site03'],queryFn:({signal})=>api.site03(signal),enabled:mode==='RESEARCH'&&legacyResearch&&legacyResearch&&!retailRoute&&researchDataset==='site03'});
- const citicQuery=useQuery({queryKey:['research-citic'],queryFn:({signal})=>api.citic(signal),enabled:mode==='RESEARCH'&&legacyResearch&&legacyResearch&&!retailRoute&&researchDataset==='citic'});
- const activeSource=researchDataset==='citic'?citicQuery.data:siteQuery.data;
- const site=mode==='RESEARCH'&&activeSource?.status==='AVAILABLE'?activeSource:undefined;
- const researchTimes=useMemo(()=>researchFrameTimes(site?.timeline),[site]);
- const playback=usePlayback({sourceKey:mode+'/'+(mode==='SIMULATION'?context?.scope.clockId??'pending':researchDataset),start:mode==='SIMULATION'?context?.scope.startSeconds??0:0,end:mode==='SIMULATION'?context?.scope.endSeconds??0:researchTimes.at(-1)??0,timestamps:mode==='RESEARCH'?researchTimes:undefined,stepSeconds:1,initialSpeed:1});
- const reduced=useReducedMotion();
- const closeEvidence=async()=>{if(evidenceDialog.current){await animate(evidenceDialog.current,{x:'100%'},{duration:reduced?0:.18,ease:'easeIn'});evidenceDialog.current.close();}setEvidence(null);};
- useEffect(()=>{if(evidence&&evidenceDialog.current){evidenceDialog.current.showModal();void animate(evidenceDialog.current,{x:['100%','0%']},{duration:reduced?0:.25,ease:[.16,1,.3,1]});}},[evidence,reduced]);
- const cmd=mode==='SIMULATION'?command.data:undefined;
- const geo=mode==='SIMULATION'?geometry.data:undefined;
- const paths=mode==='SIMULATION'?spatial.data:undefined;
- let compatibilityError:Error|undefined;if(context&&cmd&&geo&&paths&&!sameStoreScope(context.scope,cmd.scope,geo.scope,paths.scope))compatibilityError=new Error('Nguồn mặt bằng, hoạt động hoặc thời gian không tương thích.');
- const error=store.error||command.error||geometry.error||spatial.error||compatibilityError;
- const props:WorkspaceProps={researchDataset,onResearchDatasetChange:changeDataset,binWindow,onWindowChange:setBinWindow,playback,playhead:playback.time,onPlayheadChange:playback.seek,context,command:cmd,geometry:geo,spatial:paths,selected,onSelect:setSelected,mode,onNavigate:navigate,onEvidence:setEvidence};
- const key=route.startsWith('what-if-')?'whatif':route==='twin-config'?'twin':route;
- const isDecisionRoute=key==='whatif'&&!route.startsWith('what-if-replay-');
- const decisionKind:DecisionKind=route.endsWith('inventory')?'inventory':route.endsWith('layout')?'layout':route.endsWith('staffing')?'staffing':route.endsWith('checkout')?'checkout':selected?.kind==='sku'?'inventory':'checkout';
- const openDecisionSource=(next:string, selection?:{sku?:string;zone?:string})=>{
-  if(selection?.sku)setSelected({kind:'sku',id:selection.sku,source:'synthetic'});
-  if(selection?.zone)setSelected({kind:'zone',id:selection.zone,source:'synthetic'});
-  if(mode==='SIMULATION'&&['retail','behavior','twin'].includes(next))setRetailContext({
-   ...initialRetailSelection,sku:selection?.sku??'',zone:selection?.zone??'',
-  });
-  navigate(next);
- };
- const activeBusiness=['sales','retail','inventory','operations'].includes(route);
- const concept=new URLSearchParams(location.search).get('concept')||'spatial';
- const sourceEvidence:Evidence=mode==='RESEARCH'&&['behavior','customers'].includes(key)?{title:'Nguồn phân tích CITIC Capture 3',summary:'Sảnh HA của trung tâm nghiên cứu CITIC. Phân tích dựa trên quỹ đạo dự đoán theo camera và vùng phủ công bố.',source:'CITIC-MTMC',classification:'real',facts:[{label:'Phạm vi',value:'Nghiên cứu phi bán lẻ'},{label:'Giấy phép',value:'CC BY-NC-SA 4.0'},{label:'Đồng bộ vật lý',value:'Chưa xác minh'}]}:retailRoute||mode==='RESEARCH'&&!legacyResearch?{title:'Dữ liệu nghiên cứu RetailAction',summary:'Video thực và nhãn thao tác do nhà phát hành cung cấp. Hai góc nhìn thuộc cùng mẫu. Dự đoán từ mô hình CPU thử nghiệm được lưu riêng. Tiến độ clip chưa xác lập đồng bộ vật lý. Nguồn chưa có mặt bằng hoặc giao dịch.',source:'RetailAction',classification:'real',facts:[{label:'Bản dữ liệu',value:retailOverview.data?.dataset.revision??'Chưa tải được phiên bản'},{label:'Phạm vi khám phá',value:'Tập kiểm định (validation)'},{label:'Đồng bộ vật lý',value:'Chưa xác minh'}],raw:retailOverview.data}:mode==='SIMULATION'?{title:'Nguồn dữ liệu cửa hàng mô phỏng',summary:'Mặt bằng, hành trình, sổ bán và tồn kho dùng cùng cửa hàng và cửa sổ mô phỏng. Sổ biên lai độc lập với hành trình; không suy ra người nào đã mua hàng.',source:'Bộ dữ liệu mô phỏng SmartStore',classification:'synthetic',scope:context?.scope,facts:context&&cmd?[{label:'Khoảng quan sát',value:`${context.scope.startSeconds}–${context.scope.endSeconds} giây mô phỏng`},{label:'Hành trình bắt đầu',value:cmd.kpis.arrivals},{label:'Biên lai được khai báo',value:cmd.kpis.transactions},{label:'Kết nối cửa hàng thật',value:'Chưa kết nối'}]:[],raw:{scope:context?.scope,sources:context?.sources,limitations:context?.limitedBy}}:mode==='RESEARCH'?{title:'Các nguồn nghiên cứu độc lập',summary:'Mỗi site giữ camera, tọa độ và phạm vi đánh giá riêng. Dữ liệu nghiên cứu không được đưa vào KPI mô phỏng.',source:'Kho bằng chứng nghiên cứu',facts:[{label:'CITIC · real',value:research.data?.citic?.status==='AVAILABLE'?'Có mặt bằng và bản ghi':'Chưa khả dụng'},{label:'Site03 · real',value:research.data?.site03.status==='AVAILABLE'?'Có bản ghi đã xác minh':'Chưa khả dụng'},{label:'Scene041 · synthetic',value:research.data?.scene041.status==='AVAILABLE'?'Có kết quả lịch sử':'Chưa khả dụng'}],raw:research.data}:{title:'Cửa hàng pilot chưa kết nối',summary:'Chưa có video, mặt bằng và dữ liệu kinh doanh đủ điều kiện để tổng hợp KPI cửa hàng thật.',source:'Đăng ký pilot',facts:[{label:'Trạng thái',value:'Chưa kết nối'},{label:'Nguồn đang sử dụng',value:'Không có'}],raw:{mode:'RETAIL_PILOT',status:pilot.data?.status||'NOT_CONNECTED',sources:[],requirements:pilot.data?.items}};
- const normal=mode==='SIMULATION';
- const behaviorRoute=key==='behavior'||key==='customers'&&!normal;
- const initialBehaviorCamera=selected?.kind==='camera'&&(selected.id==='HallSeg'||selected.id==='HallWide')?selected.id:undefined;
- const openBehaviorTwin=(camera:'HallSeg'|'HallWide'|null,frame:number)=>{
-  if(camera){
-   changeDataset('citic');
-   const url=new URL(location.href);url.searchParams.set('camera',camera);url.searchParams.set('frame',String(frame));history.replaceState(null,'',url);
-   setSelected({kind:'camera',id:camera,source:'real'});
+function withSelection(view: WorkspaceContext, selection: Selection): WorkspaceContext {
+  if (view.mode === 'RESEARCH' && view.dataset === 'citic' && selection?.kind === 'camera' &&
+      (selection.id === 'HallSeg' || selection.id === 'HallWide')) {
+    if (view.research.camera === selection.id) return { ...view, selected: selection };
+    return { ...view, research: { ...initialResearch, camera: selection.id }, selected: selection };
   }
-  navigate('twin');
- };
- const content=isDecisionRoute?<DecisionWorkspace mode={mode} kind={decisionKind} products={cmd?.products??[]}
-  initialSku={selected?.kind==='sku'?selected.id:retailContext.sku} initialZone={selected?.kind==='zone'?selected.id:retailContext.zone}
-  initialLayout={retailContext.layout} onKind={kind=>{if(kind!==decisionKind)navigate(decisionRoute(kind));}} onSource={openDecisionSource}/>:key==='retail'?<RetailWorkspace mode={mode} selection={retailContext} onChange={setRetailContext} onNavigate={navigate} onOpenInventory={sku=>{setSelected({kind:'sku',id:sku,source:'synthetic'});navigate('inventory');}}/>:behaviorRoute?<BehaviorWorkspace mode={mode} retailContext={retailContext} onOpenRetail={next=>{setRetailContext(next);navigate('retail');}} initialCamera={initialBehaviorCamera} onNavigate={navigate} onOpenTwin={openBehaviorTwin}/>:retailRoute&&mode==='RESEARCH'?<RetailActionWorkspace overview={retailOverview} selection={retailSelection} onSelectionChange={setRetailSelection} initialPanel={retailInitialPanel}/>:mode==='RESEARCH'&&!legacyResearch&&!['setup','quality'].includes(key)?<ProductFlow selection={retailSelection} onOpenRetailEvidence={()=>{setRetailInitialPanel('evidence');navigate('retailaction');}} mode={mode} onNavigate={navigate} onSimulation={()=>{navigate('overview');changeSource('SIMULATION');}}/>:mode==='RETAIL_PILOT'&&key==='overview'?<ProductFlow selection={retailSelection} onOpenRetailEvidence={()=>{setRetailInitialPanel('evidence');navigate('retailaction');}} mode={mode} onNavigate={navigate} onSimulation={()=>{navigate('overview');changeSource('SIMULATION');}}/>:normal&&route==='twin-config'?<ConfiguredTwin onNavigate={navigate}/>:normal&&!['setup','research'].includes(key)&&(error||!context||!cmd||!geo||!paths)?error?<ErrorState error={error} onRetry={()=>query.invalidateQueries({queryKey:['store']})}/>:<Loading label="Đang kiểm tra dữ liệu và dựng cửa hàng…"/>:key==='twin'?<>{normal&&<Button className="configured-twin-link" onClick={()=>navigate('twin-config')}>Xem mặt bằng đã cấu hình</Button>}<SpatialWorkspace {...props}/></>:key==='camera'?<CameraWorkspace {...props}/>:key==='overview'&&normal?<Overview {...props} concept={concept}/>:key==='whatif'&&normal?<ScenarioWorkspace {...props} initialKind={route.endsWith('inventory')?'inventory':route.endsWith('layout')?'layout':route.endsWith('checkout')?'checkout':selected?.kind==='sku'?'inventory':selected?.kind==='zone'&&selected.id!=='checkout'?'layout':'checkout'}/>:!normal&&!['research','setup','quality'].includes(key)?<Empty title={mode==='RESEARCH'?'Chọn không gian nghiên cứu':'Cửa hàng thật chưa được kết nối'} description={mode==='RESEARCH'?'Mở camera hoặc bằng chứng của từng site. Các chỉ số kinh doanh không được ghép từ nguồn mô phỏng.':'Chuẩn bị nguồn video, mặt bằng, POS và sổ tồn phù hợp trước khi tổng hợp.'} action={<div className="button-row"><Button variant="primary" onClick={()=>navigate(mode==='RESEARCH'?'camera':'setup')}>{mode==='RESEARCH'?'Xem camera nghiên cứu':'Chuẩn bị kết nối'}</Button><Button onClick={()=>setEvidence(sourceEvidence)}>Xem bằng chứng nguồn</Button></div>}/>:<BusinessWorkspace key={key} route={key} {...props}/>;
- return <AppShell route={behaviorRoute?'customers':key==='retail'?'sales':key} mode={mode} onNavigate={navigate} onSourceChange={value=>{if(key!=='retail'&&!isDecisionRoute)navigate('overview');changeSource(value);}} onSearch={()=>searchDialog.current?.showModal()}>
-  <a className="skip-link" href="#content" onClick={event=>{event.preventDefault();document.getElementById('content')?.focus();}}>Đến nội dung chính</a>
-  <main id="content" tabIndex={-1}><div className="workspace-heading"><div><h1>{key==='overview'?(mode==='SIMULATION'?'Tổng quan vận hành':mode==='RESEARCH'?'Tổng quan SmartStore':'Chuẩn bị triển khai'):title[key]||'SmartStore'}</h1><p>{key==='overview'&&mode!=='SIMULATION'?'Khám phá dữ liệu, rà soát bằng chứng và chuẩn bị kết nối cửa hàng.':descriptions[key]}</p></div><div className="workspace-meta"><span className="time-label"><Clock3 size={15}/>{normal?'0–4 phút mô phỏng':'Phạm vi riêng theo nguồn'}</span><Button onClick={()=>setEvidence(sourceEvidence)}><FileCheck2 size={16}/>Bằng chứng nguồn</Button></div></div>{mode==='RESEARCH'&&['twin','camera','research','retailaction'].includes(key)&&
-  <div className="sub-navigation" role="group" aria-label="Nguồn dữ liệu nghiên cứu">
-    <button type="button" className={legacyResearch&&!retailRoute&&researchDataset==='site03'?'active':''} aria-pressed={legacyResearch&&!retailRoute&&researchDataset==='site03'} onClick={()=>changeDataset('site03')}>Site03 · lịch sử</button>
-    <button type="button" className={legacyResearch&&!retailRoute&&researchDataset==='citic'?'active':''} aria-pressed={legacyResearch&&!retailRoute&&researchDataset==='citic'} onClick={()=>changeDataset('citic')}>CITIC · lịch sử</button>
-    <button type="button" className={retailRoute?'active':''} aria-pressed={retailRoute} onClick={()=>navigate('retailaction')}>RetailAction</button>
-  </div>}{(key==='customers'||key==='behavior'||mode==='RESEARCH'&&key==='twin'&&legacyResearch&&researchDataset==='citic')&&<div className="sub-navigation" role="group" aria-label="Phân tích khách hàng">{mode==='SIMULATION'&&<button className={key==='customers'?'active':''} onClick={()=>navigate('customers')}>Tổng quan khách hàng</button>}<button className={behaviorRoute?'active':''} onClick={()=>navigate('behavior')}>Phân tích hiện diện</button></div>}{activeBusiness&&<div className="sub-navigation" role="group" aria-label="Không gian nghiệp vụ">{['sales','retail','inventory','operations'].map(id=><button className={key===id?'active':''} aria-pressed={key===id} key={id} onClick={()=>navigate(id)}>{title[id]}</button>)}</div>}<AnimatePresence key={mode==='RESEARCH'?mode+researchDataset:mode} mode="wait" initial={false}><motion.div className="workspace-motion" key={mode+'/'+route} initial={{opacity:.6,filter:reduced?'none':'blur(2px)'}} animate={{opacity:1,filter:'blur(0px)'}} exit={{opacity:.6}} transition={{duration:reduced?0:.16}}>{key==='overview'&&normal&&<ProductEntry onNavigate={navigate}/>} {content}</motion.div></AnimatePresence><footer className="app-footer"><span><ShieldCheck size={14}/>{retailRoute&&mode==='RESEARCH'?'RetailAction · video thực · nghiên cứu':normal?'Nguồn synthetic · dữ liệu mô phỏng':mode==='RESEARCH'?'Nguồn nghiên cứu · tách biệt từng site':'Pilot chưa kết nối'} · {normal?'Chưa kiểm chứng tại cửa hàng thật':'Không ghép dữ liệu bán hàng mô phỏng'}</span><button onClick={()=>setEvidence(sourceEvidence)}>Nguồn & giới hạn<ChevronRight size={14}/></button></footer></main>
-  <dialog ref={searchDialog} className="search-dialog"><div className="dialog-heading"><Search size={20}/><input aria-label="Tìm không gian làm việc" autoComplete="off" placeholder="Bạn cần xem điều gì?" value={search} onChange={e=>setSearch(e.target.value)}/><button aria-label="Đóng tìm kiếm" onClick={()=>searchDialog.current?.close()}><X/></button></div><div className="search-list">{routes.filter(([,label])=>label.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi'))).map(([id,label,Icon])=><button key={id} onClick={()=>{navigate(id);searchDialog.current?.close();}}><Icon size={20}/>{label}<ChevronRight size={15}/></button>)}</div></dialog>
-  <dialog ref={evidenceDialog} onCancel={event=>{event.preventDefault();void closeEvidence();}} className="evidence-drawer" onClose={()=>setEvidence(null)}><div className="dialog-heading"><h2>{evidence?.title}</h2><button aria-label="Đóng bằng chứng" onClick={()=>void closeEvidence()}><X/></button></div>{evidence&&<div className="evidence-content"><Status tone={evidence.classification==='synthetic'?'warning':'neutral'}>{evidence.classification==='synthetic'?'Dữ liệu mô phỏng':evidence.classification==='real'?'Nguồn thực đã đăng ký':evidence.source||'Bằng chứng SmartStore'}</Status><p className="evidence-summary">{evidence.summary||'Đọc kết quả trong phạm vi của nguồn dữ liệu này. Các giả định và giới hạn cần được kiểm tra trước khi áp dụng.'}</p>{Array.isArray(evidence.facts)&&<dl className="evidence-facts">{evidence.facts.map((fact,index)=><div key={index}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}{Boolean(evidence.scope)&&<div className="source-scope-note"><ShieldCheck size={18}/><p>Phạm vi và nguồn được giữ cùng kết quả. Dữ liệu mô phỏng chưa chứng minh hiệu quả tại cửa hàng thật.</p></div>}<details className="technical-evidence"><summary>Thông tin kỹ thuật và dữ liệu gốc</summary><pre>{JSON.stringify(evidence.raw??evidence,null,2)}</pre></details><Button onClick={()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'}));link.href=url;link.download='smartstore-evidence.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}><Download size={16}/>Lưu bằng chứng</Button></div>}</dialog>
- </AppShell>;
+  if (view.mode !== 'SIMULATION') return { ...view, selected: selection };
+  const analytics = { ...view.analytics };
+  if (selection?.kind === 'sku') analytics.sku = selection.id;
+  if (selection?.kind === 'zone') {
+    if (analytics.zone !== selection.id) analytics.sku = '';
+    analytics.zone = selection.id;
+  }
+  if (!selection && view.selected?.kind === 'zone') analytics.zone = '';
+  if (!selection && view.selected?.kind === 'sku') analytics.sku = '';
+  return { ...view, analytics, selected: selection };
 }
 
-function Overview(props:WorkspaceProps&{concept:string}){
- const {context,command,geometry,spatial,selected,onSelect,onNavigate,onEvidence,concept}=props;
- const [allIssues,setAllIssues]=useState(false);const [view,setView]=useState<'3d'|'2d'>('3d');const time=props.playback?.time??props.playhead??0;
- if(!context||!command)return <Loading label="Đang tải bối cảnh cửa hàng…"/>;
- const products=command.products;const most=[...command.zones].filter(z=>z.kind==='product').sort((a,b)=>b.visitors-a.visitors);
- const openIssue=(alert:any)=>{if(alert.sku){onSelect({kind:'sku',id:alert.sku,source:'synthetic'});onNavigate('inventory');}else if(alert.zoneId){onSelect({kind:'zone',id:alert.zoneId,source:'synthetic'});onNavigate('twin');}else{onSelect({kind:'zone',id:'checkout',source:'synthetic'});onNavigate('what-if-checkout');}};
- const traffic=<Section title="Nhịp hoạt động trong 4 phút" description="Lượt bắt đầu hành trình và lượt đến khu tính tiền" action={<Button variant="ghost" onClick={()=>onNavigate('customers')}>Xem lưu lượng<ArrowUpRight size={15}/></Button>}><Chart labels={command.trends.bins.map(bin=>`${bin.startSeconds/60}–${bin.endSeconds/60} phút`)} series={[{name:'Vào cửa hàng',data:command.trends.bins.map(bin=>bin.arrivals)},{name:'Đến quầy',data:command.trends.bins.map(bin=>bin.checkoutArrivals)}]} type="line" peak height={240}/></Section>;
- const map=<section className="overview-space"><div className="space-title"><div><h2>Không gian cửa hàng</h2><span>Chọn vùng, camera hoặc quầy để mở chi tiết</span></div><div className="view-toggle" role="group" aria-label="Góc nhìn tổng quan"><button aria-pressed={view==='2d'} onClick={()=>setView('2d')}>2D</button><button aria-pressed={view==='3d'} onClick={()=>setView('3d')}><Box size={15}/>3D</button></div></div><StoreScene context={context} geometry={geometry} spatial={spatial} command={command} selected={selected} onSelect={onSelect} time={time} playback={props.playback} view={view} compact/><div className="overview-time">{props.playback&&<PlaybackBar controller={props.playback} label="Đồng hồ mô phỏng" stamp={String(Math.floor(time/60)).padStart(2,'0')+':'+String(Math.floor(time%60)).padStart(2,'0')}/>}<button className="expand-map" onClick={()=>onNavigate('twin')}>Mở Digital Twin<ArrowUpRight size={15}/></button></div></section>;
- return <div className={`overview concept-${concept}`}><div className="overview-stats"><Stat label="Lượt vào cửa hàng" value={command.kpis.arrivals} note="Hành trình mô phỏng" icon={Users}/><Stat label="Đến khu tính tiền" value={command.kpis.checkoutArrivals} note="Điểm bàn giao quầy" icon={ShoppingBag}/><Stat label="Doanh thu mô phỏng" value={money(command.kpis.revenueMinor)} note="Từ sổ biên lai cùng cửa sổ" icon={ChartNoAxesCombined}/><Stat label="Giao dịch" value={command.kpis.transactions} note={`${command.kpis.unitsSold} đơn vị đã bán`} icon={FileCheck2}/></div><div className="overview-focus"><aside className={allIssues?'priority-rail show-all':'priority-rail'}>{selected?<div className="selected-inspector"><div className="selected-heading"><span>Đang khám phá trên mặt bằng</span><button aria-label="Bỏ lựa chọn trên mặt bằng" onClick={()=>onSelect(null)}><X size={17}/></button></div><EntityInspector {...props} time={time}/></div>:<><div className="priority-heading"><div><h2>Việc cần ưu tiên</h2><p>Từ dữ liệu trong cửa sổ này</p></div><Status tone="warning">{command.alerts.length} việc</Status></div><div className="priority-list">{command.alerts.map(alert=><button key={alert.id} className={`priority-item ${alert.kind}`} onClick={()=>openIssue(alert)}><span className="priority-icon">{alert.kind==='stock'?<Package size={21}/>:alert.kind==='checkout'?<Activity size={21}/>:<Layers3 size={21}/>}</span><span><small>{alert.kind==='stock'?'Tồn kho':alert.kind==='checkout'?'Quầy thanh toán':'Khu trưng bày'}</small><strong>{alert.title}</strong><p>{alert.summary}</p><span className="priority-action">{alert.kind==='stock'?'Kiểm tra sản phẩm':alert.kind==='checkout'?'Thử thêm quầy':'Xem khu vực'}<ChevronRight size={14}/></span></span></button>)}</div><button className="all-issues-toggle" aria-expanded={allIssues} onClick={()=>setAllIssues(v=>!v)}>{allIssues?'Thu gọn việc cần xem':`Xem cả ${command.alerts.length} việc cần chú ý`}<ChevronDown size={14}/></button><div className="review-note"><ShieldCheck size={17}/><p>Gợi ý để quản lý xem xét. Các kết quả hiện tại thuộc dữ liệu mô phỏng.</p></div></>}</aside>{concept==='executive'?traffic:map}</div><div className="overview-analysis">{concept==='executive'?map:traffic}<Section title="Sản phẩm trong không gian" description="Tồn cuối theo vị trí. Còn ít: 1–2 đơn vị để rà soát." action={<Button variant="ghost" onClick={()=>onNavigate('inventory')}>Xem tồn kho<ArrowUpRight size={15}/></Button>}><div className="overview-products">{products.map(product=><button key={product.sku} onClick={()=>{onSelect({kind:'sku',id:product.sku,source:'synthetic'});onNavigate('inventory');}}><span className="product-shape"><Package size={23}/></span><span><strong>{product.name}</strong><small>{context.layout.zones.find(zone=>zone.id===product.zoneId)?.label}</small></span><span className="product-quantity"><b>{product.endingStock}</b><small>tồn cuối</small></span><Status tone={product.endingStock===0?'danger':product.endingStock<=2?'warning':'success'}>{product.endingStock===0?'Hết hàng':product.endingStock<=2?'Còn ít (≤2)':'Còn hàng'}</Status></button>)}</div><div className="zone-summary"><Layers3 size={17}/><p>Khu ghé nhiều nhất: <button onClick={()=>{onSelect({kind:'zone',id:most[0].zoneId,source:'synthetic'});onNavigate('twin');}}>{most[0]?.label} · {most[0]?.visitors} lượt</button></p></div></Section></div><div className="source-inline"><ShieldCheck size={16}/><p>Hành trình và sổ biên lai là hai nguồn tổng hợp độc lập. Không suy ra ai mua hàng hoặc mức tăng doanh thu.</p><button onClick={()=>onEvidence({title:'Hiểu các số trên Tổng quan',summary:command.definitions.sales,classification:'synthetic',scope:context.scope,raw:{definitions:command.definitions,sources:context.sources}})}>Đọc cách hiểu</button></div></div>;
+export function App() {
+  const [view, setView] = useState(() => readWorkspace(new URL(location.href)));
+  const live = useRef(view);
+  const lastHref = useRef(location.href);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const searchDialog = useRef<HTMLDialogElement>(null);
+  const evidenceDialog = useRef<HTMLDialogElement>(null);
+  const [evidence, setEvidence] = useState<Evidence | null>(null);
+  const [search, setSearch] = useState('');
+  const [retailSelection, setRetailSelection] = useState<RetailActionSelection>(defaultRetailActionSelection);
+  const [retailPanel, setRetailPanel] = useState<'overview' | 'evidence'>('overview');
+  const query = useQueryClient();
+  const reduced = useReducedMotion();
+  const { mode, route, selected, analytics, research: researchContext } = view;
+  const key = pageKey(route);
+  const normal = mode === 'SIMULATION';
+  const retailAction = route === 'retailaction';
+  const researchDataset = view.dataset ?? 'site03';
+  const legacyResearch = mode === 'RESEARCH' && view.dataset !== undefined;
+
+  function commit(next: WorkspaceContext, navigate = false) {
+    const url = makeWorkspaceUrl(new URL(location.href), next);
+    if (url.href !== location.href) {
+      if (navigate) history.pushState(null, '', url);
+      else history.replaceState(null, '', url);
+    }
+    lastHref.current = url.href;
+    live.current = next;
+    setView(next);
+    if (navigate) {
+      evidenceDialog.current?.close();
+      setEvidence(null);
+      window.scrollTo({ top: 0 });
+    }
+  }
+
+  useEffect(() => {
+    const restore = () => {
+      if (lastHref.current === location.href) return;
+      lastHref.current = location.href;
+      const next = readWorkspace(new URL(location.href));
+      live.current = next;
+      setView(next);
+      setHistoryVersion(count => count + 1);
+      evidenceDialog.current?.close();
+      setEvidence(null);
+    };
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (!searchDialog.current?.open) searchDialog.current?.showModal();
+      }
+    };
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
+    window.addEventListener('keydown', shortcut);
+    return () => {
+      window.removeEventListener('popstate', restore);
+      window.removeEventListener('hashchange', restore);
+      window.removeEventListener('keydown', shortcut);
+    };
+  }, []);
+
+  function navigate(nextRoute: string, selection?: Selection) {
+    const current = live.current;
+    const nextMode = isSourceRoute(nextRoute) ? 'RESEARCH' : current.mode;
+    const isolated = nextMode === current.mode ? current : readWorkspace(new URL('?source=' + nextMode, location.href));
+    const dataset = nextMode === 'RESEARCH' ? researchDatasetFor(nextRoute, isolated.dataset) : undefined;
+    let target: WorkspaceContext = { ...isolated, route: nextRoute, mode: nextMode, dataset, invalid: false };
+    if (nextMode === 'RESEARCH' && dataset !== isolated.dataset) {
+      target = { ...target, research: { ...initialResearch }, selected: null };
+    }
+    if (selection !== undefined) target = withSelection(target, selection);
+    if (normal && current.route === 'overview' && nextRoute.startsWith('what-if-')) {
+      target = { ...target, analytics: { ...target.analytics, layout: 'fixture', revision: undefined } };
+    }
+    commit(target, true);
+  }
+
+  function changeSource(nextMode: SourceMode) {
+    const current = live.current;
+    if (current.mode === nextMode) return;
+    const keep = current.route === 'retail' || pageKey(current.route) === 'whatif';
+    const fresh = readWorkspace(new URL('?source=' + nextMode, location.href));
+    commit({ ...fresh, route: keep ? current.route : 'overview' }, true);
+  }
+
+  function openResearch(dataset: ResearchDataset, nextRoute: 'twin' | 'behavior' | 'camera' | 'research') {
+    const current = live.current;
+    const fresh = current.mode === 'RESEARCH' ? current : readWorkspace(new URL('?source=RESEARCH', location.href));
+    const sameDataset = fresh.dataset === dataset;
+    commit({ ...fresh, dataset, mode: 'RESEARCH', route: nextRoute, invalid: false,
+      research: sameDataset ? fresh.research : { ...initialResearch }, selected: sameDataset ? fresh.selected : null }, true);
+  }
+
+  const changeDataset = (dataset: ResearchDataset) => {
+    const active = live.current.route;
+    const target = active === 'camera' || active === 'twin' || active === 'behavior' ? active : 'research';
+    openResearch(dataset, target);
+  };
+
+  const applyAnalytics = (next: typeof analytics) => {
+    const current = live.current;
+    const old = current.selected;
+    const selection: Selection = old?.kind === 'zone' && next.zone ? { kind: 'zone', id: next.zone, source: 'synthetic' }
+      : next.sku ? { kind: 'sku', id: next.sku, source: 'synthetic' }
+      : next.zone ? { kind: 'zone', id: next.zone, source: 'synthetic' } : null;
+    const decisions = current.analytics.sku !== next.sku ? { ...current.decisions, inventory: undefined } : current.decisions;
+    commit({ ...current, analytics: next, selected: selection, decisions, invalid: false });
+  };
+
+  const applyResearch = (next: typeof researchContext) => {
+    const current = live.current;
+    const previous = current.research;
+    const selection: Selection = { kind: 'camera', id: next.camera, source: 'real' };
+    commit({ ...current, dataset: 'citic', research: next.camera === previous.camera ? next : { ...next, frame: 0 },
+      selected: selection, invalid: false });
+  };
+
+  const setSelected = (selection: Selection) => {
+    const current = live.current;
+    const next = withSelection(current, selection);
+    if (current.mode === 'SIMULATION' && current.analytics.sku !== next.analytics.sku) {
+      next.decisions = { ...next.decisions, inventory: undefined };
+    }
+    commit(next);
+  };
+
+  const store = useQuery({ queryKey: ['store', 'context'], queryFn: ({ signal }) => api.context(signal), enabled: normal });
+  const command = useQuery({ queryKey: ['store', 'command'], queryFn: ({ signal }) => api.command(signal), enabled: normal });
+  const geometry = useQuery({ queryKey: ['store', 'geometry'], queryFn: ({ signal }) => api.geometry(signal), enabled: normal });
+  const spatial = useQuery({ queryKey: ['store', 'spatial'], queryFn: ({ signal }) => api.spatial(signal), enabled: normal });
+  const site03 = useQuery({ queryKey: ['research-site03'], queryFn: ({ signal }) => api.site03(signal), enabled: legacyResearch && view.dataset === 'site03' });
+  const citic = useQuery({ queryKey: ['research-citic'], queryFn: ({ signal }) => api.citic(signal), enabled: legacyResearch && view.dataset === 'citic' });
+  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && (retailAction || !legacyResearch) });
+  const context = normal ? store.data : undefined;
+  const cmd = normal ? command.data : undefined;
+  const geo = normal ? geometry.data : undefined;
+  const paths = normal ? spatial.data : undefined;
+  const activeSource = view.dataset === 'citic' ? citic.data : site03.data;
+  const researchTimes = useMemo(() => researchFrameTimes(activeSource?.status === 'AVAILABLE' ? activeSource.timeline : undefined), [activeSource]);
+  const playback = usePlayback({ sourceKey: mode + '/' + (normal ? context?.scope.clockId ?? 'pending' : researchDataset),
+    start: normal ? context?.scope.startSeconds ?? 0 : 0, end: normal ? context?.scope.endSeconds ?? 0 : researchTimes.at(-1) ?? 0,
+    timestamps: mode === 'RESEARCH' ? researchTimes : undefined, stepSeconds: 1, initialSpeed: 1 });
+  const mismatch = context && cmd && geo && paths && !sameStoreScope(context.scope, cmd.scope, geo.scope, paths.scope);
+  const error = store.error || command.error || geometry.error || spatial.error ||
+    (mismatch ? new Error('Nguồn mặt bằng, hoạt động hoặc thời gian không tương thích.') : undefined);
+  const props: WorkspaceProps = {
+    researchDataset, onResearchDatasetChange: changeDataset, binWindow: view.bin,
+    onWindowChange: bin => commit({ ...live.current, bin }), playback, playhead: playback.time, onPlayheadChange: playback.seek,
+    context, command: cmd, geometry: geo, spatial: paths, selected, onSelect: setSelected, mode, onNavigate: navigate, onEvidence: setEvidence,
+  };
+
+  const decisionKind: DecisionKind = route.endsWith('inventory') ? 'inventory' : route.endsWith('layout') ? 'layout'
+    : route.endsWith('staffing') ? 'staffing' : route.endsWith('checkout') ? 'checkout'
+      : selected?.kind === 'sku' && route !== 'whatif' ? 'inventory' : 'checkout';
+  const decision = key === 'whatif' && !route.startsWith('what-if-replay-');
+  const behavior = key === 'behavior' || key === 'customers' && !normal;
+
+  function openBehaviorTwin(camera: Camera | null, frame: number) {
+    const current = live.current;
+    if (!camera) {
+      playback.seek(frame);
+      navigate(current.analytics.layout === 'saved' ? 'twin-config' : 'twin');
+      return;
+    }
+    commit({ ...current, mode: 'RESEARCH', dataset: 'citic', route: 'twin',
+      research: { ...current.research, camera, frame }, selected: { kind: 'camera', id: camera, source: 'real' } }, true);
+  }
+
+  function openTwinBehavior(camera: Camera, frame?: number) {
+    const current = live.current;
+    const from = { ...current, mode: 'RESEARCH' as const, dataset: 'citic' as const,
+      research: { ...current.research, camera, frame: frame ?? current.research.frame },
+      selected: { kind: 'camera' as const, id: camera, source: 'real' as const } };
+    if (frame !== undefined) commit(from);
+    commit({ ...from, route: 'behavior' }, true);
+  }
+
+  function openDecisionSource(nextRoute: string, selection?: { sku?: string; zone?: string }) {
+    const current = live.current;
+    let target: WorkspaceContext = { ...current, route: nextRoute, invalid: false };
+    if (current.mode === 'SIMULATION') {
+      if (['retail', 'behavior', 'twin'].includes(nextRoute)) target.analytics = { ...initialAnalytics };
+      if (selection?.sku) target = withSelection(target, { kind: 'sku', id: selection.sku, source: 'synthetic' });
+      if (selection?.zone) target = withSelection(target, { kind: 'zone', id: selection.zone, source: 'synthetic' });
+    }
+    commit(target, true);
+  }
+
+  const sourceEvidence: Evidence = normal ? {
+    title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
+    summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
+    scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : mode === 'RESEARCH' ? {
+    title: view.dataset === 'citic' ? 'CITIC Capture 3 · Sảnh HA' : view.dataset === 'site03' ? 'Nghiên cứu Site03' : 'Nguồn nghiên cứu độc lập',
+    classification: 'real', source: view.dataset === 'citic' ? 'CITIC-MTMC' : undefined,
+    summary: 'Phát lại offline. Các quỹ đạo dự đoán chỉ có ý nghĩa trong camera và đoạn ghi hình tương ứng. Mỗi site có phạm vi và độ phủ riêng.',
+  } : { title: 'Cửa hàng pilot chưa kết nối', source: 'Đăng ký pilot',
+    summary: 'Cần nguồn camera, mặt bằng, POS và quyền sử dụng cùng cửa hàng trước khi tổng hợp.', raw: { status: 'NOT_CONNECTED' } };
+  useEffect(() => {
+    if (evidence && evidenceDialog.current && !evidenceDialog.current.open) evidenceDialog.current.showModal();
+  }, [evidence]);
+
+  let content;
+  if (!knownRoute(route)) {
+    content = <Empty title="Không tìm thấy màn hình" description="Liên kết có thể đã cũ hoặc chưa đầy đủ."
+      action={<Button variant="primary" onClick={() => navigate('overview')}>Về tổng quan</Button>}/>;
+  } else if (key === 'overview') {
+    content = <ProductOverview mode={mode} onNavigate={navigate} onOpenResearch={openResearch}/>;
+  } else if (decision) {
+    content = <DecisionWorkspace mode={mode} kind={decisionKind} products={cmd?.products ?? []}
+      initialSku={analytics.sku} initialZone={analytics.zone} initialLayout={analytics.layout} initialRevision={analytics.revision}
+      initialOptions={view.decisions[decisionKind]} onApplied={options => {
+        const current = live.current;
+        const withSku = options.sku ? withSelection(current, { kind: 'sku', id: options.sku, source: 'synthetic' })
+          : decisionKind === 'inventory' ? { ...current, analytics: { ...current.analytics, sku: '' },
+              selected: current.selected?.kind === 'sku' ? null : current.selected } : current;
+        commit({ ...withSku, decisions: { ...current.decisions, [decisionKind]: options }, invalid: false });
+      }} onKind={kind => { if (kind !== decisionKind) navigate(decisionRoute(kind)); }} onSource={openDecisionSource}/>;
+  } else if (key === 'retail') {
+    content = <RetailWorkspace mode={mode} selection={analytics} onChange={applyAnalytics} onNavigate={navigate}
+      onOpenInventory={sku => navigate('inventory', { kind: 'sku', id: sku, source: 'synthetic' })}
+      onOpenReplenishment={sku => navigate('what-if-inventory', { kind: 'sku', id: sku, source: 'synthetic' })}/>;
+  } else if (behavior) {
+    content = mode === 'RESEARCH' && view.dataset === 'site03'
+      ? <Empty title="Phân tích hiện diện chưa có cho Site03" description="Chọn nguồn CITIC Capture 3 để mở phân tích theo camera."
+          action={<Button onClick={() => openResearch('citic', 'behavior')}>Mở CITIC Capture 3</Button>}/>
+      : <BehaviorWorkspace mode={mode} researchContext={researchContext} retailContext={analytics}
+          onResearchChange={applyResearch} onRetailChange={applyAnalytics}
+          onOpenRetail={next => { applyAnalytics(next); navigate('retail'); }}
+          onNavigate={navigate} onOpenTwin={openBehaviorTwin}/>;
+  } else if (retailAction && mode === 'RESEARCH') {
+    content = <RetailActionWorkspace overview={retailOverview} selection={retailSelection} onSelectionChange={setRetailSelection} initialPanel={retailPanel}/>;
+  } else if (mode === 'RESEARCH' && !legacyResearch && !['setup', 'quality'].includes(key)) {
+    content = <ProductFlow selection={retailSelection} onOpenRetailEvidence={() => { setRetailPanel('evidence'); navigate('retailaction'); }}
+      mode={mode} onNavigate={navigate} onSimulation={() => changeSource('SIMULATION')}/>;
+  } else if (normal && route === 'twin-config') {
+    content = <ConfiguredTwin onNavigate={navigate}/>;
+  } else if (normal && !['setup', 'research', 'quality'].includes(key) && (error || !context || !cmd || !geo || !paths)) {
+    content = error ? <ErrorState error={error} onRetry={() => void query.invalidateQueries({ queryKey: ['store'] })}/>
+      : <Loading label="Đang kiểm tra nguồn cửa hàng…"/>;
+  } else if (key === 'twin' && mode !== 'RETAIL_PILOT') {
+    content = <>
+      {normal && <Button className="configured-twin-link" onClick={() => navigate('twin-config')}>Xem mặt bằng đã cấu hình</Button>}
+      <SpatialWorkspace {...props} researchFrameIndex={view.dataset === 'citic' ? researchContext.frame : undefined}
+        onOpenResearchBehavior={openTwinBehavior} onOpenZone={(destination, zone) => {
+          const next = destination === 'layout' || destination === 'checkout' ? 'what-if-' + destination : destination;
+          navigate(next, { kind: 'zone', id: zone, source: 'synthetic' });
+        }}/>
+    </>;
+  } else if (key === 'camera' && mode !== 'RETAIL_PILOT') {
+    content = <CameraWorkspace {...props}/>;
+  } else if (key === 'whatif' && normal) {
+    content = <ScenarioWorkspace {...props} initialKind={decisionKind}/>;
+  } else if (!normal && !['research', 'setup', 'quality'].includes(key)) {
+    content = <Empty title={mode === 'RESEARCH' ? 'Nguồn nghiên cứu chưa có dữ liệu bán lẻ' : 'Cửa hàng pilot chưa kết nối'}
+      description="Mở nguồn cùng phạm vi trước khi sử dụng các chỉ số nghiệp vụ."
+      action={<Button onClick={() => navigate(mode === 'RESEARCH' ? 'twin' : 'setup')}>{mode === 'RESEARCH' ? 'Mở Digital Twin' : 'Chuẩn bị kết nối'}</Button>}/>;
+  } else {
+    content = <BusinessWorkspace key={key} route={key} {...props}/>;
+  }
+
+  const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
+    ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
+    : titles[key];
+  const scopedWindow = normal && ['retail', 'behavior'].includes(key)
+    ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
+    : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
+      : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
+  const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'twin', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+      : !isSourceRoute(id));
+
+  return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : key} mode={mode} onNavigate={navigate}
+    onSourceChange={changeSource} onSearch={() => { setSearch(''); searchDialog.current?.showModal(); }}>
+    <a className="skip-link" href="#content" onClick={event => { event.preventDefault(); document.getElementById('content')?.focus(); }}>Đến nội dung chính</a>
+    <main id="content" tabIndex={-1}>
+      <div className="workspace-heading">
+        <div><h1>{heading}</h1></div>
+        <div className="workspace-meta"><span className="time-label"><Clock3 size={15}/>{scopedWindow}</span>
+          <Button aria-label="Bằng chứng nguồn" onClick={() => setEvidence(sourceEvidence)}><FileCheck2 size={16}/>Bằng chứng nguồn</Button></div>
+      </div>
+      {view.invalid && <p className="workspace-notice" role="status">Tham số liên kết không hợp lệ. Đã dùng giá trị mặc định cho trường đó.</p>}
+      {mode === 'RESEARCH' && researchPanels.includes(key) && <div className="sub-navigation" role="group" aria-label="Nguồn dữ liệu nghiên cứu">
+        <button type="button" className={view.dataset === 'site03' ? 'active' : ''} aria-pressed={view.dataset === 'site03'} onClick={() => changeDataset('site03')}>Site03 · lịch sử</button>
+        <button type="button" className={view.dataset === 'citic' ? 'active' : ''} aria-pressed={view.dataset === 'citic'} onClick={() => changeDataset('citic')}>CITIC · lịch sử</button>
+        <button type="button" className={retailAction ? 'active' : ''} aria-pressed={retailAction} onClick={() => navigate('retailaction')}>RetailAction</button>
+      </div>}
+      {(key === 'customers' || key === 'behavior') &&
+        <div className="sub-navigation" role="group" aria-label="Phân tích khách hàng">
+          {normal && <button className={key === 'customers' ? 'active' : ''} aria-pressed={key === 'customers'} onClick={() => navigate('customers')}>Tổng quan khách hàng</button>}
+          <button className={behavior ? 'active' : ''} aria-pressed={behavior} onClick={() => navigate('behavior')}>Phân tích hiện diện</button>
+        </div>}
+      {businessRoutes.includes(key) && <div className="sub-navigation" role="group" aria-label="Không gian nghiệp vụ">
+        {businessRoutes.map(id => <button className={key === id ? 'active' : ''} aria-pressed={key === id} key={id} onClick={() => navigate(id)}>{titles[id]}</button>)}
+      </div>}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div className="workspace-motion" key={mode + '/' + (view.dataset ?? '') + '/' + route + '/' + historyVersion}
+          initial={{ opacity: reduced ? 1 : .8 }} animate={{ opacity: 1 }} exit={{ opacity: reduced ? 1 : .8 }}
+          transition={{ duration: reduced ? 0 : .12 }}>
+          {content}
+        </motion.div>
+      </AnimatePresence>
+      <footer className="app-footer"><span><ShieldCheck size={14}/>{normal ? 'Dữ liệu mô phỏng' : mode === 'RESEARCH' ? 'Nguồn nghiên cứu offline' : 'Pilot chưa kết nối'}</span>
+        <button onClick={() => setEvidence(sourceEvidence)}>Nguồn & giới hạn<ChevronRight size={14}/></button></footer>
+    </main>
+    <dialog ref={searchDialog} className="search-dialog" aria-label="Tìm màn hình">
+      <div className="dialog-heading"><Search size={20}/><input aria-label="Tìm không gian làm việc" autoComplete="off"
+        placeholder="Bạn cần xem điều gì?" value={search} onChange={event => setSearch(event.currentTarget.value)}/>
+        <button aria-label="Đóng tìm kiếm" onClick={() => searchDialog.current?.close()}><X/></button></div>
+      <div className="search-list">{searchable.filter(([, label]) => label.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))
+        .map(([id, label]) => <button key={id} onClick={() => { navigate(id); searchDialog.current?.close(); }}>{label}<ChevronRight size={15}/></button>)}</div>
+    </dialog>
+    <dialog ref={evidenceDialog} className="evidence-drawer" aria-label="Bằng chứng nguồn" onClose={() => setEvidence(null)}>
+      <div className="dialog-heading"><h2>{evidence?.title}</h2><button aria-label="Đóng bằng chứng" onClick={() => evidenceDialog.current?.close()}><X/></button></div>
+      {evidence && <div className="evidence-content">
+        <Status tone={evidence.classification === 'synthetic' ? 'warning' : 'neutral'}>
+          {evidence.classification === 'synthetic' ? 'Dữ liệu mô phỏng' : evidence.source || 'Bằng chứng SmartStore'}</Status>
+        <p className="evidence-summary">{evidence.summary}</p>
+        {evidence.facts && <dl className="evidence-facts">{evidence.facts.map(fact => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+        <details className="technical-evidence"><summary>Thông tin kỹ thuật</summary><pre>{JSON.stringify(evidence.raw ?? evidence, null, 2)}</pre></details>
+        <Button onClick={() => {
+          const link = document.createElement('a');
+          const url = URL.createObjectURL(new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' }));
+          link.href = url;
+          link.download = 'smartstore-evidence.json';
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }}><Download size={16}/>Lưu bằng chứng</Button>
+      </div>}
+    </dialog>
+  </AppShell>;
 }

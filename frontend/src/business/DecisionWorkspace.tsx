@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Activity, Layers3, Package, ShoppingBag } from 'lucide-react';
 import type { SourceMode } from '../types-ui';
+import type { DecisionKind, DecisionOptions } from '../workspaceContext';
 import { Chart } from '../ui/Chart';
 import { Button, Empty, ErrorState, Loading, Section, Status, number } from '../ui/primitives';
 import { BehaviorMap, type BehaviorMapProps } from './BehaviorMap';
@@ -14,8 +15,7 @@ const categories = {
   layout: { title: 'Bố trí trưng bày', icon: Layers3, objectives: { exposure: 'Tăng tiếp xúc mô hình', distance: 'Giảm tổng quãng đường' } },
 };
 
-export type DecisionKind = keyof typeof categories;
-type Options = Record<string, string>;
+type Options = DecisionOptions;
 type Day = { date: string; openingStock: number; receivedUnits: number; demandUnits: number; fulfilledUnits: number;
   lostDemandUnits: number; closingStock: number; orderedUnits: number };
 type Profile = { seconds: number; waiting: number };
@@ -42,7 +42,8 @@ type Product = { sku: string; name: string };
 type Drill = { sku?: string; zone?: string };
 type Props = {
   mode: SourceMode; kind: DecisionKind; products: Product[]; initialSku?: string; initialZone?: string;
-  initialLayout: string; onKind: (kind: DecisionKind) => void; onSource: (route: string, selection?: Drill) => void;
+  initialLayout: string; initialRevision?: number; initialOptions?: Options; onApplied: (options: Options) => void;
+  onKind: (kind: DecisionKind) => void; onSource: (route: string, selection?: Drill) => void;
 };
 
 const fields = {
@@ -98,12 +99,17 @@ export function DecisionWorkspace(props: Props) {
   return <DecisionView key={props.kind} {...props}/>;
 }
 
-function DecisionView({ kind, products, initialSku, initialZone, initialLayout, onKind, onSource }: Props) {
-  const [applied, setApplied] = useState<Options>(() => ({
-    layout: initialLayout,
-    ...(kind === 'inventory' && initialSku ? { sku: initialSku } : {}),
-    ...(initialZone && initialLayout === 'fixture' ? { zone: initialZone } : {}),
-  }));
+function DecisionView({ kind, products, initialSku, initialZone, initialLayout, initialRevision, initialOptions, onApplied, onKind, onSource }: Props) {
+  const [applied, setApplied] = useState<Options>(() => {
+    const compatible = kind !== 'inventory' || !initialSku || initialOptions?.sku === initialSku;
+    const stored = compatible ? initialOptions : undefined;
+    const layout = stored?.layout ?? initialLayout;
+    return { ...stored, layout,
+      ...(layout === 'saved' && initialRevision !== undefined && !stored?.revision ? { revision: String(initialRevision) } : {}),
+      ...(kind === 'inventory' && initialSku ? { sku: initialSku } : {}),
+      ...(initialZone && layout === 'fixture' ? { zone: initialZone } : {}),
+    };
+  });
   const [draft, setDraft] = useState<Options>(applied);
   const request = useQuery({ queryKey: ['decision-context', kind, applied], queryFn: ({ signal }) => fetchDecision(kind, applied, signal),
     retry: false, refetchOnMount: 'always' });
@@ -112,12 +118,17 @@ function DecisionView({ kind, products, initialSku, initialZone, initialLayout, 
   const message = request.data && 'message' in request.data ? request.data.message : undefined;
   const category = categories[kind];
   const set = (key: string, value: string) => setDraft(current => ({ ...current, [key]: value }));
-  const apply = (options: Options) => { setDraft(options); setApplied(options); };
+  const apply = (options: Options) => {
+    setDraft(options);
+    setApplied(options);
+    const { zone: _zone, ...portable } = options;
+    onApplied(portable);
+  };
   const value = (key: string, fallback = '') => draft[key] ?? String(result?.candidate.parameters[key] ?? fallback);
-  const scopeOnly = ({ layout, sku, zone, objective }: Options) => ({ layout, ...(sku ? { sku } : {}),
-    ...(zone ? { zone } : {}), ...(objective ? { objective } : {}) });
+  const scopeOnly = ({ layout, sku, zone, objective, revision }: Options) => ({ layout, ...(sku ? { sku } : {}),
+    ...(zone ? { zone } : {}), ...(objective ? { objective } : {}), ...(revision ? { revision } : {}) });
   const changeLayout = (layout: string) => {
-    const { zone: _zone, ...scope } = scopeOnly(draft);
+    const { zone: _zone, revision: _revision, ...scope } = scopeOnly(draft);
     apply({ ...scope, layout });
   };
   const reset = () => {
@@ -164,6 +175,9 @@ function DecisionView({ kind, products, initialSku, initialZone, initialLayout, 
             {result.source.bins?.map(bin => <option key={bin.startSeconds} value={bin.startSeconds}>{windowText(bin.startSeconds, bin.endSeconds)}</option>)}
           </select></label>}
           {kind === 'inventory' && result?.cutoff && <p>Ngày 0 là {displayDate(result.cutoff.date)}. Lượng đặt áp dụng cho đơn bổ sung mới.</p>}
+          {kind === 'checkout' && Number(value('counters')) > 2 && <p role="status">
+            {value('counters')} quầy là năng lực phục vụ giả định. Mặt bằng mẫu thể hiện hai vị trí quầy.
+          </p>}
           <div className="decision-actions">
             <Button type="submit" variant="primary" disabled={!result || request.isFetching}>Tính phương án</Button>
             <Button type="button" disabled={!result || request.isFetching} onClick={reset}>Đặt lại theo phương án gốc</Button>
@@ -173,9 +187,15 @@ function DecisionView({ kind, products, initialSku, initialZone, initialLayout, 
         </form>
       </Section>
       <div className="decision-results">
-        {request.error && <ErrorState error={request.error} onRetry={() => void request.refetch()}/>}
+        {request.error && <><ErrorState error={request.error} onRetry={() => void request.refetch()}/>
+          <Button className="decision-recover" onClick={() => apply({ layout: 'fixture' })}>Khôi phục tham số mặc định</Button></>}
         {!request.error && message && <Empty title="Chưa thể so sánh phương án" description={message}
-          action={<Button onClick={() => changeLayout('fixture')}>Dùng mặt bằng mẫu</Button>}/>}
+          action={<div className="button-row">
+            {applied.layout === 'saved' ? <>
+              <Button onClick={() => { if (applied.revision) changeLayout('saved'); else void request.refetch(); }}>Tải bố trí mới nhất</Button>
+              <Button onClick={() => changeLayout('fixture')}>Dùng mặt bằng mẫu</Button>
+            </> : <Button onClick={() => void request.refetch()}>Thử tải lại</Button>}
+          </div>}/>}
         {!request.error && !message && !result && <Loading label="Đang tải kết quả từ fixture…"/>}
         {result && !request.error && <Result data={result} onSource={onSource}/>}
       </div>
