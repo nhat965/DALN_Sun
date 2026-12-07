@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "binding_id": "physicalai-scene041-30fps-1.0.0",
+  "dataset_scope": {
+    "dataset_id": "physicalai-smartspaces-mtmc2024-scene041",
+    "dataset_revision": "d38193be60906679124732a4be9a6516821e2bed",
+    "site_id": "physicalai-mtmc2024-scene041",
+    "scene_id": "scene_041",
+    "session_id": "physicalai-mtmc2024-val-scene041-session"
+  },
+  "timeline_id": "physicalai:scene041:d38193b:source-pts",
+  "source_fps": {
+    "numerator": 30,
+    "denominator": 1
+  },
+  "tracker_overrides": {
+    "nominal_frame_rate": 30
+  },
+  "one_source_frame_per_update": true,
+  "downsample": false,
+  "frozen_association_sha256": "4a17bb8e7e5d4f2787388bdadda3c49f3e2b10bf048621e0963b444027b62c43",
+  "scientific_evaluation": "NOT_EVALUATED"
+}

@@ -1,5 +1,15 @@
 # Testing
 
+## P2-04 anonymous analytics acceptance
+
+`npm run test:analytics` runs 29 deterministic synthetic numerical/geometry/contract fixtures and four verified P2-03 saved-artifact integration, replay and failure-atomicity tests. Four analytics filesystem/contract cases are also included in `npm run test:security`; analytics unit and real suites are included in `test:all` and `phase0:verify`. The new contract dispatch case brings `test:contracts` to 19 tests. P2-04 closure passed analytics 33/33, contracts 19/19, fusion 34/34, association 29/29, evaluation 18/18, security 76/76, full regression 440/440 and `phase0:verify` 440/440, all with zero failures, skips or blocked checks.
+
+## P2-03 fusion acceptance
+
+The P2-03 acceptance run adds `npm run test:fusion`: 26 deterministic analytical/contract tests plus four verified P1-10 saved-artifact integration and failure-atomicity tests. Fusion security cases are also included in `npm run test:security`; fusion unit and real-data suites are included in `npm run test:all` and `npm run phase0:verify`. The 2026-12-03 closure passed fusion 30/30, association 29/29, evaluation 18/18, contracts 18/18, security 72/72, full regression 398/398 and `phase0:verify` 398/398, all with zero failures, skips or blocked checks.
+
+The post-P2-03 strict-wire review adds four fusion tests for spatial-disagreement reporting and Prediction Record 1.0.0/1.1.0 compatibility dispatch. The corrected gate is fusion 34/34, contracts 18/18, security 72/72, full regression 402/402 and `phase0:verify` 402/402, all with zero failures, skips or blocked checks.
+
 Status date: 2026-11-29. P0-05 defines isolated suites and clean-clone behavior. P0-06 adds video inspection. P0-07 adds capability-scoped Python decoding tests, Node/Python boundary security tests, and a real six-video full-decode test without making the clean suite depend on Python CV or FFmpeg.
 
 ## Test architecture
@@ -19,6 +29,8 @@ The original 94 tests were audited by file and dependency. They map to five non-
 P0-05 adds 15 tests: 94 to 109. P0-06 adds 25 more: 134 total. P0-07 adds 3 Node security, 9 Python unit, 5 Python synthetic, and 1 real-dataset test. Final P0-07.1 evidence is 133/133 for `test:clean`, 152/152 for `test:all`, 33/33 for `test:security`, 14/14 for `test:decoding`, and 5/5 for `test:dataset`, all with zero failures, skips, or blocked checks. The earlier `EPERM` run remains historical evidence and is not used for acceptance.
 
 Tests do not require network during execution. `npm ci` and Python bootstrap installation may require network and are installation steps, not test dependencies. The original Node unit/synthetic and `test:clean` contract still do not require Python CV or FFmpeg. `test:decoding` explicitly requires the locked CV profile and FFmpeg/FFprobe. Its videos are generated in the OS temporary directory and never committed. When using the ignored local toolchain on this machine, set `SMARTSTORE_USE_PROJECT_TOOLS=1` in the same process before decoding/full gates; otherwise configure the portable `SMARTSTORE_FFMPEG_DIR` option. `test:dataset` performs non-mocked packet inspection and a fresh full decode of all six approved videos; it does not trust a previous generated report.
+
+`npm run test:detector` runs pure Python detector tests, model/output security tests, and one non-skipped real Site03 inference integration. It additionally requires the exact ignored YOLOX-Tiny ONNX artifact described in `PERSON_DETECTION_BASELINE.md`. The `detector-unit` and `detector-security` suites do not require the real weight; the `detector-real` gate does. Generated predictions and visualizations stay under ignored `reports/generated/person-detection/`.
 
 ## Commands
 

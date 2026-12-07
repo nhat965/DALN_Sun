@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+from subprocess import TimeoutExpired
 from types import TracebackType
 from typing import Any, BinaryIO, Self
 
@@ -233,11 +234,30 @@ def analyze_frame_timing(timings: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def probe_frames(ffprobe_path: str, asset_path: str, stream_ordinal: int, timeout_seconds: float) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+FFPROBE_TIMEOUT_SECONDS = 30
+FFMPEG_TIMEOUT_SECONDS = 90
+
+
+def subprocess_timeout(timeout_seconds: float, deadline: float | None, *, error_code: str) -> float:
+    """Bound a subprocess timeout by an absolute time.monotonic() deadline."""
+    if deadline is not None:
+        remaining = deadline - time.monotonic()
+        if not remaining > 0:
+            raise DecodingError(error_code, "Deadline expired before subprocess startup.")
+        timeout_seconds = min(timeout_seconds, remaining)
+    if not timeout_seconds > 0:
+        raise DecodingError(error_code, "No subprocess time budget remains.")
+    return timeout_seconds
+
+
+def probe_frames(ffprobe_path: str, asset_path: str, stream_ordinal: int, timeout_seconds: float,
+                 *, deadline: float | None = None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     args = [ffprobe_path, "-v", "error", "-select_streams", f"v:{stream_ordinal}", "-show_entries",
             "stream=index,codec_type,codec_name,pix_fmt,width,height,time_base,nb_frames:frame=media_type,stream_index,pts,best_effort_timestamp,duration,pkt_duration,width,height,pix_fmt",
             "-show_streams", "-show_frames", "-of", "json", asset_path]
     try:
+        timeout_seconds = subprocess_timeout(min(timeout_seconds, FFPROBE_TIMEOUT_SECONDS), deadline,
+                                             error_code="FFPROBE_FRAME_TIMEOUT")
         result = subprocess.run(args, check=False, capture_output=True, text=True, timeout=timeout_seconds)
     except subprocess.TimeoutExpired as error:
         raise DecodingError("FFPROBE_FRAME_TIMEOUT", "Decoded-frame metadata probe timed out.") from error
@@ -270,25 +290,44 @@ class RawVideoDecoder(Iterator[bytes]):
     """Iterate fixed-size RGB frames and always terminate the child process on close."""
 
     def __init__(self, *, ffmpeg_path: str, asset_path: str, stream_ordinal: int,
-                 width: int, height: int, timeout_seconds: float) -> None:
+                 width: int, height: int, timeout_seconds: float, deadline: float | None = None,
+                 count_wait_only: bool = False) -> None:
         self.frame_size = width * height * 3
         self._stderr = bytearray()
         self._timed_out = False
+        self._finished = False
+        self._timer: threading.Timer | None = None
+        self._deadline = deadline
+        timeout_seconds = min(timeout_seconds, FFMPEG_TIMEOUT_SECONDS)
+        self._remaining_wait = timeout_seconds if count_wait_only else None
         args = [ffmpeg_path, "-v", "error", "-nostdin", "-noautorotate", "-i", asset_path,
                 "-map", f"0:v:{stream_ordinal}", "-fps_mode", "passthrough",
                 "-pix_fmt", "rgb24", "-f", "rawvideo", "pipe:1"]
+        started = time.monotonic()
+        timeout = subprocess_timeout(timeout_seconds, deadline,
+                                     error_code="FFMPEG_DECODE_TIMEOUT")
         self.process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
         self._stderr_thread = threading.Thread(target=self._drain_stderr, daemon=True)
         self._stderr_thread.start()
-        self._timer = threading.Timer(timeout_seconds, self._timeout)
+        if not count_wait_only:
+            self._start_timer(max(0.0, timeout - (time.monotonic() - started)))
+
+    def _start_timer(self, timeout: float) -> None:
+        self._timer = threading.Timer(timeout, self._timeout)
         self._timer.daemon = True
         self._timer.start()
-        self._finished = False
+
+    def _stop_timer(self) -> None:
+        if self._timer is not None:
+            self._timer.cancel()
+            self._timer.join()
+            self._timer = None
 
     def _timeout(self) -> None:
         if self.process.poll() is None:
             self._timed_out = True
             self.process.kill()
+            self.process.wait()
 
     def _drain_stderr(self) -> None:
         assert self.process.stderr is not None
@@ -302,6 +341,35 @@ class RawVideoDecoder(Iterator[bytes]):
     def __next__(self) -> bytes:
         if self._finished:
             raise StopIteration
+        if self._remaining_wait is None:
+            buffer, return_code = self._read_frame()
+        else:
+            buffer, return_code = self._read_with_budget()
+        if self._timed_out or return_code is not None:
+            self._finish(len(buffer), return_code)
+            raise StopIteration
+        return bytes(buffer)
+
+    def _read_with_budget(self) -> tuple[bytearray, int | None]:
+        """Charge a camera's shared budget only while reading or waiting after EOF."""
+        assert self._remaining_wait is not None
+        try:
+            started = time.monotonic()
+            timeout = subprocess_timeout(self._remaining_wait, self._deadline, error_code="FFMPEG_DECODE_TIMEOUT")
+            self._start_timer(max(0.0, timeout - (time.monotonic() - started)))
+            try:
+                return self._read_frame()
+            finally:
+                elapsed = time.monotonic() - started
+                # Join a racing callback before accepting RGB or starting the next read.
+                self._stop_timer()
+                self._remaining_wait -= elapsed
+                self._timed_out |= elapsed >= timeout
+        except BaseException:
+            self.close()
+            raise
+
+    def _read_frame(self) -> tuple[bytearray, int | None]:
         assert self.process.stdout is not None
         buffer = bytearray()
         while len(buffer) < self.frame_size:
@@ -309,34 +377,35 @@ class RawVideoDecoder(Iterator[bytes]):
             if not chunk:
                 break
             buffer.extend(chunk)
-        if not buffer:
-            self._finish()
-            raise StopIteration
-        if len(buffer) != self.frame_size:
-            self.close()
-            raise DecodingError("INCOMPLETE_PIXEL_BUFFER", f"Decoder emitted {len(buffer)} of {self.frame_size} bytes for a frame.")
-        return bytes(buffer)
+        if self._timed_out or len(buffer) != self.frame_size:
+            # Keep the watchdog armed even if stdout closed before the process exited.
+            return buffer, self.process.wait()
+        return buffer, None
 
-    def _finish(self) -> None:
-        self._timer.cancel()
-        return_code = self.process.wait(timeout=10)
-        self._stderr_thread.join(timeout=2)
-        self._finished = True
+    def _finish(self, buffered_bytes: int, return_code: int | None) -> None:
+        self.close()
         if self._timed_out:
             raise DecodingError("FFMPEG_DECODE_TIMEOUT", "FFmpeg decoding timed out.")
+        if buffered_bytes:
+            raise DecodingError("INCOMPLETE_PIXEL_BUFFER", f"Decoder emitted {buffered_bytes} of {self.frame_size} bytes for a frame.")
         if return_code != 0:
             raise DecodingError("FFMPEG_DECODE_FAILED", "FFmpeg exited non-zero while decoding.", self._stderr.decode("utf-8", errors="replace")[-4000:])
 
     def close(self) -> None:
-        self._timer.cancel()
+        if self._finished:
+            return
+        self._stop_timer()
         if self.process.poll() is None:
             self.process.terminate()
             try:
                 self.process.wait(timeout=3)
-            except subprocess.TimeoutExpired:
+            except TimeoutExpired:
                 self.process.kill()
-                self.process.wait(timeout=3)
-        self._stderr_thread.join(timeout=2)
+                self.process.wait()
+        self._stderr_thread.join()
+        assert self.process.stdout is not None and self.process.stderr is not None
+        self.process.stdout.close()
+        self.process.stderr.close()
         self._finished = True
 
     def __enter__(self) -> Self:
@@ -362,7 +431,13 @@ def _working_set_bytes() -> int | None:
                     ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
     counters = Counters()
     counters.cb = ctypes.sizeof(counters)
-    if ctypes.windll.psapi.GetProcessMemoryInfo(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+    get_process = ctypes.windll.kernel32.GetCurrentProcess
+    get_process.argtypes = []
+    get_process.restype = ctypes.c_void_p
+    get_memory = ctypes.windll.psapi.GetProcessMemoryInfo
+    get_memory.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_ulong]
+    get_memory.restype = ctypes.c_int
+    if get_memory(get_process(), ctypes.byref(counters), counters.cb):
         return int(counters.PeakWorkingSetSize)
     return None
 

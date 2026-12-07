@@ -1,0 +1,621 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/retail-event-1.0.0.schema.json",
+  "title": "SmartStore RetailAction Event 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_type",
+    "schema_version",
+    "source_type",
+    "asset_class",
+    "dataset",
+    "sample_id",
+    "event_id",
+    "action_class",
+    "task",
+    "temporal",
+    "contacts",
+    "coordinate_convention",
+    "confidence",
+    "model",
+    "annotation"
+  ],
+  "properties": {
+    "record_type": {
+      "const": "RETAIL_EVENT"
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "source_type": {
+      "enum": [
+        "ANNOTATION",
+        "PREDICTION",
+        "SIMULATION"
+      ]
+    },
+    "asset_class": {
+      "enum": [
+        "real",
+        "synthetic"
+      ]
+    },
+    "dataset": {
+      "$ref": "#/$defs/dataset"
+    },
+    "sample_id": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$"
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "action_class": {
+      "enum": [
+        "take",
+        "put",
+        "touch"
+      ]
+    },
+    "task": {
+      "enum": [
+        "EVENT_LOCALIZATION",
+        "CLIP_CLASSIFICATION"
+      ]
+    },
+    "temporal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/knownInterval"
+        },
+        {
+          "$ref": "#/$defs/unknownInterval"
+        }
+      ]
+    },
+    "contacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank0",
+        "rank1"
+      ],
+      "properties": {
+        "rank0": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/observedPoint"
+            },
+            {
+              "$ref": "#/$defs/unpredictedPoint"
+            }
+          ]
+        },
+        "rank1": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/observedPoint"
+            },
+            {
+              "$ref": "#/$defs/unpredictedPoint"
+            }
+          ]
+        }
+      }
+    },
+    "coordinate_convention": {
+      "const": "normalized_image_xy_xright_ydown"
+    },
+    "confidence": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "model": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/model"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "annotation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/annotation"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "ANNOTATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "real"
+          },
+          "task": {
+            "const": "EVENT_LOCALIZATION"
+          },
+          "model": {
+            "type": "null"
+          },
+          "annotation": {
+            "$ref": "#/$defs/annotation"
+          },
+          "confidence": {
+            "type": "null"
+          },
+          "temporal": {
+            "$ref": "#/$defs/knownInterval"
+          },
+          "contacts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank0",
+              "rank1"
+            ],
+            "properties": {
+              "rank0": {
+                "$ref": "#/$defs/observedPoint"
+              },
+              "rank1": {
+                "$ref": "#/$defs/observedPoint"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "SIMULATION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "synthetic"
+          },
+          "task": {
+            "const": "EVENT_LOCALIZATION"
+          },
+          "model": {
+            "type": "null"
+          },
+          "annotation": {
+            "type": "null"
+          },
+          "confidence": {
+            "type": "null"
+          },
+          "temporal": {
+            "$ref": "#/$defs/knownInterval"
+          },
+          "contacts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank0",
+              "rank1"
+            ],
+            "properties": {
+              "rank0": {
+                "$ref": "#/$defs/observedPoint"
+              },
+              "rank1": {
+                "$ref": "#/$defs/observedPoint"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_type": {
+            "const": "PREDICTION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_class": {
+            "const": "real"
+          },
+          "model": {
+            "$ref": "#/$defs/model"
+          },
+          "annotation": {
+            "type": "null"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "task": {
+                  "const": "CLIP_CLASSIFICATION"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "output_capabilities": {
+                      "const": [
+                        "ACTION_CLASS"
+                      ]
+                    }
+                  }
+                },
+                "temporal": {
+                  "$ref": "#/$defs/unknownInterval"
+                },
+                "contacts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "rank0",
+                    "rank1"
+                  ],
+                  "properties": {
+                    "rank0": {
+                      "$ref": "#/$defs/unpredictedPoint"
+                    },
+                    "rank1": {
+                      "$ref": "#/$defs/unpredictedPoint"
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "temporal": {
+                  "$ref": "#/$defs/knownInterval"
+                }
+              },
+              "allOf": [
+                {
+                  "properties": {
+                    "model": {
+                      "type": "object",
+                      "properties": {
+                        "output_capabilities": {
+                          "type": "array",
+                          "contains": {
+                            "const": "TEMPORAL_INTERVAL"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "model": {
+                        "type": "object",
+                        "properties": {
+                          "output_capabilities": {
+                            "type": "array",
+                            "contains": {
+                              "const": "CONTACT_POINTS"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "contacts": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "rank0",
+                          "rank1"
+                        ],
+                        "properties": {
+                          "rank0": {
+                            "$ref": "#/$defs/predictionPoint"
+                          },
+                          "rank1": {
+                            "$ref": "#/$defs/predictionPoint"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "contacts": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "rank0",
+                          "rank1"
+                        ],
+                        "properties": {
+                          "rank0": {
+                            "$ref": "#/$defs/unpredictedPoint"
+                          },
+                          "rank1": {
+                            "$ref": "#/$defs/unpredictedPoint"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "split"
+      ],
+      "properties": {
+        "id": {
+          "const": "RetailAction"
+        },
+        "revision": {
+          "const": "49cb590723db921a4bd5a38adea92f6abd3f7a00"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "validation",
+            "test"
+          ]
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "checkpoint_sha256",
+        "preprocess_sha256",
+        "output_capabilities"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "checkpoint_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "preprocess_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ACTION_CLASS",
+              "TEMPORAL_INTERVAL",
+              "CONTACT_POINTS"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "contains": {
+            "const": "ACTION_CLASS"
+          }
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadata_sha256",
+        "archive_sha256",
+        "member_path"
+      ],
+      "properties": {
+        "metadata_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "archive_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "member_path": {
+          "type": "string",
+          "pattern": "^(train|validation|test)/[0-9]{6}/metadata\\.json$"
+        }
+      }
+    },
+    "knownInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "start",
+        "end",
+        "unit",
+        "convention",
+        "source_semantics"
+      ],
+      "properties": {
+        "state": {
+          "const": "AVAILABLE"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "unit": {
+          "const": "normalized_raw"
+        },
+        "convention": {
+          "const": "RA02_INTERNAL_HALF_OPEN"
+        },
+        "source_semantics": {
+          "const": "UNRESOLVED_FRAME_VS_DURATION"
+        }
+      }
+    },
+    "unknownInterval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "start",
+        "end",
+        "unit",
+        "convention",
+        "source_semantics"
+      ],
+      "properties": {
+        "state": {
+          "const": "NOT_PREDICTED"
+        },
+        "start": {
+          "type": "null"
+        },
+        "end": {
+          "type": "null"
+        },
+        "unit": {
+          "const": "normalized_raw"
+        },
+        "convention": {
+          "const": "RA02_INTERNAL_HALF_OPEN"
+        },
+        "source_semantics": {
+          "const": "UNRESOLVED_FRAME_VS_DURATION"
+        }
+      }
+    },
+    "predictionPoint": {
+      "anyOf": [{"$ref": "#/$defs/observedPoint"}, {"$ref": "#/$defs/unpredictedPoint"}]
+    },
+    "observedPoint": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "state": {
+              "const": "AVAILABLE"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "x",
+            "y"
+          ],
+          "properties": {
+            "state": {
+              "const": "MISSING"
+            },
+            "x": {
+              "type": "null"
+            },
+            "y": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
+    "unpredictedPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "x",
+        "y"
+      ],
+      "properties": {
+        "state": {
+          "const": "NOT_PREDICTED"
+        },
+        "x": {
+          "type": "null"
+        },
+        "y": {
+          "type": "null"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/replay-bundle-1.0.0.schema.json",
+  "title": "SmartStore offline replay bundle 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "coordinate_frame", "unit", "physical_synchronization_status", "scientific_accuracy_status", "source_evidence", "modes"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "contract_id": {"const": "smartstore-replay-bundle-1.0.0"},
+    "coordinate_frame": {"const": "dataset_world"},
+    "unit": {"const": "metre"},
+    "physical_synchronization_status": {"const": "UNVERIFIED"},
+    "scientific_accuracy_status": {"const": "NOT_EVALUATED"},
+    "source_evidence": {"type": "object", "required": ["p1_manifest_sha256", "p3_bundle_sha256", "p3_semantic_sha256", "p4_bundle_sha256", "p4_semantic_sha256"], "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+    "modes": {"type": "object", "required": ["PREDICTED", "GROUND_TRUTH", "SYNTHETIC"], "additionalProperties": false, "properties": {
+      "PREDICTED": {"$ref": "#/$defs/mode"},
+      "GROUND_TRUTH": {"$ref": "#/$defs/mode"},
+      "SYNTHETIC": {"$ref": "#/$defs/mode"}
+    }},
+    "frame_assets": {"type": "object", "required": ["status", "count"], "additionalProperties": false, "properties": {"status": {"enum": ["AVAILABLE", "UNAVAILABLE_FFMPEG_NOT_CONFIGURED"]}, "count": {"type": "integer", "minimum": 0, "maximum": 200}}}
+  },
+  "$defs": {
+    "mode": {"type": "object", "required": ["mode", "provenance", "scope", "timeline", "points", "detections", "tracks", "features", "availability", "summary"], "properties": {
+      "mode": {"enum": ["PREDICTED", "GROUND_TRUTH", "SYNTHETIC"]},
+      "provenance": {"enum": ["REAL", "SYNTHETIC"]},
+      "scope": {"type": "object"},
+      "timeline": {"type": "array", "minItems": 1, "maxItems": 10000},
+      "points": {"type": "array", "maxItems": 100000},
+      "detections": {"type": "array", "maxItems": 100000},
+      "tracks": {"type": "array", "maxItems": 100000},
+      "features": {"type": "array", "maxItems": 100000},
+      "zones": {"type": "array", "maxItems": 10000},
+      "availability": {"type": "object"},
+      "summary": {"type": "object"}
+    }}
+  }
+}

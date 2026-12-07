@@ -1,5 +1,7 @@
 # Coordinate System
 
+P1-06 preserves sensor-region bottom-center pixels, maps sensor0/1 into the verified encoded stereo domain, applies the publisher 81/28 origin scale, and records the `dataset_world` ray and metre-scale z=0 intersection. Exact image boundaries remain invalid; no clamp or half-pixel offset is introduced.
+
 ## Verified Perceive site03 convention
 
 - Video image: each MP4 frame is 1792×672. Half-open left `[0,896)` is `sensor0`; right `[896,1792)` is `sensor1`. Each 896×672 working image maps to native 2592×1944 by publisher origin scaling `81/28` on both axes.

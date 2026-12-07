@@ -1,0 +1,82 @@
+# Preserve the byte-pinned RA-03 experiment source across Windows checkouts.
+scripts/retailaction_research.py text eol=lf
+packages/retailaction_research_model/__init__.py text eol=lf
+
+# Preserve the byte-pinned RA-04 experiment and feature sources.
+scripts/run_ra04_reliability.py text eol=lf
+packages/retailaction_reliable_model/__init__.py text eol=lf
+scripts/build_ra04_features.py text eol=lf
+packages/retailaction_representation/__init__.py text eol=lf
+
+# Preserve byte-pinned RA-05 video, training and evaluation sources.
+scripts/train_ra05_learned.py text eol=lf
+packages/retailaction_learned_model/__init__.py text eol=lf
+packages/retailaction_learned_evaluation/__init__.py text eol=lf
+scripts/evaluate_ra05_learned.py text eol=lf
+scripts/diagnose_ra05_gpu_worker.py text eol=lf
+scripts/build_ra05_video_cache.py text eol=lf
+packages/retailaction_learned_video/__init__.py text eol=lf
+
+# Preserve byte-pinned RA-06 diagnostic source.
+packages/retailaction_component_diagnostics/__init__.py text eol=lf
+packages/retailaction_diagnostic_audit/__init__.py text eol=lf
+packages/retailaction_oracle_classifier/__init__.py text eol=lf
+packages/retailaction_presence_diagnostic/__init__.py text eol=lf
+packages/retailaction_spatial_diagnostics/__init__.py text eol=lf
+scripts/audit_ra06_learning.py text eol=lf
+scripts/audit_ra06_regression_access.ps1 text eol=lf
+scripts/build_ra06_oracle_cache.py text eol=lf
+scripts/extract_ra06_features.py text eol=lf
+scripts/qualify_ra06_frozen_encoder.py text eol=lf
+scripts/qualify_ra06_gpu_worker.py text eol=lf
+scripts/replay_ra06_diagnostics_qa.py text eol=lf
+scripts/review_ra06_annotations.py text eol=lf
+scripts/run_ra06_gpu_stability.py text eol=lf
+scripts/run_ra06_oracle_classifier.py text eol=lf
+scripts/run_ra06_presence_diagnostic.py text eol=lf
+scripts/run_ra06_spatial_diagnostics.py text eol=lf
+scripts/run_retailaction_diagnostics.mjs text eol=lf
+tests/python/test_ra06_learning_audit.py text eol=lf
+tests/python/test_ra06_oracle_classifier.py text eol=lf
+tests/python/test_ra06_presence_diagnostic.py text eol=lf
+tests/python/test_ra06_spatial_diagnostics.py text eol=lf
+
+# Preserve RA-07 reviewed source bytes.
+frontend/src/App.tsx text eol=lf
+frontend/src/ProductFlow.tsx text eol=lf
+frontend/src/product-flow.css text eol=lf
+frontend/src/retailaction/RetailActionWorkspace.tsx text eol=lf
+frontend/src/retailaction/retailaction.css text eol=lf
+frontend/src/retailaction/HumanReviewPanel.tsx text eol=lf
+frontend/src/retailaction/humanReview.ts text eol=lf
+frontend/tests/retailaction-human-review.test.mjs text eol=lf
+packages/retailaction_product/server.mjs text eol=lf
+packages/retailaction_product/review-store.mjs text eol=lf
+tests/retailaction_review.test.mjs text eol=lf
+tests/ra07_product_integrity.test.mjs text eol=lf
+scripts/audit_ra07_regression_paths.ps1 text eol=lf
+scripts/verify_ra07_preservation.py text eol=lf
+
+# Preserve RA-08 reviewed source bytes.
+frontend/src/App.tsx text eol=lf
+frontend/src/ProductFlow.tsx text eol=lf
+frontend/src/Scenario.tsx text eol=lf
+frontend/src/product-flow.css text eol=lf
+frontend/src/retailaction/HumanReviewPanel.tsx text eol=lf
+frontend/src/retailaction/RetailActionWorkspace.tsx text eol=lf
+frontend/src/retailaction/contract.ts text eol=lf
+frontend/src/retailaction/humanReview.ts text eol=lf
+frontend/src/retailaction/retailaction.css text eol=lf
+frontend/src/scenario.css text eol=lf
+frontend/start.mjs text eol=lf
+frontend/tests/retailaction-human-review.test.mjs text eol=lf
+scripts/measure_ra08_loopback.mjs text eol=lf
+scripts/measure_ra08_startup.mjs text eol=lf
+scripts/qa_ra08_mode_scenarios.mjs text eol=lf
+scripts/serve_ra08_fault_fixture.mjs text eol=lf
+scripts/verify_ra08_preservation.py text eol=lf
+tests/ra08_fault_fixture.test.mjs text eol=lf
+tests/ra08_frontend_lifecycle.test.mjs text eol=lf
+
+# SS-01 verified preservation source.
+scripts/verify_ss01_preservation.py text eol=lf

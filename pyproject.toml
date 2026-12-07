@@ -20,12 +20,21 @@ cv = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
+  "physicalai_detection: model-free approved detection evaluator and mono adapter",
+  "physicalai_unit: NVIDIA source parsing, isolation, mono streaming and synthetic tracker binding",
   "unit: pure decoding contract, timing, crop, and security-boundary tests",
   "synthetic: FFmpeg-backed temporary synthetic video integration tests",
   "calibration_unit: pure camera geometry and calibration contract tests",
   "calibration_synthetic: synthetic camera-chain numerical tests",
   "spatial_unit: pure explicit ray-plane geometry and failure-status tests",
   "spatial_synthetic: synthetic spatial localization integration tests",
+  "iterator_unit: pure metadata-alignment and request-contract tests",
+  "iterator_synthetic: bounded synthetic multi-camera streaming tests",
+  "detector_unit: pure YOLOX preprocessing, decoding, canonicalization, and provenance tests",
+  "tracker_unit: synthetic ByteTrack association, lifecycle, isolation, and validation tests",
+  "geometry_adapter_unit: perception-to-geometry observation and validity tests",
+  "appearance_reid_unit: OSNet crop, preprocessing, feature, and eligibility tests",
+  "association_unit: hybrid multi-camera association analytical fixtures",
 ]
 
 [tool.ruff]

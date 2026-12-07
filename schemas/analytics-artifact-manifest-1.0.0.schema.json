@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/analytics-artifact-manifest-1.0.0.schema.json",
+  "title": "SmartStore Anonymous Spatial Analytics Artifact Manifest 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "artifact_id", "record_schema_id", "record_schema_version", "record_type", "data_mode", "dataset_scope", "media_type", "relative_path", "artifact_status", "availability_status", "integrity", "producer", "write_policy"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "artifact_id": { "$ref": "contract-common-1.0.0.schema.json#/$defs/identifier" },
+    "record_schema_id": { "const": "https://smartstore.local/schemas/analytics-record-1.0.0.schema.json" },
+    "record_schema_version": { "const": "1.0.0" },
+    "record_type": { "enum": ["PATH_FEATURE", "TEMPORAL_FEATURE", "OCCUPANCY_OBSERVATION", "ZONE_MEMBERSHIP", "DWELL_INTERVAL", "TRANSITION_EVENT"] },
+    "data_mode": { "$ref": "contract-common-1.0.0.schema.json#/$defs/dataMode" },
+    "dataset_scope": { "$ref": "contract-common-1.0.0.schema.json#/$defs/datasetScope" },
+    "media_type": { "const": "application/x-ndjson" },
+    "relative_path": { "$ref": "contract-common-1.0.0.schema.json#/$defs/relativePath" },
+    "artifact_status": { "enum": ["COMPLETE", "INCOMPLETE", "FAILED"] },
+    "availability_status": { "enum": ["AVAILABLE", "UNAVAILABLE_NO_AUTHORIZED_ZONE_GEOMETRY"] },
+    "unavailability_reason": { "type": "string", "minLength": 1, "maxLength": 1000 },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "sha256", "size_bytes", "record_count"],
+      "properties": {
+        "status": { "const": "VERIFIED" },
+        "sha256": { "$ref": "contract-common-1.0.0.schema.json#/$defs/sha256" },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "record_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "producer": { "$ref": "contract-common-1.0.0.schema.json#/$defs/producerRef" },
+    "write_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["partial_write_handling", "ordering"],
+      "properties": {
+        "partial_write_handling": { "const": "TEMPORARY_FILE_THEN_ATOMIC_RENAME" },
+        "ordering": { "enum": ["GLOBAL_ID_THEN_SEGMENT", "CAMERA_THEN_TIMESTAMP", "TIMESTAMP_THEN_RECORD_ID"] }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "availability_status": { "const": "AVAILABLE" } }, "required": ["availability_status"] }, "then": { "not": { "required": ["unavailability_reason"] } } },
+    { "if": { "properties": { "availability_status": { "const": "UNAVAILABLE_NO_AUTHORIZED_ZONE_GEOMETRY" } }, "required": ["availability_status"] }, "then": { "required": ["unavailability_reason"], "properties": { "integrity": { "type": "object", "properties": { "record_count": { "const": 0 } } } } } }
+  ]
+}

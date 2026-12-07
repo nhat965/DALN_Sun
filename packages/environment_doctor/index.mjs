@@ -319,19 +319,25 @@ export function buildDoctorReport({
   const venvPython = platform === "win32"
     ? path.join(repoRoot, ".venv", "Scripts", "python.exe")
     : path.join(repoRoot, ".venv", "bin", "python");
-  const projectPython = fs.existsSync(venvPython) ? venvPython : null;
+  const configuredPython = env.SMARTSTORE_PYTHON ? path.resolve(env.SMARTSTORE_PYTHON) : null;
+  const projectPython = configuredPython ?? (fs.existsSync(venvPython) ? venvPython : null);
+  const projectPythonSource = configuredPython ? "SMARTSTORE_PYTHON" : "project .venv";
   const pythonRuntime = pythonCheck({
     component: "project-python",
     category: "A. Repository core",
     required: true,
     pythonPath: projectPython,
+    source: projectPythonSource,
     code: "import json,sys; print(json.dumps({'version': '.'.join(map(str,sys.version_info[:3])), 'isolated': sys.prefix != sys.base_prefix, 'supported': sys.version_info[:2] == (3,12), 'prefix': sys.prefix}))",
     remediation: "Run scripts/setup_environment.ps1 with a standard CPython 3.12 installation.",
     runner
   });
-  if (pythonRuntime.status === STATUS.PASS && (!pythonRuntime.details.isolated || !pythonRuntime.details.supported)) {
+  pythonRuntime.source = projectPythonSource;
+  if (pythonRuntime.status === STATUS.PASS && (!pythonRuntime.details.supported || (!configuredPython && !pythonRuntime.details.isolated))) {
     pythonRuntime.status = STATUS.FAIL;
-    pythonRuntime.error = "Project Python must be an isolated CPython 3.12 virtual environment.";
+    pythonRuntime.error = configuredPython
+      ? "Configured SMARTSTORE_PYTHON must be CPython 3.12."
+      : "Project Python must be an isolated CPython 3.12 virtual environment.";
     pythonRuntime.remediation = "Repair or recreate .venv manually with CPython 3.12; the bootstrap will not overwrite it.";
   }
   checks.push(pythonRuntime);
@@ -341,6 +347,7 @@ export function buildDoctorReport({
       category: "A. Repository core",
       required: true,
       pythonPath: projectPython,
+      source: projectPythonSource,
       code: "import json,pip; print(json.dumps({'version': pip.__version__}))",
       remediation: "Run the environment bootstrap to install the pinned pip version.",
       runner
@@ -350,6 +357,7 @@ export function buildDoctorReport({
       category: "A. Repository core",
       required: true,
       pythonPath: projectPython,
+      source: projectPythonSource,
       code: "import json,pydantic; print(json.dumps({'version': pydantic.__version__}))",
       remediation: "Install requirements/core.lock.txt through the bootstrap script.",
       runner
@@ -359,6 +367,7 @@ export function buildDoctorReport({
       category: "A. Repository core",
       required: true,
       pythonPath: projectPython,
+      source: projectPythonSource,
       code: "import json,pytest; print(json.dumps({'version': pytest.__version__}))",
       remediation: "Run the bootstrap with profile dev or cv.",
       runner
@@ -381,7 +390,7 @@ export function buildDoctorReport({
     })
   );
 
-  if (fs.existsSync(path.join(repoRoot, ".tools", "python-embed", "python.exe"))) {
+  if (fs.existsSync(path.join(repoRoot, ".tools", "python-embed", "python.exe")) && !configuredPython) {
     checks.push({
       component: "portable-python",
       category: "A. Repository core",
@@ -426,6 +435,7 @@ export function buildDoctorReport({
         category: "C. Future CV and AI inference",
         required: false,
         pythonPath: projectPython,
+        source: projectPythonSource,
         code: "import json,cv2; print(json.dumps({'version': cv2.__version__}))",
         remediation: "Run the bootstrap with profile cv when CV work begins.",
         runner
@@ -435,6 +445,7 @@ export function buildDoctorReport({
         category: "C. Future CV and AI inference",
         required: false,
         pythonPath: projectPython,
+        source: projectPythonSource,
         code: "import json,torch; x=torch.tensor([1.,2.]); r={'version':torch.__version__,'cuda_build':torch.version.cuda,'cuda_available':torch.cuda.is_available(),'device_count':torch.cuda.device_count(),'cpu_tensor_sum':x.sum().item()}; r['gpu_names']=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]; r['gpu_tensor_sum']=(torch.tensor([1.,2.],device='cuda')*2).sum().item() if torch.cuda.is_available() else None; print(json.dumps(r))",
         remediation: "PyTorch is intentionally not installed by P0-02; choose a verified CPU/CUDA build in a later AI task.",
         runner
@@ -477,7 +488,7 @@ export function buildDoctorReport({
       required: false,
       version: torchProject?.details?.cuda_build ?? null,
       executable: projectPython,
-      source: "project .venv",
+      source: projectPythonSource,
       error: torchProject?.details?.cuda_available ? null : "Project PyTorch CUDA inference is not configured.",
       remediation: "Do not infer CUDA readiness from GPU detection; validate a chosen PyTorch build in a later AI task."
     });

@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import path from "node:path";import {authorizeGeneratedInput,PerceptionGeometryError} from "../packages/perception_geometry/index.mjs";
+test("geometry input authorization rejects files outside generated root",()=>{assert.throws(()=>authorizeGeneratedInput(process.cwd(),path.join(process.cwd(),"package.json"),1024*1024),(e)=>e instanceof PerceptionGeometryError&&e.code==="GEOMETRY_INPUT_UNAUTHORIZED")});

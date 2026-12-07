@@ -13,7 +13,7 @@ export class SpatialLocalizationError extends Error {
 }
 
 function projectPython(repoRoot) {
-  return process.platform === "win32" ? path.join(repoRoot, ".venv", "Scripts", "python.exe") : path.join(repoRoot, ".venv", "bin", "python");
+  return process.env.SMARTSTORE_PYTHON ?? (process.platform === "win32" ? path.join(repoRoot, ".venv", "Scripts", "python.exe") : path.join(repoRoot, ".venv", "bin", "python"));
 }
 
 function secureJson(canonicalRoot, relativePath) {

@@ -1,9 +1,9 @@
 # Local data and generated outputs
 datasets/raw/
 datasets/processed/
-models/
-weights/
-checkpoints/
+/models/
+/weights/
+/checkpoints/
 reports/generated/
 
 # Model artifacts (regardless of directory)
@@ -50,3 +50,7 @@ service-account*.json
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Per-machine agent configuration and compiler intermediates
+.codex/
+*.tsbuildinfo

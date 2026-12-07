@@ -41,6 +41,7 @@
       "detection_score": { "status": "AVAILABLE", "value": 0.8 },
       "validity_status": "VALID",
       "preprocessing": { "model_input_width": 640, "model_input_height": 640, "input_coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "output_coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "steps": [{ "operation": "LETTERBOX", "parameters": { "scale": 0.714285714, "pad_y": 80 } }], "inverse_mapping_status": "VERIFIED", "inverse_transform_ref": "transform:fixture-letterbox-inverse" },
+      "observation_point": { "status": "AVAILABLE", "kind": "BOUNDING_BOX_BOTTOM_CENTER", "values": [140.5, 300.5], "coordinate_space": "SENSOR_REGION_DISTORTED_PIXELS", "interpretation": "IMAGE_SPACE_OBSERVATION_ONLY" },
       "appearance_evidence": { "status": "MISSING" }
     }
   },

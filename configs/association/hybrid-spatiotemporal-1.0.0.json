@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "hybrid-spatiotemporal-association-1.0.0",
+  "algorithm_revision": "p1-08-baseline-1.0.0",
+  "calibration_status": "PROVISIONAL_UNCALIBRATED",
+  "execution_mode": "OFFLINE_TRACKLET_REPLAY",
+  "timeline": {
+    "timeline_id": "site03-scenario007-publisher-source-frame-index",
+    "alignment_method": "PUBLISHER_SOURCE_FRAME_INDEX_COMPUTATIONAL_ALIGNMENT",
+    "alignment_provenance": "P1-01 metadata alignment and publisher scenario frame convention",
+    "physical_synchronization_status": "UNVERIFIED",
+    "tolerance_frames": 0,
+    "minimum_aligned_observations": 2,
+    "nominal_fps": 15
+  },
+  "geometry": {
+    "coordinate_frame": "dataset_world",
+    "unit": "metre",
+    "minimum_aligned_positions": 2,
+    "mean_distance_gate_m": 2.0,
+    "normalization_distance_m": 2.0
+  },
+  "motion": {
+    "minimum_aligned_transitions": 1,
+    "median_velocity_disagreement_gate_mps": 3.0,
+    "insufficient_evidence_policy": "REJECT"
+  },
+  "appearance": {
+    "aggregation": "ARITHMETIC_MEAN_THEN_L2",
+    "distance": "ONE_MINUS_COSINE",
+    "normalization_distance": 0.5,
+    "missing_evidence_policy": "ALLOW_GEOMETRY_AND_MOTION_ONLY"
+  },
+  "cost": {
+    "geometry_weight": 0.65,
+    "appearance_weight": 0.35,
+    "maximum_acceptable_cost": 0.65,
+    "ambiguity_margin": 0.05
+  },
+  "assignment": {
+    "method": "DETERMINISTIC_HUNGARIAN_WITH_PRIVATE_UNMATCHED_COLUMNS",
+    "one_to_one": true,
+    "forbidden_edge_policy": "EXCLUDE_BEFORE_ASSIGNMENT"
+  },
+  "identity": {
+    "scope": "DATASET_SESSION_PROCESSING_RUN",
+    "ambiguous_policy": "DO_NOT_MERGE_SINGLETON_GLOBAL_TRACK",
+    "unmatched_policy": "SINGLETON_GLOBAL_TRACK"
+  },
+  "fusion": {
+    "status": "NOT_APPLICABLE_P2_03",
+    "reason": "Global spatial fusion is roadmap milestone P2-03, not P1-08."
+  },
+  "limits": {
+    "maximum_track_records": 100000,
+    "maximum_tracklets": 1000,
+    "maximum_candidate_pairs": 10000,
+    "maximum_embedding_records": 100000,
+    "embedding_dimension": 512
+  }
+}

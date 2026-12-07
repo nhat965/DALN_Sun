@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "product_root": "reports/generated/ra-05-retailaction/product-v5",
+  "manifest_sha256": "4ede5f07e0b299a9721483c47b1cbff0bfe2ade85a5b95a3c9eef8e120e9078c",
+  "media": {
+    "data_root": "D:/RetailAction",
+    "index": "reports/generated/ra-02-retailaction/data/retailaction.sqlite3",
+    "archive_manifest": "reports/generated/ra-01-retailaction/VERIFIED_ARCHIVE_MANIFEST.json",
+    "evidence_index": "reports/generated/ra-01-retailaction/EVIDENCE/sample_index.jsonl",
+    "cache_root": "reports/generated/ra-02-retailaction/product-media"
+  }
+}

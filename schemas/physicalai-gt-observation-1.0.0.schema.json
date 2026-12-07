@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_type",
+    "record_id",
+    "data_mode",
+    "dataset_scope",
+    "frame",
+    "source_annotation",
+    "provenance",
+    "publisher_object_id",
+    "camera_scoped_gt_id",
+    "raw_box",
+    "raw_world",
+    "evaluation_eligibility"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "record_id": {
+      "$ref": "https://smartstore.local/schemas/contract-common-1.0.0.schema.json#/$defs/identifier"
+    },
+    "data_mode": {
+      "const": "GROUND_TRUTH"
+    },
+    "dataset_scope": {
+      "const": {
+        "dataset_id": "physicalai-smartspaces-mtmc2024-scene041",
+        "dataset_revision": "d38193be60906679124732a4be9a6516821e2bed",
+        "site_id": "physicalai-mtmc2024-scene041",
+        "scene_id": "scene_041",
+        "session_id": "physicalai-mtmc2024-val-scene041-session"
+      }
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera_id",
+        "sensor_id",
+        "publisher_camera_id",
+        "source_frame_index",
+        "timeline_id",
+        "timestamp"
+      ],
+      "properties": {
+        "camera_id": {
+          "enum": [
+            "camera_0361",
+            "camera_0362",
+            "camera_0363",
+            "camera_0364",
+            "camera_0365",
+            "camera_0366",
+            "camera_0367",
+            "camera_0368",
+            "camera_0369",
+            "camera_0370"
+          ]
+        },
+        "sensor_id": {
+          "enum": [
+            "camera_0361:rgb",
+            "camera_0362:rgb",
+            "camera_0363:rgb",
+            "camera_0364:rgb",
+            "camera_0365:rgb",
+            "camera_0366:rgb",
+            "camera_0367:rgb",
+            "camera_0368:rgb",
+            "camera_0369:rgb",
+            "camera_0370:rgb"
+          ]
+        },
+        "publisher_camera_id": {
+          "type": "integer",
+          "minimum": 361,
+          "maximum": 370
+        },
+        "source_frame_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 299
+        },
+        "timeline_id": {
+          "const": "physicalai:scene041:d38193b:source-pts"
+        },
+        "timestamp": {
+          "$ref": "https://smartstore.local/schemas/contract-common-1.0.0.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "provenance": {
+      "const": "synthetic"
+    },
+    "source_annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relative_path",
+        "sha256",
+        "revision",
+        "normalization",
+        "source_line",
+        "raw_fields"
+      ],
+      "properties": {
+        "relative_path": {
+          "const": "ground_truth.txt"
+        },
+        "sha256": {
+          "const": "4cefe073422690d6aa13cd5f41885fc46006b5d3e0b80d46d6aada5db466b5bb"
+        },
+        "revision": {
+          "const": "d38193be60906679124732a4be9a6516821e2bed"
+        },
+        "normalization": {
+          "const": "physicalai-raw-preserving-1.0.0"
+        },
+        "source_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_fields": {
+          "type": "array",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "string",
+            "maxLength": 64
+          }
+        }
+      }
+    },
+    "record_type": {
+      "const": "PHYSICALAI_GT_OBSERVATION"
+    },
+    "publisher_object_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "camera_scoped_gt_id": {
+      "$ref": "https://smartstore.local/schemas/contract-common-1.0.0.schema.json#/$defs/identifier"
+    },
+    "raw_box": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "xywh",
+        "arithmetic_xyxy",
+        "coordinate_space",
+        "endpoint_convention",
+        "boundary_status",
+        "transform"
+      ],
+      "properties": {
+        "xywh": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "arithmetic_xyxy": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        },
+        "coordinate_space": {
+          "const": "SOURCE_MONO_ENCODED_PIXELS"
+        },
+        "endpoint_convention": {
+          "const": "UNRESOLVED"
+        },
+        "boundary_status": {
+          "enum": [
+            "INSIDE",
+            "TOUCHING_BOUNDARY",
+            "PARTIALLY_OUTSIDE",
+            "FULLY_OUTSIDE"
+          ]
+        },
+        "transform": {
+          "const": "RAW_XYWH_PRESERVED_ARITHMETIC_EXTENTS_ONLY"
+        }
+      }
+    },
+    "raw_world": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "xy",
+        "unit",
+        "semantics",
+        "world_scoring_enabled"
+      ],
+      "properties": {
+        "xy": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number"
+          }
+        },
+        "unit": {
+          "const": "unknown"
+        },
+        "semantics": {
+          "const": "PUBLISHER_PROJECTED_BOTTOM_POINT_UNRESOLVED_AXES_ORIGIN_UNIT"
+        },
+        "world_scoring_enabled": {
+          "const": false
+        }
+      }
+    },
+    "evaluation_eligibility": {
+      "const": "PROTOCOL_APPROVAL_REQUIRED"
+    }
+  },
+  "$id": "https://smartstore.local/schemas/physicalai-gt-observation-1.0.0.schema.json"
+}

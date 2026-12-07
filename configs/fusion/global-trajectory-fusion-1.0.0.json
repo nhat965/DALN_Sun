@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "global-trajectory-fusion-1.0.0",
+  "algorithm_revision": "p2-03-geometric-late-fusion-1.0.0",
+  "timeline": {
+    "timeline_id": "site03-scenario007-publisher-source-frame-index",
+    "alignment_method": "PUBLISHER_SOURCE_FRAME_INDEX_COMPUTATIONAL_ALIGNMENT",
+    "physical_synchronization_status": "UNVERIFIED",
+    "nominal_fps": 15
+  },
+  "fusion": {
+    "singleton_method": "SINGLE_SOURCE_PASSTHROUGH",
+    "multi_source_method": "ARITHMETIC_MEAN",
+    "weighting": "EXPLICIT_RELIABILITY_OR_EQUAL_WEIGHT_FALLBACK",
+    "conflict_policy": "REJECT_CONFLICTING_DUPLICATE_SOURCE",
+    "duplicate_key": "SOURCE_SPATIAL_OBSERVATION_RECORD_ID"
+  },
+  "smoothing": {
+    "method": "CENTERED_MOVING_AVERAGE",
+    "window_size": 3,
+    "boundary_policy": "AVAILABLE_POINTS_WITHIN_SEGMENT",
+    "preserve_observed_position": true,
+    "interpolation": "DISABLED"
+  },
+  "continuity": {
+    "maximum_consecutive_frame_gap": 1,
+    "missing_breaks_segment": true,
+    "cross_identity_bridging": false
+  },
+  "uncertainty": {
+    "unknown_source_policy": "UNKNOWN_NO_COVARIANCE_INVENTED",
+    "known_source_model": "INDEPENDENT_ISOTROPIC_STANDARD_DEVIATION",
+    "confidence_semantics": "HEURISTIC_RELIABILITY_NOT_CALIBRATED_PROBABILITY"
+  },
+  "limits": {
+    "maximum_input_bytes": 67108864,
+    "maximum_records_per_input": 100000,
+    "maximum_output_records": 200000,
+    "maximum_gap_frames": 10000
+  }
+}

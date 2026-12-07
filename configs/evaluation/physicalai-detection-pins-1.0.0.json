@@ -1,0 +1,9 @@
+{
+  "manifest_sha256": "cb67fac4b1f02f38057e54e35f7efe6915e63e397bde90cb78bf3bdb1757c465",
+  "model_config_sha256": "3019b21f154224512f82428bcd2710547042892f456b2a3b0e5cc4a4b2c2ca9d",
+  "model_sha256": "427cc366d34e27ff7a03e2899b5e3671425c262ea2291f88bb942bc1cc70b0f7",
+  "producer_sha256": "512fbce36d92ade67b1aad472bb603c3ed4318c28a3435da1fc1cbfcfea3c04d",
+  "protocol_sha256": "3635ad77a82e8cc6c75772f28b39449c1788a0aaea38e68cd71394c5f43625c7",
+  "schema_version": "1.0.0",
+  "source_policy_sha256": "67075e9e93699b65a4e02bae36d066537e4c3092def38d4cc294481c5216a3d6"
+}

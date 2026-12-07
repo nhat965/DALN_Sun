@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SmartStore · Không gian Site03</title>
+  <link rel="stylesheet" href="twin.css">
+  <script src="twin.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav-layout">
+      <a class="brand" href="/product/">Smart<span>Store</span></a>
+      <nav aria-label="Sản phẩm SmartStore">
+        <a href="/product/#floor">Mặt bằng mô phỏng</a><a href="/product/#sales">Bán hàng</a><a href="/product/#insights">Giả thuyết</a><a href="/product/#research">Nghiên cứu</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="page-heading">
+      <div><h1 id="page-title">Không gian Site03</h1><p id="scope">Perceive · Dữ liệu nghiên cứu thật đã xử lý quyền riêng tư</p></div>
+      <span class="badge" id="source-badge">Dự đoán trên dữ liệu thật</span>
+    </header>
+    <nav class="dataset-switch" aria-label="Nguồn nghiên cứu">
+      <a id="source-site03" href="/twin/">Perceive Site03</a>
+      <a id="source-citic" href="/twin/?dataset=citic">CITIC · Capture 3</a>
+    </nav>
+    <p class="status" id="load-status" role="status">Đang tải bằng chứng đã xác minh…</p>
+    <button id="retry" type="button" hidden>Thử tải lại</button>
+    <div id="workspace" hidden>
+      <div class="workbench">
+        <section class="panel map-panel" aria-labelledby="map-title">
+          <div class="panel-heading"><div><h2 id="map-title">Lưới tọa độ theo mét</h2><p id="map-description">Phạm vi hệ tọa độ Site03 · Chưa có mặt bằng CAD cùng địa điểm. Góc nghiêng minh họa độ cao camera.</p></div></div>
+          <div class="map-controls">
+            <div class="view-switch" role="group" aria-label="Góc nhìn">
+              <button id="view-top" type="button" aria-pressed="true">Từ trên</button><button id="view-oblique" type="button" aria-pressed="false">Phối cảnh 2.5D</button>
+            </div>
+            <label class="check"><input id="heat-toggle" type="checkbox"> Hiện lớp nhiệt</label>
+          </div>
+          <div class="filter-controls">
+            <label>Camera xem chi tiết<select id="camera-select"></select></label>
+            <label>Quỹ đạo ẩn danh<select id="track-select"></select></label>
+          </div>
+          <figure class="map-figure">
+            <svg id="twin-map" role="img" tabindex="0" aria-label="Lưới tọa độ, vị trí camera và quỹ đạo dự đoán" aria-describedby="map-help"></svg>
+            <div class="map-actions" role="group" aria-label="Điều khiển lưới tọa độ">
+              <button id="pan-left" type="button" aria-label="Dịch lưới sang trái">←</button><button id="pan-up" type="button" aria-label="Dịch lưới lên">↑</button><button id="pan-down" type="button" aria-label="Dịch lưới xuống">↓</button><button id="pan-right" type="button" aria-label="Dịch lưới sang phải">→</button>
+              <button id="zoom-in" type="button" aria-label="Phóng to">+</button><button id="zoom-out" type="button" aria-label="Thu nhỏ">−</button>
+              <button id="orbit-left" type="button" aria-label="Xoay sang trái" disabled>Xoay trái</button><button id="orbit-right" type="button" aria-label="Xoay sang phải" disabled>Xoay phải</button>
+              <button id="reset-view" type="button">Đặt lại góc nhìn</button>
+            </div>
+            <figcaption id="map-help">Kéo hoặc dùng phím mũi tên để dịch lưới, +/− để thu phóng và Q/E để xoay trong góc 2.5D.</figcaption>
+          </figure>
+          <p id="heat-legend" class="status" hidden></p>
+          <div id="map-legend" class="map-legend"></div>
+          <div class="playback">
+            <div class="playback-controls" role="group" aria-label="Điều khiển thời gian">
+              <button id="frame-prev" type="button" aria-label="Khung trước">←</button><button id="play" type="button">Phát</button><button id="frame-next" type="button" aria-label="Khung sau">→</button>
+              <label class="playback-rate" for="playback-rate">Tốc độ
+                <select id="playback-rate"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+              </label>
+            </div>
+            <div class="scrubber"><label for="seek">Khung nguồn</label><input id="seek" type="range" min="0" max="0" value="0"></div>
+            <p id="readout" aria-live="polite" aria-atomic="true"></p>
+            <p class="status" id="synchronization">Canh theo PTS · Đồng bộ vật lý chưa xác minh.</p>
+          </div>
+        </section>
+        <section class="panel camera-panel" aria-labelledby="camera-title">
+          <div class="panel-heading"><div><h2 id="camera-title">Khung camera dự đoán</h2><p id="camera-description">Hai ảnh đã xác minh cho cùng chỉ số khung nguồn.</p></div></div>
+          <div id="camera-feeds" class="camera-feeds"></div>
+          <section class="track-detail" id="camera-observations" hidden>
+            <h3 id="camera-observation-title">Quan sát theo camera</h3>
+            <dl id="camera-facts" class="camera-facts"></dl>
+            <p id="camera-dwell"></p>
+          </section>
+          <div class="track-detail"><h3>Chi tiết quỹ đạo</h3><p id="track-status" role="status"></p></div>
+        </section>
+      </div>
+      <section class="evidence" aria-labelledby="evidence-heading">
+        <div><h2 id="evidence-heading">Phạm vi bằng chứng</h2><p id="evidence"></p></div>
+        <a id="site03-replay" href="/replay/">Mở Replay 2D và Ground Truth riêng</a>
+      </section>
+    </div>
+    <p id="related-views" class="related" hidden><a href="/product/#research">Kiểm tra trạng thái dữ liệu nghiên cứu</a><a href="/product/#floor">Mở mặt bằng mô phỏng riêng</a></p>
+  </main>
+</body>
+</html>

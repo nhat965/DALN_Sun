@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SmartStore · Phân tích cửa hàng</title>
+  <link rel="stylesheet" href="product.css">
+  <script src="product.js" defer></script>
+  <script src="commerce-view.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell nav-layout">
+      <a class="brand" href="#simulation"><span aria-hidden="true"></span>SmartStore</a>
+      <nav aria-label="Không gian dữ liệu">
+        <a href="#simulation" data-view="simulation" aria-current="page">Mô phỏng</a>
+        <a href="#research" data-view="research">Nghiên cứu</a>
+        <a href="#pilot" data-view="pilot">Retail Pilot</a>
+        <a href="/twin/">Không gian Site03</a>
+      </nav>
+      <span class="badge" id="mode-badge">SIMULATED_DATA</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div id="simulation" data-panel>
+      <div class="page-heading">
+        <div><h1>Phân tích cửa hàng</h1><p id="scope">Kịch bản mô phỏng cửa hàng</p></div>
+        <div class="window" id="window" hidden></div>
+      </div>
+      <nav class="section-nav" aria-label="Phân tích mô phỏng">
+        <div><a href="#floor">Mặt bằng</a><a href="#zones">Khu vực</a><a href="#occupancy">Hiện diện</a><a href="#insights">Giả thuyết</a></div>
+        <div><a href="#sales">Bán hàng</a><a href="#inventory">Tồn kho</a><a href="#forecast">Dự báo</a><a href="#commerce-insights">Phân tích thương mại</a></div>
+      </nav>
+      <p id="simulation-status" role="status">Đang tải kịch bản mô phỏng…</p>
+      <button id="retry" type="button" hidden>Thử tải lại</button>
+      <div id="simulation-content" hidden>
+        <dl class="kpis" id="kpis"></dl>
+        <div class="floor-layout">
+          <section class="panel floor" id="floor" aria-labelledby="floor-heading">
+            <div class="panel-heading"><div><h2 id="floor-heading">Mặt bằng mô phỏng</h2><p>Sơ đồ bố trí giả lập · đơn vị mét</p></div></div>
+            <div class="floor-controls">
+              <label class="field"><span>Lớp hiển thị</span><select id="floor-layer">
+                <option value="heatmap">Mật độ tích lũy</option><option value="journey">Hành trình</option><option value="flow">Chuyển khu</option><option value="cell-flow">Hướng đi giữa các ô</option>
+              </select></label>
+              <label class="field" id="journey-field" hidden><span>Hành trình ẩn danh</span><select id="journey-select"></select></label>
+              <label class="field" id="flow-field" hidden><span>Khu vực đi từ</span><select id="flow-select"></select></label>
+            </div>
+            <figure class="map"><svg id="floor-map" role="img" aria-label="Sơ đồ mô phỏng theo lớp hiển thị đã chọn"></svg><figcaption id="floor-legend" aria-live="polite"></figcaption></figure>
+            <details id="journey-visits" hidden><summary>Lượt ghé của hành trình</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Các lượt ghé theo hành trình"><table id="visit-table"></table></div></details>
+          </section>
+          <section class="panel flow" aria-labelledby="flow-heading">
+            <div class="panel-heading"><div><h2 id="flow-heading">Luồng chuyển khu</h2><p>Số lượt di chuyển theo hướng</p></div></div>
+            <div id="top-flows"></div>
+            <a href="#transition-table">Xem ma trận chuyển khu</a>
+          </section>
+        </div>
+        <section class="panel lower-panel" id="zones" aria-labelledby="zones-title">
+          <div class="panel-heading"><div><h2 id="zones-title">Phân tích theo khu vực</h2><p>Tỷ lệ người ghé tính trên tổng số người trong mô phỏng.</p></div></div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Chỉ số theo khu vực"><table id="zone-table"></table></div>
+          <h3 id="transition-table">Ma trận chuyển khu</h3>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Ma trận chuyển khu"><table id="flow-matrix"></table></div>
+        </section>
+        <section class="panel lower-panel" id="occupancy" aria-labelledby="occupancy-title">
+          <div class="panel-heading"><div><h2 id="occupancy-title">Hiện diện theo thời gian</h2><p>Số người mô phỏng tại các mốc lấy mẫu</p></div>
+            <label class="field"><span>Phạm vi</span><select id="occupancy-select"></select></label>
+          </div>
+          <div class="occupancy-summary" id="occupancy-summary" aria-live="polite"></div>
+          <figure><svg class="occupancy-chart" id="occupancy-chart" role="img" aria-label="Số người mô phỏng theo thời gian tính bằng giây"></svg><figcaption id="occupancy-note"></figcaption></figure>
+          <details><summary>Xem các mốc lấy mẫu</summary><div class="table-wrap" tabindex="0" role="region" aria-label="Bảng số người theo thời gian"><table id="occupancy-table"></table></div></details>
+        </section>
+        <section class="panel lower-panel" id="insights" aria-labelledby="insights-title">
+          <div class="panel-heading"><div><h2 id="insights-title">Giả thuyết vận hành</h2><p>Các hành động có điều kiện từ dữ liệu mô phỏng</p></div></div>
+          <div id="insight-list"></div>
+        </section>
+      </div>
+      <div class="commerce-heading" id="sales">
+        <div><h2>Kịch bản bán lẻ theo ngày</h2><p>Mô phỏng giao dịch và tồn kho với cửa sổ riêng.</p></div>
+        <p class="commerce-scope" id="commerce-scope" hidden></p>
+      </div>
+      <p class="source-status" id="commerce-status" role="status">Đang tải dữ liệu thương mại mô phỏng…</p>
+      <button id="commerce-retry" type="button" hidden>Thử tải lại</button>
+      <div id="commerce-content" hidden>
+        <section class="panel commerce-panel" aria-labelledby="sales-title">
+          <div class="panel-heading"><div><h2 id="sales-title">Bán hàng</h2><p>Giao dịch mô phỏng · VND</p></div></div>
+          <dl class="kpis commerce-kpis" id="sales-kpis"></dl>
+          <figure><svg class="commerce-plot" id="sales-chart" role="img" aria-label="Doanh thu sau hoàn theo ngày"></svg><figcaption>Doanh thu sau hoàn theo ngày, đơn vị VND.</figcaption></figure>
+          <div class="commerce-split">
+            <section><h3>Doanh thu theo nhóm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Doanh thu theo nhóm"><table id="sales-groups"></table></div></section>
+            <section><h3>Doanh thu theo sản phẩm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Doanh thu theo sản phẩm"><table id="sales-products"></table></div></section>
+          </div>
+          <details><summary>Xem giao dịch và hoàn tiền theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Bán hàng theo ngày"><table id="sales-daily"></table></div></details>
+        </section>
+        <section class="panel commerce-panel" id="inventory" aria-labelledby="inventory-title">
+          <div class="panel-heading"><div><h2 id="inventory-title">Tồn kho</h2><p>Tồn cuối kỳ, ngưỡng và đề xuất bổ sung theo SKU. Đơn vị sản phẩm.</p></div></div>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Tồn kho cuối kỳ"><table id="inventory-table"></table></div>
+          <div class="commerce-subheading">
+            <h3>Biến động tồn kho</h3>
+            <label class="field"><span>Sản phẩm</span><select id="inventory-select"></select></label>
+          </div>
+          <p class="source-status" id="inventory-empty" hidden>Chưa có sự kiện tồn kho cho SKU này.</p>
+          <div class="table-wrap commerce-history" role="region" tabindex="0" aria-label="Lịch sử tồn kho"><table id="inventory-history"></table></div>
+        </section>
+        <section class="panel commerce-panel" id="forecast" aria-labelledby="forecast-title">
+          <div class="panel-heading"><div><h2 id="forecast-title">Dự báo nhu cầu</h2><p>Dùng lượng bán ghi nhận làm biến đại diện. Hết hàng có thể làm lượng bán thấp hơn nhu cầu.</p></div></div>
+          <p class="source-status" id="forecast-status" role="status"></p>
+          <div id="forecast-content" hidden>
+            <div class="commerce-subheading">
+              <p id="forecast-scope"></p>
+              <label class="field"><span>Phương pháp</span><select id="forecast-model"></select></label>
+            </div>
+            <figure><svg class="commerce-plot" id="forecast-chart" role="img" aria-label="Lượng bán mô phỏng và dự báo trên tập kiểm tra"></svg><figcaption>Nét liền là quan sát mô phỏng. Nét đứt là dự báo trên tập giữ lại.</figcaption></figure>
+            <div class="table-wrap" role="region" tabindex="0" aria-label="Sai số từng phương pháp"><table id="forecast-table"></table></div>
+            <details><summary>Xem giá trị kiểm tra theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Dự báo theo ngày"><table id="forecast-predictions"></table></div></details>
+          </div>
+        </section>
+        <section class="panel commerce-panel" id="commerce-insights" aria-labelledby="commerce-insights-title">
+          <div class="panel-heading"><div><h2 id="commerce-insights-title">Phân tích thương mại</h2><p>Đối chiếu các tổng hợp theo ngày và khu vực trong kịch bản bán lẻ.</p></div></div>
+          <p class="source-status" id="commerce-insights-status" role="status"></p>
+          <div id="commerce-insights-content" hidden>
+            <dl class="kpis commerce-kpis" id="commerce-traffic-kpis"></dl>
+            <p class="commerce-caption">Tỷ lệ là số giao dịch chia số lượt vào cùng cửa sổ. Một lượt vào có thể tạo nhiều giao dịch, nên tỷ lệ tổng hợp có thể vượt 100%.</p>
+            <details><summary>Xem lượt vào và giao dịch theo ngày</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Lượt vào theo ngày"><table id="commerce-traffic"></table></div></details>
+            <div class="commerce-split">
+              <section><h3>Khu vực và sản phẩm</h3><div class="table-wrap" role="region" tabindex="0" aria-label="Khu vực và sản phẩm"><table id="commerce-zones"></table></div><p class="commerce-caption">Tỷ lệ lượt vào khu vực tính trên tổng lượt vào cửa hàng.</p></section>
+              <section><h3>So sánh hai kỳ</h3><div class="table-wrap" role="region" tabindex="0" aria-label="So sánh hai kỳ"><table id="commerce-comparison"></table></div><p class="commerce-caption">Mỗi kỳ kết thúc trước ngày cuối ghi trong bảng. Chênh lệch mang tính mô tả.</p></section>
+            </div>
+            <h3>Giả thuyết cần kiểm chứng</h3><div id="commerce-insight-list"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="research" data-panel hidden>
+      <div class="page-heading"><div><h1>Nghiên cứu thị giác máy tính</h1><p>Nguồn bằng chứng và phạm vi của từng thử nghiệm</p></div></div>
+      <section class="panel lower-panel research-section" aria-labelledby="site03-heading">
+        <div class="panel-heading"><div><h2 id="site03-heading">Perceive · Site03</h2><p>Dữ liệu thật đã xử lý quyền riêng tư · CC BY-NC 4.0</p></div></div>
+        <p>Quan sát dự đoán theo camera và quỹ đạo ẩn danh từ bản ghi đã lưu. Đồng bộ thời gian vật lý chưa được xác minh.</p>
+        <p id="site03-status" role="status">Đang kiểm tra bản ghi Site03…</p>
+        <div class="actions" id="site03-links" hidden><a class="button-link" href="/research/">Mở Dashboard 01</a><a class="button-link" href="/replay/">Mở Camera Replay</a></div>
+      </section>
+      <section class="panel lower-panel research-section" aria-labelledby="citic-heading">
+        <div class="panel-heading"><div><h2 id="citic-heading">CITIC · Capture 3</h2><p>Dữ liệu nghiên cứu thật ở trung tâm nghiên cứu · CC BY-NC-SA 4.0</p></div></div>
+        <p>Mặt bằng do nhà phát hành cung cấp, hai camera ở sảnh HA và quỹ đạo dự đoán theo từng camera.</p>
+        <p id="citic-status" role="status" hidden></p>
+        <div class="actions"><a class="button-link" href="/twin/?dataset=citic">Mở mặt bằng và camera CITIC</a></div>
+      </section>
+      <section class="panel lower-panel research-section" aria-labelledby="scene041-heading">
+        <div class="panel-heading"><div><h2 id="scene041-heading">NVIDIA PhysicalAI · Scene041</h2><p>Nguồn tổng hợp Isaac Sim · CC BY 4.0</p></div></div>
+        <p id="research-status" role="status">Đang tải tóm tắt đánh giá phát hiện…</p><div id="research-results"></div>
+      </section>
+    </div>
+
+    <div id="pilot" data-panel hidden>
+      <div class="page-heading"><div><h1>Retail Pilot</h1><p>Tình trạng nguồn cho triển khai thực tế</p></div><span class="pilot-status">Chưa kết nối</span></div>
+      <section class="panel lower-panel" aria-labelledby="readiness-heading">
+        <div class="panel-heading"><div><h2 id="readiness-heading">Điều kiện kết nối và đo lường</h2><p>Chỉ số thực tế sẽ cần dữ liệu đã xác minh từ cùng cửa hàng.</p></div></div>
+        <p id="pilot-loading" class="source-status" role="status">Đang tải điều kiện kết nối…</p>
+        <dl class="readiness" id="readiness-items" hidden></dl>
+      </section>
+    </div>
+  </main>
+  <footer class="shell"><span>SmartStore</span><span>Phân tích ngoại tuyến</span></footer>
+</body>
+</html>

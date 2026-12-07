@@ -1,6 +1,6 @@
 # Multi-Camera Tracking
 
-Status: design only. No detector, local tracker, appearance model, association engine, or tracking metric has executed in this repository.
+Status: P1-08 association executed after P1-05 local tracking, P1-06 geometry and P1-07 appearance extraction. Ten real-data candidate pairs were fully accounted; two were eligible but ambiguous, so no cross-camera link was forced. Seven anonymous singleton Global IDs were produced. Compatible tracking/association accuracy metrics and P2-03 global trajectory fusion remain unimplemented.
 
 ## Primary baseline
 
@@ -15,6 +15,8 @@ A candidate cost is a normalized, configuration-recorded combination of appearan
 Association produces a per-channel score/gate breakdown and one of `matched`, `unmatched`, or `ambiguous`; it must not force a merge. Hungarian assignment is a baseline tool, not a complete lifecycle design. The implementation must handle many cameras observing one person, conflict resolution, termination, re-entry, occlusion, variable frame intervals, and duplicate prevention.
 
 Global IDs are random anonymous identifiers scoped to one dataset session and processing run. They are not real identities and cannot be linked across visits. Track points retain local-camera/frame/timestamp/coordinate/model evidence. Appearance, if approved, is aggregated at tracklet level, session-scoped, ephemeral, and ablated separately.
+
+The P1-08 baseline uses publisher source-frame indices only as offline computational alignment; physical synchronization is `UNVERIFIED`. Hard temporal, geometry and motion gates precede a provisional geometry/appearance cost. Competing eligible edges within the configured margin remain `ambiguous`. See `HYBRID_MULTI_CAMERA_ASSOCIATION.md` for configuration, executed evidence and limitations.
 
 ## Evaluation
 
