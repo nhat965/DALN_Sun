@@ -1,5 +1,7 @@
 # Architecture Alignment — Research-Integrated Hybrid Architecture v2.0
 
+> SS-01 current baseline (2026-12-07): [SMARTSTORE_SYSTEM_BASELINE.md](SMARTSTORE_SYSTEM_BASELINE.md). The earlier architecture below is retained as milestone history; later product/commerce/fusion implementation is reconciled in SS-01.
+
 Status date: 2026-12-02. Architecture revision label: `Smart Store AI — Research-Integrated Hybrid Architecture v2.0`. ARCH-01 remains the original checkpoint; post-P1-09 executable evidence is reconciled in `POST_P1_09_ARCHITECTURE_AUDIT.md`.
 
 ## Scope and evidence base

@@ -1,5 +1,7 @@
 # System Architecture
 
+> SS-01 current baseline (2026-12-07): [SMARTSTORE_SYSTEM_BASELINE.md](SMARTSTORE_SYSTEM_BASELINE.md). The earlier architecture below is retained as milestone history; later product/commerce/fusion implementation is reconciled in SS-01.
+
 ## Scope and status
 
 SmartStore AI follows the logical **Research-Integrated Hybrid Architecture v2.0**. The repository is an offline AI/data foundation with Phase 0, P1-01 through P1-10, P2-03 and P2-04 implemented and verified; compatible scientific accuracy evidence, real zone geometry and application layers remain incomplete. Detailed evidence and status definitions are in `ARCHITECTURE_ALIGNMENT.md`.

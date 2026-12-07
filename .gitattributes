@@ -77,3 +77,6 @@ scripts/serve_ra08_fault_fixture.mjs text eol=lf
 scripts/verify_ra08_preservation.py text eol=lf
 tests/ra08_fault_fixture.test.mjs text eol=lf
 tests/ra08_frontend_lifecycle.test.mjs text eol=lf
+
+# SS-01 verified preservation source.
+scripts/verify_ss01_preservation.py text eol=lf
