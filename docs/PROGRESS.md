@@ -389,3 +389,7 @@ Thử phương án tích hợp bốn nhóm quầy, nhập hàng, ưu tiên theo 
 ## 2026-12-07 — SS-07 trải nghiệm sản phẩm
 
 Tổng quan mở trực tiếp SKU, khu vực và phương án từ chỉ số đúng nguồn. Digital Twin có lựa chọn lớp độc lập và nút qua Phân tích hiện diện. Retail và Behavior dùng chung cửa sổ/vùng hợp lệ, còn What-if giữ tham số đã tính qua refresh và Back/Forward. Nguồn, layout revision và đơn vị thời gian vẫn có gate riêng. Xem [hướng dẫn ngữ cảnh](SMARTSTORE_SS07_PRODUCT_EXPERIENCE.md) và [bằng chứng SS-07](../reports/generated/ss-07/2026-12-07-product/SS_07_FINAL_REPORT.md).
+
+## 2026-12-08 — DT-01 lát cắt camera đến mặt bằng
+
+Nhánh DT-01 giữ checkpoint SS-08 và bổ sung tuyến Research Site03. Từ sáu video stereo và 12 sensor, chọn C0001056_v2/sensor0 cho một polygon sàn nhìn thấy và mốc mép thảm. Stereomatching thăm dò và đối chiếu ảnh phải ghi riêng. Lát cắt CPU 90 khung có 75 box, 69 quan sát được chiếu và 61 cặp khung liền cho 4,0667 track-seconds. Browser kiểm video, vị trí, heatmap và geometry dùng chung 2D/3D. Phạm vi triển khai hiện tại là FILE_REPLAY. [Hướng dẫn chạy](SMARTSTORE_DT01_CAMERA_FLOORPLAN.md)

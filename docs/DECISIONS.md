@@ -353,3 +353,7 @@ Tái dùng FCFS R11, lịch tồn và dự báo R13, và hai preset quảng bá 
 ## 2026-12-07 — SS-07 ngữ cảnh và điều hướng
 
 Dùng URL cho mode, site, cửa sổ, SKU/vùng, revision và phương án đã tính. Chuyển màn thêm mục lịch sử. Áp dụng bộ lọc cập nhật mục đang xem. Tách camera-local selection khỏi liên kết. Tổng quan đọc API hiện có, ghi rõ scope và mở kịch bản liên quan. Saved revision dùng khóa hiện tại đã xác minh và có nút tải bản mới. Các thuật toán, contract số học và dữ liệu không đổi.
+
+## 2026-12-08 — DT-01 Site03 theo bằng chứng camera
+
+Chọn phương pháp chú thích mốc sàn và chiếu tia qua model polynomial của Perceive. Dùng chung geometry cho 2D và 3D. Chỉ dựng phần nhìn thấy, giữ kệ/tường và chiều cao ở trạng thái chưa xác định. Stereo thăm dò dùng riêng để đánh giá tính khả thi. Seal kiểm ba artifact cùng camera và timeline trước khi app phục vụ một clip H.264 local. Mã track chỉ trong một camera/phiên. Heatmap tính các cặp điểm hợp lệ liền khung, ngắt khi thiếu quan sát. [Quy ước và lệnh chạy](SMARTSTORE_DT01_CAMERA_FLOORPLAN.md)

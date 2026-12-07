@@ -14,6 +14,7 @@ import { loadRetailSimulation } from './simulation.mjs';
 import { loadSite03Spatial } from './spatial_data.mjs';
 import { loadCITICAssets } from '../spatial_foundation/bundle.mjs';
 import { qualifyCITICReplay, serveCITICVideo } from '../spatial_foundation/citic_replay.mjs';
+import { dt01DataPath, dt01VideoPath, loadDT01Bundle } from '../spatial_foundation/dt01_replay.mjs';
 import { behaviorPath, createBehaviorQuery } from './behavior_api.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
@@ -68,7 +69,7 @@ const pilot = {
   ],
 };
 
-export function createRetailProductServer(repoRoot = root, { nativeCITIC = false } = {}) {
+export function createRetailProductServer(repoRoot = root, { nativeCITIC = false, dt01Bundle } = {}) {
   const simulation = loadRetailSimulation();
   const commerce = buildCommerce(makeCommerceFixture());
   const available = 'AVAILABLE';
@@ -143,7 +144,19 @@ export function createRetailProductServer(repoRoot = root, { nativeCITIC = false
   if (nativeCITIC) assets.set('/twin/citic-video.json', json(videoReplay?.metadata ?? { schemaVersion: 1, status: 'UNAVAILABLE' }));
   assets.set('/twin/?dataset=citic', assets.get('/twin/'));
   assets.set('/twin/?dataset=site03', assets.get('/twin/'));
-  return createLocalServer(assets, videoReplay?.videos, nativeCITIC ? createBehaviorQuery(repoRoot, citic, videoReplay?.metadata) : undefined);
+  const videos = videoReplay?.videos ?? new Map();
+  let dt01 = { status: 'UNAVAILABLE', reason: 'Cần bộ dữ liệu DT-01 Site03 đã kiểm chứng.' };
+  if (dt01Bundle) {
+    try {
+      const qualified = loadDT01Bundle(dt01Bundle);
+      dt01 = qualified.view;
+      videos.set(dt01VideoPath, qualified.video);
+    } catch {
+      dt01.reason = 'Bộ dữ liệu DT-01 thiếu tệp hoặc không vượt qua kiểm tra tính toàn vẹn.';
+    }
+  }
+  assets.set(dt01DataPath, json(dt01));
+  return createLocalServer(assets, videos, nativeCITIC ? createBehaviorQuery(repoRoot, citic, videoReplay?.metadata) : undefined);
 }
 
 function createLocalServer(assets, videos, behaviorQuery) {

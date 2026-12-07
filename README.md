@@ -24,6 +24,8 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn bàn giao trình diễn](docs/SMARTSTORE_CAPSTONE_RELEASE.md) có các bước kiểm nguồn CITIC, chạy kiểm thử release và mở kho cấu hình tạm để thử sửa mặt bằng.
 
+[Hướng dẫn DT-01 Site03](docs/SMARTSTORE_DT01_CAMERA_FLOORPLAN.md) mô tả cách mở bản đồ 2D/3D tái dựng và phát lại cùng camera, quỹ đạo và heatmap.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |

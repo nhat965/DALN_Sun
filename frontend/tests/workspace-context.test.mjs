@@ -40,3 +40,16 @@ test('invalid ranges and repeated filters fall back by scope; unknown routes sur
   assert.deepEqual(pilot.analytics, initialAnalytics);
   assert.equal(pilot.selected, null);
 });
+
+test('reconstructed twin forces Site03 Research and clears stale workspace scope', () => {
+  const original = url('?source=RETAIL_PILOT&dataset=citic&camera=HallWide&frame=261&zone=HA3&sku=VN-MAT-01#twin-reconstructed');
+  const state = readWorkspace(original);
+  assert.equal(state.mode, 'RESEARCH');
+  assert.equal(state.dataset, 'site03');
+  assert.deepEqual(state.analytics, initialAnalytics);
+  assert.deepEqual(state.research, readWorkspace(url('#twin-reconstructed')).research);
+  assert.equal(state.selected, null);
+  assert.equal(state.invalid, false);
+  const serialized = makeWorkspaceUrl(original, state);
+  assert.equal(serialized.search, '?source=RESEARCH&dataset=site03');
+});
