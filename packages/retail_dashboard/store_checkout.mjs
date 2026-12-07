@@ -25,7 +25,7 @@ export function readCheckoutOptions(params) {
   return options;
 }
 
-export function compareStoreCheckout(scope, source, { counters, serviceSeconds }) {
+export function compareStoreCheckout(scope, source, { counters, serviceSeconds, includeProfile = false }) {
   checkOptions(counters, serviceSeconds);
   const { startSeconds, endSeconds } = scope;
   const horizonSeconds = endSeconds - startSeconds;
@@ -56,10 +56,10 @@ export function compareStoreCheckout(scope, source, { counters, serviceSeconds }
     return seconds;
   }).sort((a, b) => a - b);
   const peakCount = Math.max(...bins.map(bin => bin.arrivals));
-  const run = count => ({
-    counters: count,
-    metrics: simulateQueue({ arrivals, horizonSeconds, counters: count, serviceSeconds }).metrics,
-  });
+  const run = count => {
+    const { metrics, events } = simulateQueue({ arrivals, horizonSeconds, counters: count, serviceSeconds });
+    return { counters: count, metrics, ...(includeProfile && { profile: queueProfile(events, horizonSeconds) }) };
+  };
   return {
     schemaVersion: 1,
     scope: { ...scope },
@@ -70,4 +70,25 @@ export function compareStoreCheckout(scope, source, { counters, serviceSeconds }
     baseline: run(1),
     alternative: run(counters),
   };
+}
+
+function queueProfile(events, horizon) {
+  const times = new Set([0, horizon]);
+  for (const event of events) {
+    times.add(event.arrivalSeconds);
+    if (event.startSeconds !== null) times.add(event.startSeconds);
+    if (event.endSeconds !== null) times.add(event.endSeconds);
+  }
+  return [...times].sort((a, b) => a - b).map(seconds => {
+    let waiting = 0;
+    let completed = 0;
+    let inService = 0;
+    for (const { arrivalSeconds, startSeconds, endSeconds } of events) {
+      if (arrivalSeconds > seconds) continue;
+      if (endSeconds !== null && endSeconds <= seconds) completed += 1;
+      else if (startSeconds !== null && startSeconds <= seconds) inService += 1;
+      else waiting += 1;
+    }
+    return { seconds, waiting, completed, inService };
+  });
 }

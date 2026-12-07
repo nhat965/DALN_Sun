@@ -381,3 +381,7 @@ Thêm Phân tích hiện diện vào SmartStore. Kiểm đếm occupancy theo m�
 ## 2026-12-07 — SS-05 phân tích kinh doanh
 
 Mở Bán hàng → Phân tích kinh doanh để chọn cửa sổ, khu vực, SKU rồi xem sổ POS, tồn tại giây 240 và dự báo lượng bán theo lịch ngày. Toàn kỳ có 7 biên lai, 10 dòng, 13 sản phẩm, tổng ghi trên POS 689.000 VND. Ba SKU gắn với ba kệ của mặt bằng mẫu. Bố trí đã lưu bản 1 hiển thị hiện diện đã phân loại riêng và ngừng liên kết POS theo vùng. Bảy kiểm thử SS-05 và luồng Chrome desktop/mobile được ghi trong hồ sơ SS-05. Xem [hợp đồng dữ liệu](SMARTSTORE_SS05_RETAIL_DATA_CONTRACT.md) và [báo cáo nghiệm thu](../reports/generated/ss-05/2026-12-07-retail/SS_05_FINAL_REPORT.md).
+
+## 2026-12-07 — SS-06 hỗ trợ quyết định
+
+Thử phương án tích hợp bốn nhóm quầy, nhập hàng, ưu tiên theo dõi nhân sự và bố trí quảng bá trên graph fixture. So sánh 1→2 quầy tại 45 giây/lượt cho 4→8 lượt hoàn tất, 18→13 lượt chờ cuối kỳ. Tồn theo ngày đối soát được từng lần nhận và lượng thiếu. Layout hỗ trợ hai điểm quảng bá đã qualify. Xem [hợp đồng SS-06](SMARTSTORE_SS06_DECISION_CONTRACT.md) và [hồ sơ nghiệm thu](../reports/generated/ss-06/2026-12-07-decision/SS_06_FINAL_REPORT.md).

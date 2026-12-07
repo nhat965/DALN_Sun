@@ -345,3 +345,7 @@ Dùng half-open windows và một engine cho các metric cùng semantics. Chỉ 
 ## 2026-12-07 — SS-05 ngữ cảnh bán lẻ
 
 Đặt tổng hiện diện cạnh POS khi cùng fixture R11/R12, cửa sổ half-open, hình học và placement revision 0. Bố trí lưu chưa có placement tương thích vẫn tính hiện diện và hiển thị POS mẫu riêng. Giữ số dư tại giây 240 và lịch bán R13 theo ngày kinh doanh. Forecast là đại diện theo số lượng bán, dùng MA3 và đối chứng giá trị ngày trước trên cùng rolling origins. Tách thiếu trước ETA khỏi thiếu ròng của kỳ chờ. Đầu vào SS-06 đủ điều kiện có giới hạn trong Simulation.
+
+## 2026-12-07 — SS-06 so sánh quyết định
+
+Tái dùng FCFS R11, lịch tồn và dự báo R13, và hai preset quảng bá trên đồ thị R11 đã xác minh. Dùng toàn kỳ fixture cho hồ sơ quầy và layout. R13 tiếp tục tính theo ngày kinh doanh. Nhân sự chỉ xếp ưu tiên khung theo lượt vào. Mục tiêu so sánh hiển thị cùng giới hạn và đánh đổi. Kết quả phục vụ quản lý xem xét. Cấu hình lưu bản khác 0 cần nguồn graph và placement tương thích trước khi dùng cho so sánh.

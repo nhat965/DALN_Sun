@@ -67,13 +67,14 @@ export function simulateQueue({ arrivals, horizonSeconds, counters, serviceSecon
   }, events };
 }
 
-/** Due receipts, lost-sales demand, then one fixed-size order per day at or below the reorder point. */
+/** Due receipts, lost-sales demand, then optional fixed-size ordering at or below the reorder point. */
 export function simulateInventory({ horizonDays, initialStock, demand, incomingUnits, shipmentDelayDays,
-  reorderPoint, orderQuantity, leadTimeDays } = {}) {
+  reorderPoint, orderQuantity, leadTimeDays, reorderEnabled = true } = {}) {
   requireRange(integer(horizonDays, 1, MAX_INVENTORY_DAYS) && integer(leadTimeDays, 1, MAX_INVENTORY_DAYS) &&
     integer(shipmentDelayDays, 0, MAX_INVENTORY_DAYS), 'Invalid inventory horizon or lead time');
   requireRange([initialStock, incomingUnits, reorderPoint].every(value => integer(value, 0, MAX_UNITS)) &&
     integer(orderQuantity, 1, MAX_UNITS), 'Invalid inventory policy quantities');
+  requireRange(typeof reorderEnabled === 'boolean', 'Invalid inventory reordering flag');
   requireRange(Array.isArray(demand) && demand.length === horizonDays, 'Demand must cover every inventory day');
   for (const units of demand) requireRange(integer(units, 0, MAX_UNITS), 'Invalid daily demand');
 
@@ -99,7 +100,7 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
     const lost = requested - fulfilled;
     onHand -= fulfilled;
     const inventoryPosition = onHand + pending;
-    const orderDueDay = inventoryPosition <= reorderPoint ? day + leadTimeDays : null;
+    const orderDueDay = reorderEnabled && inventoryPosition <= reorderPoint ? day + leadTimeDays : null;
     if (orderDueDay !== null) {
       due.set(orderDueDay, (due.get(orderDueDay) ?? 0) + orderQuantity);
       pending += orderQuantity;

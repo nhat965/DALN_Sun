@@ -149,6 +149,7 @@ export function StoreSetup({ onNavigate }: { onNavigate: (route: string) => void
         client.setQueryData(configurationKey, next);
         void client.invalidateQueries({ queryKey: ['behavior', 'SIMULATION'] });
         void client.invalidateQueries({ queryKey: ['retail-context'] });
+        void client.invalidateQueries({ queryKey: ['decision-context'] });
         setDraft(undefined);
         setMessage(`Đã lưu cấu hình · Bản ${next.revision}`);
       }
