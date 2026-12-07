@@ -13,6 +13,7 @@ import { researchFrameTimes, frameAtTime } from '../playback/research';
 import { heatmapForWindow } from '../playback/trajectories';
 import { densityPalette } from '../visual/palette';
 import type { SceneQuality } from './sceneMaterials';
+import { CiticPlayback } from './CiticPlayback';
 import { activePosition, clock, contains, defaultLayers, fmt, scopedGeometry, scopedSpatial, waypointVisits } from './spatialModel';
 import type { Heatmap, Layers, Point, Selection } from './spatialModel';
 export type { Selection } from './spatialModel';
@@ -112,9 +113,9 @@ export function frameSeconds(site:ResearchSite,index:number){
   return now?(now.ticks-site.timeline.frames[0].ticks)*site.timeline.timebase.numerator/site.timeline.timebase.denominator:0;
 }
 
-export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,heat=false,paths=true,compact=false}:{
+export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,onTrack,heat=false,paths=true,compact=false}:{
   site:ResearchSite;cameraId?:string;trackId?:string;frameIndex:number;
-  onPick:(id:string)=>void;heat?:boolean;paths?:boolean;compact?:boolean;
+  onPick:(id:string)=>void;onTrack?:(id:string)=>void;heat?:boolean;paths?:boolean;compact?:boolean;
 }){
   const citic=isCITIC(site)?site:undefined;
   const [x0,y0,x1,y1]=site.bounds,w=citic?800:600,h=citic?466:440,s=Math.min((w-(citic?36:100))/(x1-x0),(h-36)/(y1-y0));
@@ -125,7 +126,7 @@ export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,heat=false,
   const maximum=Math.max(1,...site.heatmap.cameras.flatMap(camera=>camera.cells.map(cell=>cell.seconds)));
   const size=site.heatmap.cellSize;
   return <div className={'sc-research-map'+(compact?' is-compact':'')}>
-    <svg viewBox={`0 0 ${w} ${h}`} aria-label={citic?'Mặt bằng gốc CITIC, camera và quỹ đạo':'Lưới tọa độ nguồn Site03'}>
+    <svg viewBox={`0 0 ${w} ${h}`} data-frame={frameIndex} aria-label={citic?'Mặt bằng gốc CITIC, camera và quỹ đạo':'Lưới tọa độ nguồn Site03'}>
       <rect x={X(x0)} y={Math.min(Y(y0), Y(y1))} width={(x1-x0)*s} height={(y1-y0)*s} className="sc-plan-floor"/>
       {citic?<g>
         <image href={citic.map.imageUrl} x={X(x0)} y={Y(y0)} width={(x1-x0)*s} height={(y1-y0)*s}/>
@@ -145,14 +146,18 @@ export function ResearchMap({site,cameraId,trackId,frameIndex,onPick,heat=false,
         fill="#d28c37" opacity={.15+.58*cell.seconds/maximum}><title>{fmt(cell.seconds)} {citic?'quỹ đạo·giây':'người·giây'}</title></rect>)}
       {paths&&records.map(track=>{
         const observed=track.points.filter(point=>point.frame<=frameIndex);
-        return <g key={track.id} className={track.id===trackId?'sc-research-track is-active':'sc-research-track'}>
+        return <g key={track.id} data-track={track.id} className={track.id===trackId?'sc-research-track is-active':'sc-research-track'}>
           {observed.map((point,i)=>{
             const before=observed[i-1],pos=point.position,prior=before?.position;
             if(!pos||!prior||point.frame!==before.frame+1||point.segment!==before.segment)return null;
-            return <line key={point.frame} x1={X(prior[0])} y1={Y(prior[1])} x2={X(pos[0])} y2={Y(pos[1])}/>;
+            return <line key={point.frame} data-end-frame={point.frame} x1={X(prior[0])} y1={Y(prior[1])} x2={X(pos[0])} y2={Y(pos[1])}/>;
           })}
           {observed.filter(point=>point.frame===frameIndex&&point.position).map(point=><circle key={point.frame}
-            cx={X(point.position![0])} cy={Y(point.position![1])} r={5}/>)}
+            data-projected={track.id} data-coordinate={point.position!.join(',')}
+            role={onTrack?'button':undefined} tabIndex={onTrack?0:undefined} aria-label={onTrack?`Vị trí quỹ đạo ${track.id}`:undefined}
+            onClick={onTrack?()=>onTrack(track.id):undefined} onKeyDown={event=>{
+              if(onTrack&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onTrack(track.id);}
+            }} cx={X(point.position![0])} cy={Y(point.position![1])} r={5}/>)}
         </g>;
       })}
       {site.cameras.map((camera,index)=><g key={camera.id} role="button" tabIndex={0} aria-label={compact?'CAM '+(index+1)+' · '+camera.id:camera.id}
@@ -180,6 +185,8 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
   const [heatOpacity,setHeatOpacity]=useState(.65);
   const [layers,setLayers]=useState(defaultLayers);
   const {site,pending,retry}=useResearchSite(mode==='RESEARCH',researchDataset);
+  const nativeVideo = useQuery({ queryKey: ['research-citic-native-video'], queryFn: ({ signal }) => api.citicVideo(signal),
+    enabled: mode === 'RESEARCH' && researchDataset === 'citic' });
   const spatialQuery=useQuery({queryKey:['store-spatial'],queryFn:({signal})=>api.spatial(signal),enabled:mode==='SIMULATION'&&!spatial});
   const placement=context?.layout.promotion.placement;
   const wantsBaseline=heatMetric==='presence'&&heatWindow==='whole'&&!heatZone;
@@ -224,6 +231,19 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
     const selectedTrack=selected?.source==='real'&&selected.kind==='track'?site.tracks.find(track=>track.id===selected.id):undefined;
     const camera=site.cameras.find(item=>item.id===(selected?.source==='real'&&selected.kind==='camera'?selected.id:selectedTrack?.cameraId))??site.cameras[0];
     const citicCamera=citic?.cameras.find(item=>item.id===camera?.id);
+    if (citic && citicCamera) {
+      const video = nativeVideo.data;
+      if (video?.status === 'AVAILABLE' && site.timeline.frames.length === video.frameWindow[1] &&
+          site.timeline.frames[0].index === video.frameWindow[0] && video.cameras.some(row => row.id === citicCamera.id)) {
+        const onCamera = (id: string) => select('camera', id);
+        const onTrack = (id: string) => select('track', id);
+        return <CiticPlayback key={citicCamera.id} site={citic} video={video} cameraId={citicCamera.id} trackId={selectedTrack?.id}
+          onCamera={onCamera} onTrack={onTrack} renderMap={(frameIndex, heat) => <ResearchMap site={citic} cameraId={citicCamera.id}
+            trackId={selectedTrack?.id} frameIndex={frameIndex} heat={heat} onPick={onCamera} onTrack={onTrack}/>}
+          renderFacts={frameIndex => <CITICCameraFacts site={citic} camera={citicCamera} frameIndex={frameIndex}/>}/>;
+      }
+      if (nativeVideo.isPending) return <Unavailable title="Đang xác minh bản ghi CITIC" detail="Capture 3 · Sảnh HA"/>;
+    }
     return <div className="sc-space"><div className="sc-space-grid">
       <section className="sc-card"><div className="sc-heading"><div><h2>{citic?'Mặt bằng CITIC · Sảnh HA':'Lưới Site03'}</h2><p>{citic?'Capture 3 · Trung tâm nghiên cứu · 25 px/m · Trục Y hướng xuống':'Phiên 007 · Dữ liệu real · Chưa có CAD'}</p></div></div>
         <div className="sc-layers">{catalog.filter(([key])=>key==='routes'||key==='heat').map(([key,label])=>
@@ -236,6 +256,7 @@ export function SpatialWorkspace(props:SpatialWorkspaceProps){
           detail={'PTS '+site.timeline.frames[replay.position]?.ticks}/>}
       </section>
       <aside className="sc-card sc-inspect"><div className="sc-heading"><h2>Nguồn nghiên cứu</h2><Camera size={19}/></div>
+        {citic&&<p className="sc-note" role="status">Chưa có bản MP4 đã xác minh cho màn này. Có thể xem phát lại theo khung tại mục Camera.</p>}
         <h3>{camera?.id??'Camera chưa khả dụng'}</h3>
         <Facts rows={camera?[['Cảm biến',camera.sensor],['Vị trí XYZ',camera.position.map(fmt).join(' · ')+' m'],['Hiệu chuẩn',citicCamera?registrationLabel(citicCamera):'Tọa độ nguồn'],['Đồng bộ vật lý','Chưa xác minh'],['Độ chính xác','Chưa đánh giá']]:[]} />
         {citic&&selectedTrack&&<p className="sc-note" role="status">{selectedTrack.points.some(point=>point.frame===researchFrame?.index&&point.position)?'Có vị trí dự đoán tại khung đang chọn.':'Chưa có vị trí của quỹ đạo tại khung đang chọn.'}</p>}

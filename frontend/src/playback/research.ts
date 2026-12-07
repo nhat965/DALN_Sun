@@ -23,3 +23,21 @@ export function frameAtTime(timestamps: readonly number[], time: number): number
   }
   return low;
 }
+
+// rVFC reports the displayed frame's native media timestamp. Half a PTS tick
+// permits rounding at the native timescale while rejecting adjacent frames.
+export function frameAtPresentedTime(timeline: Timeline, mediaTime: number): number {
+  const { numerator, denominator } = timeline.timebase;
+  const ticks = mediaTime * denominator / numerator;
+  if (!Number.isFinite(ticks) || ticks < 0) return -1;
+  let low = 0;
+  let high = timeline.frames.length - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const delta = ticks - timeline.frames[middle].ticks;
+    if (Math.abs(delta) <= .5) return middle;
+    if (delta < 0) high = middle - 1;
+    else low = middle + 1;
+  }
+  return -1;
+}

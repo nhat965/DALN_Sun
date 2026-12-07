@@ -24,7 +24,7 @@ const camera = z.object({
   derivedOpticalCenter:xyz.optional(),sourceToOpticalCenterDistanceMetres:seconds.optional(),
   frames:z.array(frame).min(1).max(750),
 });
-const observation=z.object({frame:count,segment:count,state:z.enum(['OBSERVED','MISSING','TERMINATED']),position:xyz.nullable(),uncertainty:z.literal('UNKNOWN')})
+const observation=z.object({frame:count,segment:count,state:z.enum(['OBSERVED','MISSING','TERMINATED']),position:xyz.nullable(),uncertainty:z.literal('UNKNOWN'),mappingStatus:z.string().optional()})
   .refine(value=>(value.state==='OBSERVED')===(value.position!==null));
 const windowSchema=z.object({index:count.max(4093),ticks:count});
 const timeline=z.object({
@@ -79,6 +79,22 @@ export const citicSchema=z.discriminatedUnion('status',[z.object({status:z.liter
   },'Invalid CITIC source scope, frame binding or coordinate contract');
 export type CITIC= z.infer<typeof citicSchema>;
 export type CITICSite = Extract<CITIC,{status:'AVAILABLE'}>;
+
+const sha256 = z.string().regex(/^[a-f0-9]{64}$/u);
+const replayCamera = z.object({ id: cameraId, url: z.string(), width: count, height: count, bytes: count.positive(), sha256,
+  sourceVideoSha256: sha256, calibrationSha256: sha256 }).refine(camera => {
+  const [width, height] = dimensions[camera.id];
+  return camera.url === `/twin/citic-video/${camera.id}.mp4` && camera.width === width && camera.height === height;
+});
+export const citicVideoSchema = z.discriminatedUnion('status', [
+  z.object({ schemaVersion: z.literal(1), status: z.literal('UNAVAILABLE') }),
+  z.object({ schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('RESEARCH'), dataMode: z.literal('PREDICTED'),
+    provenance: z.object({ sourceVideo:z.literal('real'), playbackClip:z.literal('reconstructed'), predictions:z.literal('reconstructed') }),
+    scope: metadata.shape.scope.pick({ datasetId:true, revision:true, siteId:true, sceneId:true, sessionId:true, coordinateFrame:true }).extend({ unit:z.literal('metre') }),
+    manifestSha256: sha256, predictionsSha256: sha256, modelSha256: sha256,
+    frameWindow: z.tuple([z.literal(0), z.literal(750)]), cameras: z.array(replayCamera).length(2) }),
+]).refine(value => value.status === 'UNAVAILABLE' || new Set(value.cameras.map(camera => camera.id)).size === 2);
+export type CITICVideo = Extract<z.infer<typeof citicVideoSchema>, { status: 'AVAILABLE' }>;
 export function citicFrameUrl(camera:string,index:number){
   return '/twin/citic-media/'+camera+'/'+String(index).padStart(6,'0')+'.jpg';
 }

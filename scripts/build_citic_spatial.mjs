@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { authorizedFile } from '../packages/replay2d/index.mjs';
 import { buildSpatialModel } from '../packages/spatial_foundation/geometry.mjs';
 import { buildCITICView, digest, SCOPE, validateWorkerPredictions } from '../packages/spatial_foundation/bundle.mjs';
+import { readCITICSource } from '../packages/spatial_foundation/setup.mjs';
 
 const codeRoot=fileURLToPath(new URL('../',import.meta.url));
 const fail=message=>{throw new Error(message);};
@@ -20,13 +21,11 @@ function execute(exe,args,options={}) {
 export function buildCITICRun({sourceRoot=codeRoot,outputRoot=codeRoot,runName,start=0,count=750,predictionPath,predictionSha,select=false}) {
   if(!/^[a-z0-9][a-z0-9-]{1,70}$/u.test(runName??'')||!Number.isInteger(start)||start<0||!Number.isInteger(count)||count<1||count>750||start+count>4094)fail('CITIC_RUN_OR_WINDOW_INVALID');
   sourceRoot=fs.realpathSync.native(sourceRoot);outputRoot=fs.realpathSync.native(outputRoot);
-  const config=JSON.parse(read(codeRoot,'configs/sources/citic-capture3-1.0.0.json',32768));
-  if(config.revision!==SCOPE.revision)fail('CITIC_SOURCE_PIN');
+  const {policy:config,read:readSource}=readCITICSource(codeRoot,sourceRoot);
   const sourceRefs={},assets=new Map();
   // Evaluation annotations are deliberately not opened by the operational builder.
   for(const asset of config.assets.filter(a=>a.id!=='annotation:floor')) {
-    const bytes=read(sourceRoot,`${config.datasetRoot}/${asset.path}`);
-    if(bytes.length!==asset.bytes||digest(bytes)!==asset.sha256)fail(`CITIC_SOURCE_INTEGRITY: ${asset.id}`);
+    const {bytes}=readSource(asset.id);
     assets.set(asset.id,bytes);sourceRefs[asset.id]={path:asset.path,sha256:asset.sha256,bytes:asset.bytes,provenance:asset.provenance};
   }
   const ffmpeg=process.env.SMARTSTORE_FFMPEG||path.join(sourceRoot,'.tools/ffmpeg/bin/ffmpeg.exe');

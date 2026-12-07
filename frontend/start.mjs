@@ -20,7 +20,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
       routes.set('/app/assets/'+entry.name, [type,readFileSync(path.join(distRoot,'assets',entry.name))]);
   }
   const modern = buildModernData();
-  const server = createRetailProductServer(dataRoot);
+  const server = createRetailProductServer(dataRoot, { nativeCITIC: true });
   const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
   server.removeListener('request', legacyRequest);

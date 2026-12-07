@@ -13,6 +13,7 @@ import { buildSimulationInsights } from './decision_support.mjs';
 import { loadRetailSimulation } from './simulation.mjs';
 import { loadSite03Spatial } from './spatial_data.mjs';
 import { loadCITICAssets } from '../spatial_foundation/bundle.mjs';
+import { qualifyCITICReplay, serveCITICVideo } from '../spatial_foundation/citic_replay.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
 const replayManifestSha = '0368adeb36230b32b128ff667ca4505e4251aa67d0cb6e36adc170d232a6652d';
@@ -66,7 +67,7 @@ const pilot = {
   ],
 };
 
-export function createRetailProductServer(repoRoot = root) {
+export function createRetailProductServer(repoRoot = root, { nativeCITIC = false } = {}) {
   const simulation = loadRetailSimulation();
   const commerce = buildCommerce(makeCommerceFixture());
   const available = 'AVAILABLE';
@@ -78,6 +79,7 @@ export function createRetailProductServer(repoRoot = root) {
   let assets = new Map();
   let spatial = { schemaVersion: 1, status: 'UNAVAILABLE' };
   let citic = { schemaVersion: 1, status: 'UNAVAILABLE' };
+  let videoReplay;
   try {
     assets = researchDashboardAssets(repoRoot, '/research/');
     Object.assign(research.site03, { status: available, dashboardUrl: '/research/', replayUrl: '/replay/' });
@@ -101,6 +103,10 @@ export function createRetailProductServer(repoRoot = root) {
     for (const [route, asset] of verified.assets) assets.set(route, asset);
     research.citic = { label: 'CITIC capture3', classification: 'REAL_NON_RETAIL_RESEARCH', status: available, twinUrl: '/twin/?dataset=citic',
       manifestSha256: verified.manifestSha256, physicalSynchronization: 'UNVERIFIED', scientificAccuracy: 'NOT_EVALUATED' };
+    if (nativeCITIC) {
+      try { videoReplay = qualifyCITICReplay(verified, repoRoot); }
+      catch { /* The existing JPEG replay remains available under its own gate. */ }
+    }
   } catch {
     // A missing or modified research bundle must not become plausible empty data.
   }
@@ -133,12 +139,13 @@ export function createRetailProductServer(repoRoot = root) {
   assets.set('/product/pilot.json', json(pilot));
   assets.set('/twin/site03.json', json(spatial));
   assets.set('/twin/citic.json', json(citic));
+  if (nativeCITIC) assets.set('/twin/citic-video.json', json(videoReplay?.metadata ?? { schemaVersion: 1, status: 'UNAVAILABLE' }));
   assets.set('/twin/?dataset=citic', assets.get('/twin/'));
   assets.set('/twin/?dataset=site03', assets.get('/twin/'));
-  return createLocalServer(assets);
+  return createLocalServer(assets, videoReplay?.videos);
 }
 
-function createLocalServer(assets) {
+function createLocalServer(assets, videos) {
   return createServer((request, response) => {
     const hosts = [`127.0.0.1:${request.socket.localPort}`, `localhost:${request.socket.localPort}`];
     const { host, origin, 'sec-fetch-site': site } = request.headers;
@@ -150,6 +157,11 @@ function createLocalServer(assets) {
     if (request.socket.remoteAddress !== '127.0.0.1' || !hosts.includes(host) ||
         site === 'cross-site' || (origin !== undefined && origin !== `http://${host}`)) {
       response.writeHead(403).end();
+      return;
+    }
+    const video = videos?.get(request.url);
+    if (video && ['GET', 'HEAD'].includes(request.method)) {
+      serveCITICVideo(request, response, video);
       return;
     }
     if (request.method !== 'GET') {

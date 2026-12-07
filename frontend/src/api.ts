@@ -1,4 +1,4 @@
-import { citicSchema } from './citic.ts';
+import { citicSchema, citicVideoSchema } from './citic.ts';
 import type { ZodType } from 'zod';
 import {
   checkoutSchema, commandSchema, contextSchema, geometrySchema, pilotSchema, researchSchema,
@@ -71,6 +71,7 @@ export const api = {
   research: (signal?: AbortSignal) => get('/product/research.json', researchSchema, signal),
   pilot: (signal?: AbortSignal) => get('/product/pilot.json', pilotSchema, signal),
   citic: (signal?: AbortSignal) => get('/twin/citic.json', citicSchema, signal),
+  citicVideo: (signal?: AbortSignal) => get('/twin/citic-video.json', citicVideoSchema, signal),
   site03: (signal?: AbortSignal) => get('/twin/site03.json', site03Schema, signal),
   checkout: (input: CheckoutInput = {}, signal?: AbortSignal) =>
     get(routeWithParams('/store/checkout.json', input), checkoutSchema, signal),

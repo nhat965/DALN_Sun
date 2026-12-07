@@ -333,3 +333,7 @@ Do not equate .cache with disposable data: dirty historical worktrees and decode
 ## 2026-12-07 — SS-02 versioned simulation setup
 
 Dùng cấu hình v1 cho một profile synthetic đã có hình học và nghiệp vụ nhất quán. Giao diện cấu hình và chế độ xem bố trí trong Digital Twin đọc cùng bản lưu. Tách cú pháp cấu hình khỏi chất lượng calibration và dữ liệu quan sát thực. Giữ phép tính hành trình và commerce trong cửa sổ fixture gốc. Lưu phiên bản vào thư mục local cố định, từ chối bản sửa dựa trên revision cũ. Nguồn research theo site và pilot tiếp tục dùng cổng bằng chứng riêng.
+
+## 2026-12-07 — SS-03 camera-local video replay
+
+Ràng buộc phát lại MP4 vào canonical CITIC Capture 3, clip 750 khung không tiếng và nguồn calibration đã pin. Tái dựng view để kiểm lại lineage trước khi cấp URL. Dùng PTS của khung thực tế trong video cho cả box và bản đồ. Quỹ đạo giữ camera/session scope. Giữ calibration và accuracy vật lý ở phạm vi chưa xác minh và chưa đánh giá tương ứng.

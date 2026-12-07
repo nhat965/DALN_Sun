@@ -210,7 +210,7 @@ export function ConfiguredTwin({ onNavigate }: { onNavigate: (route: string) => 
   const { configuration: config, revision } = query.data;
   return <div className="store-setup-grid">
     <StorePlanSection config={config} revision={revision} selected={selected} onOpen={() => onNavigate('setup')}/>
-    <Section title="Camera trên mặt bằng" description="Vị trí khai báo dùng cho bố trí. Phát lại hành trình dùng cửa sổ mô phỏng gốc.">
+    <Section title="Camera trên mặt bằng" description="Vị trí khai báo dùng cho bố trí. Hành trình và các chỉ số dùng mặt bằng mẫu r11-graph-v1 trong cửa sổ mô phỏng 0–240 giây.">
       <div className="business-section-body">
         {config.cameras.length ? <dl className="store-plan-legend">{config.cameras.map((camera, index) => <div key={camera.id}>
           <dt><Button variant="ghost" aria-pressed={selected === camera.id} onClick={() => setSelected(selected === camera.id ? '' : camera.id)}>{index + 1}. {camera.name}</Button></dt>

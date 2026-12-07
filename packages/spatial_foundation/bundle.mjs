@@ -179,7 +179,7 @@ export function loadCITICAssets(repoRoot) {
   const manifest=JSON.parse(manifestBytes);
   require(manifest.schemaVersion===1&&manifest.status==='COMPLETE'&&manifest.writePolicy==='NEW_RUN_REQUIRED_NO_SILENT_OVERWRITE'&&Array.isArray(manifest.entries)&&manifest.entries.length<=1505,'CITIC_MANIFEST');
   const runRoot=realpathSync.native(path.join(repoRoot,selection.runPath));
-  const assets=new Map(),names=new Set();let total=0,view;
+  const assets=new Map(),names=new Set();let total=0,view,predictionBytes,runBytes;
   for(const e of manifest.entries) {
     require(typeof e.path==='string'&&(/^(view|predictions|run)\.json$/u.test(e.path)||e.path==='map.png'||/^(HallSeg|HallWide)\/[0-9]{6}\.jpg$/u.test(e.path))&&
       !names.has(e.path)&&/^[a-f0-9]{64}$/u.test(e.sha256)&&Number.isInteger(e.bytes)&&e.bytes>0&&e.bytes<=32*1024*1024,'CITIC_ENTRY');names.add(e.path);total+=e.bytes;
@@ -189,8 +189,10 @@ export function loadCITICAssets(repoRoot) {
     if(e.path==='view.json')view=validateCITICView(JSON.parse(bytes));
     else if(e.path==='map.png')assets.set('/twin/citic-media/map.png',['image/png',bytes]);
     else if(/^(HallSeg|HallWide)\/[0-9]{6}\.jpg$/u.test(e.path))assets.set(`/twin/citic-media/${e.path}`,['image/jpeg',bytes]);
-    else require(e.path==='predictions.json'||e.path==='run.json','CITIC_ASSET_TYPE');
+    else if(e.path==='predictions.json')predictionBytes=bytes;
+    else if(e.path==='run.json')runBytes=bytes;
+    else require(false,'CITIC_ASSET_TYPE');
   }
   require(view&&names.size===view.timeline.frames.length*2+4&&names.has('predictions.json')&&names.has('run.json')&&assets.has('/twin/citic-media/map.png')&&view.cameras.every(c=>c.frames.every(f=>assets.has(f.url))),'CITIC_MEDIA_MISSING');
-  return {view,assets,manifestSha256:selection.manifestSha256};
+  return {view,assets,predictionBytes,runBytes,manifestSha256:selection.manifestSha256};
 }

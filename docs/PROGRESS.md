@@ -369,3 +369,7 @@ Prioritize a source-only publishable repository and documented product entry. Re
 ## 2026-12-07 — SS-02 Unified Store & Camera Foundation
 
 Thêm cấu hình cửa hàng mô phỏng dùng chung cho Store Setup và bản mặt bằng trong Digital Twin. Cấu hình được kiểm tra theo scope, quan hệ, hình học và phiên bản. API lưu cục bộ theo revision. Setup cho phép sửa khu vực, đăng ký hoặc dời camera, kiểm tra, lưu và tải lại. Kiểm thử API, build và Chrome xác minh trên bộ dữ liệu synthetic, gồm tải lại sau restart. Tình trạng regression và giới hạn nguồn được lưu trong báo cáo SS-02. Xem SMARTSTORE_SS02_STORE_FOUNDATION.md.
+
+## 2026-12-07 — SS-03 AI Spatial Integration
+
+Digital Twin Research phát lại hai clip không tiếng, có cùng PTS với box và điểm chiếu CITIC Capture 3. Dùng artifact YOLOX-Tiny/ByteTrack đã pin, calibration nhà phát hành, camera-local tracks và map cùng site. Trình duyệt kiểm mốc video thật qua callback, xử lý vùng phủ thiếu và phân biệt layout SS-02 với fixture R11. Kết quả trong SMARTSTORE_SS03_AI_SPATIAL_INTEGRATION.md và báo cáo SS-03.

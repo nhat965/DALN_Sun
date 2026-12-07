@@ -19,17 +19,22 @@ function pinnedRead(root, file, bytes, hash) {
   return value;
 }
 
-export function validateCITICSetup(repoRoot, assetRoot = repoRoot) {
+export function readCITICSource(repoRoot, assetRoot = repoRoot) {
   const policy = JSON.parse(pinnedRead(repoRoot, POLICY, 8 * 1024, POLICY_HASH));
   require(policy.datasetRoot === RAW && policy.revision === SCOPE.revision &&
     policy.classification === 'REAL_NON_RETAIL' && policy.capture === SCOPE.sessionId, 'CITIC_SETUP_SCOPE');
-  const read = id => {
+  function read(id) {
     const asset = policy.assets.find(row => row.id === id);
     require(asset, 'CITIC_SETUP_UNKNOWN_ASSET');
     const relativePath = RAW + '/' + asset.path;
     const bytes = pinnedRead(assetRoot, relativePath, asset.bytes, asset.sha256);
     return { bytes, ref: { relativePath, sha256: asset.sha256, bytes: asset.bytes, provenance: asset.provenance } };
-  };
+  }
+  return { policy, read };
+}
+
+export function validateCITICSetup(repoRoot, assetRoot = repoRoot) {
+  const { policy, read } = readCITICSource(repoRoot, assetRoot);
   const layout = read('layout:rooms');
   const raster = read('layout:raster');
   const ids = ['HallSeg', 'HallWide'];

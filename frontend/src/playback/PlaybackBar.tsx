@@ -3,7 +3,8 @@ import { speeds, type PlaybackController, type PlaybackSpeed } from './clock';
 import './playback.css';
 
 export function PlaybackBar({ controller, label, stamp, detail, sliderStep = 'any' }: {
-  controller: PlaybackController; label: string; stamp: string; detail?: string; sliderStep?: number | 'any';
+  controller: Pick<PlaybackController, 'time'|'start'|'end'|'playing'|'speed'|'pause'|'seek'|'step'|'toggle'|'restart'|'setSpeed'>;
+  label: string; stamp: string; detail?: string; sliderStep?: number | 'any';
 }) {
   const { time, start, end, playing, speed, pause, seek, step, toggle, restart, setSpeed } = controller;
   const disabled = end <= start;
