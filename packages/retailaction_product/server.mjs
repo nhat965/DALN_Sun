@@ -1,3 +1,4 @@
+import { createReviewStore, ReviewError } from './review-store.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -384,11 +385,14 @@ function secure(request, response) {
 
 export function createRetailActionHandler(root, options = {}) {
   let available;
+  let productConfig;
+  let reviewStore;
   let getVideo = async () => { throw new Error('Media unavailable'); };
   try {
     const config = options.config ?? JSON.parse(readFile(localPath(
       root, 'configs/retailaction/product-source-1.0.0.json',
     ), 65536));
+    productConfig = config;
     available = loadSnapshot(root, config);
     try {
       getVideo = cacheMedia(root, config, available, options);
@@ -407,6 +411,58 @@ export function createRetailActionHandler(root, options = {}) {
     if (!secure(request, response)) return true;
     const query = mark < 0 ? undefined : target.slice(mark + 1);
     const mediaRoute = /^\/retailaction\/media\/validation\/([0-9]{6})\/(rank[01])_video\.mp4$/u.exec(route);
+    const reviewRoute = route === prefix + 'reviews';
+    const reviewRead = [prefix + 'reviews.json', prefix + 'review-summary.json'].includes(route);
+    if (reviewRoute || reviewRead) {
+      const fail = error => json(response, error instanceof ReviewError ? error.status : 503,
+        {status:error instanceof ReviewError ? error.code : 'REVIEW_STORE_UNAVAILABLE'});
+      if (!available) { json(response,503,{status:'NOT_AVAILABLE'}); return true; }
+      if ((reviewRoute && request.method !== 'POST') || (reviewRead && request.method !== 'GET')) {
+        response.writeHead(405,{Allow:reviewRoute?'POST':'GET'}).end(); return true;
+      }
+      const store = () => reviewStore ??= createReviewStore({
+        directory:options.reviewDirectory ?? path.join(root,'reports/generated/ra-07-product-oriented/human-review-store'),
+        snapshot:productConfig.manifest_sha256,
+        assetClass:options.reviewAssetClass ?? 'real',
+        resolvePrediction:(sample,model,eventId) => [...models,candidate,ra04Candidate,ra05Candidate].includes(model)
+          && available.byId.has(sample) ? available.events.models[model]?.events[sample]?.find(e=>e.event_id===eventId) : null,
+      });
+      if (reviewRead) {
+        const fields = parseQuery(query,['split','sample','model']);
+        const model = fields?.model ?? paired;
+        if (fields?.split !== 'validation' || ![...models,candidate,ra04Candidate,ra05Candidate].includes(model)
+          || (fields.sample !== undefined && !available.byId.has(fields.sample))
+          || (route.endsWith('reviews.json') && fields.sample === undefined)) {
+          json(response,400,{status:'INVALID_SCOPE'}); return true;
+        }
+        if (!available.events.models[model]) { json(response,503,{status:'MODEL_NOT_AVAILABLE'}); return true; }
+        const eventGroups = available.events.models[model].events;
+        const events = fields.sample ? eventGroups[fields.sample] ?? [] : Object.values(eventGroups).flat();
+        try { json(response,200,route.endsWith('reviews.json')
+          ? store().view(fields.sample,model,events) : store().summary(fields.sample,model,events)); }
+        catch(error) { fail(error); }
+      } else {
+        if (query !== undefined || request.headers.origin !== 'http://' + request.headers.host
+          || !/^application\/json(?:\s*;\s*charset=utf-8)?$/iu.test(request.headers['content-type'] ?? '')) {
+          json(response,403,{status:'REVIEW_REQUEST_REJECTED'}); return true;
+        }
+        let size=0, chunks=[], rejected=false;
+        request.on('data', chunk => {
+          size+=chunk.length;
+          if (size>8192) { if(!rejected)json(response,413,{status:'REVIEW_BODY_TOO_LARGE'}); rejected=true; chunks=[]; }
+          else if(!rejected)chunks.push(chunk);
+        });
+        request.on('end', () => {
+          if(rejected)return;
+          let body;
+          try { body=JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+          catch { json(response,400,{status:'INVALID_REVIEW'}); return; }
+          try { json(response,201,store().append(body)); }
+          catch(error) { fail(error); }
+        });
+      }
+      return true;
+    }
     if (request.method !== 'GET' && !(mediaRoute && request.method === 'HEAD')) {
       response.writeHead(405, { Allow: mediaRoute ? 'GET, HEAD' : 'GET' }).end();
       return true;

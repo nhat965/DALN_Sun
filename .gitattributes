@@ -40,3 +40,19 @@ tests/python/test_ra06_learning_audit.py text eol=lf
 tests/python/test_ra06_oracle_classifier.py text eol=lf
 tests/python/test_ra06_presence_diagnostic.py text eol=lf
 tests/python/test_ra06_spatial_diagnostics.py text eol=lf
+
+# Preserve RA-07 reviewed source bytes.
+frontend/src/App.tsx text eol=lf
+frontend/src/ProductFlow.tsx text eol=lf
+frontend/src/product-flow.css text eol=lf
+frontend/src/retailaction/RetailActionWorkspace.tsx text eol=lf
+frontend/src/retailaction/retailaction.css text eol=lf
+frontend/src/retailaction/HumanReviewPanel.tsx text eol=lf
+frontend/src/retailaction/humanReview.ts text eol=lf
+frontend/tests/retailaction-human-review.test.mjs text eol=lf
+packages/retailaction_product/server.mjs text eol=lf
+packages/retailaction_product/review-store.mjs text eol=lf
+tests/retailaction_review.test.mjs text eol=lf
+tests/ra07_product_integrity.test.mjs text eol=lf
+scripts/audit_ra07_regression_paths.ps1 text eol=lf
+scripts/verify_ra07_preservation.py text eol=lf

@@ -5,6 +5,7 @@ import { Button, Empty, ErrorState, Loading, Section, Stat, Status, number } fro
 import { actionLabel, actions, channelLabel, modelLabel, models, rankLabel, ranks, type Channel, type EventChannel,
   type EventTask, type ModelChoice, type Overview, type RetailEvent, type Sample, type Summary } from './contract';
 import { PairPlayer } from './PairPlayer';
+import { HumanReview, HumanReviewAnalytics } from './HumanReviewPanel';
 import { retailSampleQuery, retailSamplesQuery } from './queries';
 import { channelEvents, filterSamples, type Filter } from './review';
 import './retailaction.css';
@@ -246,6 +247,8 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
   const data: Sample | undefined = sample.data;
   const events = data ? channelEvents(channel, data[channel]) : [];
   const selected = events.find(event => event.event_id === eventId) ?? events[0];
+  const reviewEvent = panel === 'evidence' && channel === 'prediction' && selected?.source_type === 'PREDICTION'
+    ? selected : undefined;
   const sampleScope = 'Mẫu ' + sampleId + ' · tập kiểm định';
   const researchModels = {candidate: overview.data?.candidate, candidate_ra04: overview.data?.candidate_ra04,
     candidate_ra05: overview.data?.candidate_ra05};
@@ -262,9 +265,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
   const candidateDetails = model in researchModels && data?.model.qualification
     ? <p className="ra-note">Ứng viên được chọn trên tập phát triển. Phạm vi hiển thị gồm {number(data.model.sample_count)} clip kiểm định. Phiên bản <code>{data.model.revision}</code>.</p>
     : null;
-  const reviewGuidance = data?.model.prediction_review_state === 'UNREVIEWED'
-    ? 'Dự đoán chưa được người xem xác nhận. Hãy đối chiếu clip trước khi dùng kết quả. Điểm mô hình chưa được hiệu chuẩn.'
-    : null;
+  const reviewGuidance = 'Mô hình thử nghiệm. Điểm mô hình chưa được hiệu chuẩn.';
 
   return <div className="ra-workspace">
     <nav className="sub-navigation ra-panels" aria-label="Khám phá RetailAction">
@@ -289,13 +290,20 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
               {channel === 'prediction' && <>{modelControls}{candidateDetails}</>}
             </div>
             {channel === 'prediction' && <p className="ra-note">{data.model.status === 'AVAILABLE'
-              ? reviewGuidance ?? 'Mô hình thử nghiệm. Điểm mô hình chưa được hiệu chuẩn.'
+              ? reviewGuidance
               : unavailable(data.prediction.status)}</p>}
             <div className="ra-event-panel">
-              <h3>{channelLabel[channel]}</h3>
+              <div className="ra-review-heading">
+                <h3>{channelLabel[channel]}</h3>
+                {reviewEvent && <Button variant="ghost" type="button" onClick={() => {
+                  document.getElementById('ra-human-review')?.focus();
+                }}>Đến phần rà soát</Button>}
+              </div>
               <EventList channel={channel} result={data[channel]} events={events} selected={selected} modelTask={data.model.task} choose={event => showEvidence(channel, event)}/>
             </div>
             <PairPlayer key={sampleId + ':' + model} sample={data} event={selected} channel={channel} eventSelection={eventSelection}/>
+            {reviewEvent && <HumanReview key={sampleId + ':' + model + ':' + reviewEvent.event_id}
+              sample={sampleId} model={model} event={reviewEvent}/>}
           </div>
         </Section>}
         {panel === 'comparison' && <>
@@ -303,7 +311,7 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
             <div className="ra-body">
               {modelControls}
               {candidateDetails}
-              <p className="ra-note">{reviewGuidance ?? 'Xem loại thao tác, khoảng và điểm chạm khi nguồn cung cấp. Điểm mô hình chưa được hiệu chuẩn.'}</p>
+              <p className="ra-note">Xem loại thao tác, khoảng và điểm chạm khi nguồn cung cấp. Điểm mô hình chưa được hiệu chuẩn.</p>
             </div>
           </Section>
           <div className="ra-columns">
@@ -319,6 +327,8 @@ export function RetailActionWorkspace({overview}: {overview: UseQueryResult<Over
           <ComparisonMetrics evaluation={overview.data?.evaluation} selectedModel={model}/>
         </>}
         {panel === 'analytics' && <>
+          <HumanReviewAnalytics sample={sampleId} model={model} modelControls={modelControls}
+            openEvidence={() => showEvidence('prediction')}/>
           <div className="ra-columns">
             <SummaryCard summary={overview.data?.analytics?.annotation} channel="annotation" scope="Toàn bộ tập kiểm định (validation)"/>
             <SummaryCard summary={overview.data?.analytics?.prediction} channel="prediction" scope="Toàn bộ tập kiểm định (validation) · mô hình hai góc nhìn"/>

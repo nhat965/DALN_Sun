@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {getReviewSummary, getSampleReview, reviewItemForEvent, saveReview} from '../src/retailaction/humanReview.ts';
+
+const dataset = {id: 'RetailAction', revision: 'a'.repeat(40), split: 'validation'};
+const model = 'masked_mean_pair';
+const scope = {dataset, snapshot_sha256: 'b'.repeat(64), model_key: model, sample_id: '000002'};
+const event = {event_id: 'query-1', event_sha256: 'c'.repeat(64), action_class: 'put', version: 0, status: 'PENDING', review: null};
+const snapshot = {...scope, schema_version: '1.0.0', mode: 'RESEARCH', source_channel: 'HUMAN_REVIEW', asset_class: 'real', items: [event]};
+const prediction = {source_type: 'PREDICTION', event_id: 'query-1', action_class: 'put'};
+const signal = new AbortController().signal;
+
+test('uses the exact sample/model snapshot and excludes annotation-only evidence', async t => {
+  t.mock.method(globalThis, 'fetch', async (path, init) => {
+    assert.equal(path, '/retailaction/reviews.json?split=validation&sample=000002&model=masked_mean_pair');
+    assert.equal(init.signal, signal);
+    return Response.json(snapshot);
+  });
+  const result = await getSampleReview('000002', model, signal);
+  assert.deepEqual(reviewItemForEvent(result, prediction), event);
+  assert.equal(reviewItemForEvent(result, {...prediction, source_type: 'ANNOTATION'}), undefined);
+  assert.equal(reviewItemForEvent(result, {...prediction, action_class: 'take'}), undefined);
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({...snapshot, sample_id: '000003'}));
+  await assert.rejects(getSampleReview('000002', model, signal), /không khớp/);
+});
+
+test('saves a separately versioned decision through the POST route', async t => {
+  const record = {record_id: 'saved-1', record_version: 1, reviewer_id: 'demo-agent',
+    created_at: '2026-12-07T01:00:00Z', note: 'Đã xem hai góc.'};
+  const item = {...event, version: 1, status: 'CONFIRMED', review: record};
+  t.mock.method(globalThis, 'fetch', async (path, init) => {
+    assert.equal(path, '/retailaction/reviews');
+    assert.equal(init.method, 'POST');
+    assert.equal(init.headers['Content-Type'], 'application/json');
+    assert.deepEqual(JSON.parse(init.body), {
+      schema_version: '1.0.0', mode: 'RESEARCH', snapshot_sha256: scope.snapshot_sha256,
+      sample_id: '000002', model_key: model, event_id: 'query-1', event_sha256: event.event_sha256,
+      expected_version: 0, status: 'CONFIRMED', note: record.note, reviewer_id: 'demo-agent',
+    });
+    return Response.json({item, record}, {status: 201});
+  });
+  assert.deepEqual(await saveReview(snapshot, event, 'CONFIRMED', ' ' + record.note + ' ', 'demo-agent'), item);
+  await assert.rejects(saveReview(snapshot, event, 'CONFIRMED', record.note, 'invalid id'), /Mã người ghi nhận/);
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({}, {status: 409}));
+  await assert.rejects(saveReview(snapshot, event, 'CONFIRMED', record.note, 'demo-agent'), error => error.conflict === true);
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({}, {status: 503}));
+  await assert.rejects(saveReview(snapshot, event, 'CONFIRMED', record.note, 'demo-agent'), /chưa khả dụng/);
+});
+
+test('accepts explicit pending records and validates summary distribution and scope', async t => {
+  const pending = {...event, version: 1, review: {
+    record_id: 'pending-1', record_version: 1, reviewer_id: 'local-analyst',
+    created_at: '2026-12-07T01:00:00Z', note: '',
+  }};
+  t.mock.method(globalThis, 'fetch', async () => Response.json({...snapshot, items: [pending]}));
+  assert.equal((await getSampleReview('000002', model, signal)).items[0].version, 1);
+  const zero = {take: 0, put: 0, touch: 0};
+  const put = {...zero, put: 1};
+  const summary = {
+    source_channel: 'HUMAN_REVIEW', scope: {...scope, sample_id: null}, ai_event_count: 1,
+    reviewed_event_count: 1, review_record_count: 2,
+    status_counts: {PENDING: 1, CONFIRMED: 0, REJECTED: 0, UNCERTAIN: 0},
+    action_distribution: {PREDICTION: put, PENDING: put, CONFIRMED: zero, REJECTED: zero, UNCERTAIN: zero},
+  };
+  globalThis.fetch.mock.mockImplementation(async (path) => {
+    assert.equal(path, '/retailaction/review-summary.json?split=validation&model=masked_mean_pair');
+    return Response.json(summary);
+  });
+  assert.deepEqual(await getReviewSummary(model, null, signal), summary);
+  globalThis.fetch.mock.mockImplementation(async () => Response.json({...summary, ai_event_count: 2}));
+  await assert.rejects(getReviewSummary(model, null, signal), /không khớp/);
+});
