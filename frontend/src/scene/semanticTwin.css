@@ -124,6 +124,9 @@ circle.st-footpoint { fill: #ffcf66; stroke: #1a2632; stroke-width: 2; vector-ef
 .st-diagnostic { min-inline-size: 0; border: var(--rule); border-radius: var(--radius-sm); margin: var(--space-md) 0 0; padding: var(--space-sm); }
 .st-diagnostic legend { font-size: var(--text-small); font-weight: 600; padding: 0 var(--space-xs); }
 .st-diagnostic details { margin-top: var(--space-sm); }
+.st-diagnostic-overlays { min-inline-size: 0; margin: var(--space-md) 0 var(--space-xs); padding: var(--space-xs) 0 0; border: 0; }
+.st-diagnostic-overlays legend { padding: 0; }
+.st-diagnostic > .button { margin-top: var(--space-sm); }
 .st-recovery {
   border-bottom: var(--rule);
   padding: var(--space-lg);

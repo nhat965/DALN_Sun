@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, ErrorState, Loading, Status, number } from '../ui/primitives';
 import { CalibratedScene, type MapProps } from './SemanticMap';
 import { inspectCamera, type Inspection, type Landmark, type WorldPoint } from './recoveryData';
-import { projectedSchema, readTwin, type Camera, type ObjectGeometry, type Point } from './semanticTwinData';
+import { projectedSchema, readTwin, TwinError, type Camera, type ObjectGeometry, type Point } from './semanticTwinData';
 
 const noLandmarks: Landmark[] = [];
 type Anchor = { cameraId: string; frame: number; pixel: Point; world: WorldPoint };
@@ -13,10 +13,10 @@ type Props = {
   editableObjects: ObjectGeometry[]; onSelect: (id: string) => void; onChange: (object: ObjectGeometry) => void;
   onSave: () => void; canSave: boolean; saveMessage: string; readOnly?: boolean;
   onGuide: (point: Point) => void;
-} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines'>;
+} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines' | 'semanticPreview'>;
 
 export function RecoveryInspection({ cameras, initialCamera, frame, objects, selected, editableObjects,
-  onSelect, onChange, onSave, canSave, saveMessage, onGuide, diagnosticPoints, diagnosticLines, readOnly = false }: Props) {
+  onSelect, onChange, onSave, canSave, saveMessage, onGuide, diagnosticPoints, diagnosticLines, semanticPreview, readOnly = false }: Props) {
   const [source, setSource] = useState({ cameraId: initialCamera, frame });
   const [frameInput, setFrameInput] = useState(frame);
   const [mode, setMode] = useState<'anchor' | 'target'>();
@@ -35,7 +35,10 @@ export function RecoveryInspection({ cameras, initialCamera, frame, objects, sel
     shownObjects.map(({ id, coordinates, heightMetres, analysisQualified }) => [id, coordinates, heightMetres, analysisQualified]), landmarks];
   const data = useQuery({
     queryKey: key, queryFn: ({ signal }) => inspectCamera(source.cameraId, source.frame, shownObjects, landmarks, signal),
-    retry: false, staleTime: 0,
+    // A previous camera request may still be releasing the single local worker.
+    retry: (attempt, error) => attempt < 4 && error instanceof TwinError && error.status === 429,
+    retryDelay: attempt => 350 * (attempt + 1),
+    staleTime: 0,
   });
   const reference = data.data;
   const camera = cameras.find(row => row.id === source.cameraId);
@@ -111,7 +114,7 @@ export function RecoveryInspection({ cameras, initialCamera, frame, objects, sel
       <ObjectTransform key={JSON.stringify([editable.id, editable.coordinates, editable.heightMetres])}
         object={editable} coordinates={editable.coordinates} onChange={onChange}/>}
     {saveMessage && <p role="status">{saveMessage}</p>}
-    {readOnly && <p className="st-map-caption">Chọn Bản hiện tại để chỉnh sửa hoặc lưu hình học.</p>}
+    {readOnly && <p className="st-map-caption">Chọn Bản chỉnh sửa để thay đổi hoặc lưu hình học.</p>}
     {data.isPending && <Loading label="Đang dựng ảnh đối chiếu theo hiệu chuẩn…"/>}
     {data.isError && <ErrorState error={data.error} onRetry={() => void data.refetch()}/>}
     {reference && <div className="st-compare" data-camera={reference.cameraId} data-frame={reference.sourceFrame} data-pts={reference.pts}>
@@ -119,7 +122,7 @@ export function RecoveryInspection({ cameras, initialCamera, frame, objects, sel
       <InspectionImage view={reference} kind="rectified" title="Ảnh hiệu chỉnh méo" selected={selected}/>
       <figure><figcaption>Góc nhìn 3D hiệu chuẩn</figcaption>
         <CalibratedScene view={reference} objects={shownObjects} selected={selected}
-          diagnosticPoints={diagnosticPoints} diagnosticLines={diagnosticLines}/></figure>
+          diagnosticPoints={diagnosticPoints} diagnosticLines={diagnosticLines} semanticPreview={semanticPreview}/></figure>
     </div>}
     <p className="st-map-caption">Xanh lam là hình học đủ điều kiện. Nét cam đứt là hình học ước lượng hoặc ứng viên. Góc nhìn 3D dùng cùng nội tại với ảnh hiệu chỉnh méo.</p>
     <div className="st-recovery-toolbar st-landmark-tools">

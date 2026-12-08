@@ -258,16 +258,37 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
     queryFn: ({ signal }) => readTwin('/twin/site03-multiview-diagnostic.json', diagnosticSchema, { signal }), retry: false });
   const diagnostic = diagnosticQuery.data?.status === 'AVAILABLE' &&
     diagnosticQuery.data.baseGeometryRevision === geometry.geometryRevision ? diagnosticQuery.data : undefined;
-  const [showDiagnostic, setShowDiagnostic] = useState(false);
-  const [showPoints, setShowPoints] = useState(true);
-  const [showLines, setShowLines] = useState(true);
-  const activeDiagnostic = showDiagnostic ? diagnostic : undefined;
+  const [geometryView, setGeometryView] = useState<'baseline' | 'proposal' | 'editor'>('baseline');
+  const [showPoints, setShowPoints] = useState(false);
+  const [showLines, setShowLines] = useState(false);
+  const activeDiagnostic = geometryView === 'proposal' ? diagnostic : undefined;
+  const editing = !diagnostic || geometryView === 'editor';
   const comparisonObjects = useMemo(() => {
-    if (!activeDiagnostic) return shownObjects;
+    if (editing) return shownObjects;
     const merged = new Map(geometry.objects.map(item => [item.id, item]));
-    for (const item of activeDiagnostic.objects) merged.set(item.id, item);
+    for (const item of activeDiagnostic?.objects ?? []) merged.set(item.id, item);
     return [...merged.values()].filter(item => item.analysisQualified ? layer.qualified : layer.approximate);
-  }, [activeDiagnostic, geometry.objects, layer.qualified, layer.approximate, shownObjects]);
+  }, [activeDiagnostic, editing, geometry.objects, layer.qualified, layer.approximate, shownObjects]);
+
+  function importProposal() {
+    if (!diagnostic || draft || pending || !candidate) return;
+    const base = new Map(geometry.objects.map(item => [item.id, item]));
+    const merged = new Map(objects.map(item => [item.id, item]));
+    const shape = (item: ObjectGeometry) => JSON.stringify([item.label, item.type, item.coordinates, item.heightMetres]);
+    let imported = 0;
+    for (const proposed of diagnostic.objects) {
+      const existing = merged.get(proposed.id);
+      const original = base.get(proposed.id);
+      if (existing && (!original || shape(existing) !== shape(original))) continue;
+      if (proposed.coordinates && proposed.coordinates.length < 3) continue;
+      merged.set(proposed.id, proposed);
+      imported++;
+    }
+    if (imported) setDraft([...merged.values()]);
+    setGeometryView('editor');
+    setNotice(imported ? `Đã đưa ${imported} đối tượng đề xuất vào bản nháp để sửa và lưu.`
+      : 'Bản nháp chưa có đối tượng mới từ đề xuất.');
+  }
   const shownZones = useMemo(() => geometry.displayZones.filter(zone => zone.analysisQualified ? layer.qualified : layer.approximate),
     [geometry.displayZones, layer.qualified, layer.approximate]);
   const shownCameras = useMemo(() => layer.cameras ? geometry.cameras.filter(camera => camera.sensorId === 'sensor0') : noCameras, [geometry.cameras, layer.cameras]);
@@ -302,9 +323,10 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
     tracks: inference ? streamTrails : tracks, guides,
     selected: selected || object?.id || '', showUnknown: layer.unknown, floorClick: annotating && !activeDiagnostic ? addGuide : undefined,
     onPick: selectObject, focus, revision: activeDiagnostic?.revision ??
-      (draft || candidate?.revision ? `${geometry.geometryRevision}/candidate-${candidate?.revision ?? 0}` : geometry.geometryRevision),
-    diagnosticPoints: showPoints ? activeDiagnostic?.points : undefined,
-    diagnosticLines: showLines ? activeDiagnostic?.lines : undefined,
+      (editing && (draft || candidate?.revision) ? `${geometry.geometryRevision}/candidate-${candidate?.revision ?? 0}` : geometry.geometryRevision),
+    diagnosticPoints: showPoints ? diagnostic?.points : undefined,
+    diagnosticLines: showLines ? diagnostic?.lines : undefined,
+    semanticPreview: !!activeDiagnostic || (editing && comparisonObjects.some(item => item.type === 'floor_surface')),
   };
   const errorOf = (error: unknown) => error instanceof Error ? error.message : undefined;
   const showGround = (cameraId: string, sourceFrame?: number) => cameraMarkers[cameraId]?.frame === sourceFrame ? cameraMarkers[cameraId] : undefined;
@@ -320,8 +342,9 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
     </header>
     {inspecting && <RecoveryInspection cameras={cameras} initialCamera={left.id} frame={frame}
       objects={comparisonObjects} selected={map.selected} onGuide={addGuide}
-      editableObjects={activeDiagnostic ? comparisonObjects : objects} readOnly={!!activeDiagnostic}
+      editableObjects={editing ? objects : comparisonObjects} readOnly={!editing}
       diagnosticPoints={map.diagnosticPoints} diagnosticLines={map.diagnosticLines}
+      semanticPreview={map.semanticPreview}
       onSelect={selectObject} onChange={changeObject} onSave={() => void save()}
       canSave={!!candidate && !!draft && !pending} saveMessage={notice}/>}
     <div className="st-layout">
@@ -336,24 +359,28 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
         {view === '2d' ? <SemanticPlan {...map}/> : <SemanticScene {...map}/>}
         <p className="st-map-caption">Sàn đã tái dựng, vật thể ước lượng và miền lưới tham chiếu. Điểm và vệt người là ước lượng từ đáy khung phát hiện. Vệt ngắt khi thiếu điểm chiếu.</p>
         {diagnostic && <fieldset className="st-diagnostic">
-          <legend>Đối chiếu tái dựng Site03</legend>
+          <legend>Hiển thị hình học Site03</legend>
           <div className="st-view" role="group" aria-label="Phiên bản hình học">
-            <Button aria-pressed={!showDiagnostic} onClick={() => setShowDiagnostic(false)}>Bản hiện tại</Button>
-            <Button aria-pressed={showDiagnostic} onClick={() => { setAnnotating(false); setShowDiagnostic(true); }}>Bản chẩn đoán</Button>
+            <Button aria-pressed={geometryView === 'baseline'} onClick={() => { setAnnotating(false); setGeometryView('baseline'); }}>Mặt bằng phân tích</Button>
+            <Button aria-pressed={geometryView === 'proposal'} onClick={() => { setAnnotating(false); setGeometryView('proposal'); }}>Mặt bằng đề xuất</Button>
+            <Button aria-pressed={geometryView === 'editor'} onClick={() => setGeometryView('editor')}>Bản chỉnh sửa</Button>
           </div>
-          {activeDiagnostic && <>
+          <fieldset className="st-diagnostic-overlays">
+            <legend>Lớp khảo sát độc lập</legend>
             <div className="st-checkboxes">
-              <label><input type="checkbox" checked={showPoints} disabled={!diagnostic.points.length}
-                onChange={event => setShowPoints(event.target.checked)}/>Đám mây điểm ({diagnostic.points.length})</label>
-              <label><input type="checkbox" checked={showLines} disabled={!diagnostic.lines.length}
-                onChange={event => setShowLines(event.target.checked)}/>Đường cấu trúc ({diagnostic.lines.length})</label>
+              <label><input type="checkbox" checked={showPoints} disabled={!diagnostic.points.length} onChange={event => setShowPoints(event.target.checked)}/>Đám mây điểm ({diagnostic.points.length})</label>
+              <label><input type="checkbox" checked={showLines} disabled={!diagnostic.lines.length} onChange={event => setShowLines(event.target.checked)}/>Đường cấu trúc ({diagnostic.lines.length})</label>
             </div>
-            <p className="st-map-caption">{diagnostic.revision} · {diagnostic.objects.length} đối tượng đề xuất. Điểm tím và đường cam biểu diễn phần khảo sát.
-              Chỉ số vẫn lấy từ bản gốc đã niêm phong. Bản chẩn đoán chỉ dùng để đối chiếu.</p>
             {diagnostic.lines.length > 0 && <details><summary>Đường và mức xác minh</summary>
               <ul>{diagnostic.lines.map(line => <li key={line.id}>{line.label} · {line.qualification}</li>)}</ul>
             </details>}
+          </fieldset>
+          {activeDiagnostic && <>
+            <p className="st-map-caption">{diagnostic.revision} · {diagnostic.objects.length} đối tượng đề xuất. Sàn sáng là phần mặt sàn đề xuất. Lưới nền chỉ miền tham chiếu.</p>
+            <Button disabled={!!draft || !candidate || pending || !diagnostic.objects.length} onClick={importProposal}>Đưa đề xuất vào bản nháp</Button>
+            {draft && <p className="st-map-caption">Lưu hoặc đặt lại thay đổi đang sửa trước khi đưa đề xuất vào bản nháp.</p>}
           </>}
+          <p className="st-map-caption">Các chỉ số dùng mặt bằng phân tích đã niêm phong.</p>
         </fieldset>}
         <div className="st-layer-controls">
           {inference ? <p className="st-map-caption">Điểm và quỹ đạo lấy từ khung vừa suy luận. Heatmap chỉ hiển thị trong chế độ phát lại.</p> : <>
@@ -411,7 +438,7 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
       </section>
     </div>
     <div className="st-detail">
-      {!activeDiagnostic && <SemanticEditor object={object} objects={objects} selected={object?.id ?? ''} candidate={candidate} dirty={!!draft} saving={pending}
+      {editing && <SemanticEditor object={object} objects={objects} selected={object?.id ?? ''} candidate={candidate} dirty={!!draft} saving={pending}
         saveMessage={notice || (candidateQuery.isError ? 'Chưa mở được kho bản ứng viên.' : '')}
         guides={guides} annotating={annotating} groundStatus={groundStatus} onSelect={selectObject} onNew={newObject}
         onChange={changeObject} onSave={() => void save()} onReset={() => { setDraft(undefined); setNotice('Đã đặt lại thay đổi chưa lưu.'); clearGuides(); }}

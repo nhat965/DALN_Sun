@@ -9,6 +9,7 @@ export const geometryLabel: Record<string, string> = {
 const itemTypes = [
   ['display_table', 'Bàn trưng bày'], ['shelf', 'Kệ'], ['seating', 'Cụm ghế'], ['rug', 'Thảm'],
   ['wall', 'Tường'], ['obstacle', 'Vật cản'], ['walkable_region', 'Vùng sàn trống'],
+  ['floor_surface', 'Mặt sàn quan sát'], ['armchair', 'Ghế bành'], ['sofa', 'Ghế sofa'],
 ];
 const printVertices = (points?: Point[] | null) => points?.map(([x, y]) => `${Number(x.toFixed(4))}, ${Number(y.toFixed(4))}`).join('\n') ?? '';
 function vertices(value: string): Point[] | null {

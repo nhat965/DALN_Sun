@@ -13,6 +13,12 @@ const palette: Record<string, string> = {
   shelving: '#d7e9ed', display_table: '#92400e', display_cluster: '#d97706', seating: '#155f64', rug: '#46546a',
   floor_landmark: '#2563eb', obstacle: '#59677d', table: '#92400e',
 };
+const showroomPalette: Record<string, string> = {
+  floor_surface: '#dfd2bf', walkable_region: '#b9dce2', rug: '#514d57',
+  shelving: '#f1eeea', shelf: '#f1eeea', wall: '#a99e91', display_table: '#946443',
+  table: '#946443', display_cluster: '#b78b5d', seating: '#44676a', armchair: '#d4c8b2', sofa: '#44676a',
+};
+const tint = (type: string, preview?: boolean) => (preview ? showroomPalette[type] : undefined) ?? palette[type] ?? palette.obstacle;
 const xz = ([x, y]: Point) => [x, -y];
 const svgPoints = (points: Point[]) => points.map(point => xz(point).join(',')).join(' ');
 function center(points: Point[]): Point {
@@ -37,11 +43,12 @@ export type MapProps = {
   revision: string;
   diagnosticPoints?: DiagnosticPoint[];
   diagnosticLines?: DiagnosticLine[];
+  semanticPreview?: boolean;
 };
 
 export function SemanticPlan(props: MapProps) {
   const { bounds, objects, zones, cameras, coverage, cellSize, heat, marks, tracks, guides, selected, showUnknown, floorClick, onPick, focus, revision } = props;
-  const { diagnosticPoints, diagnosticLines } = props;
+  const { diagnosticPoints, diagnosticLines, semanticPreview } = props;
   const [zoom, setZoom] = useState(1);
   const [x0, y0, x1, y1] = bounds;
   const focused = cameras.find(camera => camera.id === focus);
@@ -64,18 +71,19 @@ export function SemanticPlan(props: MapProps) {
       {coverage?.map(([x, y]) => <rect key={x + '/' + y} x={x} y={-y - cellSize} width={cellSize} height={cellSize} fill="var(--color-camera)" opacity=".13"/>)}
       {zones.map(zone => <polygon key={zone.id} points={svgPoints(zone.coordinates)} data-zone-id={zone.id}
         fill="var(--color-warn-bg)" fillOpacity=".45" stroke="var(--color-warn)" strokeOpacity=".75" strokeDasharray=".1 .07" strokeWidth=".035"/>)}
-      {objects.flatMap(object => {
+      {(semanticPreview ? [...objects.filter(object => object.type === 'floor_surface'),
+        ...objects.filter(object => object.type !== 'floor_surface')] : objects).flatMap(object => {
         if (!object.coordinates) return [];
         const [x, y] = center(object.coordinates);
         const Shape = object.coordinates.length > 2 && object.type !== 'floor_landmark' ? 'polygon' : 'polyline';
-        const color = palette[object.type] ?? palette.obstacle;
+        const color = tint(object.type, semanticPreview);
         const pressed = object.id === selected;
         return <g key={object.id} data-object-id={object.id} role="button" tabIndex={0}
           aria-label={object.id + ' · ' + object.label} aria-pressed={pressed}
           onClick={event => { if (!floorClick) { event.stopPropagation(); onPick(object.id); } }}
           onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onPick(object.id); } }}>
-          <Shape points={svgPoints(object.coordinates)} stroke={pressed ? 'var(--color-accent)' : color}
-            fill={Shape === 'polygon' ? color : 'none'} fillOpacity={object.analysisQualified ? '.58' : '.64'}
+          <Shape points={svgPoints(object.coordinates)} stroke={pressed ? 'var(--color-accent)' : object.type === 'floor_surface' ? '#927f63' : color}
+            fill={Shape === 'polygon' ? color : 'none'} fillOpacity={object.type === 'floor_surface' ? '.82' : object.analysisQualified ? '.58' : '.64'}
             strokeWidth={pressed ? '.085' : '.043'} strokeDasharray={object.analysisQualified ? undefined : '.1 .045'}/>
           {object.id.length <= 10 && <text x={x} y={-y} className="st-map-label">{object.id}</text>}
           <title>{object.label}</title>
@@ -133,12 +141,12 @@ function line(points: Point[], color: string, height: number, loop = false) {
   return loop ? new T.LineLoop(geometry, material) : new T.Line(geometry, material);
 }
 
-function objectView(object: ObjectGeometry, selected: boolean) {
+function objectView(object: ObjectGeometry, selected: boolean, semanticPreview?: boolean) {
   const group = new T.Group();
   group.userData.id = object.id;
   const points = object.coordinates;
   if (!points) return group;
-  const color = palette[object.type] ?? palette.obstacle;
+  const color = tint(object.type, semanticPreview);
   const height = object.heightMetres;
   const polygon = points.length > 2 && object.type !== 'floor_landmark';
   if (!polygon) {
@@ -164,7 +172,7 @@ function objectView(object: ObjectGeometry, selected: boolean) {
         along(leftBack, rightBack, divider + .008), along(leftBack, rightBack, divider - .008),
       ], height * .91, height * .045, color));
     }
-  } else if (height && object.type === 'seating' && points.length === 4) {
+  } else if (height && ['seating', 'armchair', 'sofa'].includes(object.type) && points.length === 4) {
     // Shape the existing visual envelope. These fractions make no measurement claim.
     const edge = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
     const [a, b, c, d] = edge(points[0], points[1]) >= edge(points[1], points[2]) ?
@@ -178,12 +186,14 @@ function objectView(object: ObjectGeometry, selected: boolean) {
       lerp(lerp(a, b, start), lerp(d, c, start), back),
     ];
     group.add(slab(points, height * .42, 0, color));
-    group.add(slab(piece(.13, .87, .06, .78), height * .09, height * .42, '#4c8386'));
+    const cushion = object.type === 'armchair' ? '#e5dbca' : semanticPreview ? '#9eaaa5' : '#4c8386';
+    group.add(slab(piece(.13, .87, .06, .78), height * .09, height * .42, cushion));
     group.add(slab(piece(0, 1, .78, 1), height * .58, height * .42, color));
     group.add(slab(piece(0, .13, 0, .78), height * .29, height * .42, color));
     group.add(slab(piece(.87, 1, 0, .78), height * .29, height * .42, color));
   } else {
-    group.add(slab(points, height ?? 0, height ? 0 : .009, color, object.type === 'walkable_region' ? .45 : 1));
+    const elevation = object.type === 'floor_surface' ? .003 : object.type === 'rug' ? .021 : .009;
+    group.add(slab(points, height ?? 0, height ? 0 : elevation, color, object.type === 'walkable_region' ? .45 : 1));
   }
   group.add(line(points, selected ? '#2563eb' : color, height ? .016 : .022, true));
   return group;
@@ -202,9 +212,9 @@ function addDiagnostic(group: T.Group, points?: DiagnosticPoint[], lines?: Diagn
   }
 }
 
-export function CalibratedScene({ view, objects, selected, diagnosticPoints, diagnosticLines }: {
+export function CalibratedScene({ view, objects, selected, diagnosticPoints, diagnosticLines, semanticPreview }: {
   view: Inspection; objects: ObjectGeometry[]; selected: string;
-} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines'>) {
+} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines' | 'semanticPreview'>) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -220,7 +230,7 @@ export function CalibratedScene({ view, objects, selected, diagnosticPoints, dia
     target.append(renderer.domElement);
     const scene = new T.Scene();
     const geometry = new T.Group();
-    for (const object of objects) geometry.add(objectView(object, object.id === selected));
+    for (const object of objects) geometry.add(objectView(object, object.id === selected, semanticPreview));
     addDiagnostic(geometry, diagnosticPoints, diagnosticLines);
     const sun = new T.DirectionalLight(0xffffff, 2);
     sun.position.set(-4, 9, 6);
@@ -238,7 +248,7 @@ export function CalibratedScene({ view, objects, selected, diagnosticPoints, dia
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     renderer.render(scene, camera);
     return () => { dispose(geometry); renderer.dispose(); renderer.domElement.remove(); };
-  }, [view, objects, selected, diagnosticPoints, diagnosticLines]);
+  }, [view, objects, selected, diagnosticPoints, diagnosticLines, semanticPreview]);
   return <div className="st-calibrated-view" style={{ aspectRatio: view.rectified.width / view.rectified.height }}>
     {error ? <p role="alert">WebGL chưa khả dụng cho góc nhìn hiệu chuẩn.</p> :
       <div ref={host} aria-label="WebGL góc nhìn camera đã hiệu chuẩn" role="img" data-camera={view.cameraId} data-frame={view.sourceFrame}
@@ -248,7 +258,7 @@ export function CalibratedScene({ view, objects, selected, diagnosticPoints, dia
 
 export function SemanticScene(props: MapProps) {
   const { bounds, objects, zones, cameras, coverage, cellSize, heat, marks, tracks, guides, selected, showUnknown, onPick, focus, revision } = props;
-  const { diagnosticPoints, diagnosticLines } = props;
+  const { diagnosticPoints, diagnosticLines, semanticPreview } = props;
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<{ staticLayer: T.Group; activity: T.Group; render: () => void; reset: (camera?: MapProps['cameras'][number]) => void }>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -340,7 +350,7 @@ export function SemanticScene(props: MapProps) {
         color: '#64748b', transparent: true, opacity: .32, depthWrite: false,
       })));
     }
-    for (const object of objects) layer.add(objectView(object, object.id === selected));
+    for (const object of objects) layer.add(objectView(object, object.id === selected, semanticPreview));
     addDiagnostic(layer, diagnosticPoints, diagnosticLines);
     for (const zone of zones) layer.add(line(zone.coordinates, '#d97706', .031, true));
     for (const [x, y] of coverage ?? []) layer.add(slab([[x,y],[x+cellSize,y],[x+cellSize,y+cellSize],[x,y+cellSize]], 0, .007, '#0891b2', .12));
@@ -356,7 +366,7 @@ export function SemanticScene(props: MapProps) {
         marker.position.clone().add(vector(...pose.forward))]), new T.LineBasicMaterial({ color: '#0891b2' })));
     }
     live.render();
-  }, [bounds, objects, zones, cameras, coverage, cellSize, heat, selected, showUnknown, diagnosticPoints, diagnosticLines]);
+  }, [bounds, objects, zones, cameras, coverage, cellSize, heat, selected, showUnknown, diagnosticPoints, diagnosticLines, semanticPreview]);
 
   useEffect(() => {
     const live = runtime.current;
