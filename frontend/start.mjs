@@ -83,6 +83,7 @@ export async function startModernFrontend({ env = process.env, args = process.ar
     server = createModernFrontendServer(env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,
       dt02: { bundle: env.SMARTSTORE_DT02_BUNDLE, candidates: env.SMARTSTORE_DT02_CANDIDATES,
+        multiviewDiagnostic: env.SMARTSTORE_SITE03_MULTIVIEW_DIAGNOSTIC,
         python: env.SMARTSTORE_PYTHON, policy: {
           minimumStopSeconds: Number(env.SMARTSTORE_DT02_STOP_SECONDS ?? '2'),
           maximumApproachMetres: Number(env.SMARTSTORE_DT02_APPROACH_METRES ?? '0.75'),

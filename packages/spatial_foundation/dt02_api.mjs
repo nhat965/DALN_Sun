@@ -6,6 +6,7 @@ import path from 'node:path';
 import { dt02DataPath, dt02SourceRoot, loadDT02Bundle } from './dt02_bundle.mjs';
 import { dt02InBounds, dt02Scope, finiteTuple, validateDT02Objects } from './dt02_analysis.mjs';
 import { createRecoveryApi } from './recovery_api.mjs';
+import { loadMultiviewDiagnostic, multiviewDiagnosticPath } from './multiview_diagnostic.mjs';
 
 const candidatePath = '/twin/dt02-candidate.json';
 const projectPath = '/twin/dt02-ground.json';
@@ -136,12 +137,14 @@ function projectWithPython(executable, input) {
   });
 }
 
-export function createDT02Api({ bundle, candidates, python, dataRoot, policy } = {}) {
+export function createDT02Api({ bundle, candidates, python, dataRoot, policy, multiviewDiagnostic } = {}) {
   let loaded;
   try { if (bundle) loaded = loadDT02Bundle(bundle, policy); }
   catch { /* DT-02 cannot affect the other modes. */ }
   const view = loaded?.view ?? { status: 'UNAVAILABLE', reason: 'Cần bundle Site03 DT-02 đã qua xác minh.' };
   const assets = new Map([[dt02DataPath, ['application/json; charset=utf-8', JSON.stringify(view)]]]);
+  const comparison = loadMultiviewDiagnostic(multiviewDiagnostic, loaded?.view.geometry);
+  assets.set(multiviewDiagnosticPath, ['application/json; charset=utf-8', JSON.stringify(comparison)]);
   const videos = new Map();
   for (const { info, replay, analysis, video } of loaded?.indexed.values() ?? []) {
     assets.set(info.replayUrl, ['application/json; charset=utf-8', JSON.stringify({ replay, analysis })]);

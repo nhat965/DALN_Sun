@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Button, ErrorState, Loading, Status, number } from '../ui/primitives';
-import { CalibratedScene } from './SemanticMap';
+import { CalibratedScene, type MapProps } from './SemanticMap';
 import { inspectCamera, type Inspection, type Landmark, type WorldPoint } from './recoveryData';
 import { projectedSchema, readTwin, type Camera, type ObjectGeometry, type Point } from './semanticTwinData';
 
@@ -11,12 +11,12 @@ type Pair = { anchor: Anchor; target: { cameraId: string; frame: number; pixel: 
 type Props = {
   cameras: Camera[]; initialCamera: string; frame: number; objects: ObjectGeometry[]; selected: string;
   editableObjects: ObjectGeometry[]; onSelect: (id: string) => void; onChange: (object: ObjectGeometry) => void;
-  onSave: () => void; canSave: boolean; saveMessage: string;
+  onSave: () => void; canSave: boolean; saveMessage: string; readOnly?: boolean;
   onGuide: (point: Point) => void;
-};
+} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines'>;
 
 export function RecoveryInspection({ cameras, initialCamera, frame, objects, selected, editableObjects,
-  onSelect, onChange, onSave, canSave, saveMessage, onGuide }: Props) {
+  onSelect, onChange, onSave, canSave, saveMessage, onGuide, diagnosticPoints, diagnosticLines, readOnly = false }: Props) {
   const [source, setSource] = useState({ cameraId: initialCamera, frame });
   const [frameInput, setFrameInput] = useState(frame);
   const [mode, setMode] = useState<'anchor' | 'target'>();
@@ -105,26 +105,28 @@ export function RecoveryInspection({ cameras, initialCamera, frame, objects, sel
         {editableObjects.map(object => <option key={object.id} value={object.id}>{object.id} · {object.label}</option>)}
       </select></label>
       <label className="st-wire-isolate"><input type="checkbox" checked={isolate} onChange={event => setIsolate(event.target.checked)}/>Chỉ hiện đối tượng đã chọn</label>
-      <Button disabled={!canSave} onClick={onSave}>Lưu ứng viên từ đối chiếu</Button>
+      {!readOnly && <Button disabled={!canSave} onClick={onSave}>Lưu ứng viên từ đối chiếu</Button>}
     </div>
-    {editable?.coordinates && editable.coordinates.length >= 3 &&
+    {!readOnly && editable?.coordinates && editable.coordinates.length >= 3 &&
       <ObjectTransform key={JSON.stringify([editable.id, editable.coordinates, editable.heightMetres])}
         object={editable} coordinates={editable.coordinates} onChange={onChange}/>}
     {saveMessage && <p role="status">{saveMessage}</p>}
+    {readOnly && <p className="st-map-caption">Chọn Bản hiện tại để chỉnh sửa hoặc lưu hình học.</p>}
     {data.isPending && <Loading label="Đang dựng ảnh đối chiếu theo hiệu chuẩn…"/>}
     {data.isError && <ErrorState error={data.error} onRetry={() => void data.refetch()}/>}
     {reference && <div className="st-compare" data-camera={reference.cameraId} data-frame={reference.sourceFrame} data-pts={reference.pts}>
       <InspectionImage view={reference} kind="native" title="Ảnh gốc và chiếu ngược" selected={selected} anchor={marked} onPick={mode ? point => void pick(point) : undefined}/>
       <InspectionImage view={reference} kind="rectified" title="Ảnh hiệu chỉnh méo" selected={selected}/>
       <figure><figcaption>Góc nhìn 3D hiệu chuẩn</figcaption>
-        <CalibratedScene view={reference} objects={shownObjects} selected={selected}/></figure>
+        <CalibratedScene view={reference} objects={shownObjects} selected={selected}
+          diagnosticPoints={diagnosticPoints} diagnosticLines={diagnosticLines}/></figure>
     </div>}
     <p className="st-map-caption">Xanh lam là hình học đủ điều kiện. Nét cam đứt là hình học ước lượng hoặc ứng viên. Góc nhìn 3D dùng cùng nội tại với ảnh hiệu chỉnh méo.</p>
     <div className="st-recovery-toolbar st-landmark-tools">
       <Button disabled={!reference} aria-pressed={mode === 'anchor'} onClick={() => setMode(mode === 'anchor' ? undefined : 'anchor')}>Đánh dấu mốc tiếp đất</Button>
       <Button disabled={!reference || !anchor || source.cameraId === anchor.cameraId || source.frame !== anchor.frame}
         aria-pressed={mode === 'target'} onClick={() => setMode(mode === 'target' ? undefined : 'target')}>Đánh dấu mốc tương ứng</Button>
-      <Button disabled={!anchor} onClick={() => { if (anchor) onGuide([anchor.world[0], anchor.world[1]]); }}>Thêm mốc vào bộ sửa đa giác</Button>
+      {!readOnly && <Button disabled={!anchor} onClick={() => { if (anchor) onGuide([anchor.world[0], anchor.world[1]]); }}>Thêm mốc vào bộ sửa đa giác</Button>}
       <Button disabled={!anchor && !pairs.length} onClick={() => { setAnchor(undefined); setPairs([]); setMode(undefined); setNotice(''); }}>Xóa mốc</Button>
     </div>
     {mode && <p role="status">{mode === 'anchor'

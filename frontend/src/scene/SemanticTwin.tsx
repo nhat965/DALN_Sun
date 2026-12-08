@@ -10,6 +10,7 @@ import { SemanticCamera, type Presented } from './SemanticReplay';
 import { RecoveryInspection } from './RecoveryInspection';
 import { RecoveryInference } from './RecoveryInference';
 import type { StreamFrame } from './recoveryData';
+import { diagnosticSchema } from './multiviewDiagnostic';
 import {
   candidateSchema, frameStep, manifestSchema, projectedSchema, readReplay, readTwin, shortCamera, trail, TwinError,
   type Candidate, type Manifest, type ObjectGeometry, type Point, type Replay,
@@ -253,6 +254,20 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
 
   const shownObjects = useMemo(() => objects.filter(item => item.analysisQualified ? layer.qualified : layer.approximate),
     [objects, layer.qualified, layer.approximate]);
+  const diagnosticQuery = useQuery({ queryKey: ['research-site03-multiview'],
+    queryFn: ({ signal }) => readTwin('/twin/site03-multiview-diagnostic.json', diagnosticSchema, { signal }), retry: false });
+  const diagnostic = diagnosticQuery.data?.status === 'AVAILABLE' &&
+    diagnosticQuery.data.baseGeometryRevision === geometry.geometryRevision ? diagnosticQuery.data : undefined;
+  const [showDiagnostic, setShowDiagnostic] = useState(false);
+  const [showPoints, setShowPoints] = useState(true);
+  const [showLines, setShowLines] = useState(true);
+  const activeDiagnostic = showDiagnostic ? diagnostic : undefined;
+  const comparisonObjects = useMemo(() => {
+    if (!activeDiagnostic) return shownObjects;
+    const merged = new Map(geometry.objects.map(item => [item.id, item]));
+    for (const item of activeDiagnostic.objects) merged.set(item.id, item);
+    return [...merged.values()].filter(item => item.analysisQualified ? layer.qualified : layer.approximate);
+  }, [activeDiagnostic, geometry.objects, layer.qualified, layer.approximate, shownObjects]);
   const shownZones = useMemo(() => geometry.displayZones.filter(zone => zone.analysisQualified ? layer.qualified : layer.approximate),
     [geometry.displayZones, layer.qualified, layer.approximate]);
   const shownCameras = useMemo(() => layer.cameras ? geometry.cameras.filter(camera => camera.sensorId === 'sensor0') : noCameras, [geometry.cameras, layer.cameras]);
@@ -281,12 +296,15 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
   const trackChoices = useMemo(() => [leftData.data, rightData.data].flatMap(data => data ?
     [...new Set(data.replay.frames.flatMap(frame => frame.boxes.flatMap(box => box.localId ? [box.localId] : [])))] : []), [leftData.data, rightData.data]);
   const map: MapProps = {
-    bounds: floorBounds, objects: shownObjects, zones: shownZones.length ? shownZones : noZones, cameras: shownCameras,
+    bounds: floorBounds, objects: comparisonObjects, zones: shownZones.length ? shownZones : noZones, cameras: shownCameras,
     coverage: layer.coverage ? geometry.coverage?.byCamera[scopedId] : undefined, cellSize: geometry.coverage?.cellSize ?? .5,
     heat: layer.heat && !inference ? heatData?.analysis.heat : undefined, marks: layer.people ? markers : [],
     tracks: inference ? streamTrails : tracks, guides,
-    selected: object?.id ?? '', showUnknown: layer.unknown, floorClick: annotating ? addGuide : undefined,
-    onPick: selectObject, focus, revision: draft || candidate?.revision ? `${geometry.geometryRevision}/candidate-${candidate?.revision ?? 0}` : geometry.geometryRevision,
+    selected: selected || object?.id || '', showUnknown: layer.unknown, floorClick: annotating && !activeDiagnostic ? addGuide : undefined,
+    onPick: selectObject, focus, revision: activeDiagnostic?.revision ??
+      (draft || candidate?.revision ? `${geometry.geometryRevision}/candidate-${candidate?.revision ?? 0}` : geometry.geometryRevision),
+    diagnosticPoints: showPoints ? activeDiagnostic?.points : undefined,
+    diagnosticLines: showLines ? activeDiagnostic?.lines : undefined,
   };
   const errorOf = (error: unknown) => error instanceof Error ? error.message : undefined;
   const showGround = (cameraId: string, sourceFrame?: number) => cameraMarkers[cameraId]?.frame === sourceFrame ? cameraMarkers[cameraId] : undefined;
@@ -301,7 +319,9 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
       </div>
     </header>
     {inspecting && <RecoveryInspection cameras={cameras} initialCamera={left.id} frame={frame}
-      objects={shownObjects} selected={object?.id ?? ''} onGuide={addGuide} editableObjects={objects}
+      objects={comparisonObjects} selected={map.selected} onGuide={addGuide}
+      editableObjects={activeDiagnostic ? comparisonObjects : objects} readOnly={!!activeDiagnostic}
+      diagnosticPoints={map.diagnosticPoints} diagnosticLines={map.diagnosticLines}
       onSelect={selectObject} onChange={changeObject} onSave={() => void save()}
       canSave={!!candidate && !!draft && !pending} saveMessage={notice}/>}
     <div className="st-layout">
@@ -315,6 +335,26 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
         </div>
         {view === '2d' ? <SemanticPlan {...map}/> : <SemanticScene {...map}/>}
         <p className="st-map-caption">Sàn đã tái dựng, vật thể ước lượng và miền lưới tham chiếu. Điểm và vệt người là ước lượng từ đáy khung phát hiện. Vệt ngắt khi thiếu điểm chiếu.</p>
+        {diagnostic && <fieldset className="st-diagnostic">
+          <legend>Đối chiếu tái dựng Site03</legend>
+          <div className="st-view" role="group" aria-label="Phiên bản hình học">
+            <Button aria-pressed={!showDiagnostic} onClick={() => setShowDiagnostic(false)}>Bản hiện tại</Button>
+            <Button aria-pressed={showDiagnostic} onClick={() => { setAnnotating(false); setShowDiagnostic(true); }}>Bản chẩn đoán</Button>
+          </div>
+          {activeDiagnostic && <>
+            <div className="st-checkboxes">
+              <label><input type="checkbox" checked={showPoints} disabled={!diagnostic.points.length}
+                onChange={event => setShowPoints(event.target.checked)}/>Đám mây điểm ({diagnostic.points.length})</label>
+              <label><input type="checkbox" checked={showLines} disabled={!diagnostic.lines.length}
+                onChange={event => setShowLines(event.target.checked)}/>Đường cấu trúc ({diagnostic.lines.length})</label>
+            </div>
+            <p className="st-map-caption">{diagnostic.revision} · {diagnostic.objects.length} đối tượng đề xuất. Điểm tím và đường cam biểu diễn phần khảo sát.
+              Chỉ số vẫn lấy từ bản gốc đã niêm phong. Bản chẩn đoán chỉ dùng để đối chiếu.</p>
+            {diagnostic.lines.length > 0 && <details><summary>Đường và mức xác minh</summary>
+              <ul>{diagnostic.lines.map(line => <li key={line.id}>{line.label} · {line.qualification}</li>)}</ul>
+            </details>}
+          </>}
+        </fieldset>}
         <div className="st-layer-controls">
           {inference ? <p className="st-map-caption">Điểm và quỹ đạo lấy từ khung vừa suy luận. Heatmap chỉ hiển thị trong chế độ phát lại.</p> : <>
           <label>Nguồn mật độ và chỉ số<select aria-label="Nguồn mật độ và chỉ số" value={scopedId} onChange={event => setHeatId(event.target.value)}>
@@ -371,11 +411,11 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
       </section>
     </div>
     <div className="st-detail">
-      <SemanticEditor object={object} objects={objects} selected={object?.id ?? ''} candidate={candidate} dirty={!!draft} saving={pending}
+      {!activeDiagnostic && <SemanticEditor object={object} objects={objects} selected={object?.id ?? ''} candidate={candidate} dirty={!!draft} saving={pending}
         saveMessage={notice || (candidateQuery.isError ? 'Chưa mở được kho bản ứng viên.' : '')}
         guides={guides} annotating={annotating} groundStatus={groundStatus} onSelect={selectObject} onNew={newObject}
         onChange={changeObject} onSave={() => void save()} onReset={() => { setDraft(undefined); setNotice('Đã đặt lại thay đổi chưa lưu.'); clearGuides(); }}
-        onReload={() => void reload()} onAnnotate={value => { pause(); setAnnotating(value); if (value) setView('2d'); }} onClearGuides={clearGuides}/>
+        onReload={() => void reload()} onAnnotate={value => { pause(); setAnnotating(value); if (value) setView('2d'); }} onClearGuides={clearGuides}/>}
       {!inference && <BehaviorSummary data={heatData} cameraId={scopedId} selected={object?.id}/>}
     </div>
     <details className="st-source-notes"><summary>Nguồn và giới hạn</summary>

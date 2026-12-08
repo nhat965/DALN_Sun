@@ -4,6 +4,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { Button } from '../ui/primitives';
 import type { Inspection } from './recoveryData';
+import type { DiagnosticLine, DiagnosticPoint } from './multiviewDiagnostic';
 import { heatColor, vector } from './sceneMaterials';
 import { shortCamera, type Heat, type Manifest, type ObjectGeometry, type Point } from './semanticTwinData';
 
@@ -34,10 +35,13 @@ export type MapProps = {
   onPick: (id: string) => void;
   focus?: string;
   revision: string;
+  diagnosticPoints?: DiagnosticPoint[];
+  diagnosticLines?: DiagnosticLine[];
 };
 
 export function SemanticPlan(props: MapProps) {
   const { bounds, objects, zones, cameras, coverage, cellSize, heat, marks, tracks, guides, selected, showUnknown, floorClick, onPick, focus, revision } = props;
+  const { diagnosticPoints, diagnosticLines } = props;
   const [zoom, setZoom] = useState(1);
   const [x0, y0, x1, y1] = bounds;
   const focused = cameras.find(camera => camera.id === focus);
@@ -79,6 +83,12 @@ export function SemanticPlan(props: MapProps) {
       })}
       {heat?.cells.map(cell => <rect key={cell.x + '/' + cell.y} x={cell.x} y={-cell.y - heat.cellSize} width={heat.cellSize} height={heat.cellSize}
         className="st-map-overlay" fill={'#' + heatColor(cell.personSeconds, heat.maxValue).getHexString()} opacity=".57"/>)}
+      {diagnosticPoints?.length ? <path className="st-map-overlay" data-diagnostic-points={diagnosticPoints.length}
+        d={diagnosticPoints.map(([x, y]) => `M${x},${-y}h.001`).join(' ')}
+        stroke="#8b5cf6" strokeWidth=".05" strokeLinecap="round" opacity=".68"/> : null}
+      {diagnosticLines?.map(row => <polyline className="st-map-overlay" key={row.id} data-diagnostic-line={row.id}
+        points={row.points.map(([x, y]) => `${x},${-y}`).join(' ')}
+        stroke="#d97706" strokeWidth=".07" strokeDasharray=".12 .045" fill="none"><title>{row.label} · {row.qualification}</title></polyline>)}
       {tracks.map(({ points, color }, index) => <polyline className="st-map-overlay" key={index} points={svgPoints(points)} stroke={color} strokeWidth=".065" strokeDasharray=".14 .09" fill="none"/>)}
       {marks.map(({ key, point: [x, y], color }) => <circle className="st-map-overlay" key={key} cx={x} cy={-y} r=".13" fill={color} stroke="white" strokeWidth=".04"/>)}
       {cameras.map(camera => {
@@ -100,7 +110,7 @@ export function SemanticPlan(props: MapProps) {
 
 function dispose(group: T.Object3D) {
   group.traverse(node => {
-    if (!(node instanceof T.Mesh || node instanceof T.Line)) return;
+    if (!(node instanceof T.Mesh || node instanceof T.Line || node instanceof T.Points)) return;
     node.geometry.dispose();
     const list = Array.isArray(node.material) ? node.material : [node.material];
     list.forEach(material => material.dispose());
@@ -179,7 +189,22 @@ function objectView(object: ObjectGeometry, selected: boolean) {
   return group;
 }
 
-export function CalibratedScene({ view, objects, selected }: { view: Inspection; objects: ObjectGeometry[]; selected: string }) {
+function addDiagnostic(group: T.Group, points?: DiagnosticPoint[], lines?: DiagnosticLine[]) {
+  if (points?.length) group.add(new T.Points(
+    new T.BufferGeometry().setFromPoints(points.map(point => vector(...point))),
+    new T.PointsMaterial({ color: '#8b5cf6', size: 3, sizeAttenuation: false, transparent: true, opacity: .65 }),
+  ));
+  for (const row of lines ?? []) {
+    const material = new T.LineDashedMaterial({ color: '#d97706', dashSize: .12, gapSize: .045 });
+    const item = new T.Line(new T.BufferGeometry().setFromPoints(row.points.map(point => vector(...point))), material);
+    item.computeLineDistances();
+    group.add(item);
+  }
+}
+
+export function CalibratedScene({ view, objects, selected, diagnosticPoints, diagnosticLines }: {
+  view: Inspection; objects: ObjectGeometry[]; selected: string;
+} & Pick<MapProps, 'diagnosticPoints' | 'diagnosticLines'>) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -196,6 +221,7 @@ export function CalibratedScene({ view, objects, selected }: { view: Inspection;
     const scene = new T.Scene();
     const geometry = new T.Group();
     for (const object of objects) geometry.add(objectView(object, object.id === selected));
+    addDiagnostic(geometry, diagnosticPoints, diagnosticLines);
     const sun = new T.DirectionalLight(0xffffff, 2);
     sun.position.set(-4, 9, 6);
     scene.add(geometry, sun, new T.HemisphereLight(0xffffff, 0x64748b, 2.2));
@@ -212,15 +238,17 @@ export function CalibratedScene({ view, objects, selected }: { view: Inspection;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     renderer.render(scene, camera);
     return () => { dispose(geometry); renderer.dispose(); renderer.domElement.remove(); };
-  }, [view, objects, selected]);
+  }, [view, objects, selected, diagnosticPoints, diagnosticLines]);
   return <div className="st-calibrated-view" style={{ aspectRatio: view.rectified.width / view.rectified.height }}>
     {error ? <p role="alert">WebGL chưa khả dụng cho góc nhìn hiệu chuẩn.</p> :
-      <div ref={host} aria-label="WebGL góc nhìn camera đã hiệu chuẩn" role="img" data-camera={view.cameraId} data-frame={view.sourceFrame}/>}
+      <div ref={host} aria-label="WebGL góc nhìn camera đã hiệu chuẩn" role="img" data-camera={view.cameraId} data-frame={view.sourceFrame}
+        data-diagnostic-points={diagnosticPoints?.length} data-diagnostic-lines={diagnosticLines?.length}/>}
   </div>;
 }
 
 export function SemanticScene(props: MapProps) {
   const { bounds, objects, zones, cameras, coverage, cellSize, heat, marks, tracks, guides, selected, showUnknown, onPick, focus, revision } = props;
+  const { diagnosticPoints, diagnosticLines } = props;
   const host = useRef<HTMLDivElement>(null);
   const runtime = useRef<{ staticLayer: T.Group; activity: T.Group; render: () => void; reset: (camera?: MapProps['cameras'][number]) => void }>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -313,6 +341,7 @@ export function SemanticScene(props: MapProps) {
       })));
     }
     for (const object of objects) layer.add(objectView(object, object.id === selected));
+    addDiagnostic(layer, diagnosticPoints, diagnosticLines);
     for (const zone of zones) layer.add(line(zone.coordinates, '#d97706', .031, true));
     for (const [x, y] of coverage ?? []) layer.add(slab([[x,y],[x+cellSize,y],[x+cellSize,y+cellSize],[x,y+cellSize]], 0, .007, '#0891b2', .12));
     for (const cell of heat?.cells ?? []) {
@@ -327,7 +356,7 @@ export function SemanticScene(props: MapProps) {
         marker.position.clone().add(vector(...pose.forward))]), new T.LineBasicMaterial({ color: '#0891b2' })));
     }
     live.render();
-  }, [bounds, objects, zones, cameras, coverage, cellSize, heat, selected, showUnknown]);
+  }, [bounds, objects, zones, cameras, coverage, cellSize, heat, selected, showUnknown, diagnosticPoints, diagnosticLines]);
 
   useEffect(() => {
     const live = runtime.current;
@@ -350,7 +379,8 @@ export function SemanticScene(props: MapProps) {
 
   return unavailable ? <><p role="status">WebGL chưa khả dụng. Đang hiển thị mặt bằng 2D.</p><SemanticPlan {...props}/></>
     : <div className="st-stage"><div ref={host} className="st-map" role="img" aria-label="Mô hình 3D Site03 theo hệ mét"
-      data-revision={revision} data-marks={marks.length} data-object-ids={objects.filter(object => object.coordinates).map(object => object.id).join(' ')}/>
+      data-revision={revision} data-marks={marks.length} data-diagnostic-points={diagnosticPoints?.length}
+      data-diagnostic-lines={diagnosticLines?.length} data-object-ids={objects.filter(object => object.coordinates).map(object => object.id).join(' ')}/>
       <div className="st-map-tools"><Button aria-label="Đặt lại góc nhìn 3D" onClick={() => runtime.current?.reset()}>
         <RotateCcw size={15} aria-hidden/></Button></div></div>;
 }
