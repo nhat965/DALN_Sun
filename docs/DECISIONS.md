@@ -369,3 +369,7 @@ Giữ một mô hình 2D/3D cho Site03. Tách floor proxy có bằng chứng ả
 ## 2026-12-08 — Giữ hình học phân tích và định vị Site03 đã niêm phong
 
 Lưu các đa giác sàn, phép thử thảm sáng và độ cao mốc stereo ở lớp hồ sơ thử nghiệm. Chỉ ghi một mốc vật lý cross-rig mới qua phép kiểm sai lệch ảnh. Các phép đo chân người dùng chênh lệch pixel và proxy z=0, chưa có sai số định vị vật lý. Heatmap tiếp tục dùng cùng quy tắc lịch sử. [Phương pháp và quy trình](SMARTSTORE_DT02_FOUNDATION.md)
+
+## 2026-12-08 — Studio dùng cấu hình theo nguồn và revision
+
+Sử dụng hệ XY mét và z=0 cho mặt bằng đo. Hai chế độ hiển thị dùng cùng đỉnh và ID. Studio lưu ứng viên Site03 trong cấu hình riêng, còn SS-08 và replay nghiên cứu dùng tuyến hiện có. Homography dùng ít nhất sáu mốc dựng và hai mốc đối chiếu, vùng hỗ trợ theo bao mốc dựng. Gắn phép chiếu vào đúng cặp media cùng lưới pixel. Frame giữ PTS và ID cục bộ theo lần chạy. Giới hạn xử lý tối đa 150 khung đầu mỗi lần. Kết quả kỹ thuật từ fixture chưa xác nhận độ chính xác vật lý. [Mẫu nghiệm thu](SMARTSTORE_STUDIO_MEASURED_ROOM.md)

@@ -17,6 +17,7 @@ const showroomPalette: Record<string, string> = {
   floor_surface: '#dfd2bf', walkable_region: '#b9dce2', rug: '#514d57',
   shelving: '#f1eeea', shelf: '#f1eeea', wall: '#a99e91', display_table: '#946443',
   table: '#946443', display_cluster: '#b78b5d', seating: '#44676a', armchair: '#d4c8b2', sofa: '#44676a',
+  round_table: '#946443', display_rack: '#d7e9ed', cabinet: '#a99e91', checkout_counter: '#155f64', door: '#946443',
 };
 const tint = (type: string, preview?: boolean) => (preview ? showroomPalette[type] : undefined) ?? palette[type] ?? palette.obstacle;
 const xz = ([x, y]: Point) => [x, -y];
@@ -44,6 +45,8 @@ export type MapProps = {
   diagnosticPoints?: DiagnosticPoint[];
   diagnosticLines?: DiagnosticLine[];
   semanticPreview?: boolean;
+  mapLabel?: string;
+  sceneLabel?: string;
 };
 
 export function SemanticPlan(props: MapProps) {
@@ -62,7 +65,7 @@ export function SemanticPlan(props: MapProps) {
     if (point.x >= x0 && point.x <= x1 && -point.y >= y0 && -point.y <= y1) floorClick([point.x, -point.y]);
   }
   return <div className="st-stage">
-    <svg className={'st-map' + (floorClick ? ' st-annotating' : '')} aria-label="Mặt bằng Site03 theo hệ mét" data-revision={revision} data-marks={marks.length}
+    <svg className={'st-map' + (floorClick ? ' st-annotating' : '')} aria-label={props.mapLabel ?? 'Mặt bằng Site03 theo hệ mét'} data-revision={revision} data-marks={marks.length}
       viewBox={`${midX - dx / 2} ${-midY - dy / 2} ${dx} ${dy}`} onClick={click}>
       <defs><pattern id="semantic-grid" patternUnits="userSpaceOnUse" width="1" height="1">
         <path d="M 1 0 H 0 V 1" fill="none" stroke="var(--color-baseline)" strokeOpacity=".32" strokeWidth=".025"/>
@@ -153,10 +156,17 @@ function objectView(object: ObjectGeometry, selected: boolean, semanticPreview?:
     group.add(line(points, selected ? '#2563eb' : color, .018));
     return group;
   }
-  if (height && ['display_table', 'table', 'shelf', 'shelving', 'display_cluster'].includes(object.type)) {
+  if (height && object.type === 'round_table') {
+    const [cx, cy] = center(points);
+    const inset = (ratio: number): Point[] => points.map(([x, y]) => [cx + (x - cx) * ratio, cy + (y - cy) * ratio]);
+    group.add(slab(points, height * .08, height * .92, color));
+    group.add(slab(inset(.20), height * .92, 0, color));
+    group.add(slab(inset(.56), height * .06, 0, color));
+  } else if (height && ['display_table', 'table', 'shelf', 'shelving', 'display_rack', 'display_cluster'].includes(object.type)) {
     const [cx, cy] = center(points);
     const shelf = object.type === 'shelf' || object.type === 'shelving';
-    for (const fraction of shelf ? [.06, .34, .63, .94] : [.94]) group.add(slab(points, height * .06, height * fraction, color));
+    const tiers = object.type === 'display_rack' ? [.24, .54, .83] : shelf ? [.06, .34, .63, .94] : [.94];
+    for (const fraction of tiers) group.add(slab(points, height * .06, height * fraction, color));
     for (const [x, y] of points) {
       const support = new T.Mesh(new T.BoxGeometry(.055, height * .95, .055), new T.MeshStandardMaterial({ color }));
       support.position.copy(vector(cx + (x - cx) * .88, cy + (y - cy) * .88, height * .475));
@@ -171,6 +181,20 @@ function objectView(object: ObjectGeometry, selected: boolean, semanticPreview?:
         along(leftFront, rightFront, divider - .008), along(leftFront, rightFront, divider + .008),
         along(leftBack, rightBack, divider + .008), along(leftBack, rightBack, divider - .008),
       ], height * .91, height * .045, color));
+    }
+  } else if (height && ['cabinet', 'checkout_counter'].includes(object.type)) {
+    const [cx, cy] = center(points);
+    const body: Point[] = points.map(([x, y]) => [cx + (x - cx) * .92, cy + (y - cy) * .9]);
+    group.add(slab(body, height * .89, height * .04, color));
+    group.add(slab(points, height * .07, height * .93, object.type === 'checkout_counter' ? '#d4c8b2' : color));
+    if (object.type === 'cabinet' && body.length === 4) {
+      const a = body[0], b = body[1];
+      for (const fraction of [.44, .56]) {
+        const x = a[0] + (b[0] - a[0]) * fraction, y = a[1] + (b[1] - a[1]) * fraction;
+        const handle = new T.Mesh(new T.BoxGeometry(.035, height * .11, .035), new T.MeshStandardMaterial({ color: '#46546a' }));
+        handle.position.copy(vector(x + (x - cx) * .045, y + (y - cy) * .045, height * .58));
+        group.add(handle);
+      }
     }
   } else if (height && ['seating', 'armchair', 'sofa'].includes(object.type) && points.length === 4) {
     // Shape the existing visual envelope. These fractions make no measurement claim.
@@ -388,8 +412,8 @@ export function SemanticScene(props: MapProps) {
   useEffect(() => { runtime.current?.reset(focused); }, [focused]);
 
   return unavailable ? <><p role="status">WebGL chưa khả dụng. Đang hiển thị mặt bằng 2D.</p><SemanticPlan {...props}/></>
-    : <div className="st-stage"><div ref={host} className="st-map" role="img" aria-label="Mô hình 3D Site03 theo hệ mét"
-      data-revision={revision} data-marks={marks.length} data-diagnostic-points={diagnosticPoints?.length}
+    : <div className="st-stage"><div ref={host} className="st-map" role="img" aria-label={props.sceneLabel ?? 'Mô hình 3D Site03 theo hệ mét'}
+      data-revision={revision} data-marks={marks.length} data-heat-cell-count={heat?.cells.length ?? 0} data-diagnostic-points={diagnosticPoints?.length}
       data-diagnostic-lines={diagnosticLines?.length} data-object-ids={objects.filter(object => object.coordinates).map(object => object.id).join(' ')}/>
       <div className="st-map-tools"><Button aria-label="Đặt lại góc nhìn 3D" onClick={() => runtime.current?.reset()}>
         <RotateCcw size={15} aria-hidden/></Button></div></div>;

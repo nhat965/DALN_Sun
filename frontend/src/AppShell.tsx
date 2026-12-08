@@ -9,6 +9,7 @@ import './product-shell.css';
 
 const overview = ['overview', 'Tổng quan', ChartNoAxesCombined] as const;
 const twin = ['twin', 'Digital Twin', Box] as const;
+const studio = ['twin-studio', 'SmartStore Studio', SlidersHorizontal] as const;
 const camera = ['camera', 'Camera', Camera] as const;
 const customers = ['customers', 'Khách hàng', Users] as const;
 const settings = ['setup', 'Cấu hình cửa hàng', Settings2] as const;
@@ -28,7 +29,7 @@ const groupsByMode = {
     { label: 'Thiết lập', items: [quality, settings] },
   ],
   RETAIL_PILOT: [
-    { label: 'Chuẩn bị kết nối', items: [overview, settings, quality] },
+    { label: 'Chuẩn bị kết nối', items: [overview, studio, settings, quality] },
   ],
 } as const;
 

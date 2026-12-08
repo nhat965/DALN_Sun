@@ -26,10 +26,12 @@ import { initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWo
 import './workspace.css';
 import { ReconstructedTwin } from './scene/ReconstructedTwin';
 import { SemanticTwin } from './scene/SemanticTwin';
+import { Studio } from './scene/Studio';
 
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
   'twin-reconstructed': 'Digital Twin · Site03 tái dựng',
+  'twin-studio': 'SmartStore Studio',
   'twin-semantic': 'Digital Twin · Showroom Site03',
   behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
   operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
@@ -290,8 +292,13 @@ export function App() {
           onResearchChange={applyResearch} onRetailChange={applyAnalytics}
           onOpenRetail={next => { applyAnalytics(next); navigate('retail'); }}
           onNavigate={navigate} onOpenTwin={openBehaviorTwin}/>;
+  } else if (route === 'twin-studio') {
+    content = <Studio onReview={() => openResearch('site03', 'twin-semantic')}/>;
   } else if (route === 'twin-semantic' && mode === 'RESEARCH') {
-    content = <SemanticTwin onReturn={() => openResearch('site03', 'twin-reconstructed')}/>;
+    content = <>
+      <Button className="configured-twin-link" onClick={() => navigate('twin-studio')}>Mở SmartStore Studio</Button>
+      <SemanticTwin onReturn={() => openResearch('site03', 'twin-reconstructed')}/>
+    </>;
   } else if (route === 'twin-reconstructed' && mode === 'RESEARCH') {
     content = <>
       <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
@@ -309,6 +316,7 @@ export function App() {
       : <Loading label="Đang kiểm tra nguồn cửa hàng…"/>;
   } else if (key === 'twin' && mode !== 'RETAIL_PILOT') {
     content = <>
+      <Button className="configured-twin-link" onClick={() => navigate('twin-studio')}>Mở SmartStore Studio</Button>
       {normal && <Button className="configured-twin-link" onClick={() => navigate('twin-config')}>Xem mặt bằng đã cấu hình</Button>}
       {mode === 'RESEARCH' && view.dataset === 'site03' && <>
         <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
@@ -339,18 +347,18 @@ export function App() {
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
-  const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality'].includes(id)
-    : mode === 'RESEARCH' ? ['overview', 'twin', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+  const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality', 'twin-studio'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
       : !isSourceRoute(id));
 
-  return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : ['twin-reconstructed', 'twin-semantic'].includes(route) ? 'twin' : key} mode={mode} onNavigate={navigate}
+  return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : (['twin-reconstructed', 'twin-semantic'].includes(route) || (route === 'twin-studio' && mode !== 'RETAIL_PILOT')) ? 'twin' : key} mode={mode} onNavigate={navigate}
     onSourceChange={changeSource} onSearch={() => { setSearch(''); searchDialog.current?.showModal(); }}>
     <a className="skip-link" href="#content" onClick={event => { event.preventDefault(); document.getElementById('content')?.focus(); }}>Đến nội dung chính</a>
     <main id="content" tabIndex={-1}>
       <div className="workspace-heading">
         <div><h1>{heading}</h1></div>
-        <div className="workspace-meta"><span className="time-label"><Clock3 size={15}/>{scopedWindow}</span>
-          <Button aria-label="Bằng chứng nguồn" onClick={() => setEvidence(sourceEvidence)}><FileCheck2 size={16}/>Bằng chứng nguồn</Button></div>
+        {route !== 'twin-studio' && <div className="workspace-meta"><span className="time-label"><Clock3 size={15}/>{scopedWindow}</span>
+          <Button aria-label="Bằng chứng nguồn" onClick={() => setEvidence(sourceEvidence)}><FileCheck2 size={16}/>Bằng chứng nguồn</Button></div>}
       </div>
       {view.invalid && <p className="workspace-notice" role="status">Tham số liên kết không hợp lệ. Đã dùng giá trị mặc định cho trường đó.</p>}
       {mode === 'RESEARCH' && researchPanels.includes(key) && <div className="sub-navigation" role="group" aria-label="Nguồn dữ liệu nghiên cứu">
@@ -373,7 +381,7 @@ export function App() {
           {content}
         </motion.div>
       </AnimatePresence>
-      <footer className="app-footer"><span><ShieldCheck size={14}/>{normal ? 'Dữ liệu mô phỏng' : mode === 'RESEARCH' ? 'Nguồn nghiên cứu offline' : 'Pilot chưa kết nối'}</span>
+      <footer className="app-footer"><span><ShieldCheck size={14}/>{route === 'twin-studio' ? 'Cấu hình cục bộ theo từng cửa hàng' : normal ? 'Dữ liệu mô phỏng' : mode === 'RESEARCH' ? 'Nguồn nghiên cứu offline' : 'Pilot chưa kết nối'}</span>
         <button onClick={() => setEvidence(sourceEvidence)}>Nguồn & giới hạn<ChevronRight size={14}/></button></footer>
     </main>
     <dialog ref={searchDialog} className="search-dialog" aria-label="Tìm màn hình">

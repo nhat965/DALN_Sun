@@ -405,3 +405,7 @@ Thêm kiểm camera native/rectified/ảo, chiếu ngược wireframe và hai ca
 ## 2026-12-08 — Site03 Digital Twin Foundation
 
 Đã chạy thí nghiệm đối chiếu hình học sáu camera và gắn chú thích chân người trước khi mở dự đoán. Cải tiến bộ sửa ứng viên trong màn camera và hiển thị điểm ước lượng cùng khung video 2D/3D. Thử replay và suy luận từ tệp. Các ứng viên hình học và lọc định vị chưa đủ điều kiện; giữ PARTIAL và DT-03 HOLD. [Chạy lại và đối chiếu](SMARTSTORE_DT02_FOUNDATION.md)
+
+## 2026-12-08 — SmartStore Studio
+
+Digital Twin mở Studio để dựng một cửa hàng từ số đo, theo ảnh camera hoặc từ ứng viên AI Site03. Hai chế độ 2D/3D đọc chung hình học. Bản lưu theo revision, media theo cửa hàng và camera. Hiệu chuẩn sàn có nhóm mốc tính và mốc đối chiếu riêng. Luồng YOLOX-Tiny/ByteTrack từ tệp giữ PTS, khung hình và scope, chỉ cộng heatmap từ khoảng hợp lệ. Nghiệm thu vật lý chờ dữ liệu phòng đo. DT-03 HOLD. [Hướng dẫn vận hành](SMARTSTORE_STUDIO.md)

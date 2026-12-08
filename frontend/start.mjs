@@ -6,6 +6,7 @@ import { buildModernData } from '../packages/retail_dashboard/modern_data.mjs';
 import { createRetailActionHandler } from '../packages/retailaction_product/server.mjs';
 import { handleStoreConfiguration, storeConfigurationPath, validateConfigurationPath } from '../packages/retail_dashboard/store_configuration_api.mjs';
 import { createRetailContextQuery, retailContextPath } from '../packages/retail_dashboard/retail_context.mjs';
+import { createStudioHandler, isStudioRoute } from '../packages/spatial_foundation/studio_api.mjs';
 import { createDecisionContextQuery, decisionContextPath } from '../packages/retail_dashboard/decision_context.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -22,6 +23,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
       routes.set('/app/assets/'+entry.name, [type,readFileSync(path.join(distRoot,'assets',entry.name))]);
   }
   const modern = buildModernData();
+  const studio = createStudioHandler(dataRoot);
   const retailContext = createRetailContextQuery(dataRoot);
   const decisionContext = createDecisionContextQuery(dataRoot);
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
@@ -33,7 +35,8 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
     const question=request.url.indexOf('?'),route=question<0?request.url:request.url.slice(0,question);
     const isApp=route==='/'||route==='/app'||route.startsWith('/app/');
     const isConfiguration=route===storeConfigurationPath||route===validateConfigurationPath;
-    const isModernData=isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json';
+    const isStudio=isStudioRoute(route);
+    const isModernData=isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json';
     if (!isApp&&!isModernData) {legacyRequest.call(server,request,response);return;}
     const {host,origin,'sec-fetch-site':site}=request.headers;
     const hosts=['127.0.0.1:'+request.socket.localPort,'localhost:'+request.socket.localPort];
@@ -45,6 +48,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
       response.writeHead(403).end();return;
     }
     const query=question<0?'':request.url.slice(question+1);
+    if(isStudio){void studio(request,response,route,query);return;}
     if(isConfiguration){void handleStoreConfiguration(request,response,dataRoot,route,query);return;}
     if(request.method!=='GET'){response.writeHead(405,{Allow:'GET'}).end();return;}
     if(route==='/'||route==='/app'){response.writeHead(302,{Location:'/app/'}).end();return;}

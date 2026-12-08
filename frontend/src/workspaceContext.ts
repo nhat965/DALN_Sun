@@ -29,7 +29,7 @@ export type WorkspaceContext = {
 export const initialAnalytics: AnalyticsContext = { start: 0, end: 240, layout: 'fixture', zone: '', sku: '' };
 export const initialResearch: ResearchContext = { camera: 'HallSeg', frame: 0, start: 0, end: 750, zone: '' };
 
-const routeSet = new Set(['overview', 'twin', 'twin-config', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'sales', 'retail',
+const routeSet = new Set(['overview', 'twin', 'twin-config', 'twin-studio', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'sales', 'retail',
   'inventory', 'operations', 'recommendations', 'whatif', 'what-if-checkout', 'what-if-inventory', 'what-if-layout',
   'what-if-staffing', 'what-if-replay-checkout', 'what-if-replay-inventory', 'what-if-replay-layout',
   'setup', 'quality', 'research', 'retailaction']);
