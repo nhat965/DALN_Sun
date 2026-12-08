@@ -301,7 +301,9 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
       </div>
     </header>
     {inspecting && <RecoveryInspection cameras={cameras} initialCamera={left.id} frame={frame}
-      objects={shownObjects} selected={object?.id ?? ''} onGuide={addGuide}/>}
+      objects={shownObjects} selected={object?.id ?? ''} onGuide={addGuide} editableObjects={objects}
+      onSelect={selectObject} onChange={changeObject} onSave={() => void save()}
+      canSave={!!candidate && !!draft && !pending} saveMessage={notice}/>}
     <div className="st-layout">
       <section className="st-spatial" aria-label="Không gian showroom">
         <div className="st-panel-title">
@@ -312,7 +314,7 @@ function SemanticPlayback({ model, onReturn }: { model: Manifest; onReturn: () =
           </div>
         </div>
         {view === '2d' ? <SemanticPlan {...map}/> : <SemanticScene {...map}/>}
-        <p className="st-map-caption">Sàn đã tái dựng, vật thể ước lượng và miền lưới tham chiếu. Điểm chiếu có thể nằm trong vùng chưa rõ.</p>
+        <p className="st-map-caption">Sàn đã tái dựng, vật thể ước lượng và miền lưới tham chiếu. Điểm và vệt người là ước lượng từ đáy khung phát hiện. Vệt ngắt khi thiếu điểm chiếu.</p>
         <div className="st-layer-controls">
           {inference ? <p className="st-map-caption">Điểm và quỹ đạo lấy từ khung vừa suy luận. Heatmap chỉ hiển thị trong chế độ phát lại.</p> : <>
           <label>Nguồn mật độ và chỉ số<select aria-label="Nguồn mật độ và chỉ số" value={scopedId} onChange={event => setHeatId(event.target.value)}>

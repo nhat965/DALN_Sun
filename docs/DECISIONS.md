@@ -365,3 +365,7 @@ Giữ một mô hình 2D/3D cho Site03. Tách floor proxy có bằng chứng ả
 ## 2026-12-08 — DT-02 Recovery giữ ranh giới dữ liệu
 
 Đối chiếu camera ảo trên ảnh rectified từ cùng optical pose và lens nguồn. Pixel native dùng nghịch đảo Polynomial<8>. Tách số dư các mốc độc lập khỏi residual tự nhất quán. Giữ bản hình học đủ điều kiện DT-02 làm gốc vì stereo và footpoint chẩn đoán chưa cung cấp phép đo độc lập cho vùng mới. Suy luận liên tục giới hạn vào file, một camera, theo PTS và có backpressure. [Quy trình](SMARTSTORE_DT02_RECOVERY.md)
+
+## 2026-12-08 — Giữ hình học phân tích và định vị Site03 đã niêm phong
+
+Lưu các đa giác sàn, phép thử thảm sáng và độ cao mốc stereo ở lớp hồ sơ thử nghiệm. Chỉ ghi một mốc vật lý cross-rig mới qua phép kiểm sai lệch ảnh. Các phép đo chân người dùng chênh lệch pixel và proxy z=0, chưa có sai số định vị vật lý. Heatmap tiếp tục dùng cùng quy tắc lịch sử. [Phương pháp và quy trình](SMARTSTORE_DT02_FOUNDATION.md)

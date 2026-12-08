@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Status, number } from '../ui/primitives';
+import { Footpoint } from './SemanticReplay';
 import { readInference, type StreamEnd, type StreamFrame, type StreamStart } from './recoveryData';
 
 type Props = {
@@ -89,13 +90,18 @@ export function RecoveryInference({ cameraId, boxes, frame, onFrame }: Props) {
       <canvas ref={canvas} width={width} height={height} role="img" aria-label={'Khung video xử lý liên tục ' + cameraId}/>
       {!frame && <p>Camera {cameraId} · Khung thực sẽ hiển thị sau khi bộ suy luận xử lý.</p>}
       {frame && boxes && <svg viewBox={`0 0 ${width} ${height}`} aria-label="Phát hiện từ suy luận liên tục">
-        {frame.boxes.map(({ xyxy: [x0, y0, x1, y1], localId }, index) => <g key={index} data-stream-detection={index}>
+        {frame.boxes.map((box, index) => {
+          const { xyxy: [x0, y0, x1, y1], localId } = box;
+          return <g key={index} data-stream-detection={index}>
           <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0} className="st-box"/>
           {localId && <text x={x0} y={Math.max(16, y0 - 4)} className="st-stream-id">{localId.split(':').at(-1)}</text>}
-        </g>)}
+          <Footpoint box={box} width={width} height={height}/>
+          </g>;
+        })}
       </svg>}
     </div>
     {frame && <p className="st-map-caption">Khung {frame.index} · PTS {frame.pts} · {frame.boxes.length} phát hiện · {number(frame.processingMs)} ms xử lý</p>}
+    {boxes && frame?.boxes.length ? <p className="st-map-caption">● Ước lượng · × Không có điểm chiếu</p> : null}
     {complete && <p role="status">{complete.frames} khung · bỏ {complete.droppedFrames} khung · {number(complete.elapsedMs / 1000)} giây tại nguồn</p>}
     {notice && <p role="status">{notice}</p>}
     {error && <p role="alert">{error}</p>}

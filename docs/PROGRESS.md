@@ -401,3 +401,7 @@ Showroom có năm polygon sàn quan sát được, mười đối tượng ướ
 ## 2026-12-08 — DT-02 Recovery
 
 Thêm kiểm camera native/rectified/ảo, chiếu ngược wireframe và hai camera đánh dấu mốc. File stream 1056 chạy mới 150 khung từ decode đến detection/tracking/chiếu rồi trả từng ảnh và observation theo PTS. Stereo hai rig có depth và PLY chẩn đoán. Mốc phản chiếu và kiểm footpoint chưa đủ căn cứ nâng qualification vùng sàn, chiều cao hoặc hành vi. Dừng để reviewer nghiệm thu. [Chạy Recovery](SMARTSTORE_DT02_RECOVERY.md)
+
+## 2026-12-08 — Site03 Digital Twin Foundation
+
+Đã chạy thí nghiệm đối chiếu hình học sáu camera và gắn chú thích chân người trước khi mở dự đoán. Cải tiến bộ sửa ứng viên trong màn camera và hiển thị điểm ước lượng cùng khung video 2D/3D. Thử replay và suy luận từ tệp. Các ứng viên hình học và lọc định vị chưa đủ điều kiện; giữ PARTIAL và DT-03 HOLD. [Chạy lại và đối chiếu](SMARTSTORE_DT02_FOUNDATION.md)

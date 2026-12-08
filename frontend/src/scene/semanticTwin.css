@@ -82,6 +82,8 @@
   vector-effect: non-scaling-stroke;
 }
 .st-box-selected, .st-box:focus-visible { stroke: var(--color-operations); }
+.st-footpoint { pointer-events: none; }
+circle.st-footpoint { fill: #ffcf66; stroke: #1a2632; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .st-video svg:not(.st-annotating) rect[role='button'] { pointer-events: all; cursor: pointer; }
 .st-camera-meta { margin: var(--space-xs) 0 var(--space-sm); color: var(--color-secondary); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 .st-replay .smart-playback { padding: var(--space-md) 0 0; margin-top: var(--space-sm); }
@@ -160,6 +162,11 @@
 .st-wire-qualified polyline, .st-wire-approximate polyline { vector-effect: non-scaling-stroke; stroke-width: 1.4; }
 .st-wire-qualified { stroke: var(--color-density-2, #7dd3fc); }
 .st-wire-approximate { stroke: var(--color-density-6, #f97316); stroke-dasharray: 4 2; }
+.st-compare [data-selected="true"] polyline { stroke-width: 2.8; }
+.st-camera-transform { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-sm); margin: var(--space-md) 0; }
+.st-camera-transform label { display: grid; gap: .2rem; min-width: 0; }
+.st-camera-transform input { width: 8rem; }
+.st-recovery-toolbar .st-wire-isolate { display: flex; align-items: center; gap: .4rem; }
 .st-landmark-observed { stroke: white; stroke-width: 2.5; fill: var(--color-success); }
 .st-landmark-projected { stroke: white; stroke-width: 2.5; fill: var(--color-accent); }
 .st-landmark-error { stroke: var(--color-density-6, #f97316); stroke-width: 2.5; }

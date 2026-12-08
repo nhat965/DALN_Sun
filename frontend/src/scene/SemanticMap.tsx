@@ -79,7 +79,7 @@ export function SemanticPlan(props: MapProps) {
       })}
       {heat?.cells.map(cell => <rect key={cell.x + '/' + cell.y} x={cell.x} y={-cell.y - heat.cellSize} width={heat.cellSize} height={heat.cellSize}
         className="st-map-overlay" fill={'#' + heatColor(cell.personSeconds, heat.maxValue).getHexString()} opacity=".57"/>)}
-      {tracks.map(({ points, color }, index) => <polyline className="st-map-overlay" key={index} points={svgPoints(points)} stroke={color} strokeWidth=".065" fill="none"/>)}
+      {tracks.map(({ points, color }, index) => <polyline className="st-map-overlay" key={index} points={svgPoints(points)} stroke={color} strokeWidth=".065" strokeDasharray=".14 .09" fill="none"/>)}
       {marks.map(({ key, point: [x, y], color }) => <circle className="st-map-overlay" key={key} cx={x} cy={-y} r=".13" fill={color} stroke="white" strokeWidth=".04"/>)}
       {cameras.map(camera => {
         const [x, y] = camera.position;
@@ -154,6 +154,24 @@ function objectView(object: ObjectGeometry, selected: boolean) {
         along(leftBack, rightBack, divider + .008), along(leftBack, rightBack, divider - .008),
       ], height * .91, height * .045, color));
     }
+  } else if (height && object.type === 'seating' && points.length === 4) {
+    // Shape the existing visual envelope. These fractions make no measurement claim.
+    const edge = (a: Point, b: Point) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [a, b, c, d] = edge(points[0], points[1]) >= edge(points[1], points[2]) ?
+      points : [points[1], points[2], points[3], points[0]];
+    const lerp = (from: Point, to: Point, t: number): Point =>
+      [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t];
+    const piece = (start: number, end: number, front: number, back: number): Point[] => [
+      lerp(lerp(a, b, start), lerp(d, c, start), front),
+      lerp(lerp(a, b, end), lerp(d, c, end), front),
+      lerp(lerp(a, b, end), lerp(d, c, end), back),
+      lerp(lerp(a, b, start), lerp(d, c, start), back),
+    ];
+    group.add(slab(points, height * .42, 0, color));
+    group.add(slab(piece(.13, .87, .06, .78), height * .09, height * .42, '#4c8386'));
+    group.add(slab(piece(0, 1, .78, 1), height * .58, height * .42, color));
+    group.add(slab(piece(0, .13, 0, .78), height * .29, height * .42, color));
+    group.add(slab(piece(.87, 1, 0, .78), height * .29, height * .42, color));
   } else {
     group.add(slab(points, height ?? 0, height ? 0 : .009, color, object.type === 'walkable_region' ? .45 : 1));
   }
@@ -315,7 +333,11 @@ export function SemanticScene(props: MapProps) {
     const live = runtime.current;
     if (!live) return;
     dispose(live.activity);
-    for (const { points, color } of tracks) live.activity.add(line(points, color, .06));
+    for (const { points, color } of tracks) {
+      const path = new T.Line(new T.BufferGeometry().setFromPoints(points.map(([x, y]) => vector(x, y, .06))),
+        new T.LineDashedMaterial({ color, dashSize: .14, gapSize: .09 }));
+      live.activity.add(path.computeLineDistances());
+    }
     for (const { point, color } of [...marks, ...guides.map(point => ({ point, color: '#2563eb' }))]) {
       const marker = new T.Mesh(new T.SphereGeometry(.13, 8, 6), new T.MeshBasicMaterial({ color }));
       marker.position.copy(vector(...point, .09));

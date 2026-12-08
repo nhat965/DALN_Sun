@@ -1,6 +1,15 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { Status } from '../ui/primitives';
-import { frameStep, type Camera, type Frame, type Point } from './semanticTwinData';
+import { frameStep, type Box, type Camera, type Frame, type Point } from './semanticTwinData';
+
+export function Footpoint({ box, width, height }: { box: Box; width: number; height: number }) {
+  const [x0, y0, x1, y1] = box.xyxy;
+  const cx = (x0 + x1) / 2;
+  if (box.floorPoint) return <circle cx={cx} cy={y1} r="7" className="st-footpoint"
+    data-position="estimated"><title>Điểm chiếu ước lượng từ đáy khung phát hiện</title></circle>;
+  return <text x={Math.max(9, Math.min(width - 9, cx))} y={Math.min(height - 5, Math.max(16, y0 + 17))} textAnchor="middle"
+    className="st-stream-id st-footpoint" data-position="unavailable" aria-label="Không có điểm chiếu">×</text>;
+}
 
 export type Presented = { camera: string; frame: number; time: number };
 type CameraProps = {
@@ -61,19 +70,25 @@ export function SemanticCamera(props: CameraProps) {
           const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
           onAnnotate([point.x, point.y]);
         }}>
-        {boxes && current?.boxes.map(({ xyxy: [x1, y1, x2, y2], localId }, index) =>
-          <rect key={index} x={x1} y={y1} width={x2 - x1} height={y2 - y1}
+        {boxes && current?.boxes.map((box, index) => {
+          const { xyxy: [x1, y1, x2, y2], localId } = box;
+          return <g key={index}>
+          <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1}
             data-detection={index} role={localId ? 'button' : undefined}
             tabIndex={localId && !onAnnotate ? 0 : undefined} aria-label={localId ? 'Chọn ' + localId : undefined}
             className={localId && localId === selectedTrack ? 'st-box-selected' : 'st-box'}
             onClick={event => { if (localId && !onAnnotate) { event.stopPropagation(); onTrack(localId); } }}
-            onKeyDown={event => { if (localId && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onTrack(localId); } }}/>)}
+            onKeyDown={event => { if (localId && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onTrack(localId); } }}/>
+          <Footpoint box={box} width={camera.width} height={camera.height}/>
+          </g>;
+        })}
         {annotation && <circle cx={annotation.pixel[0]} cy={annotation.pixel[1]} r="9" fill="#2563eb" stroke="white" strokeWidth="3"/>}
       </svg>}
     </div>
     <div className="st-camera-meta">
       <span>{current ? `Khung ${current.index} · PTS ${current.pts}` : ready ? 'Đang chờ khung xác nhận' : 'Đang tải video'}</span>
       {current && !current.processed && <Status tone="warning">Khung không xử lý</Status>}
+      {boxes && current?.boxes.length ? <span>● Ước lượng · × Không có điểm chiếu</span> : null}
     </div>
     {error && <p role="alert">{error}</p>}
   </div>;
