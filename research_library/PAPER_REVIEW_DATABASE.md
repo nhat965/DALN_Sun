@@ -4,7 +4,7 @@
 ## Hou, Zheng và Gould · MVDet
 [PDF v2](https://arxiv.org/pdf/2007.07247v2), mục 3–4, bảng 1–3 và kết luận. SHA-256 868e056aa16ae3e3be5bf402c9bf1d62f4546d8283bbe4e582002b8691b0dd3d. [Mã](https://github.com/hou-yz/MVDet/tree/8b4792f899a3b8522b0cdcf2d8a06797838969ec) thiếu giấy phép rõ ràng.
 
-Khi một góc bị che, ghép sau khi rút gọn ảnh thành hộp có thể mất ngữ cảnh. ResNet18 trích đặc trưng mỗi ảnh. Với điểm sàn (X,Y,0), ánh xạ ảnh tỉ lệ K[r₁ r₂ t](X,Y,1). Lấy mẫu đặc trưng, ghép kênh rồi tích chập giãn 1/2/4 để dự đoán bản đồ vị trí. Học hồi quy bản đồ sàn có giám sát phụ theo góc. Chưa đối chiếu hệ số loss với mã.
+Khi một góc bị che, ghép sau khi rút gọn ảnh thành hộp có thể mất ngữ cảnh. ResNet18 trích đặc trưng mỗi ảnh. Với điểm sàn (X,Y,0), ánh xạ ảnh tỉ lệ K × (r₁X + r₂Y + t). Lấy mẫu đặc trưng, ghép kênh rồi tích chập giãn 1/2/4 để dự đoán bản đồ vị trí. Học hồi quy bản đồ sàn có giám sát phụ theo góc. Chưa đối chiếu hệ số loss với mã.
 
 Wildtrack thật 7 góc và MultiviewX tổng hợp 6 góc có 400 khung mỗi tập, 2 Hz, chia 90/10 theo thời gian cùng cảnh. Ngưỡng khớp 0,5 m. Bảng 3, tr.11, MODA khi chiếu kết quả, bỏ tích chập rộng và dùng đầy đủ đạt 68,2 / 76,9 / 88,2 trên Wildtrack và 73,2 / 77,2 / 83,9 trên MultiviewX. Precision Wildtrack tăng 84,5 lên 94,7 trong khi recall tăng 93,5 lên 93,6. Chưa tách riêng lỗi trùng. Hai RTX 2080 Ti, 10 epoch, batch 1.
 
