@@ -1,0 +1,32 @@
+area,name,url,question,date,status,final_url,title,scope
+A,YOLOX,https://github.com/Megvii-BaseDetection/YOLOX,đối chứng detector,2026-12-14,200,https://github.com/Megvii-BaseDetection/YOLOX,"GitHub - Megvii-BaseDetection/YOLOX: YOLOX is a high-performance anchor-free YOLO, exceeding yolov3~v5 with MegEngine, ONNX, TensorRT, ",metadata only
+B,ByteTrack,https://github.com/FoundationVision/ByteTrack,ghép điểm thấp,2026-12-14,200,https://github.com/FoundationVision/ByteTrack,GitHub - FoundationVision/ByteTrack: [ECCV 2022] ByteTrack: Multi-Object Tracking by Associating Every Detection Box · GitHub,metadata only
+C,TrackEval,https://github.com/JonathonLuiten/TrackEval,HOTA và AssA,2026-12-14,200,https://github.com/JonathonLuiten/TrackEval,GitHub - JonathonLuiten/TrackEval: HOTA (and other) evaluation metrics for Multi-Object Tracking (MOT). · GitHub,metadata only
+D,POM,https://www.epfl.ch/labs/cvlab/data/data-pom-index-php/,vị trí ẩn danh,2026-12-14,200,https://www.epfl.ch/labs/cvlab/data/data-pom-index-php/,Multi-camera pedestrians video ‒ CVLAB ‐ EPFL,metadata only
+E,OpenCV calib3d,https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html,sai số chiếu lại,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+F,MVDet,https://github.com/hou-yz/MVDet,chiếu đặc trưng,2026-12-14,200,https://github.com/hou-yz/MVDet,"GitHub - hou-yz/MVDet: [ECCV 2020] Codes and MultiviewX dataset for ""Multiview Detection with Feature Perspective Transformation"". · Gi",metadata only
+G,Kornia,https://kornia.readthedocs.io/en/latest/geometry.html,biến đổi hình học,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+H,RoomFormer,https://github.com/ywyue/RoomFormer,cần điểm 3D,2026-12-14,200,https://github.com/ywyue/RoomFormer,GitHub - ywyue/RoomFormer: [CVPR 2023] RoomFormer: Two-level Queries for Single-stage Floorplan Reconstruction · GitHub,metadata only
+I,OpenUSD,https://openusd.org/release/,phân lớp cảnh,2026-12-14,200,https://openusd.org/release/,USD Home — Universal Scene Description 26.11 documentation,metadata only
+J,BlenderProc,https://github.com/DLR-RM/BlenderProc,mặt nạ và độ sâu,2026-12-14,200,https://github.com/DLR-RM/BlenderProc,GitHub - DLR-RM/BlenderProc: A procedural Blender pipeline for photorealistic training image generation · GitHub,metadata only
+K,JuPedSim,https://www.jupedsim.org/,dòng người,2026-12-14,200,https://jupedsim.org/,no title,metadata only
+L,MovingPandas,https://movingpandas.org/,đoạn hành trình,2026-12-14,200,https://movingpandas.org/,MovingPandas | A Python library for movement data exploration and analysis,metadata only
+M,RetailAction,https://labs.standard.ai/research/retailAction,tương tác,2026-12-14,200,https://labs.standard.ai/research/retailAction,Standard Labs | Human Motion for Physical AI,metadata only
+N,SciPy KDE,https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.gaussian_kde.html,nhạy băng thông,2026-12-14,<urlopen error timed out>,,,unverified
+O,SimPy,https://simpy.readthedocs.io/en/latest/,hàng chờ và năng lực,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+P,UCI Retail II,https://archive.ics.uci.edu/dataset/502/online+retail+ii,hủy đơn,2026-12-14,200,https://archive.ics.uci.edu/dataset/502/online+retail+ii,UCI Machine Learning Repository,metadata only
+Q,FPP3,https://otexts.com/fpp3/tscv.html,kiểm tra cuốn chiếu,2026-12-14,202,https://otexts.com/fpp3/tscv.html,no title,metadata only
+R,OR-Tools,https://developers.google.com/optimization/cp/cp_solver,ràng buộc bố trí,2026-12-14,200,https://developers.google.com/optimization/cp/cp_solver,CP-SAT Solver  |  OR-Tools  |  Google for Developers,metadata only
+S,Power BI,https://learn.microsoft.com/en-us/power-bi/guidance/star-schema,mức chi tiết sự kiện,2026-12-14,200,https://learn.microsoft.com/en-us/power-bi/guidance/star-schema,Understand star schema and the importance for Power BI - Power BI | Microsoft Learn,metadata only
+T,ECharts,https://echarts.apache.org/handbook/en/best-practices/aria/,mô tả biểu đồ,2026-12-14,200,https://echarts.apache.org/handbook/en/best-practices/aria/,Aria - Best Practices - Handbook - Apache ECharts,metadata only
+U,DuckDB,https://duckdb.org/docs/stable/data/parquet/overview,đọc cột theo phiên,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+V,HOTA,https://arxiv.org/abs/2009.07736,tách phát hiện và liên kết,2026-12-14,200,https://arxiv.org/abs/2009.07736,[2009.07736] HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking,metadata only
+W,NIST AI RMF,https://www.nist.gov/itl/ai-risk-management-framework,quản lý rủi ro,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+E,OpenCV,https://github.com/opencv/opencv/tree/4.x/modules/calib3d,nguồn bổ sung,2026-12-14,200,https://github.com/opencv/opencv/tree/4.x/modules/calib3d,opencv/modules/calib3d at 4.x · opencv/opencv · GitHub,metadata only
+G,Kornia,https://github.com/kornia/kornia,nguồn bổ sung,2026-12-14,200,https://github.com/kornia/kornia,GitHub - kornia/kornia: 🐍 Geometric Computer Vision Library for Spatial AI · GitHub,metadata only
+N,SciPy,https://github.com/scipy/scipy/blob/main/scipy/stats/_kde.py,nguồn bổ sung,2026-12-14,200,https://github.com/scipy/scipy/blob/main/scipy/stats/_kde.py,scipy/scipy/stats/_kde.py at main · scipy/scipy · GitHub,metadata only
+O,SimPy,https://pypi.org/project/simpy/,nguồn bổ sung,2026-12-14,200,https://pypi.org/project/simpy/,simpy · PyPI,metadata only
+Q,StatsForecast,https://github.com/Nixtla/statsforecast,nguồn bổ sung,2026-12-14,200,https://github.com/Nixtla/statsforecast,GitHub - Nixtla/statsforecast: Lightning ⚡️ fast forecasting with statistical and econometric models. · GitHub,metadata only
+U,DuckDB,https://github.com/duckdb/duckdb,nguồn bổ sung,2026-12-14,200,https://github.com/duckdb/duckdb,GitHub - duckdb/duckdb: DuckDB is a high-performance analytical database system · GitHub,metadata only
+W,AI RMF,https://doi.org/10.6028/NIST.AI.100-1,nguồn bổ sung,2026-12-14,HTTP Error 403: Forbidden,,,unverified
+K,JuPedSim,https://github.com/PedestrianDynamics/jupedsim,nguồn bổ sung,2026-12-14,200,https://github.com/PedestrianDynamics/jupedsim,GitHub - PedestrianDynamics/jupedsim: Open source pedestrian dynamics simulator · GitHub,metadata only
