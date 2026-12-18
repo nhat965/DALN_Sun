@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from itertools import groupby
 from math import isfinite
+from statistics import median
 from .contracts import Observation, validate_batch
 from .fragments import evidence, fragments
 from .ledger import Ledger
@@ -18,6 +19,7 @@ class Run:
 
 @dataclass(frozen=True)
 class Config:
+    robust_quality: bool = True
     block_s: float = .5
     recovery_s: float = 10.
     birth: float = .58
@@ -95,6 +97,27 @@ class _Prefix:
     uids: set
 
 
+def _components(parts, memory, cfg):
+    """Connected by feasible links or competition for the same prefix."""
+    graph = {i:set() for i in range(len(parts))}
+    for i,part in enumerate(parts):
+        for key,other in [*((j,parts[j]) for j in range(i)),
+                          *((k,v.tail) for k,v in memory.items())]:
+            edge = evidence(other,part,cfg.recovery_s)
+            if edge and edge["supported"] and edge["cost"] < cfg.birth:
+                graph[i].add(key)
+                graph.setdefault(key,set()).add(i)
+    while graph:
+        todo, component = [next(iter(graph))], set()
+        while todo:
+            k = todo.pop()
+            if k not in component:
+                component.add(k)
+                todo.extend(graph.pop(k))
+        yield (sorted(i for i in component if isinstance(i,int)),
+               {k:memory[k] for k in sorted(x for x in component if isinstance(x,str))})
+
+
 def track(obs, *, config=Config(), cannot=()):
     rows = sorted(validate_batch(obs),key=lambda p:(p.t,p.uid))
     if not rows:
@@ -124,7 +147,10 @@ def track(obs, *, config=Config(), cannot=()):
                 seen.add(p.uid)
             parts.append(path[start:])
         parts.sort(key=lambda path:(path[0].t,path[0].uid))
-        chosen = _partition(parts,memory,config,conflicts,audit)
+        chosen = []
+        for indices,prefixes in _components(parts,memory,config):
+            local = _partition([parts[i] for i in indices],prefixes,config,conflicts,audit)
+            chosen.extend((k,tuple(indices[j] for j in path)) for k,path in local)
         used = {j for _,indices in chosen for j in indices}
         routes = [(anchor,indices,True) for anchor,indices in chosen]
         routes += [(None,(i,),False) for i in range(len(parts)) if i not in used]
@@ -135,18 +161,21 @@ def track(obs, *, config=Config(), cannot=()):
                 token = f"p{serial}"
             else:
                 token = anchor
+            quality = median if config.robust_quality else min
             supported = (selected and (anchor is not None or len(path)>=3)
-                         and min(p.confidence for p in path)>=.25)
+                         and quality(p.confidence for p in path)>=.25)
+            reliable = []
             for p in path:
                 tokens[p.uid] = token
                 ledger.record(p.uid,p.t,token,"provisional","image fragment")
-                if supported:
+                if supported and p.confidence>=.25:
+                    reliable.append(p)
                     final.add(p.uid)
                     ledger.record(p.uid,p.t,token,"final","supported fragment partition")
                 else:
-                    ledger.record(p.uid,p.t,None,"unresolved","insufficient support")
+                    ledger.record(p.uid,p.t,token,"unresolved","insufficient support")
             if supported:
                 old = memory.get(token,_Prefix((),set()))
-                memory[token] = _Prefix((old.tail+path)[-6:],old.uids.union(p.uid for p in path))
+                memory[token] = _Prefix((old.tail+tuple(reliable))[-6:],old.uids.union(p.uid for p in path))
             audit.append(dict(action="map",token=token,obs=[p.uid for p in path],supported=supported))
     return Run(tokens,frozenset(final),audit,ledger.events)

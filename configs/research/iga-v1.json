@@ -1,0 +1,89 @@
+{
+  "version": "iga-v1-dev-1",
+  "release": false,
+  "appearance": false,
+  "training": false,
+  "assetClass": "real",
+  "observations": "numerical only",
+  "source": "D:/SmartStore_IGA_Architecture_v1.md",
+  "specSHA256": "779381c54a0d35983c56533953e4c2361f6eca889cb55c255bf85d787834c2ab",
+  "detectorSHA256": "876eb84f515d40c34a3b111f8fc1077d3aee59d3a243afd1cc5b77d520f237c7",
+  "size": 640,
+  "caviar": {
+    "role": "development",
+    "nominalHz": 25,
+    "independentReplay": true,
+    "physicalSyncVerified": false,
+    "clips": [
+      "EnterExitCrossingPaths1cor",
+      "EnterExitCrossingPaths1front",
+      "EnterExitCrossingPaths2cor",
+      "EnterExitCrossingPaths2front",
+      "Meet_Crowd",
+      "OneLeaveShop1cor",
+      "OneLeaveShop1front"
+    ],
+    "iou": 0.5,
+    "frames": 2818,
+    "labelled": 2814,
+    "gtBoxes": 6974,
+    "paired": "B0 Kalman boxes, no local ID feature",
+    "unpaired": "direct raw candidate pool",
+    "gate": {
+      "maxIDSW": 6,
+      "minorityStrictlyBelow": 184,
+      "minRawMatches": 4691,
+      "requireNoFalseMergeIncrease": true
+    }
+  },
+  "retail0": {
+    "role": "development",
+    "ticks": [
+      1600,
+      2818
+    ],
+    "endExclusive": true
+  },
+  "retail4": {
+    "fit": "63am-retail_3",
+    "validation": "64am-retail_1",
+    "evaluationOnly": [
+      "64am-retail_6",
+      "64pm-retail_5"
+    ],
+    "blind": false,
+    "physicalSyncVerified": false,
+    "reference": "reconstructed",
+    "nominalHz": 15,
+    "gateMetres": 0.5
+  },
+  "sha256": {
+    "configs/research/core-ai-active.json": "dd102f62f47dadd2d6a11d908c6b52a8151e00ccd3ffaae8388e1257937fe49e",
+    "configs/research/retail4_tune.json": "a87c99ceb29f34761d8084a7e7ebea682ba5153aafc8f72430995c21dc32c7f5",
+    "configs/research/g04-main.json": "3f81fbb0e68fb3b8107fc4c7ad8e6e86568255bf3c4e1edf512810b18e3a008e",
+    "datasets/manifests/caviar-retail-dev.json": "f813dd4906eb711d4a5b72a64474adfe3d966bb76b226b72a1073b8a3167edf2",
+    "reports/generated/core30/v2/results.json": "a00b2f6e518d4b7d78ea4d66fb25ee72f9d7f466885e07f14253d8627973f525",
+    "reports/generated/retail4/manifest.json": "85c47602fa0324d4f206fe6a2ba672485ce4bb995987064c73a3ae105dacc946",
+    "reports/generated/iga-p0/reference.json": "73eb860c62e80def6e2c0e061071c5a5de5f149c6a4985b9ca90385f677a919c",
+    "reports/generated/iga-p0/local/seal.json": "592228a27b2cc317433ad46aa0dbedb6ad61c52ae3e8a35bac7326395a1923d4",
+    "reports/generated/iga-p0/local/results.json": "d613a2af98b9dcd58b0e62680c32f18e001defa2cbba89933c10716be1339567",
+    "reports/generated/iga-p0/floor/seal.json": "ddf9f6e0c91b533953edd8e449c9cb8ed553eb65f66e178ccf902c0cbc93cb71",
+    "reports/generated/iga-p0/floor/results.json": "dabb61604c894e02169202a1f01c4da601bb7569c0c1bdea6319d726a7ed8c59",
+    "reports/generated/iga-v1/hota.json": "1a21449de1612dcc6c6e0b3211709b92e06b1bafb378c11f521d7572130d30f7",
+    "reports/generated/iga-p0/inventory-69203ff50da4.json": "69203ff50da4fc3be6d68e75f4d1332f86bc277d9f4e21ed74075798b0a8115e",
+    "reports/generated/iga-v1/local/seal.json": "c26491915d76efd64a6b2dce41cc5d54e6cd8c7735e0e37a587740ce3de4a1c1",
+    "reports/generated/iga-v1/local/results.json": "22bc209f98d88b0a3f0cba2a9d21238b91532112abdfae185cbca3b63c98c47c",
+    "reports/generated/iga-v1/robust/seal.json": "d6b9910c1d6aefa72855c5f044e1fd85be150a7ec1632338d14e1d1dc84c4028",
+    "reports/generated/iga-v1/robust/results.json": "36f1a8e220b4e9f55d85c9d5c44443ffdbe758fb8fb436143e72a8d39af245c7",
+    "reports/generated/iga-v1/block-1/seal.json": "de3b3b35818306f05787545b23bdad564bd40ff3a63d13d9fbdadc0ca6c6f9c9",
+    "reports/generated/iga-v1/block-1/results.json": "795221fa6240d8e0ec247433b1ce30882aca9f19c787c4cf5c3ea66b2bd7008e",
+    "reports/generated/iga-v1/block-2/seal.json": "80c6103c8e7965bbef917aac9175617764a9b278e149c886b3d06d243da57d97",
+    "reports/generated/iga-v1/block-2/results.json": "d8d729cd95e8906fb7807a0490e64d9804e134d0ff0cf37c673c9841ae2900c6",
+    "reports/generated/iga-v1/direct/seal.json": "e510282bcca71c4ccf27264012699d83d7bc68cfb6acbab14e9401687f0cbda1",
+    "reports/generated/iga-v1/direct/results.json": "8f3097f4ac47bc528881bd9239c1a26d189245dabbc91ef40dd5e8ca8801d002",
+    "reports/generated/retail4/63am-retail_3/detections.seal.json": "75be9bc8ab35375f4caa597213db929d0673e71a8cdeb9a1bb6954aca026ae3a",
+    "reports/generated/retail4/64am-retail_1/detections.seal.json": "7d2fd5de965bdfc0807f3ecf5b82a00bbb0b215cebb1460226a853bbc43e69d4",
+    "reports/generated/retail4/64am-retail_6/detections.seal.json": "511c8869fcf81eed8a2dc3bea5b48b855c9854f72d1752d108b08599e4643530",
+    "reports/generated/retail4/64pm-retail_5/detections.seal.json": "c05d644769d3c44e45de9cf2e448a7ede20632f5493c84b98b49d7aeb523b725"
+  }
+}

@@ -15,7 +15,7 @@ from packages.iga.contracts import Observation, observation_id
 from scripts import iga_p0_local as p0
 from scripts.iga_p0_local import check
 
-OUT = p0.BASE / "iga-v1/local"
+OUT = p0.BASE / "iga-v1/robust"
 
 
 def save(name, obj):
@@ -55,7 +55,8 @@ def render(key, frames, doc):
 
 def audit(rows, flags, refs):
     # Count edges of output trajectories, including unmatched endpoints.
-    counts = Counter(verifiedTP=0, finalRows=0, wrong=0, same=0, unknown=0)
+    counts = Counter(verifiedTP=0, finalRows=0, wrong=0, same=0, unknown=0,
+                     final_wrong=0, final_same=0, final_unknown=0)
     last = {}
     for t, ref in enumerate(refs):
         pairs = p0.legacy.check.match.match(np.asarray(list(ref.values())).reshape(-1, 4),
@@ -66,10 +67,12 @@ def audit(rows, flags, refs):
         for j, row in enumerate(rows[t]):
             token, who = row[0], actor.get(j)
             if token in last:
-                prev = last[token]
+                prev, verified = last[token]
                 outcome = "unknown" if None in (who, prev) else "same" if prev == who else "wrong"
                 counts[outcome] += 1
-            last[token] = who
+                if verified and flags[t][j]:
+                    counts["final_"+outcome] += 1
+            last[token] = who, flags[t][j]
     return counts
 
 
@@ -117,7 +120,7 @@ def main():
         pins[key] = save(key, doc)
     code = {p.name: p0.cav.sha(p) for p in [Path(__file__), *(ROOT / "packages/iga"/name for name in
             ("contracts.py","engine.py","fragments.py","solver.py","ledger.py"))]}
-    seal = save("seal", dict(arm="I0", parent=parent, pins=pins, code=code, release=False,
+    seal = save("seal", dict(arm="I0-robust", parent=parent, pins=pins, code=code, release=False,
                             assetClass="real", scope="CAVIAR development independent clips",
                             nominalHz=25, physicalClockVerified=False, input="B0 Kalman boxes and confidence"))
     report = evaluate(packets, oracle, pins)

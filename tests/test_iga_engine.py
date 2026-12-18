@@ -1,9 +1,27 @@
 import unittest
 from packages.iga.engine import track, Config
-from tests.test_iga_fragments import point
+from packages.iga.contracts import Observation
+
+
+def point(i,t,x=0,local="L",q=.9):
+    return Observation(str(i),"s","a",0,t,(x,0,x+20,60),q,local=local)
 
 
 class Engine(unittest.TestCase):
+    def test_contested_component_cannot_block_distant_path(self):
+        rows=[point(i,t) for i,t in enumerate([0,.04,.08,.6,.64,.68])]
+        rows.extend(point(i+6,t,200) for i,t in enumerate([.6,.64,.68]))
+        run=track(rows,config=Config(cap=1))
+        self.assertTrue({"6","7","8"} <= run.final)
+        self.assertFalse({"3","4","5"} & run.final)
+
+    def test_interruption_keeps_provisional_token(self):
+        rows=[point(i,i*.04,q=.2 if i==1 else .8) for i in range(4)]
+        result=track(rows)
+        self.assertNotIn("1",result.final)
+        unresolved=[e for e in result.events if e['status']=='unresolved']
+        self.assertEqual(unresolved[0]['token'],result.tokens["0"])
+
     def test_gap_epoch_and_local(self):
         for gap in (.2,.6,2,5,10):
             rows = [point(i,t,local=str(i)) for i,t in enumerate([0,.04,.08,.08+gap,.12+gap,.16+gap])]
