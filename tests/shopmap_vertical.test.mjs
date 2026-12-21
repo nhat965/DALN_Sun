@@ -134,6 +134,18 @@ test('Tiếp xúc ở hai đầu đoạn không tạo dải che hoặc dải nh�
   assert.ok((await at(20,1.8999999999)).visibleFraction > 0);
 });
 
+test('Góc thập phân ở 1/5 đường đi và hai phía rất gần',async () => {
+  // Tọa độ phần trăm mét. Điểm chạm X được tính bằng số nguyên.
+  for (let i=1; i<=15; i++) {
+    const left = 400+2*i;
+    const x = (400+10*i)/100;
+    const map = await horizontal(shelf([left/100,1,6,2],3));
+    assert.equal(measure(map,[x,6]).visibleFraction,1,'chạm '+i);
+    assert.equal(measure(map,[x-1e-10,6]).visibleFraction,1,'ngoài '+i);
+    assert.equal(measure(map,[x+1e-10,6]).visibleFraction,0,'trong '+i);
+  }
+});
+
 test('Nóc trên tâm camera dùng điểm vào, kể cả camera nằm trong hộp',async () => {
   const tall = await horizontal(shelf([3,2,5,3],2.25)); // t vào 1/4, che tới Z=3
   assert.equal(measure(tall,[4,5],4).visibleFraction,.25);

@@ -27,7 +27,7 @@ function frameInterval({K,E,resolution:[w,h]}, [x,y], height) {
 
 function shadowLimit(center, point, {rect,height}, top) {
   // Giao phần trong của hộp XY với đoạn camera → đích, 0 < t < 1.
-  let enter = 0, exit = 1;
+  let enter = 0, exit = 1, enterError = 0, exitError = 0;
   for (let i=0; i<2; i++) {
     const delta = point[i]-center[i];
     if (delta === 0) {
@@ -35,9 +35,19 @@ function shadowLimit(center, point, {rect,height}, top) {
       continue;
     }
     const a = (rect[i]-center[i])/delta, b = (rect[i+2]-center[i])/delta;
-    enter = Math.max(enter,Math.min(a,b));
-    exit = Math.min(exit,Math.max(a,b));
-    if (exit-enter <= ROUNDOFF) return 0;
+    // Sai số của tham số t tăng khi tia gần song song một mặt hộp.
+    // Chỉ tính hai mặt thực sự giới hạn đoạn, tránh phóng đại dung sai
+    // do một trục gần song song nhưng nằm sâu bên trong hộp.
+    const error = ROUNDOFF*Math.max(Math.abs(center[i]), Math.abs(point[i]))/Math.abs(delta);
+    if (Math.min(a,b)>enter) {
+      enter=Math.min(a,b);
+      enterError=error;
+    }
+    if (Math.max(a,b)<exit) {
+      exit=Math.max(a,b);
+      exitError=error;
+    }
+    if (exit-enter <= ROUNDOFF+enterError+exitError) return 0;
   }
 
   // Tia luôn ở trên sàn khi t < 1. Nó xuyên hộp khi c*(1-t) + z*t < height.

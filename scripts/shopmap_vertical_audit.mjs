@@ -37,7 +37,7 @@ export function audit(map,{nx=24,ny=40,n=256,height=1.5}={}) {
   const result={};
   const {width,depth}=map.floor_geometry;
   for(const {camera_id:id,camera_parameters:camera} of map.cameras) {
-    let tested=0,missed=0,hidden=0,maxFrameError=0,maxVisibleError=0,markers=0;
+    let tested=0,missed=0,noSample=0,narrow=0,maxFrameError=0,maxVisibleError=0,markers=0;
     const transitions={};
     for(let i=0;i<nx;i++) for(let j=0;j<ny;j++) {
       const p=[(i+.5)*width/nx,(j+.5)*depth/ny];
@@ -62,17 +62,20 @@ export function audit(map,{nx=24,ny=40,n=256,height=1.5}={}) {
         missed++;
         if(profile.status==='feet_outside') markers++;
       }
-      if(legacy==='feet_hidden' && visible===0) hidden++;
+      if(legacy==='feet_hidden' && visible===0) {
+        noSample++;
+        if(profile.visibleFraction>0) narrow++;
+      }
       const key=legacy+' → '+profile.status;
       transitions[key]=(transitions[key]??0)+1;
     }
-    result[id]={tested,missed,markers,hidden,maxFrameError,maxVisibleError,transitions};
+    result[id]={tested,missed,markers,noSample,narrow,maxFrameError,maxVisibleError,transitions};
   }
   return {nx,ny,n,height,result};
 }
 
 async function main() {
-  const [source,store,pin,out]=process.argv.slice(2);
+  const [source,store,pin,out,n='256']=process.argv.slice(2);
   const hash=data=>createHash('sha256').update(data).digest('hex');
   const raw=await readFile(source);
   assert.equal(hash(raw),pin);
@@ -82,7 +85,7 @@ async function main() {
   for(const file of ['index','geometry','spatial','vertical_visibility']) {
     files[file]=hash(await readFile(new URL('../packages/shopmap/'+file+'.mjs',import.meta.url)));
   }
-  const data={...audit(map),store_id:store,map_version:map.map_version,
+  const data={...audit(map,{n:Number(n)}),store_id:store,map_version:map.map_version,
     status:map.validation_status,calibration_version:map.calibration_version,
     scaleVerified:false,physicalAccuracy:null,source:map.provenance,probes:'synthetic',files,
     driver:hash(await readFile(fileURLToPath(import.meta.url)))};
