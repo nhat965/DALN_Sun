@@ -68,9 +68,10 @@ def profile(rows, tags, feet, cameras, hz):
                 sources = views.keys(left) | views.keys(right)
                 shared = len({z[0] for z in sources}) < len(sources)
                 s.counts["sharedCamera"] += int(shared)
-                if any(z in labels and labels[z] != k for z in sources):
+                if any(z in labels and labels[z] != k and repeated[z[0],labels[z]]==1
+                       for z in sources):
                     s.counts["mixed"] += 1
-                elif shared or any(z not in labels or repeated[z[0], k] != 1 for z in sources):
+                elif shared or any(z not in labels or repeated[z[0],labels[z]] != 1 for z in sources):
                     s.counts["uncertain"] += 1
                 else:
                     s.counts["clean"] += 1
@@ -124,7 +125,7 @@ def run(folder, report, report_sha, out):
                         c["split"] + c["same"] == ref["opportunities"], "Sai mẫu số D04")
             results[key][mode] = result
     require(policy == votes.study.policy(), "Đã đổi cấu hình")
-    return votes.study.run.publish(out, dict(study="D05", seal=pin, d04=report_sha,
+    return votes.study.run.publish(out, dict(study="D05b", seal=pin, d04=report_sha,
         script=sha(Path(__file__)), results=results, fps=15, unit="m", input="real",
         reference="reconstructed", physicalSyncVerified=False, release=False))
 

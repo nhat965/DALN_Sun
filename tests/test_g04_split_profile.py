@@ -31,6 +31,14 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(sample["feetTogether"]["median"])
         self.assertEqual(sample["longest"],3)
 
+    def test_duplicate_third_vote_is_not_a_confirmed_conflict(self):
+        a,b,c = (1,"a"),(2,"b"),(3,"c")
+        rows = [[point("p",0,a,c),point("q",.3,b)]]
+        tags = {a:"x",b:"x",c:"y",(3,"extra"):"y"}
+        pair = profile(rows,[tags],[{}],[1,2,3],15)["1-2"]
+        self.assertEqual(pair["counts"]["uncertain"],1)
+        self.assertEqual(pair["counts"]["mixed"],0)
+
     def test_same_camera_in_both_groups(self):
         a, b, c, d = (1,"a"),(2,"b"),(3,"c"),(3,"d")
         row = [point("p",0,a,c),point("q",.1,b,d)]
