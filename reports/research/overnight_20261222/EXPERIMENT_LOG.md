@@ -524,3 +524,61 @@ Hoàn tất 96/96 lô ở S01-resume, mã 0. Có 1.052/2.816 ca đổi chuỗi k
 ### S06 · 06:32 · Phát hiện lỗi biên
 
 14 lô cộng pha 0 của T27, mã 0 trong 1.840,93 giây. Kiểm SHA tất cả nhánh, đối chứng full và id5_gap. Retail 1, lần đổi liền theo min, trung vị, max lần lượt là 499, 505, 509 với no_next, 493, 497, 499 với local và 501, 503, 509 với extended. Tỷ lệ pha có đổi mới là 5/15, 3/15, 1/15. Local có xung đột nguồn ở 6 pha và 2.256 mốc thiếu. Extended giữ 2.250 ở 15 pha. Một đoạn duy nhất của extended bị chia đôi theo chữ ký nguồn và đích qua cả 15 pha. Pha 11 sửa khung 926 mà bỏ 925. Dùng lại matches và changes phát hiện lần đổi mới ở 926. Chỉ giữ nguyên 925–926 thì hết lần đổi mới, vẫn giảm 38 lần đổi so với ID5 gap. Đây là chẩn đoán sau khi xem kết quả. Không chọn pha theo nhãn.
+
+## T28 · 06:37 · Bảo toàn đoạn khi ghép các khối
+
+Mốc 6ef908c, căn cứ phát hiện S06 và nguyên tắc xử lý theo đoạn của LMGP, ReST. Giả thuyết việc đòi đủ mọi lần chuyển nguồn trong từng đoạn liên tục của T22 hoặc T20 sẽ chặn lỗi cắt đoạn mà không buộc sửa thêm điểm nào. Dùng nguồn và dự đoán, không dùng nhãn để quyết định. Thử lại mọi pha extended trên đủ bốn đầu vào, thêm một nhánh giao tất cả các pha. Nếu bất kỳ pha nào phát sinh đổi mới, xung đột hoặc mất khớp so với ID5 gap thì bác bỏ hiệu quả sửa lỗi biên. Kiểm thêm thiếu mốc và IDTP. Cổng phát hành vẫn cần danh tính nguồn đã kiểm, đánh giá độc lập và tính liên tục. Chi phí dự kiến 15 phút CPU.
+
+## T29 · 06:39 · Đếm nguồn trực tiếp theo thời gian
+
+Mốc 6ef908c, dùng T24, T25 và T28. Giả thuyết chỉ cần tìm các đoạn ứng viên một lần và kiểm phiếu của từng đoạn ở các cửa sổ hợp lệ bằng hai phép tìm kiếm nhị phân trên danh sách mốc xuất hiện. So quy tắc 2:1 tại mọi cách đặt biên, cửa sổ 10 giây trước và 1 giây sau đoạn, và lịch sử chỉ trước đoạn. Cả ba dùng đoạn ngoại tuyến đầy đủ. Đối chiếu SHA của dự đoán mọi biên với kết quả giao T28. Nếu khác, xác định rõ phạm vi lệch, không gọi là tăng tốc tương đương. Không lấy pha tốt nhất. Giữ các kiểm tra lỗi của T28. Chi phí dự kiến 2 phút và sẽ đo riêng hiệu năng nếu tái lập.
+
+### T29 · 06:41 · Chọn nhánh để thử độ bền
+
+8/8 kiểm thử T28 và T29, mã 0. T29 mất 56,68 giây, SHA-256 dự đoán 27ae184f83bb1bcdcb28c1ad52ba3d8c4aca93a8cc274dc96ad02702ead6a094. Retail 1, all_windows, context, prior giảm 32, 40, 44 lần đổi so với 541 lần của ID5 gap. Không thêm đổi mới, không tăng mốc thiếu và tăng lần bám đúng từ 21.013 lên 21.032, 21.037 và 21.042. IDTP đều 16.051, MAE tăng 0,136–0,190 mm. Prior có 4 lượt mâu thuẫn, loại. Hai nhánh còn lại có 40 và 50 chuyển nguồn thiếu phiếu, còn tách nhóm từng có khớp nên chưa đủ điều kiện phát hành.
+
+## S07 · 06:41 · Thử nhiễu cùng lịch
+
+Mốc 6ef908c, lặp lại giao thức S05 với hai quy tắc all_windows và context của T29. Dùng cùng ID5 gap của S03, kiểm lại T29 tại mức nhiễu 0. Chạy CPU dự kiến 70 phút, 2 cách tạo nhiễu × 3 mức × 16 hạt giống. Giả thuyết quy tắc ngữ cảnh sẽ giảm đổi tốt hơn joint mà không phát sinh đổi, tăng mốc thiếu, xung đột hoặc mất khớp. Đối chiếu mỗi lô giữa S05 và S07. Lưu dự đoán trước khi nạp nhãn. Loại nếu bất kỳ lô nào vi phạm. Độ bền là tiêu chí phụ, chưa kiểm tra tổng quát trên cửa hàng khác.
+
+## T30 · 06:43 · Hai đường đi và neo xa
+
+Mốc 6ef908c. T15b có cạnh cắt sang đường phụ ngay khi chưa có điểm thứ hai. Tham khảo Lifted Disjoint Paths và LMGP. Giả thuyết neo từ những đoạn nằm ngoài khoảng tranh chấp và yêu cầu không tự tạo khoảng trống cho đường chính sẽ ngăn điểm đổi mới do cạnh bắc qua các khung vốn có người. Dùng các cặp neo dài của T15b. So chi phí cũ, thêm bằng chứng từ hai giây ngoài vùng tối ưu, bảo toàn đường chính, và kết hợp cả hai. Chỉ phân công một đối một giữa hai nhãn đang có, không đổi XY, nhóm hay nguồn. Đòi cạnh mới có nguồn chung và không bị chiếm ở giữa, kiểm cả phần đuôi. Chấm theo mã T15b trên cùng ba đối chứng, ưu tiên ID5. Bác bỏ nếu có lần đổi mới, tăng phân mảnh, thiếu bám, tăng lỗi theo nguồn hoặc có cạnh không đủ phiếu. Chi phí dự kiến 2 phút CPU. Không tự động đưa vào Core.
+
+## M12 · 06:46 · Ảnh hưởng của hướng trục khi trích vật thể ShopMap
+
+Mốc 6ef908c, cùng cảnh M08 với đủ góc. Giả thuyết thao tác chia lưới từ một góc của sàn làm thay đổi cụm điểm khi đổi dấu hoặc hoán vị trục dù các điểm vẫn ở nguyên vị trí tương đối. Cố định mặt sàn, lưới, nguồn và nhãn. Chạy trích vật ở 0, 90, 180, 270 độ và quy hộp về cùng hệ. Yêu cầu khớp tuyệt đối bản xuất tại 0 độ. Dùng ghép từng loại một đối một IoU ≥ 0,5 của M08, IoU hợp diện tích, số kệ mất hoặc thêm và độ dịch tâm. Chênh lệch cho thấy cần cảnh báo biên kệ trước khi đo vùng dừng, không thể kết luận lỗi vật lý. Không chạy lại mạng. Dự kiến dưới 1 phút CPU.
+
+### S04 và D06 · 06:47 · Đổi khóa khi có camera khác làm chứng
+
+S04 đủ 96/96 lô trong 9.942,55 giây, D06 mã 0 trong 3,31 giây. Hai lịch khớp 2.816/2.816 ca, đối chứng off khớp ngoài thời gian tính. Có 1.052 ca thật sự thay đổi chuỗi do đổi khóa mô phỏng. Kết quả trong [bảng cặp](../../../.cache/overnight-20261222-1797880874870/D06-audit.json).
+
+| Cách nối | Tái lập chuỗi | Tái lập không cảnh báo | Có cảnh báo trên mọi ca | Giảm IDTP trên mọi ca | Tái lập và giảm IDTP |
+|---|---:|---:|---:|---:|---:|
+| segment | 92 | 67 | 215 | 30 | 9 |
+| strict | 158 | 100 | 75 | 20 | 15 |
+| subset | 451 | 345 | 145 | 39 | 23 |
+
+Subset tái lập toàn bộ 92 ca của segment và thêm 359. Có 106 ca vừa tái lập vừa có cảnh báo so với off, 23 trong số đó giảm IDTP. Không có ca khôi phục khi mất khóa đồng loạt mọi camera với strict và subset. Không đồng nhất khôi phục chuỗi dự đoán với danh tính chính xác. Không phát hành.
+
+### T30 · 06:46 · Neo xa không đủ
+
+11/11 kiểm thử, mã 0 trong 126,26 giây. Dự đoán 7ecfab01c976cbfc8a367125404b435b5c7b254b727efff1af003260aa14f323. Tái lập toàn bộ chỉ số chung T15b. Với ID5 Retail 1, điểm neo xa vẫn cho 543 lần đổi, 17.388 IDTP, 90 phân mảnh, 2.258 mốc thiếu và một lần đổi mới. Bắt buộc giữ đường chính từ chối nối, trở về 544, 16.050, 89 và 2.250. Với Duel giảm 553 → 544, phân mảnh tăng 90 → 91 và có thêm mã lẫn. Bác bỏ.
+
+### M12 · 06:47 · Số vật phụ thuộc hướng đặt lưới
+
+3/3 kiểm thử. Mã 0. Trích 21, 22, 23, 22 vật tương ứng bốn hướng. Có 20–21 cặp vật khớp trên từng cặp hướng. Cả 6 cặp đều khớp đủ 5 kệ. IoU hợp diện tích kệ trong khoảng 0,98464–0,99573. Biến đổi tọa độ không thay đổi cảnh nhưng có thể thay số vật trích xuất. Không diễn giải chênh lệch thành thay đổi hàng tồn.
+
+## S08 · 06:49 · Khi chỉ một cặp hộp đủ tin cậy ở camera đổi mã
+
+Mốc 6ef908c. Theo kiểm tra hai chiều của S04, chuyển động quan sát trong OC-SORT và tương tác liên camera của LMGP. Giả thuyết một cặp còn hai nguồn camera khác bám liên tục qua 0,2 giây mỗi phía có thể thay thế bằng chứng từ cặp người thứ hai. Vẫn đòi toàn bộ khóa cũ đã chấm dứt và loại khi có xung đột. Không xem tiền tố mã. Dùng lịch S02b 16 khoảng để so cùng 1.408 ca, gồm cả mất khóa đồng loạt. Nếu có can thiệp trên đầu vào tự nhiên hoặc hoán vị toàn cục, ghép sai nguồn, giảm khôi phục hoặc thêm rủi ro so với subset thì bác bỏ. CPU tối đa đến 08:38, lưu từng lô. Đánh giá chẩn đoán, không phát hành.
+
+## D08 · 06:51 · Kiểm tính toàn vẹn theo pha
+
+Đối chiếu tất cả 60 cặp extended của T27, S06 với T28. Chữ ký gồm khung, chỉ số gốc và nguồn, đích của từng lần chuyển. So từng điểm cắt theo đoạn T20, số đổi mới của từng lịch và mọi tệp dự đoán cùng đối chứng. Mục tiêu không sửa nhánh đã nhất quán. Đối chiếu thêm T29 all_windows với giao T28. Kiểm trực tiếp biến động số đổi của T29 do thay đổi ghép sàn bằng trường sensitivity. Hồ sơ đối chiếu không chứa nhãn tham chiếu. Kiểm tra này độc lập với đường dự đoán, cùng dữ liệu phát triển.
+
+### T28 và D08 · 06:51 · Khắc phục lỗi cắt đoạn
+
+T28 mã 0 trong 849,32 giây. SHA-256 dự đoán 9647ab87ad1a3507c59b4372e8a11b641989d5dc4ae909d724ca409a861a678b. D08 mã 0. [60 cặp đánh giá](../../../.cache/overnight-20261222-1797880874870/D08-audit.json) cho thấy chỉ pha 11 trên Retail 1 thay đổi, bỏ đúng một lần tách ở 926 đã cắt ngang 925–926. Từ một lần phát sinh đổi mới xuống 0, tổng số đổi vẫn 503 vì số lần loại được cũng giảm 39 → 38. Sau sửa có 0 pha bị cắt, 0 pha thêm đổi, 0 xung đột mới, 0 mất khớp, không giảm IDTP. Retail 1 vẫn dao động 501–509 lần đổi, 2.250 mốc thiếu. Retail 0 A giảm 2 khung trùng. 4/4 dự đoán T29 all_windows, nhật ký và chỉ số khớp giao T28. Chấp nhận bản sửa ở công cụ ngoại tuyến, chưa chấp nhận mô hình.
+
+QA độc lập xác nhận 572 phép đếm lịch sử và 12/12 tổ hợp đối chứng S07 không nhiễu. Khoảng nhìn trước vẫn được dùng để tạo ứng viên của cả prior. Phép kiểm độ nhạy khi chỉ ghép lại điểm sàn cũ tái hiện 509 và 501 lần đổi như hai nhánh S07. Cần bằng chứng riêng theo nguồn, chưa có căn cứ khẳng định giảm đổi đúng người tương ứng.
