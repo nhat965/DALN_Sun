@@ -3,24 +3,46 @@ import {check, dot, finite} from './geometry.mjs';
 // Bù làm tròn khi so hai tham số tia trong [0,1] hoặc hai cao độ cùng thang đo.
 const ROUNDOFF = 4*Number.EPSILON;
 
+// Mỗi số hạng chịu tối đa 3 lần làm tròn đầu vào, tích vô hướng E (4),
+// K (3), nhân/trừ ở mép đối diện (2) và nhân/cộng tại đỉnh đoạn (2).
+// Dùng γₙ/(1−γₙ) vì tổng trị tuyệt đối cũng tính bằng số dấu chấm động.
+const nu = (3+4+3+2+2) * (Number.EPSILON/2);
+const FRAME_ROUNDOFF = nu/(1-2*nu);
+const absDot = (row,vector) => row.reduce((sum,k,i) => sum+Math.abs(k*vector[i]),0);
+
+// Giữ riêng thang đo trước triệt tiêu của từng nửa mặt phẳng.
+function frameTerms({K,resolution:[w,h]}, vector, scale) {
+  const [u,v,d] = K.map(row => dot(row,vector));
+  const [su,sv,sd] = K.map(row => absDot(row,scale));
+  return [[u,su], [v,sv], [d,sd], [w*d-u,w*sd+su], [h*d-v,h*sd+sv]];
+}
+
 // K E [x,y,z,1] = [u,v,d] + z [du,dv,dd]. Cắt đoạn trước khi chia cho d.
-function frameInterval({K,E,resolution:[w,h]}, [x,y], height) {
+function frameInterval(params, [x,y], height) {
+  const {E} = params;
   const foot = [x,y,0,1];
-  const origin = E.map(row => dot(row,foot));
+  const base = frameTerms(params,E.map(row => dot(row,foot)),E.map(row => absDot(row,foot)));
   const vertical = E.map(row => row[2]);
-  const [u,v,d] = K.map(row => dot(row,origin));
-  const [du,dv,dd] = K.map(row => dot(row,vertical));
+  const slope = frameTerms(params,vertical,vertical);
   let low = 0, high = height, footInFrame = true;
-  // Mỗi hàng đòi b + a*z >= 0 (hoặc > 0). Cạnh phải và dưới bị loại.
-  for (const [b,a,strict] of [
-    [d,dd,true], [u,du,false], [v,dv,false],
-    [w*d-u,w*dd-du,true], [h*d-v,h*dd-dv,true],
-  ]) {
-    const includesFoot = strict ? b > 0 : b >= 0;
+  // b + a*z >= 0 cho trái, trên. Độ sâu, phải và dưới đòi > 0.
+  for (let i=0; i<base.length; i++) {
+    const [b0,sb] = base[i], [a0,sa] = slope[i];
+    const bError = FRAME_ROUNDOFF*sb, aError = FRAME_ROUNDOFF*sa;
+    const b = Math.abs(b0) <= bError ? 0 : b0;
+    const a = Math.abs(a0) <= aError ? 0 : a0;
+    const includesFoot = i < 2 ? b >= 0 : b > 0;
     if (!includesFoot) footInFrame = false;
-    if (a > 0) low = Math.max(low,-b/a);
-    else if (a < 0) high = Math.min(high,-b/a);
-    else if (!includesFoot) return {low:0,high:0,footInFrame:false};
+    if (a === 0) {
+      if (!includesFoot) return {low:0,high:0,footInFrame:false};
+      continue;
+    }
+    // Chỉ đưa giao điểm về đỉnh khi phần dư tại đó nằm trong chặn sai số.
+    let cut = -b/a;
+    const end = b+a*height;
+    if (cut > 0 && finite(end) && Math.abs(end) <= bError+aError*height) cut = height;
+    if (a > 0) low = Math.max(low,cut);
+    else high = Math.min(high,cut);
   }
   return {low,high,footInFrame};
 }

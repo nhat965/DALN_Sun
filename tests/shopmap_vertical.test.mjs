@@ -68,10 +68,78 @@ test('Rìa trái thuộc ảnh, rìa phải bị loại, độ sâu phải dươ
   assert.deepEqual(measure(map,[1,4]),{
     inFrameFraction:1,visibleFraction:1,footInFrame:true,footVisible:true,status:'visible_candidate',
   });
-  for (const xy of [[7,4],[4,1],[4,0]]) {
-    assert.deepEqual(measure(map,xy),{
+  for (const xy of [[7,4],[4,1],[4,1-1e-10],[4,0]]) {
+    assert.deepEqual(measure(map,xy,2),{
       inFrameFraction:0,visibleFraction:0,footInFrame:false,footVisible:false,status:'outside_fov',
     });
+  }
+  assert.ok(measure(map,[4,1+1e-10],2).visibleFraction > 0);
+});
+
+test('Ảnh 8×8, 400 điểm thập phân đúng biên và 800 điểm dịch ±1e-10 m',async () => {
+  const map = await horizontal();
+  // Tính bằng cm nguyên để x và y được làm tròn độc lập. Tại d=200 cm chân chạm đáy.
+  for (let d=200; d<400; d++) for (const side of [-1,1]) {
+    const x = (400+side*d)/100, y = (100+d)/100;
+    for (const dx of [-1e-10,0,1e-10]) {
+      const inside = side < 0 ? dx >= 0 : dx < 0;
+      const foot = inside && d > 200;
+      assert.deepEqual(measure(map,[x+dx,y],2),{
+        inFrameFraction:Number(inside),visibleFraction:Number(inside),
+        footInFrame:foot,footVisible:foot,
+        status:!inside ? 'outside_fov' : foot ? 'visible_candidate' : 'feet_outside',
+      },`x=${x}, y=${y}, dx=${dx}`);
+    }
+  }
+});
+
+test('Chân đúng mép trên thuộc ảnh, đúng mép dưới bị loại, dịch vào vẫn thấy đoạn ngắn',async () => {
+  const map = await synthetic({...exampleScene(),objects:[]});
+  // Camera nhìn xuống, mép trên C ở y=1.6+3.1, mép dưới B ở y=5.3-3.4.
+  for (const [id,x,y,inward] of [['C',8.2,4.7,-1],['B',7.7,1.9,1]]) {
+    const at = dy => verticalVisibility(map,id,[x,y+dy],{enabled:true,height:2});
+    assert.equal(at(0).footInFrame,id === 'C');
+    assert.equal(at(0).visibleFraction,0);
+    assert.equal(at(-inward*1e-10).footInFrame,false);
+    assert.ok(at(inward*1e-10).visibleFraction > 0);
+  }
+});
+
+test('Đỉnh đoạn vừa chạm đáy hoặc mép trên không tạo dải thừa hay thiếu',async () => {
+  const map = await horizontal();
+  for (let i=1; i<200; i++) {
+    // Với d=y-1, ảnh chứa 2-d < Z <= 2+d.
+    const bottom = (200-i)/100, top = (400+i)/100;
+    const near = height => measure(map,[4,(100+i)/100],height).visibleFraction;
+    const far = height => measure(map,[4,(300+i)/100],height).visibleFraction;
+    assert.equal(near(bottom),0);
+    assert.ok(near(bottom+1e-10) > 0);
+    assert.equal(far(top),1);
+    assert.ok(far(top+1e-10) < 1);
+  }
+});
+
+test('Phân biệt hệ số Z triệt tiêu do phép chiếu với hệ số nhỏ thực sự',async () => {
+  const base = {id:'A',resolutions:[[8,8]],camera_xyz:[4,1,2]};
+  const scene = camera => synthetic({...exampleScene(),objects:[],cameras:[{...base,...camera}]});
+  // u = 3(x-4)+4(y-1). Hệ số 2.4×0.6 − 1.8×0.8 của Z phải triệt tiêu.
+  const rolled = await scene({
+    K:[[2.4,1.8,4],[0,4,4],[0,0,1]], E:[[.8,0,.6,-4.4],[.6,0,-.8,-.8],[0,1,0,-1]],
+    floor_to_pixel:[[3,4,-16],[2.4,4,-7.2],[0,1,-1]],
+    pixel_to_floor:[[-1/6,.625,-11/6],[-.125,.15625,.875],[-.125,.15625,-.125]],
+  });
+  assert.equal(measure(rolled,[0,4],2).visibleFraction,1);
+  // u = 4x+s(1-Z). Tại x=0, đúng nửa đoạn nằm trong ảnh cho cả hai dấu.
+  for (const s of [-1e-18,1e-18]) {
+    const tiny = await scene({
+      camera_xyz:[s/4,1,2],K:[[4,s,0],[0,4,4],[0,0,1]],
+      E:[[1,0,0,-s/4],[0,0,-1,2],[0,1,0,-1]],
+      floor_to_pixel:[[4,0,s],[0,4,4],[0,1,-1]],
+      pixel_to_floor:[[.25,-s/32,s/8],[0,.125,.5],[0,.125,-.5]],
+    });
+    const result = measure(tiny,[0,4],2);
+    assert.equal(result.visibleFraction,.5);
+    assert.equal(result.footInFrame,s > 0);
   }
 });
 
