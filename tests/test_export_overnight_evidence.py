@@ -65,6 +65,13 @@ class Evidence(unittest.TestCase):
         counts = export.restoration_counts(dict(natural=natural,trials=trials),"repair")
         self.assertEqual(counts,dict(restoredNegative=1,restoredIDTPDown=1))
 
+    def test_missing_window_phase_is_not_a_completed_sweep(self):
+        from scripts import g04_phase_sweep as sweep
+        with patch.object(sweep,"reference",return_value=({},{})), \
+                patch.object(sweep,"completed",return_value={i:{} for i in range(1,14)}):
+            with self.assertRaisesRegex(ValueError,"S06"):
+                list(export.phase_rows(self.path,None))
+
     def test_timestamp_must_be_aware(self):
         with self.assertRaises(ValueError):
             export.revision([(0,"a")],"2026-12-22T00:00:00")

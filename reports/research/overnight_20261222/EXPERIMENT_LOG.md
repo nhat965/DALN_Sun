@@ -396,3 +396,131 @@ QA-pair chạy 7/7 test trong test_g04_reset_pairs.py với Python .venv. D06-ch
 ## QA-regression-b · 04:04 · Chốt bộ thử ngoại tuyến
 
 Bộ kiểm thử hồi quy tracking mở rộng chạy 700/700, mã 0. Lưu mã nghiên cứu, gồm cả các nhánh đối chứng âm dùng riêng cho thử nghiệm, tại 2e843f07dca50a7e9be7ec99699d02130b127deb. Không nhập vào Core. Dấu SHA từng dự đoán và giao thức được kiểm riêng. Phép đếm S03 kiểm các lô theo đúng loại nhiễu và cùng hạt giống, giữ riêng số ca xấu với tổng sự kiện mới. QA-stress 2/2 đạt.
+
+## S03 · 04:54 · Chấm hết lô đã đăng ký
+
+Giữ mã đã niêm phong trong suốt S03. 96/96 lô mã 0 trong 3.886,08 giây, tổng hợp 72 nhóm tại commit 3f5e5af. SHA-256 S03-summary-audit.json là 1591cf354ceba4a15abedb7b3f29a11fdf962faf9be4c3a837a0f45a1dce685e. Trên Retail 1, so ID5 có cùng nhiễu, giảm 3–4 lần đổi với gap, giảm 84–93 với gap_flank và 31–34 với gap_strict. Không phát sinh sự kiện đổi mới hoặc mất khớp. Thiếu bám tăng lần lượt 0/96, 96/96, 95/96. Cờ duplicateTicks trên cả 4 đầu vào do số trùng bằng đối chứng, chưa đạt yêu cầu giảm. Nhánh flank còn cờ mâu thuẫn ở 96/96 lô. Không suy rộng sang nhiễu đầu vào detector hoặc cửa hàng khác.
+
+## D07 · 04:55 · Chuyển trạng thái bám trên cùng cửa sổ
+
+Mốc 3f5e5af. Theo nguyên tắc tách lỗi định vị và nhận dạng của HOTA đã dẫn, đối chiếu đúng cùng tham chiếu, cùng điểm xuất phát và thời điểm đích. Giả thuyết một phần mốc thiếu tăng do điểm dư đã không ghép được trước khi tách nhóm. Kiểm đủ tổ hợp bám đúng, nhầm, chưa khớp và thiếu, tách mất ngay lúc bắt đầu. Đếm cả pha 0 và toàn bộ cửa sổ D03. Kiểm hai tổng biên với số liệu D03 đã niêm phong. Chỉ xuất số đếm, không thay bộ chấm, không miễn cảnh báo. Dự toán 1 phút CPU.
+
+### D07 · 04:56 · Không thể giải thích toàn bộ bằng loại điểm dư
+
+Hai thử nghiệm synthetic đạt. D07 đối chiếu đủ hai tổng với D03 cho mọi đầu vào, mã 0, SHA d3210aa83821fbad6e7fc3855e636fc26c6cddc65f37208b620a132d9b10129c. Trên Retail 1 pha 0, gap_flank so với gap có 31 mốc đúng thành thiếu và 30 mốc chưa khớp thành đúng. Mọi cửa sổ cộng dồn có 2.977 mốc đúng thành thiếu, 821 đúng thành chưa khớp, 6.052 thiếu thành đúng, 6.062 chưa khớp thành đúng, 10 nhầm thành đúng. Có một mốc thiếu thành nhầm. Gap_strict ở pha 0 có 6 đúng thành thiếu, 14 chưa khớp thành đúng. Cùng một mốc có thể được tính ở nhiều cửa sổ. Đối chiếu trên dự đoán cho thấy 62 khung tách của gap_flank tập trung vào bốn mã dự đoán và bốn mẫu cặp nguồn, tất cả trong cùng một đoạn.
+
+## T23 · 04:57 · Cạnh đồng quan sát của hai nhóm tồn tại song song
+
+Mốc 3f5e5af, xem LMGP, ReST và MVTrajecter. Giả thuyết dao động qua lại giữa hai và ba nhóm làm kiểm tra từng khung bỏ lỡ chuỗi dài. Với cặp khóa của nhóm thừa, tìm hai nhóm neo tách biệt có ít nhất một góc chung và các góc phân biệt lẫn nhau. Chỉ chấp nhận bằng chứng từng nguồn đã thuộc nhóm đích cùng toàn bộ neo ở cả trước và sau, không có ứng viên cạnh tranh. Giữ nguyên tọa độ và mã của hai nhóm đích. Tách thử nghiệm khoảng gần, cửa sổ 2 giây và đa số khóa. Nhánh bảo vệ từ chối khi một trong các nguồn có quan hệ lâu dài với chính mã sắp mất. Không dùng tham chiếu để quyết định. Mỗi lượt bắt đầu từ ID5 gap, kiểm lại cùng bộ chấm, điều kiện loại như T20. Thời gian dự tính 2 phút CPU.
+
+### T23 · 04:59 · Bảo vệ quan hệ dài hạn
+
+4 kiểm thử đạt. SHA-256 dự đoán 2fd730ef9d550812b6bcea20f683120308c0893efc36659862758fab5acef257. Không thay Retail 0. Retail 1 so với ID5 gap có 541 đổi liền, 21.013 đúng và 2.250 thiếu. Nhánh gần và cửa sổ dài còn 475 và 467 nhưng phát sinh 2 và 1 đổi mới. Đa số còn 499, 21.029 đúng, 2.256 thiếu. Bảo vệ quan hệ lâu dài còn 511, cũng 21.029 đúng, 2.251 thiếu. Vẫn còn 2 mâu thuẫn và 36 chuyển nguồn thiếu phiếu. Không sử dụng.
+
+## M08 · 04:59 · Độ bền đối tượng trên cùng sàn
+
+Mốc 3f5e5af, cùng nguyên tắc bỏ từng góc M06 và ghép một đối một SciPy trong sổ nghiên cứu. Giả thuyết số góc ghi nhận ở một vật chưa bảo đảm vật còn giữ bố cục khi thiếu một góc. Giữ hệ trục, tỷ lệ và tập điểm bản dựng 18 ảnh Crop đã khóa. Thử bỏ từng nguồn điểm rồi chạy lại bước trích xuất hình chữ nhật. Đối chiếu từng loại vật, diện tích, IoU với bản toàn bộ và số kệ còn được tái hiện. Không tính IoU với thực địa. Kiểm mẫu đủ góc khớp xuất gốc, kiểm synthetic chống cạnh tranh và hỗ trợ một góc. Chi phí dự kiến dưới 1 phút CPU. Chỉ đánh dấu bằng chứng yếu nếu chẩn đoán đạt, không thay bố cục.
+
+## D05b · 05:00 · Không dùng phiếu trùng làm bằng chứng xung đột
+
+Phản biện độc lập xác nhận cả 120 tổ hợp mẫu số D04 và D05 trùng nhau nhưng phát hiện nguồn thứ ba không duy nhất có thể bị tính là bằng chứng lẫn người. Trước khi sửa, bảo toàn mã D05 ở 2e843f0 và D05-v1-code.zip. Tạo ca tối thiểu, chỉ ghi xung đột nếu có phiếu khác tham chiếu duy nhất. Các nguồn thứ ba thiếu bằng chứng hoặc trùng được xếp chưa chắc chắn. Chạy lại cùng dữ liệu 4 đầu vào và 2 nhánh, không đổi bộ chấm MOT. Ghi rõ mọi thay đổi. Dự toán dưới 1 phút.
+
+## T24 · 05:00 · Giữ nguyên đoạn không đủ bằng chứng dài hạn
+
+Mốc 3f5e5af. T20 giữ đủ hai biên và không sinh đổi mới nhưng làm mất mốc bám, T23 giảm mất mốc nhưng chưa kiểm trọn đoạn. Dựa trên LMGP, ReST và MVTrajecter, chỉ giữ cả đoạn nếu mọi quyết định qua cùng kiểm tra trên ID5 gap gốc. Thử giao của T20 với T23 protected, với quyền sở hữu nhiều nhất và với tỷ lệ 2:1 đã có trong T11 trên các lần xuất hiện của từng nguồn. Khi xung đột, giữ nhóm gốc. Không sửa cờ của người chấm, không lọc bằng nhãn. Cùng đầu vào và tiêu chí T20. Chỉ ứng dụng nghiên cứu. Dự toán dưới 2 phút CPU.
+
+### D05b · 05:01 · Kết quả hiệu chỉnh
+
+Kiểm thử mới thất bại đúng trường hợp phiếu khác tham chiếu bị trùng, trước sửa 4/5. Sau khi bắt buộc phiếu khác người phải duy nhất, 17/17 kiểm thử D04 và D05b đạt. SHA-256 hồ sơ D05b là 9186abc29621d0595eed773aee2093dcc58e1ca5061dc70dcd4763d71982124b. Toàn bộ 120 tổ hợp góc và nhánh ở 4 đầu vào có số liệu giống D05. Lỗi được xác nhận ở dữ liệu giả lập, không làm thay đổi kết luận ở dữ liệu hiện có.
+
+### T24 · 05:02 · Không tăng mốc thiếu khi bảo vệ quyền sở hữu
+
+3/3 kiểm thử đạt. SHA-256 20ae89de1160dd9d42dbad0f0a6dca984abf472af00864b1befef7e6ff6baabd. Retail 1, nhánh plurality còn 481 lần đổi và 2.270 mốc thiếu, protected 515 và 2.251. Dominant còn 517 lần đổi so với 541 của ID5 gap, giữ nguyên 2.250 mốc thiếu, tăng 13 mốc đúng, không phát sinh đổi mới hay xung đột theo phiếu. Giữ đủ 24.464 khớp và 16.051 IDTP. Có 14 khung tách và 28 lượt chuyển chưa xác minh đầy đủ, duplicateTicks không giảm. Chưa thể thăng cấp. Không tác động Retail 0.
+
+## T25 · 05:03 · Tách nhóm và ghép nhóm có bằng chứng riêng
+
+Mốc 3f5e5af. T22 foot và T24 dominant tác động lên hai lớp lỗi khác nhau. Thử kết hợp trên cùng ID5 gap với từng nhánh độc lập làm đối chứng. Một phương án sửa nguồn không được dùng kết quả của phương án khác để quyết định. Bác bỏ kết hợp nếu cùng ghi một nhóm hoặc thay đổi nhóm dùng làm bằng chứng cho sửa đổi khác. Không nối ngoài phiên. Chi phí tối đa hai phút CPU. Đòi từng nhánh đơn trùng dự đoán T22 và T24, không thêm lỗi so với từng phương án riêng. Chưa đủ điều kiện phát hành dù tăng điểm. Nguồn ReST, LMGP, MVTrajecter, quy tắc cũ đã đăng ký.
+
+### T25 · 05:04 · Ghép đúng đầu ra của hai thành phần
+
+3/3 kiểm thử đạt. SHA-256 568862ff68a9156316351851d52fa3641f54fe7c37dddfd4866a994ff2f83d18. Trên 4 đầu vào, xác minh dự đoán và mọi trường chấm của 2 thành phần riêng lẻ giống T22 foot và T24 dominant. Joint giống foot ở Retail 0 A, dominant ở Retail 1 và giữ nguyên ID5 gap trên hai cấu hình còn lại. Không phát sinh thêm sự kiện đổi hoặc mất khớp so ID5 gap. Giữ nguyên các cờ. Chưa đủ bằng chứng để thăng cấp.
+
+## S05 · 05:04 · Kiểm độ bền gia tăng sau lấp khoảng
+
+Mốc 3f5e5af. Dùng 96 dự đoán ID5 gap đã khóa từ S03, cùng loại nhiễu, mức và seed. Giả thuyết T25 joint sẽ giữ được chênh lệch về đổi và trùng mà không tăng lỗi sau nhiễu. Không lấy dữ liệu đánh giá mới. Đối chứng S03-control không nhiễu phải tái lập T25, cả dự đoán lẫn chỉ số. Chấm bằng evaluator ID5 trên cùng lô sau khi niêm phong, kiểm mọi mốc đếm với S03. Xác minh số lần giảm đổi, mốc thiếu, trùng, gộp và phát sinh đổi mới. Chặn nếu chỉ một lô có thêm đổi mới hoặc mất khớp. Không gộp hai đoạn, ghi trường hợp thoái lui thay vì trung bình chung. Dự toán 1–2 giờ CPU, dừng ở biên lô trước 08:25.
+
+### M08 · 05:05 · Nguồn điểm hỗ trợ từng vật
+
+10/10 kiểm thử đạt trên Python ShopMap. Chạy dữ liệu thật mã 0 trong 2,924 giây, tái lập đủ 21 vật. Có 101/126 lượt ghép lại vật và 24/30 lượt ghép lại kệ. Khi bỏ đúng một trong các góc từng hỗ trợ, còn 12/37 lượt đối với mọi vật, 6/12 lượt đối với kệ. Kệ 01 khớp sau cả 6 lần bỏ góc. Kệ 02 và 06 mỗi kệ không ghép được ở hai lượt, 12 và 13 mỗi kệ mất ở một lượt. IoU hợp diện tích kệ từ 0,65523 khi bỏ C5 đến 1 khi bỏ C1. Đây là độ bền ở tầng trích vật thể. Giữ sàn, tỷ lệ và dự đoán VGGT ban đầu, không kiểm độ chính xác thực địa. Ưu tiên bổ sung góc độc lập ở kệ phụ thuộc C3 và C5 của Site03.
+
+## M09 · 05:06 · Kiểm lại khi bỏ hai nguồn
+
+Mốc 3f5e5af. Theo cùng phương pháp M08. Mục tiêu kiểm tra liệu nhãn cảnh báo phụ thuộc nguồn M08 có giúp phân biệt các đối tượng khó dựng lại khi đồng thời mất hai nguồn hay không. Định nghĩa cảnh báo cũ là một nguồn điểm, định nghĩa mới là mất ít nhất một lần trong M08. Không thay đối tượng, không dùng kết quả M09 để đặt ngưỡng. Thử đủ cặp camera trên sàn cố định, báo riêng lượt có và không cảnh báo bị mất, nhận nhầm cảnh báo khi vật còn, mức giữ IoU, theo tầng kệ. Các tập bỏ góc tương quan, không phải validation độc lập. Không dùng để chặn detection. Chi phí dự kiến dưới một phút CPU.
+
+### S02b · 05:06 · Đủ 48/48 lô, lịch 16 khoảng
+
+1.408 kịch bản mô phỏng, 581 làm thay đổi chuỗi mã. Strict phục hồi 106/581, subset 230/581. Có 53 và 96 trường hợp xuất hiện cảnh báo, 14 và 42 trường hợp giảm IDTP so với off. Hai nhánh không kích hoạt khi tất cả camera cùng thay khóa. Không thấy nối khác khóa trong phép đổi tên có kiểm soát. Trên Retail 1 riêng có 201/352 tình huống làm thay đổi chuỗi, strict khôi phục 27 và subset 57. Thời gian 5.133,85 giây trên CPU đồng thời với các phép thử khác. Không so trực tiếp với lịch 32.
+
+### M09 · 05:07 · Đủ 15 cặp
+
+3/3 kiểm thử đạt. M09 mã 0, SHA 2e94cf8ccd35eccd8135f1777ca0d0492e4043d6c58ce8982ea108da7f0cf1fd. Có 27/75 lượt không ghép lại được kệ. Cảnh báo chỉ dựa vào một nguồn phát hiện 10/27 và còn cảnh báo trong 20 lượt ghép được. Dùng mọi vật có ít nhất một lần mất trong M08 phát hiện 27/27 nhưng báo cả 33 lượt vẫn giữ kệ. Cảnh báo 19/21 đối tượng, quá rộng để chỉ ra góc nào cần bổ sung. Bỏ C3+C5 cho IoU hợp kệ thấp nhất 0,52282. Không đưa cảnh báo bao trùm vào luồng chính.
+
+## M10 · 05:07 · Rủi ro theo đúng nguồn sẽ vắng
+
+Mốc 3f5e5af. Dựa vào mô hình bỏ nguồn M08. Giả thuyết hai góc có thể hỗ trợ thay thế nhau, đồng thời cảnh báo không nên phát khi góc quyết định vẫn có mặt. Dùng duy nhất ma trận ghép của M08, chỉ cảnh báo vật có ít nhất một nguồn mà khi bỏ riêng thì vật không còn được ghép và nguồn đó nằm trong tập sẽ thiếu. Bổ sung nhánh cảnh báo khi mất toàn bộ góc từng hỗ trợ vật. Không học trên M09. Đánh giá lại 15 cặp M09 đã xem như phân tích thăm dò. Kiểm giữ phát hiện lượt mất kệ, giảm lượt cảnh báo khi kệ còn. Không biến tín hiệu này thành kết luận hết hàng hoặc thay đổi bản đồ. Chi phí dưới 10 giây CPU.
+
+### M10 · 05:08 · Cảnh báo gắn với đúng nguồn đã thiếu
+
+3 kiểm thử đạt, giữ khớp SHA dữ liệu và hiệu chuẩn. Trong 315 lượt kiểm tra nội bộ, phương án source báo 116/117 trường hợp mất vật, 2 cảnh báo ở vật vẫn giữ. All_support bổ sung trường hợp mất toàn bộ góc hỗ trợ đạt 117/117 và 2 cảnh báo khi vật vẫn giữ. Riêng kệ 27/27, 1 cảnh báo trong 48 lượt vẫn ghép lại kệ. Kết quả trên cặp M09 đã xem, lệ thuộc cùng điểm dự đoán, chỉ dùng chẩn đoán.
+
+## M11 · 05:08 · Kiểm tra trên các bộ ba nguồn chưa dùng ở M09
+
+Mốc 3f5e5af. Giữ nguyên hai nhánh cảnh báo M10, bắt buộc tính dự đoán và ghi dấu băm trước khi thực hiện trích vật với ba nguồn bị bỏ. Lặp hết tổ hợp ba trong sáu góc. Sử dụng cùng hệ trục, điểm gốc, quy ước IoU và hàm trích của M08. Kiểm tra số lần bỏ sót, cảnh báo khi vật còn và thay đổi về tỷ lệ giữ, thêm, diện tích chiếm sàn so với bản đủ góc. Chỉ chấp nhận hướng cảnh báo nếu phát hiện nhiều hơn phương án một nguồn và ít báo thừa hơn phương án cảnh báo toàn bộ đối tượng từng mất. Không đánh đồng độ bền liên quan cùng bản dựng với tập xác minh độc lập. Dự toán dưới một phút CPU.
+
+### M11 · 05:09 · Kiểm tra khi còn ba nguồn
+
+Hai kiểm thử đạt. Dự đoán niêm phong f1523683922d412bf300a5e050e58df2d2610fb1d164cac56f87d20de2039847 trước khi chạy trích với 20 bộ ba. Mã 0, kết quả 7673984086bf9b942729c059c19c30f5a6e438684e68d616db86e72a470ef788. Trong 420 lượt ghép vật, 223 lượt không tái hiện. All_support cảnh báo được 222/223, còn 5 cảnh báo ở 197 lượt giữ vật. Riêng kệ, phương án chỉ cảnh báo vật một góc phát hiện 20/50, 20 báo thừa. Phương án luôn báo vật từng mất phát hiện 49/50 với 31 báo thừa. Source và all_support đều đạt 49/50 với 3 báo thừa. Đạt điều kiện giữ công cụ kiểm tra nội bộ, chưa xác nhận độ chính xác ngoài thực địa và không cập nhật bản đồ đang dùng.
+
+## M10b, M11b · 05:10 · Kiểm toán bộ đếm và phạm vi
+
+Phản biện độc lập xác nhận M08–M10 và một trường hợp mất kệ khi bỏ một nguồn nhưng kệ lại ghép được khi bỏ đồng thời hai nguồn. Không giả định quan hệ đơn điệu. M10 đọc bộ đếm single và unstable trực tiếp từ M09. Thử thay đếm mà vẫn giữ danh sách vật hoặc lặp mã, kiểm yêu cầu từ chối dữ liệu không nhất quán. M11 đã chạy ba nguồn, các mức khác chưa có bằng chứng. Duy trì nhãn chẩn đoán và nêu rõ chưa xác minh trong kết quả. Kiểm thử trước/sau, chạy lại M10b, M11b trên cùng đầu vào và đối chiếu từng trường kết quả. Mã gốc lưu ở M11-code.zip. Không thay giả thuyết hoặc nhãn.
+
+### M10b, M11b · 05:11 · Sửa kiểm tra bộ đếm
+
+Trước sửa, 2/3 kiểm thử mới thất bại, xác nhận chấp nhận bộ đếm không khớp và lặp mã. Sau sửa, 58/58 kiểm thử Python ShopMap đạt. M10b và M11b chạy lại mã 0, kết quả và từng lượt bỏ nguồn trùng M10, M11. M11b niêm phong 39809c3974800a7bdcbb9523d6af0ed23cbc605b75678412656ffcbac524d446, SHA kết quả 903d9778ebecf43700906efee8f332aa8721091270524968942ff22487d251a1. Không xem mức thiếu nguồn chưa thử là đã xác minh.
+
+## T26 · 05:12 · Kiểm lại nhánh ID2 trên chính đầu vào ID5 gap
+
+Mốc 3f5e5af. Theo [báo cáo ID2](../G04_DUEL_ID2.md), nhánh strict giảm trùng ở nhiều đầu vào nhưng còn thiếu phiếu. Kiểm lại độc lập khi thay luồng cha sang ID5 gap. Hai nhóm gần hoặc chạm biên phải được bảo vệ, vị trí can thiệp Duel tham chiếu dự đoán Duel nên phải truy theo tập nguồn sang đầu vào hiện tại. Từ chối nếu thiếu hoặc không nhất quán. Đối chiếu strict, strict với xác nhận tia đáy của cả hai nguồn trong cả đoạn, và từng nhánh khi ghép với T24 dominant. Dùng nguyên chi phí và góc theo ID2 và T22. Không chấp nhận phát sinh đổi mới, giảm số khớp, tăng mốc thiếu hoặc lỗi phiếu. Dự toán 2 phút CPU.
+
+### T26 · 05:14 · Đánh đổi một nguồn
+
+2/2 kiểm thử đạt. T26 mã 0, SHA-256 0f2eb37b355aaec3561f465e9576121ff66d94e78891debeb2453c97b68a19a1. Strict nối 1, 3, 3, 1 khung trên bốn đầu vào nhưng tất cả thiếu phiếu khi kiểm toàn đoạn. Retail 0 C và legacy giảm khung trùng 72 → 71, Retail 0 A và Retail 1 giữ nguyên. Điều kiện tia đồng thuận cả đoạn từ chối mọi lượt. Kết hợp T24 không cải thiện số lần đổi so với T24. Không chọn thêm bước ID2.
+
+### QA · 05:14
+
+QA-regression-c 719/719, QA-map-count-after 58/58. Tệp chẩn đoán ShopMap được lưu ở 516f6205a498eeee00f9fd221b546df5b2deb40c. Mã đo S05 liên tục xác minh dấu dự đoán. Đối chứng không nhiễu S05 tái lập đầy đủ T25 trước các lô mô phỏng.
+
+### S05 · 05:58 · Chênh lệch khi dùng lại đầu vào S03
+
+97/97 lô, gồm đối chứng không nhiễu và 96 lô nhiễu, mã 0 trong 3.148,01 giây. So với ID5 gap cùng nhiễu trên Retail 1, joint giảm 20–24 lần đổi, giảm nhóm mâu thuẫn trong cả 96 lô. Cả 96 còn tình trạng tách nhóm có khớp, thiếu bằng chứng. Không tăng mất mốc bám, không thêm đổi mới, không mất khớp, không tăng IDTP. MAE tăng trong 96/96 lô, khoảng 0,026–0,168 mm. Retail 0 A giảm 1–2 khung trùng, các đầu vào còn lại không thay đổi. Số tăng giảm tuyệt đối ở đây chỉ mô tả can thiệp sau ID5 gap.
+
+## T27 · 05:58 · Giới hạn lịch sử
+
+Mốc d60fae8. Tham khảo MVTrajecter và ReST trên các cửa sổ hữu hạn, dùng cùng quy tắc T25. Giả thuyết sửa lỗi chỉ cần thông tin cục bộ vài giây, có thể giảm độ trễ xử lý gia tăng mà không phát sinh đổi mới. Giữ ID5 gap ngoại tuyến làm đầu vào đã niêm phong. Chạy T25 trực tiếp để xác nhận đối chứng. Đối chiếu với các khối đầu ra một giây, có 3 giây quá khứ và tối đa 1 giây sau cuối khối. Thử thêm cửa sổ dài 10 giây và không nhìn trước sau khối. Kiểm không dùng mẫu ngoài cửa sổ, sai biên và mọi cờ cũ. Không gọi đây là thời gian thực vì các bước trước vẫn dùng dữ liệu tương lai. Thời gian dự kiến dưới 5 phút CPU. Nếu có tác động, S06 sẽ kiểm toàn bộ 15 cách đặt pha khối trên các đoạn gốc, không chọn pha tốt nhất.
+
+### T27 · 06:01 · Tác động phụ thuộc thời lượng lịch sử
+
+3/3 kiểm thử đạt. Mã 0 trong 135,95 giây, SHA-256 dự đoán 235ae1eacbf03d4e2435201b77a321fad090f476cd55c590be2cc4077fc40b4d. Xác minh full giống T25 joint trên cả 4 đầu vào theo SHA từng dự đoán và từng trường chấm. Pha 0, Retail 1 có 505, 497, 507 lần đổi với no_next, local, extended. Hai nhánh đầu tăng 6 mốc thiếu. Extended giữ nguyên 2.250 mốc thiếu và tăng 20 mốc đúng so với ID5 gap, vẫn 42 chuyển nguồn chưa xác minh.
+
+## S06 · 06:01 · Tất cả cách chia khối
+
+Mốc d60fae8. Giữ nguyên T27, thay duy nhất SMARTSTORE_BLOCK_PHASE qua 1–14, lấy pha 0 ở chính T27, tổng 15. Yêu cầu trùng cả ID5 gap và full của T27, không chọn pha theo nhãn. So phân bố các lần đổi, mốc thiếu và đổi mới do mép khối. Bất kỳ pha nào có thêm đổi mới hay giảm khớp đều không đạt. Dừng trước 08:20. Dự toán 35 phút CPU. Phân biệt khối của thuật toán với pha lấy mẫu điểm bám D03.
+
+### S01 · 06:25 · Đổi khóa cục bộ mô phỏng
+
+Hoàn tất 96/96 lô ở S01-resume, mã 0. Có 1.052/2.816 ca đổi chuỗi khi thay khóa. Segment tái lập 92 chuỗi, có 215 ca cảnh báo và 30 ca giảm IDTP so với off. Dùng D06 để đối chiếu từng trường hợp với S04 cùng lịch. Không suy ra tỷ lệ nối đúng người thật. Thời gian 12.281,42 giây của lệnh tiếp tục tách riêng khỏi 380,39 giây của lệnh đầu.
+
+### S06 · 06:32 · Phát hiện lỗi biên
+
+14 lô cộng pha 0 của T27, mã 0 trong 1.840,93 giây. Kiểm SHA tất cả nhánh, đối chứng full và id5_gap. Retail 1, lần đổi liền theo min, trung vị, max lần lượt là 499, 505, 509 với no_next, 493, 497, 499 với local và 501, 503, 509 với extended. Tỷ lệ pha có đổi mới là 5/15, 3/15, 1/15. Local có xung đột nguồn ở 6 pha và 2.256 mốc thiếu. Extended giữ 2.250 ở 15 pha. Một đoạn duy nhất của extended bị chia đôi theo chữ ký nguồn và đích qua cả 15 pha. Pha 11 sửa khung 926 mà bỏ 925. Dùng lại matches và changes phát hiện lần đổi mới ở 926. Chỉ giữ nguyên 925–926 thì hết lần đổi mới, vẫn giảm 38 lần đổi so với ID5 gap. Đây là chẩn đoán sau khi xem kết quả. Không chọn pha theo nhãn.

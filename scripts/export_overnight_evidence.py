@@ -192,6 +192,85 @@ def paired_diagnostics(path,base):
                                    n=group["opportunities"],value=count,unit="cặp",**delta)
 
 
+def later_diagnostics(root,base):
+    for name,file in (("M08","objects"),("M09","pairs"),("M10","warnings"),
+                      ("M10b","warnings-v2"),("M11","M11-audit"),("M11b","M11b-audit")):
+        p=root/(file+".json")
+        if not p.exists():
+            continue
+        d=read(p)
+        if d["status"]!="MAP_ONLY" or d["physicalAccuracy"] is not None:
+            raise ValueError("Sai phạm vi bản đồ")
+        meta=dict(base(name,p),input="reconstructed",scope="Site03",decision="chỉ kiểm định bản đồ")
+        r=d["results"]
+        if name in ("M08","M09"):
+            for fold in r.get("folds",r.get("leaveOneOut")):
+                omitted=fold.get("omittedCamera") or ",".join(fold["omitted"])
+                for group in ("all","shelves"):
+                    f=fold[group]
+                    for field in ("kept","lost","added","footprintIoU"):
+                        yield dict(meta,mode=group+"/"+omitted,measure=field,n=f["kept"]+f["lost"],
+                                   value=f[field],unit="tỷ lệ" if field=="footprintIoU" else "vật")
+        else:
+            if d["source"]!=digest(root/"objects.json"):
+                raise ValueError("Sai bản đo độ bền")
+            if name.startswith("M11") and d["seal"]!=digest(root/(name+"-seal.json")):
+                raise ValueError("Lệch dự đoán cảnh báo")
+            if name.startswith("M10") and d["comparison"]!=digest(root/"pairs.json"):
+                raise ValueError("Lệch kiểm tra cặp")
+            for g,modes in r.items():
+                for mode,scores in modes.items():
+                    for field,count in scores.items():
+                        yield dict(meta,mode=g+"/"+mode,measure=field,n=sum(scores.values()),
+                                   value=count,unit="lượt vật",seal=d.get("seal"))
+    p=root/"D07-audit.json"
+    if p.exists():
+        d=read(p)
+        if d["d03"]!=digest(root/"D03-T20-audit.json") or d["seal"]!=digest(root/"T20"/"seal.json"):
+            raise ValueError("Sai liên kết D07")
+        meta=dict(base("D07",p),decision="chẩn đoán",seal=d["seal"],control=d["control"])
+        for key,arms in d["results"].items():
+            for mode,phases in arms.items():
+                for phase,matrix in phases.items():
+                    n=sum(sum(items.values()) for items in matrix.values())
+                    for src,items in matrix.items():
+                        for dest,count in items.items():
+                            if count:
+                                yield dict(meta,scope=key,mode=mode+"/"+phase,measure=src+"->"+dest,
+                                           n=n,value=count,unit="mốc")
+    for name in ("D06-check","D06"):
+        p=root/(name+"-audit.json")
+        if not p.exists():
+            continue
+        doc=read(p)
+        meta=dict(base(name,p),input="synthetic",decision="so cùng sự cố",control="off")
+        for group,r in doc["groups"].items():
+            kind,scope=group.split("/")
+            for mode,c in r["arms"].items():
+                yield dict(meta,scope=scope,mode=kind+"/"+mode,cases=r["cases"],disturbed=r["disturbed"],
+                           restoredNegative=c["intersections"]["restored/negative"],
+                           restoredIDTPDown=c["intersections"]["restored/idtpDown"],
+                           **{k:c[k] for k in STRESS if k in c})
+
+
+def phase_rows(root,base):
+    from scripts import g04_phase_sweep as sweep
+    spec,control=sweep.reference(root/"T27")
+    folder=root/"S06"
+    finished=sweep.completed(folder,spec,control)
+    if set(finished)!=set(range(1,15)):
+        raise ValueError("Chưa đủ các pha S06")
+    for p in sorted(folder.glob("*/done.json")):
+        stamp=read(p)
+        phase=stamp["phase"]
+        path=p.parent/"metrics.json"
+        if stamp!=finished.get(phase) or stamp["metrics"]!=digest(path):
+            raise ValueError("Lô pha đã thay đổi")
+        for record in tracking(path,base(f"S06/phase/{phase:02d}",path,stamp)):
+            record["decision"]="đối chứng" if record["mode"] in sweep.MODES[:2] else "thử độ bền"
+            yield record
+
+
 def records(root,history):
     def base(name,path,stamp=None):
         z=read(root/(name+".json")) if stamp is None else stamp
@@ -223,9 +302,8 @@ def records(root,history):
         for mode,field,n,value,unit in maps(name,read(p)):
             yield dict(meta,input="reconstructed",scope="Site03",mode=mode,
                        decision="chỉ kiểm định bản đồ",measure=field,n=n,value=value,unit=unit)
-    p=root/"D05-audit.json"
-    if p.exists():
-        meta=base("D05",p)
+    for p in sorted(root.glob("D05*-audit.json")):
+        meta=base(p.name.removesuffix("-audit.json"),p)
         audit=read(p)
         if (audit["d04"]!=digest(root/"D04-T20-audit.json")
                 or audit["seal"]!=digest(root/"T20"/"seal.json") or audit["release"]):
@@ -237,6 +315,7 @@ def records(root,history):
                     yield dict(meta,scope=scope,mode=mode,decision="chẩn đoán",measure=field,
                                n=total,value=sum(c["counts"][field] for c in pairs.values()),
                                unit="cặp",seal=audit["seal"])
+    yield from later_diagnostics(root,base)
     for name in ("D01b","D02"):
         p=root/(name+"-audit.json")
         meta=base(name,p)
@@ -280,9 +359,13 @@ def records(root,history):
                 c=dict(c,**restoration_counts(results[scope],mode))
                 yield dict(meta,input="synthetic",scope=scope,mode=mode,decision="thử độ bền",
                            seal=stamp["seal"],**{k:c.get(k,0) for k in STRESS})
-    from scripts import g04_position_sweep as stress
-    folder=root/"S03"
-    if folder.exists():
+    if (root/"S06").is_dir():
+        yield from phase_rows(root,base)
+    from scripts import g04_position_sweep, g04_joint_stress
+    for study,stress in (("S03",g04_position_sweep),("S05",g04_joint_stress)):
+        folder=root/study
+        if not folder.exists():
+            continue
         plan=read(folder/"plan.json")
         finished=stress.completed(folder,plan)
         for p in sorted(folder.glob("*/done.json")):
@@ -290,11 +373,11 @@ def records(root,history):
             case=tuple(stamp["case"])
             path=p.parent/"metrics.json"
             if stamp!=finished.get(case) or stamp["metrics"]!=digest(path):
-                raise ValueError("Lô S03 thay đổi")
-            name="S03/%s/%03d/%02d"%case
-            meta=dict(base(name,path,stamp),input="synthetic")
+                raise ValueError("Lô độ nhạy thay đổi")
+            name=study+"/%s/%03d/%02d"%case
+            meta=dict(base(name,path,stamp),input="real" if case[0]=="control" else "synthetic")
             for record in tracking(path,meta):
-                if record["mode"]!="id5":
+                if record["mode"]!=record["control"]:
                     record["decision"]="thử độ bền"
                 yield record
 
