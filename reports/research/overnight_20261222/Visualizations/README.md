@@ -25,3 +25,10 @@ Tái lập từ thư mục gốc SmartStore với một thư mục đích mới.
 $root = ".cache/overnight-20261222-1797880874870"
 & ../ShopMap/Site03-Runtime/venv/Scripts/python.exe -X utf8 -B -m scripts.visualize_overnight_results $root "$root/figures-$([guid]::NewGuid().ToString('N'))"
 ```
+
+## Chẩn đoán nguồn và điểm sàn
+
+- [Sáu góc camera](../../../../.cache/overnight-20261222-1797880874870/figures-v04/goc-camera.png) so hộp gốc với hộp dịch theo KLT. Mỗi phép so dùng đúng cặp khung gốc của camera tương ứng ở Retail 1.
+- [Điểm sàn cạnh tranh](../../../../.cache/overnight-20261222-1797880874870/figures-v04/khop-san.png) tách số lần đổi giữa hai khung liên tiếp khỏi độ nhạy ở khung 1702. Không lấy 5 lần gây nhiễu làm 5 khách.
+
+Dùng lệnh vẽ ở trên với module `scripts.visualize_source_evidence` và thư mục đích khác, chưa tồn tại.

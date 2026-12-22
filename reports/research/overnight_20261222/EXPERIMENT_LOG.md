@@ -886,3 +886,73 @@ Mã 0, 48/48 lô, 5.066,69 giây. Có 1.408 ca synthetic, 581 ca làm đổi chu
 ## T44 · 08:17 · Phục hồi nhóm hai nguồn lẫn bằng các bộ ba đồng quan sát
 
 Mốc 2e718d7. T20 và T33 dựa nhiều vào lịch sử Global ID. Kiểm giả thuyết có thể dùng liên kết giữa các Local ID để nhận ra nguồn lẫn trước khi hình thành lịch sử sai. Mỗi nguồn đơn của nhóm hai góc phải có hai khóa đồng hành của một nhóm nhận độc lập ở cả hai phía. Không dùng mã Global để lựa chọn đích. Yêu cầu cùng một góc chứa hai khóa khác nhau phân biệt hai nhóm, hai đích luôn khác nhau. Từ chối khi có cạnh tranh. Thử phép ghép trên cửa sổ 1 giây, 2 giây, với ưu thế cặp nguồn hoặc đồng thuận toàn bộ hai phía. Giữ các giới hạn hình học của T20. So ID5 gap và đối chứng T20 đã khóa, giữ phép chấm gốc. Không chấp nhận thêm đổi mới, mất khớp, tăng nhầm hoặc thiếu bám, mâu thuẫn hay bằng chứng thiếu. Thời lượng dự kiến dưới 2 phút CPU.
+
+### T44 · 08:19 · Bác bỏ quyết định theo từng mốc
+
+4/4 kiểm thử, chấm mã 0. Cả 75 mốc trên Retail 1 đều thuộc bốn mã nguồn, không tác động các đầu vào còn lại. Nhánh short giảm 541 → 457 đổi liền, 1.088 → 1.015 nhóm mâu thuẫn và 2.250 → 2.192 mốc thiếu. Mất 94 lần đổi cũ, phát sinh 10 lần đổi mới. Sáu chuyển trái và 144 chưa đủ phiếu. Nhánh immediate không sinh đổi mới, nhưng vẫn còn hai chuyển mâu thuẫn và thêm 5 mốc thiếu.
+
+## T45 · 08:20 · Xử lý cả đoạn có cùng bộ nguồn
+
+Mốc 534dc83. Theo Dong, ReST, LMGP. T44 hoạt động rời rạc và bỏ sót vùng giữa hai mốc khiến đường tiếp tục nhảy. Tạo đoạn cực đại trong đó mọi nguồn của hai nhóm neo và nhóm thứ ba giữ nguyên các quan hệ theo camera, không phụ thuộc Global ID. Cả hai đầu phải khớp tam giác có đủ khóa của từng nhóm nhận, không có nguồn lẫn trong cùng góc và đủ bằng chứng liền hoặc rải trong một giây. Khi bỏ điều kiện đủ hai phía, tách thử nghiệm kiểm nhiều nguồn liên tục cùng đổi và quay về. Chỉ nhận giao dịch trọn đoạn, kiểm xung đột trước mọi điều chỉnh. Không mở rộng 0,82 m. Đo như T44, không gộp hai điểm riêng, không giảm IDTP, không thêm đổi hoặc thiếu bám. Tối đa ba phút CPU.
+
+## V04 · 08:21 · Đồ thị kiểm tra camera, độ phủ và ca khớp nhạy
+
+Mốc 534dc83. Từ số tổng T37 và D13–16 có dấu băm, vẽ so sánh theo camera, biên đổi và tình huống gộp hai khớp. Không dùng ảnh của khách hay tên tham chiếu. Kiểm mẫu số và nhãn nguồn trước khi xuất ảnh. Không điều chỉnh mô hình.
+
+### T45 · 08:21 · Cải thiện số tổng nhưng sai ở biên
+
+6/6 kiểm thử, mã 0, số liệu Retail 1. Nhánh one_side còn 415 đổi liền, 978 nhóm mâu thuẫn, 2.201 mốc thiếu, 921 chưa ghép. Bỏ 142 lần đổi cũ nhưng phát sinh 16 lần mới, 113 điểm đã ghép bị tách và còn 228 chuyển thiếu phiếu. Nhánh once còn 431 lần đổi, thêm 9 đổi mới. Nhánh majority hết đổi mới nhưng tăng thiếu 29 và còn 110 chuyển thiếu phiếu. Không chọn bất kỳ biến thể nào chỉ theo số tổng. Lưu T45-code.zip.
+
+### V04 · 08:21 · Kiểm hình
+
+Mã 0. Đã mở và kiểm hai hình tổng hợp ở figures-v04. Số bỏ nối giảm ở sáu góc khi bước sáu khung nhưng số cặp chưa xác định tăng. Đồ thị còn lại tách mẫu số 553 của Duel khỏi năm lô của một sự kiện T33.
+
+## T46 · 08:22 · Bảo vệ hai biên của mọi đoạn đổi nguồn
+
+Mốc 534dc83, dùng cơ sở T45 và nguyên tắc ràng buộc dài trong LMGP. Thay vì dựa vào từng mốc riêng của T45, tạo thành phần liên thông theo mã gốc và thời gian, xác nhận không còn khung có cùng mã ở ngay sát cả hai đầu. Thử thêm điều kiện đường nhận tồn tại suốt hai biên, hoặc bằng chứng hai phía sau khi gộp các đoạn con. Không được dùng nhóm khác vừa sửa làm bằng chứng. Mục tiêu giữ mức giảm số đổi trên cùng phép chấm, không tạo đổi mới và không làm thiếu bám tăng. Kiểm phụ trên đủ 150 pha nếu có tiến bộ. Cùng tiêu chí T45. Hai phút CPU.
+
+### T46 · 08:23 · 407 đổi liền nhưng còn thiếu bám
+
+8/8 kiểm thử, lệnh mã 0. Trên Retail 1, island và covered cùng giảm 541 → 407 lần đổi so với ID5 gap, 0 đổi mới và 0 mất khớp sàn. So Duel gốc giảm 146/553. Tách 95 nhóm đã khớp sang hai đích, giữ nguyên 16.051 IDTP. Nhóm mâu thuẫn giảm 1.088 → 995. Mốc thiếu tăng 2.250 → 2.294, chưa ghép giảm 964 → 914, MAE tăng 0,659 mm. Có 190 chuyển chưa đủ bằng chứng. Không thể suy là 134 lần sửa tên trên cùng nhóm. Retail 0 A giảm hai đổi và một phân mảnh, tăng một IDTP và một lượt bám trọn nhưng thiếu ba phiếu. C và legacy giữ nguyên. Bác bỏ vận hành, cần kiểm độ nhạy trước khi xem là cải thiện ghép nguồn.
+
+## S12 · 08:23 · Kiểm biên và ứng dụng ngoài khung khởi động
+
+Mốc 534dc83. Cố định nhánh covered của T46, đã kiểm thêm đường nhận ở hai phía so island. Chạy trên chính 97 bộ dữ liệu của S09. Mục tiêu xác minh độc lập mức giảm đổi, kiểm số lần đổi mới, IDTP ghép sàn, ghép nhầm với nguồn và chênh lệch bám ở đủ pha. Kiểm sự thay đổi khoảng cách làm hai nhóm nhận vượt điều kiện 0,5 m hay 0,82 m. Tách riêng các lần thêm hoặc mất cặp người và số nguồn đồng thuận hai chiều D16. Loại nếu mất người, phát sinh lỗi mới hoặc có pha tăng thiếu. Không thay giao thức. Xác nhận mọi lần chạy bằng dự đoán đã lưu và mã băm trước chấm. Dự toán 15 phút CPU, giới hạn 08:48.
+
+## M23 · 08:25 · Khi dữ liệu từ cùng camera bị thưa
+
+Mốc 534dc83. M21 ổn định hệ trục khi bỏ camera nhưng chưa chứng minh ổn định các hộp. So trích xuất ShopMap gốc và định hướng từ M21 trên cùng lần bỏ điểm của bản dựng Site03. Hai kiểu mất mẫu gồm các điểm riêng và khối mặt sàn rộng bốn ô raster theo từng nguồn. Giữ 90, 75, 50% theo xác suất, 32 hạt giống PCG64 từ 0 đến 31. Trong mỗi họ, ba mức dùng cùng dãy số và mặt nạ lồng nhau. Lần đối chứng không bỏ phải trùng trích xuất gốc và kết quả chuẩn hóa M17. Tách số kệ giữ được, kệ mới, IoU hợp kệ so với chính đối chứng mỗi phương pháp và so với cùng gốc. Hộp cùng loại ghép một đối một ở IoU 0,5 theo M08. Thử độ bền nội tại, không suy độ chính xác hay hết hàng. Chỉ ưu tiên chuẩn hóa trục cho độ bền khi không làm mất thêm kệ hoặc giảm IoU so với gốc ở mọi họ. Dự toán dưới 8 phút CPU.
+
+### M23 và M23b · 08:26 · Tách hai cách chọn hướng
+
+M23 dừng mã 1 trước can thiệp vì M17 dùng thứ tự tên trong khi M21 dùng trọng tâm và biên 1 cm. Bản không nhiễu có 23 so 21 vật. Đã xác minh mã và bản chụp. M23b bổ sung riêng nhánh tên camera để so nguyên bản 23 vật với M17. Chạy nhánh trọng tâm với đối chứng 21 vật, 5 kệ của M21 và so mọi hộp qua đường trích riêng của M18b. Không bỏ phép kiểm cũ hoặc thay số đối chứng. Còn lại cùng giao thức M23.
+
+### D03-T46 · 08:24 · Cải thiện tổng, chưa đồng đều
+
+SHA-256 9f72343f226671046372ad689a95bf298e312da8cec9c94c4f025ab4ad304ae9. Nhánh covered trên Retail 1 ở 150 pha có thêm 13.953 mốc đúng, giảm 203 nhầm, 8.187 chưa ghép và 5.563 thiếu tính cộng. 13 pha giảm đúng, 1 pha tăng nhầm, 5 pha tăng chưa ghép, 81 pha tăng thiếu. Retail 0 A tăng 300 đúng và 151 lượt bám trọn. C và legacy giữ nguyên. Không coi các pha là mẫu độc lập.
+
+## T47 · 08:28 · Bảo toàn chủ của bộ đôi nhiều góc qua lần thay vai trò
+
+Mốc 534dc83. Phân tích không dùng nhãn cho thấy một trong bốn nhóm bị tách ở T46 từng là nhóm nhận ở đoạn trước. Hai khóa quan sát của một người có thể đi cùng nhau qua nhiều giây nhưng nhận hai Global ID khác nhau, trong khi tên cũ dần chuyển sang nhóm lẫn. Thử theo ý tưởng liên kết đoạn dài của LMGP và cạnh xa của Lifted Disjoint Paths. Dùng hai nguồn khác camera cho cạnh nối, bắt buộc khớp ở hai đầu liên tiếp, tốc độ trong cổng 0,15 + 2/fps, không nhập điểm. Chỉ thử thời điểm có quan hệ đổi vai từ nhận sang cho, hoặc nguồn đôi đổi chủ rồi giữ bên mới, kiểm thời lượng hai phía. Giữ một đối một qua phép đổi tên toàn đuôi chỉ ở giao dịch duy nhất, kiểm các cạnh tại biên và độ lan truyền. So T46 covered và ID5 gap, tách tác động của sửa tên với cùng nhóm đã khóa. Loại nếu mất IDTP, có bất kỳ đổi mới, thêm phân mảnh, giảm bám, thêm cạnh chưa đủ bằng chứng. Chi phí 2 phút CPU.
+
+### M23b · 08:32 · Thiếu theo khối ảnh hưởng lớn hơn thiếu rải rác
+
+3/3 kiểm thử, lệnh mã 0. SHA-256 17ea61ca9f0120cbff6202be22eaf8f5d65aba4adf6db1a87b4f217d2de3645f. Đủ 192 điều kiện. Ở mức giữ kỳ vọng 50% theo điểm, bản gốc và hướng trọng tâm giữ 141/160 lượt kệ, thêm 27, IoU hợp trung bình 0,7966. Theo khối còn 82/160, thêm 48, IoU 0,6404. Hướng theo tên giữ 159 và 87 nhưng thêm 36 và 57, IoU theo đối chứng riêng giảm còn 0,7430 và 0,6384. So cùng gốc còn 0,7379 và 0,6358. Không chọn hướng theo tên để khắc phục mất mẫu. Nên ưu tiên thu lại góc che khuất theo vùng.
+
+### T47 · 08:33 · Khóa kiểm tra
+
+Đọc duy nhất cấu trúc nhóm dự đoán để kiểm thời lượng nguồn trước khi chấm. Thử 0,25 s, 0,5 s và 1 s theo hai phía, tối thiểu hai lần nhận trước và hai lần cho sau, không có mã đối diện ngay sát biên. Chỉ can thiệp khi cùng phiên có đúng một biên đủ điều kiện. Thử trên tập phát triển đã xem. Không dùng các điểm này làm bằng chứng tổng quát hóa.
+
+### B02 và T47 · 08:35
+
+B02 mã 0 trong 105,86 giây. Cùng dấu SHA-256 trên B00, B01 và B02. T47 đạt 4/4 kiểm thử synthetic, lệnh mã 0, ZIP 089cad497936affc80ac3cfac45a99be9dc0da045f2e213b908bf53a773a3074. Đối chứng covered từ T46, bản 0,25 và 0,5 giây đều có đúng một cạnh chuyển vai trên Retail 1. Đổi liền 407 → 406, sau trống giữ 64, IDTP giữ 16.051, thiếu 2.294 → 2.183, đúng 21.019 → 21.126. Phải đổi tên 584 quan sát, chưa ghép 914 → 918, đổi nguồn sau trống 313 → 314. Một giây không tác động. Retail 0 không đổi. Loại T47. Không thay bộ chấm.
+
+## T48 · 08:35 · Giữ trọn đoạn khi lọc bảo vệ
+
+Rà soát độc lập critic46. Trên ca synthetic đổi tên nhóm cho ở khung thứ hai, khung sau đó còn chủ mới nên bộ lọc T46 nhận khung thứ nhất và bỏ khung thứ hai. Đã tái hiện đúng [4] thay vì []. Sửa tính toàn vẹn một quyết định đã được lập theo đoạn. Loại cả kế hoạch thiếu một mốc, lặp kiểm lại bảo vệ chủ đến khi không còn thay đổi. Cùng nguyên lý nhất quán theo đoạn T46. Mục tiêu loại hoàn toàn ca cắt dở, không thay dự đoán nếu dữ liệu không gặp lỗi. Giữ đối chứng T46 và toàn bộ S12. Dự toán 3 phút CPU. Không kết luận về chất lượng nhận dạng từ sửa lỗi này.
+
+### D03-T47 và S12 · 08:35
+
+D03-T47 mã 0. So covered, nhánh nửa giây giảm thiếu ở 146 pha và thêm 10.338 mốc đúng, nhưng 69 pha tăng chưa ghép, tổng thêm 318. Không có thêm pha bám trọn. Bản thử tách riêng trong rejected/T47, đã kiểm ZIP.
+
+S12 hoàn tất 25 + 24 + 24 + 24 điều kiện mã 0. Đối chứng khớp T46. So ID5 gap ở từng lô, trên 96 điều kiện thay đổi 25, 50 hoặc 100 mm, Retail 1 giảm 118–134 đổi liền, không phát sinh đổi mới, không mất người được ghép sàn và IDTP giữ nguyên. Cả 96 lô tăng thiếu ở pha đầu từ 28 đến 44 mốc. 81–94 pha tăng thiếu, 8–16 pha giảm đúng và 90 lô có một pha tăng nhầm. Retail 0 A giảm 0–4 đổi, 88 lô tăng IDTP, C và legacy không đổi. Không gộp các ca nhiễu thành phiên độc lập. Giữ mã ngoại tuyến để chẩn đoán và tái lập, mặc định tắt, không đưa vào Champion.
