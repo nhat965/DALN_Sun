@@ -1,9 +1,19 @@
 """Không dùng ảnh thật. Các tình huống nhỏ có đáp án xác định."""
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from scripts.core2 import oracle as o
 
 
 class TestOracle(unittest.TestCase):
+    def test_canonical_nested_report(self):
+        with TemporaryDirectory() as tmp:
+            a = o.runtime.write(Path(tmp)/"a", {"stats": [{"x": 1, "y": 2}]})
+            b = o.runtime.write(Path(tmp)/"b", {"stats": [{"y": 2, "x": 1}]})
+            self.assertEqual(a, b)
+            with self.assertRaises(FileExistsError):
+                o.runtime.write(Path(tmp)/"a", {})
+
     def test_shadow_cannot_drop_non_projected_observation(self):
         entry = dict(observations=[dict(camera=1, local="42", projected=[1, 2, 0.3]),
                                    dict(camera=5, local="42", projected=None)])

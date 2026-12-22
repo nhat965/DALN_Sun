@@ -13,7 +13,7 @@ from scripts.simulation.market_ai_release import require
 trace, audit, run, engine = replay.trace, replay.audit, replay.run, replay.engine
 metric = audit.metric
 np = engine.n.np
-MODES = ("off", "local_mask", "local", "local_bracket", "box", "projection_fixed", "projection", "split",
+MODES = ("off", "local_mask", "local", "local_bracket", "raw_box", "projection_fixed", "projection", "split",
          "regroup", "center", "adjacent", "identity")
 
 
@@ -120,7 +120,7 @@ def intervention(entry, tags, gt, refs, mode, rig, frame, predict):
     original_row = original(entry)
     if mode == "off":
         return original_row
-    if mode == "box":
+    if mode == "raw_box":
         modified = {}
         for c, items in frame.items():
             boxes = {str(a): b for a, b in refs[c].items()}

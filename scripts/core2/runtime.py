@@ -23,7 +23,7 @@ def digest(data):
 
 def write(path, obj):
     """Không ghi đè bằng chứng, kể cả khi dữ liệu mới trùng bản cũ."""
-    data = json.dumps(obj, allow_nan=False, separators=(",", ":"), ensure_ascii=False).encode("utf8")
+    data = json.dumps(obj, allow_nan=False, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf8")
     with path.open("xb") as f:
         f.write(data)
     return hashlib.sha256(data).hexdigest()
