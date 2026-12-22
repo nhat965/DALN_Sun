@@ -759,9 +759,17 @@
       "next": "Kiểm K19 đúng giao thức, đối soát bằng chứng và gate. R28 rà độc lập S05. Tạo báo cáo, bổ sung thử nghiệm nguồn và ShopMap.",
       "at": "2026-12-22T08:54:12.572176+00:00",
       "commit": "b2cb95220a4e357f00b91b7247a095fd7c6719a7"
+    },
+    {
+      "id": "K19, D28, R28–R29",
+      "decision": "REJECT_K19",
+      "details": "165895c K19 8dfba03f…, lặp trùng 84 tệp, 7107a072… và c56ece8a…. D28 9213b5e lặp trùng 2f027311…. Bàn giao R0 C 95,9519%, R1 72,8713%, 141 đổi, 44 nhầm, 1.017 thiếu. Chỉ P03 có thêm 33 IDTP, 5/161 nối khác người, 147 chưa đủ khớp, 30 pha xấu so K14R. R28 xác minh S05, đề nghị kiểm tính đủ. R29 nêu nguy cơ ghép do hòa và mở rộng giới hạn qua cấu hình. K14R stable vẫn là ứng viên tham chiếu ngoại tuyến. Q12 khóa a617e789… đang chạy.",
+      "next": "Đối chiếu D29, K19R và D30, tiếp tục chẩn đoán ảnh hưởng của cạnh cục bộ lên toàn quỹ đạo. Kiểm Q12 và cập nhật báo cáo.",
+      "at": "2026-12-22T09:03:39.781003+00:00",
+      "commit": "9f8d5b56565a838ada685c53107b7b036d7a0ce9"
     }
   ],
-  "last_update": "2026-12-22T08:54:12.572176+00:00",
-  "phase": "Q11, D22B, D25–D27, O12–O13, R27, S05",
-  "next_action": "Kiểm K19 đúng giao thức, đối soát bằng chứng và gate. R28 rà độc lập S05. Tạo báo cáo, bổ sung thử nghiệm nguồn và ShopMap."
+  "last_update": "2026-12-22T09:03:39.781003+00:00",
+  "phase": "K19, D28, R28–R29",
+  "next_action": "Đối chiếu D29, K19R và D30, tiếp tục chẩn đoán ảnh hưởng của cạnh cục bộ lên toàn quỹ đạo. Kiểm Q12 và cập nhật báo cáo."
 }

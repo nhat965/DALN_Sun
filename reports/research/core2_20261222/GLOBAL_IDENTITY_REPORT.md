@@ -101,3 +101,23 @@ Xếp hạng mã theo số mốc ghép với một quỹ đạo, phá hòa bằn
 - R1, P02 và P07 có mã phụ từng ghép một người khác lần lượt 773 và 379 mốc. Gộp toàn bộ mã gây nguy cơ lẫn nguồn. Cần phân tích đoạn ở ranh giới bàn giao. R3 đặc biệt dễ ghép nhầm, không được sử dụng để chọn cấu hình.
 
 [D24](../../../.cache/core2-20261222-0313/D24-report.json) ở cfc9768 trùng hai lượt 3056c001…, mã thoát 0. Mỗi lần chuyển có hạng trước và sau, thời điểm thật trong đoạn đánh giá, độ dài chuỗi, khoảng trống, camera còn nối cùng đoạn cục bộ, hai cờ chồng thời gian và tình trạng phiếu. Không lưu mã người gốc. D24 chỉ phát hiện khoảng không khớp, D25 kiểm bằng chứng bên trong.
+
+## K19 · Phủ đường toàn phiên theo các khối có nguồn xác định
+
+[Thuật toán](../../../packages/core2/path_consensus.py), [phát lại](../../../scripts/core2/path_replay.py) tại 165895c. Tối ưu ghép giữa đầu ra và đầu vào các đoạn. Cạnh mới chịu giới hạn ba giây, vận tốc 2 m/s, bù 0,45 m danh định. Các trọng số chỉ là điểm so sánh. Hai lượt trùng từng byte cả 84 tệp dự đoán, nhóm, đồ thị và thay đổi cạnh. Lượt kiểm riêng dựng lại từ đầu. [Bản niêm phong](../../../.cache/core2-20261222-0313/K19/seal.json) 8dfba03f…, [điểm](../../../.cache/core2-20261222-0313/K19-score-metrics.json) 7107a072…, [150 pha so mốc chương trình](../../../.cache/core2-20261222-0313/S02-K19-report.json) c56ece8a…. [D28](../../../.cache/core2-20261222-0313/D28-report.json) tại 9213b5e, hai lượt trùng 2f027311…, đối chứng riêng **K14R stable**, cả nhóm và tọa độ giữ nguyên.
+
+| R1 | Spatial IDF1 | Đổi liền | Nhầm | Thiếu | Liên kết mới khác người / thiếu khớp / tổng | Pha xấu so K14R |
+|---|---:|---:|---:|---:|---|---:|
+| Đối chứng | 72,7530% | 139 | 100 | 1.048 | 0 / 0 / 0 | 0 |
+| Chỉ vị trí, thời gian | 46,1119% | 148 | 93 | 1.477 | 6 / 164 / 181 | 150 |
+| Thêm động học | 47,0369% | 151 | 202 | 1.709 | 9 / 164 / 184 | 150 |
+| Giữ nguyên mã làm khối | 72,7817% | 139 | 119 | 1.025 | 4 / 72 / 77 | 107 |
+| Bàn giao | 72,8713% | 141 | 44 | 1.017 | 5 / 147 / 161 | 30 |
+| Có nguồn xuyên khối | 61,8901% | 143 | 44 | 1.016 | 5 / 151 / 170 | 135 |
+| Đồng thuận | 63,2919% | 142 | 99 | 1.166 | 0 / 7 / 10 | 148 |
+
+Ở R1, bàn giao giảm nhầm 56 mốc và mất 31 mốc nhưng chỉ P03 tăng 33 IDTP. Đổi sau khoảng trống giảm 47 → 46. Trong chín liên kết mới có cả hai đầu khớp cùng người ở sàn, một có dấu hiệu mâu thuẫn phiếu, một có phiếu một phần và bảy thiếu bằng chứng ở ít nhất một đầu. Nhánh đồng thuận không gặp cặp khác người ở hai đầu đủ khớp nhưng mất 2.639 IDTP trên P01 và P05. Chỉ kiểm hai đầu chưa bảo vệ được phần còn lại của đường.
+
+R0 C bàn giao đạt 95,9519%, 7 đổi liền, 8 nhầm, 138 thiếu. Tăng 439 IDTP gồm 435 trên P07, 4 trên P05. Bằng cận O12 của đúng miền này. Trong chín nối có bảy chưa xác nhận ở sàn, ba trong bảy có mâu thuẫn phiếu. R3 hồi cứu 64,7409%, 238 đổi, 811 nhầm và 2.126 thiếu có nhãn, 94 pha xấu so đối chứng riêng. Giữ tách khỏi lựa chọn cấu hình.
+
+**Quyết định loại K19.** Không có nhánh đạt cả hai tập phát triển. Số nhóm lẫn D16 R1 vẫn là 775. Khối chặt tăng số biên cần đo, mỗi quyết định sai có thể đổi mã phần đuôi dài. R29 nêu rủi ro hòa và API ngoài cấu hình chạy, xem thử nghiệm K19R. Không triển khai nhánh này ra cửa hàng.
