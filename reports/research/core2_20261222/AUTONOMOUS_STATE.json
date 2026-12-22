@@ -127,9 +127,17 @@
       "next": "M04 đo mốc kiểm độc lập và phản xạ. Không đặt trạng thái sẵn sàng.",
       "at": "2026-12-22T04:06:25.159490+00:00",
       "commit": "9f67aa67ece4d55b5f756111828a0d283bc8a701"
+    },
+    {
+      "id": "M04",
+      "decision": "ACCEPT_TOOL_ONLY",
+      "details": "f33d19f6… trùng hai lần. Kiểm mô phỏng 3 mốc fit, 5 kiểm, hệ số 1,25, góc 90°, 7 đối chứng âm bị chặn. Chưa có mốc thực, Site03 MISSING_REFERENCE và MAP_ONLY.",
+      "next": "Hoàn tất K01, theo dõi xung đột ảnh hưởng quyết định và kiểm robustness.",
+      "at": "2026-12-22T04:11:19.474402+00:00",
+      "commit": "e08e607c242dedcd536be208c189aa3bdb3261a7"
     }
   ],
-  "last_update": "2026-12-22T04:06:25.159490+00:00",
-  "phase": "M03",
-  "next_action": "M04 đo mốc kiểm độc lập và phản xạ. Không đặt trạng thái sẵn sàng."
+  "last_update": "2026-12-22T04:11:19.474402+00:00",
+  "phase": "M04",
+  "next_action": "Hoàn tất K01, theo dõi xung đột ảnh hưởng quyết định và kiểm robustness."
 }
