@@ -4,6 +4,7 @@ from collections import Counter
 from contextlib import ExitStack
 from dataclasses import asdict
 import json
+from math import dist
 from pathlib import Path
 from time import perf_counter
 
@@ -19,7 +20,7 @@ ARMS = dict(control=guidance.Guidance(False, False, False), split=guidance.Guida
 def settings(arms):
     modules = (geometry, observations, graph, partition, identity, guidance, pipeline,
                manager, source, legacy, runtime, retail_geometry)
-    return dict(algorithm="core2", trace=source.TRACE, release=False, localInput="A01",
+    return dict(algorithm="core2", trace=source.TRACE, release=False, localInput="A01", evidenceVersion=2,
                 code={m.__name__: runtime.pin(Path(m.__file__)) for m in modules},
                 driver=runtime.pin(Path(__file__)), legacy=legacy.config(), noise=asdict(source.Noise()),
                 identity=asdict(identity.IdentityConfig()), graph=asdict(graph.GraphConfig()),
@@ -27,7 +28,13 @@ def settings(arms):
 
 
 def event(output):
-    return dict(frame=output.frame, decisions=manager.events(output.decisions),
+    models = manager.events(output.decisions)
+    for item, d in zip(models, output.decisions, strict=True):
+        item["competitors"] = d.competitors
+    support = [dict(center=p, nearest=min([3., *(dist(p, q) for j, q in enumerate(output.support_centers)
+                                                    if i != j)]))
+               for i, p in enumerate(output.support_centers)]
+    return dict(frame=output.frame, decisions=models, support=support,
                 votes=[[*k, v.gid, v.advantage, v.distance, v.history] for k, v in sorted(output.hints.items())],
                 conflicts=[[e.i, e.j] for e in output.edges if e.reason == "track_conflict"])
 
@@ -91,21 +98,21 @@ def replay(folder, key, entry, sub, arms, calibration, support):
 
 
 def run(folder, out, keys, arms, check=None):
+    if check is None or "control" not in arms:
+        raise ValueError("Thiếu đối chứng G02R")
     index = source.index(folder)
     if (len(set(keys)) != len(keys) or len(set(arms)) != len(arms) or not arms
             or not keys or not set(arms) <= set(ARMS) or not set(keys) <= index.keys()):
         raise ValueError("Sai giao thức")
     cfg = settings(arms)
     out.mkdir(exist_ok=False, parents=True)
-    control = None
-    if check is not None:
-        if "control" not in arms:
-            raise ValueError("Cần đối chứng")
-        control = runtime.verify(check[0]/"seal.json", check[1])
-        parent = control["config"]
-        if parent["trace"] != source.TRACE or parent["algorithm"] != "core2" or parent["release"] is not False:
-            raise ValueError("Sai nguồn G02R")
-        cfg["reference"] = check[1]
+    control = runtime.verify(check[0]/"seal.json", check[1])
+    parent = control["config"]
+    if (parent["trace"] != source.TRACE or parent["algorithm"] != "core2" or parent["release"] is not False
+            or parent.get("oracle") or parent.get("parent") != "graph_duel"
+            or not parent["modes"]["joint_causal"]["online"]):
+        raise ValueError("Sai nguồn G02R")
+    cfg["reference"] = check[1]
     with legacy.protected():
         stamp, cal, rig, support, _ = legacy.load()
         results, timing = {}, {}
@@ -114,11 +121,10 @@ def run(folder, out, keys, arms, check=None):
             sub.mkdir()
             results[key], timing[key] = replay(folder, key, index[key], sub, arms, (cal, stamp),
                                                retail_support(rig, support))
-            if control is not None:
-                known = control["index"][key]["files"]["joint_causal"]
-                new = results[key]["files"]["control"]
-                if any(new[k] != known[k] for k in ("prediction", "evidence")):
-                    raise ValueError("Khác luồng G02R đã ghim")
+            known = control["index"][key]["files"]["joint_causal"]
+            new = results[key]["files"]["control"]
+            if any(new[k] != known[k] for k in ("prediction", "evidence")):
+                raise ValueError("Khác luồng G02R đã ghim")
     if (source.index(folder) != index or settings(arms) != {k: v for k, v in cfg.items() if k != "reference"}
             or (check and runtime.pin(check[0]/"seal.json") != check[1])):
         raise ValueError("Thay mã, dữ liệu hoặc nguồn đối chứng")
@@ -132,6 +138,6 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--arms", nargs="+", choices=ARMS, default=list(ARMS))
     p.add_argument("--keys", nargs="+", choices=source.RECORDS, default=tuple(source.RECORDS))
-    p.add_argument("--check", nargs=2, metavar=("PARENT", "PIN"))
+    p.add_argument("--check", required=True, nargs=2, metavar=("PARENT", "PIN"))
     args = p.parse_args()
     run(args.a01, args.out, args.keys, args.arms, None if not args.check else (Path(args.check[0]), args.check[1]))

@@ -102,6 +102,8 @@ def run(folder, root, sha, out, key, name, start, stop, focus):
         raise ValueError("Thiếu mốc")
     old_dump = None
     if direct:
+        if cfg.get("evidenceVersion") != 2:
+            raise ValueError("Bản cũ cần phát lại bằng commit đã tạo bằng chứng")
         decisions = root/key/(name+"-decisions.jsonl.gz")
         old_dump = list(manager.evidence_stream(decisions, file["audit"]["decisions"]))
     trail, output = {}, []
@@ -142,6 +144,9 @@ def run(folder, root, sha, out, key, name, start, stop, focus):
                 manager.restore(data, expected, robust=direct or name in manager.ROBUST)
                 row = describe(frame, raw, data, expected, prediction[t], links, hints, detail, trail, t, focus)
                 if row is not None:
+                    if direct:
+                        for g, support_row in zip(row["groups"], actual["support"], strict=True):
+                            g["supportInput"] = support_row
                     output.append(row)
             if frame+1 == stop:
                 break

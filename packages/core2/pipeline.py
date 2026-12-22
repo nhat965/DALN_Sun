@@ -15,6 +15,7 @@ class Output:
     hints: dict
     decisions: tuple
     deferred: tuple
+    support_centers: tuple
 
     def evidence(self):
         return [[*g.xy, list(map(list, g.sources)), v] for g, v in zip(self.groups, self.scores, strict=True)]
@@ -56,8 +57,11 @@ class Pipeline:
             if logit < 0:
                 deferred.extend((o, "support") for o in group.members)
         observations.partition(data, [g.members for g in live], deferred)
-        decisions = self.manager.step(frame, live)
+        nodes = sorted((o for o in data if o.sample.xy is not None), key=lambda o: o.sample.token)
+        disputed = {nodes[i].track for edge in edges if edge.reason == "track_conflict" for i in (edge.i, edge.j)}
+        decisions = self.manager.step(frame, live, disputed=disputed)
         if len(live) != len(decisions) or len({d.gid for d in decisions}) != len(live):
             raise ValueError("Vi phạm gán một đối một")
         self.failed = False
-        return Output(frame, tuple(groups), logits, tuple(edges), solution, hints, decisions, tuple(deferred))
+        return Output(frame, tuple(groups), logits, tuple(edges), solution, hints, decisions, tuple(deferred),
+                      tuple(g.xy for g in reference))

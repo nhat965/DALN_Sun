@@ -34,6 +34,7 @@ class Decision:
     status: str
     margin: float | None
     alternatives: tuple[tuple[str, float], ...]
+    competitors: tuple[tuple[int, float], ...] = ()
 
     def point(self, smoothed=False):
         p = self.group.point()
@@ -84,6 +85,9 @@ class Manager:
         self.lifecycle = Counter()
         self._owners = {}
 
+    def _keys(self, group):
+        return group.sources
+
     def _candidate(self, t, track, group, votes, owners):
         dt = (t-track.last)/self.scope.fps
         x, y = track.predict(dt, self.cfg)
@@ -94,10 +98,11 @@ class Manager:
         if residual > scale + self.cfg.speed*dt:
             return None
         _, _, previous, _ = track.history[-1]
-        shared = len(previous.intersection(group.sources))
-        established = sum(min(1., votes[z]/3) for z in group.sources)
-        owned = sum(owners.get(z) == track.gid for z in group.sources)
-        contested = sum(z in owners and owners[z] != track.gid for z in group.sources)
+        keys = self._keys(group)
+        shared = len(previous.intersection(keys))
+        established = sum(min(1., votes[z]/3) for z in keys)
+        owned = sum(owners.get(z) == track.gid for z in keys)
+        contested = sum(z in owners and owners[z] != track.gid for z in keys)
         if dt > self.cfg.lost_seconds:
             # Phục hồi mã ngủ cần cả nguồn cục bộ và quãng đường khả thi.
             if not shared or residual > min(3., scale + dt) or contested:
@@ -119,7 +124,7 @@ class Manager:
             return None
         return cost
 
-    def _advance(self, track, t, g, margin, alternatives, owners):
+    def _advance(self, track, t, g, margin, alternatives, owners, competitors):
         if track is None:
             gid = f"S{self.issued}"
             self.issued += 1
@@ -140,11 +145,12 @@ class Manager:
             track.last = t
             track.covariance = g.covariance
         # Không cập nhật chủ nguồn hay đặc trưng từ giả thuyết mâu thuẫn.
-        conflict = any(owners.get(z, track.gid) != track.gid for z in g.sources)
+        keys = self._keys(g)
+        conflict = any(owners.get(z, track.gid) != track.gid for z in keys)
         unclear = conflict or (margin is not None and margin < .25)
         trusted = not unclear and g.spread <= .35
         track.status = "uncertain" if unclear else ("active" if track.history else "tentative")
-        track.history.append((t, g.xy, frozenset(g.sources), trusted))
+        track.history.append((t, g.xy, frozenset(keys), trusted))
         while track.history[0][0] < t-self.scope.fps:
             track.history.popleft()
         cams = tuple(sorted(c for c, _ in g.sources))
@@ -155,9 +161,9 @@ class Manager:
             # Chỉ hai tracklet liên tục đã biết từ trước mới giải được một lần lẫn nguồn.
             current = frozenset(o.track for o in g.members)
             confirmation = len(current & track.anchors) >= 2
-            if not trusted or action == "reappeared":
+            if not trusted or action == "reappeared" or alternatives or competitors:
                 track.quarantined = True
-            elif confirmation and not alternatives:
+            elif confirmation:
                 track.quarantined = False
             if trusted and not track.quarantined:
                 if confirmation and track.status == "active":
@@ -167,7 +173,7 @@ class Manager:
                 track.anchors = current
         self.lifecycle[action] += 1
         self.lifecycle["uncertain"] += int(unclear)
-        return Decision(track.gid, g, track.xy, action, track.status, margin, alternatives)
+        return Decision(track.gid, g, track.xy, action, track.status, margin, alternatives, competitors)
 
     def step(self, frame, groups):
         if type(frame) is not int or frame != self.frame:
@@ -216,7 +222,9 @@ class Manager:
             other = max([0., *(v for _, v in rivals),
                          *(scores[u, j] for u in range(n) if u != i)]) if j < m else 0.
             margin = float(scores[i, j]-other) if track else (0. if rivals else None)
-            result.append(self._advance(track, frame, groups[i], margin, tuple(rivals), owners))
+            competing = sorted(((k, float(scores[k, j])) for k in range(n)
+                                if k != i and j < m and scores[k, j] > 0), key=lambda p: (-p[1], p[0]))[:3]
+            result.append(self._advance(track, frame, groups[i], margin, tuple(rivals), owners, tuple(competing)))
         for tr in tracks:
             if tr.last < frame:
                 tr.status = ("lost" if frame-tr.last <= self.cfg.lost_seconds*self.scope.fps else "dormant")

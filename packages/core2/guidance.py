@@ -1,6 +1,6 @@
 """K01 · Đấu ghép mỗi camera với quỹ đạo trước khi chọn nhóm. Không cần nhãn hoặc đặc trưng người."""
 from collections import Counter, defaultdict, deque
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from math import hypot, isfinite
 
 import numpy as np
@@ -126,6 +126,9 @@ class GuidedManager(identity.Manager):
             self.hints.update(self._camera(frame, sorted(rows, key=lambda o: o.track), targets))
         return self.hints.copy()
 
+    def _keys(self, group):
+        return tuple(o.track for o in group.members) if self.settings.strict else group.sources
+
     def _candidate(self, t, track, group, votes, owners):
         if not self.settings.assign:
             return super()._candidate(t, track, group, votes, owners)
@@ -148,19 +151,12 @@ class GuidedManager(identity.Manager):
                 return None
             if dt > .25 and not (established and guided):
                 return None
-            recycled = {o.sample.token for o in group.members if o.start > track.last}
-            if recycled:
-                # Không thưởng cho số của một đoạn cũ. Chỉ các đoạn liên tục cung cấp bằng chứng ID.
-                last, xy, tokens, trusted = track.history[-1]
-                track = replace(track, history=deque([(last, xy, tokens-recycled, trusted)]))
-                votes = Counter({z: n for z, n in votes.items() if z not in recycled})
-                owners = {z: g for z, g in owners.items() if z not in recycled}
         value = super()._candidate(t, track, group, votes, owners)
         if value is None:
             return None
         return value + .75*guided - .75*rivals
 
-    def step(self, frame, groups):
+    def step(self, frame, groups, *, disputed=()):
         if self._prepared != frame:
             raise ValueError("Chưa kiểm tra bằng chứng của khung")
         results = super().step(frame, groups)
@@ -170,7 +166,8 @@ class GuidedManager(identity.Manager):
                 continue
             for o in r.group.members:
                 h = self.hints.get(o.track)
-                if not h or h.gid == r.gid:
+                # Tách do phiếu lịch sử không phải bằng chứng độc lập.
+                if o.track not in disputed and (not h or h.gid == r.gid):
                     trusted.append((o.track, r.gid))
         self.confirmed.append((frame, trusted))
         if not (self.settings.split or self.settings.assign):

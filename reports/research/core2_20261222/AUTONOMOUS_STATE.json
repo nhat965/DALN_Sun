@@ -143,9 +143,25 @@
       "next": "K02 giải đường đi toàn cục, tách ảnh hưởng phản hồi từ ID tới nhóm.",
       "at": "2026-12-22T04:14:14.561562+00:00",
       "commit": "be983cf520130c158a96f24c8e09052b0a878918"
+    },
+    {
+      "id": "K02",
+      "decision": "REJECT_FRAGMENTATION",
+      "details": "5b34c4a, 89a287fa…, 25d59b17… R1 spatial 42,59%, thêm nguồn 53,50%, thêm hướng 44,06%, symmetric 44,18%. Không đạt G02R. R0 nguồn còn 30 nhầm nhưng thiếu 399.",
+      "next": "Dừng biến thể nối đoạn ngắn thuần túy. Đối chiếu bổ sung hình học, tín hiệu độc lập và nhiễu.",
+      "at": "2026-12-22T04:18:58.602537+00:00",
+      "commit": "5b34c4a8c4841971e01d616f17a01d5be5caa6ca"
+    },
+    {
+      "id": "R05",
+      "decision": "ACCEPT_FIX",
+      "details": "Trước sửa hồi quy 3 lỗi logic và 2 đường thiếu chứng cứ. Sau sửa 76/76 đạt, điều kiện ghi gallery xét cột, phiếu xung đột không tự bầu, khóa đoạn dùng đồng nhất. Giữ các kết quả cũ riêng.",
+      "next": "K01R so lại byte đối chứng, S03 thử lỗi nguồn.",
+      "at": "2026-12-22T04:18:59.070764+00:00",
+      "commit": "5b34c4a8c4841971e01d616f17a01d5be5caa6ca"
     }
   ],
-  "last_update": "2026-12-22T04:14:14.561562+00:00",
-  "phase": "K01/X02",
-  "next_action": "K02 giải đường đi toàn cục, tách ảnh hưởng phản hồi từ ID tới nhóm."
+  "last_update": "2026-12-22T04:18:59.070764+00:00",
+  "phase": "R05",
+  "next_action": "K01R so lại byte đối chứng, S03 thử lỗi nguồn."
 }
