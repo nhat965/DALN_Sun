@@ -64,11 +64,12 @@ if ($LASTEXITCODE) { throw 'Không tạo được dự đoán' }
 $pin = (Get-FileHash "$dest/seal.json").Hash.ToLowerInvariant()
 & $py -X utf8 -B -m scripts.g04_cycle_segments score "$root/T20" $dest $pin
 if ($LASTEXITCODE) { throw 'Không tái lập được thí nghiệm' }
-Get-FileHash "$dest/metrics.json"
+& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.verify_g04_repeat "$root/T50" $dest
+if ($LASTEXITCODE) { throw 'Dự đoán hoặc chỉ số khác bản gốc' }
 & ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_cycle_replay $root "$dest/doi-chieu.json" --trial T50
 ```
 
-T50 có SHA-256 dự đoán `b6567c995901f5edabc093de3e7b65ebbe4969960b527b6fe5fdb4d3b512d16d`. Các thử nghiệm cũ kiểm chặt phiên bản, chẳng hạn S12 yêu cầu mã T46. Mã T46 và S12 ở `b480940` cùng bộ ba phụ thuộc trong `T03-final-code.zip`. Giữ trong nơi tái lập riêng nếu cần chạy bản cũ. Tránh đổi đè lên tệp làm việc. Dùng D20 để đối chiếu 388 tệp trên bản mới. Tên module nghiên cứu ID6 mới là `scripts.g04_segment_boundary`.
+Mỗi lượt có thời điểm tạo riêng. Bộ kiểm đối chiếu SHA-256 của từng đầu ra, kiểm mối liên kết giữa dấu và bộ chấm, sau đó so chính sách và chỉ số giữa hai lượt. Tệp niêm phong gốc T50 có SHA-256 `b6567c995901f5edabc093de3e7b65ebbe4969960b527b6fe5fdb4d3b512d16d`. Các thử nghiệm cũ kiểm chặt phiên bản, chẳng hạn S12 yêu cầu mã T46. Mã T46 và S12 ở `b480940` cùng bộ ba phụ thuộc trong `T03-final-code.zip`. Giữ trong nơi tái lập riêng nếu cần chạy bản cũ. Tránh đổi đè lên tệp làm việc. Dùng D20 để đối chiếu 388 tệp trên bản mới. Tên module nghiên cứu ID6 mới là `scripts.g04_segment_boundary`.
 
 ## Tái lập hồ sơ
 

@@ -1008,3 +1008,7 @@ T48b trùng toàn bộ dự đoán, log và kết quả chấm T48 sau khi tách
 ### Hồi quy trước bàn giao
 
 QA-regression-final đạt 803 kiểm thử, QA-node-close 38, QA-shopmap-close 80, QA-evidence-final 20. Mã thoát 0 cho cả bốn. Các bộ chạy trên CPU và các môi trường ghi trong báo cáo gốc. Bộ xuất từ chối số đếm âm, phân số, boolean và giá trị rỗng của D17, D20. Thêm dấu SHA-256 tệp chạy riêng cho D17–D20 và bản chụp ZIP khi có. HEAD theo thời điểm vẫn chỉ là mốc lịch sử. Các kết quả đã được lưu ở thư mục đêm, không dùng dữ liệu khách cho báo cáo.
+
+### Kiểm tra sau khi khóa chỉ mục · 08:56
+
+Chỉ mục CSV chốt tại 953 ID, 34.920 dòng chi tiết. Mã 5b203f0, lặp lại T50 sau khi tách tệp ID6 và chốt mã. Cùng dữ liệu, cùng chính sách, nhịp 15 Hz và CPU một luồng. Lệnh Repeat-T50 ghi riêng vào audit/repeat-T50, mã 0. Dấu niêm phong mới 793ccaf3682c4af729a7999e456bdd367e297738f7dbbab13ba82150850d6f55. Khác thời gian tạo dấu. Check-repeat kiểm toàn bộ dự đoán, log, tham số và kết quả chấm sau khi xác minh dấu ở từng lượt. Trùng 36/36 dự đoán, 4/4 nhật ký và mọi chỉ số. Check-repeat-tests đạt 3/3 trên thay đổi thời gian, sửa số liệu và sửa tệp dự đoán. Lưu riêng ba lần kiểm xác minh này, không đếm thêm phương pháp.
