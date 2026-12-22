@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 import hashlib
 
-from . import gate, runtime
+from . import gate, runtime, pairing_seal
 
 
 FIELDS = ("unknown", "missing", "unpaired", "other", "same")
@@ -133,17 +133,20 @@ def bind(row, proof, replay):
 
 class Audit:
     """Dùng một phiên tại một thời điểm, chỉ lưu dấu băm khi lặp dự đoán giống hệt."""
-    def __init__(self, key, inputs, rows, prediction):
+    def __init__(self, key, inputs, rows, prediction, *, verify_xy=False):
         self.key = key
         self.hz = inputs[0]["fps"]
         self.truth = inputs[1]
-        self.left, self.control = self._bank(rows)
+        self.verify_xy = verify_xy
+        self.mappings = {}
+        self.left, self.control = self._bank(rows, prediction)
         self.cache = {prediction:self._proof(self.left, self.control)}
 
-    def _bank(self, rows):
+    def _bank(self, rows, prediction):
         from . import score
         pairs = [score.metric.audit.matches(row, ref, t)
                  for t,(row,ref) in enumerate(zip(rows,self.truth,strict=True))]
+        self.mappings[prediction] = pairing_seal.pin(self.key, self.truth, rows, pairs, xy=self.verify_xy)
         from . import windows
         return bank(self.truth, rows, pairs, self.hz*10, self.key), windows.tables(rows, self.truth, pairs)
 
@@ -153,5 +156,7 @@ class Audit:
     def check(self, rows, prediction, row):
         # prediction đã được kiểm SHA ở runtime.verify trước khi vào sổ.
         if prediction not in self.cache:
-            self.cache[prediction] = self._proof(*self._bank(rows))
-        return bind(row, *self.cache[prediction])
+            self.cache[prediction] = self._proof(*self._bank(rows, prediction))
+        result = bind(row, *self.cache[prediction])
+        gate.require(row.get("pairsSHA")==self.mappings[prediction],"Sai cặp ghép dù tổng giống nhau")
+        return result

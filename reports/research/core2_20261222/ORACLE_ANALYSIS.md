@@ -91,3 +91,25 @@ Tính sau khi khóa P02. A là tọa độ sau mạng cũ, B là đáy khi đư�
 MAE là trung bình khoảng cách Euclid trên mọi nguồn–khung đủ điều kiện, không cắt phần sai trên 0,5 m. Đơn vị mét danh định. R1 có 10.703/14.028 điểm trong bán kính 0,5 m, trung điểm đạt 12.407, oracle đoạn đạt 13.573. Ở 12.311 mốc R1 vừa có nguồn cùng phiếu vừa có đối thủ từ góc khác, 11.020 lần nguồn cùng phiếu gần hơn, tăng lên 11.547 với trung điểm và 11.974 khi dùng nhãn trên đoạn. Số lượt ở R0 lần lượt 2.867, 3.017, 3.149 trong 3.217. Mọi nguồn đủ điều kiện đều thay cùng lúc trong từng phương án.
 
 Đây là cận trên khả năng giảm sai số trong họ đoạn này. Không phải cận Spatial IDF1 hoặc bài toán phát hiện vì điểm mới có thể làm thay đổi cả phân hoạch, support và bộ nhớ. Điều kiện triển khai K16 đạt, cần xử lý trường hợp trung điểm làm tăng MAE trên hai trong bảy đường ở mỗi phiên phát triển. Hai lượt O09 trùng băm `3d027b02…` và 2/2 kiểm tra đơn vị qua. [Bằng chứng](../../../.cache/core2-20261222-0313/O09-report.json) · [Mã](../../../scripts/core2/ray_oracle.py).
+
+## O10R · Tách cạnh xung đột có thật sự cải thiện ID
+
+Dùng [graph_oracle.py](../../../scripts/core2/graph_oracle.py) tại `6672a5c`. Chỉ trong thí nghiệm này, đưa cặp có phiếu D16 khác nhau vào ràng buộc cấm cùng nhóm. Giữ nguyên tia, các chi phí khác, mạng support, bộ quản lý nhân quả và lượt ngoại tuyến. Phương án `within` không cho đổi thành viên qua nhóm khác. Phương án `repartition` cho giải lại toàn đồ thị. Kết quả dùng nhãn xóa khỏi thư mục tạm của riêng tiến trình sau chấm. Chỉ lưu số tổng, phép kiểm và phân tích theo đường. Đối chứng khớp cả dữ liệu đầu ra, lịch sử và bộ đếm.
+
+| Phiên | Cách giải | Cặp sai | TP cặp | Giữ nguồn có phiếu | FP sàn | FN sàn | Spatial IDF1 nhân quả / sau phiên | Đổi sau phiên | Nhầm / thiếu sau phiên |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| R0 C | đối chứng | 311 | 13.696 | 17.668 | 173 | 254 | 82,68% / 90,78% | 9 | 8 / 150 |
+| R0 C | trong nhóm | 0 | 13.695 | 17.401 | 193 | 324 | 81,97% / 90,31% | 21 | 15 / 197 |
+| R0 C | giải lại | 0 | 13.758 | 17.465 | 184 | 303 | 82,25% / 90,58% | 14 | 15 / 188 |
+| R1 | đối chứng | 1.297 | 41.814 | 53.017 | 3.171 | 3.913 | 60,94% / 72,75% | 139 | 100 / 1.048 |
+| R1 | trong nhóm | 0 | 41.809 | 52.420 | 3.364 | 3.909 | 61,94% / 73,33% | 260 | 117 / 1.486 |
+| R1 | giải lại | 0 | 42.315 | 52.757 | 3.214 | 3.918 | 60,93% / 66,32% | 154 | 538 / 1.259 |
+| R3 hồi cứu | đối chứng | 3.224 | 57.797 | 66.608 | 1.423 | 3.333 | 57,20% / 60,22% | 238 | 953 / 2.222 |
+| R3 hồi cứu | trong nhóm | 0 | 57.714 | 64.936 | 1.463 | 3.200 | 57,34% / 53,11% | 244 | 1.001 / 2.484 |
+| R3 hồi cứu | giải lại | 0 | 58.903 | 65.869 | 1.422 | 3.034 | 58,78% / 49,69% | 198 | 1.151 / 2.471 |
+
+Mọi cặp và số nguồn trong bảng là sau lọc. Nhầm, thiếu thuộc các cửa sổ 10 giây. Riêng R3 chỉ đếm phần có nhãn. FP và FN sàn tính trên cả phiên. Điểm sau phiên R1 khi tách trong nhóm tăng 234 IDTP, trong đó riêng P02 tăng 340. Bỏ phần tăng của P02 thì giảm 106 IDTP. P02, P03, P06 và P07 tăng lần lượt 31, 27, 28, 36 lần đổi. Số đoạn gián đoạn theo bộ chấm tăng 73 → 90, số mã cấp tăng 146 → 172. Sửa toàn bộ mâu thuẫn hộp quan sát được vẫn có thể phá chuỗi đã theo đúng. Cặp trống phiếu chưa được giải quyết. Chưa biết toàn bộ danh tính thật hay vị trí thật của mọi nguồn.
+
+Ở R1, lợi ích chấm sàn của tách trong nhóm chỉ là 4 FN bớt đi so với 193 FP tăng thêm. Giải lại toàn bộ còn làm mất 1.224 IDTP trên P05. Cần đo riêng dự đoán chủ danh tính, quyền cập nhật lịch sử và phép đo không gian. Không dùng 73,33% làm điểm ứng viên hay cận trên toàn kiến trúc.
+
+Thực thi `python -m scripts.core2.graph_oracle <A01> <thư-mục-bằng-chứng> <json-mới>`. [Kết quả](../../../.cache/core2-20261222-0313/O10R-report.json) `e5eed541c96be50c20fa85d6f8fb294dcc9d310ea796fa808da5bf8ce1062c1d`. Lần O10 dừng vì kiểu khóa camera Python và JSON khác nhau. O10R chỉ chuẩn hóa khóa, kiểm đầy đủ điểm số sau chuẩn hóa.

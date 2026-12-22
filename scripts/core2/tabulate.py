@@ -6,7 +6,7 @@ from pathlib import Path
 from math import isclose, isfinite
 import re
 
-from . import catalog, runtime, gate, exact_phases
+from . import catalog, runtime, gate, exact_phases, pairing_seal
 
 SESSIONS = ("retail0-a", gate.R0, gate.R1, gate.R3)
 ARMS = ("core", "duel", "id5_gap", "T50", "C05", "C06")
@@ -28,9 +28,9 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
 
 def expected_files(run, files, arm=None):
     required = {"prediction", "evidence", "counts"}
-    if run in ("K15", "K16R"):
+    if run in ("K15", "K16R", "K17R"):
         gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi phát lại")
-        if run == "K16R" and arm.endswith("_live"):
+        if run in ("K16R", "K17R") and arm.endswith("_live"):
             required.add("position")
         if arm.endswith("_live"):
             required.add("audit")
@@ -89,6 +89,28 @@ def verify_sources(a01):
     return sources
 
 
+def verify_stages(item, baseline, changed):
+    from . import factorial, stage_run
+    gate.require(set(item["stages"]) == set(item["activity"]) == set(factorial.stages.ROUTES),
+                 "Thiếu một ô thí nghiệm")
+    for values in item["stages"].values():
+        gate.require(all(isinstance(pin,str) and re.fullmatch("[a-f0-9]{64}",pin)
+                         for pin in values.values()),"Sai định dạng băm trung gian")
+    stage_run.compare_arms(item["files"],item["stages"])
+    stage_run.validate_activity(item["files"],item["activity"],changed)
+    for name in ("control","views"):
+        factorial.check_control(name,item["files"],baseline["files"])
+
+
+def verify_design(trial):
+    from . import factorial
+    cfg = trial["config"]
+    gate.require(cfg.get("pilot") is False,"Không chấm lần chạy thử")
+    modes = ["control","views"]+sorted(set(cfg["routes"])-{"control","views"})
+    factorial.require_design(list(trial["index"]),modes)
+    gate.require(cfg==dict(factorial.config(modes),pilot=False),"Thay thiết kế 2³ đã đăng ký")
+
+
 def verify_assets(root, name, key, item):
     for kind, path, mandatory in (("checks", "checks.json", name == "K11"),
                                   ("scores", "scores.jsonl.gz", name == "K03R")):
@@ -101,7 +123,7 @@ def verify_assets(root, name, key, item):
         origin = base["index"][key]
         gate.require(item["alternatives"]==origin["alternatives"]==runtime.pin(root/"P01"/key/"alternatives.jsonl.gz")
                      and item["meta"]==origin["meta"] and item["input"]==origin["input"],"Sai hồ sơ tọa độ")
-    if name == "K16R":
+    if name in ("K16R", "K17R"):
         from . import segment_input as io, segment_replay as replay
         source = runtime.verify(root/"P02/seal.json", io.P02)["index"][key]
         training = io.edge_model.fold(key)
@@ -115,7 +137,13 @@ def verify_assets(root, name, key, item):
                              and fit["trainer"] == replay.TRAINER and fit["config"] == io.config(),
                              "Hệ số sai phiên hoặc mã")
         gate.require(io.edge_model.recording(training) != io.edge_model.recording(key), "Fit trùng phiên")
-    if name in ("K15", "K16R"):
+        if name == "K17R":
+            from . import factorial
+            reference = runtime.verify(root/"K16R/seal.json",factorial.PARENT)["index"][key]
+            gate.require(all(item[k] == reference[k] for k in ("meta","input","fit","linked")),
+                         "Khác gốc K16R")
+            verify_stages(item,reference,source["flags"][factorial.projection.SWAP])
+    if name in ("K15", "K16R", "K17R"):
         for arm,v in item["files"].items():
             if arm.endswith("_offline"):
                 live = item["files"][arm.removesuffix("_offline")+"_live"]
@@ -153,7 +181,7 @@ def latency(name, arm, info, n, cfg, locked_at):
                 step = {"refined": "refine", "smooth": "smooth", "stitch": "stitch"}[m["output"]]
                 secs = unit[step]
                 scope = "gán mã, giây bổ sung cho "+step
-        elif name in ("K15", "K16R"):
+        elif name in ("K15", "K16R", "K17R"):
             unit = info["modes"][arm]
             gate.require(online==arm.endswith("_live") and online!=m["wholeSession"],"Sai chế độ phát lại")
             if online:
@@ -275,7 +303,7 @@ def prepare(root, a01, book, previous):
             known = {name:(rows,pin) for name,rows,pin,_ in references.controls(a01.parent, previous, s, sources[s])}
             gate.require(set(known) == required and all(pin == suite[s][k]["prediction"]
                          for k,(_,pin) in known.items()), "Sai tệp đối chứng")
-            audits[s] = phase_seal.Certified(s, score.metric.cohort(s), *known[gate.REFERENCES[s]])
+            audits[s] = phase_seal.Certified(s, score.metric.cohort(s), *known[gate.REFERENCES[s]],verify_xy=True)
         for arm in (a for a in ARMS if a in suite[s]):
             r = suite[s][arm]
             phase = phases[s]["results"][arm] if s in phases else None
@@ -290,6 +318,8 @@ def prepare(root, a01, book, previous):
         audit = catalog.verify(root, data["metrics"])["results"]
         proof = catalog.verify(root, data["seal"])
         cfg = proof["config"]
+        if name=="K17R":
+            verify_design(proof)
         timing = catalog.verify(root, data["timing"])
         ws = [catalog.verify(root, t)["results"] for t in data["phases"]]
         gate.require(audit.keys() == proof["index"].keys() == gate.REFERENCES.keys(), "Thiếu phiên")
@@ -323,7 +353,7 @@ def prepare(root, a01, book, previous):
                 add(tables, s, arm, report, src, ref, parts["prediction"], sample, time, phase["reference"], audit_proof)
         print(name, "cửa sổ trùng", flush=True)
     gate.require(score.settings() == catalog.verify(root, base["metrics"])["config"]["metric"], "Đổi bộ ghép sàn")
-    return tables
+    return tables,{k:dict(sorted(a.audit.mappings.items())) for k,a in audits.items()}
 
 
 def write_csv(out, rows):
@@ -354,7 +384,7 @@ def run(root, a01, catalog_path, pin, out, previous):
     book = runtime.verify(catalog_path, pin)
     names = [n for n in book["runs"] if n != "B01"]
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục trước chấm")
-    tables = prepare(root, a01, book, previous)
+    tables,mappings = prepare(root, a01, book, previous)
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục sau chấm")
     verify_sources(a01)
     for name in names:
@@ -370,10 +400,11 @@ def run(root, a01, catalog_path, pin, out, previous):
     print("Đủ số liệu bước sàng lọc", [n for n, v in decision.items() if not v["sessionsRejected"]])
     from . import phase_seal
     print(runtime.write(out/"CHECKS.json", dict(catalog=pin, tables=data, decisions=decision, release=False,
-                                                 maskOrigin="fresh_sweep_v2", historicalMaskVerified=False,
+                                                 maskOrigin="fresh_sweep_v3", historicalMaskVerified=False,
+                                                 pairings=mappings,historicalPairingsVerified=False,
                                                  researchChampion=None, gate=gate.DECISION,
                                                  code={m.__name__: runtime.pin(Path(m.__file__))
-                                                       for m in (gate, catalog, runtime, exact_phases, phase_seal)},
+                                                       for m in (gate, catalog, runtime, exact_phases, phase_seal, pairing_seal)},
                                                  driver=runtime.pin(Path(__file__)))))
 
 

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from . import exact_phases, gate, intervals, pair_changes as diff, pair_index, ray_audit, runtime, score
-from . import vote_audit as labels, windows, phase_seal
+from . import vote_audit as labels, windows, phase_seal, pairing_seal
 from packages.core2 import edits, guarded, lifted
 
 VOTES = "733b15ab6bea49a7ca7237533ffefb3d712c1fdf59975c8e1b3e3d1ad6dc5837"
@@ -90,8 +90,10 @@ class PairedPhases:
     def __init__(self,key,inputs,rows,prediction):
         self.inputs = inputs
         self.key = key
-        self.audit = exact_phases.Audit(key,inputs,rows,prediction)
+        self.audit = exact_phases.Audit(key,inputs,rows,prediction,verify_xy=True)
         summary,hits,_,_ = score.metric.metric(rows,*inputs)
+        gate.require(self.audit.mappings[prediction]==pairing_seal.pin(key,inputs[1],rows,hits),
+                     "Đổi cặp ghép đối chứng")
         self.control = windows.tables(rows,inputs[1],hits)
         self.reference = phase_seal.compare(key,rows,inputs,self.control)
         self.audit.check(rows,prediction,self.reference)
@@ -175,7 +177,7 @@ def run(a01,root,out,trial,pin,metric,delta,proof):
     print(runtime.write(out,dict(results=result,trial=pin,metric=metric,prior=proof,release=False,
             control=diff.CONTROL,offline=OFFLINE,votes=VOTES,score=spec,driver=runtime.pin(Path(__file__)),
             code={m.__name__:runtime.pin(Path(m.__file__)) for m in
-            (gate,diff,exact_phases,windows,phase_seal,labels,intervals,guarded,edits,pair_index)})))
+            (gate,diff,exact_phases,windows,phase_seal,pairing_seal,labels,intervals,guarded,edits,pair_index)})))
 
 
 if __name__=="__main__":

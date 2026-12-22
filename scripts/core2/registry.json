@@ -128,5 +128,10 @@
     "locked": "seal",
     "seal": "64a9ec783a3bd712cf61f5d6372180e8e00f99eafa598260fb3c6f67dcf1786a",
     "timing": "e3fc587d0194bca1f3a2e71909c3b076bf882336aa7e98c3e89e93f045a0847c"
+  },
+  "K17R": {
+    "locked": "seal",
+    "seal": "63f8aed82f955c722f313389db3b49cbf446350f36bf1d89b0adccc25ba3eb2b",
+    "timing": "39e337cb0648a873c4baf4b2af455c69f48586728f71749e764179c902b6b0bd"
   }
 }

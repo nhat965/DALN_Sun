@@ -168,3 +168,19 @@ Sau khi giữ nguyên bản đồ, hộp, mạng hiện hữu, thang nhiễu và
 Trên toàn bộ điểm có phiếu, MAE ở views giảm 0,208 → 0,192 m trên R0 và 0,262 → 0,237 m trên R1. Trong các điểm R1 được phép thay đổi, P01 tăng 0,179 → 0,192 m và P05 tăng 0,241 → 0,277 m. P03 giảm 0,630 → 0,365 m. Mức tăng độ chính xác trung bình không có nghĩa mọi nguồn đều đáng tin hơn. Khi thiếu lịch sử, nhánh history dùng chênh lệch đồng thuận ở mốc hiện tại, nên sai khác so với views còn gồm cả cách mã hóa giá trị thiếu.
 
 Cả hai lần [D15](../../../.cache/core2-20261222-0313/D15-report.json) trùng byte, SHA-256 a33aa0d0…. [Chương trình](../../../scripts/core2/position_score.py) tính lại từng hệ số, đối chiếu theo khóa nguồn, thời điểm và tọa độ trong nhật ký, khớp control và midpoint với O09, kiểm cả hai bộ học bằng [fit_proof](../../../scripts/core2/fit_proof.py). Phương án views qua mục tiêu vị trí riêng. [Bằng chứng Fusion](FUSION_VALIDATION.md) bác bỏ việc đưa các điểm mới thẳng vào phân hoạch hiện tại.
+
+## D17 · Tọa độ hợp nhất và bằng chứng phân biệt hai người
+
+Hai lượt tại `9e2d84e` trùng bằng chứng `53c971dbdf3adcf94070ec2bf6ff3a117815cfe002e513979afde9dbaa943c20`. Đo AUC xếp cặp có hai phiếu hộp khác nhau cao hơn cặp có phiếu giống nhau, tính nửa điểm khi hòa. Các cặp đều được K01R giữ sau lọc, trùng thành viên của K14R. Bảy cách đo đều có đủ mẫu. Đơn vị là cặp camera–mốc có hai phiếu. Mỗi nhóm có thể đóng góp nhiều cặp. Đây là khả năng phân biệt có điều kiện, chưa chuyển được thành xác suất ghép sai hay AUC của toàn bộ cặp có thể tạo.
+
+| Phiên | Số cặp | Khác phiếu | Tọa độ cũ | Đáy | Đỉnh | Giữa | Trung vị 5 cao độ | Cùng cao độ tối ưu | Khoảng cách đường 3D |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| R0 C | 14.007 | 311 | 0,645 | 0,858 | 0,614 | 0,772 | 0,827 | 0,633 | 0,639 |
+| R1 | 43.111 | 1.297 | 0,590 | 0,811 | 0,594 | 0,755 | 0,776 | 0,753 | 0,765 |
+| R3 hồi cứu | 61.021 | 3.224 | 0,796 | 0,819 | 0,606 | 0,777 | 0,786 | 0,723 | 0,753 |
+
+Đáy, giữa và trung vị qua ngưỡng tín hiệu trên hai nguồn phát triển. Ở R1, 19.671 cặp không sát biên cho AUC 0,914 theo trung vị, còn 23.440 cặp có ít nhất một hộp sát biên chỉ đạt 0,692. Với đáy là 0,877 và 0,763. R3 sát biên có kết quả đảo chiều, tọa độ cũ 0,827 và đáy 0,762. Không suy rộng rằng đo ở đáy luôn tốt hơn.
+
+Trong 10% cặp có khoảng cách đáy lớn nhất của R1, mức bao phủ lỗi là 40,09% nhưng chỉ 12,06% là cặp khác phiếu. Cắt toàn bộ sẽ tác động lên nhiều cặp có cùng phiếu. Đối với 557 cặp–mốc sai chưa từng có bằng chứng tách trong hai đoạn, phần được tìm ra bằng đáy chỉ 23,70%. O10R cho thấy cả can thiệp hoàn hảo trên phiếu cũng có thể làm đứt hành trình. Hướng tiếp theo là kiểm tra sự nhất quán theo thời gian và ghi nhận bất đồng riêng cho quyền cập nhật ID. Vẫn duy trì cách ước lượng vị trí cũ làm đối chứng.
+
+Mã chạy `python -m scripts.core2.axis_score <A01> <thư-mục-bằng-chứng> <báo-cáo-mới.json>`. Báo cáo chi tiết có nhóm theo từng góc ghép, vùng biên và P01–P07. Mỗi cặp sai xuất hiện ở hai người. Không cộng tổng theo người để tính lại số cặp.

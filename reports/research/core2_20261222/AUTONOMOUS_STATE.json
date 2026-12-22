@@ -671,9 +671,25 @@
       "next": "Lặp O10R, tách rủi ro danh tính khỏi vị trí. D17 trên cặp cố định, D18 khảo sát thiếu phiếu đầu vào.",
       "at": "2026-12-22T07:56:21.272688+00:00",
       "commit": "9e2d84e56977eaeae933b014137db136d4c78b30"
+    },
+    {
+      "id": "D17",
+      "decision": "ACCEPT_DIAGNOSTIC_SIGNAL",
+      "details": "9e2d84e. Hai lượt trùng 53c971db…, mã 0. AUC phát hiện cặp khác phiếu từ đáy trên R0/R1 0,858/0,811 so 0,645/0,590 từ tọa độ cũ. Giữa và trung vị cũng đạt điều kiện. R1 chỉ 12,06% cặp ở 10% cao nhất theo đáy là FP. Chưa dùng để cắt cạnh. T-D18 6/6.",
+      "next": "D18 kiểm khoảng trống trên từng hộp. K17R đang hoàn thành lần phát lại đầy đủ. K18 kiểm phân biệt theo đoạn với tọa độ đo độc lập.",
+      "at": "2026-12-22T07:59:03.230738+00:00",
+      "commit": "5af44c68b74a40a952f2b16cf00375e3c4c9980b"
+    },
+    {
+      "id": "K17R, O10R-repeat, D18, QA-R23",
+      "decision": "REJECT_K17_REPLAY_D18",
+      "details": "K17R niêm phong 63f8aed8…, chấm 00462216…, 150 pha ea87924c…. Đủ 24 ô và 48 đường dự đoán, QA-R23 đối chiếu 216 tệp. FP R1 thấp nhất 1.257 không đạt giảm 10%. O10R lặp đúng e5eed541…. D18 hai báo cáo 7c4f3687… và f23241d1… trùng số liệu và các mốc. Khác băm pair_proof do sửa kiểm R23 trong khi chạy, chỉ dùng hằng OFFLINE. Tách phụ thuộc và chạy lại. QA-R23 phát hiện tráo cặp khi mặt nạ trùng. T-R23 7/7 và T-Q10 2/2 qua.",
+      "next": "D18R lặp hai lần. D19/R cùng đối chứng. Q10 kiểm thêm cặp ghép và đồng nhất hàng Q09.",
+      "at": "2026-12-22T08:04:18.558570+00:00",
+      "commit": "5af44c68b74a40a952f2b16cf00375e3c4c9980b"
     }
   ],
-  "last_update": "2026-12-22T07:56:21.272688+00:00",
-  "phase": "O10R",
-  "next_action": "Lặp O10R, tách rủi ro danh tính khỏi vị trí. D17 trên cặp cố định, D18 khảo sát thiếu phiếu đầu vào."
+  "last_update": "2026-12-22T08:04:18.558570+00:00",
+  "phase": "K17R, O10R-repeat, D18, QA-R23",
+  "next_action": "D18R lặp hai lần. D19/R cùng đối chứng. Q10 kiểm thêm cặp ghép và đồng nhất hàng Q09."
 }

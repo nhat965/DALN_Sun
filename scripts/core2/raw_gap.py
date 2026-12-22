@@ -4,8 +4,9 @@ from collections import Counter, defaultdict
 from math import dist, isfinite
 from pathlib import Path
 
-from . import score, runtime, source, intervals, pair_index, missing, pair_proof, gate
+from . import score, runtime, source, intervals, pair_index, missing, gate
 
+OFFLINE = "351e10049e801a135b26d535e7537c08ce154f8c3208f889f2b083ad656b4a0a"
 D05 = "92219cdf77a94a5b955ae81d09012ee91013a5b3b58efd7ba2da229912b8e826"
 ORDER = ("outsideRaster", "noOverlap", "lowIoU", "ambiguous", "below", "boundary",
          "unassigned", "unconfirmed", "afterFilter")
@@ -175,7 +176,12 @@ def run(a01, root, out):
             baseline["release"] is not False or baseline["arm"]!="joint_causal"):
         raise ValueError("Khác D05")
     entries = score.audit.checked(a01)["index"]
-    pins = (("G02R",baseline["pin"]),("K14R",pair_proof.OFFLINE))
+    pins = (("G02R",baseline["pin"]),("K14R",OFFLINE))
+    def modules():
+        return {m.__name__:runtime.pin(Path(m.__file__)) for m in (
+            source,intervals,pair_index,missing,score.audit.driver.retail4_route,score.audit.driver)}
+    code = modules()
+    driver = runtime.pin(Path(__file__))
     def checks():
         return [score.validate(a01,root/n,pin,"core2")[0]["index"] for n,pin in pins]
     ledger = checks()
@@ -194,12 +200,12 @@ def run(a01, root, out):
         if missing.observe(truth,boxes,labels,seq,stream())!=old:
             raise ValueError("Không tái lập D05")
         results[key] = analyze(key,entry,read_raw(key,entry),stream(),truth,boxes,labels,seq,final,old)
-    if ledger!=checks() or score.settings()!=settings or runtime.pin(root/"D05-report.json")!=D05:
+    if (ledger!=checks() or score.settings()!=settings or runtime.pin(root/"D05-report.json")!=D05 or
+            code!=modules() or driver!=runtime.pin(Path(__file__))):
         raise ValueError("Dữ liệu thay đổi giữa chừng")
     print(runtime.write(out,dict(trace=source.TRACE,prior=D05,settings=settings,results=results,
         prioritizeLocal=all(results[k]["over20"] for k in (gate.R0,gate.R1)),
-        pins=pins,release=False,driver=runtime.pin(Path(__file__)),code={m.__name__:runtime.pin(Path(m.__file__))
-                 for m in (source,intervals,pair_index,missing,pair_proof,score.audit.driver.retail4_route)})))
+        pins=pins,release=False,driver=driver,code=code)))
 
 
 if __name__=="__main__":
