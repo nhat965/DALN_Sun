@@ -1,0 +1,31 @@
+{
+  "base": "b790ab84b54ea075526ded6894de617a9872cd36",
+  "branch": "research/smartstore-20261222",
+  "production": "Core 1.0",
+  "config": "configs/research/core-ai-active.json",
+  "checkpoint": "reports/generated/retail640-support-ft/full-best.pt",
+  "research_champion": null,
+  "release": false,
+  "gate": "BLOCKED",
+  "baseline_sha256": "689f5bfc84c2baf073e94e2b0f87464f67897fefccbc628d8e23c64d9195f670",
+  "trace_sha256": "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07",
+  "cache": ".cache/core2-20261222-0313",
+  "phase2": ".cache/phase2-20261222-1797905055088/v2",
+  "blocked": [
+    "Chưa có tập xác nhận độc lập",
+    "Đồng bộ vật lý và độ chính xác Site03 chưa xác minh"
+  ],
+  "history": [
+    {
+      "id": "I00–02",
+      "decision": "ACCEPT_CONTROL",
+      "details": "10 kiểm tra ShopMap qua, 83 cấu hình, 581 dòng quỹ đạo, 18 camera theo phiên. Mốc đối chứng tái lập trùng SHA.",
+      "next": "O01 cô lập can thiệp theo nguồn. D01 phân loại C3/C6.",
+      "at": "2026-12-22T03:18:38.633416+00:00",
+      "commit": "b790ab84b54ea075526ded6894de617a9872cd36"
+    }
+  ],
+  "last_update": "2026-12-22T03:18:38.633416+00:00",
+  "phase": "I00–02",
+  "next_action": "O01 cô lập can thiệp theo nguồn. D01 phân loại C3/C6."
+}
