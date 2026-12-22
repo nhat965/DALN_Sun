@@ -111,9 +111,25 @@
       "next": "Chạy lại G02R và đo tác động sửa độ phân tán. Tách lịch sử nguồn khỏi quyết định nhóm khi có tranh chấp.",
       "at": "2026-12-22T04:03:10.587039+00:00",
       "commit": "5cfbbf93a2334a22de497a7f7931d7ba4ad6b951"
+    },
+    {
+      "id": "G02R",
+      "decision": "REJECT_TRANSFER",
+      "details": "fea6879d…, cf337a48…, 5fa537bd…. Nhánh joint_causal Retail 0 thêm 1 ID không khớp, Retail 1 trùng byte. Retail 3 đổi 231→235 so G02 cũ. R0 vẫn 58 nhầm, thiếu 274. Giữ sửa hồi quy, không bổ nhiệm mô hình.",
+      "next": "Thiết kế gán trực tiếp từ từng camera vào quỹ đạo để giữ hai giả thuyết cạnh tranh.",
+      "at": "2026-12-22T04:06:24.718943+00:00",
+      "commit": "9f67aa67ece4d55b5f756111828a0d283bc8a701"
+    },
+    {
+      "id": "M03",
+      "decision": "ACCEPT_SIMULATION_ONLY",
+      "details": "e9037ac8… hai lần trùng. 24/24 bố cục thắng hai đường cơ sở, 29,84 m² so 11,71 và 13,07, dự báo 37,44. Lỗi cắt chuỗi fixture U7 đã sửa U8. Site03 chỉ đề xuất. Không tăng coverage.",
+      "next": "M04 đo mốc kiểm độc lập và phản xạ. Không đặt trạng thái sẵn sàng.",
+      "at": "2026-12-22T04:06:25.159490+00:00",
+      "commit": "9f67aa67ece4d55b5f756111828a0d283bc8a701"
     }
   ],
-  "last_update": "2026-12-22T04:03:10.587039+00:00",
-  "phase": "X01/R04",
-  "next_action": "Chạy lại G02R và đo tác động sửa độ phân tán. Tách lịch sử nguồn khỏi quyết định nhóm khi có tranh chấp."
+  "last_update": "2026-12-22T04:06:25.159490+00:00",
+  "phase": "M03",
+  "next_action": "M04 đo mốc kiểm độc lập và phản xạ. Không đặt trạng thái sẵn sàng."
 }
