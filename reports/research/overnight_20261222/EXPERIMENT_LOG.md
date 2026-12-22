@@ -858,3 +858,31 @@ Mốc caf0331, T43 và quy trình S03. Giữ 97 lô ID5 gap từ S09, gồm trư
 ### S10 · 08:11 · Đủ bốn phần với 97 trường hợp
 
 Mã 0 toàn bộ. Đã xác minh 4.656 dòng tóm tắt, 97 tổ hợp duy nhất gồm đối chứng, 150 pha mỗi phép thử. Trên Retail 1, mỗi lô nhiễu của T33 có pha tăng thiếu, tăng nhầm, tăng chưa khớp và giảm số mốc đúng, nhiều nhất tương ứng 80, 2, 15 và 6 pha. T34 seen không có pha tăng thiếu hoặc nhầm, nhưng cả 96 lô có pha giảm số mốc đúng và tăng chưa khớp, nhiều nhất 1 và 2 pha. Tổng chênh mốc đúng theo mọi pha là +248 đến +297 cho seen và +3.865 đến +4.883 cho context_union. Ba luồng Retail 0 không đổi các chỉ số bám này. Không nâng cấp.
+
+## D15 · 08:12 · Kiểm từng ca gộp hai khớp của S09
+
+Mốc 174a5d6. Năm ca mất khớp dưới nhiễu cực đại có thể là cùng một đoạn hoặc nhiều đoạn độc lập. Đối chiếu nguồn, chuyển động, phiếu hộp và nhãn sàn trên toàn bộ miền thử S09, tách độ nhạy ghép 0,5 m khỏi khả năng gộp sai hai người. Đo khoảng cách gần nhất đến người cạnh tranh ở cặp dễ tổn thương, khoảng cách giữa hai ước lượng và các điểm gần bên. Kiểm tổng số khớp mất và hai đầu gộp lại với bộ chấm cũ. Nếu chỉ xuất hiện trên một sự kiện, không dùng đặt ngưỡng xử lý theo khung hay camera. Dựa vào LMGP và kiểm tra bất định HOTA. Dự toán 2 phút CPU.
+
+### D15 · 08:14 · Năm lô cùng một sự kiện
+
+Một kiểm thử hai trường hợp synthetic đạt. Chấm 97 × 4 lượt mã 0, SHA-256 d8988f925224f79f1a64ad2039a5e0d378399a7c583f479271cd08a432534a4c. Năm lần gộp hai điểm đã ghép và mất một khớp đều tại Retail 1 khung 1702. Gồm chuyển nguồn đơn đến nhóm hai nguồn trong C3, C4, C6. Ba phiếu hộp tại mốc đó đủ và cùng tham chiếu theo quy tắc IoU. Ở bản gốc điểm đơn không ghép, cách tham chiếu cạnh tranh gần nhất 0,560 m. Dưới nhiễu 100 mm, khoảng cách còn 0,476–0,499 m. Số đo gộp theo phép chấm là thật, chưa đủ kết luận hai người bị gộp ở video. Giữ nguyên mọi cờ.
+
+## D16 · 08:14 · Đối chiếu cặp mất ở T33 với nhãn hộp hai chiều
+
+Mốc 174a5d6. Kiểm giả thuyết thay tọa độ làm một điểm dư khớp tham chiếu khác người được nguồn ủng hộ. Tách ba phép đo độc lập về mặt thao tác gồm phép ghép sàn chuẩn, nguồn trong mỗi nhóm có cùng tham chiếu với điểm được ghép, và phiếu IoU duy nhất bình chọn hai chiều ở cùng camera. Tham chiếu hộp và sàn phụ thuộc cùng dữ liệu tái dựng. Chỉ đọc dữ liệu sau khóa dự đoán, mục tiêu đo đầy đủ số đúng, sai, thiếu trên miền chung và tại mọi điểm thay đổi ở T33. Không sửa bộ chấm, không công bố số điều chỉnh thay thế. Đối chiếu số phiếu tại sự kiện D15 và trên cả 97 điều kiện, chỉ xuất số tổng theo camera. Dự toán hai phút CPU.
+
+### D16 · 08:16 · Phiếu hai chiều và sai lệch khớp sàn
+
+2/2 kiểm thử, chấm mã 0, SHA-256 ef86f563f0d08d959cfa27f079e5f3a8e472e9d3ffa2696fb044b720fb71c4b1. Dùng cùng điều kiện của audit.votes ở cả hai chiều trong từng camera. Ở 1702, C3 và C4 vẫn khớp tham chiếu do hộp ủng hộ ở cả 97 điều kiện. C6 chuyển từ chưa khớp sang đồng thuận 92 lần và từ trái phiếu sang đồng thuận 5 lần. Trên bản không nhiễu, 72.822 nguồn gồm 48.522 đồng thuận, 1.193 trái, 2.617 không ghép điểm sàn và 20.490 thiếu phiếu hai chiều. T33 đưa 25 trái và 25 chưa khớp về đồng thuận, không tăng trái, còn 54 nguồn thiếu phiếu trong miền tác động. Các lô nhiễu không thấy cạnh từ đồng thuận chuyển thành trái trên miền chấm được. Số người thực, đồng bộ và nguyên nhân nhận diện chưa được xác định độc lập. Giữ phép ghép gốc và trạng thái chặn.
+
+### S08 · 08:17 · Đặt lại khóa cục bộ có nguồn làm chứng
+
+Mã 0, 48/48 lô, 5.066,69 giây. Có 1.408 ca synthetic, 581 ca làm đổi chuỗi gốc. Kiểm cặp off và subset theo S02b. Witness khôi phục 242 chuỗi thay cho 230, ca có cờ bất lợi 95 so 96, thêm 149 so 151 lần đổi liền. Không có ánh xạ sang khóa cũ khác hoặc chưa kiểm tra trong mô phỏng. Cả hai phương án đều có 83 ca tái lập kèm cờ và trong đó 35 ca giảm IDTP so với đầu vào gặp sự cố. Không đưa vào vận hành. Dữ liệu giả lập biết trước tương ứng khóa.
+
+### S11 · 08:17 · Hiệu chỉnh vị trí chưa đủ an toàn
+
+3/3 kiểm thử và bốn lô đều mã 0. Xác nhận đủ 97 trường hợp, đối chứng khớp T43. Trên cả 384 tổ hợp nhiễu và luồng, medoid giảm MAE, giảm MAE trên cặp cũ, giảm P95. Trên Retail 1, MAE chấm lại giảm 0,540–2,949 mm, P95 giảm 0,021–0,998 mm. Tuy nhiên A, C, legacy, Retail 1 lần lượt có 4, 30, 23, 9 lô mất ít nhất một cặp. Retail 1 giảm một IDTP ở 8 lô. Không thay đổi số đổi liền ở bất cứ lô nào. Bác bỏ theo tiêu chí cặp gốc, tách mã T43 và S11 sang bộ bằng chứng đã sao lưu. Không đưa XY lọc vào quyết định gán ID.
+
+## T44 · 08:17 · Phục hồi nhóm hai nguồn lẫn bằng các bộ ba đồng quan sát
+
+Mốc 2e718d7. T20 và T33 dựa nhiều vào lịch sử Global ID. Kiểm giả thuyết có thể dùng liên kết giữa các Local ID để nhận ra nguồn lẫn trước khi hình thành lịch sử sai. Mỗi nguồn đơn của nhóm hai góc phải có hai khóa đồng hành của một nhóm nhận độc lập ở cả hai phía. Không dùng mã Global để lựa chọn đích. Yêu cầu cùng một góc chứa hai khóa khác nhau phân biệt hai nhóm, hai đích luôn khác nhau. Từ chối khi có cạnh tranh. Thử phép ghép trên cửa sổ 1 giây, 2 giây, với ưu thế cặp nguồn hoặc đồng thuận toàn bộ hai phía. Giữ các giới hạn hình học của T20. So ID5 gap và đối chứng T20 đã khóa, giữ phép chấm gốc. Không chấp nhận thêm đổi mới, mất khớp, tăng nhầm hoặc thiếu bám, mâu thuẫn hay bằng chứng thiếu. Thời lượng dự kiến dưới 2 phút CPU.

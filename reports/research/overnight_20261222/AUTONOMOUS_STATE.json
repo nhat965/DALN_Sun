@@ -1,7 +1,7 @@
 {
   "deadline": "2026-12-22T09:00:00+07:00",
-  "iteration": 86,
-  "phase": "D14 đã chấm. S11 đang thử độ nhạy vị trí.",
+  "iteration": 87,
+  "phase": "Đã xác minh S08–11. Đang kiểm T44.",
   "best_commit": null,
   "base_commit": "61f7ee5da66bc352d40570bb2b7b542fd69c8d89",
   "starting_branch": "research/smartstore-20261222-start",
@@ -212,7 +212,18 @@
     "QA-export-4",
     "QA-export-5",
     "QA-d14",
-    "D14"
+    "D14",
+    "S08",
+    "S11",
+    "S11-0",
+    "S11-1",
+    "S11-2",
+    "S11-3",
+    "QA-d15",
+    "D15",
+    "QA-d16",
+    "D16",
+    "QA-t44"
   ],
   "failed": [
     "T01",
@@ -276,21 +287,22 @@
     "T40 (trái phiếu và thêm cặp tách, gộp)",
     "S09 (5 lô gộp hai khớp)",
     "S10 (mọi lô có pha bám suy giảm)",
-    "T41–42 (thay cặp ghép)"
+    "T41–42 (thay cặp ghép)",
+    "S08 (35 ca khôi phục giảm IDTP)",
+    "S11 (thay cặp, giảm IDTP ở 8 lô Retail 1)"
   ],
   "pending": [
-    "S08",
-    "S11",
+    "T44",
     "B02"
   ],
-  "next_action": "Đối chiếu chất lượng theo camera, hoàn thành kiểm thử độ nhạy và hồi quy.",
+  "next_action": "Kiểm lại sự cố theo chu kỳ cục bộ. Hoàn thiện hồ sơ và chạy hồi quy.",
   "blockers": [
     "Thiếu phiên độc lập chưa sử dụng",
     "Chưa xác minh tỷ lệ thực địa, đồng bộ vật lý và CAD Site03"
   ],
   "run_root": ".cache/overnight-20261222-1797880874870",
   "gate": "BLOCKED",
-  "updated_at_utc": "2026-12-22 01:12:08 UTC",
+  "updated_at_utc": "2026-12-22 01:18:32 UTC",
   "diagnostic_commit": "a1cc92af4eaee7c8b77efc1bdcd9da74728337d0",
   "sweep_resume": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_restart_sweep --out .cache/overnight-20261222-1797880874870/S01 --control .cache/overnight-20261222-1797880874870/T05b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
   "handoff_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S02b --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 16 --until 2026-12-22T08:20:00+07:00 --resume",
@@ -321,5 +333,8 @@
   "d12_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_switch_sources .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D12-audit.json",
   "d13_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_switch_coverage .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D13-audit.json",
   "d14_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$trial='.cache/overnight-20261222-1797880874870/D14'\n$prev='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n& $py -X utf8 -B -m scripts.g04_source_alerts predict $prev $trial\nif($LASTEXITCODE -eq 0){\n$pin=(Get-FileHash (Join-Path $trial 'seal.json')).Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_source_alerts score $prev $trial $pin\n}",
-  "s11_example": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$root='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n$limit='2026-12-22T08:44:00+07:00'\n& $py -X utf8 -B -m scripts.g04_stable_stress predict $root 0 --until $limit\nif ($LASTEXITCODE){exit $LASTEXITCODE}\n$pin=(Get-FileHash \"$root/S11-0/seal.json\").Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_stable_stress score $root 0 --pin $pin --until $limit"
+  "s11_example": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$root='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n$limit='2026-12-22T08:44:00+07:00'\n& $py -X utf8 -B -m scripts.g04_stable_stress predict $root 0 --until $limit\nif ($LASTEXITCODE){exit $LASTEXITCODE}\n$pin=(Get-FileHash \"$root/S11-0/seal.json\").Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_stable_stress score $root 0 --pin $pin --until $limit",
+  "d15_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_collapsed_pairs .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D15-audit.json",
+  "d16_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_source_alignment .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D16-audit.json",
+  "s11_code": "rejected/S11, rejected/T43 và hai zip tương ứng. Bản gốc không thay đổi."
 }
