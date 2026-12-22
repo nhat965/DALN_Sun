@@ -415,9 +415,17 @@
       "next": "K13 xác định chủ trên đoạn thay vì dựa vào một khung, so chặt với K12 trên nguồn bất biến. Chẩn đoán lẫn kéo dài.",
       "at": "2026-12-22T06:23:00.587936+00:00",
       "commit": "df61d0a362e57e0302d621a0af5613674c345749"
+    },
+    {
+      "id": "K13",
+      "decision": "PASS_NARROW_REJECT_MODEL",
+      "details": "d03243f3…, 2ff66bc9…, 62000042…, c7cef23e…. R0 stable 90,7784%, 9 đổi, 8 nhầm, 150 thiếu, 33 pha xấu so T50. Thay 21 mốc liền, không thay tâm và nguồn, 3 cạnh mới cùng người theo sàn, hai cạnh cũ khác người được tháo. R1 trùng K07 peer_duel, hồi cứu thay 12 mốc và còn 237 đổi. Bốn kiểm qua gồm 200 chuỗi DP so vét cạn. Chưa đủ xác nhận, không giảm lẫn.",
+      "next": "S04 phát lại toàn bộ nhánh đã khóa với can thiệp theo S03, chấm độc lập. V01 hình đầu ra. Kiểm chứng xung đột không bao giờ tách.",
+      "at": "2026-12-22T06:28:25.829249+00:00",
+      "commit": "538168c7fb15f21d564e4caa525e14eec702a5a1"
     }
   ],
-  "last_update": "2026-12-22T06:23:00.587936+00:00",
-  "phase": "K12",
-  "next_action": "K13 xác định chủ trên đoạn thay vì dựa vào một khung, so chặt với K12 trên nguồn bất biến. Chẩn đoán lẫn kéo dài."
+  "last_update": "2026-12-22T06:28:25.829249+00:00",
+  "phase": "K13",
+  "next_action": "S04 phát lại toàn bộ nhánh đã khóa với can thiệp theo S03, chấm độc lập. V01 hình đầu ra. Kiểm chứng xung đột không bao giờ tách."
 }
