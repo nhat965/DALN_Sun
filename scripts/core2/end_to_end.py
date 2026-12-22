@@ -11,14 +11,16 @@ from packages.core2.guidance import Guidance
 from packages.core2.observations import Scope
 from packages.core2.pinhole import LocalStream
 from packages.core2.pipeline import Pipeline
+from scripts.core2 import synthetic_contract as contract
 
 
 def settings():
     files = ["scripts/core2/end_to_end.py", "scripts/core2/map_session.mjs", "scripts/core2/runtime.py",
+             "scripts/core2/synthetic_contract.py",
              "packages/local_tracking/bytetrack.py", "packages/global_trajectory_fusion/core.mjs",
              *["packages/core2/"+k+".py" for k in ("graph", "geometry", "partition", "observations", "pinhole",
                                                    "identity", "guidance", "pipeline")],
-             *["packages/shopmap/"+k+".mjs" for k in ("index", "geometry", "viewer", "mot", "spatial")]]
+             *["packages/shopmap/"+k+".mjs" for k in ("index", "geometry", "viewer", "mot", "spatial", "example")]]
     return dict(code={f: runtime.pin(runtime.ROOT/f) for f in files},
                 support="observed_only", guidance=False, noisePixels=1., asset="synthetic", gallery=False)
 
@@ -31,6 +33,7 @@ def accept_observed(groups, samples):
 
 
 def payload(data, expected, config):
+    contract.clock(data)
     s = data["scope"]
     scene = json.loads(data["sceneText"])
     if (s["provenance"] != data["provenance"] or s["provenance"] != "synthetic"
@@ -76,7 +79,7 @@ def payload(data, expected, config):
         raise ValueError("Sổ không khép kín")
     feed = dict(scope=s, session_id=expected, fps=scope.fps, clock=data["clock"],
                 start=scope.first_frame, frames=frames)
-    bridge = dict(source=feed, causal=causal, store=data["store"], sceneText=data["sceneText"])
+    bridge = dict(source=feed, causal=causal, store=data["store"], sceneText=data["sceneText"], raw=data["frames"])
     details = dict(events=trace, counts=local.counts, source=feed, causal=causal,
                    lifecycle=pipe.manager.lifecycle, issued=pipe.manager.issued)
     return bridge, details
@@ -91,7 +94,7 @@ def project(bridge):
 
 def run(inputs, pin, out):
     cfg = settings()
-    index = runtime.verify(inputs/"seal.json", pin)
+    index = contract.locked(inputs, pin)
     if index["release"] is not False or not index["inputs"]:
         raise ValueError("Thiếu đối chứng mô phỏng")
     out.mkdir(exist_ok=False)
@@ -102,6 +105,7 @@ def run(inputs, pin, out):
         data = runtime.verify(inputs/(key+".json"), stamp)
         bridge, details = payload(data, key, cfg)
         response = project(bridge)
+        contract.source(response["document"], details, data)
         doc = runtime.write(out/(key+".json"), response.pop("document"))
         detail = runtime.write(out/(key+"-trace.json"), {**details, **response})
         results[key] = dict(document=doc, trace=detail, input=stamp)

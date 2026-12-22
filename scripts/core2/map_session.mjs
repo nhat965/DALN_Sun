@@ -7,14 +7,25 @@ import {projectAssociatedTracks} from "../../packages/shopmap/mot.mjs";
 import {observe} from "../../packages/shopmap/spatial.mjs";
 import {loadViewer} from "../../packages/shopmap/viewer.mjs";
 
-const {sceneText,store,source,causal}=JSON.parse(fs.readFileSync(0,"utf8"));
+const {sceneText,store,source,causal,raw}=JSON.parse(fs.readFileSync(0,"utf8"));
 const map=await importScene(sceneText,store,{synthetic:true});
 assert.equal(map.validation_status,"SYNTHETIC_ONLY");
 assert.deepEqual(scopeOf(map),source.scope);
 assert.equal(source.frames.length,causal.length);
+assert.equal(source.frames.length,raw.length);
+assert.deepEqual([source.fps,source.start,source.frames.length,source.clock],[15,0,180,"frame_index"]);
 const cams=new Map(map.cameras.map(c=>[c.camera_id,c]));
 let worst=0;
-for(const row of source.frames) for(const p of row) {
+const used=new Set();
+for(const [t,row] of source.frames.entries()) for(const p of row) {
+  const key=JSON.stringify([t,p.camera_id,p.detection]);
+  assert.ok(!used.has(key) && Number.isSafeInteger(p.detection) && p.detection>=0);
+  used.add(key);
+  const det=raw[t][p.camera_id][p.detection];
+  assert.deepEqual(p.box,det.box);
+  assert.equal(p.confidence,det.score);
+  const [left,,right,bottom]=det.box;
+  assert.deepEqual(p.pixel,[(left+right)/2,bottom]);
   assert.equal(p.kind,"detection");
   const xy=unprojectFoot(cams.get(p.camera_id),p.pixel,p.resolution,p.image_space);
   worst=Math.max(worst,Math.hypot(xy[0]-p.projected[0],xy[1]-p.projected[1]));

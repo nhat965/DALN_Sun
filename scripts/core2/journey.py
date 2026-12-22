@@ -10,6 +10,10 @@ from scripts.core2 import runtime
 runtime.bootstrap()
 import numpy as np
 from scipy.optimize import linear_sum_assignment
+from scripts.core2 import synthetic_contract as contract
+
+
+TRUTH = "a5f8f3e2b607ac7b35127b72f9406213f3e18013a0fc6cf86e115fe49854c257"
 
 
 def matches(ref, pred, gate=.5):
@@ -27,7 +31,13 @@ def route(zones):
     return [k for k, _ in groupby(z for z in zones if z is not None)]
 
 
-def evaluate(document, details, reference):
+def transitions(history):
+    seen = [(t, z) for t, z in enumerate(history) if z is not None]
+    return [(i, j, u == t+1) for (t, i), (u, j) in zip(seen, seen[1:]) if i != j]
+
+
+def evaluate(document, details, reference, data):
+    contract.source(document, details, data)
     session = document["session"]
     w = json.loads(document["sceneText"])["width"]
     fps, rows = session["fps"], session["frames"]
@@ -54,6 +64,12 @@ def evaluate(document, details, reference):
                                                      details["notes"], strict=True)):
         if len(ref["points"]) != people or len({p["id"] for p in row}) != len(row):
             raise ValueError("Đổi số người tham chiếu hoặc trùng ID")
+        raw = data["frames"][t]
+        if (set(ref["people"]) != raw.keys() or any(
+                len(labels) != len(raw[c]) or any(type(i) is not int or not 0 <= i < people for i in labels)
+                or len(set(labels)) != len(labels) for c, labels in ref["people"].items())
+                or any(len(point) != 2 or not all(map(isfinite, point)) for point in ref["points"])):
+            raise ValueError("Nhãn hoặc tọa độ ngoài miền đáp án")
         used, by_gid, by_person = set(), defaultdict(list), defaultdict(set)
         pairs = set()
         for s in sources:
@@ -101,7 +117,11 @@ def evaluate(document, details, reference):
         dwell = [abs(actual.count(i)-predicted.count(i))/fps for i in range(3)]
         hits = [(t, g) for t, g in enumerate(history) if g is not None]
         adjacent = list(zip(hits, hits[1:]))
-        per.append(dict(person=p+1, matched=len(hits), missing=len(rows)-len(hits),
+        gaps = sum(not edge[2] for edge in transitions(predicted))
+        visible = [(i, j) for i, j, ok in transitions(predicted) if ok]
+        per.append(dict(unobservedZoneTransitions=gaps,
+                        observedZoneRoute=(route(actual) == route(predicted) and not gaps),
+                        directZoneTransitions=len(visible), person=p+1, matched=len(hits), missing=len(rows)-len(hits),
                         idtp=int(counts[p, columns[gid]]) if gid else 0, ids=len(set(g for t, g in hits)),
                         switches=sum(t+1 == u and g != h for (t, g), (u, h) in adjacent),
                         gapSwitches=sum(t+1 < u and g != h for (t, g), (u, h) in adjacent),
@@ -116,16 +136,22 @@ def evaluate(document, details, reference):
                 switches=sum(v["switches"] for v in per), gapSwitches=sum(v["gapSwitches"] for v in per),
                 sourceImpureIDs=sum(len(v) > 1 for v in source_map.values()), countMAE=sum(count_error)/len(rows),
                 spatialIDF1=2*idtp/(expected+predicted), correctRoutes=sum(v["sameZoneRoute"] for v in per),
+                observedRoutes=sum(v["observedZoneRoute"] for v in per),
+                unobservedZoneTransitions=sum(v["unobservedZoneTransitions"] for v in per),
                 dwellMAE=sum(v["dwellMAE"] for v in per)/people, journeys=per, flags=flags,
                 meanMatchedError=float(np.mean(errors)) if errors else None, source=metric,
                 local=details["counts"], projection=details["projection"])
 
 
-def run(pred, pin, truth, ref_pin, out):
+def run(pred, pin, truth, ref_pin, out, inputs=None):
+    if ref_pin != TRUTH:
+        raise ValueError("Đáp án chưa khóa E01")
+    inputs = truth.parent/"inputs" if inputs is None else inputs
+    source = contract.locked(inputs, contract.INPUTS)
     seal = runtime.verify(pred/"seal.json", pin)
     refs = runtime.verify(truth/"seal.json", ref_pin)
-    if (seal["input"] != refs["inputs"] or seal["release"] is not False or refs["release"] is not False
-            or set(seal["files"]) != set(refs["files"]) or not seal["files"]):
+    if (seal["input"] != contract.INPUTS or seal["input"] != refs["inputs"] or seal["release"] is not False or refs["release"] is not False
+            or not set(seal["files"]) == set(refs["files"]) == set(source["inputs"]) or not seal["files"]):
         raise ValueError("Sai cặp đáp án")
     results = {}
     for key, stamps in seal["files"].items():
@@ -136,10 +162,13 @@ def run(pred, pin, truth, ref_pin, out):
         ref = runtime.verify(truth/(key+".json"), refs["files"][key])
         if ref["source"] != stamps["input"] or ref["session_id"] != key:
             raise ValueError("Sai nguồn")
-        value = results[key] = evaluate(document, details, ref)
+        if stamps["input"] != source["inputs"][key]:
+            raise ValueError("Bộ phát lại không sử dụng nguồn đã đăng ký")
+        data = runtime.verify(inputs/(key+".json"), stamps["input"])
+        value = results[key] = evaluate(document, details, ref, data)
         print(key, *(value[k] for k in ("spatialIDF1", "switches", "gapSwitches", "missing", "correctRoutes")),
               value["source"].get("mixedGroups", 0), value["source"]["noDetection"])
-    spec = dict(code=runtime.pin(Path(__file__)), gate=.5, zone="width_thirds", unfilled=True, synthetic=True)
+    spec = dict(code=runtime.pin(Path(__file__)), contract=runtime.pin(Path(contract.__file__)), gate=.5, zone="width_thirds", unfilled=True, synthetic=True)
     print(runtime.write(out, dict(results=results, pred=pin, truth=ref_pin, config=spec, release=False)))
 
 
@@ -150,5 +179,6 @@ if __name__ == "__main__":
     p.add_argument("truth", type=Path)
     p.add_argument("ref_pin")
     p.add_argument("out", type=Path)
+    p.add_argument("--inputs", type=Path)
     args = p.parse_args()
-    run(args.pred, args.pin, args.truth, args.ref_pin, args.out)
+    run(args.pred, args.pin, args.truth, args.ref_pin, args.out, args.inputs)

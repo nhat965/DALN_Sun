@@ -191,9 +191,33 @@
       "next": "K04 giữ rào cấm cứng, kiểm phân hoạch có cả cạnh ủng hộ và phản đối, tránh nhầm điểm âm yếu thành cấm tuyệt đối.",
       "at": "2026-12-22T04:39:14.741136+00:00",
       "commit": "c13e7ea1d035433b1e3d7fcb2b689436c6a38030"
+    },
+    {
+      "id": "S03",
+      "decision": "REJECT_ROBUSTNESS",
+      "details": "62620384… và 1676db6c… 51 cấu hình đầu vào, 102 kết quả. Control có cảnh báo 13/16 ca R0, 14/16 R1, 8/16 R3. Dịch C4 sớm 5 khung R1 67,63% nhưng R0 nhầm 58→127, R3 1115→1377. Mất C3+C6 R0 còn 61,54%. Không thay đồng hồ.",
+      "next": "K04 đo cạnh có dấu. R06 chặn sai đồng hồ, tráo chỉ số hộp, ghim phụ thuộc theo kết quả QA E01.",
+      "at": "2026-12-22T04:41:45.067742+00:00",
+      "commit": "c0232d8806a4fe350ff83dd797013d61a2ed180e"
+    },
+    {
+      "id": "K04",
+      "decision": "ACCEPT_COMPONENT_ONLY",
+      "details": "c0232d8, b889b63e…, c852ee1a…, 067928de…. signed_time giảm cặp D16 cùng người bị tách 10873→8121 và 2787→1893. R1 64,82%, 372 đổi, 106 nhầm, 1312 thiếu, 717 lẫn. R0 83,26%, 32 đổi nhưng nhầm 52 và thiếu 293 so 8 và 156 ở T50. Đạt giả thuyết hẹp, vẫn trượt 150/150 pha R0, chưa qua gate chung.",
+      "next": "Giữ signed_time làm đối chứng nhánh, thử duy trì gán ID với nhóm ổn định hơn qua thời gian. Không đổi bản vận hành.",
+      "at": "2026-12-22T04:44:54.523939+00:00",
+      "commit": "c0232d8806a4fe350ff83dd797013d61a2ed180e"
+    },
+    {
+      "id": "R06/E01R",
+      "decision": "ACCEPT_FIX",
+      "details": "Trước sửa 8 ca âm không bị chặn. Sau sửa 8/8 bị chặn, bbee2754… và 27e924bc…. 10 tài liệu và trace trùng byte, mọi trường cũ giữ nguyên. Ca gap 1 đúng 2/2 lộ trình, chỉ 1 được quan sát trực tiếp. Ghim 286 phụ thuộc với gói cục bộ 216 tệp 53ed2670…, không sửa hay stage tệp người dùng.",
+      "next": "Xác minh kiểm thử hồi quy và E02 với hồi phục sau mất quan sát mà không di chuyển điểm hay sao chép ID qua phiên.",
+      "at": "2026-12-22T04:44:54.995912+00:00",
+      "commit": "c0232d8806a4fe350ff83dd797013d61a2ed180e"
     }
   ],
-  "last_update": "2026-12-22T04:39:14.741136+00:00",
-  "phase": "D04",
-  "next_action": "K04 giữ rào cấm cứng, kiểm phân hoạch có cả cạnh ủng hộ và phản đối, tránh nhầm điểm âm yếu thành cấm tuyệt đối."
+  "last_update": "2026-12-22T04:44:54.995912+00:00",
+  "phase": "R06/E01R",
+  "next_action": "Xác minh kiểm thử hồi quy và E02 với hồi phục sau mất quan sát mà không di chuyển điểm hay sao chép ID qua phiên."
 }
