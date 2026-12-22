@@ -559,9 +559,17 @@
       "next": "Thử hồi quy vị trí trên đoạn với hai fit tách recording.",
       "at": "2026-12-22T07:17:24.691604+00:00",
       "commit": "9b17082890be08d4c209ec22090d664afd319a20"
+    },
+    {
+      "id": "K16-fit",
+      "decision": "STOP_SOLVER",
+      "details": "A và lần lặp có băm 7de40c0c…, B dừng giới hạn 500 lần lặp, mã 1. Không xuất mô hình B. T-K16-fit 4/4. Không dùng A cho dự đoán.",
+      "next": "K16R dùng đạo hàm bậc hai, mục tiêu giữ nguyên. T-K16R-fit 4/4.",
+      "at": "2026-12-22T07:19:10.354236+00:00",
+      "commit": "246d5a81fbef674dd27630acaddd12bba811fcce"
     }
   ],
-  "last_update": "2026-12-22T07:17:24.691604+00:00",
-  "phase": "Q07",
-  "next_action": "Thử hồi quy vị trí trên đoạn với hai fit tách recording."
+  "last_update": "2026-12-22T07:19:10.354236+00:00",
+  "phase": "K16-fit",
+  "next_action": "K16R dùng đạo hàm bậc hai, mục tiêu giữ nguyên. T-K16R-fit 4/4."
 }

@@ -20,6 +20,13 @@ def objective(beta,x,d,y,scale,l2):
     return cost,grad
 
 
+def curvature(beta,x,d,y,scale,l2):
+    residual = d*(x@beta)[:,None]-y
+    h = np.sqrt(1.+np.sum(residual*residual,axis=1)/scale**2)
+    weights = np.sum(d*d,axis=1)/h - np.sum(d*residual,axis=1)**2/(scale**2*h**3)
+    return x.T@(x*weights[:,None])+np.diag(np.r_[np.full(len(beta)-1,l2),0.])
+
+
 def fit(samples,mode,scale,l2):
     n = len(segment.SETS[mode])
     a = np.asarray(samples,dtype=float)
@@ -30,13 +37,14 @@ def fit(samples,mode,scale,l2):
     mu,sd = data.mean(axis=0),data.std(axis=0)
     sd[sd<1e-6] = 1.
     x = np.c_[(data-mu)/sd,np.ones(len(data))]
-    opt = minimize(objective,np.zeros(n+1),args=(x,d,y,scale,l2),jac=True,method="L-BFGS-B",
-                   options={"maxiter":500,"ftol":1e-12})
-    if not opt.success:
+    opt = minimize(objective,np.zeros(n+1),args=(x,d,y,scale,l2),jac=True,method="trust-exact",
+                   hess=curvature,options={"maxiter":500,"gtol":1e-5})
+    norm = float(np.linalg.norm(opt.jac))
+    if not opt.success or not norm<1e-5:
         raise ArithmeticError(str(opt.message))
     weights = opt.x[:-1]/sd
     m = segment.Model(mode,float(opt.x[-1]-mu@weights),tuple(map(float,weights)))
-    return dict(coef=m.coef,bias=m.bias,steps=int(opt.nit),cost=float(opt.fun))
+    return dict(coef=m.coef,bias=m.bias,steps=int(opt.nit),cost=float(opt.fun),norm=norm)
 
 
 def run(a01,out,root,train):

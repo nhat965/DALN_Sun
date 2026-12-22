@@ -130,7 +130,7 @@ Sai số dưới đây tính theo **nguồn–khung duy nhất trong từng tầ
 | R0 khác phiếu, chưa tách | 45 | 0,302 | 1,278 | 0,743 |
 | R1 cùng phiếu | 10.290 | 0,408 | 0,583 | 0,263 |
 | R1 khác phiếu, chưa tách | 401 | 0,366 | 1,181 | 0,498 |
-| R1 khác phiếu, chưa tách, từ đúng sang sai | 305 | 0,330 | 1,297 | 0,567 |
+| R1 nguồn thuộc cặp chuyển từ cả hai đúng sang có đầu sai, chưa tách | 305 | 0,329 | 1,297 | 0,567 |
 | R3 cùng phiếu, hồi cứu | 9.485 | 0,378 | 0,585 | 0,247 |
 | R3 khác phiếu, chưa tách, hồi cứu | 213 | 0,317 | 0,869 | 0,506 |
 

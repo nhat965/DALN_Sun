@@ -18,7 +18,10 @@ class TestSegment(TestCase):
         def f(beta):
             return learner.objective(beta,x,d,y,.18,1.)
         _,grad = f(b)
+        hessian = learner.curvature(b,x,d,y,.18,1.)
+        self.assertTrue((np.linalg.eigvalsh(hessian)>0.).all())
         for i,h in enumerate(np.eye(4)*1.e-6):
+            np.testing.assert_allclose((f(b+h)[1]-f(b-h)[1])/2.e-6,hessian[:,i],rtol=1e-6,atol=1.e-8)
             self.assertAlmostEqual((f(b+h)[0]-f(b-h)[0])/2.e-6,grad[i],places=6)
         data = rng.normal(size=(97,len(m.SETS["history"])))
         out = learner.fit(np.c_[data,d,d*.67],"mono",.18,1.)
