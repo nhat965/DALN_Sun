@@ -823,9 +823,25 @@
       "next": "Kiểm X03d, tách 12 biến thể EXT-D1 trên từng bộ, kiểm tra hồi quy và công bố các giới hạn.",
       "at": "2026-12-22T09:57:32.385070+00:00",
       "commit": "d8dc9492cd78ddef97a5a463bf4115c29e7c4a9c"
+    },
+    {
+      "id": "EXT-X03d, EXT-D1Ca",
+      "decision": "Đủ hai lần lặp cả ba phép chính, không đề cử.",
+      "details": "X03d e5a26fe8 kiểm SHA từng ảnh và không cần thử lại. X03a/d, X02a/b và X01a/b trùng byte config, seal, metrics. EXT-D1Ca e146c026, 12 biến thể trên cùng CITIC Y9. Chỉ thay Manager tăng 659 lên 819 IDTP, không đổi tọa độ. 4 trong 5 đổi liền K01R vẫn còn cạnh cũ khả dụng. Qua 13 kiểm tra hồi quy.",
+      "next": "Kiểm WILDTRACK EXT-D1Wa, lặp detector toàn bộ 17 luồng và các phép tách. Kiểm gói mã cục bộ và các gate.",
+      "at": "2026-12-22T10:01:43.346266+00:00",
+      "commit": "b1dc9e47be43bdc7a7252f56745ef2c9359051ba"
+    },
+    {
+      "id": "EXT-D1Wa",
+      "decision": "Xác định hai cơ chế suy giảm. Chưa đề cử.",
+      "details": "b3903037: chỉ đổi nhóm giữ trung bình và Duel, đổi liền 552 lên 991. Phiếu tương hỗ có 1.402 so 1.919 mốc-người tách trên 5.058. Trong 1.165 lần đổi K01R, 911 thiếu nguồn và hỗ trợ ở bước 0,5 s. Không quy toàn bộ cho một điều kiện. Không thay tham số.",
+      "next": "Tái lập detector 17 luồng, tách kiểm EXT-D3 với cả hai bộ hệ số joint và lặp D1. Bảo toàn dữ liệu ngoài làm kiểm tra.",
+      "at": "2026-12-22T10:06:21.664421+00:00",
+      "commit": "b1dc9e47be43bdc7a7252f56745ef2c9359051ba"
     }
   ],
-  "last_update": "2026-12-22T09:57:32.385070+00:00",
-  "phase": "EXT-X01b–X03c, EXT-D2a, EXT-CRC",
-  "next_action": "Kiểm X03d, tách 12 biến thể EXT-D1 trên từng bộ, kiểm tra hồi quy và công bố các giới hạn."
+  "last_update": "2026-12-22T10:06:21.664421+00:00",
+  "phase": "EXT-D1Wa",
+  "next_action": "Tái lập detector 17 luồng, tách kiểm EXT-D3 với cả hai bộ hệ số joint và lặp D1. Bảo toàn dữ liệu ngoài làm kiểm tra."
 }
