@@ -135,10 +135,22 @@ class Graph:
         nodes = sorted((o for o in observations if o.sample.xy is not None), key=lambda o: o.sample.token)
         missing = [(o, "outside") for o in observations if o.sample.xy is None]
         lookup = {o.sample.token: i for i, o in enumerate(nodes)}
-        banned = {tuple(sorted((lookup[a], lookup[b]))) for a, b in cannot}
-        if any(i == j for i, j in banned):
-            raise ValueError("Không thể cấm chính nguồn đó")
-        locked = [(lookup[a], lookup[b]) for a, b in must]
+        available = {o.sample.token for o in observations}
+        banned, locked = set(), []
+        for constraints, required in ((cannot, False), (must, True)):
+            for a, b in constraints:
+                if a not in available or b not in available or a == b:
+                    raise ValueError("Nguồn ràng buộc không tồn tại hoặc trùng")
+                if a not in lookup or b not in lookup:
+                    if required:
+                        raise ValueError("Không thể bắt buộc ghép nguồn chưa chiếu")
+                    # Nguồn đã tạm giữ với lý do outside. Cạnh cấm tự động thỏa.
+                    continue
+                pair = tuple(sorted((lookup[a], lookup[b])))
+                if required:
+                    locked.append(pair)
+                else:
+                    banned.add(pair)
         edges = []
         for i, j in combinations(range(len(nodes)), 2):
             edge = self._edge(i, j, nodes[i], nodes[j])

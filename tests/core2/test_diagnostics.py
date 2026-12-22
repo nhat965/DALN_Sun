@@ -16,6 +16,13 @@ class TestCamera(unittest.TestCase):
         diag.probe_lag(5, "a", (.3, 0.), refs, samples)
         self.assertEqual(samples, [])
 
+    def test_other_camera_can_also_be_rejected(self):
+        a, b = (2, "c"), (4, "d")
+        tags = {a: "p", b: "p"}
+        self.assertEqual(diag.other_cameras(tags, set(), a), (1, 0))
+        self.assertEqual(diag.other_cameras(tags, {b}, a), (1, 1))
+        self.assertEqual(diag.other_cameras({a: "q", b: "p"}, {b}, a), (0, 0))
+
     def test_nees_normalization(self):
         rows = diag.np.array([[2., 0., 1., 0., 0., 1., 0., 0., 0.]])
         r = diag.uncertainty(rows, [0., 2., 0., 0.])

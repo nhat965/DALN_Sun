@@ -61,6 +61,18 @@ class Integrity(unittest.TestCase):
             with self.assertRaises(ValueError):
                 replace(self.a, **{k: v})
 
+    def test_metadata_mismatch_rejected_before_read(self):
+        from pathlib import Path
+        from scripts.core2.source import stream, expected_scope
+        key = "retail0-c"
+        entry = dict(frames=1, meta=dict(variant=key, session=key, calibration="r", fps=15,
+                                        physicalSyncVerified=False, start=90, stop=91))
+        scope = expected_scope(key, entry, (1, 2))
+        for altered in (replace(scope, store="other"), replace(scope, coordinates="different"),
+                        replace(scope, fps=30), replace(scope, first_frame=0), replace(scope, cameras=(1,))):
+            with self.assertRaisesRegex(ValueError, "đồng hồ"):
+                list(stream(Path("unavailable"), key, entry, altered, {1: 0, 2: 0}))
+
     def test_no_detection_for_predicted(self):
         known = ["1", 0, "ACTIVE", "OBSERVED", False]
         gap = ["2", None, "LOST", "PREDICTED", False]

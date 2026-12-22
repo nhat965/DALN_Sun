@@ -49,6 +49,15 @@ class TestGraph(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.graph.step(0, frame)
 
+    def test_unprojected_constraint(self):
+        unknown = replace(self.one, xy=None, uncertainty=None, weight=0)
+        row = self.ledger.accept(self.scope, 0, [unknown, self.two])
+        condition = [(self.one.token, self.two.token)]
+        with self.assertRaisesRegex(ValueError, "chưa chiếu"):
+            self.graph.step(0, row, must=condition)
+        groups, _, _ = self.graph.step(0, row, cannot=condition)
+        self.assertEqual([g.sources for g in groups], [(self.two.token,)])
+
     def test_outside_projection_deferred(self):
         row = self.ledger.accept(self.scope, 0, [replace(self.one, xy=None, uncertainty=None, weight=0)])
         self.assertEqual(self.graph.step(0, row)[0], [])

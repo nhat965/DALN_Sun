@@ -55,9 +55,17 @@
       "next": "G01 giải phân hoạch có cấm cạnh toàn nhóm. Đối chiếu với Duel.",
       "at": "2026-12-22T03:32:27.472048+00:00",
       "commit": "71ef519e2c857ada433e7520800f0f90fb82c831"
+    },
+    {
+      "id": "G01",
+      "decision": "REJECT_TRANSFER",
+      "details": "19bb551. Con dấu 40ea8650… và 82b4b057… Retail 1 joint 65,1490%, 222 đổi, 107 nhầm, 1.331 thiếu, 775 lẫn. 7/7 giảm đổi so Duel. Retail 0 nhầm tăng 8→136, hồi cứu 3 lẫn 1.439→1.748. Không đạt gate.",
+      "next": "Tách bộ quản lý danh tính và làm trơn. Hiệu chỉnh lỗi P1 R03, chạy lại QA.",
+      "at": "2026-12-22T03:38:31.948406+00:00",
+      "commit": "57791986448aa61497e1e1dec88dec36ec53b9a1"
     }
   ],
-  "last_update": "2026-12-22T03:32:27.472048+00:00",
-  "phase": "O03–O04/I03",
-  "next_action": "G01 giải phân hoạch có cấm cạnh toàn nhóm. Đối chiếu với Duel."
+  "last_update": "2026-12-22T03:38:31.948406+00:00",
+  "phase": "G01",
+  "next_action": "Tách bộ quản lý danh tính và làm trơn. Hiệu chỉnh lỗi P1 R03, chạy lại QA."
 }

@@ -88,6 +88,12 @@ def summarize(obs, errors):
     return dict(counts=dict(sorted(obs.items())), errors={k: stats(v) for k, v in sorted(errors.items())})
 
 
+def other_cameras(tags, accepted, key):
+    actor = tags[key]
+    other = [z for z, label in tags.items() if z[0] != key[0] and label == actor]
+    return int(bool(other)), int(any(z in accepted for z in other))
+
+
 def evaluate(folder, key, entry, calibration):
     _, rig, _, meta = trace.run.inputs(key)
     meta2, truth, _, strict = audit.metric.cohort(key)
@@ -103,7 +109,6 @@ def evaluate(folder, key, entry, calibration):
     for entry in trace.stream(folder, key, entry):
         t, tags = entry["t"], strict[entry["t"]]
         kept = {tuple(z) for g in duel[t] for z in g["sources"]}
-        represented = {tags[z] for z in kept if z in tags}
         hits = {str(a) for a in audit.metric.audit.matches(duel[t], truth[t], t).values()}
         for obs in entry["observations"]:
             c, k, p = obs["camera"], obs["local"], obs["projected"]
@@ -135,7 +140,9 @@ def evaluate(folder, key, entry, calibration):
                     continue
                 co["reference"] += 1
                 if stage != "accepted":
-                    co["hasOtherVote"] += int(actor in represented)
+                    any_vote, accepted_vote = other_cameras(tags, kept, (c, k))
+                    co["hasOtherVote"] += any_vote
+                    co["hasAcceptedOtherVote"] += accepted_vote
                     co["floorMatched"] += int(actor in hits)
                     co["noFloorMatch"] += int(actor not in hits)
                 if obs["foot"] is not None:

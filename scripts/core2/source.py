@@ -22,14 +22,23 @@ def index(folder):
     return seal["index"]
 
 
+def expected_scope(key, entry, cameras):
+    meta = entry["meta"]
+    if (key not in RECORDS or meta["variant"] != key or meta["session"] != key
+            or meta["physicalSyncVerified"] is not False or meta["stop"]-meta["start"] != entry["frames"]):
+        raise ValueError("Sai phiên đã niêm phong")
+    # Đây là hồ sơ bộ dữ liệu A01, không phải cấu hình mặc định của Core 2.0.
+    return Scope("mmptrack/retail", RECORDS[key], meta["calibration"], "UVW-min/1000",
+                 tuple(sorted(cameras)), meta["fps"], meta["start"])
+
+
 def profile(key, entry, calibration, calibration_sha):
     meta = entry["meta"]
     if (key not in RECORDS or meta["variant"] != key or meta["calibration"] != calibration_sha
             or meta["stop"] != meta["start"] + entry["frames"] or meta["physicalSyncVerified"]):
         raise ValueError("Phiên, đồng hồ hoặc hiệu chuẩn không khớp")
     cams = retail_geometry.cameras(calibration)
-    scope = Scope("mmptrack/retail", RECORDS[key], calibration_sha, "UVW-min/1000",
-                  tuple(sorted(cams)), meta["fps"], meta["start"])
+    scope = expected_scope(key, entry, cams)
     return scope, cams
 
 
@@ -117,8 +126,9 @@ def parse(raw, ledger, cameras, noise):
 
 
 def stream(folder, key, entry, scope, cameras, noise=Noise()):
-    if key not in RECORDS or scope.session != RECORDS[key] or scope.calibration != entry["meta"]["calibration"]:
-        raise ValueError("Trộn phiên")
+    if (scope != expected_scope(key, entry, cameras)
+            or runtime.verify(folder / "seal.json", TRACE)["index"][key] != entry):
+        raise ValueError("Sai cửa hàng, phiên, camera, đồng hồ hoặc tọa độ")
     path = folder / key / "source.jsonl.gz"
     if runtime.pin(path) != entry["trace"]:
         raise ValueError("Sai đầu vào A01")
