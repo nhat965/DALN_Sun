@@ -647,9 +647,17 @@
       "next": "K17R chạy lại qua ba phiên, đầy đủ 8 ô.",
       "at": "2026-12-22T07:46:50.603156+00:00",
       "commit": "d3b20c13705b6a72e2daad53340d1d300944f056"
+    },
+    {
+      "id": "Q09",
+      "decision": "PASS_FRESH_MASK_REJECT_ALL",
+      "details": "Niêm phong mới 80c64874…, kiểm mặt nạ từ lần quét tại chỗ và đường ma trận cho 455 hàng so sánh. Cả 4 bảng khớp Q08. Không nhánh nào qua gate. T-O10 2/2 qua, chạy tách biệt khỏi sản phẩm.",
+      "next": "O10 kiểm trần có điều kiện trước khi học cạnh. D17 khảo sát hình học cặp.",
+      "at": "2026-12-22T07:49:06.025946+00:00",
+      "commit": "e37696c3a5f440cf88ecef61c73ad77ef8e8bdad"
     }
   ],
-  "last_update": "2026-12-22T07:46:50.603156+00:00",
-  "phase": "K17",
-  "next_action": "K17R chạy lại qua ba phiên, đầy đủ 8 ô."
+  "last_update": "2026-12-22T07:49:06.025946+00:00",
+  "phase": "Q09",
+  "next_action": "O10 kiểm trần có điều kiện trước khi học cạnh. D17 khảo sát hình học cặp."
 }
