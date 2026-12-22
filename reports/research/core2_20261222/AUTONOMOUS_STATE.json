@@ -79,9 +79,17 @@
       "next": "Phân tích cạnh sai và trajectory qua giao cắt, kiểm phân hoạch có neo thời gian hai phía. Phát triển ShopMap độc lập.",
       "at": "2026-12-22T03:44:02.423668+00:00",
       "commit": "b9f8bc228d4165bd20e45b3bfa87c6639ab47ccf"
+    },
+    {
+      "id": "S02",
+      "decision": "REJECT_PHASES",
+      "details": "Trên điểm đầu chung với T50 của Retail 1, G01 joint giảm mất ở 150/150 pha, nhưng 8 pha tăng nhầm. Retail 0 có 149 pha trượt. G02 joint_causal trượt 30 pha R1 và 150 pha R0.",
+      "next": "G03 thử đồ thị tracklet với cạnh cạnh tranh và độ trễ hữu hạn. Giữ R3 hồi cứu.",
+      "at": "2026-12-22T03:46:21.717079+00:00",
+      "commit": "ed1d737a2e3633d4904121e733be244422b56eb6"
     }
   ],
-  "last_update": "2026-12-22T03:44:02.423668+00:00",
-  "phase": "G02",
-  "next_action": "Phân tích cạnh sai và trajectory qua giao cắt, kiểm phân hoạch có neo thời gian hai phía. Phát triển ShopMap độc lập."
+  "last_update": "2026-12-22T03:46:21.717079+00:00",
+  "phase": "S02",
+  "next_action": "G03 thử đồ thị tracklet với cạnh cạnh tranh và độ trễ hữu hạn. Giữ R3 hồi cứu."
 }
