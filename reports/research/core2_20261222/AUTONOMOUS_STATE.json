@@ -23,9 +23,17 @@
       "next": "O01 cô lập can thiệp theo nguồn. D01 phân loại C3/C6.",
       "at": "2026-12-22T03:18:38.633416+00:00",
       "commit": "b790ab84b54ea075526ded6894de617a9872cd36"
+    },
+    {
+      "id": "O00-b",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "O00-a dừng do thiếu khóa khi projected=None. Giữ khóa không chiếu và thêm kiểm thử. Retail 0 đối chứng trùng SHA. Can thiệp tách loại 200 nhóm lẫn nhưng Spatial IDF1 giảm từ 85,18% xuống 82,15%. Năm kiểm tra qua.",
+      "next": "O01 chạy 12 nhánh trên cả ba phiên. Kiểm kê D01 trước Fusion.",
+      "at": "2026-12-22T03:22:21.510168+00:00",
+      "commit": "6b3ca8ebfcd87dc7e3153a6e17b3e0d53d7ea9ce"
     }
   ],
-  "last_update": "2026-12-22T03:18:38.633416+00:00",
-  "phase": "I00–02",
-  "next_action": "O01 cô lập can thiệp theo nguồn. D01 phân loại C3/C6."
+  "last_update": "2026-12-22T03:22:21.510168+00:00",
+  "phase": "O00-b",
+  "next_action": "O01 chạy 12 nhánh trên cả ba phiên. Kiểm kê D01 trước Fusion."
 }

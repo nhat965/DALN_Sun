@@ -32,3 +32,7 @@ Câu hỏi nghiệp vụ là có thể tin vào lượng người đồng thời
 4. Giữ cấu hình và chỉ mục lần chạy bị loại để điều tra, không bật trên máy chủ. Quay về vận hành bằng cấu hình hiện hành, không cần sửa tệp người dùng hay phục hồi kho. Không dùng kết quả mô phỏng cho tuyên bố về khách thật.
 
 Đọc thêm [báo cáo Phase 2](../phase2_20261222/ROOT_CAUSE_ANALYSIS.md), [tiêu chí dự án](../../../docs/ACCEPTANCE_CRITERIA.md) và [hồ sơ tiếp quản](AUTONOMOUS_STATE.json).
+
+### Bổ sung O01 sau thử kỹ thuật O00-a trên Retail 0
+
+Lần đầu dừng khi đầu vào mất khóa của một điểm chưa chiếu được. Sửa để mọi khóa chưa chiếu tiếp tục nhận giá trị rỗng. Nhánh thay tên cục bộ theo phiếu cho thấy nguy cơ tách mã chỉ vì phiếu đứt quãng. Đăng ký thêm đối chứng giả local_mask giữ mã cũ nhưng tách theo có hoặc thiếu phiếu. local_bracket nội suy giữa hai phiếu tương đồng của cùng khóa liên tục nếu không va chạm. Đây là phép thử độ nhạy ngoại tuyến. Không coi phần nội suy là nhãn đúng. Mọi phép chấm vẫn dùng D16 ban đầu.
