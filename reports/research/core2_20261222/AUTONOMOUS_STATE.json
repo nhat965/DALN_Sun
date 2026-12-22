@@ -271,9 +271,17 @@
       "next": "Xác minh độc lập O05–O08 và công bố như giới hạn có điều kiện, tách khỏi bảng mô hình thật.",
       "at": "2026-12-22T05:15:08.121244+00:00",
       "commit": "bed0a2eda9434cb0f93120190c82f8cebeea42fa"
+    },
+    {
+      "id": "K06",
+      "decision": "REJECT",
+      "details": "4341ca69…, 81b48b44…, 0b17b656…, d26bf52d…. R1 rank 58,36%, 143 đổi, 59 nhầm, 1184 thiếu. 1322 nối cùng người, 772 chưa rõ theo bộ lọc đoạn thuần. Kiểm biên mới 10 cùng, 2 khác, 56 chưa biết. R0 81,76%, 2 biên khác, 150 pha trượt. Dịch đủ 15 biên fb652968…, d9f2ea62…, 83ea4bc5… cho dải R0 81,30–95,56% R1 54,70–65,40%, cả 15 biên R1 vẫn nối sai.",
+      "next": "D06 xác định đoạn mất IDTP lớn, khảo sát nguồn bằng chứng độc lập, dựng bảng gate trên kết quả đã khóa.",
+      "at": "2026-12-22T05:15:09.267264+00:00",
+      "commit": "56c6b03828f55fc272b3e86139df8393dfc7b3d4"
     }
   ],
-  "last_update": "2026-12-22T05:15:08.121244+00:00",
-  "phase": "O08",
-  "next_action": "Xác minh độc lập O05–O08 và công bố như giới hạn có điều kiện, tách khỏi bảng mô hình thật."
+  "last_update": "2026-12-22T05:15:09.267264+00:00",
+  "phase": "K06",
+  "next_action": "D06 xác định đoạn mất IDTP lớn, khảo sát nguồn bằng chứng độc lập, dựng bảng gate trên kết quả đã khóa."
 }
