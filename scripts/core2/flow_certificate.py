@@ -4,7 +4,7 @@ from pathlib import Path
 
 from . import bounds, ceilings, intervals, oracle_flow, runtime, score
 
-O06 = "32933dd13debdad618aa177ef23fad3201e96354d663e2bea58e601033a89879"
+O06 = "3b6187d7df60b95b1b08f279952460f138c82309a156485731c141a8d0866eec"
 
 
 def signature():
@@ -14,8 +14,8 @@ def signature():
 
 def run(a01, base, out, sample):
     spec = signature()
-    old = runtime.verify(base/"O06-report.json", O06)
-    parent = runtime.verify(base/"O05-report.json", bounds.O05)
+    old = runtime.verify(base/"O06S-report.json", O06)
+    parent = runtime.verify(base/"O05S-report.json", bounds.O05)
     if (old["config"]["scorer"] != score.settings() or old["oracle"] is not True or old["release"] is not False
             or old["config"]["dependency"] != bounds.O05):
         raise ValueError("Sai phép chấm, lịch sử hoặc cận cũ")
@@ -43,7 +43,9 @@ def run(a01, base, out, sample):
             for mode in (("seconds",) if sample else ("whole", "seconds", "expanded")):
                 before = old["results"][key][name][mode]
                 desc = before["previous"]
-                values, arcs, tp = ceilings.problem(rows, history, meta["fps"], actors, hits, mode)
+                values, arcs, tp, stamp = ceilings.problem(rows, history, meta["fps"], actors, hits, mode)
+                ceilings.require_same(desc, stamp)
+                ceilings.require_same(before, stamp)
                 if (desc != parent["results"][key][name]["bounds"][mode]
                         or (tp, den, len(values[0]), len(arcs)) != tuple(desc[k] for k in ("tp", "total", "parts", "arcs"))):
                     raise ValueError("Sai đồ thị hoặc mẫu số")
@@ -51,10 +53,10 @@ def run(a01, base, out, sample):
                 lo, hi = trial["lower"], trial["upper"]
                 if not before["lower"] <= lo <= hi <= before["upper"] <= tp:
                     raise ValueError("Cận mâu thuẫn với O06")
-                table[mode] = dict(**trial, lowerScore=2*lo/den, upperScore=2*hi/den, previous=before)
+                table[mode] = dict(**trial, graph=stamp, lowerScore=2*lo/den, upperScore=2*hi/den, previous=before)
                 print(key, name, mode, trial, flush=True)
             results[key][name] = table
-    if spec != signature() or runtime.pin(base/"O06-report.json") != O06:
+    if spec != signature() or runtime.pin(base/"O06S-report.json") != O06:
         raise ValueError("Mã hoặc bằng chứng đã thay đổi")
     print(runtime.write(out, dict(config=spec, sample=sample, oracle=True, release=False, results=results)))
 

@@ -279,9 +279,17 @@
       "next": "D06 xác định đoạn mất IDTP lớn, khảo sát nguồn bằng chứng độc lập, dựng bảng gate trên kết quả đã khóa.",
       "at": "2026-12-22T05:15:09.267264+00:00",
       "commit": "56c6b03828f55fc272b3e86139df8393dfc7b3d4"
+    },
+    {
+      "id": "R09/O05S–O08S",
+      "decision": "ACCEPT_REPRODUCED_ORACLE",
+      "details": "Trước sửa thứ tự O06 trước O07 làm hỏng 2/6 ca. Hai thứ tự sau sửa đều 12/12. Chuỗi mới 67638a0b…, 3b6187d7…, 7a83d5f9…, 7029adfb… khớp cả hai cận 27/27 ô của chuỗi cũ, băm nội dung DAG và ma trận khớp xuyên suốt. K06 tái chấm 54 cấu hình, tổng không đổi. R10 đóng tín hiệu ngoại hình MMPTRACK theo cấu hình hiện có.",
+      "next": "Tách chẩn đoán đoạn dài D06. Kiểm độc lập bản sửa và đóng gói chuỗi lặp.",
+      "at": "2026-12-22T05:23:23.745908+00:00",
+      "commit": "e0c583f32d19edcf30666a2294b6852aeab0a377"
     }
   ],
-  "last_update": "2026-12-22T05:15:09.267264+00:00",
-  "phase": "K06",
-  "next_action": "D06 xác định đoạn mất IDTP lớn, khảo sát nguồn bằng chứng độc lập, dựng bảng gate trên kết quả đã khóa."
+  "last_update": "2026-12-22T05:23:23.745908+00:00",
+  "phase": "R09/O05S–O08S",
+  "next_action": "Tách chẩn đoán đoạn dài D06. Kiểm độc lập bản sửa và đóng gói chuỗi lặp."
 }

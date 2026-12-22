@@ -2,9 +2,7 @@
 from collections import defaultdict
 from heapq import heappop, heappush
 from itertools import count
-import warnings
 
-from scipy.optimize import linprog, OptimizeWarning
 
 from . import oracle_flow as flow, path_oracle as dag, priced_paths as prices
 
@@ -39,11 +37,7 @@ def branch(values, incoming, lower, bound, disabled):
     cost, matrix, limits, cols = flow.system(values, layers)
     if not cols:
         return lower, lower, None
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message="Unrecognized options detected: .*", category=OptimizeWarning)
-        lp = linprog(cost, A_ub=matrix, b_ub=limits, method="highs-ds", options={"threads": 1, "time_limit": 60})
-    if not lp.success:
-        return lower, bound, None
+    lp = prices.optimizer.linear(cost, matrix, limits, 60)
     vals = [max(0, round(-float(x)*prices.SCALE)) for x in lp.ineqlin.marginals[:len(incoming)]]
     if len(vals) != len(incoming):
         raise ArithmeticError("Thiếu giá cho DAG")

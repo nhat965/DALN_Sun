@@ -4,7 +4,7 @@ from pathlib import Path
 
 from . import branch_flow, flow_certificate as prior, runtime, score, intervals, ceilings, bounds
 
-O07 = "ddb490aa3a4d743c912fc266900728d8703057f617fa6b70952dbd09b6db9999"
+O07 = "7a83d5f986c17d7f1cf6666b52d9ea789ec261dfd5926a6aa5df8c5b5c8bcdb1"
 
 
 def signature():
@@ -13,8 +13,8 @@ def signature():
 
 
 def run(a01, base, out):
-    previous = runtime.verify(base/"O07-report.json", O07)
-    inputs = runtime.verify(base/"O05-report.json", bounds.O05)
+    previous = runtime.verify(base/"O07S-report.json", O07)
+    inputs = runtime.verify(base/"O05S-report.json", bounds.O05)
     cfg = signature()
     if cfg["previous"] != previous["config"] or not previous["oracle"] or previous["release"]:
         raise ValueError("Khác điều kiện O07")
@@ -35,17 +35,20 @@ def run(a01, base, out):
             rows = runtime.verify(base/name/key/"control.json", item["files"]["control"]["prediction"])
             den = sum(map(len, rows))+sum(map(len, truth))
             hits = [score.metric.audit.matches(f, r, t) for t, (f, r) in enumerate(zip(rows, truth, strict=True))]
-            values, edges, tp = ceilings.problem(rows, history, meta["fps"], actors, hits, mode)
+            values, edges, tp, stamp = ceilings.problem(rows, history, meta["fps"], actors, hits, mode)
             desc = old["previous"]["previous"]
+            ceilings.require_same(desc, stamp)
+            ceilings.require_same(old["previous"], stamp)
+            ceilings.require_same(old, stamp)
             if (tp, den, len(values[0]), len(edges)) != tuple(desc[k] for k in ("tp", "total", "parts", "arcs")):
                 raise ValueError("Sai mẫu số hoặc cạnh")
             trial = branch_flow.solve(values, edges, old["lower"], old["upper"])
             if not old["lower"] <= trial["lower"] <= trial["upper"] <= old["upper"]:
                 raise ArithmeticError("Cận nằm ngoài khoảng")
-            results[key].setdefault(name, {})[mode] = dict(**trial, before=[old["lower"], old["upper"]],
+            results[key].setdefault(name, {})[mode] = dict(**trial, graph=stamp, before=[old["lower"], old["upper"]],
                 lowerScore=2*trial["lower"]/den, upperScore=2*trial["upper"]/den, total=den)
             print(key, name, mode, trial, flush=True)
-    if signature() != cfg or runtime.pin(base/"O07-report.json") != O07:
+    if signature() != cfg or runtime.pin(base/"O07S-report.json") != O07:
         raise ValueError("Mã hoặc dữ liệu bị thay")
     print(runtime.write(out, dict(config=cfg, results=results, oracle=True, release=False)))
 

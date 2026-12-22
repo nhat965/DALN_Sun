@@ -111,7 +111,8 @@ def run(a01, parent, root, pin, out):
             or check(a01, root, pin, index) != spec):
         raise ValueError("Đổi đầu vào hoặc bộ chấm")
     print(runtime.write(out, dict(pin=pin, scorer=scorer, code=runtime.pin(Path(__file__)),
-                                  labels=runtime.pin(Path(rank_labels.__file__)), results=results, release=False)))
+                                  labels=runtime.pin(Path(rank_labels.__file__)), boundary=runtime.pin(Path(ceilings.__file__)),
+                                  results=results, release=False)))
 
 
 if __name__ == "__main__":

@@ -1,10 +1,8 @@
 """O07. Luồng nhiều loại cho cận oracle. Chỉ dùng sau khi dự đoán đã niêm phong."""
 from collections import defaultdict
 from math import isfinite
-import warnings
 
 import numpy as np
-from scipy.optimize import OptimizeWarning, linprog
 from scipy.sparse import csc_matrix
 
 from . import path_oracle as dag, priced_paths as prices
@@ -104,12 +102,7 @@ def solve(values, arcs, *, lower=None, upper=None, max_seconds=120):
     cost, matrix, b, cols = system(values, layers)
     if not cols:
         return dict(lower=lo, upper=lo, exact=True, status="eliminated")
-    with warnings.catch_warnings():
-        warnings.filterwarnings("ignore", message="Unrecognized options detected: .*", category=OptimizeWarning)
-        lp = linprog(cost, A_ub=matrix, b_ub=b, method="highs-ds",
-                     options={"time_limit": max_seconds, "threads": 1})
-    if not lp.success:
-        return dict(lower=lo, upper=hi, exact=False, status=str(lp.message), variables=len(cols))
+    lp = prices.optimizer.linear(cost, matrix, b, max_seconds)
     dual = lp.ineqlin.marginals[:len(incoming)]
     if not all(map(isfinite, dual)):
         raise ArithmeticError("Thiếu giá đỉnh")

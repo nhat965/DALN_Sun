@@ -3,10 +3,10 @@ from dataclasses import dataclass
 from math import isfinite
 
 import numpy as np
-from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+from scipy.optimize import Bounds, LinearConstraint
 from scipy.sparse import csc_matrix
 
-from . import path_oracle as dag
+from . import optimizer, path_oracle as dag
 
 SCALE = 1_000_000
 
@@ -69,10 +69,7 @@ def integer(cols, values, incoming):
     if not cols:
         return 0
     cost, a, b = program(cols, len(values), len(incoming))
-    res = milp(cost, integrality=1, bounds=Bounds(0., 1.), constraints=LinearConstraint(a, 0., b),
-               options={"mip_rel_gap": 0., "node_limit": 5000})
-    if res.x is None:
-        return 0
+    res = optimizer.integral(cost, Bounds(0., 1.), LinearConstraint(a, 0., b))
     selected = [c for c, x in zip(cols, res.x, strict=True) if x > .5]
     return feasible(values, incoming, selected)
 
@@ -100,7 +97,7 @@ def solve(values, arcs, *, budget=96):
     steps, milps = 0, 0
     while steps < budget and lower < upper:
         cost, a, b = program(cols, n, m)
-        lp = linprog(cost, A_ub=a, b_ub=b, method="highs-ds")
+        lp = optimizer.linear(cost, a, b)
         if not lp.success or not all(map(isfinite, lp.ineqlin.marginals)):
             raise ArithmeticError("Không lấy được giá đối ngẫu")
         # Nghiệm số chỉ gợi ý giá. Tính lại cả hai cận trên các đường bằng số nguyên.

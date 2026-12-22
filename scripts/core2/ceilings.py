@@ -8,6 +8,18 @@ from scripts.core2 import runtime, score, intervals, path_oracle
 from packages.core2 import intervals as solver
 
 
+def fingerprint(parts, weights, arcs):
+    # Chỉ xuất dấu băm. Giữ thứ tự cột, vị trí điểm, nguồn và thứ tự dòng trong băm.
+    order = [[item.parent, [[p.tick, p.slot, p.xy, p.sources, sorted(p.tracks)] for p in item.points]]
+             for item in parts]
+    return runtime.digest(["interval-dag-v1", order, weights, arcs])
+
+
+def require_same(desc, stamp):
+    if not stamp or desc.get("graph") != stamp:
+        raise ValueError("Khác nội dung đồ thị hoặc ma trận trọng số")
+
+
 def problem(rows, history, hz, actors, matching, mode):
     parts = solver.collect(rows, history, hz, whole=mode == "whole")
     weights = [[0]*len(parts) for _ in actors]
@@ -31,13 +43,13 @@ def problem(rows, history, hz, actors, matching, mode):
                 if dt > 0 and dist(left.points[-1].xy, right.points[0].xy) <= .45+2*dt:
                     extra.add((i, j))
         arcs = sorted(extra)
-    return weights, arcs, full
+    return weights, arcs, full, fingerprint(parts, weights, arcs)
 
 
 def compute(rows, history, hz, actors, matching, den, mode):
-    weights, arcs, full = problem(rows, history, hz, actors, matching, mode)
+    weights, arcs, full, stamp = problem(rows, history, hz, actors, matching, mode)
     estimate = path_oracle.bounds(weights, arcs)
-    return dict(**estimate, lowerScore=2*estimate["lower"]/den, upperScore=2*estimate["upper"]/den,
+    return dict(**estimate, graph=stamp, lowerScore=2*estimate["lower"]/den, upperScore=2*estimate["upper"]/den,
                 tp=full, unrestricted=2*full/den, total=den, parts=len(weights[0]), arcs=len(arcs))
 
 
@@ -49,9 +61,13 @@ def links(parent, rows, matches, votes):
     for t, (frame, reference, hit, tags) in enumerate(zip(rows, parent, matches, votes, strict=True)):
         for i, p in enumerate(frame):
             gid, original, actor = p["id"], reference[i]["id"], hit.get(i)
-            labels = {tags.get(tuple(z)) for z in p["sources"]} - {None}
+            observed = [tags[tuple(z)] for z in p["sources"] if tags.get(tuple(z)) is not None]
+            labels = set(observed)
+            support = "Full" if observed and len(observed) == len(p["sources"]) else "Partial" if observed else "Empty"
             if gid in last and last[gid][0] != original:
-                _, when, other, prior = last[gid]
+                _, when, other, prior, previous = last[gid]
+                totals["left"+previous] += 1
+                totals["right"+support] += 1
                 state = "unknown" if actor is None or other is None else "same" if actor == other else "different"
                 totals["bridges"] += 1
                 totals[state] += 1
@@ -59,11 +75,13 @@ def links(parent, rows, matches, votes):
                 if len(prior | labels) > 1 or (actor is not None and labels and actor not in labels) or (
                         other is not None and prior and other not in prior):
                     totals[state+"Conflict"] += 1
-                elif len(prior) == len(labels) == 1:
+                elif previous == support == "Full":
                     totals[state+"Voted"] += 1
+                elif prior and labels:
+                    totals[state+"Partial"] += 1
                 else:
                     totals[state+"Insufficient"] += 1
-            last[gid] = original, t, actor, labels
+            last[gid] = original, t, actor, labels, support
     return totals
 
 
@@ -101,6 +119,11 @@ def run(a01, base, specs, out):
                 info[k] = links(control, frames, hits, votes)
             frames = runtime.verify(folder/"stable.json", files["stable"]["prediction"])
             info["stable"] = links(control, frames, hits, votes)
+            for arm, stats in info.items():
+                change = runtime.verify(folder/(arm+"-bridges.json"), files[arm]["edits"])
+                if (len(change) != stats["bridges"] or len(change) != files[arm]["counts"]["joins"]
+                        or any(not 0 < e["right"]-e["left"] <= 3*meta["fps"] for e in change)):
+                    raise ValueError("Sai biên thực tế trong nhật ký")
             runs[name] = dict(bounds=bounds, edits=info)
             print(key, name, [(k, round(v["lowerScore"], 4), round(v["upperScore"], 4), v["branches"])
                               for k, v in bounds.items()], "different", {k:v["different"] for k, v in info.items()},
