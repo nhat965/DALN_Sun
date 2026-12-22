@@ -138,5 +138,10 @@
     "locked": "seal",
     "seal": "85096bacb8bf9f072db67fa11cb6a0a24d8229b8a0b2215293cb1f23c4e1f5b0",
     "timing": "12b5f298b7db7abd3d18f5dd90f70792fda01cdff60c9f482bc3ccac2dbf9aa6"
+  },
+  "K19": {
+    "locked": "seal",
+    "seal": "8dfba03f35459197957dd935d4677182f1a27b8f51701e9629125b61e5f580d0",
+    "timing": "05f0b625f34140aa68cff179e3b4bf09792745083694a76c0c3af4f679d6e567"
   }
 }

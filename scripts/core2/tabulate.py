@@ -39,6 +39,8 @@ def expected_files(run, files, arm=None):
             gate.require(set(files.get("audit",{}))=={"decisions"}, "Thiếu nhật ký trực tuyến")
         else:
             required.update({"decisions","segments","transitions"})
+    if run == "K19":
+        required.update({"transitions","paths"})
     if run in ("G02R", "K01R"):
         required.add("audit")
         gate.require(set(files.get("audit", {})) == ({"decisions", "stitch"} if run == "G02R" else {"decisions"}),
@@ -75,7 +77,7 @@ def verify_files(root, run, key, arm, files):
         paths["-position.jsonl.gz"] = files["position"]
     if "edits" in files:
         paths["-bridges.json" if run.startswith("K05R") else "-changes.json"] = files["edits"]
-    for kind in ("transitions", "recoveries", "crossing", "segments"):
+    for kind in ("transitions", "recoveries", "crossing", "segments", "paths"):
         if kind in files:
             paths["-"+kind+".json"] = files[kind]
     if "decisions" in files:
@@ -210,6 +212,9 @@ def latency(name, arm, info, n, cfg, locked_at):
             if name in ("K10", "K11") and arm != "control":
                 scope = "phục hồi sau phiên"
             secs = info.get("elapsed", info)[arm]
+            if name == "K19":
+                scope = "phủ đường toàn phiên sau K14R, gồm dựng đồ thị"
+                gate.require(not online and isfinite(secs) and secs>=0, "Sai thời gian K19")
             if name == "K12":
                 scope = "xét giao cắt sau phiên, gồm lập ứng viên"
             if name in ("K14", "K14R"):
@@ -324,6 +329,10 @@ def prepare(root, a01, book, previous):
         cfg = proof["config"]
         if name=="K17R":
             verify_design(proof)
+        if name=="K19":
+            from . import path_replay
+            gate.require(cfg==path_replay.config(),"Sai thiết kế đường K19")
+            path_replay.run(a01,root/name,root,check=data["seal"]["sha"])
         if name=="K18":
             from . import exchange_checks
             exchange_checks.check(a01,root,root/name,proof)
