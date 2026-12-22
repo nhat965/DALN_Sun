@@ -391,9 +391,17 @@
       "next": "Rà riêng cổng sau sửa. Điều tra giao cắt trước Fusion và làm đồ thị, báo cáo.",
       "at": "2026-12-22T06:12:25.327282+00:00",
       "commit": "d02a1d1401be2fc28974e02600c3ebc75fb1f2ca"
+    },
+    {
+      "id": "D10",
+      "decision": "DIAGNOSTIC_REJECT_SIMPLE_SPLIT",
+      "details": "e15b38a1…, 3/3 kiểm qua. 201/1.297 cặp–khung mâu thuẫn R1 có neo hai bên cùng cặp mã với đối thủ cùng camera, 633 cặp cùng phiếu cũng phát tín hiệu này. 557/1.297 ở cặp chưa từng được giữ riêng. Không cắt hàng loạt.",
+      "next": "K12 so đồng thời một và hai giả thuyết đường đi trong vùng giao cắt, giữ nguyên vùng khác.",
+      "at": "2026-12-22T06:16:27.493034+00:00",
+      "commit": "768d2bf387c388715d3ca2910feb72bef5c9764a"
     }
   ],
-  "last_update": "2026-12-22T06:12:25.327282+00:00",
-  "phase": "R14/B03/Q03",
-  "next_action": "Rà riêng cổng sau sửa. Điều tra giao cắt trước Fusion và làm đồ thị, báo cáo."
+  "last_update": "2026-12-22T06:16:27.493034+00:00",
+  "phase": "D10",
+  "next_action": "K12 so đồng thời một và hai giả thuyết đường đi trong vùng giao cắt, giữ nguyên vùng khác."
 }
