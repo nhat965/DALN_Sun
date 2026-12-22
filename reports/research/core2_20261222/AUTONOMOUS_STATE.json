@@ -247,9 +247,17 @@
       "next": "O07 luồng nhiều loại, R07 sửa đường gắn đoạn yếu và niêm phong tệp dự đoán.",
       "at": "2026-12-22T05:02:20.249468+00:00",
       "commit": "3186fafe895be0eefdcae1f015f9e86060076107"
+    },
+    {
+      "id": "O07",
+      "decision": "BOUNDED_ORACLE",
+      "details": "ddb490aa…, 22/27 ô có hai cận trùng, R1 K05-a 1 giây 84,0569–84,2183% và thêm cạnh 86,4482% đúng với trần oracle IDTP cố định. K05-b 1 giây 81,2579%, thêm cạnh 83,7174%. Phần còn lại báo khoảng. Điều kiện chấm thực tế không đổi.",
+      "next": "K06 đánh giá học xếp hạng trên G02R sau khi xác minh R07. Khép 5 ô oracle còn lại bằng chia nhánh cung tranh chấp.",
+      "at": "2026-12-22T05:07:23.396014+00:00",
+      "commit": "5ce32f176b31856828affb0af4a818b3991b0c15"
     }
   ],
-  "last_update": "2026-12-22T05:02:20.249468+00:00",
-  "phase": "O06",
-  "next_action": "O07 luồng nhiều loại, R07 sửa đường gắn đoạn yếu và niêm phong tệp dự đoán."
+  "last_update": "2026-12-22T05:07:23.396014+00:00",
+  "phase": "O07",
+  "next_action": "K06 đánh giá học xếp hạng trên G02R sau khi xác minh R07. Khép 5 ô oracle còn lại bằng chia nhánh cung tranh chấp."
 }
