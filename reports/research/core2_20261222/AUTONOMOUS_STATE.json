@@ -655,9 +655,17 @@
       "next": "O10 kiểm trần có điều kiện trước khi học cạnh. D17 khảo sát hình học cặp.",
       "at": "2026-12-22T07:49:06.025946+00:00",
       "commit": "e37696c3a5f440cf88ecef61c73ad77ef8e8bdad"
+    },
+    {
+      "id": "O10",
+      "decision": "STOP_KEY_FORMAT",
+      "details": "Mã 1 ở kiểm đối chứng dù dự đoán trùng. Xác minh bằng chấm riêng R0 thấy association có khóa camera int trong bộ nhớ nhưng str khi ghi JSON. Toàn bộ số liệu trùng sau tuần tự hóa. Chuẩn hóa duy nhất kiểu khóa, không làm tròn hay bỏ điều kiện. T-O10R 3/3.",
+      "next": "O10R giữ nguyên mọi can thiệp, xác nhận cả hai đường.",
+      "at": "2026-12-22T07:50:22.669413+00:00",
+      "commit": "5a8173bbc880b2e2541434a3199ffad58deff8d7"
     }
   ],
-  "last_update": "2026-12-22T07:49:06.025946+00:00",
-  "phase": "Q09",
-  "next_action": "O10 kiểm trần có điều kiện trước khi học cạnh. D17 khảo sát hình học cặp."
+  "last_update": "2026-12-22T07:50:22.669413+00:00",
+  "phase": "O10",
+  "next_action": "O10R giữ nguyên mọi can thiệp, xác nhận cả hai đường."
 }

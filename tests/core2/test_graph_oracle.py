@@ -25,6 +25,16 @@ class TestGraphOracle(TestCase):
             with self.assertRaises(ValueError):
                 engine.step(8,self.frame)
 
+    def test_json_camera_keys_only(self):
+        base = {k:dict(fp=100,cameras={1:dict(v=.101),2:dict(v=.4)}) for k in ("before","after")}
+        result = go.serialized_pairs(base)
+        self.assertEqual(result["before"]["cameras"]["1"],base["before"]["cameras"][1])
+        self.assertEqual(result["after"]["fp"],100)
+        self.assertNotIn("1",base["before"]["cameras"])
+        base["before"]["cameras"]["1"] = {}
+        with self.assertRaises(ValueError):
+            go.serialized_pairs(base)
+
     def test_unchanged_without_evidence(self):
         base = go.ReferenceGraph(self.scope,"control",[]).step(8,self.frame)[0]
         self.assertEqual(base,go.ReferenceGraph(self.scope,"within",[{}]).step(8,self.frame)[0])

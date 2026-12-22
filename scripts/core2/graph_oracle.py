@@ -63,6 +63,20 @@ class Original:
         self.pending = None
 
 
+def serialized_pairs(data):
+    """Chỉ chuẩn hóa khóa camera như khi ghi JSON. Không làm tròn số đo."""
+    result = {}
+    for label in ("before", "after"):
+        values = data[label]
+        cams = values["cameras"]
+        if not cams or not all(type(k) is int and k>0 for k in cams):
+            raise ValueError("Khóa camera phải là số nguyên trong bộ chấm")
+        result[label] = dict(values, cameras={str(k):v for k,v in cams.items()})
+    if result.keys()!=data.keys():
+        raise ValueError("Thiếu hoặc thừa tầng đánh giá")
+    return result
+
+
 def compare(folder, files, truth, before, control, mode):
     reports = {}
     for name, f in files.items():
@@ -73,6 +87,7 @@ def compare(folder, files, truth, before, control, mode):
         result = score.evaluated(pred, truth)[0]
         result["association"] = score.association(before,score.read_before(trace),pred,truth[-1])
         gate.consistent(result)
+        result["association"] = serialized_pairs(result["association"])
         ref = control[name]
         a, b = result["association"], ref["association"]
         if (a["before"]["sourceTotal"]!=b["before"]["sourceTotal"] or
