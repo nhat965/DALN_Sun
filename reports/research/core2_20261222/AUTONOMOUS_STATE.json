@@ -223,9 +223,25 @@
       "next": "K05 phân biệt lỗi ID khỏi lỗi vị trí ở đoạn dài. Kiểm hình học đầu–chân theo góc và nguồn qua cross-fit.",
       "at": "2026-12-22T04:49:59.348155+00:00",
       "commit": "8a97d65ee3cc98683f7d0bf370e570ce1600bb31"
+    },
+    {
+      "id": "K05",
+      "decision": "REJECT",
+      "details": "Ba nguồn e83ce26f…, dc27a111…, 6be39521…. stable đạt 63,16% / 71,83% / 66,17% R1, cả ba có ít nhất một lần nối khác người tại R0. R07 phát hiện đường phụ vượt 3 giây và chưa ghi đủ biên đổi gốc, phải kiểm lại K05R.",
+      "next": "Chẩn đoán trần đoạn trước khi thay chi phí. Sửa ràng buộc và kiểm băm.",
+      "at": "2026-12-22T04:57:37.504763+00:00",
+      "commit": "5a8c46f9a11f7b507e8c14cd93ba427ecc23fd4b"
+    },
+    {
+      "id": "O05",
+      "decision": "BOUNDED_ORACLE",
+      "details": "860bf689…, K05-a R1 đoạn nguyên 60,94%, đoạn 1 giây 80,77–86,24%, thêm cạnh hợp vận tốc 85,47–86,55%. 256 lần tách xung đột chưa khép cận. R0 lần lượt 85,35%, 96,95%, 97,06%. Đã đếm toàn bộ biên đổi gốc sau gắn đoạn yếu.",
+      "next": "O06 tối ưu nguyên thưa và chứng chỉ cận trên. R07 xử lý kiểm chéo trước K06.",
+      "at": "2026-12-22T04:57:37.960717+00:00",
+      "commit": "5a8c46f9a11f7b507e8c14cd93ba427ecc23fd4b"
     }
   ],
-  "last_update": "2026-12-22T04:49:59.348155+00:00",
-  "phase": "D05",
-  "next_action": "K05 phân biệt lỗi ID khỏi lỗi vị trí ở đoạn dài. Kiểm hình học đầu–chân theo góc và nguồn qua cross-fit."
+  "last_update": "2026-12-22T04:57:37.960717+00:00",
+  "phase": "O05",
+  "next_action": "O06 tối ưu nguyên thưa và chứng chỉ cận trên. R07 xử lý kiểm chéo trước K06."
 }
