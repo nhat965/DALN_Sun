@@ -359,9 +359,25 @@
       "next": "K10 tách kiểm lịch sử liên tục và hình học, đối thủ gần, tâm đã lọc. Không thêm điểm thiếu hộp hoặc tái dùng điểm đã phục hồi.",
       "at": "2026-12-22T05:55:05.004753+00:00",
       "commit": "725e406d3fa023431cd618bb0b19813bee385b28"
+    },
+    {
+      "id": "K10",
+      "decision": "REJECT",
+      "details": "b45a9bfe…, 3224120a…, 4dc10e38…, e6c383fd…. R1 isolated 1239 nhóm phục hồi, TP tăng 226 nhưng FP tăng 1013, lẫn 775→794. C3 có 79 nguồn với phiếu phù hợp góp vào TP mới, C6 chỉ 3. R0 blend TP +55, FP +24, nhầm +2. 5/5 kiểm thử qua. Không thay support vận hành.",
+      "next": "D09 tách động học và neo của các đoạn đóng góp sai khớp, kiểm bằng ảnh biên. Khảo sát mô hình đánh giá sự tồn tại và tính hợp lệ của quan sát.",
+      "at": "2026-12-22T05:59:01.770972+00:00",
+      "commit": "46c9372f7b29d35b2f7a44912b99b1cb567e4507"
+    },
+    {
+      "id": "D09/Q02",
+      "decision": "PASS_DIAGNOSTIC_NO_RELEASE",
+      "details": "D09 và D09b trùng 43795b17…, 3/3 ca kiểm qua. R1 231/1.239 điểm bổ sung có ghép sàn, 226 TP tăng ròng. S81 thêm 357 mốc không khớp và toàn bộ 19 nhóm lẫn mới. Hai neo đơn chỉ 66/869 khớp. Q02 e6ad8af7…, 0b8428cb… có 276 dòng, 1.932 theo người và 1.650 theo góc. Không có cấu hình qua sàng lọc, đang phản biện cổng.",
+      "next": "K11 kiểm tín hiệu tồn tại từ hình học, neo khác góc và chuyển động. R14 rà Q02. Viết kiến trúc và đánh giá.",
+      "at": "2026-12-22T06:05:26.613289+00:00",
+      "commit": "46c9372f7b29d35b2f7a44912b99b1cb567e4507"
     }
   ],
-  "last_update": "2026-12-22T05:55:05.004753+00:00",
-  "phase": "D08",
-  "next_action": "K10 tách kiểm lịch sử liên tục và hình học, đối thủ gần, tâm đã lọc. Không thêm điểm thiếu hộp hoặc tái dùng điểm đã phục hồi."
+  "last_update": "2026-12-22T06:05:26.613289+00:00",
+  "phase": "D09/Q02",
+  "next_action": "K11 kiểm tín hiệu tồn tại từ hình học, neo khác góc và chuyển động. R14 rà Q02. Viết kiến trúc và đánh giá."
 }

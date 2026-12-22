@@ -37,6 +37,9 @@ def verify_files(root, run, key, arm, files):
             gate.require(runtime.pin(root/run/key/(base+suffix)) == v, "Sai log quyết định")
     if "edits" in files:
         paths["-bridges.json" if run.startswith("K05R") else "-changes.json"] = files["edits"]
+    for kind in ("transitions", "recoveries"):
+        if kind in files:
+            paths["-"+kind+".json"] = files[kind]
     if "decisions" in files:
         paths["-choices.json" if run == "K06" else "-moves.json"] = files["decisions"]
     for suffix, sha in paths.items():
@@ -71,6 +74,8 @@ def latency(name, arm, info, n, cfg):
             data.update(fpsCompute=unit["fpsCompute"])
         else:
             scope = "đọc lại đối chứng" if arm == "control" else "đổi mã sau phiên"
+            if name == "K10" and arm != "control":
+                scope = "phục hồi sau phiên"
             secs = info.get("elapsed", info)[arm]
             if arm == "control":
                 secs = None

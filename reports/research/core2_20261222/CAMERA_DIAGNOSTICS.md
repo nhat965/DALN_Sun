@@ -66,3 +66,19 @@ C3 có 330/453 lượt có phiếu và còn góc khác trong tất cả các l�
 So ba giả thuyết điểm trên các quan sát bị loại có ít nhất hai góc khác được giữ và cùng phiếu. Tại C3, 231 lượt có MAE điểm đã hiệu chỉnh 0,756 m và P95 2,254 m. Chọn tia gần trung vị các camera **khác** nhất cho MAE 0,498 m và P95 0,892 m, có 25 lượt xấu hơn. Tại C6, 562 lượt có MAE 0,886 → 0,714 m, P95 1,224 → 0,873 m, có 13 lượt xấu hơn. Đây là oracle chọn các góc bằng nhãn, trên một tập khác với các trường hợp cần phục hồi. Không chọn chân dựa trên nhãn khi phát lại. Tạm ưu tiên lịch sử của hộp thật được lọc trong một đoạn liên tục.
 
 [Báo cáo D08](../../../.cache/core2-20261222-0313/D08-report.json) · [Mã](../../../scripts/core2/camera_holdout.py) · [Kiểm thử](../../../tests/core2/test_camera_holdout.py).
+
+## D09 · Mã bền có đảm bảo người còn ở đó?
+
+Đọc sau khi khóa K10, nhánh isolated. Điểm khớp là nhóm mới được phép ghép sàn tại bán kính 0,5 m, gồm cả trường hợp thay một khớp có sẵn. Số TP tăng ròng lấy từ bộ chấm riêng. Hai đầu là hai vị trí được giữ gần nhất của mã trước và sau điểm. Cột 0, 1, 2 đếm số đầu có nhiều camera. Ghi khớp/tổng, không cộng các camera thành người.
+
+|Phiên|0 đầu|1 đầu|2 đầu|Có ít nhất hai phiếu mâu thuẫn mới|
+|---|---:|---:|---:|---:|
+|Retail 0 C|4/21|19/24|29/34|2|
+|Retail 1|66/869|21/89|144/281|19|
+|Retail 3 hồi cứu|35/99|49/78|98/155|3|
+
+**Retail 1** có 231/1.239 nhóm thêm khớp sàn, chỉ 226 TP tăng ròng. S81 đã có 1.556/1.775 điểm khớp trước khi thêm, vẫn phát sinh 357/1.008 điểm mới không khớp và cả 19 nhóm mới lẫn phiếu. Trong 380 điểm thêm của S81 chỉ 23 khớp sàn. Hai đầu cùng mã, thậm chí ở hai đầu đa camera, không bảo đảm tính liên tục của người trong khoảng trống. S91 và S102 chỉ có góc C6, thiếu phiếu, biên độ dịch đáy hộp tính từ mốc đầu khoảng 5 và 9 px. Đã xem ảnh biên giảm chi tiết tại các khung thuộc dải 1742–4087, trong đó 1981, 2550 và 3330 có nhiều hộp gần vị trí cũ. Chưa phân biệt được khách đứng yên, người ngoài vùng tham chiếu, phản xạ và vật thể.
+
+Trên C3, trung vị tỷ lệ ngang/dọc là 0,622 ở 92 nguồn có nhóm khớp so 1,570 ở 410 nguồn không khớp. Trên C6, hai tỷ lệ đều khoảng 0,76. Trung vị điểm detector là 0,783 và 0,423 nhưng chỉ có 3 nguồn thuộc nhóm khớp ở C6 so với 420 nguồn còn lại. Không đủ cơ sở để lọc bằng độ rộng hộp, camera hoặc chuyển động nhỏ. Hộp nhãn của [MMPTRACK](https://arxiv.org/abs/2111.15157) được dựng từ hình hộp 3D có đáy 100 × 100 cm rồi kiểm tra thủ công. Thiếu phiếu D16 có thể do điều kiện hình học của nhãn. Không coi phiếu và sàn là hai phép đo độc lập.
+
+Dấu băm D09 và D09b trùng `43795b178e1d0f26e1816b6ad305a32c95cf913580f33039eedf7ad04995981e`. Ba ca kiểm tra phân biệt chuyển động đáy, tên trùng giữa camera và từ chối neo tự tham chiếu qua. Ảnh biên chỉ lưu cục bộ trong `D09-view`.

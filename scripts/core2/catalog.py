@@ -21,6 +21,8 @@ DRIVERS = {
     **{"K05R-"+k: ("bed0a2e", "intervals") for k in "abc"},
     "K06": ("e0c583f", "rank_replay"),
     "K07": ("a8323b4", "lifted"),
+    "K09": ("23028c0", "lifted"),
+    "K10": ("46c9372", "rescue"),
     **{"K08-"+k: ("5954b9d", "cross_partition") for k in ("original", "split", "time", "rivals", "signed")},
 }
 A01 = "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07"
