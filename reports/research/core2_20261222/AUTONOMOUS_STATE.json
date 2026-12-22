@@ -719,9 +719,17 @@
       "next": "Fit ba mức mô hình điểm cặp trên hai recording, lặp từng hệ số. Kiểm admission trực tiếp của K17R và Q10.",
       "at": "2026-12-22T08:15:59.144523+00:00",
       "commit": "79a2421fa3e59140cf420fbb90b5e17f81dc628c"
+    },
+    {
+      "id": "Q10, K18-fit A/B",
+      "decision": "PASS_AUDIT_AND_FIT",
+      "details": "Q10 danh mục 69389594…, kiểm 32997c6b…, 504 dòng, 3.528 quỹ đạo–cấu hình và 3.018 camera–cấu hình, trùng toàn bộ Q09. Chứng nhận lần quét mới 330 dự đoán riêng bằng ba đường ghép. Loại 164 biến thể. Fit 2c96760 hai recording mỗi loại lặp trùng từng byte a7f4b2cd… và a654f373…. T-K18-b 4/4, 180 ví dụ lân cận khớp liệt kê hết.",
+      "next": "Phát lại K18 đủ 10 nhánh, so K01R và K14R rồi chấm riêng. Chuẩn bị D22 đánh giá hiệu chuẩn và kiểm biên.",
+      "at": "2026-12-22T08:19:03.154050+00:00",
+      "commit": "2c967609eade365d85d52418a8366a021676d86f"
     }
   ],
-  "last_update": "2026-12-22T08:15:59.144523+00:00",
-  "phase": "D19S, K18-fit",
-  "next_action": "Fit ba mức mô hình điểm cặp trên hai recording, lặp từng hệ số. Kiểm admission trực tiếp của K17R và Q10."
+  "last_update": "2026-12-22T08:19:03.154050+00:00",
+  "phase": "Q10, K18-fit A/B",
+  "next_action": "Phát lại K18 đủ 10 nhánh, so K01R và K14R rồi chấm riêng. Chuẩn bị D22 đánh giá hiệu chuẩn và kiểm biên."
 }
