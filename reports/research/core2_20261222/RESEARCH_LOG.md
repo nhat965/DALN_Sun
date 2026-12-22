@@ -132,3 +132,17 @@ Ngày 22/12/2026 kiểm thêm [Crossref](../../../.cache/core2-20261222-0313/k19
 * TL51 [Ovadia và cs., Can You Trust Your Model’s Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift](https://arxiv.org/pdf/1906.02530), 25 trang, SHA-256 1610d04d…. Mục 2 và các đồ thị ở trang 7 đặt độ đúng cạnh độ phủ khi thay phân phối đầu vào. Áp dụng nguyên tắc báo tỷ lệ có phiếu cùng độ đúng, phân tầng theo ca và theo cơ chế chọn.
 * TL52 [Geifman và El-Yaniv, Selective Classification for Deep Neural Networks](https://arxiv.org/pdf/1705.08500), 12 trang, SHA-256 91899dfc…. Định nghĩa rủi ro trên tập được chấp nhận và độ phủ ở trang 3. Các khung sát nhau không độc lập. Không áp dụng trực tiếp bảo đảm xác suất trong bài cho các đoạn camera tiếp giáp.
 * [Trình giải hai phía thưa của SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.min_weight_full_bipartite_matching.html) cho một nghiệm tối ưu. Nếu cấm một cạnh đang chọn rồi giải lại, mức mục tiêu mất đi dương cho thấy mọi nghiệm tối ưu phải dùng cạnh đó. Đây là độ nhạy theo hàm điểm hiện tại, không đo xác suất đúng. Dùng SciPy tại máy. Không nhập gói ngoài.
+
+## Đối chiếu triển khai chính chủ
+
+Ngày 22/12/2026, kiểm [API và commit](../../../.cache/core2-20261222-0313/official-tracking-projects.json) cùng [README và giấy phép](../../../.cache/core2-20261222-0313/project-licenses/sources.json) tại đúng commit. Không chạy mã hoặc tải trọng số từ các kho này.
+
+| Dự án và bản tham khảo | Quyền kiểm được | Ý nghĩa |
+|---|---|---|
+| [LMGP ce70b80](https://github.com/nhmduy/LMGP/tree/ce70b80f539fb63aad7ce4fa1f168b2efedfcbac) | API thiếu giấy phép, đường LICENSE trả 404 | Dùng bài TL01 làm tiền lệ phân hoạch. Không nhập mã. |
+| [ReST b166d4d](https://github.com/chengche6230/ReST/tree/b166d4d3f2e73390b7c8df634ccca39a6de62417) | MIT | Tham khảo cạnh không gian và thời gian tách biệt. |
+| [GMT 2693799](https://github.com/FoxCanned/GMT/tree/2693799fe71d93da47e2887001c88d105a509fc9) | Apache 2.0 | Đối chiếu quản lý đường toàn cục qua nhiều góc. |
+| [TrackEval 12c8791](https://github.com/JonathonLuiten/TrackEval/tree/12c8791b303e0a0b50f753af204249e622d0281a) | MIT, README.md ở gốc trả 404 | Chỉ tích hợp khi khớp định dạng nhãn, ngữ nghĩa ghép chuẩn. |
+| [GTSAM 51fd518](https://github.com/borglab/gtsam/tree/51fd518b3572532d5f9fe97895450ab1eee97f24) | Văn bản nêu simplified BSD và nhiều phụ thuộc có điều khoản riêng. API trả NOASSERTION | Đồ thị nhân tử, tham khảo. Cần kiểm phụ thuộc trước khi đóng gói. |
+| [Stone Soup b91d00e](https://github.com/dstl/Stone-Soup/tree/b91d00e8518c27ee8daf6fc7607864e2b6d44e3a) | MIT | Tham khảo bài toán nhiều giả thuyết và JPDA. |
+| [PyCOLMAP b6627db](https://github.com/colmap/pycolmap/tree/b6627db2266f098c21c3d7e4b7844b4b90d8e02d) | BSD-3-Clause | README xác nhận đã chuyển phát triển sang kho COLMAP. Không cài thêm. |
