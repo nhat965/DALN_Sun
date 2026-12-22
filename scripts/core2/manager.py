@@ -8,16 +8,24 @@ from pathlib import Path
 from time import perf_counter
 
 from scripts.core2 import runtime, source, legacy, retail_geometry
-from packages.core2 import identity, offline, graph, observations, geometry
+from packages.core2 import identity, offline, graph, observations, geometry, tracklets
 from scripts.g04_history_latency import peak_bytes, summarize
 
 
 VIEWS = ("raw", "causal", "smooth", "stitch", "refined")
 
 
+DELAYED = {"buffer", "rival", "witness"}
+ROBUST = DELAYED | {"joint", "robust"}
+PARENTS = ("original", "robust", "joint", "motion", "uncertain", "clique", "buffer", "rival", "witness")
+
+
 def config(parent_pin, variants):
-    modules = (runtime, source, identity, offline, graph, observations, geometry, retail_geometry)
-    modes = {k+"_"+arm: dict(parent=k, output=arm, online=arm in ("raw", "causal"))
+    if not variants or not set(variants) <= set(PARENTS):
+        raise ValueError("Nhánh cha chưa được kiểm định tính nhân quả")
+    modules = (runtime, source, identity, offline, graph, observations, geometry, retail_geometry, tracklets)
+    modes = {k+"_"+arm: dict(parent=k, output=arm, upstreamLookahead=k in DELAYED,
+                             online=k not in DELAYED and arm in ("raw", "causal"))
              for k in variants for arm in VIEWS}
     return dict(algorithm="core2", code={m.__name__: runtime.pin(Path(m.__file__)) for m in modules},
                 driver=runtime.pin(Path(__file__)), sourcePin=parent_pin, release=False, trace=source.TRACE,
@@ -31,13 +39,16 @@ def events(rows):
             for d in rows]
 
 
-def restore(data, evidence):
+def restore(data, evidence, *, robust=False):
     lookup = {o.sample.token: o for o in data}
     groups, deferred = [], [(o, "outside") for o in data if o.sample.xy is None]
     for x, y, tokens, logit in evidence:
         members = [lookup[tuple(z)] for z in tokens]
         if logit >= 0:
-            groups.append(graph.fuse(members, robust=False, center=(x, y)))
+            g = graph.fuse(members, robust=robust, center=None if robust else (x, y))
+            if g.xy != (x, y):
+                raise ValueError("Tâm từ dữ liệu gốc không trùng Fusion đã niêm phong")
+            groups.append(g)
         else:
             deferred.extend((o, "support") for o in members)
     observations.partition(data, [g.members for g in groups], deferred)
@@ -63,7 +74,7 @@ def run_variant(folder, entry, parent, out, key, name, stamp, cal):
     start = perf_counter()
     with legacy.trace.output_trace(out/(name+"-decisions.jsonl.gz")) as log:
         for t, ((frame, _), row) in enumerate(zip(inputs, evidence, strict=True), scope.first_frame):
-            groups = restore(frame, row)
+            groups = restore(frame, row, robust=name in ROBUST)
             tick = perf_counter()
             decisions = manager.step(t, groups)
             latency.append(1000*(perf_counter()-tick))
@@ -112,6 +123,20 @@ def run(folder, parent, pin, out, variants, keys):
             or len(set(variants)) != len(variants) or len(set(keys)) != len(keys)):
         raise ValueError("Sai loại bằng chứng")
     settings = config(pin, variants)
+    if not keys:
+        raise ValueError("Thiếu phiên")
+    for name in variants:
+        mode = cfg["modes"][name]
+        if name in DELAYED:
+            if not isinstance(mode, dict) or set(mode) != set(asdict(tracklets.WindowConfig())):
+                raise ValueError("Sai khai báo cửa sổ")
+            tracklets.WindowConfig(**mode)
+        elif name in ("original", "robust"):
+            if mode is not None:
+                raise ValueError("Sai cấu hình nhóm cũ")
+        elif (not isinstance(mode, dict) or set(mode) != set(asdict(graph.GraphConfig()))
+              or graph.GraphConfig(**mode).robust is not (name in ROBUST)):
+            raise ValueError("Cấu hình đồ thị hoặc tâm không khớp")
     out.mkdir(parents=True, exist_ok=False)
     results, timing = {}, {}
     with legacy.protected():
@@ -142,7 +167,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path)
     parser.add_argument("parent", type=Path)
     parser.add_argument("pin")
-    parser.add_argument("--arms", nargs="+", choices=("original", "joint", "motion", "uncertain", "clique"),
+    parser.add_argument("--arms", nargs="+", choices=PARENTS,
                         default=["original", "joint"])
     parser.add_argument("--keys", nargs="+", choices=source.RECORDS, default=tuple(source.RECORDS))
     args = parser.parse_args()

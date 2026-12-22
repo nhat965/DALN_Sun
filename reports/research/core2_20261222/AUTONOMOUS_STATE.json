@@ -95,9 +95,25 @@
       "next": "Phân tích xung đột quỹ đạo P03/P07 trên R0 và chênh lệch do tâm hay ID. Giữ phân hoạch gần thời gian thực làm đối chứng.",
       "at": "2026-12-22T03:59:06.393874+00:00",
       "commit": "7fe5ede440eda86f3ae2ce1817d592dd6ee2a0ea"
+    },
+    {
+      "id": "M02",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "4a4c2061…, hai lần dựng trùng byte qua adapter, 1.008.799 điểm, 18 ảnh và 6 góc, còn 27,64551 m² danh định chưa rõ. Rút C6 làm tăng vùng chưa biết thêm 9,702 m². Bốn kiểm tra mô phỏng đạt. Không kết luận chính xác theo mét.",
+      "next": "M03 so kế hoạch góc chụp, M04 kiểm mốc XY độc lập.",
+      "at": "2026-12-22T03:59:18.817440+00:00",
+      "commit": "5cfbbf93a2334a22de497a7f7931d7ba4ad6b951"
+    },
+    {
+      "id": "X01/R04",
+      "decision": "ACCEPT_FIX",
+      "details": "X01 b9c96d25… thay một khung 425 tương đối trước G04 làm đảo hai quyết định tại 450. Chỉ đổi tâm, chỉ đổi support trên nhóm chung không làm đảo. R04 tái hiện năm lỗi, sau sửa 53 kiểm tra qua. Chưa xác nhận lại G02.",
+      "next": "Chạy lại G02R và đo tác động sửa độ phân tán. Tách lịch sử nguồn khỏi quyết định nhóm khi có tranh chấp.",
+      "at": "2026-12-22T04:03:10.587039+00:00",
+      "commit": "5cfbbf93a2334a22de497a7f7931d7ba4ad6b951"
     }
   ],
-  "last_update": "2026-12-22T03:59:06.393874+00:00",
-  "phase": "G03/S02",
-  "next_action": "Phân tích xung đột quỹ đạo P03/P07 trên R0 và chênh lệch do tâm hay ID. Giữ phân hoạch gần thời gian thực làm đối chứng."
+  "last_update": "2026-12-22T04:03:10.587039+00:00",
+  "phase": "X01/R04",
+  "next_action": "Chạy lại G02R và đo tác động sửa độ phân tán. Tách lịch sử nguồn khỏi quyết định nhóm khi có tranh chấp."
 }

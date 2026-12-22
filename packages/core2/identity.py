@@ -7,7 +7,7 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from .graph import Group
-from .observations import Scope
+from .observations import Scope, unique_frame
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +55,8 @@ class Track:
     gallery: deque = field(default_factory=lambda: deque(maxlen=6))
     status: str = "tentative"
     alternatives: tuple = ()
+    anchors: frozenset = frozenset()
+    quarantined: bool = False
 
     def predict(self, dt, config):
         scale = min(.4, dt) if config.velocity else 0.
@@ -149,10 +151,20 @@ class Manager:
         if not track.cameras or track.cameras[-1][1] != cams:
             track.cameras.append((t, cams))
         track.alternatives = alternatives
-        if self.cfg.gallery and trusted and track.status == "active" and len(g.members) > 1:
-            for o in g.members:
-                if o.sample.embedding is not None and o.sample.score >= .8:
-                    track.gallery.append((t, o.sample.camera, o.sample.embedding))
+        if self.cfg.gallery:
+            # Chỉ hai tracklet liên tục đã biết từ trước mới giải được một lần lẫn nguồn.
+            current = frozenset(o.track for o in g.members)
+            confirmation = len(current & track.anchors) >= 2
+            if not trusted or action == "reappeared":
+                track.quarantined = True
+            elif confirmation and not alternatives:
+                track.quarantined = False
+            if trusted and not track.quarantined:
+                if confirmation and track.status == "active":
+                    for o in g.members:
+                        if o.track in track.anchors and o.sample.embedding is not None and o.sample.score >= .8:
+                            track.gallery.append((t, o.sample.camera, o.sample.embedding))
+                track.anchors = current
         self.lifecycle[action] += 1
         self.lifecycle["uncertain"] += int(unclear)
         return Decision(track.gid, g, track.xy, action, track.status, margin, alternatives)
@@ -160,15 +172,14 @@ class Manager:
     def step(self, frame, groups):
         if type(frame) is not int or frame != self.frame:
             raise ValueError("Sai thứ tự khung")
-        seen = set()
+        unique_frame([o for g in groups for o in g.members])
         for group in groups:
             if not group.members or len({c for c, _ in group.sources}) != len(group.members):
                 raise ValueError("Nhóm rỗng hoặc cùng camera")
             for o in group.members:
-                if (o.frame != frame or o.scope != self.scope or o.sample.token in seen
+                if (o.frame != frame or o.scope != self.scope
                         or o.sample.xy is None or (o.sample.embedding is not None and not self.cfg.gallery)):
                     raise ValueError("Lệch nguồn, sai phạm vi hay chính sách đặc trưng")
-                seen.add(o.sample.token)
         for gid, track in list(self.tracks.items()):
             if frame-track.last > self.cfg.dormant_seconds*self.scope.fps:
                 del self.tracks[gid]

@@ -6,7 +6,7 @@ from math import hypot, isfinite
 from statistics import median
 
 from .graph import Graph, GraphConfig, fuse
-from .observations import partition
+from .observations import partition, unique_frame
 from .partition import Edge, solve
 
 
@@ -91,6 +91,8 @@ class WindowGraph(Graph):
                 or any(o.frame != frame + lag or o.scope != self.scope
                        for lag, row in enumerate((observations, *future)) for o in row)):
             raise ValueError("Sai phạm vi hoặc độ trễ cửa sổ")
+        for row in (observations, *future):
+            unique_frame(row)
         nodes = sorted((o for o in observations if o.sample.xy is not None), key=lambda o: o.sample.token)
         missing = [(o, "outside") for o in observations if o.sample.xy is None]
         snapshots = [self.past[-lag] for lag in self.lags if lag <= len(self.past)]

@@ -127,12 +127,20 @@ class Ledger:
         return tuple(result)
 
 
-def partition(frame, groups, deferred):
-    """Chứng minh mỗi nguồn đầu vào thuộc đúng một nhóm hoặc có lý do chờ."""
+def unique_frame(frame):
+    """Chặn cả trường hợp một detection mang hai local ID hoặc ngược lại."""
     available = {o.observation_id: o for o in frame}
     if (len(available) != len(frame) or len({(o.scope, o.frame) for o in frame}) > 1
-            or len({o.sample.token for o in frame}) != len(frame)):
+            or len({o.sample.token for o in frame}) != len(frame)
+            or any(o.sample.camera not in o.scope.cameras or not _index(o.frame)
+                   or not _index(o.start) or not o.scope.first_frame <= o.start <= o.frame for o in frame)):
         raise ValueError("Khung có nguồn lặp hay khác phạm vi")
+    return available
+
+
+def partition(frame, groups, deferred):
+    """Chứng minh mỗi nguồn đầu vào thuộc đúng một nhóm hoặc có lý do chờ."""
+    available = unique_frame(frame)
     for group in groups:
         if not group or len(group) != len({o.sample.camera for o in group}):
             raise ValueError("Nhóm rỗng hoặc trùng camera")

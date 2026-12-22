@@ -64,12 +64,11 @@ def path_cover(n, arcs):
     """Phủ đường đi trên DAG. Chi phí sinh mới được biểu diễn bằng các cột riêng."""
     if type(n) is not int or n < 0:
         raise ValueError("Số đoạn không hợp lệ")
-    if n == 0:
-        return {}
     left, right, values = [], [], []
     unique = set()
     for i, j, reward in arcs:
-        if (not 0 <= i < j < n or (i, j) in unique or not isfinite(reward) or reward <= 0):
+        if (type(i) is not int or type(j) is not int or not 0 <= i < j < n or (i, j) in unique
+                or isinstance(reward, bool) or not isfinite(reward) or reward <= 0):
             raise ValueError("Cạnh không tiến thời gian, trùng hoặc sai điểm")
         unique.add((i, j))
         left.append(i)
@@ -77,8 +76,9 @@ def path_cover(n, arcs):
         values.append(reward)
     if not values:
         return {}
-    base = 1 + max(values)
-    weights = np.array([base-v for v in values]+[base]*n, dtype=float)
+    # Giữ trọng số dương để ma trận thưa không mất cạnh cực đại khi cộng 1 bị làm tròn.
+    base = max(values)
+    weights = np.array([2.-v/base for v in values]+[2.]*n, dtype=float)
     graph = coo_matrix((weights, (left+list(range(n)), right+list(range(n, 2*n)))), shape=(n, 2*n)).tocsr()
     rows, cols = min_weight_full_bipartite_matching(graph)
     return {int(j): int(i) for i, j in zip(rows, cols, strict=True) if j < n}
