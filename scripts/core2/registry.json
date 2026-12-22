@@ -123,5 +123,10 @@
     "locked": "seal",
     "seal": "f90e8d06e2209200d2671956b597fb34109e14810f39681c2ba9b12844b73918",
     "timing": "160b0ae57dea1468643148bc5b24a41f370387b8c2154d549e669c0525307355"
+  },
+  "K16R": {
+    "locked": "seal",
+    "seal": "64a9ec783a3bd712cf61f5d6372180e8e00f99eafa598260fb3c6f67dcf1786a",
+    "timing": "e3fc587d0194bca1f3a2e71909c3b076bf882336aa7e98c3e89e93f045a0847c"
   }
 }

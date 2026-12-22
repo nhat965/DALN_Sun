@@ -97,7 +97,7 @@ class PairedPhases:
 
     def check(self,rows,prediction,metrics):
         phase = windows.compare(rows,self.inputs,self.control)
-        proof = self.audit.check(rows,prediction)
+        phase,proof = self.audit.check(rows,prediction,phase)
         gate.phase_integrity(phase,metrics,self.metrics,self.inputs[0]["fps"])
         gate.control_integrity(phase,self.reference,self.metrics,self.inputs[0]["fps"],proof=proof)
         return dict(common=phase["common"],lostStarts=phase["lostStarts"],newStarts=phase["newStarts"],

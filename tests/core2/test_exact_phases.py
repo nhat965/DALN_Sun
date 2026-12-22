@@ -34,6 +34,9 @@ class ExactPhases(TestCase):
                    candidateCommon=windows.sweep(right,horizon,common))
         reference = dict(allPhases=windows.sweep(left,horizon))
         self.assertGreater(proof.lost, 0)
+        with self.assertRaisesRegex(ValueError, "chính xác"):
+            e.validate(proof,row,reference)
+        row, proof = e.bind(row, proof, e.swept("synthetic", horizon, left, right))
         e.validate(proof,row,reference)
         fake = copy.deepcopy(row)
         for i,c in enumerate(fake["controlCommon"]):

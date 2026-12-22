@@ -591,9 +591,41 @@
       "next": "Khóa hồ sơ K16R trước chấm. D15 kiểm trọng số và sai số từng nguồn, D16 hậu kiểm chuyển cặp.",
       "at": "2026-12-22T07:26:15.803749+00:00",
       "commit": "e4589a56b6362d992903f07b5379ace7be2320be"
+    },
+    {
+      "id": "R11-f, R11-g, QA-R19",
+      "decision": "PASS_REPLAY_PENDING_MASK",
+      "details": "Lần f dừng ở kiểm danh mục registry.json. f70b440 kiểm đúng đường và SHA. R11-g 237/237, E01R và chấm trùng, 79b042b7…. QA-R19 xác nhận P1 về giữ nguồn, tập cặp, đầu sai đã xử lý. Phản ví dụ P2 có cùng tổng dù khác tập điểm đầu.",
+      "next": "Khóa hai cách tính mặt nạ trong Q08, D14S, D16KR. Giữ SHA lịch sử.",
+      "at": "2026-12-22T07:31:49.294277+00:00",
+      "commit": "f70b440dedd6967c361f43d2c93403e47491453e"
+    },
+    {
+      "id": "K16R, D15, D16K",
+      "decision": "PASS_GEOMETRY_ONLY_REJECT_TRACKING",
+      "details": "K16R e4589a5. Niêm phong 64a9ec78…, điểm 6550177e…, pha 43304ffa…. D15 lặp chính xác a33aa0d0…, D16K 19139290…. MAE nguồn có thể nội suy giảm 23,8% R0 và 27,3% R1 ở views, 7/7 và 5/7 đường cải thiện. FP cặp R1 tăng 1.297 lên 2.335, Spatial IDF1 ngoại tuyến 72,7530% xuống 50,1820%. Không thăng hạng. T-Q08 5/5.",
+      "next": "D16KR, D14S, Q08. Tách hành vi mẫu số nhóm, tâm và liên kết theo thời gian. Lặp K16R.",
+      "at": "2026-12-22T07:34:47.604345+00:00",
+      "commit": "f70b440dedd6967c361f43d2c93403e47491453e"
+    },
+    {
+      "id": "D16KR",
+      "decision": "REJECT_ALL_ASSOCIATION",
+      "details": "a43acca5…, mã thoát 0. Cả 8 can thiệp hai phiên giữ đủ 98% tập cũ có phiếu. R1 views so control trên giao điểm đầu ngoại tuyến 100 → 391 nhầm, 994 → 1.152 thiếu và 150 pha xấu. R0 views 8 → 15 nhầm, 150 → 176 thiếu. Số đổi riêng có thể cải thiện khi bám sai bền vững.",
+      "next": "Q08, D14S xác minh chéo. Thử thiết kế nhân tố để nhận diện tương tác khi thay tọa độ.",
+      "at": "2026-12-22T07:36:53.098708+00:00",
+      "commit": "f70b440dedd6967c361f43d2c93403e47491453e"
+    },
+    {
+      "id": "Q08",
+      "decision": "PASS_AUDIT_REJECT_148",
+      "details": "Danh mục c7feab82…, CHECKS 10945414…, 456 dòng, 455 cấu hình–phiên cùng nguồn kiểm 150 pha, 3.192 dòng đường, 2.730 dòng camera. So Q07 trùng mọi dòng trước. Không nhánh nào qua. R21 xác nhận kiểm mặt nạ mới và nêu giới hạn không có SHA lần gốc.",
+      "next": "Đối chiếu mặt nạ khi quét mới, kiểm toàn bộ đối chứng. K17 thiết kế nhân tố.",
+      "at": "2026-12-22T07:38:19.565311+00:00",
+      "commit": "f70b440dedd6967c361f43d2c93403e47491453e"
     }
   ],
-  "last_update": "2026-12-22T07:26:15.803749+00:00",
-  "phase": "R20-fit",
-  "next_action": "Khóa hồ sơ K16R trước chấm. D15 kiểm trọng số và sai số từng nguồn, D16 hậu kiểm chuyển cặp."
+  "last_update": "2026-12-22T07:38:19.565311+00:00",
+  "phase": "Q08",
+  "next_action": "Đối chiếu mặt nạ khi quét mới, kiểm toàn bộ đối chứng. K17 thiết kế nhân tố."
 }

@@ -28,8 +28,10 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
 
 def expected_files(run, files, arm=None):
     required = {"prediction", "evidence", "counts"}
-    if run == "K15":
-        gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi K15")
+    if run in ("K15", "K16R"):
+        gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi phát lại")
+        if run == "K16R" and arm.endswith("_live"):
+            required.add("position")
         if arm.endswith("_live"):
             required.add("audit")
             gate.require(set(files.get("audit",{}))=={"decisions"}, "Thiếu nhật ký trực tuyến")
@@ -65,6 +67,8 @@ def verify_files(root, run, key, arm, files):
             gate.require(k in ("decisions", "stitch"), "Tên log sai")
             suffix = "-stitch.json" if k == "stitch" else "-decisions.jsonl.gz"
             gate.require(runtime.pin(root/run/key/(base+suffix)) == v, "Sai log quyết định")
+    if "position" in files:
+        paths["-position.jsonl.gz"] = files["position"]
     if "edits" in files:
         paths["-bridges.json" if run.startswith("K05R") else "-changes.json"] = files["edits"]
     for kind in ("transitions", "recoveries", "crossing", "segments"):
@@ -97,6 +101,21 @@ def verify_assets(root, name, key, item):
         origin = base["index"][key]
         gate.require(item["alternatives"]==origin["alternatives"]==runtime.pin(root/"P01"/key/"alternatives.jsonl.gz")
                      and item["meta"]==origin["meta"] and item["input"]==origin["input"],"Sai hồ sơ tọa độ")
+    if name == "K16R":
+        from . import segment_input as io, segment_replay as replay
+        source = runtime.verify(root/"P02/seal.json", io.P02)["index"][key]
+        training = io.edge_model.fold(key)
+        gate.require(item["linked"] == source["linked"] == runtime.pin(root/"P02"/key/"linked.jsonl.gz")
+                     and item["input"] == source["input"] and item["meta"] == source["meta"]
+                     and item["fit"] == replay.FIT[training], "Đổi liên kết hoặc nguồn hệ số")
+        for train, path in replay.LOCATIONS.items():
+            for suffix in ("", "-repeat"):
+                fit = runtime.verify(root/(path+suffix)/"fit.json", replay.FIT[train])
+                gate.require(fit["train"] == train and fit["recording"] == io.edge_model.recording(train)
+                             and fit["trainer"] == replay.TRAINER and fit["config"] == io.config(),
+                             "Hệ số sai phiên hoặc mã")
+        gate.require(io.edge_model.recording(training) != io.edge_model.recording(key), "Fit trùng phiên")
+    if name in ("K15", "K16R"):
         for arm,v in item["files"].items():
             if arm.endswith("_offline"):
                 live = item["files"][arm.removesuffix("_offline")+"_live"]
@@ -134,7 +153,7 @@ def latency(name, arm, info, n, cfg, locked_at):
                 step = {"refined": "refine", "smooth": "smooth", "stitch": "stitch"}[m["output"]]
                 secs = unit[step]
                 scope = "gán mã, giây bổ sung cho "+step
-        elif name == "K15":
+        elif name in ("K15", "K16R"):
             unit = info["modes"][arm]
             gate.require(online==arm.endswith("_live") and online!=m["wholeSession"],"Sai chế độ phát lại")
             if online:
@@ -260,8 +279,10 @@ def prepare(root, a01, book, previous):
         for arm in (a for a in ARMS if a in suite[s]):
             r = suite[s][arm]
             phase = phases[s]["results"][arm] if s in phases else None
-            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase, control=full,
-                proof=audits[s].check(*known[arm]) if full is not None else None)
+            proof = None
+            if full is not None:
+                phase, proof = audits[s].check(*known[arm], phase)
+            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase, control=full, proof=proof)
     for name in catalog.DRIVERS:
         if name == "B01" or name not in group:
             continue
@@ -298,7 +319,7 @@ def prepare(root, a01, book, previous):
                                data["timing"]["lockedAt"])
                 src = dict(**stamp(name, data), peakProcessBytes=timing["peakBytes"])
                 rows = runtime.verify(root/name/s/(arm+".json"), parts["prediction"])
-                audit_proof = audits[s].check(rows, parts["prediction"])
+                sample, audit_proof = audits[s].check(rows, parts["prediction"], sample)
                 add(tables, s, arm, report, src, ref, parts["prediction"], sample, time, phase["reference"], audit_proof)
         print(name, "cửa sổ trùng", flush=True)
     gate.require(score.settings() == catalog.verify(root, base["metrics"])["config"]["metric"], "Đổi bộ ghép sàn")

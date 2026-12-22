@@ -69,3 +69,26 @@ Mỗi cặp có hai phiếu D16 được đếm một lần tại mỗi mốc. C
 D14 so theo tổng ròng, nguồn bổ sung từng che mất trên 2% tập cũ ở 5/8 ô phát triển. D14R kiểm thêm tỷ lệ mất tính trên đúng tập nguồn cũ, tất cả 8 ô đều trượt. Bộ chấm gốc không đổi. D14R xác nhận từng phiếu theo D13R, thành phần tập mốc D11R, tập cạnh mới và cạnh bị bỏ, chủ, hai đối chứng và giao từng điểm đầu của 150 pha. Trên đúng các điểm đầu chung pha chính, K14R so targeted R1 có 99 → 542 nhầm và 823 → 1.603 mất. So với đúng đối chứng ngoại tuyến, cả bốn can thiệp R1 đều trượt 150/150 pha. Bác bỏ tất cả cho mục đích cải thiện mô hình.
 
 Hồ sơ gốc [K15](../../../.cache/core2-20261222-0313/K15/seal.json) `f90e8d06…`, [điểm](../../../.cache/core2-20261222-0313/K15-score-metrics.json) `ccb23259…`, [cặp](../../../.cache/core2-20261222-0313/D14-report.json) `b56a7298…`, [hậu kiểm](../../../.cache/core2-20261222-0313/D14R-report.json) `d53b4a2d…`. Tên phiên trong hồ sơ xác định dữ liệu, các mã P01–P07 chỉ có ý nghĩa trong cùng phiên.
+
+## K16R · Định vị tốt hơn nhưng ghép sai nhiều hơn
+
+Dùng một ước lượng nằm trên đoạn giữa điểm mạng cũ và đáy hộp, áp dụng trước đồ thị, bộ lọc và Fusion. [Đánh giá sai số điểm](CAMERA_DIAGNOSTICS.md) và đánh giá ghép người dùng hai mẫu số khác nhau. Bảng lấy cùng tập nguồn có phiếu ở đầu vào, cột mất và thêm so với đúng tập được giữ của control. Hai luồng nhân quả và sau phiên giữ chung thành viên của từng nhóm ở đây. Cột cuối so nhánh ngoại tuyến với K14R stable trên giao điểm bắt đầu của chính hai nhánh.
+
+| Phiên | Nhánh | TP / FP cặp | Nhóm lẫn | Mất / thêm nguồn có phiếu | Spatial IDF1 sau phiên | Pha xấu / 150 |
+|---|---|---:|---:|---:|---:|---:|
+| R0 | control | 13.696 / 311 | 216 | 0 / 0 | 90,78% | 0 |
+| R0 | midpoint | 13.704 / 265 | 206 | 272 / 149 | 84,35% | 150 |
+| R0 | mono | 13.815 / 247 | 208 | 171 / 126 | 84,19% | 150 |
+| R0 | views | 13.933 / 206 | 162 | 152 / 138 | 84,72% | 150 |
+| R0 | history | 13.927 / 203 | 160 | 155 / 137 | 84,40% | 150 |
+| R1 | control | 41.814 / 1.297 | 775 | 0 / 0 | 72,75% | 0 |
+| R1 | midpoint | 42.644 / 1.788 | 1.066 | 878 / 1.160 | 59,76% | 150 |
+| R1 | mono | 43.454 / 1.646 | 953 | 455 / 1.021 | 70,71% | 140 |
+| R1 | views | 43.600 / 2.335 | 1.271 | 396 / 1.179 | 50,18% | 150 |
+| R1 | history | 43.628 / 2.356 | 1.276 | 394 / 1.188 | 50,19% | 149 |
+
+**Có bằng chứng lỗi ngay trước bộ lọc.** Ở R1, trước support đã có 1.332 → 2.374 cặp sai và 809 → 1.309 nhóm lẫn trong nhánh views. Sau lọc, 486/557 mốc lẫn kéo dài vẫn chung nhóm, 37 tách đủ hai nguồn, 32 mất một và 2 mất hai. Ở R0, chỉ 2/46 mốc được tách đủ hai, 32 mất một và một bị chặn cùng nhóm. Cải thiện FP gộp trên R0 chưa chứng minh được xử lý đúng các ca kéo dài. Ở hồi cứu R3, views giảm FP 3.224 → 3.008 nhưng vẫn có 136 pha xấu so với K14R.
+
+**Không dùng riêng số lần đổi liền để ra quyết định.** R1 views sau phiên giảm từ 139 xuống 134 lần đổi. Trên giao điểm đầu ở pha chính, nhầm tăng 100 → 391, thiếu tăng 994 → 1.152. Mỗi quỹ đạo đều có thể bị gán sai bền vững. IDTP của P05 giảm 4.011 → 1.753 trong khi đổi liền giảm 15 → 7. Chỉ P03 tăng IDTP trên R1. Đánh giá lại điểm sau khi khóa phân hoạch, khóa bộ lọc và khóa đường gán là bước chẩn đoán tiếp theo.
+
+[D16K](../../../.cache/core2-20261222-0313/D16K-report.json) 19139290… và [D16KR](../../../.cache/core2-20261222-0313/D16KR-report.json) a43acca5… đối chiếu đầu vào K16R. Tất cả can thiệp trên tập phát triển qua điều kiện riêng về mất nguồn cũ không quá 2%. Không có can thiệp qua cả điều kiện ghép cặp và danh tính. Số pha trong bảng không dùng T50 làm đối chứng, khác với cột phaseWorse của bảng toàn chương trình.

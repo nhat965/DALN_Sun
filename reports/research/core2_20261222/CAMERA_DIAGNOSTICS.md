@@ -145,3 +145,26 @@ QA-R18 chỉ ra một cặp mất phân biệt vẫn có thể có một đầu 
 Ghi riêng bốn giả thuyết cho mỗi quan sát theo mã camera, chỉ số detection, local và mốc. Khóa cả phạm vi phiên, hộp, đồng hồ, điểm gốc, trọng số, hiệp phương sai và thời điểm bắt đầu đoạn. Dấu băm chỉ chứng minh phương án không đổi **sau** khi tính. Để kiểm phép tính trước khi khóa, P02 tính lại hai đường theo quy tắc, đọc checkpoint cũ, rồi so từng phương án với P01 và đầu vào A01. QA kiểm đủ 211.037 bản ghi và 9.847 khung. Có 69.515 điểm được thử giả thuyết thay thế, 4.722 điểm ngoài miền vẫn rỗng. Hai lượt P02 có cùng dấu băm từng nhật ký và thông số. Mọi tham số cố định 640 × 360, 1,70 m, 0,40 m, 0,35 chỉ dùng để tái lập hợp đồng Retail cũ. Phần hình học chung của Core 2.0 không lấy giới hạn mặt sàn V4 cho các cửa hàng khác.
 
 Bộ nạp Retail cũ gọi `market_fusion.on_floor` kiểm [0,16] × [0,14] trước khi kiểm miền địa điểm [0,8,5] × [0,6,54] m danh định. Điều kiện V4 không hẹp hơn miền Retail ở phía dương trong dữ liệu này nhưng có thể loại nhầm ở cửa hàng khác rộng hơn. Đây là ràng buộc kế thừa, cần thay bằng miền theo hồ sơ khi phát triển bộ chiếu mới, không sửa hồi tố bộ đối chứng.
+
+## K16R và D15 · Khi sai số điểm giảm
+
+Sau khi giữ nguyên bản đồ, hộp, mạng hiện hữu, thang nhiễu và đồng hồ, chỉ thử các điểm đã được đăng ký ở P02. Mỗi điểm có phiếu D16 tính một lần mỗi khung, kể cả khi cách xa hơn 0,5 m. Bảng là **sai số tới tọa độ reconstructed**. Hệ số do R0 học cho R1 và ngược lại. Mốc hồi cứu cùng recording R0, chỉ dùng hệ số học trên R1. Hai nguồn phát triển đã từng tham gia nghiên cứu cũ. Không coi đây là kiểm định trên một cửa hàng độc lập.
+
+| Phiên | Phương án | MAE / P95 đủ điều kiện (m danh định) | Số đường giảm MAE | Tất cả điểm có phiếu trong 0,5 m |
+|---|---|---:|---:|---:|
+| R0 · 3.597 điểm đủ điều kiện | control | 0,352 / 0,767 | — | 16.801 / 18.299 |
+| R0 | midpoint | 0,314 / 0,678 | 5/7 | 17.140 / 18.299 |
+| R0 | mono | 0,293 / 0,654 | 6/7 | 17.182 / 18.299 |
+| R0 | views | 0,269 / 0,571 | 7/7 | 17.343 / 18.299 |
+| R0 | history | 0,271 / 0,576 | 7/7 | 17.334 / 18.299 |
+| R1 · 14.028 điểm đủ điều kiện | control | 0,368 / 0,918 | — | 48.664 / 55.283 |
+| R1 | midpoint | 0,283 / 0,688 | 5/7 | 50.368 / 55.283 |
+| R1 | mono | 0,270 / 0,585 | 5/7 | 50.648 / 55.283 |
+| R1 | views | 0,268 / 0,565 | 5/7 | 50.733 / 55.283 |
+| R1 | history | 0,268 / 0,567 | 5/7 | 50.715 / 55.283 |
+| R3 · 12.281 điểm đủ điều kiện | control | 0,363 / 0,915 | — | 63.348 / 68.585 |
+| R3 hồi cứu | views | 0,263 / 0,598 | 7/7 | 65.222 / 68.585 |
+
+Trên toàn bộ điểm có phiếu, MAE ở views giảm 0,208 → 0,192 m trên R0 và 0,262 → 0,237 m trên R1. Trong các điểm R1 được phép thay đổi, P01 tăng 0,179 → 0,192 m và P05 tăng 0,241 → 0,277 m. P03 giảm 0,630 → 0,365 m. Mức tăng độ chính xác trung bình không có nghĩa mọi nguồn đều đáng tin hơn. Khi thiếu lịch sử, nhánh history dùng chênh lệch đồng thuận ở mốc hiện tại, nên sai khác so với views còn gồm cả cách mã hóa giá trị thiếu.
+
+Cả hai lần [D15](../../../.cache/core2-20261222-0313/D15-report.json) trùng byte, SHA-256 a33aa0d0…. [Chương trình](../../../scripts/core2/position_score.py) tính lại từng hệ số, đối chiếu theo khóa nguồn, thời điểm và tọa độ trong nhật ký, khớp control và midpoint với O09, kiểm cả hai bộ học bằng [fit_proof](../../../scripts/core2/fit_proof.py). Phương án views qua mục tiêu vị trí riêng. [Bằng chứng Fusion](FUSION_VALIDATION.md) bác bỏ việc đưa các điểm mới thẳng vào phân hoạch hiện tại.

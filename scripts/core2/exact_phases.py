@@ -82,13 +82,18 @@ def aggregate(item, starts):
     return [dict(zip(FIELDS, row, strict=True)) for row in rows.tolist()]
 
 
-def compare(left, right):
+def mask_sha(reference, mask):
     import numpy as np
+    gate.require(mask.ndim == 2 and mask.dtype == np.bool_ and reference, "Mặt nạ không hợp lệ")
+    return hashlib.sha256(reference.encode()+str(mask.shape).encode()+np.packbits(mask).tobytes()).hexdigest()
+
+
+def compare(left, right):
     gate.require(left.reference == right.reference and left.horizon == right.horizon
                  and left.eligible.shape == right.eligible.shape, "Khác phiên cửa sổ")
     a,b = left.eligible,right.eligible
     mask = a & b
-    digest = hashlib.sha256(left.reference.encode()+str(mask.shape).encode()+np.packbits(mask).tobytes()).hexdigest()
+    digest = mask_sha(left.reference, mask)
     return Proof(int(mask.sum()),int((a & ~b).sum()),int((b & ~a).sum()),digest,
                  digest_rows(aggregate(left,mask)),digest_rows(aggregate(right,mask)),
                  digest_rows(aggregate(right,b)),digest_rows(aggregate(left,a)))
@@ -96,11 +101,34 @@ def compare(left, right):
 
 def validate(proof, row, reference):
     gate.require(isinstance(proof, Proof) and bool(proof.intersection)
+                 and proof.intersection == row.get("commonSHA")
                  and (proof.common,proof.lost,proof.new) == (row["common"],row["lostStarts"],row["newStarts"])
                  and proof.control == digest_rows(row["controlCommon"])
                  and proof.candidate == digest_rows(row["candidateCommon"])
                  and proof.all_points == digest_rows(row["allPhases"])
                  and proof.reference == digest_rows(reference["allPhases"]), "Sai chính xác tập điểm đầu")
+
+
+def swept(key, horizon, control, trial):
+    """Dựng lại S02 bằng đúng hai bảng và chính mặt nạ dùng khi quét."""
+    from . import windows
+    a, b = control[1], trial[1]
+    gate.require(a.shape == b.shape and 0 < horizon < len(a), "Sai bảng pha")
+    common = (a >= 0) & (b >= 0)
+    stamp = mask_sha(key, common[:-horizon])
+    checks = tuple(digest_rows(windows.sweep(t, horizon, subset))
+                   for t, subset in ((control, common), (trial, common), (trial, None)))
+    gate.require(stamp == mask_sha(key, common[:-horizon]), "Mặt nạ thay đổi khi quét")
+    return stamp, checks
+
+
+def bind(row, proof, replay):
+    stamp, checks = replay
+    gate.require(stamp == proof.intersection and row.get("commonSHA", stamp) == stamp
+                 and checks == (proof.control, proof.candidate, proof.all_points)
+                 and checks == tuple(digest_rows(row[k]) for k in ("controlCommon", "candidateCommon", "allPhases")),
+                 "Khác giao điểm đầu hoặc số liệu khi quét lại")
+    return dict(row, commonSHA=stamp), proof
 
 
 class Audit:
@@ -109,16 +137,21 @@ class Audit:
         self.key = key
         self.hz = inputs[0]["fps"]
         self.truth = inputs[1]
-        self.left = self._bank(rows)
-        self.cache = {prediction:compare(self.left,self.left)}
+        self.left, self.control = self._bank(rows)
+        self.cache = {prediction:self._proof(self.left, self.control)}
 
     def _bank(self, rows):
         from . import score
         pairs = [score.metric.audit.matches(row, ref, t)
                  for t,(row,ref) in enumerate(zip(rows,self.truth,strict=True))]
-        return bank(self.truth, rows, pairs, self.hz*10, self.key)
+        from . import windows
+        return bank(self.truth, rows, pairs, self.hz*10, self.key), windows.tables(rows, self.truth, pairs)
 
-    def check(self, rows, prediction):
+    def _proof(self, other, trial):
+        return compare(self.left, other), swept(self.key, self.hz*10, self.control, trial)
+
+    def check(self, rows, prediction, row):
+        # prediction đã được kiểm SHA ở runtime.verify trước khi vào sổ.
         if prediction not in self.cache:
-            self.cache[prediction] = compare(self.left,self._bank(rows))
-        return self.cache[prediction]
+            self.cache[prediction] = self._proof(*self._bank(rows))
+        return bind(row, *self.cache[prediction])
