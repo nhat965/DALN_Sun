@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from packages.core2 import geometry, graph, observations, partition
+from packages.core2 import geometry, graph, observations, partition, tracklets
 from scripts.core2 import legacy, runtime, source, retail_geometry
 from scripts.g04_history_latency import peak_bytes, summarize
 
@@ -15,11 +15,13 @@ MODES = {"original": None, "robust": None,
          "clique": graph.GraphConfig(temporal=False, uncertainty=False, robust=False),
          "motion": graph.GraphConfig(uncertainty=False, robust=False),
          "uncertain": graph.GraphConfig(robust=False),
-         "joint": graph.GraphConfig()}
+         "joint": graph.GraphConfig(),
+         "buffer": tracklets.WindowConfig(), "rival": tracklets.WindowConfig(rivals=True),
+         "witness": tracklets.WindowConfig(rivals=True, witnesses=True)}
 
 
 def settings(modes):
-    modules = (geometry, graph, observations, partition, runtime, source, retail_geometry)
+    modules = (geometry, graph, observations, partition, runtime, source, retail_geometry, tracklets)
     return dict(driver=runtime.pin(Path(__file__)), trace=source.TRACE, release=False, algorithm="graph_duel",
                 legacy=legacy.config(), noise=asdict(source.Noise()),
                 code={m.__name__: runtime.pin(Path(m.__file__)) for m in modules},
@@ -36,11 +38,14 @@ def blocks(members):
     return [g.sources for g in members]
 
 
-def change(frame, raw, original, selected, engine, name, features, support):
+def change(frame, raw, original, selected, engine, name, features, support, future=()):
     t, data = frame
     stats = Counter()
     if engine is not None:
-        groups, edges, solution = engine.step(t, data)
+        if isinstance(engine, tracklets.WindowGraph):
+            groups, edges, solution = engine.step_window(t, data, future[:engine.window])
+        else:
+            groups, edges, solution = engine.step(t, data)
         stats.update(e.reason for e in edges)
         stats["fallback"] += solution.fallback
         stats["exactFrames"] += int(solution.fallback == 0)
@@ -52,7 +57,7 @@ def change(frame, raw, original, selected, engine, name, features, support):
     # Khi thử tâm bền vững, giữ quyết định support trước dịch tâm.
     if name == "robust":
         values = [g["logit"] for g in raw]
-    elif name == "joint":
+    elif name == "joint" or isinstance(engine, tracklets.WindowGraph):
         reference = [graph.fuse(g.members, robust=False) for g in groups]
         values = legacy.logits(reference, features, support)
     else:
@@ -77,19 +82,27 @@ def change(frame, raw, original, selected, engine, name, features, support):
 
 def snapshot(folder, sub, key, entry, modes, cal, stamp, rig, support, topology):
     scope, cameras = source.profile(key, entry, cal, stamp)
-    engines = {name: graph.Graph(scope, MODES[name]) if MODES[name] is not None else None for name in modes}
+    engines = {}
+    for name in modes:
+        spec = MODES[name]
+        if isinstance(spec, tracklets.WindowConfig):
+            engines[name] = tracklets.WindowGraph(scope, spec)
+        else:
+            engines[name] = graph.Graph(scope, spec) if spec is not None else None
+    delay = max([0, *(e.window for e in engines.values() if isinstance(e, tracklets.WindowGraph))])
     inputs, stats = {m: [] for m in modes}, {m: Counter() for m in modes}
     elapsed = {m: [] for m in modes}
     start = perf_counter()
     with ExitStack() as stack:
         logs = {m: stack.enter_context(legacy.trace.output_trace(sub / (m + ".jsonl.gz"))) for m in modes}
-        for t, (data, raw) in enumerate(source.stream(folder, key, entry, scope, cameras), scope.first_frame):
+        frames = source.stream(folder, key, entry, scope, cameras)
+        for t, ((data, raw), future) in enumerate(tracklets.lookahead(frames, delay), scope.first_frame):
             original = previous(data, raw)
             selected = blocks(original)
             features = legacy.descriptors(data, rig)
             for name, engine in engines.items():
                 before = perf_counter()
-                live, record, counters = change((t, data), raw, original, selected, engine, name, features, support)
+                live, record, counters = change((t, data), raw, original, selected, engine, name, features, support, future)
                 elapsed[name].append((perf_counter()-before)*1000)
                 inputs[name].append(live)
                 stats[name].update(counters)
@@ -136,6 +149,6 @@ if __name__ == "__main__":
     parser.add_argument("a01", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--keys", nargs="+", choices=source.RECORDS, default=tuple(source.RECORDS))
-    parser.add_argument("--arms", nargs="+", choices=MODES, default=list(MODES)[1:])
+    parser.add_argument("--arms", nargs="+", choices=MODES, default=("robust", "clique", "motion", "uncertain", "joint"))
     args = parser.parse_args()
     predict(args.a01, args.out, args.keys, ["original", *args.arms])
