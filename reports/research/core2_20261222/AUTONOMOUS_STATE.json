@@ -711,9 +711,17 @@
       "next": "D19S và tái kiểm điểm, pha qua admission. K18 phân nhóm bảo toàn nguồn. Phân tích gián đoạn dài K14R, không dùng nhãn khi dự đoán.",
       "at": "2026-12-22T08:11:52.181215+00:00",
       "commit": "f20ff8b250dcb63514825992b4d691dbbc585349"
+    },
+    {
+      "id": "D19S, K18-fit",
+      "decision": "PASS_R24_REJECT_K17",
+      "details": "79a2421. D19S 38525dce… thêm kiểm đổi liền, pha và đầu vào, mọi trường chung trùng D19R. Mã thoát 0, không đề cử. K18 lập nhóm bảo toàn số quan sát, đặc trưng kiểm bằng 4 ca synthetic. Chưa có kết quả học thật.",
+      "next": "Fit ba mức mô hình điểm cặp trên hai recording, lặp từng hệ số. Kiểm admission trực tiếp của K17R và Q10.",
+      "at": "2026-12-22T08:15:59.144523+00:00",
+      "commit": "79a2421fa3e59140cf420fbb90b5e17f81dc628c"
     }
   ],
-  "last_update": "2026-12-22T08:11:52.181215+00:00",
-  "phase": "O11, D20, D21, R24",
-  "next_action": "D19S và tái kiểm điểm, pha qua admission. K18 phân nhóm bảo toàn nguồn. Phân tích gián đoạn dài K14R, không dùng nhãn khi dự đoán."
+  "last_update": "2026-12-22T08:15:59.144523+00:00",
+  "phase": "D19S, K18-fit",
+  "next_action": "Fit ba mức mô hình điểm cặp trên hai recording, lặp từng hệ số. Kiểm admission trực tiếp của K17R và Q10."
 }

@@ -442,3 +442,20 @@ O10R có 193 FP sàn tăng thêm tại R1 khi tách nội bộ. D17 cho thấy b
 ### R24 · Kiểm đường chấm mới và đủ điều kiện đổi ID
 
 Phản ví dụ có FP giảm từ 100 còn 90 nhưng đổi liền tăng 12 → 22. Cờ passed trong báo cáo cặp D19R riêng lẻ có thể sai vì chưa xét đổi liền. Gate đánh giá chương trình vẫn kiểm sự kiện đổi ID. Không thay bộ chấm cũ. Khóa lại D19S với hai điều kiện bắt buộc trong cờ cục bộ gồm không tăng số đổi liền so với đúng đường đối chứng và không có pha xấu. Kiểm giá trị từng điều kiện ròng với đầu vào, thay retain bằng phép kiểm đúng tập cũ. Không hạ tiêu chí các đợt trước. Giữ nguyên D19R để nhìn lại. Đòi D19S không đổi từng mốc giao, kết quả theo người và cờ cũ. Chặn cấu hình pilot hoặc chưa đủ ba phiên ở điểm vào mới trước khi mở nhãn. K17 phải kiểm lại tám ô cả hai đường và đúng hai đối chứng. So lại toàn bộ điểm và pha K17R khi đi qua điểm vào mới. Các tập khác chỉ phục vụ phát lại cũ qua trình điều khiển gốc.
+
+### K18 · Phân hoạch giữ số tâm và tập nguồn
+
+O11 có hai lượt khớp byte. Chọn lân cận nhỏ nhất vượt cận 10% ở cả hai phiên phát triển là hoán đổi cùng góc hoặc chuyển đúng một nguồn. K17R chứng minh đặt lại tọa độ toàn khung bất lợi cho nhận dạng, nên khóa tọa độ gốc. Nguồn TL01, TL02, TL11, TL40, TL43–44 và các DOI đã đối chiếu ở [nhật ký nghiên cứu](RESEARCH_LOG.md).
+
+Giả thuyết. Cho hai nhóm đã được giữ như K01R, quan sát từ một góc có thể phù hợp hơn với nhóm kia theo hình học và chuyển động. Có thể nắn thành viên mà vẫn bảo toàn số tâm, hộp, khóa, thời gian, phép chiếu, quyết định support ở cả nhóm không sửa và các ràng buộc toàn clique. Nếu không thể giảm rủi ro ghép sai mà giữ hỗ trợ ghép đúng, giữ nguyên phân hoạch. Chỉ cho phép thay đổi giữa hai nhóm qua lọc. Không dùng mã, tên camera, số phiên, vùng cụ thể, đặc trưng ảnh, quỹ đạo tương lai hay phiếu hộp lúc dự đoán.
+
+Học riêng trên R0 C để áp dụng R1, học R1 cho R0 C và hồi cứu R3. Dùng cặp được cạnh cũ cho phép giữa các nguồn của nhóm qua lọc, cả trong nhóm và giữa nhóm, hai đầu có D16. Fit logistic với các cột chuẩn hóa, chặn thang khoảng cách cực trị ở bốn lần bán kính, L2 hệ số 1, không phạt intercept. Ghi Brier, log loss, ECE 15 khoảng trên tập đối diện. Đây là điểm bằng chứng q, chưa đủ gọi là xác suất đã hiệu chuẩn. Không dùng thành viên từ K16R hay nhãn hộp trong đặc trưng. Phải lặp từng hệ số, mỗi nguồn đầu vào và mã chấm phải đúng dấu băm. Tách ba tập cột lồng nhau.
+
+- xy dùng vị trí hiện tại, bất định và chất lượng hộp.
+- axis thêm đáy, giữa, trung vị cao độ, khoảng cách đường 3D và tương tác sát biên. Cấu hình cao độ từ hồ sơ Retail.
+- past thêm quan sát quá khứ cùng đoạn trong một giây. Không vượt biên tái kích hoạt.
+- steady dùng điểm past và đòi có bằng chứng cùng hướng ở khung ngay trước trên đoạn của ít nhất một cặp bị gỡ và một cặp mới. Không sửa hồi tố.
+
+Theo từng đề xuất, R là cặp bị gỡ, A là cặp thêm. Lợi ích FP là tổng 1−q trên R trừ tổng 1−q trên A. Lợi ích TP là tổng q trên A trừ tổng q trên R. Chỉ nhận khi lợi ích FP dương và TP không âm. Giải tối đa tổng lợi ích FP trên các phép sửa rời nhau, kiểm lại support đồng thời. Điểm không phải phiếu tham chiếu. Từ chối bất kỳ thay đổi nào làm đảo dấu support ở một nhóm trong khung. Giữ mọi thành viên của nhóm bị loại. Cùng mạng, giao thức, ID manager và lượt ngoại tuyến như K17R đối chứng. Log chất lượng cạnh, tập trước/sau, lý do và chỉ số nhóm. Tắt phải trùng mọi dự đoán, bằng chứng, mã và cửa sổ của K01R control và K14R stable.
+
+Khóa sàng lọc. Đo ba phiên, hai đường, từng camera và người. Trên cả R0 C và R1, giảm ≥10% FP cặp so với đối chứng, không mất nguồn hay thay số nhóm, recall không giảm quá 2 điểm, Spatial IDF1 không giảm quá 1 điểm, không tăng đổi liền, nhầm, thiếu trên từng đường và không có pha xấu trên giao điểm đầu. Có thể chấp nhận giá trị chẩn đoán riêng khi chưa đủ sàng lọc. Giữ thêm gate chương trình và yêu cầu dữ liệu độc lập. Thời gian dự kiến vài phút mỗi nhánh trên CPU. Đầu vào quá miền giải chính xác phải dừng hoặc dùng nguyên đối chứng và ghi rõ phạm vi, không tự nới ngưỡng.

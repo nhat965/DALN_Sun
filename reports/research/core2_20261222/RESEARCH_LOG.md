@@ -102,3 +102,14 @@ Kiểm nguồn chính chủ theo commit, chỉ đọc thông tin hoặc giấy p
 ### Giới hạn xác minh
 
 Một số liên kết OpenCV báo 403, Crossref giới hạn tần suất, một số URL hết thời gian chờ. Không suy diễn từ URL trống. PDF của MASt3R và Depth Anything V2 không qua kiểm kích thước hoặc định dạng ở lần truy cập này, chỉ dùng thông tin kho chính chủ. Loại các kết quả tìm sai chủ đề. Không suy diễn rằng mọi bản thảo đã qua phản biện. Ghi riêng nguồn công bố và kết quả SmartStore.
+
+## K18 · Chọn phép thay đổi trên một phân hoạch có sẵn
+
+Tra cứu bổ sung ngày 22/12/2026, tệp chỉ mục cục bộ [thông tin xuất bản](../../../.cache/core2-20261222-0313/refs-k18.json) và [bài toàn văn](../../../.cache/core2-20261222-0313/papers11/sources.json). Chỉ dùng hai bài toàn văn dưới đây từ thư mục 11. Một kết quả tìm kiếm thuộc lĩnh vực khác bị loại khi kiểm tiêu đề. Địa chỉ PDF đầu tiên của Đại học Washington không đạt xác thực chứng chỉ. Đã lấy bản chính chủ ở tên miền sites, giữ nguyên xác thực TLS.
+
+| Mã | Bản đọc | Vai trò | SHA-256 |
+|---|---|---|---|
+| TL43 | [Guo và cs., ICML 2017, On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a/guo17a.pdf), 10 trang | Bảng 1 dùng ECE 15 khoảng, tách phân loại khỏi độ tin cậy. Dùng đo theo góc ghép trên dữ liệu chéo, không chuyển kết quả thị giác phân lớp thành kết quả tracking | `df7c93f97204f8a3c2b10f6d5bf5265baac25f00c1ae3b473a3e1dbc102dacb2` |
+| TL44 | [Gneiting và Raftery, JASA 2007, Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437), [PDF](https://sites.stat.washington.edu/raftery/Research/PDF/Gneiting2007jasa.pdf), 20 trang | Đánh giá Brier và log loss với cùng mẫu. Không hiệu chỉnh bằng phiên được chấm | `d31a0c5f0ae8fec1a0a6544db5d056645b2d7296d71b44a2e8efb293c7d87ba2` |
+
+Đã đối chiếu tiêu đề và DOI của [Kernighan và Lin 1970](https://doi.org/10.1002/j.1538-7305.1970.tb01770.x), [Cox 1958](https://doi.org/10.1111/j.2517-6161.1958.tb00292.x), [Kuhn 1955](https://doi.org/10.1002/nav.3800020109). Ý tưởng lân cận phân hoạch, hồi quy nhị phân và gán một đối một. K18 tự xây dựng phép chọn rời nhau có kiểm toàn khung, không tuyên bố tái hiện thuật toán Kernighan–Lin. Đọc [tài liệu SciPy về trust-exact](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-trustexact.html) và [quy ước hồi quy logistic](https://scikit-learn.org/stable/modules/linear_model.html). Cài đặt dựa trên NumPy và SciPy sẵn có. Không nhập mã hay trọng số mới. Bài báo được dẫn nguồn nghiên cứu, không cấp lại bản PDF, chưa xác minh quyền tái phân phối.
