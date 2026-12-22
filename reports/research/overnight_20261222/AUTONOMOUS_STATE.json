@@ -1,7 +1,7 @@
 {
   "deadline": "2026-12-22T09:00:00+07:00",
-  "iteration": 89,
-  "phase": "Đo mức tập trung theo quỹ đạo, kiểm hồi quy và bàn giao",
+  "iteration": 90,
+  "phase": "Đã hoàn thành đánh giá ngoại tuyến. Giữ Core 1.0. Chưa cho phép phát hành.",
   "best_commit": null,
   "base_commit": "61f7ee5da66bc352d40570bb2b7b542fd69c8d89",
   "starting_branch": "research/smartstore-20261222-start",
@@ -249,7 +249,26 @@
     "QA-d17",
     "QA-map24",
     "QA-export-7",
-    "V05"
+    "V05",
+    "T48b",
+    "QA-isolate",
+    "T50",
+    "QA-t50",
+    "D18",
+    "D19",
+    "D20",
+    "QA-d18",
+    "QA-d19",
+    "QA-node-close",
+    "QA-shopmap-close",
+    "QA-regression-final",
+    "QA-evidence-final",
+    "QA-export-8",
+    "CSV-final",
+    "Index-final",
+    "Repeat-T50",
+    "Check-repeat",
+    "Check-repeat-tests"
   ],
   "failed": [
     "T01",
@@ -322,28 +341,30 @@
     "M23 (nhầm hai hệ quy chiếu, sửa trong M23b)",
     "S12 (tăng mốc thiếu ở cả 96 lần nhiễu Retail 1)",
     "M24 (IoU giảm ở 5/6 nhóm)",
-    "T49 (tăng phân mảnh, tăng đổi sau trống theo nguồn)"
+    "T49 (tăng phân mảnh, tăng đổi sau trống theo nguồn)",
+    "QA-t50-before (chặn dùng điểm nhận làm bằng chứng, đã sửa trong T50)"
   ],
   "pending": [
-    "D18",
-    "Đối chiếu hồ sơ cuối"
+    "Phiên kiểm chứng độc lập",
+    "Xác minh tỷ lệ và đồng hồ vật lý",
+    "Kiểm chứng lẫn nguồn trước Fusion"
   ],
-  "next_action": "Kiểm D18 và hoàn thiện bảng kết quả.",
+  "next_action": "Đọc FINAL_REPORT.md, BEST_MODEL.md và NEXT_STEPS.md. Xác nhận điều kiện dữ liệu của phiên mới. Không tự mở giai đoạn hay ghi đè lô cũ.",
   "blockers": [
     "Thiếu phiên độc lập chưa sử dụng",
     "Chưa xác minh tỷ lệ thực địa, đồng bộ vật lý và CAD Site03"
   ],
   "run_root": ".cache/overnight-20261222-1797880874870",
   "gate": "BLOCKED",
-  "updated_at_utc": "2026-12-22 01:43:58 UTC",
+  "updated_at_utc": "2026-12-22 01:57:23 UTC",
   "diagnostic_commit": "a1cc92af4eaee7c8b77efc1bdcd9da74728337d0",
   "sweep_resume": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_restart_sweep --out .cache/overnight-20261222-1797880874870/S01 --control .cache/overnight-20261222-1797880874870/T05b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
   "handoff_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S02b --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 16 --until 2026-12-22T08:20:00+07:00 --resume",
   "draft_csv": "scripts/export_overnight_evidence.py",
-  "tracking_candidate": "T46 covered, Retail 1 có 407 lần đổi liền. Còn tăng thiếu ở 81 pha. Chặn vận hành.",
+  "tracking_candidate": "T50, 407 lần đổi liền Retail 1. Toàn bộ 134 lần giảm so ID5 gap thuộc một quỹ đạo. IDTP giữ 16.051, 81/150 pha tăng thiếu. Chỉ nghiên cứu.",
   "position_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_position_sweep --out .cache/overnight-20261222-1797880874870/S03 --parent .cache/overnight-20261222-1797880874870/T20 --control .cache/overnight-20261222-1797880874870/S03-control --data ../MMPTRACK --python .tools/python-embed/python.exe --until 2026-12-22T08:15:00+07:00 --resume",
   "paired_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S04 --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
-  "research_commit": "5fd5655ac5206b4fb93db69898ed118f938a7313",
+  "research_commit": "5b203f0a9478fe18c43d3ff210fb3efa2edc8611",
   "d06_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_reset_pairs .cache/overnight-20261222-1797880874870/S01 .cache/overnight-20261222-1797880874870/S04 .cache/overnight-20261222-1797880874870/D06-audit.json",
   "s03_aggregate": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_stress_report .cache/overnight-20261222-1797880874870/S03 .cache/overnight-20261222-1797880874870/S03-summary-audit.json",
   "joint_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_joint_stress sweep --out .cache/overnight-20261222-1797880874870/S05 --parent .cache/overnight-20261222-1797880874870/T25 --source .cache/overnight-20261222-1797880874870/S03 --control .cache/overnight-20261222-1797880874870/S03-control --python .tools/python-embed/python.exe --data ../MMPTRACK --until 2026-12-22T08:25:00+07:00 --resume",
@@ -379,5 +400,31 @@
   "t49_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$trial='.cache/overnight-20261222-1797880874870/T49'\n$prev='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n& $py -X utf8 -B -m scripts.g04_role_paths predict $prev $trial\nif($LASTEXITCODE -eq 0){\n$pin=(Get-FileHash (Join-Path $trial 'seal.json')).Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_role_paths score $prev $trial $pin\n}",
   "d17_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_cycle_replay .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D17-audit.json",
   "m24_command": "$env:CUDA_VISIBLE_DEVICES='-1'; $env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'\n& '../ShopMap/Site03-Runtime/venv/Scripts/python.exe' -X utf8 -B -m scripts.shopmap_grid_medoid ../ShopMap .cache/overnight-20261222-1797880874870/M23b-audit.json .cache/overnight-20261222-1797880874870/M24-audit.json --until 2026-12-22T08:50:00+07:00",
-  "visuals_command": "$env:CUDA_VISIBLE_DEVICES='-1'; $env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'\n& '../ShopMap/Site03-Runtime/venv/Scripts/python.exe' -X utf8 -B -m scripts.visualize_overnight_gate .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/figures-v05"
+  "visuals_command": "$env:CUDA_VISIBLE_DEVICES='-1'; $env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'\n& '../ShopMap/Site03-Runtime/venv/Scripts/python.exe' -X utf8 -B -m scripts.visualize_overnight_gate .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/figures-v05",
+  "handoff_commit": "a8fc6684a3ff775faa4e49518b352ad56d2fbd93",
+  "t50_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$trial='.cache/overnight-20261222-1797880874870/T50'\n$prev='.cache/overnight-20261222-1797880874870/T20'\n$py='./.tools/python-embed/python.exe'\n& $py -X utf8 -B -m scripts.g04_cycle_segments predict $prev $trial\nif($LASTEXITCODE -eq 0){\n$pin=(Get-FileHash (Join-Path $trial 'seal.json')).Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_cycle_segments score $prev $trial $pin\n}",
+  "d18_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_cycle_impact .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D18-audit.json",
+  "d19_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_impact_stress .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D19-audit.json --until 2026-12-22T08:54:00+07:00",
+  "d20_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_cycle_replay .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D20-audit.json --trial T50",
+  "verify_t50": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.verify_g04_repeat .cache/overnight-20261222-1797880874870/T50 .cache/overnight-20261222-1797880874870/audit/repeat-T50",
+  "csv_detail": "evidence-final.csv",
+  "csv_detail_sha256": "4ce35e74d0114a57ae4431b3cdd5bf9253369706b65f08d23c9dfbb144e8667f",
+  "csv_index_sha256": "37214c85781b0489ceaec40f03bade740ae909a8f7c08401cff2c9de5e25b2c6",
+  "capture_policy": "Lệnh cũ có giờ hết hạn và đích đã khóa, dùng cho truy vết. Xem NEXT_STEPS.md để tạo đích mới.",
+  "test_counts": {
+    "tracking": 803,
+    "python_shopmap": 80,
+    "node_shopmap": 38,
+    "evidence": 20,
+    "repeat": 3
+  },
+  "groups": {
+    "T": 50,
+    "M": 24,
+    "D": 20,
+    "S": 12
+  },
+  "active_baseline_sha256": "689f5bfc84c2baf073e94e2b0f87464f67897fefccbc628d8e23c64d9195f670",
+  "best_commit_note": "Core chứa thành phần cục bộ chưa theo dõi, không có commit khép kín. Hai trọng số và dấu SHA-256 trong BEST_MODEL.md.",
+  "tracking_regression": "$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:CUDA_VISIBLE_DEVICES='-1'; $env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path\n@'\nimport sys, unittest\nfrom pathlib import Path\nsys.path[:0] = [str(Path(p).resolve()) for p in ('.tools/ss-cu121','.tools/ss-box-test','tests')]\nprefixes = ('test_multiview_','test_graph52','test_g04_','test_iga_','test_ime_',\n            'test_pathcover','test_identity_','test_icnext_','test_omni51','test_core50')\nfiles = sorted(p.stem for p in Path('tests').glob('test_*.py') if p.stem.startswith(prefixes))\nmore = ['tests.python.test_retail640_support','tests.python.test_retail640_residual',\n        'tests.python.test_mmptrack_world_evaluation','tests.python.test_mmptrack_c25_geometry',\n        'tests.python.test_market_neural','scripts.simulation.test_market_fusion',\n        'tests.python.test_market_ai_score','tests.python.test_market_occlusion','tests.python.test_market_trial']\nunittest.main(module=None,argv=['tests',*files,*more])\n'@ | & .\\.tools\\python-embed\\python.exe -X utf8 -B -"
 }
