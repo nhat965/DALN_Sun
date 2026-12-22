@@ -783,9 +783,17 @@
       "next": "D31, Q13, D32 đo độ tin cậy xác suất và sửa nhóm. D33 đo giao mốc và đóng góp từng người. Chưa có Research Champion.",
       "at": "2026-12-22T09:19:59.336106+00:00",
       "commit": "d5f29e3575326eb1f6d11223b3ef178063b37ce9"
+    },
+    {
+      "id": "D31",
+      "decision": "Đạt đối chiếu theo trường A01. R31 yêu cầu khóa cả phát lại lặp và quan sát bị loại.",
+      "details": "e80fe5c7. Đảo thứ tự sáu nhánh, 1.266.222 lượt so với 211.037 quan sát ở 9.847 khung. QA-D31R qua 4 trường hợp thử. S02-K20 82f68594 và Q13 đang tổng hợp.",
+      "next": "Chạy D31R trước D32 và D33.",
+      "at": "2026-12-22T09:23:04.981213+00:00",
+      "commit": "097af25108ade8ab6cffc9a23394e20b2e5ab371"
     }
   ],
-  "last_update": "2026-12-22T09:19:59.336106+00:00",
-  "phase": "Q12-R11i-K20-R30",
-  "next_action": "D31, Q13, D32 đo độ tin cậy xác suất và sửa nhóm. D33 đo giao mốc và đóng góp từng người. Chưa có Research Champion."
+  "last_update": "2026-12-22T09:23:04.981213+00:00",
+  "phase": "D31",
+  "next_action": "Chạy D31R trước D32 và D33."
 }

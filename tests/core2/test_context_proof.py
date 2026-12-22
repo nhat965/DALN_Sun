@@ -33,6 +33,32 @@ class SourceIntegrity(TestCase):
         with self.assertRaises(ValueError):
             qc.signature((a,a))
 
+    def test_dropped_group_is_bound_to_full_observation(self):
+        a,b = self.frame
+        def check(candidate):
+            group = graph.fuse((candidate,),robust=True)
+            out = SimpleNamespace(groups=(group,),deferred=((a,"support"),(b,"outside")),scores=(-1.,),
+                                  decisions=())
+            return qc.same_observations(self.expected,self.frame,out)
+        self.assertEqual(check(a), 2)
+        for item in (replace(a,sample=replace(a.sample,uncertainty=geometry.isotropic(.6))),
+                     replace(a,sample=replace(a.sample,embedding=(1.,))),
+                     replace(a,previous=(4,0)), replace(a,scope=replace(self.scope,calibration="new"))):
+            self.assertEqual(qc.signature((item,b)),self.expected)
+            with self.assertRaises(ValueError):
+                check(item)
+
+    def test_two_complete_runs(self):
+        a, b = (dict(start=i,log=str(i)) for i in (1,2))
+        one,two = (dict(timing=i,index="s") for i in (1,2))
+        files = {str(i):str(i+1) for i in range(162)}
+        ok = qc.validate_repeat(a,b,one,two,files,dict(files))
+        self.assertEqual(ok["entries"],162)
+        for other,trial,items in ((a,two,files),(b,one,files),(b,dict(two,index="a"),files),
+                                  (b,two,dict(files,other="y")),(b,two,dict(files,**{"1":"x"}))):
+            with self.assertRaises(ValueError):
+                qc.validate_repeat(a,other,one,trial,files,items)
+
     def test_raw(self):
         detector = dict(count=1,eligible=[0],tracks=[["z",0,"ACTIVE","OBSERVED",False]])
         raw = dict(t=0,frame=5,detector={"1":detector,"2":detector},observations=[])

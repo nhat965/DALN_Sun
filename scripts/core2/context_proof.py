@@ -1,4 +1,4 @@
-"""D31. So từng nguồn với A01, kiểm cạnh điều kiện khi đảo thứ tự xử lý các nhánh."""
+"""D31R. So từng nguồn với A01, kiểm cạnh điều kiện khi đảo thứ tự xử lý các nhánh."""
 import argparse
 from collections import Counter
 import gzip
@@ -6,8 +6,42 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import runtime, context_replay as driver, legacy, stream, source, intervals
+from . import catalog, runtime, context_replay as driver, legacy, stream, source, intervals
 from packages.core2 import affinity, conditional, observations, reassign
+
+
+TRIAL = "0dcb81d58c280e594de98aeacb93c878e6a567ea5baf06cb0de54ad2a786dc68"
+REPEAT = "28a6f68e428c82428eb4b0654ffe3950ad62e52140a1e390b76690de16c845d5"
+PRIOR = "e80fe5c704675f7390818c90ff3da419660c74d12c029437bd30dedaa85d1140"
+
+
+def inventory(folder):
+    return {p.relative_to(folder).as_posix():runtime.pin(p) for p in folder.rglob("*")
+            if p.is_file() and p.relative_to(folder).as_posix() not in ("seal.json", "timing.json")}
+
+
+def validate_repeat(first, second, a, b, files, repeated):
+    if (first["start"] == second["start"] or first["log"] == second["log"]
+            or a["timing"] == b["timing"] or dict(a,timing=None) != dict(b,timing=None)
+            or len(files) != 162 or files != repeated):
+        raise ValueError("Thiếu lần lặp độc lập hoặc thay cấu hình, nguồn hoặc tệp")
+    return dict(runs=[first,second], entries=len(files), sha=runtime.digest(sorted(files.items())))
+
+
+def attest(a01,root):
+    folders = ("K20","K20-repeat")
+    if (root/folders[0]).samefile(root/folders[1]):
+        raise ValueError("Hai lần phát lại trùng thư mục")
+    results = []
+    for name,pin in zip(folders,(TRIAL,REPEAT),strict=True):
+        receipt,trial = catalog.record(root,name,name+"/seal.json")
+        if receipt["sha"] != pin:
+            raise ValueError("Khác băm phát lại")
+        driver.check(a01,root,root/name,trial)
+        results.append((receipt,trial,inventory(root/name)))
+    (first,a,files),(second,b,repeated) = results
+    evidence = validate_repeat(first,second,a,b,files,repeated)
+    return a,evidence
 
 
 def records(path):
@@ -50,6 +84,8 @@ def same_observations(reference,frame,output):
     if (any(o.sample.xy is None for o in projected) or any(o.sample.xy is not None for o in outside)
             or signature(projected+outside)!=reference):
         raise ValueError("Mất hoặc đổi một thành viên nguồn")
+    # So đầy đủ cả nhóm rớt. Một bản trong deferred đúng không bảo đảm bản nằm trong nhóm đúng.
+    observations.partition(frame,[g.members for g in output.groups],[(o,"outside") for o in outside])
     kept = [g.members for g,v in zip(output.groups,output.scores,strict=True) if v>=0]
     observations.partition(frame,kept,output.deferred)
     if [d.group.members for d in output.decisions]!=kept:
@@ -111,19 +147,22 @@ def examine(a01,root,key,item,source_info,geometry,fit,models):
 
 
 def run(a01,root,pin,out):
-    def lock():
-        trial = runtime.verify(root/"K20/seal.json",pin)
-        driver.check(a01,root,root/"K20",trial)
-        return trial
-    cfg = dict(driver=runtime.pin(Path(__file__)),pin=pin,config=driver.config(),a01=source.TRACE)
-    trial = lock()
+    if pin!=TRIAL:
+        raise ValueError("Yêu cầu đúng niêm phong K20")
+    trial,replay = attest(a01,root)
+    cfg = dict(driver=runtime.pin(Path(__file__)),pin=pin,config=driver.config(),a01=source.TRACE,
+               repeat=replay,prior=PRIOR)
     entries,geometry,_,_,fits = driver.inputs(a01,root)
     with legacy.protected():
         stamp,cal,rig,network,_ = legacy.load()
         results = {k:examine(a01,root,k,item,entries[k],geometry,fits[k],(stamp,cal,rig,network))
                    for k,item in trial["index"].items()}
-    if lock()!=trial or runtime.pin(Path(__file__))!=cfg["driver"]:
+    if attest(a01,root)!=(trial,replay) or runtime.pin(Path(__file__))!=cfg["driver"]:
         raise ValueError("Nguồn bị thay")
+    prior = runtime.verify(root/"D31-report.json",PRIOR)
+    if (prior["config"]["pin"]!=pin or prior["config"]["config"]!=cfg["config"] or
+            json.loads(json.dumps(results))!=prior["results"]):
+        raise ValueError("Kết quả D31R khác D31")
     print(runtime.write(out,dict(config=cfg,results=results,release=False)))
 
 
