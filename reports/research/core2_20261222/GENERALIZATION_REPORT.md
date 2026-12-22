@@ -48,7 +48,7 @@ Cảnh báo S04 khi giảm trên 5 điểm phần trăm hoặc một trong ba ch
 
 ## S05 · Xác nhận độ bền của K14R stable
 
-[Phát lại S05](../../../.cache/core2-20261222-0313/S05/seal.json) tại 36619c0, SHA-256 ea501486… và [bản chấm](../../../.cache/core2-20261222-0313/S05-score-metrics.json) tại b2cb952, d77bff97…. Phát lại đủ 51 trường hợp, kiểm bằng chứng nguồn, từng thay đổi và đối chứng sạch. So băm riêng tệp dự đoán với nhánh stable của S04, trùng 17/17 ở R0 C, 16/17 ở R1 và 9/17 ở R3. R1 khác ở C3 trễ. R3 khác ở phiên sạch và bảy can thiệp. Cảnh báo dựa trên nhầm, thiếu có nhãn, đổi liền và điểm so với phiên sạch xuất hiện lần lượt 14/16, 13/16 và 10/16 tình huống nhiễu.
+[Phát lại S05](../../../.cache/core2-20261222-0313/S05/seal.json) tại 36619c0, SHA-256 ea501486… và [bản chấm](../../../.cache/core2-20261222-0313/S05-score-metrics.json) tại b2cb952, d77bff97…. Phát lại đủ 51 trường hợp, kiểm bằng chứng nguồn, từng thay đổi và đối chứng sạch. So băm riêng tệp dự đoán với nhánh stable của S04, trùng 17/17 ở R0 C, 16/17 ở R1 và 9/17 ở R3. R1 khác ở C3 trễ. R3 khác ở phiên sạch và bảy can thiệp. Cảnh báo khi điểm giảm hơn 5 điểm phần trăm hoặc đổi liền, nhầm hoặc thiếu tăng hơn 25% so với phiên sạch. Chỉ R3 dùng riêng trường có nhãn cho nhầm và thiếu trong cờ cảnh báo. R0 C và R1 dùng tổng. R28 xác nhận 14/16, 13/16 và 10/16 tình huống nhiễu tương ứng. Ví dụ R1 mất C5 có 1.209 mốc thiếu, trong đó 1.183 mốc có nhãn.
 
 | Trường hợp S05 | R0 C | R1 | R3 hồi cứu |
 |---|---|---|---|
@@ -60,4 +60,4 @@ Cảnh báo S04 khi giảm trên 5 điểm phần trăm hoặc một trong ba ch
 | C4 trễ | 90,61 / 15 / 13 / 154 | 53,39 / 113 / 238 / 1.068 | 62,30 / 248 / 867 / 2.503 |
 | Bỏ 40% | 68,66 / 85 / 104 / 1.361 | 48,45 / 427 / 649 / 4.287 | 37,42 / 589 / 1.265 / 6.547 |
 
-Thứ tự các số như S04. Khi R1 mất C4, số đổi giảm vì ít cơ hội quan sát liên tiếp trong khi nhầm và mất đều tăng. Khi mất C2, điểm tăng rất nhỏ lên 72,8332% nhưng nhầm tăng gấp đôi lên 200. Cần báo tình trạng camera cùng độ phủ hành trình trước khi dùng số người qua kệ để bố trí nhân sự. Không bỏ camera hay sửa đồng hồ theo kết quả này.
+Thứ tự các số như S04. Khi R1 mất C4, số đổi giảm từ 139 xuống 103 trong khi số mốc khớp sàn giảm từ 24.351 xuống 21.981, nhầm và mất đều tăng. Chưa xác lập quan hệ nhân quả giữa các thay đổi này. Khi mất C2, điểm tăng rất nhỏ lên 72,8332% nhưng nhầm tăng gấp đôi lên 200. Cần báo tình trạng camera cùng độ phủ hành trình trước khi dùng số người qua kệ để bố trí nhân sự. Không bỏ camera hay sửa đồng hồ theo kết quả này.
