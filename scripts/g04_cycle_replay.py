@@ -43,9 +43,9 @@ def changed_frames(before, after):
     return sum(a != b for a,b in zip(before, after, strict=True))
 
 
-def replay(root):
+def replay(root, trial):
     marker = digest(Path(model.__file__))
-    meta = read(root/"T48"/"seal.json")
+    meta = read(root/trial/"seal.json")
     require(marker == meta["policy"]["cycles"] and not meta["policy"]["release"], "Khác mã T48")
     data = []
     for i in range(4):
@@ -58,19 +58,20 @@ def replay(root):
                 current,_ = model.refine(base, fps, mode="covered")
                 changes[key] = changed_frames(old, current)
                 if item["case"][0] == "control":
-                    target = root/"T48"/key/"covered.json"
+                    target = root/trial/key/"covered.json"
                     require(digest(target)==meta["index"][key]["files"]["covered"]
                             and current == read(target), "Lệch dự đoán T48")
             data.append(dict(case=item["case"], changes=changes))
         print(i, len(data), flush=True)
     require(marker == digest(Path(model.__file__)), "Thay mã")
-    return dict(study="D17", release=False, model=marker, driver=digest(Path(__file__)),
-                parent=digest(root/"T48"/"seal.json"), reference=PINS, results=data)
+    return dict(study="D17" if trial=="T48" else "D20", release=False, model=marker, driver=digest(Path(__file__)),
+                parent=digest(root/trial/"seal.json"), reference=PINS, results=data)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--trial", choices=("T48","T50"), default="T50")
     args = parser.parse_args()
-    save(args.out, replay(args.root))
+    save(args.out, replay(args.root,args.trial))

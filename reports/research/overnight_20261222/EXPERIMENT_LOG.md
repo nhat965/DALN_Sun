@@ -1000,3 +1000,11 @@ Ba tệp ID6 chưa vào Git có chỉnh sửa T03. Xác minh toàn bộ byte tr�
 ## T50 và D20 · 08:49 · Tách bằng chứng khỏi điểm vừa sửa
 
 Mốc 5fd5655. Rà soát qaClose chỉ ra T48 kiểm nhóm cho bị xóa nhưng có thể dùng nhóm nhận cũng vừa sửa tại mốc hỗ trợ. Đã tái hiện đúng cặp khung 4 và 5 synthetic, trong đó 4 dùng 5 làm bằng chứng. Chặn dùng lại bất kỳ điểm đã tham gia kế hoạch chỉnh nào ở các mốc hỗ trợ, bảo toàn nguyên đoạn. Mục tiêu loại khung 4, giữ 5, xác minh tác động trước khi chấp nhận. Đối chiếu T48 rồi so toàn bộ 388 tệp S12. Bộ chấm giữ nguyên, dự toán 4 phút CPU. Rà soát đồng thời yêu cầu kiểm số khung thay đổi là số nguyên không âm và tách thời điểm HEAD với dấu mã nguồn chạy.
+
+### T48b, T50, D20 · 08:53 · Xác nhận sửa lỗi và giới hạn kết quả
+
+T48b trùng toàn bộ dự đoán, log và kết quả chấm T48 sau khi tách ID6. T50 đã tái hiện lỗi trong QA-t50-before với mã 1, cặp [4,5] trong khi chỉ khung 5 được dùng bằng chứng độc lập. Sau sửa đạt 12/12 kiểm thử, mã 0. Mã dự đoán và phát lại trong ZIP 859ebd86a668b73e39f908c3928800faed58343e429c3c9915302036a47681aa. Niêm phong T50 b6567c995901f5edabc093de3e7b65ebbe4969960b527b6fe5fdb4d3b512d16d, bộ chấm 479df8764897480a93fc19180d55edfe8278cc44e04d5896c6162a1ed2f9c2b0. T50 giống T48 và T46 ở toàn bộ dự đoán, log, số đo bốn đầu vào gốc. D20 mã 0, SHA-256 86feaf22f25adb183913e8a7944140cb3ddf226916c60591f65147279414f3b1. Cả 388 dự đoán có 0 khung thay đổi. Chỉ nhận sửa lỗi trong mã nghiên cứu. Không thay Champion.
+
+### Hồi quy trước bàn giao
+
+QA-regression-final đạt 803 kiểm thử, QA-node-close 38, QA-shopmap-close 80, QA-evidence-final 20. Mã thoát 0 cho cả bốn. Các bộ chạy trên CPU và các môi trường ghi trong báo cáo gốc. Bộ xuất từ chối số đếm âm, phân số, boolean và giá trị rỗng của D17, D20. Thêm dấu SHA-256 tệp chạy riêng cho D17–D20 và bản chụp ZIP khi có. HEAD theo thời điểm vẫn chỉ là mốc lịch sử. Các kết quả đã được lưu ở thư mục đêm, không dùng dữ liệu khách cho báo cáo.

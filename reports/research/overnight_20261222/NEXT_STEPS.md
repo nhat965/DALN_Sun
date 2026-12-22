@@ -5,7 +5,7 @@
 Xem [trạng thái cập nhật](AUTONOMOUS_STATE.json) trước khi chạy. Nhật ký chi tiết có tại [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md). Các lệnh dưới đây dành cho PowerShell trong thư mục gốc. Thư mục `.cache` và các tệp chưa commit có vai trò thiết yếu. Không chạy lệnh xóa hoặc khôi phục toàn bộ thư mục làm việc.
 
 1. Xác minh hai checkpoint, dấu băm dự đoán, giao thức phát triển và 12 bộ chỉ số theo [BEST_MODEL.md](BEST_MODEL.md).
-2. Khi cần tiếp tục S01, kiểm tra tiến trình hiện hữu. Chỉ gọi lệnh trong trường `sweep_resume` nếu lần trước đã dừng. Khi hết thời gian, không tự nối dài phiên. Từng tệp `done.json` chứng minh lô đã chấm. Tệp `STOP` trong thư mục lô yêu cầu dừng ở biên lô. Không coi một thư mục với dự đoán dở dang là đã hoàn thành.
+2. Các lô S01 đến S12 đã kết thúc. Các lệnh trong trạng thái cũ trỏ đến thư mục đã dùng và giờ hết hạn cũ. Giữ nguyên mọi thư mục có dấu niêm phong. Khi cần tái lập dùng đích mới. Lệnh bên dưới dành cho bản mã cuối.
 3. Kiểm tra `EXPERIMENT_RESULTS.csv` và các cờ của từng biến thể, giữ riêng phiên phát triển khác nhau và chỉ công bố phương án khi có phiên độc lập.
 
 ## Lệnh nghiên cứu ngoại tuyến
@@ -46,3 +46,47 @@ node --test tests/shopmap.test.mjs tests/shopmap_vertical.test.mjs
 - **P1**. Bổ sung một phiên kiểm chứng độc lập, khóa ngưỡng trước khi mở nhãn. Không dùng Retail 5/6 để chọn ngưỡng. Đánh giá từng điểm đổi và hậu quả dài hạn lên bám 10 giây và hành trình tại kệ. Tách riêng lỗi chia nhóm với lỗi gán ID.
 - **P1**. Có điểm đo trên mặt sàn, cạnh kệ, hướng camera, tỷ lệ và video cùng phiên của cửa hàng dựng bản đồ. Cần tập ảnh có thị sai và vùng chồng lấn. Mười tám ảnh có sáu vị trí không tương đương mười tám vị trí độc lập. Không gán topology của Retail cho Site03.
 - **P2**. Đo thời gian từ video đến Global ID khi có cùng máy và tải, sau đó mới xem xét chuyển sang trực tuyến. Chỉ dùng bản đồ chưa kiểm định để hiển thị và chẩn đoán. Khi đủ dữ liệu, kiểm chứng quyết định bố trí nhân sự bằng số người đồng thời, quyết định kệ bằng thời gian dừng có khoảng bất định, đối chiếu giao dịch bằng POS độc lập.
+
+## Tái lập riêng T50 và D20
+
+Cần giữ kho bằng chứng đêm gồm T20, T46, T50, S09, S12 và dữ liệu nguồn đúng phiên bản. Hai tiến trình dự đoán và chấm tách biệt. Không thay mã giữa hai lệnh. Chạy tại gốc dự án. D20 đối chiếu với T50 đã niêm phong của phiên nghiên cứu.
+
+```powershell
+$root = ".cache/overnight-20261222-1797880874870"
+$env:SMARTSTORE_MMPTRACK_ROOT = (Resolve-Path ../MMPTRACK).Path
+$env:OMP_NUM_THREADS = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:CUDA_VISIBLE_DEVICES = '-1'
+$py = "./.tools/python-embed/python.exe"
+$dest = ".cache/t50-" + [guid]::NewGuid().ToString("N")
+& $py -X utf8 -B -m scripts.g04_cycle_segments predict "$root/T20" $dest
+if ($LASTEXITCODE) { throw 'Không tạo được dự đoán' }
+$pin = (Get-FileHash "$dest/seal.json").Hash.ToLowerInvariant()
+& $py -X utf8 -B -m scripts.g04_cycle_segments score "$root/T20" $dest $pin
+if ($LASTEXITCODE) { throw 'Không tái lập được thí nghiệm' }
+Get-FileHash "$dest/metrics.json"
+& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_cycle_replay $root "$dest/doi-chieu.json" --trial T50
+```
+
+T50 có SHA-256 dự đoán `b6567c995901f5edabc093de3e7b65ebbe4969960b527b6fe5fdb4d3b512d16d`. Các thử nghiệm cũ kiểm chặt phiên bản, chẳng hạn S12 yêu cầu mã T46. Mã T46 và S12 ở `b480940` cùng bộ ba phụ thuộc trong `T03-final-code.zip`. Giữ trong nơi tái lập riêng nếu cần chạy bản cũ. Tránh đổi đè lên tệp làm việc. Dùng D20 để đối chiếu 388 tệp trên bản mới. Tên module nghiên cứu ID6 mới là `scripts.g04_segment_boundary`.
+
+## Tái lập hồ sơ
+
+```powershell
+$root = ".cache/overnight-20261222-1797880874870"
+$tag = [guid]::NewGuid().ToString("N")
+$python = "./.venv/Scripts/python.exe"
+& $python -X utf8 -B -m scripts.export_overnight_evidence $root "$root/detail-$tag.csv"
+if ($LASTEXITCODE) { throw 'Kiểm tra nguồn thất bại' }
+& $python -X utf8 -B -m scripts.summarize_overnight_evidence $root "$root/detail-$tag.csv" "$root/index-$tag.csv"
+& $python -X utf8 -B -m unittest discover -s tests -p "test_*overnight_evidence.py"
+node --test tests/shopmap.test.mjs tests/shopmap_vertical.test.mjs tests/shopmap_vertical_observer.test.mjs tests/shopmap_source_review.test.mjs
+```
+
+Đối chiếu truy vết trước khi tiếp tục. Một lần chạy thêm có thể tạo thêm ID kiểm thử, thay đổi số dòng xuất. Đối chiếu các dòng cùng ID, dấu nguồn và các cột chỉ số. Chỉ dùng thư mục bằng chứng nội bộ đã được xác minh.
+
+## Việc nên làm ở phiên mới
+
+1. Khóa giao thức trước khi mở phiên phát triển khác có cùng quy ước. Xác minh ID switch, thời gian bám và mức phân bổ theo quỹ đạo. Không dùng lại số lần nhiễu để tăng kích thước mẫu. Tách lỗi sàn với lỗi ghép nguồn bằng kiểm tra thủ công các đoạn khó.
+2. Thu thêm góc Site03 cho những vùng kệ chỉ có một mặt nhìn thấy, đo các đoạn chuẩn và độ lệch đồng hồ. Kiểm tra ngoại kiểm trên bố cục khác trước khi dùng vùng che khuất làm chi phí cho MOT.
+3. Khi đủ nhãn và đồng bộ, đánh giá độc lập TrackEval và phục hồi qua che khuất. Đo từ khung ảnh đến màn hình trên cùng máy, tách chi phí giải mã, phát hiện, theo dõi và hiển thị. Giữ các cổng nghiệm thu giai đoạn hiện hành.

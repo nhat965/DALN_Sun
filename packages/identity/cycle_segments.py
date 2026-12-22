@@ -1,4 +1,4 @@
-"""T48 · Xử lý cả đoạn theo các bộ ba khóa camera, chỉ trong cùng một phiên."""
+"""T50 · Xử lý cả đoạn theo các bộ ba khóa camera, chỉ trong cùng một phiên."""
 from collections import Counter, defaultdict
 from itertools import groupby, permutations
 from math import dist
@@ -143,12 +143,12 @@ def refine(frames, hz, *, mode="off"):
             touched = {(t, i) for t, points in segment for i in points}
             counts.update(touched)
             plans.append((touched, plan))
-    removed = {(e["t"],e["origin"]) for _, events in plans for e in events}
     eligible = []
     for points, events in plans:
         if any(counts[r] != 1 for r in points):
             continue
-        if any((j, idx[j][tuple(m["source"])]) in removed
+        # Cả điểm cho và điểm nhận trong kế hoạch khác đều có thể đổi nguồn.
+        if any((j, idx[j][tuple(m["source"])]) in counts
                for e in events for m in e["moves"] for j in m["supportTicks"]):
             continue
         eligible.append(events)

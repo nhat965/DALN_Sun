@@ -22,7 +22,7 @@ COLUMNS=("id","start","commit","seconds","exit","input","scope","mode","decision
          "evidence","sha256","spatial_idf1",*SCALARS,"fixedSwitches","introduced","removed",
          "sourceFlips","sourceAfterGap","issues","measure","n","value","unit",*STRESS,
          "control","conflict","incomplete","splitMatched","transferred","lost","gained",
-         "duplicateDelta","gapAdded","gapRemoved","phasesUp","phasesDown","codeZipSha256")
+         "duplicateDelta","gapAdded","gapRemoved","phasesUp","phasesDown","codeZipSha256","driverSha256")
 
 
 def read(path):
@@ -733,30 +733,108 @@ def cycle_rows(folder,meta,index):
                            unit="chênh lệch cộng dồn")
 
 
-def replay_rows(root,meta):
+def check_count(value):
+    if type(value) is not int or value<0:
+        raise ValueError("Số đếm không hợp lệ")
+    return value
+
+
+def impact_rows(root,base):
+    audit=root/"D18-audit.json"
+    first=read(audit)
+    if (first["release"] or first["independent"] or first["study"]!="D18"
+            or first["prediction"]!=digest(root/"T48"/"seal.json")
+            or first["metrics"]!=digest(root/"T48"/"metrics.json")
+            or first["follow"]!=digest(root/"D03-T46-audit.json")
+            or first["driver"]!=digest(ROOT/"scripts/g04_cycle_impact.py")):
+        raise ValueError("Khác liên kết D18")
+    meta=base("D18",audit)
+    for key,r in first["results"].items():
+        common=dict(meta,scope=key,control="id5_gap",mode="covered",decision="chẩn đoán")
+        if r["reduction"]["delta"]!=r["adjacent"][0]-r["adjacent"][1]:
+            raise ValueError("Sai tổng D18")
+        for k in ("up","down","equal"):
+            yield dict(common,measure="reduction/"+k,n=r["matched"],
+                       value=check_count(r["reduction"][k]),unit="quỹ đạo")
+        yield dict(common,measure="largestRemoved",n=r["removed"],
+                   value=check_count(r["largestRemoved"]),unit="lần đổi")
+        for name,z in r["impact"].items():
+            w=z["windows"]
+            if w["up"]+w["down"]+w["equal"]!=r["starts"]:
+                raise ValueError("Sai số lượt D18")
+            for k in ("up","down","equal"):
+                yield dict(common,measure=name+"/"+k,n=r["starts"],
+                           value=check_count(w[k]),unit="cửa sổ")
+    path=root/"D19-audit.json"
+    if not path.exists():
+        return
+    second=read(path)
+    if (second["release"] or second["independent"] or second["study"]!="D19"
+            or second["parent"]!=digest(audit) or second["results"].keys()!=first["results"].keys()
+            or second["driver"]!=digest(ROOT/"scripts/g04_impact_stress.py")
+            or second["s12"]!=[digest(root/f"S12-{i}"/"metrics.json") for i in range(4)]):
+        raise ValueError("Khác liên kết D19")
+    meta=base("D19",path)
+    for key,r in second["results"].items():
+        for mode,s in r.items():
+            if s["trials"]!=(96 if mode=="noiseRemoved" else 97):
+                raise ValueError("Sai số điều kiện D19")
+            for k,unit in (("distinct","quỹ đạo"),("multiple","điều kiện"),
+                           ("nonempty","điều kiện"),("total","lần đổi cộng dồn")):
+                yield dict(meta,scope=key,control="id5_gap",mode="covered/"+mode,measure=k,
+                           input="synthetic" if mode=="noiseRemoved" else "real + synthetic",
+                           n=s["trials"],value=check_count(s[k]),unit=unit,decision="chẩn đoán")
+
+
+def medoid_rows(root,meta):
+    doc=read(root/"M24-audit.json")
+    ref=read(root/"M23b-audit.json")
+    if (doc["release"] or doc["parent"]!=digest(root/"M23b-audit.json") or doc["site"]!=ref["site"]
+            or doc["scripts"]["shopmap_grid_medoid.py"]!=digest(
+                root/"rejected"/"M24"/"scripts"/"shopmap_grid_medoid.py")):
+        raise ValueError("Sai liên kết M24")
+    for a,b in zip(ref["cases"],doc["cases"],strict=True):
+        fields=("family","percent","seed")
+        if a["scores"]["origin"]["shelves"]!=b["origin"] or any(a[k]!=b[k] for k in fields):
+            raise ValueError("Sai đối chứng M24")
+        label="/".join(str(a[k]) for k in fields)
+        for k in ("kept","added","footprintIoU"):
+            yield dict(meta,scope="Site03",mode="medoid/"+label,control="origin/"+label,measure=k,
+                       input="synthetic",n=b["revised"]["trials"],value=b["revised"][k],
+                       unit="tỷ lệ diện tích" if k=="footprintIoU" else "kệ",decision="loại")
+
+
+def replay_rows(root,meta,study_id="D17"):
     from scripts import g04_cycle_replay as study
-    doc=read(root/"D17-audit.json")
-    if (doc["release"] or doc["study"]!="D17" or doc["reference"]!=list(study.PINS)
-            or doc["driver"]!=digest(Path(study.__file__))
-            or doc["parent"]!=digest(root/"T48"/"seal.json")
-            or doc["model"]!=read(root/"T48"/"seal.json")["policy"]["cycles"]):
-        raise ValueError("Sai liên kết D17")
+    path=root/(study_id+"-audit.json")
+    doc=read(path)
+    parent="T48" if study_id=="D17" else "T50"
+    if (doc["release"] or doc["study"]!=study_id or doc["reference"]!=list(study.PINS)
+            or (study_id=="D17" and digest(path)!="b445f1ce571654992bd34055bf6c9f90dd2d81003ced9b9aba40373c99caea54")
+            or (study_id=="D20" and doc["driver"]!=digest(Path(study.__file__)))
+            or doc["parent"]!=digest(root/parent/"seal.json")
+            or doc["model"]!=read(root/parent/"seal.json")["policy"]["cycles"]):
+        raise ValueError("Sai liên kết "+study_id)
     cases=[c for i in range(4) for c in study.source.batch(i)]
-    keys=read(root/"T48"/"seal.json")["index"].keys()
+    keys=read(root/parent/"seal.json")["index"].keys()
     for c,entry in zip(cases,doc["results"],strict=True):
         if entry["case"]!=list(c) or entry["changes"].keys()!=keys:
             raise ValueError("Sai lô D17")
         for key,value in entry["changes"].items():
             yield dict(meta,scope=key,mode="covered/"+"/".join(map(str,c)),control="S12",
                        input="real" if c[0]=="control" else "synthetic",measure="changedFrames",
-                       value=value,unit="khung",decision="kiểm hồi quy")
+                       value=check_count(value),unit="khung",decision="kiểm hồi quy")
 
 
 def records(root,history):
     def base(name,path,stamp=None):
         z=read(root/(name+".json")) if stamp is None else stamp
         archive=root/(name.split("/")[0].split("-")[0]+"-code.zip")
+        driver=None
+        if name in ("D17","D18","D19","D20"):
+            driver=read(path)["driver"]
         return dict(id=name,start=z["start"],commit=revision(history,z["start"]),seconds=z["seconds"],
+                    driverSha256=driver,
                     codeZipSha256=digest(archive) if archive.exists() and (
                         archive.stem==name+"-code" or re.fullmatch(r"S1[012]-[0-3]",name)) else None,
                     exit=z["exit"],input="real",evidence=path.relative_to(root).as_posix(),sha256=digest(path))
@@ -802,8 +880,14 @@ def records(root,history):
     yield from later_diagnostics(root,base)
     if (root/"M23b-audit.json").exists():
         yield from density_rows(root,base("M23b",root/"M23b-audit.json"))
-    if (root/"D17-audit.json").exists():
-        yield from replay_rows(root,base("D17",root/"D17-audit.json"))
+    if (root/"M24-audit.json").exists():
+        yield from medoid_rows(root,base("M24",root/"M24-audit.json"))
+    for study_id in ("D17","D20"):
+        p=root/(study_id+"-audit.json")
+        if p.exists():
+            yield from replay_rows(root,base(study_id,p),study_id)
+    if (root/"D18-audit.json").exists():
+        yield from impact_rows(root,base)
     if (root/"M22-audit.json").exists():
         yield from reconstruction_depth(root,base("M22",root/"M22-audit.json"))
     if (root/"D14"/"audit.json").exists():
@@ -837,7 +921,7 @@ def records(root,history):
         meta=base(name,p)
         for key,mode,field,n,value,unit in diagnose(name,read(p)):
             yield dict(meta,scope=key,mode=mode,decision="chẩn đoán",measure=field,n=n,value=value,unit=unit)
-    for name in ("V01","V02","V03","V04"):
+    for name in ("V01","V02","V03","V04","V05"):
         if (root/(name+".json")).is_file():
             p=root/(name+".log")
             meta=base(name,p if p.is_file() else root/(name+".json"))

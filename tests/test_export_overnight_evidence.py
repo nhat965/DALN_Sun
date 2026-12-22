@@ -207,6 +207,12 @@ class Evidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"D17"):
                 list(export.replay_rows(self.path,{}))
 
+    def test_changed_frames_count(self):
+        for value in (-1, 1.5, False, None, "0"):
+            with self.assertRaisesRegex(ValueError,"Số đếm"):
+                export.check_count(value)
+        self.assertEqual(export.check_count(0),0)
+
     def test_timestamp_must_be_aware(self):
         with self.assertRaises(ValueError):
             export.revision([(0,"a")],"2026-12-22T00:00:00")

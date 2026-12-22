@@ -32,3 +32,13 @@ $root = ".cache/overnight-20261222-1797880874870"
 - [Điểm sàn cạnh tranh](../../../../.cache/overnight-20261222-1797880874870/figures-v04/khop-san.png) tách số lần đổi giữa hai khung liên tiếp khỏi độ nhạy ở khung 1702. Không lấy 5 lần gây nhiễu làm 5 khách.
 
 Dùng lệnh vẽ ở trên với module `scripts.visualize_source_evidence` và thư mục đích khác, chưa tồn tại.
+
+## Kết quả chốt
+
+- [Số lần đổi ID và các mốc mất dấu](../../../../.cache/overnight-20261222-1797880874870/figures-v05/doi-id-va-mat-dau.png). Retail 1, tổng 4.089 khung. D18 và D19 cho thấy 134 lần giảm so với ID5 gap tập trung trên cùng một quỹ đạo tham chiếu. T50 có cùng kết quả với T48.
+- [Độ ổn định kệ khi thiếu điểm](../../../../.cache/overnight-20261222-1797880874870/figures-v05/mat-mau-ke.png). ShopMap Site03. Các cột dùng cảnh gốc với mặt nạ mô phỏng. Mỗi mức có 32 lần lấy mẫu, tương ứng 160 lượt kệ.
+
+```powershell
+$root = ".cache/overnight-20261222-1797880874870"
+& ../ShopMap/Site03-Runtime/venv/Scripts/python.exe -X utf8 -B -m scripts.visualize_overnight_gate $root "$root/figures-$([guid]::NewGuid().ToString('N'))"
+```

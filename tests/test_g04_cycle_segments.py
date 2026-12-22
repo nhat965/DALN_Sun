@@ -85,6 +85,24 @@ class TestCycles(unittest.TestCase):
             self.assertEqual(events, [])
             self.assertEqual(out, rows)
 
+    def test_support_cannot_be_another_plans_target(self):
+        rows = layout()
+        for t,row in enumerate(rows):
+            a,b = row[:2]
+            a["id"], b["id"] = "a","b"
+            a["sources"].append([5,"a"])
+            b["sources"].append([4,"b"])
+            x,y = [4,"a"],[5,"b"]
+            if t==5:
+                row.append(dict(id="d",x=.5,y=0,sources=[x,y]))
+            if t>5:
+                a["sources"].append(x)
+                b["sources"].append(y)
+        # Đoạn đầu cần hai neo ở 5. Đoạn sau chỉ dùng khung 6–8.
+        _,events = refine(rows,15,mode="covered")
+        self.assertEqual([e["t"] for e in events],[5])
+        self.assertEqual(events[0]["moves"][0]["supportTicks"],[6,7,8])
+
     def test_invalid(self):
         rows = layout()
         rows[4][1]["sources"].append([1,"a"])
