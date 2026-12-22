@@ -135,9 +135,17 @@
       "next": "Hoàn tất K01, theo dõi xung đột ảnh hưởng quyết định và kiểm robustness.",
       "at": "2026-12-22T04:11:19.474402+00:00",
       "commit": "e08e607c242dedcd536be208c189aa3bdb3261a7"
+    },
+    {
+      "id": "K01/X02",
+      "decision": "REJECT_FEEDBACK",
+      "details": "e08e607c, c46e5052…, f5700c99…, 4afc837f… So G02R, đối chứng trùng byte. Nhánh split R1 lẫn 775→719, nhầm 149→374, trượt 122/150 pha. Guided cấp 582 mã thay 161. X02 mốc 426 Duel đổi 2,471 xuống 2,071 khi đối thủ mất một khung, vượt xuống dưới 2,360. Joint giữ cả hai mã ở 425, chặn điều kiện đối thủ. Không can thiệp G04.",
+      "next": "K02 giải đường đi toàn cục, tách ảnh hưởng phản hồi từ ID tới nhóm.",
+      "at": "2026-12-22T04:14:14.561562+00:00",
+      "commit": "be983cf520130c158a96f24c8e09052b0a878918"
     }
   ],
-  "last_update": "2026-12-22T04:11:19.474402+00:00",
-  "phase": "M04",
-  "next_action": "Hoàn tất K01, theo dõi xung đột ảnh hưởng quyết định và kiểm robustness."
+  "last_update": "2026-12-22T04:14:14.561562+00:00",
+  "phase": "K01/X02",
+  "next_action": "K02 giải đường đi toàn cục, tách ảnh hưởng phản hồi từ ID tới nhóm."
 }
