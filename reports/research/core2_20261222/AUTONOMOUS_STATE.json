@@ -175,9 +175,25 @@
       "next": "E01 kiểm luồng ShopMap mô phỏng. Chẩn đoán IDTP, tỷ lệ tách, rớt support và phân mảnh trên nguồn đã khóa, đánh giá bất ổn camera.",
       "at": "2026-12-22T04:33:39.585536+00:00",
       "commit": "03f53b53c9f0d718652871406d170d531fad79d2"
+    },
+    {
+      "id": "E01",
+      "decision": "ACCEPT_SIMULATION_ONLY",
+      "details": "c13e7ea. 10 ca, 2 bản đồ, 180 khung mỗi ca. Lặp trùng ded34478… và 717731b6…. Cả hai ca sạch không đổi mã. Mặt bằng hai ca đông có 422 mốc không có hộp, 8 đổi sau trống, đúng lộ trình vùng của 1/6 người. 91 kiểm tra Core 2.0 qua. E01-a chặn tên camera_out, xử lý phạm vi tên ở E01-b.",
+      "next": "Rà soát chéo E01 và đánh giá nối hai đoạn có kiểm tầm nhìn, không lấp khung. Chạy D04 phân rã chỉ số của K03 và S03.",
+      "at": "2026-12-22T04:36:27.186618+00:00",
+      "commit": "c13e7ea1d035433b1e3d7fcb2b689436c6a38030"
+    },
+    {
+      "id": "D04",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "f0199ea0… K03 time R1 giảm mất IDTP do phân mảnh 7354→4022 so control. P05 và P07 thêm 3203/3307 IDTP. 335/489 lần đổi trở về trong 5 khung liền. 328 lần có phiếu một người trên nhiều ID ở ít nhất một đầu.",
+      "next": "K04 giữ rào cấm cứng, kiểm phân hoạch có cả cạnh ủng hộ và phản đối, tránh nhầm điểm âm yếu thành cấm tuyệt đối.",
+      "at": "2026-12-22T04:39:14.741136+00:00",
+      "commit": "c13e7ea1d035433b1e3d7fcb2b689436c6a38030"
     }
   ],
-  "last_update": "2026-12-22T04:33:39.585536+00:00",
-  "phase": "B01/K03",
-  "next_action": "E01 kiểm luồng ShopMap mô phỏng. Chẩn đoán IDTP, tỷ lệ tách, rớt support và phân mảnh trên nguồn đã khóa, đánh giá bất ổn camera."
+  "last_update": "2026-12-22T04:39:14.741136+00:00",
+  "phase": "D04",
+  "next_action": "K04 giữ rào cấm cứng, kiểm phân hoạch có cả cạnh ủng hộ và phản đối, tránh nhầm điểm âm yếu thành cấm tuyệt đối."
 }
