@@ -36,3 +36,13 @@ Câu hỏi nghiệp vụ là có thể tin vào lượng người đồng thời
 ### Bổ sung O01 sau thử kỹ thuật O00-a trên Retail 0
 
 Lần đầu dừng khi đầu vào mất khóa của một điểm chưa chiếu được. Sửa để mọi khóa chưa chiếu tiếp tục nhận giá trị rỗng. Nhánh thay tên cục bộ theo phiếu cho thấy nguy cơ tách mã chỉ vì phiếu đứt quãng. Đăng ký thêm đối chứng giả local_mask giữ mã cũ nhưng tách theo có hoặc thiếu phiếu. local_bracket nội suy giữa hai phiếu tương đồng của cùng khóa liên tục nếu không va chạm. Đây là phép thử độ nhạy ngoại tuyến. Không coi phần nội suy là nhãn đúng. Mọi phép chấm vẫn dùng D16 ban đầu.
+
+### O02 độc lập sau đọc chuỗi hiệu chỉnh
+
+Phát hiện nhánh box ban đầu thay cả hộp và bỏ mạng dịch tọa độ `Adjusted`. Không diễn giải chênh lệch của box ở O01 như hiệu quả thay hộp đơn thuần. Khóa phép O02, dùng cùng hàm proposals và checkpoint gốc cho cả hộp gốc và hộp D16. Thêm đối chứng bỏ hiệu chỉnh với hộp gốc để có thiết kế 2×2. Hộp D16 chỉ thay vị trí trên track đang có, không bổ sung người thiếu, không kết luận oracle detector hoàn hảo. Yêu cầu byte đầu ra giữ nguyên khi tắt can thiệp.
+
+### D01 và D02 · giả thuyết chẩn đoán hình học
+
+D01 phân biệt lỗi tia, miền của phép chiếu, điều chỉnh điểm chân, support âm và nguồn đã qua bằng cách so với quyết định từng hàng A01. Đối chiếu tia K/R/C độc lập với đường cũ và kiểm vòng chiếu ngược. Đo sai số đầu vào, hiệu chỉnh và tâm trên **mọi** điểm có phiếu và tham chiếu, kể cả ngoài ngưỡng chấm. Đếm điểm chưa có góc khác bỏ phiếu và độ phủ thực sự ở ngưỡng 0,5 m. Chẩn đoán lệch pha ±5 khung trên cùng mẫu chuyển động, không thay đồng hồ.
+
+D02 so mô hình đồng nhất, mô hình chỉ có nhiễu ảnh và mô hình có thành phần sai số hệ thống. Dùng Retail 0 để ước lượng thang phần dư, đối chiếu Retail 1, ghi riêng hồi cứu 3. Chỉ nhánh chẩn đoán được đọc nhãn. Đánh giá ellipse 1σ và 2σ theo phân bố χ² hai bậc tự do, NEES và sai số theo phân vị độ bất định. Nếu độ phủ 2σ trên từng góc kiểm chéo lệch trên 5 điểm phần trăm hoặc NEES/2 ngoài [0,75,1,25], không dùng như xác suất. Cấm nhập mô hình fit nhãn trong trình dự đoán. Tất cả kết quả khoảng cách theo đơn vị danh định.

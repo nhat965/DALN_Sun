@@ -31,9 +31,25 @@
       "next": "O01 chạy 12 nhánh trên cả ba phiên. Kiểm kê D01 trước Fusion.",
       "at": "2026-12-22T03:22:21.510168+00:00",
       "commit": "6b3ca8ebfcd87dc7e3153a6e17b3e0d53d7ea9ce"
+    },
+    {
+      "id": "O01–O02",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "O01 fe3090dc… trần ghép sàn 86,58% Retail 1, 143 đổi với chiếu và tái gom, 853 nếu khóa nhóm. O02 1c4bf779… tách hộp và mạng hiệu chỉnh. Nhánh box ban đầu là raw_box. Cùng kết quả khi lặp Retail 0 nhưng thứ tự thuộc tính JSON chưa ổn định.",
+      "next": "Sắp khóa của bản ghi số liệu, lặp oracle. Đối chiếu D01–02.",
+      "at": "2026-12-22T03:27:19.910091+00:00",
+      "commit": "60284ff8189ed03b446634a0d8aa0bc79d3341d0"
+    },
+    {
+      "id": "D01–D02",
+      "decision": "HOLD_UNCERTAINTY",
+      "details": "Đối chiếu mọi quan sát. C3 ngoài miền 3.985 có 4 phiếu. C6 logit âm 10.492 có 623 phiếu, 7 ứng viên trong 0,5 m chưa khớp. C3 có 111. Độ bất định dạng hỗn hợp thất bại tiêu chí kiểm chuẩn.",
+      "next": "Xây phân hoạch theo thời gian với sai số dạng trọng số. Không gán xác suất khi chưa kiểm chuẩn.",
+      "at": "2026-12-22T03:27:20.382599+00:00",
+      "commit": "60284ff8189ed03b446634a0d8aa0bc79d3341d0"
     }
   ],
-  "last_update": "2026-12-22T03:22:21.510168+00:00",
-  "phase": "O00-b",
-  "next_action": "O01 chạy 12 nhánh trên cả ba phiên. Kiểm kê D01 trước Fusion."
+  "last_update": "2026-12-22T03:27:20.382599+00:00",
+  "phase": "D01–D02",
+  "next_action": "Xây phân hoạch theo thời gian với sai số dạng trọng số. Không gán xác suất khi chưa kiểm chuẩn."
 }
