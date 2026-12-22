@@ -49,3 +49,20 @@ Kiểm vi phân giải tích bằng sai phân trung tâm. Mô hình hỗn hợp 
 C3, C4 và C6 trượt NEES. C5 cũng vượt biên độ phủ 5 điểm phần trăm. **Không có mô hình nào đạt trên mọi camera**. Dùng thang kỹ thuật độc lập trong đồ thị, ghi rõ đây là trọng số. Không dùng độ tin cậy chưa kiểm chuẩn để xác định khách vào một vùng kệ.
 
 D03 tách phiếu ở mọi góc khỏi phiếu còn sau lọc theo phản biện R03. Các số liệu khác khớp D01/D02. [Mã](../../../scripts/core2/diagnostics.py) · [D03 và các bảng vùng](../../../.cache/core2-20261222-0313/D03/seal.json) · [Giao thức](PROTOCOL.md).
+
+## D08 · Kiểm riêng phần giao của các cơ hội phục hồi
+
+Một quan sát được tính vào bảng khi logit nhóm âm, có phiếu D16 và điểm đã hiệu chỉnh cách vị trí cùng người không quá 0,5 m, nhưng người đó chưa được ghép sàn. Cột khác góc chỉ tính các nguồn cùng phiếu **còn qua lọc**. Lịch sử trước và sau là cùng mã camera và cùng đoạn liên tục, trong tối đa ba giây **mỗi phía**. Việc có đoạn qua lọc chưa đảm bảo mã toàn cục giống nhau hay nối an toàn.
+
+| Retail 1 | Góc | Ứng viên | 0 góc khác | 1 góc khác | ≥2 góc khác | Còn hai phía |
+|---|---|---:|---:|---:|---:|---:|
+| Duel | C3 | 111 | 105 | 5 | 1 | 103 |
+| Duel | C6 | 7 | 6 | 1 | 0 | 6 |
+| K01R control | C3 | 116 | 103 | 13 | 0 | 109 |
+| K01R control | C6 | 12 | 7 | 5 | 0 | 12 |
+
+C3 có 330/453 lượt có phiếu và còn góc khác trong tất cả các lần bị lọc. Sau giới hạn vào 111 ứng viên thực sự gần người chưa khớp, chỉ còn **6/111**. Trên sáu camera gộp và khử trùng theo cặp mốc–người, Duel có 36 ứng viên ở Retail 0, 184 ở Retail 1 và 345 ở hồi cứu. K01R control lần lượt có 64, 185 và 357. Không cộng theo camera để suy số hành trình. Các mốc trên cùng tracklet có thể phụ thuộc mạnh.
+
+So ba giả thuyết điểm trên các quan sát bị loại có ít nhất hai góc khác được giữ và cùng phiếu. Tại C3, 231 lượt có MAE điểm đã hiệu chỉnh 0,756 m và P95 2,254 m. Chọn tia gần trung vị các camera **khác** nhất cho MAE 0,498 m và P95 0,892 m, có 25 lượt xấu hơn. Tại C6, 562 lượt có MAE 0,886 → 0,714 m, P95 1,224 → 0,873 m, có 13 lượt xấu hơn. Đây là oracle chọn các góc bằng nhãn, trên một tập khác với các trường hợp cần phục hồi. Không chọn chân dựa trên nhãn khi phát lại. Tạm ưu tiên lịch sử của hộp thật được lọc trong một đoạn liên tục.
+
+[Báo cáo D08](../../../.cache/core2-20261222-0313/D08-report.json) · [Mã](../../../scripts/core2/camera_holdout.py) · [Kiểm thử](../../../tests/core2/test_camera_holdout.py).

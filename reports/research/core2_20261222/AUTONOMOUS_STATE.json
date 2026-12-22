@@ -343,9 +343,25 @@
       "next": "R11 kiểm cây tách biệt, D08 phân loại khả năng khôi phục từng quan sát, nghiên cứu khôi phục trước Fusion.",
       "at": "2026-12-22T05:48:26.818884+00:00",
       "commit": "24c75c761053c2ba1058c948138a5133242f6e38"
+    },
+    {
+      "id": "R11",
+      "decision": "PASS_LOCAL_ONLY",
+      "details": "Cây tách biệt 725e406, SHA kiểm 3c6dd9a2…. 287 phụ thuộc, 219 bản cần có ngoài Git. Cần bộ cấu hình, ba tệp trọng số nhỏ, thư viện máy và OmniTrack đã ghim. Các lượt a–c trượt 15 import do thiếu giao thức và trọng số, lượt d và e 153/153. Mô phỏng khớp dự đoán E01R và điểm 27e924bc… từng byte. Không tái lập từ Git độc lập khi thiếu gói.",
+      "next": "Bổ sung bản kê tái lập cùng hướng dẫn. Kiểm lại bộ sau tích hợp tiếp.",
+      "at": "2026-12-22T05:55:04.516734+00:00",
+      "commit": "725e406d3fa023431cd618bb0b19813bee385b28"
+    },
+    {
+      "id": "D08",
+      "decision": "DIAGNOSTIC",
+      "details": "f1e384f2…, C3 Retail 1 có 111 ứng viên Duel thiếu khớp, 105 không còn góc khác có phiếu sau lọc, 103 có cùng đoạn ở hai phía. C6 7, 6, 6. K01R control C3 116,103,109. Mọi góc gộp theo mốc và người K01R R0/R1/R3 có 64/185/357. 3 ca kiểm chéo qua, tổng Duel khớp D03. Đây là cơ hội có điều kiện.",
+      "next": "K10 tách kiểm lịch sử liên tục và hình học, đối thủ gần, tâm đã lọc. Không thêm điểm thiếu hộp hoặc tái dùng điểm đã phục hồi.",
+      "at": "2026-12-22T05:55:05.004753+00:00",
+      "commit": "725e406d3fa023431cd618bb0b19813bee385b28"
     }
   ],
-  "last_update": "2026-12-22T05:48:26.818884+00:00",
-  "phase": "R12/K09",
-  "next_action": "R11 kiểm cây tách biệt, D08 phân loại khả năng khôi phục từng quan sát, nghiên cứu khôi phục trước Fusion."
+  "last_update": "2026-12-22T05:55:05.004753+00:00",
+  "phase": "D08",
+  "next_action": "K10 tách kiểm lịch sử liên tục và hình học, đối thủ gần, tâm đã lọc. Không thêm điểm thiếu hộp hoặc tái dùng điểm đã phục hồi."
 }
