@@ -36,6 +36,7 @@ class TestGuarded(TestCase):
         rows.append(rows[0])
         starts = [{(z,"5"):0 for z in (1,2,3)} for _ in rows]
         data = [dict(tick=t,slot=0,left=0,right=4,owners=("a","b"),prior="a",reason="applied",
+                     winner=1,output=[dict(rows[t][0],id="b")],
                      guides=((0.,0.),(.2,0.)),seeds=[[[z,"5"]],[[2,"5"]]])
                 for t,z in enumerate((1,3,1),1)]
         self.assertEqual(len(list(ownership.sequences(rows,data))),1)
@@ -65,6 +66,43 @@ class TestGuarded(TestCase):
         rows = [[point("a",0.,1),point("b",.2,2)],[point("a",.2,1)],[point("a",0.,1),point("b",.2,2)]]
         with self.assertRaisesRegex(ValueError,"nguồn"):
             guarded.apply(rows,[plan(1,point("b",.2,2),0,2)],15,lifted.Config())
+
+    def test_reject_missing_output_only_for_accepted_proposal(self):
+        ends = [point("a",0.,1),point("b",.2,2)]
+        rows = [ends]+[[point("a",.2,1,2)] for _ in range(4)]+[ends]
+        clocks = [{(1,"5"):0,(2,"5"):0} for _ in rows]
+        decisions = [dict(tick=t,slot=0,left=0,right=5,owners=("a","b"),prior="a",reason="applied",
+                          guides=((0.,0.),(.2,0.)),winner=1,seeds=[[[1,"5"]],[[2,"5"]]])
+                     for t in range(1,5)]
+        for mode in ("vacant","stable","owner"):
+            with self.assertRaisesRegex(ValueError,"Thiếu đầu ra"):
+                guarded.make_plans(rows,decisions,mode,clocks,.18)
+        valid = [dict(q,reason="kept_owner",winner=0) for q in decisions]
+        self.assertEqual(guarded.make_plans(rows,valid,"owner",clocks,.18),[])
+        self.assertEqual(len(guarded.make_plans(rows,valid,"stable",clocks,.18)),1)
+        with self.assertRaisesRegex(ValueError,"Không khớp chủ"):
+            guarded.make_plans(rows,[dict(valid[0],winner=1)],"stable",clocks,.18)
+
+    def test_reject_wrong_owners_even_if_union_is_identical(self):
+        ends = [point("a",0.,1),point("b",.2,2)]
+        middle = point("a",.2,1,2,3)
+        rows = [ends,[middle],ends]
+        clocks = [{(1,"5"):0,(2,"5"):0,(3,"5"):0} for _ in rows]
+        reversed_output = [point("b",0.,1,3),point("a",.2,2)]
+        q = dict(tick=1,slot=0,left=0,right=2,owners=("a","b"),prior="a",reason="applied",
+                 output=reversed_output,flags=[0,1,0],seeds=[[[1,"5"]],[[2,"5"]]])
+        for mode in guarded.SPLITS:
+            with self.assertRaisesRegex(ValueError,"sai chủ"):
+                guarded.make_plans(rows,[q],mode,clocks,.18)
+        proposal = guarded.Plan({(1,0):reversed_output},
+                               dict(q,seeds=(((1,"5",0),),((2,"5",0),))))
+        with self.assertRaisesRegex(ValueError,"sai chủ"):
+            guarded.apply(rows,[proposal],15,lifted.Config())
+        q["output"] = [point("a",0.,1),point("b",.2,2,3)]
+        with self.assertRaisesRegex(ValueError,"cờ chia"):
+            guarded.make_plans(rows,[q],"strict",clocks,.18)
+        q["flags"] = [0,1,1]
+        self.assertEqual(len(guarded.make_plans(rows,[q],"strict",clocks,.18)),1)
 
     def test_many_departures_agree_with_edge_set_difference(self):
         random = Random(42)

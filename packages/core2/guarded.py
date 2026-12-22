@@ -70,6 +70,41 @@ def seed_key(q, rows, lookup, starts):
     return tuple(result)
 
 
+def _split_owners(points, names, seeds):
+    by_id = {p["id"]: set(_members(p)) for p in points}
+    if len(points) != 2 or set(by_id) != set(names):
+        raise ValueError("Không đủ hai chủ")
+    for name, tracks in zip(names,seeds,strict=True):
+        if not tracks or not {(c,z) for c,z,_ in tracks} <= by_id[name]:
+            raise ValueError("Nhân chứng thuộc sai chủ sau tách")
+
+
+def _decision(q, item, seeds, split):
+    out = q.get("output")
+    if q["reason"] == "applied" and (not isinstance(out,(list,tuple)) or not out):
+        raise ValueError("Thiếu đầu ra đã chấp nhận")
+    if q["reason"] == "kept_owner" and ("output" in q or split):
+        raise ValueError("Bằng chứng giữ chủ không khớp")
+    if split:
+        _split_owners(out,q["owners"],seeds)
+        flags = q.get("flags")
+        if not flags or len(flags)!=len(item["sources"]) or any(type(i) is not int or i not in (0,1) for i in flags):
+            raise ValueError("Thiếu quyết định chia nguồn")
+        expected = {name:{tuple(z) for z,k in zip(item["sources"],flags,strict=True) if k==i}
+                    for i,name in enumerate(q["owners"])}
+        if any(set(_members(p))!=expected[p["id"]] for p in out):
+            raise ValueError("Phân công chủ không khớp cờ chia nguồn")
+    else:
+        if type(q.get("winner")) is not int or q["winner"] not in (0,1):
+            raise ValueError("Thiếu chủ đã chọn")
+        name = q["owners"][q["winner"]]
+        if q["reason"] == "applied":
+            if name == item["id"] or list(out) != [dict(item,id=name)]:
+                raise ValueError("Sai phương án chỉ đổi chủ")
+        elif name != item["id"]:
+            raise ValueError("Không khớp chủ giữ lại")
+
+
 def make_plans(rows, decisions, mode, starts, sigma):
     if mode not in MODES:
         raise ValueError("Nhánh chưa đăng ký")
@@ -86,6 +121,7 @@ def make_plans(rows, decisions, mode, starts, sigma):
         if loc in keys:
             raise ValueError("Lặp đề xuất")
         keys[loc] = seed_key(q, rows, index, starts)
+        _decision(q, rows[loc[0]][loc[1]], keys[loc], mode in SPLITS)
     plans = []
     if mode in ("owner", *SPLITS):
         for q in decisions:
@@ -95,11 +131,6 @@ def make_plans(rows, decisions, mode, starts, sigma):
             record = dict(start=t, end=t, owners=q["owners"], left=q["left"], right=q["right"],
                           seeds=keys[t,j], rejected=None)
             replacement = q["output"]
-            if mode == "owner" and (len(replacement) != 1 or
-                                    dict(rows[t][j], id=replacement[0]["id"]) != replacement[0]):
-                raise ValueError("Sai phương án chỉ đổi chủ")
-            if mode in SPLITS and {p["id"] for p in replacement} != set(q["owners"]):
-                raise ValueError("Không đủ hai chủ")
             plans.append(Plan({(t,j): replacement}, record))
     else:
         for series in ownership.sequences(rows, decisions):
@@ -148,6 +179,8 @@ def apply(rows, plans, hz, cfg):
             if (old["id"] not in rec["owners"] or any(p["id"] not in rec["owners"] for p in points)
                     or tuple(sorted(z for p in points for z in _members(p))) != _members(old)):
                 raise ValueError("Đổi nguồn hoặc chủ ngoài giả thuyết")
+            if len(points) > 1:
+                _split_owners(points,rec["owners"],rec.get("seeds",()))
             changes[t,j] = i, points
     for (t,j), (i,points) in changes.items():
         if (t, rows[t][j]["id"]) in anchors or any((t,p["id"]) in anchors for p in points):

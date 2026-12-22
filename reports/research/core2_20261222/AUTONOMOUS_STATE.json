@@ -463,9 +463,17 @@
       "next": "D12 tách ảnh hưởng điểm đáy, trục, hiệu chỉnh, đối thủ và hình học trên cùng 557 mốc.",
       "at": "2026-12-22T06:48:50.000063+00:00",
       "commit": "bdde2fc067c0a7f2a8c06b061916cafe11276bf5"
+    },
+    {
+      "id": "K14R",
+      "decision": "ACCEPT_INTEGRITY_ONLY_REJECT_MODEL",
+      "details": "351e1004…, 5711f6b2…, def87a9b…, 8f4d47da…. T-K14R 7/7 qua, chặn thiếu bằng chứng và đảo chủ sau tách. Trùng toàn bộ 30 đầu ra, điểm, 150 pha, kiểm cạnh K14. D11R lặp trùng cf2ad658….",
+      "next": "Q06 khóa danh mục. Phân rã lệch nguồn ở D12 và D13 trước khi chuyển kiến trúc chiếu.",
+      "at": "2026-12-22T06:52:58.613157+00:00",
+      "commit": "781c17487eecc6c6772ca3dff9395f709cbd5cfe"
     }
   ],
-  "last_update": "2026-12-22T06:48:50.000063+00:00",
-  "phase": "D11R",
-  "next_action": "D12 tách ảnh hưởng điểm đáy, trục, hiệu chỉnh, đối thủ và hình học trên cùng 557 mốc."
+  "last_update": "2026-12-22T06:52:58.613157+00:00",
+  "phase": "K14R",
+  "next_action": "Q06 khóa danh mục. Phân rã lệch nguồn ở D12 và D13 trước khi chuyển kiến trúc chiếu."
 }

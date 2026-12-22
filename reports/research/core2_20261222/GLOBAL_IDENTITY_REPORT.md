@@ -67,3 +67,7 @@ Hiệu K14 stable so với T50 cùng nguồn. P01–P07 chỉ là thứ tự hi�
 | Tổng | +4.242 | −268 | −123 | −1.246 |
 
 Loại đóng góp lớn nhất theo từng cột, vẫn giảm ít nhất 189 lần đổi và tăng ít nhất 2.597 IDTP. Đây là phân tích ảnh hưởng, chưa chứng minh tổng quát hóa sang người, ngày hay cửa hàng mới. So riêng K07 peer_duel với đầu vào K01R control trên Retail 1, tăng IDTP chỉ ở P01, P05 và P07, lần lượt 56, 1.712 và 1.528. K14 không cải thiện thêm trên phiên này.
+
+## K14R · Kiểm tra bằng chứng đầu vào của bộ xử lý giao cắt
+
+QA R16 độc lập đã kiểm 258 tệp, 30 đầu ra, 1.064 cạnh thêm và 784 cạnh bỏ của K14. Hai phản ví dụ tổng hợp cho thấy có thể thiếu `output` khi `reason=applied` hoặc đảo chủ hai nhóm vẫn giữ nguyên hợp nguồn. K14R yêu cầu khớp người được chọn, mỗi nguồn hạt của chủ tương ứng, cờ phân chia từng nguồn và đủ đầu ra. Nhánh `kept_owner` không phải mang điểm mới. Cả hai kiểm thử đều qua cùng năm kiểm cũ. Kiểm trực tiếp nhật ký, mọi dự đoán, nguồn, đoạn, chuyển tiếp, điểm theo người và 150 pha của 30 đầu ra K14R trùng K14. Chỉ chấp nhận sửa kiểm tra. Giữ quyết định loại mô hình. Mã đầu tiên `781c174`, băm niêm phong mới `351e1004…`, kết quả `5711f6b2…`, pha `def87a9b…`, cạnh `8f4d47da…`.
