@@ -82,6 +82,22 @@ Khóa phép ghép sàn và đếm ma trận các mốc khớp theo hàng ngườ
 | R1 | 24.351 | 20.293 | 4.058 | 0 | 440 | 3.618 |
 | R3 hồi cứu | 28.224 | 18.429 | 9.795 | 0 | 4.119 | 5.676 |
 
-Trên R1, P02 mất 1.121 mốc do phân mảnh, P06 mất 1.472 và P07 mất 875. Ba khách chiếm 3.468/4.058. Hai mã lớn nhất của P06 chiếm lần lượt 1.556 và 1.439 trên 3.028 mốc khớp. R0 C có 443/569 mốc tập trung ở P07. Mã Pxx là thứ tự riêng trong từng phiên. R1 có 70/139 lần đổi liền quay lại mã cũ trong tối đa năm khung liên tiếp, 73 nằm gần hai tâm cách nhau tối đa 0,5 m danh định, 29 liên quan nhóm có phiếu mâu thuẫn ở hai đầu. Các tập có thể giao nhau. Việc chặn đổi liền ngắn có thể để nguyên phần lớn sai số hành trình dài. Cần tách trường hợp hai mã cùng hiện diện khỏi trường hợp có khoảng trống trước khi thử nối.
+Trên R1, P02 mất 1.121 mốc do phân mảnh, P06 mất 1.472 và P07 mất 875. Ba khách chiếm 3.468/4.058. Hai mã lớn nhất của P06 chiếm lần lượt 1.556 và 1.439 trên 3.028 mốc khớp. R0 C có 443/569 mốc tập trung ở P07. Mã Pxx là thứ tự riêng trong từng phiên. R1 có 70/139 lần đổi liền quay lại mã cũ trong tối đa năm khung liên tiếp, 73 nằm gần hai tâm cách nhau tối đa 0,5 m danh định, 29 liên quan nhóm có phiếu mâu thuẫn ở ít nhất một đầu. Các tập có thể giao nhau. Việc chặn đổi liền ngắn có thể để nguyên phần lớn sai số hành trình dài. Cần tách trường hợp hai mã cùng hiện diện khỏi trường hợp có khoảng trống trước khi thử nối.
 
 [Tệp D20](../../../.cache/core2-20261222-0313/D20-report.json) ở 14babe5 trùng hai lượt f5a1746d…, mã thoát 0. Chỉ dùng nhãn trong kiểm định. Không suy giới hạn khả năng nối đúng từ độ dài mã.
+
+## D24 · Mã dài, chồng lấn và khoảng trống
+
+Xếp hạng mã theo số mốc ghép với một quỹ đạo, phá hòa bằng mốc xuất hiện sớm nhất. Mọi mã ngoài mã trội là mã phụ của quỹ đạo đó. Một mã có thể đóng vai trò khác khi xét người khác. Các cột tuyệt đối bên dưới đều đếm mốc ghép với mã phụ. Thời lượng dùng 15 Hz danh định. Mã dài có tổng ít nhất 150 mốc khớp với người này, có thể bị gián đoạn.
+
+| Phiên | Tổng mốc phụ | Thuộc mã dài | Vắng mã trội cùng mốc | Hai mã không bao giờ đồng hiện | Cùng mốc, mã trội đang ghép người khác |
+|---|---:|---:|---:|---:|---:|
+| R0 C | 569 | 435 | 564 | 435 | 0 |
+| R1 | 4.058 | 3.504 | 3.925 | 2.692 | 38 |
+| R3 hồi cứu | 9.795 | 9.070 | 6.811 | 2.280 | 2.849 |
+
+- R0 C, P07 có hai mã dài không chồng lấn, 58 khung không khớp giữa 2.311 và 2.370. Hai đầu cách 0,168 m danh định. Mã sau khớp 435 mốc.
+- R1, P06 có 1.439 mốc thuộc một mã phụ không từng ghép người khác và không xuất hiện đồng thời với mã trội. Hai đầu cách 2,413 m danh định nhưng có **959 khung không khớp** giữa 1.486 và 2.446. Không thể chỉ dựa vào hai vị trí gần để giữ mã gần 64 giây.
+- R1, P02 và P07 có mã phụ từng ghép một người khác lần lượt 773 và 379 mốc. Gộp toàn bộ mã gây nguy cơ lẫn nguồn. Cần phân tích đoạn ở ranh giới bàn giao. R3 đặc biệt dễ ghép nhầm, không được sử dụng để chọn cấu hình.
+
+[D24](../../../.cache/core2-20261222-0313/D24-report.json) ở cfc9768 trùng hai lượt 3056c001…, mã thoát 0. Mỗi lần chuyển có hạng trước và sau, thời điểm thật trong đoạn đánh giá, độ dài chuỗi, khoảng trống, camera còn nối cùng đoạn cục bộ, hai cờ chồng thời gian và tình trạng phiếu. Không lưu mã người gốc. D24 chỉ phát hiện khoảng không khớp, D25 kiểm bằng chứng bên trong.

@@ -35,3 +35,23 @@ Góc thứ ba phải có hai phiếu tương hỗ khác nhau, đồng thời, ch
 Trong 557 mốc chưa tách lần nào trên Retail 1, chỉ **21** thỏa quan hệ gần người của chính phiếu ở cả hai điểm, **323** vẫn có hai phiếu ổn định. Cặp hai đoạn C1–C2 đóng góp 87 mốc có khoảng cách trung vị sau chiếu 0,150 m, trong khi hai người theo sàn cách 0,702 m. Cặp C1–C2 khác có 50 mốc, hai khoảng cách lần lượt là 0,081 và 0,442 m. Cả hai cặp đều thiếu góc thứ ba có đủ hai phiếu trong mọi mốc tranh chấp. Trên Retail 0, một cặp C3–C6 có 51 mốc, khoảng cách giữa hai điểm sau chiếu 0,220 m nhưng khoảng cách sàn tham chiếu tới 1,384 m. Các đơn vị là mét danh định.
 
 Chưa thể quy sai khác hoàn toàn cho hộp, bộ bám hay phép chiếu. Tín hiệu có thể không độc lập vì hộp tham chiếu được dựng từ 3D. Giảm bán kính ghép toàn cục sẽ vẫn bỏ sót những cặp sai rất gần và làm tách người ở các cặp đúng cách nhau nhiều hơn. Cần đo riêng nguồn hình học chưa hiệu chỉnh, tia từ nhiều chiều cao, chuyển động của từng góc và che khuất. SHA-256 D11 `6aea4247223fbcccbce4678800a8462eb78ba5767e98e4c5564bf14927c1c5c9`. Ba phép kiểm tổng hợp phân biệt mất phiếu, chuyển phiếu và thiếu nguồn, mã thoát 0.
+
+## K18 · Sửa thành viên giữ số tâm và tập nguồn
+
+Giữ tập cạnh Graph của K01R. Cho phép đổi hai quan sát cùng góc hoặc chuyển một nguồn giữa hai nhóm đã qua support. Bắt buộc đủ cạnh trong mỗi nhóm đích, không trùng camera, không thay thành viên nhóm rớt. Giải tối đa tổng lợi ích FP kỳ vọng trên các phép sửa không trùng nhóm rồi kiểm lại toàn bộ dấu support, kể cả nhóm lân cận. Tâm được tính lại bằng đúng công thức robust. Tọa độ nguồn giữ nguyên. Các mã ở đường nhân quả chỉ dùng đến khung hiện tại. Đường ngoại tuyến tính lại cả G04, điểm đồng thuận và sửa đoạn từ đầu ra mới.
+
+Điểm q từ hồi quy logistic với hai lượt fit trùng băm trên mỗi recording. R0 C dùng hệ số từ R1. R1 dùng hệ số R0 C. R3 cùng recording với R0 C, chỉ đánh giá hồi cứu bằng hệ số R1. Chưa có cửa hàng độc lập. Nhánh xy có điểm cạnh nền chứa quá khứ. R25 tái hiện với hai vị trí hiện tại bằng nhau, điểm cạnh từ 1 xuống 0,55 khi khoảng cách cũ từ 0 lên một bán kính. axis thêm hình học tia, past thêm lịch sử riêng của đoạn, steady đòi cùng cặp được gỡ và được thêm theo hai tập chữ ký ở bước trước. Mức cải thiện của past là tác động biên của các cột bổ sung.
+
+### D22 · Điểm trên mẫu được lựa chọn
+
+| Phiên | Cặp có phiếu / tổng | AUC xy / axis / past | Brier past / hằng | ECE past tổng / trong / giữa nhóm | q trung bình giữa nhóm / tỷ lệ cùng phiếu |
+|---|---|---|---|---|---|
+| R0 C | 15.827 / 26.078 | 0,912 / 0,947 / 0,949 | 0,0468 / 0,1127 | 3,65 / 6,07 / 16,23% | 24,96 / 8,74% |
+| R1 | 52.829 / 98.952 | 0,865 / 0,942 / 0,942 | 0,0725 / 0,1545 | 3,55 / 5,40 / 20,88% | 33,58 / 12,70% |
+| R3 hồi cứu | 76.862 / 123.069 | 0,901 / 0,943 / 0,944 | 0,0754 / 0,1733 | 3,51 / 2,67 / 26,73% | 40,00 / 13,27% |
+
+AUC theo thứ tự 1−q để tìm khác phiếu, nửa điểm khi hòa. ECE 15 khoảng đều. Hằng dùng tỷ lệ cùng phiếu ở recording học. Đơn vị là lượt cặp theo từng khung. Cạnh trong và ngoài nhóm chịu hiệu ứng lựa chọn. R1 có q trung bình 81,50% trên toàn bộ cặp được chấm, gần tỷ lệ thực 81,49%, che khuất sai số ở nhóm cạnh ứng viên. Không coi q là xác suất ghép đã hiệu chuẩn.
+
+K18 past trên R1 thực hiện 395 lần sửa, thay 790 tâm nhưng không đổi tọa độ nguồn. Bỏ 98 FP, thêm 61 FP. Bỏ 96 TP, thêm 75 TP. Thêm 675 cặp chưa được xác nhận. Chỉ 16 thao tác có đủ phiếu trên tất cả cặp thay đổi, 5 thao tác giảm FP và không giảm TP trong số đó. Trong 557 lượt ghép sai ở các cặp đoạn chưa từng đồng hiện ở hai nhóm khác nhau trong đối chứng, chỉ tách được 14. Những lượt này có thể bao gồm đoạn rất ngắn. Không suy diễn số người. Số nhóm có phiếu lẫn giảm 775 → 774. Đích sửa sai trên dữ liệu đã có nhãn khác với đích tăng Spatial IDF1.
+
+[R26](../../../.cache/core2-20261222-0313/R26.md) xác nhận cách tính ECE và giới hạn O11BR, lưu ý trường phụ replacedByUnknown cần kiểm giảm FP ròng. Điểm công bố không dùng trường phụ đó. Các bảng gốc [D22](../../../.cache/core2-20261222-0313/D22-report.json), [D23](../../../.cache/core2-20261222-0313/D23-report.json) và [D23R](../../../.cache/core2-20261222-0313/D23R-report.json) lưu đầy đủ phân bố, các nhóm camera, quỹ đạo, chuỗi không đủ phiếu và 150 pha.

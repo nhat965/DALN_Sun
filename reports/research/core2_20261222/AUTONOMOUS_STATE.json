@@ -743,9 +743,17 @@
       "next": "Đọc điểm K18 sau khóa. Kiểm D22 và D23, điều tra đoạn dài trong K14R trước K19.",
       "at": "2026-12-22T08:26:48.377858+00:00",
       "commit": "c50c978bd97f2bbc479a3b4140e4711af4f296e1"
+    },
+    {
+      "id": "K18, D22–D24, R26",
+      "decision": "REJECT_K18",
+      "details": "Replay 0d65b05 khóa 85096bac…, admission e66e3c2 chấm 1d95512d…, S02 38c83766…. Kiểm D22 c32eb18a…, D23 dcb0f61c…, D23R 5e858e6d…. K18 past R1 FP 1297→1260, ECE giữa nhóm 20,88%, sau phiên 66,04%, 154 đổi, 114 nhầm và 1161 thiếu, 125 pha xấu so K14R. R26 yêu cầu làm rõ thuộc tính phụ cặp chưa biết. D24 cfc9768 lặp 3056c001…, R1 3504/4058 mốc phụ ở mã dài. Q11 đang kiểm 906ec872….",
+      "next": "D25 phân loại khoảng trống. O12 kiểm mức trần ghép lại đoạn dài, sau đó xét K19. Hoàn tất Q11, kiểm lại R26.",
+      "at": "2026-12-22T08:36:20.024974+00:00",
+      "commit": "7ef43bef55a376cfa4deaf7de9e8697b5c6b419b"
     }
   ],
-  "last_update": "2026-12-22T08:26:48.377858+00:00",
-  "phase": "O11BR, T-D22",
-  "next_action": "Đọc điểm K18 sau khóa. Kiểm D22 và D23, điều tra đoạn dài trong K14R trước K19."
+  "last_update": "2026-12-22T08:36:20.024974+00:00",
+  "phase": "K18, D22–D24, R26",
+  "next_action": "D25 phân loại khoảng trống. O12 kiểm mức trần ghép lại đoạn dài, sau đó xét K19. Hoàn tất Q11, kiểm lại R26."
 }
