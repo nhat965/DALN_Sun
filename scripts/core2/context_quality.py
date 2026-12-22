@@ -80,11 +80,15 @@ def compare_frame(groups, revised, raw, counts):
         raise ValueError("Lệch nhật ký thay đổi")
     counts.update(frames=1, changed=len(used), options=len(raw["proposals"]), denied=raw["denied"],
                   tested=raw["tested"], fallback=int(raw["fallback"]))
+    # D22 cộng theo từng khung rồi mới cộng toàn phiên. Giữ đúng thứ tự số thực của đối chứng.
+    shift = 0.
     for i,(x,y) in enumerate(zip(groups,revised,strict=True)):
         if x[:2] != y[:2]:
             if i not in used:
                 raise ValueError("Dời tâm không đổi nhóm")
-            counts.update(centers=1, shiftSum=dist(x[:2],y[:2]))
+            counts["centers"] += 1
+            shift += dist(x[:2],y[:2])
+    counts["shiftSum"] += shift
     return owner, scores, before, after
 
 

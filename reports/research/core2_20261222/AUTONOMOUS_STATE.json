@@ -799,9 +799,17 @@
       "next": "D34 so trên giao cặp khung và các pha với Duel. Thẩm định CITIC ngoại tuyến và D32–D33.",
       "at": "2026-12-22T09:26:51.405777+00:00",
       "commit": "2b826959fd8680e73df93b8103b1d3b73dfadd99"
+    },
+    {
+      "id": "D34",
+      "decision": "Đối soát trực tiếp G04 đã khép. D32 đầu bị chặn do thứ tự cộng số thực.",
+      "details": "280cab2 D34 hai lượt trùng d3949dd7. Riêng R1 đổi trên 23783 cặp chung giảm 532 còn 133. Cùng hai đầu khớp sau 119 khoảng thiếu cả hai có 13 lần đổi. Đã xác định nguồn cho WILDTRACK, CITIC và 15 video trong datasets/thực tế.",
+      "next": "Chạy D32R cùng D33 và ưu tiên phép kiểm ngoài Retail theo yêu cầu mới. Không điều chỉnh mô hình.",
+      "at": "2026-12-22T09:30:53.057358+00:00",
+      "commit": "84267495cc3bda2c6e71841431d8d58a678b3fe4"
     }
   ],
-  "last_update": "2026-12-22T09:26:51.405777+00:00",
-  "phase": "D31R",
-  "next_action": "D34 so trên giao cặp khung và các pha với Duel. Thẩm định CITIC ngoại tuyến và D32–D33."
+  "last_update": "2026-12-22T09:30:53.057358+00:00",
+  "phase": "D34",
+  "next_action": "Chạy D32R cùng D33 và ưu tiên phép kiểm ngoài Retail theo yêu cầu mới. Không điều chỉnh mô hình."
 }
