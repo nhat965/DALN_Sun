@@ -263,9 +263,17 @@
       "next": "K06 học xếp hạng và tách chi phí không nối. Giữ K05R làm đối chứng lỗi, không triển khai.",
       "at": "2026-12-22T05:09:18.454590+00:00",
       "commit": "5701aa7aa007462a3fccc815a6d1a347deac25c1"
+    },
+    {
+      "id": "O08",
+      "decision": "EXACT_ON_FIXED_DAG",
+      "details": "9542d9d6…. Các ô chưa khép gồm 3 DAG hồi cứu và 2 DAG R1. Cận khớp cả 5 ô sau tổng 30 LP. R1 K05-a có 23491 IDTP ở đoạn một giây, K05-c 23280. Đang chờ phản biện về điều kiện chứng nhận.",
+      "next": "Xác minh độc lập O05–O08 và công bố như giới hạn có điều kiện, tách khỏi bảng mô hình thật.",
+      "at": "2026-12-22T05:15:08.121244+00:00",
+      "commit": "bed0a2eda9434cb0f93120190c82f8cebeea42fa"
     }
   ],
-  "last_update": "2026-12-22T05:09:18.454590+00:00",
-  "phase": "R07/K05R",
-  "next_action": "K06 học xếp hạng và tách chi phí không nối. Giữ K05R làm đối chứng lỗi, không triển khai."
+  "last_update": "2026-12-22T05:15:08.121244+00:00",
+  "phase": "O08",
+  "next_action": "Xác minh độc lập O05–O08 và công bố như giới hạn có điều kiện, tách khỏi bảng mô hình thật."
 }
