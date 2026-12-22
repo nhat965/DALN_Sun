@@ -1,0 +1,23 @@
+{
+  "scope": "EXT-D2a",
+  "seal": "df76ccf0c816a723a786c0fac0888592a9b0902e5f9c76101a3c360223cc4bd7",
+  "type": "qualitative",
+  "qualifiesAsGroundTruth": false,
+  "legend": {
+    "S": "có vẻ cùng người theo chuyển động",
+    "D": "có vẻ khác người",
+    "?": "không đủ rõ"
+  },
+  "reviewedBeforeDirection": [
+    "S??SS?S?SS??",
+    "?SSS??SS???S",
+    "??S??SS???S?",
+    "SSSSSSSSSSSS"
+  ],
+  "notes": [
+    "Mẫu 01, 05, 07, 10 có dấu hiệu chuyển động liên tục dù hộp thay đổi. Một số người đứng sát nhau ở bên trái nên không thể phân biệt nhiều cặp.",
+    "Mẫu 14, 19, 20 đi dọc kệ. Mẫu 16 còn thấy chuyển động ở phía sau người đi ngang. Che lấp ở các mẫu 17, 18, 21 và 22. Mẫu 23 cắt sát biên.",
+    "Mẫu 27 và 31 gần mép phải. Mẫu 30 và 35 có thân trên ổn định. Nhiều ô mờ, chồng hộp hoặc cùng nằm tại một quầy.",
+    "Mẫu 39–43 và 46–48 tập trung tại một màn hình che thân dưới. Mẫu 38, 44 và 45 trùng một đoạn đi qua quầy. Các cạnh cùng đoạn không độc lập."
+  ]
+}

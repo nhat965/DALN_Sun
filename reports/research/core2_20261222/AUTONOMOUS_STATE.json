@@ -807,9 +807,25 @@
       "next": "Chạy D32R cùng D33 và ưu tiên phép kiểm ngoài Retail theo yêu cầu mới. Không điều chỉnh mô hình.",
       "at": "2026-12-22T09:30:53.057358+00:00",
       "commit": "84267495cc3bda2c6e71841431d8d58a678b3fe4"
+    },
+    {
+      "id": "D32R–D33, Q13, EXT-X00a–X02a",
+      "decision": "KHÔNG ĐỀ CỬ K20, KIỂM CHỨNG NGOÀI RETAIL",
+      "details": "Hai lần đối soát D32R c8f7cfcd và D33 de93afeb trùng băm. Q13 a7186a08 có 591 dòng, không ứng viên đạt. EXT chạy mới detector 24.954 khung, 17 luồng, X00a 3b2aeadc. X01a 5d4079d9 kiểm lại G04 trùng cả 11 clip cũ, K14R không tăng IDF1 hộp trên 11 clip có nhãn. X02a 86cf5b8b CITIC Y9 từ 29,83% lên 38,44% nhưng tăng 3 đổi liền và 13 FN. Không mặc nhiên coi bốn clip bổ sung là mù. Đã qua 7 ca kiểm thử.",
+      "next": "Lặp lại X01 và X02. Chấm cả 400 mốc WILDTRACK, so X03 lặp và kiểm tra liên kết video thực. Không dùng các bộ này để chỉnh mô hình.",
+      "at": "2026-12-22T09:48:38.284167+00:00",
+      "commit": "d8dc9492cd78ddef97a5a463bf4115c29e7c4a9c"
+    },
+    {
+      "id": "EXT-X01b–X03c, EXT-D2a, EXT-CRC",
+      "decision": "Không đạt tiêu chí ngoài miền. Hai lượt X03b/c bị loại khi đọc ZIP.",
+      "details": "X01 và X02 lặp trùng. X03a 2620162f, 400 mốc 7 góc. Duel 47,7056%, 552 đổi. K14R 42,1955%, 1.068 đổi. EXT-D2a df76ccf0: 48 cạnh soát nội bộ, 28 có vẻ liên tục, 20 chưa rõ, không lấy làm nhãn. Quét 2.800 ảnh và hiệu chuẩn SHA a95460fe không cần đọc lại.",
+      "next": "Kiểm X03d, tách 12 biến thể EXT-D1 trên từng bộ, kiểm tra hồi quy và công bố các giới hạn.",
+      "at": "2026-12-22T09:57:32.385070+00:00",
+      "commit": "d8dc9492cd78ddef97a5a463bf4115c29e7c4a9c"
     }
   ],
-  "last_update": "2026-12-22T09:30:53.057358+00:00",
-  "phase": "D34",
-  "next_action": "Chạy D32R cùng D33 và ưu tiên phép kiểm ngoài Retail theo yêu cầu mới. Không điều chỉnh mô hình."
+  "last_update": "2026-12-22T09:57:32.385070+00:00",
+  "phase": "EXT-X01b–X03c, EXT-D2a, EXT-CRC",
+  "next_action": "Kiểm X03d, tách 12 biến thể EXT-D1 trên từng bộ, kiểm tra hồi quy và công bố các giới hạn."
 }
