@@ -87,9 +87,17 @@
       "next": "G03 thử đồ thị tracklet với cạnh cạnh tranh và độ trễ hữu hạn. Giữ R3 hồi cứu.",
       "at": "2026-12-22T03:46:21.717079+00:00",
       "commit": "ed1d737a2e3633d4904121e733be244422b56eb6"
+    },
+    {
+      "id": "G03/S02",
+      "decision": "REJECT_TRANSFER",
+      "details": "7856c322…, b193107c… và 14acdc3d… Buffer Retail 1 61,91%, 158 đổi, 108 nhầm, thiếu 1193. Witness R1 giảm lẫn xuống 703, R0 xuống 170 nhưng R3 còn 1461, R0 bám nhầm 136, trong đó mốc 450 của P07 chiếm 110 ở nhánh joint. Kiểm pha chung trượt 147–149/150 trên R0.",
+      "next": "Phân tích xung đột quỹ đạo P03/P07 trên R0 và chênh lệch do tâm hay ID. Giữ phân hoạch gần thời gian thực làm đối chứng.",
+      "at": "2026-12-22T03:59:06.393874+00:00",
+      "commit": "7fe5ede440eda86f3ae2ce1817d592dd6ee2a0ea"
     }
   ],
-  "last_update": "2026-12-22T03:46:21.717079+00:00",
-  "phase": "S02",
-  "next_action": "G03 thử đồ thị tracklet với cạnh cạnh tranh và độ trễ hữu hạn. Giữ R3 hồi cứu."
+  "last_update": "2026-12-22T03:59:06.393874+00:00",
+  "phase": "G03/S02",
+  "next_action": "Phân tích xung đột quỹ đạo P03/P07 trên R0 và chênh lệch do tâm hay ID. Giữ phân hoạch gần thời gian thực làm đối chứng."
 }
