@@ -630,3 +630,39 @@ Giữ nguyên M13, mã đã khóa trong M13-code.zip. Kiểm đủ 15 tổ hợp
 ### M14–M15 · 07:00 · Cùng các trục đã chuẩn hóa
 
 Hai lệnh mã 0 sau 17,27 và 17,08 giây. Loại bản đủ góc bị lặp trong từng lệnh. Tổng 42 cấu hình chung một bản dựng, mỗi cấu hình 6 cặp hướng. Số vật thay đổi theo trục ở 40/42 → 0/42 cấu hình. Không có vật mất hoặc thêm giữa các hướng của nhánh cân lưới. IoU hợp kệ nhỏ nhất 0,97929 → 1 trên 252 cặp. Lệch tâm kệ tối đa 14,53 → 0 mm danh định. Chiều cao và nguồn hỗ trợ của cặp khớp giữa các hướng mới đều trùng. Ở riêng hướng gốc so hai quy tắc có 555 vật khớp, 29 mất, 47 thêm trong đó cả 128/128 kệ khớp. Giữ nhánh ngoại tuyến và tiếp tục kiểm phản ví dụ. Đây là độ ổn định số học của trích hộp từ đám mây chung.
+
+## T32 · 07:00 · Bảo vệ chủ cũ khi kiểm hai tia
+
+Mốc 5241d60. T31 có nhóm đơn góc mang mã đã có 472 điểm, và mốc đồng nhóm cách lần sửa tới 9 khung. Dựa trên nguyên tắc không cắt đoạn của T24, LMGP và T21, thử giữ ID phụ nếu nó từng được hơn một camera hỗ trợ. Thử riêng điều kiện hai biên ngay sát đoạn, kết hợp với điều kiện bảo vệ ID phụ và thử sự chiếm hữu liên tục của nhóm nhiều góc. Bắt đầu từ chính hai phía của T31, không chọn theo tên camera hoặc ID. Giữ khung, nguồn, tọa độ và ngưỡng của T31. Không nhận ứng viên còn gộp khớp, mất khớp, tăng đổi mới hay xung đột. Kiểm riêng số khung trùng, chất lượng bám và thay đổi mốc thiếu. Dự kiến 2 phút.
+
+### T32 · 07:02 · Biên sát đoạn
+
+6/6 kiểm thử. Mã 0 sau 59,34 giây. Dấu băm 558162ac1af88df6d3f8732e61ea7339f011904cc588b10c65f6b4797e0e13b7. Tái hiện tác hại của two_sides ở Retail 1. Adjacent giảm 3, 1, 1, 1 khung trùng ở bốn đầu vào, không gộp hai điểm khớp, không đổi IDTP, không thêm lần đổi và không tăng thiếu. Mỗi đầu vào còn đúng một lần chuyển thiếu phiếu. Single_owner chỉ giảm ba khung trùng ở Retail 1 và bốn chuyển thiếu phiếu. Guarded và continuous chỉ thay đổi một điểm không làm giảm trùng. Chưa đạt.
+
+## M16 · 07:02 · Phản ví dụ của lưới cân giữa
+
+Mốc 5241d60. Phản biện hình học chỉ ra hai khả năng. Điểm đúng biên lưới có thể đổi ô khi lật trục. Việc truyền khung bao mở rộng vào extractor cũng đổi ngưỡng diện tích tối đa bằng 35% sàn. Kiểm độc lập bằng chính extractor đã ghim, sàn synthetic 1,50 × 2,10 m, lưới 0,07 m. Đối chiếu bốn hướng, thử thêm hai mức lệch ±1 µm. Kiểm hộp 1,12 m² ở giữa hai ngưỡng bằng cụm chữ nhật được quan sát dày. Nếu có bất kỳ thay đổi nào, giữ M13 ở phạm vi chẩn đoán, không dùng như bản sửa tổng quát. Chi phí dưới 30 giây.
+
+### M16 · 07:02 · Hai phản ví dụ tái lập
+
+Mã 0, xác nhận bằng extractor ShopMap đã ghim. Tại đúng biên, M13 cho 0, 0, 1, 1 hộp theo bốn hướng. Dịch −1 µm cho 1, 1, 1, 1. Dịch +1 µm cho 0, 0, 0, 0. Trường hợp diện tích 1,12 m², lưới cũ loại đúng cả bốn, M13 nhận cả bốn. Bác bỏ triển khai M13 để sửa tổng quát dù đạt 252 cặp Site03. Lưu bằng chứng và mã tái lập riêng.
+
+## M17 · 07:03 · Chọn hệ trục bằng camera trước khi trích
+
+Mốc 5241d60. Áp dụng phép hoán vị và đổi dấu của hai trục để trích ở một hướng duy nhất, chiều ngắn đứng trước, chọn thứ tự nhỏ nhất của dãy tọa độ camera theo mã nguồn camera ổn định. Nếu không duy nhất thì từ chối. Làm tròn XY tới micromét danh định trước khi chia ô, không suy ra độ chính xác thật. Đảo chiều hộp bằng số nguyên milimét. Không thay kích thước sàn, diện tích lọc hoặc thêm điểm. So tám cách đặt trục trên bốn ca M16, kiểm hình học và hướng đảo bằng unit test, sau đó 42 cấu hình Site03. Yêu cầu mọi kết quả quy ngược trùng khớp theo loại, ID, nguồn, chiều cao, tọa độ và số điểm, loại vật quá diện tích, không làm mất kệ ở hướng cũ. Tách ổn định toán học và thay đổi so với đề xuất cũ. Dự kiến dưới 3 phút CPU.
+
+## T33 · 07:05 · Kết hợp T29 và T32 theo chữ ký nguồn
+
+Mốc 5241d60. Giả thuyết T32 adjacent có thể giảm khung trùng trong khi T29 xử lý các nguồn bị xếp sai nhóm. Hai lượt của Retail 0 A có cùng chữ ký nên không được đếm hai lần. Dựa trên T25, LMGP và ReST, giữ một sự kiện với hợp bằng chứng nếu chữ ký trùng. Không ghép một phần đoạn. Nếu có cạnh tranh giữ nguyên phương án T29. So các nhánh riêng và kết hợp với context hoặc all_windows. Kiểm lại từng dấu băm của nhánh cũ. Đòi không mất khớp, không thêm đổi mới, không tăng thiếu hoặc xung đột và giảm khung trùng trên cả bốn đầu vào. Chưa đủ điều kiện vận hành khi còn thiếu phiếu. Dự kiến hai phút CPU.
+
+### M17 · 07:05 · Kiểm đủ tám cách đặt trục
+
+4/4 kiểm thử. Mã 0 trong 77,17 giây. 4/4 trường hợp mô phỏng có cùng kết quả ở cả tám cách đặt trục, hộp vượt ngưỡng diện tích bị loại. Từ 42 cấu hình cùng một Site03, 1.008/1.176 cặp cách đặt trục trước đây có khác biệt trong danh sách trích, còn 0/1.176 sau chuẩn hóa. Tất cả 128 lượt kệ ở hướng gốc khớp. Nhưng vật khác có 19 lượt không khớp và 64 lượt mới. Đủ sáu góc, từ 21 còn 20 khớp, ba xuất hiện thêm, tổng 23. Riêng kệ đủ năm cặp, IoU hợp diện tích giữa cũ và mới 0,98722. Dịch tâm kệ tối đa 10,12 mm danh định. Chấp nhận công cụ ngoại tuyến để kiểm tính ổn định khi đổi trục, không thay cảnh cũ. Nguồn tham khảo và giới hạn đối xứng trong sổ nghiên cứu.
+
+### T33 · 07:06 · Giảm được khung trùng ở cả bốn đầu vào
+
+10/10 kiểm thử, T33 mã 0 trong 67,50 giây, SHA dự đoán b6b4645d6e3dabd5941a1ed1610e62dec29a4c611919d71413a05ba1c18fd0d4. Kiểm 16/16 cặp dự đoán và chỉ số trên các nhánh chung. Context_union giảm 3, 1, 1, 1 khung trùng theo thứ tự A, C, legacy và Retail 1, đồng thời giữ mức 501 lần đổi, tăng 24 mốc đúng so với ID5 gap trên Retail 1. Không phát sinh đổi mới, giảm khớp, tăng thiếu hay xung đột nguồn. Còn 51 chuyển thiếu bằng chứng ở Retail 1, 25 điểm từng khớp đã bị tách, mỗi đầu vào còn lại một chuyển thiếu phiếu. Cần kiểm độ bền khi nhiễu.
+
+## S09 · 07:07 · Kiểm giao tác kết hợp trên cùng 96 lô
+
+Mốc 5241d60. Giữ nguyên các nhánh S07 và kiểm bổ sung context_union trên cùng nguồn ID5 gap của S03. Kiểm lại T33 tại mức không nhiễu. Giả thuyết giảm khung trùng vẫn có lợi khi thay đổi vị trí đầu vào, không tạo đổi mới, mất khớp, thêm thiếu hay giảm IDTP so với cùng đối chứng. Nếu lỗi tái hiện sẽ giữ ưu tiên nghiên cứu T29 riêng. Dùng CPU một luồng, chạy đến 08:38, dự kiến 55–80 phút. Không sửa bộ chấm.

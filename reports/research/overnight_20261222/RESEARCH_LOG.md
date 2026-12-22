@@ -76,3 +76,7 @@ Tra cứu lại [LMGP](https://openaccess.thecvf.com/content/CVPR2022/html/Nguye
 ### 06:46 · Bố cục không gian và hệ trục
 
 [Group Equivariant Convolutional Networks](https://arxiv.org/abs/1602.07576) và [Better Aggregation in Test-Time Augmentation](https://arxiv.org/abs/2011.11156) đặt vấn đề tính tương đương khi biến đổi đầu vào và rủi ro khi tổng hợp không có kiểm định. [Tóm tắt đã đối chiếu](../../../.cache/overnight-20261222-1797880874870/M12-papers.json). Chưa kiểm giấy phép mã nguồn, không nạp mô hình hoặc mã bên ngoài. M12 dùng nguyên lý kiểm cùng đám mây điểm trong bốn cách đặt trục, tự triển khai cho hộp ShopMap. Chỉ số độ ổn định là số đo kỹ thuật. Không suy ra độ đúng của kệ.
+
+### 07:03 · Chuẩn hóa hướng trước phép trích hộp
+
+Đối chiếu tóm tắt [Frame Averaging for Invariant and Equivariant Network Design](https://arxiv.org/abs/2110.03336), [Equivariance with Learned Canonicalization Functions](https://arxiv.org/abs/2211.06489) và [Equivariant Frames and the Impossibility of Continuous Canonicalization](https://arxiv.org/abs/2402.16077). [Metadata](../../../.cache/overnight-20261222-1797880874870/M16-papers.json). Liên kết CVF dự kiến trả 404, dùng bản arXiv đã xác minh. Không lấy mã, trọng số hoặc giả định quyền phân phối. M17 chỉ xử lý nhóm rời rạc tám phép đổi trục vuông góc trên XY. Dùng các tâm camera đã biết để chọn hệ trục duy nhất, từ chối hướng đối xứng không phân biệt được. Không tuyên bố chuẩn hóa liên tục, bất biến với xoay góc tùy ý, hiệu chỉnh camera hoặc độ chính xác thực địa.
