@@ -775,9 +775,17 @@
       "next": "K20 kiểm điều kiện phân nhóm ban đầu trong điểm cạnh. Đo lại hiệu chuẩn theo phiên và trên lựa chọn cạnh. Kiểm Q12 và chuẩn bị báo cáo, kiểm mô phỏng và ShopMap.",
       "at": "2026-12-22T09:05:57.337342+00:00",
       "commit": "6bdf0484fb5dd0bbc2601adb968ebad91665d1cd"
+    },
+    {
+      "id": "Q12-R11i-K20-R30",
+      "decision": "Đã phát lại và chấm. Đợi đối chiếu D31 và giao mốc trước khi kết luận.",
+      "details": "Q12 a617e789, 555 dòng, 181 cấu hình loại, 534 dòng cũ trùng Q11. R11-i 335/335 bản cô lập. K20 755bbe7 và hai bộ hệ số K20c tại cf77236. Hai lần trùng 162 tệp, index và config, mỗi lần có timing riêng. Niêm phong 0dcb81d5 và 28a6f68e. Điểm efd6d277. R30 yêu cầu so từng nguồn, không suy bất biến từ changedXY. D31 đang chạy tại d5f29e3.",
+      "next": "D31, Q13, D32 đo độ tin cậy xác suất và sửa nhóm. D33 đo giao mốc và đóng góp từng người. Chưa có Research Champion.",
+      "at": "2026-12-22T09:19:59.336106+00:00",
+      "commit": "d5f29e3575326eb1f6d11223b3ef178063b37ce9"
     }
   ],
-  "last_update": "2026-12-22T09:05:57.337342+00:00",
-  "phase": "D29, K19R, D30",
-  "next_action": "K20 kiểm điều kiện phân nhóm ban đầu trong điểm cạnh. Đo lại hiệu chuẩn theo phiên và trên lựa chọn cạnh. Kiểm Q12 và chuẩn bị báo cáo, kiểm mô phỏng và ShopMap."
+  "last_update": "2026-12-22T09:19:59.336106+00:00",
+  "phase": "Q12-R11i-K20-R30",
+  "next_action": "D31, Q13, D32 đo độ tin cậy xác suất và sửa nhóm. D33 đo giao mốc và đóng góp từng người. Chưa có Research Champion."
 }

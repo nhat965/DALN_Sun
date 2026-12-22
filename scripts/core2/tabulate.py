@@ -11,6 +11,7 @@ from . import catalog, runtime, gate, exact_phases, pairing_seal
 SESSIONS = ("retail0-a", gate.R0, gate.R1, gate.R3)
 ARMS = ("core", "duel", "id5_gap", "T50", "C05", "C06")
 NAMES = ("EXPERIMENT_RESULTS", "PER_TRAJECTORY_RESULTS", "PER_CAMERA_RESULTS", "QUALITY_GATE")
+PAIRED_MODES = ("K15", "K16R", "K17R", "K18", "K20")
 ASSOC = ("tp", "fp", "fn", "precision", "recall", "splitRate", "mixedRate", "sourceKept", "sourceTotal",
          "knownKept", "knownTotal", "votedRetention", "retention", "badRemoved", "newBad",
          "rejectionPrecision", "rejectionRecall", "intactSeparationPrecision", "intactSeparationRecall")
@@ -28,12 +29,12 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
 
 def expected_files(run, files, arm=None):
     required = {"prediction", "evidence", "counts"}
-    if run in ("K15", "K16R", "K17R", "K18"):
+    if run in PAIRED_MODES:
         gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi phát lại")
         if run in ("K16R", "K17R") and arm.endswith("_live"):
             required.add("position")
         if arm.endswith("_live"):
-            if run=="K18":
+            if run in ("K18", "K20"):
                 required.add("exchange")
             required.add("audit")
             gate.require(set(files.get("audit",{}))=={"decisions"}, "Thiếu nhật ký trực tuyến")
@@ -149,7 +150,7 @@ def verify_assets(root, name, key, item):
             gate.require(all(item[k] == reference[k] for k in ("meta","input","fit","linked")),
                          "Khác gốc K16R")
             verify_stages(item,reference,source["flags"][factorial.projection.SWAP])
-    if name in ("K15", "K16R", "K17R", "K18"):
+    if name in PAIRED_MODES:
         for arm,v in item["files"].items():
             if arm.endswith("_offline"):
                 live = item["files"][arm.removesuffix("_offline")+"_live"]
@@ -187,9 +188,13 @@ def latency(name, arm, info, n, cfg, locked_at):
                 step = {"refined": "refine", "smooth": "smooth", "stitch": "stitch"}[m["output"]]
                 secs = unit[step]
                 scope = "gán mã, giây bổ sung cho "+step
-        elif name in ("K15", "K16R", "K17R", "K18"):
+        elif name in PAIRED_MODES:
             unit = info["modes"][arm]
             gate.require(online==arm.endswith("_live") and online!=m["wholeSession"],"Sai chế độ phát lại")
+            if name == "K20":
+                gate.require(cfg["timingScope"] == "shared_feature_time_once_per_arm_without_io"
+                             and 0 < info["liveBatchWithReadAudit"] <= info["allModesWallSeconds"]
+                             and isfinite(info["allModesWallSeconds"]), "Sai phạm vi đo K20")
             if online:
                 p,scope = unit["compute"],"từ quan sát"
                 data.update(fpsCompute=unit["fpsCompute"])
@@ -230,6 +235,8 @@ def latency(name, arm, info, n, cfg, locked_at):
         value = verified_speed(p, n, data["fpsCompute"], locked_at)
         if scope == "từ quan sát":
             fps = value
+    if name == "K20" and online:
+        data["scope"] = "từ quan sát, tính một lần phần trích chung cần cho nhánh, ngoài đọc ghi"
     data.update(timingLock=locked_at, speedVerified=fps is not None)
     return data, online, fps
 
@@ -333,6 +340,9 @@ def prepare(root, a01, book, previous):
             from . import path_replay
             gate.require(cfg==path_replay.config(),"Sai thiết kế đường K19")
             path_replay.run(a01,root/name,root,check=data["seal"]["sha"])
+        if name=="K20":
+            from . import context_replay
+            context_replay.check(a01,root,root/name,proof)
         if name=="K18":
             from . import exchange_checks
             exchange_checks.check(a01,root,root/name,proof)
