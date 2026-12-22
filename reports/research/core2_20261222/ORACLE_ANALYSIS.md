@@ -46,3 +46,31 @@ Nhánh `box` trong O01 đã bỏ qua mạng hiệu chỉnh. Đã sửa tên thà
 ## Quyết định
 
 Ưu tiên phân hoạch không gian có lịch sử và nối lại sau mất quan sát. Đo cả ghép cặp, tỷ lệ còn nguồn sau lọc, sai số và từng quỹ đạo. Không dùng oracle làm bằng chứng đủ tin để đo thời gian khách tại kệ. Đã đối chiếu lặp 36 bảng O01/O03 và 12 bảng O02/O04, giá trị như nhau. Đã chuẩn hóa thứ tự khóa khi ghi JSON. [O03](../../../.cache/core2-20261222-0313/O03/seal.json) · [O04](../../../.cache/core2-20261222-0313/O04/seal.json) · [Mã](../../../scripts/core2/oracle.py) · [Kiểm tra hai yếu tố](../../../scripts/core2/box_oracle.py).
+
+## O05S–O08S · Mất bao nhiêu khi buộc giữ nguyên đoạn?
+
+Trong cấu hình G02R joint_causal trên Retail 1, chỉ nối lại đầu và cuối mã nguyên vẹn cho trần 60,9364%, đúng bằng điểm ban đầu. Cắt tại biên từng giây nâng trần có điều kiện lên 84,2183%. Mở rộng tập cạnh nối theo vận tốc đưa trần lên 86,4482%. Chênh lệch lớn nhất đến từ **khả năng sửa bên trong đoạn**. Thí nghiệm không chứng minh có thể chọn đúng các điểm cắt và cạnh nối chỉ từ ảnh.
+
+| Phiên | Phân hoạch cố định | Nguyên mã | Cắt 1 giây | Cạnh mở rộng | Bỏ ràng buộc đường |
+|---|---|---:|---:|---:|---:|
+| Retail 0 C | a | 85,3456 | 96,9536 | 97,0597 | 97,4839 |
+| Retail 0 C | b | 84,7268 | 94,9907 | 95,3526 | 96,2050 |
+| Retail 0 C | c | 85,8384 | 95,9958 | 96,2776 | 96,8060 |
+| Retail 1 | a | 60,9364 | 84,2183 | 86,4482 | 87,3015 |
+| Retail 1 | b | 71,5433 | 81,2579 | 83,7174 | 85,7153 |
+| Retail 1 | c | 64,8217 | 83,1295 | 85,5220 | 87,0074 |
+| Retail 3 hồi cứu | a | 59,3621 | 88,4975 | 90,0497 | 92,2293 |
+| Retail 3 hồi cứu | b | 55,2478 | 88,4224 | 89,8737 | 91,6748 |
+| Retail 3 hồi cứu | c | 54,8655 | 88,6524 | 90,0344 | 91,9085 |
+
+Đơn vị là phần trăm Spatial IDF1. a là G02R joint_causal, b là K03R time, c là K04R-b signed_time. Mỗi hàng có mẫu số riêng, cố định trong hàng. Ở hàng Retail 1 a, số mốc IDTP ba cột đường là 16.997, 23.491 và 24.113. Cột cuối bằng trần khi TP cố định, giữ mọi mã thừa ngoài người đã khớp. Các thuật toán K06, K07 có cách chọn biên riêng, không gán trần một giây cho chúng.
+
+### Chứng chỉ
+
+1. Với người i và đoạn j, đặt trọng số bằng số lần ghép sàn trong đoạn j thuộc về i. Một người nhận tối đa một đường trên đồ thị có hướng theo thời gian, cho phép đường trống. Mỗi đoạn thuộc tối đa một đường. Không thêm quan sát vào khoảng trống. Với mẫu số cố định, tối đa IDTP tương đương tối đa tổng trọng số.
+2. [O05S](../../../.cache/core2-20261222-0313/O05S-report.json) giải đường dài nhất riêng từng người. Tổng các giá trị riêng cho cận trên. Khi hai người dùng chung một đỉnh, cấm đỉnh này lần lượt ở từng người tạo hai bài toán con phủ mọi nghiệm hợp lệ. Giới hạn 256 lần tách, khép 15/27 ô.
+3. [O06S](../../../.cache/core2-20261222-0313/O06S-report.json) sinh cột thưa rồi tính lại cận. Với giá đỉnh không âm, trừ giá khỏi mỗi trọng số, cộng giá tất cả đỉnh một lần và tổng đường tối ưu mới của từng người. Mọi phương án hợp lệ dùng mỗi đỉnh nhiều nhất một lần, nên tổng đó chặn trên giá trị đạt được. Lượng tử giá thành số nguyên ở thang một triệu và tính lại bằng quy hoạch động. Dừng ở 96 lượt, vẫn 15/27 ô.
+4. [O07S](../../../.cache/core2-20261222-0313/O07S-report.json) dùng biến luồng theo từng người và dùng chung sức chứa đỉnh, kiểm lại giá trên đồ thị gốc. Khép 22/27 ô. [O08S](../../../.cache/core2-20261222-0313/O08S-report.json) phân nhánh các đỉnh có nhiều người chia luồng phân số. Sau 30 lượt LP, khép 5/5 ô còn lại. Cận dưới từ đường khả thi, cận trên kiểm riêng. Không dùng trạng thái thành công của bộ giải để thay chứng minh.
+5. R09 khóa băm theo đỉnh, đoạn, cạnh, ma trận và thứ tự để tránh kế thừa cận của đồ thị khác có cùng kích thước. Sau sửa, hai thứ tự gọi HiGHS qua 12/12 kiểm thử tích hợp tại máy. Các cận trùng 27/27 ô của chuỗi trước. QA độc lập đối chiếu chuỗi số, kiểm thử mẫu nhỏ và các ca đổi băm. Môi trường chỉ đọc của QA hạn chế đọc một số thư viện nên QA chưa tự tái giải toàn bộ dữ liệu. Dùng trình điều khiển đã ghim, không cấp cận cũ trực tiếp cho hàm giải nội bộ.
+
+[Quy ước và nguồn](PROTOCOL.md) · [Đường có ràng buộc](../../../scripts/core2/path_oracle.py) · [Sinh cột](../../../scripts/core2/priced_paths.py) · [Luồng](../../../scripts/core2/flow_certificate.py) · [Chia nhánh](../../../scripts/core2/branch_flow.py).

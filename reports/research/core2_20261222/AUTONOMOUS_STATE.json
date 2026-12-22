@@ -319,9 +319,17 @@
       "next": "Q01 khóa báo cáo và kiểm chỉ số. K08 chạy bằng thuật toán K07 gốc. K09 thử thay nối không khả thi theo R12.",
       "at": "2026-12-22T05:39:59.059318+00:00",
       "commit": "5954b9d723ad4af5aa5c51e935747565359ae56a"
+    },
+    {
+      "id": "Q01/B02",
+      "decision": "ACCEPT_AUDIT_BLOCK_ALL",
+      "details": "B02 59911769… tái lập C05 trượt 145/150 pha R0, 8/150 pha R1, C06 còn 9/150 R1. Chỉ mục f72ff6b5…, bảng d581c11a… với 243 ô, 1701 hàng theo người, 1452 hàng theo camera. 77 cấu hình gồm cả tắt và lặp, cả 77 có pha xấu R1, 75/77 có pha xấu R0. Sửa dữ liệu kiểm thử thiếu trường known, tách giờ chạy khỏi số mốc và tách IDTP khỏi chênh lệch IDTP, kiểm đúng tên log G02. Không thay bộ chấm.",
+      "next": "Đối chiếu K08, K09, hoàn thiện tái lập tại máy và xử lý căn nguyên nguồn lẫn trong nhóm.",
+      "at": "2026-12-22T05:46:19.836675+00:00",
+      "commit": "ad90504f0de6af700740f6b1cafd025688fe9be7"
     }
   ],
-  "last_update": "2026-12-22T05:39:59.059318+00:00",
-  "phase": "D07b",
-  "next_action": "Q01 khóa báo cáo và kiểm chỉ số. K08 chạy bằng thuật toán K07 gốc. K09 thử thay nối không khả thi theo R12."
+  "last_update": "2026-12-22T05:46:19.836675+00:00",
+  "phase": "Q01/B02",
+  "next_action": "Đối chiếu K08, K09, hoàn thiện tái lập tại máy và xử lý căn nguyên nguồn lẫn trong nhóm."
 }
