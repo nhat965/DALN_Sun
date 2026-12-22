@@ -159,9 +159,17 @@
       "next": "K01R so lại byte đối chứng, S03 thử lỗi nguồn.",
       "at": "2026-12-22T04:18:59.070764+00:00",
       "commit": "5b34c4a8c4841971e01d616f17a01d5be5caa6ca"
+    },
+    {
+      "id": "K01R",
+      "decision": "REJECT_HARD_VOTES",
+      "details": "22c94dd2…, f77c33b7…, 16e5eeb2…, 38a0a063…. Đối chứng G02R trùng byte. Split R1 62,4910%, 142 đổi, nhầm 218, thiếu 1230, lẫn 736. R0 nhầm 39 và thiếu 286, không đạt. Guided và scoped phát sinh hàng trăm mã, không dùng vận hành.",
+      "next": "S03 đang chạy. K03 kiểm điểm cạnh trên recording khác bằng mô hình lồi nhỏ, proxy D16.",
+      "at": "2026-12-22T04:25:05.943720+00:00",
+      "commit": "0b373dfc7ff1877a5ef12863d90e264c5ade627c"
     }
   ],
-  "last_update": "2026-12-22T04:18:59.070764+00:00",
-  "phase": "R05",
-  "next_action": "K01R so lại byte đối chứng, S03 thử lỗi nguồn."
+  "last_update": "2026-12-22T04:25:05.943720+00:00",
+  "phase": "K01R",
+  "next_action": "S03 đang chạy. K03 kiểm điểm cạnh trên recording khác bằng mô hình lồi nhỏ, proxy D16."
 }
