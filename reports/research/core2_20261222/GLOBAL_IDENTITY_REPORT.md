@@ -1,0 +1,69 @@
+# Quản lý mã khách ẩn danh trong một phiên
+
+## Bài toán vận hành
+
+Khi đếm người để bố trí nhân viên, ghi hai mã cho cùng một khách làm sai số lượng. Gắn một mã xuyên hai khách có thể vẫn giữ tổng số người gần đúng nhưng chuyển cả thời gian dừng từ kệ này sang kệ khác. Hai loại sai số này cần số đo riêng. Hệ thống chưa đủ bằng chứng để gán tương tác cho một giao dịch POS hay tự đề xuất thay ca.
+
+## Trực tuyến
+
+[Manager](../../../packages/core2/identity.py) chỉ đọc hiện tại và quá khứ. Sau bước phân nhóm và lọc, mỗi hàng có một cột riêng cho hành động mở mã mới. Mỗi cột mã cũ được chọn tối đa một lần. Bộ gán tối đa hóa tổng điểm với cạnh không khả thi bị khóa. Điểm tổng hợp gồm động học, sai số chuẩn hóa bởi ma trận 2 × 2, giao nguồn, quan sát gần đây và mâu thuẫn chủ nguồn. Lưu các đối thủ cạnh tranh theo cả hai phía và chênh lệch điểm. Đó là độ ưu tiên nội bộ. Chưa có xác suất đúng đã hiệu chuẩn.
+
+```mermaid
+stateDiagram-v2
+    [*] --> tentative
+    tentative --> active
+    active --> uncertain
+    uncertain --> active
+    active --> lost
+    tentative --> lost
+    uncertain --> lost
+    lost --> dormant
+    lost --> active: đủ bằng chứng nối lại
+    dormant --> active: phục hồi có điều kiện
+    dormant --> expired
+    expired --> [*]
+```
+
+- Khoảng nhớ gần một giây, ngưỡng ngủ tối đa mười giây. Vận tốc giới hạn 2 m/s theo đơn vị sàn danh định. Dự báo ngắn, không tự thêm hộp hay điểm vào thời gian trống. Sự kiện `reappeared` chỉ báo mã quay lại. Không suy ra đã ra cửa hay bị kệ che nếu thiếu quan sát xác nhận.
+- Bản đối chứng G02R/K01R control khóa nguồn bằng camera và local trong một phiên. Nếu bộ bám tái cấp local sau khoảng trống, một số bằng chứng cũ vẫn có thể ảnh hưởng. Nhánh `scoped` dùng cả thời điểm bắt đầu đoạn, không phục hồi từ bộ nhớ đã hết. `split` ngăn một số ghép khi hai góc có chủ khác nhau. Phiếu tạo ra do chính bước tách không được coi là xác nhận độc lập. So [guidance.py](../../../packages/core2/guidance.py).
+- Lưu lịch sử chuyển động, thay đổi tập góc, đối thủ và trạng thái. Chỉ cho phép cập nhật kho đặc trưng thử nghiệm khi có hai đoạn liên tục xác nhận, không có đối thủ và đã qua cách ly. Tắt hoàn toàn trên các phiên thật. Không suy ra danh tính, không ghép giữa lượt ghé, không trích đặc trưng hay khuôn mặt. Giữa các phiên, tạo lại sổ, bộ nhớ và số cấp phát. Hai mã có cùng chữ số ở hai lần chạy không có nghĩa là cùng khách.
+- Đầu ra chưa chắc chắn vẫn được lưu như giả thuyết. Không giải quyết được mâu thuẫn thì có thể mở mã mới. Đây là một nguồn gây phân mảnh, do đó không chỉ tối ưu tỷ lệ bám nhầm.
+
+## Ngoại tuyến và đường đi dài
+
+K02 phủ đường đi một đối một trên đoạn ngắn. K05 nối theo mã nguyên, đoạn một giây hoặc mở rộng hai đầu. K06 thử thứ hạng cạnh từ recording khác. Xem [oracle](ORACLE_ANALYSIS.md) để tách trần của tập cạnh với sai số chọn liên kết. Trần không phải điểm mô hình.
+
+[K07](../../../packages/core2/lifted.py) giữ nguyên từng khung, tâm, nguồn và thứ tự điểm. Tại một mặt cắt, so tiền tố và hậu tố, cho phép giữ liên kết cũ, tháo, gán lại hoặc để trống. Lợi ích có cả bằng chứng xa từ tracklet chung, chuyển động, khoảng cách và sự đồng thuận với đường đi khác qua nguồn thực sự trùng. Không so số ID giữa bộ gán. Dùng Hungarian trên các đề xuất cạnh qua mặt cắt, kiểm tổng lợi ích và quét hai chiều. Khoảng nối giới hạn ba giây. Phép giải cục bộ từng mặt cắt không bảo đảm tối ưu toàn phiên. K09 cho phép tháo một cạnh cũ vượt vận tốc nhưng vẫn kiểm chặt cạnh mới. Hồi quy nhỏ cho thấy sửa đúng phản ví dụ, dự đoán thật K09 trùng K07.
+
+Ở Retail 1, K07 peer_duel thêm 31 cạnh, 10 cùng người theo sàn, 21 chưa xác định. Bốn cạnh cùng người vẫn có mâu thuẫn phiếu nguồn. Không được báo 100% nối đúng. Ở Retail 0, một cạnh mới nối sai. Trường hợp điểm ở giữa bị lẫn có thể kéo dài lỗi dù cả hai đầu nối đều đúng. [Hình truy vết](../../../.cache/core2-20261222-0313/V01/before-after.png) và [phân tích nguồn](ASSOCIATION_GRAPH_REPORT.md) minh họa điều này.
+
+K12 so một hay hai đường trong thời gian hai nhóm nhập. Nhánh owner chỉ đổi chủ theo từng mốc. K13 so chi phí Huber hai trạng thái, phạt thay đổi cấu trúc bằng 2 ln(2n) với n là số mốc. Nhánh stable chỉ thay một chủ duy nhất khi tổng lợi ích vẫn vượt khoản phạt sau khi bỏ bất kỳ một mốc nào so với chủ cũ và đối thủ. Nhánh smooth dùng quy hoạch động. Giao cắt Retail 0 chỉ có một nhóm qua lọc ở các mốc 2034–2054. K13 đổi 21 mã tại các điểm sẵn có. So với K07, mốc nhầm ở pha 0 giảm 137 → 8 và mất dấu 179 → 150. Không suy diễn là đã tách thành hai khách ở các mốc này.
+
+## R16 và K14
+
+Ba lỗi ở bộ đề xuất cũ đều có [kiểm thử tái hiện](../../../tests/core2/test_guarded.py). [K14](../../../packages/core2/guarded.py) là đường chạy có ràng buộc trên các giả thuyết đã khóa của K12. Không dùng trực tiếp K12 hoặc K13 như quyết định cuối. K14 không phục hồi một ứng viên đã bị loại trước khi lưu giả thuyết. Vì vậy đây là kiểm tra riêng tác động của ràng buộc, chưa phải bộ giải đầy đủ cho mọi phân hoạch.
+
+| Lỗi | Cơ chế | Kiểm sau sửa |
+|---|---|---|
+| R16.1 | Bỏ điểm giữa tạo cạnh mới trên đường của mã mất điểm. Ví dụ bước 0,80 m trong hai khung, vượt 0,717 m | Hủy cả đề xuất, đối chiếu hiệu hai tập cạnh và 100 chuỗi sinh với hạt 42 |
+| R16.2 | K13 gom chung cả khi tập camera, local và đoạn dùng làm nhân chứng thay đổi | Bắt đầu đoạn mới mỗi khi tập đổi. Mẫu A, B, A có ba đoạn |
+| R16.3 | Một giả thuyết có thể thay chính điểm neo của giả thuyết khác | Khóa neo theo mốc và mã trước khi giải, kiểm lại cả nguồn và điểm. Retail 3 owner chặn một sửa đổi |
+
+K14 stable trùng từng byte dự đoán K13 stable trên hai phiên phát triển. Hồi cứu đổi 19 thay vì 12 mốc so với K07, thêm 6 cạnh gồm 4 cùng người theo sàn, **1 khác người**, 1 chưa biết. Hai nhánh cùng đạt 60,2216% Spatial IDF1. K13 có 237 đổi liền, 960 mốc nhầm có nhãn, 2.215 thiếu có nhãn. K14 có 238 đổi, 953 nhầm, 2.222 thiếu. Không dùng hồi cứu chọn phương pháp. Bản sửa bảo toàn ràng buộc không bảo đảm đúng người. Không thăng hạng.
+
+## Phân bố Retail 1
+
+Hiệu K14 stable so với T50 cùng nguồn. P01–P07 chỉ là thứ tự hiển thị trong phiên. IDTP tính theo gán một đối một toàn bộ phiên. Khi thống kê bỏ một người, vẫn giữ phép gán đã chấm, không dùng nhãn của người còn lại để học lại mô hình.
+
+| Đường | Δ IDTP | Δ đổi liền | Δ bám nhầm | Δ mất dấu |
+|---|---:|---:|---:|---:|
+| P01 | +1.431 | −45 | −100 | −180 |
+| P02 | +949 | −51 | −4 | −354 |
+| P03 | −10 | −22 | 0 | −29 |
+| P04 | +105 | −6 | 0 | −32 |
+| P05 | +120 | −53 | −1 | −187 |
+| P06 | +2 | −79 | −13 | −297 |
+| P07 | +1.645 | −12 | −5 | −167 |
+| Tổng | +4.242 | −268 | −123 | −1.246 |
+
+Loại đóng góp lớn nhất theo từng cột, vẫn giảm ít nhất 189 lần đổi và tăng ít nhất 2.597 IDTP. Đây là phân tích ảnh hưởng, chưa chứng minh tổng quát hóa sang người, ngày hay cửa hàng mới. So riêng K07 peer_duel với đầu vào K01R control trên Retail 1, tăng IDTP chỉ ở P01, P05 và P07, lần lượt 56, 1.712 và 1.528. K14 không cải thiện thêm trên phiên này.

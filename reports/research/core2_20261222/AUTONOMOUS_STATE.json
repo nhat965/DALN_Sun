@@ -439,9 +439,33 @@
       "next": "Sửa 3 P1 của R16 ở tầng xử lý giao cắt. D12 đo sai khác hình học từng góc.",
       "at": "2026-12-22T06:40:20.531046+00:00",
       "commit": "0952de3c754d9817cff591cc79dc763b9591e55c"
+    },
+    {
+      "id": "S04",
+      "decision": "FAIL_ROBUSTNESS",
+      "details": "aefcfe8b… và d47bf1c7… hoàn thành 51/51 ca. Hai ca kiểm đầu trùng trừ thời lượng. Stable K13 cảnh báo 14/16 R0, 13/16 R1, 10/16 R3 theo mốc có nhãn. Mất C4 R1 giảm 72,75→48,99%, rơi 10% quan sát tăng 139→228 đổi. 3/3 kiểm nhỏ qua.",
+      "next": "Giữ lịch sử S04. Kiểm ràng buộc điểm neo và bộ nhớ khi rơi quan sát.",
+      "at": "2026-12-22T06:48:49.058218+00:00",
+      "commit": "bdde2fc067c0a7f2a8c06b061916cafe11276bf5"
+    },
+    {
+      "id": "K14",
+      "decision": "PASS_R16_FIX_REJECT_MODEL",
+      "details": "bbe16e9e…, 00a00e98…, bd1f3ba5…, 466ab5bd…. QA xác nhận đóng 3 P1 gốc, 5+2 kiểm qua. K14 stable trùng K13 về dự đoán R0 và R1, hồi cứu 238 đổi, thêm 6 cạnh gồm một khác người. QA phát hiện thêm hai đầu vào có thể thiếu bằng chứng, không xảy ra trên 30 đầu ra đã khóa.",
+      "next": "K14R chặn sai chủ trong nhóm tách và thiếu output của hồ sơ đã nhận. Lặp kiểm.",
+      "at": "2026-12-22T06:48:49.528888+00:00",
+      "commit": "bdde2fc067c0a7f2a8c06b061916cafe11276bf5"
+    },
+    {
+      "id": "D11R",
+      "decision": "PASS_EVENT_INTEGRITY",
+      "details": "cf2ad658… 3/3 kiểm qua. Mọi phiếu, trạng thái nhiễu và từng cặp–mốc D10 D11 trùng đường độc lập. Tập 557 mốc có băm 8d1d643c…, 314 ổn định nhưng lệch ít nhất một nguồn. 29 mốc đúng lúc phiếu đổi trên đoạn.",
+      "next": "D12 tách ảnh hưởng điểm đáy, trục, hiệu chỉnh, đối thủ và hình học trên cùng 557 mốc.",
+      "at": "2026-12-22T06:48:50.000063+00:00",
+      "commit": "bdde2fc067c0a7f2a8c06b061916cafe11276bf5"
     }
   ],
-  "last_update": "2026-12-22T06:40:20.531046+00:00",
-  "phase": "D11",
-  "next_action": "Sửa 3 P1 của R16 ở tầng xử lý giao cắt. D12 đo sai khác hình học từng góc."
+  "last_update": "2026-12-22T06:48:50.000063+00:00",
+  "phase": "D11R",
+  "next_action": "D12 tách ảnh hưởng điểm đáy, trục, hiệu chỉnh, đối thủ và hình học trên cùng 557 mốc."
 }
