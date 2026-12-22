@@ -26,6 +26,11 @@ class TestStages(TestCase):
     def test_all_routes(self):
         scope, frame, choices, alt, weights = fixture()
         def support(groups, input_data):
+            expected = alt if route.support else frame
+            self.assertEqual(input_data, expected)
+            by_key = {o.sample.token:o for o in expected}
+            for group in groups:
+                self.assertEqual(group.members, tuple(by_key[k] for k in group.sources))
             return [.5 if g.xy[0] < .8 else -.5 for g in groups]
         marks, files = {}, {}
         design = set()
@@ -74,6 +79,45 @@ class TestStages(TestCase):
             engine.step(0,frame,choices,alt,w)
         with self.assertRaises(RuntimeError):
             engine.step(0,frame,choices,alt,w)
+
+    def test_crossing_support_cannot_see_the_wrong_coordinates(self):
+        scope, frame, *unused = fixture()
+        ledger = observations.Ledger(scope)
+        received = []
+        def filter_step(groups, data):
+            received.append(tuple(o.sample.xy for o in data))
+            return [1.]*len(groups)
+        engine = stages.Pipeline(scope, stages.ROUTES["edges_center"], filter_step)
+        expected = []
+        for t in range(5):
+            u, v = (t*.2, 0.), (.8-t*.2, 0.)
+            local = ledger.accept(scope, t, [replace(frame[0].sample,xy=u),replace(frame[1].sample,xy=v)])
+            expected.append((u,v))
+            proposals = tuple(projection.Hypotheses(o.sample.camera,"a",0,projection.SWAP,
+                              o.sample.xy,o.sample.xy,(o.sample.xy[0]+.1,.2),o.sample.xy) for o in local)
+            alt = projection.apply_frame(local,proposals,"targeted")
+            batch, decision = engine.step(t,local,proposals,alt,{(1,"a"):1.,(2,"a"):1.})
+            self.assertEqual(batch,alt)
+            self.assertEqual(len({p.gid for p in decision.decisions}),len(decision.decisions))
+        self.assertEqual(received,expected)
+
+    def test_complete_before_seal(self):
+        keys = list(factorial.source.RECORDS)
+        modes = ["control","views"]+sorted(set(stages.ROUTES)-{"control","views"})
+        factorial.require_design(keys,modes)
+        for k,m in ((keys[:2],modes),(keys,modes[:2]),(keys,modes[:-1])):
+            with self.assertRaises(ValueError):
+                factorial.require_design(k,m)
+        files, records = {}, {}
+        for name, route in stages.ROUTES.items():
+            records[name] = dict(interpolated=5*int(name!="control"),changed=4*int(name!="control"),
+                                 grouping=4*route.grouping, support=4*route.support, fusion=4*route.fusion)
+            for suffix in ("live","offline"):
+                files[name+"_"+suffix] = dict(counts=dict(changedXY=4*route.fusion))
+        stage_run.validate_activity(files,records,5)
+        records["filter"]["support"] = 0
+        with self.assertRaises(ValueError):
+            stage_run.validate_activity(files,records,5)
 
     def test_dual_anchors(self):
         factorial.valid(["retail0-c"],["control","views"])

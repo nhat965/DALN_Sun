@@ -23,7 +23,7 @@ def summarize_stages(snapshots):
 def replay(folder, mode, scope, entry, read, models, transform, engine):
     live, offline = mode+"_live", mode+"_offline"
     rows, groups, joint, frames, starts = [], [], [], [], []
-    elapsed, stats, snapshots = [], Counter(), []
+    elapsed, stats, snapshots, changes = [], Counter(), [], 0
     begin = perf_counter()
     trace_path, decision_path = folder/(live+".jsonl.gz"), folder/(live+"-decisions.jsonl.gz")
     with legacy.trace.output_trace(trace_path) as trace, legacy.trace.output_trace(decision_path) as events:
@@ -36,6 +36,7 @@ def replay(folder, mode, scope, entry, read, models, transform, engine):
             elapsed.append(1000*(perf_counter()-start))
             transform.record(t, old, changed)
             snapshots.append(capture(result))
+            changes += sum(a.sample.xy != b.sample.xy for a,b in zip(old, changed, strict=True))
             stats.update(stream.counters(result))
             stats["changedXY"] += sum(a.sample.xy != b.sample.xy for a,b in zip(old,target,strict=True))
             stats["observations"] += len(target)
@@ -66,7 +67,24 @@ def replay(folder, mode, scope, entry, read, models, transform, engine):
                    decisions=runtime.write(folder/(offline+"-moves.json"),proof))
     summary = summarize_stages(snapshots)
     print(folder.name, mode, stats["kept"], streamed["prediction"][:12], revised["prediction"][:12],flush=True)
-    return {live:streamed,offline:revised}, {live:timing,offline:extra}, summary
+    activity = dict(interpolated=transform.applied, changed=changes,
+                    grouping=changes if engine.route.grouping else 0,
+                    support=changes if engine.route.support else 0,
+                    fusion=changes if engine.route.fusion else 0)
+    return {live:streamed,offline:revised}, {live:timing,offline:extra}, summary, activity
+
+
+def validate_activity(files, activity, n):
+    expected = activity["views"]["changed"]
+    if not 0 <= expected <= n or set(files) != {m+"_"+p for m in activity for p in ("live", "offline")}:
+        raise ValueError("Thiếu bộ đếm các tầng")
+    for mode, record in activity.items():
+        route = stages.ROUTES[mode]
+        if (record != dict(interpolated=0 if mode=="control" else n, changed=0 if mode=="control" else expected,
+                           grouping=expected*route.grouping, support=expected*route.support,
+                           fusion=expected*route.fusion) or
+                any(files[mode+"_"+t]["counts"]["changedXY"] != record["fusion"] for t in ("live", "offline"))):
+            raise ValueError("Sai số điểm thay đổi theo tầng")
 
 
 def compare_arms(files, marks, routes=stages.ROUTES):

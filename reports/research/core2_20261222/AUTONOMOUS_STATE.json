@@ -631,9 +631,17 @@
       "next": "D16KS và Q09 tiếp tục. Phát K17 với hai đối chứng cứng.",
       "at": "2026-12-22T07:43:29.125016+00:00",
       "commit": "e6fe0357097ecbf7fbe48dd24773cebb899a1782"
+    },
+    {
+      "id": "D16KS, R22",
+      "decision": "PASS_MASK_VERIFICATION",
+      "details": "fd276df7… dùng mặt nạ khi quét, mọi kết quả giống D16KR. R22 phát hiện K17 có thể niêm phong thiếu ô, thiếu xác minh đầu vào support trong kiểm thử, changedXY chỉ đo theo F. Chặn thiếu ô, pilot.json không đủ chấm, kiểm cả tọa độ nguồn support và ghi thêm 5 bộ đếm tách biệt, T-K17-c 5/5.",
+      "next": "Phát lại K17 chính thức sau khi kiểm mã. Không dùng pilot làm chứng cứ.",
+      "at": "2026-12-22T07:44:23.864420+00:00",
+      "commit": "8b351206c3bfd44df8aad4000b5091605120f42f"
     }
   ],
-  "last_update": "2026-12-22T07:43:29.125016+00:00",
-  "phase": "K16R-repeat, D14S",
-  "next_action": "D16KS và Q09 tiếp tục. Phát K17 với hai đối chứng cứng."
+  "last_update": "2026-12-22T07:44:23.864420+00:00",
+  "phase": "D16KS, R22",
+  "next_action": "Phát lại K17 chính thức sau khi kiểm mã. Không dùng pilot làm chứng cứ."
 }

@@ -39,6 +39,12 @@ def valid(keys, modes):
         raise ValueError("Sai giao thức nhân tố")
 
 
+def require_design(keys, modes):
+    valid(keys, modes)
+    if set(keys) != source.RECORDS.keys() or set(modes) != stages.ROUTES.keys():
+        raise ValueError("Chưa đủ tám ô hoặc ba phiên")
+
+
 def check_control(mode, pair, original):
     if mode in ("control","views"):
         for suffix in ("_live","_offline"):
@@ -48,11 +54,11 @@ def check_control(mode, pair, original):
                                                                pair[name][k]!=original[name].get(k)]))
 
 
-def run(a01, out, root, keys, modes):
-    valid(keys, modes)
+def run(a01, out, root, keys, modes, pilot=False):
+    (valid if pilot else require_design)(keys, modes)
     data = inputs(a01, root)
     records, proof, previous = data
-    cfg = config(modes)
+    cfg = dict(config(modes), pilot=pilot)
     out.mkdir(exist_ok=False)
     index, timing = {}, {}
     with legacy.protected():
@@ -65,7 +71,7 @@ def run(a01, out, root, keys, modes):
             bound = proof["index"][key]
             scope, cams = source.profile(key, row, cal, stamp)
             estimator = parent.load(root, key, records)["views"]
-            files, times, hashes = {}, {}, {}
+            files, times, hashes, activity = {}, {}, {}, {}
             for mode in modes:
                 log = folder/(mode+"_live-position.jsonl.gz")
                 start = perf_counter()
@@ -73,7 +79,7 @@ def run(a01, out, root, keys, modes):
                 observations = io.stream(a01, root, key, scope, cams, records, proof)
                 with legacy.trace.output_trace(log) as writer:
                     transform = parent.Transform(scope, cams, None if mode=="control" else estimator, writer)
-                    pair, costs, hashes[mode] = stage_run.replay(folder, mode, scope, row, observations,
+                    pair, costs, hashes[mode], activity[mode] = stage_run.replay(folder, mode, scope, row, observations,
                                                                models, transform, engine)
                 if transform.applied!=(0 if mode=="control" else bound["flags"][projection.SWAP]):
                     raise ValueError("Sai số nội suy")
@@ -83,13 +89,16 @@ def run(a01, out, root, keys, modes):
                 files.update(pair)
                 times.update(costs)
             stage_run.compare_arms(files, hashes)
-            index[key] = dict(meta=row["meta"],input=row["trace"],files=files, stages=hashes,
+            stage_run.validate_activity(files, activity, bound["flags"][projection.SWAP])
+            index[key] = dict(meta=row["meta"],input=row["trace"],files=files, stages=hashes, activity=activity,
                               linked=bound["linked"],fit=parent.FIT[io.edge_model.fold(key)])
             timing[key] = dict(modes=times)
-    if cfg!=config(modes) or inputs(a01,root)!=data:
+    if not pilot:
+        require_design(list(index), modes)
+    if cfg!=dict(config(modes), pilot=pilot) or inputs(a01,root)!=data:
         raise ValueError("Mã, dữ liệu hoặc hệ số thay đổi")
     lock = runtime.write(out/"timing.json",dict(results=timing,peakBytes=peak_bytes()))
-    print(runtime.write(out/"seal.json",dict(config=cfg,index=index,timing=lock)))
+    print(runtime.write(out/("pilot.json" if pilot else "seal.json"),dict(config=cfg,index=index,timing=lock)))
 
 
 if __name__=="__main__":
@@ -99,4 +108,5 @@ if __name__=="__main__":
     parser.add_argument("--keys",nargs="+",choices=source.RECORDS,default=list(source.RECORDS))
     parser.add_argument("--modes",nargs="+",choices=stages.ROUTES,
                         default=["control","views"]+[v for v in stages.ROUTES if v not in ("control","views")])
+    parser.add_argument("--pilot",action="store_true",help="Chỉ chạy thử, không niêm phong để chấm")
     run(**vars(parser.parse_args()))
