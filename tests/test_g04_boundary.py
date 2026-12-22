@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import scipy.optimize  # noqa: F401 - nạp trước khi cô lập các import của bộ chấm
 import scripts
-from packages.identity import tracklet_boundary as boundary
+from packages.identity import segment_boundary as boundary
 
 
 def _offline_api():
@@ -23,8 +23,8 @@ def _offline_api():
     ):
         from scripts import g04_duel_fusion
         graph.run = SimpleNamespace(model=g04_duel_fusion)
-        from scripts import g04_duel_system, g04_duel_boundary, g04_duel_boundary_score
-        return g04_duel_system.Session, g04_duel_boundary, g04_duel_boundary_score
+        from scripts import g04_duel_system, g04_segment_boundary, g04_segment_boundary_score
+        return g04_duel_system.Session, g04_segment_boundary, g04_segment_boundary_score
 
 
 Session, driver, score = _offline_api()

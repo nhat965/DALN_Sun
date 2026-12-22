@@ -3,7 +3,7 @@ from collections import defaultdict
 from itertools import combinations
 from math import dist
 
-from . import tracklet_boundary as boundary
+from . import segment_boundary as boundary
 
 
 def _side(ledger,t,step,owner,pair,hz):

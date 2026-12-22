@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if __name__=="__main__":
     sys.path[:0]=[str(ROOT/".tools"/s) for s in ("ss-cu121","ss-box-test")]
 
-from scripts import g04_duel_boundary as driver
+from scripts import g04_segment_boundary as driver
 from scripts.simulation.market_ai_release import sha,require
 from packages.identity import anchor_relay as relay
 
@@ -89,7 +89,7 @@ def main():
         seal=run.source.read(args.out/"seal.json",args.pin)
         require(seal["policy"]==pins and tuple(seal["index"])==driver.prior.KEYS,"Sai lô")
         packets=process(args.parent,args.out,pins,seal["index"])
-        from scripts import g04_duel_boundary_score as score
+        from scripts import g04_segment_boundary_score as score
         results={k:score.evaluate(*packet) for k,packet in packets.items()}
         require(policy()==pins,"Mã thay đổi khi chấm")
         print(run.publish(args.out/"metrics.json",dict(seal=args.pin,results=results,status="BLOCKED")))

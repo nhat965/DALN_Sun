@@ -972,3 +972,31 @@ Mốc b480940. Dùng đám mây Site03 và 192 mặt nạ M23b. Mỗi hộp kệ
 ## T49 · 08:41 · Tối ưu các biên đồng thời và giữ liên kết xa
 
 Mốc b480940 và dự đoán T48 đã khóa. T47 có một cạnh tăng đổi theo cùng nguồn sau trống. Dùng lại nguyên lý Lifted Disjoint Paths và LMGP, giải chính xác trên từng cặp cạnh tranh từ T48 bằng cách xét đồng thời các lựa chọn đổi tên hoặc giữ nguyên tại mọi biên có ít nhất hai khóa chung, không đồng hiện, cự ly trong 0,15 + 2/fps. Không ghép hay tách điểm. Chỉ chọn bộ biên tăng liên tục theo nguồn, giữ mọi liên kết qua trống đang có cùng chủ khi bật bảo vệ. Giới hạn tối đa 16 biên mỗi cặp để chặn bùng nổ tổ hợp. Không dùng hai cặp trùng mã. Đối chứng ID5 gap, không áp dụng tách nhóm. Đo thêm phương án yêu cầu số lần đổi chẵn để đóng đoạn. Loại nếu mất IDTP, tăng phân mảnh, thêm đổi mới, tăng thiếu, nhầm hoặc chưa ghép. Dự toán hai phút CPU.
+
+### T49 · 08:43 · Không thể giữ cùng lúc hai loại liên kết
+
+Mã nguồn sau commit 5fd5655. 4/4 kiểm thử, mã 0. Thử trực tiếp trên nhóm ID5 gap làm giảm đổi liền 541 → 530 và thiếu 2.250 → 2.224 ở Retail 1. Nhưng phân mảnh tăng 89 → 90, chưa ghép 964 → 966, đổi theo cùng nguồn sau trống 313 → 320, phải đổi tên 582 quan sát. Hai nhánh bảo vệ liên kết qua trống không can thiệp. Loại, tách bản chụp T49 khỏi cây đang chạy. Không có bằng chứng đổi tên đơn thuần xử lý được nguyên nhân trước Fusion.
+
+## D18 · 08:44 · Độ tập trung của lợi ích T48
+
+Mốc 5fd5655, dùng đúng cặp ghép và phép chấm D03. Kiểm trường hợp tổng số lần đổi giảm nhưng chỉ xảy ra trên một vài quỹ đạo tham chiếu. Đếm số quỹ đạo tham chiếu được lợi, thiệt và giữ nguyên, tỷ trọng lớn nhất, khối 10 giây có tiến bộ. Đo riêng chênh lệch thời gian bám ở từng lượt bắt đầu được trên cùng mốc và cùng tham chiếu. Báo cáo đồng thời các mốc giảm đúng, tăng nhầm, tăng thiếu. Giữ riêng từng đầu vào, không ghi khóa cá nhân. Chỉ chấp nhận tích hợp bộ chẩn đoán nếu tái lập tổng D03-T46 và T48, kiểm mất cặp tại mọi mốc. Không dùng kết quả để điều chỉnh ngưỡng. Dự toán hai phút CPU.
+
+### D18 · 08:45 · Tác động tập trung
+
+4/4 kiểm thử, lệnh mã 0. Dấu 63b8269a405de78a02ecf88d4bfd08769db676f0ae412d069b37a680da8d5c0f. Cả 134 lần giảm so với ID5 gap ở Retail 1 thuộc một trong bảy quỹ đạo tham chiếu có khớp, trong 9/28 đoạn 10 giây tính cả đoạn cuối. Sáu quỹ đạo còn lại không đổi số lần đổi liền. Chênh lệch bám trong 23.651 cửa sổ chung, 948 tăng đúng, 338 giảm đúng, 341 tăng thiếu, 95 giảm thiếu, một tăng nhầm và 13 giảm nhầm. Các cửa sổ chồng thời gian. Retail 0 A chỉ một quỹ đạo giảm hai lần đổi. Thiếu lợi ích rộng để công bố tổng quát.
+
+## D19 · 08:45 · Kiểm độ tập trung bằng tất cả dự đoán S12
+
+Mốc 5fd5655. Câu hỏi còn lại là các ca nhiễu S12 có làm hiệu quả giảm đổi xuất hiện ở các quỹ đạo khác hay không. Dùng 97 bộ dự đoán đã khóa, ghép lại theo đúng bộ chấm, đối chiếu mỗi mẫu với S12 và báo cáo tập hợp tham chiếu được lợi trong từng phiên. Đếm đúng các lần đổi bị loại và thêm mới, không lưu mã định danh hoặc đối chiếu giữa hai phiên. Kỳ vọng độ tập trung cao nếu cải thiện gắn với một kiểu dao động. Dừng khi lệch bộ chấm hoặc tới 08:54, dự toán 4 phút CPU.
+
+### D19 · 08:48 · Cùng quỹ đạo giữa các điều kiện
+
+2/2 kiểm thử, lệnh mã 0. Retail 1 chỉ một quỹ đạo tham chiếu có lần đổi được giảm trong hợp của tất cả 97 điều kiện, gồm cả dữ liệu gốc. Cả 96 lô nhiễu có 12.750 lần giảm cộng lặp. Retail 0 A có hai quỹ đạo được lợi trong hợp 97 lô, 12 lô giảm trên nhiều quỹ đạo. C và legacy không đổi. Không xuất khóa cá nhân. Bằng chứng chỉ cho độ ổn định theo nhiễu trên hai đoạn.
+
+### Bảo toàn ID6 và T48b · 08:49
+
+Ba tệp ID6 chưa vào Git có chỉnh sửa T03. Xác minh toàn bộ byte trùng bản chụp T03-final trước khi tách phần nghiên cứu sang segment_boundary, g04_segment_boundary và g04_segment_boundary_score. Các tệp gốc đã trở về đúng byte đầu phiên, 19/19 mục so với checkpoint. Các kiểm thử ID6 chỉ đổi đường nhập sang mã nghiên cứu. 37/37 đạt. T48b kiểm lại đầu ra sau khi đổi tệp chứa hàm _ledger, thân hàm giống nhau.
+
+## T50 và D20 · 08:49 · Tách bằng chứng khỏi điểm vừa sửa
+
+Mốc 5fd5655. Rà soát qaClose chỉ ra T48 kiểm nhóm cho bị xóa nhưng có thể dùng nhóm nhận cũng vừa sửa tại mốc hỗ trợ. Đã tái hiện đúng cặp khung 4 và 5 synthetic, trong đó 4 dùng 5 làm bằng chứng. Chặn dùng lại bất kỳ điểm đã tham gia kế hoạch chỉnh nào ở các mốc hỗ trợ, bảo toàn nguyên đoạn. Mục tiêu loại khung 4, giữ 5, xác minh tác động trước khi chấp nhận. Đối chiếu T48 rồi so toàn bộ 388 tệp S12. Bộ chấm giữ nguyên, dự toán 4 phút CPU. Rà soát đồng thời yêu cầu kiểm số khung thay đổi là số nguyên không âm và tách thời điểm HEAD với dấu mã nguồn chạy.

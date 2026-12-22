@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 if __name__=="__main__":
     sys.path[:0]=[str(ROOT/".tools"/s) for s in ("ss-cu121","ss-box-test")]
 
-from scripts import g04_duel_boundary as driver
+from scripts import g04_segment_boundary as driver
 from scripts.simulation.market_ai_release import sha,require
 from packages.identity import paired_relay as relay
 
@@ -73,7 +73,7 @@ def process(parent,out,pins,stored=None):
 
 
 def evaluate(meta,local,arms,changes):
-    from scripts import g04_duel_boundary_score as check, g04_rescue_score as score
+    from scripts import g04_segment_boundary_score as check, g04_rescue_score as score
     truth,_=score.s.audit.references(meta["session"])
     result={}
     for base in driver.BASES:
