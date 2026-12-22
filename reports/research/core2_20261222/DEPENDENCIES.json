@@ -257,7 +257,8 @@
     },
     "packages/person_detection/core.py": {
       "bytes": 17088,
-      "externalWorktree": false,
+      "externalWorktree": true,
+      "reason": "line-endings",
       "sha256": "63883c1ae618b6efcd116fc0adbc050481a1cff70983b5d5f3365278a41825a5"
     },
     "packages/person_detection/warehouse_smoke_job.py": {
@@ -272,7 +273,8 @@
     },
     "packages/physicalai_detection/authority.py": {
       "bytes": 42907,
-      "externalWorktree": false,
+      "externalWorktree": true,
+      "reason": "pre-existing-changes",
       "sha256": "11201b12872a4d9d03cc1064bf55e9b3f2dac32e2af57ec1123ac51f968a01a3"
     },
     "packages/physicalai_detection/metrics.py": {
@@ -784,6 +786,12 @@
       "bytes": 7157,
       "externalWorktree": true,
       "sha256": "f461a89fe10846700d2162374aadd1ed157ceae8650e20135d4529d33574bdd3"
+    },
+    "scripts/g04_duel_video.py": {
+      "bytes": 6249,
+      "externalWorktree": true,
+      "reason": "local-review-tool",
+      "sha256": "86b995b60e6c786a9a8506caa28d5fb5d06670ee94555ded0be4ff5dc5021ecc"
     },
     "scripts/g04_eval.py": {
       "bytes": 2615,
