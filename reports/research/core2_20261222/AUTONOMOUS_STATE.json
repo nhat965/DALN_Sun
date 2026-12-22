@@ -567,9 +567,17 @@
       "next": "K16R dùng đạo hàm bậc hai, mục tiêu giữ nguyên. T-K16R-fit 4/4.",
       "at": "2026-12-22T07:19:10.354236+00:00",
       "commit": "246d5a81fbef674dd27630acaddd12bba811fcce"
+    },
+    {
+      "id": "K16R-fit",
+      "decision": "PASS_NUMERICS",
+      "details": "d2840ce. Cả hai fit lặp trùng 9784fbaa… và 6a4a5f22…, 7–13 bước, chuẩn gradient cao nhất 4,71e-6. Ba mục tiêu R0 thấp hơn lần trước dưới 6e-9. T-K16R-fit 4/4 qua, T-K16R 2/2 qua. K16R-a control và history chạy đủ R0. Chưa đánh giá hiệu quả trên đích.",
+      "next": "Phát lại K16R cả hai đường và hậu kiểm từng vị trí. Tách nguồn thực sự bị lệch trong QA-R18.",
+      "at": "2026-12-22T07:21:06.966516+00:00",
+      "commit": "d2840ce950df0d63a662b783225f5116cd5efe34"
     }
   ],
-  "last_update": "2026-12-22T07:19:10.354236+00:00",
-  "phase": "K16-fit",
-  "next_action": "K16R dùng đạo hàm bậc hai, mục tiêu giữ nguyên. T-K16R-fit 4/4."
+  "last_update": "2026-12-22T07:21:06.966516+00:00",
+  "phase": "K16R-fit",
+  "next_action": "Phát lại K16R cả hai đường và hậu kiểm từng vị trí. Tách nguồn thực sự bị lệch trong QA-R18."
 }

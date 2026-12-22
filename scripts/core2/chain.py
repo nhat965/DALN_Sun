@@ -80,7 +80,7 @@ def refine(rows,joint,groups,frames,starts,meta,models):
     return final,segments,transitions,proof,timing
 
 
-def replay(folder,mode,scope,entry,read,models,checks):
+def replay(folder,mode,scope,entry,read,models,checks,*,transform=None):
     rig,network,_ = models
     live,offline = mode+"_live",mode+"_offline"
     core = pipeline.Pipeline(scope,stream.ARMS["control"],stream.retail_support(rig,network))
@@ -91,10 +91,13 @@ def replay(folder,mode,scope,entry,read,models,checks):
     with legacy.trace.output_trace(trace_path) as trace, legacy.trace.output_trace(decision_path) as events:
         for i,(old,choices) in enumerate(read):
             start = perf_counter()
-            batch = projection.apply_frame(old,choices,mode)
+            batch = (projection.apply_frame(old,choices,mode) if transform is None else
+                     transform.step(scope.first_frame+i,old,choices,mode))
             result = core.step(scope.first_frame+i,batch)
             rows.append(result.points())
             elapsed.append(1000*(perf_counter()-start))
+            if transform is not None:
+                transform.record(scope.first_frame+i,old,batch)
             stats.update(stream.counters(result))
             stats["changedXY"] += sum(a.sample.xy!=b.sample.xy for a,b in zip(old,batch,strict=True))
             stats["observations"] += len(batch)
