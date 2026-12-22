@@ -703,9 +703,17 @@
       "next": "O11 kiểm cận đổi nguồn bảo toàn số nhóm. D20 đối chiếu phân mảnh. Q10 đang chấm.",
       "at": "2026-12-22T08:08:41.922161+00:00",
       "commit": "db09b075fc0a7cf03140f5e9d37041d3a50d1857"
+    },
+    {
+      "id": "O11, D20, D21, R24",
+      "decision": "ACCEPT_CEILING_REJECT_GRID",
+      "details": "O11 hai lần trùng fc9fd3ae…, cho phép chuyển một nguồn hoặc đổi hai nguồn cùng góc có thể gỡ 66/311 R0 và 708/1297 R1 nếu biết tham chiếu. Không tuyên bố kết quả mô hình. D20 hai lần trùng f5a1746d…, K14R R1 mất 4.058 IDTP do phân mảnh theo hàng. D21 trùng cb5d1d80…, xác nhận không ô nào đạt cả hai phiên. R24 sửa kiểm đổi liền và pilot, T-R24 2/2.",
+      "next": "D19S và tái kiểm điểm, pha qua admission. K18 phân nhóm bảo toàn nguồn. Phân tích gián đoạn dài K14R, không dùng nhãn khi dự đoán.",
+      "at": "2026-12-22T08:11:52.181215+00:00",
+      "commit": "f20ff8b250dcb63514825992b4d691dbbc585349"
     }
   ],
-  "last_update": "2026-12-22T08:08:41.922161+00:00",
-  "phase": "D19/R",
-  "next_action": "O11 kiểm cận đổi nguồn bảo toàn số nhóm. D20 đối chiếu phân mảnh. Q10 đang chấm."
+  "last_update": "2026-12-22T08:11:52.181215+00:00",
+  "phase": "O11, D20, D21, R24",
+  "next_action": "D19S và tái kiểm điểm, pha qua admission. K18 phân nhóm bảo toàn nguồn. Phân tích gián đoạn dài K14R, không dùng nhãn khi dự đoán."
 }

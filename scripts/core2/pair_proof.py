@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from . import exact_phases, gate, intervals, pair_changes as diff, pair_index, ray_audit, runtime, score
-from . import vote_audit as labels, windows, phase_seal, pairing_seal
+from . import vote_audit as labels, windows, phase_seal, pairing_seal, admission
 from packages.core2 import edits, guarded, lifted
 
 VOTES = "733b15ab6bea49a7ca7237533ffefb3d712c1fdf59975c8e1b3e3d1ad6dc5837"
@@ -109,6 +109,17 @@ class PairedPhases:
                     before=phase["controlCommon"][0],after=phase["candidateCommon"][0])
 
 
+def decide(control, trial, raw, retained, summary):
+    if raw!=diff.compare(control,trial) or raw["retain"]!=retained["net"]:
+        raise ValueError("Sai phép đo từng đường so với đối chứng")
+    gates = dict(raw, retain=retained["retainedOriginal"],
+                 otherCommon=summary["after"]["other"]<=summary["before"]["other"],
+                 missingCommon=summary["after"]["missing"]<=summary["before"]["missing"],
+                 switches=trial["metrics"]["switches"]<=control["metrics"]["switches"],
+                 phases=summary["anyWorse"]==0)
+    return dict(gates=gates, common=summary, passed=all(gates.values()))
+
+
 def examine(a01,folder,key,entry,table,prior,expected,verified):
     inputs = score.metric.cohort(key)
     files = entry["files"]
@@ -133,13 +144,7 @@ def examine(a01,folder,key,entry,table,prior,expected,verified):
             pin = files[name]["prediction"]
             current[kind] = runtime.verify(folder/(name+".json"),pin)
             summary = phases[kind].check(current[kind],pin,table[name]["metrics"])
-            c = m[kind]
-            if c["retain"]!=retained["net"]:
-                raise ValueError("Sai đối chiếu ròng")
-            verdict = dict(c,retain=retained["retainedOriginal"],
-                           otherCommon=summary["after"]["other"]<=summary["before"]["other"],
-                           missingCommon=summary["after"]["missing"]<=summary["before"]["missing"])
-            data[kind] = dict(gates=verdict,common=summary,passed=all(verdict.values()))
+            data[kind] = decide(table["control_"+kind],table[name],m[kind],retained,summary)
         name = mode+"_offline"
         validate_chain(folder,name,current["live"],current["offline"],files[name],inputs[0]["fps"])
         snapshots[mode] = data
@@ -152,7 +157,7 @@ def run(a01,root,out,trial,pin,metric,delta,proof):
     if not trial.isalnum() or not delta.isalnum():
         raise ValueError("Tên lần chạy")
     folder = root/trial
-    original = score.validate(a01,folder,pin,"core2")[0]
+    original = admission.checked(a01,folder,pin)[0]
     spec = score.settings()
     labels_ref = runtime.verify(root/"D13R-report.json",VOTES)
     pairs = runtime.verify(root/"D11R-report.json",ray_audit.INDEX)
@@ -172,12 +177,12 @@ def run(a01,root,out,trial,pin,metric,delta,proof):
             raise ValueError("Thiếu nhánh")
         result[k] = examine(a01,folder/k,k,item,metrics["results"][k],prior["results"][k],
                             expected,labels_ref["results"][k])
-    if score.settings()!=spec or original!=score.validate(a01,folder,pin,"core2")[0]:
+    if score.settings()!=spec or original!=admission.checked(a01,folder,pin)[0]:
         raise ValueError("Dữ liệu thay đổi")
     print(runtime.write(out,dict(results=result,trial=pin,metric=metric,prior=proof,release=False,
             control=diff.CONTROL,offline=OFFLINE,votes=VOTES,score=spec,driver=runtime.pin(Path(__file__)),
             code={m.__name__:runtime.pin(Path(m.__file__)) for m in
-            (gate,diff,exact_phases,windows,phase_seal,pairing_seal,labels,intervals,guarded,edits,pair_index)})))
+            (gate,diff,exact_phases,windows,phase_seal,pairing_seal,admission,labels,intervals,guarded,edits,pair_index)})))
 
 
 if __name__=="__main__":
