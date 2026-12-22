@@ -407,9 +407,17 @@
       "next": "Chạy K12 và rà các hậu quả của liên kết sai từng phần.",
       "at": "2026-12-22T06:20:38.089108+00:00",
       "commit": "b9d5d9ca8085164db7979ab6fc3567cde10e509b"
+    },
+    {
+      "id": "K12",
+      "decision": "REJECT_KEEP_MECHANISM",
+      "details": "338079d0…, 70f54cd9…, 3cff48da…. 4/4 ca kiểm qua. Đổi chủ 20 mốc trên R0, nhầm 137→9, thiếu 179→150, số pha xấu 145→103, đổi không tăng. R1 139→141 đổi, 1.048→1.057 thiếu. R3 239→260 đổi. Giữ nguyên tất cả nguồn, nhánh tách strict làm mất 6 cặp cùng phiếu R1, không giảm cặp lẫn.",
+      "next": "K13 xác định chủ trên đoạn thay vì dựa vào một khung, so chặt với K12 trên nguồn bất biến. Chẩn đoán lẫn kéo dài.",
+      "at": "2026-12-22T06:23:00.587936+00:00",
+      "commit": "df61d0a362e57e0302d621a0af5613674c345749"
     }
   ],
-  "last_update": "2026-12-22T06:20:38.089108+00:00",
-  "phase": "Q04",
-  "next_action": "Chạy K12 và rà các hậu quả của liên kết sai từng phần."
+  "last_update": "2026-12-22T06:23:00.587936+00:00",
+  "phase": "K12",
+  "next_action": "K13 xác định chủ trên đoạn thay vì dựa vào một khung, so chặt với K12 trên nguồn bất biến. Chẩn đoán lẫn kéo dài."
 }
