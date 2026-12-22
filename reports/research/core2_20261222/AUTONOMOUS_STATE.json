@@ -543,9 +543,25 @@
       "next": "Xây mô hình chọn điểm trên đoạn chỉ từ nguồn thực ở lúc dự đoán, fit tách recording, khóa hồ sơ.",
       "at": "2026-12-22T07:13:34.930943+00:00",
       "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
+    },
+    {
+      "id": "D14R",
+      "decision": "PASS_AUDIT_REJECT_ALL",
+      "details": "d53b4a2d… T-D14R 3/3. Ràng buộc toàn bộ phiếu, cặp, đoạn và cạnh hai bước, cả hai gốc K01R và K14R. Trên tập cũ cả 8/8 ô phát triển mất quá 2% nguồn, 5 ô trước bị che. R1 trượt 150 pha trên cả bốn nhánh ngoại tuyến so K14R lần này.",
+      "next": "Giữ lại kiểm chứng D14R cho K16.",
+      "at": "2026-12-22T07:17:24.236022+00:00",
+      "commit": "9b17082890be08d4c209ec22090d664afd319a20"
+    },
+    {
+      "id": "Q07",
+      "decision": "PASS_TABLES",
+      "details": "5a29a798… 7d80eaf6… D14 lặp trùng. 426 dòng gồm 425 cùng đầu vào, 2.982 quỹ đạo và 2.550 góc theo cấu hình. Tất cả dòng cũ trùng Q06. Không ứng viên qua gate.",
+      "next": "Thử hồi quy vị trí trên đoạn với hai fit tách recording.",
+      "at": "2026-12-22T07:17:24.691604+00:00",
+      "commit": "9b17082890be08d4c209ec22090d664afd319a20"
     }
   ],
-  "last_update": "2026-12-22T07:13:34.930943+00:00",
-  "phase": "O09",
-  "next_action": "Xây mô hình chọn điểm trên đoạn chỉ từ nguồn thực ở lúc dự đoán, fit tách recording, khóa hồ sơ."
+  "last_update": "2026-12-22T07:17:24.691604+00:00",
+  "phase": "Q07",
+  "next_action": "Thử hồi quy vị trí trên đoạn với hai fit tách recording."
 }

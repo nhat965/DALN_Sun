@@ -26,8 +26,15 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
           "sameAfter", "changedAfter")
 
 
-def expected_files(run, files):
+def expected_files(run, files, arm=None):
     required = {"prediction", "evidence", "counts"}
+    if run == "K15":
+        gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi K15")
+        if arm.endswith("_live"):
+            required.add("audit")
+            gate.require(set(files.get("audit",{}))=={"decisions"}, "Thiếu nhật ký trực tuyến")
+        else:
+            required.update({"decisions","segments","transitions"})
     if run in ("G02R", "K01R"):
         required.add("audit")
         gate.require(set(files.get("audit", {})) == ({"decisions", "stitch"} if run == "G02R" else {"decisions"}),
@@ -50,7 +57,7 @@ def expected_files(run, files):
 def verify_files(root, run, key, arm, files):
     gate.require(re.fullmatch("[A-Za-z0-9_]+", arm) and key in gate.REFERENCES and run in catalog.DRIVERS,
                  "Tên nhánh, phiên hoặc lần chạy sai")
-    expected_files(run, files)
+    expected_files(run, files, arm)
     paths = {".json": files["prediction"], ".jsonl.gz": files["evidence"]}
     if "audit" in files:
         base = arm.split("_")[0] if run == "G02R" else arm
@@ -84,6 +91,18 @@ def verify_assets(root, name, key, item):
         gate.require((kind in item) == mandatory, "Danh mục tệp thiếu hoặc thừa "+kind)
         if mandatory:
             gate.require(runtime.pin(root/name/key/path) == item[kind], "Sai tệp "+path)
+    if name == "K15":
+        pin = "9dd5e3e0f58c83168d1f30d1bef28fd9862f411c64553542a189a8b2f92128c6"
+        base = runtime.verify(root/"P01/seal.json",pin)
+        origin = base["index"][key]
+        gate.require(item["alternatives"]==origin["alternatives"]==runtime.pin(root/"P01"/key/"alternatives.jsonl.gz")
+                     and item["meta"]==origin["meta"] and item["input"]==origin["input"],"Sai hồ sơ tọa độ")
+        for arm,v in item["files"].items():
+            if arm.endswith("_offline"):
+                live = item["files"][arm.removesuffix("_offline")+"_live"]
+                gate.require(v["evidence"]==live["evidence"] and all(
+                    v["counts"][k]==live["counts"][k] for k in ("kept","observations","changedXY")),
+                    "Sai cặp nhánh phát lại")
     for arm, parts in item["files"].items():
         verify_files(root, name, key, arm, parts)
 
@@ -115,6 +134,17 @@ def latency(name, arm, info, n, cfg, locked_at):
                 step = {"refined": "refine", "smooth": "smooth", "stitch": "stitch"}[m["output"]]
                 secs = unit[step]
                 scope = "gán mã, giây bổ sung cho "+step
+        elif name == "K15":
+            unit = info["modes"][arm]
+            gate.require(online==arm.endswith("_live") and online!=m["wholeSession"],"Sai chế độ phát lại")
+            if online:
+                p,scope = unit["compute"],"từ quan sát"
+                data.update(fpsCompute=unit["fpsCompute"])
+            else:
+                secs,scope = unit["total"],"sau phiên, gồm G04 và liên kết lại, ngoài luồng nhân quả"
+                gate.require(all(isfinite(unit[k]) and unit[k]>=0 for k in ("peer","lifted","arbitration"))
+                             and isclose(secs,unit["peer"]+unit["lifted"]+unit["arbitration"]),
+                             "Sai tổng sau phiên")
         elif name == "K01R":
             unit = info["modes"][arm]
             p, scope = unit["compute"], "từ quan sát"
