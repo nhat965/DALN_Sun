@@ -108,5 +108,15 @@
     "locked": "seal",
     "seal": "d03243f38c5ed905a5479ee7358002040f98c82611c7825b0d7374cf5eb7c3e4",
     "timing": "a279b3473966a746f462db7c144aa553360b699f94826d8a784f1f64926c2831"
+  },
+  "K14": {
+    "locked": "seal",
+    "seal": "bbe16e9e8d193f14081806b9e7fcd9fc95750df7bb9f95ad0f9e947160e52f8e",
+    "timing": "730b623af5be2b0cca0c8087c3678eb0bc7cc7a73e14d84c211ec8cfa2f167d6"
+  },
+  "K14R": {
+    "locked": "seal",
+    "seal": "351e10049e801a135b26d535e7537c08ce154f8c3208f889f2b083ad656b4a0a",
+    "timing": "dc29fdbbfef54affbd780b61a7d3c7c9964f92c8b12d985968827ad06875501f"
   }
 }

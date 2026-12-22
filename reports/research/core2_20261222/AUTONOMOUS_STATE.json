@@ -471,9 +471,41 @@
       "next": "Q06 khóa danh mục. Phân rã lệch nguồn ở D12 và D13 trước khi chuyển kiến trúc chiếu.",
       "at": "2026-12-22T06:52:58.613157+00:00",
       "commit": "781c17487eecc6c6772ca3dff9395f709cbd5cfe"
+    },
+    {
+      "id": "Q06",
+      "decision": "PASS_AUDIT_ALL_REJECT",
+      "details": "d023256b…, 77c5c175…, T-Q06 2/2 qua. 396 dòng, 2.772 đường, 2.370 góc, 59.250 pha cho 395 dòng so được. Mọi số cũ trùng Q05. Chưa có nhánh qua đủ điều kiện.",
+      "next": "Tách ảnh hưởng của phép chiếu.",
+      "at": "2026-12-22T07:02:11.052038+00:00",
+      "commit": "be60ab2c939a4e385dc7b74c791b7720aca61120"
+    },
+    {
+      "id": "D12",
+      "decision": "PASS_DIAGNOSTICS",
+      "details": "49b250ed… lặp trùng. T-D12 3/3. R1 321/557 mốc lẫn chưa giữ riêng có hai đáy gần đúng ứng viên hơn, còn 21 sau hiệu chỉnh. 195/557 có đối chứng ghép được.",
+      "next": "Đo hai bước hiệu chỉnh độc lập.",
+      "at": "2026-12-22T07:02:11.507454+00:00",
+      "commit": "be60ab2c939a4e385dc7b74c791b7720aca61120"
+    },
+    {
+      "id": "D13",
+      "decision": "PASS_DIAGNOSTICS",
+      "details": "0cec4eef… lặp trùng, T-D13 2/2. Đáy → quy tắc → mạng cho 321 → 24 → 21 mốc R1, 44 → 0 → 0 R0. Lệch trung vị giảm với cùng phiếu. Đây là tập chọn sau ghép.",
+      "next": "Dựng các giá trị chiếu đối chứng từ chính các quan sát không cần nhãn.",
+      "at": "2026-12-22T07:02:11.963064+00:00",
+      "commit": "be60ab2c939a4e385dc7b74c791b7720aca61120"
+    },
+    {
+      "id": "P01",
+      "decision": "PASS_ALTERNATIVES",
+      "details": "9dd5e3e0…, d84ba114…, lặp trùng toàn bộ chỉ mục và cấu hình. T-P01 2/2. 211.037 quan sát. Điều kiện đổi tia trong miền ở R0 6.765, R1 40.382, hồi cứu 22.368. Vị trí đối chứng, nguồn và trọng số trùng A01.",
+      "next": "K15-a khớp K01R và K14R trên R0. T-K15 2/2. Phát lại 5 chế độ trên 3 phiên, 2 đường tách biệt.",
+      "at": "2026-12-22T07:02:12.417819+00:00",
+      "commit": "be60ab2c939a4e385dc7b74c791b7720aca61120"
     }
   ],
-  "last_update": "2026-12-22T06:52:58.613157+00:00",
-  "phase": "K14R",
-  "next_action": "Q06 khóa danh mục. Phân rã lệch nguồn ở D12 và D13 trước khi chuyển kiến trúc chiếu."
+  "last_update": "2026-12-22T07:02:12.417819+00:00",
+  "phase": "P01",
+  "next_action": "K15-a khớp K01R và K14R trên R0. T-K15 2/2. Phát lại 5 chế độ trên 3 phiên, 2 đường tách biệt."
 }

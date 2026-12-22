@@ -9,7 +9,7 @@ from scripts.core2 import catalog, tabulate, runtime
 class TestCrossingCatalog(TestCase):
     def test_auxiliary_files_required(self):
         entries = catalog.registry()
-        for name, kinds in (("K12", ("crossing",)), ("K13", ("segments", "transitions"))):
+        for name, kinds in (("K12", ("crossing",)), *((k, ("segments", "transitions")) for k in ("K13", "K14", "K14R"))):
             self.assertEqual(entries[name]["locked"], "seal")
             with TemporaryDirectory() as d:
                 folder = Path(d)/name/"retail0-c"
@@ -35,7 +35,7 @@ class TestCrossingCatalog(TestCase):
     def test_read_only_control(self):
         data = {"elapsed": {"owner": .23}}
         params = {"modes": {"owner": {"online": False}}}
-        for name, expected in (("K12", .23), ("K13", None)):
+        for name, expected in (("K12", .23), ("K13", None), ("K14", .23), ("K14R", .23)):
             timing, online, fps = tabulate.latency(name, "owner", data, 8, params, "seal")
             self.assertEqual(timing["seconds"], expected)
             self.assertFalse(online)

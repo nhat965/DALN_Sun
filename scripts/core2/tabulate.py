@@ -36,11 +36,11 @@ def expected_files(run, files):
         required.add("edits")
         if not run.startswith("K05R"):
             required.add("decisions")
-    if run in ("K09", "K13"):
+    if run in ("K09", "K13", "K14", "K14R"):
         required.add("transitions")
     if run == "K12":
         required.add("crossing")
-    if run == "K13":
+    if run in ("K13", "K14", "K14R"):
         required.add("segments")
     if run in ("K10", "K11"):
         required.add("recoveries")
@@ -130,7 +130,9 @@ def latency(name, arm, info, n, cfg, locked_at):
                 scope = "phục hồi sau phiên"
             secs = info.get("elapsed", info)[arm]
             if name == "K12":
-                scope = "xét giao cắt sau phiên, chưa tính lập ứng viên"
+                scope = "xét giao cắt sau phiên, gồm lập ứng viên"
+            if name in ("K14", "K14R"):
+                scope = "kiểm và gán trên đề xuất K12 đã lưu"
             if arm == "control" or (name == "K13" and arm == "owner"):
                 secs, scope = None, "đọc lại đối chứng"
     if p is not None:
