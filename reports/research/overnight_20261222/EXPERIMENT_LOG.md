@@ -582,3 +582,51 @@ Mốc 6ef908c. Theo kiểm tra hai chiều của S04, chuyển động quan sát
 T28 mã 0 trong 849,32 giây. SHA-256 dự đoán 9647ab87ad1a3507c59b4372e8a11b641989d5dc4ae909d724ca409a861a678b. D08 mã 0. [60 cặp đánh giá](../../../.cache/overnight-20261222-1797880874870/D08-audit.json) cho thấy chỉ pha 11 trên Retail 1 thay đổi, bỏ đúng một lần tách ở 926 đã cắt ngang 925–926. Từ một lần phát sinh đổi mới xuống 0, tổng số đổi vẫn 503 vì số lần loại được cũng giảm 39 → 38. Sau sửa có 0 pha bị cắt, 0 pha thêm đổi, 0 xung đột mới, 0 mất khớp, không giảm IDTP. Retail 1 vẫn dao động 501–509 lần đổi, 2.250 mốc thiếu. Retail 0 A giảm 2 khung trùng. 4/4 dự đoán T29 all_windows, nhật ký và chỉ số khớp giao T28. Chấp nhận bản sửa ở công cụ ngoại tuyến, chưa chấp nhận mô hình.
 
 QA độc lập xác nhận 572 phép đếm lịch sử và 12/12 tổ hợp đối chứng S07 không nhiễu. Khoảng nhìn trước vẫn được dùng để tạo ứng viên của cả prior. Phép kiểm độ nhạy khi chỉ ghép lại điểm sàn cũ tái hiện 509 và 501 lần đổi như hai nhánh S07. Cần bằng chứng riêng theo nguồn, chưa có căn cứ khẳng định giảm đổi đúng người tương ứng.
+
+### S08 · 06:52 · Đối chứng
+
+14/14 kiểm thử. H08a và H08b giữ đủ bốn chuỗi đối chứng, không can thiệp khi dữ liệu tự nhiên hoặc đổi tên toàn cục. H08c kiểm từng camera ở giữa đoạn, không nối nhầm hoặc không rõ khóa. Đã khởi chạy S08, giữ nguyên cả hai nhánh off và subset để kiểm trùng từng ca của S02b, chỉ bỏ thời gian CPU khỏi so sánh.
+
+## D09 · 06:52 · Chấm lại bằng chứng trên hộp cho T25 và T29
+
+Mốc 56d4efa. Dùng kiểm tra D04 nguyên trạng ngoài danh sách nhánh được đo, khóa T20, T25, T29 và mọi dự đoán trước khi đọc nhãn. Tái lập 7 nhánh cũ trong mọi nhóm camera. Giả thuyết sửa nguồn cũng giảm bất đồng theo hộp cùng tham chiếu liên tiếp và giữa các góc, không thêm bất đồng mới. Nếu chỉ cải thiện do phép khớp lại trên sàn thì không đủ căn cứ tiếp tục. Vẫn không phải kiểm chứng độc lập vì nhãn hộp và sàn liên quan nhau. Chi phí dưới một phút CPU.
+
+### D09 · 06:53 · Điểm hộp tách khỏi phép ghép sàn
+
+Mã 0, tái lập số đếm của toàn bộ 7 nhánh D04 trong mọi nhóm. [Kết quả](../../../.cache/overnight-20261222-1797880874870/D09-T29-audit.json) Retail 1 trên 49.487 cặp hộp liên tiếp đủ phiếu, ID5 gap, T25 joint, T29 all_windows và context lần lượt có 1.174, 1.129, 1.114, 1.101 lần đổi. Context giảm 38 ở C1 và 35 ở C2, còn lại không thay đổi. Cùng tham chiếu khác ID còn 4.094 thay vì 4.146/43.264 cặp. Khác tham chiếu cùng ID còn 1.512 thay vì 1.535/242.175 cặp. Không thêm bất đồng mới so ID5 trên các cặp đủ phiếu. Retail 0 A giảm 333 → 329 và 711 → 707, hai đầu vào còn lại không thay đổi. Điều này bổ sung bằng chứng cục bộ cho T29 nhưng không bù cho 20.306 nguồn thiếu phiếu và 21 nguồn trùng phiếu trên Retail 1.
+
+## D10 · 06:54 · Phân nhóm lần tách theo cặp quỹ đạo
+
+Mốc 56d4efa. Dùng D05b làm chuẩn đếm theo cặp camera và kiểm thêm số cặp nhóm quan sát khác nhau. Giả thuyết một nhóm đơn góc liên tục bị tách có thể tạo nhiều cặp đồng thuận trùng lặp theo camera. Đo độ dài chuỗi có nguồn ổn định, khoảng cách XY, độ biến động véc-tơ chênh, sự tồn tại của nguồn trên nhóm kia trước hoặc sau, tỷ lệ cùng tham chiếu và khác tham chiếu theo phiếu hộp. Phân biệt nguồn nào thiếu phiếu. Không dùng tham chiếu làm đầu vào thuật toán. Dự kiến dưới một phút CPU.
+
+### D10 · 06:55 · Cặp nhóm có số lượng nhỏ hơn cặp góc
+
+2/2 kiểm thử, D10 mã 0 trong 26,35 giây. Khớp số cặp theo từng góc của D05b. Trên ID5 gap có 430 lượt cặp nhóm đủ phiếu cùng tham chiếu, tương ứng 1.229 cặp góc, trong 160 đoạn Retail 1. Trung vị 1 khung, P95 10 khung. 135 lượt nằm trong bảy đoạn từ 1 giây, chỉ 5 đoạn đồng thuận trọn vẹn. Với khoảng cách tối đa 0,82 m, độ lệch véc-tơ so với trung vị tối đa 0,25 m và ít nhất hai góc ở nhóm lớn, 235 lượt cùng tham chiếu nhưng 21 lượt mâu thuẫn và 282 chưa rõ. Ngay cả có lịch sử đồng nhóm hai phía vẫn còn bốn lượt mâu thuẫn. Không áp dụng quyết định gộp chỉ bằng khoảng cách.
+
+## P01 · 06:55 · Chi phí của xử lý theo đoạn
+
+Mốc 56d4efa, căn cứ giao thức T28–29 đã chấm. Giữ nguyên đầu vào ID5 gap và điểm chân được tính trước một lần. So 3 lần tính giao đủ 15 pha với đường tìm nhị phân T29, thêm 20 lần T29 và T25 để ước lượng P50 và P95 trên các phiên. Tất cả đầu ra phải trùng dự đoán và nhật ký đã khóa. Không nạp nhãn, ảnh hoặc detector. Dùng process_time và perf_counter riêng, bộ nhớ đỉnh của cả tiến trình Python gồm thư viện và dữ liệu. Báo P95 chỉ cho nhánh đủ 20 mẫu, nêu tải đồng thời. Tăng tốc chỉ được ghi nhận nếu không lệch bất kỳ dự đoán hoặc nhật ký nào và thời gian CPU giảm. Dự toán 30–50 phút CPU. Dừng trước 08:25.
+
+## T31 · 06:57 · Nhóm đơn góc và đường chiếu chân
+
+Mốc 56d4efa. Theo LMGP, MVDet và D10. Giả thuyết một nguồn đơn góc thực sự thuộc nhóm nhiều góc nếu điểm chiếu chân của nguồn khớp đồng thời ít nhất hai góc trong nhóm, ổn định trọn đoạn và đã cùng xuất hiện gần đó. Giữ ngưỡng 0,82 m trên tâm và 0,25 m trên hai đường chiếu của T22. Chỉ xét các cặp không chung camera trong cả đoạn có cùng nguồn. Không gộp nếu có cạnh cạnh tranh. Kiểm lẻ điều kiện hai phía, một phía, chỉ hai tia, và giới hạn thời gian tồn tại ID phụ. Không dùng nhãn. Tách rõ mất ghép, gộp hai điểm đã khớp, phát sinh đổi mới, mốc bám giảm và thiếu phiếu. Mục tiêu giảm số khung trùng của ID5 gap, không chịu tổn thất các chỉ số trên. Dự kiến dưới ba phút CPU.
+
+## M13 · 06:58 · Đặt lưới cân hai bên
+
+Mốc 56d4efa. Theo bài toán tương đương khi xoay đã ghi cho M12. Cloud rộng 6,142 × 11,395 m danh định, lưới 0,07 m. Nếu trích từ một góc, ô cuối bị khuyết nên lật trục đổi biên chia cụm. Thử đệm đều hai cạnh mỗi trục tới bội số bước lưới, giữ điểm, nhãn, độ phân giải, thuật toán gốc, rồi dịch ngược và cắt hộp về vùng quan sát. Đệm chỉ là miền tính toán, không thêm điểm hay vật. Kiểm riêng số vật, diện tích, chênh tâm và độ cao theo 6 cặp hướng. So kệ của bản đủ điểm ở hướng cũ với kết quả mới. Thêm 6 phép bỏ nguồn M08 và chuẩn bị kiểm các tổ hợp bỏ hai và ba nguồn. Bác bỏ nếu phương sai số vật không giảm, mất kệ đã khớp ở hướng gốc hoặc độ ổn định của kệ theo hướng giảm. Không đưa bản mới vào luồng chính vì chưa có mốc đo vật lý. Dự kiến dưới một phút CPU.
+
+### T31 · 06:58 · Giảm trùng nhưng mất khớp ở Retail 1
+
+5/5 kiểm thử. T31 mã 0, 54,13 giây, dấu băm 46799db3137425e80db344b8b0809e27f54b7e9a96daa6b1cd5a98d969393d4a. Retail 0 A giảm bốn khung trùng, C và legacy giảm một với two_sides. Retail 1 rays bớt 20 khung trùng nhưng giảm 4 khớp, 2 IDTP và có 4 đổi mới. Two_sides bớt 10 nhưng có 2 lần gộp hai khớp và 2 đổi mới. Short_id chỉ sửa một khung chưa đủ phiếu, không giảm khung trùng. Bác bỏ cả bốn. Phải tách vấn đề lịch sử nguồn khỏi hình học cục bộ.
+
+### M13 · 06:58 · Kệ giữ ổn định với bốn hướng
+
+3/3 kiểm thử, mã 0. Giữ các điểm ở độ chính xác float64 cho cả hai nhánh trước xoay. Không đệm tái lập đối tượng gốc. Trên cảnh đầy đủ và sáu lần bỏ một camera, 7/7 trường hợp thay đổi số vật theo góc khi neo một cạnh, 0/7 khi cân hai bên. Trong 42 cặp, kệ có IoU hợp thấp nhất từ 0,98102 lên 1. Tại hướng gốc, đủ góc, khớp đủ 21 hộp, thêm một vật, vẫn giữ đủ năm kệ, dịch tâm tối đa 10,92 mm danh định. Không biết vật bổ sung có đúng hay không.
+
+## M14 và M15 · 06:59 · Thử thêm 35 trường hợp
+
+Giữ nguyên M13, mã đã khóa trong M13-code.zip. Kiểm đủ 15 tổ hợp bỏ hai nguồn, 20 tổ hợp bỏ ba nguồn. Dự đoán tính bất biến khi đổi hướng trục vẫn giữ, không vứt bỏ các lần không khớp. Nếu có kệ mất khi so với bản gốc cùng nguồn, ghi rõ giới hạn. So số cặp kệ đổi theo hướng và số lần biến đổi vị trí. Không dùng các lượt bỏ góc của cùng cảnh để chứng nhận tổng quát. CPU dưới 2 phút.
+
+### M14–M15 · 07:00 · Cùng các trục đã chuẩn hóa
+
+Hai lệnh mã 0 sau 17,27 và 17,08 giây. Loại bản đủ góc bị lặp trong từng lệnh. Tổng 42 cấu hình chung một bản dựng, mỗi cấu hình 6 cặp hướng. Số vật thay đổi theo trục ở 40/42 → 0/42 cấu hình. Không có vật mất hoặc thêm giữa các hướng của nhánh cân lưới. IoU hợp kệ nhỏ nhất 0,97929 → 1 trên 252 cặp. Lệch tâm kệ tối đa 14,53 → 0 mm danh định. Chiều cao và nguồn hỗ trợ của cặp khớp giữa các hướng mới đều trùng. Ở riêng hướng gốc so hai quy tắc có 555 vật khớp, 29 mất, 47 thêm trong đó cả 128/128 kệ khớp. Giữ nhánh ngoại tuyến và tiếp tục kiểm phản ví dụ. Đây là độ ổn định số học của trích hộp từ đám mây chung.
