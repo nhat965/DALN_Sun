@@ -639,9 +639,17 @@
       "next": "Phát lại K17 chính thức sau khi kiểm mã. Không dùng pilot làm chứng cứ.",
       "at": "2026-12-22T07:44:23.864420+00:00",
       "commit": "8b351206c3bfd44df8aad4000b5091605120f42f"
+    },
+    {
+      "id": "K17",
+      "decision": "STOP_BEFORE_SEAL",
+      "details": "Dừng mã 1 sau 8 ô R0. K17 ghi đè số điểm thay đổi bằng log transitions trong bộ đếm mới, không có seal, không chấm. Đã tách tên, yêu cầu kiểu int và kiểm tệp ghi từng loại. T-K17R 6/6 qua.",
+      "next": "K17R chạy lại qua ba phiên, đầy đủ 8 ô.",
+      "at": "2026-12-22T07:46:50.603156+00:00",
+      "commit": "d3b20c13705b6a72e2daad53340d1d300944f056"
     }
   ],
-  "last_update": "2026-12-22T07:44:23.864420+00:00",
-  "phase": "D16KS, R22",
-  "next_action": "Phát lại K17 chính thức sau khi kiểm mã. Không dùng pilot làm chứng cứ."
+  "last_update": "2026-12-22T07:46:50.603156+00:00",
+  "phase": "K17",
+  "next_action": "K17R chạy lại qua ba phiên, đầy đủ 8 ô."
 }

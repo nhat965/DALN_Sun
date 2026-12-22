@@ -56,14 +56,14 @@ def replay(folder, mode, scope, entry, read, models, transform, engine):
                     audit=dict(decisions=runtime.pin(decision_path)), counts=stats)
     timing = dict(compute=dict(summarize(elapsed),totalMs=sum(elapsed)),fpsCompute=len(elapsed)*1000/sum(elapsed),
                   withAuditAndRead=perf_counter()-begin)
-    finished, log, changes, proof, extra = chain.refine(rows, joint, groups, frames, starts, entry["meta"], models)
+    finished, log, transitions, proof, extra = chain.refine(rows, joint, groups, frames, starts, entry["meta"], models)
     output_trace = folder/(offline+".jsonl.gz")
     intervals.evidence_copy(trace_path,output_trace,streamed["evidence"])
     revised = dict(prediction=runtime.write(folder/(offline+".json"),finished), evidence=runtime.pin(output_trace),
                    counts=dict(kept=stats["kept"], changedXY=stats["changedXY"], observations=stats["observations"],
                                changed=sum(len(q["applied"]) for q in log)),
                    segments=runtime.write(folder/(offline+"-segments.json"),log),
-                   transitions=runtime.write(folder/(offline+"-transitions.json"),changes),
+                   transitions=runtime.write(folder/(offline+"-transitions.json"),transitions),
                    decisions=runtime.write(folder/(offline+"-moves.json"),proof))
     summary = summarize_stages(snapshots)
     print(folder.name, mode, stats["kept"], streamed["prediction"][:12], revised["prediction"][:12],flush=True)
@@ -76,11 +76,12 @@ def replay(folder, mode, scope, entry, read, models, transform, engine):
 
 def validate_activity(files, activity, n):
     expected = activity["views"]["changed"]
-    if not 0 <= expected <= n or set(files) != {m+"_"+p for m in activity for p in ("live", "offline")}:
+    if (type(expected) is not int or type(n) is not int or not 0 <= expected <= n or
+            set(files) != {m+"_"+p for m in activity for p in ("live", "offline")}):
         raise ValueError("Thiếu bộ đếm các tầng")
     for mode, record in activity.items():
         route = stages.ROUTES[mode]
-        if (record != dict(interpolated=0 if mode=="control" else n, changed=0 if mode=="control" else expected,
+        if (any(type(v) is not int for v in record.values()) or record != dict(interpolated=0 if mode=="control" else n, changed=0 if mode=="control" else expected,
                            grouping=expected*route.grouping, support=expected*route.support,
                            fusion=expected*route.fusion) or
                 any(files[mode+"_"+t]["counts"]["changedXY"] != record["fusion"] for t in ("live", "offline"))):

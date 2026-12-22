@@ -119,6 +119,35 @@ class TestStages(TestCase):
         with self.assertRaises(ValueError):
             stage_run.validate_activity(files,records,5)
 
+    def test_records_do_not_replace_point_counts(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        scope, frame, choices, alt, w = fixture()
+        class Transform:
+            applied = 1
+            pending = 0, w
+            frames = 0
+            def step(self, *args):
+                return alt
+            def record(self, *args):
+                self.frames += 1
+                self.pending = None
+
+        with TemporaryDirectory() as tmp, patch.object(stage_run.chain,"refine") as refine:
+            transitions = dict(added=[],removed=[])
+            refine.side_effect = lambda rows,*args:(rows,[],transitions,{},dict(total=0))
+            for name in ("filter","views"):
+                engine = stages.Pipeline(scope,stages.ROUTES[name],lambda v,f:[1.]*len(v))
+                files,_,_,counts = stage_run.replay(Path(tmp),name,scope,dict(frames=1,meta={}),
+                                                    [(frame, choices)],None,Transform(),engine)
+                self.assertIs(type(counts["changed"]),int)
+                self.assertEqual(counts["changed"],1)
+                self.assertEqual(counts["fusion"],int(name=="views"))
+                label = name+"_offline"
+                self.assertEqual(stage_run.runtime.verify(Path(tmp)/(label+"-transitions.json"),
+                                                         files[label]["transitions"]),transitions)
+
     def test_dual_anchors(self):
         factorial.valid(["retail0-c"],["control","views"])
         for arms in ([],["control"],["views","control"],["control","views","views"]):
