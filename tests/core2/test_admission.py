@@ -18,6 +18,16 @@ class AdmissionTest(TestCase):
         with self.assertRaises(ValueError):
             trial(cfg,dict(all_sessions,extra=all_sessions[gate.R1]))
 
+    def test_wrong_exchange_design(self):
+        from scripts.core2 import exchange_replay
+        cfg = exchange_replay.config()
+        trial = dict(config=cfg,index={k:dict(files={m:{} for m in cfg["modes"]},input="",meta={},fit="")
+                                       for k in gate.REFERENCES})
+        admission.full(trial,"core2")
+        for old in ("change","fits","affinity","exchange"):
+            with self.assertRaises(ValueError):
+                admission.full(dict(trial,config={**cfg,old:None}),"core2")
+
     def test_no_claim_on_extra_switches(self):
         def row(fp,events):
             return dict(metrics=dict(idf1=.7,switches=events,known_missing=10,known_other=5),

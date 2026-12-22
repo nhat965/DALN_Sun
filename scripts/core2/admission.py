@@ -5,6 +5,11 @@ from pathlib import Path
 from . import gate, runtime
 
 
+def has_exchange(trial):
+    return ("exchange" in trial["config"] or trial["config"].get("change")=="fixed-support-v1"
+            or any("exchange" in f for item in trial["index"].values() for f in item["files"].values()))
+
+
 def full(trial, strategy):
     cfg, sessions = trial["config"], trial["index"]
     gate.require(cfg.get("pilot",False) is False and cfg["release"] is False and not cfg.get("oracle")
@@ -15,6 +20,9 @@ def full(trial, strategy):
     if "routes" in cfg or "arbitrationPoints" in cfg:
         from . import tabulate
         tabulate.verify_design(trial)
+    if has_exchange(trial):
+        from . import exchange_checks
+        exchange_checks.design(trial)
 
 
 def checked(a01, folder, pin, strategy="core2", *, assets=None):
@@ -23,6 +31,9 @@ def checked(a01, folder, pin, strategy="core2", *, assets=None):
     from . import score
     result = score.validate(a01,folder,pin,strategy)
     gate.require(result[0]==trial,"Đổi niêm phong")
+    if has_exchange(trial):
+        from . import exchange_checks
+        exchange_checks.check(a01,assets or folder.parent,folder,trial)
     if "routes" in trial["config"]:
         from . import factorial, tabulate
         base = assets or folder.parent
