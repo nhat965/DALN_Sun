@@ -3,7 +3,8 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-from . import ceilings, intervals, runtime, score, rank_input
+from . import ceilings, intervals, runtime, score, rank_input, cross_partition
+from packages.core2 import edits, lifted
 
 
 def transitions(rows):
@@ -44,14 +45,22 @@ def quality(edges, hits, votes, rows):
 
 
 def run(a01, base, root, pin, out):
-    parent = rank_input.check(a01, base)
     spec = score.validate(a01, root, pin, "core2")[0]
+    cfg = spec["config"]
+    solver = lifted.Config(**cfg["solver"])
     scoring = score.settings()
-    if (spec["config"]["sourcePin"] != rank_input.PARENT or spec["config"]["primary"] != rank_input.ARM
+    if "profile" in cfg:
+        # base là thư mục G02R trong cả hai giao diện gọi.
+        parent = cross_partition.parent(a01, base.parent, cfg["profile"])
+        _, source_pin, source_arm = cross_partition.SOURCES[cfg["profile"]]
+    else:
+        parent = rank_input.check(a01, base)
+        source_pin, source_arm = rank_input.PARENT, rank_input.ARM
+    if (cfg["sourcePin"] != source_pin or cfg["primary"] != source_arm
             or set(spec["index"]) != set(parent)):
-        raise ValueError("Không phải nhánh giữ nguyên điểm G02R")
+        raise ValueError("Không phải nhánh đã khóa")
     for key, item in spec["index"].items():
-        if item["files"]["control"]["prediction"] != parent[key]["files"][rank_input.ARM]["prediction"]:
+        if item["files"]["control"]["prediction"] != parent[key]["files"][source_arm]["prediction"]:
             raise ValueError("Sai đối chứng")
         for arm, f in item["files"].items():
             for p, q in (("edits", "changes"), ("decisions", "moves")):
@@ -82,16 +91,26 @@ def run(a01, base, root, pin, out):
             removed = quality(previous-current, hits, votes, old)
             if len(added) and any(b[0]-a[0] > 3*meta["fps"] for a, b in current-previous):
                 raise ValueError("Tạo liên kết vượt ba giây")
+            diff = edits.delta(old, rows, meta["fps"], solver)
+            if "transitions" in files:
+                recorded = runtime.verify(root/key/(arm+"-transitions.json"), files["transitions"])
+                if (recorded != diff or any(len(diff[k]) != count[k] for k in ("added", "removed"))):
+                    raise ValueError("Thiếu biên thay đổi")
+            if len(diff["added"]) != added["n"] or len(diff["removed"]) != removed["n"]:
+                raise ValueError("Khác số lần đổi cạnh")
             bridges = ceilings.links(old, rows, hits, votes)
             if len(changes) != bridges["bridges"] or len(changes) != count["joins"]:
                 raise ValueError("Sai số biên mới")
-            table[arm] = dict(added=added, removed=removed, bridges=bridges)
+            table[arm] = dict(added=added, removed=removed, bridges=bridges,
+                              addedSameParent=sum(not z["parentChanged"] for z in diff["added"]),
+                              removedInfeasible=sum(not z["withinGate"] for z in diff["removed"]))
             print(key, arm, *(q[k] for q in (added, removed) for k in ("same", "different", "unknown")), flush=True)
         results[key] = table
     if scoring != score.settings() or spec != score.validate(a01, root, pin, "core2")[0]:
         raise ValueError("Đổi bằng chứng")
     print(runtime.write(out, dict(config=scoring, code=runtime.pin(Path(__file__)), pin=pin, release=False,
-                                  links=runtime.pin(Path(ceilings.__file__)), results=results)))
+                                  links=runtime.pin(Path(ceilings.__file__)), delta=runtime.pin(Path(edits.__file__)),
+                                  results=results)))
 
 
 if __name__ == "__main__":

@@ -14,9 +14,11 @@ class Config:
     slack: float = .45
     cycles: int = 2
     scale: int = 10000
+    allow_cut: bool = False
 
     def __post_init__(self):
-        if (any(type(x) is not int or x <= 0 for x in (self.horizon, self.cycles, self.scale))
+        if (type(self.allow_cut) is not bool
+                or any(type(x) is not int or x <= 0 for x in (self.horizon, self.cycles, self.scale))
                 or not all(isfinite(x) and x > 0 for x in (self.speed, self.slack))):
             raise ValueError("Cấu hình tối ưu đường sai")
 
@@ -80,6 +82,8 @@ def observations(rows, whole, peers):
         raise ValueError("Điểm và nguồn khác đầu vào")
     ballots, groups, nodes, parent = [], [], [], []
     for t, frame in enumerate(rows):
+        if not peers:
+            owners(frame)
         choices = [align(frame, other[t]) for other in peers]
         groups.append(list(range(len(nodes), len(nodes)+len(frame))))
         for i, p in enumerate(frame):
@@ -135,10 +139,10 @@ def matching(cross, tails, front, continuation, nodes, hz, cfg):
             proposed[a, b] = weight
     if not proposed or sum(proposed.values()) == old:
         return {}, 0
-    # Một đầu đã nối với đầu khác ngoài cửa sổ không được hoán đổi ngầm.
+    # K07 bảo vệ cặp cũ vượt rào. K09 được phép cắt, vẫn chỉ tạo cạnh mới hợp lệ.
     reserved_left, reserved_right = set(), set()
     for b, a in continuation.items():
-        if not feasible(nodes[tails[a]], nodes[front[b][0]], hz, cfg):
+        if not cfg.allow_cut and not feasible(nodes[tails[a]], nodes[front[b][0]], hz, cfg):
             reserved_left.add(a)
             reserved_right.add(b)
     free = {(a, b): v for (a, b), v in proposed.items() if a not in reserved_left and b not in reserved_right}

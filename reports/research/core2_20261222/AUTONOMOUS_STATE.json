@@ -327,9 +327,25 @@
       "next": "Đối chiếu K08, K09, hoàn thiện tái lập tại máy và xử lý căn nguyên nguồn lẫn trong nhóm.",
       "at": "2026-12-22T05:46:19.836675+00:00",
       "commit": "ad90504f0de6af700740f6b1cafd025688fe9be7"
+    },
+    {
+      "id": "K08",
+      "decision": "REJECT",
+      "details": "Năm đối chứng đều trùng điểm và nguồn. R1 peer_duel sau split 68,2672%, 136 đổi, 105 nhầm, 911 thiếu. R0 91,8683%, 12 đổi nhưng nhầm 39→126, thiếu 286→167. Nhánh time 71,54→60,45% R1, rivals + peer 71,28% nhưng 639 lần đổi. Các biên thêm kiểm bằng hiệu tập chuyển tiếp, số quan sát sau support không đổi. Không nhánh nào đạt điều kiện.",
+      "next": "K09 thử nới quyền cắt nhưng giữ rào nối mới. D08 chẩn đoán điểm chân và cơ hội khôi phục theo từng góc.",
+      "at": "2026-12-22T05:48:26.364022+00:00",
+      "commit": "24c75c761053c2ba1058c948138a5133242f6e38"
+    },
+    {
+      "id": "R12/K09",
+      "decision": "ACCEPT_DIAGNOSTIC_REJECT_MODEL",
+      "details": "K09 279b8486…, 7faf8432…, 0292fb85…, 24e5017c…. Đối chứng f9532018… trùng toàn bộ nguồn, nhãn dự đoán và quyết định K07. Nghiệm hợp lệ khi gỡ khóa đã xác minh vét cạn 100 đồ thị nhỏ, 3 ca sửa và 6 hồi quy qua. Điểm chính không thay đổi trên R0, R1. Trên R3 consensus 233→234 đổi, số nhầm có nhãn 1118→1073, thiếu có nhãn 2229→2155. Chỉ cho phép gỡ khóa bằng cờ thử. Đã ghi đầy đủ chuyển tiếp kể cả hai đầu cùng mã cha.",
+      "next": "R11 kiểm cây tách biệt, D08 phân loại khả năng khôi phục từng quan sát, nghiên cứu khôi phục trước Fusion.",
+      "at": "2026-12-22T05:48:26.818884+00:00",
+      "commit": "24c75c761053c2ba1058c948138a5133242f6e38"
     }
   ],
-  "last_update": "2026-12-22T05:46:19.836675+00:00",
-  "phase": "Q01/B02",
-  "next_action": "Đối chiếu K08, K09, hoàn thiện tái lập tại máy và xử lý căn nguyên nguồn lẫn trong nhóm."
+  "last_update": "2026-12-22T05:48:26.818884+00:00",
+  "phase": "R12/K09",
+  "next_action": "R11 kiểm cây tách biệt, D08 phân loại khả năng khôi phục từng quan sát, nghiên cứu khôi phục trước Fusion."
 }

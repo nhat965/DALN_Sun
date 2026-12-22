@@ -5,7 +5,7 @@ from pathlib import Path
 from time import perf_counter
 
 from . import rank_input as data, intervals, edge_model, source, runtime
-from packages.core2 import lifted
+from packages.core2 import lifted, edits as edge_log
 from scripts.g04_history_latency import peak_bytes
 
 INPUT = {
@@ -17,10 +17,11 @@ SPECS = {"control": (), "adjacent": (), "lifted": (), "peer_duel": ("duel",), "p
          "consensus": tuple(INPUT), "reverse": tuple(INPUT)}
 
 
-def config():
+def config(allow_cut=False):
     return dict(algorithm="core2", oracle=False, release=False, trace=source.TRACE, driver=runtime.pin(Path(__file__)),
                 sourcePin=data.PARENT, primary=data.ARM, peers={n: list(v) for n, v in INPUT.items()},
-                dependencies=data.config(), code=runtime.pin(Path(lifted.__file__)), solver=asdict(lifted.Config()),
+                dependencies=data.config(), code=runtime.pin(Path(lifted.__file__)), solver=asdict(lifted.Config(allow_cut=allow_cut)),
+                edgeAudit=runtime.pin(Path(edge_log.__file__)),
                 modes={k: dict(online=k == "control", peers=list(v), onlyAdjacent=k == "adjacent",
                                reverse=k == "reverse", wholeSession=k != "control") for k, v in SPECS.items()})
 
@@ -49,7 +50,7 @@ def inputs(base, parent):
     return extra
 
 
-def save(parent, folder, mode, original, rows, edits, stats, ref, hz):
+def save(parent, folder, mode, original, rows, edits, stats, ref, hz, solver):
     intervals.immutable(original, rows)
     stamp = runtime.write(folder/(mode+".json"), rows)
     if mode == "control" and stamp != ref["prediction"]:
@@ -58,16 +59,22 @@ def save(parent, folder, mode, original, rows, edits, stats, ref, hz):
     if any(not 0 < e["right"]-e["left"] <= 3*hz for e in changes):
         raise ValueError("Sai khoảng nối")
     intervals.evidence_copy(parent/(data.ARM+".jsonl.gz"), folder/(mode+".jsonl.gz"), ref["evidence"])
+    delta = edge_log.delta(original, rows, hz, solver)
+    if sum(e["parentChanged"] for e in delta["added"]) != len(changes):
+        raise ValueError("Bỏ sót thay đổi biên cha")
     return dict(prediction=stamp, evidence=ref["evidence"], edits=runtime.write(folder/(mode+"-changes.json"), changes),
+                transitions=runtime.write(folder/(mode+"-transitions.json"), delta),
                 decisions=runtime.write(folder/(mode+"-moves.json"), edits),
-                counts=dict(stats, kept=ref["counts"]["kept"], joins=len(changes)))
+                counts=dict(stats, kept=ref["counts"]["kept"], joins=len(changes),
+                            added=len(delta["added"]), removed=len(delta["removed"])))
 
 
-def run(a01, out, base):
+def run(a01, out, base, allow_cut=False):
     parent = base/"G02R"
     index = data.check(a01, parent)
     extras = inputs(base, index)
-    cfg = config()
+    cfg = config(allow_cut)
+    solver = lifted.Config(**cfg["solver"])
     results, timings = {}, {}
     out.mkdir(exist_ok=False)
     for key in source.RECORDS:
@@ -85,15 +92,16 @@ def run(a01, out, base):
                 rows, edits, stats = original, [], {}
             else:
                 rows, edits, stats = lifted.refine(original, whole, [peers[k] for k in spec["peers"]], meta["fps"],
-                                                    adjacent=spec["onlyAdjacent"], reverse_first=spec["reverse"])
+                                                    adjacent=spec["onlyAdjacent"], reverse_first=spec["reverse"],
+                                                    cfg=solver)
             times["elapsed"][mode] = perf_counter()-t
             table[mode] = save(parent/key, folder, mode, original, rows, edits, stats, entry["files"][data.ARM],
-                               meta["fps"])
+                               meta["fps"], solver)
             print(key, mode, stats.get("moves"), table[mode]["counts"]["joins"],
                   stats.get("issued"), round(times["elapsed"][mode], 3), flush=True)
         results[key] = dict(input=entry["input"], meta=meta, files=table)
         timings[key] = times
-    if index != data.check(a01, parent) or cfg != config() or extras != inputs(base, index):
+    if index != data.check(a01, parent) or cfg != config(allow_cut) or extras != inputs(base, index):
         raise ValueError("Đổi nguồn trong khi tối ưu")
     runtime.write(out/"timing.json", dict(peakBytes=peak_bytes(), results=timings))
     print(runtime.write(out/"seal.json", dict(config=cfg, index=results)))
@@ -103,4 +111,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("a01", "out", "base"):
         p.add_argument(arg, type=Path)
+    p.add_argument("--allow-cut", action="store_true", help="K09, cho phép cắt biên cũ vi phạm")
     run(**vars(p.parse_args()))
