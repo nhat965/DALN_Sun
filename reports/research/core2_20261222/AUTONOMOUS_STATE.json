@@ -215,9 +215,17 @@
       "next": "Xác minh kiểm thử hồi quy và E02 với hồi phục sau mất quan sát mà không di chuyển điểm hay sao chép ID qua phiên.",
       "at": "2026-12-22T04:44:54.995912+00:00",
       "commit": "c0232d8806a4fe350ff83dd797013d61a2ed180e"
+    },
+    {
+      "id": "D05",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "92219cdf…, 05826f15… và 238fe03e…. R1 hai quỹ đạo P03 P06 có 3365/3913 mốc sàn không khớp. 2698/3365 thiếu phiếu D16. 18 mốc ảnh thật qua bộ đọc đã kiểm, xuất biên ảnh và mã dự đoán tại máy. Nhãn hộp được chuẩn hóa từ khóa số, không suy ra đủ tầm nhìn từ hộp tái dựng.",
+      "next": "K05 phân biệt lỗi ID khỏi lỗi vị trí ở đoạn dài. Kiểm hình học đầu–chân theo góc và nguồn qua cross-fit.",
+      "at": "2026-12-22T04:49:59.348155+00:00",
+      "commit": "8a97d65ee3cc98683f7d0bf370e570ce1600bb31"
     }
   ],
-  "last_update": "2026-12-22T04:44:54.995912+00:00",
-  "phase": "R06/E01R",
-  "next_action": "Xác minh kiểm thử hồi quy và E02 với hồi phục sau mất quan sát mà không di chuyển điểm hay sao chép ID qua phiên."
+  "last_update": "2026-12-22T04:49:59.348155+00:00",
+  "phase": "D05",
+  "next_action": "K05 phân biệt lỗi ID khỏi lỗi vị trí ở đoạn dài. Kiểm hình học đầu–chân theo góc và nguồn qua cross-fit."
 }
