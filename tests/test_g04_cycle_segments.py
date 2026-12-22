@@ -72,6 +72,19 @@ class TestCycles(unittest.TestCase):
         for mode in MODES:
             self.assertTrue(refine(rows, 15, mode=mode)[1])
 
+    def test_protect_full_segment_across_owner_change(self):
+        rows = layout()
+        for row in rows:
+            row[0]["id"], row[1]["id"] = "a", "b"
+        rows.insert(4, deepcopy(rows[4]))
+        rows[5][2]["id"] = "d"
+        self.assertEqual([e["t"] for e in refine(rows,15,mode="covered")[1]], [4,5])
+        rows[6].append(dict(id="d",x=2,y=0,sources=[[4,"q"]]))
+        for mode in ("covered", "island", "island_once"):
+            out, events = refine(rows,15,mode=mode)
+            self.assertEqual(events, [])
+            self.assertEqual(out, rows)
+
     def test_invalid(self):
         rows = layout()
         rows[4][1]["sources"].append([1,"a"])

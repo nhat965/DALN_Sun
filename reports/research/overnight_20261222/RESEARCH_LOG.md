@@ -104,3 +104,7 @@ Xem tóm tắt [StrongSORT](https://arxiv.org/abs/2202.13514), [OC-SORT](https:/
 ### 08:25 · Mật độ đám mây điểm và tính nhất quán khi mất mẫu
 
 [Open3D 0.19, hướng dẫn đám mây điểm](https://www.open3d.org/docs/release/tutorial/geometry/pointcloud.html) và [API PointCloud](https://www.open3d.org/docs/release/python_api/open3d.geometry.PointCloud.html) mô tả lấy mẫu điểm và lưới voxel. [Kho đối chiếu](https://github.com/isl-org/Open3D/tree/d40a92d1f0631093bb624a79da2f56242b1be72b), mã giấy phép tự động NOASSERTION, chưa kết luận giấy phép toàn kho, không nhập mã. [Đối chiếu](../../../.cache/overnight-20261222-1797880874870/M23-ref.json) có một bài không liên quan đã loại. Dùng NumPy và extractor ShopMap đã khóa để loại ngẫu nhiên điểm riêng hoặc mọi điểm cùng ô nhìn từ một camera. Giữ sàn và thước gốc, không đưa ảnh ra ngoài.
+
+### 08:39 · Nhiều phép trích trên cùng tập điểm
+
+[Weighted Boxes Fusion, arXiv v3](https://arxiv.org/abs/1910.13302v3) kết hợp hộp theo độ tin cậy. Đã đọc tóm tắt và kiểm [kho tác giả](https://github.com/ZFTurbo/Weighted-Boxes-Fusion/tree/a1a253c8b9a05147cb4338168921809ea4dca56c), giấy phép MIT theo GitHub. [Bản ghi](../../../.cache/overnight-20261222-1797880874870/M24-ref.json). Hộp của ShopMap không có xác suất đã hiệu chuẩn. M24 chỉ mượn ý tưởng đồng thuận giữa các dự đoán. Chọn một hộp có thật từ các phép trích đã ghép một đối một, không nhập mã, không gán xác suất. Các phép xoay dùng chung dữ liệu và không phải góc quan sát mới.

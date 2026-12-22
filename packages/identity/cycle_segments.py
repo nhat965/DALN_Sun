@@ -1,4 +1,4 @@
-"""T46 · Xử lý cả đoạn theo các bộ ba khóa camera, chỉ trong cùng một phiên."""
+"""T48 · Xử lý cả đoạn theo các bộ ba khóa camera, chỉ trong cùng một phiên."""
 from collections import Counter, defaultdict
 from itertools import groupby, permutations
 from math import dist
@@ -144,14 +144,22 @@ def refine(frames, hz, *, mode="off"):
             counts.update(touched)
             plans.append((touched, plan))
     removed = {(e["t"],e["origin"]) for _, events in plans for e in events}
-    accepted = []
+    eligible = []
     for points, events in plans:
         if any(counts[r] != 1 for r in points):
             continue
         if any((j, idx[j][tuple(m["source"])]) in removed
                for e in events for m in e["moves"] for j in m["supportTicks"]):
             continue
-        accepted.extend(events)
-    if mode not in ("one_side","once"):
-        accepted = _protected(frames, accepted, hz, mode)
+        eligible.append(events)
+    # Một đoạn có thể đi qua nhiều ID cho. Khi một chủ bị loại, loại cả
+    # đoạn và kiểm lại hai biên của các chủ còn lại, kể cả đoạn kế bên.
+    accepted = [e for events in eligible for e in events]
+    while accepted and mode not in ("one_side", "once"):
+        kept = {(e["t"], e["origin"]) for e in _protected(frames, accepted, hz, mode)}
+        if len(kept) == len(accepted):
+            break
+        eligible = [events for events in eligible
+                    if all((e["t"], e["origin"]) in kept for e in events)]
+        accepted = [e for events in eligible for e in events]
     return fusion.combine(frames, accepted, [], enabled=True)

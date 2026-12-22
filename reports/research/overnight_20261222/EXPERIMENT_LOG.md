@@ -956,3 +956,19 @@ Rà soát độc lập critic46. Trên ca synthetic đổi tên nhóm cho ở kh
 D03-T47 mã 0. So covered, nhánh nửa giây giảm thiếu ở 146 pha và thêm 10.338 mốc đúng, nhưng 69 pha tăng chưa ghép, tổng thêm 318. Không có thêm pha bám trọn. Bản thử tách riêng trong rejected/T47, đã kiểm ZIP.
 
 S12 hoàn tất 25 + 24 + 24 + 24 điều kiện mã 0. Đối chứng khớp T46. So ID5 gap ở từng lô, trên 96 điều kiện thay đổi 25, 50 hoặc 100 mm, Retail 1 giảm 118–134 đổi liền, không phát sinh đổi mới, không mất người được ghép sàn và IDTP giữ nguyên. Cả 96 lô tăng thiếu ở pha đầu từ 28 đến 44 mốc. 81–94 pha tăng thiếu, 8–16 pha giảm đúng và 90 lô có một pha tăng nhầm. Retail 0 A giảm 0–4 đổi, 88 lô tăng IDTP, C và legacy không đổi. Không gộp các ca nhiễu thành phiên độc lập. Giữ mã ngoại tuyến để chẩn đoán và tái lập, mặc định tắt, không đưa vào Champion.
+
+## M24 · 08:39 · Chọn hộp đại diện giữa các hướng lưới
+
+Mốc b480940. Dùng đám mây Site03 và 192 mặt nạ M23b. Mỗi hộp kệ gốc được ghép một đối một với kệ cùng loại sau ba phép quay theo M12. Khi có ít nhất ba kết quả tính cả gốc, chọn hình chữ nhật quan sát được có tổng khoảng cách L1 đến các hình còn lại thấp nhất, ưu tiên gốc nếu hòa. Không thêm hoặc loại kệ. Kiểm tác dụng riêng so với kệ đủ điểm ban đầu, không dùng đối chứng để chọn hộp. Yêu cầu giữ số khớp và không tăng kệ dư, IoU hợp tăng ở cả sáu nhóm, giữ mọi khớp ở ca gốc và không đổi tập vật ngoài kệ. Loại nếu một nhóm suy giảm. Dự toán 3 phút CPU. Nguồn WBF và M12, M23b. Không thay bản dựng.
+
+### T48 và D17 · 08:39
+
+11/11 kiểm thử đoạn và S12, 2/2 kiểm tái lập. Mã thoát 0. Ca lỗi hai khung bị cắt dở đã bị từ chối toàn đoạn. Trên 4 đầu vào không nhiễu, cả 36 dự đoán và 4 log cùng nội dung T46, toàn bộ metrics giống nhau. D17 dùng đúng dự đoán S09 và các dấu S12 để phát lại, 0/388 tệp có khung khác. Sửa lỗi triển khai có bằng chứng, chưa tăng chất lượng trên mẫu thật. Phiên bản trước ở b480940, phiên bản mới chỉ phục vụ nghiên cứu.
+
+### M24 · 08:41 · Bác bỏ chọn hộp đại diện
+
+3/3 kiểm thử, 192 điều kiện, mã 0. Dấu d06cceb4caff07609370101449129ed9fe27bc55f66a106f6d9ef78ab7114f44. Đối chứng đủ điểm giữ cả 5 kệ. Năm nhóm giảm IoU từ 0,00065 tới 0,00436. Riêng mất theo khối 50% tăng số giữ từ 82 lên 83 trên 160 và IoU 0,64036 → 0,64155. Không đạt điều kiện. Tách mã thử nghiệm sau khi kiểm sao lưu.
+
+## T49 · 08:41 · Tối ưu các biên đồng thời và giữ liên kết xa
+
+Mốc b480940 và dự đoán T48 đã khóa. T47 có một cạnh tăng đổi theo cùng nguồn sau trống. Dùng lại nguyên lý Lifted Disjoint Paths và LMGP, giải chính xác trên từng cặp cạnh tranh từ T48 bằng cách xét đồng thời các lựa chọn đổi tên hoặc giữ nguyên tại mọi biên có ít nhất hai khóa chung, không đồng hiện, cự ly trong 0,15 + 2/fps. Không ghép hay tách điểm. Chỉ chọn bộ biên tăng liên tục theo nguồn, giữ mọi liên kết qua trống đang có cùng chủ khi bật bảo vệ. Giới hạn tối đa 16 biên mỗi cặp để chặn bùng nổ tổ hợp. Không dùng hai cặp trùng mã. Đối chứng ID5 gap, không áp dụng tách nhóm. Đo thêm phương án yêu cầu số lần đổi chẵn để đóng đoạn. Loại nếu mất IDTP, tăng phân mảnh, thêm đổi mới, tăng thiếu, nhầm hoặc chưa ghép. Dự toán hai phút CPU.

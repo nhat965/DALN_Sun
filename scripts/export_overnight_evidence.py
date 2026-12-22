@@ -12,7 +12,8 @@ ROOT=Path(__file__).resolve().parents[1]
 SCALARS=("switches","changesAfterGap","fragments","idtp","tp","fp","fn","mae","median",
          "p95","duplicateTicks","conflictingGroups","unresolvedGroups","complete","trials",
          "other","unpaired","missing","pairLoss","pairGain","reassigned",
-         "started","missedStart","ticks","same","consistent90","everOther","mergedGroups")
+         "started","missedStart","ticks","same","consistent90","everOther","mergedGroups",
+         "intervals","positionEdits","changedRows")
 STRESS=("cases","disturbed","restored","negative","idtpUp","idtpDown",
         "adjacent_introduced","gap_introduced","adjacent_removed","gap_removed",
         "sameKey","differentKey","unknown","different","idtpDelta","switchesDelta",
@@ -21,7 +22,7 @@ COLUMNS=("id","start","commit","seconds","exit","input","scope","mode","decision
          "evidence","sha256","spatial_idf1",*SCALARS,"fixedSwitches","introduced","removed",
          "sourceFlips","sourceAfterGap","issues","measure","n","value","unit",*STRESS,
          "control","conflict","incomplete","splitMatched","transferred","lost","gained",
-         "duplicateDelta","gapAdded","gapRemoved")
+         "duplicateDelta","gapAdded","gapRemoved","phasesUp","phasesDown","codeZipSha256")
 
 
 def read(path):
@@ -454,10 +455,310 @@ def frame_rows(root,name,meta):
                            value=r[field],unit="ca")
 
 
+def reconstruction_depth(root,meta):
+    doc=read(root/"M22-audit.json")
+    if (doc["status"]!="MAP_ONLY" or doc["release"] or doc["scaleVerified"]
+            or doc["original"]!=digest(root/"depth_checked.json") or doc["independent"]):
+        raise ValueError("Sai dữ liệu M22")
+    test=doc["results"]
+    for group in ("common","full"):
+        for mode,values in test["aggregate"].items():
+            r=values[group]
+            n=r["opportunities"]
+            if n!=r["matches"]+r["free_space_conflicts"]+r["occluded"]:
+                raise ValueError("Sai tổng độ sâu")
+            for field in ("matches","free_space_conflicts","occluded","median_relative_error"):
+                if group=="common" and field!="median_relative_error" and sum(
+                    part[group][mode][field] for part in test["folds"])!=r[field]:
+                    raise ValueError("Lệch số đo trên miền chung")
+                yield dict(meta,scope="Site03",input="reconstructed",control="original",
+                           mode=mode+"/"+group,measure=field,n=n,value=r[field],
+                           unit="tỷ lệ" if field.endswith("error") else "bộ ba",decision="chỉ kiểm định bản đồ")
+
+
+def follow_sensitivity(folder,meta,index):
+    from scripts import g04_follow_stress as study
+    seal=read(folder/"seal.json")
+    doc=read(folder/"metrics.json")
+    cases=study.batch(index)
+    if (doc["seal"]!=digest(folder/"seal.json") or doc["release"] or doc["base"]!=study.D03
+            or seal["script"]!=digest(Path(study.__file__)) or seal["parent"]!=study.PARENT
+            or seal["plan"]!=study.PLAN or doc["horizon"]!=150 or seal["block"]!=index):
+        raise ValueError("Khác cấu hình S10")
+    plan,control=study.pins(folder.parent)
+    locations=study.locate(folder.parent/"S09",cases)
+    for case,item,summary in zip(cases,seal["cases"],doc["cases"],strict=True):
+        verified,source=study.verified(locations[case],case,plan)
+        if (summary["case"]!=item["case"] or list(case)!=item["case"] or item["source"]!=source
+                or tuple(item["files"])!=tuple(verified["files"]) or
+                tuple(summary["results"])!=tuple(control["index"])):
+            raise ValueError("Khác lô S10")
+        label=study.upstream.protocol.joint.case_name(case)
+        for key,methods in summary["results"].items():
+            path=folder/(label+"-"+key+".zlib")
+            if path.is_symlink() or digest(path)!=item["files"][key] or tuple(methods)!=study.MODES[1:]:
+                raise ValueError("Khác đầu ra S10")
+            for mode,m in methods.items():
+                for field,stats in m.items():
+                    if sum(stats[k] for k in ("higher","lower","equal"))!=stats["defined"]:
+                        raise ValueError("Tổng pha không khớp")
+                    yield dict(meta,scope=key,mode=mode+"/"+label,measure=field,n=stats["defined"],
+                               value=stats["delta"],unit="lượt" if field in ("complete","consistent90") else "mốc",
+                               input="real" if case[0]=="control" else "synthetic",decision="thử độ bền",
+                               control=doc["control"],seal=doc["seal"],phasesUp=stats["higher"],
+                               phasesDown=stats["lower"])
+
+
+def flow_rows(folder,meta):
+    doc=read(folder/"pairs.json")
+    seal=read(folder/"seal.json")
+    if (doc["release"] or digest(folder/"seal.json")!=doc["seal"] or
+            list(doc["results"])!=list(seal["index"]) or seal["policy"]["release"]):
+        raise ValueError("Lệch dự đoán ghép hộp")
+    for key,rows in doc["results"].items():
+        files=seal["index"][key]["files"]
+        if not re.fullmatch(r"[a-zA-Z0-9_-]+",key) or list(rows)!=list(files):
+            raise ValueError("Sai tên đầu vào")
+        for camera,by_lag in rows.items():
+            if not camera.isdecimal() or digest(folder/key/f"C{camera}.jsonl")!=files[camera]:
+                raise ValueError("Khác cặp ảnh")
+            for lag,modes in by_lag.items():
+                for mode,counts in modes.items():
+                    if (counts["eligible"]!=counts["good"]+counts["miss"] or
+                            counts["candidates"]!=counts["good"]+counts["bad"]+counts["unknown"]):
+                        raise ValueError("Sai tổng cặp hộp")
+                    for field,value in counts.items():
+                        yield dict(meta,scope=key+"/C"+camera,mode=mode+"/"+lag,measure=field,
+                                   value=value,unit="hộp" if field in ("boxes","supported") else "cặp",
+                                   control="raw",decision="kiểm tra ghép hộp",seal=doc["seal"])
+
+
+def switch_rows(root,base):
+    path=root/"D12-audit.json"
+    doc=read(path)
+    meta=base("D12",path)
+    if (doc["release"] or doc["independent"] or doc["study"]!="D12"
+            or doc["flow"]!=digest(root/"T37"/"seal.json")
+            or doc["pairs"]!=digest(root/"T37"/"pairs.json")):
+        raise ValueError("Sai liên kết D12")
+    related=read(root/"D13-audit.json")
+    second=base("D13",root/"D13-audit.json")
+    if (related["release"] or related["independent"] or related["study"]!="D13"
+            or related["d12"]!=digest(path) or list(related["results"])!=list(doc["results"])):
+        raise ValueError("Sai liên kết D13")
+    for parent,(seal,metrics,modes) in doc["parents"].items():
+        if parent not in ("T20","T34") or seal!=digest(root/parent/"seal.json") or (
+                metrics!=digest(root/parent/"metrics.json")):
+            raise ValueError("Không xác minh được số lần đổi")
+        result=read(root/parent/"metrics.json")["results"]
+        if list(result)!=list(doc["results"]):
+            raise ValueError("Sai phiên D12")
+        for scope,branches in result.items():
+            for mode in modes:
+                prior=doc["results"][scope][mode]
+                current=related["results"][scope][mode]
+                counts=prior["counts"]
+                n=branches[mode]["switches"]
+                if (counts["total"]!=n or any(current["all"][k]!=v for k,v in counts.items())
+                        or current["outsideTopFive"].get("total",0)+prior["topFive"]!=n):
+                    raise ValueError("D12 hoặc D13 sai đối chứng")
+                for fields,name,source in ((dict(counts,topFive=prior["topFive"]),mode,meta),
+                                           (current["all"],mode,second),
+                                           (current["outsideTopFive"],mode+"/outsideTopFive",second)):
+                    den=fields.get("total",0)
+                    if not den and not fields:
+                        fields={"total":0}
+                    if source is second and (sum(fields.get(k,0) for k in
+                            ("otherMatch","unmatchedOnly","noRival"))!=den
+                            or fields.get("fallbackOnly",0)+fields.get("bothComputed",0)
+                            !=fields.get("sameLocalAndBoth",0)):
+                        raise ValueError("D13 mất mẫu")
+                    for field,v in fields.items():
+                        if type(v) is not int or not 0<=v<=den:
+                            raise ValueError("Sai số đếm lần đổi")
+                        yield dict(source,scope=scope,mode=name,control=parent,seal=seal,measure=field,
+                                   value=v,n=den,unit="lần đổi",decision="chẩn đoán")
+
+
+def alert_rows(root,base):
+    from scripts.g04_restart_sweep import digest as pinned
+    path=root/"D14"/"audit.json"
+    doc=read(path)
+    seal=read(path.parent/"seal.json")
+    if (doc["seal"]!=digest(path.parent/"seal.json") or doc["release"] or seal["policy"]["release"]
+            or doc["d13"]!=digest(root/"D13-audit.json") or list(doc["results"])!=list(seal["index"])):
+        raise ValueError("Liên kết D14 không hợp lệ")
+    meta=dict(base("D14",path),decision="chẩn đoán",seal=doc["seal"])
+    for key,methods in doc["results"].items():
+        files=seal["index"][key]["files"]
+        if list(methods)!=list(files):
+            raise ValueError("Thiếu nhánh D14")
+        for mode,record in methods.items():
+            if not re.fullmatch("[a-zA-Z0-9_-]+",key+mode) or pinned(path.parent/f"{key}-{mode}.json")!=files[mode]:
+                raise ValueError("Cảnh báo đã thay đổi")
+            for alarm,data in record["alarms"].items():
+                edges,journeys=data["edges"],data["journeys"]
+                if (sum(edges[k] for k in ("sameReference","otherReference","unresolved"))!=edges["total"]
+                        or sum(journeys[k] for k in ("before","at","after","missed"))!=journeys["everOther"]
+                        or journeys["started"]+record["missedStart"]!=record["trials"]):
+                    raise ValueError("D14 mất mẫu")
+                for group,fields in data.items():
+                    for field,v in fields.items():
+                        ticks=field in ("same","other","unpaired","missing")
+                        n=edges["total"] if group=="edges" else journeys["started"]*(doc["horizon"] if ticks else 1)
+                        yield dict(meta,scope=key,mode=mode+"/"+alarm,measure=group+"/"+field,n=n,
+                                   value=v,unit="biên" if group=="edges" else "mốc" if ticks else "lượt")
+
+
+def alignment_rows(root,base):
+    first=root/"D15-audit.json"
+    second=root/"D16-audit.json"
+    doc,alignment=read(first),read(second)
+    if (doc["release"] or alignment["release"] or alignment["d15"]!=digest(first)
+            or doc["plan"]!=digest(root/"S09"/"plan.json") or list(doc["results"])!=list(alignment["results"])):
+        raise ValueError("Sai liên kết D15, D16")
+    from scripts.g04_follow_stress import batch
+    cases=[list(c) for i in range(4) for c in batch(i)]
+    for key,result in doc["results"].items():
+        if result["cases"]!=len(cases) or result["counts"]["collapsed"]!=len(result["events"]):
+            raise ValueError("Không đủ ca D15")
+        for k,v in result["counts"].items():
+            yield dict(base("D15",first),scope=key,mode="context_union",measure=k,n=len(cases),value=v,
+                       unit="tổng sự kiện trên các điều kiện",
+                       input="synthetic",control="id5_gap",decision="chẩn đoán")
+        meta=base("D16",second)
+        for case,r in zip(cases,alignment["results"][key],strict=True):
+            if case!=r["case"]:
+                raise ValueError("Không đủ ca D16")
+            for group,table in r["counts"].items():
+                if not group.startswith("reciprocal/"):
+                    continue
+                for measure,v in table.items():
+                    yield dict(meta,scope=key,mode=group+"/"+"/".join(map(str,case)),measure=measure,
+                               n=sum(table.values()),value=v,unit="nguồn",decision="chẩn đoán",
+                               control="id5_gap",input="real" if case[0]=="control" else "synthetic")
+
+
+def stability_rows(folder,meta,index):
+    from scripts import g04_follow_stress as study
+    seal=read(folder/"seal.json")
+    cfg=seal["policy"]
+    doc=read(folder/"metrics.json")
+    root=folder.parent
+    if (cfg["study"]!="S11" or cfg["block"]!=index or cfg["release"] or doc["release"]
+            or digest(folder/"seal.json")!=doc["seal"] or cfg["plan"]!=study.PLAN
+            or cfg["parent"]!=digest(root/"T43"/"seal.json")
+            or cfg["script"]!=digest(root/"rejected"/"S11"/"scripts"/"g04_stable_stress.py")
+            or cfg["source"]!=digest(Path(study.__file__))):
+        raise ValueError("Sai cấu hình S11")
+    plan,_=study.pins(root)
+    cases=study.batch(index)
+    inputs=study.locate(root/"S09",cases)
+    for c,item,record in zip(cases,seal["cases"],doc["cases"],strict=True):
+        source=study.verified(inputs[c],c,plan)[1]
+        if (item["case"]!=list(c) or record["case"]!=list(c) or item["source"]!=source
+                or source!=record["source"] or list(item["files"])!=plan["keys"]
+                or list(record["results"])!=plan["keys"]):
+            raise ValueError("Khác đầu vào S11")
+        label=study.upstream.protocol.joint.case_name(c)
+        for key,r in record["results"].items():
+            path=folder/(label+"-"+key+".zlib")
+            if path.is_symlink() or digest(path)!=item["files"][key]:
+                raise ValueError("Sai tệp S11")
+            for mode in cfg["modes"]:
+                extra={} if mode=="id5_gap" else dict(pairLoss=r["pairLoss"],pairGain=r["pairGain"],
+                                                      measure="fixedMAE",value=r["fixedMAE"],unit="m")
+                yield mot(dict(meta,scope=key,seal=doc["seal"],control="id5_gap/"+label,
+                               input="real" if c[0]=="control" else "synthetic"),key,mode+"/"+label,
+                          {**r[mode],**extra},"thử độ bền") | extra
+
+
+def density_rows(root,meta):
+    doc=read(root/"M23b-audit.json")
+    if (doc["release"] or doc["site"]!="Site03" or doc["status"]!="MAP_ONLY"
+            or doc["experiment"]!="M23b" or doc["intervention"]!="synthetic"
+            or doc["parent"]!=digest(root/"M17-audit.json")
+            or doc["centroid"]!=digest(root/"M21-audit.json")
+            or doc["scripts"]["shopmap_density_study.py"]!=digest(ROOT/"scripts/shopmap_density_study.py")):
+        raise ValueError("Sai liên kết M23b")
+    expected={(f,p,s) for f in ("points","blocks") for p in (90,75,50) for s in range(32)}
+    for item in doc["cases"]:
+        case=item["family"],item["percent"],item["seed"]
+        if case not in expected or set(item["scores"])!={"origin","canonical","centroid"}:
+            raise ValueError("Sai lô M23b")
+        expected.remove(case)
+        suffix="/".join(map(str,case))
+        for m,scores in item["scores"].items():
+            values=scores["shelves"]
+            if values["trials"]!=5 or values["kept"]+values["lost"]!=5:
+                raise ValueError("Sai mẫu số M23b")
+            for field in ("kept","added","footprintIoU","sameBaseIoU"):
+                common=field=="sameBaseIoU"
+                yield dict(meta,scope="Site03",mode=m+"/"+suffix,measure=field,n=values["trials"],
+                           value=scores["sameBase"]["footprintIoU"] if common else values[field],
+                           control=("origin" if common else m)+"/full",input="synthetic",
+                           unit="kệ" if field in ("kept","added") else "tỷ lệ diện tích",
+                           decision="kiểm độ bền bản đồ")
+    if expected:
+        raise ValueError("Thiếu điều kiện M23b")
+
+
+def cycle_rows(folder,meta,index):
+    from scripts import g04_cycle_replay as study
+    doc=read(folder/"metrics.json")
+    if (doc["seal"]!=study.PINS[index] or doc["study"]!="S12" or doc["release"]
+            or doc["independent"] or doc["reference"]!="reconstructed"):
+        raise ValueError("Sai liên kết S12")
+    for (label,item,_,_),case in zip(study.verified(folder.parent,index),doc["cases"],strict=True):
+        if (item["case"]!=case["case"] or item["source"]!=case["source"]
+                or list(case["results"])!=list(item["files"])):
+            raise ValueError("Khác đầu vào S12")
+        for key,r in case["results"].items():
+            common=dict(meta,seal=doc["seal"],control="id5_gap/"+label,scope=key,
+                        input="real" if item["case"][0]=="control" else "synthetic")
+            for mode,first in (("id5_gap","origin"),("covered","revised")):
+                control=mode=="id5_gap"
+                row=mot(common,key,mode+"/"+label,{**r[mode],**r[first]},
+                        "đối chứng" if control else "thử độ bền")
+                if not control:
+                    row.update(lost=r["lost"],gained=r["gained"],introduced=r["adjacent"]["introduced"],
+                               removed=r["adjacent"]["removed"],gapAdded=r["gap"]["introduced"],
+                               gapRemoved=r["gap"]["removed"])
+                yield row
+            for measure,v in r["phases"].items():
+                if v["higher"]+v["lower"]+v["equal"]!=v["defined"]:
+                    raise ValueError("Sai số pha S12")
+                yield dict(common,mode="covered/"+label,measure=measure,n=v["defined"],value=v["delta"],
+                           phasesUp=v["higher"],phasesDown=v["lower"],decision="thử độ bền",
+                           unit="chênh lệch cộng dồn")
+
+
+def replay_rows(root,meta):
+    from scripts import g04_cycle_replay as study
+    doc=read(root/"D17-audit.json")
+    if (doc["release"] or doc["study"]!="D17" or doc["reference"]!=list(study.PINS)
+            or doc["driver"]!=digest(Path(study.__file__))
+            or doc["parent"]!=digest(root/"T48"/"seal.json")
+            or doc["model"]!=read(root/"T48"/"seal.json")["policy"]["cycles"]):
+        raise ValueError("Sai liên kết D17")
+    cases=[c for i in range(4) for c in study.source.batch(i)]
+    keys=read(root/"T48"/"seal.json")["index"].keys()
+    for c,entry in zip(cases,doc["results"],strict=True):
+        if entry["case"]!=list(c) or entry["changes"].keys()!=keys:
+            raise ValueError("Sai lô D17")
+        for key,value in entry["changes"].items():
+            yield dict(meta,scope=key,mode="covered/"+"/".join(map(str,c)),control="S12",
+                       input="real" if c[0]=="control" else "synthetic",measure="changedFrames",
+                       value=value,unit="khung",decision="kiểm hồi quy")
+
+
 def records(root,history):
     def base(name,path,stamp=None):
         z=read(root/(name+".json")) if stamp is None else stamp
+        archive=root/(name.split("/")[0].split("-")[0]+"-code.zip")
         return dict(id=name,start=z["start"],commit=revision(history,z["start"]),seconds=z["seconds"],
+                    codeZipSha256=digest(archive) if archive.exists() and (
+                        archive.stem==name+"-code" or re.fullmatch(r"S1[012]-[0-3]",name)) else None,
                     exit=z["exit"],input="real",evidence=path.relative_to(root).as_posix(),sha256=digest(path))
     for name,path in [("baselineMOT",root/"baseline.json"),
                       *((p.parent.name,p) for p in sorted(root.glob("B[0-9][0-9]/baseline.json")))]:
@@ -499,6 +800,32 @@ def records(root,history):
                                n=total,value=sum(c["counts"][field] for c in pairs.values()),
                                unit="cặp",seal=audit["seal"])
     yield from later_diagnostics(root,base)
+    if (root/"M23b-audit.json").exists():
+        yield from density_rows(root,base("M23b",root/"M23b-audit.json"))
+    if (root/"D17-audit.json").exists():
+        yield from replay_rows(root,base("D17",root/"D17-audit.json"))
+    if (root/"M22-audit.json").exists():
+        yield from reconstruction_depth(root,base("M22",root/"M22-audit.json"))
+    if (root/"D14"/"audit.json").exists():
+        yield from alert_rows(root,base)
+    if (root/"D16-audit.json").exists():
+        yield from alignment_rows(root,base)
+    if (root/"D13-audit.json").exists():
+        yield from switch_rows(root,base)
+    for study in ("T37",):
+        folder=root/study
+        if (folder/"pairs.json").exists():
+            yield from flow_rows(folder,base(study,folder/"pairs.json"))
+    for i in range(4):
+        s12=root/("S12-"+str(i))
+        if (s12/"metrics.json").exists():
+            yield from cycle_rows(s12,base(s12.name,s12/"metrics.json"),i)
+        s11=root/("S11-"+str(i))
+        if (s11/"metrics.json").exists():
+            yield from stability_rows(s11,base(s11.name,s11/"metrics.json"),i)
+        folder=root/("S10-"+str(i))
+        if (folder/"metrics.json").exists():
+            yield from follow_sensitivity(folder,base(folder.name,folder/"metrics.json"),i)
     for name in ("M18b","M19","M20","M21"):
         p=root/(name+"-audit.json")
         if p.exists():
@@ -510,7 +837,13 @@ def records(root,history):
         meta=base(name,p)
         for key,mode,field,n,value,unit in diagnose(name,read(p)):
             yield dict(meta,scope=key,mode=mode,decision="chẩn đoán",measure=field,n=n,value=value,unit=unit)
-    for name in ("D01","M18","T04-one","T19","V01","V02","T36-screen","baselineCrop","baselineMap",
+    for name in ("V01","V02","V03","V04"):
+        if (root/(name+".json")).is_file():
+            p=root/(name+".log")
+            meta=base(name,p if p.is_file() else root/(name+".json"))
+            yield dict(meta,scope="hình đối chiếu",decision="trực quan hóa",input="tổng hợp")
+    for name in ("D01","M18","M23","T04-one","T19","T36-screen","baselineCrop","baselineMap",
+                 "S03-summary","S01-resume",
                  *(p.stem for p in sorted(root.glob("QA-*.json")))):
         p=root/(name+".log")
         if not p.exists():
@@ -577,7 +910,7 @@ def main():
     p.add_argument("root",type=Path)
     p.add_argument("out",type=Path)
     args=p.parse_args()
-    history=subprocess.check_output(["git","log","-100","--format=%ct %H"],cwd=ROOT,text=True)
+    history=subprocess.check_output(["git","log","--first-parent","--format=%ct %H"],cwd=ROOT,text=True)
     revisions=[(int(t),rev) for t,rev in (line.split() for line in history.splitlines())]
     rows=list(records(args.root,revisions))
     for row in rows:
