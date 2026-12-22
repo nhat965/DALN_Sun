@@ -121,3 +121,9 @@ Xếp hạng mã theo số mốc ghép với một quỹ đạo, phá hòa bằn
 R0 C bàn giao đạt 95,9519%, 7 đổi liền, 8 nhầm, 138 thiếu. Tăng 439 IDTP gồm 435 trên P07, 4 trên P05. Bằng cận O12 của đúng miền này. Trong chín nối có bảy chưa xác nhận ở sàn, ba trong bảy có mâu thuẫn phiếu. R3 hồi cứu 64,7409%, 238 đổi, 811 nhầm và 2.126 thiếu có nhãn, 94 pha xấu so đối chứng riêng. Giữ tách khỏi lựa chọn cấu hình.
 
 **Quyết định loại K19.** Không có nhánh đạt cả hai tập phát triển. Số nhóm lẫn D16 R1 vẫn là 775. Khối chặt tăng số biên cần đo, mỗi quyết định sai có thể đổi mã phần đuôi dài. R29 nêu rủi ro hòa và API ngoài cấu hình chạy, xem thử nghiệm K19R. Không triển khai nhánh này ra cửa hàng.
+
+## K19R và D30 · Sai khác giữa nghiệm duy nhất và nghiệm chọn do hòa
+
+Đã tái hiện cả ba vấn đề mà R29 nêu trên dữ liệu tổng hợp. Đổi thứ tự tên hai đoạn khiến K19 consensus đảo nối dù bằng chứng y nhau. Ngoài đường phát lại đã khóa, hàm cũ nhận cấu hình cho phép bốn giây. Nhật ký cũ thiếu phân loại riêng các đề nghị của phương án phụ. [Đầu vào mới](../../../packages/core2/verified_cover.py) yêu cầu đúng cổng gốc. Khi cấm một cạnh mới, nếu một trong hai lời giải vẫn có tổng điểm chứng cứ bằng cũ thì rút cả thành phần. Đã đối chiếu chênh lệch bằng liệt kê hết trên đồ thị nhỏ, thử biên 45 và 46 khung ở 15 Hz, thử hoán vị mã và nhật ký phụ.
+
+[D30](../../../.cache/core2-20261222-0313/D30-report.json) tại 6bdf048, hai lượt trùng 0f916cb0…. Không có cạnh hòa giữa 1, 10 và 18 cạnh mới được duyệt của R0 C, R1 và R3. Chênh tổng điểm nguyên nhỏ nhất khi cấm một cạnh tương ứng 4.568, 63 và 291. Có 5, 58 và 115 thao tác thêm hoặc bỏ riêng của phương án động học được ghi rõ. Dự đoán cả ba phiên trùng K19 consensus, dùng lại kết quả D28 theo giao thức. Nhận sửa an toàn kỹ thuật ở hàm mới, không cộng thêm một kết quả mô hình. Tên mô-đun K19 cũ được giữ để tái lập bằng chứng và không xuất làm đường khuyến nghị.

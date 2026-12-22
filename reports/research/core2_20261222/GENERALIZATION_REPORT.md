@@ -61,3 +61,9 @@ Cảnh báo S04 khi giảm trên 5 điểm phần trăm hoặc một trong ba ch
 | Bỏ 40% | 68,66 / 85 / 104 / 1.361 | 48,45 / 427 / 649 / 4.287 | 37,42 / 589 / 1.265 / 6.547 |
 
 Thứ tự các số như S04. Khi R1 mất C4, số đổi giảm từ 139 xuống 103 trong khi số mốc khớp sàn giảm từ 24.351 xuống 21.981, nhầm và mất đều tăng. Chưa xác lập quan hệ nhân quả giữa các thay đổi này. Khi mất C2, điểm tăng rất nhỏ lên 72,8332% nhưng nhầm tăng gấp đôi lên 200. Cần báo tình trạng camera cùng độ phủ hành trình trước khi dùng số người qua kệ để bố trí nhân sự. Không bỏ camera hay sửa đồng hồ theo kết quả này.
+
+### D29 · Số cơ hội đổi mã và tính đủ của đầu vào
+
+Sau rà soát R28, [kiểm mới](../../../scripts/core2/stress_sources.py) bổ sung dựng lại kỳ vọng từ A01, thời điểm mở đoạn và phép can thiệp. Đối với mất camera còn có kiểm riêng tập nguồn được phép tồn tại. Xác nhận 167.399 lượt khung, 3.193.032 lượt quan sát qua 51 trường hợp, gồm khung trống và dịch nguồn. Đây là các lượt phát lại có dùng chung dữ liệu. [Kết quả](../../../.cache/core2-20261222-0313/D29-report.json) tại 9f8d5b5, hai lượt trùng 8ef51f5d…, thử bỏ nguồn, thừa nguồn, trùng, đổi mã hoặc đổi tái kích hoạt đều bị chặn.
+
+Tại R1 khi có đủ camera, một người được ghép sàn ở hai mốc kế nhau 24.052 lần, 139 lần đổi tương ứng 5,779 trên nghìn cặp. Khi tắt C4 còn 21.506 cặp và 103 lần đổi, tức 4,789 trên nghìn cặp. Tỷ lệ có điều kiện này giảm đồng thời với độ phủ. Tập cặp khớp đã thay đổi. Không quy mọi thay đổi của số lần đổi cho mẫu số, không dùng tỷ lệ này để đề xuất tắt camera.

@@ -767,9 +767,17 @@
       "next": "Đối chiếu D29, K19R và D30, tiếp tục chẩn đoán ảnh hưởng của cạnh cục bộ lên toàn quỹ đạo. Kiểm Q12 và cập nhật báo cáo.",
       "at": "2026-12-22T09:03:39.781003+00:00",
       "commit": "9f8d5b56565a838ada685c53107b7b036d7a0ce9"
+    },
+    {
+      "id": "D29, K19R, D30",
+      "decision": "ACCEPT_TECHNICAL_FIX_ONLY",
+      "details": "D29 9f8d5b5 hai lượt 8ef51f5d… kiểm đủ 3.193.032 lượt quan sát. Bản K19R 6bdf048 chống hòa và chặn thay cổng. D30 lặp 0f916cb0… đúng K19 consensus ở cả ba phiên, không cải thiện đo được. Core 1.0 giữ nguyên.",
+      "next": "K20 kiểm điều kiện phân nhóm ban đầu trong điểm cạnh. Đo lại hiệu chuẩn theo phiên và trên lựa chọn cạnh. Kiểm Q12 và chuẩn bị báo cáo, kiểm mô phỏng và ShopMap.",
+      "at": "2026-12-22T09:05:57.337342+00:00",
+      "commit": "6bdf0484fb5dd0bbc2601adb968ebad91665d1cd"
     }
   ],
-  "last_update": "2026-12-22T09:03:39.781003+00:00",
-  "phase": "K19, D28, R28–R29",
-  "next_action": "Đối chiếu D29, K19R và D30, tiếp tục chẩn đoán ảnh hưởng của cạnh cục bộ lên toàn quỹ đạo. Kiểm Q12 và cập nhật báo cáo."
+  "last_update": "2026-12-22T09:05:57.337342+00:00",
+  "phase": "D29, K19R, D30",
+  "next_action": "K20 kiểm điều kiện phân nhóm ban đầu trong điểm cạnh. Đo lại hiệu chuẩn theo phiên và trên lựa chọn cạnh. Kiểm Q12 và chuẩn bị báo cáo, kiểm mô phỏng và ShopMap."
 }
