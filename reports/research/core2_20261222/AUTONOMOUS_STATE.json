@@ -687,9 +687,25 @@
       "next": "D18R lặp hai lần. D19/R cùng đối chứng. Q10 kiểm thêm cặp ghép và đồng nhất hàng Q09.",
       "at": "2026-12-22T08:04:18.558570+00:00",
       "commit": "5af44c68b74a40a952f2b16cf00375e3c4c9980b"
+    },
+    {
+      "id": "D18R",
+      "decision": "ACCEPT_DIAGNOSTIC_DEFER_THRESHOLD",
+      "details": "Hai lượt mã 0 khớp 17aaf9e1… trên db09b07, từng mốc trùng D18. Chỉ 11/127, 361/2914 và 187/1782 mốc trượt sàn không phiếu có hộp thô D16 điểm >0,1 ở R0, R1, R3. Không phiên phát triển đạt 20%. Không đổi ngưỡng.",
+      "next": "D19R đang kiểm 48 nhánh, Q10 quét lại. D20 phân rã IDTP. O11 đánh giá dư địa thay nguồn giữa hai nhóm.",
+      "at": "2026-12-22T08:06:30.004142+00:00",
+      "commit": "db09b075fc0a7cf03140f5e9d37041d3a50d1857"
+    },
+    {
+      "id": "D19/R",
+      "decision": "PASS_DIAGNOSTIC_REJECT_FACTORIAL",
+      "details": "D19 270b21e6… và D19R 4199a15f… tại db09b07 khớp cả hai đường. Chỉ thay cạnh làm FP R1 trước lọc 1.332 → 2.374, sau lọc 1.297 → 2.345. Chỉ thay bộ lọc làm 1.257 FP nhưng mất 539 nguồn cũ có phiếu và 150 pha xấu. Không can thiệp nào đạt. T-O11 5/5 qua.",
+      "next": "O11 kiểm cận đổi nguồn bảo toàn số nhóm. D20 đối chiếu phân mảnh. Q10 đang chấm.",
+      "at": "2026-12-22T08:08:41.922161+00:00",
+      "commit": "db09b075fc0a7cf03140f5e9d37041d3a50d1857"
     }
   ],
-  "last_update": "2026-12-22T08:04:18.558570+00:00",
-  "phase": "K17R, O10R-repeat, D18, QA-R23",
-  "next_action": "D18R lặp hai lần. D19/R cùng đối chứng. Q10 kiểm thêm cặp ghép và đồng nhất hàng Q09."
+  "last_update": "2026-12-22T08:08:41.922161+00:00",
+  "phase": "D19/R",
+  "next_action": "O11 kiểm cận đổi nguồn bảo toàn số nhóm. D20 đối chiếu phân mảnh. Q10 đang chấm."
 }

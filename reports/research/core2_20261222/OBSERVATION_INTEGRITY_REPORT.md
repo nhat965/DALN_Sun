@@ -28,3 +28,19 @@ R03 phát hiện bộ đọc có thể nhận cùng phiên nhưng sai FPS, cửa
 R07 phát hiện lỗi kiểm tra đầu vào cạnh, điều kiện mô hình, nhánh và lệnh gắn lại mảnh yếu. Bản sửa ở `bed0a2e` đối chiếu byte nén tại thời điểm sử dụng, kiểm SHA của fit đã duyệt độc lập với đối số, khóa nhánh và tái dựng danh sách chuyển tiếp từ kết quả cuối. Khoảng cách 45 khung được phép nếu hợp hình học, 46 bị chặn. Mảnh yếu không thể chèn xen hai chủ khác nhau. Hệ số K03R trùng từng số sau fit lại. Chỉ băm mã kiểm hợp đồng khác. K03R và K04R-b có toàn bộ index và chỉ số trùng K03, K04. K05R chỉ đổi nhánh stable. Đối chiếu độc lập O05R cho thấy không bỏ sót lần đổi gốc nào trên đầu ra. R09 phân biệt hai đầu có phiếu đủ, có một phần và hoàn toàn thiếu. Một nhóm chỉ có một phiếu không chứng minh mọi quan sát cùng người.
 
 Đối chiếu [quyền tại máy](../../../configs/research/mmptrack-local-authorization.json) sau đề xuất R10 có `rgbProcessing=true` và `appearance=false`. Quyền đọc RGB để phân tích chuyển động không cấp quyền ngoại hình. [Ma trận quyền](../mmptrack/AUTHORIZATION_MATRIX.md) để ngỏ quyền embedding. Hồ sơ `retail4/manifest.json` giới hạn nghiên cứu học thuật cục bộ. Không có xác nhận riêng cho đặc trưng ngoại hình ở các phiên khác. Đóng hướng dùng màu áo và ReID trên toàn bộ Retail. Không tạo gallery, ảnh cắt hay biểu diễn ngoại hình người thật. Bộ kiểm giả mạo đặc trưng, nếu có, chỉ dùng vector tổng hợp tự sinh. Không dùng làm bằng chứng từ khách thật.
+
+## D18R · Thiếu phiếu bắt đầu ở đâu
+
+Dùng đúng hộp đầu vào đã khóa của A01, bao gồm chỉ số gốc trước lọc. So lại từng hộp ACTIVE, phiếu tương hỗ, D05 và toàn bộ phép ghép sàn trên K14R. Không thay tracker. Đơn vị trong bảng là một người tại một khung có tham chiếu sàn nhưng không khớp dự đoán và không có phiếu D16 ở bất kỳ góc nào. Mỗi người–mốc chỉ đóng góp một lần ở bước xa nhất đạt được trong các góc. Hộp nhãn dựng từ bộ tham chiếu có thể có mặt ở góc bị che.
+
+| Phiên | Không có phiếu | IoU cao nhất dưới 0,5 | Mơ hồ | Đủ phiếu thô, chưa liên kết | Liên kết chưa xác nhận | Đủ phiếu thô > 0,1 |
+|---|---:|---:|---:|---:|---:|---:|
+| R0 C | 127 | 39 | 77 | 10 | 1 | 8,66% |
+| R1 | 2.914 | 2.390 | 163 | 344 | 17 | 12,39% |
+| R3 hồi cứu | 1.782 | 900 | 695 | 174 | 13 | 10,49% |
+
+Không phiên phát triển nào đạt điều kiện 20% cho ưu tiên phục hồi từ ByteTrack. Trong 361 mốc có hộp thô rõ trên R1, chỉ 25 có ít nhất hai góc rõ trong tập này. Xét theo **góc** có 369 hộp đủ phiếu mà không được liên kết, 266 có điểm trong (0,1 đến 0,25] và 103 trên 0,25 nhưng dưới 0,45. Có thêm 18 lượt có liên kết chưa xác nhận. Các hộp này có thể bị che, trùng một dự đoán khác hoặc không đủ bằng chứng để phát ID. Không lấy 361 làm số người chắc chắn có thể phục hồi. Không kết luận detector bỏ sót 2.390 người. Chẩn đoán chỉ bao phủ hộp lưu sẵn, không có ứng viên trước NMS hoặc ảnh xác minh độc lập trong phép thử.
+
+Hai đường R1 P03 và P06 chiếm 2.698/2.914 mốc trên, với 1.507 và 704 mốc IoU thấp. Có 2.226/2.390 mốc IoU thấp của cả phiên gần một người khác trong 0,75 m danh định. Đây là tương quan, chưa xác định do che khuất. Có 182 và 164 mốc ở hai đường còn hộp rõ nhưng chưa có track được chấp nhận. Hạ ngưỡng khởi tạo toàn cục sẽ đụng các vùng có nhiều người. Giữ nguyên các ngưỡng.
+
+[Chẩn đoán](../../../scripts/core2/raw_gap.py) tại `db09b07` có hai lượt mã 0, trùng `17aaf9e173871fd797315bb79981721af9e10f622d01ee3a9e2a131cb08d4b26`. [Bảng theo từng góc, người và bằng chứng](../../../.cache/core2-20261222-0313/D18R-report.json). Hai lượt D18 đầu cho cùng số liệu nhưng khác băm của mô-đun chỉ cấp hằng số trong lúc sửa R23. D18R ghim trực tiếp niêm phong và bắt buộc băm phụ thuộc không đổi trước và sau. Chạy `python -m scripts.core2.raw_gap <A01> <thư-mục-bằng-chứng> <json-mới>`.
