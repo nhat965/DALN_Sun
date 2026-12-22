@@ -82,3 +82,22 @@ So ba giả thuyết điểm trên các quan sát bị loại có ít nhất hai
 Trên C3, trung vị tỷ lệ ngang/dọc là 0,622 ở 92 nguồn có nhóm khớp so 1,570 ở 410 nguồn không khớp. Trên C6, hai tỷ lệ đều khoảng 0,76. Trung vị điểm detector là 0,783 và 0,423 nhưng chỉ có 3 nguồn thuộc nhóm khớp ở C6 so với 420 nguồn còn lại. Không đủ cơ sở để lọc bằng độ rộng hộp, camera hoặc chuyển động nhỏ. Hộp nhãn của [MMPTRACK](https://arxiv.org/abs/2111.15157) được dựng từ hình hộp 3D có đáy 100 × 100 cm rồi kiểm tra thủ công. Thiếu phiếu D16 có thể do điều kiện hình học của nhãn. Không coi phiếu và sàn là hai phép đo độc lập.
 
 Dấu băm D09 và D09b trùng `43795b178e1d0f26e1816b6ad305a32c95cf913580f33039eedf7ad04995981e`. Ba ca kiểm tra phân biệt chuyển động đáy, tên trùng giữa camera và từ chối neo tự tham chiếu qua. Ảnh biên chỉ lưu cục bộ trong `D09-view`.
+
+## K11 · Trục chiếu và bằng chứng ngoài đoạn
+
+Thêm điều kiện cho nhánh isolated của K10. Giữ mọi điểm gốc, cộng đúng nhóm quan sát từng bị từ chối khi đủ điều kiện. Kiểm chứng hình học trục thẳng đứng bằng camera đã ghim, xét biên trục và đáy hộp. Bài thử không ước lượng chiều cao thật, không loại người được đường cơ sở giữ lại. Xem [giao thức](PROTOCOL.md) và `packages/core2/corroboration.py`.
+
+| Phiên | Nhánh | ΔTP | ΔFP | Δđổi | Δnhầm | Δthiếu | Δlẫn |
+|---|---|---:|---:|---:|---:|---:|---:|
+|Retail 1|isolated|226|1013|−3|24|−106|19|
+|Retail 1|external|51|92|−1|−1|−37|0|
+|Retail 1|axis|151|386|1|26|−52|5|
+|Retail 1|axis_motion|56|22|1|2|−58|3|
+|Retail 1|verified|85|26|1|2|−64|3|
+|Retail 1|axis_external|48|9|0|0|−27|0|
+|Retail 0 C|axis_external|10|5|0|0|−7|0|
+|Retail 3 hồi cứu|axis_external|51|26|2|8|−49|0|
+
+So với K01R control, dùng mốc nhãn biết trên hồi cứu. Nhánh cuối đạt giả thuyết hẹp ở pha 0 trên hai phiên phát triển. R1 có 48/57 điểm bổ sung khớp sàn và cả hai đầu, 45 điểm có tập phiếu khớp, một có phiếu trái với ghép sàn. Số TP mới chia theo P01, P02, P05, P07 là 36, 4, 4, 4. Nhóm có nguồn C3 góp 29 điểm mới trong đó 27 có phiếu trùng. C6 có 2 trong 3. Không cộng hai cột này thành số người. Ở R1, chỉ giữ 57/1.239 ứng viên bị loại ban đầu nên mức tăng Spatial IDF1 so đối chứng chỉ 0,00585 điểm phần trăm. Lợi ích chính là kiểm soát rủi ro ở bước phục hồi, chưa giải quyết nhầm người khi giao cắt.
+
+Trên 150 pha vẫn còn 30 pha xấu R1 và 150 pha R0 so T50. R3 tăng lỗi cả đổi và nhầm. **Loại với tư cách mô hình**, giữ điều kiện trục và góc bổ sung cho đối chứng. Tệp K11 và K11-repeat trùng dự đoán, bằng chứng, nhật ký quyết định, chỉ khác phép đo thời gian. Dấu băm lần đầu fbf341bd…, chấm 1054b55f…, pha ba12a006…, kiểm 53019136….

@@ -77,10 +77,31 @@ def assess(rows, baseline, edits, hits, votes, truth, source):
                 highestUnmatched=sorted((q["unmatched"] for q in per_code.values()), reverse=True)[:5])
 
 
-def run(a01, root, pin, metrics, metric_pin, out):
+def matched_checks(folder, seal, driver, entry, mode, edits):
+    if driver == "rescue":
+        return
+    if driver != "corroborate":
+        raise ValueError("Sai mô-đun")
+    from . import corroborate
+    ref = runtime.verify(folder/"checks.json", entry["checks"])
+    expected = [(p["tick"], p["group"], p["id"]) for p in ref if corroborate.test.permit(mode, p)]
+    if (len(ref) != entry["files"][mode]["counts"]["eligible"]
+            or len({(p["tick"], p["group"]) for p in ref}) != len(ref)
+            or expected != [(p["tick"], p["group"], p["id"]) for p in edits]
+            or seal["config"]["sourcePin"] != corroborate.PARENT):
+        raise ValueError("Khác bảng kiểm bổ sung")
+
+
+def run(a01, root, pin, metrics, metric_pin, out, driver="rescue"):
+    if driver == "rescue":
+        provider = rescue
+    elif driver == "corroborate":
+        from . import corroborate as provider
+    else:
+        raise ValueError("Sai mô-đun")
     seal = score.validate(a01, root, pin, "core2")[0]
     spec = runtime.verify(metrics, metric_pin)
-    if (seal["config"] != rescue.config() or spec["seal"] != pin or spec["config"] != score.settings()
+    if (seal["config"] != provider.config() or spec["seal"] != pin or spec["config"] != score.settings()
             or spec["release"] is not False):
         raise ValueError("Sai cấu hình hoặc cấp phép")
     results = {}
@@ -96,6 +117,7 @@ def run(a01, root, pin, metrics, metric_pin, out):
         base = spec["results"][key]["control"]["metrics"]
         for arm, files in entry["files"].items():
             records = runtime.verify(folder/(arm+"-recoveries.json"), files["recoveries"])
+            matched_checks(folder, seal, driver, entry, arm, records)
             rows = runtime.verify(folder/(arm+".json"), files["prediction"])
             groups = evidence.frozen(folder/(arm+".jsonl.gz"), files["evidence"])
             data = assess(rows, old, records, anchors, votes, truth, groups)
@@ -117,4 +139,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("a01", "root", "pin", "metrics", "metric_pin", "out"):
         p.add_argument(arg, type=str if arg.endswith("pin") else Path)
+    p.add_argument("--driver", default="rescue", choices=("rescue", "corroborate"))
     run(**vars(p.parse_args()))
