@@ -1,0 +1,102 @@
+{
+  "G01R": {
+    "locked": "Q01",
+    "seal": "f8cc8ef91b85deb084625aef0071458371de8d7b338dc59a59709a0381211430",
+    "timing": "ea649ab53b001deb143af8b01043b62e2fc3b5e633c6a15617008a48d5309beb"
+  },
+  "G02R": {
+    "locked": "Q01",
+    "seal": "fea6879d64fea8737de20c27c19f29e9a849ba28beb297be12dd83caddc67179",
+    "timing": "21dbe254630013da06d7fd4411740e1bf47a6a7431347e8f63c2cf2c7525ae59"
+  },
+  "G03": {
+    "locked": "Q01",
+    "seal": "7856c32286d92a051d548eff3902f7df63a7dda069b4dc50ce3d72b35d8fcb2a",
+    "timing": "5572e5d103d5d791be14512802ed1b205281886b8b28f6409428021d6926139d"
+  },
+  "K01R": {
+    "locked": "Q01",
+    "seal": "f77c33b75e706f9523d67aefe45be15a5d50d5a9d22935bbe66e9c2100c4932f",
+    "timing": "f435340dd009c59b8dfb879fd1138f75b8a3d0d9a10c7e12bd040a21d7cc7f56"
+  },
+  "K02": {
+    "locked": "Q01",
+    "seal": "89a287fa2c0cc8d33f6ef3de40317314bb7366391818394578b364e46df90fe2",
+    "timing": "b21d4e89d09d8ef74859f1ed473a0a21d923f4d6078e9be959022893c9f43787"
+  },
+  "K03R": {
+    "locked": "Q01",
+    "seal": "e6b15c46b9e95dea511994dbd5f0fb9c98f305e149d092ed8a5530465d70370e",
+    "timing": "611590a12ca848f903b2a3512734d59929a80e0c538fc97aa1657e060c4fc0fe"
+  },
+  "K04R-b": {
+    "locked": "Q01",
+    "seal": "06fbd25ebeb36bffab253a5c4ed886ec7dc822a0dd1e218ceef1652b555d88d5",
+    "timing": "99e230f4424d32adb2f6028c31cac67e2f2b1cea07b3b03da184297421387b2c"
+  },
+  "K05R-a": {
+    "locked": "Q01",
+    "seal": "eb0b49bdfcba28adf4b6debaed336ecf7fd9d8a47d5ae46d62d84c7649b455da",
+    "timing": "88a80924d6b56fa0d21973209dab9fca43a53d8d555eaedfd2342f1f4b35033b"
+  },
+  "K05R-b": {
+    "locked": "Q01",
+    "seal": "545504d528aed79eaa88a9e991c2cc12e4283a64497a11778105b24b54b7efe8",
+    "timing": "7b940a598ce1dfce74ead44583c6b10d6055c17573a42181468a3bcea2f9d7cc"
+  },
+  "K05R-c": {
+    "locked": "Q01",
+    "seal": "a200e4ea5e9c1f0cfdf7c993dd0293c6cb2ada5a2a84922fa5ef0a7def1fa8f8",
+    "timing": "4fb4aded6bd10c70a1b8066cb62608c4fc024b70b3c7ac8f8a664aaf8dfc1db1"
+  },
+  "K06": {
+    "locked": "Q01",
+    "seal": "4341ca69b28b622ec6aad69a87b5ecd6c5dca0c4aa0d087c166a2e37e360b55c",
+    "timing": "351fe81c449321de8cf9498efed17de3c4335df775e04dd0ed58f5c06fd9d9f7"
+  },
+  "K07": {
+    "locked": "Q01",
+    "seal": "ba298c1c9827c1d94bd4768609e0bcd7110bffcd1c1ea529018682ac8a029234",
+    "timing": "b6daf97685ea751ae0a47a2e4d28cb3c718c3c9c7fb90706509257452206e453"
+  },
+  "K08-original": {
+    "locked": "Q01",
+    "seal": "5c6a1c15b7a8bed254d1b4b8917116a693a633c84f8364599da4a2a46e83cbf1",
+    "timing": "03fe29b06f92b764d9a159c5fc8cffb6d0707563f5ac14dae6d4bda0287ef5da"
+  },
+  "K08-rivals": {
+    "locked": "Q01",
+    "seal": "f44b14013ec7f277b49869c71958c6fc19b055b92b0e2d31120ce85e8f69fdd2",
+    "timing": "23970a0d052aa6cf963fefa3fea89e278f0bf333b244b7c4cd5dfcc796aa0b95"
+  },
+  "K08-signed": {
+    "locked": "Q01",
+    "seal": "eb9fcafd9299c2e2b56173b9247c432eca152da7c6b37f88799ff9bc4f981a61",
+    "timing": "bee89e9af483ee3e8345c5a509f938a4a57a7a296e08f16fc4cc31183053b721"
+  },
+  "K08-split": {
+    "locked": "Q01",
+    "seal": "30fa8bcc3568e35ffc671025d4b9dcd96e0b21b46e8d81f76d3bb8ec7075146c",
+    "timing": "2ecbe8cc83ef0b06a219a3f9cce201bf26d8b69009573c4595659907f0efeb91"
+  },
+  "K08-time": {
+    "locked": "Q01",
+    "seal": "0da02fb5e8697aaabcf142679abddc859314c1c6807ea5cdbff0de7a84a54468",
+    "timing": "eb3af8ed02ae045f48035ad85771ba7133b0bd1c495a0754c7f23d9934134de1"
+  },
+  "K09": {
+    "locked": "Q02",
+    "seal": "279b8486e25b48ddb1df37ef0c212203e9e9294b3f7dafd1957228a44871a102",
+    "timing": "ade49d51bba6d6b1a6c008645ab776082996659f1d5514a3505b76c8edde3185"
+  },
+  "K10": {
+    "locked": "Q02",
+    "seal": "b45a9bfe54bc41109825269be1615f89ac2c2ec72b9228503f65377d3a126500",
+    "timing": "93e4b779263ef4cefadb5ce4dc912ff99c900875344283b9470f91d615ce6a15"
+  },
+  "K11": {
+    "locked": "seal",
+    "seal": "fbf341bdfdd0c478c951330df3adcc4afe5085fb7c70aa0828da8b7086c63942",
+    "timing": "aa540aa6ce8f787792cddc65b52621c1d1c6617ec7f22f879dd3b3b2fda6098b"
+  }
+}

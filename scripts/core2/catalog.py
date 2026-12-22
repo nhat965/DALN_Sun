@@ -23,11 +23,36 @@ DRIVERS = {
     "K07": ("a8323b4", "lifted"),
     "K09": ("23028c0", "lifted"),
     "K10": ("46c9372", "rescue"),
+    "K11": ("d02a1d1", "corroborate"),
     **{"K08-"+k: ("5954b9d", "cross_partition") for k in ("original", "split", "time", "rivals", "signed")},
 }
 A01 = "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07"
 B01 = "ca10ea8cdf67db667448ad65d5be7e56b56421088ebed68145b0368b8489fd2f"
 SCORE = "5406ac4b29fc0d1d5ab4deeb00b565b04acbde9bc851440355585714513e9080"
+
+
+REGISTRY = Path(__file__).with_name("registry.json")
+REGISTRY_SHA = "79b6541db5afe3eec23971226858f0e903b5ee58054a12622b94058b9c810d7a"
+B03 = "deb90096b460e312918854d23bb6ae3d5a18d5ebfc8c3b264cd33301be8d1a11"
+
+
+def registry():
+    result = runtime.verify(REGISTRY, REGISTRY_SHA)
+    gate.require(set(result) == set(DRIVERS)-{"B01"}, "Thiếu cấu hình cần ghim")
+    return result
+
+
+def validate_run(name, proof, trial, timing, entries):
+    # SHA mỗi seal khóa cả nguồn cha, nhánh, mặc định, tham số và dấu băm bằng chứng.
+    locked = entries[name]
+    gate.require(locked["seal"] == proof["sha"] and locked["timing"] == timing, "Sai bản đăng ký "+name)
+    if locked["locked"] == "seal":
+        gate.require(trial["timing"] == timing, "Thời gian chưa khóa từ nguồn")
+    else:
+        gate.require(locked["locked"] in ("Q01", "Q02") and "timing" not in trial,
+                     "Sai giai đoạn khóa thời gian")
+    if name.startswith("K08-"):
+        gate.require(trial["config"]["profile"] == name[4:], "Nhầm cấu hình K08")
 
 
 def record(root, key, artifact):
@@ -62,14 +87,21 @@ def freeze(root, names):
     meta, baseline = record(root, "B01", "B01-metrics.json")
     gate.require(meta["sha"] == B01 and baseline["config"]["a01"] == A01 and baseline["release"] is False,
                  "Sai bảng đối chứng")
-    window_log, report = record(root, "B02", "B02-report.json")
-    gate.require(window_log["sha"] == "59911769d64cd9f660ff7079380644237e85a7444db32e641bb999a090ef4c64"
+    entries = registry()
+    window_log, report = record(root, "B03", "B03-report.json")
+    window_pin = runtime.pin(Path(__file__).with_name("windows.py"))
+    prior_pin = runtime.pin(runtime.ROOT/"scripts"/"phase2_sensitivity.py")
+    gate.require(window_log["sha"] == B03 and report["config"]["windows"] == window_pin
+                 and report["config"]["prior"] == prior_pin
+                 and report["config"]["source"] == baseline["config"]["code"]
+                 and report["config"]["phases"] == baseline["config"]["phases"]
+                 and report["config"]["t50"] == baseline["config"]["t50"]
+                 and report["config"]["code"] == runtime.pin(Path(__file__).with_name("reference_windows.py"))
                  and report["config"]["parent"] == B01 and report["release"] is False
                  and report["config"]["score"] == baseline["config"]["metric"], "Khác đối chứng 150 pha")
     data = {"B01": dict(metrics=meta, driver=driver("B01", baseline["config"]), phases=[window_log])}
     score = baseline["config"]["metric"]
     gate.require(score["score"] == SCORE, "Khác bộ chấm")
-    window_pin = runtime.pin(Path(__file__).with_name("windows.py"))
     for name in names:
         proof, trial = record(root, name, name+"/seal.json")
         metrics, report = record(root, name+"-score", name+"-score-metrics.json")
@@ -90,7 +122,7 @@ def freeze(root, names):
             gate.require(c["pin"] == proof["sha"] and c["score"] == score and c["kind"] == cfg["algorithm"]
                          # S02 đọc T50 ở đối chứng off của C06. B01 kiểm cùng dấu băm đầu ra.
                          and c["t50"] == baseline["config"]["phases"]["C06"] and c["windows"] == window_pin
-                         and c["prior"] == runtime.pin(runtime.ROOT/"scripts"/"phase2_sensitivity.py")
+                         and c["prior"] == prior_pin
                          and phase["release"] is False, "Sai bộ chấm pha "+label)
             gate.require(datetime.fromisoformat(log["start"]) >= datetime.fromisoformat(proof["stop"]),
                          "Kiểm pha trước niêm phong")
@@ -100,9 +132,12 @@ def freeze(root, names):
             phases.append(log)
         gate.require(mapping.keys() == cfg["modes"].keys(), "Không đủ pha "+name)
         timing = name+"/timing.json"
+        pin = runtime.pin(root/timing)
+        validate_run(name, proof, trial, pin, entries)
         data[name] = dict(seal=proof, driver=driver(name, cfg), metrics=metrics, phases=phases, modes=mapping,
-                          timing=dict(file=timing, sha=runtime.pin(root/timing), lockedAt="Q01"))
-    return dict(runs=data, release=False, version=1, a01=A01, score=SCORE, windows=window_pin)
+                          timing=dict(file=timing, sha=pin, lockedAt=entries[name]["locked"]))
+    return dict(runs=data, release=False, version=2, a01=A01, score=SCORE, windows=window_pin,
+                prior=prior_pin, registry=REGISTRY_SHA)
 
 
 def verify(root, record):

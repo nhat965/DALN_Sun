@@ -66,7 +66,8 @@ def phase_integrity(row, m, ref, hz=15):
                 and all(type(v) is int for d in (a, b, c) for v in d.values())
                 for a, b, c in zip(common0, common1, all_rows, strict=True)),
             "Sai trường chưa biết hoặc kiểu số mốc")
-    require(row["common"] > 0 and row["lostStarts"] >= 0 and row["newStarts"] >= 0, "Không có giao tập")
+    require(all(type(row[k]) is int and row[k] >= 0 for k in ("common", "newStarts", "lostStarts", "anyWorse"))
+            and row["common"] > 0, "Không có giao tập")
     for k in WINDOW_FIELDS:
         diff = [y[k]-x[k] for x, y in zip(common0, common1, strict=True)]
         require(row["assessed"][k] == dict(high=max(diff), low=min(diff), total=sum(diff),
@@ -76,6 +77,18 @@ def phase_integrity(row, m, ref, hz=15):
     require(sum(x["missing"] < y["missing"] or x["other"] < y["other"]
                 for x, y in zip(common0, common1, strict=True)) == row["anyWorse"], "Sai pha xấu")
     require(row["recovery"].get("changedAfter", 0) == m["changesAfterGap"], "Sai phục hồi")
+
+
+def control_integrity(row, reference, metrics, hz=15):
+    """Không cho đối chứng trên cùng mốc vượt số đã niêm phong của bất kỳ pha nào."""
+    require(reference is not None, "Thiếu đối chứng đủ pha")
+    phase_integrity(reference, metrics, metrics, hz)
+    require(reference["newStarts"] == reference["lostStarts"] == 0
+            and reference["controlCommon"] == reference["candidateCommon"] == reference["allPhases"]
+            and row["common"]+row["lostStarts"] == reference["common"], "Sai tổng mốc đối chứng")
+    for subset, full in zip(row["controlCommon"], reference["allPhases"], strict=True):
+        require(set(subset) == set(full) and all(0 <= subset[k] <= v for k, v in full.items())
+                and (row["lostStarts"] != 0 or subset == full), "Sai đối chứng theo pha")
 
 
 def influence(report, control):
@@ -93,7 +106,7 @@ def influence(report, control):
             for name, v in effects.items()}
 
 
-def assess(key, report, reference, phases, *, online=False, fps=None):
+def assess(key, report, reference, phases, *, reference_phases=None, online=False, fps=None):
     if key not in REFERENCES:
         raise ValueError("Không được so khác đầu vào")
     x, y = report["metrics"], reference["metrics"]
@@ -127,6 +140,7 @@ def assess(key, report, reference, phases, *, online=False, fps=None):
         check(False, "noPhaseEvidence")
     else:
         phase_integrity(phases, x, y)
+        control_integrity(phases, reference_phases, y)
         check(phases["anyWorse"] == 0, "phase")
     if online:
         check(fps is not None and fps >= 15., "speedNotVerified" if fps is None else "speed")

@@ -375,9 +375,25 @@
       "next": "K11 kiểm tín hiệu tồn tại từ hình học, neo khác góc và chuyển động. R14 rà Q02. Viết kiến trúc và đánh giá.",
       "at": "2026-12-22T06:05:26.613289+00:00",
       "commit": "46c9372f7b29d35b2f7a44912b99b1cb567e4507"
+    },
+    {
+      "id": "K11",
+      "decision": "PASS_NARROW_REJECT_MODEL",
+      "details": "fbf341bd…, 1054b55f…, ba12a006…, 53019136…. 4/4 test qua, K11-repeat trùng dự đoán và mọi bằng chứng. Trục và neo khác camera tăng TP/FP 48/9 trên R1 và 10/5 trên R0, cả hai giảm thiếu lần lượt 27 và 7, không tăng nhầm, lẫn, đổi pha 0 so K01R. Hồi cứu tăng 8 mốc nhầm có nhãn và 2 đổi. Không qua 150 pha.",
+      "next": "Q03 khóa lại báo cáo. Giải thích điều kiện gây chuyển nhầm khi giao cắt và thử graph theo đoạn có chứng cứ độc lập.",
+      "at": "2026-12-22T06:10:29.792136+00:00",
+      "commit": "d02a1d1401be2fc28974e02600c3ebc75fb1f2ca"
+    },
+    {
+      "id": "R14/B03/Q03",
+      "decision": "PASS_AUDIT_RELEASE_BLOCKED",
+      "details": "Phản biện tái hiện 5 P1 trên mẫu tổng hợp. B03 deb90096… trùng toàn bộ dữ liệu B02, Q03 bf7027dc…, e5972f8a…. Khóa 297 dòng kết quả, 2.079 dòng theo người, 1.776 dòng theo góc. Tất cả trường đo cũ trùng Q02, thêm speedNotVerified cho 27 ô thiếu thời lượng gốc. 8/8 kiểm cổng qua sau sửa thụt dòng test. Không nhánh nào đủ điều kiện.",
+      "next": "Rà riêng cổng sau sửa. Điều tra giao cắt trước Fusion và làm đồ thị, báo cáo.",
+      "at": "2026-12-22T06:12:25.327282+00:00",
+      "commit": "d02a1d1401be2fc28974e02600c3ebc75fb1f2ca"
     }
   ],
-  "last_update": "2026-12-22T06:05:26.613289+00:00",
-  "phase": "D09/Q02",
-  "next_action": "K11 kiểm tín hiệu tồn tại từ hình học, neo khác góc và chuyển động. R14 rà Q02. Viết kiến trúc và đánh giá."
+  "last_update": "2026-12-22T06:12:25.327282+00:00",
+  "phase": "R14/B03/Q03",
+  "next_action": "Rà riêng cổng sau sửa. Điều tra giao cắt trước Fusion và làm đồ thị, báo cáo."
 }

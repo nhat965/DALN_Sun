@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 import csv
 from pathlib import Path
+from math import isclose, isfinite
 import re
 
 from . import catalog, runtime, gate
@@ -25,9 +26,27 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
           "sameAfter", "changedAfter")
 
 
+def expected_files(run, files):
+    required = {"prediction", "evidence", "counts"}
+    if run in ("G02R", "K01R"):
+        required.add("audit")
+        gate.require(set(files.get("audit", {})) == ({"decisions", "stitch"} if run == "G02R" else {"decisions"}),
+                     "Thiếu quyết định")
+    if run.startswith(("K05R", "K08-")) or run in ("K06", "K07", "K09"):
+        required.add("edits")
+        if not run.startswith("K05R"):
+            required.add("decisions")
+    if run == "K09":
+        required.add("transitions")
+    if run in ("K10", "K11"):
+        required.add("recoveries")
+    gate.require(set(files) == required, "Thiếu hoặc thừa tệp "+run)
+
+
 def verify_files(root, run, key, arm, files):
     gate.require(re.fullmatch("[A-Za-z0-9_]+", arm) and key in gate.REFERENCES and run in catalog.DRIVERS,
                  "Tên nhánh, phiên hoặc lần chạy sai")
+    expected_files(run, files)
     paths = {".json": files["prediction"], ".jsonl.gz": files["evidence"]}
     if "audit" in files:
         base = arm.split("_")[0] if run == "G02R" else arm
@@ -46,7 +65,36 @@ def verify_files(root, run, key, arm, files):
         gate.require(runtime.pin(root/run/key/(arm+suffix)) == sha, "Sai tệp "+run+"/"+key+"/"+arm+suffix)
 
 
-def latency(name, arm, info, n, cfg):
+def verify_sources(a01):
+    sources = runtime.verify(a01/"seal.json", catalog.A01)["index"]
+    gate.require(sources.keys() == gate.REFERENCES.keys(), "Sai phiên A01")
+    for key, detail in sources.items():
+        for path, label in (("source.jsonl.gz", "trace"), ("duel.json", "duel"), ("events.json", "events")):
+            gate.require(runtime.pin(a01/key/path) == detail[label], "Thiếu nguồn A01 "+key+"/"+path)
+    return sources
+
+
+def verify_assets(root, name, key, item):
+    for kind, path, mandatory in (("checks", "checks.json", name == "K11"),
+                                  ("scores", "scores.jsonl.gz", name == "K03R")):
+        gate.require((kind in item) == mandatory, "Danh mục tệp thiếu hoặc thừa "+kind)
+        if mandatory:
+            gate.require(runtime.pin(root/name/key/path) == item[kind], "Sai tệp "+path)
+    for arm, parts in item["files"].items():
+        verify_files(root, name, key, arm, parts)
+
+
+def verified_speed(values, n, fps, locked_at):
+    gate.require(isfinite(fps) and fps > 0 and values["n"] == n and n > 0
+                 and values["minimum"] <= 1000/fps <= values["maximum"], "FPS sai miền")
+    if locked_at != "seal" or "totalMs" not in values:
+        return None
+    total = values["totalMs"]
+    gate.require(isfinite(total) and total > 0 and isclose(fps, 1000*n/total, rel_tol=1e-9), "FPS sai tổng")
+    return 1000*n/total
+
+
+def latency(name, arm, info, n, cfg, locked_at):
     """Không cộng các thời lượng có phạm vi khác nhau, không suy tốc độ từ trung vị."""
     data, p, secs = {}, None, None
     if name in ("G01R", "G03"):
@@ -74,7 +122,7 @@ def latency(name, arm, info, n, cfg):
             data.update(fpsCompute=unit["fpsCompute"])
         else:
             scope = "đọc lại đối chứng" if arm == "control" else "đổi mã sau phiên"
-            if name == "K10" and arm != "control":
+            if name in ("K10", "K11") and arm != "control":
                 scope = "phục hồi sau phiên"
             secs = info.get("elapsed", info)[arm]
             if arm == "control":
@@ -83,7 +131,13 @@ def latency(name, arm, info, n, cfg):
         gate.require(0 <= p["p50"] <= p["p95"] <= p["maximum"] and p["n"] == n, "Sai mẫu thời gian")
         data.update(p50Ms=p["p50"], p95Ms=p["p95"])
     data.update(scope=scope, seconds=secs, mode="nhân quả" if online else "ngoại tuyến")
-    return data, online, data.get("fpsCompute") if scope == "từ quan sát" else None
+    fps = None
+    if "fpsCompute" in data:
+        value = verified_speed(p, n, data["fpsCompute"], locked_at)
+        if scope == "từ quan sát":
+            fps = value
+    data.update(timingLock=locked_at, speedVerified=fps is not None)
+    return data, online, fps
 
 
 def window_summary(v):
@@ -93,7 +147,7 @@ def window_summary(v):
                 **{"gap_"+k: v["recovery"].get(k, 0) for k in REJOIN})
 
 
-def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None):
+def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None, control=None):
     table, people, cameras, gates = tables
     benchmark = src["run"] == "B01"
     r0a = key == "retail0-a"
@@ -109,9 +163,11 @@ def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None):
         gate.phase_integrity(phase, m, ref["metrics"])
         phase_summary = window_summary(phase)
         if benchmark:
+            gate.control_integrity(phase, control, ref["metrics"])
             effect = gate.influence(trial, ref)
         else:
-            failures, effect = gate.assess(key, trial, ref, phase, online=online, fps=fps)
+            failures, effect = gate.assess(key, trial, ref, phase, reference_phases=control,
+                                           online=online, fps=fps)
     flags = "|".join(failures)
     state = "ĐỐI CHỨNG" if benchmark else "LOẠI" if failures else "CHƯA ĐỦ XÁC NHẬN"
     row = dict(**stable, **time, **{k: m.get(k) for k in COLUMNS},
@@ -142,17 +198,20 @@ def stamp(name, data):
 def prepare(root, a01, book):
     tables = tuple([] for _ in NAMES)
     group = book["runs"]
-    sources = runtime.verify(a01/"seal.json", catalog.A01)["index"]
+    sources = verify_sources(a01)
     base = group["B01"]
     suite = catalog.verify(root, base["metrics"])["results"]
     phases = catalog.verify(root, base["phases"][0])["results"]
-    gate.require(set(suite) == set(SESSIONS), "Sai nguồn B01")
+    gate.require(set(suite) == set(SESSIONS) and phases.keys() == gate.REFERENCES.keys(), "Sai nguồn B01")
     for s in SESSIONS:
+        required = {"core"} if s == "retail0-a" else {"duel"} if s == gate.R3 else set(ARMS[1:])
+        gate.require(set(suite[s]) == required, "Sai đối chứng B01")
         ref = suite[s].get(gate.REFERENCES.get(s))
+        full = phases[s]["results"][gate.REFERENCES[s]] if s in phases else None
         for arm in (a for a in ARMS if a in suite[s]):
             r = suite[s][arm]
             phase = phases[s]["results"][arm] if s in phases else None
-            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase)
+            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase, control=full)
     for name in catalog.DRIVERS:
         if name == "B01" or name not in group:
             continue
@@ -169,24 +228,26 @@ def prepare(root, a01, book):
             ref = suite[s][gate.REFERENCES[s]]
             gate.require(item["input"] == sources[s]["trace"] and sources[s]["meta"] == meta
                          and not meta["physicalSyncVerified"] and meta["fps"] == 15, "Khác đầu vào A01")
-            if "scores" in item:
-                gate.require(runtime.pin(root/name/s/"scores.jsonl.gz") == item["scores"], "Sai điểm cạnh")
+            verify_assets(root, name, s, item)
             gate.require(audit[s].keys() == item["files"].keys() == cfg["modes"].keys(), "Thiếu nhánh")
             for arm, parts in item["files"].items():
-                verify_files(root, name, s, arm, parts)
                 report = audit[s][arm]
                 gate.require(parts["counts"]["kept"] == report["association"]["after"]["sourceKept"],
                              "Sai số quan sát")
                 phase = ws[data["modes"][arm]][s]
-                gate.require(phase["origin"] == gate.REFERENCES[s] and phase["summary"]["metrics"] == ref["metrics"]
+                people = [{k: v for k, v in p.items() if k not in ("idtp", "idRecall", "longestRun", "matchedRecall")}
+                          for p in ref["trajectories"]]
+                gate.require(phase["origin"] == gate.REFERENCES[s]
+                             and phase["summary"] == dict(metrics=ref["metrics"], trajectories=people)
                              and phase["reference"] == phases[s]["results"][gate.REFERENCES[s]],
                              "Khác đối chứng pha")
                 sample = phase["results"][arm]
                 gate.require(sample["common"]+sample["lostStarts"] == phase["reference"]["common"],
                              "Không khớp mốc khởi đầu của đối chứng")
-                time = latency(name, arm, timing["results"][s], meta["stop"]-meta["start"], cfg)
+                time = latency(name, arm, timing["results"][s], meta["stop"]-meta["start"], cfg,
+                               data["timing"]["lockedAt"])
                 src = dict(**stamp(name, data), peakProcessBytes=timing["peakBytes"])
-                add(tables, s, arm, report, src, ref, parts["prediction"], sample, time)
+                add(tables, s, arm, report, src, ref, parts["prediction"], sample, time, phase["reference"])
     return tables
 
 
@@ -201,11 +262,16 @@ def write_csv(out, rows):
 
 def summary(gates):
     failed = defaultdict(list)
+    sessions = defaultdict(set)
     for g in gates:
         if g["run"] != "B01":
-            failure = failed[g["run"]+"/"+g["arm"]]
+            variant = g["run"]+"/"+g["arm"]
+            gate.require(g["session"] not in sessions[variant], "Lặp phiên trong tổng kết")
+            sessions[variant].add(g["session"])
+            failure = failed[variant]
             if g["failures"]:
                 failure.append(g["session"])
+    gate.require(failed and all(x == gate.REFERENCES.keys() for x in sessions.values()), "Thiếu phiên kết luận")
     return {pair: dict(sessionsRejected=v, status="REJECT" if v else gate.DECISION) for pair, v in failed.items()}
 
 
@@ -215,6 +281,10 @@ def run(root, a01, catalog_path, pin, out):
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục trước chấm")
     tables = prepare(root, a01, book)
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục sau chấm")
+    verify_sources(a01)
+    for name in names:
+        for key, item in catalog.verify(root, book["runs"][name]["seal"])["index"].items():
+            verify_assets(root, name, key, item)
     decision = summary(tables[-1])
     out.mkdir(exist_ok=False)
     data = {}

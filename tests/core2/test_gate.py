@@ -63,11 +63,11 @@ class TestGate(TestCase):
         challenger = deepcopy(ref)
         challenger["trajectories"][0]["switches"] -= 3
         challenger["metrics"]["switches"] -= 3
-        fail, effect = gate.assess(gate.R1, challenger, ref, series(), online=True)
+        fail, effect = gate.assess(gate.R1, challenger, ref, series(), reference_phases=series(), online=True)
         self.assertEqual(effect["P01"]["remaining"], 0)
         self.assertEqual(set(fail), {"idf1", "onePerson", "coveragePeople", "speedNotVerified"})
         self.assertIn("noPhaseEvidence", gate.assess(gate.R0, ref, ref, None)[0])
-        self.assertEqual(gate.assess(gate.R0, ref, ref, series(), online=True, fps=15)[0], [])
+        self.assertEqual(gate.assess(gate.R0, ref, ref, series(), reference_phases=series(), online=True, fps=15)[0], [])
         with self.assertRaises(ValueError):
             gate.assess("retail0-a", ref, ref, None)
 
@@ -93,3 +93,55 @@ class TestGate(TestCase):
             path.write_bytes(b"{ }")
             with self.assertRaises(ValueError):
                 catalog.verify(root, info)
+
+    def test_counterexample_phase17(self):
+        m = sample()["metrics"]
+        bad = series()
+        for field in ("candidateCommon", "controlCommon", "allPhases"):
+            bad[field][17].update(other=9, same=279)
+        # Nội bộ hai báo cáo đều khớp nhưng sai đối chứng đã khóa.
+        gate.phase_integrity(bad, m, m)
+        with self.assertRaisesRegex(ValueError, "đối chứng theo pha"):
+            gate.control_integrity(bad, series(), m)
+        with self.assertRaisesRegex(ValueError, "Thiếu đối chứng"):
+            gate.assess(gate.R0, sample(), sample(), bad)
+        with self.assertRaisesRegex(ValueError, "đối chứng theo pha"):
+            gate.assess(gate.R0, sample(), sample(), bad, reference_phases=series())
+
+    def test_speed_from_total_only(self):
+        from scripts.core2 import tabulate
+        value = dict(n=150, minimum=40., maximum=90., totalMs=10500.)
+        self.assertIsNone(tabulate.verified_speed(value, 150, 16., "Q02"))
+        with self.assertRaisesRegex(ValueError, "FPS sai tổng"):
+            tabulate.verified_speed(value, 150, 16., "seal")
+        self.assertAlmostEqual(tabulate.verified_speed(value, 150, 150/10.5, "seal"), 150/10.5)
+        with self.assertRaisesRegex(ValueError, "FPS sai miền"):
+            tabulate.verified_speed(dict(value, minimum=70., maximum=70.), 150, 16., "Q01")
+
+    def test_reject_wrong_profile_timing_and_missing_log(self):
+        from scripts.core2 import tabulate
+        entries = catalog.registry()
+        z = entries["K08-time"]
+        with self.assertRaisesRegex(ValueError, "đăng ký"):
+            catalog.validate_run("K08-split", dict(sha=z["seal"]), dict(config={"profile": "time"}),
+                                 z["timing"], entries)
+        with self.assertRaisesRegex(ValueError, "cấu hình"):
+            catalog.validate_run("K08-time", dict(sha=z["seal"]), dict(config={"profile": "split"}),
+                                 z["timing"], entries)
+        z = entries["K11"]
+        with self.assertRaisesRegex(ValueError, "khóa từ nguồn"):
+            catalog.validate_run("K11", dict(sha=z["seal"]), dict(timing="other"), z["timing"], entries)
+        for run in ("K09", "K10", "K11"):
+            files = dict(prediction="p", counts={}, evidence="g")
+            if run == "K09":
+                files.update(edits="e", decisions="d")
+            with self.assertRaisesRegex(ValueError, "tệp"):
+                tabulate.expected_files(run, files)
+
+    def test_incomplete_summary_is_not_a_decision(self):
+        from scripts.core2 import tabulate
+        rows = [dict(run="K07", arm="control", session=s, failures="") for s in gate.REFERENCES]
+        self.assertEqual(tabulate.summary(rows)["K07/control"]["status"], gate.DECISION)
+        for data in (rows[:-1], rows+rows[:1], []):
+            with self.assertRaises(ValueError):
+                tabulate.summary(data)
