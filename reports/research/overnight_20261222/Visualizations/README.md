@@ -10,3 +10,18 @@ Các ảnh vẽ lại từ kết quả cục bộ, không chứa ảnh hay tên 
 | [Luồng mô phỏng](../../../../.cache/overnight-20261222-1797880874870/figures/mo-phong.png) | synthetic | Hai cửa hàng giả lập. Chỉ kiểm tra truyền dữ liệu, không đánh giá chất lượng thực địa |
 
 Các bản dựng và quỹ đạo không có hệ tọa độ đã xác nhận chung được vẽ riêng. Không đặt quỹ đạo Retail lên bản đồ Site03.
+
+## Đối chiếu sau kiểm định
+
+| Hình | Nguồn | Cách đọc |
+|---|---|---|
+| [Bản đồ trước và sau chuẩn hóa trục](../../../../.cache/overnight-20261222-1797880874870/figures-v03/truc-ban-do.png) | Site03, reconstructed | Màu đỏ và vàng là hộp không ghép được giữa hai lần trích. Không suy diễn thay đổi hàng hóa. |
+| [Đổi mã và chất lượng bám](../../../../.cache/overnight-20261222-1797880874870/figures-v03/doi-id.png) | Retail 1, real, tham chiếu reconstructed | T20 giảm đổi mạnh nhưng tăng thiếu. T36 cải thiện IDTP ở một sự kiện nhưng thêm phân mảnh. |
+| [Trượt mốc bắt đầu bám](../../../../.cache/overnight-20261222-1797880874870/figures-v03/pha-bam.png) | Retail 1, D03-T34 | Màu đỏ chỉ pha có thêm mốc thiếu so với ID5 gap. |
+
+Tái lập từ thư mục gốc SmartStore với một thư mục đích mới.
+
+```powershell
+$root = ".cache/overnight-20261222-1797880874870"
+& ../ShopMap/Site03-Runtime/venv/Scripts/python.exe -X utf8 -B -m scripts.visualize_overnight_results $root "$root/figures-$([guid]::NewGuid().ToString('N'))"
+```
