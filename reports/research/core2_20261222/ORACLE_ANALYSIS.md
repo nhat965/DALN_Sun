@@ -74,3 +74,20 @@ Trong cấu hình G02R joint_causal trên Retail 1, chỉ nối lại đầu và
 5. R09 khóa băm theo đỉnh, đoạn, cạnh, ma trận và thứ tự để tránh kế thừa cận của đồ thị khác có cùng kích thước. Sau sửa, hai thứ tự gọi HiGHS qua 12/12 kiểm thử tích hợp tại máy. Các cận trùng 27/27 ô của chuỗi trước. QA độc lập đối chiếu chuỗi số, kiểm thử mẫu nhỏ và các ca đổi băm. Môi trường chỉ đọc của QA hạn chế đọc một số thư viện nên QA chưa tự tái giải toàn bộ dữ liệu. Dùng trình điều khiển đã ghim, không cấp cận cũ trực tiếp cho hàm giải nội bộ.
 
 [Quy ước và nguồn](PROTOCOL.md) · [Đường có ràng buộc](../../../scripts/core2/path_oracle.py) · [Sinh cột](../../../scripts/core2/priced_paths.py) · [Luồng](../../../scripts/core2/flow_certificate.py) · [Chia nhánh](../../../scripts/core2/branch_flow.py).
+
+## O09 · Nếu biết hướng dịch đúng trên đoạn đo
+
+Tính sau khi khóa P02. A là tọa độ sau mạng cũ, B là đáy khi được phép đổi. Nghiệm gần tọa độ sàn x nhất trên đoạn có hệ số w bằng tích vô hướng (x−A)·(B−A) chia cho bình phương độ dài đoạn rồi chặn trong [0,1], dùng 0 khi đoạn suy biến. Hai cột ngoài cùng bên phải dưới đây dùng nhãn trực tiếp. Không xuất các vị trí đó vào bộ bám.
+
+| Phạm vi có phiếu | Số điểm | MAE gốc A | Đáy B | Trung điểm | Đầu gần nhất dùng nhãn | Điểm gần nhất dùng nhãn |
+|---|---:|---:|---:|---:|---:|---:|
+| R0 đổi được | 3.597 | 0,352 | 0,468 | 0,314 | 0,262 | 0,197 |
+| R1 đổi được | 14.028 | 0,368 | 0,431 | 0,283 | 0,257 | 0,170 |
+| R3 đổi được, hồi cứu | 12.281 | 0,363 | 0,422 | 0,302 | 0,255 | 0,193 |
+| R0 tất cả | 18.299 | 0,208 | 0,231 | 0,201 | 0,191 | 0,178 |
+| R1 tất cả | 55.283 | 0,262 | 0,278 | 0,241 | 0,234 | 0,212 |
+| R3 tất cả, hồi cứu | 68.585 | 0,206 | 0,217 | 0,196 | 0,187 | 0,176 |
+
+MAE là trung bình khoảng cách Euclid trên mọi nguồn–khung đủ điều kiện, không cắt phần sai trên 0,5 m. Đơn vị mét danh định. R1 có 10.703/14.028 điểm trong bán kính 0,5 m, trung điểm đạt 12.407, oracle đoạn đạt 13.573. Ở 12.311 mốc R1 vừa có nguồn cùng phiếu vừa có đối thủ từ góc khác, 11.020 lần nguồn cùng phiếu gần hơn, tăng lên 11.547 với trung điểm và 11.974 khi dùng nhãn trên đoạn. Số lượt ở R0 lần lượt 2.867, 3.017, 3.149 trong 3.217. Mọi nguồn đủ điều kiện đều thay cùng lúc trong từng phương án.
+
+Đây là cận trên khả năng giảm sai số trong họ đoạn này. Không phải cận Spatial IDF1 hoặc bài toán phát hiện vì điểm mới có thể làm thay đổi cả phân hoạch, support và bộ nhớ. Điều kiện triển khai K16 đạt, cần xử lý trường hợp trung điểm làm tăng MAE trên hai trong bảy đường ở mỗi phiên phát triển. Hai lượt O09 trùng băm `3d027b02…` và 2/2 kiểm tra đơn vị qua. [Bằng chứng](../../../.cache/core2-20261222-0313/O09-report.json) · [Mã](../../../scripts/core2/ray_oracle.py).

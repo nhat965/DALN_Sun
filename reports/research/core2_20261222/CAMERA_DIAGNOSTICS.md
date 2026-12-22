@@ -135,3 +135,13 @@ Sai số dưới đây tính theo **nguồn–khung duy nhất trong từng tầ
 | R3 khác phiếu, chưa tách, hồi cứu | 213 | 0,317 | 0,869 | 0,506 |
 
 D12 `49b250ed…` và D13 `0cec4eef…` đều lặp trùng byte. D13R `733b15ab…`. Đầu vào phiếu và tọa độ có thể cùng xuất phát từ nhãn 3D. Do đó sai số tương đối này không xác nhận độ chính xác đồng bộ, độ chính xác điểm chân theo đo đạc hay khả năng đếm người tại một cửa hàng mới. Chỉ thử can thiệp bằng dữ liệu đầu vào chưa gán phiếu trong K15.
+
+### D13S · Phía nào của cặp bị đổi hướng
+
+QA-R18 chỉ ra một cặp mất phân biệt vẫn có thể có một đầu gần đúng. Kiểm D13S trên mỗi cặp từ cả hai đúng ở đáy sang ít nhất một đầu sai sau mạng, so với từng trạng thái trong D13. Trên R1, 300/302 mốc chỉ một đầu chuyển sai, 2/302 mốc cả hai đầu. Tính theo lượt có 304 đầu sai, trong đó 289 dùng quy tắc suy từ đỉnh cho hộp nguyên, 8 dùng đáy và 7 cắt đáy. Bỏ lặp còn 290 nguồn–mốc, trong đó **277** dùng quy tắc trên. Trung vị sai số của 277 điểm này lần lượt 0,331 → 1,319 → 0,590 m. Số 305 ở bảng trước vẫn bao gồm điểm của phía đồng hành. R0 có 44 mốc mất phân biệt, 44 lượt sai, 37 nguồn–mốc sai. R3 có 132, 133, 108 tương ứng. Đây là tập đã chọn vì có lỗi đầu ra. Không dùng nó để đo tỷ lệ lỗi toàn camera. [Bảng D13S](../../../.cache/core2-20261222-0313/D13S-report.json) · [Mã kiểm](../../../scripts/core2/endpoint_audit.py).
+
+### P01 và P02 · Tính độc lập với tham chiếu
+
+Ghi riêng bốn giả thuyết cho mỗi quan sát theo mã camera, chỉ số detection, local và mốc. Khóa cả phạm vi phiên, hộp, đồng hồ, điểm gốc, trọng số, hiệp phương sai và thời điểm bắt đầu đoạn. Dấu băm chỉ chứng minh phương án không đổi **sau** khi tính. Để kiểm phép tính trước khi khóa, P02 tính lại hai đường theo quy tắc, đọc checkpoint cũ, rồi so từng phương án với P01 và đầu vào A01. QA kiểm đủ 211.037 bản ghi và 9.847 khung. Có 69.515 điểm được thử giả thuyết thay thế, 4.722 điểm ngoài miền vẫn rỗng. Hai lượt P02 có cùng dấu băm từng nhật ký và thông số. Mọi tham số cố định 640 × 360, 1,70 m, 0,40 m, 0,35 chỉ dùng để tái lập hợp đồng Retail cũ. Phần hình học chung của Core 2.0 không lấy giới hạn mặt sàn V4 cho các cửa hàng khác.
+
+Bộ nạp Retail cũ gọi `market_fusion.on_floor` kiểm [0,16] × [0,14] trước khi kiểm miền địa điểm [0,8,5] × [0,6,54] m danh định. Điều kiện V4 không hẹp hơn miền Retail ở phía dương trong dữ liệu này nhưng có thể loại nhầm ở cửa hàng khác rộng hơn. Đây là ràng buộc kế thừa, cần thay bằng miền theo hồ sơ khi phát triển bộ chiếu mới, không sửa hồi tố bộ đối chứng.

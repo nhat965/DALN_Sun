@@ -575,9 +575,25 @@
       "next": "Phát lại K16R cả hai đường và hậu kiểm từng vị trí. Tách nguồn thực sự bị lệch trong QA-R18.",
       "at": "2026-12-22T07:21:06.966516+00:00",
       "commit": "d2840ce950df0d63a662b783225f5116cd5efe34"
+    },
+    {
+      "id": "D13S",
+      "decision": "PASS_ENDPOINT_AUDIT",
+      "details": "ed4a9eb8… lặp trùng, T-D13S 1/1. Trên R1, 300/302 cặp–mốc chỉ một đầu chuyển sai. 277 nguồn–khung duy nhất dùng quy tắc đỉnh chuyển sai, còn 305 khi tính cả bạn cùng cặp. D14R-repeat trùng từng byte.",
+      "next": "Giữ cách giải thích theo đầu và theo cặp riêng khi phân tích K16R.",
+      "at": "2026-12-22T07:26:15.333065+00:00",
+      "commit": "e4589a56b6362d992903f07b5379ace7be2320be"
+    },
+    {
+      "id": "R20-fit",
+      "decision": "PASS_FIT_GATE",
+      "details": "e8028905…, kiểm tự động cả hai bộ fit và lặp, 6/6 điều kiện đạo hàm và 3/3 chênh chi phí đạt. T-Core2-a 236/236 qua, T-position_score 2/2 và T-fit_proof 1/1. R20 yêu cầu xác minh từng bước nội suy độc lập sau khi khóa.",
+      "next": "Khóa hồ sơ K16R trước chấm. D15 kiểm trọng số và sai số từng nguồn, D16 hậu kiểm chuyển cặp.",
+      "at": "2026-12-22T07:26:15.803749+00:00",
+      "commit": "e4589a56b6362d992903f07b5379ace7be2320be"
     }
   ],
-  "last_update": "2026-12-22T07:21:06.966516+00:00",
-  "phase": "K16R-fit",
-  "next_action": "Phát lại K16R cả hai đường và hậu kiểm từng vị trí. Tách nguồn thực sự bị lệch trong QA-R18."
+  "last_update": "2026-12-22T07:26:15.803749+00:00",
+  "phase": "R20-fit",
+  "next_action": "Khóa hồ sơ K16R trước chấm. D15 kiểm trọng số và sai số từng nguồn, D16 hậu kiểm chuyển cặp."
 }

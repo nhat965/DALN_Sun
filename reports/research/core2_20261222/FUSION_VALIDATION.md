@@ -37,3 +37,35 @@ K13 và K07 peer_duel giữ nguyên thành viên của G02R joint_causal. Hồi 
 ## Truy vết
 
 Từ `EXPERIMENT_RESULTS.csv` dùng run, arm, session, seal và prediction để tìm đúng bản ghi. Mỗi dòng bằng chứng nằm tại `<run>/<session>/<arm>.jsonl.gz`. Nhóm có điểm âm vẫn lưu thành viên. Mở [báo cáo đồ thị](ASSOCIATION_GRAPH_REPORT.md) để xem phép kiểm phiếu D11 và [báo cáo ID](GLOBAL_IDENTITY_REPORT.md) để xem hậu quả trên nhiều khung. Bảng tóm tắt cặp nằm ở cột `d16_*`. Lấy cả trước và sau trong `<run>-score-metrics.json` của thử nghiệm có đồ thị, trường `association`.
+
+## K15 · Chuyển sai từ vùng tranh chấp sang nhiều cặp khác
+
+Chạy năm đầu vào trên ba phiên, mỗi ô có luồng nhân quả từ điểm đã lưu và một lượt sửa mã sau khi kết thúc phiên. Đối chứng khớp K01R và K14R trên cả ba phiên. Lượt ngoại tuyến dựng lại chính G04, liên kết đoạn và quyết định chủ từ nhóm của từng phương án. Cùng tập nguồn trước support, tập được giữ có thể khác. Mọi nguồn đã không chiếu được vẫn rỗng, giữ nguyên trọng số, checkpoint, độ bất định, ngưỡng, đồng hồ và bộ chấm.
+
+- `geometry` giữ quy tắc suy vị trí, bỏ mạng.
+- `visible` dùng đáy khi được phép đổi, bỏ mạng trên mọi nguồn.
+- `recompute` như visible nhưng tính lại mạng, gồm các đầu vào mới khác phân phối lúc học.
+- `targeted` chỉ thay điểm của nhóm được phép bằng đáy, giữ nguyên đầu ra mạng cũ ở nhóm còn lại.
+
+| Phiên | Nhánh | TP cặp | FP cặp | FN cặp | Lẫn nhóm | Mất nguồn cũ có phiếu | Thêm nguồn có phiếu |
+|---|---|---:|---:|---:|---:|---:|---:|
+| R0 | control | 13.696 | 311 | 1.558 | 216 | 0 | 0 |
+| R0 | geometry | 11.697 | 498 | 3.557 | 369 | 681 | 361 |
+| R0 | visible | 12.667 | 222 | 2.587 | 155 | 731 | 379 |
+| R0 | recompute | 12.577 | 496 | 2.677 | 361 | 879 | 264 |
+| R0 | targeted | 12.837 | 335 | 2.417 | 286 | 681 | 215 |
+| R1 | control | 41.814 | 1.297 | 6.959 | 775 | 0 | 0 |
+| R1 | geometry | 31.584 | 3.788 | 17.189 | 2.384 | 1.870 | 1.243 |
+| R1 | visible | 37.994 | 3.031 | 10.779 | 1.849 | 2.289 | 1.360 |
+| R1 | recompute | 36.753 | 3.417 | 12.020 | 1.980 | 3.319 | 1.303 |
+| R1 | targeted | 39.603 | 2.986 | 9.170 | 1.731 | 2.127 | 1.299 |
+
+Mỗi cặp có hai phiếu D16 được đếm một lần tại mỗi mốc. Chỉ có phiếu một phần, số FP phản ánh mâu thuẫn đã quan sát được. Mẫu số TP + FN không đổi. Nguồn có phiếu được giữ ở đối chứng R0 là 17.668, R1 là 53.017. D14 chia trường hợp mất cặp thành tách cả hai, mất một, mất hai ở hai nhóm hoặc giữ nguyên cặp trong nhóm bị chặn. Mỗi FP liên quan hai quỹ đạo, mỗi TP và FN được gán cho một quỹ đạo. Không cộng các cột theo camera làm số người.
+
+**Ví dụ R1 targeted**. Trong 557 mốc khác phiếu chưa từng tách ở đối chứng, 323 mốc có đủ hai nguồn tách riêng, 169 vẫn chung nhóm, 63 mất một, 1 mất cả hai riêng và 1 mất cả nhóm. Trên toàn phiên, 758 FP cũ biến mất, chỉ 547 còn đủ hai nguồn. Có 2.447 FP mới, 5.485 TP cũ mất và 3.274 TP mới. Kiểm tổng 1.297 − 758 + 2.447 = 2.986. Ở R0 visible giảm FP nhưng 32/46 mốc lẫn chưa tách đã mất ít nhất một nguồn, chỉ 12/46 đạt tách riêng có đủ nguồn. Đây là lý do bác bỏ dù một số kết quả riêng lẻ có vẻ tốt.
+
+### D14R · Phản biện R19
+
+D14 so theo tổng ròng, nguồn bổ sung từng che mất trên 2% tập cũ ở 5/8 ô phát triển. D14R kiểm thêm tỷ lệ mất tính trên đúng tập nguồn cũ, tất cả 8 ô đều trượt. Bộ chấm gốc không đổi. D14R xác nhận từng phiếu theo D13R, thành phần tập mốc D11R, tập cạnh mới và cạnh bị bỏ, chủ, hai đối chứng và giao từng điểm đầu của 150 pha. Trên đúng các điểm đầu chung pha chính, K14R so targeted R1 có 99 → 542 nhầm và 823 → 1.603 mất. So với đúng đối chứng ngoại tuyến, cả bốn can thiệp R1 đều trượt 150/150 pha. Bác bỏ tất cả cho mục đích cải thiện mô hình.
+
+Hồ sơ gốc [K15](../../../.cache/core2-20261222-0313/K15/seal.json) `f90e8d06…`, [điểm](../../../.cache/core2-20261222-0313/K15-score-metrics.json) `ccb23259…`, [cặp](../../../.cache/core2-20261222-0313/D14-report.json) `b56a7298…`, [hậu kiểm](../../../.cache/core2-20261222-0313/D14R-report.json) `d53b4a2d…`. Tên phiên trong hồ sơ xác định dữ liệu, các mã P01–P07 chỉ có ý nghĩa trong cùng phiên.
