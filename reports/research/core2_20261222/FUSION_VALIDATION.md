@@ -92,3 +92,21 @@ Dùng một ước lượng nằm trên đoạn giữa điểm mạng cũ và đ
 **Không dùng riêng số lần đổi liền để ra quyết định.** R1 views sau phiên giảm từ 139 xuống 134 lần đổi. Trên giao điểm đầu ở pha chính, nhầm tăng 100 → 391, thiếu tăng 994 → 1.152. Mỗi quỹ đạo đều có thể bị gán sai bền vững. IDTP của P05 giảm 4.011 → 1.753 trong khi đổi liền giảm 15 → 7. Chỉ P03 tăng IDTP trên R1. Đánh giá lại điểm sau khi khóa phân hoạch, khóa bộ lọc và khóa đường gán là bước chẩn đoán tiếp theo.
 
 [D16K](../../../.cache/core2-20261222-0313/D16K-report.json) 19139290… và [D16KR](../../../.cache/core2-20261222-0313/D16KR-report.json) a43acca5… đối chiếu đầu vào K16R. Tất cả can thiệp trên tập phát triển qua điều kiện riêng về mất nguồn cũ không quá 2%. Không có can thiệp qua cả điều kiện ghép cặp và danh tính. Số pha trong bảng không dùng T50 làm đối chứng, khác với cột phaseWorse của bảng toàn chương trình.
+
+## K17R · Tách riêng cạnh, lọc và tâm
+
+Chỉ thay tọa độ tại tầng đã đăng ký. G thay phép tính cạnh và lịch sử cạnh, S thay đầu vào bộ lọc support, F thay tâm robust và đầu vào gán ID. Cùng nguồn A01, không thay đồng hồ. R0 C và R1 là hai lát phát triển. R3 chỉ xem hồi cứu. Tám tổ hợp có cả nhánh nhân quả và xử lý sau phiên. Đầu gốc lặp đúng K01R và K14R. Đầu bật hết trùng K16R views. D19S kiểm từng tập, nguồn, đổi liền và các mốc đủ điều kiện khởi động chung ở 150 pha. D21 phân rã hiệu ứng biên bằng trung bình có dấu trên bốn cặp giữ hai yếu tố khác cố định.
+
+| Phiên | Δ FP cặp G / S / F | Δ điểm phần trăm Spatial IDF1 ngoại tuyến G / S / F | Δ số lần đổi G / S / F |
+|---|---|---|---|
+| R0 C | −107 / +2 / 0 | −6,48 / +0,14 / +0,27 | +14,5 / −0,5 / −0,5 |
+| R1 | +1.063 / −25 / 0 | −22,04 / +1,66 / −0,95 | −2 / −81,5 / +50 |
+| R3 hồi cứu | −210,5 / −5,5 / 0 | +3,36 / +0,57 / −0,36 | −47 / −10,5 / −7 |
+
+Trên R1, chỉ bật G làm FP 1.297 → 2.345, chỉ bật S còn 1.257. F không thay đổi cặp. Bật S+F cho 110 lần đổi mã so với 139 nhưng lỗi nhầm tăng 100 → 144, mất 996 → 1.085 trên giao các mốc bắt đầu chính. Có 148/150 pha có ít nhất một chỉ tiêu này xấu hơn đối chứng ngoại tuyến. Tín hiệu tọa độ tốt hơn trên tập đủ điều kiện không bảo đảm đúng quan hệ người giữa camera. Không dùng lại hiệu chỉnh ở tầng liên kết nếu chưa có bằng chứng tương thích theo phiên. Không chọn một cấu hình chỉ vì làm ít đổi mã hơn.
+
+### Tái lập và kiểm định
+
+- [K17R](../../../.cache/core2-20261222-0313/K17R/seal.json) tại e37696c, điểm 00462216…, pha ea87924c…. [D19](../../../.cache/core2-20261222-0313/D19-report.json) 270b21e6… và [D19R](../../../.cache/core2-20261222-0313/D19R-report.json) 4199a15f…. R24 phát hiện điều kiện cục bộ ở D19R thiếu số đổi liền. [D19S](../../../.cache/core2-20261222-0313/D19S-report.json) 38525dce… bổ sung điều kiện tại 79a2421. Mọi trường chung trùng D19R. Không ô nào đạt. Bộ chấm chính và ngưỡng được giữ.
+- [D21](../../../.cache/core2-20261222-0313/D21-report.json) ở f20ff8b khớp từng byte sau hai lượt cb5d1d80…. Tệp chứa từng tương tác và quỹ đạo. Dùng chênh lệch theo cặp để kiểm điều kiện, không dùng trung bình hiệu ứng để đề cử.
+- Điểm vào admission kiểm cả hai đối chứng, từ chối pilot hoặc thiếu phiên trước khi mở nhãn. R24 chấm lại đạt mã thoát 0, mọi giá trị trùng sau khi chuẩn thứ tự tên nhánh ở cấu hình quét pha. Không suy diễn bằng chứng từ số phép kiểm thử.

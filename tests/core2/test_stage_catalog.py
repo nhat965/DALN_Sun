@@ -29,6 +29,19 @@ class CatalogTest(TestCase):
         with self.assertRaises(ValueError):
             tabulate.verify_design(dict(sealed,index={"retail0-c":{}}))
 
+    def test_exchange_logs(self):
+        live = dict(prediction="a",evidence="b",audit={"decisions":"c"},counts={},exchange="d")
+        after = dict(prediction="z",evidence="b",decisions="e",segments="f",transitions="g",counts={})
+        tabulate.expected_files("K18",live,"axis_live")
+        tabulate.expected_files("K18",after,"axis_offline")
+        with self.assertRaises(ValueError):
+            tabulate.expected_files("K18",dict(after,exchange="d"),"axis_offline")
+        with self.assertRaises(ValueError):
+            tabulate.expected_files("K18",dict(live,position="e"),"axis_live")
+        del live["exchange"]
+        with self.assertRaises(ValueError):
+            tabulate.expected_files("K18",live,"axis_live")
+
     def test_stamps_and_clocks(self):
         original = setup()
         tabulate.verify_stages(original,deepcopy(original),4)

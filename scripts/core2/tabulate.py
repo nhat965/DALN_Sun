@@ -28,11 +28,13 @@ REJOIN = ("same", "other", "unknown", "sameVoteConflict", "otherVoteConflict", "
 
 def expected_files(run, files, arm=None):
     required = {"prediction", "evidence", "counts"}
-    if run in ("K15", "K16R", "K17R"):
+    if run in ("K15", "K16R", "K17R", "K18"):
         gate.require(arm and arm.endswith(("_live","_offline")), "Thiếu phạm vi phát lại")
         if run in ("K16R", "K17R") and arm.endswith("_live"):
             required.add("position")
         if arm.endswith("_live"):
+            if run=="K18":
+                required.add("exchange")
             required.add("audit")
             gate.require(set(files.get("audit",{}))=={"decisions"}, "Thiếu nhật ký trực tuyến")
         else:
@@ -67,6 +69,8 @@ def verify_files(root, run, key, arm, files):
             gate.require(k in ("decisions", "stitch"), "Tên log sai")
             suffix = "-stitch.json" if k == "stitch" else "-decisions.jsonl.gz"
             gate.require(runtime.pin(root/run/key/(base+suffix)) == v, "Sai log quyết định")
+    if "exchange" in files:
+        paths["-exchange.jsonl.gz"] = files["exchange"]
     if "position" in files:
         paths["-position.jsonl.gz"] = files["position"]
     if "edits" in files:
@@ -143,7 +147,7 @@ def verify_assets(root, name, key, item):
             gate.require(all(item[k] == reference[k] for k in ("meta","input","fit","linked")),
                          "Khác gốc K16R")
             verify_stages(item,reference,source["flags"][factorial.projection.SWAP])
-    if name in ("K15", "K16R", "K17R"):
+    if name in ("K15", "K16R", "K17R", "K18"):
         for arm,v in item["files"].items():
             if arm.endswith("_offline"):
                 live = item["files"][arm.removesuffix("_offline")+"_live"]
@@ -181,7 +185,7 @@ def latency(name, arm, info, n, cfg, locked_at):
                 step = {"refined": "refine", "smooth": "smooth", "stitch": "stitch"}[m["output"]]
                 secs = unit[step]
                 scope = "gán mã, giây bổ sung cho "+step
-        elif name in ("K15", "K16R", "K17R"):
+        elif name in ("K15", "K16R", "K17R", "K18"):
             unit = info["modes"][arm]
             gate.require(online==arm.endswith("_live") and online!=m["wholeSession"],"Sai chế độ phát lại")
             if online:
@@ -320,6 +324,9 @@ def prepare(root, a01, book, previous):
         cfg = proof["config"]
         if name=="K17R":
             verify_design(proof)
+        if name=="K18":
+            from . import exchange_checks
+            exchange_checks.check(a01,root,root/name,proof)
         timing = catalog.verify(root, data["timing"])
         ws = [catalog.verify(root, t)["results"] for t in data["phases"]]
         gate.require(audit.keys() == proof["index"].keys() == gate.REFERENCES.keys(), "Thiếu phiên")
