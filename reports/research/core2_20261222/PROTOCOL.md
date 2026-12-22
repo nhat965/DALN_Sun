@@ -209,3 +209,9 @@ K07 lifted trên R0 có bốn biên mới cho cùng người, một chưa biết
 ### R11 · Xác minh phụ thuộc
 
 Bổ sung tập phụ thuộc cho công cụ xem biên ảnh D05. Chỉ tạo bản sao nguồn cục bộ được phép, tách khỏi Git. Giữ nguyên tất cả gói cũ. Xác minh nguồn bằng băm, chạy thử từ cây tách biệt chỉ có nội dung được quản lý, thư viện có sẵn và gói bổ sung. Ghi rõ phạm vi lặp, phân biệt tái lập tệp chấm và tái lập toàn bộ tập RGB gốc.
+
+### K08 · Đổi phân hoạch đầu vào, giữ nguyên bộ nối K07
+
+D07 cho thấy một kết quả gán lại mã tốt ở biên không sửa được thành viên lẫn ngay trong một nhóm. Kiểm tra độ phụ thuộc của [liên kết xa](https://arxiv.org/abs/2006.14550) vào thuật toán phân hoạch [ReST](https://openaccess.thecvf.com/content/ICCV2023/html/Cheng_ReST_A_Reconfigurable_Spatial-Temporal_Graph_Model_for_Multi-Camera_Multi-Object_Tracking_ICCV_2023_paper.html). Giữ nguyên chi phí, lịch tối ưu, camera, giới hạn ba giây và bộ chấm đã đăng ký K07. Năm đầu vào của cùng bộ quản lý được chọn trước gồm G02R original_causal, K01R split, K03R time, K03R rivals và K04R-b signed_time. Chúng lần lượt thay phân hoạch gốc, tách trước Fusion theo lịch sử, học tương thích, thêm đối thủ và dùng cạnh âm. Không có học thêm tại K08.
+
+Với từng đầu vào, so đúng byte khi tắt, cạnh xa chỉ theo quan sát và thêm riêng phiếu G01R joint. Chuẩn so hẹp như K07 trên từng đầu vào, tăng ít nhất 1 điểm phần trăm Spatial IDF1 so đối chứng ở cả hai phiên, cải thiện IDTP từ ít nhất hai người trên R1, không tăng đổi, nhầm, mất, không thêm nối sai có chứng cứ. So lặp trên 150 pha và gate toàn chương trình. Ghi riêng tác động đổi phân hoạch và chỉ thay mã. Không chọn theo R3. Liên kết xa là xử lý ngoại tuyến. Mọi đầu vào giữ bộ lọc support. Đo thời gian chỉ bước đổi mã tách khỏi tốc độ hệ thống.

@@ -295,9 +295,25 @@
       "next": "K07 đổi gán tiền tố và hậu tố tại từng ranh giới, bổ sung cạnh xa, giữ nguyên điểm và nguồn. Q01 kiểm đối chiếu.",
       "at": "2026-12-22T05:24:54.581173+00:00",
       "commit": "821c235cab4b2d943f2aff5111099a82779e4da0"
+    },
+    {
+      "id": "K07",
+      "decision": "REJECT",
+      "details": "Dự đoán ba phiên SHA ba298c1c…, chạy lặp trùng byte. R1 peer_duel đạt 72,7530%, 139 đổi, 100 nhầm, 1048 mất. R0 90,53%, 10 đổi, 137 nhầm, 179 mất, 145/150 pha kém T50. R0 có 1 biên đổi sang người khác trong 8 liên kết thêm, loại khỏi mọi Champion. QA R09 xác nhận 27/27 cận khép, sandbox chỉ kiểm 9 ca đầy đủ và 3 ca cô lập. Có chạy tích hợp riêng tại môi trường dự án.",
+      "next": "D07 kiểm các điểm bám nhầm tăng dù mối nối đúng. Q01 đối chiếu bảng tách theo nguồn và phạm vi.",
+      "at": "2026-12-22T05:34:53.909671+00:00",
+      "commit": "a8323b485ab7fc287a7085d2133f39a46c1721e3"
+    },
+    {
+      "id": "D07",
+      "decision": "DIAGNOSTIC",
+      "details": "72105c1c…, khớp 150 pha và từng người trên 21 cấu hình theo phiên. Cả 87 mốc nhầm mới của lifted R0 đều từ P07 ở mốc 450. Mã S3 chuyển chủ khớp từ P03 sang P07 ở 434, về P03 ở 455. Nối 481→504 đúng P03 ở hai đầu làm kéo dài hậu quả của mốc ban đầu đã lẫn. Trên 150 pha tổng nhầm của lifted giảm 11992 xuống 9067 so G02R. Không dùng pha tốt để chọn mô hình.",
+      "next": "Q01 đóng chỉ mục nguồn, GĐ so sánh. K08 kiểm tác động giữ phân hoạch khác, khắc phục điểm giao cắt trước Fusion.",
+      "at": "2026-12-22T05:34:54.365716+00:00",
+      "commit": "a8323b485ab7fc287a7085d2133f39a46c1721e3"
     }
   ],
-  "last_update": "2026-12-22T05:24:54.581173+00:00",
-  "phase": "D06",
-  "next_action": "K07 đổi gán tiền tố và hậu tố tại từng ranh giới, bổ sung cạnh xa, giữ nguyên điểm và nguồn. Q01 kiểm đối chiếu."
+  "last_update": "2026-12-22T05:34:54.365716+00:00",
+  "phase": "D07",
+  "next_action": "Q01 đóng chỉ mục nguồn, GĐ so sánh. K08 kiểm tác động giữ phân hoạch khác, khắc phục điểm giao cắt trước Fusion."
 }
