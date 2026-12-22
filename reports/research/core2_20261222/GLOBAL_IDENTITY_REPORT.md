@@ -71,3 +71,17 @@ Loại đóng góp lớn nhất theo từng cột, vẫn giảm ít nhất 189 l
 ## K14R · Kiểm tra bằng chứng đầu vào của bộ xử lý giao cắt
 
 QA R16 độc lập đã kiểm 258 tệp, 30 đầu ra, 1.064 cạnh thêm và 784 cạnh bỏ của K14. Hai phản ví dụ tổng hợp cho thấy có thể thiếu `output` khi `reason=applied` hoặc đảo chủ hai nhóm vẫn giữ nguyên hợp nguồn. K14R yêu cầu khớp người được chọn, mỗi nguồn hạt của chủ tương ứng, cờ phân chia từng nguồn và đủ đầu ra. Nhánh `kept_owner` không phải mang điểm mới. Cả hai kiểm thử đều qua cùng năm kiểm cũ. Kiểm trực tiếp nhật ký, mọi dự đoán, nguồn, đoạn, chuyển tiếp, điểm theo người và 150 pha của 30 đầu ra K14R trùng K14. Chỉ chấp nhận sửa kiểm tra. Giữ quyết định loại mô hình. Mã đầu tiên `781c174`, băm niêm phong mới `351e1004…`, kết quả `5711f6b2…`, pha `def87a9b…`, cạnh `8f4d47da…`.
+
+## D20 · Tổn thất do phân mảnh dài trên đường K14R stable
+
+Khóa phép ghép sàn và đếm ma trận các mốc khớp theo hàng người tham chiếu và cột mã dự đoán. Tối đa tổng gán một đối một cho IDTP. Khoảng cách tới tổng cực đại từng hàng là phần cạnh tranh cùng mã giữa nhiều người. Khoảng cách từ tổng mốc khớp đến tổng cực đại từng hàng đo phân mảnh. Đọc theo cột cho phép phân rã khác. Hai cách phân rã cùng một tổn thất, không cộng lại.
+
+| Phiên | Mốc khớp | IDTP | Phân mảnh theo hàng | Tranh mã | Lẫn theo cột | Tranh người theo cột |
+|---|---:|---:|---:|---:|---:|---:|
+| R0 C | 8.272 | 7.703 | 569 | 0 | 8 | 561 |
+| R1 | 24.351 | 20.293 | 4.058 | 0 | 440 | 3.618 |
+| R3 hồi cứu | 28.224 | 18.429 | 9.795 | 0 | 4.119 | 5.676 |
+
+Trên R1, P02 mất 1.121 mốc do phân mảnh, P06 mất 1.472 và P07 mất 875. Ba khách chiếm 3.468/4.058. Hai mã lớn nhất của P06 chiếm lần lượt 1.556 và 1.439 trên 3.028 mốc khớp. R0 C có 443/569 mốc tập trung ở P07. Mã Pxx là thứ tự riêng trong từng phiên. R1 có 70/139 lần đổi liền quay lại mã cũ trong tối đa năm khung liên tiếp, 73 nằm gần hai tâm cách nhau tối đa 0,5 m danh định, 29 liên quan nhóm có phiếu mâu thuẫn ở hai đầu. Các tập có thể giao nhau. Việc chặn đổi liền ngắn có thể để nguyên phần lớn sai số hành trình dài. Cần tách trường hợp hai mã cùng hiện diện khỏi trường hợp có khoảng trống trước khi thử nối.
+
+[Tệp D20](../../../.cache/core2-20261222-0313/D20-report.json) ở 14babe5 trùng hai lượt f5a1746d…, mã thoát 0. Chỉ dùng nhãn trong kiểm định. Không suy giới hạn khả năng nối đúng từ độ dài mã.

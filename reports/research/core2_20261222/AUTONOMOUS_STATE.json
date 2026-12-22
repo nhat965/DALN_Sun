@@ -735,9 +735,17 @@
       "next": "O11B cận ròng, D22 kiểm bằng chứng K18, D23 so theo hai đường và 150 pha. Giữ nguyên bản vận hành.",
       "at": "2026-12-22T08:22:25.141916+00:00",
       "commit": "0d65b0575534eccab3a8b7cc5fbccc9f284b5925"
+    },
+    {
+      "id": "O11BR, T-D22",
+      "decision": "PASS_ORACLE_AUDIT",
+      "details": "O11B thoát 1 vì ngữ cảnh cấm nhãn. O11BR c50c978 tách đọc phiếu, hai lần trùng 312e93a3…, 3 ca R25 đạt. R0/R1/R3 giảm FP ròng 70/722/1108 theo oracle, cận nới lỏng 72/769/1190. T-D22 4 ca đạt, gồm phát hiện thay nhật ký riêng.",
+      "next": "Đọc điểm K18 sau khóa. Kiểm D22 và D23, điều tra đoạn dài trong K14R trước K19.",
+      "at": "2026-12-22T08:26:48.377858+00:00",
+      "commit": "c50c978bd97f2bbc479a3b4140e4711af4f296e1"
     }
   ],
-  "last_update": "2026-12-22T08:22:25.141916+00:00",
-  "phase": "R24-R25, R11-h",
-  "next_action": "O11B cận ròng, D22 kiểm bằng chứng K18, D23 so theo hai đường và 150 pha. Giữ nguyên bản vận hành."
+  "last_update": "2026-12-22T08:26:48.377858+00:00",
+  "phase": "O11BR, T-D22",
+  "next_action": "Đọc điểm K18 sau khóa. Kiểm D22 và D23, điều tra đoạn dài trong K14R trước K19."
 }

@@ -113,3 +113,17 @@ Mọi cặp và số nguồn trong bảng là sau lọc. Nhầm, thiếu thuộc
 Ở R1, lợi ích chấm sàn của tách trong nhóm chỉ là 4 FN bớt đi so với 193 FP tăng thêm. Giải lại toàn bộ còn làm mất 1.224 IDTP trên P05. Cần đo riêng dự đoán chủ danh tính, quyền cập nhật lịch sử và phép đo không gian. Không dùng 73,33% làm điểm ứng viên hay cận trên toàn kiến trúc.
 
 Thực thi `python -m scripts.core2.graph_oracle <A01> <thư-mục-bằng-chứng> <json-mới>`. [Kết quả](../../../.cache/core2-20261222-0313/O10R-report.json) `e5eed541c96be50c20fa85d6f8fb294dcc9d310ea796fa808da5bf8ce1062c1d`. Lần O10 dừng vì kiểu khóa camera Python và JSON khác nhau. O10R chỉ chuẩn hóa khóa, kiểm đầy đủ điểm số sau chuẩn hóa.
+
+## O11 và O11BR · Có thể sửa bao nhiêu cặp mà vẫn giữ số nhóm
+
+Dùng cùng A01, phân hoạch K01R, giữ thời gian và tập nguồn sau lọc. Xét hai nhóm khác nhau cùng khung, mỗi nhóm mới có tối đa một nguồn trên mỗi góc. Xét mọi cặp trong từng nhóm theo Graph. Giải tổ hợp các động tác rời nhau có tổng lợi ích lớn nhất. Tính lại điểm support của **toàn bộ** khung vì thay tâm có thể đổi điểm nhóm bên cạnh. Đếm FP là cặp khác phiếu D16 cùng nhóm. Không có phép gán khách hàng thực địa ở đây.
+
+| Phiên | FP gốc | Đổi cùng góc | Thêm dời một nguồn | Phân đôi tùy ý | Dời hoặc đổi, giảm ròng | Cận nới lỏng của dời hoặc đổi |
+|---|---:|---:|---:|---:|---:|---:|
+| R0 C | 311 | 5 | 66 | 66 | 70 | 72 |
+| R1 | 1.297 | 128 | 708 | 741 | 722 | 769 |
+| R3 hồi cứu | 3.224 | 220 | 1.037 | 1.121 | 1.108 | 1.190 |
+
+Ba cột đầu sau FP gốc chỉ cho bỏ FP mà không thêm FP mới, TP không giảm trên mỗi động tác. Cột giảm ròng cho phép đổi một cặp FP lấy bớt nhiều cặp FP hơn. R1 bỏ 734 và phát sinh 12, thêm 380 TP và mất 7 TP, đồng thời thêm 618 và bỏ 664 cặp chưa đủ phiếu. Cột cuối giữ mọi điều kiện cạnh và nguồn, bỏ điều kiện TP và dấu support. Lợi ích FP đếm được cộng theo hai nhóm rời nhau. Trên miền nới lỏng bỏ được phép sửa có lợi ích không dương mà không làm mất tính khả thi, nên đây là cận trên đối với số FP đã biết có thể giảm ròng của K18. Không phải cận cho Spatial IDF1.
+
+R25 chỉ ra giới hạn của O11 bằng phản ví dụ bốn nguồn khác phiếu. Chuyển một quan sát từ nhóm ba sang nhóm một có thể giảm 3 FP xuống 2 trong khi tạo FP mới. O11BR khớp từng tổng cột thứ ba của O11 và mở rộng bằng hai cột cuối. Thử O11B thoát 1 do mở nguồn nhãn trong ngữ cảnh cấm. Bản sửa c50c978 cấp nhãn riêng cho oracle, giữ khóa đọc nhãn trong Graph. Hai lượt O11BR thoát 0 trùng từng byte [312e93a3](../../../.cache/core2-20261222-0313/O11BR-report.json). O11 tại 14babe5 cũng trùng hai lượt [fc9fd3ae](../../../.cache/core2-20261222-0313/O11-report.json). Không ghi quyết định oracle vào tệp dự đoán.
