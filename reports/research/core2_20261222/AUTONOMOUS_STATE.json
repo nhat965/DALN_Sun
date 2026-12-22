@@ -503,9 +503,49 @@
       "next": "K15-a khớp K01R và K14R trên R0. T-K15 2/2. Phát lại 5 chế độ trên 3 phiên, 2 đường tách biệt.",
       "at": "2026-12-22T07:02:12.417819+00:00",
       "commit": "be60ab2c939a4e385dc7b74c791b7720aca61120"
+    },
+    {
+      "id": "D13R",
+      "decision": "PASS_VOTE_AUDIT",
+      "details": "733b15ab… lặp trùng. T-D13R 2/2. Kiểm từng quan hệ, 3.718 cặp đoạn của ba phiên và toàn bộ kết quả D12, D13. R1 cùng phiếu có 10.290 nguồn duy nhất suy từ đỉnh với trung vị 0,408 → 0,583 → 0,263 m danh định.",
+      "next": "Kiểm độc lập nguồn theo từng quan sát và bằng chứng sau can thiệp.",
+      "at": "2026-12-22T07:13:24.685426+00:00",
+      "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
+    },
+    {
+      "id": "P02",
+      "decision": "PASS_BOUND_PROJECTION",
+      "details": "511b0e75… và c374b28c… trùng chỉ mục và cấu hình. T-P02 2/2 qua. Ràng buộc từng phương án với nguồn, hộp, mốc, phiên. Tái tạo độc lập toàn bộ 211.037 giả thuyết khớp P01.",
+      "next": "Đối chiếu K15, D14 và cận O09.",
+      "at": "2026-12-22T07:13:25.184181+00:00",
+      "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
+    },
+    {
+      "id": "K15",
+      "decision": "REJECT_ALL_ABLATIONS",
+      "details": "f90e8d06… ccb23259… abab029e…, commit 0f21f0e. Toàn bộ đối chứng khớp. 4 nhánh can thiệp đều trượt 150/150 pha R1 trên cả hai đường. Targeted ngoại tuyến chỉ còn 52,42% với 392 đổi, 547 nhầm, 1.713 thiếu đã biết và 26 mốc không nhãn. Core 1.0 giữ nguyên.",
+      "next": "D14 và D14R tách giảm FP do bỏ nguồn với tách đúng.",
+      "at": "2026-12-22T07:13:25.691672+00:00",
+      "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
+    },
+    {
+      "id": "D14",
+      "decision": "REVIEW_REQUIRED",
+      "details": "b56a7298… T-D14 3/3. 323/557 mốc tách có đủ nguồn trên targeted R1 nhưng tổng cộng thêm 2.447 FP mới. R19 chỉ ra 5/8 ô phát triển mất trên 2% nguồn cũ bị che bởi nguồn bổ sung khi xét số ròng.",
+      "next": "Đối chiếu D14R theo tập cũ, từng cặp và các cửa sổ chung.",
+      "at": "2026-12-22T07:13:26.185994+00:00",
+      "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
+    },
+    {
+      "id": "O09",
+      "decision": "PASS_GEOMETRIC_ORACLE_ONLY",
+      "details": "3d027b02… lặp trùng, T-O09 2/2. Trung bình sai số trên 3.597 nguồn đổi được R0 từ 0,352 sang 0,197 m, 14.028 nguồn R1 từ 0,368 sang 0,170 m nếu biết sàn. Trung điểm thực thi được 0,314 và 0,283. Không phải cận IDF1.",
+      "next": "Xây mô hình chọn điểm trên đoạn chỉ từ nguồn thực ở lúc dự đoán, fit tách recording, khóa hồ sơ.",
+      "at": "2026-12-22T07:13:34.930943+00:00",
+      "commit": "0f21f0e474b5f77af39d8b514ab7c5fadaf14e78"
     }
   ],
-  "last_update": "2026-12-22T07:02:12.417819+00:00",
-  "phase": "P01",
-  "next_action": "K15-a khớp K01R và K14R trên R0. T-K15 2/2. Phát lại 5 chế độ trên 3 phiên, 2 đường tách biệt."
+  "last_update": "2026-12-22T07:13:34.930943+00:00",
+  "phase": "O09",
+  "next_action": "Xây mô hình chọn điểm trên đoạn chỉ từ nguồn thực ở lúc dự đoán, fit tách recording, khóa hồ sơ."
 }

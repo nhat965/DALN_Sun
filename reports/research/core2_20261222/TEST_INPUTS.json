@@ -36,6 +36,7 @@
     "reports/generated/omni51/lib": "908443838b36880e4ac374be7d5e1634abbdb52a90b98f0ce3fe9fc6afd7779d",
     "reports/generated/placement/design.json": "02fdc0163881f279241ae91f3ad15df296303df82bf9acdb0df997bd763c82df",
     "reports/generated/retail4/manifest.json": "85c47602fa0324d4f206fe6a2ba672485ce4bb995987064c73a3ae105dacc946",
+    "reports/generated/retail640-residual/best.pt": "7d43c2024cd22a7b3b4ee27d798603970fdcd4ddbb086b288b7815bafce5cc79",
     "reports/generated/retail640-support-ft/full-best.pt": "c29e915e10765dd925a599e94ac52af6cf02415628c4c9f7583892686076dc0a",
     "reports/generated/yolo_trackers/lib": "709692ad91fbc19ea9b10f995147aa9b3071515274f0ecabb7f657b0ec6ae2aa",
     "reports/research/mmptrack/TRANSFER_V4_PROTOCOL.json": "8d75d59bd0f3ca588154f2de00371a90047ccbfac730ef9f59aa3de8c4f1d58b",

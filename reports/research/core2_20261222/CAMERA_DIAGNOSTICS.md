@@ -101,3 +101,37 @@ Thêm điều kiện cho nhánh isolated của K10. Giữ mọi điểm gốc, c
 So với K01R control, dùng mốc nhãn biết trên hồi cứu. Nhánh cuối đạt giả thuyết hẹp ở pha 0 trên hai phiên phát triển. R1 có 48/57 điểm bổ sung khớp sàn và cả hai đầu, 45 điểm có tập phiếu khớp, một có phiếu trái với ghép sàn. Số TP mới chia theo P01, P02, P05, P07 là 36, 4, 4, 4. Nhóm có nguồn C3 góp 29 điểm mới trong đó 27 có phiếu trùng. C6 có 2 trong 3. Không cộng hai cột này thành số người. Ở R1, chỉ giữ 57/1.239 ứng viên bị loại ban đầu nên mức tăng Spatial IDF1 so đối chứng chỉ 0,00585 điểm phần trăm. Lợi ích chính là kiểm soát rủi ro ở bước phục hồi, chưa giải quyết nhầm người khi giao cắt.
 
 Trên 150 pha vẫn còn 30 pha xấu R1 và 150 pha R0 so T50. R3 tăng lỗi cả đổi và nhầm. **Loại với tư cách mô hình**, giữ điều kiện trục và góc bổ sung cho đối chứng. Tệp K11 và K11-repeat trùng dự đoán, bằng chứng, nhật ký quyết định, chỉ khác phép đo thời gian. Dấu băm lần đầu fbf341bd…, chấm 1054b55f…, pha ba12a006…, kiểm 53019136….
+
+## D11R → D13R · Sai lệch bắt đầu trước mạng hiệu chỉnh ở một nhóm mốc
+
+D11R tính lại từng giao hộp từ đầu vào detector, mỗi phiếu phải thắng hai chiều và cách ứng viên kế tiếp tối thiểu 0,1. Tách đoạn khi kích hoạt lại hoặc khuyết quan sát. Tập cần giải thích gồm **cặp đoạn khác phiếu từng được ghép nhưng chưa bao giờ cùng được giữ trong hai nhóm tách rời của đầu ra**. Khác với tất cả cặp mâu thuẫn, tập này được chọn sau khi quan sát kết quả. Một người có thể góp nhiều mốc và nhiều cặp.
+
+D12 so hai người trên sàn tái dựng tại cùng mốc. Mỗi điểm được tính gần đúng khi gần người có phiếu của nó hơn người còn lại. Cả hai đầu phải đúng. Trên R1, số mốc thỏa theo điểm đáy là 321/557, theo đỉnh ở chiều cao giả định 1,70 m là 42/557, theo trục đứng 320/511 có thể so, theo khối chiếu 285/557, sau điều chỉnh 21/557. Cặp cùng phiếu ghép tầng theo góc, ô ảnh và độ lớn hộp chỉ tìm được 195/557 đối chứng không dùng lại. Không áp mức sai khác của 195 cặp lên 362 trường hợp còn lại.
+
+D13 đi qua đúng quy tắc `market_occlusion.OcclusionCamera.observe` rồi `retail640_residual_eval.Adjusted`. Khi hộp nguyên và tia đáy xa tâm hơn tia đỉnh quá 0,40 m, bộ cũ ưu tiên đỉnh ở cao độ 1,70 m và nhân trọng số với 0,35. Góc bị cắt đáy có quy tắc riêng. Lớp mạng chỉ dịch tối đa 0,65 m trên mỗi trục và giữ lại điểm ban đầu nếu ra ngoài miền. Quy tắc thay tia có thể làm mất phân biệt trước khi mạng nhận đầu vào. Đây chưa phải bằng chứng hai người chắc chắn sẽ được gán đúng khi bỏ quy tắc.
+
+| Phiên | Cặp–mốc chưa tách | Cả hai đúng ở đáy | Sau quy tắc | Sau mạng | Cặp đoạn khác nhau |
+|---|---:|---:|---:|---:|---:|
+| Retail 0 C | 46 | 44 | 0 | 0 | 17 |
+| Retail 1 | 557 | 321 | 24 | 21 | 109 |
+| Retail 3 hồi cứu | 362 | 234 | 120 | 130 | 113 |
+
+Trên R1 có 296 mốc đúng ở đáy, sai sau quy tắc và sau mạng. 423/440 lượt nguồn C1 của cặp chưa tách dùng đỉnh khi hộp còn nguyên. Ở góc khác có thể gặp chiều ngược lại. Không có cơ sở lập danh sách camera cần bỏ. Khung, phép chiếu và đồng hồ đều giữ nguyên.
+
+### Phản biện R18 và mẫu số đã sửa
+
+R18 tái hiện hai phiếu đổi chỗ làm quan hệ đúng sai theo tọa độ đảo ngược nhưng mã băm quan hệ cũ không đổi. D13R đối chiếu trực tiếp từng nguồn với hai đường tính phiếu, từng trạng thái dịch hộp, sau đó băm cả phiên gồm khung, đoạn, phiếu, sàn và nguồn thiếu phiếu. Kiểm trùng toàn bộ kết quả D12 và D13 trước khi xuất thêm mọi cặp đoạn. D13 chỉ liệt kê 20 đoạn lớn, D13R giữ cả số mốc rời trong một cặp đoạn.
+
+Sai số dưới đây tính theo **nguồn–khung duy nhất trong từng tầng**, chỉ khi quy tắc suy từ đỉnh cho hộp còn nguyên được kích hoạt, đơn vị mét danh định. Một nguồn có thể xuất hiện ở hai tầng khác nhau. Với cặp cùng phiếu ở R1, 17.967 lượt tham gia cặp cho trung vị 0,418 → 0,254 m, có 10.290 nguồn–khung sau bỏ lặp. Hai mẫu số không tương đương.
+
+| Phiên và tầng | Số nguồn–mốc | Trung vị đáy | Sau quy tắc | Sau mạng |
+|---|---:|---:|---:|---:|
+| R0 cùng phiếu | 2.854 | 0,417 | 0,538 | 0,257 |
+| R0 khác phiếu, chưa tách | 45 | 0,302 | 1,278 | 0,743 |
+| R1 cùng phiếu | 10.290 | 0,408 | 0,583 | 0,263 |
+| R1 khác phiếu, chưa tách | 401 | 0,366 | 1,181 | 0,498 |
+| R1 khác phiếu, chưa tách, từ đúng sang sai | 305 | 0,330 | 1,297 | 0,567 |
+| R3 cùng phiếu, hồi cứu | 9.485 | 0,378 | 0,585 | 0,247 |
+| R3 khác phiếu, chưa tách, hồi cứu | 213 | 0,317 | 0,869 | 0,506 |
+
+D12 `49b250ed…` và D13 `0cec4eef…` đều lặp trùng byte. D13R `733b15ab…`. Đầu vào phiếu và tọa độ có thể cùng xuất phát từ nhãn 3D. Do đó sai số tương đối này không xác nhận độ chính xác đồng bộ, độ chính xác điểm chân theo đo đạc hay khả năng đếm người tại một cửa hàng mới. Chỉ thử can thiệp bằng dữ liệu đầu vào chưa gán phiếu trong K15.

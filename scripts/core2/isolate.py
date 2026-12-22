@@ -81,7 +81,7 @@ def materialize(out, archive):
     return tree, commit
 
 
-SUITE = "37c7c174bf46a32ecb57493d76e9b85fbe39d64775ec8c64312cdadbb992f338"
+SUITE = "d99378d2707be64a9e14487d2aac1cb6ec55c9c95a78cf49c4d21ed1ace37370"
 
 
 def suite_data(tree):
@@ -100,7 +100,8 @@ def suite_data(tree):
                 raise ValueError("Thư viện đã bị thay "+key)
             continue
         model = key in {"reports/generated/core50/combined.pt", "reports/generated/omni51/ft.pt",
-                        "reports/generated/retail640-support-ft/full-best.pt"}
+                        "reports/generated/retail640-support-ft/full-best.pt",
+                        "reports/generated/retail640-residual/best.pt"}
         if not (model or key.endswith(".json")) or not path.resolve().is_relative_to(runtime.ROOT):
             raise ValueError("Đường dẫn không đúng tập kiểm thử")
         data = path.read_bytes()
