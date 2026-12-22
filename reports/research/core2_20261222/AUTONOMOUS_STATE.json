@@ -663,9 +663,17 @@
       "next": "O10R giữ nguyên mọi can thiệp, xác nhận cả hai đường.",
       "at": "2026-12-22T07:50:22.669413+00:00",
       "commit": "5a8173bbc880b2e2541434a3199ffad58deff8d7"
+    },
+    {
+      "id": "O10R",
+      "decision": "PASS_DIAGNOSTIC_REJECT_HARD_SPLIT",
+      "details": "Mã 0 tại 6672a5c, báo cáo e5eed541…. Cả hai oracle đều hết FP theo các cặp có phiếu. R1 tách trong nhóm làm đổi liền ngoại tuyến 139 → 260, nhầm 100 → 117, thiếu 1.048 → 1.486. Giải lại làm nhầm 538 và thiếu 1.259. R0 cả hai tăng đổi, nhầm và thiếu.",
+      "next": "Lặp O10R, tách rủi ro danh tính khỏi vị trí. D17 trên cặp cố định, D18 khảo sát thiếu phiếu đầu vào.",
+      "at": "2026-12-22T07:56:21.272688+00:00",
+      "commit": "9e2d84e56977eaeae933b014137db136d4c78b30"
     }
   ],
-  "last_update": "2026-12-22T07:50:22.669413+00:00",
-  "phase": "O10",
-  "next_action": "O10R giữ nguyên mọi can thiệp, xác nhận cả hai đường."
+  "last_update": "2026-12-22T07:56:21.272688+00:00",
+  "phase": "O10R",
+  "next_action": "Lặp O10R, tách rủi ro danh tính khỏi vị trí. D17 trên cặp cố định, D18 khảo sát thiếu phiếu đầu vào."
 }
