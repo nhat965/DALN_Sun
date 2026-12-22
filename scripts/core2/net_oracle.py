@@ -52,11 +52,11 @@ def audit(blocks, live, edges, changes, votes, saving):
                    unknownAdded=len((new-old)-a-b),unknownRemoved=len((old-new)-t-f))
 
 
-def examine(a01,root,key,item,anchor,old,models):
+def examine(a01,root,key,item,anchor,old,models,labels):
     stamp,cal,rig,network = models
     scope,cams = source.profile(key,item,cal,stamp)
     src = source.stream(a01,key,item,scope,cams)
-    meta,_,_,ballots = score.metric.cohort(key)
+    meta,_,_,ballots = labels
     path = root/"K01R"/key/"control.jsonl.gz"
     sha = anchor["files"]["control"]["evidence"]
     if (meta!=item["meta"] or anchor["meta"]!=meta or item["trace"]!=anchor["input"]
@@ -114,7 +114,11 @@ def run(a01,root,out):
     driver = runtime.pin(Path(__file__))
     with legacy.protected():
         models = legacy.load()[:4]
-        result = {k:examine(a01,root,k,v,inputs[k],old["results"][k],models) for k,v in records.items()}
+    result = {}
+    for k,v in records.items():
+        labels = score.metric.cohort(k)
+        with legacy.protected():
+            result[k] = examine(a01,root,k,v,inputs[k],old["results"][k],models,labels)
     if (locked!=ref.locks(a01,root) or runtime.pin(Path(__file__))!=driver or
             modules!={m.__name__:runtime.pin(Path(m.__file__)) for m in (ref,reassign)}):
         raise ValueError("Đổi nguồn khi chạy")
