@@ -79,10 +79,13 @@ def phase_integrity(row, m, ref, hz=15):
     require(row["recovery"].get("changedAfter", 0) == m["changesAfterGap"], "Sai phục hồi")
 
 
-def control_integrity(row, reference, metrics, hz=15):
+def control_integrity(row, reference, metrics, hz=15, *, proof=None):
     """Không cho đối chứng trên cùng mốc vượt số đã niêm phong của bất kỳ pha nào."""
     require(reference is not None, "Thiếu đối chứng đủ pha")
     phase_integrity(reference, metrics, metrics, hz)
+    if proof is not None or row["lostStarts"] or row["newStarts"]:
+        from .exact_phases import validate
+        validate(proof, row, reference)
     require(reference["newStarts"] == reference["lostStarts"] == 0
             and reference["controlCommon"] == reference["candidateCommon"] == reference["allPhases"]
             and row["common"]+row["lostStarts"] == reference["common"], "Sai tổng mốc đối chứng")
@@ -106,7 +109,7 @@ def influence(report, control):
             for name, v in effects.items()}
 
 
-def assess(key, report, reference, phases, *, reference_phases=None, online=False, fps=None):
+def assess(key, report, reference, phases, *, reference_phases=None, proof=None, online=False, fps=None):
     if key not in REFERENCES:
         raise ValueError("Không được so khác đầu vào")
     x, y = report["metrics"], reference["metrics"]
@@ -140,7 +143,7 @@ def assess(key, report, reference, phases, *, reference_phases=None, online=Fals
         check(False, "noPhaseEvidence")
     else:
         phase_integrity(phases, x, y)
-        control_integrity(phases, reference_phases, y)
+        control_integrity(phases, reference_phases, y, proof=proof)
         check(phases["anyWorse"] == 0, "phase")
     if online:
         check(fps is not None and fps >= 15., "speedNotVerified" if fps is None else "speed")

@@ -399,9 +399,17 @@
       "next": "K12 so đồng thời một và hai giả thuyết đường đi trong vùng giao cắt, giữ nguyên vùng khác.",
       "at": "2026-12-22T06:16:27.493034+00:00",
       "commit": "768d2bf387c388715d3ca2910feb72bef5c9764a"
+    },
+    {
+      "id": "Q04",
+      "decision": "PASS_INTEGRITY_BLOCKED_RELEASE",
+      "details": "Phản biện R14 bổ sung phản ví dụ giao khác một mốc khi mất điểm đầu. 2/2 ca qua. Q04-a và Q04 ef9042e1… tính lại 44.400 pha từ 296 dòng có đối chứng, mọi trường cũ trùng Q03, thêm SHA giao. Không đổi bộ chấm.",
+      "next": "Chạy K12 và rà các hậu quả của liên kết sai từng phần.",
+      "at": "2026-12-22T06:20:38.089108+00:00",
+      "commit": "b9d5d9ca8085164db7979ab6fc3567cde10e509b"
     }
   ],
-  "last_update": "2026-12-22T06:16:27.493034+00:00",
-  "phase": "D10",
-  "next_action": "K12 so đồng thời một và hai giả thuyết đường đi trong vùng giao cắt, giữ nguyên vùng khác."
+  "last_update": "2026-12-22T06:20:38.089108+00:00",
+  "phase": "Q04",
+  "next_action": "Chạy K12 và rà các hậu quả của liên kết sai từng phần."
 }

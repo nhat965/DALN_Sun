@@ -6,7 +6,7 @@ from pathlib import Path
 from math import isclose, isfinite
 import re
 
-from . import catalog, runtime, gate
+from . import catalog, runtime, gate, exact_phases
 
 SESSIONS = ("retail0-a", gate.R0, gate.R1, gate.R3)
 ARMS = ("core", "duel", "id5_gap", "T50", "C05", "C06")
@@ -147,7 +147,7 @@ def window_summary(v):
                 **{"gap_"+k: v["recovery"].get(k, 0) for k in REJOIN})
 
 
-def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None, control=None):
+def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None, control=None, proof=None):
     table, people, cameras, gates = tables
     benchmark = src["run"] == "B01"
     r0a = key == "retail0-a"
@@ -161,12 +161,13 @@ def add(tables, key, arm, trial, src, ref, prediction, phase=None, timing=None, 
     phase_summary = {}
     if not r0a:
         gate.phase_integrity(phase, m, ref["metrics"])
-        phase_summary = window_summary(phase)
+        gate.require(proof is not None, "Chưa dựng lại giao mốc")
+        phase_summary = window_summary(phase) | dict(commonSHA=proof.intersection)
         if benchmark:
-            gate.control_integrity(phase, control, ref["metrics"])
+            gate.control_integrity(phase, control, ref["metrics"], proof=proof)
             effect = gate.influence(trial, ref)
         else:
-            failures, effect = gate.assess(key, trial, ref, phase, reference_phases=control,
+            failures, effect = gate.assess(key, trial, ref, phase, reference_phases=control, proof=proof,
                                            online=online, fps=fps)
     flags = "|".join(failures)
     state = "ĐỐI CHỨNG" if benchmark else "LOẠI" if failures else "CHƯA ĐỦ XÁC NHẬN"
@@ -195,7 +196,12 @@ def stamp(name, data):
                 seal=item["sha"], metricsSHA=data["metrics"]["sha"])
 
 
-def prepare(root, a01, book):
+def prepare(root, a01, book, previous):
+    from . import references, score
+    score.audit.driver.engine.torch.set_num_threads(1)
+    gate.require(score.settings() == catalog.verify(root, book["runs"]["B01"]["metrics"])["config"]["metric"],
+                 "Sai bộ ghép sàn")
+    audits = {}
     tables = tuple([] for _ in NAMES)
     group = book["runs"]
     sources = verify_sources(a01)
@@ -208,10 +214,16 @@ def prepare(root, a01, book):
         gate.require(set(suite[s]) == required, "Sai đối chứng B01")
         ref = suite[s].get(gate.REFERENCES.get(s))
         full = phases[s]["results"][gate.REFERENCES[s]] if s in phases else None
+        if full is not None:
+            known = {name:(rows,pin) for name,rows,pin,_ in references.controls(a01.parent, previous, s, sources[s])}
+            gate.require(set(known) == required and all(pin == suite[s][k]["prediction"]
+                         for k,(_,pin) in known.items()), "Sai tệp đối chứng")
+            audits[s] = exact_phases.Audit(s, score.metric.cohort(s), *known[gate.REFERENCES[s]])
         for arm in (a for a in ARMS if a in suite[s]):
             r = suite[s][arm]
             phase = phases[s]["results"][arm] if s in phases else None
-            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase, control=full)
+            add(tables, s, arm, r, stamp("B01", base), ref, r["prediction"], phase, control=full,
+                proof=audits[s].check(*known[arm]) if full is not None else None)
     for name in catalog.DRIVERS:
         if name == "B01" or name not in group:
             continue
@@ -247,7 +259,11 @@ def prepare(root, a01, book):
                 time = latency(name, arm, timing["results"][s], meta["stop"]-meta["start"], cfg,
                                data["timing"]["lockedAt"])
                 src = dict(**stamp(name, data), peakProcessBytes=timing["peakBytes"])
-                add(tables, s, arm, report, src, ref, parts["prediction"], sample, time, phase["reference"])
+                rows = runtime.verify(root/name/s/(arm+".json"), parts["prediction"])
+                audit_proof = audits[s].check(rows, parts["prediction"])
+                add(tables, s, arm, report, src, ref, parts["prediction"], sample, time, phase["reference"], audit_proof)
+        print(name, "cửa sổ trùng", flush=True)
+    gate.require(score.settings() == catalog.verify(root, base["metrics"])["config"]["metric"], "Đổi bộ ghép sàn")
     return tables
 
 
@@ -275,11 +291,11 @@ def summary(gates):
     return {pair: dict(sessionsRejected=v, status="REJECT" if v else gate.DECISION) for pair, v in failed.items()}
 
 
-def run(root, a01, catalog_path, pin, out):
+def run(root, a01, catalog_path, pin, out, previous):
     book = runtime.verify(catalog_path, pin)
     names = [n for n in book["runs"] if n != "B01"]
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục trước chấm")
-    tables = prepare(root, a01, book)
+    tables = prepare(root, a01, book, previous)
     gate.require(catalog.freeze(root, names) == book, "Khác danh mục sau chấm")
     verify_sources(a01)
     for name in names:
@@ -296,7 +312,7 @@ def run(root, a01, catalog_path, pin, out):
     print(runtime.write(out/"CHECKS.json", dict(catalog=pin, tables=data, decisions=decision, release=False,
                                                  researchChampion=None, gate=gate.DECISION,
                                                  code={m.__name__: runtime.pin(Path(m.__file__))
-                                                       for m in (gate, catalog, runtime)},
+                                                       for m in (gate, catalog, runtime, exact_phases)},
                                                  driver=runtime.pin(Path(__file__)))))
 
 
@@ -304,4 +320,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for arg in ("root", "a01", "catalog_path", "pin", "out"):
         p.add_argument(arg, type=str if arg == "pin" else Path)
+    p.add_argument("--previous", type=Path, required=True)
     run(**vars(p.parse_args()))

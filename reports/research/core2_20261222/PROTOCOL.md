@@ -259,3 +259,22 @@ Trên R0, tại khung 2034 đến 2054, một nhóm chứa C1:11, C4:10, C5:11. 
 Khóa `K07 peer_duel` làm đối chứng ngoại tuyến. Trên từng cặp nguồn trong nhóm được giữ, tìm cùng hai đoạn cục bộ liên tục ở hai đầu có đủ lý do tin là hai người. Tối đa ba giây mỗi phía, phân biệt hai nhóm riêng đã qua lọc, hai nhóm cùng được ít nhất một camera nhìn thấy bằng hai nguồn riêng, hai nhóm còn giữ cùng ánh xạ về hai mã đường đi ở hai phía. Tách đánh giá dùng tương lai và chỉ dùng phía trước. Ưu tiên lợi thế kiến trúc so chỉ xét khoảng cách. Điểm dương là hai phiếu D16 khác nhau, điểm âm là hai phiếu cùng người. Mẫu thiếu phiếu là chưa xác định. Không dùng kết quả để chọn ngưỡng riêng từng góc, không xem D16 là GT độc lập hay đủ để chứng minh hộp lẫn thật. Tách một tình huống nhiều khung khỏi số lượt khách.
 
 Tiêu chí điều tra là đo tỷ lệ phát hiện, tỷ lệ đúng trong phần có nhãn và số chưa biết theo từng phiên. Phải đối chiếu số cặp khớp và mâu thuẫn với báo cáo sau lọc đã niêm phong. Nếu cùng đoạn ở hai đầu không đủ để giải thích đa số trường hợp, lập chẩn đoán riêng cho nhóm lẫn kéo dài. Không tự bổ sung người từ nội suy.
+
+### Q04 · Đối chứng trên chính xác tập điểm đầu
+
+QA R14 phát hiện khi mất ít nhất một điểm đầu, bất đẳng thức theo pha không chứng minh được giao đúng. Phản ví dụ tại pha 17 giữ giới hạn nhưng tráo một mốc đúng thành nhầm của đối chứng. Khóa bổ sung bắt buộc đọc lại tọa độ dự đoán và ghép sàn gốc. Lập ma trận số mốc từng trạng thái theo người, thời điểm bắt đầu và quỹ đạo kỹ thuật. Tính giao hai mặt nạ khớp theo đúng người và đúng khung rồi cộng vào pha từ đầu, đối chiếu từng ô cả hai phương án và mọi điểm khởi đầu. Độc lập với hàm sweep. Không sử dụng công cụ này để chỉnh thước đo. Bất kỳ sai khác nào chặn xuất bảng. Bản lưu chỉ có số đếm và SHA giao, không lưu tên tham chiếu. Kiểm trước trên phản ví dụ và một nhánh có nhiều điểm mất, sau đó toàn bộ đối chứng và cấu hình cũ.
+
+### K12 · So một hay hai đường đi qua đoạn giao cắt
+
+D10 và rà soát độc lập R15 cho thấy hai đoạn cục bộ có thể gộp chung khi bị che một phần. K07 chỉ gán lại mã nên không sửa được thành viên nhóm. Thử phân rã từng nhóm nhập tạm thời thành một hoặc hai đường đi, bảo toàn chính xác nguồn giữ lại.
+
+Tham khảo [ReST](https://openaccess.thecvf.com/content/ICCV2023/html/Cheng_ReST_A_Reconfigurable_Spatial-Temporal_Graph_Model_for_Multi-Camera_Multi-Object_Tracking_ICCV_2023_paper.html) về tách nhóm và [LDP](https://arxiv.org/abs/2006.14550) về bằng chứng quan hệ dài. Phương pháp dưới đây là thử nghiệm riêng, ngoại tuyến trên K07 peer_duel đã khóa. Chỉ xét nhóm có hai đoạn nguồn được nhận ở hai nhóm khác, có camera đối thủ đồng thời và cùng phân công hai chủ ở hai phía, cách nhau tối đa 3 giây. Mốc hiện tại chỉ có một trong hai chủ. Tránh giả thuyết chồng nhau, cấm dựa vào quyết định đã sửa. Phương án hiện tại luôn là lựa chọn khi không phân biệt được. Không dùng GT. Kiểm tra lại tính thống nhất thời gian và nguồn trên mọi mốc thêm.
+
+Lập đường tham chiếu nội suy từ tọa độ hai đầu của từng mã. Xét chi phí một hay hai đường bằng sai số các điểm nguồn tới đường dẫn tương ứng, chia cho bất định đã cộng nhiễu sàn và chặn ảnh hưởng điểm xa. Phạt mô hình thứ hai theo chi phí hai tham số tọa độ với số phép đo 2D của nhóm. Tối ưu tất cả cách chia hợp lệ ở mức nhóm. Vai trò của hai nhân chứng phải khớp ở hai phía. Dùng toàn khoảng giữa hai đầu cho đánh giá tính khả thi về chuyển động và duy nhất, không khẳng định tối ưu toàn cục. Một phép loại trừ camera đang xét ra khỏi nhóm neo khi còn đủ nguồn dùng để đo nguy cơ tự củng cố. Các kiểm tra này không khẳng định xác suất, nhãn hay nguồn độc lập.
+
+- control giữ nguyên. owner chỉ chọn lại chủ trên tâm hiện tại.
+- strict tách nếu bằng chứng hai đường thắng, cả hai nhóm qua support hiện hành khi thay vào cùng bối cảnh. Không thay quyết định của nhóm khác.
+- bracket như strict, cho xét lại một logit âm khi nhóm vẫn có hộp và có điểm neo hai đầu trên đúng đoạn, cùng rào vận tốc K10, nhóm kia phải qua lọc. Giữ cả hai logit.
+- guide như bracket nhưng kết hợp điểm nhóm và nội suy hai đầu. leave_out kiểm với neo tái tạo từ các camera khác ở mỗi đầu nếu đủ thông tin. Không coi nội suy là detection.
+
+Đạt hẹp nếu giảm nhầm và thiếu trên R0 so K07 peer_duel, giảm thêm mốc lẫn trên R1 mà không tăng đổi, nhầm hoặc thiếu trên R1, không mất quan sát và không làm mất hơn 1 điểm Spatial IDF1 trên cả hai. Báo 150 pha, xung đột, cặp sai mới, cặp đúng bị tách và hồi cứu. Không chọn ngưỡng theo cá nhân. Gate chương trình áp dụng riêng.
