@@ -167,9 +167,17 @@
       "next": "S03 đang chạy. K03 kiểm điểm cạnh trên recording khác bằng mô hình lồi nhỏ, proxy D16.",
       "at": "2026-12-22T04:25:05.943720+00:00",
       "commit": "0b373dfc7ff1877a5ef12863d90e264c5ade627c"
+    },
+    {
+      "id": "B01/K03",
+      "decision": "REJECT_TRANSFER",
+      "details": "B01 ca10ea8c… đối chiếu lại Duel, ID5 gap, T50, C05 và C06. K03 c25c8892…, 372621a1…, a88cb1a9… và fcc79873…. Nhánh time R1 71,54% nhưng 489 đổi, 237 nhầm, recall cặp 77,71%, R0 82,31% và 63 đổi, trượt 150/150 pha. Rivals có log loss thấp hơn ở cả ba, song R1 642 đổi. Không chấp nhận.",
+      "next": "E01 kiểm luồng ShopMap mô phỏng. Chẩn đoán IDTP, tỷ lệ tách, rớt support và phân mảnh trên nguồn đã khóa, đánh giá bất ổn camera.",
+      "at": "2026-12-22T04:33:39.585536+00:00",
+      "commit": "03f53b53c9f0d718652871406d170d531fad79d2"
     }
   ],
-  "last_update": "2026-12-22T04:25:05.943720+00:00",
-  "phase": "K01R",
-  "next_action": "S03 đang chạy. K03 kiểm điểm cạnh trên recording khác bằng mô hình lồi nhỏ, proxy D16."
+  "last_update": "2026-12-22T04:33:39.585536+00:00",
+  "phase": "B01/K03",
+  "next_action": "E01 kiểm luồng ShopMap mô phỏng. Chẩn đoán IDTP, tỷ lệ tách, rớt support và phân mảnh trên nguồn đã khóa, đánh giá bất ổn camera."
 }
