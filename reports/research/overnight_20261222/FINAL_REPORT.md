@@ -128,3 +128,11 @@ Tổng cộng 944 kiểm thử trong năm bộ nêu trên, mã 0. Sau khi khóa 
 1. Xử lý nguồn gây nhóm lẫn trước Fusion trên một phiên độc lập đã kiểm đồng bộ. Chấm theo từng quỹ đạo và mọi pha bám. Khóa tiêu chí từ đầu để ngăn một chuỗi dao động quyết định toàn bộ điểm số.
 2. Đo số lượng khách theo vùng trong các cửa sổ ổn định trước khi đề xuất nhân sự. Đối với kệ, kiểm lại độ phủ bằng ảnh mới và các điểm đo độc lập. Phân biệt dừng tại kệ, tương tác với hàng và giao dịch POS.
 3. Chỉ thử các ràng buộc hình học mềm khi cửa hàng, phiên bản, hiệu chuẩn và phép đổi hệ trùng khớp. Chưa có cặp video và bản đồ thật đạt đủ điều kiện trong phiên này. Cần đánh giá trên bố cục khác trước khi thay cấu hình mặc định.
+
+## Đối chiếu bàn giao lúc 08:58
+
+Xuất lại toàn bộ chi tiết và chỉ mục bằng mã đã commit. Cả hai tệp trùng từng byte với bản đã bàn giao. SHA-256 chỉ mục `37214c85781b0489ceaec40f03bade740ae909a8f7c08401cff2c9de5e25b2c6`. Đã so 19 tệp trong checkpoint, có cả cấu hình Core, ID6 ban đầu, G04 Fusion và AGENTS.md. Cả 19 khớp SHA-256. Git giữ nguyên 2.888 dòng trạng thái đầu phiên. Các thay đổi thử nghiệm ID6 nằm ở module riêng.
+
+Lần đầu khi kiểm liên kết, bộ kiểm tra yêu cầu mọi đường dẫn phải là tệp. Hai liên kết hợp lệ trỏ đến thư mục bằng chứng. Đã sửa phép kiểm để chấp nhận đúng thư mục này và xác minh lại. [Kết quả kiểm bàn giao](../../../.cache/overnight-20261222-1797880874870/Check-handoff-2.log) và [kết quả xuất lại chỉ mục](../../../.cache/overnight-20261222-1797880874870/Check-index-repeat.log) được giữ trong máy.
+
+Mốc 09:00 là giới hạn của phiên tự chủ. Không hẹn tự khởi động lại. Chưa mở giai đoạn mới hoặc triển khai lên hệ thống vận hành.

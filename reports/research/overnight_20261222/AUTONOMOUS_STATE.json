@@ -1,7 +1,7 @@
 {
   "deadline": "2026-12-22T09:00:00+07:00",
-  "iteration": 90,
-  "phase": "Đã hoàn thành đánh giá ngoại tuyến. Giữ Core 1.0. Chưa cho phép phát hành.",
+  "iteration": 91,
+  "phase": "Đã bàn giao, trạng thái vận hành BLOCKED",
   "best_commit": null,
   "base_commit": "61f7ee5da66bc352d40570bb2b7b542fd69c8d89",
   "starting_branch": "research/smartstore-20261222-start",
@@ -268,7 +268,10 @@
     "Index-final",
     "Repeat-T50",
     "Check-repeat",
-    "Check-repeat-tests"
+    "Check-repeat-tests",
+    "Check-handoff-2",
+    "Check-report-repeat",
+    "Check-index-repeat"
   ],
   "failed": [
     "T01",
@@ -342,7 +345,8 @@
     "S12 (tăng mốc thiếu ở cả 96 lần nhiễu Retail 1)",
     "M24 (IoU giảm ở 5/6 nhóm)",
     "T49 (tăng phân mảnh, tăng đổi sau trống theo nguồn)",
-    "QA-t50-before (chặn dùng điểm nhận làm bằng chứng, đã sửa trong T50)"
+    "QA-t50-before (chặn dùng điểm nhận làm bằng chứng, đã sửa trong T50)",
+    "Check-handoff (hai liên kết đến thư mục hợp lệ, sửa trong Check-handoff-2)"
   ],
   "pending": [
     "Phiên kiểm chứng độc lập",
@@ -356,7 +360,7 @@
   ],
   "run_root": ".cache/overnight-20261222-1797880874870",
   "gate": "BLOCKED",
-  "updated_at_utc": "2026-12-22 01:57:23 UTC",
+  "updated_at_utc": "2026-12-22 01:58:59 UTC",
   "diagnostic_commit": "a1cc92af4eaee7c8b77efc1bdcd9da74728337d0",
   "sweep_resume": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_restart_sweep --out .cache/overnight-20261222-1797880874870/S01 --control .cache/overnight-20261222-1797880874870/T05b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
   "handoff_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S02b --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 16 --until 2026-12-22T08:20:00+07:00 --resume",
@@ -426,5 +430,13 @@
   },
   "active_baseline_sha256": "689f5bfc84c2baf073e94e2b0f87464f67897fefccbc628d8e23c64d9195f670",
   "best_commit_note": "Core chứa thành phần cục bộ chưa theo dõi, không có commit khép kín. Hai trọng số và dấu SHA-256 trong BEST_MODEL.md.",
-  "tracking_regression": "$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:CUDA_VISIBLE_DEVICES='-1'; $env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path\n@'\nimport sys, unittest\nfrom pathlib import Path\nsys.path[:0] = [str(Path(p).resolve()) for p in ('.tools/ss-cu121','.tools/ss-box-test','tests')]\nprefixes = ('test_multiview_','test_graph52','test_g04_','test_iga_','test_ime_',\n            'test_pathcover','test_identity_','test_icnext_','test_omni51','test_core50')\nfiles = sorted(p.stem for p in Path('tests').glob('test_*.py') if p.stem.startswith(prefixes))\nmore = ['tests.python.test_retail640_support','tests.python.test_retail640_residual',\n        'tests.python.test_mmptrack_world_evaluation','tests.python.test_mmptrack_c25_geometry',\n        'tests.python.test_market_neural','scripts.simulation.test_market_fusion',\n        'tests.python.test_market_ai_score','tests.python.test_market_occlusion','tests.python.test_market_trial']\nunittest.main(module=None,argv=['tests',*files,*more])\n'@ | & .\\.tools\\python-embed\\python.exe -X utf8 -B -"
+  "tracking_regression": "$env:OMP_NUM_THREADS='1'; $env:OPENBLAS_NUM_THREADS='1'; $env:CUDA_VISIBLE_DEVICES='-1'; $env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path\n@'\nimport sys, unittest\nfrom pathlib import Path\nsys.path[:0] = [str(Path(p).resolve()) for p in ('.tools/ss-cu121','.tools/ss-box-test','tests')]\nprefixes = ('test_multiview_','test_graph52','test_g04_','test_iga_','test_ime_',\n            'test_pathcover','test_identity_','test_icnext_','test_omni51','test_core50')\nfiles = sorted(p.stem for p in Path('tests').glob('test_*.py') if p.stem.startswith(prefixes))\nmore = ['tests.python.test_retail640_support','tests.python.test_retail640_residual',\n        'tests.python.test_mmptrack_world_evaluation','tests.python.test_mmptrack_c25_geometry',\n        'tests.python.test_market_neural','scripts.simulation.test_market_fusion',\n        'tests.python.test_market_ai_score','tests.python.test_market_occlusion','tests.python.test_market_trial']\nunittest.main(module=None,argv=['tests',*files,*more])\n'@ | & .\\.tools\\python-embed\\python.exe -X utf8 -B -",
+  "report_path": "reports/research/overnight_20261222/FINAL_REPORT.md",
+  "evidence_reproduced": true,
+  "checkpoint_files_verified": 19,
+  "original_git_status_lines": 2888,
+  "command_check_handoff": "& ./.venv/Scripts/python.exe -X utf8 -B .cache/overnight-20261222-1797880874870/check_handoff.py",
+  "repeat_validation_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.verify_g04_repeat .cache/overnight-20261222-1797880874870/T50 .cache/overnight-20261222-1797880874870/audit/repeat-T50",
+  "run_restart": false,
+  "known_limits": "T50 chỉ giảm đổi liền trên một quỹ đạo Retail 1. Bản đồ Site03 chưa có chuẩn thực địa. Lệnh tái lập dùng đích mới, xem NEXT_STEPS.md."
 }

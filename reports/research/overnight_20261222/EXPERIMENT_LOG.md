@@ -1012,3 +1012,7 @@ QA-regression-final đạt 803 kiểm thử, QA-node-close 38, QA-shopmap-close 
 ### Kiểm tra sau khi khóa chỉ mục · 08:56
 
 Chỉ mục CSV chốt tại 953 ID, 34.920 dòng chi tiết. Mã 5b203f0, lặp lại T50 sau khi tách tệp ID6 và chốt mã. Cùng dữ liệu, cùng chính sách, nhịp 15 Hz và CPU một luồng. Lệnh Repeat-T50 ghi riêng vào audit/repeat-T50, mã 0. Dấu niêm phong mới 793ccaf3682c4af729a7999e456bdd367e297738f7dbbab13ba82150850d6f55. Khác thời gian tạo dấu. Check-repeat kiểm toàn bộ dự đoán, log, tham số và kết quả chấm sau khi xác minh dấu ở từng lượt. Trùng 36/36 dự đoán, 4/4 nhật ký và mọi chỉ số. Check-repeat-tests đạt 3/3 trên thay đổi thời gian, sửa số liệu và sửa tệp dự đoán. Lưu riêng ba lần kiểm xác minh này, không đếm thêm phương pháp.
+
+### Kiểm hồ sơ · 08:58
+
+Lần kiểm Check-handoff đầu trả 1 vì hai liên kết hợp lệ tới đúng thư mục bằng chứng. Bổ sung kiểm tra đường dẫn thư mục chính xác và dấu gạch cuối, Check-handoff-2 trả 0. Đủ 11 hình. Không thay bộ chấm thuật toán. Xuất lại Check-report-repeat và Check-index-repeat đều trả 0. Nội dung trùng từng byte bản chốt. Các tệp bằng chứng sau thời điểm chốt chỉ mục được ghi riêng tại đây.
