@@ -103,8 +103,10 @@ def tracking(path,base):
         else:
             for mode,m in branches.items():
                 control=mode in ("duel","id5","settle_history","settle_history_recover",doc.get("control"))
-                ref=branches.get(doc.get("control","duel"),{})
-                row=mot(base,key,mode,m,"đối chứng" if control else "không thay mốc")
+                target=doc.get("control") or next((v for v in ("settle_history_recover","settle_history","id5_gap","id5")
+                        if v in branches and mode.startswith(v+"_")),"duel")
+                ref=branches.get(target,{})
+                row=mot(dict(base,control=target),key,mode,m,"đối chứng" if control else "không thay mốc")
                 if "duplicateTicks" in ref and "duplicateTicks" in m:
                     row["duplicateDelta"]=m["duplicateTicks"]-ref["duplicateTicks"]
                 yield row
@@ -180,15 +182,27 @@ def paired_diagnostics(path,base):
                 yield dict(base,scope=key,mode=mode,control=r["control"],
                            **{k:counts.get(k) for k in SCALARS})
         else:
+            if name.startswith("D11-"):
+                if (doc["phases"]!=digest(path.parent/("D03-"+parent.name+"-audit.json"))
+                        or doc["d09"]!=digest(path.parent/"D09-T29-audit.json")):
+                    raise ValueError("Liên kết D11 không hợp lệ")
+                for method, phases in r["transitions"].items():
+                    for phase,matrix in phases.items():
+                        n=sum(sum(v.values()) for v in matrix.values())
+                        for a,values in matrix.items():
+                            for b,count in values.items():
+                                if count:
+                                    yield dict(base,scope=key,mode=method+"/"+phase,control=doc["control"],
+                                               measure=a+"->"+b,n=n,value=count,unit="mốc")
             for axis in ("temporal","crossCamera"):
                 for field,group in r[axis]["total"].items():
                     if not isinstance(group,dict) or "counts" not in group:
                         continue
-                    for name,count in group["counts"].items():
-                        delta=group["vsID5"][name]
+                    for method,count in group["counts"].items():
+                        delta=group["vsID5"][method]
                         if group["counts"]["id5"]+delta["introduced"]-delta["removed"]!=count:
                             raise ValueError("Sai chênh lệch giữa các cặp")
-                        yield dict(base,scope=key,mode=name,control="id5",measure=field,
+                        yield dict(base,scope=key,mode=method,control="id5",measure=field,
                                    n=group["opportunities"],value=count,unit="cặp",**delta)
 
 
@@ -223,6 +237,49 @@ def later_diagnostics(root,base):
                     for field,count in scores.items():
                         yield dict(meta,mode=g+"/"+mode,measure=field,n=sum(scores.values()),
                                    value=count,unit="lượt vật",seal=d.get("seal"))
+    p=root/"D08-audit.json"
+    if p.exists():
+        doc=read(p)
+        if doc["release"] or not doc["equivalentPredictionsLogsAndScores"] or any(
+            doc["scores"][name]!=digest(root/name/"metrics.json") for name in ("T28","T29")
+        ):
+            raise ValueError("Sai đối chiếu pha D08")
+        meta=base("D08",p)
+        for key,phases in doc["results"].items():
+            for phase in phases:
+                yield dict(meta,scope=key,mode=f"phase_{phase['phase']:02d}",decision="chẩn đoán",
+                           measure="partial_after",n=phase["before"],value=phase["after"],unit="đoạn",
+                           **{k:phase[k] for k in ("switches","introduced","missing","lost","duplicateDelta")})
+    p=root/"D10-audit.json"
+    if p.exists():
+        doc=read(p)
+        if doc["release"] or doc["d05"]!=digest(root/"D05b-audit.json"):
+            raise ValueError("Sai đối chiếu cặp D10")
+        meta=base("D10",p)
+        for key,arms in doc["results"].items():
+            for mode,item in arms.items():
+                for category,row in item["groups"].items():
+                    yield dict(meta,scope=key,mode=mode+"/"+category,decision="chẩn đoán",
+                               measure="same",n=row["ticks"],value=row.get("same",0),unit="cặp nhóm")
+    for name in ("M13","M14","M15","M16","M17"):
+        p=root/(name+"-audit.json")
+        if p.exists():
+            yield from orientation_rows(name,base(name,p),read(p))
+    p=root/"M12-audit.json"
+    if p.exists():
+        d=read(p)
+        if d["status"]!="MAP_ONLY" or d["scaleVerified"] or d["release"]:
+            raise ValueError("Sai phạm vi M12")
+        meta=base("M12",p)
+        for row in d["results"]["pairs"]:
+            for group in ("all","shelves"):
+                for field in ("kept","lost","added","meanIoU","footprintIoU","maxCenterShiftM"):
+                    values=row[group]
+                    unit="m danh định" if field.endswith("M") else "tỷ lệ" if "IoU" in field else "vật"
+                    yield dict(meta,input="reconstructed",scope="Site03",
+                               mode=f"{group}/{row['first']}/{row['second']}",
+                               decision="chỉ kiểm định bản đồ",measure=field,n=values["trials"],
+                               value=values[field],unit=unit)
     p=root/"D07-audit.json"
     if p.exists():
         d=read(p)
@@ -253,6 +310,47 @@ def later_diagnostics(root,base):
                            **{k:c[k] for k in STRESS if k in c})
 
 
+def orientation_rows(name,meta,doc):
+    if doc["release"] or doc["experiment"]!=name:
+        raise ValueError("Lệch thí nghiệm hướng trục")
+    if name=="M16":
+        for case,methods in doc["results"].items():
+            for arm,sizes in methods.items():
+                yield dict(meta,scope="synthetic",input="synthetic",decision="phản ví dụ",
+                           mode=case+"/"+arm,measure="spread",unit="vật",n=len(sizes),
+                           value=max(sizes)-min(sizes))
+        return
+    n={"M13":7,"M14":16,"M15":21,"M17":42}[name]
+    if (doc["status"]!="MAP_ONLY" or doc["scaleVerified"] or len(doc["results"])!=n
+            or len({tuple(row["omitted"]) for row in doc["results"]})!=n):
+        raise ValueError("Sai phạm vi hoặc số trường hợp")
+    for row in doc["results"]:
+        source=",".join(row["omitted"]) or "full"
+        for arm in ("origin","canonical" if name=="M17" else "center"):
+            item=row[arm]
+            sizes=item["sizes"]
+            if len(sizes)!=(8 if name=="M17" else 4):
+                raise ValueError("Sai số hướng")
+            context=dict(meta,scope="Site03",input="reconstructed",decision="chẩn đoán",mode=source+"/"+arm)
+            yield dict(context,measure="spread",value=max(sizes)-min(sizes),unit="vật",n=len(sizes))
+            if name=="M17":
+                yield dict(context,measure="differentPairs",value=item["differentPairs"],
+                           n=item["all"]["pairs"],unit="cặp")
+                iou=item["shelves"]["minIoU"]
+                pairs=item["shelves"]["valid"]
+            else:
+                values=[v["shelves"]["footprintIoU"] for v in item["pairs"]
+                        if v["shelves"]["footprintIoU"] is not None]
+                iou=min(values,default=None)
+                pairs=len(values)
+            yield dict(context,measure="minShelfFootprintIoU",value=iou,n=pairs,unit="tỷ lệ")
+        for group in ("all","shelves"):
+            for field in ("kept","lost","added"):
+                yield dict(meta,scope="Site03",input="reconstructed",decision="chẩn đoán",
+                           mode=source+"/control/"+group,measure=field,n=row["control"][group]["trials"],
+                           value=row["control"][group][field],unit="vật")
+
+
 def phase_rows(root,base):
     from scripts import g04_phase_sweep as sweep
     spec,control=sweep.reference(root/"T27")
@@ -269,6 +367,91 @@ def phase_rows(root,base):
         for record in tracking(path,base(f"S06/phase/{phase:02d}",path,stamp)):
             record["decision"]="đối chứng" if record["mode"] in sweep.MODES[:2] else "thử độ bền"
             yield record
+
+
+def latency_rows(folder,meta):
+    from scripts.g04_history_latency import summarize
+    stamp=read(folder/"verified.json")
+    plan=read(folder/"plan.json")
+    if (stamp["release"] or plan["release"] or not plan["offline"] or plan["training"]
+            or len(plan["order"])!=63 or len(set(plan["keys"]))!=4
+            or any(not re.fullmatch("[A-Za-z0-9_-]+",key) for key in plan["keys"])):
+        raise ValueError("Sai phạm vi P01")
+    files={"plan.json"}
+    for key in plan["keys"]:
+        files.add(key+".json")
+        files.update(f"{key}-{i:03d}.json" for i in range(len(plan["order"])))
+    if files!=stamp["files"].keys() or any(digest(folder/f)!=stamp["files"][f] for f in files):
+        raise ValueError("Thiếu hoặc sai tệp đo thời gian")
+    for key in plan["keys"]:
+        report=read(folder/(key+".json"))
+        records=[read(folder/f"{key}-{i:03d}.json") for i in range(len(plan["order"]))]
+        if (plan["order"]!=[r["mode"] for r in records] or
+                any(r["frames"]!=report["frames"] for r in records)):
+            raise ValueError("Sai lịch đo")
+        for mode,stats in report["summary"].items():
+            for field,summary in stats.items():
+                if summarize([r[field] for r in records if r["mode"]==mode])!=summary:
+                    raise ValueError("Thống kê thời gian sai")
+                for q in ("p50","p95"):
+                    if summary[q] is not None:
+                        yield dict(meta,scope=key,decision="đo ngoại tuyến",mode=mode,measure=field+"_"+q,
+                                   n=summary["n"],value=summary[q],unit="giây/đoạn")
+    yield dict(meta,scope="P01",mode="process",decision="đo ngoại tuyến",measure="peakRSS",
+               value=stamp["peakBytes"],unit="byte")
+
+
+def frame_rows(root,name,meta):
+    data=read(root/(name+"-audit.json"))
+    if data["status"]!="MAP_ONLY":
+        raise ValueError("Khác phạm vi cảnh")
+    meta=dict(meta,input="synthetic",scope="Site03",decision="chỉ kiểm định bản đồ")
+    if name=="M20":
+        if (data["scope"]!=read(root/"M20-pins.json") or data["scope"]["evidence"]!=digest(root/"objects.json")
+                or data["reference"]!=digest(root/"M11b-seal.json") or data["affectsTracking"]
+                or data["compared"]!=len(read(root/"M11b-seal.json")["index"])):
+            raise ValueError("Khác bằng chứng M20")
+        for field in ("differences","alerts"):
+            yield dict(meta,mode="all_support",measure=field,n=data["compared"],value=data[field],
+                       unit="lượt cảnh báo" if field=="alerts" else "tổ hợp")
+        return
+    if (data["site"]!="Site03" or data["release"] or data["physicalAccuracy"] is not None
+            or data["scaleVerified"] or data["experiment"]!=name.rstrip("b")
+            or data["frameId"]!=read(root/"objects.json")["frameId"]):
+        raise ValueError("Lệch khung "+name)
+    if name=="M19":
+        for level,r in data["perturbed"].items():
+            if not 0<=r["flipped"]<=r["comparable"]<=r["trials"]-r["noisyAbstentions"]:
+                raise ValueError("Sai số ca so sánh M19")
+            for field,n in (("flipped","comparable"),("noisyAbstentions","trials")):
+                yield dict(meta,mode=level+"mm",measure=field,n=r[n],value=r[field],unit="ca")
+        for i,case in enumerate(data["synthetic"]):
+            yield dict(meta,scope="synthetic",mode=f"case_{i:02d}",measure="footprintIoU",
+                       n=case["accepted"],value=case["footprintIoU"],unit="tỷ lệ")
+        return
+    d=data["results"]
+    folds=d["folds"]
+    if len(folds)!=42:
+        raise ValueError("Thiếu cấu hình rút nguồn")
+    if name=="M21":
+        for field in ("changed","different","verified","rejected"):
+            if sum(bool(v[field]) for v in folds)!=d["totals"][field]:
+                raise ValueError("Sai tổng M21")
+            yield dict(meta,mode="reference" if field=="verified" else "subset",measure=field,
+                       n=len(folds),value=d["totals"][field],unit="cấu hình")
+        for row in folds:
+            yield dict(meta,mode=",".join(row["removed"]) or "full",measure="shelves",
+                       value=row["shelves"],unit="kệ")
+        return
+    for mode,counts in d["renaming"].items():
+        for field in ("changed","rejected"):
+            yield dict(meta,mode=mode,measure="rename_"+field,n=counts["trials"],
+                       value=counts[field],unit="hoán vị")
+            yield dict(meta,mode=mode,measure="drop_"+field,n=len(folds),unit="cấu hình",
+                       value=sum(row["results"][mode].get(field,False) for row in folds))
+            for level,r in d["noise"][mode].items():
+                yield dict(meta,mode=mode+"/"+level+"mm",measure=field,n=r["trials"],
+                           value=r[field],unit="ca")
 
 
 def records(root,history):
@@ -291,7 +474,7 @@ def records(root,history):
     for p in sorted([*root.glob("T*/metrics.json"),*root.glob("H*/metrics.json"),
                      *root.glob("S03-control/metrics.json")]):
         yield from tracking(p,base(p.parent.name,p))
-    for p in sorted(root.glob("D0[34]-*-audit.json")):
+    for p in sorted([*root.glob("D0[349]-*-audit.json"),*root.glob("D11-*-audit.json")]):
         yield from paired_diagnostics(p,base(p.name.removesuffix("-audit.json"),p))
     for name,file in (("M01","support"),("M01b","support_checked"),("M02","planes"),
                       ("M03","depth"),("M04","depth_checked"),("M05","visibility"),
@@ -316,12 +499,18 @@ def records(root,history):
                                n=total,value=sum(c["counts"][field] for c in pairs.values()),
                                unit="cặp",seal=audit["seal"])
     yield from later_diagnostics(root,base)
+    for name in ("M18b","M19","M20","M21"):
+        p=root/(name+"-audit.json")
+        if p.exists():
+            yield from frame_rows(root,name,base(name,p))
+    if (root/"P01"/"verified.json").exists():
+        yield from latency_rows(root/"P01",base("P01",root/"P01"/"verified.json"))
     for name in ("D01b","D02"):
         p=root/(name+"-audit.json")
         meta=base(name,p)
         for key,mode,field,n,value,unit in diagnose(name,read(p)):
             yield dict(meta,scope=key,mode=mode,decision="chẩn đoán",measure=field,n=n,value=value,unit=unit)
-    for name in ("D01","T04-one","T19","V01","V02","baselineCrop","baselineMap",
+    for name in ("D01","M18","T04-one","T19","V01","V02","T36-screen","baselineCrop","baselineMap",
                  *(p.stem for p in sorted(root.glob("QA-*.json")))):
         p=root/(name+".log")
         if not p.exists():
@@ -338,7 +527,7 @@ def records(root,history):
         yield dict(meta,scope="kiểm tra",decision="không chấm" if failed else "đối chiếu")
     # Mỗi dòng S01 tóm tắt một đại lượng của một nhánh trong một lô.
     from scripts import g04_restart_sweep as sweep
-    for study in ("S01","S02b","S04"):
+    for study in ("S01","S02b","S04","S08"):
         folder=root/study
         if not folder.exists():
             continue
@@ -361,8 +550,9 @@ def records(root,history):
                            seal=stamp["seal"],**{k:c.get(k,0) for k in STRESS})
     if (root/"S06").is_dir():
         yield from phase_rows(root,base)
-    from scripts import g04_position_sweep, g04_joint_stress
-    for study,stress in (("S03",g04_position_sweep),("S05",g04_joint_stress)):
+    from scripts import g04_position_sweep, g04_joint_stress, g04_history_stress, g04_union_stress
+    for study,stress in (("S03",g04_position_sweep),("S05",g04_joint_stress),
+                         ("S07",g04_history_stress),("S09",g04_union_stress)):
         folder=root/study
         if not folder.exists():
             continue

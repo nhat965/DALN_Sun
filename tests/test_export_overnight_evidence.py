@@ -72,6 +72,47 @@ class Evidence(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"S06"):
                 list(export.phase_rows(self.path,None))
 
+    def test_grid_counterexample_and_incomplete_rotations(self):
+        d=dict(release=False,experiment="M16",results=dict(case=dict(control=[1,0,1,0])))
+        r,=export.orientation_rows("M16",{},d)
+        self.assertEqual((r["value"],r["n"],r["input"]),(1,4,"synthetic"))
+        q=dict(release=False,experiment="M17",scaleVerified=False,status="MAP_ONLY",results=[])
+        with self.assertRaises(ValueError):
+            list(export.orientation_rows("M17",{},q))
+
+    def test_explicit_parent_when_group_has_multiple_controls(self):
+        self.make_trial()
+        doc=export.read(self.metrics)
+        doc.pop("control")
+        methods=doc["results"]["synthetic"]
+        methods["duel"]=dict(idf1=.1,duplicateTicks=10)
+        methods["id5_gap"]=dict(idf1=.3,duplicateTicks=4)
+        methods["id5_gap_flank"]=dict(idf1=.3,duplicateTicks=3)
+        self.metrics.write_text(json.dumps(doc))
+        row=list(export.tracking(self.metrics,{}))[-1]
+        self.assertEqual((row["control"],row["duplicateDelta"]),("id5_gap",-1))
+
+    def test_incomplete_timing_not_verified(self):
+        plan=dict(offline=True,training=False,release=False,keys=list("abcd"),order=["context"]*63)
+        (self.path/"plan.json").write_text(json.dumps(plan))
+        (self.path/"verified.json").write_text(json.dumps(dict(release=False,files={})))
+        with self.assertRaisesRegex(ValueError,"Thiếu"):
+            list(export.latency_rows(self.path,{}))
+
+    def test_refused_orientations_do_not_count_as_measurements(self):
+        (self.path/"objects.json").write_text(json.dumps(dict(frameId="a")))
+        d=dict(site="Site03",status="MAP_ONLY",scaleVerified=False,physicalAccuracy=None,
+               release=False,experiment="M19",frameId="a",synthetic=[],
+               perturbed={"1":dict(trials=8,noisyAbstentions=2,comparable=6,flipped=0)})
+        p=self.path/"M19-audit.json"
+        p.write_text(json.dumps(d))
+        first,second=export.frame_rows(self.path,"M19",{})
+        self.assertEqual((first["n"],second["n"]),(6,8))
+        d["perturbed"]["1"]["comparable"]=8
+        p.write_text(json.dumps(d))
+        with self.assertRaisesRegex(ValueError,"M19"):
+            list(export.frame_rows(self.path,"M19",{}))
+
     def test_timestamp_must_be_aware(self):
         with self.assertRaises(ValueError):
             export.revision([(0,"a")],"2026-12-22T00:00:00")
