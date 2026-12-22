@@ -51,6 +51,7 @@ def code_pins(configs):
 
 def captures(first,second):
     """Hai lượt suy luận độc lập. Thời gian thu và đỉnh bộ nhớ có thể khác."""
+    check(not first.samefile(second), "Cùng thư mục thu video")
     result, config = [], []
     for i,folder in enumerate((first,second)):
         seal = runtime.verify(folder/"seal.json",factors.VIDEO if not i else runtime.pin(folder/"seal.json"))
