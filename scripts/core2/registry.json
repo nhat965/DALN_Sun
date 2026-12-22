@@ -98,5 +98,15 @@
     "locked": "seal",
     "seal": "fbf341bdfdd0c478c951330df3adcc4afe5085fb7c70aa0828da8b7086c63942",
     "timing": "aa540aa6ce8f787792cddc65b52621c1d1c6617ec7f22f879dd3b3b2fda6098b"
+  },
+  "K12": {
+    "locked": "seal",
+    "seal": "338079d0b071baf46eb0b7bba92f13e0391e95da7b34e562e70ae25de17da840",
+    "timing": "ffb039a9aaa4c7bc0b64874b14c2902641566e4cf255cff87174c1a88205d579"
+  },
+  "K13": {
+    "locked": "seal",
+    "seal": "d03243f38c5ed905a5479ee7358002040f98c82611c7825b0d7374cf5eb7c3e4",
+    "timing": "a279b3473966a746f462db7c144aa553360b699f94826d8a784f1f64926c2831"
   }
 }

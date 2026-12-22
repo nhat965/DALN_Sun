@@ -24,6 +24,8 @@ DRIVERS = {
     "K09": ("23028c0", "lifted"),
     "K10": ("46c9372", "rescue"),
     "K11": ("d02a1d1", "corroborate"),
+    "K12": ("538168c", "crossing"),
+    "K13": ("6f639cb", "ownership"),
     **{"K08-"+k: ("5954b9d", "cross_partition") for k in ("original", "split", "time", "rivals", "signed")},
 }
 A01 = "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07"
@@ -32,7 +34,7 @@ SCORE = "5406ac4b29fc0d1d5ab4deeb00b565b04acbde9bc851440355585714513e9080"
 
 
 REGISTRY = Path(__file__).with_name("registry.json")
-REGISTRY_SHA = "79b6541db5afe3eec23971226858f0e903b5ee58054a12622b94058b9c810d7a"
+REGISTRY_SHA = "f97e752f7692d69cd305dd6bb4009c77e32fde1df26384ea37369511c9d30b99"
 B03 = "deb90096b460e312918854d23bb6ae3d5a18d5ebfc8c3b264cd33301be8d1a11"
 
 

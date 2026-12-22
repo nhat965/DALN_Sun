@@ -423,9 +423,17 @@
       "next": "S04 phát lại toàn bộ nhánh đã khóa với can thiệp theo S03, chấm độc lập. V01 hình đầu ra. Kiểm chứng xung đột không bao giờ tách.",
       "at": "2026-12-22T06:28:25.829249+00:00",
       "commit": "538168c7fb15f21d564e4caa525e14eec702a5a1"
+    },
+    {
+      "id": "Q05-V01",
+      "decision": "PASS_INTEGRITY_BLOCKED_RELEASE",
+      "details": "Q05 danh mục 787e0ed8…, kết quả 3a3488ca…, 336 dòng, 2.352 dòng theo quỹ đạo và 2.010 theo camera. Kiểm đủ 50.250 pha, trùng toàn bộ dòng Q04, không có nhánh qua sàng lọc. K13 stable giảm đổi trên 7/7 quỹ đạo R1 so T50, bỏ một còn giảm ít nhất 189. T-Q05 qua 2/2. V01 và V01-repeat e4ecfca7… trùng 6 hình, đã xem trực tiếp.",
+      "next": "S04 thử sức bền theo phiên, D11 kiểm độ vững của lập luận dựa vào phiếu.",
+      "at": "2026-12-22T06:37:43.897257+00:00",
+      "commit": "6f639cb8b2355a5db227e461d18f0b90018109ca"
     }
   ],
-  "last_update": "2026-12-22T06:28:25.829249+00:00",
-  "phase": "K13",
-  "next_action": "S04 phát lại toàn bộ nhánh đã khóa với can thiệp theo S03, chấm độc lập. V01 hình đầu ra. Kiểm chứng xung đột không bao giờ tách."
+  "last_update": "2026-12-22T06:37:43.897257+00:00",
+  "phase": "Q05-V01",
+  "next_action": "S04 thử sức bền theo phiên, D11 kiểm độ vững của lập luận dựa vào phiếu."
 }

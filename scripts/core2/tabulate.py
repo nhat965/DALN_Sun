@@ -36,8 +36,12 @@ def expected_files(run, files):
         required.add("edits")
         if not run.startswith("K05R"):
             required.add("decisions")
-    if run == "K09":
+    if run in ("K09", "K13"):
         required.add("transitions")
+    if run == "K12":
+        required.add("crossing")
+    if run == "K13":
+        required.add("segments")
     if run in ("K10", "K11"):
         required.add("recoveries")
     gate.require(set(files) == required, "Thiếu hoặc thừa tệp "+run)
@@ -56,7 +60,7 @@ def verify_files(root, run, key, arm, files):
             gate.require(runtime.pin(root/run/key/(base+suffix)) == v, "Sai log quyết định")
     if "edits" in files:
         paths["-bridges.json" if run.startswith("K05R") else "-changes.json"] = files["edits"]
-    for kind in ("transitions", "recoveries"):
+    for kind in ("transitions", "recoveries", "crossing", "segments"):
         if kind in files:
             paths["-"+kind+".json"] = files[kind]
     if "decisions" in files:
@@ -125,8 +129,10 @@ def latency(name, arm, info, n, cfg, locked_at):
             if name in ("K10", "K11") and arm != "control":
                 scope = "phục hồi sau phiên"
             secs = info.get("elapsed", info)[arm]
-            if arm == "control":
-                secs = None
+            if name == "K12":
+                scope = "xét giao cắt sau phiên, chưa tính lập ứng viên"
+            if arm == "control" or (name == "K13" and arm == "owner"):
+                secs, scope = None, "đọc lại đối chứng"
     if p is not None:
         gate.require(0 <= p["p50"] <= p["p95"] <= p["maximum"] and p["n"] == n, "Sai mẫu thời gian")
         data.update(p50Ms=p["p50"], p95Ms=p["p95"])
