@@ -311,9 +311,17 @@
       "next": "Q01 đóng chỉ mục nguồn, GĐ so sánh. K08 kiểm tác động giữ phân hoạch khác, khắc phục điểm giao cắt trước Fusion.",
       "at": "2026-12-22T05:34:54.365716+00:00",
       "commit": "a8323b485ab7fc287a7085d2133f39a46c1721e3"
+    },
+    {
+      "id": "D07b",
+      "decision": "ACCEPT_FIX",
+      "details": "817e671e…, khớp đủ tổng 150 pha trong 21 bảng. Rà soát R12 tìm ra thiếu dữ liệu lần nhầm đầu ở pha khác 0 và gộp hai đối tượng nhầm khác nhau. Bổ sung mỗi cửa sổ của mỗi người và nhóm redirected. R0, R1 không có redirected, R3 peer_duel có 967 trên 161838 mốc bám nhầm theo cửa sổ chồng lấn. 3/3 ca kiểm, có cả đối chiếu vô hướng ngẫu nhiên.",
+      "next": "Q01 khóa báo cáo và kiểm chỉ số. K08 chạy bằng thuật toán K07 gốc. K09 thử thay nối không khả thi theo R12.",
+      "at": "2026-12-22T05:39:59.059318+00:00",
+      "commit": "5954b9d723ad4af5aa5c51e935747565359ae56a"
     }
   ],
-  "last_update": "2026-12-22T05:34:54.365716+00:00",
-  "phase": "D07",
-  "next_action": "Q01 đóng chỉ mục nguồn, GĐ so sánh. K08 kiểm tác động giữ phân hoạch khác, khắc phục điểm giao cắt trước Fusion."
+  "last_update": "2026-12-22T05:39:59.059318+00:00",
+  "phase": "D07b",
+  "next_action": "Q01 khóa báo cáo và kiểm chỉ số. K08 chạy bằng thuật toán K07 gốc. K09 thử thay nối không khả thi theo R12."
 }
