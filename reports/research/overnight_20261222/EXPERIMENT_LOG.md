@@ -814,3 +814,47 @@ Mốc c8facb2. Theo phản biện reviewD12 và tài liệu OpenCV trong T37, ch
 ### D13 · 08:00 · Nguồn chưa khớp trong cặp mã chiếm phần lớn
 
 3/3 kiểm thử, mã 0, SHA-256 940f581879df57fefe8630b407186095f39c5d472d47922ae3eaf6bae2267903. Đối chiếu toàn bộ D12 trên 20 tổ hợp. Trên 553 lần đổi Duel Retail 1, vẫn có 382 lần ít nhất một khóa có từ bốn điểm KLT và cùng kết quả ghép IoU. Cả hai phép dùng chung ảnh và hộp. Chỉ 19 lần vừa có bằng chứng này, vừa quay lại trong một giây, vừa đồng thuận đủ nguồn. Có 55 lần mã cạnh tranh khớp người khác ở ít nhất một đầu, 412 lần chỉ có mã cạnh tranh chưa khớp, 86 lần không có mã cạnh tranh. Trong 412 lần, 330 quay lại sớm. Sau loại năm cặp lặp nhiều nhất còn 279 lần, phân bố ba nhóm là 50, 166 và 63. Khi hòa tần suất, lấy theo thứ tự cặp mã trong phiên. Nhánh T33 giảm riêng nhóm chưa khớp từ 411 xuống 371 so ID5 gap. Chưa có căn cứ coi mọi điểm dư là cùng người.
+
+## T41 · 08:01 · Giảm nhiễu vị trí khi tách hoặc nhập nhóm
+
+Mốc caf0331, nguồn StrongSORT, OC-SORT và kết quả D13. Giả thuyết khi điểm có nhiều nguồn đổi thành hai điểm rồi lại nhập, vị trí ước lượng của đường liên tục có thể trôi do thay đổi bộ góc. Dùng ID5 gap, giữ toàn bộ Global ID, điểm và danh sách nguồn, chỉ thử hiệu chỉnh XY của đường tồn tại hai phía. Không tạo điểm qua khoảng trống. So bộ lọc ba khung sẵn có với dây cung ngắn qua đoạn nguồn bị tách, làm trơn cục bộ quanh biên theo độ liên tục của khóa và trung bình hai phía. Giới hạn điều chỉnh 0,25 m theo bộ lọc G04 cũ. So MAE, P95, IDTP, các khớp mất và mới, sự kiện đổi theo cặp cố định và cặp sàn chấm lại. Loại nếu tăng mất khớp, thêm lần đổi mới, giảm độ bám hay IDTP. Không coi giảm đổi do tính lại phép ghép là cải thiện nhãn ID. Dự toán hai phút CPU.
+
+### T41 · 08:04 · Tách mức cải thiện vị trí khỏi ID
+
+4/4 kiểm thử, hai lệnh mã 0. Trên Retail 1, local giữ nguyên ID và nguồn, chỉ đổi XY của 6.731 điểm. Đổi theo ghép sàn từ 541 xuống 463, mất 103 khớp và thêm 133. Phát sinh 28 lần đổi mới, bỏ 106. Đổi ở cặp cố định vẫn là 541. MAE giảm 178,386 → 176,560 mm. Bộ lọc ngắn sẵn có còn 469 lần đổi, MAE 175,833 mm và mất 154 cặp. Chord còn 469, có 13 đổi mới. Local giảm số đổi ở A, C và legacy, nhưng mỗi đầu vào có 2–4 đổi mới. Không đủ điều kiện, giữ nguyên hệ thống.
+
+## T42 · 08:04 · Bộ lọc vị trí có điều kiện từ quan sát ổn định
+
+Mốc caf0331. T41 cho thấy XY thay đổi có thể khiến điểm được chấm sang người khác. Thử riêng mục tiêu hình học theo nguyên lý làm mượt cục bộ trong T41 và nguyên tắc tách xa ở T17. Chỉ xét đoạn có đủ quan sát hai phía trong 0,2 giây, ít nhất hai khóa liên tục trong toàn đoạn và bước di chuyển trong cổng 0,15 + 2/fps. Bỏ qua điểm gần nhóm khác trong hai bán kính ghép ở cả đầu vào và đầu ra. Phân biệt hai khóa bền, ba khóa bền, cùng tập nguồn tuyệt đối và ràng buộc quan sát điểm chân đồng thuận như T22. Không dùng nhãn khi dự đoán. Mục tiêu kỹ thuật riêng là MAE giảm, P95 không tăng trên tất cả đầu vào, mọi cặp khớp, mọi ID và chỉ số theo dõi không đổi. Nếu đạt chỉ xét lớp hiển thị vị trí ngoại tuyến, không sửa đầu vào Duel. Dự toán 2 phút CPU.
+
+### T42 · 08:06 · Ba neo ổn định giảm sai số nhưng thay đổi một khớp
+
+5 kiểm thử và lệnh chấm mã 0. Ba khóa bền có MAE thấp hơn 1,235/1,296/1,004/0,773 mm và P95 thấp hơn 1,669/3,145/1,895/0,254 mm trên A, C, legacy và Retail 1. Cùng ID và không mất khớp nhưng Retail 1 thêm một khớp. Không đạt yêu cầu giữ nguyên cặp ghép. Hai khóa có 21 cặp mất trên Retail 1. Bắt buộc cả điểm chân của ba nguồn khiến Retail 1 chỉ còn bốn hiệu chỉnh và MAE tăng 0,001 mm. Không đưa các phương án này vào lớp hiển thị.
+
+## T43 · 08:06 · Phân biệt thay bộ góc và nhiễu tâm ngắn
+
+Mốc caf0331. Giữ ba khóa xuyên qua bảy khung tại nhịp 15 Hz của T42. Một giả thiết là khi vừa đổi tập quan sát, trung bình điểm xen lẫn sai số của nhiều góc. Hai đối chứng độc lập dùng bộ nguồn không đổi hoặc bảo toàn mỗi camera có mặt. Giả thiết khác là chỉ phần đột biến tức thời đáng sửa. Dùng trung vị điểm giữa của ba cặp đối xứng thay cho trung bình, kiểm thêm điều kiện hai cặp gần và xa nhất cùng ủng hộ hướng dịch từ tâm. Phép lấy trung vị từng trục có thể nhạy với hướng bản đồ. Kiểm thêm medoid trên ba điểm bằng cách chọn điểm có tổng khoảng cách nhỏ nhất, nếu hòa lấy trung bình các điểm đồng hạng. Cùng giới hạn, phạm vi và điều kiện bác bỏ của T42. Chỉ đăng ký ứng viên nghiên cứu ngoại tuyến nếu có thể tái lập với toàn bộ khớp giữ nguyên. Nguồn T41, kháng ngoại lệ theo Huber trong sổ nghiên cứu. Chỉ đo trên dữ liệu phát triển. Dự toán hai phút.
+
+## D14 · 08:07 · Cảnh báo hành trình dựa trên đổi chủ khóa camera
+
+Mốc caf0331. Theo U2MOT, HOTA, D13 và phản biện reviewRisk. Tách liên kết cục bộ và độ tin cậy hành trình. Khi một khóa đi từ mã A sang B, gắn cảnh báo vào hai đầu có liên quan. Thử bốn mức gồm mọi chuyển, ít nhất hai khóa cùng chuyển, không còn khóa tiếp tục ở ít nhất một đầu, hoặc kèm cảnh báo khi cùng mã không còn khóa chung sau một khung. Không chỉnh sửa ID hoặc điểm. Kiểm đếm cặp có hướng duy nhất mỗi khung, đúng chuyển theo cùng tham chiếu, khác tham chiếu và chưa rõ. Tách cặp chưa chấm được khỏi độ chính xác trên cặp xác định. Tính độ phủ lần đổi liền, kiểm nhầm trong lượt bám 10 giây không chồng lấn pha 0, thời điểm cảnh báo trước, trùng hoặc sau lần đầu bám nhầm và số lượt cảnh báo không bám nhầm. Không giả định các lượt của cùng một phiên độc lập. Cùng bốn đầu vào và năm nhánh D13. Dự toán một phút CPU. Đạt công cụ khi đối chiếu tổng D13, D03 và có thể tái lập tách rời nhãn. Không đặt ngưỡng cảnh báo sản phẩm trên tập phát triển.
+
+### T43 · 08:08 · Đạt điều kiện vị trí trên bản không nhiễu
+
+6/6 kiểm thử, hai lệnh mã 0, trùng mọi số T42 ở nhánh ba khóa chung. Trong năm biến thể bổ sung, các cặp ghép đều không đổi ở bốn đầu vào. Medoid giảm MAE lần lượt 1,026, 1,138, 0,970, 0,667 mm. P95 giảm 1,669, 2,739, 2,206, 0,236 mm. Mọi trường khác ngoài sai số, trung vị, P95 và số điểm đã sửa trùng đối chứng. Chọn thử độ bền medoid vì dùng khoảng cách Euclid, không phụ thuộc cách đặt trục như trung vị từng chiều. Đây là mức cải thiện nhỏ trên điểm tham chiếu tái dựng.
+
+## S11 · 08:08 · Mức ổn định của hiệu chỉnh medoid
+
+Mốc caf0331, T43 và quy trình S03. Giữ 97 lô ID5 gap từ S09, gồm trường hợp không nhiễu. Cùng cặp dữ liệu, cùng phép ghép sàn 0,5 m của market_ai_score.Matches và xác minh mọi trường chung với S09, kiểm lại nhánh không nhiễu với T43. Xác định mất và thêm cặp trên từng khung, mức giảm MAE trên cặp ban đầu và P95 chấm lại. Dừng thăng cấp nếu có bất kỳ mất cặp, thay IDTP, số đổi hoặc sai số tăng. Chia bốn phần như S10, giới hạn 08:44. Mục tiêu đánh giá ngoại tuyến. Dự toán 10–20 phút CPU. Không diễn giải can thiệp synthetic như phiên độc lập.
+
+### S09 · 08:09 · Phát hiện gộp hai khớp khi gây nhiễu
+
+97/97 lô kể cả đối chứng, mã 0 sau 3.710,96 giây. T33 context_union giảm 36–40 lần đổi so ID5 gap cùng nhiễu ở Retail 1. Có 5/96 lô mất một khớp khi gộp hai khớp riêng. Mọi lô có thiếu phiếu ở cả bốn đầu vào. Giảm số khung trùng ở tất cả đầu vào và các lô. Không đủ điều kiện do nguy cơ gộp sai. Nhánh context của T29 trong S07 tránh được mất cặp trong cùng các điều kiện.
+
+### D14 · 08:11 · Cảnh báo nguồn không đủ để tự động sửa ID
+
+5/5 kiểm thử. Niêm phong 88604c8187aa9ecb7886a16e94d183c6d713ff3d8cca9435aa758c54ecab38e6. Kiểm đủ số lần đổi, số lượt bám và mốc pha 0 trên 20 tổ hợp với bộ chấm gốc, mã 0. Duel Retail 1 có 1.689 cặp chuyển khóa, gộp các khung liền cùng chiều còn 1.634 đợt. Tại từng biên có 436 chuyển đúng vị trí đổi mã theo cùng tham chiếu, 613 cặp khác tham chiếu, 640 chưa xác định. Đòi hai khóa cùng chuyển còn 119, 29, 72. Trong 187 lượt đủ điều kiện có 163 lượt bắt đầu, 20 lượt bám nhầm ít nhất một mốc. Nhánh shared cảnh báo 125 lượt, trong 20 lượt bám nhầm có 14 cảnh báo trước, 3 đúng lúc, 1 sau và 2 bỏ sót. Có 107 lượt cảnh báo không có bám nhầm được xác nhận, trong đó 50 lượt bám trọn. Nhánh multiple cảnh báo 57 lượt, chỉ 6 trước và 1 đúng lúc. Dùng công cụ để ưu tiên rà soát lỗi trên tập phát triển, không tự chia lượt khách, suy tồn kho hay nội suy các mốc thiếu.
+
+### S10 · 08:11 · Đủ bốn phần với 97 trường hợp
+
+Mã 0 toàn bộ. Đã xác minh 4.656 dòng tóm tắt, 97 tổ hợp duy nhất gồm đối chứng, 150 pha mỗi phép thử. Trên Retail 1, mỗi lô nhiễu của T33 có pha tăng thiếu, tăng nhầm, tăng chưa khớp và giảm số mốc đúng, nhiều nhất tương ứng 80, 2, 15 và 6 pha. T34 seen không có pha tăng thiếu hoặc nhầm, nhưng cả 96 lô có pha giảm số mốc đúng và tăng chưa khớp, nhiều nhất 1 và 2 pha. Tổng chênh mốc đúng theo mọi pha là +248 đến +297 cho seen và +3.865 đến +4.883 cho context_union. Ba luồng Retail 0 không đổi các chỉ số bám này. Không nâng cấp.

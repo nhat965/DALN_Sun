@@ -1,7 +1,7 @@
 {
   "deadline": "2026-12-22T09:00:00+07:00",
-  "iteration": 85,
-  "phase": "Đã kiểm D13. Theo dõi S08, S09 và S10-3.",
+  "iteration": 86,
+  "phase": "D14 đã chấm. S11 đang thử độ nhạy vị trí.",
   "best_commit": null,
   "base_commit": "61f7ee5da66bc352d40570bb2b7b542fd69c8d89",
   "starting_branch": "research/smartstore-20261222-start",
@@ -199,7 +199,20 @@
     "D13",
     "QA-d12",
     "QA-d13",
-    "QA-t40"
+    "QA-t40",
+    "T41",
+    "T42",
+    "T43",
+    "QA-t41",
+    "QA-t42",
+    "QA-t43",
+    "QA-s11",
+    "S09",
+    "S10-3",
+    "QA-export-4",
+    "QA-export-5",
+    "QA-d14",
+    "D14"
   ],
   "failed": [
     "T01",
@@ -260,22 +273,24 @@
     "M22 (mất khớp ở C5, C6 hoặc không giảm trung vị)",
     "T37 (KLT chưa đồng nhất theo góc)",
     "T38–39 (tăng đổi sau trống hoặc thiếu bám)",
-    "T40 (trái phiếu và thêm cặp tách, gộp)"
+    "T40 (trái phiếu và thêm cặp tách, gộp)",
+    "S09 (5 lô gộp hai khớp)",
+    "S10 (mọi lô có pha bám suy giảm)",
+    "T41–42 (thay cặp ghép)"
   ],
   "pending": [
     "S08",
-    "S09",
-    "S10-3",
+    "S11",
     "B02"
   ],
-  "next_action": "Đánh giá ổn định tọa độ ở biên nhập hoặc tách, kiểm lại baseline và xuất bằng chứng.",
+  "next_action": "Đối chiếu chất lượng theo camera, hoàn thành kiểm thử độ nhạy và hồi quy.",
   "blockers": [
     "Thiếu phiên độc lập chưa sử dụng",
     "Chưa xác minh tỷ lệ thực địa, đồng bộ vật lý và CAD Site03"
   ],
   "run_root": ".cache/overnight-20261222-1797880874870",
   "gate": "BLOCKED",
-  "updated_at_utc": "2026-12-22 01:01:28 UTC",
+  "updated_at_utc": "2026-12-22 01:12:08 UTC",
   "diagnostic_commit": "a1cc92af4eaee7c8b77efc1bdcd9da74728337d0",
   "sweep_resume": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_restart_sweep --out .cache/overnight-20261222-1797880874870/S01 --control .cache/overnight-20261222-1797880874870/T05b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
   "handoff_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S02b --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 16 --until 2026-12-22T08:20:00+07:00 --resume",
@@ -283,7 +298,7 @@
   "tracking_candidate": "T33 context_union, 501 lần đổi Retail 1, 423 khung trùng. Thiếu bằng chứng 51 chuyển, 25 nhóm có khớp bị tách. Không thay Core.",
   "position_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_position_sweep --out .cache/overnight-20261222-1797880874870/S03 --parent .cache/overnight-20261222-1797880874870/T20 --control .cache/overnight-20261222-1797880874870/S03-control --data ../MMPTRACK --python .tools/python-embed/python.exe --until 2026-12-22T08:15:00+07:00 --resume",
   "paired_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_handoff_sweep --out .cache/overnight-20261222-1797880874870/S04 --native .cache/overnight-20261222-1797880874870/H00b --renamed .cache/overnight-20261222-1797880874870/H01b --smoke .cache/overnight-20261222-1797880874870/H02b --parent .cache/g04-id5-1797873778278/verified --data ../MMPTRACK --python .tools/python-embed/python.exe --bins 32 --until 2026-12-22T08:30:00+07:00 --resume",
-  "research_commit": "c8facb2d508056de8455f2f94af761762b7e384c",
+  "research_commit": "caf03319d77cf74cfea90bfdb550a238bc414fed",
   "d06_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_reset_pairs .cache/overnight-20261222-1797880874870/S01 .cache/overnight-20261222-1797880874870/S04 .cache/overnight-20261222-1797880874870/D06-audit.json",
   "s03_aggregate": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_stress_report .cache/overnight-20261222-1797880874870/S03 .cache/overnight-20261222-1797880874870/S03-summary-audit.json",
   "joint_command": "& ./.venv/Scripts/python.exe -X utf8 -B -m scripts.g04_joint_stress sweep --out .cache/overnight-20261222-1797880874870/S05 --parent .cache/overnight-20261222-1797880874870/T25 --source .cache/overnight-20261222-1797880874870/S03 --control .cache/overnight-20261222-1797880874870/S03-control --python .tools/python-embed/python.exe --data ../MMPTRACK --until 2026-12-22T08:25:00+07:00 --resume",
@@ -304,5 +319,7 @@
   "s10_example": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$root='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n$limit='2026-12-22T08:43:00+07:00'\n& $py -X utf8 -B -m scripts.g04_follow_stress predict $root 0 --until $limit\nif ($LASTEXITCODE){exit $LASTEXITCODE}\n$pin=(Get-FileHash \"$root/S10-0/seal.json\").Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_follow_stress score $root 0 --pin $pin --until $limit",
   "flow_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$trial='.cache/overnight-20261222-1797880874870/T37'\n$py='./.tools/python-embed/python.exe'\n& $py -X utf8 -B -m scripts.g04_flow_pairs $trial\nif ($LASTEXITCODE) {exit $LASTEXITCODE}\n$pin=(Get-FileHash \"$trial/seal.json\").Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_flow_score $trial $pin",
   "d12_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_switch_sources .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D12-audit.json",
-  "d13_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_switch_coverage .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D13-audit.json"
+  "d13_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n& ./.tools/python-embed/python.exe -X utf8 -B -m scripts.g04_switch_coverage .cache/overnight-20261222-1797880874870 .cache/overnight-20261222-1797880874870/D13-audit.json",
+  "d14_command": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$trial='.cache/overnight-20261222-1797880874870/D14'\n$prev='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n& $py -X utf8 -B -m scripts.g04_source_alerts predict $prev $trial\nif($LASTEXITCODE -eq 0){\n$pin=(Get-FileHash (Join-Path $trial 'seal.json')).Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_source_alerts score $prev $trial $pin\n}",
+  "s11_example": "$env:SMARTSTORE_MMPTRACK_ROOT=(Resolve-Path '../MMPTRACK').Path; $env:CUDA_VISIBLE_DEVICES='-1';$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1';\n$root='.cache/overnight-20261222-1797880874870'\n$py='./.tools/python-embed/python.exe'\n$limit='2026-12-22T08:44:00+07:00'\n& $py -X utf8 -B -m scripts.g04_stable_stress predict $root 0 --until $limit\nif ($LASTEXITCODE){exit $LASTEXITCODE}\n$pin=(Get-FileHash \"$root/S11-0/seal.json\").Hash.ToLowerInvariant()\n& $py -X utf8 -B -m scripts.g04_stable_stress score $root 0 --pin $pin --until $limit"
 }
