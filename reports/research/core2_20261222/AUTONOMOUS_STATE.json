@@ -239,9 +239,17 @@
       "next": "O06 tối ưu nguyên thưa và chứng chỉ cận trên. R07 xử lý kiểm chéo trước K06.",
       "at": "2026-12-22T04:57:37.960717+00:00",
       "commit": "5a8c46f9a11f7b507e8c14cd93ba427ecc23fd4b"
+    },
+    {
+      "id": "O06",
+      "decision": "PARTIAL_BOUND",
+      "details": "32933dd1…, 27 ô. K05-a R1 1 giây cận dưới 22528→23446 IDTP, cận trên 24055. Không đủ điều kiện báo tối ưu. 48 đồ thị nhỏ kiểm chéo vét cạn.",
+      "next": "O07 luồng nhiều loại, R07 sửa đường gắn đoạn yếu và niêm phong tệp dự đoán.",
+      "at": "2026-12-22T05:02:20.249468+00:00",
+      "commit": "3186fafe895be0eefdcae1f015f9e86060076107"
     }
   ],
-  "last_update": "2026-12-22T04:57:37.960717+00:00",
-  "phase": "O05",
-  "next_action": "O06 tối ưu nguyên thưa và chứng chỉ cận trên. R07 xử lý kiểm chéo trước K06."
+  "last_update": "2026-12-22T05:02:20.249468+00:00",
+  "phase": "O06",
+  "next_action": "O07 luồng nhiều loại, R07 sửa đường gắn đoạn yếu và niêm phong tệp dự đoán."
 }

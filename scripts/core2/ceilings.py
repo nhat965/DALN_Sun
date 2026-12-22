@@ -8,7 +8,7 @@ from scripts.core2 import runtime, score, intervals, path_oracle
 from packages.core2 import intervals as solver
 
 
-def compute(rows, history, hz, actors, matching, den, mode):
+def problem(rows, history, hz, actors, matching, mode):
     parts = solver.collect(rows, history, hz, whole=mode == "whole")
     weights = [[0]*len(parts) for _ in actors]
     for j, part in enumerate(parts):
@@ -31,9 +31,14 @@ def compute(rows, history, hz, actors, matching, den, mode):
                 if dt > 0 and dist(left.points[-1].xy, right.points[0].xy) <= .45+2*dt:
                     extra.add((i, j))
         arcs = sorted(extra)
+    return weights, arcs, full
+
+
+def compute(rows, history, hz, actors, matching, den, mode):
+    weights, arcs, full = problem(rows, history, hz, actors, matching, mode)
     estimate = path_oracle.bounds(weights, arcs)
     return dict(**estimate, lowerScore=2*estimate["lower"]/den, upperScore=2*estimate["upper"]/den,
-                tp=full, unrestricted=2*full/den, total=den, parts=len(parts), arcs=len(arcs))
+                tp=full, unrestricted=2*full/den, total=den, parts=len(weights[0]), arcs=len(arcs))
 
 
 def links(parent, rows, matches, votes):
