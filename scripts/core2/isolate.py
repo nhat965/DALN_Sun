@@ -7,7 +7,7 @@ import subprocess
 import sys
 import zipfile
 
-from . import preflight, runtime
+from . import preflight, runtime, catalog
 
 LOCK = "47889d197965b15469a054d6032599d338ee8b48666d8a26fb6bfe5a57c63ccf"
 ARCHIVE = "60338be4932a10b86894ddc8d91a963c496f0505b530c7bce9db099f72e0c7c2"
@@ -16,6 +16,7 @@ REFERENCES = "a5f8f3e2b607ac7b35127b72f9406213f3e18013a0fc6cf86e115fe49854c257"
 PREDICTION = "bbee2754fcc7954dc5c2079ed7fa30f53d0c096261ccd8273c03b1bf1876659e"
 SCORE = "27e924bc2b8f6b22098fab33bb54217783bb2d7514479d8c4156a12f157d12c7"
 ROOTS = ("packages/core2/", "scripts/core2/", "tests/core2/")
+REGISTRY = "scripts/core2/registry.json"
 MANIFEST = "reports/research/core2_20261222/DEPENDENCIES.json"
 TEST_INPUTS = "reports/research/core2_20261222/TEST_INPUTS.json"
 BOOT = """
@@ -47,6 +48,14 @@ def emit(tree, key, data):
         out.write(data)
 
 
+def verify_registry(tree):
+    # Chỉ thêm tệp mục lục đã được mã kiểm chứng ghim, không mở cho JSON bất kỳ.
+    if runtime.pin(tree/"scripts/core2/catalog.py")!=runtime.pin(Path(catalog.__file__)):
+        raise ValueError("Mã kiểm danh mục chưa trùng Git")
+    if runtime.verify(tree/REGISTRY,catalog.REGISTRY_SHA)!=catalog.registry():
+        raise ValueError("Danh mục khác cây chính")
+
+
 def materialize(out, archive):
     if not out.resolve().is_relative_to((runtime.ROOT/".cache").resolve()) or out.exists():
         raise ValueError("Cần thư mục mới riêng trong .cache")
@@ -67,10 +76,11 @@ def materialize(out, archive):
             name = e.filename
             if e.is_dir():
                 continue
-            if name not in files and name not in (MANIFEST, TEST_INPUTS):
+            if name not in files and name not in (MANIFEST, TEST_INPUTS, REGISTRY):
                 if not name.startswith(ROOTS) or not name.endswith((".py", ".mjs")):
                     raise ValueError("Ngoài danh sách nguồn cho phép "+name)
             emit(tree, name, repo.read(e))
+    verify_registry(tree)
     if runtime.pin(tree/MANIFEST) != LOCK or runtime.pin(tree/TEST_INPUTS) != SUITE:
         raise ValueError("Git không chứa bản kê đúng SHA")
     with zipfile.ZipFile(io.BytesIO(blob)) as extra:
