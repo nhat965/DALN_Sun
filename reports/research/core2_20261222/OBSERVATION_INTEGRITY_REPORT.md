@@ -44,3 +44,16 @@ Không phiên phát triển nào đạt điều kiện 20% cho ưu tiên phục 
 Hai đường R1 P03 và P06 chiếm 2.698/2.914 mốc trên, với 1.507 và 704 mốc IoU thấp. Có 2.226/2.390 mốc IoU thấp của cả phiên gần một người khác trong 0,75 m danh định. Đây là tương quan, chưa xác định do che khuất. Có 182 và 164 mốc ở hai đường còn hộp rõ nhưng chưa có track được chấp nhận. Hạ ngưỡng khởi tạo toàn cục sẽ đụng các vùng có nhiều người. Giữ nguyên các ngưỡng.
 
 [Chẩn đoán](../../../scripts/core2/raw_gap.py) tại `db09b07` có hai lượt mã 0, trùng `17aaf9e173871fd797315bb79981721af9e10f622d01ee3a9e2a131cb08d4b26`. [Bảng theo từng góc, người và bằng chứng](../../../.cache/core2-20261222-0313/D18R-report.json). Hai lượt D18 đầu cho cùng số liệu nhưng khác băm của mô-đun chỉ cấp hằng số trong lúc sửa R23. D18R ghim trực tiếp niêm phong và bắt buộc băm phụ thuộc không đổi trước và sau. Chạy `python -m scripts.core2.raw_gap <A01> <thư-mục-bằng-chứng> <json-mới>`.
+
+## D25 và D26 · Từ mã bị đứt tới hộp phát hiện
+
+[D25](../../../.cache/core2-20261222-0313/D25-report.json) đánh dấu từng khoảng giữa hai mốc có khớp sàn theo người, cho cả khi đổi mã và khi giữ mã. Mỗi mốc bên trong chỉ thuộc một trạng thái ưu tiên. Xét nhãn sàn, sau đó là có phiếu D16, có nguồn chiếu được, có nguồn qua support, cuối cùng có nguồn qua lọc nhưng không khớp sàn. [D26](../../../.cache/core2-20261222-0313/D26-report.json) tách tầng chưa có phiếu D16 bằng chính detector đã khóa và kiểm lại băm từng dòng của D18R. So sánh IoU với hộp tham chiếu đã cắt trong raster. Bảng ghi mốc theo người. Hai lượt D25 ở 8cb23fb khớp 60325ae9…, hai lượt D26 ở d9a9d97 khớp b316c8d4…, thoát 0.
+
+| Phiên, người, hai biên khung | Mốc trống | Thiếu nhãn sàn | Thiếu phiếu local | Bị lọc support | Qua lọc chưa khớp | Hộp thô đủ điều kiện ở phần thiếu phiếu | Chuỗi liên tiếp dài nhất |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| R0 C P07, 2311 và 2370 | 58 | 0 | 50 | 1 | 7 | 8 | 4 |
+| R1 P03, 2068 và 2723 | 654 | 0 | 617 | 18 | 19 | 48 | 4 |
+| R1 P03, 2725 và 3072 | 346 | 333 | 13 | 0 | 0 | 4 | 3 |
+| R1 P06, 1486 và 2446 | 959 | 0 | 872 | 46 | 41 | 152 | 9 |
+
+Với P06, 694/872 mốc có giao hộp nhưng IoU tốt nhất chưa đến 0,5, 26 mơ hồ, 145 đủ phiếu thô nhưng chưa được local nhận, 7 chưa xác nhận. Riêng C2 có 866 mốc IoU từ 0,25 đến dưới 0,5. C3 có 793, C5 có 765 và C6 có 506. Có thể một hộp tốt nhất vẫn là hộp người khác. Chưa chứng minh được tỷ lệ che khuất, sai hộp hoặc sai hình học. Không giảm ngưỡng phiếu, không kéo dài thời gian giữ mã. Cần kiểm vị trí tương đối giữa hộp và tọa độ tham chiếu cùng độ ổn định qua nhiều góc. Nhãn sàn tái dựng không xác nhận đồng hồ vật lý hay việc một khách vẫn ở cửa hàng trong mọi khoảng trống.

@@ -127,3 +127,23 @@ Dùng cùng A01, phân hoạch K01R, giữ thời gian và tập nguồn sau l�
 Ba cột đầu sau FP gốc chỉ cho bỏ FP mà không thêm FP mới, TP không giảm trên mỗi động tác. Cột giảm ròng cho phép đổi một cặp FP lấy bớt nhiều cặp FP hơn. R1 bỏ 734 và phát sinh 12, thêm 380 TP và mất 7 TP, đồng thời thêm 618 và bỏ 664 cặp chưa đủ phiếu. Cột cuối giữ mọi điều kiện cạnh và nguồn, bỏ điều kiện TP và dấu support. Lợi ích FP đếm được cộng theo hai nhóm rời nhau. Trên miền nới lỏng bỏ được phép sửa có lợi ích không dương mà không làm mất tính khả thi, nên đây là cận trên đối với số FP đã biết có thể giảm ròng của K18. Không phải cận cho Spatial IDF1.
 
 R25 chỉ ra giới hạn của O11 bằng phản ví dụ bốn nguồn khác phiếu. Chuyển một quan sát từ nhóm ba sang nhóm một có thể giảm 3 FP xuống 2 trong khi tạo FP mới. O11BR khớp từng tổng cột thứ ba của O11 và mở rộng bằng hai cột cuối. Thử O11B thoát 1 do mở nguồn nhãn trong ngữ cảnh cấm. Bản sửa c50c978 cấp nhãn riêng cho oracle, giữ khóa đọc nhãn trong Graph. Hai lượt O11BR thoát 0 trùng từng byte [312e93a3](../../../.cache/core2-20261222-0313/O11BR-report.json). O11 tại 14babe5 cũng trùng hai lượt [fc9fd3ae](../../../.cache/core2-20261222-0313/O11-report.json). Không ghi quyết định oracle vào tệp dự đoán.
+
+## O12 và O13 · Giới hạn của nối đoạn qua khoảng trống
+
+[O12](../../../.cache/core2-20261222-0313/O12-report.json) d50c58a, f6cf74fb… và [O13](../../../.cache/core2-20261222-0313/O13-report.json) a3a9cf5, 95776690… đều chạy hai lần trùng byte. QA R27 đối chiếu độc lập 36 miền, 84 cận theo người. Mẫu số Spatial IDF1 cố định, chỉ gán lại mã cho điểm của K14R stable. Các cận dùng nhãn khi chấm đường tối ưu. Không đưa nghiệm vào dự đoán.
+
+| Phiên | K14R thực đo | O12 nguyên mã | Tách lúc bàn giao | Một đoạn nguồn suốt khối | Tách theo giây |
+|---|---:|---:|---:|---:|---:|
+| R0 C | 90,7784% | 95,9048% | 95,9519% | 95,9519% | 97,2718% |
+| R1 | 72,7530% | 80,8626% | 85,0249% | 86,3120% | 86,5343% |
+| R3 hồi cứu | 60,2216% | 61,1398% | 71,0542% | 78,7269% | 90,0497% |
+
+O12 khép cận trên và dưới cho 36/36 tổ hợp. Cạnh **mới** trong bảng tối đa ba giây. Các cạnh gốc được giữ dù quá thời hạn. Ở R1, chuyển sang 10 giây chỉ thêm một IDTP mỗi cách tách bàn giao và một nguồn suốt khối. Vì thế chưa có lý do kéo dài cửa sổ nối. Tuy nhiên cận chung có thể tận dụng các đoạn trung gian của người khác. R27 đếm được 27 cạnh gốc dài trên ba giây trong cách tách theo giây ở R1, 13 cạnh nằm trong khoảng mất khớp dài của P06.
+
+O13 kiểm từng người độc lập. Tổng tối đa riêng có thể dùng trùng đỉnh. R1 chia theo giây đạt tổng riêng 24.161 trong khi nghiệm chung chỉ 24.137 IDTP. Không dùng tổng riêng làm kết quả chung.
+
+* R1 P06 khi giữ nguyên mã cần qua 7 mốc ghép sàn người khác và 21 mốc không phiếu để đạt 2.995 IDTP. Cấm đỉnh trung gian không khớp P06 thì còn 1.556. Khi tách theo nguồn suốt khối, 8 đỉnh trung gian có 24 mốc thiếu phiếu và một phiếu thuận. Đòi cầu có phiếu hợp lệ vẫn chỉ đạt 1.556.
+* R1 P02 và P07 theo nguồn suốt khối đạt 3.851 và 3.887 ngay cả khi cấm đỉnh không có mốc khớp đích, nhưng trong các đỉnh được giữ vẫn còn 5 và 37 mốc khớp người khác.
+* R0 C P07 từ 671 lên 1.106 phụ thuộc vào đỉnh trung gian thiếu phiếu. Mất khớp liên tiếp dài nhất trên một đường tối ưu không đồng nghĩa độ dài khoảng mất khớp ban đầu. R1 bàn giao tự do có thể kéo dài 1.003 khung dù khoảng gốc dài nhất 959.
+
+Hệ quả là cần kiểm chứng cứ cả hai đầu lẫn bên trong đoạn. Chỉ ràng buộc thời gian tại từng cạnh mới không chặn được một chuỗi cầu yếu. Thử K19 trên đường đồng thuận có kiểm chuỗi và báo riêng các lần nối chưa đủ bằng chứng.

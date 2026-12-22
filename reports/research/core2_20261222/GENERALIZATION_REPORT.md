@@ -45,3 +45,19 @@ Cảnh báo S04 khi giảm trên 5 điểm phần trăm hoặc một trong ba ch
 [Khảo sát dữ liệu Phase 2](../phase2_20261222/GENERALIZATION_REPORT.md) ghi nguồn, giấy phép và phiên bản. MOT17, MOT20, DanceTrack, PersonPath22 phù hợp kiểm bám cục bộ và cảnh đông, thiếu cùng đầu vào hình học đa góc. Chưa xác định một tập người đa camera duy nhất có tên MultiCameraTracking. Không tự gán điều khoản từ dự án khác.
 
 Đã truy cập được [EPFL WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) và bài TL41 trong vòng này. Bảy camera, 400 khung đồng bộ có chú thích, tần số nhãn 2 Hz. Chưa xác minh điều khoản tải mới, bản tại máy từng được dùng. [EPFL đa camera](https://www.epfl.ch/labs/cvlab/data/data-pom-index-php/) cho phép nghiên cứu theo điều kiện công bố, còn lệch 23 khung ở Passageway1 theo kiểm kê cũ. [Nguồn MMPTRACK](https://iccv2021-mmp.github.io/subpage/dataset.html) yêu cầu mục đích nghiên cứu và chấp thuận điều khoản. Không tải video ngoài hay chuyển dữ liệu đi. CITIC đã dùng. Không suy luận hiệu năng ở cửa hàng mới từ các ca này.
+
+## S05 · Xác nhận độ bền của K14R stable
+
+[Phát lại S05](../../../.cache/core2-20261222-0313/S05/seal.json) tại 36619c0, SHA-256 ea501486… và [bản chấm](../../../.cache/core2-20261222-0313/S05-score-metrics.json) tại b2cb952, d77bff97…. Phát lại đủ 51 trường hợp, kiểm bằng chứng nguồn, từng thay đổi và đối chứng sạch. So băm riêng tệp dự đoán với nhánh stable của S04, trùng 17/17 ở R0 C, 16/17 ở R1 và 9/17 ở R3. R1 khác ở C3 trễ. R3 khác ở phiên sạch và bảy can thiệp. Cảnh báo dựa trên nhầm, thiếu có nhãn, đổi liền và điểm so với phiên sạch xuất hiện lần lượt 14/16, 13/16 và 10/16 tình huống nhiễu.
+
+| Trường hợp S05 | R0 C | R1 | R3 hồi cứu |
+|---|---|---|---|
+| Sạch | 90,78 / 9 / 8 / 150 | 72,75 / 139 / 100 / 1.048 | 60,22 / 238 / 953 / 2.222 |
+| Mất C1 | 84,04 / 6 / 127 / 227 | 51,76 / 130 / 298 / 1.695 | 47,30 / 182 / 1.486 / 2.681 |
+| Mất C3 | 87,34 / 7 / 8 / 247 | 58,77 / 160 / 109 / 2.102 | 58,65 / 227 / 1.218 / 2.875 |
+| Mất C4 | 81,01 / 4 / 93 / 465 | 48,99 / 103 / 267 / 1.500 | 53,82 / 133 / 793 / 2.136 |
+| C3 trễ | 90,83 / 9 / 8 / 146 | 61,24 / 141 / 239 / 1.183 | 57,04 / 247 / 806 / 2.267 |
+| C4 trễ | 90,61 / 15 / 13 / 154 | 53,39 / 113 / 238 / 1.068 | 62,30 / 248 / 867 / 2.503 |
+| Bỏ 40% | 68,66 / 85 / 104 / 1.361 | 48,45 / 427 / 649 / 4.287 | 37,42 / 589 / 1.265 / 6.547 |
+
+Thứ tự các số như S04. Khi R1 mất C4, số đổi giảm vì ít cơ hội quan sát liên tiếp trong khi nhầm và mất đều tăng. Khi mất C2, điểm tăng rất nhỏ lên 72,8332% nhưng nhầm tăng gấp đôi lên 200. Cần báo tình trạng camera cùng độ phủ hành trình trước khi dùng số người qua kệ để bố trí nhân sự. Không bỏ camera hay sửa đồng hồ theo kết quả này.

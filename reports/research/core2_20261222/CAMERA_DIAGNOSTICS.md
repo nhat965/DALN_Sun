@@ -184,3 +184,18 @@ Hai lượt tại `9e2d84e` trùng bằng chứng `53c971dbdf3adcf94070ec2bf6ff3
 Trong 10% cặp có khoảng cách đáy lớn nhất của R1, mức bao phủ lỗi là 40,09% nhưng chỉ 12,06% là cặp khác phiếu. Cắt toàn bộ sẽ tác động lên nhiều cặp có cùng phiếu. Đối với 557 cặp–mốc sai chưa từng có bằng chứng tách trong hai đoạn, phần được tìm ra bằng đáy chỉ 23,70%. O10R cho thấy cả can thiệp hoàn hảo trên phiếu cũng có thể làm đứt hành trình. Hướng tiếp theo là kiểm tra sự nhất quán theo thời gian và ghi nhận bất đồng riêng cho quyền cập nhật ID. Vẫn duy trì cách ước lượng vị trí cũ làm đối chứng.
 
 Mã chạy `python -m scripts.core2.axis_score <A01> <thư-mục-bằng-chứng> <báo-cáo-mới.json>`. Báo cáo chi tiết có nhóm theo từng góc ghép, vùng biên và P01–P07. Mỗi cặp sai xuất hiện ở hai người. Không cộng tổng theo người để tính lại số cặp.
+
+## D27 · Hộp ở thời điểm bị gián đoạn
+
+[Phép đo](../../../.cache/core2-20261222-0313/D27-report.json) tại 3a5d8be, SHA-256 286f08ac… lặp trùng. Dùng D25–D26 xác định mốc có nhãn sàn và không có phiếu D16, rồi đánh giá hộp thô gần nhất trên từng camera trong số mốc có hộp tham chiếu. Các camera có thể cùng góp vào một mốc.
+
+| R1 P06, khoảng giữa hai đầu 1.486 và 2.446 | IoU thấp | Hộp đã có phiếu thô người khác | Đủ chênh lệch theo hai chiều |
+|---|---:|---:|---:|
+| C2 | 871 | 867 | 0 |
+| C3 | 872 | 49 | 4 |
+| C5 | 802 | 737 | 49 |
+| C6 | 749 | 385 | 33 |
+
+Trong khoảng 959 khung, hai đầu cách nhau 64 giây danh định. Với C2 và C5, đa số hộp ứng viên đã có dấu hiệu thuộc về người khác. Dùng hộp này để khôi phục dễ đánh tráo nguồn. Ở C3, trung vị tỷ lệ chiều cao 45,7%, lệch đỉnh −2,0% và lệch đáy −57,4% so với chiều cao tham chiếu. Dạng lệch phù hợp với một hộp chỉ gần vùng thân trên, nhưng quá ít trường hợp vượt biên cạnh tranh để gán đúng người. Chưa thể kết luận che chân chỉ từ hộp. Trường hợp R1 P03 giữa 2.068 và 2.723 có 597/612 hộp IoU thấp ở C4 đã có phiếu người khác. Trung vị lệch đáy ở C1 và C5 trái dấu, lần lượt −26,7% và +27,8%.
+
+Không lấy vị trí trung tâm hộp tham chiếu làm đặc trưng dự đoán. Ưu tiên kiểm điểm tiếp sàn, quan sát đầy đủ chiều cao, đối chiếu trước và sau che khuất qua camera còn bằng chứng, đồng thời giữ khả năng bỏ ngỏ. Không hạ đồng loạt ngưỡng IoU hoặc mở rộng thời gian nối.

@@ -751,9 +751,17 @@
       "next": "D25 phân loại khoảng trống. O12 kiểm mức trần ghép lại đoạn dài, sau đó xét K19. Hoàn tất Q11, kiểm lại R26.",
       "at": "2026-12-22T08:36:20.024974+00:00",
       "commit": "7ef43bef55a376cfa4deaf7de9e8697b5c6b419b"
+    },
+    {
+      "id": "Q11, D22B, D25–D27, O12–O13, R27, S05",
+      "decision": "KEEP_CORE1_NO_RESEARCH_CHAMPION",
+      "details": "Q11 kiểm 534 dòng, 174 cấu hình bị loại, 906ec872… và dad83959…. D22B 19c7177e… sửa diễn giải. D25 60325ae9…, D26 b316c8d4…, D27 286f08ac… ghi nhận 872/959 khung thiếu phiếu ở R1 P06. O12 f6cf74fb… khép 36 miền. R1 cận 86,3120% khi chia theo khối chung nguồn. O13 95776690… kiểm cầu, R27 đối soát. S05 36619c0, ea501486…, chấm b2cb952 d77bff97… cảnh báo 14, 13, 10 trên 16 can thiệp tương ứng R0 C, R1, R3.",
+      "next": "Kiểm K19 đúng giao thức, đối soát bằng chứng và gate. R28 rà độc lập S05. Tạo báo cáo, bổ sung thử nghiệm nguồn và ShopMap.",
+      "at": "2026-12-22T08:54:12.572176+00:00",
+      "commit": "b2cb95220a4e357f00b91b7247a095fd7c6719a7"
     }
   ],
-  "last_update": "2026-12-22T08:36:20.024974+00:00",
-  "phase": "K18, D22–D24, R26",
-  "next_action": "D25 phân loại khoảng trống. O12 kiểm mức trần ghép lại đoạn dài, sau đó xét K19. Hoàn tất Q11, kiểm lại R26."
+  "last_update": "2026-12-22T08:54:12.572176+00:00",
+  "phase": "Q11, D22B, D25–D27, O12–O13, R27, S05",
+  "next_action": "Kiểm K19 đúng giao thức, đối soát bằng chứng và gate. R28 rà độc lập S05. Tạo báo cáo, bổ sung thử nghiệm nguồn và ShopMap."
 }

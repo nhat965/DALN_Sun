@@ -55,3 +55,15 @@ AUC theo thứ tự 1−q để tìm khác phiếu, nửa điểm khi hòa. ECE 
 K18 past trên R1 thực hiện 395 lần sửa, thay 790 tâm nhưng không đổi tọa độ nguồn. Bỏ 98 FP, thêm 61 FP. Bỏ 96 TP, thêm 75 TP. Thêm 675 cặp chưa được xác nhận. Chỉ 16 thao tác có đủ phiếu trên tất cả cặp thay đổi, 5 thao tác giảm FP và không giảm TP trong số đó. Trong 557 lượt ghép sai ở các cặp đoạn chưa từng đồng hiện ở hai nhóm khác nhau trong đối chứng, chỉ tách được 14. Những lượt này có thể bao gồm đoạn rất ngắn. Không suy diễn số người. Số nhóm có phiếu lẫn giảm 775 → 774. Đích sửa sai trên dữ liệu đã có nhãn khác với đích tăng Spatial IDF1.
 
 [R26](../../../.cache/core2-20261222-0313/R26.md) xác nhận cách tính ECE và giới hạn O11BR, lưu ý trường phụ replacedByUnknown cần kiểm giảm FP ròng. Điểm công bố không dùng trường phụ đó. Các bảng gốc [D22](../../../.cache/core2-20261222-0313/D22-report.json), [D23](../../../.cache/core2-20261222-0313/D23-report.json) và [D23R](../../../.cache/core2-20261222-0313/D23R-report.json) lưu đầy đủ phân bố, các nhóm camera, quỹ đạo, chuỗi không đủ phiếu và 150 pha.
+
+### D22B · Sau bước chọn cực đại
+
+Trường replacedByUnknown lịch sử của D22 có thể đếm cả trường hợp gỡ một FP rồi thêm một FP khác. Đối chiếu mới đòi số FP giảm ròng, có thêm cặp thiếu phiếu, không tăng TP qua cặp mới. Chỉ coi là cùng xuất hiện. Số đếm past là 0 → 0 ở R0 C, 9 → 9 ở R1 và 29 → 24 ở R3. R26 đã giúp phân biệt trường hợp này. Hai lượt D22 trùng c32eb18a…, hai lượt [D22B](../../../.cache/core2-20261222-0313/D22B-report.json) tại 8ce99d0 trùng 19c7177e…, mã thoát 0. Không thay tập dự đoán hoặc công thức chấm.
+
+| Cạnh mới của past ở các động tác đã nhận | Có phiếu | Thiếu phiếu | q trung bình có phiếu | Tỷ lệ cùng phiếu |
+|---|---:|---:|---:|---:|
+| R0 C | 39 | 41 | 89,4% | 82,1% |
+| R1 | 136 | 675 | 79,9% | 55,1% |
+| R3 hồi cứu | 610 | 858 | 83,8% | 65,6% |
+
+Đếm mỗi cạnh một lần trong từng khung và từng tầng. Sàng lọc theo lợi ích cực đại chọn một tập con có phân bố khác dữ liệu huấn luyện. Chưa biết cơ chế thiếu nhãn có phụ thuộc độ khó hay không. Không ngoại suy mức chính xác của 136 cặp ra toàn bộ 811 cặp mới.
