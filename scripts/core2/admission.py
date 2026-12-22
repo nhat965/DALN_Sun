@@ -20,7 +20,10 @@ def full(trial, strategy):
     if "routes" in cfg or "arbitrationPoints" in cfg:
         from . import tabulate
         tabulate.verify_design(trial)
-    if has_exchange(trial):
+    if cfg.get("change")=="conditional-group-v1" or "fitConditional" in cfg:
+        from . import context_replay
+        gate.require(cfg==context_replay.config(),"Sai thiết kế điều kiện K20")
+    elif has_exchange(trial):
         from . import exchange_checks
         exchange_checks.design(trial)
 
@@ -31,7 +34,10 @@ def checked(a01, folder, pin, strategy="core2", *, assets=None):
     from . import score
     result = score.validate(a01,folder,pin,strategy)
     gate.require(result[0]==trial,"Đổi niêm phong")
-    if has_exchange(trial):
+    if trial["config"].get("change")=="conditional-group-v1":
+        from . import context_replay
+        context_replay.check(a01,assets or folder.parent,folder,trial)
+    elif has_exchange(trial):
         from . import exchange_checks
         exchange_checks.check(a01,assets or folder.parent,folder,trial)
     if "routes" in trial["config"]:
