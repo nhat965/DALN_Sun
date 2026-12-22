@@ -63,9 +63,25 @@
       "next": "Tách bộ quản lý danh tính và làm trơn. Hiệu chỉnh lỗi P1 R03, chạy lại QA.",
       "at": "2026-12-22T03:38:31.948406+00:00",
       "commit": "57791986448aa61497e1e1dec88dec36ec53b9a1"
+    },
+    {
+      "id": "I04/D03/G01R",
+      "decision": "ACCEPT_INTEGRITY",
+      "details": "6a4a802, G01R f8cc8ef9…, bảng chấm e3b2f3eb… giữ 18 cấu hình trùng byte và số liệu. 3 P1 phản biện R03 đã có hồi quy. D03 bổ sung tổng phiếu khác 611 ở C6, còn 601 sau lọc.",
+      "next": "Đo bộ gán mới và tập trung điểm bám nhầm quanh xung đột.",
+      "at": "2026-12-22T03:44:01.983645+00:00",
+      "commit": "b9f8bc228d4165bd20e45b3bfa87c6639ab47ccf"
+    },
+    {
+      "id": "G02",
+      "decision": "REJECT_TRANSFER",
+      "details": "b9f8bc2, 8e61c678… và 3da84017… Trên cùng nhóm joint Retail 1, bộ ID nhân quả đạt 60,94%, 144 đổi, 149 nhầm, 1084 thiếu. Ngoại tuyến 61,00%, 103 đổi. Bản nhân quả Retail 0 còn 58 nhầm và 274 thiếu. Không đạt gate.",
+      "next": "Phân tích cạnh sai và trajectory qua giao cắt, kiểm phân hoạch có neo thời gian hai phía. Phát triển ShopMap độc lập.",
+      "at": "2026-12-22T03:44:02.423668+00:00",
+      "commit": "b9f8bc228d4165bd20e45b3bfa87c6639ab47ccf"
     }
   ],
-  "last_update": "2026-12-22T03:38:31.948406+00:00",
-  "phase": "G01",
-  "next_action": "Tách bộ quản lý danh tính và làm trơn. Hiệu chỉnh lỗi P1 R03, chạy lại QA."
+  "last_update": "2026-12-22T03:44:02.423668+00:00",
+  "phase": "G02",
+  "next_action": "Phân tích cạnh sai và trajectory qua giao cắt, kiểm phân hoạch có neo thời gian hai phía. Phát triển ShopMap độc lập."
 }
