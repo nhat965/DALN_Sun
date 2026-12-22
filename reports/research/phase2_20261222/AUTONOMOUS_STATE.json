@@ -1,0 +1,192 @@
+{
+  "base": "012d90c92d83984c76efcd842804fcd8e1326135",
+  "champion": "Core 1.0",
+  "best_config": "configs/research/core-ai-active.json",
+  "best_checkpoint": "reports/generated/retail640-support-ft/full-best.pt",
+  "baseline": "689f5bfc84c2baf073e94e2b0f87464f67897fefccbc628d8e23c64d9195f670",
+  "best_metrics": {
+    "spatial_idf1": 0.6532556908417152,
+    "switches": 94,
+    "scope": "Retail 0 Core"
+  },
+  "blockers": [
+    "Không có phiên độc lập đủ chuẩn",
+    "Đồng hồ vật lý và thước đo Site03 chưa xác nhận",
+    "6/7 đoạn nhất quán sàn có nhóm lẫn và 9/150 pha không đạt khi thử C06 both trên T50 Retail 1"
+  ],
+  "gate": "BLOCKED",
+  "history": [
+    {
+      "id": "A00–A02",
+      "decision": "Nhận truy vết, không đổi Champion",
+      "details": "A01 niêm phong 3 phiên, A02 chấm riêng. 104 mốc bám nhầm thành mất dấu. Retail 1 có 1.079 nhóm lẫn qua lọc.",
+      "next": "Đối chứng trước gom, chặn cạnh mâu thuẫn bằng nguồn độc lập, đo tổn thất.",
+      "at": "2026-12-22T02:12:53.263713+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C01b",
+      "decision": "REJECT",
+      "details": "Duel tắt khớp 3 phiên. Hai phía giảm 553→511 nhưng thêm 25 đổi mới, mất 6 khớp Retail 1. 85b23db8fda47b83cd6ad0a3ee05b462111b4766c075b2128df43857aa10f79e",
+      "next": "Tách lỗi định vị và gán. So ràng buộc phân hoạch không làm rơi nguồn.",
+      "at": "2026-12-22T02:18:35.574812+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C02",
+      "decision": "REJECT",
+      "details": "Giữ tập nguồn giảm đổi trên 3 quỹ đạo Retail 1 nhưng phát sinh ba đổi liền và một đổi sau trống, mất một khớp. Dấu băm f87316832cf0e9fb02b907761de84c6b3a5f2b1a26a90e920ed0c5212c323a02.",
+      "next": "Kiểm tác động của dịch tâm và phân hoạch riêng biệt.",
+      "at": "2026-12-22T02:21:35.207012+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C03-A03",
+      "decision": "REJECT",
+      "details": "Motion giảm lẫn 1/4/3 nhưng không giảm đổi. C3 có 3923 ngoài miền gốc và 62 ngoài miền Retail. Rà soát tìm thấy 4 điểm cần sửa.",
+      "next": "Khóa GZIP, bổ sung phạm vi tham chiếu và phụ thuộc chấm, kiểm tra chéo C04.",
+      "at": "2026-12-22T02:24:02.510286+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C04",
+      "decision": "REJECT",
+      "details": "0 cặp hoán đổi thỏa trên 5 đầu vào, không hiệu quả. Đã chạy hai lần A01 với cùng dấu 52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07.",
+      "next": "Nối khoảng trống C05, kiểm định lại phép chấm.",
+      "at": "2026-12-22T02:27:11.185523+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C05",
+      "decision": "REJECT",
+      "details": "Hai nguồn giảm 407→387 trên 5/7, không có đổi mới ở Retail 1, nhưng Retail 0 mất ba IDTP và hồi cứu có hai đổi sau trống mới.",
+      "next": "Kiểm lịch sử chủ của khóa quanh hai neo. Xác nhận mô phỏng D01b.",
+      "at": "2026-12-22T02:28:52.950346+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "C06-D01b",
+      "decision": "HOLD",
+      "details": "T50 + both 393 đổi trên Retail 1, 223 nhầm, 2294 thiếu, IDTP 16054. Không giảm thiếu, chưa có phiên độc lập. Site03 thiếu đo. Đã sửa cận tỷ lệ D01b.",
+      "next": "S01 kiểm mọi pha và tái lập trực tiếp từ nguồn, đánh giá tốc độ và bộ nhớ theo lô.",
+      "at": "2026-12-22T02:31:13.949734+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "S01",
+      "decision": "REJECT",
+      "details": "C06 both 8/150 pha tăng thiếu và 2 tăng nhầm. Không đạt gate. C01–03 lặp lại cùng dự đoán và sự kiện. Không chuyển Champion.",
+      "next": "Kiểm từng đoạn phục hồi có đủ nhãn và đối chiếu phiên bản bằng lệnh độc lập.",
+      "at": "2026-12-22T02:33:35.262852+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "E02",
+      "decision": "BLOCKED",
+      "details": "7/7 đoạn C06 both trên T50 Retail 1 nhất quán với ghép sàn, nhưng 6/7 trái phiếu hộp. Không xác nhận là 7 phục hồi đúng.",
+      "next": "Định vị mâu thuẫn trong từng đoạn về đúng nhóm trước Fusion.",
+      "at": "2026-12-22T02:35:09.552675+00:00",
+      "commit": "012d90c92d83984c76efcd842804fcd8e1326135"
+    },
+    {
+      "id": "E03-QA",
+      "decision": "ACCEPT_TOOLS_ONLY",
+      "details": "6/7 đoạn nối T50 có phiếu khác người sẵn ở nhóm A01, 1/7 đổi phiếu theo token. Hai kiểm tra mới, 826+80+38 đạt. 319e2eb lưu công cụ, không đổi đường chạy.",
+      "next": "Đóng gói bằng chứng và khai báo phiên tiếp theo trước khi sử dụng dữ liệu mới.",
+      "at": "2026-12-22T02:37:16.700571+00:00",
+      "commit": "319e2eb33ab7736376d636230c5f69de59573d49"
+    }
+  ],
+  "run_root": ".cache/phase2-20261222-1797905055088",
+  "current_iteration": 10,
+  "phase": "REVIEW_COMPLETE",
+  "next_action": "Đối chiếu E03 trên nhãn độc lập. Không tiếp tục chọn theo Retail 1. Xem NEXT_STEPS.md.",
+  "updated_at": "2026-12-22T02:41:59.946086+00:00",
+  "best_commit": "012d90c92d83984c76efcd842804fcd8e1326135",
+  "code_commit": "319e2eb33ab7736376d636230c5f69de59573d49",
+  "research_branch": "research/smartstore-20261222",
+  "baseline_metrics": {
+    "spatial_idf1": 0.6532556908417152,
+    "switches": 94,
+    "scope": "Retail 0 Core"
+  },
+  "best_weights": {
+    "position": {
+      "epoch": 11,
+      "sha256": "7d43c2024cd22a7b3b4ee27d798603970fdcd4ddbb086b288b7815bafce5cc79"
+    },
+    "support": {
+      "epoch": 20,
+      "sha256": "c29e915e10765dd925a599e94ac52af6cf02415628c4c9f7583892686076dc0a"
+    }
+  },
+  "completed_experiments": [
+    "A00",
+    "A01",
+    "A02",
+    "A03",
+    "C01b",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "D01b",
+    "E01",
+    "E02",
+    "E03",
+    "S01",
+    "V02"
+  ],
+  "failed_experiments": [
+    "C01",
+    "C01b",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "pending_hypotheses": [
+    "Kiểm độc lập sai lệch nhóm trước gán ở 6 đoạn đã tái lập",
+    "Chấm phiên chưa dùng sau khi xác minh quyền và đồng bộ",
+    "Đối chiếu tỷ lệ, mốc và độ phủ tại chỗ"
+  ],
+  "current_experiment": null,
+  "algorithm_iterations": 6,
+  "previous_run": ".cache/overnight-20261222-1797880874870",
+  "evidence_root": ".cache/phase2-20261222-1797905055088/v2",
+  "challenger": "T50",
+  "release": false,
+  "validation": [],
+  "held_out": [],
+  "tests": {
+    "tracking": 826,
+    "shopmap_python": 80,
+    "shopmap_node": 38
+  },
+  "handoff": "FINAL_REPORT.md",
+  "pins": {
+    "v2/A01/seal.json": "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07",
+    "v2/A01-dup/seal.json": "52db851d5d2ed1e44c4e75c727345082c489564c63436c2ef875d245d2cdbf07",
+    "v2/A02-audit.json": "4387ab8ae390077f136eb590de036c7677dc32252812f5a5cb208b86d5e81522",
+    "v2/A03-events.json": "cf2bdd2fab7a73b665b0f3ad783b7945399cc7f6deca2a14f2a0ce542bd3818c",
+    "v2/C01b/metrics.json": "68c1b5001bfd529231bbe9ba18b849ac2132b799ff1ba0ffbfdbb91dfbc02d06",
+    "v2/C01b/seal.json": "c044628c34f64de8b518df7983511afe77116e79732f9c5c37535a0775976b62",
+    "v2/C02/metrics.json": "9c626cd5758800dce8365a1f0dc011f5bd31a0c6c202bc2fc35492bcd09c4124",
+    "v2/C02/seal.json": "3e14eb6d18207718fbc820e1a9d1a0996bbcd0fc9d783963aa67829a7d9c2996",
+    "v2/C03/metrics.json": "adddeea046d9f843d3f2cbffb032a4d85aaac4a729312f701eb6bd5e84a2b81c",
+    "v2/C03/seal.json": "503575b8ec6969b56f026dafc89596f248475a42046f3fbe0753ab0bc1f5cedb",
+    "v2/C04/metrics.json": "616b652e0bbcc06d11c782b23201217a4fedbc656b4620afb787ee894afc2a64",
+    "v2/C04/seal.json": "7f4ce6dab502b5e50cedde94b9538beb0fa1e2167d7cdb7a525f26dadfe15ea2",
+    "v2/C05/metrics.json": "667df33f959b59d03a1827cd9d5e9f64b12f3bc34b0a23979101a1956bb6b939",
+    "v2/C05/seal.json": "fbdaf6fdb5a041980a7ebc5891abe2b93f91392cb5b00dab21d8e35c39dbe266",
+    "v2/C06/metrics.json": "160aae0df5c881343152aaf9917ef04295825db4d7f09bb4d1981e0f8cc21f5a",
+    "v2/C06/seal.json": "49fcfd92c8eb5d67fc52439e9ef56eb45587a34780ab6a300cf99760850662a6",
+    "v2/D01b/coverage.json": "74bdbc64a31077ad0625e7e0c223f75995ee7e97189da884ca680b6ebb4cee41",
+    "v2/D01b/site03.json": "23c015e8d2e384bf169720ee145c10bd56077ee024668c03cdacec8ef01eb826",
+    "v2/E02.json": "35937fa1c7caa95931d58c4b13fa82148508f0ca05024b73cd0113790d5cb117",
+    "v2/E03.json": "3e6352acd2996157e4a1419ef158a90cfc40fc2f2abd062d6cf39aec1d8b6939",
+    "v2/S01.json": "6b30384615e3404800b1edfa656a1d64252cfb867a654486db4e3e93d796f177"
+  }
+}
