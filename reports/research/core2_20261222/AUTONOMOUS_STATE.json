@@ -47,9 +47,17 @@
       "next": "Xây phân hoạch theo thời gian với sai số dạng trọng số. Không gán xác suất khi chưa kiểm chuẩn.",
       "at": "2026-12-22T03:27:20.382599+00:00",
       "commit": "60284ff8189ed03b446634a0d8aa0bc79d3341d0"
+    },
+    {
+      "id": "O03–O04/I03",
+      "decision": "ACCEPT_DIAGNOSTIC",
+      "details": "48 bản số liệu lặp bằng nhau sau chuẩn hóa JSON. Chạy lại ba chẩn đoán D02 trùng số. I03 đối chiếu 211.037 quan sát trên 9.847 khung, không rơi nguồn.",
+      "next": "G01 giải phân hoạch có cấm cạnh toàn nhóm. Đối chiếu với Duel.",
+      "at": "2026-12-22T03:32:27.472048+00:00",
+      "commit": "71ef519e2c857ada433e7520800f0f90fb82c831"
     }
   ],
-  "last_update": "2026-12-22T03:27:20.382599+00:00",
-  "phase": "D01–D02",
-  "next_action": "Xây phân hoạch theo thời gian với sai số dạng trọng số. Không gán xác suất khi chưa kiểm chuẩn."
+  "last_update": "2026-12-22T03:32:27.472048+00:00",
+  "phase": "O03–O04/I03",
+  "next_action": "G01 giải phân hoạch có cấm cạnh toàn nhóm. Đối chiếu với Duel."
 }
