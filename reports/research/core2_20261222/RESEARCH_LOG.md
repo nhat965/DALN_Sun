@@ -47,3 +47,58 @@ Ngày 22/12/2026, giờ Việt Nam. Phạm vi nghiên cứu tại máy, Stage 00
 | TL37 | [Hou và cs., MVDet](https://arxiv.org/pdf/2007.07247) | 17 | O09, K16R | `868e056aa16ae3e3be5bf402c9bf1d62f4546d8283bbe4e582002b8691b0dd3d` |
 | TL38 | [Zhang và cs., ProgTrack, CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/papers/Zhang_ProgTrack_A_Multi-Object_Tracking_Algorithm_with_Progressive_Matching_Strategy_CVPR_2026_paper.pdf) | 10 | Đối chiếu MOT | `535d7d28991664a2874351aa3b0c407ddecb5ec4b8a06f22adcabe7e8bcaa25c` |
 | TL39 | [Wang và cs., LA-MOTR, ICCV 2025](https://openaccess.thecvf.com/content/ICCV2025/papers/Wang_LA-MOTR_End-to-End_Multi-Object_Tracking_by_Learnable_Association_ICCV_2025_paper.pdf) | 11 | Đối chiếu MOT | `58a512326b31df3a8f8825a4979284f675af9e47081793bcca7a32edff050c24` |
+| TL40 | [Alturki và cs., Enhanced Multi-View Pedestrian Detection Using Probabilistic Occupancy Volume, CVPRW 2025](https://openaccess.thecvf.com/content/CVPR2025W/WiCV/papers/Alturki_Enhanced_Multi-View_Pedestrian_Detection_Using_Probabilistic_Occupancy_Volume_CVPRW_2025_paper.pdf) | 10 | Chiếu nhiều cao độ | `b3befb7ed440b0ca1b0805f6dc5d865b5f9df207bc7cb37f6ab26c135aa32591` |
+| TL41 | [Chavdarova và cs., WILDTRACK, CVPR 2018](https://openaccess.thecvf.com/content_cvpr_2018/papers/Chavdarova_WILDTRACK_A_Multi-Camera_CVPR_2018_paper.pdf) | 10 | Giới hạn chuyển dữ liệu | `85e342c7839d06cc569e1c170845b34b6ce4dc34730d4af2d2de35c644f158db` |
+| TL42 | [Maggiolino và cs., Deep OC-SORT](https://arxiv.org/pdf/2302.11813) | 5 | Độ tin cậy đặc trưng, hoãn | `b6fdcbd4f90b7d0ce073344edd0f699da88cd3d30c8172229074362a1009fe11` |
+
+## Tra cứu tài liệu gốc theo DOI
+
+Đối chiếu tiêu đề với Crossref ngày 22/12/2026. Với hàng chỉ có metadata, dùng để xác định tiền lệ và phạm vi. Không gán kết quả benchmark chưa đọc. Các công thức và bộ giải ở đây được viết riêng. Không phân phối lại tài sản của tác giả.
+
+| Nguồn | Mục đích |
+|---|---|
+| [Multicamera People Tracking with a Probabilistic Occupancy Map](https://doi.org/10.1109/TPAMI.2007.1174) | Bằng chứng occupancy từ nhiều góc |
+| [An algorithm for tracking multiple targets](https://doi.org/10.1109/TAC.1979.1102177) | Giữ giả thuyết đối thủ |
+| [Sonar tracking of multiple targets using joint probabilistic data association](https://doi.org/10.1109/JOE.1983.1145560) | Đối chiếu gán theo phân phối |
+| [Globally optimal solution to multi-object tracking with merged measurements](https://doi.org/10.1109/ICCV.2011.6126532) | Kiểm nhóm nhập |
+| [Multitarget Tracking with Split and Merged Measurements](https://doi.org/10.1109/CVPR.2005.245) | Tách đo lường và thực thể |
+| [Multi-Target Multi-Camera Tracking by Tracklet-to-Target Assignment](https://doi.org/10.1109/TIP.2020.2980070) | Nối đoạn nhiều camera |
+| [Probabilistic Handling of Merged Detections in Multi Target Tracking](https://doi.org/10.1109/avss.2012.56) | Giảm nhiễm khi hai người sát nhau |
+| [Estimating the Dimension of a Model](https://doi.org/10.1214/aos/1176344136) | Phạt độ phức tạp, K13 và K14 |
+| [Error bounds for convolutional codes and an asymptotically optimum decoding algorithm](https://doi.org/10.1109/TIT.1967.1054010) | Lập trình động đổi chủ |
+| [Global data association for multi-object tracking using network flows](https://doi.org/10.1109/CVPR.2008.4587584) | Luồng đường đi |
+| [An $n^{5/2} $ Algorithm for Maximum Matchings in Bipartite Graphs](https://doi.org/10.1137/0202019) | Kiểm cận phủ đường |
+| [Learning to rank using gradient descent](https://doi.org/10.1145/1102351.1102363) | Thứ hạng K06 |
+| [A Linear Programming Approach to the Cutting-Stock Problem](https://doi.org/10.1287/opre.9.6.849) | Sinh cột |
+| [Decomposition Principle for Linear Programs](https://doi.org/10.1287/opre.8.1.101) | Phân rã bài toán tối ưu |
+| [Conflict-based search for optimal multi-agent pathfinding](https://doi.org/10.1016/j.artint.2014.11.006) | Tách nhánh theo xung đột khi tìm cận |
+| [Robust Estimation of a Location Parameter](https://doi.org/10.1214/aoms/1177703732) | Hạn chế ảnh hưởng ngoại lệ |
+| [Ridge Regression: Biased Estimation for Nonorthogonal Problems](https://doi.org/10.1080/00401706.1970.10488634) | Điều chuẩn hồi quy K16 |
+| [Computing a Trust Region Step](https://doi.org/10.1137/0904038) | Giải bước trust-region K16R |
+| [Hartley và Zisserman, Multiple View Geometry in Computer Vision](https://doi.org/10.1017/cbo9780511811685) | Đại số phép chiếu và kiểm tia |
+
+## Mã nguồn và quyền sử dụng
+
+Kiểm nguồn chính chủ theo commit, chỉ đọc thông tin hoặc giấy phép. Phần liên quan đến ShopMap đối chiếu văn bản tại commit, gồm điều khoản riêng cho trọng số trong README. Phiên bản tham khảo có thể khác bản có sẵn trên máy. Không quy quyền của thư viện cho bộ dữ liệu, ảnh huấn luyện hoặc checkpoint.
+
+| Kho và phiên bản | Điều khoản tại nguồn | Quyết định |
+|---|---|---|
+| [naver/mast3r](https://github.com/naver/mast3r/tree/f5209afc300cec36239a7ac992263f36847bbba0) `f5209afc300cec36239a7ac992263f36847bbba0` | [CC BY-NC-SA 4.0](https://raw.githubusercontent.com/naver/mast3r/f5209afc300cec36239a7ac992263f36847bbba0/LICENSE) | Hạn chế phi thương mại, không đưa vào dịch vụ |
+| [naver/dust3r](https://github.com/naver/dust3r/tree/4c24a6ebf04809f2cfe59915e51779c8984aaa40) `4c24a6ebf04809f2cfe59915e51779c8984aaa40` | [CC BY-NC-SA 4.0](https://raw.githubusercontent.com/naver/dust3r/4c24a6ebf04809f2cfe59915e51779c8984aaa40/LICENSE) | Đối chiếu cách ghép cặp ảnh |
+| [facebookresearch/vggt](https://github.com/facebookresearch/vggt/tree/a288dd0f14786c93483e45524328726ab7b1b4ce) `a288dd0f14786c93483e45524328726ab7b1b4ce` | [VGGT License v1, xem điều kiện riêng](https://raw.githubusercontent.com/facebookresearch/vggt/a288dd0f14786c93483e45524328726ab7b1b4ce/LICENSE.txt) | Giữ đầu ra sẵn có ở MAP_ONLY, chưa xác minh checkpoint bản thương mại |
+| [facebookresearch/sam2](https://github.com/facebookresearch/sam2/tree/2b90b9f5ceec907a1c18123530e92e794ad901a4) `2b90b9f5ceec907a1c18123530e92e794ad901a4` | [Apache 2.0](https://raw.githubusercontent.com/facebookresearch/sam2/2b90b9f5ceec907a1c18123530e92e794ad901a4/LICENSE) | Hoãn, thiếu mặt nạ chuẩn |
+| [DepthAnything/Depth-Anything-V2](https://github.com/DepthAnything/Depth-Anything-V2/tree/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf) `a561b849ebae10a6f5ef49e26c83cbbcd36c71bf` | [Small Apache 2.0, Base, Large và Giant CC BY-NC 4.0](https://raw.githubusercontent.com/DepthAnything/Depth-Anything-V2/a561b849ebae10a6f5ef49e26c83cbbcd36c71bf/README.md) | Độ sâu tương đối không khóa được tỷ lệ |
+| [isl-org/Open3D](https://github.com/isl-org/Open3D/tree/d40a92d1f0631093bb624a79da2f56242b1be72b) `d40a92d1f0631093bb624a79da2f56242b1be72b` | [MIT](https://raw.githubusercontent.com/isl-org/Open3D/d40a92d1f0631093bb624a79da2f56242b1be72b/LICENSE) | Có thể tách xử lý đám mây điểm |
+| [colmap/colmap](https://github.com/colmap/colmap/tree/d8ab7077bc08a7e09a39fb2f5c59bc2b4de21fdc) `d8ab7077bc08a7e09a39fb2f5c59bc2b4de21fdc` | [New BSD cho COLMAP](https://raw.githubusercontent.com/colmap/colmap/d8ab7077bc08a7e09a39fb2f5c59bc2b4de21fdc/LICENSE) | Phương án hình học cổ điển khi đủ ảnh chồng lấn |
+| [NVlabs/SegFormer](https://github.com/NVlabs/SegFormer/tree/65fa8cfa9b52b6ee7e8897a98705abf8570f9e32) `65fa8cfa9b52b6ee7e8897a98705abf8570f9e32` | [NVIDIA Source Code License, nghiên cứu phi thương mại](https://raw.githubusercontent.com/NVlabs/SegFormer/65fa8cfa9b52b6ee7e8897a98705abf8570f9e32/LICENSE) | Dùng nhãn dự đoán sẵn có, không đưa vào sản phẩm |
+| [graphdeco-inria/gaussian-splatting](https://github.com/graphdeco-inria/gaussian-splatting/tree/54c035f7834b564019656c3e3fcc3646292f727d) `54c035f7834b564019656c3e3fcc3646292f727d` | [Inria và MPII, mục đích phi thương mại theo giấy phép](https://raw.githubusercontent.com/graphdeco-inria/gaussian-splatting/54c035f7834b564019656c3e3fcc3646292f727d/LICENSE.md) | Chưa đủ cơ sở cho mặt bằng có tỷ lệ |
+
+### Tracking và tối ưu
+
+[Phase 2](../phase2_20261222/RESEARCH_LOG.md) ghi SHA đầy đủ của [ByteTrack](https://github.com/FoundationVision/ByteTrack/tree/d1bf0191adff59bc8fcfeaa0b33d3d1642552a99), [BoT-SORT](https://github.com/NirAharon/BoT-SORT/tree/251985436d6712aaf682aaaf5f71edb4987224bd), [OC-SORT](https://github.com/noahcao/OC_SORT/tree/8462e7e729a93ccd3bd995c0a79a890336cb3a0b) và [Deep OC-SORT](https://github.com/GerardMaggiolino/Deep-OC-SORT/tree/6bb51d027b137233f5c520b6fcc4f2ae387a6ba9), MIT. Đối chiếu [OSNet](https://github.com/KaiyangZhou/deep-person-reid/tree/f8cd150fdf77e8d9e1ed143b7f308c2c609ded50), MIT và [FastReID](https://github.com/JDAI-CV/fast-reid/tree/c9bc3ceb2f7a6438b62fb515ea3df6d1e999e95d), Apache 2.0. [StrongSORT](https://github.com/dyhBUPT/StrongSORT/tree/ee995076da5083e28d0da1f885297df62705ebd7) có GPL-3.0 theo ghi nhận Phase 1. Không sao chép mã hay trọng số. [MVDet](https://github.com/hou-yz/MVDet/tree/8b4792f899a3b8522b0cdcf2d8a06797838969ec) chưa xác nhận quyền mã và dữ liệu qua API. Giữ ByteTrack có sẵn, các hệ khác là đối chiếu.
+
+Đọc tài liệu chính thức [gán tuyến tính](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html), [ghép thưa](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.csgraph.min_weight_full_bipartite_matching.html), [LP](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linprog.html), [MILP](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html), [soft_l1](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html), [HiGHS](https://highs.dev/), [đồ thị nhân tử](https://gtsam.org/tutorials/intro.html), [JPDA](https://stonesoup.readthedocs.io/en/latest/auto_tutorials/08_JPDATutorial.html). Dùng SciPy cục bộ. Phép gán tuyến tính của SciPy là biến thể Jonker–Volgenant. Tên Hungarian trong tài liệu chỉ loại bài toán gán hai phía. Phiên bản đối chiếu [SciPy 1.18.1](https://github.com/scipy/scipy/tree/e4e854eaa8f18d807cd3496028e257e36caa93cc) BSD-3-Clause, [OpenCV](https://github.com/opencv/opencv/tree/d82d949332fa0c0697a44613d79427667db934ac) Apache 2.0. Tài liệu trực tuyến của SciPy khi mở hiển thị 1.18.0. Đã kiểm [ước lượng độ tin cậy](https://proceedings.mlr.press/v70/guo17a.html) và [sơ đồ hiệu chuẩn](https://scikit-learn.org/stable/modules/calibration.html) cho đánh giá K03.
+
+### Giới hạn xác minh
+
+Một số liên kết OpenCV báo 403, Crossref giới hạn tần suất, một số URL hết thời gian chờ. Không suy diễn từ URL trống. PDF của MASt3R và Depth Anything V2 không qua kiểm kích thước hoặc định dạng ở lần truy cập này, chỉ dùng thông tin kho chính chủ. Loại các kết quả tìm sai chủ đề. Không suy diễn rằng mọi bản thảo đã qua phản biện. Ghi riêng nguồn công bố và kết quả SmartStore.

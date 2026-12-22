@@ -254,7 +254,7 @@ def stamp(name, data):
 
 
 def prepare(root, a01, book, previous):
-    from . import references, score
+    from . import references, score, phase_seal
     score.audit.driver.engine.torch.set_num_threads(1)
     gate.require(score.settings() == catalog.verify(root, book["runs"]["B01"]["metrics"])["config"]["metric"],
                  "Sai bộ ghép sàn")
@@ -275,7 +275,7 @@ def prepare(root, a01, book, previous):
             known = {name:(rows,pin) for name,rows,pin,_ in references.controls(a01.parent, previous, s, sources[s])}
             gate.require(set(known) == required and all(pin == suite[s][k]["prediction"]
                          for k,(_,pin) in known.items()), "Sai tệp đối chứng")
-            audits[s] = exact_phases.Audit(s, score.metric.cohort(s), *known[gate.REFERENCES[s]])
+            audits[s] = phase_seal.Certified(s, score.metric.cohort(s), *known[gate.REFERENCES[s]])
         for arm in (a for a in ARMS if a in suite[s]):
             r = suite[s][arm]
             phase = phases[s]["results"][arm] if s in phases else None
@@ -368,10 +368,12 @@ def run(root, a01, catalog_path, pin, out, previous):
         data[k] = dict(rows=len(rows), sha=digest)
         print(k, len(rows), digest)
     print("Đủ số liệu bước sàng lọc", [n for n, v in decision.items() if not v["sessionsRejected"]])
+    from . import phase_seal
     print(runtime.write(out/"CHECKS.json", dict(catalog=pin, tables=data, decisions=decision, release=False,
+                                                 maskOrigin="fresh_sweep_v2", historicalMaskVerified=False,
                                                  researchChampion=None, gate=gate.DECISION,
                                                  code={m.__name__: runtime.pin(Path(m.__file__))
-                                                       for m in (gate, catalog, runtime, exact_phases)},
+                                                       for m in (gate, catalog, runtime, exact_phases, phase_seal)},
                                                  driver=runtime.pin(Path(__file__)))))
 
 

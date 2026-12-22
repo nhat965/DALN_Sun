@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from . import exact_phases, gate, intervals, pair_changes as diff, pair_index, ray_audit, runtime, score
-from . import vote_audit as labels, windows
+from . import vote_audit as labels, windows, phase_seal
 from packages.core2 import edits, guarded, lifted
 
 VOTES = "733b15ab6bea49a7ca7237533ffefb3d712c1fdf59975c8e1b3e3d1ad6dc5837"
@@ -89,14 +89,16 @@ def validate_chain(folder,name,live,offline,fields,hz):
 class PairedPhases:
     def __init__(self,key,inputs,rows,prediction):
         self.inputs = inputs
+        self.key = key
         self.audit = exact_phases.Audit(key,inputs,rows,prediction)
         summary,hits,_,_ = score.metric.metric(rows,*inputs)
         self.control = windows.tables(rows,inputs[1],hits)
-        self.reference = windows.compare(rows,inputs,self.control)
+        self.reference = phase_seal.compare(key,rows,inputs,self.control)
+        self.audit.check(rows,prediction,self.reference)
         self.metrics = summary["metrics"]
 
     def check(self,rows,prediction,metrics):
-        phase = windows.compare(rows,self.inputs,self.control)
+        phase = phase_seal.compare(self.key,rows,self.inputs,self.control)
         phase,proof = self.audit.check(rows,prediction,phase)
         gate.phase_integrity(phase,metrics,self.metrics,self.inputs[0]["fps"])
         gate.control_integrity(phase,self.reference,self.metrics,self.inputs[0]["fps"],proof=proof)
@@ -173,7 +175,7 @@ def run(a01,root,out,trial,pin,metric,delta,proof):
     print(runtime.write(out,dict(results=result,trial=pin,metric=metric,prior=proof,release=False,
             control=diff.CONTROL,offline=OFFLINE,votes=VOTES,score=spec,driver=runtime.pin(Path(__file__)),
             code={m.__name__:runtime.pin(Path(m.__file__)) for m in
-            (gate,diff,exact_phases,windows,labels,intervals,guarded,edits,pair_index)})))
+            (gate,diff,exact_phases,windows,phase_seal,labels,intervals,guarded,edits,pair_index)})))
 
 
 if __name__=="__main__":

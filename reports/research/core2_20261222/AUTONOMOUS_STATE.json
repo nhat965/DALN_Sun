@@ -623,9 +623,17 @@
       "next": "Đối chiếu mặt nạ khi quét mới, kiểm toàn bộ đối chứng. K17 thiết kế nhân tố.",
       "at": "2026-12-22T07:38:19.565311+00:00",
       "commit": "f70b440dedd6967c361f43d2c93403e47491453e"
+    },
+    {
+      "id": "K16R-repeat, D14S",
+      "decision": "PASS_REPLAY",
+      "details": "Niêm phong lặp 86572dc2…, mọi chỉ mục dự đoán, log, bộ đếm và cấu hình trùng trên ba phiên. D14S 67a1769b… dùng mặt nạ quét mới, khớp phần kết quả D14R. T-R21 6/6, T-K17 lỗi gọi nhầm bản ghi từng khung và tổng phiên trong mẫu thử, T-K17-b 3/3 sau tách hàm tổng hợp.",
+      "next": "D16KS và Q09 tiếp tục. Phát K17 với hai đối chứng cứng.",
+      "at": "2026-12-22T07:43:29.125016+00:00",
+      "commit": "e6fe0357097ecbf7fbe48dd24773cebb899a1782"
     }
   ],
-  "last_update": "2026-12-22T07:38:19.565311+00:00",
-  "phase": "Q08",
-  "next_action": "Đối chiếu mặt nạ khi quét mới, kiểm toàn bộ đối chứng. K17 thiết kế nhân tố."
+  "last_update": "2026-12-22T07:43:29.125016+00:00",
+  "phase": "K16R-repeat, D14S",
+  "next_action": "D16KS và Q09 tiếp tục. Phát K17 với hai đối chứng cứng."
 }
