@@ -1,4 +1,5 @@
 """K05. Liên kết ngoại tuyến hai thang thời gian. Mỗi điểm đo được trả đúng một lần."""
+from bisect import bisect_left
 from collections import defaultdict
 from dataclasses import dataclass
 from math import dist, isfinite
@@ -96,42 +97,64 @@ def connect(parts, hz, cfg=Config()):
     return arcs
 
 
-def fill(parts, selected, chosen):
-    """Giữ đoạn yếu theo gốc khi không xung đột, nếu không thì giữ riêng."""
-    primary = [parts[i] for i in selected]
-    occupied = defaultdict(set)
-    by_gid = defaultdict(list)
+def fill(parts, selected, chosen, allowed):
+    """Chỉ thêm mảnh cùng mã nếu cả hai cạnh kề sau chèn vẫn hợp lệ."""
+    grouped, by_gid = defaultdict(list), defaultdict(set)
     assigned = {}
     for j, i in enumerate(selected):
         root = assigned[selected[chosen[j]]] if j in chosen else i
-        times = {p.tick for p in primary[j].points}
-        if not times.isdisjoint(occupied[root]):
-            raise ValueError("Một ID mang hai điểm cùng khung")
         assigned[i] = root
-        occupied[root].update(times)
-        by_gid[parts[i].parent].append(i)
-    anchors = len(occupied)
+        grouped[root].append(i)
+        by_gid[parts[i].parent].add(root)
+    anchors = len(grouped)
     for i, p in enumerate(parts):
         if i in assigned:
             continue
-        times = {z.tick for z in p.points}
-        options = sorted((min(abs(p.first-parts[j].last), abs(parts[j].first-p.last)), j)
-                         for j in by_gid[p.parent])
-        root = next((assigned[j] for _, j in options if times.isdisjoint(occupied[assigned[j]])), i)
+        choices = []
+        for root in by_gid[p.parent]:
+            path = grouped[root]
+            k = bisect_left(path, i)
+            left = path[k-1] if k else None
+            right = path[k] if k < len(path) else None
+            if left is not None and (parts[left].parent != p.parent or (left, i) not in allowed):
+                continue
+            if right is not None and (parts[right].parent != p.parent or (i, right) not in allowed):
+                continue
+            distance = min(abs(parts[j].last-p.first) if j < i else abs(parts[j].first-p.last)
+                           for j in (left, right) if j is not None)
+            choices.append((distance, root, k))
+        _, root, k = min(choices) if choices else (0, i, 0)
         assigned[i] = root
-        occupied[root].update(times)
-        if root == i:
-            by_gid[p.parent].append(i)
+        grouped[root].insert(k, i)
+        by_gid[p.parent].add(root)
+    for seq in grouped.values():
+        for i, j in zip(seq, seq[1:]):
+            if parts[i].last >= parts[j].first or (i, j) not in allowed:
+                raise ValueError("Cạnh thực tế ngoài tập liên kết hợp lệ")
     return assigned, anchors
 
 
-def apply(rows, parts, selected, chosen):
+def transitions(rows, result):
+    last, links = {}, []
+    for t, (before, after) in enumerate(zip(rows, result, strict=True)):
+        for j, (p, q) in enumerate(zip(before, after, strict=True)):
+            gid = q["id"]
+            if gid in last and last[gid][2] != p["id"]:
+                tick, slot, parent = last[gid]
+                links.append(dict(left=tick, right=t, i=slot, j=j, before=parent, after=p["id"], merged=gid))
+            last[gid] = t, j, p["id"]
+    return links
+
+
+def apply(rows, parts, selected, chosen, *, allowed=None):
     if (list(selected) != sorted(set(selected)) or any(type(i) is not int or not 0 <= i < len(parts) for i in selected)
             or len(set(chosen.values())) != len(chosen)
             or any(type(i) is not int or type(j) is not int or not 0 <= i < j < len(selected)
                    or parts[selected[i]].last >= parts[selected[j]].first for j, i in chosen.items())):
         raise ValueError("Phủ đường đi có cạnh sai hoặc trùng")
-    assigned, anchors = fill(parts, selected, chosen)
+    if allowed is None:
+        raise ValueError("Thiếu danh sách cạnh cho phép")
+    assigned, anchors = fill(parts, selected, chosen, allowed)
     result = [[None]*len(f) for f in rows]
     for i, part in enumerate(parts):
         for point in part.points:
@@ -143,12 +166,9 @@ def apply(rows, parts, selected, chosen):
             result[t][j] = dict(p, id=f"H{assigned[i]}")
     if any(None in row or len({p["id"] for p in row}) != len(row) for row in result):
         raise ValueError("Mất điểm hoặc lặp mã")
-    links = []
-    for j, i in sorted(chosen.items()):
-        a, b = parts[selected[i]], parts[selected[j]]
-        if a.parent != b.parent:
-            links.append(dict(left=a.last, right=b.first, i=a.points[-1].slot, j=b.points[0].slot,
-                              before=a.parent, after=b.parent, merged=result[b.first][b.points[0].slot]["id"]))
+    links = transitions(rows, result)
+    if len(links) != sum(parts[selected[i]].parent != parts[selected[j]].parent for j, i in chosen.items()):
+        raise ValueError("Đổi mã ngầm sau khi gắn phần yếu")
     stats = dict(parts=len(parts), stable=len(selected), anchors=anchors, joins=len(links),
                  new=len(set(assigned.values())))
     return result, links, stats
@@ -159,7 +179,9 @@ def refine(rows, history, hz, mode):
         raise ValueError("Kiểu đoạn không hỗ trợ")
     parts = collect(rows, history, hz, whole=mode == "whole")
     selected = [i for i, p in enumerate(parts) if mode != "stable" or 2*len(p.points) >= hz]
-    arcs = connect([parts[i] for i in selected], hz)
+    index = {i: k for k, i in enumerate(selected)}
+    allowed = {(i, j): weight for i, j, weight in connect(parts, hz)}
+    arcs = [(index[i], index[j], w) for (i, j), w in allowed.items() if i in index and j in index]
     chosen = path_cover(len(selected), arcs)
-    result, links, stats = apply(rows, parts, selected, chosen)
+    result, links, stats = apply(rows, parts, selected, chosen, allowed=allowed)
     return result, links, dict(stats, arcs=len(arcs))

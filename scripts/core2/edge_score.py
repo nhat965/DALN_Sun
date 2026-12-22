@@ -2,7 +2,7 @@
 import argparse
 from pathlib import Path
 
-from scripts.core2 import score, runtime, edge_model
+from scripts.core2 import approvals, evidence, score, runtime, edge_model
 from packages.core2 import link
 from scipy.special import expit
 
@@ -35,17 +35,20 @@ def calibration(z, labels):
 def run(a01, folder, pin, out):
     seal, _ = score.validate(a01, folder, pin, "core2")
     spec = dict(pin=pin, code=runtime.pin(Path(__file__)), upstream=score.settings(), proxy="D16")
-    if seal["config"]["upstream"] != edge_model.canonical():
+    spec["checks"] = {m.__name__: runtime.pin(Path(m.__file__)) for m in (approvals, evidence, edge_model)}
+    cfg = seal["config"]
+    if (not edge_model.valid_config(cfg["upstream"]) or cfg["reference"] != approvals.CONTROL
+            or set(cfg["fit"]) != set(approvals.FIT)
+            or any(v not in approvals.FIT[k] for k, v in cfg["fit"].items())):
         raise ValueError("Sai quy ước cạnh")
+    snapshots = evidence.edges(folder, seal["index"], edge_model.fold)
     results = {}
     for key, item in seal["index"].items():
         meta, _, _, votes = score.metric.cohort(key)
-        path = folder/key/"scores.jsonl.gz"
-        if (meta != item["meta"] or runtime.pin(path) != item["scores"]
-                or item["trainedOn"] != edge_model.fold(key)):
+        if meta != item["meta"]:
             raise ValueError("Sai dữ liệu đánh giá")
         total, cases = 0, []
-        for row, tags in zip(score.read_before(path), votes, strict=True):
+        for row, tags in zip(evidence.records(snapshots[key]), votes, strict=True):
             pairs = set()
             for a, b, *v in row:
                 i, j = tuple(a), tuple(b)
@@ -60,7 +63,8 @@ def run(a01, folder, pin, out):
         results[key] = dict(trainedOn=item["trainedOn"], eligible=total, voted=len(cases), results=data)
         print(key, len(cases), total, [(k, round(v["logLoss"], 4), round(v["meanCalibrationGap"], 4))
                                        for k, v in data.items()], flush=True)
-    if spec["upstream"] != score.settings() or score.validate(a01, folder, pin, "core2")[0] != seal:
+    if (spec["upstream"] != score.settings() or score.validate(a01, folder, pin, "core2")[0] != seal
+            or any(runtime.pin(folder/k/"scores.jsonl.gz") != item["scores"] for k, item in seal["index"].items())):
         raise ValueError("Thay nguồn khi chấm")
     print(runtime.write(out, dict(config=spec, results=results, release=False)))
 

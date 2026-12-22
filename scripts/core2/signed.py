@@ -2,12 +2,11 @@
 import argparse
 from collections import Counter
 from contextlib import ExitStack
-import gzip
 import json
 from pathlib import Path
 from time import perf_counter
 
-from scripts.core2 import runtime, source, legacy, edge_replay, edge_model
+from scripts.core2 import runtime, source, legacy, edge_replay, edge_model, evidence, approvals
 from packages.core2 import graph, identity, link, multicut
 from scripts.g04_history_latency import peak_bytes, summarize
 
@@ -17,11 +16,13 @@ MODES = {"control": (None, False), "signed_time": ("time", False),
 
 
 def config(parent, digest):
-    if (parent["config"] != json.loads(json.dumps(edge_replay.settings(
-            parent["config"]["fit"], parent["config"]["reference"]))) or parent["config"].get("oracle")):
+    settings = edge_replay.settings(parent["config"]["fit"], parent["config"]["reference"])
+    if ((digest != approvals.ORIGINAL and parent["config"] != json.loads(json.dumps(settings)))
+            or parent["config"].get("oracle")):
         raise ValueError("Nguồn điểm cạnh không khớp quy ước K03")
     return dict(algorithm="core2", release=False, trace=source.TRACE, upstream=digest,
-                code=runtime.pin(Path(__file__)), solver=runtime.pin(Path(multicut.__file__)),
+                code=runtime.pin(Path(__file__)), snapshots=runtime.pin(Path(evidence.__file__)),
+                solver=runtime.pin(Path(multicut.__file__)),
                 modes={name: dict(tier=v[0], past=v[1], online=True) for name, v in MODES.items()})
 
 
@@ -38,7 +39,8 @@ def points(row, nodes):
 
 
 def batch(path, a01, out, item, key, entry, rig, support, cal, stamp):
-    if (item["trainedOn"] != edge_model.fold(key) or runtime.pin(path) != item["scores"]
+    packet = evidence.frozen(path, item["scores"])
+    if (item["trainedOn"] != edge_model.fold(key)
             or item["input"] != entry["trace"] or item["meta"] != entry["meta"]):
         raise ValueError("Không được ghép nguồn khác recording hoặc lệch khung")
     scope, cams = source.profile(key, entry, cal, stamp)
@@ -51,12 +53,12 @@ def batch(path, a01, out, item, key, entry, rig, support, cal, stamp):
     start = perf_counter()
     with ExitStack() as files:
         logs = {m: files.enter_context(legacy.trace.output_trace(out/(m+".jsonl.gz"))) for m in MODES}
-        raw = files.enter_context(gzip.open(path, "rt", encoding="utf8"))
+        raw = evidence.records(packet)
         for t, ((data, _), row) in enumerate(zip(streams, raw, strict=True), scope.first_frame):
             t0 = perf_counter()
             desc = legacy.descriptors(data, rig)
             initial, edges, solution = base.step(t, data)
-            values = points(json.loads(row), link.nodes(data))
+            values = points(row, link.nodes(data))
             shared = perf_counter()-t0
             for m, (tier, _) in MODES.items():
                 clock = perf_counter()
@@ -64,7 +66,7 @@ def batch(path, a01, out, item, key, entry, rig, support, cal, stamp):
                     groups, solved, hints = variants[m].step(t, data, edges, values[tier])
                 else:
                     groups, solved, hints = initial, solution, edges
-                pred, evidence, stats = edge_replay.forward(data, t, groups, hints, solved, manager[m], desc, support)
+                pred, trace_row, stats = edge_replay.forward(data, t, groups, hints, solved, manager[m], desc, support)
                 elapsed[m].append(1000*(shared+perf_counter()-clock))
                 positions = {i: j for j, part in enumerate(solved.blocks) for i in part}
                 for e in hints:
@@ -76,7 +78,7 @@ def batch(path, a01, out, item, key, entry, rig, support, cal, stamp):
                         stats["negative"] += int(e.value < 0)
                 counts[m].update(stats)
                 rows[m].append(pred)
-                logs[m].write(json.dumps(evidence, allow_nan=False, separators=(",", ":"))+"\n")
+                logs[m].write(json.dumps(trace_row, allow_nan=False, separators=(",", ":"))+"\n")
     index = {}
     timing = dict(allWithAudit=perf_counter()-start, edgeModelCached=True, modes={})
     for name in MODES:

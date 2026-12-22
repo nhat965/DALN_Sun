@@ -15,7 +15,16 @@ from scripts.g04_history_latency import peak_bytes
 MODES = ("control", "whole", "seconds", "stable")
 
 
+PARENTS = {
+    "fea6879d64fea8737de20c27c19f29e9a849ba28beb297be12dd83caddc67179": "joint_causal",
+    "c25c889247196bd689bf2cb748c0b759e27bb614f8a7d1d827d238b83b291d3b": "time",
+    "b889b63e68ea8233bd3105dc01613716d1be9e441294f74d0617fdc0dd5d6f85": "signed_time",
+}
+
+
 def settings(pin, arm):
+    if pin not in PARENTS or PARENTS[pin] != arm:
+        raise ValueError("Sai cặp nhánh và bản niêm phong K05")
     return dict(algorithm="core2", trace=source.TRACE, release=False, sourcePin=pin, variant=arm,
                 config=asdict(trajectory.Config()), driver=runtime.pin(Path(__file__)),
                 code={m.__name__: runtime.pin(Path(m.__file__)) for m in (intervals, trajectory, offline, source, runtime)},
@@ -59,6 +68,7 @@ def immutable(original, candidate):
 
 
 def run(a01, out, parent, pin, arm):
+    cfg = settings(pin, arm)
     inputs = source.index(a01)
     seal = runtime.verify(parent/"seal.json", pin)
     spec = seal["config"]
@@ -67,7 +77,6 @@ def run(a01, out, parent, pin, arm):
             or spec["modes"][arm].get("online") is not True or spec["modes"][arm].get("upstreamLookahead")
             or set(seal["index"]) != set(inputs)):
         raise ValueError("Sai đầu vào hoặc nguồn ngoài giao thức")
-    cfg = settings(pin, arm)
     out.mkdir(exist_ok=False)
     results, times = {}, {}
     for key, entry in inputs.items():

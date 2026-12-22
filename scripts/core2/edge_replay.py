@@ -8,7 +8,7 @@ from pathlib import Path
 from time import perf_counter
 
 from packages.core2 import graph, identity, link, observations, partition
-from scripts.core2 import edge_model, legacy, runtime, source
+from scripts.core2 import approvals, edge_model, legacy, runtime, source
 from scripts.g04_history_latency import peak_bytes, summarize
 
 
@@ -16,7 +16,10 @@ MODES = ("control", "space", "time", "rivals", "penalty")
 
 
 def settings(weights, reference):
-    modules = (identity, partition, legacy)
+    if (reference != approvals.CONTROL or set(weights) != set(approvals.FIT)
+            or any(v not in approvals.FIT[k] for k, v in weights.items())):
+        raise ValueError("Đối chứng hoặc mô hình chưa được duyệt")
+    modules = (identity, partition, legacy, approvals)
     return dict(algorithm="core2", release=False, trace=source.TRACE,
                 upstream=edge_model.canonical(), legacy=legacy.config(),
                 code={m.__name__: runtime.pin(Path(m.__file__)) for m in modules},

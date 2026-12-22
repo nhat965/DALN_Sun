@@ -255,9 +255,17 @@
       "next": "K06 đánh giá học xếp hạng trên G02R sau khi xác minh R07. Khép 5 ô oracle còn lại bằng chia nhánh cung tranh chấp.",
       "at": "2026-12-22T05:07:23.396014+00:00",
       "commit": "5ce32f176b31856828affb0af4a818b3991b0c15"
+    },
+    {
+      "id": "R07/K05R",
+      "decision": "ACCEPT_FIX_REJECT_MODEL",
+      "details": "K03R e6b15c46…, K04R-b 06fbd25e…, điểm cạnh 62e526d9…. Lặp trùng hệ số, dự đoán, nguồn và chỉ số hai nhánh trên ba phiên. K04R lượt đầu dừng do trùng tên biến, sửa và kiểm lại. O05R 237d588e…, các biên thực khớp nhật ký và không vượt 45 khung. K05R-a stable 63,14% R1, 146 đổi, 173 nhầm, 1008 thiếu nhưng R0 có 2 biên nối khác người, K05R-b/c 1 mỗi nhánh.",
+      "next": "K06 học xếp hạng và tách chi phí không nối. Giữ K05R làm đối chứng lỗi, không triển khai.",
+      "at": "2026-12-22T05:09:18.454590+00:00",
+      "commit": "5701aa7aa007462a3fccc815a6d1a347deac25c1"
     }
   ],
-  "last_update": "2026-12-22T05:07:23.396014+00:00",
-  "phase": "O07",
-  "next_action": "K06 đánh giá học xếp hạng trên G02R sau khi xác minh R07. Khép 5 ô oracle còn lại bằng chia nhánh cung tranh chấp."
+  "last_update": "2026-12-22T05:09:18.454590+00:00",
+  "phase": "R07/K05R",
+  "next_action": "K06 học xếp hạng và tách chi phí không nối. Giữ K05R làm đối chứng lỗi, không triển khai."
 }
