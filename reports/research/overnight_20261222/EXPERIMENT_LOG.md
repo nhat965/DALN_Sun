@@ -666,3 +666,151 @@ Mốc 5241d60. Giả thuyết T32 adjacent có thể giảm khung trùng trong k
 ## S09 · 07:07 · Kiểm giao tác kết hợp trên cùng 96 lô
 
 Mốc 5241d60. Giữ nguyên các nhánh S07 và kiểm bổ sung context_union trên cùng nguồn ID5 gap của S03. Kiểm lại T33 tại mức không nhiễu. Giả thuyết giảm khung trùng vẫn có lợi khi thay đổi vị trí đầu vào, không tạo đổi mới, mất khớp, thêm thiếu hay giảm IDTP so với cùng đối chứng. Nếu lỗi tái hiện sẽ giữ ưu tiên nghiên cứu T29 riêng. Dùng CPU một luồng, chạy đến 08:38, dự kiến 55–80 phút. Không sửa bộ chấm.
+
+## D03-T33 và D11 · 07:09 · Kiểm các cửa sổ bám sau khi hợp bằng chứng
+
+Mốc e138c59. T33 giảm mâu thuẫn và giảm khung trùng ở pha bám đầu. Kiểm mọi cách chọn mốc bám 10 giây như D03, đối chiếu từng ô chuyển như D07 và từng cặp phiếu hộp D09 cho các nhánh T33. Không chọn pha theo kết quả. Nếu có mốc đúng chuyển sang nhầm hoặc thiếu, nêu số lượng và không nhận làm bản thay thế. Mốc chồng lấn chỉ dùng chẩn đoán. Dự kiến hai phút CPU.
+
+### D03-T33 và D11 · 07:10 · Rủi ro khó thấy ở pha bám 0
+
+Hai lệnh mã 0. Trên 150 pha bắt đầu bám, T33 context_union thêm 4.726 mốc đúng và bớt 2.066 mốc thiếu so với ID5 gap trên Retail 1, không thay đổi số bám trọn. Nhưng 76 pha tăng thiếu, 24 pha giảm, 50 pha giữ nguyên. 440 lượt đúng → thiếu, 351 đúng → chưa khớp, một thiếu → nhầm. Strict_union có 239 đúng → thiếu và 253 đúng → chưa khớp. Các pha chồng lấn, không diễn giải như mẫu độc lập. Retail 0 không thay đổi ở bốn trạng thái bám trên cả ba đầu vào. T33 context_union có 1.097 thay đổi / 49.487 cặp hộp liên tiếp ở Retail 1 so với 1.174 của ID5 gap. C1 giảm 38, C2 giảm 35, C6 giảm 4. Cặp cùng tham chiếu bị tách 4.146 → 4.090, khác tham chiếu bị gộp 1.535 → 1.512. Không có bất đồng mới trên cặp đủ phiếu so với ID5. Đây vẫn là nhãn hộp được dựng từ nguồn liên quan đến nhãn sàn.
+
+## T34 · 07:11 · Ngăn mất mốc do tách trong lúc bám
+
+Mốc e138c59. 24/27 sự kiện context_union có cùng ID phụ xuất hiện trong 10 giây trước. Theo nguyên tắc đồ thị quỹ đạo dài của Lifted Disjoint Paths và phản ví dụ D11, thử ba cách bảo vệ mã phụ. Giữ nguyên đoạn nếu mã đã hiện trong 10 giây trước, nếu từng có nhiều góc đồng quan sát trong 10 giây, hoặc nếu từng có nhiều góc trong một giây. Cố định chu kỳ 10 giây theo phép bám hiện hành, không đổi TTL. Đo tác động khi kiểm mọi pha. Bác bỏ nếu thêm đổi mới, tăng thiếu, mất khớp hoặc mất hết lợi ích về số đổi. Một mã có thể lặp trong các đoạn ứng viên khác nhau nên không để chỉnh sửa trước ảnh hưởng kiểm tra sau. Dự kiến 2 phút CPU.
+
+## M18 · 07:12 · Mất cả tâm camera, đổi thứ tự và nhiễu
+
+Mốc e138c59. Phản biện độc lập xác nhận M17 chỉ thử loại điểm khi giữ nguyên mọi tâm. Dùng lại đám mây và sàn đã ghim để kiểm tác động của việc loại cả siêu dữ liệu của nguồn đã rút. Chỉ đánh lại chỉ số nguồn còn lại trong dữ liệu đưa vào extractor, không bỏ phiếu từ cảm biến mới. Đếm trên đủ 42 cấu hình các trường hợp M17 đổi trục, đổi hộp hoặc mất kệ so với cùng số điểm và đủ tâm. Kiểm thêm 6! cách đặt tên góc, không chọn tên cho kết quả thuận lợi. Thử độc lập hai quy tắc đối xứng không dùng mã camera, một dùng trọng tâm, một dùng sắp xếp vị trí. Kiểm độ bền với 32 hạt giống và nhiễu 1, 10 và 100 mm ở các tâm. Giữ nguyên sàn, cloud và nhãn chung. Có thể dùng lại kết quả nếu cùng phép đổi trục vì extractor không đọc tâm camera. Mục tiêu giảm lệ thuộc tên mà không mất kệ và không tăng số lần đổi hướng khi góc vắng hoặc có nhiễu. Dự kiến dưới hai phút CPU.
+
+### T34 và D03-T34 · 07:13 · Bảo vệ hành trình
+
+5/5 kiểm thử, cả hai lệnh mã 0. Đối chứng T33 ở Retail 1 tái lập 501 lần đổi, 76 pha tăng thiếu. Nhánh seen và multi giảm từ 541 xuống 537 lần đổi, không pha nào tăng thiếu, bớt tổng cộng 145 mốc thiếu và tăng 256 mốc đúng trên 150 pha. Chưa giảm trùng ở Retail 1, năm lượt chuyển thiếu phiếu và IDTP không tăng. Nhánh recent còn 527 lần đổi nhưng 37 pha tăng thiếu. Không nâng cấp.
+
+### M18–M18b · 07:13 · Tính ổn định với tâm nguồn bị mất
+
+M18 mã 1 do extractor luôn cấp C1..Cn theo vị trí raster sau khi bỏ camera. Bản M18b ánh xạ ngược về đúng nguồn gốc và từ chối tên trùng hoặc ngoài tập. 3/3 kiểm thử, mã 0 trong 16,88 giây. Thử bỏ cả điểm và tâm từ cùng một bản dựng, giữ cố định sàn. Theo tên, theo tọa độ đã xếp và theo trọng tâm, số lần thay hướng chọn trong 720 hoán vị tên là 600, 0, 0. Khi bỏ tâm so với giữ nguyên danh sách tâm, tương ứng 16, 5, 5 cấu hình đổi trong 42 cấu hình gồm cả một đối chứng đủ điểm. Không mất kệ so với cùng điểm. Ở 1 và 10 mm nhiễu tâm, không có lần nào đổi. Ở 100 mm, từng quy tắc có 0, 307, 2 lần đổi / 1.344 ca. Giữ trọng tâm làm ứng viên thử tiếp, chưa chấp nhận thay M17 do chưa đạt tiêu chí nhiễu lớn. Chưa tái dựng lại từ ảnh khi mất camera.
+
+## M19 · 07:14 · Độ bất định của tâm và quyền từ chối chọn hướng
+
+Mốc e138c59. Dựa trên M16–18, thử tách việc xin hướng khỏi trích hộp. Dùng trung bình các tâm theo trục chỉ khi khoảng cách đến trục giữa đủ lớn so với sai số đầu vào do người đo cung cấp. Kiểm cả hai trục, gần vuông, trùng vị trí và đối xứng. Không tự suy sai số hiệu chuẩn. Khi không có biên hoặc không đủ căn cứ thì từ chối chọn mới. Chạy thử biên 1, 10, 100 mm danh định trên các bộ camera M18b với nhiễu đều bị chặn theo từng trục, 64 hạt giống mới, và thử sàn, kệ synthetic có kích thước biết trước. Báo riêng tỷ lệ từ chối, thay hướng và IoU hộp trích so với hộp tạo điểm. Dùng sai số có chặn, không so trực tiếp với nhiễu chuẩn không chặn ở M18b. Cần không đổi hướng giữa hai lần được nhận, không nhận trường hợp mơ hồ, không phụ thuộc mã camera và mọi biến đổi trục cho cùng kết quả trên mỗi sàn. Dự kiến dưới hai phút CPU.
+
+### M19 · 07:15 · Biên sai số phải do nguồn đo cung cấp
+
+3/3 kiểm thử và thí nghiệm mã 0 trong 3,54 giây. Với 42 tập tâm và 64 hạt giống cho từng biên 1, 10 và 100 mm, so được 8.019/8.064 cặp, không lật hướng trong các cặp đã nhận. Từ chối 45 lượt tại 100 mm. Đủ 18 cấu hình kệ synthetic không gần vuông cho cùng kết quả trên tám cách đặt trục, IoU dấu chân 0,86944–0,93894. Từ chối 18 cấu hình vuông hoặc gần vuông. Không có số đo sai số của tâm tại Site03 nên chỉ dùng làm phép thử độ nhạy. Các cặp có chung sàn và cùng ảnh gốc.
+
+## M20 · 07:19 · Cảnh báo nguồn khi nhập bản đồ
+
+Mốc 7f04516. Theo phép loại từng nguồn M08, dự đoán khóa trước M11b và quy ước importScene hiện có, thử tính đúng cùng danh sách vật cần rà soát ở phía JavaScript khi người dùng biết các nguồn điểm vắng. Phân biệt mã băm thông số cảm biến chuẩn hóa với mã băm hiệu chuẩn gốc. Đòi trùng danh sách trong 20/20 tổ hợp ba nguồn và từ chối bằng chứng bị đổi, khác bản, khác loại, khác nguồn hoặc sai hình học. Cờ mặc định tắt. Không dự đoán hàng hóa có tồn tại, không dùng để thay hình học hoặc loại quan sát. Đo trên cùng cảnh cũ bằng CPU, dưới một phút.
+
+### M20 · 07:20 · Tích hợp cảnh báo nguồn
+
+4/4 kiểm thử Node. Bản dựng Site03 nhập bằng importScene, so 20/20 tổ hợp với M11b và Python source_warnings.review cho đúng cả 227 lượt cảnh báo, không chênh lệch. Cờ tắt trả null, CLI chỉ ghi JSON ra stdout. Tệp M20-pins.json lưu riêng trong thư mục lô, không cấu hình cứng cảnh lên adapter. Chấp nhận công cụ quan sát tách biệt. Kiểm tra chéo có cùng bằng chứng nên không phải kiểm định trên cửa hàng độc lập.
+
+### P01 · 07:21 · Chi phí hậu xử lý
+
+Mã 0 sau 1.480,16 giây, đủ 257 dấu băm trước khi ghi verified.json. Đo 20 lượt cho từng nhánh T25 joint, T29 all_windows, context và 3 lượt cho T28 unanimous trên mỗi đầu vào. Tỷ số trung vị thời gian thực T28 / T29 all_windows lần lượt 166,8, 155,3, 155,8 và 170,1 trên A, C, legacy và Retail 1. Trên Retail 1, T29 all_windows P50 1,361 s, P95 1,571 s cho 4.089 khung so với T28 P50 231,412 s. T29 context 1,526 và 1,715 s. T25 joint 1,580 và 1,706 s. Bộ nhớ thường trú đỉnh toàn tiến trình 655,22 MiB. Không ước tính P95 từ ba lần. Kết quả chạy đồng thời các lô CPU khác, tính sau khi đã có nguồn, loại detector và đọc video. Không diễn giải như FPS hoặc độ trễ toàn tuyến.
+
+## T35 · 07:23 · Khi hai đường nhập nhóm rồi tách lại
+
+Mốc f209d25. T30 thấy khung 1.351–1.356 trên Retail 1 chỉ còn một nhóm, nhánh flow đã chuyển toàn bộ các điểm đó sang mã phụ trước lần đầu mã phụ xuất hiện. Khi hai nhóm tách ra có hai khóa khác nhau cùng camera. Một khóa lại đi qua nhóm duy nhất trong khoảng trống của đường phụ. Kiểm giả thuyết rằng có thể giữ đường chính khi chỉ có một điểm trong vùng tranh chấp, và cho đường phụ đi qua các khung chỉ có đúng một nhóm mang bằng chứng của cả hai. Giữ ngưỡng khoảng cách T15, giới hạn một giây, không cho mượn nguồn từ nhóm thứ ba. Thử độc lập biên ngắn và cạnh xa có hai nguồn đã vắng ở giữa, kiểm tác động nếu thêm bằng chứng đồng quan sát. So với cùng đối chứng T30, yêu cầu tăng IDTP, không tạo đổi mới hoặc thêm phân mảnh, không làm tăng thiếu hoặc thêm nhầm, kiểm cạnh chưa đủ thông tin. Từ chối nếu không có đường hợp lệ hoặc hai phương án hòa. Thí nghiệm CPU 2–4 phút, dữ liệu phát triển đã dùng để phân tích, không phải tập tổng quát hóa.
+
+## M21 · 07:24 · Xử lý thay đổi tập camera trong bản dựng đã khóa
+
+Mốc f209d25. Phản biện độc lập nêu phản ví dụ sàn 2 × 3, ba tâm có X bằng 0,70, 0,80 và 1,95, Y bằng 0,5. Bỏ tâm cuối thì trọng tâm qua trục giữa dù cả hai tập đều đạt M19 ở biên 0,1. M19 chỉ bảo toàn trên cùng tập. Thử cố định tham chiếu đầy đủ của đúng bản dựng, ánh xạ ngược chỉ số raster hiện có, từ chối khi thay cửa hàng, phiên bản, cảm biến hoặc tâm. Không điền điểm của góc vắng. Đề xuất chỉ áp dụng khi trích lại trên cùng sàn. So M19 chọn lại theo tập còn thấy với M19 dựa trên mọi tâm ban đầu, biên danh định 10 mm và 42 cấu hình. Kiểm với chuẩn độc lập về cách lập chỉ số của M18b. Phải trùng tất cả hộp với phương án giữ chỉ số gốc, không gán nhầm nguồn, báo số kệ còn lại và số lần khác trục. Là phép can thiệp synthetic, không chứng minh ổn định sau hiệu chỉnh lại. Dự kiến 1 phút CPU.
+
+### M21 · 07:26 · Giữ nguyên hướng khi rút nguồn trên một bản dựng
+
+3/3 kiểm thử, bao gồm phản ví dụ của người rà soát. Lệnh mã 0 sau 19,16 giây. Nếu chọn lại trục từ các góc còn lại, 5/42 cấu hình đổi hướng và khác kết quả trích. Khi ghim bộ tâm ban đầu, 42/42 lượt trích trên tập chỉ số đảo khớp đối chứng giữ thứ tự gốc. Trong đó chỉ 4 lượt còn đủ năm kệ, 38 lượt có từ một đến bốn kệ. Chấp nhận công cụ kiểm định cùng bản dựng, không dùng để lấp dữ liệu thiếu.
+
+### T35 · 07:26 · Thu hẹp được nguyên nhân, chưa khắc phục ở cấp ID
+
+15/15 kiểm thử, mã 0 trong 125,46 giây. Dấu dự đoán 75c5627a08bb5301e6dc86256692281e6bba60b3392c90361a4e1287bb7e1d59. Tái lập 24/24 bộ chỉ số chung T30. Retail 1 ID5 giữ nguyên 544 lần đổi và 16.050 IDTP. Nhánh Duel còn 544 thay vì 553 và tăng 234 IDTP nhưng tăng phân mảnh 90 → 91 và tăng số mã lẫn người. Bác bỏ. Dò đường trên dữ liệu không nhãn thấy mất mọi trạng thái ở 1.364. Hai khóa của nhóm phụ đã có ở 1.350 và trở lại ở 1.357 nhưng bước dịch giữa hai tâm nhóm 1.356 → 1.357 vượt chuẩn một khung.
+
+## T36 · 07:27 · Khoảng thời gian của nguồn quay lại
+
+Mốc 7cedfb7, giữ bộ dự đoán gốc T35 trong T35-code.zip. Dựa trên các cạnh xa và phép xử lý che khuất của T35, kiểm khả năng dùng đúng khoảng thời gian kể từ khi ít nhất hai khóa hiện diện cùng nhau thay vì tính vận tốc từ hai nhóm không còn chung khóa. Đường chính phải gồm các nhóm đơn độc suốt khoảng mất dấu của hai khóa, không có đứt khóa, không cắt sang nhóm thứ ba, tốc độ vẫn theo T15 trên đoạn dài tương ứng. Phần đường phụ chỉ nối khi khóa hiện diện trong nhóm chung và có neo độc lập. Lọc thử không dùng nhãn trên các đoạn được chọn sẵn ở T35. Nếu không có thêm đường hợp lệ thì dừng trước chấm. Nếu có, khóa dự đoán và kiểm T30, T35 như cũ với cùng cổng. Chạy CPU dưới ba phút.
+
+## M22 · 07:30 · Độ sâu có kiểm tra chiếu ngược trên miền chung
+
+Mốc 7cedfb7. M03–04 cho thấy thay K, E và tỷ lệ làm hỏng liên thông. Giữ các thông số đó, dùng cùng nguồn VGGT và mask cũ, không loại điểm. Mỗi lần giữ một góc làm đích chấm. Các góc còn lại chiếu ngược điểm cùng lớp trong một pixel, độ sâu tương đối dưới 1%. Lấy trung bình gồm chính điểm nguồn khi có tối thiểu một hoặc hai phiếu. Dùng lại raster bước 4 và ngưỡng 5% của view_consistency trên đúng bộ ba chung. Đối chứng phải trùng M04 trên miền đầy đủ. Cần tăng số khớp, giảm sai số trung vị, không tăng mâu thuẫn với khoảng trống và không làm bất kỳ góc đích nào mất khớp. Yêu cầu này nhằm hạn chế đánh giá sai lối đi, chưa chứng minh sai số thực. Khoảng một phút CPU, không dựng lại mạng.
+
+### T36 · 07:30 · Đường được nối nhưng tăng phân mảnh
+
+16/16 kiểm thử, sàng lọc T36-screen có ba nhánh Retail 1 thay đổi, cả ba đầu vào Retail 0 giữ nguyên. Dự đoán 31c2a3737e6c6471f8afbc6c3c960818c3a25bd31a64e7685df2090ba78bfb99. Chấm mã 0 sau 137,34 giây, trùng đủ 60 bộ số chung với T35. So với ID5 trên Retail 1, elapsed tăng Spatial IDF1 từ 56,8071% lên 61,5818%, IDTP 16.050 → 17.399, đổi liền 544 → 541, nhầm 223 → 123, thiếu 2.250 → 2.247. Nhưng phát sinh hai lần đổi trong lúc loại năm lần, tăng phân mảnh 89 → 90 và tăng chưa khớp 964 → 967. Năm trong mười cạnh thiếu tham chiếu. Với Duel còn 541 lần đổi nhưng cũng phát sinh hai lần đổi và tăng hai phân mảnh. Bác bỏ cả hai. Không cộng chênh lệch của T33 và T36 vì thay đổi khác vị trí trong pipeline.
+
+### M22 · 07:31 · Hiệu quả thay đổi theo góc
+
+4/4 kiểm thử, lô mã 0 sau 1,57 giây. Khớp toàn bộ chỉ số gốc M04 trước khi tính giao. Trên 106.553 bộ ba chung, khớp 78.476 → 78.478 ở cả hai cách. Nhánh một phiếu giảm số điểm mâu thuẫn với khoảng trống 5.197 → 5.193, sai lệch tương đối trung vị 1,20755% → 1,20405%. Tuy nhiên C5 mất ba khớp và C6 mất bảy. Hai phiếu không làm giảm trung vị và mất hai cặp khớp nhãn. Bác bỏ cả hai. Phạm vi vẫn là độ nhất quán nội bộ của cùng bản dựng.
+
+## S10 · 07:33 · Độ nhạy theo cả pha bám lẫn vị trí
+
+Mốc 07f20de. Trên chính các lô của S09, kiểm liệu quy tắc seen của T34 có giữ được tác dụng bảo vệ trước 96 can thiệp vào tọa độ. Cố định ba phương án ID5 gap, T33 context_union, T34 seen và 150 pha bám D03. Sử dụng đầu ra T33 đã niêm phong, phát dự đoán T34 chỉ từ ID và sự kiện, kiểm băm trước khi đọc nhãn. Không cầu viện điểm S09 để chọn lô. Sử dụng đủ sáu tổ hợp nhiễu cho từng hạt giống và một đối chứng không nhiễu. Chấm tất cả bốn đầu vào. Đối chứng không nhiễu phải tái lập D03-T34. Đếm riêng pha và lô tăng thiếu, nhầm, chưa khớp, giảm bám trọn và số mốc đúng. Muốn không tăng thiếu, không thêm nhầm hay giảm bám trọn, vẫn có thêm mốc đúng khi nhiễu. Thử tính song song theo các phần đã xong của S09, không sửa S09, không nhận lô dang dở. Đây là độ nhạy nội bộ, không có thêm nhãn. Dự toán 10–45 phút CPU.
+
+### 07:35 · Phản biện T36
+
+Kiểm độc lập [critTransfer](../../../.cache/overnight-20261222-1797880874870/critTransfer.md) xác nhận 140/140 tệp dự đoán và 60 bộ điểm chung. Lợi ích riêng trên ID5 khi so T36 elapsed với T35 flow chỉ là 11 IDTP và hai lần đổi. Một lần nối đổi 2.690 dòng, 2.636 ở đuôi sau mốc 1.393 tính cả mốc đó. Nhảy liền khung 0,363 m ở 1.357 trong khi giới hạn T35 là 0,283 m. Cạnh xa qua được khi áp dụng thời gian kể từ nguồn cũ. Đây là rủi ro chuyển động có thật, không dùng cho phân ca hay thời gian dừng. Nhánh T35 combined đã kiểm với giới hạn liền khung và không nhận nối.
+
+## T37 · 07:38 · Đối chứng theo chuyển động quan sát được trên video
+
+Mốc e189a0c. T36 phơi bày điểm yếu của bước nhảy tọa độ khi nguồn mất. Đổi câu hỏi sang khâu trước Duel. Liệu dịch hộp theo trung vị luồng quang học hai chiều có cải thiện ghép cặp cục bộ lúc bỏ qua tên khóa, đặc biệt khi giảm tần suất hay gián đoạn ngắn. Giữ nguyên điều kiện IoU ≥ 0,5 và cách đối thủ ≥ 0,1 của namespace_handoff. So cặp cùng khóa, IoU thô, IoU sau dịch với dự phòng giữ nguyên hộp khi không có bốn điểm đủ vững và giao hai bộ ghép. Giới hạn sai số quay ngược dưới 1 px. Đo liên tiếp và bước 3, 6 khung, lấy các mốc bội của từng bước từ đầu đoạn. Dùng các góc thật của Retail 0 và Retail 1 đã xác minh. Tách ba luồng của Retail 0 vì chung đoạn ảnh. Chỉ chấm sau khóa dự đoán, dùng phiếu IoU duy nhất ở cả hai khung. Đếm đúng, sai, chưa rõ, bỏ nối và khả năng nối qua thay khóa cục bộ. Yêu cầu tăng cặp đúng, không tăng sai hay thiếu bằng chứng ở từng đoạn. Không coi trùng phiếu là nhãn độc lập. Dự kiến 5–25 phút CPU. Lưu chỉ số hộp trong khung và số lượng điểm hỗ trợ trong cache, không xuất video hay đặc trưng.
+
+### 07:41 · Cách ly mã thử nghiệm bị loại
+
+Kiểm đủ tệp trong T36-code.zip và M22-code.zip cùng băm, kiểm không có trong Git hay danh sách đầu phiên, chuyển sáu tệp mới của riêng hai thử nghiệm sang rejected/T36 và rejected/M22 cùng thư mục bằng chứng. Bản T35 còn trong T35-code.zip. Không thay luồng chạy mặc định hoặc chỉnh mã sẵn có.
+
+## V03 · 07:41 · Đối chiếu trực quan bằng số đo đã chốt
+
+Mốc e189a0c. So hình chữ nhật cùng điểm Site03 M17 bằng bộ ghép M08. Vẽ riêng mức đổi mã, Spatial IDF1, bám trong 10 giây và biến động theo pha trên Retail 1. Không dùng pixel hoặc mã tham chiếu. Xác nhận đúng dấu băm, số hộp, lượng pha, giá trị và xem lại ảnh.
+
+### V03 · 07:42 · Hình tổng hợp
+
+Mã 0. Đã xem ba hình, kiểm tra liên kết số liệu với các tệp nguồn bằng SHA-256. Không phủ quỹ đạo giữa hai cửa hàng. Các cột số chỉ là kết quả trên tập phát triển. Xem [hình đối chiếu](Visualizations/README.md).
+
+### T37 · 07:46 · Khác biệt giữa liên tiếp và cách quãng
+
+4/4 kiểm thử, mã 0 sau 342,23 giây. Niêm phong a854db97c9773b2759c8bb44cec2f51ee716abe5886738247494ff7057fd4b77. Đã giải mã tại máy đủ sáu góc trên bốn luồng, A/C/legacy chung Retail 0. 46.458 lượt khung camera, 31.842 khung camera khác nhau. Với Retail 1 ở bước 1, Local ID cũ giữ đúng theo phiếu 52.826/52.854, sai 70 và chưa đủ bằng chứng 40.295 cặp. IoU thô 52.725 đúng, 43 sai và 39.896 chưa rõ. Sau dịch 52.724, 43, 39.915. Cả hai tìm được 6/28 cặp đúng khi Local ID thay đổi. Ở bước 6, IoU thô → dịch có 8.241 → 8.290 đúng, 19 → 17 sai, 6.330 → 6.375 chưa rõ và 179 → 130 bỏ nối. Với C và legacy, bước 6 tăng một cặp sai. Bác bỏ việc tự động đổi bộ ghép. Chỉ dùng bằng chứng chuyển động phục vụ phân tích nguồn. Không phải nhãn thực địa hay đánh giá Global ID.
+
+## D12 · 07:46 · Khi Global ID đổi trong lúc nguồn vẫn liên tục
+
+Mốc a99b38a. T37 thấy ít cặp có phiếu thay Local ID. Kiểm mỗi lần đổi Global ID trên sàn bằng phiếu hộp duy nhất và cặp quang học T37 ở cùng hai đầu. Phân biệt khóa chung đúng phiếu, khóa mới cùng góc đúng phiếu, chỉ có khóa chưa xác nhận, không có khóa chung và xung đột. Đếm hai mã đồng hiện, chu kỳ A → B → A trong một giây, mức tập trung vào các cặp lặp lại. Không suy hai điểm đồng hiện là hai khách thật. So Duel, ID5, ID5 gap, T33 và T34. Đòi tái lập chính xác tổng đổi từng nhánh trước khi kết luận. Không xuất mã tham chiếu. Dự kiến một phút CPU.
+
+### D12 · 07:48 · Local ID và Global ID
+
+7/7 kiểm thử. Mã 0 trong 24,22 giây, niêm phong e80a902369bfc43dee36cdab647efb115644e094780a495a8c1fed1e7b25b7aa. Khớp cả 20 tổng đổi đã khóa. Retail 1 Duel, trong 553 lần đổi liền, 436 có khóa chung, 382 có khóa giữ nguyên được phiếu của cùng tham chiếu xác nhận ở hai đầu và được cả hai phép ghép hộp T37 ủng hộ. Chỉ 32 lần hai nhóm không có góc trùng nhau. 274 lần có phiếu mâu thuẫn ở ít nhất một đầu, 236 chưa đủ phiếu và 43 đủ đồng thuận. 467 có hai mã cùng tồn tại tại một trong hai khung, 422 quay về mã trước trong một giây không qua mã thứ ba hoặc mất khớp, giao hai tập 366. Năm cặp mã đóng góp 274 lần đổi. Ở T33 còn 335/501 lần có khóa liên tục được hai phép ghép ủng hộ, 374 lần quay về mã cũ. Các nhóm chẩn đoán có thể giao nhau. Trên Retail 0, cùng khóa và đủ hai phép ghép là 62/111, 24/33, 13/23. Độ liên tục trên một nguồn không xác nhận đúng mọi nguồn trong nhóm.
+
+## T38 · 07:49 · Kiểm tra dao động trên một đoạn nguyên vẹn
+
+Mốc a99b38a. Từ D12, ReST và T37, thử đảo vai trò hai mã chỉ trong khoảng A → B → A tối đa một giây trên cùng khóa liên tục. Không bỏ hay thêm điểm, không thay nhóm, hộp, XY hoặc phần đuôi. Dùng bỏ phiếu đối ứng ở cả hai biên để kiểm cơ chế bật lại, kiểm thêm khi yêu cầu cả IoU và luồng quang học ủng hộ. Từ chối đoạn tranh chấp hoặc tăng lỗi bước dịch. Chấm trên ID5 gap theo bộ đo nguồn, đối chiếu chuẩn ghép cố định, yêu cầu tăng IDTP, giảm đổi, không tăng đổi theo khóa liên tục, không thêm đổi mới, không làm xấu mốc bám hoặc phân mảnh. Dự kiến 1–3 phút CPU. Khóa mọi dự đoán trước khi nạp nhãn.
+
+### T38 · 07:51 · Khoảng qua lại có ích nhưng còn sai sau khoảng trống
+
+4/4 kiểm thử, dự đoán d8606b595879ea9c937951b951ed99b35f7f5ce6a6343b526aa88afefbe5fd63, mã 0. Nhánh motion đổi 541 → 515 lần so ID5 gap trên Retail 1 nhưng tăng phân mảnh, nhầm và có hai đổi mới. Nhánh pure chặn mọi phiếu tiếp tục ở chủ cũ. Chín đoạn ngắn làm giảm 541 → 523, IDTP 16.051 → 16.059, thiếu 2.250 → 2.119, nhầm 223 → 219 và chưa khớp 964 → 960. Giữ nguyên tọa độ, tập nguồn và 89 phân mảnh. Đổi theo cùng khóa sau khoảng trống lại tăng 313 → 324. Retail 0 A bớt bảy đổi liền nhưng thêm một đổi sau trống. C và legacy không có tác động ở pure. Giữ đối chứng, chưa chấp nhận.
+
+### S07 · 07:52 · Kiểm đủ 96 can thiệp
+
+97/97 lô kể cả đối chứng, mã 0 sau 4.163,52 giây. So với cùng ID5 gap nhiễu, Retail 1 all_windows giảm 28–32 đổi, context giảm 36–40. Không thêm đổi mới, mất khớp hoặc tăng thiếu, IDTP không đổi. MAE tăng trong khoảng 0,035–0,238 và 0,039–0,288 mm. Cả hai còn thiếu phiếu ở 96/96 lô Retail 1 và 8/96 lô A. Ở A giảm một đến hai khung trùng, không giảm ở các đầu vào khác. Không nâng cấp.
+
+## T39 · 07:52 · Bảo vệ cả hai đầu khóa sau khoảng vắng
+
+Mốc c8facb2. Kiểm ảnh hưởng qua biên với cùng mô hình T38. Một mã cục bộ có thể rời vùng quan sát rồi trở lại và phiếu đầu tiên bị bẻ bởi can thiệp dù các cạnh liền kề nhất quán. Kiểm từng đoạn pure, chặn khi làm đứt dù chỉ một liên kết cũ qua khoảng vắng ở bất kỳ phía nào. Ba mức gồm chặn thay đổi bất lợi, thêm điều kiện hai mã không cùng xuất hiện ở biên và thêm yêu cầu nhiều nguồn liên tục. So lại T38 và ID5 gap. Điều kiện tăng IDTP, không thêm đổi sau khoảng trống, không thêm sai nguồn hay suy giảm hành trình. Dùng cùng bộ chấm và ảnh T37 đã khóa. Dự kiến dưới hai phút CPU.
+
+### T39 và D03-T39 · 07:54 · Bảo vệ khoảng vắng làm mất lợi ích chính
+
+6/6 kiểm thử và hai lệnh mã 0. Bản gap_guard chặn hết tăng đổi theo khóa sau trống. Retail 0 A còn 107 lần đổi nhưng IDTP 6.351 → 6.350. Retail 1 còn 535 lần đổi, 2.254 mốc thiếu, IDTP giữ nguyên. So ID5 gap trên 150 pha, pure của T38 thêm 2.443 mốc đúng và 18 lượt bám trọn, giảm 505 nhầm nhưng tăng thiếu ở 17 pha và tăng nhầm ở một pha. T39 gap_guard giảm 60 mốc đúng, tăng thiếu ở 76 pha. Loại cả hai, giữ mã kiểm chứng trong T38-code.zip và T39-code.zip, không thay đường chạy.
+
+## T40 · 07:54 · Đổi lại từng nguồn trong khi hai nhóm vẫn tồn tại
+
+Mốc c8facb2. Theo LMGP, ReST và kết quả D12, ưu tiên sửa lẫn nguồn thay vì hoán đổi cả nhãn. Khi khóa camera tách khỏi nhóm chính rồi quay lại trong một giây, có hai phía ủng hộ và có chuỗi khóa cục bộ liên tục, kiểm việc trả lại nguồn đó cho một nhóm vẫn tồn tại. Giữ nguồn neo trong cả nhóm gửi và nhận, không sửa XY, Global ID hoặc số điểm. Không trùng camera, không xóa điểm. Thử một hoặc hai neo nhận, thêm kiểm chứng luồng ảnh T37 và trường hợp hai khóa cùng camera đổi chỗ. Chấm bằng bộ ghép gốc, kiểm riêng số nhóm mâu thuẫn, cấp đúng người và khác người trên cặp camera, các lần đổi dọc nguồn và các cạnh giảm chất lượng. Phải bảo toàn hoàn toàn số đo vị trí và nhận dạng sàn, giảm mâu thuẫn và tách/gộp theo phiếu hộp, không tăng trường hợp trái phiếu hay bỏ qua. Đo trước khi xem xét phát lại Duel. Dự toán hai phút CPU.
+
+## D13 · 07:59 · Phân biệt bằng chứng ảnh và hộp dự phòng
+
+Mốc c8facb2. Theo phản biện reviewD12 và tài liệu OpenCV trong T37, chỉ tính phép dịch KLT được dùng khi chính hộp bên trái có ít nhất bốn điểm qua kiểm thuận nghịch. Đối chiếu từng ô D12, các nhóm đồng hiện có điểm còn lại khớp người khác, điểm chưa khớp hoặc không đồng hiện, và thống kê sau khi loại năm cặp nhiều lần nhất của từng nhánh. Báo riêng số trường hợp đủ phiếu tất cả nguồn và cùng quay lại, tách khỏi clearReturn của D12 có thể thiếu phiếu. Không thay dự đoán hay bộ chấm. Dự toán dưới một phút CPU. Bác bỏ thống kê nếu sai mẫu số, thiếu bằng chứng nguồn hoặc sai dấu băm.
+
+### T40 · 08:00 · Bác bỏ hiệu chỉnh nguồn liên tục đơn thuần
+
+6/6 kiểm thử, dự đoán cb3506bd20fa1d943593a4570d30cc0854c3eff64396ba64a4fabd364931a1a0 và chấm mã 0 sau 69,49 giây. Đối chứng là ID5 gap dù nhật ký bộ chấm dùng bí danh duel. Trên Retail 1, flow_double giảm 1.174 → 1.115 lần đổi trên cặp hộp, 4.146 → 4.114 cặp tách và 1.535 → 1.525 cặp gộp. Tuy nhiên có 32 cặp tách mới và 23 cặp gộp mới. Trong 82 nguồn chuyển, 25 có phiếu cùng tham chiếu với điểm đích, 18 trái và 39 chưa rõ. Nhóm mâu thuẫn giảm 1.088 → 1.086. Đổi hai chiều riêng chỉ chuyển 4 nguồn với 3 chưa rõ. Không thay ID hoặc tọa độ nên vẫn 541 lần đổi trên sàn. Cờ switches của bộ chấm luôn bật khi không giảm, giữ nguyên để tách kết quả chẩn đoán và điều kiện triển khai. Phản biện cảnh báo phiếu both có thể dùng hộp dự phòng. Không dùng T40 làm đầu vào ghép ID. Kiểm mã sao lưu trước khi tách riêng T40-code.zip.
+
+### D13 · 08:00 · Nguồn chưa khớp trong cặp mã chiếm phần lớn
+
+3/3 kiểm thử, mã 0, SHA-256 940f581879df57fefe8630b407186095f39c5d472d47922ae3eaf6bae2267903. Đối chiếu toàn bộ D12 trên 20 tổ hợp. Trên 553 lần đổi Duel Retail 1, vẫn có 382 lần ít nhất một khóa có từ bốn điểm KLT và cùng kết quả ghép IoU. Cả hai phép dùng chung ảnh và hộp. Chỉ 19 lần vừa có bằng chứng này, vừa quay lại trong một giây, vừa đồng thuận đủ nguồn. Có 55 lần mã cạnh tranh khớp người khác ở ít nhất một đầu, 412 lần chỉ có mã cạnh tranh chưa khớp, 86 lần không có mã cạnh tranh. Trong 412 lần, 330 quay lại sớm. Sau loại năm cặp lặp nhiều nhất còn 279 lần, phân bố ba nhóm là 50, 166 và 63. Khi hòa tần suất, lấy theo thứ tự cặp mã trong phiên. Nhánh T33 giảm riêng nhóm chưa khớp từ 411 xuống 371 so ID5 gap. Chưa có căn cứ coi mọi điểm dư là cùng người.
