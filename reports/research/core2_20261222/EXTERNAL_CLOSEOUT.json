@@ -1,0 +1,247 @@
+{
+  "counts": {
+    "excluded": 4,
+    "initial_receipts": 43,
+    "new_receipts": 36,
+    "rows": 5128,
+    "tables": 51
+  },
+  "deadline": "2026-12-23T18:00:00+07:00",
+  "docs_commit": "f802b18230e9da14ee9b3baf09f2f9ef3543fd96",
+  "isolated": {
+    "core": "6c79a44a5e4af72d51cebfe85c500776959c36fefa72de335dd296ed5d819e6c",
+    "e01": "bbee2754fcc7954dc5c2079ed7fa30f53d0c096261ccd8273c03b1bf1876659e",
+    "evaluation": "27e924bc2b8f6b22098fab33bb54217783bb2d7514479d8c4156a12f157d12c7",
+    "tests": "1537c27a02ef71b6e7bb18184a1f1cb80cf5ceddfbf7af56610e9d8f7c8db5d2",
+    "verified": "6a28b1690b06eb8ff86d59e118071b543cb03b7294e4a949ac751db2f6aaecaf"
+  },
+  "notes": [
+    "Kiểm chứng hồi cứu. Không triển khai mô hình.",
+    "Không có nhãn chuẩn cho bốn MP4.",
+    "Các đối chứng D23, D25 và D27 dùng nhãn, không dùng làm điểm mô hình.",
+    "Không có phản biện độc lập mới."
+  ],
+  "output": {
+    "mechanism": "EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png",
+    "mechanism_sha256": "2648d9dafe542d94d990ac10600d648088e8567d59c2d0729fc53fe0568fb95d",
+    "pdf": "output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf",
+    "pdf_sha256": "34c5603659e99275965b060dfa67270f01d25709e342e87d00dbbbca9fdc5dec"
+  },
+  "production": "Core 1.0",
+  "release": false,
+  "reports": {
+    "EXTERNAL_EVIDENCE.json": "a4963454080585f5f5d2ef7d488406f56e59c5aa8036e01dda6b3ba5e9fa9a39",
+    "EXT_CHAIN_EVIDENCE.json": "1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5",
+    "EXT_ID_EVIDENCE.json": "7527a42f2dcadeb198daeb93987b02267738077a0f65ff61157efe1cedf02f4d",
+    "EXT_MECHANISM_EVIDENCE.json": "ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b",
+    "EXT_SCENE_EVIDENCE.json": "8fb9502906cf56726c2c3d499d4908aa60c5b0a9c949ab669f865af8ce3bbe7d",
+    "EXT_STRESS_EVIDENCE.json": "fd9f968f199d7ef95e98115cf0e6a6f7a4a11fcf33f207aa5a5809dc3d0b9fad",
+    "EXT_VISIBILITY_EVIDENCE.json": "1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89",
+    "EXT_WINDOW_EVIDENCE.json": "86440a723c2e0da9524a64ebc04de3820d95b42f02a9cae910eaeebd0231665a"
+  },
+  "research_champion": null,
+  "runs": {
+    "EXT-D28a": {
+      "command": "scripts.core2.transfer_scene_review reports/research/core2_20261222/ .cache/core2-20261222-0313/EXT-D28a",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "B34E58DF62642F0C0787EA1FD285C0CFAE9F770D51D6746A837F477E4C160D8C",
+      "receipt": "cbb82623863ca8d177fc7fd4fbe5e859add26ae1acc7ae1e69e622b997c79610",
+      "seconds": 0.5251038,
+      "start": "2026-12-23T17:54:28.3402917+07:00",
+      "stop": "2026-12-23T17:54:28.8653955+07:00"
+    },
+    "EXT-D28b": {
+      "command": "scripts.core2.transfer_scene_review reports/research/core2_20261222/ .cache/core2-20261222-0313/EXT-D28b",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "B34E58DF62642F0C0787EA1FD285C0CFAE9F770D51D6746A837F477E4C160D8C",
+      "receipt": "20856f584fac5bb74f4322afe03c8717c9c434285d33af84918678a440aefe5c",
+      "seconds": 0.5123538,
+      "start": "2026-12-23T17:54:28.9074678+07:00",
+      "stop": "2026-12-23T17:54:29.4198216+07:00"
+    },
+    "EXT-FINAL-h": {
+      "command": "scripts.core2.transfer_report .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-FINAL-h --check",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "FB1CCEBE01B62AF75B0EC8EDE4D20756ACDDD40E92079DFD69ECD662AB9D867C",
+      "receipt": "bac6f833a48174a7068193eaf6bedbe5194ad12a2a191b85f282019372225abd",
+      "seconds": 1.6634158,
+      "start": "2026-12-23T17:55:27.5334070+07:00",
+      "stop": "2026-12-23T17:55:29.1968228+07:00"
+    },
+    "EXT-MECHANISM-FIG-a": {
+      "command": "scripts.core2.transfer_mechanism_plot reports/research/core2_20261222/ .cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png",
+      "commit": "3b5b74749392aa2341f2768d86e6d214d5b54feb",
+      "exit": 0,
+      "log": "28A8FE91D6FBBCB64DDB925CBF1697E1500FADB8322F917CEA61C27D169DB8C2",
+      "receipt": "cc9795f26ce3462add5f13463c59a5dc6d2de655981ee2ce71cf2f18d305f5fc",
+      "seconds": 0.5787201,
+      "start": "2026-12-23T17:44:12.2980533+07:00",
+      "stop": "2026-12-23T17:44:12.8767734+07:00"
+    },
+    "EXT-MECHANISM-FIG-b": {
+      "command": "scripts.core2.transfer_mechanism_plot reports/research/core2_20261222/ .cache/core2-20261222-0313/EXT-MECHANISM-FIG-b/EXTERNAL_MECHANISMS.png",
+      "commit": "3b5b74749392aa2341f2768d86e6d214d5b54feb",
+      "exit": 0,
+      "log": "28A8FE91D6FBBCB64DDB925CBF1697E1500FADB8322F917CEA61C27D169DB8C2",
+      "receipt": "95447fbf919a2224b4444da2dd0a1fbf8d1baeacc6a3296626d80d9dd9165bea",
+      "seconds": 0.5902508,
+      "start": "2026-12-23T17:44:13.3693211+07:00",
+      "stop": "2026-12-23T17:44:13.9595719+07:00"
+    },
+    "QA-1800-CORE": {
+      "command": "unittest discover -s tests/core2 -p test_*.py -v",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "4C1625D4B0EA6E1C25E1FD0A6814BC7CCED77923C7740E4EB15339FE83354D0A",
+      "receipt": "8a579200099c67b1fa92a5555b3b571f96331a8a62c4e73c4932a7483686571f",
+      "seconds": 7.1338997,
+      "start": "2026-12-23T17:55:29.7793130+07:00",
+      "stop": "2026-12-23T17:55:36.9132127+07:00"
+    },
+    "QA-1800-EXT": {
+      "command": "unittest discover -s tests -p test_core2_external_*.py -v",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "FAC00D0B20F24C66C72A07D4681C0460393AC4C5B7EBCF11F18D588EC56E1428",
+      "receipt": "e3d3cd81330465f48739190683a10ea7007946b68c1271951b976e6d71dfcc7a",
+      "seconds": 3.9453326,
+      "start": "2026-12-23T17:54:36.8072861+07:00",
+      "stop": "2026-12-23T17:54:40.7526187+07:00"
+    },
+    "QA-1800-G04": {
+      "command": "unittest discover -s tests -p test_g04_*.py -v",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "C8D42168B66355DCA840D6CD5F7EFFF2D3BAB409112ABC3D9C2771E7B51E2C60",
+      "receipt": "4320c40d00317e27e5c7df43600a3a99f3f7e79edf1ddd88205a2f99df10d9c1",
+      "seconds": 9.9213007,
+      "start": "2026-12-23T17:54:40.7976895+07:00",
+      "stop": "2026-12-23T17:54:50.7189902+07:00"
+    },
+    "QA-1800-ID": {
+      "command": "scripts.core2.transfer_id_report reports/research/core2_20261222/ --verify 7527a42f2dcadeb198daeb93987b02267738077a0f65ff61157efe1cedf02f4d",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "72283DF5FCAB980D32599A9FD03F90D7FB960B395DC5EAEA5ABB1959BD742F5E",
+      "receipt": "3a7300f2dc3efa63370410bafa44464e111bbe6cca9d0bfccc191a2a9c2fbccd",
+      "seconds": 0.2685811,
+      "start": "2026-12-23T17:55:29.5039003+07:00",
+      "stop": "2026-12-23T17:55:29.7724814+07:00"
+    },
+    "QA-1800-MECHANISM": {
+      "command": "scripts.core2.transfer_mechanism_report reports/research/core2_20261222/ --verify ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "372AF76AC99787110B444CD8BCFD9F4C3C171291A56B4E0FD61CAE99504E9851",
+      "receipt": "cc2c62839164096a12c98dbc8c31f6fb4a92977c13e98ef861f8e8f4d5e00d31",
+      "seconds": 0.3011765,
+      "start": "2026-12-23T17:55:29.2001913+07:00",
+      "stop": "2026-12-23T17:55:29.5013678+07:00"
+    },
+    "QA-1800-PRODUCTION": {
+      "command": "scripts.core_ai_replay",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "D1712830B8B3C2A94E89ADD65E9F3905995B6D01ACD7D66206B4B9375E827154",
+      "receipt": "75da1fa52525ef2bc407f84fc966a224fa615b978bed4a098461bf0fd637e219",
+      "seconds": 8.5768321,
+      "start": "2026-12-23T17:55:18.9534351+07:00",
+      "stop": "2026-12-23T17:55:27.5302672+07:00"
+    },
+    "QA-1800-SCENE": {
+      "command": "scripts.core2.transfer_scene_review reports/research/core2_20261222/",
+      "commit": "4a84550116918733720f2b970131b674ed679263",
+      "exit": 0,
+      "log": "1628538574CF730ED0436C7B5F5B9A38B320B1E921E88B66D735634B25A2B71F",
+      "receipt": "4a5de049f36b77588ca0afba5227d25abc6db1653e1aac2595ade6e58fed0e27",
+      "seconds": 0.5132136,
+      "start": "2026-12-23T17:55:54.2266047+07:00",
+      "stop": "2026-12-23T17:55:54.7398183+07:00"
+    },
+    "QA-1800-SHOPMAP": {
+      "command": "node --test tests/shopmap.test.mjs",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "A3E1642DF469E01C5CEB0652AB1111E4FB55175D0CB19180852029FA8E90CA91",
+      "receipt": "e10858ffa69a930581a65ae28985f4cdde53cfc5e7e7f61698792a20ad8596c2",
+      "seconds": 0.341349,
+      "start": "2026-12-23T17:54:35.9922140+07:00",
+      "stop": "2026-12-23T17:54:36.3335630+07:00"
+    },
+    "QA-1800-WILD": {
+      "command": "unittest discover -s tests -p test_wildtrack*.py -v",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "51E1B2A58DB227B41DD5C02139EA914C601394BC0993E66C3DF5A713A8A5B51F",
+      "receipt": "76ac1d886464c8cf0c046711569a830a95c5ead35c8faa854046c3a72668b496",
+      "seconds": 2.9150579,
+      "start": "2026-12-23T17:54:50.7285778+07:00",
+      "stop": "2026-12-23T17:54:53.6436357+07:00"
+    },
+    "QA-EXT-ISOLATE-i": {
+      "command": "scripts.core2.transfer_isolate .cache/core2-20261222-0313 .cache/core2-20261222-0313/QA-EXT-ISOLATE-i --archive .cache/core2-20261222-0313/QA-EXT-ISOLATE-a/extra.zip",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "5228132E16E77BE7F13AF8372DB8054E12123535670D7CF46CBF9FF7ECFD123A",
+      "receipt": "9fed40c5b759835c091d7c02d1f2177925d433e948965a40b340326ba3322ce5",
+      "seconds": 8.8705085,
+      "start": "2026-12-23T17:54:53.6513784+07:00",
+      "stop": "2026-12-23T17:55:02.5218869+07:00"
+    },
+    "QA-PDF-FINAL-a": {
+      "command": "scripts.core2.transfer_pdf reports/research/core2_20261222/ 1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5 .cache/core2-20261222-0313/QA-PDF-FINAL-a/SmartStore_Kiem_chung_2026-12-23.pdf",
+      "commit": "37ffe9a85269ddbfbec299e7faf4f8c83dd689f2",
+      "exit": 0,
+      "log": "D8FA91B4E9B626AD93B83AE4361A1C63274977B89B108490D669C36F40F8CBE3",
+      "receipt": "4b5dcccfadfec69047fcbb61d299ca1217a87d6ebeff0a886313e0b49894f416",
+      "seconds": 0.6627832,
+      "start": "2026-12-23T17:52:04.0522571+07:00",
+      "stop": "2026-12-23T17:52:04.7150403+07:00"
+    },
+    "QA-PDF-FINAL-b": {
+      "command": "scripts.core2.transfer_pdf reports/research/core2_20261222/ 1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5 output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf",
+      "commit": "37ffe9a85269ddbfbec299e7faf4f8c83dd689f2",
+      "exit": 0,
+      "log": "D8FA91B4E9B626AD93B83AE4361A1C63274977B89B108490D669C36F40F8CBE3",
+      "receipt": "6a7ff481916129227047eb79a337f63dc22043055dffc449f1594dc4a53413ba",
+      "seconds": 0.6652471,
+      "start": "2026-12-23T17:52:04.7231655+07:00",
+      "stop": "2026-12-23T17:52:05.3884126+07:00"
+    },
+    "QA-RELEASECHECK-BUNDLE": {
+      "command": "scripts.core2.transfer_validate reports/research/core2_20261222/ --chain 1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5",
+      "commit": "37ffe9a85269ddbfbec299e7faf4f8c83dd689f2",
+      "exit": 0,
+      "log": "9699EC928CD62E0EE8CC173D61F4C5D06793CD9D7B37C9DB0A88ECC5B39D5386",
+      "receipt": "2e1f5f90aee02f36a92c8191ef4f439c54acaffee6cd6af01bff46785f97b73b",
+      "seconds": 0.4765033,
+      "start": "2026-12-23T17:52:03.5708802+07:00",
+      "stop": "2026-12-23T17:52:04.0473835+07:00"
+    },
+    "QA-RELEASECHECK-CHAIN": {
+      "command": "scripts.core2.transfer_chain_report reports/research/core2_20261222/ --verify 1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5",
+      "commit": "37ffe9a85269ddbfbec299e7faf4f8c83dd689f2",
+      "exit": 0,
+      "log": "3EC9D7809BB8EE16CEC56EA477DA95B7A249CD7BF06228F911D912E5DB1E82F8",
+      "receipt": "22b19e57235732dfab7f4b938bb49e200fac0bcce49cfb3538ef2a7e8c6e8d93",
+      "seconds": 0.2925321,
+      "start": "2026-12-23T17:52:03.2372299+07:00",
+      "stop": "2026-12-23T17:52:03.5297620+07:00"
+    },
+    "R11-p": {
+      "command": "scripts.core2.isolate .cache/core2-20261222-0313 .cache/core2-20261222-0313/R11-p --suite",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+      "exit": 0,
+      "log": "2966B6486D21F4C399D0D705BC5C5D0ABD94049ABBEB56040472836A813D77AF",
+      "receipt": "1e260375c350c7a80d39cec4cc7ace09aee4c1e265926c4aec9f466ed7584d08",
+      "seconds": 16.4148993,
+      "start": "2026-12-23T17:55:02.5305210+07:00",
+      "stop": "2026-12-23T17:55:18.9454203+07:00"
+    }
+  },
+  "source_commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+  "verified_at": "2026-12-23T10:58:27.510100+00:00"
+}

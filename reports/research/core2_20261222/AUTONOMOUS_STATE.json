@@ -983,11 +983,19 @@
       "next": "Đối chiếu bản giao, chốt số liệu cùng checkpoint.",
       "at": "2026-12-23T10:55:53.088717+00:00",
       "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab"
+    },
+    {
+      "id": "EXT-1800",
+      "decision": "Dừng thử nghiệm theo mốc 18h Việt Nam 23/12/2026. Core 1.0 giữ nguyên, chưa chọn Research Champion.",
+      "details": "Đối chiếu 51 bảng, 5.128 dòng. Kiểm 15 video thực tế, WILDTRACK, CITIC-MTMC, MOT17 và MOT20. K14R giảm trên WILDTRACK, K19 cải thiện IDF1 gộp CAVIAR nhưng giảm trên MOT17 và MOT20. Đã lưu báo cáo tiếng Việt và xác minh các tệp giao.",
+      "next": "Không còn thí nghiệm chạy. Khi tiếp tục, ưu tiên đo điểm chân và kiểm nhóm trên tập phát triển, bảo lưu một phiên mù có nhãn độc lập. Không chọn ngưỡng từ các tập đã kiểm.",
+      "at": "2026-12-23T10:58:43.191600+00:00",
+      "commit": "f802b18230e9da14ee9b3baf09f2f9ef3543fd96"
     }
   ],
-  "last_update": "2026-12-23T10:55:53.088717+00:00",
-  "phase": "EXT-D28",
-  "next_action": "Đối chiếu bản giao, chốt số liệu cùng checkpoint.",
+  "last_update": "2026-12-23T10:58:43.191600+00:00",
+  "phase": "EXT-1800",
+  "next_action": "Không còn thí nghiệm chạy. Khi tiếp tục, ưu tiên đo điểm chân và kiểm nhóm trên tập phát triển, bảo lưu một phiên mù có nhãn độc lập. Không chọn ngưỡng từ các tập đã kiểm.",
   "external": {
     "champion": null,
     "release": false,
@@ -1012,11 +1020,15 @@
       "g04": 615,
       "wildtrack": 5,
       "shopmap": 10,
-      "external": 51,
-      "isolated_core": "R11-l/check.json",
-      "isolated_external": "QA-EXT-ISOLATE-e/verification.json",
-      "portable": "QA-EXT-CHECKOUT-e/verification.json",
-      "replay": "QA-EXT-PRODUCTION.json"
+      "external": 120,
+      "isolated_core": "R11-p/check.json",
+      "isolated_external": "QA-EXT-ISOLATE-i/verification.json",
+      "portable": "QA-TRACKED-CLOSURE-b/verification.json",
+      "replay": "QA-1800-PRODUCTION.json",
+      "receipts": "EXTERNAL_CLOSEOUT.json",
+      "tables": 51,
+      "rows": 5128,
+      "negative_checks": 6
     },
     "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png",
     "d13": "97870705bca079934382892a16c6bf8fb46d3d75bb3dde1fb10c4b0fffdca1cc",
@@ -1049,6 +1061,18 @@
     "d28_table": "7ffc8b2f57ce032761ae741e8ef3151b64b232957f3c0b8ad83a14ae11b19e6d",
     "d28_proof": "6e91d43e6a61adc6025b014a614697a80d89f8f43a9d4f3c3020cbe10d344673",
     "pdf": "output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf",
-    "pdf_sha256": "34c5603659e99275965b060dfa67270f01d25709e342e87d00dbbbca9fdc5dec"
+    "pdf_sha256": "34c5603659e99275965b060dfa67270f01d25709e342e87d00dbbbca9fdc5dec",
+    "latest_code": "fbbd96f675b6861777284ca10b0830e5de98f6ab",
+    "results_commit": "4a84550116918733720f2b970131b674ed679263",
+    "docs_commit": "f802b18230e9da14ee9b3baf09f2f9ef3543fd96",
+    "closeout_sha256": "768cd01e3295de743b7f1d24914196a9263d2f6d248cc1f1fea8f371cfae79bb",
+    "deadline": "2026-12-23T18:00:00+07:00",
+    "data_limits": [
+      "Bốn MP4 chưa có nhãn chuẩn",
+      "CITIC chỉ có hai người ở vùng đánh giá",
+      "Không có thêm cửa hàng mù đã hiệu chuẩn",
+      "46/128 tệp nguồn ghim ngoài Git"
+    ],
+    "candidate_status": "Không nhánh nào đạt tiêu chí đề cử ở cả hai tập đa camera chính."
   }
 }

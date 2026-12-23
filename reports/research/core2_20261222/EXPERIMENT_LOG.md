@@ -175,3 +175,5 @@ $dest = ".cache/core2-20261222-0313/print-$(Get-Date -Format yyyyMMdd-HHmmss)"
 & $py -X utf8 -B -m scripts.core2.transfer_mechanism_plot $report "$dest/EXTERNAL_MECHANISMS.png"
 & $py -X utf8 -B -m scripts.core2.transfer_pdf $report $pin "$dest/SmartStore_Kiem_chung_2026-12-23.pdf"
 ```
+
+[Bản kê chốt tại máy](EXTERNAL_CLOSEOUT.json) chứa 20 biên nhận kiểm tra và xuất báo cáo, trong đó có hai lượt D28. Tổng cộng 43 biên nhận ban đầu, 34 lượt D13–27 và hai lượt D28, gồm bốn lượt bị loại khỏi chấm điểm. Các lượt lặp không tăng số mẫu. Sau khi thêm D28, cả 51 bảng với 5.128 dòng qua phép đối chiếu từ 103 tệp Git trên cây QA-TRACKED-CLOSURE-b. Sáu phép kiểm thay đổi trên bản sao đều bị phát hiện. Bản [PDF](../../../output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf) và ảnh được giữ tại máy, ngoài Git.
