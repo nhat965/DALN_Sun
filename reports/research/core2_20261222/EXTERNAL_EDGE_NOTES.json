@@ -1,0 +1,46 @@
+{
+  "scope": "EXT-D8",
+  "groundTruth": false,
+  "seal": "f4218cb055d4975ce5118648f5760676ea1e9668ed1e669de6dc794a7bfd0535",
+  "legend": {
+    "S": "có vẻ liên tục",
+    "D": "có vẻ khác người",
+    "?": "chưa đủ rõ"
+  },
+  "pages": {
+    "review-01.png": "?SD???",
+    "review-07.png": "?D?SS?",
+    "review-13.png": "SDS???",
+    "review-19.png": "DSS???",
+    "review-25.png": "?SSS?S",
+    "review-31.png": "S?SS?S",
+    "review-37.png": "SSSSS?",
+    "review-43.png": "SSS?SS",
+    "review-49.png": "?SS?SS",
+    "review-55.png": "??S??S",
+    "review-61.png": "?????S",
+    "review-67.png": "??SSS?",
+    "review-73.png": "??DSSS",
+    "review-79.png": "SSS???",
+    "review-85.png": "?SS???",
+    "review-91.png": "S?S?S?",
+    "review-97.png": "DSS?SS",
+    "review-103.png": "?S???S",
+    "review-109.png": "S?SSSS",
+    "review-115.png": "??",
+    "review-117.png": "SS?SS?",
+    "review-123.png": "SSS???",
+    "review-129.png": "S??SS?",
+    "review-135.png": "?S",
+    "review-137.png": "?S????",
+    "review-143.png": "??????",
+    "review-149.png": "?S?S?",
+    "review-154.png": "?S?SS"
+  },
+  "notes": [
+    "Các dải 03, 19, 75 và 97 có hai thân người tách biệt hoặc hai hộp chỉ vào hai người khác nhau trong cùng vùng.",
+    "Có nhiều dải lặp lại cùng mốc ở cạnh quầy. Đặc biệt ở các dải 139–151, mép phải và nhiều vật cản che nhau nên không chắc hộp đang đi theo ai.",
+    "Mẫu 117, 118, 121 và 123 cho thấy chuyển động ngắn nhìn rõ trong lối đi. Dải 155, 157 và 158 có vật che phía dưới nhưng còn thấy chuyển động phần thân.",
+    "Ảnh giảm chi tiết, che đầu trong hộp quan sát, xem trước khi kiểm hướng. Đánh dấu chỉ cho các cạnh chưa đọc trong D2 và không dài quá một giây."
+  ]
+}
