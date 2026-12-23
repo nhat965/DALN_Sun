@@ -839,9 +839,39 @@
       "next": "Tái lập detector 17 luồng, tách kiểm EXT-D3 với cả hai bộ hệ số joint và lặp D1. Bảo toàn dữ liệu ngoài làm kiểm tra.",
       "at": "2026-12-22T10:06:21.664421+00:00",
       "commit": "b1dc9e47be43bdc7a7252f56745ef2c9359051ba"
+    },
+    {
+      "id": "EXT-Clock, QA-EXT-e",
+      "decision": "Giữ chấm theo thứ tự ảnh. Đã tách ảnh hưởng một cảnh báo đồng hồ.",
+      "details": "Cả 7.689 khung CAVIAR trùng SHA theo thứ tự giữa hai cách giải mã. Meet_Crowd có 286 bước không đều, cảnh báo DTS. Bỏ riêng clip đó để kiểm độ nhạy, Duel và K14R vẫn hòa 62,7008% và 40 IDSW. QA-EXT-d lỗi kỳ vọng giả lập khi một điểm xê dịch làm hộp khác dùng chung. Sửa kiểm thử để kiểm cả hai tình huống, không đổi mã tính. QA-EXT-e qua 21 ca.",
+      "next": "Kiểm X00b, D4, D3 và lặp D1, lưu bảng so sánh, kiểm thử G04 và Core 2.",
+      "at": "2026-12-22T10:12:17.112412+00:00",
+      "commit": "badbd51636e38be845f8737787ae56438d883bd1"
+    },
+    {
+      "id": "EXT-X00b, EXT-D3Ca/Wa/Wb, EXT-D4a",
+      "decision": "Chưa có bằng chứng tốt hơn trên bộ ngoài. Không thay mô hình.",
+      "details": "17 luồng, 24.954 khung chạy detector lần hai cùng chuỗi hộp 474db281. EXT-D3Ca b8155716 không chọn đề xuất nào. EXT-D3Wa/b bfc715c3 trùng. WILDTRACK K20 joint R0 và R1 ngoại tuyến lần lượt 41,3817% và 42,3167% so với Duel 47,7056%. EXT-D4a 00bbae89 đối chiếu 47 bộ ba, 42 đủ hộp, 41 ổn định. Cả bốn nhánh giữ cùng ID trên 42 bộ ba rõ, chưa chấm được IDF1 của MP4.",
+      "next": "Chờ EXT-D1Wb, D1Cb, D3Cb, D4b, D2b và 3 bộ hồi quy. Ghi báo cáo, kiểm gói tái lập và kiểm toàn vẹn. Lưu dấu băm các file ở cache nghiên cứu.",
+      "at": "2026-12-23T08:13:25.887110+00:00",
+      "commit": "badbd51636e38be845f8737787ae56438d883bd1"
+    },
+    {
+      "id": "EXT-D1b, EXT-D2b, EXT-D3b, EXT-D4b và hồi quy",
+      "decision": "Tái lập, không nâng bậc",
+      "details": "D1C/W và D3C/W trùng băm cấu hình, dự đoán và điểm. D2b trùng hướng và phép đo không cần dựng ảnh lần hai. D4b trùng 00bbae89. Đạt 615 G04, 5 WILDTRACK, 346 Core 2, 25 EXT. Chưa có phản biện mới qua subagent do lỗi tên mô hình của runtime.",
+      "next": "Đo hộp đa góc EXT-D5 và kiểm lại bằng TrackEval. Xuất bảng, kiểm chứng độc lập trong cây tách và tổng kết.",
+      "at": "2026-12-23T08:25:06.683120+00:00",
+      "commit": "0cc8d3d7475d8d931fdafba5cee3c609aac96aef"
     }
   ],
-  "last_update": "2026-12-22T10:06:21.664421+00:00",
-  "phase": "EXT-D1Wa",
-  "next_action": "Tái lập detector 17 luồng, tách kiểm EXT-D3 với cả hai bộ hệ số joint và lặp D1. Bảo toàn dữ liệu ngoài làm kiểm tra."
+  "last_update": "2026-12-23T08:25:06.683120+00:00",
+  "phase": "EXT-D1b, EXT-D2b, EXT-D3b, EXT-D4b và hồi quy",
+  "next_action": "Đo hộp đa góc EXT-D5 và kiểm lại bằng TrackEval. Xuất bảng, kiểm chứng độc lập trong cây tách và tổng kết.",
+  "external": {
+    "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
+    "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
+    "champion": null,
+    "session": "96165"
+  }
 }
