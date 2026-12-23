@@ -1,0 +1,4 @@
+# Giữ băm bảng, biên nhận và giao thức nghiên cứu khi Git trên Windows bật autocrlf.
+*.csv text eol=lf
+*.json text eol=lf
+*.md text eol=lf
