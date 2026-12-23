@@ -155,3 +155,13 @@ Bắt đầu theo [giao thức X01–X03](EXTERNAL_PROTOCOL.md), ghi riêng các
 - TL08 và [TrackEval MIT tại 12c8791](https://github.com/JonathonLuiten/TrackEval/tree/12c8791b303e0a0b50f753af204249e622d0281a) cung cấp HOTA, Identity và CLEAR. [Mã đối soát](../../../scripts/core2/transfer_hota.py) kiểm nguồn ghim, bản tương thích NumPy, bài mẫu và cách tính độc lập của dự án. [D6](EXTERNAL_TRACKEVAL_PROTOCOL.md) báo riêng bảy chuỗi và một phép chấm chung ánh xạ ID. Phép thứ hai dùng đơn vị camera × mốc và chỉ dùng cho Identity, HOTA. Thay thứ tự camera trong cùng mốc không tạo thời gian hợp lệ cho CLEAR.
 - TL41, [EPFL WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) và [bản kiểm dữ liệu](../G04_DUEL_WILDTRACK.md) xác định phạm vi bảy góc, 400 mốc có nhãn ở 2 Hz. Không dùng điểm công bố của bên khác làm mốc đối chứng. Kiểm D1, D7, D10 và D11 phân biệt cặp hộp, tracklet, mã toàn phiên, nhóm đồng thời và tập góc khớp ở hai thời điểm. Các định nghĩa chẩn đoán này do dự án xây dựng.
 - [CITIC capture3](../../../datasets/manifests/citic-mtmc-capture3.json), [CAVIAR](../../../datasets/manifests/caviar-retail-dev.json) và [SS-CAV4](../../../datasets/manifests/ss-cav4.json) là các nguồn tại máy. Không suy rộng giấy phép mã nguồn sang quyền phát hành video. Tên thư mục holdout chưa xác nhận tính độc lập. Tách bản trùng theo SHA và kiểm độ nhạy theo nhóm cảnh ở D12. Bốn MP4 của người dùng chỉ kiểm tại máy, không dùng ngoại hình để nhận diện hoặc nối người giữa các clip.
+
+### Phiên bản dữ liệu đã đối chiếu qua manifest
+
+| Nguồn | Dấu vết phiên bản | Phạm vi đã xác minh |
+|---|---|---|
+| [CITIC-MTMC trên Zenodo](https://zenodo.org/records/17512043) | revision 7b2f3a6e2564f179ef33947bf2ef890d82817b02, SHA-256 manifest 025bee0d… | Dữ liệu CC BY-NC-SA 4.0 theo manifest đã xác minh, dùng nghiên cứu phi thương mại, ghi công và chia sẻ cùng điều kiện đối với bản chuyển thể được chia sẻ. Mã có điều khoản MIT riêng |
+| [CAVIAR, đại học Edinburgh](https://homepages.inf.ed.ac.uk/rbf/CAVIARDATA1/) | manifest phát triển f813dd49…, SS-CAV4 31166a85… | CC BY-SA theo hai hồ sơ, chưa xác nhận phiên bản. Bốn tệp bổ sung ghim riêng video và XML trong [inventory](../../../scripts/core2/transfer_capture.py) |
+| [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) | ZIP SHA-256 7f630f3adf305d05362379f2603c67b0c6a0b173dcec508020e98a7bde4e4492 | Chỉ dùng bản có tại máy để đối chiếu nội bộ, chưa xác minh quyền phân phối. D13 phân biệt hộp có trong chú thích với nguồn phát hiện thật. Hộp được chú thích chưa bảo đảm khách nhìn thấy rõ |
+
+Đây là ghi nhận từ hồ sơ và nguồn nghiên cứu của dự án. Không cấp quyền mới cho dữ liệu hay cho việc dùng mô hình với mục đích thương mại.

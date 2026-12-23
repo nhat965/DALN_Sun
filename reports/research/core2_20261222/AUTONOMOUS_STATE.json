@@ -903,11 +903,19 @@
       "next": "Đối chiếu tập góc được gán nhãn với tập thực sự khớp, kiểm số cơ hội mất trước và sau phép chiếu. Không học hoặc thay ID theo các bộ vừa chấm.",
       "at": "2026-12-23T09:21:46.053382+00:00",
       "commit": "1b93529103117608bf0d237a52389ac3e3c624e5"
+    },
+    {
+      "id": "EXT-D13",
+      "decision": "CHẨN ĐOÁN",
+      "details": "9.171 cặp có góc chung trong chú thích. Giữa hai đầu đã chiếu, 1.871 cặp thiếu khớp, 129 cặp mất giao và 116 trong số đó từ trước chiếu. So khớp D5, D11.",
+      "next": "Thử mất camera trước gán D14, lấy thưa D15 và cảnh đông D16. Kết thúc 18h UTC+7 ngày 23/12/2026.",
+      "at": "2026-12-23T09:34:40.074383+00:00",
+      "commit": "d2cac7c24749c1f08f4645cc615f98c9d37f0ce7"
     }
   ],
-  "last_update": "2026-12-23T09:21:46.053382+00:00",
-  "phase": "EXT-D11a/b, EXT-FINAL-a/b/c, xác minh Windows",
-  "next_action": "Đối chiếu tập góc được gán nhãn với tập thực sự khớp, kiểm số cơ hội mất trước và sau phép chiếu. Không học hoặc thay ID theo các bộ vừa chấm.",
+  "last_update": "2026-12-23T09:34:40.074383+00:00",
+  "phase": "EXT-D13",
+  "next_action": "Thử mất camera trước gán D14, lấy thưa D15 và cảnh đông D16. Kết thúc 18h UTC+7 ngày 23/12/2026.",
   "external": {
     "champion": null,
     "release": false,
@@ -938,6 +946,8 @@
       "portable": "QA-EXT-CHECKOUT-e/verification.json",
       "replay": "QA-EXT-PRODUCTION.json"
     },
-    "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png"
+    "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png",
+    "d13": "97870705bca079934382892a16c6bf8fb46d3d75bb3dde1fb10c4b0fffdca1cc",
+    "d13_evidence": "1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89"
   }
 }

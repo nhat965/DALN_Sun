@@ -110,3 +110,15 @@ if ($LASTEXITCODE) { throw 'Chưa qua kiểm tra EXT' }
 ```
 
 Xem [sự cố và cách xử lý](FAILED_EXPERIMENTS.md). Các lượt chạy lại để kiểm tính tái lập không làm tăng số mẫu hay số người được theo dõi.
+
+## EXT-D13 · 23/12/2026, đối chiếu nguồn trước và sau phép chiếu
+
+[Giao thức](EXTERNAL_VISIBILITY_PROTOCOL.md) tại 034cd16. EXT-D13a trên 140ef84 và EXT-D13b trên c4f458f, lần lượt 283,10 và 274,01 giây kể cả khởi động. Không cần đọc lại ảnh lỗi ở hai lượt. Cả hai kết thúc mã 0 và trùng băm cấu hình, đầu ra, chẩn đoán. Hai lần tạo bảng cùng băm. [Bằng chứng](EXT_VISIBILITY_EVIDENCE.json) giữ thời gian, mã, đường dẫn, bộ nhớ, lệnh và băm. [Kết quả](EXTERNAL_VALIDATION.md) 116/129 trường hợp đã thiếu góc chung trước chiếu. Chấp nhận chẩn đoán, chưa có bằng chứng về đổi vùng xem vật lý. Không thay phiên bản.
+
+Từ gốc dự án dùng Python chuẩn để đối chiếu cả D5, D11 và D13. Lệnh đã chạy thành công với 9.171 cặp. Để tái tạo từ ảnh cần bộ nguồn đã khóa, hai thư mục kết quả mới và hai nhật ký lệnh như trong biên nhận. Giữ nguyên 25 bảng đã niêm phong từ trước.
+
+```powershell
+& .tools/python-embed/python.exe -X utf8 -B -m scripts.core2.transfer_visibility_report reports/research/core2_20261222 --verify 1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89
+```
+
+QA-EXT-VIS-suite, QA-EXT-ISOLATE-f, R11-m và EXT-FINAL-d đều trả 0. Qua 60 kiểm thử EXT ở cả workspace và cây tách, 346 kiểm thử Core 2 ở cây tách, băm 25 bảng chính được xác nhận lần thứ tư. Kiểm bổ sung D14–D16 theo [giao thức riêng](EXTERNAL_STRESS_PROTOCOL.md).

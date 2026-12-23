@@ -1,0 +1,53 @@
+{
+  "driver": "70805819a7d1493d7fda4280da22e131baf933b6963f5916428dd591dc847ff9",
+  "jobs": {
+    "EXT-D13a": {
+      "command": "scripts.core2.transfer_visibility .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D13a",
+      "commit": "140ef848b3015a0ab3f83434bd2993b3261d1b6b",
+      "exit": 0,
+      "log": "068ED5E5F69A458EAD8A0EF7FD6934E6E0B31B636880154E0AB31519571E3114",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5273305088,
+      "receipt": "eac24416124cb25e132dd178e5df6eda06b58597a5792a75532ca754a394a1f2",
+      "retries": 0,
+      "seconds": 283.0953334,
+      "start": "2026-12-23T16:23:42.2008206+07:00",
+      "stop": "2026-12-23T16:28:25.2961540+07:00",
+      "timing": "0cd26cad9324b090daf730fae09ef6076fc023af649560b345b2ce9b3ba6e309"
+    },
+    "EXT-D13b": {
+      "command": "scripts.core2.transfer_visibility .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D13b",
+      "commit": "c4f458f57092b5304cd0cccfddb5711b180f0146",
+      "exit": 0,
+      "log": "068ED5E5F69A458EAD8A0EF7FD6934E6E0B31B636880154E0AB31519571E3114",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5488857088,
+      "receipt": "3775c1e7f13c0060718941397fbfd5fb112861b9b6ae76cd6ee85bbe2853ab0e",
+      "retries": 0,
+      "seconds": 274.0112976,
+      "start": "2026-12-23T16:28:25.3841572+07:00",
+      "stop": "2026-12-23T16:32:59.3954548+07:00",
+      "timing": "42b9d1c948936bc08b1ec20c0beecc9a36062b2b4867dff84b44f17c81b9821a"
+    }
+  },
+  "library": "6c50f846f8e613abae210d2eee4f9fe312437e5e1efff8e6ec74fc1cb316bca4",
+  "parent": "a4963454080585f5f5d2ef7d488406f56e59c5aa8036e01dda6b3ba5e9fa9a39",
+  "policy": "058e8c1033227105f8d44ee0a48dca7e1de9b88ed712c1a0d6d88035ed0e9c64",
+  "release": false,
+  "report": "9bbe7e1d1b1088b965b88cd85427bb83aaa387768f3753bf5025cbc73b32677a",
+  "stamps": {
+    "config": "bb75cb63742fd4bed58b0a331a92b69f1773eac428d9bc787210cb11f472ed42",
+    "metrics": "97870705bca079934382892a16c6bf8fb46d3d75bb3dde1fb10c4b0fffdca1cc",
+    "seal": "c2cd3f04508efcdc7805a4bc3b6988cc3b9b5e86dda44c0c647bc4ef388e8756"
+  },
+  "tables": {
+    "WILD_VISIBILITY": {
+      "rows": 63,
+      "sha256": "58120cd321f801f0b23d4b18a1ba1bc776fed7ed6d56396cb1f27dda99bf08cb"
+    },
+    "WILD_VISIBILITY_CAMERAS": {
+      "rows": 7,
+      "sha256": "94788da28bc3426f791337904594c453cb7910ce5c50a5481067275f4a964878"
+    }
+  }
+}

@@ -98,3 +98,21 @@ Local có thể sai. Số mã đã cấp khác số khách. Không có IDF1, HOT
 ## Điều kiện ra quyết định
 
 Không nhánh nào đáp ứng đồng thời yêu cầu [đã định trước](EXTERNAL_PROTOCOL.md) trên hai tập đa camera chính. Điều kiện gồm tăng ít nhất một điểm phần trăm Spatial IDF1, giảm tối thiểu 10% đổi liền, tốt hơn trên giao ở nhiều người, không tăng lẫn, FN, đổi sau khoảng trống hoặc giảm số hành trình trọn vẹn. Khi thiếu cơ hội giảm, không công nhận là đã cải thiện. Dữ liệu ngoài vẫn được giữ làm bằng chứng kiểm chứng hồi cứu. Không sử dụng để chọn lại ngưỡng.
+
+## EXT-D13 · Nguyên nhân thiếu góc chung trên WILDTRACK
+
+Hai lần đọc lại từ ảnh thật, giữ nguyên các dự đoán D11. [Giao thức đã chốt](EXTERNAL_VISIBILITY_PROTOCOL.md) đếm mỗi cặp mốc liền của một người có nhãn sàn đúng một lần. Bảng dưới dùng cùng mẫu số 9.171 ở cả ba bước.
+
+| Nguồn của tập góc | Có góc chung | Đủ hai đầu, khác hẳn góc | Chỉ một đầu | Không đầu nào |
+|---|---:|---:|---:|---:|
+| Hộp chú thích hợp lệ trong ảnh | 9.171 | 0 | 0 | 0 |
+| Hộp ByteTrack khớp chú thích | 7.302 | 124 | 821 | 924 |
+| Hộp khớp và chiếu được lên sàn | 7.171 | 129 | 888 | 983 |
+
+Trong 129 cặp cuối cùng khác hẳn góc, 116 cặp đã mất giao trước khi chiếu và 13 cặp mất giao sau khi chiếu. Tám cặp trong số 124 trước chiếu không còn đủ hai đầu. Có 1.745 cặp thiếu ít nhất một đầu từ trước chiếu, tăng thêm 126 sau chiếu. Chú thích có thể bao gồm người bị che. Không phân biệt được lỗi detector, ByteTrack, che khuất hoặc điều kiện khớp chỉ từ bảng này. **Không có mẫu trong đó hai tập hộp chú thích hoàn toàn tách nhau.** D11 chưa kiểm được tình huống chuyển giữa hai khu vực vật lý không chồng lấn.
+
+Trên 42.721 hộp tham chiếu, 20.463 khớp trước chiếu. Trong số này, 484 hộp mất do bị gạt khi chiếu, còn 19.979 khớp. Không có khớp mới hoặc thay hộp khớp. C3 của WILDTRACK mất 191/3.420, cao nhất về số lượng và tỷ lệ. Mã C3 của Retail thuộc cấu hình khác. Kết quả này chưa chứng minh sai hiệu chuẩn.
+
+Trên **7.300 cặp có khớp ở hai đầu sau chiếu**, theo định nghĩa D11, Duel giữ một mã duy nhất không lẫn ở cả hai đầu trong 4.364 cặp (59,78%), K01R 3.729 (51,08%), K14R 3.792 (51,95%), K19 3.828 (52,44%). Còn 1.871 cặp không chấm được theo phép này. Đây là chỉ báo nhất quán cục bộ, tách riêng với Spatial IDF1. Với 3.269 cặp có phiếu ổn định, Duel đạt 2.414 và K14R 2.192. Ưu tiên khôi phục đúng nguồn đầu vào và kiểm tách nhóm cả khi còn góc chung.
+
+[Chi tiết theo ba tầng](WILD_VISIBILITY.csv) · [Theo camera](WILD_VISIBILITY_CAMERAS.csv) · [Biên nhận](EXT_VISIBILITY_EVIDENCE.json).
