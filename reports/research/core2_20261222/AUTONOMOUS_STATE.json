@@ -919,11 +919,19 @@
       "next": "Đối soát D14, chạy D16. Khóa phiếu D17 trước khi chấm thử gián đoạn D18.",
       "at": "2026-12-23T09:44:30.844424+00:00",
       "commit": "9a9d5d76300e0d0c42c488d4f95ac4b8625bae79"
+    },
+    {
+      "id": "EXT-D14-D16",
+      "decision": "GIỮ ĐỐI CHỨNG",
+      "details": "WILDTRACK K14R kém Duel ở cả 7 lần bỏ riêng một góc. MOT20-03 K19 giảm IDF1 từ 41,72% xuống 30,25%. Ba phép thử D14–16 trùng kết quả hai lượt. 462 hàng bổ sung đã đối chiếu.",
+      "next": "D17 khóa phiếu ẩn mã, D18 kiểm mất tín hiệu trước ByteTrack. Giữ hạn 18 giờ ngày 23/12/2026.",
+      "at": "2026-12-23T09:53:19.835643+00:00",
+      "commit": "880c999f7637b196ba60835e20076823df769121"
     }
   ],
-  "last_update": "2026-12-23T09:44:30.844424+00:00",
-  "phase": "EXT-D15",
-  "next_action": "Đối soát D14, chạy D16. Khóa phiếu D17 trước khi chấm thử gián đoạn D18.",
+  "last_update": "2026-12-23T09:53:19.835643+00:00",
+  "phase": "EXT-D14-D16",
+  "next_action": "D17 khóa phiếu ẩn mã, D18 kiểm mất tín hiệu trước ByteTrack. Giữ hạn 18 giờ ngày 23/12/2026.",
   "external": {
     "champion": null,
     "release": false,
@@ -957,6 +965,10 @@
     "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png",
     "d13": "97870705bca079934382892a16c6bf8fb46d3d75bb3dde1fb10c4b0fffdca1cc",
     "d13_evidence": "1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89",
-    "d15": "66efecedeb77bc8614f914118bf3ff07f4469247a7dcde8067075b8ee34f63d1"
+    "d15": "66efecedeb77bc8614f914118bf3ff07f4469247a7dcde8067075b8ee34f63d1",
+    "d14": "9d6770e8aa35a19a7c72bff234b9a095f77d8ea682f78ad2d0bac85b9a99193e",
+    "d16": "d3c009be6af03caa9c4cddcf33ed3c5a0a3a710ed34c3f3b84649fe33a199a54",
+    "d14_d16_evidence": "fd9f968f199d7ef95e98115cf0e6a6f7a4a11fcf33f207aa5a5809dc3d0b9fad",
+    "d17_source": "b2ba8fce830b8c5e51500b06e025ea59413f2e717c6259ec4b09d25a07ec4f41"
   }
 }
