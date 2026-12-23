@@ -1,0 +1,12 @@
+session,origins,correct,lacksMatch,noTargetAgrees,noTargetDiffers,noTargetNotScored,unknown,wrong
+EnterExitCrossingPaths1cor,8,4,0,0,0,0,4,0
+EnterExitCrossingPaths1front,2,0,0,1,0,0,1,0
+EnterExitCrossingPaths2cor,2,1,0,0,0,0,1,0
+EnterExitCrossingPaths2front,4,1,0,0,0,0,3,0
+Meet_Crowd,0,0,0,0,0,0,0,0
+OneLeaveShop1cor,9,3,0,2,0,0,4,0
+OneLeaveShop1front,3,0,0,1,0,0,2,0
+ShopAssistant1front,4,1,0,0,0,0,3,0
+ThreePastShop2cor,12,6,0,0,0,0,6,0
+TwoEnterShop3front,5,0,0,0,0,0,5,0
+TwoLeaveShop2cor,4,0,2,2,0,0,0,0

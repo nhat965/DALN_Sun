@@ -1,0 +1,252 @@
+{
+  "jobs": {
+    "EXT-D17-pre-a": {
+      "command": "scripts.core2.transfer_anchors .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D17-pre-a",
+      "commit": "c2b99181683e410f2a73a3356444cd47120d2319",
+      "exit": 0,
+      "log": "004305D4E044B71B055CD52BBAA3A5F9EBFC0CDA94BABA79A1CF4829BB60D687",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 642060288,
+      "receipt": "22fb9f27e88132bae37cae57adc3bf3e1fb7807796d203f32f33acd707fdd6f6",
+      "seconds": 83.0097994,
+      "start": "2026-12-23T16:44:36.6426383+07:00",
+      "stop": "2026-12-23T16:45:59.6524377+07:00",
+      "timing": "8f7ab078a77aec37be48badfe624e3699b0fae47833874207b375885fd5fde38"
+    },
+    "EXT-D17-pre-b": {
+      "command": "scripts.core2.transfer_anchors .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D17-pre-b",
+      "commit": "c2b99181683e410f2a73a3356444cd47120d2319",
+      "exit": 0,
+      "log": "78818B0C9CACD02C4D5E7CEC8B2E72D88218C7AC9406ECA138BD2ACE6EF99A39",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 642777088,
+      "receipt": "f16d54504824bbe3e1ed6fed93facb8cd085aa952b03d1e6883792ef934fb019",
+      "seconds": 82.059378,
+      "start": "2026-12-23T16:45:59.6940210+07:00",
+      "stop": "2026-12-23T16:47:21.7533990+07:00",
+      "timing": "b3c93ade78b73213ac0597d4906c608ee546b35d16f9be5f0cd6826a46f147d6"
+    },
+    "EXT-D18a": {
+      "command": "scripts.core2.transfer_interruptions .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D18a",
+      "commit": "e6712f20747267fa4a56aafebf8c0539c6d89c7c",
+      "exit": 0,
+      "log": "5D6056B1284EA92087DF050F7332515E84C5425E30FC28A300675857EEFCE15E",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 1219670016,
+      "receipt": "e23f2d61d6eee1dd64e87a4930167f7502b8b8ed4b263c9dd7f6c0c4e46193ab",
+      "seconds": 261.3488141,
+      "start": "2026-12-23T17:00:34.3722655+07:00",
+      "stop": "2026-12-23T17:04:55.7210796+07:00",
+      "timing": "b7079ecfe7e22a5ec088c6e3a15c9473184e6fe6fa96b5a876493735cc3d9d6b"
+    },
+    "EXT-D18b": {
+      "command": "scripts.core2.transfer_interruptions .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D18b",
+      "commit": "9ae21b5e3a8861e5bad7112078358c85e7edd6ff",
+      "exit": 0,
+      "log": "5D6056B1284EA92087DF050F7332515E84C5425E30FC28A300675857EEFCE15E",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 1219129344,
+      "receipt": "0b8efd1c782ccfb7ade67c04526260d1a3017d78cd576fb7bbf41632915f2c22",
+      "seconds": 259.0453575,
+      "start": "2026-12-23T17:04:56.1465532+07:00",
+      "stop": "2026-12-23T17:09:15.1919107+07:00",
+      "timing": "eb9c19667e05f4cd3477d5bd36cb88f7a52a1f469b506f91a0adc8e2a5ac3d78"
+    },
+    "EXT-D19a": {
+      "command": "scripts.core2.transfer_detector_replay .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D19a",
+      "commit": "a4044c1a8b88beb4e960397e7f2488e2a4e84793",
+      "exit": 0,
+      "log": "DBAAF75D90DD91CD57BD4F28C0CBEF0EC23AD9E122813DF77DDE0F7CB418DCCA",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 703401984,
+      "receipt": "c0b2e0ca323e6946b9af064fa7bff844a7fe0b1d7565dc473edfe5f567989ce6",
+      "seconds": 106.9380838,
+      "start": "2026-12-23T17:11:54.1504427+07:00",
+      "stop": "2026-12-23T17:13:41.0885265+07:00",
+      "timing": "a715d4fa5f6377e26f643bdbbaf4b099994430d1daf354e94aaec8408620de4b"
+    },
+    "EXT-D19b": {
+      "command": "scripts.core2.transfer_detector_replay .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D19b",
+      "commit": "a4044c1a8b88beb4e960397e7f2488e2a4e84793",
+      "exit": 0,
+      "log": "DBAAF75D90DD91CD57BD4F28C0CBEF0EC23AD9E122813DF77DDE0F7CB418DCCA",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 702812160,
+      "receipt": "b60648b724981454229f2fcaa3341fd62ffa7227ae296d65c24bc2dd77a4b393",
+      "seconds": 105.7437672,
+      "start": "2026-12-23T17:13:48.8148599+07:00",
+      "stop": "2026-12-23T17:15:34.5586271+07:00",
+      "timing": "4f1309c813464164fe6535d32ab8a6dcba1dfa3d207ce292424af5217ef3be1e"
+    },
+    "EXT-D20a": {
+      "command": "scripts.core2.transfer_projection_audit .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D20a",
+      "commit": "219eb3e854571693a3e3385abb4b5be89565f153",
+      "exit": 0,
+      "log": "291415861E1372C727C8E43C7C0A4113B19256276CF4649F21C199C7D08366F1",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5400494080,
+      "receipt": "f1460ce44875cab5b6778dd3ec70658825456a1cbf7b19875c5d9b8c5970b8d9",
+      "retries": 0,
+      "seconds": 229.4961679,
+      "start": "2026-12-23T17:09:28.7881004+07:00",
+      "stop": "2026-12-23T17:13:18.2842683+07:00",
+      "timing": "f4754acf853220d178e3db37011c77bb0514fd7ded37e639e4c8fafb55a91458"
+    },
+    "EXT-D20b": {
+      "command": "scripts.core2.transfer_projection_audit .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D20b",
+      "commit": "a4044c1a8b88beb4e960397e7f2488e2a4e84793",
+      "exit": 0,
+      "log": "291415861E1372C727C8E43C7C0A4113B19256276CF4649F21C199C7D08366F1",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5400752128,
+      "receipt": "d65dfa48c7208878bd0659ebeca5e3c79890c5e93885a985030cd5f576feca7d",
+      "retries": 0,
+      "seconds": 232.0483785,
+      "start": "2026-12-23T17:13:18.3660820+07:00",
+      "stop": "2026-12-23T17:17:10.4144605+07:00",
+      "timing": "3d8e58752f594166d0e5d3bc59bf44ea079a98461badcecc94bf741f8f066a34"
+    }
+  },
+  "pages": 22,
+  "parent": "fd9f968f199d7ef95e98115cf0e6a6f7a4a11fcf33f207aa5a5809dc3d0b9fad",
+  "policy": {
+    "EXTERNAL_ATTRIBUTION_PROTOCOL.md": "afad5b7ec652e5efcdab30ed599fb98b3657f56e1aa9c0fa8f23bf0aa580363a",
+    "EXTERNAL_WINDOW_PROTOCOL.md": "f2fbc2cf7c318953113cbaf0f7fb21c0d1a8d97581c5053c92d728008c05f5f3"
+  },
+  "release": false,
+  "report": "054550b00d01c7df212597bc7e70d5e8363f4b8d81e0f05bfa8cdfcfb216f72c",
+  "sessions": {
+    "EXT-D17-pre-": {
+      "config": "edd7020840b378a39133357477c1042dab8259e28e6ad5d025061f602253abf4",
+      "seal": "b2ba8fce830b8c5e51500b06e025ea59413f2e717c6259ec4b09d25a07ec4f41"
+    },
+    "EXT-D18": {
+      "config": "fe2c5b721606b78b9508c66a06e5ff833f4f6c91bce18609ad0795ea534e841d",
+      "metrics": "1a77f698fcccea812f3c3054eabb4ff3fda637c59ce4f67c4444536bda51e44c",
+      "seal": "93f745240c07015c7816e0dd099f37dbbb0ab701c6cd70df2a385a630c0efd49"
+    },
+    "EXT-D19": {
+      "config": "cf7c7209407f5119b0b06b434aa5120d15a600f0a266650a69d8ee15adcd0cbb",
+      "metrics": "a1d7a07d3f0720cb1f571ea533481467c4e8e64a0f5963ff1326878b69df1328",
+      "seal": "1008d556e30c0e853010f1f503fea1b97be81d8f6546be9dda3e425c4947d657"
+    },
+    "EXT-D20": {
+      "config": "1638bd70c6cae7c63127e1b2b9b27744f13fe238c8eb45c2519cc7742af8f5ec",
+      "metrics": "1c99ab15a45a87169beec04ebdf7aebf412ee14d45e77fa41c96980e3b5aabef",
+      "seal": "1172efd6864b4970d15a120fdff9ea678843b4259d213b9508bb2c8e4e763dc3"
+    }
+  },
+  "sourceSHA": {
+    "packages/core2/crossing.py": "4855f2e1a453c0ae67948fe855809a0264520cecef6fb539643f8a2685fea287",
+    "packages/core2/edits.py": "e6388f43c0b033ce530f257643b0b66bb430f2a3a1da9b0ccfabce7e6b220e1e",
+    "packages/core2/geometry.py": "864ae897a368acc2f602fe0170c1da2d51cf6ef4c5eb00037e69a810b665ad46",
+    "packages/core2/graph.py": "cf0ddb5d5ce8730bcba2b200b2f8da123ae07dd72fabe3354c8ba4a3a73fa0c4",
+    "packages/core2/guarded.py": "557a9531079ff9f409ba8f7c43a544e843af2868fec79497c45a6d29802bc301",
+    "packages/core2/guidance.py": "f629fa09d2b179c2bc43cd9d6e2f5c74509763d9066e8725b1560a391b25dc87",
+    "packages/core2/handover.py": "3b643d2fa3b17e297fad430f54a2082b18083a2568e9cbf552bbca74cb8368fa",
+    "packages/core2/identity.py": "16f26742973709db07664c30960a8b883047a76e9a2ea0e493e88a72baeabb57",
+    "packages/core2/intervals.py": "d8183aa1491fe06944231bc68deea5f672212253d6e3644939df33f2f226a115",
+    "packages/core2/lifted.py": "960f740e9d010f0061db59781d44e4da46f438f4bc062ebad4921a3cc503c0f0",
+    "packages/core2/observations.py": "dc67c255d5ce30a99030ae7a51b7b2e77838954b51aa29146ff49f87c790972b",
+    "packages/core2/offline.py": "7f1e5e6571371c2468cf54cd8665bbbf61419f7881fe51b73cec778c33997b50",
+    "packages/core2/ownership.py": "b0d49c78fe4df83fb2ada19be39296bb51bc616b54f4a1ebb95970c4caba61c7",
+    "packages/core2/partition.py": "b08e331d747619d5cb0b70e1cc7c5bb526deceb35426d4ea80b72c209771c172",
+    "packages/core2/path_consensus.py": "f0aa5662ed1e8b2d8eaf6a581b8abc797616c1f76d306621f5db77d94992152e",
+    "packages/core2/pipeline.py": "56cbda0e2bd59380b7f225292fa6fca82335bd063000dd3c26a392e131e4e12f",
+    "packages/core2/rescue.py": "97216574f9926c56bffbe9b8a13a042ac6e445c3df844bf400091df70907452f",
+    "packages/core2/trajectory.py": "acb108ddfdecc7629c411e4a9ceb28d8fc5ac36f97a593c4a5d1ebbe3bf060f2",
+    "packages/core2/witnesses.py": "127fadb607f53301d3fe9c49fde51975f9f00940c652f353e87bbf95e853192c",
+    "packages/local_tracking/bytetrack.py": "3491c29697fff427a41b4d1206e92fd10a9520373f9be67eb7afc4d127136e94",
+    "scripts/abcd_capture.py": "266a914d031e5f8422f2d1af49c02cfd69c1fabfeaf531714550d8ac1bb7ffe6",
+    "scripts/abcd_local.py": "963c86c4b15543022d78f495272596cfd90caa7669eea2f9bd38eb3bc007d721",
+    "scripts/abcd_mot.py": "9ef9bc1d89fa16376be03b6f4700a7b67cc0cc42f9e88c2f093c41295e1d6d70",
+    "scripts/abcd_tracker.py": "d179f1bef8e306ea17d43f8fa5e88431161ab8c9568e7e2cac9d4577f56a9755",
+    "scripts/abcd_y9.py": "e895e0ccf644bfce0a0009498860f06ffb82bf19af3dd6b04f2fef62d6e36a97",
+    "scripts/box_ap.py": "497224159fecd8e638328dc16f1cf54f024032d8ca0b704a6ade7e0175938a13",
+    "scripts/box_tracking.py": "58e6b6c999b02d540d84b1087ce557fb918631fe520d68a13058fe1f3f5a652c",
+    "scripts/caviar_check.py": "e40dc373a69648e465acc8ca0eb8e193a67ef70ccc3aa48177770bf1be1ff94d",
+    "scripts/core2/crossing.py": "d57a434b56eb233c47035475da73d68353957214a40df454a7d9dda851abcd27",
+    "scripts/core2/duel_comparison.py": "764802f09b6edcf68dc816bddf0cebe30b4bad05e82595f9e43e3f2ad0fded04",
+    "scripts/core2/intervals.py": "765f1c5a0e9fc286de9883ab85559744d99ad8b8a3e2c6a36b2ac0c22c231903",
+    "scripts/core2/pair_index.py": "98024a8774ec348a23a32ed1a8ad03eb01cc50cb66a1dccc30578f0efa8d2dc7",
+    "scripts/core2/pairs.py": "db8a048a8f05aa343d40552baa7817338b17b005dc98828fd980f513b6efdf31",
+    "scripts/core2/runtime.py": "1301eed091457daaf996ccece9d7b07ada059ddf55e251209eb5356af77b26d3",
+    "scripts/core2/source.py": "41360f3d34e562ad4f067b720a1b1fb072602dd5492e158135573f9893cabbc2",
+    "scripts/core2/stream.py": "62c7a5a9070a899a6dbc54b31ad8fe16204b89a6931a1dbafadfe8d0f2bbf7ea",
+    "scripts/core2/transfer_anchors.py": "4b58b3b0332d6a42332e6d3d9a9f029914185ff6d416728c1b37ea953723da22",
+    "scripts/core2/transfer_boxes.py": "1138ed054ca3ed41e2428bd210934324a0766755bad402eff52519b974bab4e6",
+    "scripts/core2/transfer_capture.py": "16b0617de005116d861f3548c55ce5eedba6b3b4b66a229342496a5e0ce38522",
+    "scripts/core2/transfer_check.py": "6c50f846f8e613abae210d2eee4f9fe312437e5e1efff8e6ec74fc1cb316bca4",
+    "scripts/core2/transfer_crowd.py": "26557031a7b75e2e30a6d9a8cb271c3186c6b4d103a78122d458320115a9fb9c",
+    "scripts/core2/transfer_detector_replay.py": "4e3d2107e9c2bc4e1dfd060dbe15300fdcfd9a8abe051b9459f2d430447192e6",
+    "scripts/core2/transfer_engine.py": "fc143ef1f74ab1551a574ee5a638dfd6858590802ad9125d8a634d8e61c51010",
+    "scripts/core2/transfer_eval.py": "c0c34d51432321bdd2eb157e59c2ab0cfff4136039da45f166e4f8249b79c9c4",
+    "scripts/core2/transfer_factors.py": "9e82f42a61382530e7fb9a776caeaf5ca41d5a4f628828672676d1fead6a665f",
+    "scripts/core2/transfer_gaps.py": "35a44362c15cb60e035a60cbb2d334e578b42373bdf17cd90b6875bd4a57fc33",
+    "scripts/core2/transfer_hota.py": "f2504b345edea5d400b5fd343c9beeada8dd1ec19993b40e2e0407485ae5f43d",
+    "scripts/core2/transfer_integrity.py": "3c245549e4f6b56d8861ba674a88f8ffd0426593e5d9b894f444b134e73639ce",
+    "scripts/core2/transfer_interruptions.py": "3594b5b45fe0347b1b4649af1a2aa494baaf3ace7e46d1a5350b3051bccaec64",
+    "scripts/core2/transfer_projection_audit.py": "c68fa2c353b1c6ea4cc1f335f7af0deb492dce373964484f17bf50708c7bf510",
+    "scripts/core2/transfer_trace.py": "0f3b1e5938fb62a190cba6c6491e3cf5f39500920cc88e4861479b0663a4f1ef",
+    "scripts/core2/transfer_video.py": "39bfb74b80f4df682b617d89eebae772daa8bfd1b4e3a016000e5268099d2e92",
+    "scripts/core2/transfer_visibility.py": "70805819a7d1493d7fda4280da22e131baf933b6963f5916428dd591dc847ff9",
+    "scripts/core2/transfer_wild.py": "8aac2fa6b36b341e7c1d0a123aabce20a6d7e95a1aeeba2b4fd0f6569d14a70d",
+    "scripts/core30_train.py": "e8a1ed5484fdb13264909fb97c58baf83b0cd6eaa73b881f9317cb57fd8ecce4",
+    "scripts/core40_transfer.py": "a9f7ba6d072e43c1cb4164d7feaeef06fe609f827f33cc6c5d854f67de0571f6",
+    "scripts/dense_external.py": "44d6a392b826ed43b20f59f791b8debef0a845b66f1c9240f12ab6ab2f3d1fd0",
+    "scripts/dense_external20.py": "81887e8c8270a2b7aeccea21b31887983b31025a88e8d143c3c7c216a114d0b3",
+    "scripts/dense_hota.py": "098be1dff91c6cb98b4197a2975d4f82232c210b7b4de4c7049c0467583f983e",
+    "scripts/dense_mot20.py": "2137f212b50d7cec44815c3a1aa5a475a7b5f0d687a2e2225d04a7fc951b6180",
+    "scripts/dense_mot_eval.py": "21a1df617e4102defdfe180c0de22b7ab244d1d0ba576b3e3c8aac75ff08d005",
+    "scripts/g04_duel_fusion.py": "c2d30aee418f3c0dc7d37ee66ba6d28ac035570539ab263b98cd8f6cf5b3d794",
+    "scripts/g04_main.py": "6124e7305de585536549e62dcabcafd75e1a78da2772098fd9a90c866761b4f3",
+    "scripts/g04_real.py": "636bde8407de43156f04e6ec6d1a281074beb28059c962aae89b26ad21b086d3",
+    "scripts/g04_wild.py": "8ee49ac47e9975d40cea705c408b5a3e6357ea509da7641cdfad43b9a0156054",
+    "scripts/gpu1_fit.py": "0ebbac69c61289fc660f13c52c29c2d82b2d3a3cfd7449879b4aadd1be6d7237",
+    "scripts/graph52.py": "3d6a5ab2339fe52250bcd7ecad0a4e02f0956340f463c9c4c0505f5fc66702d1",
+    "scripts/graph52_train.py": "478301abdbdc92b8c504a29dcd049c695fcbc71c5c5c89857a6d4242d6eb1a2a",
+    "scripts/mot17_trackeval_compat.py": "cbc8bf480927c2981107a0923ebd5e20569754dc4775fcb5f707c944239658ce",
+    "scripts/omni51_eval.py": "7ccfb0b5925b580dc6dc7b99270ff9429e25725e0941fcd19d224bcc0922b2ec",
+    "scripts/real_local_check.py": "f72ea6fd006c1a8627aa731d7c9ca1747536234c0958f887e8d95e74a01588ee",
+    "scripts/retail640_residual_eval.py": "3b2a9bba0edea604f15cd5ae19c653e9c87316e10d993cbd97dcfc8a1b28f6e2",
+    "scripts/simulation/market_ai_score.py": "007d330027f3c75c8bf6d88bf0652e9e123e640801ed13901e63d6cd462b3c4e",
+    "scripts/simulation/market_fusion.py": "14475a66768a326258732ae6be90a9fa1b7f6785a713e48eb441085d3ad59d5b",
+    "scripts/simulation/predict_market_neural.py": "44793a04ec731cbe0f0abd36d94acf85552dfe584c8d131d8b301ef9e1ad3140",
+    "scripts/track15_transfer.py": "0a4ab8c5777c4f369b072b4df07d845d42fca20c40bd8c4fcfef79e44f8f3cab",
+    "scripts/wildtrack_fetch.py": "238198d5fd7a4e3b0c96318c7721358f69717e31fc40a8f6a2b0ca993dfa7a3b",
+    "scripts/wildtrack_target.py": "a6a2b0b6f2dd193f38e0711ddcc02e0bcc80323b9c21f19bee776a962a50b6d0",
+    "scripts/yolo_tracker_follow.py": "d67f8884f69dd4af5c88a6bcf38cb85370b710c9dd0dd150b746bb953c63fd05"
+  },
+  "tables": {
+    "CAVIAR_VOTE_CONTROL": {
+      "rows": 11,
+      "sha256": "0a9f48422e03a507a9f5cf814ca4542c15163018f4ab3a60a1a4b33de6ea95b7"
+    },
+    "CAVIAR_WINDOWS": {
+      "rows": 231,
+      "sha256": "b82e8f1e0826896e09ea060a11cef72c97df4964f4382c4e2c7175bbc99a2a3d"
+    },
+    "MOT20_DETECTORS": {
+      "rows": 12,
+      "sha256": "1dbd1648fd3602f66a386f1f60f9b5b4665fff322c2d8583c22b3620a256ead3"
+    },
+    "RETAIL_WINDOWS": {
+      "rows": 84,
+      "sha256": "67bab7e348c4b6b452dc5828e386355cfd3772628addf151cf69049a48d5d9d1"
+    },
+    "WILD_GROUP_SOURCES": {
+      "rows": 62,
+      "sha256": "ce30de4d64e82eb1c37441b8baa9f3d1f16acb71c9b79c012afe9533fee34757"
+    },
+    "WILD_RESIDUALS": {
+      "rows": 42,
+      "sha256": "eee5a12cc3d6434d20bbea6094d6a7846ae10a222f281badf757beba9f1fc4c2"
+    },
+    "WINDOW_SENSITIVITY": {
+      "rows": 357,
+      "sha256": "3930cecf6be96ca92c92995dfff07e33f7a9ab7c3a10e8f6e41d6bd61f2f2266"
+    }
+  },
+  "votes": "7e73284421fd122912e8125c9ed811ffae6dc7b380812e54166e492bbe6c8824",
+  "windows": 86
+}

@@ -943,11 +943,19 @@
       "next": "Đối soát D21 và D23. D24 kiểm mất cục bộ, D25 tách trục vị trí. Dừng lúc 18 giờ.",
       "at": "2026-12-23T10:20:44.474363+00:00",
       "commit": "7f3e93716fc534e66b6a62cb37a33654f393412e"
+    },
+    {
+      "id": "EXT-D21-D23",
+      "decision": "GIỮ CHẨN ĐOÁN TÁCH KHỎI ĐIỂM THẬT",
+      "details": "Qua giới hạn bộ nhớ thêm một khung, Duel từ 209 xuống 0 cặp, K19 giữ 213 kèm 7 hộp khác. D23 trên mẫu 19.979 nguồn đã lọc bằng nhãn, Duel 56,04%, thay nhóm tham chiếu 68,23%, thay cả tâm 76,23% nhưng còn 300 đổi. Đối chiếu hai lượt D17–23 và 799 dòng D17–20.",
+      "next": "D24, D25 đang chạy. D26 phân tách IDTP. Chốt kiểm thử và báo cáo lúc 18 giờ.",
+      "at": "2026-12-23T10:26:24.995893+00:00",
+      "commit": "a5d4d2b3f39e9c1dfc583299d0ce9d7ea4d50b87"
     }
   ],
-  "last_update": "2026-12-23T10:20:44.474363+00:00",
-  "phase": "EXT-D19-D20-D22",
-  "next_action": "Đối soát D21 và D23. D24 kiểm mất cục bộ, D25 tách trục vị trí. Dừng lúc 18 giờ.",
+  "last_update": "2026-12-23T10:26:24.995893+00:00",
+  "phase": "EXT-D21-D23",
+  "next_action": "D24, D25 đang chạy. D26 phân tách IDTP. Chốt kiểm thử và báo cáo lúc 18 giờ.",
   "external": {
     "champion": null,
     "release": false,
@@ -990,6 +998,9 @@
     "d18": "1a77f698fcccea812f3c3054eabb4ff3fda637c59ce4f67c4444536bda51e44c",
     "d19": "a1d7a07d3f0720cb1f571ea533481467c4e8e64a0f5963ff1326878b69df1328",
     "d20": "1c99ab15a45a87169beec04ebdf7aebf412ee14d45e77fa41c96980e3b5aabef",
-    "d22": "e12819022d121bec2f95b05e595addfbfb5ca2d95e35bd3a5613da09485630fb"
+    "d22": "e12819022d121bec2f95b05e595addfbfb5ca2d95e35bd3a5613da09485630fb",
+    "d17_d20_evidence": "86440a723c2e0da9524a64ebc04de3820d95b42f02a9cae910eaeebd0231665a",
+    "d21": "a1708997669a95ff6704626deb7998b3615d50d830b18adf913e818383d57fc0",
+    "d23": "5f882bf24eecb5b766c36688785628c83d072d15c2a9f13cad060e0ca6a8ed5f"
   }
 }
