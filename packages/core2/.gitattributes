@@ -1,2 +1,4 @@
 # Các lần chạy Core 2 kiểm SHA-256 của mã nguồn trước khi chấm.
 *.py text eol=lf
+# Kho lưu trữ R11 chỉ đóng gói mã nguồn. Siêu dữ liệu Git dành cho checkout.
+.gitattributes export-ignore
