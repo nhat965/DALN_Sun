@@ -18,7 +18,7 @@ K01R chạy trực tuyến. K14R và K19 có hậu xử lý ngoại tuyến. Due
 | Mất C5 | 48,15 / 40,02% | 2.055 / 2.060 | 476 / 946 | 6.635 |
 | Mất C6 | 45,76 / 39,88% | 2.464 / 2.467 | 502 / 893 | 6.159 |
 | Mất C7 | 48,25 / 43,33% | 2.047 / 2.056 | 516 / 998 | 6.651 |
-| Mất C2, C4, C6 | 39,58 / 36,49% | 4.292 / 4.280 | 337 / 611 | 4.583 |
+| Mất C2, C4, C6 | 39,57 / 36,49% | 4.292 / 4.280 | 337 / 611 | 4.583 |
 | Mất C1, C3, C5, C7 | 47,22 / 43,02% | 3.204 / 3.206 | 289 / 417 | 5.409 |
 
 Khi bỏ C3, điểm tăng cùng lúc với số bỏ sót. Không nên tắt C3 chỉ để tăng điểm. Mất C2 làm K14R bỏ sót thêm 1.438 vị trí. Trên luồng đủ, với dưới 20, 20–29 và từ 30 người có nhãn trong khung hiện tại, Duel lần lượt đổi 8,08, 7,76 và 8,76 lần trên 100 cặp có khớp liền. K14R đạt 14,77, 15,62 và 16,42. Mật độ chỉ mô tả nhóm khung, chưa tách được độ khó từng vùng hoặc quỹ đạo.
