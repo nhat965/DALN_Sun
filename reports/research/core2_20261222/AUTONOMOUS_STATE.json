@@ -927,11 +927,19 @@
       "next": "D17 khóa phiếu ẩn mã, D18 kiểm mất tín hiệu trước ByteTrack. Giữ hạn 18 giờ ngày 23/12/2026.",
       "at": "2026-12-23T09:53:19.835643+00:00",
       "commit": "880c999f7637b196ba60835e20076823df769121"
+    },
+    {
+      "id": "EXT-D17-D18",
+      "decision": "KHÔNG CHỌN K19",
+      "details": "Đã kiểm 86 đoạn, 244 cặp có đích rõ trong bốn MP4, hai lượt D18 cùng băm. Duel/K19 khớp 234/229 trên bản gốc và 181/219 khi ngắt một giây, nhưng nối hộp khác tăng từ 0 lên 6. Riêng clip 4 đóng góp 26/38 cặp tăng ròng.",
+      "next": "Đối chiếu D19 và D20, xác minh giới hạn bộ nhớ cục bộ D21, hai cảnh MOT17 D22 và phép dùng nhãn D23. Dừng 18 giờ.",
+      "at": "2026-12-23T10:14:53.036558+00:00",
+      "commit": "a4044c1a8b88beb4e960397e7f2488e2a4e84793"
     }
   ],
-  "last_update": "2026-12-23T09:53:19.835643+00:00",
-  "phase": "EXT-D14-D16",
-  "next_action": "D17 khóa phiếu ẩn mã, D18 kiểm mất tín hiệu trước ByteTrack. Giữ hạn 18 giờ ngày 23/12/2026.",
+  "last_update": "2026-12-23T10:14:53.036558+00:00",
+  "phase": "EXT-D17-D18",
+  "next_action": "Đối chiếu D19 và D20, xác minh giới hạn bộ nhớ cục bộ D21, hai cảnh MOT17 D22 và phép dùng nhãn D23. Dừng 18 giờ.",
   "external": {
     "champion": null,
     "release": false,
@@ -969,6 +977,8 @@
     "d14": "9d6770e8aa35a19a7c72bff234b9a095f77d8ea682f78ad2d0bac85b9a99193e",
     "d16": "d3c009be6af03caa9c4cddcf33ed3c5a0a3a710ed34c3f3b84649fe33a199a54",
     "d14_d16_evidence": "fd9f968f199d7ef95e98115cf0e6a6f7a4a11fcf33f207aa5a5809dc3d0b9fad",
-    "d17_source": "b2ba8fce830b8c5e51500b06e025ea59413f2e717c6259ec4b09d25a07ec4f41"
+    "d17_source": "b2ba8fce830b8c5e51500b06e025ea59413f2e717c6259ec4b09d25a07ec4f41",
+    "d17_votes": "7e73284421fd122912e8125c9ed811ffae6dc7b380812e54166e492bbe6c8824",
+    "d18": "1a77f698fcccea812f3c3054eabb4ff3fda637c59ce4f67c4444536bda51e44c"
   }
 }
