@@ -68,3 +68,48 @@ class VisibilityEvidence(TestCase):
         vis.validate(rows, cameras, transitions, {"duel": duel, "local_all": local})
         rows[0]["disconnected"] += 1
         self.assertRaises(ValueError, vis.validate, rows, cameras, transitions, {"duel": duel, "local_all": local})
+
+
+class VisibilityTable(TestCase):
+    def setUp(self):
+        from scripts.core2 import transfer_visibility_report as report
+        self.report = report
+        self.views, self.cameras, self.switches, self.rows = [], [], [], []
+        for camera in map(str, range(1, 8)):
+            self.views.extend(dict(camera=camera, arm=arm, tp=tp, reference="6")
+                              for arm, tp in (("local_all", "5"), ("duel", "4")))
+            self.cameras.append(dict(camera=camera, reference="6", local="5", projected="4",
+                                     added="0", lost="1", lostExcluded="1", changed="0"))
+        starts = [{(1, "a"): 0}, {(2, "a"): 1}]
+        hits = [{1: {"x": ((1, "a"), True)}}, {2: {"x": ((2, "a"), True)}}]
+        raw = [[{"id": "x"}, {"id": "y"}]]*2
+        codes = {a: [{(1, "a"): 5}, {(2, "a"): 5}] for a in hand.ARMS}
+        _, self.switches = hand.measure(hits, starts, codes)
+        items = list(vis.intervals(raw, hits, hits, hits))
+        for arm, labels in codes.items():
+            self.rows.extend(vis.stats(items, hand.outcomes(hits, starts, labels)[1], arm))
+
+    def check_table(self):
+        return self.report.compare(self.rows, self.cameras, self.switches, self.views)
+
+    def test_unscored_in_denominator(self):
+        self.assertEqual(self.check_table(), 2)
+        self.rows[0]["unscored"] += 1
+        self.assertRaises(ValueError, self.check_table)
+
+    def test_wrong_view_count_rejected(self):
+        self.cameras[2]["local"] = "6"
+        self.assertRaises(ValueError, self.check_table)
+
+    def test_missing_arm_or_transition(self):
+        first = self.rows.pop()
+        self.assertRaises(ValueError, self.check_table)
+        self.rows.append(first)
+        self.switches.pop()
+        self.assertRaises(ValueError, self.check_table)
+
+    def test_impossible_intersection(self):
+        for r in self.rows:
+            if r["local"] == "disjoint":
+                r["local"] = "shared"
+        self.assertRaises(ValueError, self.check_table)
