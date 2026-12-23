@@ -895,12 +895,23 @@
       "next": "Hoàn tất EXT-D11, xác minh bảng công bố và D12, hồi quy, kiểm mã ở cây Git tách. Chưa có phê chuẩn vận hành.",
       "at": "2026-12-23T09:06:02.082159+00:00",
       "commit": "b83fb24743c86b780c6b7bcd3c64c75dec0da8c6"
+    },
+    {
+      "id": "EXT-D11a/b, EXT-FINAL-a/b/c, xác minh Windows",
+      "decision": "KHÔNG NÂNG BẬC. Đã xác minh lại Core 1.0.",
+      "details": "D11 trùng 93797392. Qua 129 cặp không có góc khớp chung, Duel 40, K14R 23, K19 23 mã nhất quán. Tổng hợp 43 biên nhận trùng a4963454. Cây tách 51 EXT, 346 Core và E01 đạt. Sau sửa LF, kiểm 103 tệp trích bằng index sạch không khác băm. 35 phụ thuộc trong kê nguồn cần bản cục bộ. Chưa có phản biện viên độc lập mới.",
+      "next": "Đối chiếu tập góc được gán nhãn với tập thực sự khớp, kiểm số cơ hội mất trước và sau phép chiếu. Không học hoặc thay ID theo các bộ vừa chấm.",
+      "at": "2026-12-23T09:21:46.053382+00:00",
+      "commit": "1b93529103117608bf0d237a52389ac3e3c624e5"
     }
   ],
-  "last_update": "2026-12-23T09:06:02.082159+00:00",
-  "phase": "EXT-D6Wb, EXT-D7b, EXT-D10a/b và EXT-D12",
-  "next_action": "Hoàn tất EXT-D11, xác minh bảng công bố và D12, hồi quy, kiểm mã ở cây Git tách. Chưa có phê chuẩn vận hành.",
+  "last_update": "2026-12-23T09:21:46.053382+00:00",
+  "phase": "EXT-D11a/b, EXT-FINAL-a/b/c, xác minh Windows",
+  "next_action": "Đối chiếu tập góc được gán nhãn với tập thực sự khớp, kiểm số cơ hội mất trước và sau phép chiếu. Không học hoặc thay ID theo các bộ vừa chấm.",
   "external": {
+    "champion": null,
+    "release": false,
+    "session": null,
     "d5": "62d801842a4de615a134fc5494722013987538492921a12a34cf5bbee54d3925",
     "d6c": "bffc9efb25811d0854a44c54f6c7831dcda9547cd371f215d161c7039ccc97b4",
     "d6w": "761a63e205f094ec3b5db0ae7e99232032b39dabf5e1beefc9d1904c5988a131",
@@ -908,10 +919,25 @@
     "d8": "f77fb3262cc6cb9f10e21e8812c3330ecad15debdcf8d248513fbe874b09dbec",
     "d9": "ef25985f8d7aaf32e2b674af64ca86afd9a6e48459ff7f13df13e61cb59474f9",
     "d10": "17b97661798f18895b82da59fa98d0d1ca8428f998a0a549a8befc32719838c0",
+    "d11": "93797392b5eee70a150135c6f69b688a435fbb7632adad4e95452487babdd075",
     "d12table": "097e81a6c12c533144e379e9ff729358caa61ed623f58c0ea07aa8624cf617e9",
-    "session": "81791",
-    "champion": null,
     "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
-    "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909"
+    "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
+    "evidence_sha256": "a4963454080585f5f5d2ef7d488406f56e59c5aa8036e01dda6b3ba5e9fa9a39",
+    "source_commit": "161887df475a46e86e3abc6575d252b72f804766",
+    "tables_commit": "0cd8f2cf91f95584525f51bcaa7bd02324966066",
+    "checkout_commit": "1b93529103117608bf0d237a52389ac3e3c624e5",
+    "qa": {
+      "core2": 346,
+      "g04": 615,
+      "wildtrack": 5,
+      "shopmap": 10,
+      "external": 51,
+      "isolated_core": "R11-l/check.json",
+      "isolated_external": "QA-EXT-ISOLATE-e/verification.json",
+      "portable": "QA-EXT-CHECKOUT-e/verification.json",
+      "replay": "QA-EXT-PRODUCTION.json"
+    },
+    "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png"
   }
 }

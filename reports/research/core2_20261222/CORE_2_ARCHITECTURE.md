@@ -1,8 +1,9 @@
 # SmartStore Core 2.0 · Kiến trúc nghiên cứu
 
-**Trạng thái** — Stage 00, chạy cục bộ, chưa phát hành. Core 1.0 vẫn vận hành. Không thay bộ phát hiện, trọng số, cấu hình dịch vụ hoặc CLI mặc định. Có hai đường chạy riêng để kiểm định nguyên nhân.
+**Trạng thái** — Stage 00, chạy cục bộ, chưa phát hành. Core 1.0 vẫn vận hành. Không thay bộ phát hiện, trọng số, cấu hình dịch vụ hoặc CLI mặc định. Có ba đường chạy riêng để kiểm định nguyên nhân.
 
 - **Retail thực địa ghi hình** đi từ dữ liệu dự đoán đã khóa. Giữ hộp detector, tay nối ByteTrack, hiệu chỉnh tọa độ và mạng support đang có. Thay cách gom nhóm, hợp nhất và quản lý mã. Phần này không ước lượng chi phí từ RGB hay xác nhận đồng bộ vật lý. Nhãn và tọa độ là reconstructed.
+- **[Chuyển miền EXT](EXTERNAL_VALIDATION.md)** dùng ảnh và video thực có sẵn. [Adapter](../../../scripts/core2/transfer_engine.py) tách nguồn theo phiên và hiệu chuẩn, khóa ByteTrack, ghép sàn hoặc tọa độ ảnh theo bộ. Cùng tập nguồn đã chiếu đi qua Duel và các nhánh nghiên cứu, không gắn mạng lọc hoặc topology Retail. Dự đoán được khóa trước khi đối chiếu nhãn. Không ghép kết quả vào bản dựng Site03.
 - **Mô phỏng hai cửa hàng** dùng hộp synthetic qua ByteTrack, chiếu mặt phẳng, đồ thị, mã theo phiên và giao diện ShopMap của Studio. Có thể kiểm tra phép biến đổi, nguồn, lịch sử, vùng và thời gian dừng. Không chuyển trực tiếp bất kỳ camera, mô hình không gian hay kết luận hiệu năng từ Retail sang Site03.
 
 ```mermaid

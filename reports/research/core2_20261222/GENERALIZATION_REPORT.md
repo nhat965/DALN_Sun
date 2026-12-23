@@ -67,3 +67,12 @@ Thứ tự các số như S04. Khi R1 mất C4, số đổi giảm từ 139 xu�
 Sau rà soát R28, [kiểm mới](../../../scripts/core2/stress_sources.py) bổ sung dựng lại kỳ vọng từ A01, thời điểm mở đoạn và phép can thiệp. Đối với mất camera còn có kiểm riêng tập nguồn được phép tồn tại. Xác nhận 167.399 lượt khung, 3.193.032 lượt quan sát qua 51 trường hợp, gồm khung trống và dịch nguồn. Đây là các lượt phát lại có dùng chung dữ liệu. [Kết quả](../../../.cache/core2-20261222-0313/D29-report.json) tại 9f8d5b5, hai lượt trùng 8ef51f5d…, thử bỏ nguồn, thừa nguồn, trùng, đổi mã hoặc đổi tái kích hoạt đều bị chặn.
 
 Tại R1 khi có đủ camera, một người được ghép sàn ở hai mốc kế nhau 24.052 lần, 139 lần đổi tương ứng 5,779 trên nghìn cặp. Khi tắt C4 còn 21.506 cặp và 103 lần đổi, tức 4,789 trên nghìn cặp. Tỷ lệ có điều kiện này giảm đồng thời với độ phủ. Tập cặp khớp đã thay đổi. Không quy mọi thay đổi của số lần đổi cho mẫu số, không dùng tỷ lệ này để đề xuất tắt camera.
+
+## Đối chiếu ngoài MMPTRACK Retail, 23/12/2026
+
+Đã chạy [toàn bộ WILDTRACK có nhãn, CITIC-MTMC capture3 và 15 video thực tế](EXTERNAL_VALIDATION.md). Đó là những miền khác với MMPTRACK. Một số nguồn đã dùng trong nghiên cứu trước, có clip trùng SHA và có hai góc của cùng cảnh. Không kết hợp các góc, số khung hay lần chạy lại thành các cửa hàng độc lập. Điểm sàn và hộp giữ riêng.
+
+- WILDTRACK giảm ở 7/7 góc khi chấm hộp riêng. Trên các cặp sàn kề chung giữa Duel và K14R, 135 người tệ hơn và 23 tốt hơn. Đối chiếu từng góc loại khỏi phép chấm vẫn cho cùng chiều. Đây là dấu hiệu phản bác khả năng chuyển miền ổn định.
+- CITIC tăng điểm tổng nhưng một trong hai quỹ đạo giảm IDTP. Đổi nguồn detector thì nhóm hưởng lợi đảo lại. Nhiễu thời gian tổng hợp làm thay đổi cả mức tăng lẫn số lần đổi mã.
+- K19 tăng điểm gộp trên CAVIAR. Trong ba clip bổ sung, trung bình theo clip giảm. Khi bỏ riêng ThreePastShop2cor, chênh lệch đổi dấu. Bốn MP4 chưa có GT phù hợp. Không chấm số khách bằng số mã.
+- Chưa đề cử. Đóng các tập này ở vai trò hồi cứu. Phiên xác nhận tiếp theo cần khác nguồn ghi và chưa tham gia chọn thuật toán. Giữ riêng hình học, hiệu chuẩn, đồng hồ và mã theo phiên. Muốn ước lượng riêng ảnh hưởng tần số cần cùng một phiên quay nhanh có nhãn, so cùng thời điểm cuối trên luồng gốc và các luồng lấy thưa, tách việc chạy lại tracker với giữ nguyên local track. Không thể quy nguyên nhân chỉ từ hai bộ khác nhau cả người, cảnh, camera và FPS.
