@@ -967,11 +967,19 @@
       "next": "D27 dùng nhãn chỉ thay vị trí của 18.384 nguồn, kiểm chéo với X03 và D25.",
       "at": "2026-12-23T10:41:47.513098+00:00",
       "commit": "1595120cf40f8d77e9dbec8c39242aa11f32a1b7"
+    },
+    {
+      "id": "EXT-D27",
+      "decision": "Chỉ chấp nhận chẩn đoán, không xếp hạng điểm dùng nhãn.",
+      "details": "Hai lượt khớp 28 điều kiện. Thay riêng đáy của 18.384 trong 25.776 nguồn chiếu được giúp Duel giảm 1.106 xuống 98 điểm dư cùng người, K14R giảm từ 1.914 xuống 1.040. Vẫn cần sửa liên kết. Chỉ mục D13–D27 và 50 bảng đã kiểm.",
+      "next": "Đối chiếu từ Git tách, xác minh báo cáo PDF, đóng phiên theo hạn 18h.",
+      "at": "2026-12-23T10:51:48.856970+00:00",
+      "commit": "1aea3ccff8e7f098b4f57b7c6a01903fe4ec1575"
     }
   ],
-  "last_update": "2026-12-23T10:41:47.513098+00:00",
-  "phase": "EXT-D26",
-  "next_action": "D27 dùng nhãn chỉ thay vị trí của 18.384 nguồn, kiểm chéo với X03 và D25.",
+  "last_update": "2026-12-23T10:51:48.856970+00:00",
+  "phase": "EXT-D27",
+  "next_action": "Đối chiếu từ Git tách, xác minh báo cáo PDF, đóng phiên theo hạn 18h.",
   "external": {
     "champion": null,
     "release": false,
@@ -1023,6 +1031,11 @@
     "d21_d25_evidence": "ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b",
     "d26w": "f23c3192c181c1296d9ccd93fd4faedc691fb8e32bffa54b723dd32a05c24368",
     "d26s": "1bea709a1385c2f7e84da07098940136385c7b9ddc66987d5abb59b2cdaac75c",
-    "d26_evidence": "7527a42f2dcadeb198daeb93987b02267738077a0f65ff61157efe1cedf02f4d"
+    "d26_evidence": "7527a42f2dcadeb198daeb93987b02267738077a0f65ff61157efe1cedf02f4d",
+    "d27": "d21d908fd5bef4a366fcff6ca0698a0f58b504368b5c9a0ac52a223bbcbd1295",
+    "d27_evidence": "1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5",
+    "index_sha256": "aa867cc80c7be67463288f1a06ed4431cc8b097eff20d49112cb3efbb36d15b6",
+    "mechanism_figure": "EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png",
+    "mechanism_figure_sha256": "2648d9dafe542d94d990ac10600d648088e8567d59c2d0729fc53fe0568fb95d"
   }
 }

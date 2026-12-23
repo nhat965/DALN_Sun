@@ -165,3 +165,17 @@ Bắt đầu theo [giao thức X01–X03](EXTERNAL_PROTOCOL.md), ghi riêng các
 | [WILDTRACK](https://www.epfl.ch/labs/cvlab/data/data-wildtrack/) | ZIP SHA-256 7f630f3adf305d05362379f2603c67b0c6a0b173dcec508020e98a7bde4e4492 | Chỉ dùng bản có tại máy để đối chiếu nội bộ, chưa xác minh quyền phân phối. D13 phân biệt hộp có trong chú thích với nguồn phát hiện thật. Hộp được chú thích chưa bảo đảm khách nhìn thấy rõ |
 
 Đây là ghi nhận từ hồ sơ và nguồn nghiên cứu của dự án. Không cấp quyền mới cho dữ liệu hay cho việc dùng mô hình với mục đích thương mại.
+
+## Đối chiếu nguồn cho EXT-D14 đến D27 ngày 23/12/2026
+
+Đã mở các trang công khai sau bằng yêu cầu GET văn bản, mã HTTP 200. Không tải ảnh hoặc trọng số mới. Không tải lên dữ liệu hoặc mã dự án. Hạn chế sử dụng dữ liệu và giấy phép mã nguồn là hai vấn đề riêng.
+
+| Nguồn | Phiên bản và phạm vi | Cách dùng |
+|---|---|---|
+| [MOT17](https://motchallenge.net/data/MOT17/), [MOT20](https://motchallenge.net/data/MOT20/) | Hai trang chỉ tới CC BY-NC-SA 3.0. Băm HTML lần đọc bắt đầu 6bb17d50 và 47146285. Chỉ dùng public train tại máy cho nghiên cứu học thuật nội bộ | Hai cảnh MOT17-04 và MOT17-11, một đoạn MOT20-03. Không gộp các biến thể detector hoặc gọi đây là tập thi chưa mở |
+| [Milan và cộng sự, MOT16](https://arxiv.org/abs/1603.00831), [Dendorfer và cộng sự, MOTChallenge](https://arxiv.org/abs/2010.07548) | arXiv 1603.00831v2 và 2010.07548v2, đối chiếu trang tóm tắt và phiên bản | Cảnh một góc có dữ liệu tham chiếu, đánh giá riêng giữ mã và độ phủ. Không ngoại suy thành độ chính xác đa camera |
+| [Dendorfer và cộng sự, MOT20](https://arxiv.org/abs/2003.09003) | arXiv 2003.09003v1 | D16 và D19 kiểm rủi ro nối nhầm ở cảnh đông. Dùng [manifest đoạn 500 ảnh](../../../datasets/manifests/ss-mot20-03.json) và cùng mặt nạ trong từng phép |
+| [Ristani và cộng sự, Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking](https://arxiv.org/abs/1609.01775) | arXiv 1609.01775v2 và TL27 | D26 giữ phép gán tối ưu một đối một theo phiên. Việc tách tổn thất và kiểm nghiệm đồng hạng là phân tích riêng của SmartStore |
+| [TrackEval](https://github.com/JonathonLuiten/TrackEval/tree/12c8791b303e0a0b50f753af204249e622d0281a) | MIT, nguồn và mẫu kiểm đã ghim tại máy | HOTA, Identity và CLEAR. D22 dùng pedestrian theo quy trình MOT17 gốc. D19 giữ BOX-T rồi so Identity trên đầu vào đã lọc. Không gộp hai giao thức |
+
+D21, D24 kiểm thời hạn ByteTrack từ mã đã có và hộp tĩnh tổng hợp. D23, D25 và D27 tuân theo TL41 về hệ tham chiếu WILDTRACK, chỉ làm đối chứng dùng nhãn. Thay nhóm, tâm hoặc một trục hộp là phép can thiệp do dự án thiết kế. Không viện dẫn kết quả của các tác giả như điểm của SmartStore. Trong D19 chỉ phát lại hộp nguồn A có sẵn, nhánh kiểm lịch sử dùng môi trường CPU sẵn có ở tiến trình con. Không thay cài đặt Python hệ thống.

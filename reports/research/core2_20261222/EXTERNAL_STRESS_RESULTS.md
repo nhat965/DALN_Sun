@@ -217,3 +217,30 @@ Trong bảng, số dương là số mốc thu hồi khi giảm tổn thất so v
 **Cảnh bán lẻ.** Trên CAVIAR sạch, hiệu ứng giảm phân tán chiếm ưu thế. Lợi ích IDTP không do duy nhất một quỹ đạo, nhưng số tăng ở 11/53 quỹ đạo và có ba quỹ đạo kém đi. Trên CITIC thay một người có thể đảo dấu kết luận, dù dấu cải thiện điểm tổng rõ. Các phép bỏ một không tạo ra tập mù độc lập.
 
 [Thành phần từng nhánh](ID_LOSS_COMPONENTS.csv) · [Đối chiếu 85 cặp](ID_LOSS_CONTRASTS.csv) · [Bản kê D26](EXT_ID_EVIDENCE.json) · [Mã ghép và kiểm đồng hạng](../../../scripts/core2/transfer_id_loss.py)
+
+## D27 · Sửa tọa độ đầu vào có tác động đến cả phân nhóm và giữ mã không?
+
+**Có, nhưng còn giới hạn ở bộ phân nhóm và liên kết của Core 2.0.** Đây là phép chẩn đoán có dùng nhãn theo [giao thức D27](EXTERNAL_FOOTPOINT_CHAIN_PROTOCOL.md). Các hàng gốc khớp băm đầu ra X03, các hàng có thay tọa độ không phải kết quả mô hình có thể triển khai. Không dùng phép này để chọn ngưỡng hay nâng hạng.
+
+Dùng đúng giao 18.384 nguồn của D25. Mỗi lần chỉ thay vị trí sàn tính từ trục đã chọn của hộp nhãn, giữ trọng số, hiệp phương sai kỹ thuật, camera, hộp detector, local ID và thời điểm. Giữ nguyên cả 7.392 nguồn đã chiếu ngoài giao. Tất cả các thuật toán nhận đủ 25.776 nguồn chiếu được và khởi tạo lại từ đầu. Giữ đúng 400 mốc, 9.518 vị trí sàn của 313 quỹ đạo.
+
+| Nhánh và vị trí | Spatial IDF1 | Đổi liền / sau gián đoạn | FP / FN | Dư đã khớp | TP lẫn nguồn | Mốc lẫn mã | Đoạn trọn 10 giây / 449 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Duel gốc | 47,71% | 552 / 256 | 5.232 / 1.931 | 1.106 | 411 | 530 | 106 |
+| Duel ngang | 49,96% | 526 / 262 | 5.218 / 1.919 | 1.105 | 431 | 552 | 112 |
+| Duel đáy | 61,57% | 351 / 223 | 3.852 / 1.640 | 98 | 132 | 533 | 145 |
+| Duel cả hai | 61,77% | 345 / 223 | 3.845 / 1.643 | 93 | 134 | 538 | 145 |
+| K14R gốc | 42,20% | 1.068 / 269 | 6.000 / 1.934 | 1.914 | 386 | 678 | 67 |
+| K14R ngang | 44,32% | 1.084 / 280 | 5.981 / 1.923 | 1.895 | 396 | 734 | 62 |
+| K14R đáy | 53,07% | 978 / 235 | 4.793 / 1.652 | 1.040 | 158 | 673 | 74 |
+| K14R cả hai | 52,51% | 949 / 229 | 4.807 / 1.656 | 1.044 | 155 | 692 | 86 |
+
+“Dư đã khớp” là điểm dư chỉ có phiếu của một người và người đó đã khớp điểm khác. “TP lẫn nguồn” là điểm đúng trên sàn nhưng có phiếu của nhiều người. “Mốc lẫn mã” dựa trên người chiếm đa số của mã theo phiên. Ba loại này đo ở các bước khác nhau.
+
+- **Duel** giảm 237 lần đổi trên 6.783 cặp liền cùng khớp khi thay đáy, 99 người có lợi và 22 người kém đi. Bỏ phần đóng góp tốt nhất vẫn giảm 174. Nếu chỉ thay ngang, giảm 31 lần trên 6.806 cặp chung.
+- **K14R** giảm 131 lần trên 6.769 cặp khi thay đáy, 100 người có lợi và 50 người kém đi. Bỏ phần đóng góp tốt nhất vẫn giảm 81. Khi chỉ thay ngang, tăng 13 lần trên 6.811 cặp. Mỗi so sánh dùng giao riêng với gốc, nên không trừ hai số giảm để suy ra số lần đổi được cứu ở cùng một người.
+- **Đánh đổi**. Thay đáy giảm dư cùng người và giảm FN trên cả hai nhánh. Mốc lẫn của Duel tăng ba. K14R vẫn còn 942 điểm dư cùng người nhiều hơn Duel sau cùng phép thay đáy. Nếu giữ nguyên nhóm và tâm Duel, thay riêng bộ gán mã bằng Core 2 trong phép đáy cho 58,90% và 535 đổi. Có khác biệt cả ở bộ gán mã. K19 dùng cùng điểm với K14R nhưng chỉ đạt 49,97%, với 1.736 mốc lẫn.
+
+Kết quả ủng hộ giả thuyết đã đăng ký trên cả hai nhánh. Cần kiểm độc lập việc ước lượng tung độ tiếp xúc sàn từ ảnh thật, nhất là khi chân bị che hoặc hộp cắt biên. Không dùng hộp nhãn khi suy luận. Sai số nhãn có thể liên hệ với vị trí sàn. Không thể gọi 61,57% là điểm tự động đạt được, cũng không phải trần tối ưu của hệ thống.
+
+[Kết quả 28 điều kiện](WILD_FOOTPOINT_CHAIN.csv) · [Biên nhận](EXT_CHAIN_EVIDENCE.json) · [Chương trình can thiệp](../../../scripts/core2/transfer_footpoint_chain.py) · [Biểu đồ tại máy](../../../.cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png)
