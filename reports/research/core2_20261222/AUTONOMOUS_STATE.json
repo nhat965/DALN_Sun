@@ -887,20 +887,31 @@
       "next": "Xác minh trùng D6W và D7. Tách mã góc khác giữ liên tục khỏi hộp khớp rời. Xuất báo cáo, hồi quy và kiểm tra cây Git.",
       "at": "2026-12-23T08:50:45.790112+00:00",
       "commit": "773459c54bc8a9547c056460fd82bec90eacef4a"
+    },
+    {
+      "id": "EXT-D6Wb, EXT-D7b, EXT-D10a/b và EXT-D12",
+      "decision": "Kết quả WILDTRACK tái lập, mức tăng CAVIAR phụ thuộc cảnh ở phần bổ sung.",
+      "details": "D6W 761a63e2, D7 a48c58a4 và D10 17b97661 lặp trùng băm. D10 có 1.150 trong 1.207 khoảng có tracklet liên tục ở góc khác. Đổi mã tăng 350 → 566. Tại 148 khoảng tách một đầu dù mã hỗ trợ xuyên suốt, đối chứng chỉ thay nhóm 153, chỉ thay Manager 0. Kiểm bộ biên nhận tạm tới D10, bảng D12 097e81a6. Khi bỏ ThreePastShop2, K19 trên hai clip bổ sung còn lại giảm 5,07 điểm IDF1 so với Duel.",
+      "next": "Hoàn tất EXT-D11, xác minh bảng công bố và D12, hồi quy, kiểm mã ở cây Git tách. Chưa có phê chuẩn vận hành.",
+      "at": "2026-12-23T09:06:02.082159+00:00",
+      "commit": "b83fb24743c86b780c6b7bcd3c64c75dec0da8c6"
     }
   ],
-  "last_update": "2026-12-23T08:50:45.790112+00:00",
-  "phase": "EXT-D6Cb, EXT-D9a/b",
-  "next_action": "Xác minh trùng D6W và D7. Tách mã góc khác giữ liên tục khỏi hộp khớp rời. Xuất báo cáo, hồi quy và kiểm tra cây Git.",
+  "last_update": "2026-12-23T09:06:02.082159+00:00",
+  "phase": "EXT-D6Wb, EXT-D7b, EXT-D10a/b và EXT-D12",
+  "next_action": "Hoàn tất EXT-D11, xác minh bảng công bố và D12, hồi quy, kiểm mã ở cây Git tách. Chưa có phê chuẩn vận hành.",
   "external": {
-    "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
-    "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
-    "champion": null,
     "d5": "62d801842a4de615a134fc5494722013987538492921a12a34cf5bbee54d3925",
     "d6c": "bffc9efb25811d0854a44c54f6c7831dcda9547cd371f215d161c7039ccc97b4",
     "d6w": "761a63e205f094ec3b5db0ae7e99232032b39dabf5e1beefc9d1904c5988a131",
     "d7": "a48c58a4c11c34f04408615524ef3d93924c99b7420ddfa893383ec3d854d1c4",
     "d8": "f77fb3262cc6cb9f10e21e8812c3330ecad15debdcf8d248513fbe874b09dbec",
-    "session": "72487"
+    "d9": "ef25985f8d7aaf32e2b674af64ca86afd9a6e48459ff7f13df13e61cb59474f9",
+    "d10": "17b97661798f18895b82da59fa98d0d1ca8428f998a0a549a8befc32719838c0",
+    "d12table": "097e81a6c12c533144e379e9ff729358caa61ed623f58c0ea07aa8624cf617e9",
+    "session": "81791",
+    "champion": null,
+    "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
+    "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909"
   }
 }
