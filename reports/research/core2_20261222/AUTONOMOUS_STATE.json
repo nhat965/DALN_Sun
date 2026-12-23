@@ -951,11 +951,19 @@
       "next": "D24, D25 đang chạy. D26 phân tách IDTP. Chốt kiểm thử và báo cáo lúc 18 giờ.",
       "at": "2026-12-23T10:26:24.995893+00:00",
       "commit": "a5d4d2b3f39e9c1dfc583299d0ce9d7ea4d50b87"
+    },
+    {
+      "id": "EXT-D24-D25",
+      "decision": "Giữ nguyên mô hình. Bác lợi ích phục hồi không kèm đánh đổi.",
+      "details": "Hai lượt trùng trên mỗi phép. Khi mất nửa trái hoặc phải, MP4 khớp thêm 115 hoặc 90 cặp ở K19, đồng thời nối nhầm thêm bốn hộp mỗi bên theo phiếu. Thay đáy bằng nhãn đưa 16.324 lên 18.383 mốc trong 0,5 m trên 18.384 điểm WILDTRACK. Chỉ đối chứng có dùng nhãn.",
+      "next": "Đánh giá mất IDTP theo thành phần D26 và kiểm tác động thay tọa độ lên cả chuỗi D27.",
+      "at": "2026-12-23T10:40:38.848089+00:00",
+      "commit": "150b9d032757a96f238299d2c5f1e354ccb814c4"
     }
   ],
-  "last_update": "2026-12-23T10:26:24.995893+00:00",
-  "phase": "EXT-D21-D23",
-  "next_action": "D24, D25 đang chạy. D26 phân tách IDTP. Chốt kiểm thử và báo cáo lúc 18 giờ.",
+  "last_update": "2026-12-23T10:40:38.848089+00:00",
+  "phase": "EXT-D24-D25",
+  "next_action": "Đánh giá mất IDTP theo thành phần D26 và kiểm tác động thay tọa độ lên cả chuỗi D27.",
   "external": {
     "champion": null,
     "release": false,
@@ -1001,6 +1009,9 @@
     "d22": "e12819022d121bec2f95b05e595addfbfb5ca2d95e35bd3a5613da09485630fb",
     "d17_d20_evidence": "86440a723c2e0da9524a64ebc04de3820d95b42f02a9cae910eaeebd0231665a",
     "d21": "a1708997669a95ff6704626deb7998b3615d50d830b18adf913e818383d57fc0",
-    "d23": "5f882bf24eecb5b766c36688785628c83d072d15c2a9f13cad060e0ca6a8ed5f"
+    "d23": "5f882bf24eecb5b766c36688785628c83d072d15c2a9f13cad060e0ca6a8ed5f",
+    "d24": "eb380b75bf6c5d164ce29a88dfcb65b8c4015ca2b5ebf7726a10f2bf9e9bf930",
+    "d25": "9ab1d73e8c5bbe78f7ec60d535fcac9c9cea4b16beb59c816906c52baf69ce9c",
+    "d21_d25_evidence": "ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b"
   }
 }

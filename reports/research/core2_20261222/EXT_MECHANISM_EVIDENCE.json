@@ -1,0 +1,289 @@
+{
+  "collector": "054550b00d01c7df212597bc7e70d5e8363f4b8d81e0f05bfa8cdfcfb216f72c",
+  "jobs": {
+    "EXT-D21a": {
+      "command": "scripts.core2.transfer_expiry .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D21a",
+      "commit": "b6881cbc7b2bfd7c843b01e758c12d5ecf65ec8f",
+      "exit": 0,
+      "log": "F7DDEE1A7A6ADCB2A0B1F9CA026BA35DE6DEC54FDE97A7A2411D6C2B271D2EF6",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 869109760,
+      "receipt": "a1584acf7ad5e8375a4dcfdd0b1c35e76270563804a5108c18128b12d6040e58",
+      "seconds": 177.2670041,
+      "start": "2026-12-23T17:15:50.9614714+07:00",
+      "stop": "2026-12-23T17:18:48.2284755+07:00",
+      "timing": "e1648b1bc1df4607a0074d27e220f0a2cc59e2860279d93ed8508125f7cdafee"
+    },
+    "EXT-D21b": {
+      "command": "scripts.core2.transfer_expiry .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D21b",
+      "commit": "7f3e93716fc534e66b6a62cb37a33654f393412e",
+      "exit": 0,
+      "log": "F7DDEE1A7A6ADCB2A0B1F9CA026BA35DE6DEC54FDE97A7A2411D6C2B271D2EF6",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 867467264,
+      "receipt": "8e8759a6d221562f0883e6010433bc1b8779571a5d1efacf8236ed9b2c0f4891",
+      "seconds": 180.0728264,
+      "start": "2026-12-23T17:18:48.2970059+07:00",
+      "stop": "2026-12-23T17:21:48.3698323+07:00",
+      "timing": "bc5b2d1f92cf05acb3615dd4d49f1fbe97d109c67e0391411b42f00e1a7ebdcf"
+    },
+    "EXT-D22a": {
+      "command": "scripts.core2.transfer_mot17 .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D22a",
+      "commit": "7f3e93716fc534e66b6a62cb37a33654f393412e",
+      "exit": 0,
+      "log": "8137D7F2A349E1235E78BBD55B2BC076778E49CE10D11573308163B86F1B742B",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 704307200,
+      "receipt": "ac54a1b0b4ae0f465c8b5a418817296ecc9ce71c032feda57e5b88b737fb2b7a",
+      "seconds": 39.9373406,
+      "start": "2026-12-23T17:18:55.3224567+07:00",
+      "stop": "2026-12-23T17:19:35.2597973+07:00",
+      "timing": "295b7819ad006ee29d6c85fbaf5e1106a8a49dd4391b4877415505d77d72bac5"
+    },
+    "EXT-D22b": {
+      "command": "scripts.core2.transfer_mot17 .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D22b",
+      "commit": "7f3e93716fc534e66b6a62cb37a33654f393412e",
+      "exit": 0,
+      "log": "8137D7F2A349E1235E78BBD55B2BC076778E49CE10D11573308163B86F1B742B",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 703610880,
+      "receipt": "e1ee3dc6fb095b81682c0397d599a0fc4a9ae378432ec48c81038ccf0b717a74",
+      "seconds": 38.3570644,
+      "start": "2026-12-23T17:19:39.3873524+07:00",
+      "stop": "2026-12-23T17:20:17.7444168+07:00",
+      "timing": "cd4cf66b606769fcd9bc5695a6a3f4e9a2dfd1a4299eb7cad0de44c6155609e4"
+    },
+    "EXT-D23a": {
+      "beforeLabels": "2091c4c2cc9a131bc74428b3f4a2eb69525b59d7da63b0ce92d7850b671be2bb",
+      "command": "scripts.core2.transfer_label_oracle .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D23a",
+      "commit": "7e3575d0351a221d835b71415df574cf8b45380f",
+      "exit": 0,
+      "log": "9023D83B705CDA3DD0D49F271C7DECE5EFE8A7C641B9C0F7B84E333B68CEFB69",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5435072512,
+      "receipt": "07ba1f7f05c423fd373032381503e96918c646285ffa67a36bd2745d09582c50",
+      "retries": 0,
+      "seconds": 248.3884511,
+      "start": "2026-12-23T17:17:10.9863402+07:00",
+      "stop": "2026-12-23T17:21:19.3747913+07:00",
+      "timing": "3dfce7e98204701f5cce898d087668900c5ebba21c0674e0d76c59257287b4c3"
+    },
+    "EXT-D23b": {
+      "beforeLabels": "2091c4c2cc9a131bc74428b3f4a2eb69525b59d7da63b0ce92d7850b671be2bb",
+      "command": "scripts.core2.transfer_label_oracle .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D23b",
+      "commit": "cfeb6fa6e8532065f9fcbcd682050e470dc7c569",
+      "exit": 0,
+      "log": "9023D83B705CDA3DD0D49F271C7DECE5EFE8A7C641B9C0F7B84E333B68CEFB69",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5272977408,
+      "receipt": "84861d7a33223a9be9ef402636b2f6783a90b5660be06dc3b83c1d85caccc576",
+      "retries": 0,
+      "seconds": 246.6182246,
+      "start": "2026-12-23T17:21:19.8634193+07:00",
+      "stop": "2026-12-23T17:25:26.4816439+07:00",
+      "timing": "68c87d32bb1e0c06ae980da03659ac236f92c1d0f5fc1dddeeef7efc3ff301be"
+    },
+    "EXT-D24a": {
+      "command": "scripts.core2.transfer_partial_loss .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D24a",
+      "commit": "2cb88938301cd8ce61509f85e4c9fe169f1ed90a",
+      "exit": 0,
+      "log": "0A7A3A1D1E74779E798C41A93C3689932BFE680196BE55AA2E41A0FCC744E67F",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 1343180800,
+      "receipt": "ac99ac695ba0b3abf8c7a6e2d59176758beaa45ac17ef3f2cec53e0f29fa0b96",
+      "seconds": 360.185341,
+      "start": "2026-12-23T17:21:54.0812169+07:00",
+      "stop": "2026-12-23T17:27:54.2665579+07:00",
+      "timing": "35347850122646a4104bd7dd04d2d3a08ca1880bb4bc325eb6ad9e959740e720"
+    },
+    "EXT-D24b": {
+      "command": "scripts.core2.transfer_partial_loss .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D24b",
+      "commit": "775bef6e71db6611737b1d660e2f48d6b5141adb",
+      "exit": 0,
+      "log": "0A7A3A1D1E74779E798C41A93C3689932BFE680196BE55AA2E41A0FCC744E67F",
+      "peakAllocatedGPUBytes": null,
+      "peakProcessBytes": 1344135168,
+      "receipt": "26525973c5f506d4142fb438bd0377553088ef2b86055b8e7a0275b157efa6d6",
+      "seconds": 384.6488959,
+      "start": "2026-12-23T17:27:54.7387839+07:00",
+      "stop": "2026-12-23T17:34:19.3876798+07:00",
+      "timing": "3ce353fcfc3919900693eb4aa6834fb014a317d49f7ac5b8a9b3c4c3cba6e78d"
+    },
+    "EXT-D25a": {
+      "command": "scripts.core2.transfer_footpoint .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D25a",
+      "commit": "a1cd8a3e2421086d655e3ef690e76994a70e1fe8",
+      "exit": 0,
+      "log": "9456D6EBE9648A6BE6A9EFEFB227365AFBF9069C267AA133300C5822E64616F2",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5403025408,
+      "receipt": "e046266aea707879011c46d83fc03b3fb231e45faee77f8d702033204123e648",
+      "retries": 0,
+      "seconds": 230.2477456,
+      "start": "2026-12-23T17:25:26.9950133+07:00",
+      "stop": "2026-12-23T17:29:17.2427589+07:00",
+      "timing": "c44ee6b7a481c5b95c25b96262300ec1ee47a64bc9207a9d6edd6995ba01b7e7"
+    },
+    "EXT-D25b": {
+      "command": "scripts.core2.transfer_footpoint .cache/core2-20261222-0313 .cache/core2-20261222-0313/EXT-D25b",
+      "commit": "daf73359d8234d7e1ff268d1ff5938725810c901",
+      "exit": 0,
+      "log": "9456D6EBE9648A6BE6A9EFEFB227365AFBF9069C267AA133300C5822E64616F2",
+      "peakAllocatedGPUBytes": 536878592,
+      "peakProcessBytes": 5402800128,
+      "receipt": "5ab5c1aa667daa996509e3cc71dafa6effb304c387ae38804c277cf2701225b7",
+      "retries": 0,
+      "seconds": 234.9302941,
+      "start": "2026-12-23T17:29:17.3335149+07:00",
+      "stop": "2026-12-23T17:33:12.2638090+07:00",
+      "timing": "c15372b80e7256b4848872e6904c4a8a379c2b4f83c38769ecef03b2cba12bd1"
+    }
+  },
+  "parent": "86440a723c2e0da9524a64ebc04de3820d95b42f02a9cae910eaeebd0231665a",
+  "policy": {
+    "EXTERNAL_LOCALIZATION_PROTOCOL.md": "a5362417c87adfa40cb7d4a008714a02a25ee387a76dc013b34e376f06bcbbde",
+    "EXTERNAL_MECHANISM_PROTOCOL.md": "14e247351114331710436890ecfe31f6a5c45a25632a2e7f5b7ae16958dac610"
+  },
+  "release": false,
+  "report": "ba2111df606a2b7af32c0119b2d516980db1c8136262450127b3788902eeda75",
+  "sessions": {
+    "EXT-D21": {
+      "config": "3917593d4ea5eeb939166ec06a55b31dd74deab29bdcbe5ac6c88a50925dd665",
+      "metrics": "a1708997669a95ff6704626deb7998b3615d50d830b18adf913e818383d57fc0",
+      "seal": "8a799d95e590da28ae463f255c5c714e8f4a5f21b6e8459faff82026badc094b"
+    },
+    "EXT-D22": {
+      "config": "f95d0dfeb4cb0ae18a1b49da45bd4aaed795e089b8b121f3cc68c3fce29314e3",
+      "metrics": "e12819022d121bec2f95b05e595addfbfb5ca2d95e35bd3a5613da09485630fb",
+      "seal": "45f22b3a63c79ff7f5cd9c17e0ae906a00015244e7e4aef56a8334e3b0929928"
+    },
+    "EXT-D23": {
+      "config": "973cce56d24cb3b4bebdf7cd24293524378eb6c7eabf786c6d1c39309a5dd639",
+      "metrics": "5f882bf24eecb5b766c36688785628c83d072d15c2a9f13cad060e0ca6a8ed5f",
+      "seal": "4b920aba32e24185f5c6c040d075086f49862ecb56d3b40828cf012c760544df"
+    },
+    "EXT-D24": {
+      "config": "8a65ce9c903dd5735dae35b1e7cf843758c5d23752888564acdb143c340d6d5a",
+      "metrics": "eb380b75bf6c5d164ce29a88dfcb65b8c4015ca2b5ebf7726a10f2bf9e9bf930",
+      "seal": "a18a9bb37aa95e513cb6113e16effcb62034a191914e8434c7497a692ad7b7fc"
+    },
+    "EXT-D25": {
+      "config": "7a450adf74e1d66feb19691fab624082db13e224fd1e0d48e49a27c021455283",
+      "metrics": "9ab1d73e8c5bbe78f7ec60d535fcac9c9cea4b16beb59c816906c52baf69ce9c",
+      "seal": "f70c3efedb1094d454c9d1da5f34bcf63a9429eb94008a8f661535b9cb6b757f"
+    }
+  },
+  "sourceSHA": {
+    "packages/core2/crossing.py": "4855f2e1a453c0ae67948fe855809a0264520cecef6fb539643f8a2685fea287",
+    "packages/core2/edits.py": "e6388f43c0b033ce530f257643b0b66bb430f2a3a1da9b0ccfabce7e6b220e1e",
+    "packages/core2/geometry.py": "864ae897a368acc2f602fe0170c1da2d51cf6ef4c5eb00037e69a810b665ad46",
+    "packages/core2/graph.py": "cf0ddb5d5ce8730bcba2b200b2f8da123ae07dd72fabe3354c8ba4a3a73fa0c4",
+    "packages/core2/guarded.py": "557a9531079ff9f409ba8f7c43a544e843af2868fec79497c45a6d29802bc301",
+    "packages/core2/guidance.py": "f629fa09d2b179c2bc43cd9d6e2f5c74509763d9066e8725b1560a391b25dc87",
+    "packages/core2/handover.py": "3b643d2fa3b17e297fad430f54a2082b18083a2568e9cbf552bbca74cb8368fa",
+    "packages/core2/identity.py": "16f26742973709db07664c30960a8b883047a76e9a2ea0e493e88a72baeabb57",
+    "packages/core2/intervals.py": "d8183aa1491fe06944231bc68deea5f672212253d6e3644939df33f2f226a115",
+    "packages/core2/lifted.py": "960f740e9d010f0061db59781d44e4da46f438f4bc062ebad4921a3cc503c0f0",
+    "packages/core2/observations.py": "dc67c255d5ce30a99030ae7a51b7b2e77838954b51aa29146ff49f87c790972b",
+    "packages/core2/offline.py": "7f1e5e6571371c2468cf54cd8665bbbf61419f7881fe51b73cec778c33997b50",
+    "packages/core2/ownership.py": "b0d49c78fe4df83fb2ada19be39296bb51bc616b54f4a1ebb95970c4caba61c7",
+    "packages/core2/partition.py": "b08e331d747619d5cb0b70e1cc7c5bb526deceb35426d4ea80b72c209771c172",
+    "packages/core2/path_consensus.py": "f0aa5662ed1e8b2d8eaf6a581b8abc797616c1f76d306621f5db77d94992152e",
+    "packages/core2/pipeline.py": "56cbda0e2bd59380b7f225292fa6fca82335bd063000dd3c26a392e131e4e12f",
+    "packages/core2/rescue.py": "97216574f9926c56bffbe9b8a13a042ac6e445c3df844bf400091df70907452f",
+    "packages/core2/trajectory.py": "acb108ddfdecc7629c411e4a9ceb28d8fc5ac36f97a593c4a5d1ebbe3bf060f2",
+    "packages/core2/witnesses.py": "127fadb607f53301d3fe9c49fde51975f9f00940c652f353e87bbf95e853192c",
+    "packages/local_tracking/bytetrack.py": "3491c29697fff427a41b4d1206e92fd10a9520373f9be67eb7afc4d127136e94",
+    "scripts/abcd_capture.py": "266a914d031e5f8422f2d1af49c02cfd69c1fabfeaf531714550d8ac1bb7ffe6",
+    "scripts/abcd_tracker.py": "d179f1bef8e306ea17d43f8fa5e88431161ab8c9568e7e2cac9d4577f56a9755",
+    "scripts/abcd_y9.py": "e895e0ccf644bfce0a0009498860f06ffb82bf19af3dd6b04f2fef62d6e36a97",
+    "scripts/box_tracking.py": "58e6b6c999b02d540d84b1087ce557fb918631fe520d68a13058fe1f3f5a652c",
+    "scripts/caviar_check.py": "e40dc373a69648e465acc8ca0eb8e193a67ef70ccc3aa48177770bf1be1ff94d",
+    "scripts/core2/crossing.py": "d57a434b56eb233c47035475da73d68353957214a40df454a7d9dda851abcd27",
+    "scripts/core2/duel_comparison.py": "764802f09b6edcf68dc816bddf0cebe30b4bad05e82595f9e43e3f2ad0fded04",
+    "scripts/core2/intervals.py": "765f1c5a0e9fc286de9883ab85559744d99ad8b8a3e2c6a36b2ac0c22c231903",
+    "scripts/core2/pair_index.py": "98024a8774ec348a23a32ed1a8ad03eb01cc50cb66a1dccc30578f0efa8d2dc7",
+    "scripts/core2/pairs.py": "db8a048a8f05aa343d40552baa7817338b17b005dc98828fd980f513b6efdf31",
+    "scripts/core2/runtime.py": "1301eed091457daaf996ccece9d7b07ada059ddf55e251209eb5356af77b26d3",
+    "scripts/core2/source.py": "41360f3d34e562ad4f067b720a1b1fb072602dd5492e158135573f9893cabbc2",
+    "scripts/core2/stream.py": "62c7a5a9070a899a6dbc54b31ad8fe16204b89a6931a1dbafadfe8d0f2bbf7ea",
+    "scripts/core2/transfer_anchors.py": "4b58b3b0332d6a42332e6d3d9a9f029914185ff6d416728c1b37ea953723da22",
+    "scripts/core2/transfer_boxes.py": "1138ed054ca3ed41e2428bd210934324a0766755bad402eff52519b974bab4e6",
+    "scripts/core2/transfer_capture.py": "16b0617de005116d861f3548c55ce5eedba6b3b4b66a229342496a5e0ce38522",
+    "scripts/core2/transfer_check.py": "6c50f846f8e613abae210d2eee4f9fe312437e5e1efff8e6ec74fc1cb316bca4",
+    "scripts/core2/transfer_engine.py": "fc143ef1f74ab1551a574ee5a638dfd6858590802ad9125d8a634d8e61c51010",
+    "scripts/core2/transfer_eval.py": "c0c34d51432321bdd2eb157e59c2ab0cfff4136039da45f166e4f8249b79c9c4",
+    "scripts/core2/transfer_expiry.py": "3d3a547dda152ac2053d46006115136993776f907201f9b4e252375927a70abc",
+    "scripts/core2/transfer_factors.py": "9e82f42a61382530e7fb9a776caeaf5ca41d5a4f628828672676d1fead6a665f",
+    "scripts/core2/transfer_footpoint.py": "9e0515a8e3ecd307fff89835bc42ae01e6de92e83b09148b5294c625524d9f0d",
+    "scripts/core2/transfer_gaps.py": "35a44362c15cb60e035a60cbb2d334e578b42373bdf17cd90b6875bd4a57fc33",
+    "scripts/core2/transfer_hota.py": "f2504b345edea5d400b5fd343c9beeada8dd1ec19993b40e2e0407485ae5f43d",
+    "scripts/core2/transfer_integrity.py": "3c245549e4f6b56d8861ba674a88f8ffd0426593e5d9b894f444b134e73639ce",
+    "scripts/core2/transfer_interruptions.py": "3594b5b45fe0347b1b4649af1a2aa494baaf3ace7e46d1a5350b3051bccaec64",
+    "scripts/core2/transfer_label_oracle.py": "f3de0a1bdf5aa582d2c6a52bcefec5b2e4426bdb23a8b48530d1cce8e6b3280e",
+    "scripts/core2/transfer_mot17.py": "181eff69e15ac5b127d3d63483d1894d0dc2d4f27e67ae23dd95743f1ecf0ddf",
+    "scripts/core2/transfer_partial_loss.py": "acb4bacfb92c8f62f03962b7ae4f349209e48ba44c7a04b3923aeecb2bb82954",
+    "scripts/core2/transfer_projection_audit.py": "c68fa2c353b1c6ea4cc1f335f7af0deb492dce373964484f17bf50708c7bf510",
+    "scripts/core2/transfer_trace.py": "0f3b1e5938fb62a190cba6c6491e3cf5f39500920cc88e4861479b0663a4f1ef",
+    "scripts/core2/transfer_video.py": "39bfb74b80f4df682b617d89eebae772daa8bfd1b4e3a016000e5268099d2e92",
+    "scripts/core2/transfer_visibility.py": "70805819a7d1493d7fda4280da22e131baf933b6963f5916428dd591dc847ff9",
+    "scripts/core2/transfer_wild.py": "8aac2fa6b36b341e7c1d0a123aabce20a6d7e95a1aeeba2b4fd0f6569d14a70d",
+    "scripts/core30_train.py": "e8a1ed5484fdb13264909fb97c58baf83b0cd6eaa73b881f9317cb57fd8ecce4",
+    "scripts/core40_transfer.py": "a9f7ba6d072e43c1cb4164d7feaeef06fe609f827f33cc6c5d854f67de0571f6",
+    "scripts/g04_duel_fusion.py": "c2d30aee418f3c0dc7d37ee66ba6d28ac035570539ab263b98cd8f6cf5b3d794",
+    "scripts/g04_main.py": "6124e7305de585536549e62dcabcafd75e1a78da2772098fd9a90c866761b4f3",
+    "scripts/g04_real.py": "636bde8407de43156f04e6ec6d1a281074beb28059c962aae89b26ad21b086d3",
+    "scripts/g04_wild.py": "8ee49ac47e9975d40cea705c408b5a3e6357ea509da7641cdfad43b9a0156054",
+    "scripts/gpu1_fit.py": "0ebbac69c61289fc660f13c52c29c2d82b2d3a3cfd7449879b4aadd1be6d7237",
+    "scripts/graph52.py": "3d6a5ab2339fe52250bcd7ecad0a4e02f0956340f463c9c4c0505f5fc66702d1",
+    "scripts/graph52_train.py": "478301abdbdc92b8c504a29dcd049c695fcbc71c5c5c89857a6d4242d6eb1a2a",
+    "scripts/mot17_c46_score.py": "a875b2e07a188d0a5497cf0eaf865a346009c75b0a67a29b0f4c05641218ecf9",
+    "scripts/mot17_c60_predict.py": "005803ca6228de32a051224c9bcfdb1e76b4f2cfc405c2ae4678a242cd489411",
+    "scripts/mot17_c60_score.py": "20e9390957d6c59fd8a5ad1e84b643d7ba3f845fd450d987ec3ea1cde148e4b2",
+    "scripts/mot17_trackeval_compat.py": "cbc8bf480927c2981107a0923ebd5e20569754dc4775fcb5f707c944239658ce",
+    "scripts/mot17_trackeval_score.py": "de96a20d06f518797baacde8827c9c508524aa520eaa1718be16cd1431d6a74b",
+    "scripts/omni51_eval.py": "7ccfb0b5925b580dc6dc7b99270ff9429e25725e0941fcd19d224bcc0922b2ec",
+    "scripts/real_local_check.py": "f72ea6fd006c1a8627aa731d7c9ca1747536234c0958f887e8d95e74a01588ee",
+    "scripts/retail640_residual_eval.py": "3b2a9bba0edea604f15cd5ae19c653e9c87316e10d993cbd97dcfc8a1b28f6e2",
+    "scripts/simulation/market_ai_score.py": "007d330027f3c75c8bf6d88bf0652e9e123e640801ed13901e63d6cd462b3c4e",
+    "scripts/simulation/market_fusion.py": "14475a66768a326258732ae6be90a9fa1b7f6785a713e48eb441085d3ad59d5b",
+    "scripts/simulation/predict_market_neural.py": "44793a04ec731cbe0f0abd36d94acf85552dfe584c8d131d8b301ef9e1ad3140",
+    "scripts/track15_transfer.py": "0a4ab8c5777c4f369b072b4df07d845d42fca20c40bd8c4fcfef79e44f8f3cab",
+    "scripts/wildtrack_fetch.py": "238198d5fd7a4e3b0c96318c7721358f69717e31fc40a8f6a2b0ca993dfa7a3b",
+    "scripts/wildtrack_target.py": "a6a2b0b6f2dd193f38e0711ddcc02e0bcc80323b9c21f19bee776a962a50b6d0",
+    "scripts/yolo_tracker_follow.py": "d67f8884f69dd4af5c88a6bcf38cb85370b710c9dd0dd150b746bb953c63fd05"
+  },
+  "tables": {
+    "CAVIAR_PARTIAL_LOSS": {
+      "rows": 308,
+      "sha256": "329909865e4d81849ddcf2798be766b6f84a1d818126ba52979b50c9eb5ab495"
+    },
+    "EXPIRY_SENSITIVITY": {
+      "rows": 140,
+      "sha256": "c39f9d2b2baeaa05aa4480f121f3f70fcb763c055d8a3d0a16c97da21b7120dc"
+    },
+    "MOT17_ACTIVE": {
+      "rows": 12,
+      "sha256": "70fd69cd3bea96aa83cde463ec4411eca8447208d5b2361b68cb953a15e7384f"
+    },
+    "PARTIAL_SENSITIVITY": {
+      "rows": 476,
+      "sha256": "435728fff409f7d8148cfd22044c2b5132888ac1556955e5ed3ace8f4871ab42"
+    },
+    "RETAIL_EXPIRY": {
+      "rows": 112,
+      "sha256": "30caae426ab800b1473fc1c313fb275b02f971356e588af5b6463e14b5e20897"
+    },
+    "RETAIL_PARTIAL_LOSS": {
+      "rows": 112,
+      "sha256": "6dde664285e9299a7170035e024857317cc488b3465393685bc92f6c22514239"
+    },
+    "WILD_FOOTPOINT_ORACLE": {
+      "rows": 56,
+      "sha256": "92fc793b3715c16dc45998a2fef77a80ea73e2823b8c9d9b845c4ae848e3048a"
+    },
+    "WILD_LABEL_ORACLE": {
+      "rows": 8,
+      "sha256": "e35f3ae8792ae137c5caf43fa2f7d6e6cf5d8b2dc6fc3de252e900a1eb4eda46"
+    }
+  }
+}
