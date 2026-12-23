@@ -64,6 +64,7 @@ def run(root,out,archive=None):
     if archive is None:
         archive = save(out)
     add_local(archive,tree)
+    isolate.suite_data(tree)
     evaluator(tree)
     files = subprocess.check_output(["git","ls-tree","-r","--name-only",commit,"tests/"],
                                     cwd=runtime.ROOT,text=True,encoding="utf-8").splitlines()
