@@ -188,3 +188,32 @@ Trên CAVIAR, so với Duel, cả ba mức tăng IDF1 giữ dấu dương khi b�
 Khi chỉ thay đáy, C2 có thêm 783 mốc nằm trong 0,5 m, C3 thêm 644. Trên mẫu ổn định, số tương ứng là 440 và 387. Hiệu ứng hiện diện ở cả bảy góc. Ưu tiên kiểm điểm tiếp xúc sàn trên dữ liệu phát triển. Hộp và vị trí sàn tham chiếu có thể phụ thuộc nhau về mặt toán học. Kết quả không xác nhận độ chính xác vật lý của camera, không phải kết quả ước lượng chân tự động và không được chuyển hiệu chuẩn sang Retail hay Site03.
 
 [Bốn cách chiếu trên từng góc](WILD_FOOTPOINT_ORACLE.csv) · [Bản kê 1.224 dòng D21–25](EXT_MECHANISM_EVIDENCE.json)
+
+## D26 · Vì sao ít đổi mã hơn vẫn có thể kém hơn?
+
+Trên mỗi phiên, gọi T là IDTP tối đa khi một người được gán tối đa một mã và một mã được gán tối đa một người. Tách số vị trí tham chiếu không được tính vào T thành ba phần theo [giao thức D26](EXTERNAL_ID_LOSS_PROTOCOL.md).
+
+1. **Không hỗ trợ** khi mốc tham chiếu không có cặp đủ điều kiện. Điều kiện ghép là mặt sàn ở WILDTRACK và CITIC, hoặc IoU hộp theo từng bộ chấm. Với hộp, đây không nhất thiết là FN của CLEAR.
+2. **Phân tán** khi một người có hỗ trợ ở nhiều mốc nhưng giữ riêng mã tốt nhất của họ vẫn không thu đủ. Đây là chi phí do phải dùng một mã xuyên suốt quỹ đạo.
+3. **Tranh mã** là phần mất thêm để đi từ mã tốt nhất riêng từng người đến gán một đối một toàn phiên. Đây là chỉ báo lẫn danh tính, không phải số lần gộp nhầm được gán nhãn trực tiếp.
+
+Trong bảng, số dương là số mốc thu hồi khi giảm tổn thất so với Duel. Ba cột đầu cộng đúng bằng thay đổi IDTP. Cột quỹ đạo so sánh đóng góp vào IDTP trên **mọi nghiệm đồng hạng**, tách các trường hợp chưa phân định. Cột cuối bỏ lần lượt một quỹ đạo tham chiếu rồi giải lại ghép cho phần còn lại. Đầu ra mô hình cố định, không học lại. Số người ở hai cảnh MOT20 là cùng tập. CAVIAR cộng theo từng clip, không nối mã qua video.
+
+| Nguồn và nhánh so với Duel | Hỗ trợ | Phân tán | Tranh mã | Chênh IDTP | Quỹ đạo tăng / giảm / hòa / chưa rõ | Chênh khi bỏ một quỹ đạo |
+|---|---:|---:|---:|---:|---:|---:|
+| WILDTRACK K14R | −3 | −444 | −7 | −454 | 55 / 100 / 156 / 2 | −552 đến −324 |
+| WILDTRACK K19 | −3 | −310 | −306 | −619 | 66 / 145 / 99 / 3 | −724 đến −489 |
+| CITIC Y9 K14R hoặc K19 | −13 | +189 | 0 | +176 | 1 / 1 / 0 / 0 | −10 đến +186 |
+| CAVIAR K19 | 0 | +740 | −113 | +627 | 11 / 3 / 39 / 0 | +300 đến +807 |
+| MOT17-04 K19 | 0 | +578 | −2.389 | −1.811 | 8 / 18 / 57 / 0 | −2.012 đến −1.314 |
+| MOT17-11 K19 | 0 | +283 | −426 | −143 | 4 / 13 / 58 / 0 | −284 đến −48 |
+| MOT20-03 A K19 | 0 | −62 | −4.252 | −4.314 | 7 / 61 / 95 / 0 | −4.418 đến −4.056 |
+| MOT20-03 C K19 | 0 | −201 | −3.106 | −3.307 | 0 / 43 / 120 / 0 | −3.307 đến −3.084 |
+
+**WILDTRACK.** K14R có thêm 765 điểm dự đoán, từ 12.819 lên 13.584. Giữ mẫu số của Duel để đọc riêng phần tử số, 4.874 IDTP của K14R tương ứng 43,64%. Mẫu số thực đưa điểm xuống 42,20%. Chênh so với 47,71% của Duel bao gồm cả mất IDTP và thêm dự đoán. Đây là phân rã số học theo thứ tự đã nêu, không phải điểm mô hình mới. Khi thêm K19 lên K14R, phân tán giảm 134 mốc nhưng tranh mã tăng 299, ròng mất 165. Khi thêm K19 lên Duel, hai số tương ứng là 78 và 403, ròng mất 325.
+
+**Cảnh đông.** Trên MOT17, K19 giảm đổi liền hoặc qua gián đoạn theo tổng CLEAR nhưng gán một mã cho các đoạn dài của nhiều người. Trên MOT20 C, 82 quỹ đạo không nhận được IDTP ở bất kỳ nghiệm tối ưu nào với Duel, tăng lên 121 với K19. Trong cả hai có 73 quỹ đạo thiếu hỗ trợ hoàn toàn. Không thể giải quyết phần thiếu hỗ trợ chỉ bằng đổi ID. So K19 với chính K14R thay vì Duel cũng cho tổn thất trên cả bốn đầu vào MOT. Cả hai nguồn MOT20 còn tăng phân tán.
+
+**Cảnh bán lẻ.** Trên CAVIAR sạch, hiệu ứng giảm phân tán chiếm ưu thế. Lợi ích IDTP không do duy nhất một quỹ đạo, nhưng số tăng ở 11/53 quỹ đạo và có ba quỹ đạo kém đi. Trên CITIC thay một người có thể đảo dấu kết luận, dù dấu cải thiện điểm tổng rõ. Các phép bỏ một không tạo ra tập mù độc lập.
+
+[Thành phần từng nhánh](ID_LOSS_COMPONENTS.csv) · [Đối chiếu 85 cặp](ID_LOSS_CONTRASTS.csv) · [Bản kê D26](EXT_ID_EVIDENCE.json) · [Mã ghép và kiểm đồng hạng](../../../scripts/core2/transfer_id_loss.py)

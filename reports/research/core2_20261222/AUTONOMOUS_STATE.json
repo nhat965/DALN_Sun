@@ -959,11 +959,19 @@
       "next": "Đánh giá mất IDTP theo thành phần D26 và kiểm tác động thay tọa độ lên cả chuỗi D27.",
       "at": "2026-12-23T10:40:38.848089+00:00",
       "commit": "150b9d032757a96f238299d2c5f1e354ccb814c4"
+    },
+    {
+      "id": "EXT-D26",
+      "decision": "Giữ Core 1.0. Chưa có ứng viên đạt trên các miền.",
+      "details": "85 điểm khớp, 85 đối chiếu, 17 đầu vào. WILDTRACK K14R mất 454 IDTP so với Duel, trong đó 444 do phân tán. K19 kém bốn đầu vào MOT17 và MOT20 vì tranh mã, nhưng tăng 627 IDTP trên CAVIAR.",
+      "next": "D27 dùng nhãn chỉ thay vị trí của 18.384 nguồn, kiểm chéo với X03 và D25.",
+      "at": "2026-12-23T10:41:47.513098+00:00",
+      "commit": "1595120cf40f8d77e9dbec8c39242aa11f32a1b7"
     }
   ],
-  "last_update": "2026-12-23T10:40:38.848089+00:00",
-  "phase": "EXT-D24-D25",
-  "next_action": "Đánh giá mất IDTP theo thành phần D26 và kiểm tác động thay tọa độ lên cả chuỗi D27.",
+  "last_update": "2026-12-23T10:41:47.513098+00:00",
+  "phase": "EXT-D26",
+  "next_action": "D27 dùng nhãn chỉ thay vị trí của 18.384 nguồn, kiểm chéo với X03 và D25.",
   "external": {
     "champion": null,
     "release": false,
@@ -1012,6 +1020,9 @@
     "d23": "5f882bf24eecb5b766c36688785628c83d072d15c2a9f13cad060e0ca6a8ed5f",
     "d24": "eb380b75bf6c5d164ce29a88dfcb65b8c4015ca2b5ebf7726a10f2bf9e9bf930",
     "d25": "9ab1d73e8c5bbe78f7ec60d535fcac9c9cea4b16beb59c816906c52baf69ce9c",
-    "d21_d25_evidence": "ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b"
+    "d21_d25_evidence": "ec8361c7c74eb41345d47c83b135ba7b3e0f1f37bc3040cf141022b586d63b8b",
+    "d26w": "f23c3192c181c1296d9ccd93fd4faedc691fb8e32bffa54b723dd32a05c24368",
+    "d26s": "1bea709a1385c2f7e84da07098940136385c7b9ddc66987d5abb59b2cdaac75c",
+    "d26_evidence": "7527a42f2dcadeb198daeb93987b02267738077a0f65ff61157efe1cedf02f4d"
   }
 }
