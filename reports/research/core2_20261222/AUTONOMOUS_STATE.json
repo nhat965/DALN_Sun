@@ -975,11 +975,19 @@
       "next": "Đối chiếu từ Git tách, xác minh báo cáo PDF, đóng phiên theo hạn 18h.",
       "at": "2026-12-23T10:51:48.856970+00:00",
       "commit": "1aea3ccff8e7f098b4f57b7c6a01903fe4ec1575"
+    },
+    {
+      "id": "EXT-D28",
+      "decision": "Ghi nhận lợi ích IDF1 CAVIAR, chưa nâng bậc.",
+      "details": "Đã bỏ cả nhóm camera của từng cảnh CAVIAR, 48/48 phép còn tăng IDF1 với K19. Chỉ điều kiện sạch không tăng số đổi lẫn số nối sai trong mọi phép bỏ. Không có phiên mù bổ sung.",
+      "next": "Đối chiếu bản giao, chốt số liệu cùng checkpoint.",
+      "at": "2026-12-23T10:55:53.088717+00:00",
+      "commit": "fbbd96f675b6861777284ca10b0830e5de98f6ab"
     }
   ],
-  "last_update": "2026-12-23T10:51:48.856970+00:00",
-  "phase": "EXT-D27",
-  "next_action": "Đối chiếu từ Git tách, xác minh báo cáo PDF, đóng phiên theo hạn 18h.",
+  "last_update": "2026-12-23T10:55:53.088717+00:00",
+  "phase": "EXT-D28",
+  "next_action": "Đối chiếu bản giao, chốt số liệu cùng checkpoint.",
   "external": {
     "champion": null,
     "release": false,
@@ -1036,6 +1044,11 @@
     "d27_evidence": "1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5",
     "index_sha256": "aa867cc80c7be67463288f1a06ed4431cc8b097eff20d49112cb3efbb36d15b6",
     "mechanism_figure": "EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png",
-    "mechanism_figure_sha256": "2648d9dafe542d94d990ac10600d648088e8567d59c2d0729fc53fe0568fb95d"
+    "mechanism_figure_sha256": "2648d9dafe542d94d990ac10600d648088e8567d59c2d0729fc53fe0568fb95d",
+    "d28_evidence": "8fb9502906cf56726c2c3d499d4908aa60c5b0a9c949ab669f865af8ce3bbe7d",
+    "d28_table": "7ffc8b2f57ce032761ae741e8ef3151b64b232957f3c0b8ad83a14ae11b19e6d",
+    "d28_proof": "6e91d43e6a61adc6025b014a614697a80d89f8f43a9d4f3c3020cbe10d344673",
+    "pdf": "output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf",
+    "pdf_sha256": "34c5603659e99275965b060dfa67270f01d25709e342e87d00dbbbca9fdc5dec"
   }
 }

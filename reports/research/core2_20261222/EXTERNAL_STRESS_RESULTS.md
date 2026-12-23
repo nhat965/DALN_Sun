@@ -170,7 +170,7 @@ Ngắt ở B+1 khung trước ByteTrack, lần lượt bỏ hết hộp, chỉ b
 
 K19 giữ được nhiều cặp hơn cả khi vẫn còn nguồn khác hoạt động. Trên MP4, khi bỏ từng clip, phần tăng số cặp khớp lần lượt là 118–187, 52–105 và 52–80. Khi không can thiệp, K19 luôn kém 2–5 cặp sau khi bỏ một clip. Không suy từ số cặp sang số người thực tế.
 
-Trên CAVIAR, so với Duel, cả ba mức tăng IDF1 giữ dấu dương khi bỏ từng clip. Biên dưới lần lượt là +8,53, +6,20 và +3,63 điểm phần trăm. Cả hai nhánh có ba lần đổi liền, phần chênh lệch hoàn toàn nằm ở gián đoạn. Trên 53 cặp có nhãn tại hai đầu của mỗi tình huống, số đúng tăng 0 → 29, 14 → 32, 17 → 29. Số nối sai có đối chứng tăng 0 → 3, 0 → 2, 2 → 3. Thiếu nguồn ở 20, 19, 20 cặp tương ứng trên mỗi nhánh. **Không đạt yêu cầu giữ lợi ích mà không tăng nối nhầm** ở cả hai nhóm video.
+Trên CAVIAR, so với Duel, cả ba mức tăng IDF1 giữ dấu dương khi bỏ từng clip. Biên dưới lần lượt là +8,53, +6,19 và +3,63 điểm phần trăm. Cả hai nhánh có ba lần đổi liền, phần chênh lệch hoàn toàn nằm ở gián đoạn. Trên 53 cặp có nhãn tại hai đầu của mỗi tình huống, số đúng tăng 0 → 29, 14 → 32, 17 → 29. Số nối sai có đối chứng tăng 0 → 3, 0 → 2, 2 → 3. Thiếu nguồn ở 20, 19, 20 cặp tương ứng trên mỗi nhánh. **Không đạt yêu cầu giữ lợi ích mà không tăng nối nhầm** ở cả hai nhóm video.
 
 [Giao thức D24–25](EXTERNAL_LOCALIZATION_PROTOCOL.md) · [MP4](RETAIL_PARTIAL_LOSS.csv) · [CAVIAR](CAVIAR_PARTIAL_LOSS.csv) · [Bỏ từng clip](PARTIAL_SENSITIVITY.csv)
 
@@ -197,7 +197,7 @@ Trên mỗi phiên, gọi T là IDTP tối đa khi một người được gán 
 2. **Phân tán** khi một người có hỗ trợ ở nhiều mốc nhưng giữ riêng mã tốt nhất của họ vẫn không thu đủ. Đây là chi phí do phải dùng một mã xuyên suốt quỹ đạo.
 3. **Tranh mã** là phần mất thêm để đi từ mã tốt nhất riêng từng người đến gán một đối một toàn phiên. Đây là chỉ báo lẫn danh tính, không phải số lần gộp nhầm được gán nhãn trực tiếp.
 
-Trong bảng, số dương là số mốc thu hồi khi giảm tổn thất so với Duel. Ba cột đầu cộng đúng bằng thay đổi IDTP. Cột quỹ đạo so sánh đóng góp vào IDTP trên **mọi nghiệm đồng hạng**, tách các trường hợp chưa phân định. Cột cuối bỏ lần lượt một quỹ đạo tham chiếu rồi giải lại ghép cho phần còn lại. Đầu ra mô hình cố định, không học lại. Số người ở hai cảnh MOT20 là cùng tập. CAVIAR cộng theo từng clip, không nối mã qua video.
+Trong bảng, số dương là số mốc thu hồi khi giảm tổn thất so với Duel. Ba cột đầu cộng đúng bằng thay đổi IDTP. Cột quỹ đạo so sánh đóng góp vào IDTP trên **mọi nghiệm đồng hạng**, tách các trường hợp chưa phân định. Cột cuối bỏ lần lượt một quỹ đạo tham chiếu rồi giải lại ghép cho phần còn lại. Đầu ra mô hình cố định, không học lại. Hai nguồn MOT20 có cùng người, cùng cảnh. CAVIAR cộng theo từng clip, không nối mã qua video.
 
 | Nguồn và nhánh so với Duel | Hỗ trợ | Phân tán | Tranh mã | Chênh IDTP | Quỹ đạo tăng / giảm / hòa / chưa rõ | Chênh khi bỏ một quỹ đạo |
 |---|---:|---:|---:|---:|---:|---:|
@@ -212,7 +212,7 @@ Trong bảng, số dương là số mốc thu hồi khi giảm tổn thất so v
 
 **WILDTRACK.** K14R có thêm 765 điểm dự đoán, từ 12.819 lên 13.584. Giữ mẫu số của Duel để đọc riêng phần tử số, 4.874 IDTP của K14R tương ứng 43,64%. Mẫu số thực đưa điểm xuống 42,20%. Chênh so với 47,71% của Duel bao gồm cả mất IDTP và thêm dự đoán. Đây là phân rã số học theo thứ tự đã nêu, không phải điểm mô hình mới. Khi thêm K19 lên K14R, phân tán giảm 134 mốc nhưng tranh mã tăng 299, ròng mất 165. Khi thêm K19 lên Duel, hai số tương ứng là 78 và 403, ròng mất 325.
 
-**Cảnh đông.** Trên MOT17, K19 giảm đổi liền hoặc qua gián đoạn theo tổng CLEAR nhưng gán một mã cho các đoạn dài của nhiều người. Trên MOT20 C, 82 quỹ đạo không nhận được IDTP ở bất kỳ nghiệm tối ưu nào với Duel, tăng lên 121 với K19. Trong cả hai có 73 quỹ đạo thiếu hỗ trợ hoàn toàn. Không thể giải quyết phần thiếu hỗ trợ chỉ bằng đổi ID. So K19 với chính K14R thay vì Duel cũng cho tổn thất trên cả bốn đầu vào MOT. Cả hai nguồn MOT20 còn tăng phân tán.
+**Cảnh đông.** Trên hai cảnh MOT17, K19 giảm tổng số đổi CLEAR, nhưng chi phí tranh mã tăng mạnh. Kết quả phù hợp với rủi ro gán mã cho nhầm người trong một đoạn dài. Trên MOT20 C, 82 quỹ đạo không nhận được IDTP ở bất kỳ nghiệm tối ưu nào với Duel, tăng lên 121 với K19. Trong cả hai có 73 quỹ đạo thiếu hỗ trợ hoàn toàn. Không thể giải quyết phần thiếu hỗ trợ chỉ bằng đổi ID. So K19 với chính K14R thay vì Duel cũng cho tổn thất trên cả bốn đầu vào MOT. Cả hai nguồn MOT20 còn tăng phân tán.
 
 **Cảnh bán lẻ.** Trên CAVIAR sạch, hiệu ứng giảm phân tán chiếm ưu thế. Lợi ích IDTP không do duy nhất một quỹ đạo, nhưng số tăng ở 11/53 quỹ đạo và có ba quỹ đạo kém đi. Trên CITIC thay một người có thể đảo dấu kết luận, dù dấu cải thiện điểm tổng rõ. Các phép bỏ một không tạo ra tập mù độc lập.
 
@@ -244,3 +244,22 @@ Dùng đúng giao 18.384 nguồn của D25. Mỗi lần chỉ thay vị trí sà
 Kết quả ủng hộ giả thuyết đã đăng ký trên cả hai nhánh. Cần kiểm độc lập việc ước lượng tung độ tiếp xúc sàn từ ảnh thật, nhất là khi chân bị che hoặc hộp cắt biên. Không dùng hộp nhãn khi suy luận. Sai số nhãn có thể liên hệ với vị trí sàn. Không thể gọi 61,57% là điểm tự động đạt được, cũng không phải trần tối ưu của hệ thống.
 
 [Kết quả 28 điều kiện](WILD_FOOTPOINT_CHAIN.csv) · [Biên nhận](EXT_CHAIN_EVIDENCE.json) · [Chương trình can thiệp](../../../scripts/core2/transfer_footpoint_chain.py) · [Biểu đồ tại máy](../../../.cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png)
+
+## D28 · Bỏ cùng lúc các góc của một cảnh CAVIAR
+
+Bỏ lần lượt từng nhóm trong tám nhóm tên của D12, kể cả ba nhóm có đủ cả hai góc. Tính lại điểm từ số đếm trên phần còn lại, không ghép mã xuyên clip. Dấu dương nghĩa là K19 cao hơn Duel. Với số đổi và nối sai, dấu dương là bất lợi.
+
+| Tình huống | Biên chênh IDF1, điểm phần trăm | Biên chênh số đổi BOX-T | Biên chênh số nối sai tại cửa sổ |
+|---|---:|---:|---:|
+| Giữ nguyên | +1,75 đến +3,99 | −12 đến 0 | 0 |
+| Mất 0,5 giây | +2,36 đến +4,39 | −11 đến +4 | 0 |
+| Mất 1 giây | +0,47 đến +3,11 | −17 đến −10 | −1 đến +1 |
+| Mất B+1 toàn ảnh | +8,53 đến +14,97 | −46 đến −31 | +1 đến +3 |
+| Mất B+1 bên trái | +6,19 đến +12,83 | −31 đến −11 | 0 đến +2 |
+| Mất B+1 bên phải | +3,63 đến +5,57 | −26 đến −17 | 0 đến +1 |
+
+**IDF1 gộp vẫn tăng ở cả 48 phép bỏ cảnh.** Chỉ mẫu sạch giữ được điều kiện không tăng cả số đổi và nối sai trong mọi phép bỏ. Ví dụ khi mất nửa giây, bỏ ShopAssistant1 thì K19 đổi ít hơn 11 lần, bỏ ThreePastShop2 hoặc TwoEnterShop3 lại nhiều hơn 4 lần. Khi mất một giây, bỏ EnterExitCrossingPaths1 hoặc TwoEnterShop3 thì K19 nối sai nhiều hơn một lần, bỏ EnterExitCrossingPaths2 hoặc OneLeaveShop1 thì ít hơn một lần.
+
+Các khoảng là cực trị quan sát được, không phải khoảng tin cậy. Gộp 11 clip theo tổng đích và dự đoán khác với trung bình đều trên ba clip bổ sung. Cả hai cần được báo cáo. Các phép lập lại từ bảng không thêm người, video hoặc nguồn dữ liệu mù.
+
+[Giao thức](EXTERNAL_SCENE_PROTOCOL.md) · [54 hàng gồm sáu đối chứng đủ clip](CAVIAR_SCENE_STRESS.csv) · [Biên nhận hai lượt](EXT_SCENE_EVIDENCE.json)
