@@ -51,3 +51,21 @@ class SampleRateTest(TestCase):
             ids = rate.schedule(len(frames),hz)
             kept = rate.select(frames,ids)
             self.assertEqual(rate.select(kept,rate.common_positions(ids,len(frames))),targets)
+
+    def test_direct_path_equal_at_two_hz_and_offline_rejects_one(self):
+        from scripts.core2 import transfer_engine as engine, transfer_eval as scoring
+        for hz in (1,2):
+            scope = engine.observations.Scope("sim","hall","v","u",(1,2),hz,asset="synthetic")
+            streams = {i:([[["x",1.,1.,4.,5.,.9]] for _ in range(6)],
+                         [{"x":(0,False)} for _ in range(6)]) for i in scope.cameras}
+            projectors = {i:(lambda _:((1.,1.),1.),None) for i in scope.cameras}
+            def batch():
+                return engine.frames(scope,streams,projectors)
+            rows,meta,_ = rate.online(engine,scope,batch(),lambda _:True)
+            self.assertEqual(tuple(rows),rate.ONLINE)
+            self.assertEqual(meta["kept"],12)
+            if hz==2:
+                full,_,_ = engine.run(scope,batch(),floor=lambda _:True)
+                scoring.verify(rows,scoring.pins({k:full[k] for k in rate.ONLINE}))
+            else:
+                self.assertRaisesRegex(ValueError,"Tần số khung",engine.run,scope,batch(),floor=lambda _:True)

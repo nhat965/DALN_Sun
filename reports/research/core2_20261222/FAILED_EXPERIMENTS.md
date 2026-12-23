@@ -23,3 +23,9 @@ Các phép đo có kết quả bất lợi vẫn được lưu. Phân biệt ch�
 QA-EXT-CHECKOUT-a tại `0cd8f2c` làm thay đổi xuống dòng với autocrlf=true ở cả 27 tệp của bộ kiểm tối thiểu, trình kiểm đã từ chối. Commit `57d8dc0` ghim LF theo thư mục. Sau sửa, 27/27 tệp đúng byte, nhưng QA-EXT-ISOLATE-d từ chối tệp siêu dữ liệu Git trong gói mã R11. Commit `ba17645` chỉ giữ siêu dữ liệu đó khi checkout, không đưa vào gói mã. Kiểm lại QA-EXT-ISOLATE-e và R11-l đạt.
 
 Trong QA-EXT-CHECKOUT-d với index riêng và quy tắc của đúng commit, mã ByteTrack vẫn bị đổi xuống dòng do quy tắc gốc trên máy chưa nằm trong Git. Đã ghim LF riêng cho bytetrack.py ở `1b93529`. QA-EXT-CHECKOUT-e đối chiếu 103 tệp từ chính commit với đối tượng Git gốc, không còn tệp sai băm. Không chỉnh cấu hình Git hệ thống, tệp thuộc tính gốc, mã ByteTrack hoặc bộ chấm. Các biên nhận ở thư mục cache của lần chạy.
+
+## EXT-D15a · Tần số tối thiểu của nhánh ngoại tuyến
+
+Lượt đầu trên c68a190 dừng mã 1 trước khi khóa dự đoán và trước khi đọc nhãn. Tại 1 Hz, [intervals.collect](../../../packages/core2/intervals.py) từ chối nhịp dưới 2 Hz. [lifted](../../../packages/core2/lifted.py) có cùng giới hạn. Không dùng điểm của lượt này. Giữ nguyên hai điều kiện miền, không giả lập 2 Hz bằng cách thay metadata.
+
+Điều chỉnh trước lần chấm đầu tiên. Chạy đủ nhánh ở 25, 5, 2 Hz. Ở 1 Hz chỉ chạy Duel, Manager trên nhóm cũ và K01R bằng các hàm gốc. Tại 2 Hz buộc đường ba nhánh trùng dự đoán đường đầy đủ cho cả hai kiểu lấy thưa. Chấm các dự đoán đã sinh tại 25, 5, 2 Hz trên 164 mốc chung cách một giây như kế hoạch. Không ghi điểm cho K07, K14R, K19 khi chính đầu vào chỉ còn 1 Hz.

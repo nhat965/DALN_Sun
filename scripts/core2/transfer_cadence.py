@@ -11,6 +11,7 @@ CASES = {"native25": (25, "native"),
          **{where+str(f): (f, where) for f in (5,2,1) for where in ("after","before")}}
 ARMS = ("duel","fixed","K01R","K07","K14R","K19")
 RATE = 25
+ONLINE = ARMS[:3]
 
 
 def schedule(length, hz):
@@ -57,6 +58,30 @@ def views(engine, detectors, full, hz, where, index):
     return result
 
 
+def online(engine, scope, batches, floor):
+    """Chỉ chạy nhánh trực tuyến. Giữ nguyên miền >=2 Hz của bộ xử lý hậu kỳ."""
+    start = perf_counter()
+    tracker = engine.pipeline.Pipeline(scope, engine.stream.ARMS["control"], lambda groups,_: [0.]*len(groups))
+    live, data = [], []
+    cameras = {str(c):engine.Counter() for c in scope.cameras}
+    for t,batch in enumerate(batches):
+        live.append(tracker.step(t,batch).points())
+        data.append({o.sample.token:o for o in batch})
+        for o in batch:
+            c = cameras[str(o.sample.camera)]
+            c["observed"] += 1
+            c["projected" if o.sample.xy is not None else "outside"] += 1
+    base = engine.prior([engine.fusion.group(z) for z in engine.observed(data)],scope.fps,floor)
+    duel,actions = engine.wild.model.replay(base,scope.fps,{},"duel")
+    engine.k05.immutable(base,duel)
+    result = dict(duel=duel,fixed=engine.fixed_manager(scope,base,data),K01R=live)
+    for rows in result.values():
+        engine.verify_sources(rows,data)
+    meta = dict(cameras=cameras,ticks=len(data),kept=sum(v["projected"] for v in cameras.values()),
+                duelInterventions=len(actions))
+    return result,meta,dict(onlineSeconds=perf_counter()-start)
+
+
 def score(seq, truth, hz, inside, where, scoring, people):
     scores = scoring.floor(seq, truth, hz, inside=inside)
     for k, metrics in scores.items():
@@ -81,7 +106,8 @@ def run(root,out):
     def config():
         extra = (qa,trace,factors,hall,video,video.capture,video.citic,video.real,video.HALL)
         return dict(pipeline=scoring.config(Path(__file__),"citic",extra), policy=runtime.pin(POLICY),
-                    parent=pin,scores=old,seed=22012,cases=CASES,arms=ARMS,source=factors.VIDEO,release=False)
+                    parent=pin,scores=old,seed=22012,cases=CASES,arms=ARMS,oneHz=ONLINE,
+                    source=factors.VIDEO,release=False)
 
     out.mkdir(exist_ok=False,parents=True)
     cfg = config()
@@ -101,7 +127,14 @@ def run(root,out):
         scope = engine.observations.Scope("CITIC-MTMC","capture3-"+subset,video.capture.HALL_MANIFEST,
                                           "publisher-floor",(1,2),hz)
         with patch.object(engine.fusion,"on_floor",video.citic_floor):
-            seq,meta,timings[key] = engine.run(scope,engine.frames(scope,streams,proj),floor=video.citic_floor)
+            if hz == 1:
+                seq,meta,timings[key] = online(engine,scope,engine.frames(scope,streams,proj),video.citic_floor)
+            else:
+                seq,meta,timings[key] = engine.run(scope,engine.frames(scope,streams,proj),floor=video.citic_floor)
+            if hz == 2:
+                check,partial,_ = online(engine,scope,engine.frames(scope,streams,proj),video.citic_floor)
+                scoring.verify(check,scoring.pins({a:seq[a] for a in ONLINE}))
+                qa.check(all(meta[k] == v for k,v in partial.items()), "Lệch đường chấm trực tuyến")
         if where == "native":
             scoring.verify(seq,parent["predictions"][subset])
             qa.check(dict(meta,linkage="detector") == parent["diagnostics"][subset], "Khác đầu vào X02")
@@ -112,7 +145,7 @@ def run(root,out):
                               ticks=len(index), detector=sum(len(d[t]) for d in detectors.values() for t in index),
                               originalLast=index[-1], commonTicks=len(common), streams=runtime.digest(streams))
         info[key] = meta
-        rows[key] = {k:seq[k] for k in ARMS}
+        rows[key] = {k:seq[k] for k in (ONLINE if hz == 1 else ARMS)}
         pins[key] = scoring.pins(rows[key])
         print("Đã chạy",key,len(index),meta["kept"],flush=True)
     seal = runtime.write(out/"seal.json",dict(policy=stamp,predictions=pins,diagnostics=info,
