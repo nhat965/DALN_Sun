@@ -69,3 +69,8 @@ class SampleRateTest(TestCase):
                 scoring.verify(rows,scoring.pins({k:full[k] for k in rate.ONLINE}))
             else:
                 self.assertRaisesRegex(ValueError,"Tần số khung",engine.run,scope,batch(),floor=lambda _:True)
+
+    def test_preview_does_not_require_unsupported_offline_arm(self):
+        item = {"idf1":.3256,"fn":4}
+        self.assertEqual(rate.preview({a:item for a in rate.ONLINE}),[("duel",.3256,4),("K01R",.3256,4)])
+        self.assertEqual(rate.preview({a:item for a in rate.ARMS})[-1],("K14R",.3256,4))

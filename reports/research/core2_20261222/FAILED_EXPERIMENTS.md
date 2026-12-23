@@ -29,3 +29,5 @@ Trong QA-EXT-CHECKOUT-d với index riêng và quy tắc của đúng commit, m�
 Lượt đầu trên c68a190 dừng mã 1 trước khi khóa dự đoán và trước khi đọc nhãn. Tại 1 Hz, [intervals.collect](../../../packages/core2/intervals.py) từ chối nhịp dưới 2 Hz. [lifted](../../../packages/core2/lifted.py) có cùng giới hạn. Không dùng điểm của lượt này. Giữ nguyên hai điều kiện miền, không giả lập 2 Hz bằng cách thay metadata.
 
 Điều chỉnh trước lần chấm đầu tiên. Chạy đủ nhánh ở 25, 5, 2 Hz. Ở 1 Hz chỉ chạy Duel, Manager trên nhóm cũ và K01R bằng các hàm gốc. Tại 2 Hz buộc đường ba nhánh trùng dự đoán đường đầy đủ cho cả hai kiểu lấy thưa. Chấm các dự đoán đã sinh tại 25, 5, 2 Hz trên 164 mốc chung cách một giây như kế hoạch. Không ghi điểm cho K07, K14R, K19 khi chính đầu vào chỉ còn 1 Hz.
+
+EXT-D15b trên dfae9e6 trả 1 sau khi khóa dự đoán. Hàm in tiến độ còn đòi K14R ở 1 Hz, gây KeyError. Loại lượt chưa có metrics.json. Chỉ sửa phần hiển thị để liệt kê nhánh có mặt, thêm kiểm thử và buộc băm các dự đoán trước chấm ở hai lượt mới trùng lượt b. Không sửa bộ chấm hoặc tham số.

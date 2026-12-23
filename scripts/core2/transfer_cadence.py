@@ -82,6 +82,10 @@ def online(engine, scope, batches, floor):
     return result,meta,dict(onlineSeconds=perf_counter()-start)
 
 
+def preview(shared):
+    return [(a,round(shared[a]["idf1"],4),shared[a]["fn"]) for a in ("duel","K01R","K14R") if a in shared]
+
+
 def score(seq, truth, hz, inside, where, scoring, people):
     scores = scoring.floor(seq, truth, hz, inside=inside)
     for k, metrics in scores.items():
@@ -179,7 +183,7 @@ def run(root,out):
             qa.check(shared == scores, "Lệch mốc một giây")
         results[key] = dict(sampled=scores,shared=shared)
         scoring.verify(seq,pins[key])
-        print(key,[(a,round(shared[a]["idf1"],4),shared[a]["fn"]) for a in ("duel","K14R")],flush=True)
+        print(key,preview(shared),flush=True)
     qa.check(config()==cfg and runtime.pin(out/"seal.json")==seal, "Đổi mã hoặc niêm phong")
     runtime.write(out/"timing.json",dict(peakProcessBytes=peak_bytes(),seconds=perf_counter()-start,timings=timings))
     print(runtime.write(out/"metrics.json",dict(seal=seal,cases=results,release=False)))
