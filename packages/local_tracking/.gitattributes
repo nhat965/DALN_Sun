@@ -1,0 +1,3 @@
+# Giữ nguyên SHA-256 ByteTrack trong bộ kiểm lại Core 2 khi checkout trên Windows.
+bytetrack.py text eol=lf
+.gitattributes export-ignore
