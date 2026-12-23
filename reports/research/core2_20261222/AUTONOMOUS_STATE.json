@@ -863,15 +863,24 @@
       "next": "Đo hộp đa góc EXT-D5 và kiểm lại bằng TrackEval. Xuất bảng, kiểm chứng độc lập trong cây tách và tổng kết.",
       "at": "2026-12-23T08:25:06.683120+00:00",
       "commit": "0cc8d3d7475d8d931fdafba5cee3c609aac96aef"
+    },
+    {
+      "id": "EXT-D5a/b",
+      "decision": "GIỮ KẾT QUẢ HỒI CỨU, KHÔNG NÂNG BẬC",
+      "details": "Trùng băm 62d80184. Đủ 42.721 hộp, 25.776 dự đoán, 19.979 cặp khớp. IDF1 hộp toàn phiên Duel 40,2383%, K14R 36,7549%, giảm riêng ở 7/7 góc. Đổi BOX-T trong góc 2.463 → 2.805, trong đó tăng 296 sau gián đoạn. D5b có hai lỗi đọc tại C6/C7, qua hai lần đối chiếu và băm trước suy luận.",
+      "next": "Chạy D6 TrackEval và D7 trên cùng dự đoán đã khóa, tính cặp đổi ở cùng đầu mút.",
+      "at": "2026-12-23T08:33:07.281623+00:00",
+      "commit": "f3e7c5fb2877b19268c86232e4a5f7daf7f66f37"
     }
   ],
-  "last_update": "2026-12-23T08:25:06.683120+00:00",
-  "phase": "EXT-D1b, EXT-D2b, EXT-D3b, EXT-D4b và hồi quy",
-  "next_action": "Đo hộp đa góc EXT-D5 và kiểm lại bằng TrackEval. Xuất bảng, kiểm chứng độc lập trong cây tách và tổng kết.",
+  "last_update": "2026-12-23T08:33:07.281623+00:00",
+  "phase": "EXT-D5a/b",
+  "next_action": "Chạy D6 TrackEval và D7 trên cùng dự đoán đã khóa, tính cặp đổi ở cùng đầu mút.",
   "external": {
     "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
     "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
     "champion": null,
-    "session": "96165"
+    "d5": "62d801842a4de615a134fc5494722013987538492921a12a34cf5bbee54d3925",
+    "session": "63860"
   }
 }
