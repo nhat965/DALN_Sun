@@ -1,0 +1,28 @@
+run,arm,session,origin,failures,decision,release,independent,newIDTP,fewerSwitches,minSwitchesSavedWithoutOne,minDeltaIDTPWithoutOne,phaseWorse,commonStarts,newStarts,lostStarts,deltaOther150,deltaMissing150,gap_same,gap_other,gap_unknown,gap_sameVoteConflict,gap_otherVoteConflict,gap_unknownVoteConflict,gap_sameAfter,gap_changedAfter,commonSHA
+B01,core,retail0-a,,,ĐỐI CHỨNG,False,False,,,,,,,,,,,,,,,,,,,
+B01,duel,retail0-c,T50,,ĐỐI CHỨNG,False,False,0,0,0,0,0,7279,0,0,0,0,49,0,62,3,0,9,57,8,5c643e9f4fb6b6f606b84c69f69645c6ad22376d8a42b658f9fbb225694c5f99
+B01,id5_gap,retail0-c,T50,,ĐỐI CHỨNG,False,False,0,0,0,0,0,7279,0,0,0,0,49,0,62,3,0,9,57,8,5c643e9f4fb6b6f606b84c69f69645c6ad22376d8a42b658f9fbb225694c5f99
+B01,T50,retail0-c,T50,,ĐỐI CHỨNG,False,False,0,0,0,0,0,7279,0,0,0,0,49,0,62,3,0,9,57,8,5c643e9f4fb6b6f606b84c69f69645c6ad22376d8a42b658f9fbb225694c5f99
+B01,C05,retail0-c,T50,,ĐỐI CHỨNG,False,False,0,1,0,-3,145,7279,0,0,0,198,47,0,62,3,0,9,57,8,5c643e9f4fb6b6f606b84c69f69645c6ad22376d8a42b658f9fbb225694c5f99
+B01,C06,retail0-c,T50,,ĐỐI CHỨNG,False,False,0,0,0,0,0,7279,0,0,0,0,49,0,62,3,0,9,57,8,5c643e9f4fb6b6f606b84c69f69645c6ad22376d8a42b658f9fbb225694c5f99
+B01,duel,64am-retail_1,T50,,ĐỐI CHỨNG,False,False,0,0,-146,-1193,138,23651,0,0,5683,9935,334,16,772,121,11,56,355,65,c2018e309dbb0af7f0c5ecf782f64eff7ec89c087c06093f231d4c04f750b6fb
+B01,id5_gap,64am-retail_1,T50,,ĐỐI CHỨNG,False,False,0,0,-134,0,73,23651,0,0,203,5563,324,15,771,117,10,56,356,64,c2018e309dbb0af7f0c5ecf782f64eff7ec89c087c06093f231d4c04f750b6fb
+B01,T50,64am-retail_1,T50,,ĐỐI CHỨNG,False,False,0,0,0,0,0,23651,0,0,0,0,259,14,770,52,9,51,356,64,c2018e309dbb0af7f0c5ecf782f64eff7ec89c087c06093f231d4c04f750b6fb
+B01,C05,64am-retail_1,T50,,ĐỐI CHỨNG,False,False,2,5,12,1,8,23651,0,0,-21,-1973,239,14,768,45,9,52,356,64,c2018e309dbb0af7f0c5ecf782f64eff7ec89c087c06093f231d4c04f750b6fb
+B01,C06,64am-retail_1,T50,,ĐỐI CHỨNG,False,False,1,3,6,0,9,23651,0,0,-22,-1630,245,14,770,45,9,51,356,64,c2018e309dbb0af7f0c5ecf782f64eff7ec89c087c06093f231d4c04f750b6fb
+B01,duel,63am-retail_3,duel,,ĐỐI CHỨNG,False,False,0,0,0,0,0,27644,0,0,0,0,422,32,322,66,21,41,512,112,3250dbc9cc37754e9013c31aa3ede67884b5eff927759468e71512b1d979a58d
+K01R,control,retail0-c,T50,idf1|other|missing|mixedRate|phase|speedNotVerified,LOẠI,False,False,2,4,10,-580,150,7216,42,63,9768,2579,44,1,27,9,1,3,59,6,2c07c5b6d6d9d5152416835c42c9ae024ac27ff1d59ebb0a9d9a7c5002ec5b7f
+K01R,control,64am-retail_1,T50,phase|speedNotVerified,LOẠI,False,False,5,7,186,-429,30,23386,166,265,-8627,-122020,180,4,609,26,3,24,244,48,94672f0806f2d7f7c0c7b912b538871b9e4ea7bf2ceb44e518b364087f7cb21c
+K01R,control,63am-retail_3,duel,mixedRate|phase|speedNotVerified,LOẠI,False,False,5,6,160,34,101,26970,408,674,24098,-60597,334,25,152,73,19,13,430,137,6ac44f5ef37c3a416f0c4c4c86403b64082d9515db00ccd02e8cc68c9982f6d7
+K07,peer_split,retail0-c,T50,idf1|other|mixedRate|phase,LOẠI,False,False,2,4,11,-463,150,7216,42,63,16360,-21059,46,1,29,10,0,3,60,5,2c07c5b6d6d9d5152416835c42c9ae024ac27ff1d59ebb0a9d9a7c5002ec5b7f
+K07,peer_split,64am-retail_1,T50,other|phase,LOẠI,False,False,5,7,188,2702,22,23386,166,265,-6905,-139812,178,4,615,25,3,24,244,48,94672f0806f2d7f7c0c7b912b538871b9e4ea7bf2ceb44e518b364087f7cb21c
+K07,peer_split,63am-retail_3,duel,known_other|mixedRate|phase,LOẠI,False,False,5,6,160,1018,115,26970,408,674,36721,-121884,338,28,161,73,20,14,441,126,6ac44f5ef37c3a416f0c4c4c86403b64082d9515db00ccd02e8cc68c9982f6d7
+K14R,stable,retail0-c,T50,mixedRate|phase,LOẠI,False,False,4,4,13,107,33,7216,42,63,84,-13800,48,0,29,10,0,3,62,3,2c07c5b6d6d9d5152416835c42c9ae024ac27ff1d59ebb0a9d9a7c5002ec5b7f
+K14R,stable,64am-retail_1,T50,phase,LOẠI,False,False,6,7,189,2597,5,23386,166,265,-10779,-139393,178,4,615,26,3,24,245,47,94672f0806f2d7f7c0c7b912b538871b9e4ea7bf2ceb44e518b364087f7cb21c
+K14R,stable,63am-retail_3,duel,mixedRate|phase,LOẠI,False,False,5,6,161,958,65,26970,408,674,-8034,-110294,342,29,164,73,19,14,447,120,6ac44f5ef37c3a416f0c4c4c86403b64082d9515db00ccd02e8cc68c9982f6d7
+K19,handover,retail0-c,T50,mixedRate|phase,LOẠI,False,False,4,4,14,307,33,7216,42,63,84,-19492,47,0,35,10,0,4,63,2,2c07c5b6d6d9d5152416835c42c9ae024ac27ff1d59ebb0a9d9a7c5002ec5b7f
+K19,handover,64am-retail_1,T50,phase,LOẠI,False,False,7,7,188,2630,6,23386,166,265,-16188,-148074,182,9,695,26,3,40,246,46,94672f0806f2d7f7c0c7b912b538871b9e4ea7bf2ceb44e518b364087f7cb21c
+K19,handover,63am-retail_3,duel,mixedRate|phase,LOẠI,False,False,6,6,161,2326,54,26970,408,674,-11118,-124748,354,32,199,75,17,29,449,118,6ac44f5ef37c3a416f0c4c4c86403b64082d9515db00ccd02e8cc68c9982f6d7
+K20,joint_live,retail0-c,T50,idf1|other|missing|mixedRate|phase,LOẠI,False,False,2,4,10,-580,150,7216,42,63,9768,2579,44,1,27,9,1,3,59,6,2c07c5b6d6d9d5152416835c42c9ae024ac27ff1d59ebb0a9d9a7c5002ec5b7f
+K20,joint_live,64am-retail_1,T50,phase,LOẠI,False,False,5,7,189,885,5,23385,168,266,-12455,-134176,179,4,607,25,3,24,246,47,88534e913c9d074d8ec6501f50939fa74e74c3925f9f001c03b4210f7e29f874
+K20,joint_live,63am-retail_3,duel,mixedRate|phase,LOẠI,False,False,5,6,170,443,100,26970,413,674,21971,-65480,332,26,149,71,20,11,434,137,6dd699ab3021da35efb32cd1f924aa3190f6ea99c8082d4c781bcce2d13c5ca5
