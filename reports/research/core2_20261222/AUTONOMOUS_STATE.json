@@ -935,11 +935,19 @@
       "next": "Đối chiếu D19 và D20, xác minh giới hạn bộ nhớ cục bộ D21, hai cảnh MOT17 D22 và phép dùng nhãn D23. Dừng 18 giờ.",
       "at": "2026-12-23T10:14:53.036558+00:00",
       "commit": "a4044c1a8b88beb4e960397e7f2488e2a4e84793"
+    },
+    {
+      "id": "EXT-D19-D20-D22",
+      "decision": "BÁC BỎ LỢI ÍCH ĐỒNG ĐỀU",
+      "details": "Hai lần chấm từng phép. Trên MOT20-03, K19 giảm cả IDF1 và HOTA ở hai nguồn hộp. Hai phiên MOT17 đều bớt đổi CLEAR nhưng IDF1 và HOTA giảm. Trên WILDTRACK, K14R tăng 768 FP, trong đó số điểm dư có phiếu một người đã được khớp tăng 808.",
+      "next": "Đối soát D21 và D23. D24 kiểm mất cục bộ, D25 tách trục vị trí. Dừng lúc 18 giờ.",
+      "at": "2026-12-23T10:20:44.474363+00:00",
+      "commit": "7f3e93716fc534e66b6a62cb37a33654f393412e"
     }
   ],
-  "last_update": "2026-12-23T10:14:53.036558+00:00",
-  "phase": "EXT-D17-D18",
-  "next_action": "Đối chiếu D19 và D20, xác minh giới hạn bộ nhớ cục bộ D21, hai cảnh MOT17 D22 và phép dùng nhãn D23. Dừng 18 giờ.",
+  "last_update": "2026-12-23T10:20:44.474363+00:00",
+  "phase": "EXT-D19-D20-D22",
+  "next_action": "Đối soát D21 và D23. D24 kiểm mất cục bộ, D25 tách trục vị trí. Dừng lúc 18 giờ.",
   "external": {
     "champion": null,
     "release": false,
@@ -979,6 +987,9 @@
     "d14_d16_evidence": "fd9f968f199d7ef95e98115cf0e6a6f7a4a11fcf33f207aa5a5809dc3d0b9fad",
     "d17_source": "b2ba8fce830b8c5e51500b06e025ea59413f2e717c6259ec4b09d25a07ec4f41",
     "d17_votes": "7e73284421fd122912e8125c9ed811ffae6dc7b380812e54166e492bbe6c8824",
-    "d18": "1a77f698fcccea812f3c3054eabb4ff3fda637c59ce4f67c4444536bda51e44c"
+    "d18": "1a77f698fcccea812f3c3054eabb4ff3fda637c59ce4f67c4444536bda51e44c",
+    "d19": "a1d7a07d3f0720cb1f571ea533481467c4e8e64a0f5963ff1326878b69df1328",
+    "d20": "1c99ab15a45a87169beec04ebdf7aebf412ee14d45e77fa41c96980e3b5aabef",
+    "d22": "e12819022d121bec2f95b05e595addfbfb5ca2d95e35bd3a5613da09485630fb"
   }
 }
