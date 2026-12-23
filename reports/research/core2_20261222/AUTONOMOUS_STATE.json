@@ -879,11 +879,19 @@
       "next": "Lặp D6Ca/Wa, D7a. Phân rã CITIC theo người và độ bền. Chốt báo cáo và gói chỉ số.",
       "at": "2026-12-23T08:46:37.377364+00:00",
       "commit": "7459122e6fed795aa109b058096405e5d8cfdd3c"
+    },
+    {
+      "id": "EXT-D6Cb, EXT-D9a/b",
+      "decision": "TÁI LẬP, TĂNG TRÊN MỘT NGƯỜI",
+      "details": "CAVIAR hai lượt TrackEval cùng bffc9efb. CITIC hai lượt cùng ef25985f. Y9 IDTP 333 → 519 và 326 → 316. Đối chứng YOLOX 515 → 507 và 300 → 474. Trễ HallSeg năm mốc giả lập làm chênh lệch Y9 thu hẹp còn 0,65 điểm phần trăm.",
+      "next": "Xác minh trùng D6W và D7. Tách mã góc khác giữ liên tục khỏi hộp khớp rời. Xuất báo cáo, hồi quy và kiểm tra cây Git.",
+      "at": "2026-12-23T08:50:45.790112+00:00",
+      "commit": "773459c54bc8a9547c056460fd82bec90eacef4a"
     }
   ],
-  "last_update": "2026-12-23T08:46:37.377364+00:00",
-  "phase": "EXT-D6Ca/Wa, EXT-D7a, EXT-D8a–d",
-  "next_action": "Lặp D6Ca/Wa, D7a. Phân rã CITIC theo người và độ bền. Chốt báo cáo và gói chỉ số.",
+  "last_update": "2026-12-23T08:50:45.790112+00:00",
+  "phase": "EXT-D6Cb, EXT-D9a/b",
+  "next_action": "Xác minh trùng D6W và D7. Tách mã góc khác giữ liên tục khỏi hộp khớp rời. Xuất báo cáo, hồi quy và kiểm tra cây Git.",
   "external": {
     "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
     "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
