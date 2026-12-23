@@ -911,11 +911,19 @@
       "next": "Thử mất camera trước gán D14, lấy thưa D15 và cảnh đông D16. Kết thúc 18h UTC+7 ngày 23/12/2026.",
       "at": "2026-12-23T09:34:40.074383+00:00",
       "commit": "d2cac7c24749c1f08f4645cc615f98c9d37f0ce7"
+    },
+    {
+      "id": "EXT-D15",
+      "decision": "ĐỘ NHẠY THEO NHỊP",
+      "details": "Hai lượt c/d trên e813956, băm dự đoán trùng lượt b. Tại 164 mốc chung, K14R hơn Duel ở 25 Hz, kém ở 5 Hz, kết quả đảo chiều ở 2 Hz theo thời điểm lấy thưa. 1 Hz chỉ ba nhánh hỗ trợ.",
+      "next": "Đối soát D14, chạy D16. Khóa phiếu D17 trước khi chấm thử gián đoạn D18.",
+      "at": "2026-12-23T09:44:30.844424+00:00",
+      "commit": "9a9d5d76300e0d0c42c488d4f95ac4b8625bae79"
     }
   ],
-  "last_update": "2026-12-23T09:34:40.074383+00:00",
-  "phase": "EXT-D13",
-  "next_action": "Thử mất camera trước gán D14, lấy thưa D15 và cảnh đông D16. Kết thúc 18h UTC+7 ngày 23/12/2026.",
+  "last_update": "2026-12-23T09:44:30.844424+00:00",
+  "phase": "EXT-D15",
+  "next_action": "Đối soát D14, chạy D16. Khóa phiếu D17 trước khi chấm thử gián đoạn D18.",
   "external": {
     "champion": null,
     "release": false,
@@ -948,6 +956,7 @@
     },
     "figure": "EXT-FINAL-a/EXTERNAL_COMPARISON.png",
     "d13": "97870705bca079934382892a16c6bf8fb46d3d75bb3dde1fb10c4b0fffdca1cc",
-    "d13_evidence": "1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89"
+    "d13_evidence": "1dfb984eabbbfec2c0dbf0729e54447c65c72a8f10e39cbd7d7cf5d6e3fc8f89",
+    "d15": "66efecedeb77bc8614f914118bf3ff07f4469247a7dcde8067075b8ee34f63d1"
   }
 }
