@@ -4,6 +4,8 @@
 
 [Biểu đồ tại máy](../../../.cache/core2-20261222-0313/EXT-FINAL-a/EXTERNAL_COMPARISON.png) · [Kết quả từng phiên](EXTERNAL_RESULTS.csv) · [Điều kiện đề cử](EXTERNAL_GATE.csv) · [Cách kiểm lại](EXPERIMENT_LOG.md) · [Tách ảnh hưởng từng bước](ABLATION_STUDY.md)
 
+[Báo cáo PDF bốn trang tại máy](../../../output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf) · [Biểu đồ lỗi và phục hồi](../../../.cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png) · [Thử nghiệm D14–28](EXTERNAL_STRESS_RESULTS.md) · [Biên nhận](EXTERNAL_EXPERIMENT_INDEX.csv)
+
 ## Kết quả chính trên từng tập
 
 Số đo trong mỗi ô gồm **điểm % / số lần đổi**, theo đúng thước đo của dòng. K01R chạy theo thời gian. K07, K14R và K19 xử lý cả phiên, có thể dùng mốc phía sau. K19 nối trên đầu ra K14R. Duel + K19 chỉ áp bước nối đó lên đối chứng. Không so tốc độ hoặc cộng điểm qua các dòng.

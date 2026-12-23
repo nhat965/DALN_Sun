@@ -4,6 +4,8 @@
 
 [Biểu đồ so sánh tại máy](../../../.cache/core2-20261222-0313/EXT-FINAL-a/EXTERNAL_COMPARISON.png) · [Kết quả ngoài miền](EXTERNAL_VALIDATION.md) · [Chẩn đoán](ABLATION_STUDY.md) · [Kiểm lại số liệu](EXPERIMENT_LOG.md) · [Phiên bản và phục hồi](BEST_MODEL.md)
 
+[Báo cáo PDF bốn trang tại máy](../../../output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf) · [Biểu đồ lỗi và phục hồi](../../../.cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png) · [Thử nghiệm D14–28](EXTERNAL_STRESS_RESULTS.md) · [Biên nhận](EXTERNAL_EXPERIMENT_INDEX.csv)
+
 ## Dữ liệu ngoài Retail
 
 Mỗi ô là điểm phần trăm và số lần đổi mã. Ba dòng đầu dùng Spatial IDF1 và đổi liền mốc trên sàn. CAVIAR dùng IDF1 hộp và IDSW BOX-T trong từng video, gồm gián đoạn. So sánh theo hàng. Không lấy trung bình các bộ. Các lần lặp giữ cùng điểm số và không nhân đôi mẫu.
@@ -21,6 +23,23 @@ Mỗi ô là điểm phần trăm và số lần đổi mã. Ba dòng đầu dù
 - **Thư mục thực tế.** Chạy đủ 15 video. K19 tăng 2,86 điểm IDF1 gộp trên CAVIAR. Trên ba video bổ sung sau khi tách tệp trùng, trung bình theo clip giảm 1,00 điểm. Với bốn MP4, trong 103 cặp khác quyết định giữ mã giữa Duel và K14R, quan sát trực tiếp nghiêng Duel ở 50 cặp, K14R ở 9 cặp, 44 chưa rõ. Đây là lượt đọc định tính có chọn mẫu. Không quy phiếu thành điểm chính xác. Không dùng video đơn làm chứng cứ bàn giao đa camera.
 
 Điểm ngoài miền đến từ cùng YOLOv9-C và cùng đầu vào ByteTrack trong từng phép so sánh chính. Kiểm thêm YOLOX riêng. Không mang cấu hình camera, topology hoặc mạng hỗ trợ chuyên Retail sang các nơi khác. G04 và Duel không có can thiệp phân biệt trong các lượt ngoài miền, đầu ra trùng nhau. Các kết quả là kiểm chứng hồi cứu. Chưa có phiên mù ở một cửa hàng khác.
+
+## Kiểm tra bổ sung trước 18h ngày 23/12
+
+**Đánh giá hộp đơn camera.** Các hàng dưới ghi IDF1 (%) / IDSW CLEAR. TrackEval giữ nguyên đầu vào giữa các nhánh của mỗi hàng. MOT17 dùng hộp đã khóa, phát lại từ ByteTrack. MOT20-03 dùng cùng 500 khung đầu với hai nguồn, A từ YOLOX-Tiny, C từ YOLOv9-C. Không so sánh chéo với các hàng sàn hay BOX-T. Các phép này kiểm tra giữ mã trong một góc, chưa kiểm chứng bàn giao góc.
+
+| Bộ kiểm | G04 Duel | K01R | K14R | K19 |
+|---|---:|---:|---:|---:|
+| MOT17-04 | 43,71 / 40 | 43,71 / 40 | 43,71 / 40 | 38,09 / 32 |
+| MOT17-11 | 54,45 / 31 | 54,44 / 32 | 54,44 / 32 | 52,64 / 28 |
+| MOT20-03 A | 63,16 / 85 | 63,16 / 84 | 63,16 / 84 | 51,12 / 92 |
+| MOT20-03 C | 41,72 / 10 | 41,67 / 9 | 41,67 / 9 | 30,25 / 18 |
+
+**Ít lần đổi có thể che đi một lần bám nhầm kéo dài.** K19 giảm số đổi ở hai cảnh MOT17, đồng thời giảm IDF1 và HOTA. Trên MOT17-04, giảm phân tán thu hồi 578 mốc nhưng chi phí nhiều người tranh cùng mã tăng 2.389, làm mất ròng 1.811 mốc đúng ID. Trên CAVIAR, cùng hai thành phần là +740 và −113, tăng ròng 627. Khi bỏ từng quỹ đạo, lợi thế IDTP trên CAVIAR vẫn dương, còn chênh lệch ở MOT17, MOT20 và WILDTRACK vẫn âm. [Bỏ đồng thời các góc của từng cảnh CAVIAR](CAVIAR_SCENE_STRESS.csv) vẫn cho IDF1 gộp cao hơn ở cả 48 phép, nhưng chỉ điều kiện sạch không tăng đổi lẫn nối sai trong mọi phép bỏ. Đây là đánh giá lại cùng mẫu, chưa đủ để đề cử K19.
+
+**Bốn MP4 cửa hàng.** Ngoài mẫu bất đồng chọn trước, [64 đoạn kiểm theo thời gian](RETAIL_WINDOWS.csv) cho 244 cặp có đích rõ. Khi không can thiệp, Duel khớp 234 cặp, K14R 232 và K19 229. Còn 82 trường hợp chưa rõ và 14 không có đích trong 340 hộp đầu. Khi ngắt toàn bộ detection vượt giới hạn ByteTrack một khung, K19 khớp 213 trong 231 cặp đủ nguồn, 7 sang hộp khác, 11 đứt. Duel đứt cả 231 cặp. Khi ngắt từng nửa ảnh, K19 tiếp tục nối được nhiều hơn nhưng cũng tăng nối sai. Các cặp được đọc bằng mô hình thị giác một lượt. Chưa có nhãn độc lập để tính IDF1 cho bốn tệp này.
+
+**Căn cứ ưu tiên kỹ thuật.** Trên WILDTRACK, 444 trong 454 mốc đúng ID K14R mất so với Duel thuộc phần một người bị phân tán qua nhiều mã. Khi thay riêng tung độ đáy bằng nhãn cho 18.384 nguồn và giữ đủ 25.776 nguồn, Duel tăng từ 47,71 lên 61,57%, K14R từ 42,20 lên 53,07%. K14R vẫn còn 1.040 điểm dư có phiếu của một người đã khớp, Duel còn 98. Đây là [đối chứng dùng đáp án](WILD_FOOTPOINT_CHAIN.csv), không dùng để xếp hạng. Cần giải quyết đồng thời ước lượng chân và chọn thành viên nhóm, sau đó kiểm nối đoạn ở cảnh đông.
 
 ## Mốc Retail để đối chiếu
 
@@ -58,6 +77,8 @@ Sai mã làm tăng giả số lượt đi qua kệ, làm ngắn thời gian dừ
 
 ## Kiểm chứng và giới hạn
 
-Ba lần tổng hợp từ 43 biên nhận cho cùng [bản kê 25 bảng](EXTERNAL_EVIDENCE.json). TrackEval đã ghim bản MIT. Core 1.0 phát lại khớp từng byte. Hồi quy ShopMap, G04, WILDTRACK, Core 2 và EXT đạt. Hai lượt ảnh lỗi CRC bị loại, không làm nhẹ điều kiện chấm. 35 tệp phụ thuộc nằm ngoài Git, cần có tại máy để dựng lại đầy đủ. Phiên này công cụ điều phối không khởi tạo được phản biện viên mới. Không có đánh giá độc lập mới bởi người thứ hai.
+Đã kiểm [25 bảng chính](EXTERNAL_EVIDENCE.json), 25 bảng bổ sung đến D27 và 54 hàng [D28](CAVIAR_SCENE_STRESS.csv), tổng 51 bảng với 5.128 dòng dữ liệu. Có 43 [biên nhận ban đầu](RUNS.csv) và 34 [biên nhận D13–27](EXTERNAL_EXPERIMENT_INDEX.csv) và [hai lượt D28](EXT_SCENE_EVIDENCE.json), tính cả hai lần đọc ảnh lỗi và hai lượt tần số không thành công đã loại. Không đếm một lượt chạy lặp là một tập mới. Trình kiểm chạy được từ 103 tệp Git tách riêng, không cần video hoặc GPU. Trong hợp 128 tệp mã và cấu hình ghim của các bản kê nguồn, 46 tệp nằm ngoài Git, do đó chỉ Git chưa đủ để tái tạo từ ảnh.
+
+Đã phát lại Core 1.0 khớp từng byte, 1.218 mốc và 8.475 quan sát. Hồi quy đạt 10 ShopMap, 615 G04, 5 WILDTRACK, 346 Core 2 và 120 kiểm thử ngoài miền. Đây là kiểm tra phần mềm. Chưa có phản biện độc lập mới vì công cụ điều phối từ chối khởi tạo tác nhân phụ với tên mô hình kế thừa. Kiểm tra bằng bộ chấm và cây tách không thay thế việc có người gán nhãn thứ hai.
 
 [Hướng dẫn kiểm số liệu bằng Python chuẩn](EXPERIMENT_LOG.md) · [Tệp đang chọn và băm checkpoint](BEST_MODEL.md) · [Sự cố và cách khắc phục](FAILED_EXPERIMENTS.md) · [Trạng thái tiếp quản](AUTONOMOUS_STATE.json) · [Nguồn khoa học](RESEARCH_LOG.md).

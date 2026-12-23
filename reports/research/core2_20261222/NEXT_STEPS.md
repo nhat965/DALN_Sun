@@ -16,3 +16,11 @@
 ## Phục hồi
 
 Đọc [trạng thái](AUTONOMOUS_STATE.json), [nhật ký](EXPERIMENT_LOG.md), [lỗi](FAILED_EXPERIMENTS.md) và [giao thức gốc](PROTOCOL.md). Dùng trình kiểm Python chuẩn để đối chiếu báo cáo đã lưu. Nếu cần phát lại nguồn phải xác minh đủ phụ thuộc cục bộ, dùng tên đích mới và giữ nguyên các dấu băm tham chiếu. Các ngưỡng phê duyệt cũ tiếp tục có hiệu lực. Giữ riêng việc đề cử phiên bản nghiên cứu và quyết định phát hành của chủ dự án.
+
+## Thứ tự ưu tiên sau D28
+
+1. Kiểm trên **dữ liệu phát triển** khả năng ước lượng vị trí tiếp sàn khi bị che, cắt mép và người đứng sát nhau. So sai số từng trục với nhãn độc lập, đủ cả mẫu khó. D25 và D27 xác định điểm can thiệp có giá trị, chưa xác minh phương pháp tự động.
+2. Trên cùng tập nguồn, thử tách quyết định nhóm và quyết định giữ ID. Đếm đồng thời điểm dư đã khớp, nhóm lẫn, IDTP, FN và số cửa sổ trọn 10 giây. Kiểm thời điểm ByteTrack hết hạn và đối thủ cùng tranh mã. Từ chối ghép khi không đủ chứng cứ.
+3. Giữ kết quả chuyển miền hiện tại ở vai trò hồi cứu. Cần phiên ghi khác, cùng hệ trục đã kiểm, nhãn độc lập trước khi đề cử. Chưa dùng số lượng mã thay số khách, thời gian dừng ở kệ hoặc số giao dịch.
+
+[Chạy trình kiểm từ các bảng đã lưu](EXPERIMENT_LOG.md) trước khi mở thí nghiệm tiếp.

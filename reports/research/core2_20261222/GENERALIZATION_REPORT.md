@@ -76,3 +76,11 @@ Tại R1 khi có đủ camera, một người được ghép sàn ở hai mốc 
 - CITIC tăng điểm tổng nhưng một trong hai quỹ đạo giảm IDTP. Đổi nguồn detector thì nhóm hưởng lợi đảo lại. Nhiễu thời gian tổng hợp làm thay đổi cả mức tăng lẫn số lần đổi mã.
 - K19 tăng điểm gộp trên CAVIAR. Trong ba clip bổ sung, trung bình theo clip giảm. Khi bỏ riêng ThreePastShop2cor, chênh lệch đổi dấu. Bốn MP4 chưa có GT phù hợp. Không chấm số khách bằng số mã.
 - Chưa đề cử. Đóng các tập này ở vai trò hồi cứu. Phiên xác nhận tiếp theo cần khác nguồn ghi và chưa tham gia chọn thuật toán. Giữ riêng hình học, hiệu chuẩn, đồng hồ và mã theo phiên. Muốn ước lượng riêng ảnh hưởng tần số cần cùng một phiên quay nhanh có nhãn, so cùng thời điểm cuối trên luồng gốc và các luồng lấy thưa, tách việc chạy lại tracker với giữ nguyên local track. Không thể quy nguyên nhân chỉ từ hai bộ khác nhau cả người, cảnh, camera và FPS.
+
+## Đối chứng bổ sung ngày 23/12/2026
+
+Bổ sung MOT17-04, MOT17-11 và 500 khung MOT20-03 public train. Hai nguồn hộp A và C của MOT20 là cùng một cảnh. K19 thấp hơn Duel ở cả IDF1 và HOTA trên từng nguồn. Dù bỏ bất kỳ một quỹ đạo tham chiếu và giải lại phép ghép trên kết quả cố định, chênh IDTP vẫn âm ở cả bốn đầu vào. Đây là phép đo độ nhạy, không huấn luyện lại. [Các thành phần mất IDTP](ID_LOSS_CONTRASTS.csv) tách sai khác do không có hỗ trợ, phân tán và cạnh tranh mã.
+
+[Thử bỏ từng cảnh](CAVIAR_SCENE_STRESS.csv) tách cả hai góc thuộc cùng nhóm. IDF1 gộp của K19 trên phần còn lại của 11 clip CAVIAR luôn cao hơn Duel trong 48 phép. Kết luận về số đổi và số nối sai phụ thuộc cảnh và kiểu ngắt tín hiệu. Mẫu hẹp gồm ba clip bổ sung có trung bình đều giảm, không mâu thuẫn với điểm cộng gộp của 11 clip. Chưa có bằng chứng cho việc chuyển sang một cửa hàng mới.
+
+D14–15 đã thực hiện kiểm mất từng camera trên WILDTRACK và lấy thưa trước hoặc sau ByteTrack trên CITIC. K14R thua Duel cả bảy lần mất một góc. Tại nhịp 2 Hz trên cùng 164 mốc CITIC, dấu chênh lệch phụ thuộc vị trí lấy thưa. Không thể dùng một ngưỡng FPS duy nhất để giải thích mọi suy giảm. [Bảng và giới hạn](EXTERNAL_STRESS_RESULTS.md).

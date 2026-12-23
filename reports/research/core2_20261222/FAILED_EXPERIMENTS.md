@@ -31,3 +31,14 @@ Lượt đầu trên c68a190 dừng mã 1 trước khi khóa dự đoán và tr�
 Điều chỉnh trước lần chấm đầu tiên. Chạy đủ nhánh ở 25, 5, 2 Hz. Ở 1 Hz chỉ chạy Duel, Manager trên nhóm cũ và K01R bằng các hàm gốc. Tại 2 Hz buộc đường ba nhánh trùng dự đoán đường đầy đủ cho cả hai kiểu lấy thưa. Chấm các dự đoán đã sinh tại 25, 5, 2 Hz trên 164 mốc chung cách một giây như kế hoạch. Không ghi điểm cho K07, K14R, K19 khi chính đầu vào chỉ còn 1 Hz.
 
 EXT-D15b trên dfae9e6 trả 1 sau khi khóa dự đoán. Hàm in tiến độ còn đòi K14R ở 1 Hz, gây KeyError. Loại lượt chưa có metrics.json. Chỉ sửa phần hiển thị để liệt kê nhánh có mặt, thêm kiểm thử và buộc băm các dự đoán trước chấm ở hai lượt mới trùng lượt b. Không sửa bộ chấm hoặc tham số.
+
+## Các giả thuyết không đạt khi mở rộng kiểm chứng
+
+| Phép thử | Phát hiện có thể tái hiện | Quyết định |
+|---|---|---|
+| D14–15 | Bỏ riêng từng góc không đảo được khoảng cách WILDTRACK. Tại 2 Hz, thay vị trí lấy thưa có thể đổi dấu chênh trên CITIC | Không tắt camera hoặc dịch đồng hồ để nâng điểm |
+| D16, D19, D22 và D26 | K19 thua IDF1, HOTA trên cả hai cảnh MOT17 và hai đầu vào MOT20. Số đổi riêng lẻ che khuất chi phí tranh mã | Giữ nối đoạn ở ngoại tuyến. Không thay ngưỡng trên tập đang chấm |
+| D18, D21, D24, D28 | Sau B+1, mã cục bộ hết hạn. Phục hồi bằng K19 có lợi về điểm gộp CAVIAR nhưng phát sinh nối sai ở một số phép mất nguồn | Không tăng thời gian giữ ID đồng loạt. Đưa trường hợp nhiều ứng viên vào kiểm thử phát triển |
+| D23, D25, D27 | K14R vẫn tách dư dù thay tung độ đáy bằng nhãn. Sai số hình học chỉ giải thích được một phần | Giữ mọi kết quả có dùng nhãn ngoài bảng xếp hạng |
+
+D26Wb đọc lại một ảnh C7/00001895 sau lỗi đọc. Đã qua các điều kiện kiểm tra ban đầu, băm đầu ra, cấu hình và số liệu trùng D26Wa. D27a và D27b không cần đọc lại. Không tự suy nguyên nhân lỗi phần cứng. [Số liệu từng phép](EXTERNAL_STRESS_RESULTS.md) và [biên nhận](EXTERNAL_EXPERIMENT_INDEX.csv).

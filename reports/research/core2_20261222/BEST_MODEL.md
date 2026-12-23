@@ -35,3 +35,7 @@ Bốn tệp sau cấu hình nằm trong `reports/generated` tại máy. [Hướn
 ## Dừng thử nghiệm hoặc quay về đường chuẩn
 
 Các chương trình EXT chạy riêng và chỉ tạo kết quả ở thư mục mới trong bộ nhớ tạm. Dừng tiến trình thử nghiệm, khởi động lại trình chuẩn nếu cần. Không đổi tệp chọn mô hình, không nạp trọng số của bộ khác và không đặt lại cây Git. Khi kiểm tra một phiên khác, tạo phạm vi cửa hàng, phiên, camera, hệ trục và hiệu chuẩn riêng. Site03 chỉ xem bản đồ.
+
+## Quyết định chốt ngày 23/12/2026
+
+Sau D14–28, Core 1.0 vẫn là lựa chọn chính, chưa đề cử phiên bản nghiên cứu. Phát lại QA-1800-PRODUCTION thành công. K19 đạt 72,87% Spatial IDF1 với 141 đổi trên Retail 1 nhưng còn 40,77% với 1.016 đổi trên WILDTRACK. K14R cũng chưa đạt. Các phép thay điểm chiếu bằng nhãn chỉ dùng tìm nguyên nhân. Không chuyển điều kiện đó vào suy luận. Không cần khôi phục trọng số do không thay cấu hình hay checkpoint. Xem [bảng kiểm](EXTERNAL_STRESS_RESULTS.md) và [báo cáo tổng kết](FINAL_REPORT.md).

@@ -122,3 +122,56 @@ Từ gốc dự án dùng Python chuẩn để đối chiếu cả D5, D11 và D
 ```
 
 QA-EXT-VIS-suite, QA-EXT-ISOLATE-f, R11-m và EXT-FINAL-d đều trả 0. Qua 60 kiểm thử EXT ở cả workspace và cây tách, 346 kiểm thử Core 2 ở cây tách, băm 25 bảng chính được xác nhận lần thứ tư. Kiểm bổ sung D14–D16 theo [giao thức riêng](EXTERNAL_STRESS_PROTOCOL.md).
+
+## Chốt kiểm chứng ngoài miền ngày 23/12/2026
+
+[Giả thuyết, dữ liệu, kết quả, quyết định theo từng phép](EXTERNAL_STRESS_RESULTS.md) · [Bảng 34 biên nhận D13–27](EXTERNAL_EXPERIMENT_INDEX.csv) · [Hai biên nhận D28](EXT_SCENE_EVIDENCE.json). Hạt cho các lần suy luận là 22012. Từng lượt ghi lệnh sau tiền tố Python, thời điểm UTC+7, commit, thời lượng, mã thoát và băm log. Chỉ lấy số liệu một lượt khi hai lượt khớp. D17 kiểm bằng mắt một lần, hai lần dựng mẫu không phải hai người đọc ảnh.
+
+| Phép | Giao thức và bằng chứng | Kết quả |
+|---|---|---|
+| D14–16 | [Giao thức](EXTERNAL_STRESS_PROTOCOL.md), [biên nhận](EXT_STRESS_EVIDENCE.json) | Hai lượt đạt mỗi phép, D15a/b lỗi và bị loại. Kiểm bỏ camera, lấy thưa và cảnh đông |
+| D17–20 | [Mẫu cửa sổ](EXTERNAL_WINDOW_PROTOCOL.md), [truy nguồn](EXTERNAL_ATTRIBUTION_PROTOCOL.md), [biên nhận](EXT_WINDOW_EVIDENCE.json) | Kiểm 86 đoạn, phát lại hai nguồn MOT20, tách loại điểm dư WILDTRACK |
+| D21–25 | [Thời hạn, phố và oracle](EXTERNAL_MECHANISM_PROTOCOL.md), [trục và mất cục bộ](EXTERNAL_LOCALIZATION_PROTOCOL.md), [biên nhận](EXT_MECHANISM_EVIDENCE.json) | 1.224 hàng, chỉ D23 và D25 dùng nhãn can thiệp |
+| D26 | [Phân rã IDTP](EXTERNAL_ID_LOSS_PROTOCOL.md), [biên nhận](EXT_ID_EVIDENCE.json) | 85 điểm, 85 đối chiếu, cùng đầu ra đã khóa |
+| D27 | [Tác động tọa độ](EXTERNAL_FOOTPOINT_CHAIN_PROTOCOL.md), [biên nhận](EXT_CHAIN_EVIDENCE.json) | D27a/b lần lượt 311,25 và 313,91 giây, cả hai mã 0, băm trùng. Giữ đủ 25.776 nguồn chiếu được. Không xếp hạng đối chứng dùng nhãn |
+| D28 | [Bỏ cả cảnh](EXTERNAL_SCENE_PROTOCOL.md), [biên nhận](EXT_SCENE_EVIDENCE.json) | Hai lượt trên fbbd96f, 0,53 và 0,51 giây, mã 0, cùng 54 hàng |
+
+Đỉnh bộ nhớ tiến trình lớn nhất trong D13–27 khoảng 5,19 GiB tại D14b. Cấp phát CUDA đỉnh do PyTorch báo tối đa khoảng 626 MiB ở D16. Không phải tổng VRAM cả hệ thống. Thời gian đã gồm đọc nguồn, kiểm chứng, khởi động và chấm nhiều nhánh, không quy đổi thành FPS thời gian thực. D28 tính lại từ bảng. Chỉ mục giữ ô trống khi không đo, không gán bằng 0.
+
+### Kiểm nhanh tại máy không cần GPU
+
+Từ gốc dự án. Có thể dùng Python chuẩn 3.11 trở lên với đường dẫn thay thế. Lệnh thứ nhất đối chiếu 50 bảng X01–03, D1–27 và 5.074 dòng. Lệnh thứ hai chạy lại bước kiểm và tính lại 54 hàng D28 từ bảng đã xác minh. Không sửa hoặc tải dữ liệu.
+
+```powershell
+$py = '.tools/python-embed/python.exe'
+$report = 'reports/research/core2_20261222'
+$pin = '1a048455d32e7c77a8e1924164b483fa4e2a7f66ca3fa4c1d1d65bb2841f8cf5'
+& $py -X utf8 -B -m scripts.core2.transfer_validate $report --chain $pin
+if ($LASTEXITCODE) { throw 'Không khớp dữ liệu đến D27' }
+& $py -X utf8 -B -m scripts.core2.transfer_scene_review $report
+if ($LASTEXITCODE) { throw 'Không khớp bảng D28' }
+```
+
+QA-TRACKED-CLOSURE-b chạy bằng Python tách biệt, chỉ lấy 103 tệp từ cây Git 4a84550, không nạp thư viện học máy, cache, ảnh hay bộ dữ liệu. Kiểm cả D28 trả 0. Thử sửa từng bản sao của bốn bảng, một giao thức và chỉ mục trên cây tách đều bị từ chối, mã 1 như dự kiến. Sau khi phục hồi bản sao, lệnh kiểm đạt lại. Bản kê nguồn ghim hợp nhất 128 tệp, 46 ngoài Git. Việc phát lại từ ảnh cần đủ môi trường và các nguồn tại máy, khác với kiểm các CSV độc lập. Giữ riêng [bằng chứng nội bộ](../../../.cache/core2-20261222-0313/QA-TRACKED-CLOSURE-b/verification.json).
+
+### Hồi quy và bản giao
+
+| Lệnh sau tiền tố Python, trừ lệnh Node | Mã thoát | Kết quả tại máy |
+|---|---:|---|
+| `node --test tests/shopmap.test.mjs` | 0 | 10 đạt, QA-1800-SHOPMAP |
+| `unittest discover -s tests -p test_core2_external_*.py -v` | 0 | 120 đạt, QA-1800-EXT |
+| `unittest discover -s tests -p test_g04_*.py -v` | 0 | 615 đạt, QA-1800-G04 |
+| `unittest discover -s tests -p test_wildtrack*.py -v` | 0 | 5 đạt, QA-1800-WILD |
+| `unittest discover -s tests/core2 -p test_*.py -v` | 0 | 346 đạt, QA-1800-CORE |
+| `scripts.core2.transfer_isolate` và `scripts.core2.isolate --suite` cùng tham số theo hướng dẫn trước | 0 | QA-EXT-ISOLATE-i, R11-p, kiểm lại 120 và 346 ca ở hai cây tách |
+| `scripts.core_ai_replay` | 0 | QA-1800-PRODUCTION trùng từng byte, 1.218 mốc và 8.475 quan sát |
+| `scripts.core2.transfer_report` với `--check` | 0 | EXT-FINAL-h, cùng băm 25 bảng chính |
+| `scripts.core2.transfer_validate` và `scripts.core2.transfer_scene_review` | 0 | QA-RELEASECHECK-BUNDLE, QA-1800-SCENE, gồm D28 ở lệnh thứ hai |
+
+[Biểu đồ](../../../.cache/core2-20261222-0313/EXT-MECHANISM-FIG-a/EXTERNAL_MECHANISMS.png) từ `scripts.core2.transfer_mechanism_plot` có SHA-256 `2648d9dafe542d94d990ac10600d648088e8567d59c2d0729fc53fe0568fb95d`. [Bản PDF](../../../output/pdf/SmartStore_Kiem_chung_2026-12-23.pdf) từ `scripts.core2.transfer_pdf` có SHA-256 `34c5603659e99275965b060dfa67270f01d25709e342e87d00dbbbca9fdc5dec`. Mỗi tệp xuất hai lần trùng băm. Đã kiểm bốn trang hình và văn bản PDF, đủ 15 tên video, không có ảnh khách. PDF tóm tắt đến D27. D28 ở [báo cáo chi tiết](EXTERNAL_STRESS_RESULTS.md). Tạo lại trong thư mục tạm mới với Pillow, ReportLab và Segoe UI có sẵn tại máy.
+
+```powershell
+$dest = ".cache/core2-20261222-0313/print-$(Get-Date -Format yyyyMMdd-HHmmss)"
+& $py -X utf8 -B -m scripts.core2.transfer_mechanism_plot $report "$dest/EXTERNAL_MECHANISMS.png"
+& $py -X utf8 -B -m scripts.core2.transfer_pdf $report $pin "$dest/SmartStore_Kiem_chung_2026-12-23.pdf"
+```

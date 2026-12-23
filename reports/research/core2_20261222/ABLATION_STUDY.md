@@ -65,3 +65,10 @@ Mỗi ô dưới đây là số lần giữ một mã thống nhất ở cả ha
 ## Phần cần kiểm tiếp
 
 Phân nhóm tách người khi còn nguồn tốt và bộ nhớ quản lý ID thiếu bằng chứng ở nhịp thưa đều đã được quan sát. Trước khi đổi thiết kế, cần kiểm trên chuỗi phát triển có thời gian và camera đúng miền, tách tốc độ lấy mẫu khỏi mật độ người, giữ ca giao cắt để bắt lỗi gộp. Thử ràng buộc mềm từ tracklet có lịch sử ổn định khi chọn nhóm, có quyền từ chối nếu hai góc mâu thuẫn. Chặn nếu tăng gộp người, mất mốc, sai đếm hoặc ảnh hưởng xấu những quỹ đạo khác. Không chọn ngưỡng theo WILDTRACK và CITIC vừa chấm.
+
+## Độ nhạy của từng công đoạn sau D13
+
+- D15 thay vị trí lấy thưa tương đối với ByteTrack tại cùng tập mốc chấm. Tại 2 Hz, Duel / K14R lần lượt là 42,22 / 37,29% nếu lấy thưa sau, 36,36 / 46,04% nếu lấy thưa trước. Hai người và 71 vị trí trên mẫu 164 mốc chưa đủ xác nhận quy luật.
+- D21 kiểm giới hạn B của ByteTrack. Từ B đến B+1, số mã cục bộ chung ngay sát hai mép ngắt giảm 287 → 0. D24 kiểm ngắt từng nửa ảnh. D28 bỏ đồng thời cả nhóm góc, không đếm hai góc như hai cảnh độc lập.
+- D23 chỉ giữ nguồn đã ghép hộp nhãn. D25 tách từng trục. D27 giữ toàn bộ nguồn khi thay vị trí bằng nhãn. D27 giảm số điểm dư đã khớp ở cả Duel và K14R nhưng K14R vẫn dư thêm 942 điểm loại này trong phép thay đáy. Không so trực tiếp hai tập mẫu D23 và D27.
+- [D26](ID_LOSS_COMPONENTS.csv) giải thích vì sao IDF1 và số lần đổi không luôn cùng chiều. [Các bảng đối chứng](EXTERNAL_STRESS_RESULTS.md) tách phép chẩn đoán dùng nhãn ra khỏi kết quả suy luận.
