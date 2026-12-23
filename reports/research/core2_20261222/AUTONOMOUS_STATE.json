@@ -871,16 +871,28 @@
       "next": "Chạy D6 TrackEval và D7 trên cùng dự đoán đã khóa, tính cặp đổi ở cùng đầu mút.",
       "at": "2026-12-23T08:33:07.281623+00:00",
       "commit": "f3e7c5fb2877b19268c86232e4a5f7daf7f66f37"
+    },
+    {
+      "id": "EXT-D6Ca/Wa, EXT-D7a, EXT-D8a–d",
+      "decision": "CHẨN ĐOÁN, KHÔNG THAY CHAMPION",
+      "details": "TrackEval đầu tiên kiểm HOTA CAVIAR 52,26% Duel, 52,26% K14R và 54,00% K19. WILDTRACK đa góc 26,83% Duel và 25,12% K14R. Trên cùng 1.804 cơ hội có khoảng trống, 253/296 lần tăng ròng khi góc khác còn khớp mỗi mốc. MP4 chấm hai lần cùng f77fb326. Trong 103 cặp khác quyết định, 50 nghiêng Duel, 9 K14R, 44 chưa rõ. Đã sửa QA cây tách thiếu đầu vào R11. 33 EXT tách và 346 Core tách đạt, E01 giữ băm.",
+      "next": "Lặp D6Ca/Wa, D7a. Phân rã CITIC theo người và độ bền. Chốt báo cáo và gói chỉ số.",
+      "at": "2026-12-23T08:46:37.377364+00:00",
+      "commit": "7459122e6fed795aa109b058096405e5d8cfdd3c"
     }
   ],
-  "last_update": "2026-12-23T08:33:07.281623+00:00",
-  "phase": "EXT-D5a/b",
-  "next_action": "Chạy D6 TrackEval và D7 trên cùng dự đoán đã khóa, tính cặp đổi ở cùng đầu mút.",
+  "last_update": "2026-12-23T08:46:37.377364+00:00",
+  "phase": "EXT-D6Ca/Wa, EXT-D7a, EXT-D8a–d",
+  "next_action": "Lặp D6Ca/Wa, D7a. Phân rã CITIC theo người và độ bền. Chốt báo cáo và gói chỉ số.",
   "external": {
     "review_marks": "eb8e3c8ee719c1b99fcd54f77a1d5bc17c98178982b7d3acee97f6cf2c7983e1",
     "draw": "903b6459052ed09485f05b530d196e161e38ddaaca85f14ee23da17c4e8c3909",
     "champion": null,
     "d5": "62d801842a4de615a134fc5494722013987538492921a12a34cf5bbee54d3925",
-    "session": "63860"
+    "d6c": "bffc9efb25811d0854a44c54f6c7831dcda9547cd371f215d161c7039ccc97b4",
+    "d6w": "761a63e205f094ec3b5db0ae7e99232032b39dabf5e1beefc9d1904c5988a131",
+    "d7": "a48c58a4c11c34f04408615524ef3d93924c99b7420ddfa893383ec3d854d1c4",
+    "d8": "f77fb3262cc6cb9f10e21e8812c3330ecad15debdcf8d248513fbe874b09dbec",
+    "session": "72487"
   }
 }
