@@ -1,0 +1,89 @@
+{
+  "architecture_id": "smartstore-digital-twin",
+  "architecture_version": "1.0.0",
+  "status": "LOCKED_BASELINE",
+  "repository": "nhat965/DALN_Sun",
+  "product_scope": "operational_retail_digital_twin",
+  "entrypoint": {
+    "runtime": "npm run product:start",
+    "frontend": "frontend/",
+    "api_boundary": "packages/retail_digital_twin/"
+  },
+  "layers": [
+    "sources_and_handoff",
+    "intake_and_evidence_gate",
+    "canonical_source_adapters",
+    "shopmap_and_spatial_world_model",
+    "digital_twin_state_engine",
+    "operational_decision_layer",
+    "replay_and_isolated_simulation",
+    "evidence_api_and_review_journal",
+    "sanitized_dashboard",
+    "artifact_store"
+  ],
+  "canonical_paths": {
+    "spatial_foundation": "packages/spatial_foundation",
+    "shopmap": "packages/shopmap",
+    "digital_twin": "packages/retail_digital_twin",
+    "artifact_store": "packages/artifact_store",
+    "frontend": "frontend",
+    "schemas": "schemas",
+    "configs": "configs",
+    "scripts": "scripts",
+    "tests": "tests",
+    "research_library": "research_library",
+    "dataset_manifests": "datasets/manifests",
+    "reports": "reports"
+  },
+  "provider_modes": {
+    "synthetic": {
+      "allowed_for": ["contract_tests", "staging", "simulation"],
+      "ground_truth": false
+    },
+    "manual_review": {
+      "allowed_for": ["review", "evidence_intake"],
+      "ground_truth": false
+    },
+    "external_handoff": {
+      "fail_closed": true,
+      "synthetic_fallback": false,
+      "requires": [
+        "owner_approval",
+        "deidentification",
+        "checksum",
+        "mapping",
+        "physical_clock",
+        "zone_authorization",
+        "independent_evidence"
+      ]
+    }
+  },
+  "state_semantics": {
+    "observed_state_is_immutable": true,
+    "simulation_isolated_from_observed_state": true,
+    "review_journal_append_only": true,
+    "business_impact_default": "CANDIDATE_OR_BLOCKED"
+  },
+  "privacy": {
+    "face_recognition": false,
+    "persistent_identity": false,
+    "cross_visit_linking": false,
+    "customer_profiling": false
+  },
+  "storage": {
+    "raw_data_in_git": false,
+    "large_artifacts_in_git": false,
+    "external_staging_for_ephemeral_fixtures": true,
+    "budget_guard_enabled": true,
+    "destructive_archive_requires_owner_approval": true
+  },
+  "release_gates": [
+    "contract_validation",
+    "targeted_tests",
+    "integration_tests",
+    "external_staging",
+    "evidence_receipt",
+    "restore_or_rollback",
+    "release_candidate"
+  ]
+}
