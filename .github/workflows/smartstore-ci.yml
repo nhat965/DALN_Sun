@@ -1,0 +1,58 @@
+name: SmartStore CI
+
+on:
+  push:
+    branches:
+      - master
+      - integration
+  pull_request:
+    branches:
+      - master
+      - integration
+
+permissions:
+  contents: read
+
+jobs:
+  contract-and-product:
+    name: Contract and product checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Validate architecture lock
+        run: node -e "const fs=require('fs'); JSON.parse(fs.readFileSync('configs/architecture/smartstore-digital-twin-1.0.0.json','utf8')); if(!fs.existsSync('docs/ARCHITECTURE_LOCK.md')) process.exit(1)"
+
+      - name: Validate tracked manifests
+        run: npm run validate:manifests
+
+      - name: Run unit contracts
+        run: npm run test:unit
+
+      - name: Run contract suite
+        run: npm run test:contracts
+
+      - name: Run frontend tests
+        run: npm test
+        working-directory: frontend
+
+      - name: Build frontend
+        run: npm run frontend:build
+
+      - name: Check repository whitespace
+        run: git diff --check
