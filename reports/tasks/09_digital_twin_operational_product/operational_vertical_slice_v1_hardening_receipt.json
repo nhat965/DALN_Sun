@@ -75,9 +75,9 @@
   ],
   "rollbackProcedure": "Revert the single hardening commit. No dataset, ground truth, receipt history or release gate is changed.",
   "manifestPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json",
-  "manifestSha256": "02b691279300255a728440cbaf3ef6a4eb177fc2d44755cb22ce51b0fcbc2ea3",
+  "manifestSha256": "8c9cc6f2e039f03073a7ed8a8a81f4b0691925c4f4ef7aaa1377a17ca04dc0da",
   "reportPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
-  "reportSha256": "a87de75909ba603f35f4aeeaf2bcf2b7e9b34f31fe9b61dbff29d85036508e16",
+  "reportSha256": "e8a99e1c8bb9bba21fec20bd1dff826429f17209a9145c33a1351fe376be6613",
   "routeSmoke": {
     "path": "/retail/operational-vertical-slice.json",
     "status": 200,
@@ -95,5 +95,10 @@
     "frontendBuild": "PASS",
     "nodeSyntax": "PASS",
     "gitDiffCheck": "PASS_WITH_EXISTING_CRLF_WARNINGS"
-  }
+  },
+  "verticalSliceCommit": "df89fd18fd4ade15fc6091c2281f4cddbbfac951",
+  "integrationRef": "origin/integration",
+  "integrationCommit": "6f894909ea4bd6d92208e6c10dd1cbec0eda6e89",
+  "integrationCompatibility": "BLOCKED_UNRELATED_RUNTIME_DIVERGENCE",
+  "pullRequestStatus": "NOT_OPENED_PENDING_BASE_ALIGNMENT"
 }

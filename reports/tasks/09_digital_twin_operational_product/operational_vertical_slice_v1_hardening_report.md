@@ -2,7 +2,16 @@
 
 ## Status
 
-The vertical slice was isolated into branch feature/operational-vertical-slice-v1-hardening from clean base commit 49b73c7eb9edbc2f922743d20e460c6b999570d9. No local or remote ref named integration exists. origin/master is an ancestor, but it does not contain the current product runtime, so the current HEAD was used as the reproducible base and recorded as such.
+The vertical slice was isolated into branch feature/operational-vertical-slice-v1-hardening from clean base commit 49b73c7eb9edbc2f922743d20e460c6b999570d9. The initial checkout did not have a usable integration ref. A remote refresh later found origin/integration at 6f894909ea4bd6d92208e6c10dd1cbec0eda6e89, with merge-base b5f3e93bf5193239779171df415b80414f98559f. That ref is an older, incompatible runtime line. It lacks the current ProductOverview and operational vertical-slice files, and a scoped cherry-pick conflicts in server.mjs and frontend/src/ProductOverview.tsx. The branch therefore remains based on the current product HEAD, with the divergence recorded in the manifest. No PR was opened against integration because that would mix unrelated runtime history into the review.
+
+## Reviewability and integration blocker
+
+- Vertical Slice commit: `df89fd18fd4ade15fc6091c2281f4cddbbfac951`.
+- Clean base: `49b73c7eb9edbc2f922743d20e460c6b999570d9`.
+- Requested target: `origin/integration` at `6f894909ea4bd6d92208e6c10dd1cbec0eda6e89`.
+- Compatibility status: `BLOCKED_UNRELATED_RUNTIME_DIVERGENCE`.
+- A temporary integration worktree was used only for a cherry-pick compatibility check and was removed after the conflict was aborted. The original hardening worktree remains clean.
+- PR status: not opened. Opening one against `integration` would expose unrelated divergence and violate the scope rule. An owner decision is needed to either align `integration` with the current product HEAD or approve a different base.
 
 The branch contains only the vertical slice implementation, the existing synthetic scenario dependency, route wiring, dashboard projection, focused tests, manifest and receipts. Existing dirty-worktree changes were not copied.
 
@@ -27,7 +36,7 @@ The implementation remains under packages/retail_dashboard. It uses the existing
 ## Evidence
 
 - Manifest: reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json
-- Manifest SHA-256: 02b691279300255a728440cbaf3ef6a4eb177fc2d44755cb22ce51b0fcbc2ea3
+- Manifest SHA-256: 8c9cc6f2e039f03073a7ed8a8a81f4b0691925c4f4ef7aaa1377a17ca04dc0da
 - Input checksum: 971c0a5e38cb31dbfddf557f1316b435fbb90bd5319acc2f2d89a5d94cfa37ec
 - Observed checksum before/after: eba92cd46f0a6b6f8c6d4029caeeb149a0e96e86976c19dbc75a249ede706d6d / eba92cd46f0a6b6f8c6d4029caeeb149a0e96e86976c19dbc75a249ede706d6d
 - Simulated checksum: d125fdd43c41355c88caf079279e47cd517f654bc4a62c1f65ed28f8dcb69598
