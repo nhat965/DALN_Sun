@@ -47,7 +47,7 @@ docs/           Kiến trúc, hướng dẫn và lịch sử quyết định
 reports/        Hướng dẫn kết quả cục bộ; generated/ không đưa lên Git
 ```
 
-[Mô tả chi tiết toàn bộ cấu trúc](docs/REPOSITORY_STRUCTURE.md) · [Baseline hệ thống](docs/SMARTSTORE_SYSTEM_BASELINE.md) · [Giao diện](frontend/README.md)
+[Chỉ mục repository](docs/INDEX.md) · [Cleanup inventory](docs/REPOSITORY_CLEANUP_INVENTORY.md) · [Mô tả chi tiết toàn bộ cấu trúc](docs/REPOSITORY_STRUCTURE.md) · [Baseline hệ thống](docs/SMARTSTORE_SYSTEM_BASELINE.md) · [Giao diện](frontend/README.md)
 
 ## Kiểm thử
 
