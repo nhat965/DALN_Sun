@@ -1,0 +1,138 @@
+{
+  "task": "P5 · Operational decision evidence and replay integrity",
+  "branch": "feature/operational-decision-evidence",
+  "base": "26f38dc9b80d17ba14a7fd160406fb670916cddf",
+  "productBase": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "target": "integration-product",
+  "checkedAt": "2026-12-30 17:52:36 UTC",
+  "publication": "HELD_FOR_PARENT_INTEGRATION",
+  "files": [
+    {
+      "path": "packages/retail_dashboard/operational_vertical_slice.mjs",
+      "bytes": 20679,
+      "sha256": "a1e80bbe4d11fadfd26b608a473125cc4ff85a58c2b582929e8053157216a38b"
+    },
+    {
+      "path": "packages/retail_dashboard/server.mjs",
+      "bytes": 11893,
+      "sha256": "79744db4f910264453d9d27cd42ccb8e5c3435b7dca7b797fcc6d3ac8725c3f0"
+    },
+    {
+      "path": "frontend/src/ProductOverview.tsx",
+      "bytes": 23990,
+      "sha256": "dfc25ebe32a8ee79d0e7ba7bffdb6a3cf45bd6a1abd5c84c8351abc6570740ed"
+    },
+    {
+      "path": "tests/retail_operational_decision_evidence.test.mjs",
+      "bytes": 8341,
+      "sha256": "9e9684f7a988c2a85d015c377b73e27c179c7a5be6a1646ae6858dd323978819"
+    },
+    {
+      "path": "tests/retail_operational_zone.test.mjs",
+      "bytes": 6072,
+      "sha256": "9ec800ad8d7b3148569b06334196836fe63cdb2ebfc031bfde6186a1b9284738"
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/operational_decision_evidence.md",
+      "bytes": 4675,
+      "sha256": "bcb1225215ff4fa7c339cfff33417fdaa010aa490db30ffa7c244060f25b7e19"
+    }
+  ],
+  "simulation": {
+    "scenarioId": "inventory-policy-v1",
+    "inputChecksum": "516b76cfd878079a49c86f587aaef7a4443923fb929c8fedbc8a7d0a8860815a",
+    "observedStateChecksumBefore": "f52daad9133051893bc571a8c568bc742e7eb3d07f960a3665ccd653697a9eb2",
+    "observedStateChecksumAfter": "f52daad9133051893bc571a8c568bc742e7eb3d07f960a3665ccd653697a9eb2",
+    "simulatedStateChecksum": "44b713af44c017039f908bd9c7dbef85dfe85552e7119661800b41f1b80026cc",
+    "zoneChecksum": "6b43d3ef32364e65359a1392fafd9463d7f2e74cca47e1a0cf93d9e904c873ec",
+    "zoneId": "product-low",
+    "decisionId": "decision-01d2f322a929a00ad88d516d",
+    "alertId": "alert-f176733133b5a588a48cb4a2",
+    "workItemId": "work-39066237f11cdefe1c1583e3",
+    "replayChecksum": "6525ddd0a51a8b1faa393d3306113946f8f56428fb8e8f41c71133791c5fb78a",
+    "balanceChecksum": "0fb9af34d30c59984d775da1a2dc535269da0660e7244a2ad5de8a8f83f8176a",
+    "policyChecksum": "59935a76bca91715a34efa32380adcc785b23fa57fe80f28191a0fffe47ae7bc",
+    "testResults": {
+      "deterministicReplay": true,
+      "observedImmutable": true,
+      "releaseStatus": "SIMULATION_ONLY",
+      "realDataReplay": "NOT_RUN",
+      "groundTruthRelease": "BLOCKED",
+      "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+    }
+  },
+  "failurePathReplay": {
+    "missing": "8427417ff2d607d4c740cdd2dc38db6990c5954b81dc9b572c202b1aeededb48",
+    "stale": "625f685b90d70f7ca1da3a48f60f77cf25585413ebd8220eccd5dd091f09563b",
+    "conflict": "f6a79b6a04c411535e9d669e57a209afdc653be004f56af880ae54f388bdd31b"
+  },
+  "checks": [
+    [
+      "node --test tests/retail_operational_decision_evidence.test.mjs",
+      0,
+      "6/6"
+    ],
+    [
+      "node --test tests/retail_operational_zone.test.mjs tests/ss05_retail.test.mjs",
+      0,
+      "5/5 + 7/7"
+    ],
+    [
+      "npm ci",
+      0
+    ],
+    [
+      "npm --prefix frontend ci",
+      0
+    ],
+    [
+      "npm run test:operational-vertical-slice",
+      0,
+      "7/7"
+    ],
+    [
+      "npm run test:contracts",
+      0,
+      "19/19"
+    ],
+    [
+      "npm run validate:manifests",
+      0,
+      "18 existing warnings"
+    ],
+    [
+      "node --test frontend/tests/api.test.mjs",
+      0,
+      "4/4"
+    ],
+    [
+      "npm run frontend:build",
+      0,
+      "Zod annotation and chunk warnings"
+    ],
+    [
+      "node --check changed Node sources",
+      0,
+      "4/4"
+    ],
+    [
+      "Playwright Chrome",
+      0,
+      "HTTP 200, desktop and 390px, seven failure paths"
+    ],
+    [
+      "git diff --check",
+      0
+    ]
+  ],
+  "limits": [
+    "Only synthetic SS-05 balances",
+    "No real intervention or causal effect",
+    "No direct check for #8 or dependent commits"
+  ],
+  "rollback": "Reverse only P5 in a reviewed commit to the P4 parent, leaving #8 and P4 intact.",
+  "releaseStatus": "SIMULATION_ONLY",
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
