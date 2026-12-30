@@ -14,6 +14,7 @@ This is the canonical reading index for the SmartStore repository. It helps main
 8. [Research and open-source register](RESEARCH_AND_OPEN_SOURCE.md)
 9. [Testing](TESTING.md) and [Environment setup](ENVIRONMENT_SETUP.md)
 10. [Cleanup inventory](REPOSITORY_CLEANUP_INVENTORY.md)
+11. [Project handoff report](collaboration/SMARTSTORE_PROJECT_HANDOFF.md)
 
 The current state audit is historical. It must not override newer code, receipts or status documents.
 
