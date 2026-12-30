@@ -1,9 +1,10 @@
 # SmartStore Project Handoff Report
 
-Status: TEAM_HANDOFF_BASELINE
+Status: TEAM_HANDOFF_BASELINE_UPDATED
+Latest owner-provided verification: 2026-12-30
 Architecture version: smartstore-digital-twin 1.0.0
 Repository: nhat965/DALN_Sun
-Review baseline: integration at 9ba752ded10f3d969c1b4fa330bdb181f2ab15c6
+Review baseline: integration at 9db595ce6ba9d444875ddd778a231b8c4d4fcf34
 Default branch: master
 Shared integration branch: integration
 
@@ -366,3 +367,63 @@ Every pull request and work session must include:
 - follow-up work
 
 The project is successful when the operational Digital Twin gives store staff trustworthy, explainable and reversible decisions. More tests alone do not satisfy that goal. Each new test must protect a contract, a release gate or a user-visible vertical slice.
+
+## 15. Latest verification snapshot
+
+The following status comes from the latest owner-provided Release Candidate verification. It describes the external staging and canonical workspace used by the operational checkpoint. It must be kept separate from the GitHub source baseline above until the corresponding source and receipt files are present in this repository.
+
+| Check | Result |
+|---|---|
+| Official External Staging Active Core | 639/639 |
+| Fixture smoke | 82/82 |
+| Clone restore Active Core | 639/639 |
+| Cleanup | PASS |
+| Raw manifest mismatch | 0 |
+| Deterministic replay | PASS |
+| Canonical diagnostic | blocked by DATASET_DISK_BUDGET |
+| Canonical logical bytes | 37,211,035,804 |
+| Canonical cap | 30,000,000,000 |
+| Canonical bytes released | 0 |
+
+The latest Release Candidate is:
+
+- candidate ID smartstore-rc-20261230124219146
+- external root D:\\SmartStore_Archive\\2026-12-29\\smartstore_artifact_store\\v1\\release-candidate\\smartstore-rc-20261230124219146
+- combined overlay SHA-256 5d7bdd30246410c03e8a254dff822eb654920adcbaa70cbc3774b2c84ac3eac1
+- release manifest SHA-256 55559079485c121680902278ffc728baf84dfa8dbfa1ec0d1fc94de58039053a
+- release report SHA-256 c65cef8583373488cada39bdb20b4d759327b51a68f92e1cbed9bea4151091cc
+- integrity SHA-256 059601cbabebb7d0a450602faff0a77d6b6d13f4c22beac2274cfe481ab6244b
+- immutable attestation SHA-256 27efcaf9354106c2ae621a96368a8a3b4beb18babf6608669f24ad66fdc90537
+- restore receipt SHA-256 ad2541a75a67903b46c5f4e0b3f4701cb53fa1e02141cdd740b53ff666abad15
+- verification index SHA-256 a1d52c0e3124397469690814c6052b3d39a034ca130eddebb680a302a966aec3
+
+The latest regression receipt records lifecycle 20/20, operational 102/102, contracts 41/41, Artifact Store 4/4, ShopMap 10/10, Pilot 89/89, Evidence 24/24, Decision layer 26/26, activation 11/11, frontend 163 pass with 2 skips, production build PASS, Browser QA PASS and runner-owned Market QA PASS.
+
+These results prove that External Staging is the official product verification path. They do not prove that the canonical workspace is below its storage cap or that a real store has been validated.
+
+Real-store release remains:
+
+- BLOCKED_PREFLIGHT
+- realDataReplay = NOT_RUN
+- groundTruthRelease = BLOCKED
+- businessImpactRelease = CANDIDATE_OR_BLOCKED
+
+The eight handoff blockers remain active. No approved handoff root was supplied. No POS row, inventory row, transaction row, personal data or new ground truth was read.
+
+Canonical archive, relocation, compression and deletion remain blocked by owner approval. Historical Batch 1 and earlier Release Candidates remain unchanged. The CRLF warnings from scripts/run_test_suites.mjs are line-ending warnings. They are not trailing whitespace. No broad EOL rewrite should be performed without a separate approval.
+
+## 16. Immediate work plan after this verification
+
+The team should now prioritize architecture use over another broad test expansion.
+
+### Maintainer A
+
+Deliver one user-visible simulation vertical slice from source contract to state snapshot, decision candidate, replay, dashboard and deterministic receipt. Use External Staging as the product verification path. Keep the result explicitly SIMULATION_ONLY and do not claim real-store validity.
+
+### Maintainer B
+
+Produce one bounded public-dataset audit. Compare candidate sources against calibration, synchronization, metric scale, zone labels, behavior labels, licensing and provenance. Select at most one source for the next controlled experiment. Keep raw data outside Git and write a blocker report for every rejected source.
+
+### Shared gate
+
+Do not merge a new architecture, provider interface or schema change without a short ADR, a focused test, a rollback note and review by both maintainers.
