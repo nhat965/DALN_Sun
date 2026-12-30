@@ -17,7 +17,7 @@ import { qualifyCITICReplay, serveCITICVideo } from '../spatial_foundation/citic
 import { dt01DataPath, dt01VideoPath, loadDT01Bundle } from '../spatial_foundation/dt01_replay.mjs';
 import { createDT02Api } from '../spatial_foundation/dt02_api.mjs';
 import { behaviorPath, createBehaviorQuery } from './behavior_api.mjs';
-import { buildOperationalVerticalSlice } from './operational_vertical_slice.mjs';
+import { replayOperationalVerticalSlice } from './operational_vertical_slice.mjs';
 
 const replayPath = 'reports/generated/replay2d/p2-05-canonical-sensor0-c';
 const replayManifestSha = '0368adeb36230b32b128ff667ca4505e4251aa67d0cb6e36adc170d232a6652d';
@@ -137,7 +137,7 @@ export function createRetailProductServer(repoRoot = root, { nativeCITIC = false
     assets.set(route, [type, readFileSync(new URL(file, import.meta.url))]);
   }
   assets.set('/product/overview.json', json({ ...simulation, insights: buildSimulationInsights(simulation) }));
-  const verticalSlice = json(buildOperationalVerticalSlice());
+  const verticalSlice = json(replayOperationalVerticalSlice());
   assets.set('/retail/operational-vertical-slice.json', verticalSlice);
   assets.set('/product/operational-vertical-slice.json', verticalSlice);
   assets.set('/product/commerce.json', json({ ...commerce,

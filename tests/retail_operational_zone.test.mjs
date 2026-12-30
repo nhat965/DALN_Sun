@@ -11,8 +11,11 @@ test('the effective placement binds one product zone to the snapshot, alert and 
   const fixture = buildUnifiedStoreFixture();
   const { observed, decision, alert, workQueue } = buildOperationalVerticalSlice();
   const { zone } = observed;
+  // SS-05 reports the balance at the closing boundary of the full placement interval.
+  assert.equal(observed.eventTime, fixture.scope.endSeconds);
+  assert.deepEqual(observed.lineage.balanceWindow, [fixture.scope.startSeconds, fixture.scope.endSeconds]);
   const matches = fixture.placements.filter(row => row.sku === decision.objectReference &&
-    row.fromSeconds <= observed.eventTime && observed.eventTime < row.toSeconds);
+    row.fromSeconds === fixture.scope.startSeconds && row.toSeconds === observed.eventTime);
   assert.equal(matches.length, 1);
   const original = fixture.layout.zones.find(row => row.id === matches[0].zoneId);
   assert.equal(original.kind, 'product');

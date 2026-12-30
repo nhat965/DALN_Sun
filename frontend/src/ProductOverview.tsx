@@ -57,25 +57,50 @@ const simulationZone = z.object({
   calibrationVersion: z.string().min(1), provenance: z.literal('synthetic'), simulationOnly: z.literal(true),
   physicalScaleVerified: z.literal(false), physicalClockVerified: z.literal(false),
 });
+const evidence = z.enum(['diagnostic', 'blocked']);
+const taskState = z.enum(['OPEN', 'HOLD_FOR_REVIEW']);
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const reason = z.enum(['INVENTORY_RISK_CANDIDATE', 'STALE_SOURCE', 'SOURCE_CONFLICT']);
 const verticalSliceSchema = z.object({
   schemaVersion: z.literal('smartstore-operational-vertical-slice-1.0.0'), mode: z.literal('SIMULATION'), simulationOnly: z.literal(true),
-  status: z.enum(['AVAILABLE', 'BLOCKED']), scenarioId: z.string(), limitation: z.string(),
-  observed: z.object({ status: z.string(), freshness: z.string(), evidenceStatus: z.string(),
-    snapshotId: z.string(), zone: simulationZone }).nullable(),
-  simulated: z.object({ status: z.string(), snapshotId: z.string(), zone: simulationZone }).nullable(),
-  alert: z.object({ alertId: z.string(), currentStatus: z.string(), reasonCode: z.string(),
-    evidenceStatus: z.string(), zoneId: z.string() }).nullable(),
-  workQueue: z.object({ items: z.array(z.object({ workItemId: z.string(), status: z.string(),
-    priority: z.string(), zoneId: z.string() })) }),
-  replay: z.object({ deterministic: z.boolean(), outputChecksum: z.string(), observedStateChecksumBefore: z.string().nullable(), observedStateChecksumAfter: z.string().nullable() }),
-}).refine(slice => {
-  if (slice.status === 'BLOCKED') return !slice.observed && !slice.simulated && !slice.alert && !slice.workQueue.items.length;
-  const zone = slice.observed?.zone;
-  return zone && zone.zoneId === slice.simulated?.zone.zoneId &&
-    zone.geometryVersion === slice.simulated.zone.geometryVersion &&
-    zone.calibrationVersion === slice.simulated.zone.calibrationVersion &&
-    zone.zoneId === slice.alert?.zoneId && slice.workQueue.items.length === 1 &&
-    zone.zoneId === slice.workQueue.items[0].zoneId;
+  status: z.enum(['AVAILABLE', 'BLOCKED']), scenarioId: z.literal('inventory-policy-v1'),
+  observed: z.object({ status: z.literal('NEEDS_REVIEW'), freshness: z.enum(['FRESH', 'STALE']), evidenceStatus: evidence,
+    snapshotId: z.string(), zone: simulationZone, eventTime: count }).nullable(),
+  simulated: z.object({ evidenceStatus: evidence, snapshotId: z.string(), zone: simulationZone,
+    simulation: z.object({ label: z.literal('SIMULATION_ONLY'), policyOnly: z.literal(true) }) }).nullable(),
+  decision: z.object({ decisionId: z.string(), state: z.enum(['CANDIDATE', 'HOLD_FOR_REVIEW']), reasonCode: reason,
+    simulationOnly: z.literal(true), evidenceStatus: evidence, releaseState: z.literal('CANDIDATE_OR_BLOCKED'),
+    objectReference: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
+    basis: z.object({ source: z.literal('R12_SYNTHETIC_WINDOW_BALANCE'), status: z.enum(['STOCKOUT', 'LOW_STOCK']),
+      onHand: count, throughSeconds: count }) }).nullable(),
+  alert: z.object({ alertId: z.string(), decisionId: z.string(), stateSnapshotId: z.string(), currentStatus: taskState,
+    reasonCode: reason, simulationOnly: z.literal(true), evidenceStatus: evidence, zoneId: z.string() }).nullable(),
+  workQueue: z.object({ items: z.array(z.object({ alertId: z.string(), decisionId: z.string(), stateSnapshotId: z.string(),
+    status: taskState, simulationOnly: z.literal(true), evidenceStatus: evidence, zoneId: z.string() })) }),
+  replay: z.object({ deterministic: z.literal(true), runs: z.literal(2), outputChecksum: digest, repeatOutputChecksum: digest,
+    observedStateChecksumBefore: digest.nullable(), observedStateChecksumAfter: digest.nullable(),
+    simulatedStateChecksum: digest.nullable() }),
+}).refine(({ status, observed, simulated, decision, alert, workQueue, replay }) => {
+  if (replay.outputChecksum !== replay.repeatOutputChecksum) return false;
+  if (status === 'BLOCKED') return !observed && !simulated && !decision && !alert && !workQueue.items.length &&
+    !replay.observedStateChecksumBefore && !replay.observedStateChecksumAfter && !replay.simulatedStateChecksum;
+  if (!observed || !simulated || !decision || !alert || workQueue.items.length !== 1) return false;
+  const item = workQueue.items[0];
+  const held = observed.freshness === 'STALE' || decision.reasonCode === 'SOURCE_CONFLICT';
+  return observed.evidenceStatus === (held ? 'blocked' : 'diagnostic') &&
+    [simulated, decision, alert, item].every(row => row.evidenceStatus === observed.evidenceStatus) &&
+    decision.state === (held ? 'HOLD_FOR_REVIEW' : 'CANDIDATE') &&
+    (decision.reasonCode === 'SOURCE_CONFLICT' ||
+      decision.reasonCode === (held ? 'STALE_SOURCE' : 'INVENTORY_RISK_CANDIDATE')) &&
+    decision.basis.throughSeconds === observed.eventTime && (decision.basis.status === 'STOCKOUT') === (decision.basis.onHand === 0) &&
+    alert.currentStatus === (held ? 'HOLD_FOR_REVIEW' : 'OPEN') && item.status === alert.currentStatus &&
+    alert.reasonCode === decision.reasonCode && item.alertId === alert.alertId &&
+    [item, alert].every(row => row.decisionId === decision.decisionId && row.stateSnapshotId === observed.snapshotId &&
+      row.zoneId === observed.zone.zoneId) &&
+    observed.zone.zoneId === simulated.zone.zoneId && observed.zone.geometryVersion === simulated.zone.geometryVersion &&
+    observed.zone.calibrationVersion === simulated.zone.calibrationVersion && observed.snapshotId !== simulated.snapshotId &&
+    replay.observedStateChecksumBefore !== null && replay.observedStateChecksumBefore === replay.observedStateChecksumAfter &&
+    replay.simulatedStateChecksum !== null && replay.simulatedStateChecksum !== replay.observedStateChecksumBefore;
 });
 
 async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): Promise<T> {
@@ -186,19 +211,26 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
         </div>}
       </Section>
       <Section title="Operational vertical slice" description="SIMULATION_ONLY · nguồn tổng hợp đã ghim">
-        {vertical.isPending ? <p className="manager-message" role="status">Đang tải state, alert và work queue…</p> : vertical.isError ?
-          <p className="manager-message" role="status">Vertical slice chưa khả dụng. Không ảnh hưởng đến trạng thái dữ liệu cửa hàng.</p> : vertical.data && <div className="manager-rows">
+        {vertical.isPending ? <p className="manager-message" role="status">Đang kiểm tra trạng thái và bằng chứng…</p> : vertical.isError ?
+          <p className="manager-message" role="status">Vertical slice chưa khả dụng. Chưa xác nhận được bằng chứng.</p> :
+          vertical.data?.status === 'BLOCKED' ? <p className="manager-message" role="status">Chưa đủ bằng chứng để mở việc kiểm tra kệ.</p> :
+          vertical.data?.observed && vertical.data.decision && vertical.data.alert && <div className="manager-rows">
             <div><Status tone="warning">SIMULATION_ONLY</Status><h3>{vertical.data.scenarioId}</h3>
-              <p>{vertical.data.observed ? `State ${vertical.data.observed.status} · freshness ${vertical.data.observed.freshness} · evidence ${vertical.data.observed.evidenceStatus}` : 'State bị chặn'}</p>
+              <p>State {vertical.data.observed.status} · freshness {vertical.data.observed.freshness} · evidence {vertical.data.observed.evidenceStatus}</p>
             </div>
-            {vertical.data.observed && <div><Box size={16} aria-hidden/><strong>Vùng mô phỏng · {vertical.data.observed.zone.label}</strong>
-              <p>Mặt bằng {vertical.data.observed.zone.geometryVersion} · Chưa xác minh tại cửa hàng.</p></div>}
-            {vertical.data.alert && <div><AlertTriangle size={16} aria-hidden/><strong>Alert {vertical.data.alert.currentStatus}</strong>
-              <p>{vertical.data.alert.reasonCode} · {vertical.data.alert.evidenceStatus}</p></div>}
-            {vertical.data.workQueue.items[0] && <div><ClipboardList size={16} aria-hidden/><strong>Work queue {vertical.data.workQueue.items[0].status}</strong>
-              <p>Priority {vertical.data.workQueue.items[0].priority}</p></div>}
-            <p>Replay {vertical.data.replay.deterministic ? 'PASS' : 'FAIL'} · observed checksum giữ nguyên · simulated state tách riêng.</p>
-            <p className="manager-message">{vertical.data.limitation}</p>
+            <div><Box size={16} aria-hidden/><strong>Vùng mô phỏng · {vertical.data.observed.zone.label}</strong>
+              <p>Mặt bằng {vertical.data.observed.zone.geometryVersion} · Chưa xác minh tại cửa hàng.</p></div>
+            <div><AlertTriangle size={16} aria-hidden/><strong>Alert {vertical.data.alert.currentStatus}</strong>
+              <p>{vertical.data.alert.reasonCode} · {vertical.data.alert.evidenceStatus}</p>
+              <p>{vertical.data.decision.state === 'HOLD_FOR_REVIEW' ?
+                (vertical.data.decision.reasonCode === 'SOURCE_CONFLICT' ? 'Đối chiếu nguồn đang xung đột trước khi xử lý.' :
+                  'Chờ nguồn cập nhật trước khi xử lý.') :
+                `Số dư mô phỏng của ${vertical.data.decision.objectReference} còn ${number(vertical.data.decision.basis.onHand)} sản phẩm tại giây ${number(vertical.data.decision.basis.throughSeconds)}.`}</p>
+            </div>
+            <div><ClipboardList size={16} aria-hidden/><strong>Work queue {vertical.data.workQueue.items[0].status}</strong>
+              <p>{vertical.data.decision.state === 'HOLD_FOR_REVIEW' ? 'Tạm giữ công việc để kiểm tra nguồn.' : 'Kiểm tra kệ và đối chiếu số dư mô phỏng.'}</p></div>
+            <p>Replay PASS · Trạng thái gốc giữ nguyên. Bản mô phỏng được tách riêng.</p>
+            <p className="manager-message">Chính sách dùng lịch mô phỏng riêng. Chưa xác minh tác động tại cửa hàng.</p>
           </div>}
       </Section>
     </div>
