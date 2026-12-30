@@ -60,4 +60,4 @@ The manifest records excluded runtime rewrites, packages/retail_digital_twin, ra
 
 ## Release and rollback
 
-Release remains SIMULATION_ONLY. realDataReplay is NOT_RUN, groundTruthRelease is BLOCKED and businessImpactRelease is CANDIDATE_OR_BLOCKED. Rollback is a reverse revert of the two branch commits (`ef7b27e` documentation attestation, then `df89fd1` implementation), which removes only the listed vertical-slice changes and leaves datasets, sealed receipts and release gates unchanged.
+Release remains SIMULATION_ONLY. realDataReplay is NOT_RUN, groundTruthRelease is BLOCKED and businessImpactRelease is CANDIDATE_OR_BLOCKED. Rollback removes the implementation by reverting `df89fd1`. If the branch must be returned to its clean base including attestation files, revert the later documentation commits (`bbf13a9`, `b068456`, `ef7b27e`) in reverse order. This leaves datasets, sealed receipts and release gates unchanged.

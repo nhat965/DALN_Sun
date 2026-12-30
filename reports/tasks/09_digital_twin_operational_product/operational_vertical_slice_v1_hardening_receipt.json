@@ -74,11 +74,11 @@
       "reason": "Unrelated or unclassified worktree changes were not copied."
     }
   ],
-  "rollbackProcedure": "Revert ef7b27e (documentation attestation) and then df89fd1 (hardening implementation). No dataset, ground truth, receipt history or release gate is changed.",
+  "rollbackProcedure": "Revert df89fd1 (hardening implementation). To return the branch to its clean base including attestation files, also revert bbf13a9, b068456 and ef7b27e in reverse order. No dataset, ground truth, receipt history or release gate is changed.",
   "manifestPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json",
   "manifestSha256": "8c9cc6f2e039f03073a7ed8a8a81f4b0691925c4f4ef7aaa1377a17ca04dc0da",
   "reportPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
-  "reportSha256": "acd56ae07df5d1509597ddefd55d7e860af18b3b7d34808e3a709737ca8fb8bc",
+  "reportSha256": "4d3ce948ce0ab4e19d2493b89fc947d0415abfc5ffa932509ae04fd40ddeeb22",
   "routeSmoke": {
     "path": "/retail/operational-vertical-slice.json",
     "status": 200,
