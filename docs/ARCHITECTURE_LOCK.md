@@ -130,24 +130,25 @@ No face recognition, demographic inference, persistent identity or cross-visit l
 
 Existing paths remain canonical to preserve historical receipts and release artifacts.
 
-| Responsibility | Canonical paths |
-|---|---|
-| Spatial foundation and World Model | `packages/spatial_foundation/` |
-| ShopMap | `packages/shopmap/` |
-| Digital Twin and operational decisions | `packages/retail_digital_twin/` |
-| Artifact Store | `packages/artifact_store/` |
-| QA lifecycle | `packages/qa/` |
-| Frontend | `frontend/` |
-| Contracts | `schemas/` |
-| Runtime and source configuration | `configs/` |
-| Entrypoints | `scripts/` |
-| Tests | `tests/` |
-| Research and license registry | `research_library/` |
-| Dataset manifests | `datasets/manifests/` |
-| Documentation | `docs/` |
-| Receipts and reports | `reports/` |
+| Responsibility | Current repository path | Target path when a concrete consumer exists |
+|---|---|---|
+| Spatial foundation and World Model | `packages/spatial_foundation/`, `packages/spatial_localization/`, `packages/spatial_mapping/` | Keep the existing boundaries |
+| ShopMap | No dedicated `packages/shopmap/` package is present in this GitHub baseline | Add only with a contract and consumer |
+| Operational product and pilot facade | `packages/retail_dashboard/` | `packages/retail_digital_twin/` may be introduced only through an ADR |
+| Replay and research viewer | `packages/replay2d/` | Keep separate from observed state |
+| Spatial analytics | `packages/anonymous_spatial_analytics/` | Extend through versioned contracts |
+| Artifact Store | No dedicated package is present in this GitHub baseline | Add only when external artifact lifecycle is implemented |
+| QA lifecycle | `scripts/run_test_suites.mjs`, `tests/` | Keep the existing test runner until a replacement is proven |
+| Frontend | `frontend/` | Keep the existing entrypoint |
+| Contracts | `schemas/`, `packages/contracts/` | One versioned contract registry |
+| Runtime and source configuration | `configs/` | Keep existing paths |
+| Entrypoints | `scripts/`, `frontend/start.mjs` | Keep existing entrypoints |
+| Research and license registry | `research_library/` | Keep outside product runtime |
+| Dataset manifests | `datasets/manifests/` | Keep raw and processed data outside Git |
+| Documentation | `docs/` | This lock is normative |
+| Receipts and reports | `reports/` | Keep large generated output ignored |
 
-Ten logical layers remain responsibility boundaries. They do not require ten services or a microservice rewrite.
+The current GitHub baseline is SS-01 and uses `packages/retail_dashboard/` for the product facade. The target operational Digital Twin layers are an architectural direction, not evidence that a `packages/retail_digital_twin/` package already exists. Do not create empty packages or perform a broad move solely to match the target tree.
 
 ## Contract rules
 
