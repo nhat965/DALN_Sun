@@ -1,0 +1,17 @@
+# SmartStore ownership baseline
+# Repository owner is the current maintainer. Add the second maintainer username
+# to each applicable line after it is confirmed.
+
+* @nhat965
+/packages/spatial_foundation/ @nhat965
+/packages/shopmap/ @nhat965
+/packages/retail_digital_twin/ @nhat965
+/packages/artifact_store/ @nhat965
+/frontend/ @nhat965
+/scripts/ @nhat965
+/configs/ @nhat965
+/schemas/ @nhat965
+/tests/ @nhat965
+/research_library/ @nhat965
+/datasets/manifests/ @nhat965
+/docs/ @nhat965
