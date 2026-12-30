@@ -1,0 +1,104 @@
+{
+  "task": "P4 · Zone evidence for the existing inventory simulation",
+  "checkedAt": "2026-12-30 17:43:41 UTC",
+  "branch": "feature/operational-zone-evidence",
+  "base": "1c6020a07baf4c0028960ec4288333152928edcd",
+  "productBase": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "target": "integration-product",
+  "publication": "HELD_FOR_PARENT_INTEGRATION",
+  "files": [
+    {
+      "path": "packages/retail_dashboard/operational_vertical_slice.mjs",
+      "bytes": 17926,
+      "sha256": "33668a0b821f1fce6168f9db133973c3bafe63cdd64cf59552ff71007cfd570d"
+    },
+    {
+      "path": "frontend/src/ProductOverview.tsx",
+      "bytes": 20685,
+      "sha256": "effc9f361039add0797198d4bf3f560181fcba6b521ae0b636c5d95ee9e67987"
+    },
+    {
+      "path": "tests/retail_operational_zone.test.mjs",
+      "bytes": 5804,
+      "sha256": "51ea8c851974972a73d4bf9a4f62eb2658c7404c45aa107185337ac47488e9d3"
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/operational_zone_evidence.md",
+      "bytes": 3582,
+      "sha256": "4faea511907ddaf650042bcfe6b6aea792adf8d933b2367a8cb76575ccc390ed"
+    }
+  ],
+  "simulation": {
+    "scenarioId": "inventory-policy-v1",
+    "inputChecksum": "af953ed04e2864f48fc5c49e07d79de02c893bcf3c86ea9fba9cc056efd481b0",
+    "observedStateChecksumBefore": "fb100a5844524b341ca4d431d3a8e88d64fdd248e7ffa45a730ea5b92ee6bd29",
+    "observedStateChecksumAfter": "fb100a5844524b341ca4d431d3a8e88d64fdd248e7ffa45a730ea5b92ee6bd29",
+    "simulatedStateChecksum": "ad9f0024436e405e2538456e3fe50113324f90b944925e363316ecdb2ae5b659",
+    "zoneChecksum": "b5caae292db5277050755f967033295525a90e4d81419bd28ca9903462128651",
+    "zoneId": "product-featured",
+    "decisionId": "decision-06437a9e378af06e8aa0eca7",
+    "alertId": "alert-f30bb659e1aed32d362d5df5",
+    "workItemId": "work-243200f8ff898d2d87a8cc31",
+    "replayChecksum": "273a0e1117e62622130b7628f7af5bfbeda8b09ea714717387ee02d699b5aea7"
+  },
+  "checks": [
+    [
+      "node --test tests/retail_operational_zone.test.mjs",
+      0,
+      "5/5"
+    ],
+    [
+      "npm ci",
+      0
+    ],
+    [
+      "npm --prefix frontend ci",
+      0
+    ],
+    [
+      "npm run test:operational-vertical-slice",
+      0,
+      "7/7"
+    ],
+    [
+      "npm run test:contracts",
+      0,
+      "19/19"
+    ],
+    [
+      "npm run validate:manifests",
+      0,
+      "18 existing warnings"
+    ],
+    [
+      "node --test frontend/tests/api.test.mjs",
+      0,
+      "4/4"
+    ],
+    [
+      "npm run frontend:build",
+      0,
+      "Zod annotation and chunk warnings"
+    ],
+    [
+      "node --check runtime and zone test",
+      0
+    ],
+    [
+      "Playwright Chrome",
+      0,
+      "HTTP 200, desktop, mobile 390px, substituted zone rejected"
+    ]
+  ],
+  "limits": [
+    "Synthetic store placement only",
+    "ShopMap importer absent from this checkout",
+    "No field measurements",
+    "Original target selection and stale evidence require P5 review"
+  ],
+  "rollback": "Close draft or revert scoped patch via review. No edit to source geometry.",
+  "releaseStatus": "SIMULATION_ONLY",
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
