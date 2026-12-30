@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { buildOperationalScenarios } from './operational_scenarios.mjs';
 import { buildUnifiedStoreFixture } from './store_fixture.mjs';
+import { buildSyntheticStoreProjection } from './store_projection.mjs';
+import { summarizeCompatibleCommerce } from './store_context.mjs';
 
 export const verticalSliceVersion = 'smartstore-operational-vertical-slice-1.0.0';
 export const verticalScenarioId = 'inventory-policy-v1';
@@ -50,33 +52,56 @@ function buildReplay(fixture) {
     sourceLineage: { source: 'retail_dashboard.store_fixture', provenance: 'synthetic', fixtureId: 'retail-commerce-simulation-v1' } };
 }
 
+// The catalog has no location field. Only the same fixture's effective placement can locate a SKU.
+function operationalZone(fixture, target, lineage) {
+  const { scope, layout } = fixture;
+  const projection = buildSyntheticStoreProjection(layout);
+  const location = layout.zones.find(zone => zone.id === target.zoneId && zone.kind === 'product');
+  if (!location || projection.scope.siteId !== scope.storeId || projection.scope.floorId !== scope.floorId ||
+      projection.scope.layoutVersion !== scope.layoutVersion || projection.scope.unit !== layout.coordinateUnit) {
+    throw new TypeError('VERTICAL_SLICE_ZONE_SCOPE');
+  }
+  return {
+    zoneId: location.id, label: location.label, vertices: structuredClone(location.vertices),
+    storeId: scope.storeId, floorId: scope.floorId, sessionId: lineage.sessionId,
+    geometryVersion: scope.layoutVersion, calibrationVersion: lineage.calibrationVersion,
+    calibrationRefs: projection.cameras.map(camera => camera.calibrationRef),
+    coordinateFrame: projection.scope.coordinateFrame, coordinateUnit: projection.scope.unit,
+    provenance: 'synthetic', simulationOnly: true, physicalScaleVerified: false, physicalClockVerified: false,
+  };
+}
+
 function buildAvailable(input) {
   const fixture = buildUnifiedStoreFixture();
   const replay = buildReplay(fixture);
   const catalog = new Map(fixture.commerce.products.map(row => [row.sku, row]));
+  const placements = new Map(summarizeCompatibleCommerce(fixture).rows.map(row => [row.sku, row.zoneId]));
   const scenario = buildOperationalScenarios().inventory;
   const scope = fixture.scope;
   const lineage = { source: 'retail_dashboard.operational_vertical_slice', schemaVersion: verticalSliceVersion,
     provenance: 'synthetic', sourceId: 'retail_dashboard.synthetic_fixture', sourceVersion: 'store_fixture-v1',
-    replaySource: 'store_replay.mjs', scenarioSource: 'operational_scenarios.mjs', storeId: scope.storeId,
+    replaySource: 'operational_vertical_slice.mjs#buildReplay', scenarioSource: 'operational_scenarios.mjs', storeId: scope.storeId,
+    geometrySource: 'store_fixture.mjs#buildUnifiedStoreFixture', calibrationSource: 'store_projection.mjs#buildSyntheticStoreProjection',
     sessionId: `${scope.storeId}:retail-replay-v1`, geometryVersion: scope.layoutVersion,
     calibrationVersion: 'synthetic-calibration-v1', clockId: scope.clockId };
   const entities = fixture.commerce.inventory.map(item => ({
-    objectId: item.sku, objectType: 'SHELF_INVENTORY', zoneId: catalog.get(item.sku)?.zoneId ?? null,
+    objectId: item.sku, objectType: 'SHELF_INVENTORY', zoneId: placements.get(item.sku),
     currentValue: { onHand: item.openingUnits, threshold: catalog.get(item.sku)?.reorderPoint ?? null,
       status: item.openingUnits === 0 ? 'STOCKOUT' : item.openingUnits <= (catalog.get(item.sku)?.reorderPoint ?? 0) ? 'LOW_STOCK' : 'IN_STOCK' },
     previousValue: null, evidenceStatus: input.freshness === 'STALE' ? 'diagnostic' : 'diagnostic', confidence: null,
     sourceLineage: { ...lineage, sourceId: 'retail_dashboard.synthetic_inventory_fixture' },
   }));
   const target = entities.find(row => row.currentValue.status !== 'IN_STOCK') ?? entities[0];
+  const zone = operationalZone(fixture, target, lineage);
+  const replayInput = { ...input, zoneChecksum: sha256(zone) };
   const evidenceStatus = input.conflict || input.freshness === 'STALE' ? 'blocked' : 'diagnostic';
   const conflictState = input.conflict ? [{ conflictId: 'conflict-' + target.objectId, objectId: target.objectId,
     resolutionPolicy: 'HOLD_FOR_REVIEW', reason: 'Synthetic source conflict', evidenceStatus: 'blocked' }] : [];
   const observed = { schemaVersion: 'store-operational-state-1.0.0', snapshotId: 'snapshot-' +
-      sha256([scope.storeId, scope.clockId, verticalScenarioId]).slice(0, 24), mode: 'SIMULATION', simulationOnly: true,
+      sha256([scope.storeId, scope.clockId, verticalScenarioId, replayInput.zoneChecksum]).slice(0, 24), mode: 'SIMULATION', simulationOnly: true,
     storeId: scope.storeId, sessionId: lineage.sessionId, sourceId: lineage.sourceId, sourceVersion: lineage.sourceVersion,
     eventTime: scope.endSeconds - 1, ingestTime: scope.endSeconds - 1, timezone: 'UTC', clockQuality: 'SYNTHETIC',
-    geometryVersion: scope.layoutVersion, calibrationVersion: lineage.calibrationVersion, lineage,
+    geometryVersion: scope.layoutVersion, calibrationVersion: lineage.calibrationVersion, lineage, zone,
     freshness: input.freshness, evidenceStatus, confidence: null, privacyClass: 'SYNTHETIC_AGGREGATE',
     status: 'NEEDS_REVIEW', entities, conflicts: conflictState, operationalState: { inventoryRisk: 'CANDIDATE',
       targetObjectId: target.objectId }, transitionReason: 'SYNTHETIC_INVENTORY_POLICY_REQUIRES_REVIEW', replayFrameCount: replay.frames.length };
@@ -112,10 +137,10 @@ function buildAvailable(input) {
   const payload = { observed, simulated, decision, alert, workQueue: { items: [workItem] }, businessImpact };
   const observedStateChecksumAfter = sha256(observed);
   return { schemaVersion: verticalSliceVersion, mode: 'SIMULATION', simulationOnly: true, status: 'AVAILABLE',
-    scenarioId: verticalScenarioId, input, inputChecksum: sha256(input), source: { status: 'AVAILABLE', provenance: 'synthetic',
+    scenarioId: verticalScenarioId, input: replayInput, inputChecksum: sha256(replayInput), source: { status: 'AVAILABLE', provenance: 'synthetic',
       fixtureId: 'retail-commerce-simulation-v1' }, observed: deepFreeze(observed), simulated, decision, alert,
     workQueue: { items: [workItem] }, businessImpact,
-    replay: { deterministic: true, inputChecksum: sha256(input), outputChecksum: sha256(payload), observedStateChecksumBefore,
+    replay: { deterministic: true, inputChecksum: sha256(replayInput), outputChecksum: sha256(payload), observedStateChecksumBefore,
       observedStateChecksumAfter, simulatedStateChecksum: sha256(simulated), scenarioId: verticalScenarioId,
       outputOrdering: ['observed', 'simulated', 'decision', 'alert', 'workQueue', 'businessImpact'] },
     dashboard: { mode: 'SIMULATION', storeId: scope.storeId, currentState: observed.status, freshness: observed.freshness,
@@ -161,6 +186,20 @@ export function validateOperationalVerticalSlice(slice) {
       slice.workQueue.items[0].alertId !== slice.alert.alertId || slice.workQueue.items[0].replayReference === undefined) {
     throw new TypeError('VERTICAL_SLICE_TRACEABILITY');
   }
+  const { zone, operationalState } = state;
+  const targets = state.entities?.filter(entity => entity.objectId === operationalState?.targetObjectId);
+  const sameScope = snapshot => snapshot && ['storeId', 'sessionId', 'geometryVersion', 'calibrationVersion']
+    .every(key => zone?.[key] === snapshot[key] && zone?.[key] === snapshot.lineage?.[key]);
+  if (!zone?.zoneId || zone.provenance !== 'synthetic' || zone.simulationOnly !== true ||
+      zone.physicalScaleVerified !== false || zone.physicalClockVerified !== false ||
+      !sameScope(state) || !sameScope(slice.simulated) ||
+      targets?.length !== 1 || targets[0].zoneId !== zone.zoneId || slice.alert.objectId !== targets[0].objectId ||
+      slice.decision.objectReference !== targets[0].objectId || slice.alert.storeId !== zone.storeId ||
+      slice.workQueue.items[0].storeId !== zone.storeId || slice.alert.zoneId !== zone.zoneId ||
+      slice.workQueue.items[0].zoneId !== zone.zoneId ||
+      !slice.simulated?.zone || sha256(zone) !== slice.input?.zoneChecksum ||
+      sha256(slice.simulated.zone) !== slice.input.zoneChecksum || sha256(slice.input) !== slice.inputChecksum ||
+      slice.replay?.inputChecksum !== slice.inputChecksum) throw new TypeError('VERTICAL_SLICE_ZONE_TRACEABILITY');
   if (slice.replay.observedStateChecksumBefore !== slice.replay.observedStateChecksumAfter) throw new TypeError('OBSERVED_STATE_MUTATED');
   return slice;
 }

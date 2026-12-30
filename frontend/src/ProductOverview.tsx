@@ -52,14 +52,30 @@ const researchSummarySchema = z.object({
   occupancy: z.object({ peak: count.nullable() }),
   quality: z.object({ processedFrames: count, expectedFrames: count, mapped: count, observed: count, rejected: count }),
 });
+const simulationZone = z.object({
+  zoneId: z.string().min(1), label: z.string().min(1), geometryVersion: z.string().min(1),
+  calibrationVersion: z.string().min(1), provenance: z.literal('synthetic'), simulationOnly: z.literal(true),
+  physicalScaleVerified: z.literal(false), physicalClockVerified: z.literal(false),
+});
 const verticalSliceSchema = z.object({
   schemaVersion: z.literal('smartstore-operational-vertical-slice-1.0.0'), mode: z.literal('SIMULATION'), simulationOnly: z.literal(true),
   status: z.enum(['AVAILABLE', 'BLOCKED']), scenarioId: z.string(), limitation: z.string(),
-  observed: z.object({ status: z.string(), freshness: z.string(), evidenceStatus: z.string(), snapshotId: z.string() }).nullable(),
-  simulated: z.object({ status: z.string(), snapshotId: z.string() }).nullable(),
-  alert: z.object({ alertId: z.string(), currentStatus: z.string(), reasonCode: z.string(), evidenceStatus: z.string() }).nullable(),
-  workQueue: z.object({ items: z.array(z.object({ workItemId: z.string(), status: z.string(), priority: z.string() })) }),
+  observed: z.object({ status: z.string(), freshness: z.string(), evidenceStatus: z.string(),
+    snapshotId: z.string(), zone: simulationZone }).nullable(),
+  simulated: z.object({ status: z.string(), snapshotId: z.string(), zone: simulationZone }).nullable(),
+  alert: z.object({ alertId: z.string(), currentStatus: z.string(), reasonCode: z.string(),
+    evidenceStatus: z.string(), zoneId: z.string() }).nullable(),
+  workQueue: z.object({ items: z.array(z.object({ workItemId: z.string(), status: z.string(),
+    priority: z.string(), zoneId: z.string() })) }),
   replay: z.object({ deterministic: z.boolean(), outputChecksum: z.string(), observedStateChecksumBefore: z.string().nullable(), observedStateChecksumAfter: z.string().nullable() }),
+}).refine(slice => {
+  if (slice.status === 'BLOCKED') return !slice.observed && !slice.simulated && !slice.alert && !slice.workQueue.items.length;
+  const zone = slice.observed?.zone;
+  return zone && zone.zoneId === slice.simulated?.zone.zoneId &&
+    zone.geometryVersion === slice.simulated.zone.geometryVersion &&
+    zone.calibrationVersion === slice.simulated.zone.calibrationVersion &&
+    zone.zoneId === slice.alert?.zoneId && slice.workQueue.items.length === 1 &&
+    zone.zoneId === slice.workQueue.items[0].zoneId;
 });
 
 async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): Promise<T> {
@@ -175,6 +191,8 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
             <div><Status tone="warning">SIMULATION_ONLY</Status><h3>{vertical.data.scenarioId}</h3>
               <p>{vertical.data.observed ? `State ${vertical.data.observed.status} · freshness ${vertical.data.observed.freshness} · evidence ${vertical.data.observed.evidenceStatus}` : 'State bị chặn'}</p>
             </div>
+            {vertical.data.observed && <div><Box size={16} aria-hidden/><strong>Vùng mô phỏng · {vertical.data.observed.zone.label}</strong>
+              <p>Mặt bằng {vertical.data.observed.zone.geometryVersion} · Chưa xác minh tại cửa hàng.</p></div>}
             {vertical.data.alert && <div><AlertTriangle size={16} aria-hidden/><strong>Alert {vertical.data.alert.currentStatus}</strong>
               <p>{vertical.data.alert.reasonCode} · {vertical.data.alert.evidenceStatus}</p></div>}
             {vertical.data.workQueue.items[0] && <div><ClipboardList size={16} aria-hidden/><strong>Work queue {vertical.data.workQueue.items[0].status}</strong>
