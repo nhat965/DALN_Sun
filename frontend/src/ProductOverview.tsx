@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowRight, Box, Camera, ClipboardList, Package, ShoppingBag, Users } from 'lucide-react';
 import { z } from 'zod';
 import { api } from './api';
 import type { ResearchDataset } from './citic';
@@ -52,6 +52,15 @@ const researchSummarySchema = z.object({
   occupancy: z.object({ peak: count.nullable() }),
   quality: z.object({ processedFrames: count, expectedFrames: count, mapped: count, observed: count, rejected: count }),
 });
+const verticalSliceSchema = z.object({
+  schemaVersion: z.literal('smartstore-operational-vertical-slice-1.0.0'), mode: z.literal('SIMULATION'), simulationOnly: z.literal(true),
+  status: z.enum(['AVAILABLE', 'BLOCKED']), scenarioId: z.string(), limitation: z.string(),
+  observed: z.object({ status: z.string(), freshness: z.string(), evidenceStatus: z.string(), snapshotId: z.string() }).nullable(),
+  simulated: z.object({ status: z.string(), snapshotId: z.string() }).nullable(),
+  alert: z.object({ alertId: z.string(), currentStatus: z.string(), reasonCode: z.string(), evidenceStatus: z.string() }).nullable(),
+  workQueue: z.object({ items: z.array(z.object({ workItemId: z.string(), status: z.string(), priority: z.string() })) }),
+  replay: z.object({ deterministic: z.boolean(), outputChecksum: z.string(), observedStateChecksumBefore: z.string().nullable(), observedStateChecksumAfter: z.string().nullable() }),
+});
 
 async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): Promise<T> {
   const response = await fetch(path, { signal }).catch((error: unknown) => {
@@ -85,6 +94,8 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=checkout&layout=fixture', decisionSchema, signal), retry: false });
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
+  const vertical = useQuery({ queryKey: ['overview', 'operational-vertical-slice'],
+    queryFn: ({ signal }) => get('/retail/operational-vertical-slice.json', verticalSliceSchema, signal), retry: false });
 
   if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
@@ -157,6 +168,20 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
             kind: 'zone', id: topZone.id, source: 'synthetic',
           })}>Xem hiện diện tại vùng này<ArrowRight aria-hidden size={15}/></Button>
         </div>}
+      </Section>
+      <Section title="Operational vertical slice" description="SIMULATION_ONLY · nguồn tổng hợp đã ghim">
+        {vertical.isPending ? <p className="manager-message" role="status">Đang tải state, alert và work queue…</p> : vertical.isError ?
+          <p className="manager-message" role="status">Vertical slice chưa khả dụng. Không ảnh hưởng đến trạng thái dữ liệu cửa hàng.</p> : vertical.data && <div className="manager-rows">
+            <div><Status tone="warning">SIMULATION_ONLY</Status><h3>{vertical.data.scenarioId}</h3>
+              <p>{vertical.data.observed ? `State ${vertical.data.observed.status} · freshness ${vertical.data.observed.freshness} · evidence ${vertical.data.observed.evidenceStatus}` : 'State bị chặn'}</p>
+            </div>
+            {vertical.data.alert && <div><AlertTriangle size={16} aria-hidden/><strong>Alert {vertical.data.alert.currentStatus}</strong>
+              <p>{vertical.data.alert.reasonCode} · {vertical.data.alert.evidenceStatus}</p></div>}
+            {vertical.data.workQueue.items[0] && <div><ClipboardList size={16} aria-hidden/><strong>Work queue {vertical.data.workQueue.items[0].status}</strong>
+              <p>Priority {vertical.data.workQueue.items[0].priority}</p></div>}
+            <p>Replay {vertical.data.replay.deterministic ? 'PASS' : 'FAIL'} · observed checksum giữ nguyên · simulated state tách riêng.</p>
+            <p className="manager-message">{vertical.data.limitation}</p>
+          </div>}
       </Section>
     </div>
 
