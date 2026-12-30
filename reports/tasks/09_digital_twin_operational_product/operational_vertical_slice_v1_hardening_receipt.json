@@ -45,7 +45,8 @@
     "package.json",
     "tests/retail_operational_vertical_slice.test.mjs",
     "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
-    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json"
+    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json",
+    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json"
   ],
   "excludedFiles": [
     {
