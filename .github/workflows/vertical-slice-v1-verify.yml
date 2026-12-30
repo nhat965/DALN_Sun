@@ -1,0 +1,148 @@
+name: Verify pinned Operational Vertical Slice v1
+
+on:
+  push:
+    branches: [ci/vertical-slice-v1-verify]
+    paths: [.github/workflows/vertical-slice-v1-verify.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify simulation at 1c6020a
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PROMOTION: 1c6020a07baf4c0028960ec4288333152928edcd
+      APPROVED_BASE: 49b73c7eb9edbc2f922743d20e460c6b999570d9
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the approved promotion
+        id: checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ env.PROMOTION }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify revision, parent, tree and exact nine paths
+        id: scope
+        run: |
+          echo "Checked out $(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD)" = "$PROMOTION"
+          test "$(git show -s --format=%P HEAD)" = "$APPROVED_BASE"
+          test "$(git rev-parse 'HEAD^{tree}')" = 82e73baadf16c37a09f1c448051ce1cd0e58ddbb
+          git diff --no-renames --name-only "$APPROVED_BASE" HEAD | LC_ALL=C sort > "$RUNNER_TEMP/changed-paths"
+          diff -u - "$RUNNER_TEMP/changed-paths" <<'EXPECTED'
+          frontend/src/ProductOverview.tsx
+          package.json
+          packages/retail_dashboard/operational_scenarios.mjs
+          packages/retail_dashboard/operational_vertical_slice.mjs
+          packages/retail_dashboard/server.mjs
+          reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json
+          reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json
+          reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md
+          tests/retail_operational_vertical_slice.test.mjs
+          EXPECTED
+
+      - name: Set up Node.js 24
+        id: node
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install root dependencies
+        id: root
+        run: npm ci
+
+      - name: Install frontend dependencies
+        id: frontend
+        run: npm --prefix frontend ci
+
+      - name: Check Node syntax
+        id: syntax
+        run: |
+          node --check packages/retail_dashboard/operational_vertical_slice.mjs
+          node --check packages/retail_dashboard/operational_scenarios.mjs
+          node --check packages/retail_dashboard/server.mjs
+          node --check tests/retail_operational_vertical_slice.test.mjs
+
+      - name: Exercise the vertical slice and HTTP route
+        id: focused
+        run: npm run test:operational-vertical-slice
+
+      - name: Compare two replays with the historical runtime receipt
+        id: replay
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { replayOperationalVerticalSlice, sha256 } from './packages/retail_dashboard/operational_vertical_slice.mjs';
+          const receipt = JSON.parse(readFileSync('reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json'));
+          const first = replayOperationalVerticalSlice();
+          assert.deepEqual(first, replayOperationalVerticalSlice());
+          assert.equal(first.simulationOnly, true);
+          assert.equal(first.inputChecksum, receipt.inputChecksum);
+          assert.equal(first.replay.outputChecksum, receipt.replayChecksum);
+          assert.equal(first.replay.repeatOutputChecksum, receipt.replayChecksum);
+          assert.equal(sha256(first.observed), receipt.observedStateChecksumBefore);
+          assert.equal(sha256(first.observed), receipt.observedStateChecksumAfter);
+          assert.equal(sha256(first.simulated), receipt.simulatedStateChecksum);
+          assert.notEqual(sha256(first.observed), sha256(first.simulated));
+          assert.equal(first.decision.decisionId, receipt.decisionId);
+          assert.equal(first.alert.alertId, receipt.alertId);
+          assert.equal(first.workQueue.items[0].workItemId, receipt.workItemId);
+          console.log('Replay SHA-256', first.replay.outputChecksum);
+          JS
+
+      - name: Run contracts
+        id: contracts
+        run: npm run test:contracts
+
+      - name: Validate tracked manifest metadata
+        id: manifests
+        run: npm run validate:manifests
+
+      - name: Build frontend
+        id: build
+        run: npm run frontend:build
+
+      - name: Check whitespace and checkout integrity
+        id: integrity
+        run: |
+          git diff --check "$APPROVED_BASE" HEAD
+          git diff --check
+          test -z "$(git status --porcelain)"
+          test "$(git rev-parse HEAD)" = "$PROMOTION"
+
+      - name: Summarize independent verification
+        if: always()
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## SmartStore · SIMULATION_ONLY
+          The CI branch owns this run. Check PR #8 separately before promotion.
+          - Workflow revision `${{ github.sha }}`
+          - Requested promotion `${{ env.PROMOTION }}`
+          - Approved parent `${{ env.APPROVED_BASE }}`
+
+          | Step | Outcome |
+          | --- | --- |
+          | Checkout | ${{ steps.checkout.outcome }} |
+          | SHA, parent, tree and scope | ${{ steps.scope.outcome }} |
+          | Node setup | ${{ steps.node.outcome }} |
+          | Root install | ${{ steps.root.outcome }} |
+          | Frontend install | ${{ steps.frontend.outcome }} |
+          | Node syntax | ${{ steps.syntax.outcome }} |
+          | Vertical slice and route | ${{ steps.focused.outcome }} |
+          | Replay and runtime receipt | ${{ steps.replay.outcome }} |
+          | Contracts | ${{ steps.contracts.outcome }} |
+          | Manifest metadata | ${{ steps.manifests.outcome }} |
+          | Frontend build | ${{ steps.build.outcome }} |
+          | Whitespace and clean tree | ${{ steps.integrity.outcome }} |
+
+          Real replay NOT_RUN · Ground truth BLOCKED · Business impact CANDIDATE_OR_BLOCKED.
+          SUMMARY
