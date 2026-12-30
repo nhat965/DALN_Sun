@@ -47,12 +47,12 @@ jobs:
       - name: Run contract suite
         run: npm run test:contracts
 
+      - name: Build frontend
+        run: npm run frontend:build
+
       - name: Run frontend tests
         run: npm test
         working-directory: frontend
-
-      - name: Build frontend
-        run: npm run frontend:build
 
       - name: Check repository whitespace
         run: git diff --check
