@@ -1,5 +1,9 @@
 # Cấu trúc repository SmartStore
 
+Chỉ mục hiện hành: [docs/INDEX.md](INDEX.md) · Cleanup inventory: [docs/REPOSITORY_CLEANUP_INVENTORY.md](REPOSITORY_CLEANUP_INVENTORY.md)
+
+Phần cleanup ở cuối tài liệu này là lịch sử dọn dẹp cục bộ. Trạng thái tracked-content hiện tại được ghi trong Cleanup inventory.
+
 Tài liệu `synthetic`, cập nhật 2026-12-07. Repository canonical trên máy dự án là `D:\Đồ án liên ngành`; đường dẫn này không phải yêu cầu trên máy clone. Mô tả dưới đây phản ánh code đang có, không nâng các module nghiên cứu thành hệ thống production.
 
 ## 1. Phân biệt source và tài sản cục bộ
