@@ -40,7 +40,7 @@ Do not invent a package, endpoint, metric, dataset, ground-truth label or releas
 
 Do not treat synthetic fixtures as real-store evidence. Do not read POS rows, inventory rows, personal data, private store files or external handoff roots unless an approved handoff is explicitly provided and the preflight contract allows the read.
 
-Do not add face recognition, persistent identity, customer profiling, demographic inference, cross-visit linking, or unapproved re-identification. Do not change a release gate to make a test pass. Do not raise a disk cap. Do not edit evaluator ground truth, calibration, geometry, checkpoints or sealed receipts to hide a failure.
+Do not add face recognition, persistent identity, customer profiling, demographic inference, cross-visit linking, or unapproved re-identification. Do not change a release gate to make a test pass. Do not change the disk budget without explicit owner authorization, a scoped policy update and a receipt. Do not edit evaluator ground truth, calibration, geometry, checkpoints or sealed receipts to hide a failure.
 
 Do not modify master directly. Work from integration or a short-lived feature branch, open a pull request, run the required checks and describe the exact scope.
 
@@ -199,7 +199,7 @@ If any gate is missing, preserve:
 - groundTruthRelease = BLOCKED
 - businessImpactRelease = CANDIDATE_OR_BLOCKED
 
-The system must not scan a missing or relative root, read transaction rows, use synthetic data as real ground truth, or silently fall back from an unavailable external provider.
+The system must not scan a missing or relative root, read transaction rows, use synthetic data as real ground truth, or silently fall back from an unavailable external provider. A budget change is valid only when it is owner-authorized, scoped to the intended policy, recorded by receipt and covered by budget tests.
 
 ## 8. Work division for two maintainers
 
@@ -380,26 +380,24 @@ The following status comes from the latest owner-provided Release Candidate veri
 | Cleanup | PASS |
 | Raw manifest mismatch | 0 |
 | Deterministic replay | PASS |
-| Canonical diagnostic | blocked by DATASET_DISK_BUDGET |
+| Canonical diagnostic | WITHIN_INITIAL_BUDGET |
 | Canonical logical bytes | 37,211,035,804 |
-| Canonical cap | 30,000,000,000 |
-| Canonical bytes released | 0 |
+| Canonical cap | 40,000,000,000 |
+| Canonical over-cap | 0 |
 
 The latest Release Candidate is:
 
-- candidate ID smartstore-rc-20261230124219146
-- external root D:\\SmartStore_Archive\\2026-12-29\\smartstore_artifact_store\\v1\\release-candidate\\smartstore-rc-20261230124219146
-- combined overlay SHA-256 5d7bdd30246410c03e8a254dff822eb654920adcbaa70cbc3774b2c84ac3eac1
-- release manifest SHA-256 55559079485c121680902278ffc728baf84dfa8dbfa1ec0d1fc94de58039053a
-- release report SHA-256 c65cef8583373488cada39bdb20b4d759327b51a68f92e1cbed9bea4151091cc
-- integrity SHA-256 059601cbabebb7d0a450602faff0a77d6b6d13f4c22beac2274cfe481ab6244b
-- immutable attestation SHA-256 27efcaf9354106c2ae621a96368a8a3b4beb18babf6608669f24ad66fdc90537
-- restore receipt SHA-256 ad2541a75a67903b46c5f4e0b3f4701cb53fa1e02141cdd740b53ff666abad15
-- verification index SHA-256 a1d52c0e3124397469690814c6052b3d39a034ca130eddebb680a302a966aec3
+- candidate ID smartstore-rc-20261230132845000
+- external root D:\\SmartStore_Archive\\2026-12-29\\smartstore_artifact_store\\v1\\release-candidate\\smartstore-rc-20261230132845000
+- release manifest SHA-256 11269311368cba5e75db92d5a794e83f4ceb15806e057a81bfd3626fe96c59c4
+- release report SHA-256 9ada4b8b1eab33dc481a4eb0771f5da9fc12a84c0a3f9c5d7578da1662728a71
+- integrity SHA-256 f51fde00dd379f420b1251bc6903069fb501b74b3061793e0f851ae69630a442
+- closure receipt SHA-256 64b6a9496e97aa74ec92b758859a01a9aaef9dbb04eaff9552c88ab6424ab55e
+- source overlay SHA-256 afa6f2399977262d8d0c170546cac69585e7a54644f86cb5fc0341b7b332ba8c
 
-The latest regression receipt records lifecycle 20/20, operational 102/102, contracts 41/41, Artifact Store 4/4, ShopMap 10/10, Pilot 89/89, Evidence 24/24, Decision layer 26/26, activation 11/11, frontend 163 pass with 2 skips, production build PASS, Browser QA PASS and runner-owned Market QA PASS.
+The latest regression receipt records lifecycle 20/20, security budget 28/28, operational 102/102, contracts 41/41, Artifact Store 4/4, ShopMap 10/10, Pilot 89/89, Evidence 24/24, Decision layer 26/26, activation 11/11, frontend 163 pass with 2 skips, production build PASS, Browser QA PASS and runner-owned Market QA PASS.
 
-These results prove that External Staging is the official product verification path. They do not prove that the canonical workspace is below its storage cap or that a real store has been validated.
+These results prove that External Staging is the official product verification path. The owner-authorized 40 GB product budget places the canonical workspace within the initial budget. This does not validate a real store or change the separate 30 GB assumptions retained by research-only policies.
 
 Real-store release remains:
 
@@ -410,7 +408,7 @@ Real-store release remains:
 
 The eight handoff blockers remain active. No approved handoff root was supplied. No POS row, inventory row, transaction row, personal data or new ground truth was read.
 
-Canonical archive, relocation, compression and deletion remain blocked by owner approval. Historical Batch 1 and earlier Release Candidates remain unchanged. The CRLF warnings from scripts/run_test_suites.mjs are line-ending warnings. They are not trailing whitespace. No broad EOL rewrite should be performed without a separate approval.
+Canonical archive, relocation, compression and deletion remain blocked by owner approval. The 40 GB cap change affects the product Active Core policy only. Research-only policies that still use a 30 GB assumption remain unchanged. Historical Batch 1 and earlier Release Candidates remain unchanged. The CRLF warnings from scripts/run_test_suites.mjs are line-ending warnings. They are not trailing whitespace. No broad EOL rewrite should be performed without a separate approval.
 
 ## 16. Immediate work plan after this verification
 
