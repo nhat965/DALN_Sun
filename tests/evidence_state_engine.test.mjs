@@ -797,6 +797,51 @@ test('zone and calibration must match the read-only projection and verified plac
   assert.equal(buildSyntheticOperationalBundle({}, withoutAlert).workItem, null);
 });
 
+test('the active shelf must share its floor frame, zone and placement with the source fixture', () => {
+  const { context, fixture, command } = buildEvidenceStore();
+  const alert = command.alerts.find(row => row.kind === 'stock');
+  const state = buildSyntheticOperationalBundle({}, { context, fixture, command });
+  for (const key of ['context', 'fixture']) {
+    for (const change of [
+      source => { source.layout.coordinateUnit = 'unknown'; },
+      source => { delete source.layout.bounds; },
+      source => { source.layout.bounds = [0, 0, 1, 1]; },
+      source => { source.layout.zones = source.layout.zones.filter(row => row.id !== alert.zoneId); },
+      source => { source.placements.find(row => row.sku === alert.sku).toSeconds--; },
+    ]) {
+      const source = key === 'fixture' ? fixture : context;
+      // Detach only the spatial metadata. The normal builder shares these references.
+      const metadata = structuredClone({ layout: source.layout, placements: source.placements });
+      change(metadata);
+      const sample = { context, fixture, command, [key]: { ...source, ...metadata } };
+      const before = structuredClone(metadata);
+      assert.throws(() => buildSyntheticOperationalBundle({}, sample), { code: 'INCOMPATIBLE_SIMULATION' });
+      assert.deepEqual(metadata, before);
+    }
+  }
+  const reordered = { ...fixture, placements: fixture.placements.toReversed() };
+  assert.deepEqual(buildSyntheticOperationalBundle({}, { context, fixture: reordered, command }), state);
+});
+
+test('modeled coverage for the selected zone must match the projection before issuing work', () => {
+  const store = buildEvidenceStore();
+  const nominal = buildSyntheticOperationalBundle({}, store);
+  const { zoneId } = nominal.decision;
+  const cameraId = nominal.snapshot.lineage.find(row => row.sourceType === 'CAMERA').sourceId;
+  const read = cameraZones => buildSyntheticOperationalBundle({}, {
+    ...store, context: { ...store.context, cameraZones },
+  });
+  const rows = store.context.cameraZones;
+  const active = rows.find(row => row.cameraId === cameraId && row.zoneId === zoneId);
+  const others = rows.filter(row => row !== active);
+  for (const altered of [
+    undefined, others, [...rows, active], [...others, { ...active, cameraId: 'not-registered' }],
+    [...others, { ...active, coverageRatio: 0 }], [...others, { ...active, coveredAreaSquareMetres: 0 }],
+    rows.map(row => row.cameraId !== cameraId && row.zoneId === zoneId ? { ...row, coverageRatio: 1 } : row),
+  ]) assert.throws(() => read(altered), { code: 'INCOMPATIBLE_SIMULATION' });
+  assert.deepEqual(read(rows.toReversed()), nominal);
+});
+
 test('conflicts request human review without assigning a person or claiming an ambiguous zone', () => {
   const rows = buildSyntheticObservations({ conflict: true });
   rows[1].payload.zoneId = 'disputed';

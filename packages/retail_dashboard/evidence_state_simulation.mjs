@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import { isProxy } from 'node:util/types';
 import { evidenceChecksum, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
 import { buildRetailCommandData } from './retail_command_data.mjs';
@@ -36,6 +37,39 @@ function only(rows, predicate) {
   return matches[0];
 }
 
+function checkShelfLocation({ layout, placements }, floor, zone, sku, scope) {
+  const placement = only(placements, row => row?.sku === sku);
+  validate(placement.zoneId === zone.id && placement.fromSeconds === scope.startSeconds &&
+    placement.toSeconds === scope.endSeconds);
+  validate(layout?.coordinateUnit === floor.unit && isDeepStrictEqual(layout.bounds, floor.bounds));
+  const footprint = only(layout.zones, row => row?.id === zone.id);
+  const [x0, y0, x1, y1] = zone.bounds;
+  validate(footprint.kind === zone.kind &&
+    isDeepStrictEqual(footprint.vertices, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]));
+}
+
+// The dashboard publishes a flattened coverage summary. Match it by camera
+// and zone so a missing row or a second full-coverage claim cannot be hidden.
+function qualifyCoverage(context, model, zoneId) {
+  const projection = buildSyntheticStoreProjection({ zones: context.layout.zones });
+  validate(projection.scope.unit === model.floor.unit &&
+    isDeepStrictEqual(projection.floor.bounds, model.floor.bounds) &&
+    isDeepStrictEqual(projection, context.geometry) && Array.isArray(context.cameraZones));
+  const summaries = context.cameraZones.filter(row => row?.zoneId === zoneId);
+  validate(summaries.length === projection.cameras.length);
+  for (const camera of projection.cameras) {
+    const reported = only(summaries, row => row.cameraId === camera.id);
+    const coverage = only(camera.zoneCoverage, row => row.zoneId === zoneId);
+    validate(reported.coveredAreaSquareMetres === coverage.areaSquareMetres &&
+      reported.coverageRatio === coverage.fraction);
+  }
+  const camera = only(projection.cameras, row =>
+    row.zoneCoverage.some(coverage => coverage.zoneId === zoneId && coverage.fraction === 1));
+  const registry = only(model.cameras, row => row.id === camera.id);
+  validate(camera.calibrationRef === registry.calibrationRef);
+  return camera;
+}
+
 function qualifyShelf({ context, command, fixture }) {
   const { scope } = context;
   const model = demoStoreConfiguration();
@@ -62,23 +96,11 @@ function qualifyShelf({ context, command, fixture }) {
     const product = only(rows, row => row?.sku === sku);
     validate(product.zoneId === zoneId && product.endingStock === alert.endingStock);
   }
-  const placement = only(context.placements, row => row.sku === sku);
-  validate(placement.zoneId === zoneId && placement.fromSeconds === scope.startSeconds &&
-    placement.toSeconds === scope.endSeconds);
   const shelf = only(model.shelves, row => row.sku === sku);
   const zone = only(model.zones, row => row.id === zoneId);
-  const footprint = only(context.layout.zones, row => row.id === zoneId);
-  const [x0, y0, x1, y1] = zone.bounds;
-  validate(shelf.zoneId === zoneId && zone.kind === 'product' && footprint.kind === zone.kind &&
-    evidenceChecksum(footprint.vertices) === evidenceChecksum([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]));
-
-  // Check against the immutable synthetic projection. Modeled coverage is not a detection.
-  const projection = buildSyntheticStoreProjection({ zones: context.layout.zones });
-  validate(evidenceChecksum(projection) === evidenceChecksum(context.geometry));
-  const camera = only(projection.cameras, row =>
-    row.zoneCoverage.some(coverage => coverage.zoneId === zoneId && coverage.fraction === 1));
-  const registry = only(model.cameras, row => row.id === camera.id);
-  validate(camera.calibrationRef === registry.calibrationRef);
+  validate(shelf.zoneId === zoneId && zone.kind === 'product');
+  for (const source of [fixture, context]) checkShelfLocation(source, model.floor, zone, sku, scope);
+  const camera = qualifyCoverage(context, model, zoneId);
   return { alert, shelf, camera, scope };
 }
 
