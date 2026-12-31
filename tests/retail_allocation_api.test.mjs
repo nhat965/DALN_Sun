@@ -72,6 +72,30 @@ test('real allocation endpoints are bounded, isolated and linked to temporal obs
   assert.equal(ask(api, 'allocation-catalog', {}).status, 503);
 });
 
+test('focus uses only current admissions and resolves to the same explicit replay reference', real, () => {
+  const api = realQuery();
+  try {
+    const cat = ask(api, 'allocation-catalog', { store: 0 }).body;
+    const kinds = new Set();
+    for (const [policy,compare] of [['P0','P2'], ['P1','P3']]) {
+      for (const hour of [6,7,8,9,12,13,14,16,18,21]) {
+        const q = { store: 0, product: 'focus', date: cat.initialDate, hour, policy, compare };
+        const frame = ask(api, 'allocation', q).body;
+        const issued = frame.allocations.flatMap(a => a.work.filter(w => w.hour === hour));
+        const byScore = [...issued].sort((a,b) => b.score - a.score || a.product - b.product);
+        const onlyOne = byScore.find(w => byScore.filter(z => z.product === w.product).length === 1);
+        const product = onlyOne?.product ?? byScore[0]?.product ?? frame.ranking.items[0].product;
+        kinds.add(onlyOne ? 'one' : issued.length ? 'both' : 'no-work');
+        assert.equal(frame.scope.product, product);
+        assert.deepEqual(frame, ask(api, 'allocation', { ...q, product }).body);
+        assert.equal(ask(api, 'allocation', { ...q, view: 'review' }).body.positionChecksum, frame.positionChecksum);
+        assert.equal(ask(api, 'allocation', { ...q, filter: 'skipped', page: 1 }).body.scope.product, product);
+      }
+    }
+    assert.ok(kinds.has('one') && kinds.has('no-work'));
+  } finally { api.close(); }
+});
+
 test('mutating the future cannot change an earlier API response, rank, schedule or alert', real, () => {
   const root = allocationRoot();
   const standard = createAllocationQuery(root);
@@ -105,6 +129,8 @@ test('mutating the future cannot change an earlier API response, rank, schedule 
         assert.equal(reference.body.timeline.length, cut - 5);
         assert.ok(reference.body.timeline.every(x => x.outcome === null));
         assert.deepEqual(changed.query('allocation', q), reference);
+        const focus = { ...q, product: 'focus' };
+        assert.deepEqual(changed.query('allocation', focus), standard.query('allocation', focus));
       }
       assert.equal(altered, 0, 'replay must not even request a subsequent observation');
       const review = changed.query('allocation', { ...base, view: 'review' });

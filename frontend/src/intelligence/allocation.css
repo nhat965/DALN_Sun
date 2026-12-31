@@ -40,6 +40,7 @@
   display: flex;
   align-items: center;
   gap: 12px 24px;
+  flex-wrap: wrap;
   padding: 12px 18px;
   background: var(--color-surface);
   border: var(--line);
@@ -185,7 +186,8 @@
 @container (max-width: 800px) {
   .al-local { grid-template-columns: minmax(0, 1fr); }
 }
-.al-review-links .ri-link { text-align: left; font-size: 12px; }
+.al-review-links .ri-link { text-align: left; font-size: 12px; min-height: 24px; }
+.al .al-review-links button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .al .al-basis { padding-top: 8px; }
 .al .al-basis summary { font-size: 12px; color: var(--color-secondary); }
 #al-daily { scroll-margin-top: 86px; }

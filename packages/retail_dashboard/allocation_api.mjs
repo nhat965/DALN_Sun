@@ -142,14 +142,14 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           const filter = choice(q.filter ?? 'different', episodeViews);
           body = reviewAllocationEpisodes(get(fold), { ...options, filter });
         } else {
-          const product = number(q.product, 864);
+          const product = q.product === 'focus' ? 'focus' : number(q.product, 864);
           const hour = number(q.hour, 21, 6);
           const category = q.category === undefined ? null : number(q.category, 232);
           const filter = choice(q.filter ?? 'all', ['all', 'issued', 'eligible', 'skipped', 'different']);
           validate(options.page <= 200);
           const index = get(fold);
           const { series } = index.read(store);
-          if (!series.some(s => s.productId === product) ||
+          if ((product !== 'focus' && !series.some(s => s.productId === product)) ||
               category !== null && !series.some(s => s.category === category)) return reply(404, 'UNKNOWN_SCOPE');
           body = allocationReplay(index, { ...options, product, hour, category, filter });
           if (q.position !== undefined && q.position !== body.positionChecksum) return conflict();

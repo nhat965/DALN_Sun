@@ -100,6 +100,25 @@ function evaluateDay(index, { store, date, policy, compare }, through) {
   });
 }
 
+// Pick a useful first row from the current prefix, even on a review page.
+// The first policy's map is in score/SKU order after the unscored items.
+// Prefer a disagreement over a shared admission, then the top forecast.
+// This is a display choice only. It cannot change the budget or ranking.
+function focusAt(prefix, hour, fallback) {
+  let firstIssued, firstScore;
+  const [a, b] = prefix.map(item => item.rows.get(hour));
+  if (!a) return fallback;
+  for (const [product, decision] of a) {
+    if (decision.rank === null) continue;
+    firstScore ??= product;
+    const left = decision.reason === 'ISSUED';
+    const right = b.get(product).reason === 'ISSUED';
+    if (left !== right) return product;
+    if (left) firstIssued ??= product;
+  }
+  return firstIssued ?? firstScore ?? fallback;
+}
+
 function toWork(frame, saved, item, outcome) {
   const { identity, releases } = saved;
   const { product, hour, score, used, floor } = item;
@@ -227,16 +246,17 @@ export function reviewAllocationEpisodes(index, params) {
 }
 
 export function allocationReplay(index, params) {
-  const { store, date, product, hour, policy, compare, review = false, page = 0, size = 8,
+  const { store, date, product: requested, hour, policy, compare, review = false, page = 0, size = 8,
     category = null, filter = 'all' } = params;
   const day = index.week.indexOf(date);
   check(day >= 0 && policy !== compare && Number.isInteger(hour) && hour >= 6 && hour <= 21 &&
     Number.isInteger(page) && page >= 0 && Number.isInteger(size) && size >= 1 && size <= 20);
   const { series, plans } = index.read(store);
   const lookup = new Map(series.map(s => [s.productId, s]));
+  const prefix = evaluateDay(index, params, hour);
+  const product = requested === 'focus' ? focusAt(prefix, hour, series[0].productId) : requested;
   const selected = lookup.get(product);
   check(selected);
-  const prefix = evaluateDay(index, params, hour);
   const scope = allocationScope(index.meta, store, date);
   const frameAt = framesForDay(day);
   const reference = (s, h) => ['train', s.ordinal * 90 + index.meta.fold + day, h].join(':');

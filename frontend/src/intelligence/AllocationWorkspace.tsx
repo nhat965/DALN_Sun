@@ -174,12 +174,13 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const catalog = useQuery({ ...cache, queryKey: ['allocation', 'stores', store],
     queryFn: ({ signal }) => fetchAllocation('allocation-catalog', allocationCatalog, 'store='+store, signal) });
   const info = catalog.data;
-  const product = filters.product ?? info?.products[0].product;
+  const requested = filters.product ?? 'focus';
   const date = filters.date || info?.initialDate || '';
-  const valid = Boolean(info && info.store === store && info.products.some(s => s.product === product) && info.dates.includes(date));
+  const valid = Boolean(info && info.store === store && info.dates.includes(date) &&
+    (requested === 'focus' || info.products.some(s => s.product === requested)));
   const pin = new URLSearchParams({ revision: info?.revision ?? '', protocol: info?.protocolSha256 ?? '',
     selector: info?.selectorSha256 ?? '' }).toString();
-  const params = new URLSearchParams({ store: String(store), product: String(product), date, hour: String(hour),
+  const params = new URLSearchParams({ store: String(store), product: String(requested), date, hour: String(hour),
     policy, compare, view: review ? 'review' : 'replay', size: String(size), page: String(page), filter,
     ...(category && { category }), ...(checksum && { position: checksum }) });
   const serialized = params.toString() + '&' + pin;
@@ -187,17 +188,22 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     queryFn: async ({ signal }) => {
       const frame = await fetchAllocation('allocation', allocationResult, serialized, signal);
       const s = frame.scope;
-      if (s.store !== store || s.product !== product || s.hour !== hour || s.policy !== policy || s.compare !== compare ||
+      if (s.store !== store || !info?.products.some(x => x.product === s.product) ||
+          (requested !== 'focus' && s.product !== requested) || s.hour !== hour || s.policy !== policy || s.compare !== compare ||
           s.date !== date || s.review !== review || frame.ranking.page !== page || s.filter !== filter ||
           String(s.category ?? '') !== category || frame.selectorSha256 !== info?.selectorSha256 ||
           checksum && checksum !== frame.positionChecksum) throw Error('REVISION_CHANGED');
       return frame;
     } });
   const data = response.data;
+  const product = filters.product ?? data?.scope.product ?? null;
+  const admissions = data?.allocations.flatMap(a => a.work.filter(w => w.hour === hour)) ?? [];
   function update(fields: Partial<Filters>, pause = true) {
     if (pause) play(false);
     setCopied('');
-    set(last => ({ ...last, checksum: undefined, page: 0, ...fields }));
+    // Once a store has loaded, hold the same SKU while playing or switching
+    // modes. Only a store switch or an explicit request picks a new focus.
+    set(last => ({ ...last, product: last.product ?? product, checksum: undefined, page: 0, ...fields }));
     if (location.search.includes('allocation=v2.')) history.replaceState(null, '', entry);
   }
   function select(sku: number, h: number) {
@@ -265,7 +271,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         <label>Ngày phát<select value={date} onChange={e => update({ date: e.target.value })}>
           {info.dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
         </select></label>
-        <label>Sản phẩm<select value={product} onChange={e => update({ product: +e.target.value })}>
+        <label>Sản phẩm<select value={product ?? ''} onChange={e => update({ product: +e.target.value })}>
+          {product === null && <option disabled value="">Đang chọn SKU…</option>}
           {info.products.map(x => <option value={x.product} key={x.product}>SKU {x.product}</option>)}
         </select></label>
         <label>Ô giờ<select value={hour} onChange={e => update({ hour: +e.target.value })}>
@@ -303,6 +310,16 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           <div><DecisionLabel item={data.timeline[hour-6].decisions[i]}/>
             <span>{a.used}/10 lượt đã dùng</span></div>
         </div>)}
+        {!review && <div className="al-review-links">
+          <button className="ri-link" type="button" onClick={() => select(data.scope.product, hour)}>Xem căn cứ</button>
+          {admissions.length > 0 && !admissions.some(w => w.product === product) &&
+            <button className="ri-link" type="button" onClick={() => { focus.current = 'sku'; update({ product: null }); }}>
+              Xem lượt vừa cấp
+            </button>}
+          <button className="ri-link" type="button" onClick={() => { focus.current = 'sku'; update({ review: true }); }}>
+            Đối chiếu trong Hậu kiểm
+          </button>
+        </div>}
         {review && <div className="al-review-links">
           <button className="ri-link" onClick={() => showDaily(false)}>Đối chiếu từng đợt</button>
           <button className="ri-link" onClick={() => showDaily(true)}>Kiểm tra báo sai</button>
@@ -316,7 +333,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       <div className="al-compare">{data.allocations.map((a, i) => <BudgetCard key={a.policy} a={a} data={data}
         index={i} select={select} seek={h => update({ hour: h })}/>)}</div>
       <div className="al-analysis">
-        <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} evidence={onEvidence}/></div>
+        <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select}
+          evidence={value => { play(false); onEvidence(value); }}/></div>
         <Ranking data={data} update={update} select={select} categories={categories}/>
       </div>
       {review && <div id="al-daily" ref={daily} tabIndex={-1}>
@@ -329,6 +347,9 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       </div>}
       {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
+        <p>Khi mở cửa hàng, màn hình ưu tiên SKU vừa được một bên cấp lượt, sau đó là SKU cả hai bên cùng chọn.
+          Nếu có nhiều SKU, ưu tiên điểm cao hơn rồi mã nhỏ hơn. Khi không cấp lượt, màn hình chọn điểm cao nhất
+          hoặc mã đầu danh mục nếu không có dự báo. Sau đó phát lại giữ nguyên SKU cho đến khi bạn đổi lựa chọn.</p>
         <p>P0 mở đủ 10 lượt đầu ngày. P1 mở dần theo 13 mốc. P2 dựa trên tổng điểm đạt ngưỡng từng giờ của tuần trước,
           cộng một cho mỗi giờ. P3 giữ lượt theo điểm cao nhất có thể gặp ở các giờ muộn hơn, ước tính từ 7 ngày đã qua.</p>
         <p>Chỉ SKU có hàng và đạt ngưỡng được xét, điểm bằng nhau ưu tiên mã nhỏ hơn. Chặn trùng sau khi cấp
