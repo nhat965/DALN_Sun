@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · validate the shelf comparison against SS-06 advice
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/95b2d1e0ba3853c375e2408ed355aeee651a48b1/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/95b2d1e0ba3853c375e2408ed355aeee651a48b1/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 95b2d1e0ba3853c375e2408ed355aeee651a48b1. This draft records the local result before direct CI.
-
-On 95b2d1e the overview could open a shelf comparison even if the SS-06 summary ranked the baseline higher despite the stockout count falling from one day to zero. The unmodified simulation returned the expected verdict. This discrepancy required changing the response in a controlled test.
-
-Before showing the action, reconcile the supplied SS-06 verdict, objective, business dates, demand assumptions, control ranges, order counts, unit totals and their differences against the existing shelf replay. Leave the model, workspace, API and state engine unchanged.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from 95b2d1e
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `65ad9339a83b45bd493d4771444988857502c067`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `a424cbaeaf49566c3ad727655965e5d1dfc889d7`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,13 +24,13 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 53005131424](https://github.com/nhat965/DALN_Sun/actions/runs/53005131424) checked merge ref `24a2b5632c3316ecb5fa8789232b25b8151d54ce` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 53007412415](https://github.com/nhat965/DALN_Sun/actions/runs/53007412415) checked merge ref `f760b0f6c7368aecf57e85e5d8aa3d1143d8a7a5` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
 | State, API, branch selection and rollback invariants | 85/85 | 85/85 |
-| Dashboard evidence and workspace | 27/27 | 27/27 |
+| Dashboard evidence and workspace | 28/28 | 28/28 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
 | Node syntax in the state preflight | 13/13 | 13/13 |
@@ -62,6 +46,16 @@ Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map an
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Reconciling shelf advice with the simulated results on a424cba
+
+A shift lead should see the same recommendation as the figures in the shelf comparison. In an intercepted SS-06 response on 95b2d1e, the count fell from one stockout day to zero while the verdict favored the original delivery. Chrome opened the comparison and showed both claims. The normal fixture already gave the correct verdict.
+
+The overview now checks the stockout objective, review requirement, severity, forecast method and dates, control ranges and unit totals. It reconciles the reported differences, including a null relative difference when the original count is zero. The underlying SS-06 model and the public state response did not change. The workspace fetches its own data when opened. This check covers the overview's response only.
+
+Two focused checks failed before the change. All five passed after it. In 20 Chrome cases, 15 inconsistent summaries withheld the comparison and replay confirmation. All 15 recovered after retry, including 13 that previously exposed the action. A valid response still opened the correct comparison. Omitting the separate daily trace or changing an unused narrative did not change the overview. Held and stale states issued no comparison requests.
+
+In a separate in-memory check, each of 178 required summary fields was omitted and then replaced. The loader rejected all 356 cases plus 28 conflicting claims. It also withheld the action on 1,412 damaged state responses and 16 transport or response failures. The retry view displayed no test marker. These tests establish consistency with this synthetic fixture only.
 
 ## Evidence behind a multi-shelf hold on 65ad933
 
@@ -349,12 +343,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4273 | 0.7237 |
-| Snapshot SHA-256 | 1000 | 0.0337 | 0.0716 |
-| Complete two-pass replay | 200 | 3.5253 | 5.4557 |
-| Loopback API | 100 | 4.5385 | 6.0729 |
+| Reducer | 500 | 0.415 | 0.6706 |
+| Snapshot SHA-256 | 1000 | 0.0331 | 0.0361 |
+| Complete two-pass replay | 200 | 3.163 | 4.3928 |
+| Loopback API | 100 | 4.31 | 5.9632 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -123384, 395792, 510120 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -120464, 396408, 507024 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
