@@ -76,6 +76,10 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.ok(first.timeline.every(t => t.hour <= 8 && t.outcome === null));
   assert.equal(first.forecasts.find(f => f.horizon === 3).outcome, null);
   assert.equal(first.context, null);
+  const tomorrow = await get('replay', origin + '&horizon=16');
+  assert.equal(tomorrow.timeline.at(-1).alertHorizon, 3);
+  assert.equal(tomorrow.timeline.at(-1).score, null);
+  assert.equal(tomorrow.timeline.at(-1).alert, true);
   assert.ok(first.ranking.results.every(row => row.activity === null && row.outcome === null));
   const candidate = v => v.queue.items.find(w => w.product === 6 && w.hour === 8);
   assert.equal(candidate(first).outcome.status, 'PENDING');
@@ -98,6 +102,8 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.equal(evalView.models.length, 8);
   assert.equal(evalView.policies[2].alerts, 61108);
   assert.equal(evalView.quality.validFraction, 1);
+  assert.equal(evalView.episodes.allEpisodes, evalView.episodes.noEligibleOrigin +
+    evalView.episodes.firstReachable + evalView.episodes.additionalEvents);
   assert.equal((await (await fetch(base + '/store/context.json')).json()).scope.mode, 'SIMULATION');
 });
 

@@ -33,14 +33,21 @@ function verifyStudy(root, profile) {
     const selection = model.selection[h];
     const result = evaluation.horizons[h];
     const threshold = selection.thresholds[selection.name];
-    check(evidenceChecksum(selection) === evidenceChecksum(training.selection[h]) &&
+    const { refitSeconds: ignored, ...decision } = selection;
+    const { refitSeconds: timings, ...reportDecision } = training.selection[h];
+    check(evidenceChecksum(decision) === evidenceChecksum(reportDecision) &&
       protocol.methods.includes(selection.name) && result.chosen === selection.name &&
       result.scores[result.chosen].threshold === threshold &&
       Number.isFinite(threshold) && threshold > 0 && threshold <= 1 &&
       /^[a-f0-9]{64}$/.test(selection.modelSha256));
     locks[h] = { threshold, modelSha256: selection.modelSha256, method: selection.name };
   }
-  return freezeEvidence({ evaluation, locks });
+  // Original run receipts include wall time in the model file. Keep their
+  // digest for provenance, but cache by learned content and locked thresholds.
+  const modelVersion = protocol.id + '-' + evidenceChecksum({
+    protocol: expectedProtocol, train: training.trainSha256, locks,
+  }).slice(0, 12);
+  return freezeEvidence({ evaluation, locks, modelVersion });
 }
 
 // Python emits one bounded vector per series, using the same zero-based pair
@@ -49,7 +56,7 @@ export function openRiskStudy(root) {
   const source = openPublicStore(root);
   let db;
   try {
-    const { evaluation, locks } = verifyStudy(root, source.profile);
+    const { evaluation, locks, modelVersion } = verifyStudy(root, source.profile);
     db = openReadOnly(root, evaluation.index, 'risk.sqlite');
     check(db.prepare('SELECT count(*) AS n FROM risk').get().n === source.profile.series);
     const lookup = db.prepare('SELECT scores FROM risk WHERE ordinal = ?');
@@ -77,7 +84,7 @@ export function openRiskStudy(root) {
       cache.set(data.ordinal, series);
       return series;
     }
-    return { ...source, evaluation, locks, read, close() { cache.clear(); db.close(); source.close(); } };
+    return { ...source, evaluation, modelVersion, locks, read, close() { cache.clear(); db.close(); source.close(); } };
   } catch (error) { db?.close(); source.close(); throw error; }
 }
 

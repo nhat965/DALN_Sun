@@ -119,7 +119,7 @@ export function intelligenceReplay(study, params) {
     const score = selected.risk(day, h, horizon);
     return { hour: h, sale: frame.observation.payload.sale, status: frame.value, duration: frame.duration,
       quality: frame.observation.payload.quality, leftCensored: frame.leftCensored,
-      episode: frame.episodeId, events: events.map(e => e.eventType), alert: alerted.has(h), score,
+      episode: frame.episodeId, events: events.map(e => e.eventType), alert: alerted.has(h), alertHorizon: primary, score,
       above: isAbove(score, study.locks[horizon].threshold),
       outcome: review && score !== null ? outcomeAt(selected, day, h, horizon, hour, true) : null };
   });

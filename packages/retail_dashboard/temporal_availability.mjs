@@ -14,7 +14,7 @@ function eventsFor(row, previous, next, refs, gap) {
   if (value === 'HOLD_FOR_REVIEW') types.push('SOURCE_CONFLICT_HOLD_FOR_REVIEW');
   if (value === 'OUT_OF_STOCK') {
     types.push(duration === 1 ? 'STOCKOUT_STARTED' : 'STOCKOUT_CONTINUED');
-    if (duration === 1 && next.episodesToday > 1 && !gap) types.push('REPEATED_STOCKOUT');
+    if (duration === 1 && next.episodesToday > 1 && previous?.value === 'IN_STOCK') types.push('REPEATED_STOCKOUT');
     if (duration === 3) types.push('PROLONGED_STOCKOUT');
   } else if (value === 'IN_STOCK' && previous?.value === 'OUT_OF_STOCK') {
     types.push('AVAILABILITY_RECOVERED');
@@ -37,30 +37,81 @@ function stateDigest(frame) {
     frame.conflicts.map(c => c.conflictId)]);
 }
 
-function checkedCheckpoint(packet) {
+const replayFor = row => [publicRetail.manifestId, row.storeId, row.productId, row.lineage.date, row.lineage.hour].join(':');
+const matches = (a, b) => evidenceChecksum(a) === evidenceChecksum(b);
+const valid = ok => fail(ok, 'CHECKPOINT_MISMATCH');
+const exact = (value, keys) => valid(value && !Array.isArray(value) && typeof value === 'object' &&
+  keys.length === Object.keys(value).length && keys.every(k => Object.hasOwn(value, k)));
+
+function checkCurrent(current, scope, rules) {
+  const many = current.evidenceReferences?.length > 1;
+  exact(current, ['observation', 'watermark', 'stateVersion', 'previousStateChecksum', 'currentStateChecksum',
+    'evidenceReferences', 'conflicts', 'value', 'gap', 'duration', 'episodesToday', 'leftCensored',
+    'episodeId', 'replayReference', 'snapshotId', ...(many ? ['additionalClaims'] : [])]);
+  const claims = [current.observation, ...(many ? current.additionalClaims : [])];
+  valid(claims.length <= rules.limit && many === (claims.length > 1));
+  const group = claims.map(recoverRetailObservation);
+  const row = group[0];
+  const refs = group.map(c => c.observationId);
+  valid(matches(group, claims) && new Set(refs).size === refs.length && matches(refs, current.evidenceReferences));
+  valid(group.every((c, i) => c.storeId === scope.storeId && c.productId === scope.productId &&
+    c.tick === current.watermark && (!i || rules.order(group[i - 1], c) <= 0)));
+  const conflicts = disputes(group, rules);
+  const expected = conflicts.length ? 'HOLD_FOR_REVIEW' : row.freshness.status === 'STALE' ? 'UNKNOWN' : row.payload.value;
+  valid(matches(conflicts, current.conflicts) && current.value === expected &&
+    current.replayReference === replayFor(row) && current.currentStateChecksum === stateDigest(current) &&
+    current.snapshotId === 'snapshot:' + current.currentStateChecksum.slice(0, 32));
+  const { stateVersion, previousStateChecksum, duration, episodesToday, leftCensored, episodeId, gap } = current;
+  valid(Number.isInteger(stateVersion) && stateVersion > 0 && stateVersion <= row.tick + 1 &&
+    (stateVersion === 1 ? previousStateChecksum === null : typeof previousStateChecksum === 'string' &&
+      /^[a-f0-9]{64}$/.test(previousStateChecksum)));
+  const activeSlots = Math.max(0, Math.min(16, row.lineage.hour - 5));
+  valid(Number.isInteger(episodesToday) && episodesToday >= 0 &&
+    episodesToday <= Math.min(stateVersion, Math.ceil(activeSlots / 2)) &&
+    typeof leftCensored === 'boolean' && typeof gap === 'boolean' &&
+    (!gap || stateVersion > 1 && activeSlots > 0 && row.lineage.hour <= 21));
+  if (expected === 'OUT_OF_STOCK') {
+    valid(Number.isInteger(duration) && duration > 0 && duration <= Math.min(activeSlots, stateVersion) &&
+      episodesToday > 0 && typeof episodeId === 'string' && /^episode:[a-f0-9]{32}$/.test(episodeId) &&
+      (!gap || duration === 1) && (leftCensored || !gap && activeSlots > duration && stateVersion > duration));
+    if (duration === 1) valid(episodeId === evidenceId('episode', [version, row.storeId, row.productId, row.tick, refs]));
+  } else valid(episodeId === null && !leftCensored && duration === 0);
+}
+
+function checkedCheckpoint(packet, rules) {
   assertEvidenceData(packet);
+  exact(packet, ['checksum', 'version', 'revision', 'scope', 'current']);
   const { checksum, ...saved } = packet;
-  fail(checksum === evidenceChecksum(saved) && saved.version === version &&
-    saved.revision === publicRetail.revision, 'CHECKPOINT_MISMATCH');
+  valid(checksum === evidenceChecksum(saved) && saved.version === version && saved.revision === publicRetail.revision);
   const { current, scope } = saved;
-  if (current) {
-    const claim = recoverRetailObservation(current.observation);
-    fail(evidenceChecksum(claim) === evidenceChecksum(current.observation) &&
-      claim.storeId === scope.storeId && claim.productId === scope.productId &&
-      current.watermark === claim.tick && current.currentStateChecksum === stateDigest(current) &&
-      current.snapshotId === 'snapshot:' + current.currentStateChecksum.slice(0, 32) &&
-      current.evidenceReferences.includes(claim.observationId) && current.duration <= 16 &&
-      current.stateVersion > 0 && current.duration >= 0 && current.episodesToday >= 0,
-    'CHECKPOINT_MISMATCH');
+  exact(scope, ['storeId', 'productId']);
+  if (current !== null) {
+    try { checkCurrent(current, scope, rules); }
+    catch { valid(false); }
   }
   return freezeEvidence(structuredClone(saved));
 }
 
+function disputes(group, { compareClaims, conflictRecord }) {
+  if (group.length === 1) return [];
+  const row = group[0];
+  const gates = new Map(group.map(r => [r.observationId, { freshness: r.freshness.status }]));
+  const reasons = compareClaims(group, gates, new Set());
+  if (!reasons.length && group.some(r => r.payload.sale !== row.payload.sale || r.payload.value !== row.payload.value)) {
+    reasons.push('SOURCE_VALUE_CONFLICT');
+  }
+  return reasons.map(reason => freezeEvidence(conflictRecord(row.payload.statePath, group, reason,
+    group.map(r => r.freshness.status), null, group.at(-1).ingestTime)));
+}
+
 // Called only by the evidence reducer. Its comparator and review vocabulary are shared.
 // A store/product watermark finalizes one business-hour bucket, not a whole session.
-export function temporalProjection(scope, { compareClaims, conflictRecord, order, limit }, checkpoint) {
+export function temporalProjection(scope, rules, checkpoint) {
+  const { order, limit } = rules;
   const partition = Object.freeze({ storeId: scope.storeId, productId: scope.productId });
-  const restored = checkpoint ? checkedCheckpoint(checkpoint) : null;
+  fail(Number.isInteger(partition.storeId) && partition.storeId >= 0 && partition.storeId < 898 &&
+    Number.isInteger(partition.productId) && partition.productId >= 0 && partition.productId < 865, 'SCOPE_MISMATCH');
+  const restored = checkpoint === null ? null : checkedCheckpoint(checkpoint, rules);
   fail(!restored || evidenceChecksum(restored.scope) === evidenceChecksum(partition), 'SCOPE_MISMATCH');
   let current = restored?.current ?? null;
 
@@ -82,19 +133,7 @@ export function temporalProjection(scope, { compareClaims, conflictRecord, order
     const adjacent = !gap && priorHour && active && previous.tick + 1 === row.tick ? current : null;
     const prior = adjacent && observed(adjacent.value) ? adjacent : null;
     const refs = Object.freeze(group.map(r => r.observationId));
-    const conflicts = [];
-    if (group.length > 1) {
-      const gates = new Map(group.map(r => [r.observationId, { freshness: r.freshness.status }]));
-      const reasons = compareClaims(group, gates, new Set());
-      // Different publisher values for the same source key include reported sales.
-      if (!reasons.length && group.some(r => r.payload.sale !== row.payload.sale || r.payload.value !== row.payload.value)) {
-        reasons.push('SOURCE_VALUE_CONFLICT');
-      }
-      for (const reason of reasons) {
-        conflicts.push(freezeEvidence(conflictRecord(row.payload.statePath, group, reason,
-          group.map(r => r.freshness.status), null, group.at(-1).ingestTime)));
-      }
-    }
+    const conflicts = disputes(group, rules);
     const value = conflicts.length ? 'HOLD_FOR_REVIEW' :
       row.freshness.status === 'STALE' ? 'UNKNOWN' : row.payload.value;
     const outage = value === 'OUT_OF_STOCK';
@@ -107,8 +146,11 @@ export function temporalProjection(scope, { compareClaims, conflictRecord, order
       value, gap, duration: outage ? (continuing ? prior.duration + 1 : 1) : 0,
       episodesToday: (sameDay ? current.episodesToday : 0) + Number(outage && !continuing),
       leftCensored: Boolean(outage && (continuing ? prior.leftCensored : !prior)), episodeId,
-      replayReference: [publicRetail.manifestId, row.storeId, row.productId, row.lineage.date, row.lineage.hour].join(':'),
+      replayReference: replayFor(row),
     };
+    // Recompute the complete conflict record during restore. Common single
+    // claims retain their original shape and checkpoint checksum.
+    if (group.length > 1) frame.additionalClaims = Object.freeze(group.slice(1));
     frame.currentStateChecksum = stateDigest(frame);
     frame.snapshotId = 'snapshot:' + frame.currentStateChecksum.slice(0, 32);
     current = Object.freeze(frame);
@@ -141,7 +183,7 @@ export function temporalProjection(scope, { compareClaims, conflictRecord, order
       return Object.freeze({ ...saved, checksum: evidenceChecksum(saved) });
     },
     rollback(previous) {
-      const saved = checkedCheckpoint(previous);
+      const saved = checkedCheckpoint(previous, rules);
       fail(current && evidenceChecksum(saved.scope) === evidenceChecksum(partition) &&
         current.stateVersion === (saved.current?.stateVersion ?? 0) + 1 &&
         current.previousStateChecksum === (saved.current?.currentStateChecksum ?? null), 'NOT_PREDECESSOR');

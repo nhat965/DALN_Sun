@@ -50,6 +50,14 @@ class TestForecastProtocol(unittest.TestCase):
                 self.assertEqual(len(at(ref)), 2)
                 np.testing.assert_array_equal(at(ref), at(alt))
 
+    def test_execution_time_is_not_part_of_model_identity(self):
+        from packages.retail_dashboard.retail_training import decisions
+        a = {"3": {"name": "boost_history", "thresholds": {"boost_history": .2}, "refitSeconds": 3.2}}
+        b = {"3": {**a["3"], "refitSeconds": 9.9}}
+        self.assertEqual(decisions(a), decisions(b))
+        self.assertEqual(decisions(a), decisions(decisions(a)))
+        self.assertNotEqual(decisions(a), decisions({"3": {**a["3"], "name": "hour"}}))
+
     def test_eligibility_end_of_day_and_split(self):
         v = np.zeros((1, 18), dtype=DAY)
         v['stock'][0, 16, 6] = 1

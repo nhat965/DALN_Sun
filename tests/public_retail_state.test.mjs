@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRetailObservation, publicHour } from '../packages/contracts/retail_observation.mjs';
+import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createRetailSession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { openPublicStore, publicRetailRoot } from '../packages/retail_dashboard/retail_history.mjs';
 
@@ -88,6 +89,39 @@ test('snapshot roundtrip, rollback, resume, partition isolation and the v1 batch
     assert.throws(() => createRetailSession({ ...scope, ...change }, earlier), { code: 'SCOPE_MISMATCH' });
   }
   assert.throws(() => a.batch(Array(1001).fill(hour(10))), { code: 'SESSION_LIMIT' });
+});
+
+test('checkpoint restore and rollback rederive replay links and conflicts after an outer rehash', () => {
+  const session = start();
+  session.batch([hour(7), hour(7, 1)]);
+  const valid = session.checkpoint();
+  assert.deepEqual(createRetailSession(scope, structuredClone(valid)).checkpoint(), valid);
+  session.append(hour(8));
+  for (const mutate of [
+    f => { f.replayReference = f.replayReference.replace(':38:', ':12:'); },
+    f => { f.conflicts[0].values[0] = 'ALTERED'; },
+    f => { f.additionalClaims[0].payload.sale = 12; },
+    f => { f.extra = 2; },
+    f => { f.conflicts[0].resolutionState = 'RESOLVED'; },
+  ]) {
+    const { checksum, ...saved } = structuredClone(valid);
+    mutate(saved.current);
+    const fake = { ...saved, checksum: evidenceChecksum(saved) };
+    assert.throws(() => createRetailSession(scope, fake), { code: 'CHECKPOINT_MISMATCH' });
+    assert.throws(() => session.rollback(fake), { code: 'CHECKPOINT_MISMATCH' });
+  }
+  session.rollback(valid);
+  assert.equal(session.checkpoint().checksum, valid.checksum);
+});
+
+test('unknown between outages cannot confirm repeated stockout without an available label', () => {
+  const s = start();
+  s.append(hour(6, 1));
+  s.append(hour(7, null, 0));
+  const result = s.append(hour(8, 1));
+  assert.deepEqual(types(result), ['STOCKOUT_STARTED']);
+  assert.equal(result.frame.leftCensored, true);
+  assert.equal(result.frame.duration, 1);
 });
 
 test('pinned full series crosses 1000 slots and matches the independent day counts',

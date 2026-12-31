@@ -16,6 +16,12 @@ def fixed_protocol():
     return digest(PLAN)
 
 
+def decisions(selection):
+    # Timing belongs to a run, never to the predictor's identity.
+    return {key: {k: v for k, v in values.items() if k != "refitSeconds"}
+            for key, values in selection.items()}
+
+
 def lineage():
     return {"version": PLAN["id"], "revision": REV, "manifestSha256": sha(MANIFEST),
             "protocolSha256": fixed_protocol(), "trainSha256": TRAIN["sha256"],
@@ -66,7 +72,7 @@ def train(root):
     result["seconds"] = time.perf_counter()-started
     result["peakResidentBytes"] = max(peak, getattr(proc.memory_info(), 'peak_wset', proc.memory_info().rss))
     # Store numeric coefficients and locally trained LightGBM text, never pickle.
-    final["selection"] = result["selection"]
+    final["selection"] = decisions(result["selection"])
     write_json(root / "models.json", final)
     result["artifactSha256"] = sha(root / "models.json")
     write_json(root / "training.json", result)
@@ -80,7 +86,7 @@ def load_locked(root):
     final = json.loads(file.read_text("utf8"))
     for k, v in lineage().items():
         require(report[k] == final[k] == v, "Experiment no longer matches training")
-    require(final["selection"] == report["selection"], "Modified selection")
+    require(decisions(final["selection"]) == decisions(report["selection"]), "Modified selection")
     for h in HORIZONS:
         key = str(h)
         require(digest(final["horizons"][key]) == report["selection"][key]["modelSha256"], "Model mismatch")
