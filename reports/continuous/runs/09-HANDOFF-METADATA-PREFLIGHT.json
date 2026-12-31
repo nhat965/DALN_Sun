@@ -1,0 +1,100 @@
+{
+  "task": "P3 · Retail pilot handoff metadata preflight",
+  "checkedAt": "2026-12-30 17:35:00 UTC",
+  "branch": "feature/handoff-metadata-preflight",
+  "target": "integration-product",
+  "base": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "files": [
+    {
+      "path": "packages/retail_dashboard/pilot_preflight.mjs",
+      "bytes": 6017,
+      "sha256": "efe8f9e068197d648e7cab2181f099e3268b469f7022b087b2035c19b8a180c2"
+    },
+    {
+      "path": "schemas/pilot-handoff-metadata-1.0.0.schema.json",
+      "bytes": 6846,
+      "sha256": "6be8dd820e057585cd2f3bdddd27efb6f625b9bd92c3a74367e41f02e748ea7e"
+    },
+    {
+      "path": "tests/retail_handoff_metadata.test.mjs",
+      "bytes": 9413,
+      "sha256": "8334a7228fcba3041bb712dbedfedfc40cf087b7997c6878e8cab946c4512772"
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/handoff_metadata_preflight.md",
+      "bytes": 4659,
+      "sha256": "9db17d7de65d16e384ebb991d2eed86187360b74e2cb6fb9953a2b92cdda7ab0"
+    }
+  ],
+  "scope": "In-memory metadata only. No handoff package, data access or API wiring.",
+  "defaultResult": {
+    "schemaVersion": 1,
+    "status": "BLOCKED",
+    "blockers": [
+      "POS_HANDOFF_MISSING",
+      "INVENTORY_HANDOFF_MISSING",
+      "OWNER_APPROVAL_REQUIRED",
+      "DEIDENTIFICATION_UNREVIEWED",
+      "MAPPING_MISSING",
+      "BUSINESS_CLOCK_UNVERIFIED",
+      "ZONE_UNAUTHORIZED",
+      "INDEPENDENT_EVIDENCE_MISSING"
+    ],
+    "gaps": [
+      "EXTERNAL_HANDOFF_REQUIRED"
+    ],
+    "evaluated": "METADATA_COMPATIBILITY_ONLY",
+    "materialized": false,
+    "physicalSynchronization": "UNVERIFIED",
+    "physicalAccuracy": "NOT_EVALUATED",
+    "releaseState": "BLOCKED_PREFLIGHT",
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  },
+  "checks": [
+    [
+      "npm ci",
+      0
+    ],
+    [
+      "node --test tests/retail_handoff_metadata.test.mjs",
+      0,
+      "6/6"
+    ],
+    [
+      "node --permission --allow-fs-read=<checkout> --test-isolation=none --test tests/retail_handoff_metadata.test.mjs",
+      0,
+      "same 6/6"
+    ],
+    [
+      "node --test tests/retail_modern_data.test.mjs",
+      0,
+      "2/2 before and after"
+    ],
+    [
+      "npm run test:contracts",
+      0,
+      "19/19"
+    ],
+    [
+      "npm run validate:manifests",
+      0,
+      "18 warnings"
+    ],
+    [
+      "node --check validator and focused test",
+      0
+    ]
+  ],
+  "limits": [
+    "Lexical paths only",
+    "No statement of authenticity, physical accuracy or synchronization",
+    "No independent evidence assessment"
+  ],
+  "rollback": "Close draft or revert isolated changes on product base via review. No external data or gate state mutated.",
+  "releaseStatus": "SIMULATION_ONLY",
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
