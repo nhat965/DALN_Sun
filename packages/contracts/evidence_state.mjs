@@ -57,11 +57,24 @@ export function freezeEvidence(value) {
   return value;
 }
 
-// Object keys use ordinal order. Array order is part of the evidence contract.
+// Use the digest's key order for verified copies. Canonical JSON represents
+// both signed zeros as 0 and keeps array order. Bounds and plain properties
+// are checked before walking either an observation or a snapshot.
+const orderedKeys = value => Object.keys(value).sort();
+
+function immutableCopy(value) {
+  if (value === 0) return 0;
+  if (!value || typeof value !== 'object') return value;
+  if (Array.isArray(value)) return Object.freeze(value.map(immutableCopy));
+  const copy = {};
+  for (const key of orderedKeys(value)) copy[key] = immutableCopy(value[key]);
+  return Object.freeze(copy);
+}
+
 export function evidenceChecksum(value) {
   const canonical = JSON.stringify(value, (_, item) =>
     item && typeof item === 'object' && !Array.isArray(item)
-      ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]))
+      ? Object.fromEntries(orderedKeys(item).map(key => [key, item[key]]))
       : item);
   return createHash('sha256').update(canonical).digest('hex');
 }
@@ -90,6 +103,11 @@ export function assertSnapshotShape(snapshot) {
   requireEvidence(validateSnapshot(snapshot), 'INVALID_SNAPSHOT', 'Snapshot schema or checksum field is invalid.');
 }
 
+export function immutableSnapshotCopy(snapshot) {
+  assertSnapshotShape(snapshot);
+  return immutableCopy(snapshot);
+}
+
 export function createObservationEnvelope(input) {
   // Reject unapproved modes and privacy classes before accessing the payload.
   requireEvidence(!isProxy(input), 'INVALID_DATA', 'Observation must contain only plain data.');
@@ -99,7 +117,7 @@ export function createObservationEnvelope(input) {
   requireEvidence(own('privacyClass') === (mode === 'SIMULATION' ? 'SYNTHETIC' : 'RESEARCH_AGGREGATE'),
     'INVALID_PRIVACY_CLASS', 'Observation privacy class is required for this mode.');
   assertEvidenceData(input);
-  const { observationId, ...fields } = structuredClone(input);
+  const { observationId, ...fields } = input;
   requireEvidence(RELEASE_STATES.includes(fields.releaseState), 'INVALID_RELEASE_STATE', 'Observation release state is invalid.');
   requireEvidence(fields.payload?.statePath, 'INVALID_PAYLOAD', 'Observation payload.statePath is required.');
   fields.eventTime = utcInstant(fields.eventTime);
@@ -116,7 +134,9 @@ export function createObservationEnvelope(input) {
     'INVALID_PAYLOAD', 'Observation payload does not match the state path.');
   requireEvidence(!Object.hasOwn(input, 'observationId') || observationId === result.observationId,
     'OBSERVATION_ID_NOT_DETERMINISTIC', 'Observation ID does not match the canonical content.');
-  return freezeEvidence(result);
+  // Copy only after validating plain data and all typed fields. Equivalent
+  // duplicate deliveries must agree even before a snapshot goes over JSON.
+  return immutableCopy(result);
 }
 
 export function isUnresolvedIdentifier(value) {

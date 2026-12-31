@@ -1,7 +1,7 @@
 import { isProxy } from 'node:util/types';
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence, prepareEvidenceEvaluation,
-  evidenceChecksum, evidenceId, freezeEvidence, isUnresolvedIdentifier, requireEvidence,
+  evidenceChecksum, evidenceId, immutableSnapshotCopy, isUnresolvedIdentifier, requireEvidence,
 } from '../contracts/evidence_state.mjs';
 
 const MAX_OBSERVATIONS = 1000;
@@ -439,13 +439,15 @@ export function reduceObservations(input, previousSnapshot = null) {
 }
 
 function transition(incoming, previousSnapshot) {
-  const previous = structuredClone(previousSnapshot?.observations ?? []);
+  // Read verified historical rows in place. Append only to fresh arrays.
+  // The final snapshot copy detaches all nested data before freezing it.
+  const previous = previousSnapshot?.observations ?? [];
   const scope = previous[0] ?? incoming[0];
   requireEvidence(incoming.every(row => sameScope(row, scope)), 'SCOPE_MISMATCH', 'Store, session and mode must match.');
 
   // Once a batch is committed its event watermark is immutable. Late inputs need review.
   const history = new Map(previous.map(row => [row.observationId, row]));
-  const rejected = structuredClone(previousSnapshot?.observationsRejected ?? []);
+  const rejected = [...(previousSnapshot?.observationsRejected ?? [])];
   for (const row of incoming) {
     const { observationId } = row;
     if (history.has(observationId)) {
@@ -467,8 +469,7 @@ function transition(incoming, previousSnapshot) {
     previousSnapshotChecksum: previousSnapshot?.checksum ?? null,
     previousStateChecksum: previousSnapshot?.currentStateChecksum ?? null,
   });
-  assertSnapshotShape(snapshot);
-  return freezeEvidence(snapshot);
+  return immutableSnapshotCopy(snapshot);
 }
 
 function projectState(observations, gates, rejected, previousSnapshot) {
@@ -489,7 +490,7 @@ function projectState(observations, gates, rejected, previousSnapshot) {
   }
 
   const observedState = {};
-  const conflicts = structuredClone(previousSnapshot?.conflicts ?? []);
+  const conflicts = [...(previousSnapshot?.conflicts ?? [])];
   const reviewed = new Set(conflicts.map(record => record.conflictId));
   const accepted = new Set(applied);
   const heldPaths = new Set(conflicts.map(record => record.statePath));
@@ -574,7 +575,7 @@ export function rollbackSnapshot(snapshot, previousSnapshot = null) {
     if (record.reasonCode === 'DUPLICATE_OBSERVATION') batch.push(rows.get(record.observationId));
   }
   requireEvidence(batch.length <= MAX_OBSERVATIONS && previousSnapshot.observations.every(row => rows.has(row.observationId)) &&
-    transition(structuredClone(batch).sort(order), previousSnapshot).checksum === snapshot.checksum,
+    transition(batch.sort(order), previousSnapshot).checksum === snapshot.checksum,
   'ROLLBACK_CHAIN_INVALID', 'Snapshot transition does not match the recorded predecessor.');
-  return freezeEvidence(structuredClone(previousSnapshot));
+  return immutableSnapshotCopy(previousSnapshot);
 }

@@ -47,6 +47,66 @@ test('canonical observation envelope is deterministic, immutable and schema-vali
   assert.equal(input.observationId, undefined);
 });
 
+function reverseFields(value) {
+  if (Array.isArray(value)) return value.map(reverseFields);
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).reverse().map(([key, item]) => [key, reverseFields(item)]));
+}
+
+test('equivalent duplicates keep the same canonical envelope and snapshot through JSON', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  const samples = [
+    row => { row.tick = -0; }, row => { row.confidence = -0; },
+    row => { row.freshness.ageSeconds = -0; }, row => { row.freshness.maxAgeSeconds = -0; },
+    () => {},
+  ];
+  for (const edit of samples) {
+    const original = structuredClone(stock);
+    edit(original);
+    const copy = reverseFields(JSON.parse(JSON.stringify(original)));
+    copy.eventTime = '2026-12-01T07:04:00+07:00';
+    const before = structuredClone([original, copy]);
+    const first = createObservationEnvelope(original);
+    const second = createObservationEnvelope(copy);
+    assert.equal(first.observationId, second.observationId);
+    assert.deepEqual(first, second);
+    assert.equal(JSON.stringify(first), JSON.stringify(second));
+    const a = reduceObservations([original, copy, camera]);
+    const b = reduceObservations([camera, copy, original]);
+    assert.equal(a.observationsRejected.filter(r => r.reasonCode === 'DUPLICATE_OBSERVATION').length, 1);
+    assert.deepEqual(a, b);
+    assert.equal(JSON.stringify(a), JSON.stringify(b));
+    assert.deepEqual(a, JSON.parse(JSON.stringify(a)));
+    assert.deepEqual(buildOperationalBundle(a), buildOperationalBundle(b));
+    assert.deepEqual([original, copy], before);
+    assert.equal(Object.isFrozen(original.freshness), false);
+  }
+});
+
+test('verified legacy snapshots resume and roll back without carrying input key order or signed zeros', () => {
+  const rows = buildSyntheticObservations({ conflict: true });
+  rows[0].freshness.ageSeconds = 0;
+  const first = reduceObservations([...rows, rows[0]]);
+  const legacy = reverseFields(first);
+  legacy.observations[0].freshness.ageSeconds = -0;
+  const original = structuredClone(legacy);
+  verifySnapshot(legacy);
+  const resumed = reduceObservations([rows[1]], legacy);
+  const expected = reduceObservations([rows[1]], first);
+  assert.equal(resumed.checksum, expected.checksum);
+  assert.deepEqual(resumed, expected);
+  assert.equal(JSON.stringify(resumed), JSON.stringify(expected));
+  const restored = rollbackSnapshot(JSON.parse(JSON.stringify(resumed)), legacy);
+  assert.deepEqual(restored, first);
+  assert.equal(JSON.stringify(restored), JSON.stringify(first));
+  assert.ok(Object.isFrozen(restored.conflicts[0]) && Object.isFrozen(resumed.observations[0]));
+  assert.deepEqual(legacy, original);
+  assert.equal(Object.isFrozen(legacy.conflicts[0]), false);
+  legacy.observations[0].payload.value = 'IN_STOCK';
+  assert.deepEqual(restored, first);
+  assert.deepEqual(resumed, expected);
+});
+
 test('missing source lineage, privacy, evidence or source id fails closed', () => {
   for (const overrides of [
     { sourceId: undefined },
