@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · distinguish shelf observations and trial outcomes
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/29fe16a199be06013a023927813d38dda8d4d688/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/29fe16a199be06013a023927813d38dda8d4d688/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 29fe16a199be06013a023927813d38dda8d4d688. This draft records the local result before direct CI.
-
-On 29fe16a, the conflicting stock labels read like current claims even when both sources had expired. Their freshness was only available after expanding the technical details. The observed state label contained only a checksum. The panel lacked the decision, observation, manifest, snapshot and review references.
-
-Place freshness beside each disputed value and request new evidence when both readings have expired. Explain the simulation outcome separately from the observation. Keep validated references and digests in a keyboard-accessible disclosure. The projection and all requests remain unchanged.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from 29fe16a
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `25dbe556df3ebef6b65a86ef5c333a7ace46b4bc`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `5b10167c3dc0a75072eb2a92ca6c621e0354ce7b`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,13 +24,13 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 52993728597](https://github.com/nhat965/DALN_Sun/actions/runs/52993728597) checked merge ref `fff2902e86ad54f40c060d2decc018b28da45613` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 52995541604](https://github.com/nhat965/DALN_Sun/actions/runs/52995541604) checked merge ref `76f43fb77951877fd230c8e208f2adc5bb5c1ee2` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
 | State, API, branch selection and rollback invariants | 79/79 | 79/79 |
-| Dashboard evidence and workspace | 23/23 | 23/23 |
+| Dashboard evidence and workspace | 24/24 | 24/24 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
 | Node syntax in the state preflight | 13/13 | 13/13 |
@@ -62,6 +46,14 @@ Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map an
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Shelf evidence for the shift lead on 5b10167
+
+A shelf review can stay open after both readings have expired. Previously its two stock labels appeared without a freshness warning in the collapsed panel. The expanded observation field contained only a checksum. The panel now shows freshness alongside each disputed value and asks for both readings to be updated when both have expired. It keeps the review open and unassigned. No comparison is offered on a hold.
+
+For the candidate, the first disclosure distinguishes the empty shelf at simulation second 240 from stock available at the end of the seven-day trial. The nested disclosure links work, alert, decision, any review, snapshot, the two modeled sources, observation and manifest references, and replay. Each public identifier and digest can be selected separately. Source payloads and filesystem paths stay out of the panel. This change uses the existing response and adds no endpoint.
+
+The new rendering check failed on the earlier panel. Chrome 126 verified the candidate, dispute, expiry, expired dispute and missing alert at 45 layout and font combinations, down to 320 CSS pixels and up to 200 percent root font size. All held and blocked states withheld the trial. The check found no overflow, hidden focus, external requests or page errors. It verified 20 individual selections and six accessibility tree cases using the keyboard. Physical devices and screen reader software were outside the check.
 
 ## Review time and source freshness on 25dbe55
 
@@ -303,12 +295,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4045 | 0.6441 |
-| Snapshot SHA-256 | 1000 | 0.033 | 0.0534 |
-| Complete two-pass replay | 200 | 3.1472 | 4.1023 |
-| Loopback API | 100 | 3.9692 | 4.8529 |
+| Reducer | 500 | 0.4254 | 0.7362 |
+| Snapshot SHA-256 | 1000 | 0.0346 | 0.0554 |
+| Complete two-pass replay | 200 | 3.1201 | 4.5807 |
+| Loopback API | 100 | 4.2354 | 5.511 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -127184, 400488, 504600 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -129040, 398656, 502104 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
