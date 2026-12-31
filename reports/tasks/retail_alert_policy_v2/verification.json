@@ -1,0 +1,446 @@
+{
+  "schemaVersion": "retail.allocation.local-verification.v2",
+  "scope": "Local Windows measurements. GitHub status is separate and must be read for the PR head.",
+  "evidenceClass": "PUBLIC_RESEARCH_DATA",
+  "release": {
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  },
+  "base": "73572e00b2abd577b0b8a1e635c06999ea69b345",
+  "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+  "trainSha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+  "startedAt": "2027-01-01T03:47:14.8151861+07:00",
+  "deadline": "2027-01-01T10:00:00+07:00",
+  "milestones": {
+    "trace": "2027-01-01T03:55:12.697962+07:00",
+    "development": "2027-01-01T04:12:36.969050+07:00",
+    "retrospective": "2027-01-01T04:15:20.708353+07:00",
+    "LTfreeze": "2027-01-01T04:18:59.986055+07:00",
+    "LTonePass": "2027-01-01T04:19:35.705160+07:00",
+    "compatPace": "2027-01-01T04:59:41.390302+07:00",
+    "cameraMask": "2027-01-01T05:05:34.815208+07:00",
+    "clockCopy": "2027-01-01T06:08:41.083329+07:00",
+    "clockRender": "2027-01-01T06:12:09.227292+07:00",
+    "profileRelease": "2027-01-01T06:13:24.977739+07:00"
+  },
+  "firstDispatch": {
+    "source": "FreshRetailNet-50K train, original pacing protocol, d56",
+    "policies": [
+      "P0",
+      "P1",
+      "P2"
+    ],
+    "firstDifferent": [
+      {
+        "k": 2,
+        "store": 3,
+        "day": 56,
+        "hour": 8,
+        "threshold": 0.21,
+        "P2": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          10
+        ],
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          3,
+          3,
+          1
+        ],
+        "admittedSkus": [
+          [
+            468,
+            201
+          ],
+          [
+            468,
+            201
+          ],
+          []
+        ]
+      },
+      {
+        "k": 3,
+        "store": 3,
+        "day": 56,
+        "hour": 9,
+        "threshold": 0.21,
+        "P2": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          10
+        ],
+        "before": [
+          3,
+          3,
+          1
+        ],
+        "after": [
+          6,
+          4,
+          2
+        ],
+        "admittedSkus": [
+          [
+            655,
+            728,
+            599
+          ],
+          [
+            655
+          ],
+          [
+            468
+          ]
+        ]
+      }
+    ]
+  },
+  "legacy": {
+    "pacingReplicated": "04973fd79ca8303636ebae2b27912c8f30271293e559dfee469a8ca33b3307d5",
+    "matchingFiles": 26,
+    "historicalChecksumsSha256": "6afc2f143e92e1e9adc7bde969483d8dd7df3baf244648cee5a1c5fd5bd7dbce",
+    "retailEvaluateOrReproduceForV2": false
+  },
+  "published": {
+    "development": "f47a8a37a066a8936d40670a65c2d168935f31999dd843bd37a04791dfb95bd1",
+    "retrospective": "e3ae29d038c0cf74bc537ed9f4742f80848f17e2141532f776d547a4caab043a"
+  },
+  "ltOnePass": {
+    "inputSha256": "2f4c33cc5734dc84386553ef457b2b158ae038170e2c5d9d8d6a01ce84056542",
+    "modelSha256": "340da3c6f85fc95db062524e94295ef407ea95156ebeae19aac178d89b82d4ea",
+    "foldSha256": "c7a41f350ef042a7101289563c498616ff7a6de8adc9e900e0d26e4bf4ca52fd",
+    "results": {
+      "name": "transfer-results.json",
+      "bytes": 39853,
+      "sha256": "77d611bbdf9fcac9d4e8d54c7b2aaa1da36509010be37f8d33fcf98010b8c8f0"
+    }
+  },
+  "crossCheck": {
+    "35": {
+      "cellsCompared": 27300000,
+      "mismatches": 0,
+      "traceSha256": "18607d5d0f8d62b56b1b578857e673b5c50c68f6dbfe8d819780ebfbc1843bf6",
+      "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef"
+    },
+    "42": {
+      "cellsCompared": 27300000,
+      "mismatches": 0,
+      "traceSha256": "c346def9f2a4a9da20eef02bbafafd83ac9bc62196ba29fcd5f75cc8c38118fe",
+      "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18"
+    },
+    "49": {
+      "cellsCompared": 27300000,
+      "mismatches": 0,
+      "traceSha256": "0a80ef4fb753f1e81be26ae9d4b5ab7202ccc0de2d8a6b9ac1c38d7fa87354df",
+      "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8"
+    },
+    "70": {
+      "cellsCompared": 27300000,
+      "mismatches": 0,
+      "traceSha256": "9fc1e09960a42b38476bb8c95eb0e0f8c7c4459badb55d3726f3d379f98bc094",
+      "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c"
+    },
+    "77": {
+      "cellsCompared": 27300000,
+      "mismatches": 0,
+      "traceSha256": "2bb1aeba6201a682ba8fb4ab03e20fe9055fbe0d3e46f743c314ef1f2f87a75f",
+      "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8"
+    },
+    "lt": {
+      "cellsCompared": 3640000,
+      "mismatches": 0,
+      "traceSha256": "9ca664d1661cba41b4c86aaab0a213bf9dbd6761b08ab447f280d765f77e923c",
+      "foldSha256": "c7a41f350ef042a7101289563c498616ff7a6de8adc9e900e0d26e4bf4ca52fd"
+    }
+  },
+  "episodeReconciliation": {
+    "group": "retrospective",
+    "days": 12572,
+    "all": 314509,
+    "reachable": 277537,
+    "stores": 898,
+    "pairedColumns": [
+      "p0Only",
+      "p2Only",
+      "both",
+      "neither",
+      "nearToEarly",
+      "earlyToNear"
+    ],
+    "mismatches": 0,
+    "maxBytes": 2955,
+    "positions": "2d0cce5a54491858c18d8a0cb803feb14e36f2e8a36a5e9d0b7a0189c7972cf9",
+    "table": "08ad87f6698d805316943aff172bf874c3d14d4f923d48ede55a4169e0793c53",
+    "wallMs": 9106.9659,
+    "peakBytes": 335773696
+  },
+  "local": [
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_retail_allocation.py",
+        "-v"
+      ],
+      "task": "allocationPython",
+      "exit": 0,
+      "elapsed": 1.984,
+      "sha256": "3b24a56cd384ccf4f9d84d50db21490a609c3f517f9c4985092eee47f8d00340",
+      "result": [
+        "Ran 7 tests in 0.634s",
+        "OK"
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "node",
+        "--test",
+        "tests/retail_camera_mask.test.mjs"
+      ],
+      "task": "camera",
+      "exit": 0,
+      "elapsed": 0.562,
+      "sha256": "d62e3e4f583d73f85c02c1566543fc0f8eb65a528f2e2038d33fce1feab96fad",
+      "result": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 507.8698"
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:contracts"
+      ],
+      "task": "contract",
+      "exit": 0,
+      "elapsed": 1.031,
+      "sha256": "b2bc0b923a6e5296469e56ffa621f0c5cb107ebab25313ec1aee214b80819c12",
+      "result": [
+        "TOTAL: 19/19 passed, 0 failed, 0 skipped, 0 blocked"
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:evidence-state-engine"
+      ],
+      "task": "evidence",
+      "exit": 0,
+      "elapsed": 3.516,
+      "sha256": "b5ea079d897e5d84ea9b53970773632986c4925cd77e3022ec97ed5f806c34d2",
+      "result": [
+        "ℹ tests 85",
+        "ℹ pass 85",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3091.1044"
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "npm.cmd",
+        "run",
+        "validate:manifests"
+      ],
+      "task": "manifests",
+      "exit": 0,
+      "elapsed": 0.594,
+      "sha256": "c647d8acac578520c6b35b20ed030618263805830258d9c49bb28410c59af642",
+      "result": {
+        "manifests": 5,
+        "fail": 0,
+        "blocked": 0,
+        "warning": 18
+      }
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "task": "pip",
+      "exit": 0,
+      "elapsed": 0.641,
+      "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf",
+      "result": [
+        "No broken requirements found."
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-intelligence"
+      ],
+      "task": "publicStudyV1",
+      "exit": 0,
+      "elapsed": 2.516,
+      "sha256": "4058fc6d40e35f72b4230fff319c5124fd07889013d51854e59a7fa70e7dba00",
+      "result": [
+        "ℹ tests 24",
+        "ℹ pass 24",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 2116.1933"
+      ]
+    },
+    {
+      "head": "2b9c9b6dfc22215c3e3818da888d3d8e374b3428",
+      "command": [
+        "node",
+        "--test",
+        "tests/retail_modern_server.test.mjs"
+      ],
+      "task": "server",
+      "exit": 0,
+      "elapsed": 0.813,
+      "sha256": "e582155f6661d146db0ffe3db6caaa0fe57000844efa11a31dd26d0ebd4ed28e",
+      "result": [
+        "ℹ tests 2",
+        "ℹ pass 2",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 758.5312"
+      ]
+    },
+    {
+      "head": "666a4cb44664a1ade57428ba128166adca9cff6a",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-allocation"
+      ],
+      "task": "allocationNode",
+      "exit": 0,
+      "elapsed": 3.828,
+      "sha256": "b8c01c171086c508d4d21f28ae36f71d0a099c4d826dfc46bca2d72b19bc2237",
+      "result": [
+        "ℹ tests 27",
+        "ℹ pass 27",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3337.9122"
+      ]
+    }
+  ],
+  "testEnvironment": {
+    "SMARTSTORE_TEST_ALLOCATION": "1",
+    "SMARTSTORE_TEST_PUBLIC": "1",
+    "SMARTSTORE_TEST_EXPLANATIONS": "1"
+  },
+  "frontend": {
+    "sourceCommit": "ab6dcf5ee701c93f9e9ad2419804174e511018c4",
+    "command": "npm run frontend:build",
+    "exit": 0,
+    "warnings": [
+      "Zod annotation",
+      "large chunks"
+    ],
+    "browser": "Chrome 126.0.6478.127 on Windows",
+    "verifiedViews": [
+      "source hour vs availability time",
+      "replay and review",
+      "store and policy change",
+      "SKU evidence",
+      "examples",
+      "reload",
+      "case URL checksum",
+      "changes by store",
+      "missing index",
+      "403 outside navigation"
+    ],
+    "screenshots": {
+      "desktop.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "2a7d555ee27f1dd043a97713b20992e0fb6ece4c173976a1fac9710759c5b188"
+      },
+      "mobile.webp": {
+        "width": 390,
+        "height": 844,
+        "sha256": "c05f8643f074d64b612c9fdcbbab673c1a925e0d80eb30bcb25329bbf267d788"
+      },
+      "review.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "aea355c9647f5b0acc2a24332fbcb021203d4efcd2cf7b05115a26d7dd3c1464"
+      },
+      "hourly.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "286ac5a87112ba5852824b611868d74aa171fc2b6396e188ea27c553ef599e3d"
+      }
+    }
+  },
+  "externalVideo": {
+    "file": "SmartStore_KiemTra_v2.mp4",
+    "bytes": 7672715,
+    "sha256": "6b95896f1b25e635e796c73abddc4532c894ca1ddddca2bf98f42fdecf8c9282",
+    "seconds": 119.24,
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": 25,
+    "frames": 2981,
+    "chapters": 20
+  }
+}

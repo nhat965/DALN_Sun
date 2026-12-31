@@ -130,3 +130,9 @@ The only source correction binds GT provenance to consumed bytes and reuses exis
 The research/evaluation layer now has a bounded source-specific image-detection implementation in packages/physicalai_detection. It reuses existing YOLOX preprocessing/postprocessing, source mono decoding, contract authority and Node/Python orchestration. No framework/service, dependency or downstream world capability is added. Separate coverage/run contracts establish successful empty frames and complete 3000-frame accounting; EvaluationResult1.1 adds MONO coordinates and provenance/population without modifying historical schemas.
 
 Only synthetic frames, deterministic stubs and saved synthetic predictions exercise NVIDIA adapter/evaluator tests. Previously authorized Perceive regressions retain their original data/model scope. Annotation-relative semantics are fixed before actual NVIDIA predictions; secondary changes GT only. Detection execution gates remain closed for D-1, and scientific evaluation NOT_EVALUATED/P2-01 PARTIALLY IMPLEMENTED. Current acceptance evidence is in P2_01_STAGE_D1_REPORT.md.
+
+## 2027-01-01 — Public retail inspection allocation
+
+The research path reuses the temporal observation reducer, admission order, cooldown and decision, alert and work links. Both `selectWork` and hourly replay call `selectHour`. Python prepares a separate verified weekly index and checks the Node decisions independently. Replay requests expose the known prefix. Full-day outcomes and paired store analysis require explicit review. Cursor storage is local to the CLI and separate from the read-only weekly data and v1 evaluation. Site03 sensor coverage stays in its own spatial experiment.
+
+[Data flow and rollback](../reports/tasks/retail_alert_policy_v2/morning_report.md) · [HTTP and publication checks](../packages/retail_dashboard/allocation_api.mjs)

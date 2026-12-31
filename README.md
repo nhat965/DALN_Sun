@@ -36,6 +36,12 @@ Sau khi [chuẩn bị FreshRetailNet-50K và mô hình](reports/tasks/real_retai
 
 Mở nhanh [ví dụ có hết hàng](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.6.2024-06-26.8.3.10.d11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759#intelligence) hoặc [cảnh báo sai](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.118.2024-06-26.21.16.10.d82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec#intelligence). Liên kết mở lại đúng lúc lập dự báo và ẩn kết quả tương lai. Dữ liệu tổng hợp công khai chỉ dùng để nghiên cứu lịch sử. Chế độ này tách biệt với Site03, không gửi cảnh báo hay giao việc cho nhân viên.
 
+### Phân bổ lượt kiểm tra
+
+Dùng [các bước chuẩn bị v2](reports/tasks/retail_alert_policy_v2/morning_report.md) cho các tuần train của FreshRetailNet-50K. Khi đã có chỉ mục, chạy `npm run retail:allocation:dev -- --open` để mở **Rủi ro hết hàng → Phân bổ lượt kiểm tra** trên cổng 18779. Không cần huấn luyện lại. Tại cửa hàng 0 ngày 06/06/2024, so sánh P0 và P2 ở SKU 500, ô 13–14h. Chuyển sang **Hậu kiểm** và chọn **Xem tình huống** để thử cả trường hợp bỏ lỡ và báo sát giờ.
+
+Hạn mức nghiên cứu là 10 lượt mỗi ngày. P2 giảm báo sai trên cả hai nguồn công khai. Mức tăng báo sớm chưa rõ trên kỳ mới của FreshRetailNet-LT, nên P0 vẫn là đối chứng mặc định.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |

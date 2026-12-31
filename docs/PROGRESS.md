@@ -409,3 +409,9 @@ Thêm kiểm camera native/rectified/ảo, chiếu ngược wireframe và hai ca
 ## 2026-12-08 — SmartStore Studio
 
 Digital Twin mở Studio để dựng một cửa hàng từ số đo, theo ảnh camera hoặc từ ứng viên AI Site03. Hai chế độ 2D/3D đọc chung hình học. Bản lưu theo revision, media theo cửa hàng và camera. Hiệu chuẩn sàn có nhóm mốc tính và mốc đối chiếu riêng. Luồng YOLOX-Tiny/ByteTrack từ tệp giữ PTS, khung hình và scope, chỉ cộng heatmap từ khoảng hợp lệ. Nghiệm thu vật lý chờ dữ liệu phòng đo. DT-03 HOLD. [Hướng dẫn vận hành](SMARTSTORE_STUDIO.md)
+
+## 2027-01-01 — Phân bổ lượt kiểm tra theo giờ
+
+Đã chạy P0–P3 trên 898 cửa hàng trong năm tuần train FreshRetailNet-50K, kiểm chéo lựa chọn giữa Node và Python và phát lại hai chính sách tại cùng mốc. So sánh chính trong hai tuần hồi cứu thêm 3.012 báo sớm và bớt 18.336 báo sai khi dùng P2 thay P0. Tuần 14–20/07/2025 của FreshRetailNet-LT trên 982 cửa hàng thêm 10 sớm và bớt 1.452 sai, chưa đạt cả hai tiêu chí. Đã đo riêng ảnh hưởng mất camera trên Site03. Giữ các cổng phát hành hiện hành.
+
+[Báo cáo và cách mở](../reports/tasks/retail_alert_policy_v2/morning_report.md) · [Kiểm tra theo commit](../reports/tasks/retail_alert_policy_v2/verification.json) · [Phép đo](../reports/tasks/retail_alert_policy_v2/performance.json)
