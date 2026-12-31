@@ -6,6 +6,23 @@ import time
 from packages.dataset_manifest.retail_study import FOLDS, prepare_train, study_root
 
 
+def transfer_command(root, *, freeze):
+    # The model came from a particular d77 runtime and feature implementation.
+    # Recheck that derivation even when a cached LT descriptor is present.
+    from packages.dataset_manifest.freshretail import require
+    from packages.dataset_manifest.retail_study import read_locked
+    from packages.retail_dashboard import allocation_transfer as lt
+
+    registered = read_locked(lt.LOCK)
+    model = lt.primary(root)
+    require(model["inputSha256"] == "2d5908315d305b297ae601ab5f7eeec0afc5a9a45673de301f74867ec3ff4345"
+            and model["primarySha256"] == registered["primarySha256"]
+            and lt.implementation() == registered["implementationSha256"]
+            and lt.audit.selector_sha() == registered["selectorSha256"],
+            "LT requires the recorded d77 Windows runtime, features and selector")
+    return lt.freeze_transfer(root) if freeze else lt.evaluate_transfer(root)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -24,9 +41,8 @@ def main():
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
     elif args.command in {"transfer-lock", "transfer"}:
-        from packages.retail_dashboard.allocation_transfer import evaluate_transfer, freeze_transfer
-        action = freeze_transfer if args.command == "transfer-lock" else evaluate_transfer
-        print(json.dumps(action(study_root()), allow_nan=False))
+        result = transfer_command(study_root(), freeze=args.command == "transfer-lock")
+        print(json.dumps(result, allow_nan=False))
     elif args.command == "check":
         from packages.dataset_validation.allocation_check import crosscheck, run_node
         root = study_root()

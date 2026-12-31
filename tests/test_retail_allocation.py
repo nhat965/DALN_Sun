@@ -1,7 +1,7 @@
 """Allocation truth semantics, input locks and time leakage checks."""
 import os
 import unittest
-from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -61,6 +61,22 @@ class AdjudicationTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("SMARTSTORE_TEST_ALLOCATION") == "1", "needs the locked d35 train forecasts")
 class PublicPrefixTests(unittest.TestCase):
+    def test_changed_features_abort_before_transfer(self):
+        from scripts.retail_allocation import transfer_command
+        from packages.retail_dashboard import allocation_transfer as lt
+
+        # Substitute d35 so development-only CI never needs d77 or either LT split.
+        root = study_root()
+        source = read_locked(root / "d35.json")
+        model = read_locked(root / "d35-model.json")
+        with patch.object(lt, "read_fold", return_value=source), \
+                patch.object(lt, "read_locked", return_value=model), \
+                patch.object(lt.forecast, "input_signature", return_value="f"*64), \
+                patch.object(lt, "evaluate_transfer") as score:
+            with self.assertRaisesRegex(ValueError, "Wrong transfer source"):
+                transfer_command(root, freeze=False)
+            score.assert_not_called()
+
     def test_future_interventions_leave_feature_and_score_prefix_identical(self):
         root = study_root()
         read_fold(root, 35)
