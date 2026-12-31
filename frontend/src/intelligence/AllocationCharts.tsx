@@ -6,6 +6,7 @@ import { Timeline } from './InventoryTimeline';
 import type { Slot } from './api';
 import { policyLabel, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
 import { amount, availability, dateLabel, pad, pct } from './format';
+import { allocationRates, historicalShare } from './allocationRates';
 
 export const slotLabel = (hour: number) => pad(hour) + '–' + pad(hour + 1) + 'h';
 export const reasonText = (d: Decision) => d ? reasons[d.reason] : 'Ngoài kỳ dự báo';
@@ -76,7 +77,7 @@ export function BudgetCard({ a, data, index, select, seek }: {
     <div className="al-jobs" aria-label={'SKU được cấp lượt theo '+a.policy}>
       {!a.work.length && <span>Chưa cấp việc trong ngày.</span>}
       {a.work.map(w => <button type="button" key={w.workItemId} title={'SKU ' + w.product + ' · ' + slotLabel(w.hour) +
-        ' · ' + pct(w.score) + (w.outcome ? ' · ' + outcomeText(w.outcome) : '')}
+        ' · ' + allocationRates({ score: w.score, decisions: [w] }, w.threshold).score + (w.outcome ? ' · ' + outcomeText(w.outcome) : '')}
         aria-label={a.policy+' · SKU '+w.product+' ở ô '+slotLabel(w.hour)+' · Biết tại '+pad(w.hour+1)+'h' + (w.outcome ? ' · '+outcomeText(w.outcome) : '')}
         aria-pressed={w.product === product && hour === w.hour}
         onClick={() => select(w.product, w.hour)} data-outcome={w.outcome?.status}>
@@ -87,7 +88,7 @@ export function BudgetCard({ a, data, index, select, seek }: {
     {a.policy === 'P2' && !a.fallback && <details className="al-basis">
       <summary>Vì sao mở {a.released} lượt đến ô {pad(Math.min(hour,18))}h?</summary>
       <p>Đến ô này, tổng điểm đạt ngưỡng của tuần trước, cộng 1 cho mỗi ô, chiếm
-        {' '}{pct(data.prior.mass.slice(0, hour - 5).reduce((x, y) => x+y, 0) / data.prior.mass.reduce((x, y) => x+y, 0))} cả ngày.
+        {' '}{historicalShare(data.prior.mass, hour, a.released)} cả ngày.
         Nhân tỷ trọng chưa làm tròn với 10, rồi làm tròn lên. Lượt chưa dùng chuyển sang ô tiếp theo.</p>
     </details>}
     {a.policy === 'P3' && !a.fallback && <details className="al-basis">
@@ -105,6 +106,7 @@ export function BudgetCard({ a, data, index, select, seek }: {
 function detail(data: AllocationResult): Evidence {
   const { scope: s, allocations, prior } = data;
   const obs = data.timeline[s.hour-6];
+  const display = allocationRates(obs, s.threshold);
   const issued = allocations.flatMap(a => a.work.filter(w => w.product === s.product && w.hour === s.hour));
   return {
     title: 'Cửa hàng ' + s.store + ' · SKU ' + s.product, source: 'FreshRetailNet-50K · train · RESEARCH_ONLY',
@@ -112,7 +114,7 @@ function detail(data: AllocationResult): Evidence {
     facts: [
       { label: 'Nguồn', value: obs.reference + ' · ' + s.asOf.replace('T', ' ') },
       { label: 'Trạng thái', value: availability(obs.state) + ' · Mức bán ' + amount(obs.sale) },
-      { label: 'Rủi ro 3 giờ', value: pct(obs.score) + ' · Ngưỡng ' + pct(s.threshold) },
+      { label: 'Rủi ro 3 giờ', value: display.score + ' · Ngưỡng ' + display.threshold },
       { label: 'Tuần trước', value: prior.signals + ' tín hiệu đạt ngưỡng · ' + prior.daySkus + ' cặp ngày và SKU' },
       ...allocations.map((a, i) => ({ label: a.policy + ' · ' + policyLabel[a.policy],
         value: reasonText(obs.decisions[i]) + ' · Đã dùng ' + a.used + '/10' })),
@@ -127,14 +129,14 @@ export function DecisionLabel({ item }: { item: Decision }) {
   return <span className="al-decision" data-reason={item?.reason}>{reasonText(item)}</span>;
 }
 
-function explain(d: Decision, a: Allocation, data: AllocationResult) {
+function explain(d: Decision, a: Allocation, data: AllocationResult, floor: string) {
   if (!d) return 'Đã qua ô 18h, không còn đủ ba ô để dự báo trong ngày.';
   const { hour, threshold } = data.scope;
   const used = d.before;
   switch (d.reason) {
-    case 'DEFERRED': return a.plan === null ? 'Điểm thấp hơn mức ' + pct(d.floor) + ' cần để dùng lượt kế tiếp.' :
+    case 'DEFERRED': return a.plan === null ? 'Điểm thấp hơn mức ' + floor + ' cần để dùng lượt kế tiếp.' :
       'Đã dùng cả ' + used + ' lượt đang mở. Có thể xét lại khi mở thêm lượt.';
-    case 'ISSUED': return 'Cấp lượt thứ ' + d.after + ' trong ngày' + (a.plan === null ? ' với mức yêu cầu ' + pct(d.floor) : '') + '.';
+    case 'ISSUED': return 'Cấp lượt thứ ' + d.after + ' trong ngày' + (a.plan === null ? ' với mức yêu cầu ' + floor : '') + '.';
     case 'COOLDOWN': {
       const previous = [...a.work].reverse().find(w => w.product === data.scope.product && w.hour < hour);
       return previous ? 'Đã báo ở ô ' + pad(previous.hour) + 'h. ' + (a.remaining === 0 ?
@@ -188,6 +190,8 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
   const { scope: s, timeline, review, allocations } = data;
+  const rates = timeline.map(item => allocationRates(item, s.threshold));
+  const display = rates[s.hour - 6];
   const preceding = data.originSummary?.preceding;
   const current = timeline[s.hour-6];
   const slots: Slot[] = timeline.map(v => ({ hour: v.hour, sale: v.sale, status: v.state, duration: v.duration,
@@ -198,21 +202,22 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
     <header className="ri-row">
       <div className="ri-inline">
         <h2>SKU {s.product}</h2>
-        <Status tone={current.state === 'IN_STOCK' ? 'success' : 'danger'}>{availability(current.state)}</Status>
+        <Status tone={current.state === 'IN_STOCK' ? 'success' : current.state === 'OUT_OF_STOCK' ? 'danger' : 'warning'}>{availability(current.state)}</Status>
       </div>
       <Button variant="ghost" onClick={() => evidence(detail(data))}><FileSearch size={15}/>Bằng chứng</Button>
     </header>
     <div className="al-context">{dateLabel(s.date)} · {slotLabel(s.hour)} · Biết tại {pad(s.hour+1)}h</div>
-    <div className="ri-values">
+    <div className="ri-values" data-expanded={display.expanded}>
       <div><span>Mức bán</span><b>{amount(current.sale)}</b></div>
-      <div><span>Rủi ro 3 ô</span><b>{pct(current.score)}</b></div>
-      <div><span>Ngưỡng</span><b>{pct(s.threshold)}</b></div>
+      <div><span>Rủi ro 3 ô</span><b>{display.score}</b></div>
+      <div><span>Ngưỡng</span><b>{display.threshold}</b></div>
     </div>
+    {display.expanded && <p className="ri-caption">Hiển thị thêm chữ số để phân biệt điểm và mức xét cấp lượt.</p>}
     {allocations.map((a, i) => <div className={'al-why al-side-'+i} key={a.policy}>
       <b className="al-code">{a.policy}</b>
       <div><DecisionLabel item={current.decisions[i]}/>
         {current.decisions[i]?.rank && <span> · Hạng {current.decisions[i]?.rank} trong ô</span>}
-        <p>{explain(current.decisions[i], a, data)}</p>
+        <p>{explain(current.decisions[i], a, data, display.floors[i])}</p>
       </div>
     </div>)}
     {preceding && <p className="al-precedes">
@@ -232,7 +237,8 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       <span><i className="ri-l-threshold"/>Ngưỡng</span>
       <span><Bell size={13}/>Được chọn</span><span><i className="ri-l-out"/>Hết hàng</span>
     </div>
-    <Timeline rows={slots} threshold={s.threshold} cursor={s.hour} seek={h => select(s.product, h)}/>
+    <Timeline rows={slots} threshold={s.threshold} cursor={s.hour} riskLabels={rates.map(r => r.score)}
+      seek={h => select(s.product, h)}/>
     {review && <div className="al-episodes">
       <h3>Đợt hết hàng trong ngày</h3>
       {!review.episodes.length && <p>Không có đợt nào theo nhãn nguồn.</p>}

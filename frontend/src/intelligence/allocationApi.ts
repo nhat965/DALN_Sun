@@ -88,11 +88,27 @@ const originSummary = z.object({
   scored: count, eligible: count, choices: z.tuple([choiceTotals,choiceTotals]),
   preceding: z.object({ product: count, rank: count.min(1), reasons: z.tuple([eligibleReason,eligibleReason]) }).nullable(),
 }).refine(v => v.eligible <= v.scored && v.choices.every(c => c.ISSUED+c.COOLDOWN+c.DEFERRED+c.EXHAUSTED === v.eligible));
+function validSelection(s: z.infer<typeof scope>, ranking: {
+  catalogIndex: number; filteredIndex: number | null; items: { product: number }[];
+  total: number; page: number; size: number;
+}) {
+  const { total, size, page, catalogIndex, filteredIndex, items } = ranking;
+  const first = size * page;
+  const offset = items.findIndex(row => row.product === s.product);
+  if (new Set(items.map(x => x.product)).size !== items.length || total > s.products || catalogIndex >= s.products ||
+      items.length !== Math.min(size, Math.max(0, total - first))) return false;
+  if (s.filter === 'all' && s.category === null && (total !== s.products || filteredIndex !== catalogIndex)) return false;
+  if (filteredIndex === null) return offset === -1 && total < s.products;
+  if (filteredIndex >= total || filteredIndex > catalogIndex || catalogIndex - filteredIndex > s.products - total) return false;
+  const visible = filteredIndex >= first && filteredIndex < first + size;
+  return visible ? offset === filteredIndex - first : offset === -1;
+}
+
 export const allocationResult = base.extend({
   originSummary: originSummary.nullable(),
   scope, positionChecksum: hash, prior: z.object({ signals: count, daySkus: count, mass: z.array(z.number()).length(13) }),
   allocations: z.tuple([allocation, allocation]), timeline: z.array(observation).min(1).max(16),
-  ranking: z.object({ page: count, size: count.max(20), total: count,
+  ranking: z.object({ page: count, size: count.min(1).max(20), total: count, catalogIndex: count, filteredIndex: count.nullable(),
     items: z.array(origin.extend({ product: count, category: count, stock: count.nullable() })).max(20) }),
   review: z.object({ checks: z.array(reviewCheck).max(20), episodes: z.array(z.object({ start: hour, recovered: hour.nullable(),
     decisions: z.tuple([reviewDecision, reviewDecision]) })).max(8),
@@ -114,7 +130,8 @@ export const allocationResult = base.extend({
   timeline.every((v, i) => v.hour === i + 6 && (s.review || v.outcome === null) &&
     (v.hour <= Math.min(s.hour, 18) ? v.decisions.every(Boolean) :
       v.outcome === null && v.score === null && v.decisions.every(d => d === null))) &&
-  ranking.items.every(r => (s.review || r.outcome === null) &&
+  timeline[s.hour - 6]?.decisions.every(d => d?.rank == null || d.rank === ranking.catalogIndex + 1) &&
+  validSelection(s, ranking) && ranking.items.every(r => (s.review || r.outcome === null) &&
     (s.hour <= 18 ? r.decisions.every(Boolean) : r.decisions.every(d => d === null))) &&
   allocations.every((a, i) => a.policy === (i ? s.compare : s.policy) &&
     (!review || review.totals[i]?.policy === a.policy) &&

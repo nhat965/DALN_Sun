@@ -97,6 +97,8 @@
 .al .al-totals { padding-top: 10px; border-top: var(--line); margin-top: 12px; font-size: 12px; }
 .al .al-totals b { color: var(--color-success); }
 .al-context, .al-ranking header span, .al-findings header span { font-size: 12px; color: var(--color-secondary); }
+.al-product .ri-values[data-expanded="true"] { flex-wrap: wrap; row-gap: 8px; }
+.al-product .ri-values[data-expanded="true"] + .ri-caption { margin: -4px 0 10px; }
 .al-why { align-items: start; font-size: 12px; padding: 9px 0; border-top: var(--line); gap: 12px; }
 .al-why > div > span + span { color: var(--color-muted); }
 .al-decision { color: var(--color-secondary); font-size: 12px; font-weight: 500; }
@@ -120,6 +122,19 @@
 .al .al-precedes, .al-frame { margin: 8px 0; padding: 8px 10px; background: var(--color-bg); border-radius: 6px; }
 .al .al-precedes, .al .al-frame summary { font-size: 12px; }
 .al .al-precedes button { min-height: 26px; }
+.al-locate {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 4px 9px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: var(--color-bg);
+  font-size: 12px;
+}
+.al-locate button { min-height: 32px; }
 .al-ranking .ri-scroll { margin-top: 9px; }
 .al-ranking .ri-scroll :is(th, td) { padding: 7px 8px; }
 .al-ranking .ri-scroll button { font-size: 13px; padding: 0 6px; font-weight: 600; }

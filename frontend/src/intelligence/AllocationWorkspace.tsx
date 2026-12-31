@@ -6,13 +6,14 @@ import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { allocationRates } from './allocationRates';
 import { AllocationHours } from './AllocationHours';
 import { AllocationStores } from './AllocationStores';
 import { AllocationChanges } from './AllocationChanges';
 import type { Change, ChangePage } from './allocationApi';
 import { AllocationChecks } from './AllocationChecks';
 import { AllocationEpisodes } from './AllocationEpisodes';
-import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
+import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, reasonText, slotLabel } from './AllocationCharts';
 import { amount, dateLabel, pad, pct, quantity } from './format';
 import './allocation.css';
 
@@ -123,11 +124,14 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
   </section>;
 }
 
-function Ranking({ data, update, select, categories }: {
-  data: AllocationResult; update: (x: Partial<Filters>) => void; select: (sku: number, h: number) => void; categories: number[];
+function Ranking({ data, update, select, categories, locate }: {
+  data: AllocationResult; update: (x: Partial<Filters>) => void; select: (sku: number, h: number) => void;
+  categories: number[]; locate: (page: number, clear: boolean) => void;
 }) {
   const { scope: s, ranking: r, originSummary: total } = data;
   const first = r.page*r.size;
+  const hidden = r.filteredIndex === null;
+  const selectedPage = Math.floor((r.filteredIndex ?? r.catalogIndex) / r.size);
   return <section className="ri-sheet al-ranking" aria-label="Danh mục tại ô đang xem">
     <header className="ri-row">
       <h2><ListFilter size={17}/>Danh mục ô {slotLabel(s.hour)}</h2>
@@ -151,12 +155,18 @@ function Ranking({ data, update, select, categories }: {
       </select></label>
     </div>
     <p className="ri-caption">Xếp hạng theo điểm trong ô. Mọi bộ lọc giữ nguyên ngân sách toàn cửa hàng.</p>
+    {(hidden || selectedPage !== r.page) && <div className="al-locate">
+      <span>SKU {s.product} {hidden ? 'không thuộc bộ lọc hiện tại.' : 'ở trang '+(selectedPage+1)+'.'}</span>
+      <button className="ri-link" type="button" onClick={() => locate(selectedPage, hidden)}>
+        {hidden ? 'Xóa lọc và tìm SKU' : 'Tới SKU'} {s.product}
+      </button>
+    </div>}
     {r.items.length > 0 ? <div className="ri-scroll"><table>
       <thead><tr><th>SKU</th><th>Điểm</th><th>{s.policy}</th><th>{s.compare}</th>{s.review && <th>Nếu báo</th>}</tr></thead>
       <tbody>{r.items.map(row => <tr key={row.product} data-selected={row.product === s.product}>
         <th scope="row"><button className="ri-link" type="button" onClick={() => select(row.product, s.hour)}
           aria-label={'Xem SKU '+row.product}>{row.product}</button></th>
-        <td>{pct(row.score)}</td>
+        <td>{allocationRates(row, s.threshold).score}</td>
         {row.decisions.map((d, i) => <td key={i}><DecisionLabel item={d}/></td>)}
         {s.review && <td>{row.outcome ? outcomeText(row.outcome) : '—'}</td>}
       </tr>)}</tbody>
@@ -188,7 +198,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   }
   const [copied, setCopied] = useState('');
   const moved = useRef(false);
-  const focus = useRef<'sku' | 'controls' | 'daily' | null>(null);
+  const focus = useRef<'sku' | 'controls' | 'daily' | 'ranking' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -241,6 +251,10 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     focus.current = 'sku';
     update({ product: sku, hour: h, page: h === hour ? page : 0 });
   }
+  function locate(page: number, clear: boolean) {
+    focus.current = 'ranking';
+    update(clear ? { page, category: '', filter: 'all' } : { page });
+  }
   function visit(store: number) {
     focus.current = 'daily';
     update({ store, product: null, category: '', filter: 'all' });
@@ -272,8 +286,10 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   }, [data]);
   useLayoutEffect(() => {
     if (!data || !focus.current) return;
-    const item = focus.current === 'daily' ? daily.current : focus.current === 'sku' ? detail.current : controls.current;
-    item?.scrollIntoView({ block: 'start' });
+    const item = focus.current === 'ranking'
+      ? region.current?.querySelector<HTMLButtonElement>('.al-ranking tr[data-selected="true"] button')
+      : focus.current === 'daily' ? daily.current : focus.current === 'sku' ? detail.current : controls.current;
+    item?.scrollIntoView({ block: focus.current === 'ranking' ? 'center' : 'start' });
     item?.focus({ preventScroll: true });
     focus.current = null;
   }, [data, filters]);
@@ -296,6 +312,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   if (catalog.isError) return <Unavailable retry={() => catalog.refetch()}/>;
   if (!info) return <Loading label="Đang xác minh chỉ mục và danh mục cửa hàng…"/>;
   if (!valid) return <Unavailable invalid/>;
+  const currentRisk = data && allocationRates(data.timeline[hour-6], data.scope.threshold);
   const categories = [...new Set(info.products.map(x => x.category))].sort((a, b) => a-b);
   const policyOptions = (other: Policy) => policyIds.map(id =>
     <option key={id} value={id} disabled={id === other}>{id} · {id === 'P0' ? 'Đầu ngày' : id === 'P2' ? 'Lịch sử' : policyLabel[id]}</option>);
@@ -348,8 +365,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         <button className="al-jump" onClick={() => {
           detail.current?.scrollIntoView({ block: 'start' }); detail.current?.focus({ preventScroll: true });
         }}><b>SKU {product} · {slotLabel(hour)}</b>
-          <span>{data.timeline[hour-6].score === null ? hour > 18 ? 'Ngoài kỳ dự báo' :
-            'Đã hết hàng' : 'Rủi ro '+pct(data.timeline[hour-6].score)+' · Ngưỡng '+pct(data.scope.threshold)}</span>
+          <span>{data.timeline[hour-6].score === null ? reasonText(data.timeline[hour-6].decisions[0]) :
+            'Rủi ro '+currentRisk?.score+' · Ngưỡng '+currentRisk?.threshold}</span>
         </button>
         {data.allocations.map((a, i) => <div key={a.policy} className={'al-side-'+i}>
           <b className="al-code">{a.policy}</b>
@@ -388,7 +405,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           toggleView={() => { focus.current = 'sku'; update({ review: !review }); }}
           returnToChanges={review && panel === 'changes' ? () => showDaily('changes') : undefined}
           evidence={value => { play(false); onEvidence(value); }}/></div>
-        <Ranking data={data} update={update} select={select} categories={categories}/>
+        <Ranking data={data} update={update} select={select} locate={locate} categories={categories}/>
       </div>
       {review && <div id="al-daily" ref={daily} tabIndex={-1}>
         <div className="ri-switch" role="group" aria-label="Hậu kiểm tại cửa hàng">

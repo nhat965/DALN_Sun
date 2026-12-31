@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../ui/primitives';
 import { reasons, type AllocationResult, type ReviewCheck } from './allocationApi';
-import { dateLabel, pad, pct } from './format';
+import { dateLabel, pad } from './format';
+import { allocationRates } from './allocationRates';
 
 const filters = ['FALSE','EARLY','NEAR','all'] as const;
 const size = 6;
@@ -64,7 +65,7 @@ export function AllocationChecks({ data, select }: {
         <button type="button" className="al-check-grid al-check-row" key={item.hour + '-' + item.product}
           aria-label={'Xem lượt SKU '+item.product+' ở ô '+pad(item.hour)+'h · Biết tại '+pad(item.hour+1)+'h · '+reasons[item.outcome.status]}
           aria-pressed={s.hour === item.hour && s.product === item.product} onClick={() => select(item.product, item.hour)}>
-          <span><b>{pad(item.hour)}h · SKU {item.product}</b><small>Điểm {pct(item.score)}</small></span>
+          <span><b>{pad(item.hour)}h · SKU {item.product}</b><small>Điểm {allocationRates(item, s.threshold).score}</small></span>
           {item.decisions.map((d,i) => <span key={i} data-granted={d.reason === 'ISSUED'}>
             <em>{totals[i].policy} · </em>{d.reason === 'ISSUED' ? 'Lượt '+d.after : reasons[d.reason]}
           </span>)}

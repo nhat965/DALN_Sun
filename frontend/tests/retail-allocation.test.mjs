@@ -1,7 +1,102 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { allocationRates, historicalShare } from '../src/intelligence/allocationRates.ts';
+import { describeSlot, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+
+test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
+  const cutoff = Math.fround(.20);
+  const bits = new Uint32Array(Float32Array.of(cutoff).buffer);
+  const adjacent = diff => new Float32Array(Uint32Array.of(bits[0]+diff).buffer)[0];
+  const label = score => allocationRates({ score, decisions: [{ floor: cutoff }, { floor: adjacent(2) }] }, .20);
+  const exact = label(cutoff);
+  assert.equal(exact.score, exact.threshold);
+  assert.notEqual(exact.score, exact.floors[1]);
+  assert.equal(label(null).score, '—');
+  for (const offset of [-1, 1]) {
+    const { score, threshold, floors } = label(adjacent(offset));
+    assert.equal(new Set([score, threshold, ...floors]).size, 3);
+    const read = x => Number(x.slice(0, -1).replace(',', '.'));
+    assert.equal(Math.sign(read(score) - read(threshold)), offset);
+  }
+  const ordinary = allocationRates({ score: Math.fround(.31), decisions: [null, { floor: .2 }] }, .2);
+  assert.equal(ordinary.expanded, false);
+  assert.equal(ordinary.score, pct(.31));
+});
+
+test('P2 cumulative shares identify the correct side of each release boundary', () => {
+  const share = (first, released) => historicalShare([first, 100 - first, ...Array(11).fill(0)], 6, released);
+  assert.equal(share(10, 1), '10%');
+  assert.equal(share(10.01223, 2), '10,01%');
+  assert.equal(share(89.999, 9), '89,999%');
+  assert.equal(share(10.0000000001, 2), 'hơn 10%');
+  assert.equal(historicalShare(Array(13).fill(1), 21, 10), '100%');
+});
+
+test('an actual below-cutoff SKU and a P3 deferral remain readable in the timeline',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs d35 train scores' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    for (const [store, product, date, hour, reason] of [
+      [0, 635, '2024-05-08', 11, 'BELOW_THRESHOLD'], [2, 23, '2024-05-07', 15, 'DEFERRED'],
+    ]) {
+      const q = new URLSearchParams({ store, product, date, hour, policy: 'P2', compare: 'P3' });
+      const reply = api.query(intelligenceBase + 'allocation.json', q.toString());
+      assert.equal(reply.status, 200);
+      const frame = allocationResult.parse(reply.body);
+      const item = frame.timeline.at(-1);
+      assert.equal(item.decisions[1].reason, reason);
+      assert.ok(item.score < item.decisions[1].floor);
+      assert.equal(pct(item.score), pct(item.decisions[1].floor));
+      const rates = allocationRates(item, frame.scope.threshold);
+      assert.ok(rates.expanded);
+      assert.notEqual(rates.score, rates.floors[1]);
+      const slot = { ...item, status: item.state };
+      assert.ok(describeSlot(slot, rates.score).includes('Rủi ro ' + rates.score));
+      assert.ok(describeSlot(slot).includes('Rủi ro ' + pct(item.score)));
+    }
+  });
+
+test('locating a filtered or unscored SKU preserves the full-store budget and replay position',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs d35 train scores' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    for (const [store, product, hour, index] of [[0, 635, 11, 8], [18, 858, 21, 163]]) {
+      const get = extra => {
+        const params = { store, product, date: '2024-05-08', hour, policy: 'P2', compare: 'P3', size: 7, ...extra };
+        const res = api.query(intelligenceBase + 'allocation.json', new URLSearchParams(params).toString());
+        assert.equal(res.status, 200);
+        return allocationResult.parse(res.body);
+      };
+      const first = get({});
+      assert.equal(first.ranking.filteredIndex, index);
+      assert.ok(first.ranking.items.every(row => row.product !== product));
+      const hidden = get({ filter: 'eligible' });
+      assert.equal(hidden.ranking.filteredIndex, null);
+      assert.equal(hidden.ranking.catalogIndex, index);
+      const found = get({ page: Math.floor(index / 7) });
+      const item = found.ranking.items[index % 7];
+      assert.equal(item.product, product);
+      assert.equal(item.score, first.timeline.at(-1).score);
+      if (hour === 21) assert.equal(item.score, null);
+      const category = get({ category: item.category });
+      assert.notEqual(category.ranking.filteredIndex, null);
+      const sameGroup = get({ category: item.category, page: Math.floor(category.ranking.filteredIndex / 7) });
+      assert.deepEqual(sameGroup.ranking.items[category.ranking.filteredIndex % 7], item);
+      for (const frame of [hidden, found, sameGroup]) {
+        assert.equal(frame.positionChecksum, first.positionChecksum);
+        assert.equal(frame.ranking.catalogIndex, index);
+        assert.deepEqual(frame.allocations, first.allocations);
+      }
+      for (const corrupt of [r => { r.catalogIndex++; }, r => { r.filteredIndex = null; },
+        r => { r.items[0].product = product; }, r => { r.filteredIndex--; r.catalogIndex--; }]) {
+        const copy = structuredClone(found);
+        corrupt(copy.ranking);
+        assert.equal(allocationResult.safeParse(copy).success, false, corrupt.toString());
+      }
+    }
+  });
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
   const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };

@@ -335,6 +335,10 @@ export function allocationReplay(index, params) {
     return filter === 'all' || (filter === 'issued' && chosen) || (filter === 'skipped' && above && !chosen) ||
       (filter === 'eligible' && above) || (filter === 'different' && r.decisions[0]?.reason !== r.decisions[1]?.reason);
   });
+  // Locate the selection after the two policies have spent against the
+  // full store. Unscored SKUs also have a position, even after the last origin.
+  const catalogIndex = current.findIndex(r => r.product === product);
+  const filteredIndex = filtered.indexOf(current[catalogIndex]);
   const positionChecksum = evidenceChecksum([scope.protocolSha256, selectorSha256, scope.modelVersion, store, product,
     date, hour, policy, compare, allocations.map(a => a.work.map(w => w.workItemId)),
     timeline.slice(0, hour - 5).map(x => [x.state, x.score, x.sale, x.decisions])]);
@@ -344,7 +348,8 @@ export function allocationReplay(index, params) {
       fold: index.meta.fold, category, filter, products: series.length },
     positionChecksum, prior: { signals: plans.signals, daySkus: plans.daySkus, mass: plans.mass },
     allocations, timeline, originSummary: originReview(prefix, product, hour),
-    ranking: { page, size, total: filtered.length, items: filtered.slice(page*size, (page+1)*size) },
+    ranking: { page, size, total: filtered.length, catalogIndex,
+      filteredIndex: filteredIndex === -1 ? null : filteredIndex, items: filtered.slice(page*size, (page+1)*size) },
     review: review ? postmortem(index, params, series, selected, day, observations, timeline) : null,
   });
 }
