@@ -112,6 +112,10 @@
     "startSeconds": 0,
     "endSeconds": 240,
     "provenance": "SYNTHETIC",
-    "independentEvidence": false
+    "independentEvidence": false,
+    "scenario": {
+      "contract": "SS06",
+      "etaDays": 0
+    }
   }
 }

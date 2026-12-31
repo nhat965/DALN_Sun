@@ -1,4 +1,6 @@
-import { evidenceChecksum as sha256, evidenceId as id, freezeEvidence as deepFreeze } from '../contracts/evidence_state.mjs';
+import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
+import { makeTimeline, seek } from '../replay2d/core.mjs';
+import { buildEvidenceStore, buildSyntheticObservations, simulateShelf, syntheticSource } from './evidence_state_simulation.mjs';
 import { reduceObservations, selectAction, verifySnapshot } from './evidence_state_reducer.mjs';
 
 export {
@@ -7,17 +9,16 @@ export {
 } from '../contracts/evidence_state.mjs';
 export { reduceObservations, rollbackSnapshot, verifySnapshot } from './evidence_state_reducer.mjs';
 
-import { buildSyntheticObservations } from './evidence_state_simulation.mjs';
 export { buildSyntheticObservations } from './evidence_state_simulation.mjs';
 
 function replayId(snapshot) {
-  return id('replay', { snapshotChecksum: snapshot.checksum, mode: snapshot.mode, version: snapshot.schemaVersion });
+  return evidenceId('replay', { snapshotChecksum: snapshot.checksum, mode: snapshot.mode, version: snapshot.schemaVersion });
 }
 
 export function buildOperationalBundle(snapshot) {
   verifySnapshot(snapshot);
   const action = selectAction(snapshot);
-  if (!action) return deepFreeze({ decision: null, alert: null, workItem: null });
+  if (!action) return freezeEvidence({ decision: null, alert: null, workItem: null });
 
   const { decisionId, reasonCode, state, statePath } = action;
   const hold = state === 'HOLD_FOR_REVIEW';
@@ -44,22 +45,82 @@ export function buildOperationalBundle(snapshot) {
     decisionReference: decisionId, snapshotReference: snapshot.snapshotId, ...location,
     state, evidenceStatus, simulationOnly: snapshot.mode === 'SIMULATION',
   };
-  const alert = { alertId: id('alert', { decisionId }), ...links, lifecycle: 'OPEN', reasonCode };
+  const alert = { alertId: evidenceId('alert', { decisionId }), ...links, lifecycle: 'OPEN', reasonCode };
   const workItem = {
-    workItemId: id('work', { alertId: alert.alertId }), ...links,
+    workItemId: evidenceId('work', { alertId: alert.alertId }), ...links,
     alertReference: alert.alertId, priority, ownerGroup: null, status: 'OPEN',
     replayReference: replayId(snapshot),
   };
-  return deepFreeze({ decision, alert, workItem });
+  return freezeEvidence({ decision, alert, workItem });
 }
 
-export function buildSyntheticOperationalBundle(options = {}, store) {
+const releaseLimitation = Object.freeze({
+  realDataReplay: 'NOT_RUN', groundTruthRelease: 'BLOCKED', businessImpactRelease: 'CANDIDATE_OR_BLOCKED',
+});
+
+// The fixture supplies an aggregate at the window boundary, not one frame per forecast day.
+function replayTimeline(snapshot) {
+  if (!snapshot.observations.length) return null;
+  const entries = snapshot.observations.map(row => ({
+    timeline_id: row.clockQuality.clockId, frame: row.tick,
+    scope: { storeId: row.storeId, sessionId: row.sessionId, geometryVersion: row.geometryVersion,
+      calibrationVersion: row.calibrationVersion, floorId: row.payload.floorId },
+  }));
+  return seek(makeTimeline('SYNTHETIC', entries), snapshot.tick);
+}
+
+function replayOnce(options, store) {
   const observations = buildSyntheticObservations(options, store);
   const snapshot = reduceObservations(observations);
-  const operational = buildOperationalBundle(snapshot);
-  const first = reduceObservations(observations);
-  const second = reduceObservations(observations);
-  const replay = { inputChecksum: sha256(observations), observedBeforeChecksum: first.currentStateChecksum, observedAfterChecksum: first.currentStateChecksum, simulatedChecksum: second.currentStateChecksum, decisionChecksum: sha256(operational.decision), alertChecksum: sha256(operational.alert), workQueueChecksum: sha256(operational.workItem), replayChecksum: sha256({ first, second, operational }), deterministic: first.checksum === second.checksum };
-  const { observations: history, ...publicSnapshot } = snapshot;
-  return deepFreeze({ mode: 'SIMULATION_ONLY', snapshot: publicSnapshot, ...operational, replay, observedState: structuredClone(snapshot.observedState), simulatedState: structuredClone(snapshot.observedState), releaseLimitation: { realDataReplay: 'NOT_RUN', groundTruthRelease: 'BLOCKED', businessImpactRelease: 'CANDIDATE_OR_BLOCKED' } });
+  const timeline = replayTimeline(snapshot);
+  const inputChecksum = evidenceChecksum({ source: syntheticSource, observations: snapshot.observations });
+  const observedBeforeChecksum = evidenceChecksum(snapshot.observedState);
+  const { decision, alert, workItem } = buildOperationalBundle(snapshot);
+  const simulatedState = simulateShelf(snapshot, decision);
+  const observedAfterChecksum = evidenceChecksum(snapshot.observedState);
+  requireEvidence(observedBeforeChecksum === observedAfterChecksum && observedBeforeChecksum === snapshot.currentStateChecksum,
+    'OBSERVED_MUTATION', 'Simulation changed observed state.');
+  const components = {
+    replayId: replayId(snapshot), timeline, snapshotChecksum: snapshot.checksum, inputChecksum,
+    observedBeforeChecksum, observedAfterChecksum, simulatedChecksum: evidenceChecksum(simulatedState),
+    decisionChecksum: evidenceChecksum(decision), alertChecksum: evidenceChecksum(alert),
+    workQueueChecksum: evidenceChecksum(workItem),
+  };
+  const replay = { ...components, replayChecksum: evidenceChecksum({ ...components, releaseLimitation }) };
+  return { snapshot, decision, alert, workItem, simulatedState, replay };
+}
+
+function snapshotView(snapshot) {
+  const {
+    snapshotId, stateVersion, storeId, sessionId, tick, releaseState, observationsApplied, observationsRejected,
+    evidenceSummary, freshnessSummary, clockSummary, geometrySummary, calibrationSummary, conflicts, lineage,
+    previousSnapshotChecksum, previousStateChecksum, currentStateChecksum, decisionReferences, checksum,
+  } = snapshot;
+  return {
+    snapshotId, stateVersion, storeId, sessionId, ...(tick !== undefined && { tick }), releaseState,
+    observationsApplied, observationsRejected, evidenceSummary, freshnessSummary, clockSummary, geometrySummary,
+    calibrationSummary, conflicts, lineage, previousSnapshotChecksum, previousStateChecksum, currentStateChecksum,
+    decisionReferences, checksum,
+  };
+}
+
+export function buildSyntheticOperationalBundle(options = {}, store = buildEvidenceStore()) {
+  const first = replayOnce(options, store);
+  const second = replayOnce(options, store);
+  requireEvidence(evidenceChecksum(first.replay) === evidenceChecksum(second.replay),
+    'REPLAY_MISMATCH', 'Replay outputs disagree. No result released.');
+  const { snapshot, decision, alert, workItem, simulatedState, replay } = first;
+  return freezeEvidence({
+    schemaVersion: snapshot.schemaVersion, mode: 'SIMULATION_ONLY', snapshot: snapshotView(snapshot),
+    observedState: snapshot.observedState, simulatedState, decision, alert, workItem,
+    replay: { ...replay, deterministic: true, runs: 2 }, releaseLimitation,
+  });
+}
+
+export function verifySyntheticReplay(bundle, options = {}) {
+  assertEvidenceData(bundle);
+  const rebuilt = buildSyntheticOperationalBundle(options);
+  requireEvidence(evidenceChecksum(bundle) === evidenceChecksum(rebuilt),
+    'REPLAY_RECEIPT_INVALID', 'Public state or replay receipt differs from the pinned synthetic input.');
+  return true;
 }

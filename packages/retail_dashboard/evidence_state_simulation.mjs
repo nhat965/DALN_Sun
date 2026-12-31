@@ -1,4 +1,5 @@
 import { evidenceChecksum, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
+import { buildDecisionReplenishment } from './decision_replenishment.mjs';
 import { buildRetailCommandData } from './retail_command_data.mjs';
 import { demoStoreConfiguration } from './store_camera_registration.mjs';
 import { buildStoreContext } from './store_context.mjs';
@@ -15,6 +16,7 @@ export const syntheticSource = freezeEvidence({
   clockId: 'sim-clock-v1', epoch: '2026-12-01T00:00:00.000Z', maxAgeSeconds: 60,
   startSeconds: 0, endSeconds: 240,
   provenance: 'SYNTHETIC', independentEvidence: false,
+  scenario: { contract: 'SS06', etaDays: 0 },
 });
 
 export function buildEvidenceStore() {
@@ -104,4 +106,37 @@ export function buildSyntheticObservations({ conflict = false, stale = false } =
       lineage: lineage('packages/retail_dashboard/evidence_state_simulation.mjs', camera.id),
       payload: { ...payload, value: conflict ? 'IN_STOCK' : 'OUT_OF_STOCK' } },
   ];
+}
+
+function policyResult({ parameters, metrics }) {
+  const { etaDays, dailyDemand, orderQuantity } = parameters;
+  const { stockoutDays, lostDemandUnits, orderedUnits, endingStock, endingPendingUnits } = metrics;
+  return { etaDays, dailyDemand, orderQuantity, stockoutDays, lostDemandUnits, orderedUnits, endingStock, endingPendingUnits };
+}
+
+export function simulateShelf(snapshot, decision) {
+  const parentStateChecksum = snapshot.currentStateChecksum;
+  if (decision?.state !== 'CANDIDATE') {
+    return { status: 'WITHHELD', reasonCode: decision?.reasonCode ?? 'INSUFFICIENT_EVIDENCE', parentStateChecksum };
+  }
+  // The comparison always uses a fresh, local fixture. No caller-supplied commerce rows are accepted.
+  const fixture = buildUnifiedStoreFixture();
+  validate(snapshot.mode === 'SIMULATION' && snapshot.storeId === fixture.scope.storeId &&
+    snapshot.sessionId === syntheticSource.fixtureRevision && decision.stateReference === snapshot.snapshotId &&
+    decision.snapshotChecksum === snapshot.checksum && decision.floorId === fixture.scope.floorId &&
+    snapshot.observedState[decision.objectReference]?.value === 'OUT_OF_STOCK');
+  const model = buildDecisionReplenishment(fixture, { sku: decision.sku, etaDays: syntheticSource.scenario.etaDays });
+  validate(model.status === 'AVAILABLE' && model.source.provenance === 'synthetic' &&
+    model.initialOnHandUnits === 0 && model.cutoff.clockId === syntheticSource.clockId &&
+    model.cutoff.anchorSeconds === snapshot.tick && model.cutoff.timeZone === 'Asia/Ho_Chi_Minh');
+  const baseline = policyResult(model.baseline);
+  const candidate = policyResult(model.candidate);
+  const projection = structuredClone(snapshot.observedState);
+  projection[decision.objectReference] = {
+    status: 'PROJECTED', value: candidate.endingStock > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
+  };
+  return {
+    status: 'SIMULATION_ONLY', parentStateChecksum, sku: decision.sku, unit: model.unit,
+    cutoffDate: model.cutoff.date, horizonDays: model.horizonDays, baseline, candidate, projection,
+  };
 }

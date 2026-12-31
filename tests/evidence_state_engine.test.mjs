@@ -3,6 +3,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { buildEvidenceStore, syntheticSource } from '../packages/retail_dashboard/evidence_state_simulation.mjs';
 import {
   buildOperationalBundle,
@@ -12,6 +13,7 @@ import {
   evaluateEvidence,
   reduceObservations,
   rollbackSnapshot,
+  verifySyntheticReplay,
 } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -138,13 +140,79 @@ test('decision, alert and work queue preserve traceability and fail-closed state
 });
 
 test('deterministic replay keeps observed state unchanged and checksums stable', () => {
-  const bundle = buildSyntheticOperationalBundle();
-  assert.equal(bundle.replay.deterministic, true);
-  assert.equal(bundle.replay.observedBeforeChecksum, bundle.replay.observedAfterChecksum);
-  assert.equal(bundle.replay.simulatedChecksum, bundle.replay.observedBeforeChecksum);
+  const store = buildEvidenceStore();
+  const sourceBefore = structuredClone(store);
+  const bundle = buildSyntheticOperationalBundle({}, store);
+  const { replay, snapshot, observedState, simulatedState, decision, alert, workItem } = bundle;
+  assert.deepEqual(store, sourceBefore);
+  assert.equal(replay.deterministic, true);
+  assert.equal(replay.runs, 2);
+  assert.deepEqual(replay.timeline, { mode: 'SYNTHETIC', timeline_id: 'sim-clock-v1', frames: [240], index: 0 });
+  assert.equal(replay.replayId, workItem.replayReference);
+  assert.equal(snapshot.checksum, replay.snapshotChecksum);
+  assert.equal(replay.observedBeforeChecksum, replay.observedAfterChecksum);
+  assert.equal(replay.observedAfterChecksum, evidenceChecksum(observedState));
+  assert.equal(simulatedState.parentStateChecksum, snapshot.currentStateChecksum);
+  assert.notEqual(replay.simulatedChecksum, replay.observedBeforeChecksum);
+  assert.equal(replay.simulatedChecksum, evidenceChecksum(simulatedState));
+  assert.equal(replay.decisionChecksum, evidenceChecksum(decision));
+  assert.equal(replay.alertChecksum, evidenceChecksum(alert));
+  assert.equal(replay.workQueueChecksum, evidenceChecksum(workItem));
+  assert.equal(observedState[decision.objectReference].value, 'OUT_OF_STOCK');
+  assert.equal(simulatedState.projection[decision.objectReference].value, 'IN_STOCK');
+  assert.equal(simulatedState.projection[decision.objectReference].status, 'PROJECTED');
+  assert.equal(simulatedState.horizonDays, 7);
+  assert.equal(simulatedState.baseline.etaDays, 1);
+  assert.equal(simulatedState.candidate.etaDays, 0);
+  assert.deepEqual([simulatedState.baseline.stockoutDays, simulatedState.candidate.stockoutDays], [1, 0]);
+  assert.deepEqual([simulatedState.baseline.orderedUnits, simulatedState.candidate.orderedUnits], [8, 16]);
+  assert.throws(() => { simulatedState.projection[decision.objectReference].value = 'UNKNOWN'; }, TypeError);
+  assert.throws(() => { observedState[decision.objectReference].status = 'PROJECTED'; }, TypeError);
+  assert.deepEqual(bundle, buildSyntheticOperationalBundle());
+  assert.equal(verifySyntheticReplay(JSON.parse(JSON.stringify(bundle))), true);
   assert.equal(bundle.releaseLimitation.realDataReplay, 'NOT_RUN');
   assert.equal(bundle.releaseLimitation.groundTruthRelease, 'BLOCKED');
   assert.equal(bundle.releaseLimitation.businessImpactRelease, 'CANDIDATE_OR_BLOCKED');
+});
+
+test('the replay receipt binds all eight checksums, per-object content, timeline and release limits', () => {
+  const original = buildSyntheticOperationalBundle();
+  for (const key of ['inputChecksum', 'observedBeforeChecksum', 'observedAfterChecksum', 'simulatedChecksum',
+    'decisionChecksum', 'alertChecksum', 'workQueueChecksum', 'replayChecksum']) {
+    const changed = structuredClone(original);
+    assert.match(changed.replay[key], /^[a-f0-9]{64}$/);
+    changed.replay[key] = '0'.repeat(64);
+    assert.throws(() => verifySyntheticReplay(changed), { code: 'REPLAY_RECEIPT_INVALID' });
+  }
+  for (const change of [
+    b => { b.snapshot.geometrySummary[0] = 'wrong'; }, b => { b.replay.timeline.frames[0]++; },
+    b => { b.observedState[b.decision.objectReference].value = 'IN_STOCK'; },
+    b => { b.simulatedState.candidate.orderedUnits--; }, b => { b.workItem.status = 'CLOSED'; },
+    b => { b.alert.lifecycle = 'CLOSED'; }, b => { b.decision.state = 'VERIFIED'; },
+    b => { b.releaseLimitation.businessImpactRelease = 'VERIFIED'; },
+  ]) {
+    const changed = structuredClone(original);
+    change(changed);
+    assert.throws(() => verifySyntheticReplay(changed), { code: 'REPLAY_RECEIPT_INVALID' });
+  }
+  // Change the input between passes to prove that the second reduction is independent.
+  let reads = 0;
+  assert.throws(() => buildSyntheticOperationalBundle({ get conflict() { return reads++ > 0; } }),
+    { code: 'REPLAY_MISMATCH' });
+});
+
+test('blocked and conflicting inputs replay deterministically without running a replenishment forecast', () => {
+  const nominal = buildSyntheticOperationalBundle();
+  for (const options of [{ conflict: true }, { stale: true }, { stale: true, conflict: true }]) {
+    const bundle = buildSyntheticOperationalBundle(options);
+    assert.equal(verifySyntheticReplay(bundle, options), true);
+    assert.equal(bundle.simulatedState.status, 'WITHHELD');
+    assert.equal(bundle.simulatedState.candidate, undefined);
+    assert.notEqual(bundle.replay.inputChecksum, nominal.replay.inputChecksum);
+    assert.notEqual(bundle.replay.replayChecksum, nominal.replay.replayChecksum);
+    assert.equal(bundle.replay.observedBeforeChecksum, bundle.replay.observedAfterChecksum);
+    assert.equal(bundle.decision?.state ?? null, options.conflict ? 'HOLD_FOR_REVIEW' : null);
+  }
 });
 
 test('malformed payload and unsupported release state are rejected', () => {

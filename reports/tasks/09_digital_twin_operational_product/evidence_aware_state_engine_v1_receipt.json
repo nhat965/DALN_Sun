@@ -68,6 +68,18 @@
         "Node syntax and git diff --check exit 0",
         "No independent camera proof, human owner or verified business impact"
       ]
+    },
+    {
+      "stage": "6 • isolated SS-06 comparison and replay2d timeline",
+      "timeUtc": "2026-12-31T09:24:03.473Z",
+      "parent": "c0070c07f92bf08a6f6129aa59085b8278497cc4",
+      "results": [
+        "The prototype assertion required identical observed and simulated hashes. Replaced it with separate recomputation of all eight digests and explicit projected/observed values. A change between replay passes must fail.",
+        "npm run test:evidence-state-engine 29/29 exit 0",
+        "node --test tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs 10/10 exit 0",
+        "Selected replay2d timeline and mode tests 4/4 exit 0. Real publisher tests excluded.",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }
