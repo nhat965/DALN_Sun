@@ -180,6 +180,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     daily.current?.focus({ preventScroll: true });
   }
   const [copied, setCopied] = useState('');
+  const moved = useRef(false);
   const focus = useRef<'sku' | 'controls' | 'daily' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -216,10 +217,13 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   function update(fields: Partial<Filters>, pause = true) {
     if (pause) play(false);
     setCopied('');
+    moved.current = true;
     // Once a store has loaded, hold the same SKU while playing or switching
     // modes. Only a store switch or an explicit request picks a new focus.
     set(last => ({ ...last, product: last.product ?? product, checksum: undefined, page: 0, ...fields }));
-    if (location.search.includes('allocation=v2.')) history.replaceState(null, '', entry);
+    // While a replay response is loading, reloading must not re-enter
+    // the previous review with full-day outcomes.
+    if (fields.review === false && location.search.includes('.review.')) history.replaceState(history.state, '', entry);
   }
   function select(sku: number, h: number) {
     focus.current = 'sku';
@@ -256,7 +260,17 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     item?.focus({ preventScroll: true });
     focus.current = null;
   }, [data, filters]);
+  useLayoutEffect(() => {
+    // Commit only resolved positions to the current history entry. No raw
+    // observations or outcomes in storage or in the link. Browser reloads
+    // recheck the position against the published server state.
+    if (!moved.current || !data || response.isError || location.hash !== '#intelligence' ||
+        !new URLSearchParams(location.search).has('allocation')) return;
+    const address = allocationHref(data.scope, data.positionChecksum);
+    if (location.search + location.hash !== address) history.replaceState(history.state, '', address);
+  }, [data, response.isError]);
   async function copy() {
+    play(false);
     if (!data) return;
     const link = new URL(allocationHref(data.scope, data.positionChecksum), location.href).href;
     try { await navigator.clipboard.writeText(link); setCopied('Đã sao chép'); }
@@ -367,6 +381,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}
         visitHour={h => { focus.current = 'controls'; update({ hour: h, product: null, category: '', filter: 'all' }); }}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
+        <p>Sau khi đổi mốc, tải lại trang sẽ mở đúng cửa hàng, SKU, ô giờ, chính sách và chế độ gần nhất đã được xác minh.
+          Bộ lọc và tốc độ phát trở về mặc định. Sao chép mốc để mở lại trong phiên sau.</p>
         <p>Khi mở cửa hàng, màn hình ưu tiên SKU vừa được một bên cấp lượt, sau đó là SKU cả hai bên cùng chọn.
           Nếu có nhiều SKU, ưu tiên điểm cao hơn rồi mã nhỏ hơn. Khi không cấp lượt, màn hình chọn điểm cao nhất
           hoặc mã đầu danh mục nếu không có dự báo. Sau đó phát lại giữ nguyên SKU cho đến khi bạn đổi lựa chọn.</p>
