@@ -24,7 +24,8 @@ export function buildOperationalBundle(snapshot) {
   const hold = state === 'HOLD_FOR_REVIEW';
   const conflicts = snapshot.conflicts.filter(record => record.statePath === statePath);
   const involved = new Set(conflicts.flatMap(record => record.observationIds));
-  const rows = snapshot.observations.filter(row => row.payload.statePath === statePath || involved.has(row.observationId));
+  const support = new Set(snapshot.observedState[statePath].sourceReferences);
+  const rows = snapshot.observations.filter(row => support.has(row.observationId) || involved.has(row.observationId));
   const unanimous = key => {
     const values = new Set(rows.map(row => row.payload[key]));
     return values.size === 1 ? rows[0].payload[key] ?? null : null;

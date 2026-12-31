@@ -38,6 +38,15 @@ function clockRegressed(rows) {
   return false;
 }
 
+// An expired reading can stop blocking only when the same source refreshes the
+// same claim. All historical rows remain available for conflict review and rollback.
+function refreshKey(row) {
+  const { sourceId, sourceVersion, sourceType, clockQuality, geometryVersion, calibrationVersion,
+    lineage, payload, timezone } = row;
+  return evidenceChecksum({ sourceId, sourceVersion, sourceType, clockQuality, geometryVersion,
+    calibrationVersion, lineage, payload, timezone });
+}
+
 function compareClaims(rows, gates, late) {
   const reasons = [];
   const claims = rows.filter(row => ['FRESH', 'STALE'].includes(gates.get(row.observationId).freshness));
@@ -95,10 +104,10 @@ export function selectAction(snapshot) {
     const statePath = Object.keys(snapshot.observedState).sort().find(path => {
       const entry = snapshot.observedState[path];
       if (entry.status !== 'OBSERVED' || !['LOW_STOCK', 'OUT_OF_STOCK'].includes(entry.value)) return false;
-      const support = snapshot.observations.filter(row => row.payload.statePath === path);
+      const support = snapshot.observations.filter(row => entry.sourceReferences.includes(row.observationId));
       const stock = support.find(row => row.sourceType === 'INVENTORY');
       return stock && support.some(row => row.sourceType === 'CAMERA' && row.sourceId !== stock.sourceId) &&
-        support.every(row => row.confidence > 0 && entry.sourceReferences.includes(row.observationId) &&
+        support.every(row => row.confidence > 0 && row.payload.statePath === path &&
           ['sku', 'zoneId', 'floorId'].every(key => row.payload[key] && row.payload[key] === stock.payload[key]));
     });
     if (statePath) plan = { statePath, state: 'CANDIDATE', reasonCode: 'INVENTORY_RISK_CANDIDATE' };
@@ -211,11 +220,20 @@ export function reduceObservations(input, previousSnapshot = null) {
     }
   }
 
-  const evidence = [...gates.values()];
+  const refreshed = new Map();
+  for (const row of observations) {
+    if (accepted.has(row.observationId)) refreshed.set(refreshKey(row), row);
+  }
+  const evidence = observations.flatMap(row => {
+    const gate = gates.get(row.observationId);
+    const current = gate.expiredOnly && refreshed.get(refreshKey(row));
+    return current && current.eventTime > row.eventTime ? [] : [gate];
+  });
   const blocked = !applied.length || evidence.some(gate => gate.status === 'BLOCKED');
   const status = conflicts.length ? 'HOLD_FOR_REVIEW' : blocked ? 'BLOCKED'
     : scope.mode === 'RESEARCH' ? 'DIAGNOSTIC' : 'CANDIDATE';
   const reasons = unique([...evidence.flatMap(gate => gate.reasons), ...conflicts.map(record => record.reasonCode)]);
+  if (evidence.length < observations.length) reasons.push('HISTORICAL_SOURCE_STALE');
   if (!observations.length) reasons.push('SOURCE_MISSING');
   const ticks = observations.flatMap(row => row.tick === undefined ? [] : [row.tick]);
   const snapshot = identify({

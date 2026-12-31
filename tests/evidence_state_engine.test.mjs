@@ -576,3 +576,43 @@ test('new evidence on a held path appends a linked conflict revision without los
   assert.deepEqual(reduceObservations([], second).conflicts, second.conflicts);
   assert.ok(buildOperationalBundle(second).decision.reviewReferences.includes(second.conflicts[1].reviewReference));
 });
+
+test('placeholder bindings never qualify as a source, version, clock, shelf or action target', () => {
+  for (const change of [
+    row => { row.sourceVersion = 'UNKNOWN'; }, row => { row.clockQuality.clockId = 'unknown'; },
+    row => { row.lineage.manifestId = 'none'; }, row => { row.storeId = 'unknown'; },
+    row => { row.sessionId = 'null'; }, row => { row.sourceId = 'missing'; },
+    row => { row.payload.sku = 'UNAVAILABLE'; }, row => { row.payload.zoneId = 'UNKNOWN'; },
+    row => { row.payload.floorId = 'UNVERIFIED'; }, row => { row.payload.statePath = 'shelf.unknown.stockStatus'; },
+  ]) {
+    const rows = buildSyntheticObservations();
+    rows.forEach(change);
+    const snapshot = reduceObservations(rows);
+    assert.equal(snapshot.releaseState, 'BLOCKED_PREFLIGHT', String(change));
+    assert.equal(buildOperationalBundle(snapshot).workItem, null);
+  }
+});
+
+test('fresh observations from the identical source can replace expired support but cannot clear a dispute', () => {
+  const first = reduceObservations(buildSyntheticObservations());
+  const next = buildSyntheticObservations().map(row => ({
+    ...row, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z', tick: 360,
+  }));
+  const partial = reduceObservations([next[0]], first);
+  assert.equal(buildOperationalBundle(partial).decision, null);
+  const renewed = reduceObservations([next[1]], partial);
+  const action = buildOperationalBundle(renewed);
+  assert.equal(action.decision.state, 'CANDIDATE');
+  assert.deepEqual(renewed.freshnessSummary.map(row => row.status), ['STALE', 'STALE', 'FRESH', 'FRESH']);
+  assert.equal(renewed.observationsRejected.length, 2);
+  assert.deepEqual(action.decision.evidenceReferences, renewed.observationsApplied);
+  assert.ok(action.decision.evidenceReferences.every(id => !first.observationsApplied.includes(id)));
+  const disputed = reduceObservations(buildSyntheticObservations({ conflict: true }));
+  assert.equal(reduceObservations(next, disputed).releaseState, 'HOLD_FOR_REVIEW');
+  const unreviewed = buildSyntheticObservations();
+  unreviewed[0].lineage.gates.privacyReviewed = false;
+  assert.equal(buildOperationalBundle(reduceObservations(next, reduceObservations(unreviewed))).decision, null);
+  const changedSource = structuredClone(next);
+  changedSource[0].lineage.manifestId = 'another';
+  assert.equal(buildOperationalBundle(reduceObservations(changedSource, first)).decision, null);
+});

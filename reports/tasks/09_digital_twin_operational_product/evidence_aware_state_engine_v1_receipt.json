@@ -138,6 +138,16 @@
         "node --expose-gc scripts/verify_evidence_state.mjs --profile exit 0, separate retained-heap sample and serialized payload sizes.",
         "node --test tests/evidence_state_verification.test.mjs 4/4 exit 0, node --check and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "Evidence refresh • placeholders and renewal without implicit resolution",
+      "timeUtc": "2026-12-31T09:45:08.730Z",
+      "parent": "06dae83701e8f42e82240a3251607ef443faeb70",
+      "results": [
+        "Both negative probes failed before correction at 06dae83. Unknown identifiers block dispatch. A full same-source refresh can replace a merely expired claim. Rejected rows remain traceable.",
+        "npm run test:evidence-state-engine 40/40 exit 0",
+        "node --check and git diff --check exit 0"
+      ]
     }
   ]
 }

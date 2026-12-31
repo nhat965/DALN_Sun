@@ -134,10 +134,17 @@ export function evaluateEvidence(input, asOf = null) {
   if (freshness !== 'FRESH') blockers.push('SOURCE_' + freshness);
   if (latency < 0) blockers.push('CLOCK_INVERTED');
   if (!gates.privacyReviewed) blockers.push('PRIVACY_UNREVIEWED');
-  const unknown = /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE)$/i;
+  const unknown = /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE|NULL|UNDEFINED|UNSET|TBD|N_A)$/i;
+  if ([row.storeId, row.sessionId, row.sourceId, row.sourceVersion, row.lineage.manifestId,
+    row.lineage.sourceReference, row.clockQuality.clockId, row.payload.statePath.split('.')[1],
+    row.payload.sku, row.payload.floorId, row.payload.zoneId].some(value => value && unknown.test(value))) {
+    blockers.push('UNRESOLVED_IDENTIFIER');
+  }
   if (!gates.geometryAuthorized || unknown.test(row.geometryVersion)) blockers.push('GEOMETRY_UNAUTHORIZED');
   if (!gates.calibrationKnown || unknown.test(row.calibrationVersion)) blockers.push('CALIBRATION_UNKNOWN');
-  if (row.clockQuality.status !== (synthetic ? 'SIMULATED' : 'VERIFIED')) blockers.push('CLOCK_UNVERIFIED');
+  if (unknown.test(row.clockQuality.clockId) || row.clockQuality.status !== (synthetic ? 'SIMULATED' : 'VERIFIED')) {
+    blockers.push('CLOCK_UNVERIFIED');
+  }
   if (['UNKNOWN', 'BLOCKED'].includes(row.evidenceStatus)) blockers.push('EVIDENCE_' + row.evidenceStatus);
   if (row.releaseState === 'BLOCKED_PREFLIGHT') blockers.push('BLOCKED_PREFLIGHT');
   const hold = row.releaseState === 'HOLD_FOR_REVIEW';
@@ -149,7 +156,8 @@ export function evaluateEvidence(input, asOf = null) {
     status, reasons, freshness, evidenceStatus: row.evidenceStatus,
     releaseState: hold ? 'HOLD_FOR_REVIEW' : blockers.length ? 'BLOCKED_PREFLIGHT' : row.releaseState,
     privacyReviewed: gates.privacyReviewed === true,
-    clockVerified: !synthetic && row.clockQuality.status === 'VERIFIED' && latency >= 0,
+    clockVerified: !synthetic && !blockers.includes('CLOCK_UNVERIFIED') && latency >= 0,
+    expiredOnly: blockers.length === 1 && blockers[0] === 'SOURCE_STALE' && !hold,
     geometryAuthorized: !blockers.includes('GEOMETRY_UNAUTHORIZED'),
     calibrationKnown: !blockers.includes('CALIBRATION_UNKNOWN'),
     // v1 has no independent proof verifier. A publisher assertion is only a claim.
