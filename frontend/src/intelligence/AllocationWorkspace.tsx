@@ -120,13 +120,20 @@ function Findings({ pin, choose, scope, visit, visitHour }: {
 function Ranking({ data, update, select, categories }: {
   data: AllocationResult; update: (x: Partial<Filters>) => void; select: (sku: number, h: number) => void; categories: number[];
 }) {
-  const { scope: s, ranking: r } = data;
+  const { scope: s, ranking: r, originSummary: total } = data;
   const first = r.page*r.size;
   return <section className="ri-sheet al-ranking" aria-label="Danh mục tại ô đang xem">
     <header className="ri-row">
       <h2><ListFilter size={17}/>Danh mục lúc {pad(s.hour)}h</h2>
       <span>{r.total}/{s.products} SKU</span>
     </header>
+    {total ? <details className="al-frame">
+      <summary>{total.eligible} SKU đạt ngưỡng trong {total.scored} dự báo · Cả cửa hàng</summary>
+      {total.choices.map((n, i) => <p key={i}>
+        <b>{i ? s.compare : s.policy}</b> · Cấp {n.ISSUED} · Chặn trùng {n.COOLDOWN} · Giữ lượt {n.DEFERRED} · Hết lượt {n.EXHAUSTED}
+      </p>)}
+      <p>Đây là kết quả xét tại ô hiện tại. SKU chưa được chọn vẫn có thể được xét ở ô sau nếu còn kỳ dự báo.</p>
+    </details> : <p className="ri-caption">Sau ô 18h chỉ còn quan sát mức bán và trạng thái có hàng.</p>}
     <div className="al-filters">
       <label>Nhóm hàng<select value={s.category ?? ''} onChange={e => update({ category: e.target.value })}>
         <option value="">Tất cả nhóm</option>{categories.map(c => <option key={c} value={c}>Nhóm {c}</option>)}

@@ -82,7 +82,14 @@ const scope = z.object({ store: count, product: count, date, hour, asOf: z.strin
   modelVersion: model, modelSha256: hash, fold: count, category: count.nullable(), filter: z.string(), products: count });
 const reviewDecision = z.object({ reason: z.enum(['OPENING','NOT_FIRST','NO_ORIGIN','INCOMPLETE',
   'EARLY','NEAR','DEFERRED','EXHAUSTED','COOLDOWN','BELOW_THRESHOLD']), hour: hour.nullable() });
+const eligibleReason = z.enum(['ISSUED','COOLDOWN','DEFERRED','EXHAUSTED']);
+const choiceTotals = z.object({ ISSUED: cap, COOLDOWN: count, DEFERRED: count, EXHAUSTED: count });
+const originSummary = z.object({
+  scored: count, eligible: count, choices: z.tuple([choiceTotals,choiceTotals]),
+  preceding: z.object({ product: count, rank: count.min(1), reasons: z.tuple([eligibleReason,eligibleReason]) }).nullable(),
+}).refine(v => v.eligible <= v.scored && v.choices.every(c => c.ISSUED+c.COOLDOWN+c.DEFERRED+c.EXHAUSTED === v.eligible));
 export const allocationResult = base.extend({
+  originSummary: originSummary.nullable(),
   scope, positionChecksum: hash, prior: z.object({ signals: count, daySkus: count, mass: z.array(z.number()).length(13) }),
   allocations: z.tuple([allocation, allocation]), timeline: z.array(observation).min(1).max(16),
   ranking: z.object({ page: count, size: count.max(20), total: count,
@@ -97,7 +104,11 @@ export const allocationResult = base.extend({
         return selected.length === total.used && (selected[9]?.hour ?? null) === total.exhaustedAt &&
           Object.entries(total.counts).every(([status,n]) => n === selected.filter(x => x.outcome.status === status).length);
       })).nullable(),
-}).refine(({ scope: s, timeline, review, ranking, allocations, protocolSha256 }) =>
+}).refine(({ scope: s, timeline, review, ranking, allocations, protocolSha256, originSummary: total }) =>
+  (s.hour > 18 ? total === null : total !== null && total.scored <= s.products &&
+    total.choices.every((c,i) => c.ISSUED === allocations[i].work.filter(w => w.hour === s.hour).length) &&
+    (!total.preceding || (total.preceding.product !== s.product && total.preceding.rank < total.eligible &&
+      total.preceding.rank+1 === timeline[s.hour-6]?.decisions[0]?.rank))) &&
   s.asOf === clock(s.date, s.hour) && s.modelVersion.startsWith('lgbm-'+s.fold+'-') && s.policy !== s.compare &&
   timeline.length === (s.review ? 16 : s.hour - 5) && s.review === Boolean(review) &&
   timeline.every((v, i) => v.hour === i + 6 && (s.review || v.outcome === null) &&

@@ -114,6 +114,9 @@
 .al-episodes > div { display: grid; gap: 3px; border-top: var(--line); padding: 8px 0; margin-top: 5px; font-size: 12px; }
 .al-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px; margin-top: 14px; }
 .al-filters select { width: 100%; }
+.al .al-precedes, .al-frame { margin: 8px 0; padding: 8px 10px; background: var(--color-bg); border-radius: 6px; }
+.al .al-precedes, .al .al-frame summary { font-size: 12px; }
+.al .al-precedes button { min-height: 26px; }
 .al-ranking .ri-scroll { margin-top: 9px; }
 .al-ranking .ri-scroll :is(th, td) { padding: 7px 8px; }
 .al-ranking .ri-scroll button { font-size: 13px; padding: 0 6px; font-weight: 600; }

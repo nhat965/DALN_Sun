@@ -173,6 +173,37 @@ test('close, restart mid-day and exhaust identically on real series, reject stal
   } finally { source.close(); }
 });
 
+test('explanations attribute the actual decisions in the whole frame before pagination and filtering', real, () => {
+  const api = realQuery();
+  try {
+    const cat = ask(api, 'allocation-catalog', { store: 0 }).body;
+    for (const [policy,compare] of [['P0','P2'],['P1','P3']]) {
+      const query = { store: 0, product: 'focus', date: cat.initialDate, hour: 13, policy, compare, size: 20 };
+      const get = options => ask(api, 'allocation', { ...query, ...options }).body;
+      const all = get({});
+      const rows = [...all.ranking.items];
+      for (let page = 1; page*20 < cat.products.length; page++) rows.push(...get({ page }).ranking.items);
+      const { originSummary: totals } = all;
+      const eligible = rows.filter(r => r.score !== null && r.score >= Math.fround(all.scope.threshold));
+      assert.equal(totals.eligible, eligible.length);
+      assert.equal(totals.scored, rows.filter(r => r.score !== null).length);
+      for (const [i,counts] of totals.choices.entries()) {
+        for (const [reason,n] of Object.entries(counts)) {
+          assert.equal(eligible.filter(r => r.decisions[i].reason === reason).length, n);
+        }
+      }
+      assert.deepEqual(totals, get({ view: 'review', filter: 'all', category: rows[0].category }).originSummary);
+      assert.deepEqual(totals, get({ filter: 'different', size: 1 }).originSummary);
+      if (eligible.length > 1) {
+        const preceding = get({ product: eligible[1].product }).originSummary.preceding;
+        assert.deepEqual(preceding, { product: eligible[0].product, rank: 1,
+          reasons: eligible[0].decisions.map(x => x.reason) });
+      }
+      assert.equal(get({ hour: 19 }).originSummary, null);
+    }
+  } finally { api.close(); }
+});
+
 test('published examples are the same decisions in replay and review', real, () => {
   const api = realQuery();
   try {

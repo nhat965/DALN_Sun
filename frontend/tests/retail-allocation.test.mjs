@@ -81,6 +81,9 @@ test('as-of validation rejects outcome codes, future spending and mixed work lin
     const original = allocationResult.parse(get({ ...q, hour: 14 }));
     assert.ok(original.allocations[0].work.length);
     for (const corrupt of [
+      x => { x.originSummary.choices[1].DEFERRED++; },
+      x => { x.originSummary.scored = x.scope.products + 1; },
+      x => { x.originSummary.preceding = { product: 12, rank: 1, reasons: ['FALSE','NEAR'] }; },
       x => { x.timeline[0].decisions[0].reason = 'NEAR'; },
       x => { x.ranking.items.find(r => r.decisions[0].reason !== 'ISSUED').decisions[0].reason = 'EARLY'; },
       x => { x.timeline[0].events.push('FALSE'); },

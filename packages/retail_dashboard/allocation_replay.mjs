@@ -245,6 +245,30 @@ export function reviewAllocationEpisodes(index, params) {
     items: filtered.slice(page * size, (page + 1) * size) };
 }
 
+// A compact explanation over the unfiltered frame. Describe only decisions
+// the selector already made. Never attribute a particular outcome to its rank.
+function originReview(prefix, product, hour) {
+  if (hour > 18) return null;
+  let scored = 0;
+  const order = [];
+  for (const [sku, item] of prefix[0].rows.get(hour)) {
+    if (item.rank === null) continue;
+    scored++;
+    if (item.reason !== 'BELOW_THRESHOLD') order.push(sku);
+  }
+  const index = order.indexOf(product);
+  const prior = index > 0 ? order[index - 1] : null;
+  const choices = prefix.map(({ rows }) => {
+    const counts = { ISSUED: 0, COOLDOWN: 0, DEFERRED: 0, EXHAUSTED: 0 };
+    for (const sku of order) counts[rows.get(hour).get(sku).reason]++;
+    check(Object.values(counts).reduce((n,v) => n+v,0) === order.length);
+    return counts;
+  });
+  return { scored, eligible: order.length, choices, preceding: prior === null ? null : {
+    product: prior, rank: index, reasons: prefix.map(v => issueReason(v.rows, prior, hour).reason),
+  } };
+}
+
 export function allocationReplay(index, params) {
   const { store, date, product: requested, hour, policy, compare, review = false, page = 0, size = 8,
     category = null, filter = 'all' } = params;
@@ -306,7 +330,8 @@ export function allocationReplay(index, params) {
       threshold: scope.threshold, modelVersion: scope.modelVersion, modelSha256: scope.modelSha256,
       fold: index.meta.fold, category, filter, products: series.length },
     positionChecksum, prior: { signals: plans.signals, daySkus: plans.daySkus, mass: plans.mass },
-    allocations, timeline, ranking: { page, size, total: filtered.length, items: filtered.slice(page*size, (page+1)*size) },
+    allocations, timeline, originSummary: originReview(prefix, product, hour),
+    ranking: { page, size, total: filtered.length, items: filtered.slice(page*size, (page+1)*size) },
     review: review ? postmortem(index, params, series, selected, day, observations, timeline) : null,
   });
 }

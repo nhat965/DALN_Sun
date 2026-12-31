@@ -118,7 +118,7 @@ function detail(data: AllocationResult): Evidence {
         value: reasonText(obs.decisions[i]) + ' · Đã dùng ' + a.used + '/10' })),
       { label: 'Mô hình', value: s.modelVersion }, { label: 'Chính sách', value: data.policyVersion },
     ],
-    raw: { observation: obs, issued, prior, policyVersion: data.policyVersion, model: s.modelSha256,
+    raw: { observation: obs, atOrigin: data.originSummary, issued, prior, policyVersion: data.policyVersion, model: s.modelSha256,
       protocol: data.protocolSha256, checksum: data.positionChecksum, release: data.release },
   };
 }
@@ -187,6 +187,7 @@ export function ProductPanel({ data, select, evidence }: {
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
   const { scope: s, timeline, review, allocations } = data;
+  const preceding = data.originSummary?.preceding;
   const current = timeline[s.hour-6];
   const slots: Slot[] = timeline.map(v => ({ hour: v.hour, sale: v.sale, status: v.state, duration: v.duration,
     quality: 'PUBLISHER_LABEL', leftCensored: v.hour === 6 && v.state === 'OUT_OF_STOCK', episode: null,
@@ -213,6 +214,11 @@ export function ProductPanel({ data, select, evidence }: {
         <p>{explain(current.decisions[i], a, data)}</p>
       </div>
     </div>)}
+    {preceding && <p className="al-precedes">
+      Xếp ngay trước · <button type="button" className="ri-link" onClick={() => select(preceding.product, s.hour)}>
+        SKU {preceding.product} · Hạng {preceding.rank}
+      </button>{' · '}{preceding.reasons.map((reason,i) => allocations[i].policy+' '+reasons[reason].toLowerCase()).join(' · ')}.
+    </p>}
     <ResultAtOrigin data={data} select={select}/>
     <div className="ri-legend">
       <span><i className="ri-l-sale"/>Bán chuẩn hóa</span><span><i className="ri-l-risk"/>Rủi ro</span>
