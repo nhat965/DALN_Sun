@@ -24,7 +24,7 @@ function groupRows(rows, keyOf) {
   return groups;
 }
 
-function conflictRecord(statePath, rows, reasonCode, freshnessStatuses, previous) {
+function conflictRecord(statePath, rows, reasonCode, freshnessStatuses, previous, createdAt) {
   // Keep parallel fields in the same observation order, including rejected stale claims.
   const observationIds = rows.map(row => row.observationId);
   const conflictId = evidenceId('conflict', { statePath, observationIds, reasonCode });
@@ -37,7 +37,7 @@ function conflictRecord(statePath, rows, reasonCode, freshnessStatuses, previous
     evidenceStatuses: rows.map(row => row.evidenceStatus),
     freshnessStatuses,
     reasonCode, resolutionState: 'HOLD_FOR_REVIEW',
-    createdAt: latestIngest(rows),
+    createdAt,
     reviewReference: evidenceId('review', { conflictId }),
   };
 }
@@ -79,7 +79,7 @@ function sessionGates(observations) {
       } : gate);
     }
   }
-  return gates;
+  return { gates, watermark };
 }
 
 function compareClaims(rows, gates, late) {
@@ -137,15 +137,18 @@ function lateClaims(rejected) {
 // restoration must agree on the union of claims supporting that review.
 function conflictClaims(observations, groups, gates, late) {
   const pending = new Map();
-  const add = (path, rows, reason) => {
+  const add = (path, rows, reason, coversPath = false) => {
     const key = path + ':' + reason;
     if (!pending.has(key)) pending.set(key, { path, reason, claims: new Set() });
-    const { claims } = pending.get(key);
-    for (const row of rows) claims.add(row);
+    const record = pending.get(key);
+    // Local comparisons include every reading on the path. Cross-shelf
+    // checks can include just the affected source, even on the anchor shelf.
+    if (coversPath) record.coversPath = true;
+    for (const row of rows) record.claims.add(row);
   };
   for (const [reason, claims] of scopeConflicts(observations)) add(claims[0].payload.statePath, claims, reason);
   for (const [path, rows] of groups) {
-    for (const reason of compareClaims(rows, gates, late)) add(path, rows, reason);
+    for (const reason of compareClaims(rows, gates, late)) add(path, rows, reason, true);
   }
   return pending;
 }
@@ -186,10 +189,56 @@ function consistent(condition) {
   requireEvidence(condition, 'SNAPSHOT_PROJECTION_INVALID', 'Snapshot is inconsistent with its observation history.');
 }
 
-// Every recorded review used one of the session's ingestion instants. An unrelated
-// shelf may already have advanced that time beyond the latest claim in the review.
-// Find the first expired instant once per stale reading, using the canonical gate.
-function reviewSchedule({ observations, observedState, stateVersion }, gates, late) {
+// A nonlate delivery includes every strictly earlier nonlate event. A late
+// delivery also needs a strictly newer event from a previous batch. Only
+// nonlate events can advance that frontier. Ties in event and ingest time
+// cannot establish a prior delivery regardless of the source ID.
+function earliestEvaluations(observations, late) {
+  const first = new Map();
+  const waiting = observations.filter(row => late.has(row.observationId));
+  let cursor = 0;
+  let watermark;
+  for (const row of observations) {
+    if (late.has(row.observationId)) continue;
+    if (!watermark || row.ingestTime > watermark) watermark = row.ingestTime;
+    first.set(row.observationId, watermark);
+    while (cursor < waiting.length && compareTime(waiting[cursor], row) < 0) {
+      const prior = waiting[cursor++];
+      first.set(prior.observationId, prior.ingestTime > watermark ? prior.ingestTime : watermark);
+    }
+  }
+  consistent(cursor === waiting.length);
+  return first;
+}
+
+// Only readings whose ingestion can advance the session clock can date
+// a review. A delayed observation is a possible witness after version 1.
+function reviewClockSources(observations, late, first) {
+  const ordinary = observations.filter(row => !late.has(row.observationId));
+  const byPath = groupRows(ordinary, row => row.payload.statePath);
+  const clocks = groupRows(observations.filter(row => row.ingestTime === first.get(row.observationId)),
+    row => row.ingestTime);
+  return (rows, { createdAt, statePath }, localClaims) => {
+    const witnesses = clocks.get(createdAt) ?? [];
+    if (!localClaims) return witnesses;
+    // A missing local reading cannot supply this clock. A nonlate one
+    // also bounds the events that could have preceded the review.
+    const included = row => row.payload.statePath !== statePath || localClaims.has(row.observationId);
+    const omitted = byPath.get(statePath)?.find(row => !included(row));
+    if (!omitted) return witnesses.filter(included);
+    const last = ordinary.findLast(row => included(row) && compareTime(row, omitted) <= 0 &&
+      first.get(row.observationId) <= createdAt);
+    const possible = row => late.has(row.observationId) ? compareTime(row, last) < 0 : compareTime(row, last) <= 0;
+    consistent(last && rows.every(possible));
+    return witnesses.filter(row => included(row) && possible(row));
+  };
+}
+
+// Reviews use the same ingestion instant as the gates in the opening batch.
+// Find the first expiry once per affected reading so later revisions can
+// validate their recorded clock without repeatedly evaluating every source.
+function reviewSchedule({ observations, observedState, stateVersion }, gates, late, first) {
+  const clockSources = reviewClockSources(observations, late, first);
   const times = unique(observations.map(row => row.ingestTime));
   const index = new Map(times.map((time, i) => [time, i]));
   const expiry = new Map();
@@ -208,42 +257,31 @@ function reviewSchedule({ observations, observedState, stateVersion }, gates, la
     return low;
   }
 
-  // Later reviews cannot move the session clock back. Keep the earliest possible
-  // time so simultaneous revisions can share it without inventing batch boundaries.
-  let earliest = 0;
+  let previousTime;
   let version = 1;
-  const end = times.length - 1;
-  let batchLatest = end;
   const batch = new Set();
-  return (rows, record) => {
-    const statuses = record.freshnessStatuses;
-    let latest = end;
+  return (rows, record, localClaims) => {
+    const { createdAt } = record;
+    const witnesses = clockSources(rows, record, localClaims);
+    consistent(witnesses.length && (!previousTime || createdAt >= previousTime));
     for (const [i, row] of rows.entries()) {
-      earliest = Math.max(earliest, index.get(row.ingestTime));
+      consistent(createdAt >= first.get(row.observationId));
       const current = gates.get(row.observationId).freshness;
-      if (current !== 'STALE') consistent(statuses[i] === current);
-      else if (statuses[i] === 'FRESH') latest = Math.min(latest, firstStale(row) - 1);
-      else {
-        consistent(statuses[i] === 'STALE');
-        earliest = Math.max(earliest, firstStale(row));
-      }
+      const atReview = current === 'STALE' && index.get(createdAt) < firstStale(row) ? 'FRESH' : current;
+      consistent(record.freshnessStatuses[i] === atReview);
     }
-    consistent(earliest <= latest);
 
-    // Pack the longest feasible prefix into each transition. Sibling reviews
-    // may share a predecessor, but a revision cannot share its parent's batch.
-    const needsPrior = version === 1 && rows.some(row =>
-      late.has(row.observationId) || observedState[row.payload.statePath]?.retainedValue);
-    if (needsPrior || batch.has(record.previousConflictId) || earliest > batchLatest) {
+    // Siblings can share a transition. Revisions and advancing clocks cannot.
+    const needsPrior = version === 1 && (witnesses.every(row => late.has(row.observationId)) ||
+      rows.some(row => late.has(row.observationId) || observedState[row.payload.statePath]?.retainedValue));
+    if (needsPrior || batch.has(record.previousConflictId) || (previousTime && createdAt > previousTime)) {
       version++;
       batch.clear();
-      batchLatest = end;
     }
     batch.add(record.conflictId);
-    batchLatest = Math.min(batchLatest, latest);
-    // A later clock can age an open dispute without creating a new review.
-    // If that clock cannot belong to this batch, it needs one more transition.
-    consistent(version + (batchLatest < end ? 1 : 0) <= stateVersion);
+    previousTime = createdAt;
+    // A later clock can age an open dispute without creating another review.
+    consistent(version + (createdAt < times.at(-1) ? 1 : 0) <= stateVersion);
   };
 }
 
@@ -265,12 +303,11 @@ function couldHaveBeenObserved(row, observations, gates, late) {
     !scopeConflicts(prefix).some(([, claims]) => claims.some(samePath));
 }
 
-function checkReviewHistory(snapshot, gates) {
+function checkReviewHistory(snapshot, gates, late, first) {
   const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
   const seen = new Map();
   const latest = new Map();
-  const late = lateClaims(snapshot.observationsRejected);
-  const checkSchedule = reviewSchedule(snapshot, gates, late);
+  const checkSchedule = reviewSchedule(snapshot, gates, late, first);
   for (const record of snapshot.conflicts) {
     const rows = record.observationIds.map(id => byId.get(id));
     const previous = seen.get(record.previousConflictId);
@@ -290,11 +327,11 @@ function checkReviewHistory(snapshot, gates) {
         if (prior.reasonCode === record.reasonCode) consistent(!prior.observationIds.every(id => ids.has(id)));
       }
     }
-    checkSchedule(rows, record);
     const saved = new Map(rows.map((row, i) => [row.observationId, { freshness: record.freshnessStatuses[i] }]));
-    const support = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late);
-    consistent(support.get(key)?.claims.size === rows.length);
-    const expected = conflictRecord(record.statePath, rows, record.reasonCode, record.freshnessStatuses, previous);
+    const support = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late).get(key);
+    consistent(support?.claims.size === rows.length);
+    checkSchedule(rows, record, support.coversPath ? saved : null);
+    const expected = conflictRecord(record.statePath, rows, record.reasonCode, record.freshnessStatuses, previous, record.createdAt);
     consistent(evidenceChecksum(record) === evidenceChecksum(expected));
     seen.set(record.conflictId, record);
     latest.set(key, record);
@@ -350,7 +387,7 @@ function checkRejectionOrder(records, rows, stateVersion, immediate) {
 
 // A delivery is either a new observation or a duplicate. A later expiry or
 // policy mismatch can reject an earlier delivery without receiving it again.
-function restoreRejections({ observations, observationsRejected, stateVersion }, gates) {
+function restoreRejections({ observations, observationsRejected, stateVersion }, { gates, watermark }, earliest) {
   if (!observationsRejected.length) return [];
   const rows = new Map(observations.map(row => [row.observationId, row]));
   const duplicates = observationsRejected.filter(record => record.reasonCode === 'DUPLICATE_OBSERVATION');
@@ -362,11 +399,9 @@ function restoreRejections({ observations, observationsRejected, stateVersion },
   }
 
   const immediate = new Set();
-  const watermark = latestIngest(observations);
   for (const [id, records] of groupRows(observationsRejected, record => record.observationId)) {
     const row = rows.get(id);
     const late = records[0].reasonCode === 'OUT_OF_ORDER_OBSERVATION';
-    if (late) consistent(compareTime(row, observations.at(-1)) < 0);
     const causes = records.slice(late ? 1 : 0).map(record => record.reasonCode)
       .filter(reason => reason !== 'DUPLICATE_OBSERVATION');
     if (!causes.length) continue;
@@ -374,17 +409,7 @@ function restoreRejections({ observations, observationsRejected, stateVersion },
     consistent(current.status === 'BLOCKED' && causes.at(-1) === current.reasons[0]);
     const startsWithDelivery = late || records[0].reasonCode === 'DUPLICATE_OBSERVATION';
     if (causes.length === 1 && !startsWithDelivery) continue;
-    // A late claim arrived after at least one newer observation. The clock
-    // could already have expired it before the first gate was evaluated.
-    let earliest = row.ingestTime;
-    if (late) {
-      let prior = watermark;
-      for (const other of observations) {
-        if (compareTime(row, other) < 0 && other.ingestTime < prior) prior = other.ingestTime;
-      }
-      if (prior > earliest) earliest = prior;
-    }
-    const first = evaluateEvidence(row, earliest);
+    const first = evaluateEvidence(row, earliest.get(id));
     if (startsWithDelivery && first.status === 'BLOCKED') immediate.add(records[0]);
     if (causes.length === 1) continue;
     // Only the primary blocker is recorded, once. A watermark can expire
@@ -414,10 +439,12 @@ export function verifySnapshot(snapshot) {
   }
   // Reuse the canonical reducer to check the present projection after a JSON round trip.
   // Preserve recorded duplicate/late arrivals and prior holds, never a supplied action.
-  const gates = sessionGates(body.observations);
-  const rejections = restoreRejections(body, gates);
-  checkReviewHistory(body, gates);
-  const rebuilt = projectState(body.observations, gates, rejections, genesis ? null : body);
+  const session = sessionGates(body.observations);
+  const late = lateClaims(body.observationsRejected);
+  const earliest = earliestEvaluations(body.observations, late);
+  const rejections = restoreRejections(body, session, earliest);
+  checkReviewHistory(body, session.gates, late, earliest);
+  const rebuilt = projectState(body.observations, session, rejections, genesis ? null : body);
   const { stateVersion, previousSnapshotChecksum, previousStateChecksum, ...projection } = body;
   consistent(evidenceChecksum(projection) === evidenceChecksum(rebuilt));
 }
@@ -462,9 +489,9 @@ function transition(incoming, previousSnapshot) {
   requireEvidence(history.size <= MAX_OBSERVATIONS, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
   const observations = [...history.values()].sort(order);
   // All sources age together on the last known ingestion instant, independent of wall time.
-  const gates = sessionGates(observations);
+  const session = sessionGates(observations);
   const snapshot = identify({
-    ...projectState(observations, gates, rejected, previousSnapshot),
+    ...projectState(observations, session, rejected, previousSnapshot),
     stateVersion: (previousSnapshot?.stateVersion ?? 0) + 1,
     previousSnapshotChecksum: previousSnapshot?.checksum ?? null,
     previousStateChecksum: previousSnapshot?.currentStateChecksum ?? null,
@@ -472,7 +499,7 @@ function transition(incoming, previousSnapshot) {
   return immutableSnapshotCopy(snapshot);
 }
 
-function projectState(observations, gates, rejected, previousSnapshot) {
+function projectState(observations, { gates, watermark }, rejected, previousSnapshot) {
   const scope = observations[0];
   const late = lateClaims(rejected);
   const applied = [];
@@ -504,7 +531,7 @@ function projectState(observations, gates, rejected, previousSnapshot) {
     const prior = history.findLast(record => record.statePath === path && record.reasonCode === reason) ??
       history.findLast(record => record.reasonCode === reason && record.observationIds.some(id => ids.has(id)));
     const rows = [...claims].sort(order);
-    const next = conflictRecord(path, rows, reason, rows.map(row => gates.get(row.observationId).freshness), prior);
+    const next = conflictRecord(path, rows, reason, rows.map(row => gates.get(row.observationId).freshness), prior, watermark);
     // When a cross-shelf review moves, its original shelf can once again
     // have exactly its earlier local claims. Keep that review open only once.
     if (!reviewed.has(next.conflictId)) conflicts.push(next);

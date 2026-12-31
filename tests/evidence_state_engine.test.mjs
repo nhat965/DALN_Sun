@@ -926,6 +926,97 @@ test('review revisions consume distinct versions and respect an earlier observed
   assert.deepEqual(rollbackSnapshot(reduceObservations([earlier], initial), initial), initial);
 });
 
+test('a review uses the session clock that aged its claims, preserving earlier disputes and source event time', () => {
+  const pair = buildSyntheticObservations({ conflict: true });
+  pair[0].freshness.maxAgeSeconds = 10;
+  const advance = { ...pair[1], tick: 260, eventTime: '2026-12-01T00:04:20Z', ingestTime: '2026-12-01T00:04:21Z',
+    payload: { ...pair[1].payload, statePath: 'shelf.other.stockStatus' } };
+  const watermark = createObservationEnvelope(advance).ingestTime;
+  const first = reduceObservations(pair);
+  const later = reduceObservations([advance], first);
+  assert.deepEqual(later.conflicts.slice(0, 1), first.conflicts);
+  assert.equal(later.conflicts.length, 2);
+  assert.equal(later.conflicts[1].reasonCode, 'STALE_SOURCE_CONFLICT');
+  assert.equal(later.conflicts[1].createdAt, watermark);
+  assert.deepEqual(rollbackSnapshot(JSON.parse(JSON.stringify(later)), first), first);
+  const together = reduceObservations([...pair, advance]);
+  assert.deepEqual(together, reduceObservations([advance, ...pair.toReversed()]));
+  assert.ok(together.conflicts.every(record => record.createdAt === watermark));
+  for (const snapshot of [later, together]) {
+    for (const review of snapshot.conflicts) {
+      const readings = review.observationIds.map(id => snapshot.observations.find(row => row.observationId === id));
+      assert.deepEqual(review.freshnessStatuses, readings.map(row => evaluateEvidence(row, review.createdAt).freshness));
+    }
+    const { decision, alert, workItem } = buildOperationalBundle(snapshot);
+    assert.equal(decision.createdEventTime, createObservationEnvelope(pair[1]).eventTime);
+    assert.deepEqual(decision.reviewReferences, snapshot.conflicts.map(row => row.reviewReference));
+    assert.equal(decision.evidenceReferences.length, 2);
+    assert.equal(alert.lifecycle, 'OPEN');
+    assert.equal(workItem.state, 'HOLD_FOR_REVIEW');
+    assert.equal(workItem.status, 'OPEN');
+  }
+  const unchanged = reduceObservations([advance], later);
+  assert.deepEqual(unchanged.conflicts, later.conflicts);
+  assert.deepEqual(rollbackSnapshot(unchanged, later), later);
+});
+
+test('an empty later batch cannot legitimize a review before the only possible prior delivery', () => {
+  const pair = buildSyntheticObservations({ conflict: true });
+  const ahead = { ...pair[0], tick: 360, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z',
+    payload: { ...pair[0].payload, statePath: 'shelf.other.stockStatus' } };
+  const prior = reduceObservations([ahead]);
+  const disputed = reduceObservations(pair, prior);
+  const resumed = reduceObservations([], disputed);
+  assert.deepEqual(rollbackSnapshot(resumed, disputed), disputed);
+  assert.deepEqual(rollbackSnapshot(disputed, prior), prior);
+  const localTime = createObservationEnvelope(pair[0]).ingestTime;
+  for (const change of [
+    record => { record.createdAt = localTime; record.freshnessStatuses.fill('FRESH'); },
+    record => { record.createdAt = localTime; },
+    record => { record.createdAt = '2026-12-01T00:05:59.000Z'; },
+    record => { record.createdAt = '2026-12-01T00:06:01.001Z'; },
+    record => { record.freshnessStatuses.fill('FRESH'); },
+  ]) {
+    const invalid = serializeProjection(resumed, body => body.conflicts.forEach(change));
+    assert.equal(validateSnapshot(invalid), true);
+    for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+      s => rollbackSnapshot(s, disputed)]) {
+      assert.throws(() => consume(invalid), { code: 'SNAPSHOT_PROJECTION_INVALID' }, String(change));
+    }
+  }
+});
+
+test('a complete shelf review cannot borrow its clock from a claim only present in its next revision', () => {
+  const pair = buildSyntheticObservations({ conflict: true });
+  const extra = { ...pair[0], sourceId: 'other-stock', tick: 247,
+    eventTime: '2026-12-01T00:04:07Z', ingestTime: '2026-12-01T00:04:08Z' };
+  const first = reduceObservations(pair);
+  const revised = reduceObservations([extra], first);
+  const borrow = snapshot => serializeProjection(snapshot, body => {
+    body.conflicts[0].createdAt = body.conflicts[1].createdAt;
+  });
+  assert.throws(() => verifySnapshot(borrow(revised)), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  // A different shelf can advance the first clock when both events tie.
+  const clock = { ...extra, payload: { ...extra.payload, statePath: 'shelf.other.stockStatus' } };
+  const simultaneous = reduceObservations([...pair, clock]);
+  const delayed = reduceObservations([extra], simultaneous);
+  assert.deepEqual(rollbackSnapshot(delayed, simultaneous), simultaneous);
+  assert.equal(delayed.conflicts[0].createdAt, delayed.conflicts[1].createdAt);
+  // An event with a strictly later event time would require the missing
+  // nonlate delivery to have been present already, even at the same clock.
+  const after = { ...clock, tick: 248, eventTime: '2026-12-01T00:04:08Z' };
+  const extended = reduceObservations([after], revised);
+  assert.deepEqual(rollbackSnapshot(extended, revised), revised);
+  assert.throws(() => verifySnapshot(borrow(extended)), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+
+  // Only a late claim has this ingestion time. It cannot have advanced the
+  // clock in version 1 when the linked revision already occupies version 2.
+  const late = { ...clock, tick: 239, eventTime: '2026-12-01T00:03:59Z', ingestTime: '2026-12-01T00:04:10Z' };
+  const withLateClock = reduceObservations([extra, late], first);
+  assert.deepEqual(rollbackSnapshot(withLateClock, first), first);
+  assert.throws(() => verifySnapshot(borrow(withLateClock)), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+});
+
 test('review batches share a possible watermark and leave room for the final session clock', () => {
   const shelf = (name, seconds) => buildSyntheticObservations({ conflict: true }).map(row => ({
     ...row, tick: row.tick + seconds,

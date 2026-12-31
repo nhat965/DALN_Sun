@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · record the clock used for each shelf review
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/d1e1a407290209d1661e1f667ab1f2d6e033b531/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/d1e1a407290209d1661e1f667ab1f2d6e033b531/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at d1e1a407290209d1661e1f667ab1f2d6e033b531. This draft records the local result before direct CI.
+
+With d1e1a40 a conflict could predate the expiry that caused it. A different shelf advanced the session clock by 20 seconds while the review recorded only the ingestion time of the disputed readings. A later empty batch could also allow impossible fresh labels on late claims.
+
+Record the opening session watermark on each new conflict. Match saved freshness to that clock. Use the earliest feasible delivery time when restoring late and on-time claims. Reject a clock that would require absent readings on a locally exhaustive path. Keep source-event time, earlier reviews, action state and observed values intact.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from d1e1a40
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `caa7d3cd0fdb7a99d7235a2779b2e9064598ddc0`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
