@@ -50,29 +50,65 @@ function Comparison({ simulation }: { simulation: Projection }) {
   </table>;
 }
 
-function EvidenceDetails({ data }: { data: EvidenceState }) {
+const channel = { INVENTORY: 'Tồn kho mô phỏng', CAMERA: 'Camera mô phỏng' };
+const evidence = { CANDIDATE: 'Đề xuất cần xem xét', HOLD_FOR_REVIEW: 'Chờ đối chiếu', BLOCKED: 'Chưa đủ bằng chứng' };
+
+function EvidenceTrace({ data }: { data: EvidenceState }) {
   const { snapshot, decision, alert, workItem, replay } = data;
+  return <details className="shelf-trace">
+    <summary>Mã truy vết và kiểm tra toàn vẹn</summary>
+    <dl>
+      <div><dt>Trạng thái bằng chứng</dt><dd>{snapshot.evidenceSummary.status}</dd></div>
+      <div><dt>Giới hạn phát hành</dt><dd>{snapshot.releaseState}</dd></div>
+      {workItem && <div><dt>Công việc</dt><dd>{workItem.status} · <code>{workItem.workItemId}</code></dd></div>}
+      {alert && <div><dt>Cảnh báo</dt><dd>{alert.lifecycle} · <code>{alert.alertId}</code></dd></div>}
+      {decision && <div><dt>Quyết định</dt><dd><code>{decision.decisionId}</code><br/>{decision.reasonCode}</dd></div>}
+      {snapshot.conflicts.map(review => <div key={review.conflictId}>
+        <dt>Đối chiếu</dt><dd><code>{review.reviewReference}</code><br/>{review.reasonCode}</dd>
+      </div>)}
+      <div><dt>Bản ghi trạng thái</dt><dd><code>{snapshot.snapshotId}</code></dd></div>
+      {snapshot.lineage.map(row => <div key={row.observationId}>
+        <dt>{channel[row.sourceType]}</dt>
+        <dd><code>{row.sourceId}</code> · v{row.sourceVersion}<br/><code>{row.observationId}</code><br/>Manifest · <code>{row.manifestId}</code></dd>
+      </div>)}
+      <div><dt>Lượt phát lại</dt><dd><code>{replay.replayId}</code></dd></div>
+      <div><dt>SHA-256 quan sát trước và sau</dt><dd><code>{replay.observedBeforeChecksum}</code></dd></div>
+      <div><dt>SHA-256 {data.simulatedState.status === 'WITHHELD' ? 'phản hồi tạm giữ' : 'mô phỏng'}</dt>
+        <dd><code>{replay.simulatedChecksum}</code></dd></div>
+      <div><dt>SHA-256 phát lại</dt><dd><code>{replay.replayChecksum}</code></dd></div>
+    </dl>
+  </details>;
+}
+
+function EvidenceDetails({ data }: { data: EvidenceState }) {
+  const { snapshot, decision, workItem, simulatedState: simulation } = data;
+  const observation = decision && data.observedState[decision.objectReference];
+  const projected = decision && simulation.status === 'SIMULATION_ONLY' && simulation.projection[decision.objectReference];
+  const status = snapshot.evidenceSummary.status;
   return <details className="shelf-details">
     <summary>Nguồn, phiên bản và kết quả phát lại</summary>
     <dl>
-      {snapshot.freshnessSummary.map(row => <div key={row.observationId}>
-        <dt>{row.sourceId}</dt><dd>{freshness[row.status]}</dd>
+      <div><dt>Trạng thái quan sát</dt><dd>{observation?.status === 'HOLD_FOR_REVIEW' ? 'Chưa kết luận do xung đột'
+        : observation?.value ? `${stock[observation.value]} · giây ${number(snapshot.tick)}`
+        : 'Chưa có quan sát đủ điều kiện'}</dd></div>
+      <div><dt>Sau mô phỏng</dt><dd>{projected && simulation.status === 'SIMULATION_ONLY'
+        ? `${stock[projected.value]} · sau ${number(simulation.horizonDays)} ngày` : 'Chưa thử lịch nhập'}</dd></div>
+      <div><dt>Bằng chứng</dt><dd>{evidence[status]}</dd></div>
+      {snapshot.lineage.map((row, index) => <div key={row.observationId}>
+        <dt>{channel[row.sourceType]}</dt><dd>{freshness[snapshot.freshnessSummary[index].status]} · phiên bản {row.sourceVersion}</dd>
       </div>)}
-      <div><dt>Bằng chứng</dt><dd>{snapshot.evidenceSummary.status}</dd></div>
-      <div><dt>Xung đột</dt><dd>{snapshot.conflicts.length
-        ? snapshot.conflicts.map(row => row.reasonCode).join(' · ') : 'Không ghi nhận'}</dd></div>
+      <div><dt>Xung đột</dt><dd>{snapshot.conflicts.length ? 'Hai nguồn báo khác nhau'
+        : status === 'BLOCKED' ? 'Chưa đủ dữ liệu đối chiếu' : 'Không ghi nhận'}</dd></div>
+      {workItem && <div><dt>Việc cần xem xét</dt><dd>{workItem.priority === 'HIGH'
+        ? 'Ưu tiên cao' : 'Cần đối chiếu'} · Chưa phân công</dd></div>}
       <div><dt>Đồng hồ</dt><dd>{snapshot.clockSummary.join(', ') || 'Thiếu nguồn'} · {data.scope.clockId}</dd></div>
       <div><dt>Mặt bằng</dt><dd>{snapshot.geometrySummary.join(', ') || 'Chưa có'}</dd></div>
       <div><dt>Hiệu chuẩn</dt><dd>{snapshot.calibrationSummary.join(', ') || 'Chưa có'}</dd></div>
-      {decision && <div><dt>Lý do</dt><dd>{decision.reasonCode}</dd></div>}
-      {alert && <div><dt>Cảnh báo</dt><dd>{alert.lifecycle} · {alert.alertId}</dd></div>}
-      {workItem && <div><dt>Việc cần xem xét</dt><dd>{workItem.status} · {workItem.workItemId}</dd></div>}
-      <div><dt>Trạng thái quan sát</dt><dd>{replay.observedBeforeChecksum}</dd></div>
-      <div><dt>Phát lại</dt><dd>{replay.replayChecksum}</dd></div>
     </dl>
     <p>Camera mô phỏng dùng chung giả định với nguồn tồn kho. Đồng hồ chưa được xác minh thực địa.
       Chưa chạy dữ liệu cửa hàng thật, chưa công bố dữ liệu chuẩn
       và chưa xác minh tác động kinh doanh.</p>
+    <EvidenceTrace data={data}/>
   </details>;
 }
 
@@ -105,12 +141,13 @@ export function EvidenceStateSummary({ data, loading, unavailableReason, product
       </div> : <div className="shelf-hold" role="status">
         <TriangleAlert size={20} aria-hidden/>
         <div><h3>{conflict ? 'Các nguồn chưa thống nhất' : stale ? 'Nguồn đã cũ' : 'Chưa đủ bằng chứng'}</h3>
-          {conflict && <ul>{conflict.sourceIds.map((source, i) => {
+          {conflict && <ul>{snapshot.lineage.map((row, i) => {
             const value = conflict.values[i];
-            return <li key={source + i}>{source} · {value ? stock[value] : 'Chưa có số liệu'}</li>;
+            return <li key={row.observationId}>{channel[row.sourceType]} · {value ? stock[value] : 'Chưa có số liệu'} · {freshness[conflict.freshnessStatuses[i]]}</li>;
           })}</ul>}
-          <p>{conflict ? 'Giữ cảnh báo để đối chiếu thủ công. Chưa thử lịch nhập.' :
-            'Cần dữ liệu cùng kỳ còn hạn. Chưa tạo cảnh báo hoặc việc bổ sung hàng.'}</p>
+          <p>{conflict && stale ? 'Cần cập nhật cả hai nguồn trước khi đối chiếu. Cảnh báo vẫn mở.'
+            : conflict ? 'Giữ cảnh báo để đối chiếu thủ công. Chưa thử lịch nhập.'
+            : 'Cần dữ liệu cùng kỳ còn hạn. Chưa tạo cảnh báo hoặc việc bổ sung hàng.'}</p>
         </div>
       </div>}
     <div className="shelf-status">

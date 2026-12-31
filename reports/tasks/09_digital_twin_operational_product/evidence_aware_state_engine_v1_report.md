@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · distinguish shelf observations and trial outcomes
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/29fe16a199be06013a023927813d38dda8d4d688/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/29fe16a199be06013a023927813d38dda8d4d688/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 29fe16a199be06013a023927813d38dda8d4d688. This draft records the local result before direct CI.
+
+On 29fe16a, the conflicting stock labels read like current claims even when both sources had expired. Their freshness was only available after expanding the technical details. The observed state label contained only a checksum. The panel lacked the decision, observation, manifest, snapshot and review references.
+
+Place freshness beside each disputed value and request new evidence when both readings have expired. Explain the simulation outcome separately from the observation. Keep validated references and digests in a keyboard-accessible disclosure. The projection and all requests remain unchanged.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from 29fe16a
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `25dbe556df3ebef6b65a86ef5c333a7ace46b4bc`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.

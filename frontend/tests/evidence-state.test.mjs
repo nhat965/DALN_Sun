@@ -464,6 +464,56 @@ test('the overview renders the ETA trade-off and withholds the action on stale, 
   }
 });
 
+test('shelf evidence separates the observation from the trial and identifies expired conflicting claims without opening details', async t => {
+  const vite = await dashboardServer(t);
+  const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
+  const empty = buildEvidenceStore();
+  empty.command.alerts = [];
+  const missing = buildSyntheticOperationalBundle({}, empty);
+  const both = buildSyntheticOperationalBundle({ conflict: true, stale: true });
+  for (const sample of [nominal, held, both, stale, missing]) {
+    const data = await verifyEvidenceView(evidenceStateSchema.parse(sample));
+    const render = loading => renderToStaticMarkup(createElement(EvidenceStateSummary, { data, loading, onRetry() {} }));
+    const html = render(false);
+    const [visible, disclosure] = html.split('<details class="shelf-details">');
+    assert.ok(disclosure);
+    if (sample === both || sample === held) {
+      const age = sample === both ? 'Đã cũ' : 'Còn hạn';
+      assert.ok(visible.includes('Tồn kho mô phỏng · Hết hàng · ' + age));
+      assert.ok(visible.includes('Camera mô phỏng · Còn hàng · ' + age));
+      assert.equal(visible.includes('Cần cập nhật cả hai nguồn'), sample === both);
+      assert.match(disclosure, /Chưa kết luận do xung đột/);
+    }
+    if (sample === nominal) {
+      assert.match(disclosure, /Trạng thái quan sát<\/dt><dd>Hết hàng · giây 240/);
+      assert.match(disclosure, /Sau mô phỏng<\/dt><dd>Còn hàng · sau 7 ngày/);
+      assert.match(disclosure, /Ưu tiên cao · Chưa phân công/);
+    } else {
+      assert.match(disclosure, /Sau mô phỏng<\/dt><dd>Chưa thử lịch nhập/);
+      assert.doesNotMatch(html, /Thử lịch nhập|Còn hàng · sau|Lịch thử/);
+    }
+    if (!data.decision) {
+      assert.match(disclosure, /Chưa có quan sát đủ điều kiện/);
+      assert.doesNotMatch(disclosure, /Chưa phân công|Cảnh báo đang mở|Không ghi nhận|work:|alert:|decision:/);
+    }
+    const trace = disclosure.split('<details class="shelf-trace">')[1];
+    assert.ok(trace);
+    const { snapshot, replay, alert, decision, workItem } = data;
+    for (const ref of [snapshot.snapshotId, replay.replayId, replay.replayChecksum,
+      replay.observedBeforeChecksum, replay.simulatedChecksum, decision?.decisionId, alert?.alertId, workItem?.workItemId,
+      ...snapshot.conflicts.map(row => row.reviewReference),
+      ...snapshot.lineage.flatMap(row => [row.sourceId, row.manifestId, row.observationId, row.sourceVersion])].filter(Boolean)) {
+      assert.ok(trace.includes(ref), ref);
+      assert.ok(!visible.includes(ref), ref);
+    }
+    for (const row of snapshot.lineage) {
+      for (const id of [row.observationId, row.manifestId, row.sourceId]) assert.ok(trace.includes('<code>' + id + '</code>'));
+    }
+    assert.doesNotMatch(trace, /sourcePath|payload|packages\/|fixtures\/|sourceReference/);
+    assert.doesNotMatch(render(true), /shelf-trace|Thử lịch nhập|Phát lại|observation:/);
+  }
+});
+
 test('the overview requires one compatible stock balance and placement before showing a comparison', async t => {
   const vite = await dashboardServer(t);
   const { ProductOverview, retailOverviewSchema } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
