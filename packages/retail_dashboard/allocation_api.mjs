@@ -6,13 +6,14 @@ import { allocationVersion, checkAllocation as check, policies } from './allocat
 import { allocationRoot, allocationScope, allocationTag, openAllocationIndex, protocolSha256,
   selectorSha256, study, verifyDescriptor } from './allocation_index.mjs';
 import { allocationFindings } from './allocation_findings.mjs';
-import { allocationReplay } from './allocation_replay.mjs';
+import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
 export const allocationRoutes = {
   'allocation-catalog': ['store', 'protocol'],
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
     'category', 'filter', 'protocol', 'position'],
+  'allocation-episodes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'filter', 'protocol'],
   'allocation-findings': ['view', 'protocol', 'store', 'date'],
 };
 
@@ -77,8 +78,9 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
     try {
       if (q.revision !== undefined && q.revision !== common.revision ||
           q.protocol !== undefined && q.protocol !== protocolSha256) return conflict();
-      validate(route === 'allocation' || q.model === undefined);
-      if (route === 'allocation-findings') validate(q.view === 'review');
+      const episodes = route === 'allocation-episodes';
+      validate(route === 'allocation' || episodes || q.model === undefined);
+      if (route === 'allocation-findings' || episodes) validate(q.view === 'review');
       if (!folds) {
         root = allocationRoot({ SMARTSTORE_POLICY_ROOT: policyRoot });
         folds = descriptors(root);
@@ -100,28 +102,35 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           products: index.read(store).series.map(s => ({ product: s.productId, category: s.category })),
           dates: [...folds.keys()].flatMap(d => dates.slice(d, d+7)), initialDate: dates[defaultFold] };
       } else {
-        validate(route === 'allocation');
+        validate(route === 'allocation' || episodes);
         const date = q.date;
         const day = dates.indexOf(date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
         validate(fold !== undefined);
-        const store = number(q.store, 897), product = number(q.product, 864);
+        const store = number(q.store, 897);
         const policy = choice(q.policy ?? 'P0', policies), compare = choice(q.compare ?? 'P2', policies);
         validate(policy !== compare);
         const review = choice(q.view ?? 'replay', ['replay', 'review']) === 'review';
-        const category = q.category === undefined ? null : number(q.category, 232);
-        const options = { store, product, date, policy, compare, review, category, hour: number(q.hour, 21, 6),
-          page: number(q.page ?? '0', 200), size: number(q.size ?? '8', 20, 1),
-          filter: choice(q.filter ?? 'all', ['all', 'issued', 'eligible', 'skipped', 'different']) };
-        const { meta } = folds.get(fold);
-        const scope = allocationScope(meta, store, date);
+        const options = { store, date, policy, compare, review, page: number(q.page ?? '0', 4095),
+          size: number(q.size ?? '8', 20, 1) };
+        const scope = allocationScope(folds.get(fold).meta, store, date);
         if (q.model !== undefined && q.model !== scope.modelVersion) return conflict();
-        const index = get(fold);
-        const { series } = index.read(store);
-        if (!series.some(s => s.productId === product) ||
-            category !== null && !series.some(s => s.category === category)) return reply(404, 'UNKNOWN_SCOPE');
-        body = allocationReplay(index, options);
-        if (q.position !== undefined && q.position !== body.positionChecksum) return conflict();
+        if (episodes) {
+          const filter = choice(q.filter ?? 'different', episodeViews);
+          body = reviewAllocationEpisodes(get(fold), { ...options, filter });
+        } else {
+          const product = number(q.product, 864);
+          const hour = number(q.hour, 21, 6);
+          const category = q.category === undefined ? null : number(q.category, 232);
+          const filter = choice(q.filter ?? 'all', ['all', 'issued', 'eligible', 'skipped', 'different']);
+          validate(options.page <= 200);
+          const index = get(fold);
+          const { series } = index.read(store);
+          if (!series.some(s => s.productId === product) ||
+              category !== null && !series.some(s => s.category === category)) return reply(404, 'UNKNOWN_SCOPE');
+          body = allocationReplay(index, { ...options, product, hour, category, filter });
+          if (q.position !== undefined && q.position !== body.positionChecksum) return conflict();
+        }
       }
       const response = freezeEvidence({ status: 200, body: { ...common, ...body } });
       check(Buffer.byteLength(JSON.stringify(response.body)) <= 131072);

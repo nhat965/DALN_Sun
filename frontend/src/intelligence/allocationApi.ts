@@ -76,6 +76,21 @@ export const allocationResult = base.extend({
   allocations.every((a, i) => a.policy === (i ? s.compare : s.policy) &&
     a.curve.length === Math.min(s.hour - 5, 13) && a.work.every(w => w.hour <= s.hour && w.store === s.store &&
       w.date === s.date && w.modelVersion === s.modelVersion && (s.review || w.outcome === null))));
+const views = ['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both', 'neither', 'unreachable', 'all'] as const;
+const view = z.enum(views);
+export type EpisodeView = z.infer<typeof view>;
+export const episodePage = base.extend({
+  review: z.literal(true), store: count, date, policy, compare: policy, modelVersion: model,
+  filter: view, page: count, size: count.min(1).max(20), counts: z.record(view, count),
+  items: z.array(z.object({ product: count, category: count, start: hour,
+    kind: z.enum(['onlyA', 'onlyB', 'both', 'neither', 'unreachable']),
+    change: z.enum(['earlier', 'later']).nullable(),
+    decisions: z.tuple([reviewDecision, reviewDecision]) })).max(20),
+}).refine(({ counts: c, items, page, size, filter }) =>
+  c.all === c.onlyA + c.onlyB + c.both + c.neither + c.unreachable &&
+  c.different === c.onlyA + c.onlyB + c.earlier + c.later &&
+  items.length === Math.min(size, Math.max(0, c[filter] - page * size)) &&
+  items.every(x => x.decisions.every(d => d.hour === null || d.hour < x.start)));
 const delta = z.object({ perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
 export const findings = base.extend({
   group: z.enum(['development', 'retrospective']),
@@ -117,7 +132,7 @@ export function readAllocationPosition(search: string): (AllocationPosition & { 
     review: mode === 'review', checksum };
 }
 
-export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings',
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes',
   schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { cache: 'no-store', credentials: 'omit', signal });

@@ -49,7 +49,7 @@
 .al-quick > div > div, .al-jump { display: grid; text-align: left; font-size: 12px; color: var(--color-secondary); }
 .al-jump b { font-size: 14px; color: var(--color-accent-hover); }
 .al-jump:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.al-quick > .ri-link { margin-left: auto; }
+.al-quick > .al-review-links { margin-left: auto; display: grid; gap: 2px; }
 .al-budget { display: flex; flex-direction: column; }
 .al-budget .ri-row { gap: 6px; }
 .al-remaining { font-size: 12px; font-weight: 500; color: var(--used); }
@@ -140,8 +140,8 @@
   .al-quick { display: grid; gap: 9px; grid-template-columns: 1fr 1fr; padding: 10px; }
   .al-quick > div { border-left: 0; padding-left: 0; gap: 6px; }
   .al-quick > div > div { font-size: 11px; }
-  .al-jump, .al-quick > .ri-link { grid-column: 1 / -1; }
-  .al-quick > .ri-link { margin-left: 0; }
+  .al-jump, .al-quick > .al-review-links { grid-column: 1 / -1; }
+  .al-quick > .al-review-links { margin-left: 0; display: flex; gap: 6px 16px; flex-wrap: wrap; }
   .al-quick .al-code { min-width: 30px; }
   .al-compare { grid-template-columns: minmax(0, 1fr); }
   .al-tools .ri-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -178,4 +178,66 @@
 .al-transfer { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--color-bg); }
 @container (max-width: 800px) {
   .al-local { grid-template-columns: minmax(0, 1fr); }
+}
+.al-review-links .ri-link { text-align: left; font-size: 12px; }
+.al .al-basis { padding-top: 8px; }
+.al .al-basis summary { font-size: 12px; color: var(--color-secondary); }
+#al-daily { scroll-margin-top: 86px; }
+.al-daily label { display: grid; gap: 4px; font-size: 12px; }
+.al-daily .ri-scroll { margin-top: 8px; }
+.al-daily .ri-scroll th:first-child { background: var(--color-surface); position: sticky; left: 0; }
+.al-daily .ri-scroll tr[data-selected="true"] :is(th, td) { background: var(--color-tint); }
+.al-daily .ri-link { text-align: left; text-underline-offset: 3px; padding-block: 3px; }
+.al-daily [data-reason="EARLY"] { color: var(--color-success); }
+.al-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.al-counts button {
+  padding: 6px 12px;
+  text-align: left;
+  font-size: 12px;
+  color: var(--color-secondary);
+  border: var(--line);
+  border-radius: 6px;
+}
+.al-counts b { color: var(--color-ink); margin-left: 4px; }
+.al-counts button[aria-pressed="true"], .al-counts button:hover {
+  color: var(--color-accent-hover);
+  background: var(--color-tint);
+  border-color: var(--color-accent);
+}
+@container (max-width: 700px) {
+  .al-quick .al-review-links button, .al-counts button { min-height: 36px; }
+  .al-daily label { width: 100%; min-width: 0; }
+  .al-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .al-counts button { padding-inline: 6px; }
+  .al .al-daily .ri-scroll :is(th, td) { padding-inline: 6px; }
+  .al-daily .ri-link { min-height: 36px; }
+}
+@container (max-width: 510px) {
+  .al :is(.al-daily,.al-ranking) .ri-scroll table {
+    table-layout: fixed;
+    white-space: normal;
+  }
+  .al :is(.al-daily,.al-ranking) .ri-scroll table :is(td,th) {
+    padding: 6px 3px;
+    text-align: center;
+    font-size: 12px;
+    vertical-align: middle;
+  }
+  .al-daily .ri-scroll th:first-child { width: 15%; }
+  .al-daily .ri-scroll th:nth-child(2) { width: 19%; }
+  .al-daily .ri-scroll .ri-link {
+    display: inline-grid;
+    gap: 0;
+    align-content: center;
+    width: 100%;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .al-ranking .ri-scroll th:first-child { width: 14%; }
+  .al-ranking .ri-scroll th:nth-child(2) { width: 21%; }
+  .al-ranking .ri-scroll button { min-height: 36px; padding: 0; }
+}
+@container (max-width: 360px) {
+  .al .al-ranking .ri-scroll table :is(td,th), .al-ranking .al-decision { font-size: 11px; }
+  .al .al-tools .ri-fields select { padding-left: 6px; padding-right: 0; }
 }

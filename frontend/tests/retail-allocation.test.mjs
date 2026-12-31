@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, findings, readAllocationPosition } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition } from '../src/intelligence/allocationApi.ts';
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
   const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };
@@ -27,6 +27,10 @@ test('real dashboard schemas accept the current fold and reject review leakage i
     const cat = allocationCatalog.parse(get('allocation-catalog', { store: 0 }));
     for (const date of [cat.dates[0], cat.dates.at(-1)]) {
       const r = findings.parse(get('allocation-findings', { store: 65, date, view: 'review' }));
+      const paired = episodePage.parse(get('allocation-episodes', { store: 65, date, view: 'review' }));
+      assert.ok(paired.counts.all >= paired.counts.different);
+      assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
+      assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
       assert.equal(r.storeReview.store, 65);
       assert.equal(r.storeReview.days, r.group === 'retrospective' ? 14 : 21);
       for (const example of r.examples) {

@@ -154,6 +154,49 @@ function postmortem(index, params, series, selected, day, observations, timeline
   return { episodes: results, totals };
 }
 
+export const episodeViews = Object.freeze(['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both',
+  'neither', 'unreachable', 'all']);
+
+// Review is aggregated across the full catalog before filtering. A delayed
+// selection still counts and one start can occupy at most one row.
+export function reviewAllocationEpisodes(index, params) {
+  const { store, date, policy, compare, review, page, size, filter } = params;
+  const day = index.week.indexOf(date);
+  check(review === true && day >= 0 && policy !== compare && episodeViews.includes(filter) &&
+    Number.isInteger(page) && page >= 0 && Number.isInteger(size) && size >= 1 && size <= 20);
+  const whole = evaluateDay(index, params, 18);
+  const { series } = index.read(store);
+  const counts = Object.fromEntries(episodeViews.map(k => [k, 0]));
+  const filtered = [];
+  const hit = d => d.reason === 'EARLY' || d.reason === 'NEAR';
+  const unavailable = d => ['OPENING', 'NO_ORIGIN', 'NOT_FIRST', 'INCOMPLETE'].includes(d.reason);
+  for (const sku of series) {
+    const observations = Array.from({ length: 16 }, (_, i) => ({ stock: sku.stockAt(day, 6 + i) }));
+    for (let i = 0; i < observations.length; i++) {
+      if (observations[i].stock !== 1 || observations[i-1]?.stock === 1) continue;
+      const start = 6 + i;
+      const decisions = whole.map(v => episodeReason(v.rows, sku.productId, start, observations));
+      const [a, b] = decisions;
+      check(unavailable(a) === unavailable(b));
+      const kind = unavailable(a) ? 'unreachable' : hit(a) ? (hit(b) ? 'both' : 'onlyA') : hit(b) ? 'onlyB' : 'neither';
+      const change = kind === 'both' && a.reason !== b.reason ? (b.reason === 'EARLY' ? 'earlier' : 'later') : null;
+      const different = kind === 'onlyA' || kind === 'onlyB' || change !== null;
+      counts.all++;
+      counts[kind]++;
+      if (change) counts[change]++;
+      if (different) counts.different++;
+      if (filter === 'all' || filter === kind || filter === change || (filter === 'different' && different)) {
+        filtered.push({ product: sku.productId, category: sku.category, start, kind, change, decisions });
+      }
+    }
+  }
+  filtered.sort((a, b) => a.start - b.start || a.product - b.product);
+  check(filtered.length === counts[filter]);
+  const { modelVersion } = allocationScope(index.meta, store, date);
+  return { review: true, store, date, modelVersion, policy, compare, page, size, filter, counts,
+    items: filtered.slice(page * size, (page + 1) * size) };
+}
+
 export function allocationReplay(index, params) {
   const { store, date, product, hour, policy, compare, review = false, page = 0, size = 8,
     category = null, filter = 'all' } = params;

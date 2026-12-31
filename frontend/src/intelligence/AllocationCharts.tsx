@@ -53,7 +53,7 @@ function StepChart({ a, hour, seek }: { a: Allocation; hour: number; seek: (h: n
         onMouseMove={() => setHover(j)} onBlur={() => setHover(null)} onClick={() => { setHover(null); seek(j+6); }}/>)}
     </div>
     <p className="al-readout"><strong>{slotLabel(i+6)}</strong> · {p ?
-      <>Cấp thêm {p.used - p.before} việc · Đã dùng {p.used}/{p.released} lượt mở</> :
+      <>{p.used > p.before ? 'Cấp thêm '+(p.used-p.before)+' việc' : 'Không cấp thêm'} · Đã dùng {p.used}/{p.released} lượt mở</> :
       planned[i] != null ? 'Dự kiến mở ' + planned[i] + ' lượt lũy kế' : 'Chờ điểm ở ô này'}</p>
   </div>;
 }
@@ -84,6 +84,18 @@ export function BudgetCard({ a, data, index, select, seek }: {
         {w.outcome && <em>{w.outcome.status === 'EARLY' ? 'Sớm' : w.outcome.status === 'NEAR' ? 'Sát' : outcomeText(w.outcome)}</em>}
       </button>)}
     </div>
+    {a.policy === 'P2' && !a.fallback && <details className="al-basis">
+      <summary>Vì sao mở {a.released} lượt đến ô {pad(Math.min(hour,18))}h?</summary>
+      <p>Đến ô này, tổng điểm đạt ngưỡng của tuần trước, cộng 1 cho mỗi ô, chiếm
+        {' '}{pct(data.prior.mass.slice(0, hour - 5).reduce((x, y) => x+y, 0) / data.prior.mass.reduce((x, y) => x+y, 0))} cả ngày.
+        Nhân tỷ trọng chưa làm tròn với 10, rồi làm tròn lên. Lượt chưa dùng chuyển sang ô tiếp theo.</p>
+    </details>}
+    {a.policy === 'P3' && !a.fallback && <details className="al-basis">
+      <summary>Khi nào P3 giữ lượt?</summary>
+      <p>Với mỗi SKU mỗi ngày của tuần trước, lấy điểm cao nhất sau ô này. Khi còn r lượt,
+        P3 dùng điểm đứng thứ 7 × r làm mức yêu cầu, tối thiểu bằng ngưỡng tuần.
+        Mức này được tính lại sau mỗi lần cấp và bằng ngưỡng tuần ở ô 18h.</p>
+    </details>}
     {a.fallback && <p className="ri-caption">Lịch sử chưa đủ tín hiệu. Đã dùng lịch chia đều ({a.fallback}).</p>}
     {total && <p className="al-totals">Cả ngày · <b>{total.counts.EARLY} sớm</b> · {total.counts.NEAR} sát giờ · {total.counts.FALSE} sai
       {total.exhaustedAt !== null ? ' · Hết lượt ở ô '+pad(total.exhaustedAt)+'h' : ' · Còn '+(10-total.used)+' lượt'}</p>}

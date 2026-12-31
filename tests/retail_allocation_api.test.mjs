@@ -166,3 +166,42 @@ test('published examples are the same decisions in replay and review', real, () 
     }
   } finally { api.close(); }
 });
+
+test('only retrospective episode queries can search the whole store and reconcile with Python', real, () => {
+  const api = realQuery();
+  try {
+    const cat = ask(api, 'allocation-catalog', { store: 0 }).body;
+    const start = cat.initialDate;
+    const sample = { store: 0, date: start, policy: 'P0', compare: 'P2' };
+    const get = x => ask(api, 'allocation-episodes', { ...sample, ...x });
+    for (const params of [{}, { view: 'replay' }, { view: 'review', hour: 7 },
+      { view: 'review', filter: 'unknown' }, { view: 'review', size: 21 }]) assert.equal(get(params).status, 400);
+    assert.equal(get({ view: 'review', model: 'changed' }).status, 409);
+    const review = ask(api, 'allocation-findings', { view: 'review', date: start, store: 0 }).body;
+    const dates = cat.dates.filter(d => (d >= '2024-06-06') === (start >= '2024-06-06'));
+    const paired = { onlyA: 0, onlyB: 0, both: 0, neither: 0 };
+    for (const date of dates) {
+      const params = { view: 'review', date, size: 3 };
+      const { body: r, status } = get(params);
+      assert.equal(status, 200);
+      const c = r.counts;
+      assert.equal(c.onlyA + c.onlyB + c.earlier + c.later, c.different);
+      assert.equal(c.onlyA + c.onlyB + c.both + c.neither + c.unreachable, c.all);
+      for (const k of Object.keys(paired)) paired[k] += c[k];
+      const reversed = get({ ...params, policy: 'P2', compare: 'P0' }).body;
+      assert.equal(reversed.counts.onlyA, c.onlyB);
+      assert.equal(reversed.counts.earlier, c.later);
+      const rows = [...r.items];
+      for (let page = 1; page * 3 < c.different; page++) rows.push(...get({ ...params, page }).body.items);
+      assert.equal(new Set(rows.map(i => i.product + ':' + i.start)).size, c.different);
+      for (const item of rows.slice(0, 1)) {
+        const hour = item.decisions.find(x => ['EARLY','NEAR'].includes(x.reason)).hour;
+        const q = { ...sample, date, product: item.product, hour, view: 'review' };
+        const target = ask(api, 'allocation', q).body.review.episodes.find(x => x.start === item.start);
+        assert.deepEqual(target.decisions, item.decisions);
+      }
+    }
+    const { p0Only, p2Only, both, neither } = review.storeReview;
+    assert.deepEqual(paired, { onlyA: p0Only, onlyB: p2Only, both, neither });
+  } finally { api.close(); }
+});

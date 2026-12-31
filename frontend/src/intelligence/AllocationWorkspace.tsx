@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, ChevronLeft, ChevronRight, ClipboardCheck, History, Info, Link2, ListFilter } from 'lucide-react';
 import type { Evidence } from '../types-ui';
@@ -6,6 +6,7 @@ import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { AllocationEpisodes } from './AllocationEpisodes';
 import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
 import { amount, dateLabel, pad, pct, quantity } from './format';
 import './allocation.css';
@@ -82,6 +83,8 @@ function Findings({ pin, choose, scope }: {
         Khoảng tin cậy 95% theo cửa hàng lần lượt là [{early.ci95.map(numberLabel).join(' đến ')}] và [{unwanted.ci95.map(numberLabel).join(' đến ')}].</p>
       <p>Cả hai cùng bắt {quantity(report.paired.both)} đợt. Riêng P2 bắt {quantity(report.paired.p2Only)} đợt,
         riêng P0 bắt {quantity(report.paired.p0Only)} đợt. Cả hai bỏ sót {quantity(report.paired.neither)} đợt.</p>
+      <p>Trong các đợt cùng được báo, chuyển từ P0 sang P2 có {quantity(report.paired.nearToEarly)} đợt
+        từ sát giờ thành sớm và {quantity(report.paired.earlyToNear)} đợt từ sớm thành sát giờ.</p>
       <p>Đúng sớm khi còn ít nhất một ô trọn vẹn giữa cảnh báo và nhãn hết hàng đầu tiên. Recall chỉ tính đợt có thể báo.
         Kết quả trên các tuần train đã từng được nghiên cứu, chưa xác nhận hiệu quả tại cửa hàng.</p>
     </details>
@@ -90,7 +93,8 @@ function Findings({ pin, choose, scope }: {
       <p>Tuần từ {dateLabel(transfer.start)} · {transfer.stores} cửa hàng · {quantity(transfer.days)} ngày-cửa hàng.
         Ngưỡng {pct(transfer.threshold)} tính trên tuần trước.</p>
       <p>P2 so với P0 mỗi ngày-cửa hàng · Đúng sớm {numberLabel(transfer.delta.early.perDay)} ·
-        Báo sai {numberLabel(transfer.delta.false.perDay)}.
+        Báo sai {numberLabel(transfer.delta.false.perDay)}. Khoảng tin cậy 95% lần lượt là
+        [{transfer.delta.early.ci95.map(numberLabel).join(' đến ')}] và [{transfer.delta.false.ci95.map(numberLabel).join(' đến ')}].
         {transfer.delta.early.ci95[0] <= 0 && transfer.delta.early.ci95[1] >= 0 &&
           ' Chưa có đủ bằng chứng về tăng số đợt báo sớm vì khoảng tin cậy 95% chứa 0.'}</p>
     </div> : <p className="ri-caption">{transfer.status === 'NOT_RUN' ? 'Chưa chạy đối chiếu LT.' :
@@ -150,6 +154,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const focus = useRef<'sku' | 'controls' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
+  const region = useRef<HTMLDivElement>(null);
+  const [reserved, reserve] = useState(0);
   const { store, hour, policy, compare, review, page, filter, category, checksum } = filters;
   const catalog = useQuery({ ...cache, queryKey: ['allocation', 'stores', store],
     queryFn: ({ signal }) => fetchAllocation('allocation-catalog', allocationCatalog, 'store='+store, signal) });
@@ -195,13 +201,20 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     const clock = window.setTimeout(() => update({ hour: hour+1 }, false), 1500 / speed);
     return () => window.clearTimeout(clock);
   }, [playing, hour, speed, response.isError, catalog.isError, data]);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!data || !region.current) return;
+    const node = region.current;
+    const observer = new ResizeObserver(() => reserve(node.offsetHeight));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [data]);
+  useLayoutEffect(() => {
     if (!data || !focus.current) return;
     const item = focus.current === 'sku' ? detail.current : controls.current;
     item?.scrollIntoView({ block: 'start' });
     item?.focus({ preventScroll: true });
     focus.current = null;
-  }, [data]);
+  }, [data, filters]);
   async function copy() {
     if (!data) return;
     const link = new URL(allocationHref(data.scope, data.positionChecksum), location.href).href;
@@ -213,7 +226,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   if (!valid) return <Unavailable invalid/>;
   const categories = [...new Set(info.products.map(x => x.category))].sort((a, b) => a-b);
   const policyOptions = (other: Policy) => policyIds.map(id =>
-    <option key={id} value={id} disabled={id === other}>{id} · {policyLabel[id]}</option>);
+    <option key={id} value={id} disabled={id === other}>{id} · {id === 'P0' ? 'Đầu ngày' : id === 'P2' ? 'Lịch sử' : policyLabel[id]}</option>);
   return <>
     <div className="ri-row ri-modes">
       <p>FreshRetailNet-50K · {info.stores.length} cửa hàng · {info.dates.length} ngày · PUBLIC RESEARCH DATA</p>
@@ -255,7 +268,9 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       {copied.startsWith('http') && <a className="al-wrap" href={copied}>{copied}</a>}
     </div>
     {response.isError ? <Unavailable invalid={Boolean(checksum) || response.error.message === 'REVISION_CHANGED'}
-      retry={() => response.refetch()}/> : !data ? <Loading label="Đang phát lại quyết định…"/> : <>
+      retry={() => response.refetch()}/> : !data ?
+      <div style={{ minHeight: reserved }} aria-busy="true"><Loading label="Đang phát lại quyết định…"/></div> :
+      <div className="ri-data" ref={region}>
       <div className="al-quick">
         <button className="al-jump" onClick={() => {
           detail.current?.scrollIntoView({ block: 'start' }); detail.current?.focus({ preventScroll: true });
@@ -268,8 +283,12 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           <div><DecisionLabel item={data.timeline[hour-6].decisions[i]}/>
             <span>{a.used}/10 lượt đã dùng</span></div>
         </div>)}
-        {review && <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
-          Xem tình huống</button>}
+        {review && <div className="al-review-links">
+          <button className="ri-link" onClick={() => document.getElementById('al-daily')?.scrollIntoView({ block: 'start' })}>
+            Đối chiếu từng đợt</button>
+          <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
+            Xem tình huống</button>
+        </div>}
       </div>
       <div className="ri-row al-caption"><h2>10 lượt mỗi ngày · Dự báo 3 giờ</h2>
         <div className="al-legend"><span>Lượt mở lũy kế</span><span>Đã dùng</span><span>Ô đang xem</span></div>
@@ -280,6 +299,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} evidence={onEvidence}/></div>
         <Ranking data={data} update={update} select={select} categories={categories}/>
       </div>
+      {review && <div id="al-daily"><AllocationEpisodes pin={pin} scope={data.scope} select={select}
+        key={[store,date,policy,compare].join(':')}/></div>}
       {review && <Findings pin={pin} choose={choose} scope={data.scope}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>P0 mở đủ 10 lượt đầu ngày. P1 mở dần theo 13 mốc. P2 dựa trên tổng điểm đạt ngưỡng từng giờ của tuần trước,
@@ -289,7 +310,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         <p>Dữ liệu của <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">Dingdong-Inc</a> ·
           CC BY 4.0 · Mức bán đã chuẩn hóa, không biểu thị số lượng tồn. Không phân công nhân viên thật.</p>
       </details>
-    </>}
+    </div>}
     <footer className="al-boundary">HISTORICAL REPLAY · DIAGNOSTIC · RESEARCH ONLY · NOT VALIDATED FOR REAL-STORE OPERATIONS</footer>
   </>;
 }

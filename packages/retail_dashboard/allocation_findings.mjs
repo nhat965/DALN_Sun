@@ -7,7 +7,7 @@ import { checkAllocation as check, policies } from './allocation.mjs';
 import { protocolSha256, selectorSha256, study, transferSha256 } from './allocation_index.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
-function verified(root, descriptor, expectedName) {
+export function verifiedSummary(root, descriptor, expectedName) {
   const file = path.join(root, expectedName);
   const stat = lstatSync(file);
   check(stat.isFile() && !stat.isSymbolicLink() && stat.size <= 500000 && stat.size === descriptor.bytes &&
@@ -18,7 +18,7 @@ function verified(root, descriptor, expectedName) {
 }
 
 function storeResult(root, group, result, store) {
-  const rows = verified(root, result.storeTable, group + '-stores.csv').toString('utf8').trim().split('\n');
+  const rows = verifiedSummary(root, result.storeTable, group + '-stores.csv').toString('utf8').trim().split('\n');
   check(rows.length === 899);
   const keys = rows[0].split(',');
   const values = rows[store+1].split(',').map(Number);
@@ -46,7 +46,7 @@ function transferResult(root) {
     const locked = readPublicJson(root, 'lt-lock.json');
     check(once.inputSha256 === locked.inputSha256 && locked.transferSha256 === transferSha256 &&
       locked.protocolSha256 === protocolSha256 && locked.selectorSha256 === selectorSha256);
-    const result = JSON.parse(verified(root, once.results, 'transfer-results.json'));
+    const result = JSON.parse(verifiedSummary(root, once.results, 'transfer-results.json'));
     const [week] = result.weeks;
     check(result.population === 'transfer' && result.scope === 'TEMPORAL_TRANSFER' && result.weeks.length === 1 &&
       week.fold === 'lt' && week.foldSha256 === once.foldSha256 && week.modelSha256 === locked.modelSha256 &&
@@ -58,7 +58,7 @@ function transferResult(root) {
 
 export function allocationFindings(root, folds, store, group) {
   const publication = folds.get(study.folds[group][0]).publication;
-  const result = JSON.parse(verified(root, publication.review, group + '-results.json'));
+  const result = JSON.parse(verifiedSummary(root, publication.review, group + '-results.json'));
   check(result.population === group && result.protocolSha256 === protocolSha256 &&
     result.scope === 'RETROSPECTIVE_ONLY' && result.weeks.length === study.folds[group].length &&
     result.weeks.every((w, i) => w.fold === study.folds[group][i] && w.mismatches === 0 &&
