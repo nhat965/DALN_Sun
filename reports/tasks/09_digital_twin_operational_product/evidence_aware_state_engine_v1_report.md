@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · recheck shelf evidence on return and recovery
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f. This draft records the local result before direct CI.
-
-On 5d3a2a7 a quick return to the overview could offer a cached replenishment trial despite an expired or disputed source. Retrying after a retail failure could reuse an older comparison. A delayed first read could also survive a disconnect.
-
-Recheck the existing retail and shelf queries on each visit and after retry or reconnect. Withhold the comparison and replay confirmation during checks or disconnection. Preserve settled retail metrics on manual retries. Changes are limited to the simulation overview, tests, ADR and development evidence.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from 5d3a2a7
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `3c37c7b149f145e7e843f8c31f566988b71680f9`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `cd178ed1820dfeb5bdd16bc4310b5d419b89e0e7`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,13 +24,13 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 52999927494](https://github.com/nhat965/DALN_Sun/actions/runs/52999927494) checked merge ref `7e410f41f4e490d6f9065e7e00f908718d5fe0b4` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 53002895875](https://github.com/nhat965/DALN_Sun/actions/runs/53002895875) checked merge ref `ba52e0ce7fdfba52faf870cd4f9d611c015db67e` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
 | State, API, branch selection and rollback invariants | 84/84 | 84/84 |
-| Dashboard evidence and workspace | 24/24 | 24/24 |
+| Dashboard evidence and workspace | 27/27 | 27/27 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
 | Node syntax in the state preflight | 13/13 | 13/13 |
@@ -62,6 +46,14 @@ Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map an
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Rechecking shelf evidence after navigation on cd178ed
+
+When a shift lead returns from the staffing workspace, the overview now checks the retail scope and shelf evidence again. Previously, all seven quick returns reused cached results and five still offered a trial. A retry after a failed retail request could also reuse a settled or delayed comparison. The two queries now revalidate together. An existing closing count can remain visible during a manual retry. The trial and replay confirmation stay hidden until both checks finish. A fresh review can show its own replay without offering a trial.
+
+The focused cache test failed on the previous revision. In an intermediate build, five disconnects after initial success kept the action visible. Three first loads interrupted during a retail read then reused the pending request. A second focused test reproduced the cancellation failure. The final implementation discards the old comparison on disconnect and cancels a first request with no cached result. The staffing and checkout cache settings remain unchanged.
+
+Chrome 126 exercised 34 cases on the rebuilt dashboard with an empty root. Eleven covered immediate returns, four covered retries after failure, four delayed the original response across retry, ten held a new read across return or reconnect and five interrupted the first load. In the ten delayed cases, a DOM observer saw no trial or replay confirmation while waiting. Five of these cases also repeated forward and back navigation. A failed new retail request could no longer expose the old trial. No external requests or unhandled page errors were observed. The contract still describes one synthetic window. The overview does not poll or prove physical freshness.
 
 ## Shelf and equipment contracts on 3c37c7b
 
@@ -333,12 +325,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4168 | 0.7595 |
-| Snapshot SHA-256 | 1000 | 0.0333 | 0.038 |
-| Complete two-pass replay | 200 | 3.1648 | 4.7225 |
-| Loopback API | 100 | 4.4565 | 6.8317 |
+| Reducer | 500 | 0.4264 | 0.7981 |
+| Snapshot SHA-256 | 1000 | 0.0334 | 0.0613 |
+| Complete two-pass replay | 200 | 3.18 | 4.5248 |
+| Loopback API | 100 | 4.4123 | 6.0006 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -124432, 397480, 507104 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -117512, 395696, 506960 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
