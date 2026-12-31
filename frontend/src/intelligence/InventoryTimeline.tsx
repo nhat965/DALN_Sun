@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, CircleCheck, FileText, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react';
 import { Button, Status } from '../ui/primitives';
 import type { Replay, Slot } from './api';
-import { amount, availability, dateLabel, describeSlot, horizonLabel, pad, pct, resultLabel } from './format';
+import { amount, availability, dateLabel, describeSlot, factors, horizonLabel, pad, pct, resultLabel } from './format';
 
 const slots = Array.from({ length: 16 }, (_, i) => i + 6);
 const recovery = (t: Slot) => t.events.includes('AVAILABILITY_RECOVERED');
@@ -153,6 +153,14 @@ export function InventoryTimeline({ data, seek, evidence, follow, back }: {
         </button>)}</div>
       <span>Chọn một ô để mở quan sát và bản ghi nguồn tương ứng.</span>
     </section>}
+    {data.explanation && <details className="ri-table-toggle ri-explain">
+      <summary>Vì sao mô hình dự báo rủi ro {pct(forecast.score)}?</summary>
+      <dl>{factors(data.explanation).map(v => <div key={v.label}>
+        <dt>{v.label}</dt><dd>{v.value}</dd><dd>{v.direction} · {v.change}</dd>
+      </div>)}</dl>
+      <p>Ba đóng góp lớn nhất theo độ lớn tuyệt đối của TreeSHAP, tính bằng log-odds.
+        Dấu cộng làm tăng điểm so với mức nền của mô hình. Các mối liên hệ này chưa chứng minh nguyên nhân.</p>
+    </details>}
     <details className="ri-table-toggle">
       <summary>Bảng từng giờ và mốc chuyển trạng thái</summary>
       <div className="ri-scroll"><table>

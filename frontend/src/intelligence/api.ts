@@ -21,6 +21,7 @@ export const overview = base.extend({
   source: z.literal('https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K'),
   licenseUrl: z.literal('https://creativecommons.org/licenses/by/4.0/'), attribution: z.string(),
   products: count, categories: count, pairs: count, days: count, start: day, end: day, evalStart: day,
+  explanations: z.boolean(),
   locks: z.object({ '1': lock, '3': lock, '6': lock, '16': lock }),
 });
 export const catalog = base.extend({
@@ -40,8 +41,16 @@ const ranked = z.object({ product: count, category: count, sale: num.nullable(),
   reference: z.string(), history: behavior, outcome: outcome.nullable() });
 const queueLinks = z.object({ decisionReference: z.string(), snapshotReference: z.string(), storeId: count,
   queue: z.literal('RESEARCH_ONLY'), executable: z.literal(false), sku: z.string() });
+const explanation = z.object({
+  method: z.literal('TreeSHAP'), units: z.literal('log_odds'), modelSha256: digest,
+  base: num, remaining: num, score: num.min(0).max(1), sourceReference: z.string(),
+  terms: z.array(z.object({ feature: z.string().regex(/^[a-zA-Z0-9]{1,32}$/), value: num, contribution: num })).length(3),
+}).refine(v => {
+  const raw = v.terms.reduce((s, t) => s + t.contribution, v.base + v.remaining);
+  return new Set(v.terms.map(t => t.feature)).size === 3 && Math.abs(v.score - 1 / (1 + Math.exp(-raw))) < 1e-6;
+}).nullable();
 const task = z.object({
-  product: count, hour, active: z.boolean(), outcome, history: behavior,
+  product: count, hour, active: z.boolean(), outcome, history: behavior, explanation,
   decision: z.looseObject({ decisionId: z.string(), stateReference: z.string(), storeId: count, sku: z.string(),
     score: num.min(0).max(1), threshold: num.min(0).max(1),
     priority: z.enum(['HIGH', 'REVIEW']), horizon: z.literal(3), createdEventTime: z.string(),
@@ -62,7 +71,7 @@ export const replay = base.extend({
   scope: z.object({ store: count, product: count, category: count, from: day, date: day, hour,
     asOf: z.string(), horizon, review: z.boolean(), products: count }),
   history: z.array(z.object({ date: day, hours: count, out: count, sales: num })).min(1).max(97),
-  behavior, context: z.object({ activity: z.boolean(), discount: num, holiday: z.boolean() }).nullable(),
+  behavior, explanation, context: z.object({ activity: z.boolean(), discount: num, holiday: z.boolean() }).nullable(),
   snapshot: z.looseObject({ observation, value: state, snapshotId: z.string(), currentStateChecksum: digest,
     replayReference: z.string(), episodesToday: count, duration: count }),
   forecasts: z.array(lock.extend({ horizon, score, outcome: outcome.nullable() })).length(4),
@@ -77,6 +86,9 @@ export const replay = base.extend({
   const current = data.forecasts.find(f => f.horizon === s.horizon);
   if (new Set(data.forecasts.map(f => f.horizon)).size !== 4 || !current ||
     current.score !== data.timeline.at(-1)?.score) return false;
+  if (data.explanation && (s.horizon !== 3 || data.explanation.score !== current.score ||
+    data.explanation.score < Math.fround(current.threshold) || data.explanation.modelSha256 !== current.modelSha256 ||
+    data.explanation.sourceReference !== row.lineage.sourceReference)) return false;
   if (row.storeId !== s.store || row.productId !== s.product || row.lineage.date !== s.date ||
     row.lineage.hour !== s.hour || s.asOf !== row.effectiveTo || row.sourceVersion !== data.revision ||
     data.timeline.length !== s.hour - 5 || data.timeline.some((v, i) => v.hour !== i + 6) ||
@@ -97,7 +109,9 @@ export const replay = base.extend({
       if ((hit < 0 ? null : hit + 1 + (next ? 8 : 0)) !== expected.lead) return false;
     } else if (observed.length) return false;
   }
-  return data.queue.items.every(({ alert, decision, hour, workItem, product, outcome }) =>
+  return data.queue.items.every(({ alert, decision, hour, workItem, product, outcome, explanation: local }) =>
+    (!local || local.score === decision.score && local.modelSha256 === decision.modelSha256 &&
+      local.sourceReference === decision.sourceReference) &&
     hour <= s.hour && alert.storeId === s.store && workItem.storeId === s.store && alert.sku === String(product) &&
     decision.storeId === s.store && decision.sku === alert.sku && workItem.sku === alert.sku &&
     decision.score >= Math.fround(decision.threshold) && decision.expiresAfterHour === hour + decision.horizon &&
@@ -155,6 +169,9 @@ export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog'
       report.start !== expected.evalStart || report.end !== expected.end) throw Error('REVISION_CHANGED');
   }
   if (expected && path === 'replay') {
+    const trace = data as Replay;
+    if (Boolean(trace.explanation) !== (expected.explanations && trace.scope.horizon === 3 && trace.timeline.at(-1)!.above) ||
+      trace.queue.items.some(item => Boolean(item.explanation) !== expected.explanations)) throw Error('REVISION_CHANGED');
     for (const forecast of (data as Replay).forecasts) {
       const pinned = expected.locks[String(forecast.horizon) as Horizon];
       if (pinned.method !== forecast.method || pinned.threshold !== forecast.threshold ||

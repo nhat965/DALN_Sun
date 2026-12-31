@@ -86,10 +86,23 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.equal(candidate(first).outcome.status, 'PENDING');
   assert.equal(candidate(first).decision.stateReference, first.snapshot.snapshotId);
   assert.equal(candidate(first).workItem.executable, false);
+  if (overview.explanations || process.env.SMARTSTORE_TEST_EXPLANATIONS === '1') {
+    assert.equal(first.explanation.method, 'TreeSHAP');
+    assert.deepEqual(first.explanation, candidate(first).explanation);
+    assert.equal(first.explanation.sourceReference, first.snapshot.observation.lineage.sourceReference);
+    assert.equal(first.explanation.modelSha256, candidate(first).decision.modelSha256);
+    const { base, remaining, terms, score } = first.explanation;
+    assert.equal(score, candidate(first).decision.score);
+    assert.equal(terms[0].feature, 'slotRisk');
+    const margin = terms.reduce((sum, v) => sum + v.contribution, base + remaining);
+    assert.ok(Math.abs(1 / (1 + Math.exp(-margin)) - score) < 1e-6);
+    assert.equal(tomorrow.explanation, null);
+  }
   const retrospect = await get('replay', origin + '&view=review');
   assert.deepEqual(candidate(retrospect).outcome, { status: 'HIT', lead: 3 });
   assert.deepEqual(candidate(retrospect).decision, candidate(first).decision);
   assert.deepEqual(retrospect.snapshot, first.snapshot);
+  assert.deepEqual(retrospect.explanation, first.explanation);
   assert.deepEqual(retrospect.followUp.map(v => [v.hour, v.status, v.reference]), [
     [9, 'IN_STOCK', 'eval:413:9'], [10, 'IN_STOCK', 'eval:413:10'], [11, 'OUT_OF_STOCK', 'eval:413:11'],
   ]);

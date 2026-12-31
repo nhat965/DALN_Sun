@@ -2,6 +2,7 @@ import { dates, publicRetail } from '../contracts/retail_observation.mjs';
 import { publicRetailRoot, readPublicJson } from './retail_history.mjs';
 import { capacities, horizons, openRiskStudy, primary } from './retail_policy.mjs';
 import { intelligenceReplay } from './intelligence_replay.mjs';
+import { openExplanations } from './retail_explanation.mjs';
 
 export const intelligenceBase = '/retail/intelligence/';
 const routes = ['overview', 'catalog', 'replay', 'evaluation'];
@@ -87,7 +88,7 @@ function dispatch(route, q, study, policies) {
       categories: profile.categories, days: profile.days, start: profile.start, end: profile.end,
       evalStart: evaluation.start, dataset: publicRetail.dataset, source: publicRetail.source,
       attribution: publicRetail.attribution, license: publicRetail.license, hours: publicRetail.clock.window,
-      licenseUrl: publicRetail.licenseUrl, locks };
+      licenseUrl: publicRetail.licenseUrl, locks, explanations: Boolean(study.explanations) };
   }
   if (route === 'evaluation') {
     requireQuery(q.view === 'review');
@@ -126,7 +127,8 @@ export function createIntelligenceQuery(retailRoot) {
           p.precision === (p.alerts ? p.hits / p.alerts : null) && p.episodeRecall === p.hits / p.eligible &&
           p.alertsPerStoreDay === p.alerts / p.days && p.falseAlertsPerStoreDay === p.falseAlerts / p.days &&
           p.alerts <= output.rawSignals && (p.capacity === null || p.alerts <= p.capacity * p.days)));
-      study = source;
+      const explanations = openExplanations(root, source);
+      study = { ...source, explanations, close() { explanations?.close(); source.close(); } };
       policies = output;
     } catch (error) { source.close(); throw error; }
   }

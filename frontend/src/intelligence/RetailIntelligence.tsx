@@ -29,7 +29,7 @@ function MissingStudy({ retry, error }: { retry: () => void; error: Error }) {
       <code> npm run retail:dev </code>in ra và kiểm tra phiên bản, checksum trước khi thử kết nối lại.</p>
     <details><summary>Thiết lập lần đầu khi chưa có dữ liệu</summary>
     <p>Sau khi cài môi trường theo hướng dẫn, chạy các lệnh sau trong thư mục dự án.</p>
-    <pre>{['retail:data:prepare', 'retail:data:profile', 'retail:train', 'retail:evaluate', 'retail:policy',
+    <pre>{['retail:data:prepare', 'retail:data:profile', 'retail:train', 'retail:evaluate', 'retail:policy', 'retail:explain',
       'frontend:build', 'retail:dev'].map(s => 'npm run ' + s).join('\n')}</pre>
     </details>
     <Button variant="primary" onClick={retry}>Thử kết nối lại</Button>

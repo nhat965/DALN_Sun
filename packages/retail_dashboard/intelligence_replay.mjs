@@ -94,7 +94,7 @@ function inventoryRanking(prefix, byId, params, threshold) {
   return { countOut, countRisk, eligible, total: rows.length, page, size, results };
 }
 
-function projectedWork(signals, byId, { day, hour, capacity, queuePage, review }) {
+function projectedWork(signals, byId, { day, hour, capacity, queuePage, review }, explanations) {
   const rows = signals.map(signal => {
     const { product } = signal;
     const series = byId.get(product);
@@ -110,8 +110,9 @@ function projectedWork(signals, byId, { day, hour, capacity, queuePage, review }
     const series = byId.get(item.product);
     const { frame } = dayTrace(series, day, item.hour).at(-1);
     const bundle = buildResearchBundle(frame, item);
+    const explanation = explanations?.get(series, day, item.hour, item.score) ?? null;
     return { product: item.product, hour: item.hour, active: item.active, outcome: item.outcome,
-      history: contextBefore(series, day, item.hour), ...bundle };
+      history: contextBefore(series, day, item.hour), explanation, ...bundle };
   });
   return { horizon: primary, capacity, total: rows.length, active: rows.filter(r => r.active).length,
     page: queuePage, size, items };
@@ -137,7 +138,10 @@ export function intelligenceReplay(study, params) {
       outcome: review && score !== null ? outcomeAt(selected, day, h, horizon, hour, true) : null };
   });
   const ranking = inventoryRanking(prefix, byId, params, study.locks[horizon].threshold);
-  const queue = projectedWork(work, byId, params);
+  const queue = projectedWork(work, byId, params, study.explanations);
+  const active = timeline.at(-1);
+  const explanation = horizon === primary && active.above ?
+    study.explanations?.get(selected, day, hour, active.score) ?? null : null;
   const selectedForecasts = horizons.map(h => {
     const score = selected.risk(day, hour, h);
     return { horizon: h, score, ...study.locks[h],
@@ -146,7 +150,7 @@ export function intelligenceReplay(study, params) {
   const trace = {
     scope: { store, product, category: selected.category, from: dates[from], date: dates[day], hour,
       asOf: latest.observation.effectiveTo, horizon, review, products: series.length },
-    snapshot: latest, events: rows.at(-1).events, timeline,
+    snapshot: latest, events: rows.at(-1).events, timeline, explanation,
     context: review ? selected.context(day) : null, history: historyThrough(selected, from, day, hour),
     behavior: contextBefore(selected, day, hour), forecasts: selectedForecasts, ranking, queue,
   };

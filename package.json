@@ -13,6 +13,7 @@
     "retail:stream": "node scripts/retail_stream.mjs",
     "retail:train": "node scripts/retail_intelligence.mjs train",
     "retail:evaluate": "node scripts/retail_intelligence.mjs evaluate",
+    "retail:explain": "node scripts/retail_intelligence.mjs explain",
     "retail:policy": "node scripts/retail_policy.mjs",
     "retail:crosscheck": "node scripts/retail_intelligence.mjs crosscheck",
     "retail:benchmark": "node scripts/retail_benchmark.mjs",

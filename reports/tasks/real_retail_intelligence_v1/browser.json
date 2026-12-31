@@ -74,6 +74,9 @@
   },
   "review": "Five initial findings resolved on reinspection. No user study or field performance claim.",
   "comparisonQA": [
+    "local risk factors visible",
+    "matches queue",
+    "mobile explanations fit",
     "no future panel at decision",
     "3 follow-up labels",
     "top 10 matches",

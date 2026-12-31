@@ -25,6 +25,19 @@ test('actual forecast is the same at the origin and in hindsight, future labels 
   assert.deepEqual(early.queue.items.map(t => t.decision), after.queue.items.map(t => t.decision));
   assert.deepEqual(after.followUp.map(t => t.hour), [9, 10, 11]);
   assert.ok(after.followUp[2].status === 'OUT_OF_STOCK');
+  if (pinned.explanations || process.env.SMARTSTORE_TEST_EXPLANATIONS === '1') {
+    assert.equal(early.explanation.sourceReference, 'eval:413:8');
+    assert.deepEqual(early.explanation, after.explanation);
+    for (const change of [
+      b => { b.explanation.sourceReference = 'eval:413:9'; },
+      b => { b.explanation.terms[0].contribution *= -1; },
+      b => { b.queue.items[0].explanation.modelSha256 = '0'.repeat(64); },
+    ]) {
+      const b = structuredClone(review);
+      change(b);
+      assert.equal(replay.safeParse(b).success, false);
+    }
+  }
   for (const change of [
     b => { b.followUp = after.followUp; },
     b => { b.timeline[0].outcome = { status: 'CLEAR', lead: null }; },

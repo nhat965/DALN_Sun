@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -12,7 +12,7 @@ import { createRetailSession } from '../packages/retail_dashboard/evidence_state
 import { openPublicStore, publicRetailRoot, readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { availabilityEvents } from '../packages/retail_dashboard/temporal_availability.mjs';
 
-const { values } = parseArgs({ options: { quick: { type: 'boolean' } } });
+const { values } = parseArgs({ options: { quick: { type: 'boolean' }, http: { type: 'boolean' } } });
 const root = publicRetailRoot();
 const cwd = fileURLToPath(new URL('../', import.meta.url));
 const result = { schemaVersion: 'retail.performance.v1', mode: publicRetail.evidenceClass, revision: publicRetail.revision,
@@ -141,7 +141,7 @@ async function httpBenchmark(series) {
   } finally { await stopModernFrontendServer(server); }
 }
 
-result.parquet = scan();
+if (!values.http) result.parquet = scan();
 const t = now();
 const history = openPublicStore(root);
 result.indexOpenMs = now() - t;
@@ -159,18 +159,22 @@ try {
     return value;
   });
   result.sqliteMicroseconds = { first: distribution(decode), cached: distribution(warm), ...history.meter };
-  result.warmup = measuredReplay(series, 10000);
-  result.trials = (values.quick ? [1000, 10000] : [1000, 10000, 100000, 1000000, 1000000, series.length * 97 * 16])
-    .map(n => measuredReplay(series, n));
-  result.costs = micro(series);
+  if (!values.http) {
+    result.warmup = measuredReplay(series, 10000);
+    result.trials = (values.quick ? [1000, 10000] : [1000, 10000, 100000, 1000000, 1000000, series.length * 97 * 16])
+      .map(n => measuredReplay(series, n));
+    result.costs = micro(series);
+  }
   result.http = await httpBenchmark(series);
   const study = readPublicJson(root, 'evaluation.json');
   result.inference = study.horizons['3'].inference[study.horizons['3'].chosen];
-  result.logicalBytes = Object.fromEntries(['train.parquet', 'eval.parquet', 'observations.sqlite', 'risk.sqlite',
+  const sidecar = existsSync(path.join(root, 'explanations.json')) ? ['explanations.json', 'explanations.sqlite'] : [];
+  result.logicalBytes = Object.fromEntries([...sidecar, 'train.parquet', 'eval.parquet', 'observations.sqlite', 'risk.sqlite',
     'models.json', 'profile.json', 'training.json', 'verified.json', 'evaluation.json', 'policy.json'].map(file =>
     [file, statSync(path.join(root, file)).size]));
   result.peakRss = process.resourceUsage().maxRSS * 1024;
   result.measurement = [
+    ...(values.http ? ['HTTP and series lookups only. Parquet scan, replay throughput and microbenchmarks not rerun.'] : []),
     'No system cache flush. Two independent decoder passes, 16384 daily rows per PyArrow batch.',
     'Replay predecodes the lowest numeric SKU of each store, then visits [06,22) in ascending store and business day order.',
     'Adapter includes packed record lookup. State update includes events and a new immutable frame. Separate emission times repeat that work.',

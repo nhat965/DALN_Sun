@@ -47,7 +47,9 @@ function verifyStudy(root, profile) {
   const modelVersion = protocol.id + '-' + evidenceChecksum({
     protocol: expectedProtocol, train: training.trainSha256, locks,
   }).slice(0, 12);
-  return freezeEvidence({ evaluation, locks, modelVersion });
+  check(evidenceChecksum(model.features) === evidenceChecksum(training.features) &&
+    evidenceChecksum(model.features) === evidenceChecksum(model.horizons[primary].features));
+  return freezeEvidence({ evaluation, locks, modelVersion, features: model.features });
 }
 
 // Python emits one bounded vector per series, using the same zero-based pair
@@ -56,7 +58,7 @@ export function openRiskStudy(root) {
   const source = openPublicStore(root);
   let db;
   try {
-    const { evaluation, locks, modelVersion } = verifyStudy(root, source.profile);
+    const { evaluation, locks, modelVersion, features } = verifyStudy(root, source.profile);
     db = openReadOnly(root, evaluation.index, 'risk.sqlite');
     check(db.prepare('SELECT count(*) AS n FROM risk').get().n === source.profile.series);
     const lookup = db.prepare('SELECT scores FROM risk WHERE ordinal = ?');
@@ -84,7 +86,8 @@ export function openRiskStudy(root) {
       cache.set(data.ordinal, series);
       return series;
     }
-    return { ...source, evaluation, modelVersion, locks, read, close() { cache.clear(); db.close(); source.close(); } };
+    return { ...source, evaluation, modelVersion, locks, features, read,
+      close() { cache.clear(); db.close(); source.close(); } };
   } catch (error) { db?.close(); source.close(); throw error; }
 }
 

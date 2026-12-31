@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "retail.performance.v1",
+  "mode": "PUBLIC_RESEARCH_DATA",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "node": "24.16.0",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+  "threads": 12,
+  "ramBytes": 16312721408,
+  "quick": false,
+  "indexOpenMs": 173.47990000000004,
+  "sqliteMicroseconds": {
+    "first": {
+      "n": 898,
+      "p50": 110.09999999998854,
+      "p95": 152.8000000000702,
+      "p99": 198.09999999995398,
+      "max": 1527.7999999999565
+    },
+    "cached": {
+      "n": 898,
+      "p50": 0.7000000000516593,
+      "p95": 1.0000000002037268,
+      "p99": 3.0000000000427463,
+      "max": 33.89999999990323
+    },
+    "hits": 898,
+    "misses": 898
+  },
+  "http": {
+    "bootMs": 51.24599999999987,
+    "open": {
+      "ms": 362.0639000000001,
+      "bytes": 4979
+    },
+    "first": {
+      "ms": 23.290500000000065,
+      "bytes": 33158,
+      "checksum": "dd32eaffd8b18901e20957725e5c1d5bcc9807b1d66ed81a42a3fa879c3d38ba"
+    },
+    "repeatedMs": {
+      "n": 120,
+      "p50": 3.630000000000109,
+      "p95": 5.64689999999996,
+      "p99": 9.208399999999983,
+      "max": 10.396999999999935
+    },
+    "rotatingStoresMs": {
+      "n": 120,
+      "p50": 10.054600000000391,
+      "p95": 18.61869999999999,
+      "p99": 25.567099999999755,
+      "max": 26.98660000000018
+    },
+    "peakResponseBytes": 34648
+  },
+  "inference": {
+    "batches": 196,
+    "rows": 3904928,
+    "seconds": 2.919139700359665,
+    "millisecondsP50P95P99": [
+      14.168899971991777,
+      19.05190001707524,
+      19.73766998271458
+    ]
+  },
+  "logicalBytes": {
+    "explanations.json": 2034,
+    "explanations.sqlite": 35049472,
+    "train.parquet": 106436287,
+    "eval.parquet": 8440124,
+    "observations.sqlite": 235737088,
+    "risk.sqlite": 102658048,
+    "models.json": 1489457,
+    "profile.json": 17060,
+    "training.json": 68387,
+    "verified.json": 1846,
+    "evaluation.json": 138878,
+    "policy.json": 6475
+  },
+  "peakRss": 238993408,
+  "measurement": [
+    "HTTP and series lookups only. Parquet scan, replay throughput and microbenchmarks not rerun.",
+    "No system cache flush. Two independent decoder passes, 16384 daily rows per PyArrow batch.",
+    "Replay predecodes the lowest numeric SKU of each store, then visits [06,22) in ascending store and business day order.",
+    "Adapter includes packed record lookup. State update includes events and a new immutable frame. Separate emission times repeat that work.",
+    "Checkpoint creation includes its digest. Restore excludes JSON parsing. Peak RSS is process-wide, not incremental memory.",
+    "HTTP loopback includes transport and JSON parsing. Rotating stores are postmortem queries. Inference is from the original locked scoring pass."
+  ]
+}

@@ -18,6 +18,20 @@ def make(values):
 
 
 class TestForecastProtocol(unittest.TestCase):
+    def test_margin_roundtrip_retains_sign_and_rejects_another_score(self):
+        from scipy.special import expit
+        from packages.retail_dashboard.retail_explanation import pack
+        x = np.arange(len(FEATURES))[None, :]
+        contributions = np.zeros((1, len(FEATURES)+1))
+        contributions[0, [1, 2, 7, 9, -1]] = [.85, .2, -.6, .55, -1.5]
+        scores = expit(contributions.sum(axis=1)).astype('float32')
+        record, error = pack(x, contributions, scores)
+        self.assertEqual(record[0, 3::3].tolist(), [1, 7, 9])
+        self.assertLess(error, 1e-6)
+        self.assertAlmostEqual(record[0, 2], .2)
+        with self.assertRaisesRegex(ValueError, 'frozen score'):
+            pack(x, contributions, scores + .05)
+
     def test_independent_capacity_prefix_and_unknown_score_guard(self):
         from packages.dataset_validation.retail_crosscheck import audit_block, rank_by_day
         ranks = rank_by_day(*map(np.array, (

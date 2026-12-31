@@ -119,6 +119,11 @@
 .ri .ri-caption, .ri-current p { margin-top: 10px; font-size: 12px; color: var(--color-secondary); line-height: 1.75; }
 .ri-caption strong, .ri-current strong { color: var(--color-ink); }
 .ri-table-toggle, .ri-current details { margin-top: 9px; }
+.ri-explain dl { margin-top: 6px; }
+.ri-explain dl div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; border-bottom: var(--line); font-size: 12px; }
+.ri-explain dt { flex: 1 0 min(195px, 100%); color: var(--color-secondary); }
+.ri-explain dd { font-weight: 500; }
+.ri-explain dd:last-child { margin-left: auto; min-width: 85px; text-align: right; }
 .ri-follow, .ri-workload { margin-top: 12px; border-top: var(--line); padding-top: 12px; font-size: 12px; }
 .ri-follow span, .ri-workload span { color: var(--color-secondary); }
 .ri-outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(83px, 1fr)); gap: 6px; margin: 8px 0; }

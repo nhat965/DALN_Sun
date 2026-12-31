@@ -2,7 +2,11 @@ import { ArrowRight, Bell, ChevronLeft, ChevronRight, FileSearch, History, ListC
 import type { Evidence } from '../types-ui';
 import { Button, Status } from '../ui/primitives';
 import type { Replay, Signal } from './api';
-import { amount, availability, dateLabel, horizonLabel, method, pad, pct, resultLabel } from './format';
+import { amount, availability, dateLabel, factors, horizonLabel, method, pad, pct, resultLabel } from './format';
+
+function modelFacts(explanation: Replay['explanation']) {
+  return factors(explanation).map(v => ({ label: v.label, value: v.value + ' · ' + v.direction + ' điểm mô hình' }));
+}
 
 export function detail(data: Replay): Evidence {
   const { snapshot, scope, behavior, forecasts, events } = data;
@@ -17,11 +21,13 @@ export function detail(data: Replay): Evidence {
       { label: 'Quan sát', value: availability(snapshot.value) },
       { label: 'Dự báo', value: pct(selected.score) + ' · ' + horizonLabel(selected.horizon) },
       { label: 'Ngưỡng', value: pct(selected.threshold) + ' · ' + method(selected.method) },
+      ...modelFacts(data.explanation),
       { label: 'Hết hàng cùng ô', value: behavior.sameHourOut + '/' + behavior.days + ' ngày trước' },
       ...(selected.outcome ? [{ label: 'Hậu kiểm', value: resultLabel(selected.outcome) }] : []),
       { label: 'Phiên bản', value: data.revision.slice(0, 12) },
     ],
-    raw: { snapshot, events, forecasts, behavior, followUp: data.followUp, release: data.release, replayChecksum: data.replayChecksum },
+    raw: { snapshot, events, forecasts, behavior, explanation: data.explanation, followUp: data.followUp,
+      release: data.release, replayChecksum: data.replayChecksum },
   };
 }
 
@@ -39,6 +45,7 @@ function workDetail(t: Signal, data: Replay): Evidence {
       { label: 'Hiệu lực tại mốc', value: active ? 'Còn hiệu lực' :
         outcome.status === 'HIT' ? 'Đã ghi nhận hết hàng' : 'Đã hết thời hạn' },
       { label: 'Đối chiếu', value: resultLabel(outcome) },
+      ...modelFacts(t.explanation),
       { label: 'Mức bán lũy kế', value: amount(history.today) + ' · chuẩn hóa' },
       { label: 'Tỷ lệ hết hàng trước đó', value: pct(history.outRate) + ' trong ' + history.days + ' ngày' },
       { label: 'Giao việc', value: 'Không gán người, không tự đặt hàng' },
