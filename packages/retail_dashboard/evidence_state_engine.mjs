@@ -211,4 +211,3 @@ export function buildSyntheticOperationalBundle(options = {}) {
   const replay = { inputChecksum: sha256(observations), observedBeforeChecksum: first.currentStateChecksum, observedAfterChecksum: first.currentStateChecksum, simulatedChecksum: second.currentStateChecksum, decisionChecksum: sha256(operational.decision), alertChecksum: sha256(operational.alert), workQueueChecksum: sha256(operational.workItem), replayChecksum: sha256({ first, second, operational }), deterministic: first.checksum === second.checksum };
   return deepFreeze({ mode: 'SIMULATION_ONLY', snapshot, ...operational, replay, observedState: clone(snapshot.observedState), simulatedState: clone(snapshot.observedState), releaseLimitation: { realDataReplay: 'NOT_RUN', groundTruthRelease: 'BLOCKED', businessImpactRelease: 'CANDIDATE_OR_BLOCKED' } });
 }
-
