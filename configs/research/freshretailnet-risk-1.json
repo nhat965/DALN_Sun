@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "freshretailnet-risk-1",
+  "datasetRevision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "seed": 23017,
+  "question": "Conditional on available at the end of bucket t, any out-of-stock label in the following complete horizon?",
+  "studyHours": [
+    6,
+    22
+  ],
+  "horizons": [
+    1,
+    3,
+    6,
+    16
+  ],
+  "nextDay": "16 = at the close of bucket 21 only, next calendar day buckets 6..21",
+  "primaryHorizon": 3,
+  "validationOrigins": [
+    70,
+    80
+  ],
+  "validationDays": 10,
+  "fitPairs": 2048,
+  "selectionStores": "store_id % 13 == 3",
+  "fitExclusions": "store_id % 11 == 0 OR product_id % 11 == 0",
+  "eligible": "Complete in-stock origin and all target labels in the same split and trading window. No crossing a night for 1/3/6h. No impact attribution.",
+  "modelSelection": "Development fold [70,80) for baseline diagnosis. Lock algorithm on [80,90) by maximum average precision then minimum Brier. Fit on train prefixes only. Refit at day 90. Final eval once, no reselection.",
+  "methods": [
+    "no_alert",
+    "historical",
+    "hour",
+    "pair",
+    "trend",
+    "logistic",
+    "boost",
+    "boost_history"
+  ],
+  "thresholds": "Per method and horizon maximize validation F1 on a 0.01 grid, tie by higher threshold. No-alert never alerts. No eval tuning.",
+  "advanced": "CPU deterministic LightGBM on lagged known features. Compare adding historical sequences to short-term features.",
+  "clock": "Assume hourly aggregates arrive at bucket end. Date and hour are publisher indices, physical clock and reporting lags unknown.",
+  "excludedFeatures": [
+    "sale_amount",
+    "stock_hour6_22_cnt",
+    "future_sales",
+    "future_stock",
+    "weather",
+    "activity_flag",
+    "discount",
+    "holiday_flag",
+    "price",
+    "stock_units"
+  ],
+  "protocol": "Validation and final calculations use only earlier observed history including earlier hours of the current split. No target encoding from the future.",
+  "final": "All complete official eval targets June 26 to July 2, 2024. Forecast statistics are in postmortem mode only. Sources can be inspected for schema and completeness before scoring.",
+  "policy": "For h=3, scan eligible origins by store date hour. Within hour use score descending then SKU ascending. Require validation threshold. Suppress until first outage or end of horizon. Daily capacity none,5,10,20,unlimited. Do not rank using future hours.",
+  "episode": "1-run inside [06,22), count open-at-06 separately, no stitching over nights. Forecast episode denominators require >=1 eligible preceding origin in the horizon. Report excluded and missed.",
+  "uncertainty": "200 bootstrap replicates clustered on store; percentile 95% interval. ECE uses ten equal width bins.",
+  "limitations": "Publisher labels only. No latent demand truth, prices, on-hand units, delivery receipts, guaranteed availability time, floor plan or cameras."
+}

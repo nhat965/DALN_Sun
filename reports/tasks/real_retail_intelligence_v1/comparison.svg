@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 548" width="1200" height="548" role="img" aria-labelledby="title desc">
+<title id="title">So sánh mô hình và giới hạn việc rà soát trong 3 giờ tới</title>
+<desc id="desc">LightGBM có lịch sử đạt average precision 0,3271. Giới hạn 10 việc có 7,05 cảnh báo sai một ngày và phát hiện 12,65% đợt có thể báo trước.</desc>
+<g font-family="Segoe UI,Arial,sans-serif">
+<rect x="0" y="0" width="1200" height="548" rx="10" fill="#f5f8fc"/>
+<text x="32" y="38" fill="#54677b" font-size="16" font-weight="600" text-anchor="start">FreshRetailNet-50K    /    Tập đánh giá chính thức    /    26.06 – 02.07.2024</text>
+<text x="1165" y="38" fill="#1656dc" font-size="15" font-weight="700" text-anchor="end">NGHIÊN CỨU  ·  3 GIỜ</text>
+<rect x="22" y="62" width="553" height="414" rx="10" fill="#ffffff"/>
+<rect x="591" y="62" width="587" height="414" rx="10" fill="#ffffff"/>
+<text x="44" y="100" fill="#102943" font-size="23" font-weight="650" text-anchor="start">Xếp hạng rủi ro</text>
+<text x="44" y="128" fill="#54677b" font-size="16" font-weight="400" text-anchor="start">PR-AUC trên 3.904.928 mốc dự báo đủ nhãn</text>
+<text x="614" y="100" fill="#102943" font-size="23" font-weight="650" text-anchor="start">Số việc mỗi cửa hàng trong một ngày</text>
+<rect x="614" y="117" width="12" height="12" rx="2" fill="#1656dc"/>
+<text x="634" y="128" fill="#54677b" font-size="15" font-weight="400" text-anchor="start">Báo đúng</text>
+<rect x="731" y="117" width="12" height="12" rx="2" fill="#db720e"/>
+<text x="751" y="128" fill="#54677b" font-size="15" font-weight="400" text-anchor="start">Báo sai</text>
+<text x="1154" y="128" fill="#54677b" font-size="15" font-weight="500" text-anchor="end">Recall theo đợt</text>
+<text x="44" y="169" fill="#1656dc" font-size="16" font-weight="600" text-anchor="start">LightGBM có lịch sử</text>
+<rect x="220" y="156" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="156" width="235.51" height="15" rx="2" fill="#1656dc"/>
+<text x="548" y="169" fill="#1656dc" font-size="16" font-weight="600" text-anchor="end">0,3271</text>
+<text x="44" y="208" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Hồi quy logistic</text>
+<rect x="220" y="195" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="195" width="197.82" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="208" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,2747</text>
+<text x="44" y="247" fill="#102943" font-size="16" font-weight="400" text-anchor="start">LightGBM ngắn hạn</text>
+<rect x="220" y="234" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="234" width="153.89" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="247" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,2137</text>
+<text x="44" y="286" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Cửa hàng và SKU</text>
+<rect x="220" y="273" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="273" width="97.06" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="286" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,1348</text>
+<text x="44" y="325" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Theo giờ</text>
+<rect x="220" y="312" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="312" width="95.74" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="325" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,1330</text>
+<text x="44" y="364" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Xu hướng bán</text>
+<rect x="220" y="351" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="351" width="86.83" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="364" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,1206</text>
+<text x="44" y="403" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Không cảnh báo</text>
+<rect x="220" y="390" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="390" width="67.18" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="403" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,0933</text>
+<text x="44" y="442" fill="#102943" font-size="16" font-weight="400" text-anchor="start">Tần suất chung</text>
+<rect x="220" y="429" width="252" height="15" rx="2" fill="#e7edf4"/>
+<rect x="220" y="429" width="67.18" height="15" rx="2" fill="#6a85a1"/>
+<text x="548" y="442" fill="#102943" font-size="16" font-weight="600" text-anchor="end">0,0933</text>
+<text x="614" y="173" fill="#102943" font-size="15" font-weight="400" text-anchor="start">Không báo</text>
+<rect x="730" y="160" width="309" height="15" rx="2" fill="#e7edf4"/>
+<rect x="730" y="160" width="0" height="15" rx="0" fill="#1656dc"/>
+<rect x="730" y="160" width="0" height="15" rx="0" fill="#db720e"/>
+<text x="1154" y="173" fill="#102943" font-size="17" font-weight="600" text-anchor="end">0,00%</text>
+<text x="730" y="194" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">0,00 việc, gồm 0,00 báo sai</text>
+<text x="614" y="232" fill="#102943" font-size="15" font-weight="400" text-anchor="start">Tối đa 5</text>
+<rect x="730" y="219" width="309" height="15" rx="2" fill="#e7edf4"/>
+<rect x="730" y="219" width="9.03" height="15" rx="0" fill="#1656dc"/>
+<rect x="739.0306607275427" y="219" width="25.01" height="15" rx="0" fill="#db720e"/>
+<text x="1154" y="232" fill="#102943" font-size="17" font-weight="600" text-anchor="end">6,24%</text>
+<text x="730" y="253" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">4,96 việc, gồm 3,64 báo sai</text>
+<rect x="603" y="267" width="560" height="57" rx="6" fill="#eff5ff"/>
+<text x="614" y="291" fill="#1656dc" font-size="15" font-weight="600" text-anchor="start">Tối đa 10</text>
+<rect x="730" y="278" width="309" height="15" rx="2" fill="#e7edf4"/>
+<rect x="730" y="278" width="18.31" height="15" rx="0" fill="#1656dc"/>
+<rect x="748.3147523597412" y="278" width="48.44" height="15" rx="0" fill="#db720e"/>
+<text x="1154" y="291" fill="#1656dc" font-size="17" font-weight="600" text-anchor="end">12,65%</text>
+<text x="730" y="312" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">9,72 việc, gồm 7,05 báo sai</text>
+<text x="614" y="350" fill="#102943" font-size="15" font-weight="400" text-anchor="start">Tối đa 20</text>
+<rect x="730" y="337" width="309" height="15" rx="2" fill="#e7edf4"/>
+<rect x="730" y="337" width="35.29" height="15" rx="0" fill="#1656dc"/>
+<rect x="765.2935305970941" y="337" width="89.12" height="15" rx="0" fill="#db720e"/>
+<text x="1154" y="350" fill="#102943" font-size="17" font-weight="600" text-anchor="end">24,37%</text>
+<text x="730" y="371" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">18,12 việc, gồm 12,98 báo sai</text>
+<text x="614" y="409" fill="#102943" font-size="15" font-weight="400" text-anchor="start">Theo ngưỡng</text>
+<rect x="730" y="396" width="309" height="15" rx="2" fill="#e7edf4"/>
+<rect x="730" y="396" width="90.98" height="15" rx="0" fill="#1656dc"/>
+<rect x="820.9751405239156" y="396" width="212.58" height="15" rx="0" fill="#db720e"/>
+<text x="1154" y="409" fill="#102943" font-size="17" font-weight="600" text-anchor="end">62,83%</text>
+<text x="730" y="430" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">44,21 việc, gồm 30,96 báo sai</text>
+<text x="32" y="507" fill="#54677b" font-size="15" font-weight="400" text-anchor="start">Ứng dụng ngưỡng 20% theo thứ tự thời gian. 6.286 ngày-cửa hàng, 132.551 đợt có thể được báo đầu tiên.</text>
+<text x="32" y="531" fill="#54677b" font-size="14" font-weight="400" text-anchor="start">Nguồn   Dingdong-Inc / Wang và cộng sự (2025)  ·  CC BY 4.0  ·  SmartStore tổng hợp từ evaluation.json và policy.json</text>
+</g></svg>

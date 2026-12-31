@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "retail.reproduction.v1",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "content": {
+    "train": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "eval": "1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e",
+    "manifest": "fbbbd36f85705dceafc830e11c6ef8ad356f699bc1c0637d49f2fc7d2103de61",
+    "protocol": "497dc9b36c7e353c8cd43040ebaa04eb1f0ace3927d3ddfc912d0fe483398e5a",
+    "methods": {
+      "1": [
+        "boost_history",
+        0.17
+      ],
+      "3": [
+        "boost_history",
+        0.2
+      ],
+      "6": [
+        "boost_history",
+        0.25
+      ],
+      "16": [
+        "boost_history",
+        0.25
+      ]
+    },
+    "observations": "683aebd0f225b0d99acc9ba727ba3c9650e1849acfebc40580f9dceb3bbea443",
+    "scores": {
+      "1": "3b2a1eabd0175faae6761ebed6193dae7c58bf7e0615e71e6f713c6976c11e60",
+      "3": "116727940043c1e5b47a2a812494bf1558cc0833b521ad4667ce7301b8006ff1",
+      "6": "648564ee8495631ff9cb5f3334952bc46d54bb4cf01c0a4019dfed4514793fee",
+      "16": "eb9731fd2fc1cdb6d1fd5ddaafa61471a994069a7b61597c2ffd900026f95043"
+    },
+    "signals": "274751050f51791856a3dd096e38cfbbdb0bbce71094e04f040075745ff7606a",
+    "terms": "a7c86ce7290d23d1cf1ab5fc9db6bef8c4b6640cf816bdb2e3b15683ea281c31",
+    "top10Decisions": "99618ee17d242c8f7c43ebbaca7086f283497340539e88a98b151ad78beae5f1",
+    "policyCounts": "7abe0f978946754cb76d135e1932f09af64a1f9874fe312dbe889e23f710b27e"
+  },
+  "local": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "sqlite": "3.49.1",
+    "zlib": "1.3.1",
+    "modelFile": "c3cae7012d7b3c2a331d9458dfde8defb9bb810663299c6c174eaf0bde912b54",
+    "threeHourModel": "690afe1e51bb4429d7960b2eff9f6cf9de766262d5e64283bcd950a65908ca23",
+    "threeHourComponents": {
+      "features": "61fac5c53879b256f9726b0d7a62c8046107808b4c6b6e0d82679d30e7d94166",
+      "n": "fd74ed32f189a96862ac7345ea967f0dc93e2b526730dbe4756bb4f1c724ba48",
+      "rate": "32c75fd8a923321fd7a1fbf3167f5ad99b838286e0ad6c47e96dc37de60552ef",
+      "hour": "1dc2cdb6019fb57e2826615fa9ea06d1815031f47e008d6c8543d080ef5aaef2",
+      "trend": "fa211ff95e8172b5aa82435df93fbe9936af507738092b85b84cf4c58d9faa84",
+      "logistic": "79ca60b91ef6a100709ef1357fffb1506f63cd93622e7a8ce901ef29e620a536",
+      "boost": "43c0eb891ea5473f8492140d19d879aeaeedeca884dfaf411480e7768ff35a04",
+      "boost_history": "f6fc293a5669680d184c2c07c99149e111246cdf4a1b5bfcaece53b8a1ecf171"
+    },
+    "top10Bundle": "fb2fcabbc1b2401e62dd63f87e11c75bc35a362764e4df26da4650b8ce4fc172",
+    "indexes": {
+      "observations.sqlite": "0398d0119e199171ca22f2d5cd331ffb1afbe565f940d18e12836945923903e7",
+      "risk.sqlite": "b917fd55d8b23e70a954c3e61b1890ca4dd89ac4cf66481e6c6c11baa63bb819",
+      "explanations.sqlite": "0addd7a1eebb7cb596ff108a6f571e43714e8d25c037b570fa3f6bdd8f9419d0"
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "retail.stream.v1",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "index": "0398d0119e199171ca22f2d5cd331ffb1afbe565f940d18e12836945923903e7",
+  "mode": "PUBLIC_RESEARCH_DATA",
+  "machine": {
+    "platform": "win32",
+    "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+    "threads": 12,
+    "ramBytes": 16312721408,
+    "node": "24.16.0"
+  },
+  "scope": "Single-process ascending store then SKU. Includes open, digest, SQLite decode, adapter, reducer, events and counting. No synthetic rows.",
+  "openMs": 171.13569999999999,
+  "points": [
+    {
+      "stores": 1,
+      "pairs": 74,
+      "n": 114848,
+      "seconds": 1.0625965999999998,
+      "cpuSeconds": 0.985,
+      "cpuCoreEquivalents": 0.9269745451848803,
+      "peakBytes": 101101568,
+      "obsPerSec": 108082.4086958306
+    },
+    {
+      "stores": 10,
+      "pairs": 696,
+      "n": 1080192,
+      "seconds": 8.088932,
+      "cpuSeconds": 6.657,
+      "cpuCoreEquivalents": 0.8229763830379586,
+      "peakBytes": 133541888,
+      "obsPerSec": 133539.50805866584
+    },
+    {
+      "stores": 100,
+      "pairs": 5517,
+      "n": 8562384,
+      "seconds": 63.2052084,
+      "cpuSeconds": 53.047,
+      "cpuCoreEquivalents": 0.8392820994163512,
+      "peakBytes": 198107136,
+      "obsPerSec": 135469.59525569732
+    },
+    {
+      "stores": 898,
+      "pairs": 50000,
+      "n": 77600000,
+      "seconds": 594.9520414,
+      "cpuSeconds": 518.687,
+      "cpuCoreEquivalents": 0.8718131276253153,
+      "peakBytes": 313782272,
+      "obsPerSec": 130430.681130864
+    }
+  ],
+  "totals": {
+    "businessHours": 77600000,
+    "episodes": 2274384,
+    "out": 15325567,
+    "inStockZero": 38550462,
+    "leftCensored": 300787,
+    "rightCensored": 1975124,
+    "recoveries": 299260,
+    "continuations": 13051183,
+    "prolonged": 1867942,
+    "repeated": 138940,
+    "salesWhileOut": 448546
+  },
+  "events": 18080255,
+  "matchesFullProfile": true,
+  "terminalChain": "3b345143111616f92e576e80d5f105be3060f82a7ec821a8810028eaa9842366",
+  "release": {
+    "mode": "RESEARCH",
+    "privacyClass": "RESEARCH_AGGREGATE",
+    "geometry": null,
+    "calibration": null,
+    "independentEvidence": false,
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  }
+}

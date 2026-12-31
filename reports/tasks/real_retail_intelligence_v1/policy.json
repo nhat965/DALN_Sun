@@ -1,0 +1,249 @@
+{
+  "schemaVersion": "freshretailnet.policy.v1",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "modelVersion": "freshretailnet-risk-1-c3cae7012d7b",
+  "horizon": 3,
+  "threshold": 0.2,
+  "modelSha256": "690afe1e51bb4429d7960b2eff9f6cf9de766262d5e64283bcd950a65908ca23",
+  "method": "boost_history",
+  "inputChecksum": "b917fd55d8b23e70a954c3e61b1890ca4dd89ac4cf66481e6c6c11baa63bb819",
+  "observationChecksum": "0398d0119e199171ca22f2d5cd331ffb1afbe565f940d18e12836945923903e7",
+  "origins": 3904928,
+  "positives": 364378,
+  "rawSignals": 526910,
+  "top10BundleChecksum": "fb2fcabbc1b2401e62dd63f87e11c75bc35a362764e4df26da4650b8ce4fc172",
+  "policies": [
+    {
+      "capacity": 0,
+      "alerts": 0,
+      "hits": 0,
+      "duplicates": 0,
+      "eligible": 132551,
+      "episodes": 153008,
+      "days": 6286,
+      "lead1": 0,
+      "lead2": 0,
+      "lead3": 0,
+      "exhaustedDays": 0,
+      "precision": null,
+      "episodeRecall": 0,
+      "recallAllRuns": 0,
+      "alertsPerStoreDay": 0,
+      "falseAlertsPerStoreDay": 0,
+      "medianLeadBuckets": null,
+      "missedReachable": 132551,
+      "missedAll": 153008,
+      "falseAlerts": 0,
+      "duplicateAlertRate": null,
+      "storeBootstrap95": {
+        "clusters": 898,
+        "resamples": 200,
+        "precision": null,
+        "episodeRecall": [
+          0,
+          0
+        ],
+        "recallAllRuns": [
+          0,
+          0
+        ],
+        "alertsPerStoreDay": [
+          0,
+          0
+        ],
+        "falseAlertsPerStoreDay": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "capacity": 5,
+      "alerts": 31162,
+      "hits": 8267,
+      "duplicates": 0,
+      "eligible": 132551,
+      "episodes": 153008,
+      "days": 6286,
+      "lead1": 3323,
+      "lead2": 2393,
+      "lead3": 2551,
+      "exhaustedDays": 6170,
+      "precision": 0.2652910596239009,
+      "episodeRecall": 0.062368446861962565,
+      "recallAllRuns": 0.054029854648122974,
+      "alertsPerStoreDay": 4.957365574292077,
+      "falseAlertsPerStoreDay": 3.642220808145084,
+      "medianLeadBuckets": 2,
+      "missedReachable": 124284,
+      "missedAll": 144741,
+      "falseAlerts": 22895,
+      "duplicateAlertRate": 0,
+      "storeBootstrap95": {
+        "clusters": 898,
+        "resamples": 200,
+        "precision": [
+          0.25983596052800206,
+          0.2711096836357797
+        ],
+        "episodeRecall": [
+          0.05943881904545196,
+          0.0655479479162544
+        ],
+        "recallAllRuns": [
+          0.05170986435712921,
+          0.05668850416555425
+        ],
+        "alertsPerStoreDay": [
+          4.938275532930321,
+          4.973751193127585
+        ],
+        "falseAlertsPerStoreDay": [
+          3.6115176582882595,
+          3.6722876232898503
+        ]
+      }
+    },
+    {
+      "capacity": 10,
+      "alerts": 61108,
+      "hits": 16766,
+      "duplicates": 0,
+      "eligible": 132551,
+      "episodes": 153008,
+      "days": 6286,
+      "lead1": 6752,
+      "lead2": 4847,
+      "lead3": 5167,
+      "exhaustedDays": 5851,
+      "precision": 0.27436669503174704,
+      "episodeRecall": 0.12648716343143393,
+      "recallAllRuns": 0.10957596988392763,
+      "alertsPerStoreDay": 9.721285396118358,
+      "falseAlertsPerStoreDay": 7.054088450524977,
+      "medianLeadBuckets": 2,
+      "missedReachable": 115785,
+      "missedAll": 136242,
+      "falseAlerts": 44342,
+      "duplicateAlertRate": 0,
+      "storeBootstrap95": {
+        "clusters": 898,
+        "resamples": 200,
+        "precision": [
+          0.27100871363166446,
+          0.2785727223329107
+        ],
+        "episodeRecall": [
+          0.12130712473387967,
+          0.13220152911193883
+        ],
+        "recallAllRuns": [
+          0.10522053287271668,
+          0.11413214007994434
+        ],
+        "alertsPerStoreDay": [
+          9.664810690423163,
+          9.775055679287306
+        ],
+        "falseAlertsPerStoreDay": [
+          6.99793191218581,
+          7.100859051861279
+        ]
+      }
+    },
+    {
+      "capacity": 20,
+      "alerts": 113893,
+      "hits": 32309,
+      "duplicates": 0,
+      "eligible": 132551,
+      "episodes": 153008,
+      "days": 6286,
+      "lead1": 13327,
+      "lead2": 9479,
+      "lead3": 9503,
+      "exhaustedDays": 4780,
+      "precision": 0.2836785403843959,
+      "episodeRecall": 0.24374768956854342,
+      "recallAllRuns": 0.21115889365261947,
+      "alertsPerStoreDay": 18.118517340120903,
+      "falseAlertsPerStoreDay": 12.978682787146038,
+      "medianLeadBuckets": 2,
+      "missedReachable": 100242,
+      "missedAll": 120699,
+      "falseAlerts": 81584,
+      "duplicateAlertRate": 0,
+      "storeBootstrap95": {
+        "clusters": 898,
+        "resamples": 200,
+        "precision": [
+          0.2809190844248704,
+          0.2863322708326036
+        ],
+        "episodeRecall": [
+          0.2347414436816274,
+          0.2529311015959517
+        ],
+        "recallAllRuns": [
+          0.20399207427823857,
+          0.21853851571145913
+        ],
+        "alertsPerStoreDay": [
+          17.898186446070632,
+          18.31371301304486
+        ],
+        "falseAlertsPerStoreDay": [
+          12.813235762010818,
+          13.136334712058543
+        ]
+      }
+    },
+    {
+      "capacity": null,
+      "alerts": 277887,
+      "hits": 83282,
+      "duplicates": 0,
+      "eligible": 132551,
+      "episodes": 153008,
+      "days": 6286,
+      "lead1": 37521,
+      "lead2": 23906,
+      "lead3": 21855,
+      "exhaustedDays": 0,
+      "precision": 0.2996973589984418,
+      "episodeRecall": 0.6283015593997782,
+      "recallAllRuns": 0.5442983373418383,
+      "alertsPerStoreDay": 44.20728603245307,
+      "falseAlertsPerStoreDay": 30.95847916003818,
+      "medianLeadBuckets": 2,
+      "missedReachable": 49269,
+      "missedAll": 69726,
+      "falseAlerts": 194605,
+      "duplicateAlertRate": 0,
+      "storeBootstrap95": {
+        "clusters": 898,
+        "resamples": 200,
+        "precision": [
+          0.29708149883433205,
+          0.30172654991057357
+        ],
+        "episodeRecall": [
+          0.6239782016348774,
+          0.6315466605321678
+        ],
+        "recallAllRuns": [
+          0.5374545454545454,
+          0.5499044529521083
+        ],
+        "alertsPerStoreDay": [
+          42.25532930321349,
+          46.06251988545975
+        ],
+        "falseAlertsPerStoreDay": [
+          29.605790645879733,
+          32.21826280623608
+        ]
+      }
+    }
+  ]
+}

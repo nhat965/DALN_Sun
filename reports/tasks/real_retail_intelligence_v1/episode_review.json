@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "retail.stockout-review.v1",
+  "mode": "RESEARCH_ONLY",
+  "evidenceClass": "PUBLIC_RESEARCH_DATA",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "source": "FreshRetailNet-50K public eval aggregated labels. Derived observations and fixed scores only.",
+  "baseline": "ebdde8705e658ac186c7a829e9f58551a6569e21",
+  "priorCi": {
+    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/53030846637",
+    "conclusion": "success"
+  },
+  "method": "Reuse hourly state sessions and the existing uncapped chronological policy after suppression. Compare its issue index with the capacity. Credit the first episode in a forecast only. Prioritize an admitted origin over a higher suppressed score. No model, threshold or policy changes.",
+  "interval": {
+    "from": "2024-06-26",
+    "to": "2024-07-02",
+    "hours": "[06,22)",
+    "horizon": 3,
+    "capacity": 10,
+    "threshold": 0.2
+  },
+  "checks": [
+    {
+      "command": "node --test tests/retail_stockout_review.test.mjs",
+      "exitCode": 0,
+      "pass": 1,
+      "total": 1,
+      "testMilliseconds": 53653.5364
+    },
+    {
+      "command": "npm run test:retail-intelligence",
+      "exitCode": 0,
+      "pass": 24,
+      "total": 24
+    },
+    {
+      "command": "npm --prefix frontend test",
+      "exitCode": 0,
+      "pass": 58,
+      "total": 58
+    },
+    {
+      "command": "npm run frontend:build",
+      "exitCode": 0,
+      "existingWarnings": [
+        "Rollup comments in Zod",
+        "chunk size above 700 kB"
+      ]
+    },
+    {
+      "command": "node --check",
+      "exitCode": 0,
+      "files": [
+        "packages/retail_dashboard/intelligence_api.mjs",
+        "packages/retail_dashboard/intelligence_replay.mjs",
+        "frontend/tests/retail-intelligence.test.mjs",
+        "tests/retail_intelligence_api.test.mjs",
+        "tests/retail_policy.test.mjs",
+        "tests/retail_stockout_review.test.mjs",
+        "scripts/retail_benchmark.mjs"
+      ]
+    },
+    {
+      "command": "npm --silent run retail:benchmark -- --http",
+      "exitCode": 0
+    }
+  ],
+  "flags": [
+    "SMARTSTORE_TEST_PUBLIC=1",
+    "SMARTSTORE_TEST_EXPLANATIONS=1"
+  ],
+  "fullEvaluation": {
+    "stores": 898,
+    "pairs": 50000,
+    "runs": 153008,
+    "recoveries": 22405,
+    "leftCensored": 19866,
+    "totals": {
+      "WARNED": 16766,
+      "CAPACITY": 66516,
+      "COOLDOWN": 3640,
+      "BELOW_THRESHOLD": 45629,
+      "NO_ORIGIN": 20340,
+      "NOT_FIRST": 117
+    },
+    "sha256": "45cdd550d7e701a73f90ba5e873ff1ba6751fef456f7ed282333266963a1a582",
+    "comparison": "Episode rows from the same review function as the UI. Compared individual warning membership, available origins and intervals against the original queue and publisher labels, category counts against independent Python Parquet arithmetic and the frozen evaluation. Not a count of browser visits.",
+    "checksumScope": "SHA-256 of each LF-terminated JSON [store,product,episode] tuple in store, day, product and hour order."
+  },
+  "browser": {
+    "version": "Chrome 126.0.6478.127",
+    "widths": [
+      360,
+      1440
+    ],
+    "errors": [],
+    "screenshot": "stockouts.png",
+    "checks": [
+      "No episode request in historical replay",
+      "No horizontal overflow at 360 px",
+      "Heading visible below toolbar",
+      "30 June budget miss points to a true forecast",
+      "Source reference eval:417:14 visible",
+      "Return to weekly review cursor",
+      "No future recovery at 11h on 26 June",
+      "Open 15h recovery directly",
+      "Threshold-only raises SKU 6 coverage from one to three",
+      "Disabling alerts removes all SKU 6 warnings",
+      "Back to list through observed follow-up and forecast",
+      "Expand SKU 223 to 9 episodes",
+      "No overflow after expanding",
+      "Collapse to 5 episodes",
+      "SKU 834 has zero episodes",
+      "SKU 70 shows cooldown",
+      "Changing to store 17 refetches the correct scope",
+      "Training day hides evaluation episodes",
+      "Mixed range starts on the first eval day",
+      "Return to replay makes no new episode query"
+    ]
+  },
+  "http": {
+    "platform": "win32",
+    "node": "24.16.0",
+    "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+    "ramBytes": 16312721408,
+    "method": "Loopback with JSON parse. First 120 stores, lowest numeric SKU in each store, 7 days each. Measured last, after an earlier rotating replay pass. OS cache not flushed.",
+    "bootMs": 50.45879999999988,
+    "open": {
+      "ms": 387.7075,
+      "bytes": 4979
+    },
+    "first": {
+      "ms": 24.2358999999999,
+      "bytes": 33244,
+      "checksum": "dd32eaffd8b18901e20957725e5c1d5bcc9807b1d66ed81a42a3fa879c3d38ba"
+    },
+    "repeatedMs": {
+      "n": 120,
+      "p50": 3.9909999999999854,
+      "p95": 6.535699999999906,
+      "p99": 7.287199999999984,
+      "max": 9.207900000000109
+    },
+    "rotatingStoresMs": {
+      "n": 120,
+      "p50": 10.81899999999996,
+      "p95": 19.990000000000236,
+      "p99": 26.79370000000017,
+      "max": 27.85849999999982
+    },
+    "peakResponseBytes": 34734,
+    "stockouts": {
+      "rotatingStoresMs": {
+        "n": 120,
+        "p50": 10.043099999999868,
+        "p95": 21.22589999999991,
+        "p99": 36.002899999999954,
+        "max": 37.406499999999596
+      },
+      "peakResponseBytes": 2523
+    }
+  },
+  "limitations": [
+    "The store and product are anonymized dataset codes. No linkage to spatial or owner data.",
+    "Labels are hourly. Last observed slot does not identify a refill.",
+    "No model refit, threshold tuning, operational assignments or independent business validation."
+  ]
+}

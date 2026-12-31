@@ -8,13 +8,14 @@ import { handleStoreConfiguration, storeConfigurationPath, validateConfiguration
 import { createRetailContextQuery, retailContextPath } from '../packages/retail_dashboard/retail_context.mjs';
 import { createStudioHandler, isStudioRoute } from '../packages/spatial_foundation/studio_api.mjs';
 import { createDecisionContextQuery, decisionContextPath } from '../packages/retail_dashboard/decision_context.mjs';
+import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02 } = {}) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot } = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -27,6 +28,8 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const retailContext = createRetailContextQuery(dataRoot);
   const decisionContext = createDecisionContextQuery(dataRoot);
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
+  const intelligence = createIntelligenceQuery(retailRoot);
+  server.once('close', () => intelligence.close());
   const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
   server.removeListener('request', legacyRequest);
@@ -36,7 +39,8 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
     const isApp=route==='/'||route==='/app'||route.startsWith('/app/');
     const isConfiguration=route===storeConfigurationPath||route===validateConfigurationPath;
     const isStudio=isStudioRoute(route);
-    const isModernData=isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json'||route==='/store/evidence-state.json';
+    const isIntelligence = route.startsWith(intelligenceBase);
+    const isModernData=isIntelligence||isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json'||route==='/store/evidence-state.json';
     if (!isApp&&!isModernData) {legacyRequest.call(server,request,response);return;}
     const {host,origin,'sec-fetch-site':site}=request.headers;
     const hosts=['127.0.0.1:'+request.socket.localPort,'localhost:'+request.socket.localPort];
@@ -52,7 +56,8 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
     if(isConfiguration){void handleStoreConfiguration(request,response,dataRoot,route,query);return;}
     if(request.method!=='GET'){response.writeHead(405,{Allow:'GET'}).end();return;}
     if(route==='/'||route==='/app'){response.writeHead(302,{Location:'/app/'}).end();return;}
-    const dynamic=route===decisionContextPath?decisionContext(query):route===retailContextPath?retailContext(query):modern.handleQuery(route,query);
+    const dynamic=isIntelligence?intelligence.query(route,query):
+      route===decisionContextPath?decisionContext(query):route===retailContextPath?retailContext(query):modern.handleQuery(route,query);
     if(dynamic){response.writeHead(dynamic.status,{'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(dynamic.body));return;}
     const asset=isModernData?(query?undefined:modern.assets.get(route)):routes.get(route);
     if(!asset){response.writeHead(404).end();return;}
@@ -74,17 +79,20 @@ export function stopModernFrontendServer(server, timeoutMs = 5000) {
 }
 
 export async function startModernFrontend({ env = process.env, args = process.argv.slice(2), distRoot = dist } = {}) {
-  if (args.length && !(args.length === 1 && args[0] === '--citic')) {
-    throw new Error('Usage: node frontend/start.mjs [--citic]');
+  if (args.length && !(args.length === 1 && ['--citic', '--public-retail'].includes(args[0]))) {
+    throw new Error('Usage: node frontend/start.mjs [--citic|--public-retail]');
   }
-  const requested = env.SMARTSTORE_FRONTEND_PORT ?? '18767';
+  const retail = args[0] === '--public-retail';
+  const requested = env.SMARTSTORE_FRONTEND_PORT ?? (retail ? '18769' : '18767');
   const port = Number(requested);
   if (!/^(?:0|[1-9][0-9]{0,4})$/u.test(requested) || port > 65535) {
     throw new Error('Invalid SMARTSTORE_FRONTEND_PORT; expected 0–65535');
   }
   let server;
   try {
-    server = createModernFrontendServer(env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, {
+    server = createModernFrontendServer(retail ? repoRoot : env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, retail ? {
+      retailRoot: env.SMARTSTORE_PUBLIC_RETAIL_ROOT ?? 'D:/SmartStore_Datasets/FreshRetailNet-50K',
+    } : {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,
       dt02: { bundle: env.SMARTSTORE_DT02_BUNDLE, candidates: env.SMARTSTORE_DT02_CANDIDATES,
         multiviewDiagnostic: env.SMARTSTORE_SITE03_MULTIVIEW_DIAGNOSTIC,
@@ -112,7 +120,8 @@ export async function startModernFrontend({ env = process.env, args = process.ar
     }
     throw error;
   });
-  const route = args[0] === '--citic' ? '/app/?source=RESEARCH&dataset=citic#twin' : '/app/';
+  const route = retail ? '/app/?source=RESEARCH#intelligence' :
+    args[0] === '--citic' ? '/app/?source=RESEARCH&dataset=citic#twin' : '/app/';
   return { server, url: 'http://127.0.0.1:' + server.address().port + route };
 }
 

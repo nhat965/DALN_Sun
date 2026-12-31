@@ -1,0 +1,268 @@
+{
+  "schemaVersion": "site03.continuity.v1",
+  "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+  "license": "CC-BY-NC-4.0",
+  "use": "NON_COMMERCIAL_RESEARCH_ONLY",
+  "attribution": "PRCV Labs, Perceive / Aaron Michaux. Aggregate decoding and frame availability diagnostics only.",
+  "provenance": "real_privacy_processed",
+  "scene": "site03_scene03_v1",
+  "versions": [
+    "ffprobe version 9.0.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers",
+    "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  ],
+  "timebase": {
+    "numerator": 1,
+    "denominator": 15360
+  },
+  "ticks": 1024,
+  "fps": 15,
+  "sessions": [
+    {
+      "session": "007_site03_sparse_tracks",
+      "extent": "DT02_REFERENCE",
+      "spanSeconds": 33.333333333333336,
+      "slots": 500,
+      "completeSlots": 500,
+      "missingAll": 0,
+      "frameCoverage": 1,
+      "cameras": [
+        {
+          "camera": "C0001020_v1",
+          "sourceSha256": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "a97cd8615c89a933fe09b70534ab4f2791c967cae9a8072120218dda1f8c3929"
+        },
+        {
+          "camera": "C0001025_v1",
+          "sourceSha256": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "aed9794bf8c6e1d120df8232a72c684aa869970b73f4ee45fa04cab3969aaf5f"
+        },
+        {
+          "camera": "C0001029_v2",
+          "sourceSha256": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "9a00c079141c9a9299bccb505b4265182d265c9792b62a85e3da594e8823beff"
+        },
+        {
+          "camera": "C0001053_v5",
+          "sourceSha256": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "6ea38d9e54a09f30b4d1c0a372b4382846802dd06fc7aeedad1ce02eadcf9ab2"
+        },
+        {
+          "camera": "C0001055_v4",
+          "sourceSha256": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "07f4e9097da5b0de55bba73f05b41b900d74f121030a007374f7ce2f978ef4fb"
+        },
+        {
+          "camera": "C0001056_v2",
+          "sourceSha256": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048",
+          "declared": 500,
+          "slots": 500,
+          "decoded": 500,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "3f81109b0efa211822b351956413ee03d723ec98ddc6671e5af93edbfd59709c"
+        }
+      ],
+      "leaveOneOut": [
+        {
+          "excluded": "C0001020_v1",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001025_v1",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001029_v2",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001053_v5",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001055_v4",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001056_v2",
+          "synchronizedByMetadataOnly": 500,
+          "unobserved": 0
+        }
+      ]
+    },
+    {
+      "session": "006_site03_tracks",
+      "extent": "MAX_CONTAINER_DURATION",
+      "spanSeconds": 26.666666666666668,
+      "slots": 400,
+      "completeSlots": 400,
+      "missingAll": 0,
+      "frameCoverage": 1,
+      "cameras": [
+        {
+          "camera": "C0001020_v1",
+          "sourceSha256": "3dd39a41b536df3f1e2eb46b1f32869ad57a05e594104bfc64b154c8bd7eca2c",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "94ee61fca6398b1d2f1bdd252f5473764bd98e80af04d774997c2f4d8dd6960d"
+        },
+        {
+          "camera": "C0001025_v1",
+          "sourceSha256": "d772051ec5fa35aa9498f8c29156ad7d206e87911639b5a229875144eb105042",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "c8d4292848f2995af048d83abcf96fdc08ce6bea549e31a1a8dbe25b1d02b674"
+        },
+        {
+          "camera": "C0001029_v2",
+          "sourceSha256": "1011dd58199550a726292289dfadecac6fb83863177fcad238d061b2fceb6ab4",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "e8aba6ccd95c2ed5edccde8ecf695e49cf199def41993ddb353b863efd404898"
+        },
+        {
+          "camera": "C0001053_v5",
+          "sourceSha256": "f8223fd6c25ec3cd02388917395e09d9c0c3acaa14940c57070ef35a5e264cb1",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "ffa0642fbacb0cd1da9c58c67121378e91abdaba6663a67c69804740ec4677bf"
+        },
+        {
+          "camera": "C0001055_v4",
+          "sourceSha256": "25201b10b0d8eae6944187c0e6a8829155882f252402e4c0476276c6dd99ccfb",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "053dfdf6b676af5c6847895108257c77d341ebbfc401957615fd0a416d6553ff"
+        },
+        {
+          "camera": "C0001056_v2",
+          "sourceSha256": "2a9f1a109f8a8d37d624d4d8d650d8c15ae3b71b49901c6660e0b07f33a6c90e",
+          "declared": 400,
+          "slots": 400,
+          "decoded": 400,
+          "missing": 0,
+          "duplicate": 0,
+          "offGrid": 0,
+          "reversed": 0,
+          "consecutiveIdentical": 0,
+          "decodedChain": "b3d0d952c3287ace9b8d97694ad050fea9f70d2bf65eb982b4e61c36d3332c5a"
+        }
+      ],
+      "leaveOneOut": [
+        {
+          "excluded": "C0001020_v1",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001025_v1",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001029_v2",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001053_v5",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001055_v4",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        },
+        {
+          "excluded": "C0001056_v2",
+          "synchronizedByMetadataOnly": 400,
+          "unobserved": 0
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Aggregate availability of decoded frames on the anonymized presentation clock only.",
+    "No proof of shutter synchronization, physical coverage, trajectory accuracy, or independent behavior evidence.",
+    "No annotations, identity, detection, association or business data joined."
+  ]
+}

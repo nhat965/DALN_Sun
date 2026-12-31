@@ -1,10 +1,18 @@
 import { isProxy } from 'node:util/types';
+import { temporalProjection } from './temporal_availability.mjs';
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence, prepareEvidenceEvaluation,
   evidenceChecksum, evidenceId, immutableSnapshotCopy, isUnresolvedIdentifier, requireEvidence,
 } from '../contracts/evidence_state.mjs';
 
 const MAX_OBSERVATIONS = 1000;
+
+// v1 remains a session of simultaneous claims. Public history shares conflict
+// resolution but scopes claims to a single finalized product interval.
+export function createRetailSession(scope, checkpoint = null) {
+  return temporalProjection(scope, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS }, checkpoint);
+}
+
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const compareTime = (a, b) => compare(a.eventTime, b.eventTime) || compare(a.ingestTime, b.ingestTime);
 const order = (a, b) => compareTime(a, b) || compare(a.sourceId, b.sourceId) || compare(a.observationId, b.observationId);

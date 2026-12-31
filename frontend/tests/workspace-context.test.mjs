@@ -4,6 +4,18 @@ import { initialAnalytics, knownRoute, makeWorkspaceUrl, readWorkspace } from '.
 
 const url = relative => new URL(relative, 'http://127.0.0.1:18767/app/');
 
+test('public retail route drops geometry, cameras, pilot and synthetic selections', () => {
+  for (const dataset of ['citic', 'site03']) {
+    const input = url('?source=RETAIL_PILOT&dataset=' + dataset + '&camera=HallWide&frame=2&zone=Z&sku=SKU#intelligence');
+    const state = readWorkspace(input);
+    assert.equal(knownRoute(state.route), true);
+    assert.equal(state.mode, 'RESEARCH');
+    assert.equal(state.dataset, undefined);
+    assert.equal(state.selected, null);
+    assert.equal(makeWorkspaceUrl(input, state).search, '?source=RESEARCH');
+  }
+});
+
 test('product URL restores simulation analytics and per-decision parameters', () => {
   const original = url('?start=0&end=120&layout=saved&revision=1&zone=product-low&sku=VN-MAT-01&inventory.sku=VN-MAT-01&inventory.etaDays=0&checkout.counters=1&checkout.serviceSeconds=35#what-if-inventory');
   const state = readWorkspace(original);

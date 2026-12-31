@@ -32,7 +32,7 @@ export const initialResearch: ResearchContext = { camera: 'HallSeg', frame: 0, s
 const routeSet = new Set(['overview', 'twin', 'twin-config', 'twin-studio', 'twin-reconstructed', 'twin-semantic', 'camera', 'customers', 'behavior', 'sales', 'retail',
   'inventory', 'operations', 'recommendations', 'whatif', 'what-if-checkout', 'what-if-inventory', 'what-if-layout',
   'what-if-staffing', 'what-if-replay-checkout', 'what-if-replay-inventory', 'what-if-replay-layout',
-  'setup', 'quality', 'research', 'retailaction']);
+  'setup', 'quality', 'research', 'retailaction', 'intelligence']);
 const researchRoutes = new Set(['twin', 'camera', 'customers', 'behavior']);
 const decisionKeys = {
   checkout: ['counters', 'serviceSeconds'],
@@ -46,7 +46,7 @@ const decimal = /^\d{1,15}$/u;
 
 export function researchDatasetFor(route: string, dataset?: ResearchDataset): ResearchDataset | undefined {
   if (route === 'twin-reconstructed' || route === 'twin-semantic') return 'site03';
-  if (route === 'retailaction') return undefined;
+  if (route === 'retailaction' || route === 'intelligence') return undefined;
   return dataset ?? (researchRoutes.has(route) ? 'citic' : undefined);
 }
 
@@ -77,7 +77,7 @@ export function readWorkspace(url: URL): WorkspaceContext {
   const rawDataset = value('dataset');
   const requestedMode = rawMode === 'RESEARCH' || rawMode === 'RETAIL_PILOT' || rawMode === 'SIMULATION' ? rawMode : undefined;
   if (rawMode !== undefined && requestedMode === undefined) invalid = true;
-  const mode: SourceMode = ['research', 'retailaction', 'twin-reconstructed', 'twin-semantic'].includes(route) ? 'RESEARCH'
+  const mode: SourceMode = ['research', 'retailaction', 'intelligence', 'twin-reconstructed', 'twin-semantic'].includes(route) ? 'RESEARCH'
     : requestedMode ?? (rawDataset === 'citic' ? 'RESEARCH' : 'SIMULATION');
   const requestedDataset = rawDataset === 'citic' || rawDataset === 'site03' ? rawDataset : undefined;
   if (mode === 'RESEARCH' && rawDataset !== undefined && requestedDataset === undefined) invalid = true;

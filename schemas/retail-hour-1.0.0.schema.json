@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/retail-hour-1.0.0.schema.json",
+  "title": "Pinned public hourly observation before canonical projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "mode",
+    "privacyClass",
+    "sourceVersion",
+    "split",
+    "row",
+    "storeId",
+    "productId",
+    "date",
+    "hour",
+    "stock",
+    "sale"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "freshretailnet.hourly.v1"
+    },
+    "mode": {
+      "const": "RESEARCH"
+    },
+    "privacyClass": {
+      "const": "RESEARCH_AGGREGATE"
+    },
+    "sourceVersion": {
+      "const": "c374e85975c82816c495acfa904cc55ab14a47d3"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "eval"
+      ]
+    },
+    "row": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4499999
+    },
+    "storeId": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 897
+    },
+    "productId": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 864
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^2024-[0-9]{2}-[0-9]{2}$"
+    },
+    "hour": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23
+    },
+    "stock": {
+      "enum": [
+        0,
+        1,
+        null
+      ]
+    },
+    "sale": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "delayMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1440
+    }
+  }
+}

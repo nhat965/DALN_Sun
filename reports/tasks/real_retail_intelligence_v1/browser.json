@@ -1,0 +1,162 @@
+{
+  "status": "EXECUTED",
+  "browser": "Chrome 126.0.6478.127",
+  "backend": "frontend/start.mjs --public-retail, loopback",
+  "mode": "PUBLIC_RESEARCH_DATA",
+  "model": "freshretailnet-risk-1-5a1b9a66b8cb",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "viewports": [
+    [
+      1440,
+      960
+    ],
+    [
+      1100,
+      800
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "overflow": "No viewport overflow. Model tables have their own horizontal scroll. Mobile items reflow.",
+  "actions": [
+    "origin hidden future",
+    "evidence waiting",
+    "retrospective label",
+    "no review after switching",
+    "out",
+    "recovered",
+    "risk detail",
+    "lineage",
+    "change scope",
+    "history",
+    "observed",
+    "observed clears risk",
+    "all products after switch",
+    "category",
+    "promotion filter",
+    "zero capacity",
+    "next day time",
+    "promotion hidden",
+    "retains after failed request",
+    "no synthetic fallback",
+    "setup commands"
+  ],
+  "errors": [],
+  "intentionalFailures": [
+    "Aborted replay fetch at 2024-07-02 12h, successful retry kept the cursor",
+    "Disabled public root returned 503, no simulation fallback"
+  ],
+  "measurement": {
+    "protocol": "Chrome automation on loopback. Warm server, page reload. Store 0 / SKU 6, 100 successive hour selections from 2024-06-26 06. Measure selectOption through matching heading and two animation frames, browser network timings on last 100 of 101 requests. Clock includes interaction overhead. Concurrent full-dataset stream.",
+    "width": 1366,
+    "height": 840,
+    "reloadReadyMs": 940,
+    "selectionMs": {
+      "n": 100,
+      "p50": 67,
+      "p95": 83,
+      "p99": 84,
+      "max": 85
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 3.8,
+      "p95": 5.5,
+      "p99": 6.1,
+      "max": 7.3
+    }
+  },
+  "review": "Five initial findings resolved on reinspection. No user study or field performance claim.",
+  "withContributions": {
+    "protocol": "Same sequence after adding explanations. No simultaneous full stream. Prior to the portable replay link.",
+    "reloadReadyMs": 987,
+    "selectionMs": {
+      "n": 100,
+      "p50": 67,
+      "p95": 72,
+      "p99": 82,
+      "max": 85
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 4.3,
+      "p95": 5.6,
+      "p99": 5.9,
+      "max": 6.4
+    }
+  },
+  "comparisonQA": [
+    "local risk factors visible",
+    "matches queue",
+    "mobile explanations fit",
+    "no future panel at decision",
+    "3 follow-up labels",
+    "top 10 matches",
+    "jump observed",
+    "return to origin",
+    "top 5 matches",
+    "next day 16 labels",
+    "mobile postmortem fits",
+    "day rolls over",
+    "prior date restored",
+    "no labels on mode switch"
+  ],
+  "bookmarkQA": {
+    "commit": "03fa710",
+    "viewport": [
+      1440,
+      960
+    ],
+    "mobile": [
+      360,
+      800
+    ],
+    "status": "EXECUTED",
+    "errors": [],
+    "checks": [
+      "bookmark time",
+      "forecast hidden follow-up",
+      "threshold score",
+      "link scope only",
+      "review link opens blind",
+      "second forecast",
+      "no outage next day",
+      "mobile link fits",
+      "changed digest",
+      "wrong scope",
+      "invalid mix",
+      "wrong budget",
+      "recovered from rejected link"
+    ]
+  },
+  "anchors": [
+    "?source=RESEARCH&retailAt=v1.0.6.2024-06-26.8.3.10.d11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759#intelligence",
+    "?source=RESEARCH&retailAt=v1.0.118.2024-06-26.21.16.10.d82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec#intelligence"
+  ],
+  "afterBookmark": {
+    "commit": "03fa710",
+    "protocol": "New Chrome session, no cursor pacing. Same 100 changes, matching title and two animation frames.",
+    "reloadReadyMs": 931,
+    "selectionMs": {
+      "n": 100,
+      "p50": 66,
+      "p95": 73,
+      "p99": 82,
+      "max": 84
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 3.9,
+      "p95": 5.4,
+      "p99": 5.8,
+      "max": 6.3
+    },
+    "instrumentation": "The first post-capture session retained Playwright video cursor pacing (800 ms per action). Its measured p50/95/99 of 883/885/900 ms includes this injected delay. Separate fresh session used for application timings."
+  }
+}
