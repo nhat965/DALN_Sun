@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
 import { createRetailObservation, recoverRetailObservation, publicRetail } from '../contracts/retail_observation.mjs';
 
@@ -6,8 +7,8 @@ const observed = state => state === 'IN_STOCK' || state === 'OUT_OF_STOCK';
 const fail = (ok, code) => requireEvidence(ok, code, 'Public research history is inconsistent.');
 const output = (frame, events, reason = null) => Object.freeze({ frame, events: Object.freeze(events), reason });
 
-function eventsFor(row, previous, next, refs, gap) {
-  const { value, episodeId, duration, replayReference } = next;
+export function availabilityEvents(next, previous) {
+  const { observation: row, evidenceReferences: refs, gap, value, episodeId, duration, replayReference } = next;
   const types = [];
   if (gap || value === 'MISSING_DATA') types.push('DATA_GAP');
   if (value === 'UNKNOWN') types.push('STOCK_STATUS_UNKNOWN');
@@ -32,9 +33,12 @@ function eventsFor(row, previous, next, refs, gap) {
 }
 
 function stateDigest(frame) {
-  return evidenceChecksum([version, frame.stateVersion, frame.previousStateChecksum, frame.evidenceReferences,
+  // Only ordered scalar fields and arrays of IDs. Byte-identical to the v1
+  // canonical digest without its general-purpose object-key traversal.
+  const tuple = [version, frame.stateVersion, frame.previousStateChecksum, frame.evidenceReferences,
     frame.value, frame.episodeId, frame.duration, frame.episodesToday, frame.leftCensored, frame.gap,
-    frame.conflicts.map(c => c.conflictId)]);
+    frame.conflicts.map(c => c.conflictId)];
+  return createHash('sha256').update(JSON.stringify(tuple)).digest('hex');
 }
 
 const replayFor = row => [publicRetail.manifestId, row.storeId, row.productId, row.lineage.date, row.lineage.hour].join(':');
@@ -154,7 +158,7 @@ export function temporalProjection(scope, rules, checkpoint) {
     frame.currentStateChecksum = stateDigest(frame);
     frame.snapshotId = 'snapshot:' + frame.currentStateChecksum.slice(0, 32);
     current = Object.freeze(frame);
-    return output(current, eventsFor(row, prior, current, refs, gap));
+    return output(current, availabilityEvents(current, prior));
   }
 
   function canonical(input) {

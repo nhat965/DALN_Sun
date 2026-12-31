@@ -1,7 +1,8 @@
 import Ajv2020 from 'ajv/dist/2020.js';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isProxy } from 'node:util/types';
-import { assertEvidenceData, evidenceId, freezeEvidence, requireEvidence } from './evidence_state.mjs';
+import { assertEvidenceData, freezeEvidence, requireEvidence } from './evidence_state.mjs';
 
 const readJson = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 export const publicRetail = freezeEvidence(readJson('../../datasets/manifests/freshretailnet-50k.json'));
@@ -54,19 +55,22 @@ export function createRetailObservation(input) {
     sale === null ? 'MISSING_SALE' : stock === 1 && sale > 0 ? 'SALE_DURING_OUT_LABEL' : 'PUBLISHER_LABEL';
   const path = 'product.' + productId + '.availability';
   const identity = [hourVersion, publicRetail.revision, storeId, productId, split, row, date, hour, stock, sale, delayMinutes];
-  const result = freezeEvidence({
-    ...provenance, observationId: evidenceId('observation', identity),
+  // A validated tuple of primitives has no object keys to sort. Freeze the
+  // three new records once rather than walking immutable constants every hour.
+  const hash = createHash('sha256').update(JSON.stringify(identity)).digest('hex');
+  const result = Object.freeze({
+    ...provenance, observationId: 'observation:' + hash.slice(0, 32),
     storeId, productId, sessionId: publicRetail.manifestId, sourceId: publicRetail.dataset,
     sourceType: 'INVENTORY', tick, eventTime: times[tick], ingestTime, timezone: null, clockQuality,
     effectiveFrom: times[tick], effectiveTo, geometryVersion: null, calibrationVersion: null,
-    lineage: { dataset: publicRetail.dataset, manifestId: publicRetail.manifestId, split, row, date, hour,
+    lineage: Object.freeze({ dataset: publicRetail.dataset, manifestId: publicRetail.manifestId, split, row, date, hour,
       sourceReference: split + ':' + row + ':' + hour, sourceValue: stock,
       ingestionSequence: ((split === 'train' ? 0 : train.rows) + row) * 24 + hour,
-      transform: publicRetail.transform, evidenceClass: publicRetail.evidenceClass, gates },
+      transform: publicRetail.transform, evidenceClass: publicRetail.evidenceClass, gates }),
     evidenceStatus: 'DIAGNOSTIC', confidence: null, releaseState: 'BLOCKED_PREFLIGHT',
-    freshness: { status: delayMinutes >= 60 ? 'STALE' : !observed ? 'NOT_OBSERVED' :
-      stock === null ? 'UNKNOWN' : 'FRESH', ageMinutes: delayMinutes },
-    payload: { statePath: path, sku: String(productId), value, sale, quality },
+    freshness: Object.freeze({ status: delayMinutes >= 60 ? 'STALE' : !observed ? 'NOT_OBSERVED' :
+      stock === null ? 'UNKNOWN' : 'FRESH', ageMinutes: delayMinutes }),
+    payload: Object.freeze({ statePath: path, sku: String(productId), value, sale, quality }),
   });
   received.add(result);
   return result;

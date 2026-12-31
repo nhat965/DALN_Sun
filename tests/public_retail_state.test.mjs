@@ -140,6 +140,8 @@ test('pinned full series crosses 1000 slots and matches the independent day coun
       }
       assert.deepEqual([runs, count, last.frame.stateVersion], [35, 236, 2328]);
       assert.equal(last.frame.conflicts.length, 0);
+      // The optimized tuple digest must still resume the original v1 checkpoint.
+      assert.equal(s.checkpoint().checksum, 'c3183ae981951914d8bd8e295ce8e5fbff0819fee0128430dcfb2c08ff5f54ce');
       assert.ok(JSON.stringify(s.checkpoint()).length < 4000);
     } finally { db.close(); }
   });

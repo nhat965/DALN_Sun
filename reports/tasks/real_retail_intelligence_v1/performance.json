@@ -1,0 +1,262 @@
+{
+  "schemaVersion": "retail.performance.v1",
+  "mode": "PUBLIC_RESEARCH_DATA",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "node": "24.16.0",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+  "threads": 12,
+  "ramBytes": 16312721408,
+  "quick": false,
+  "parquet": [
+    {
+      "iteration": 1,
+      "rows": 4850000,
+      "batches": 297,
+      "cpuSeconds": 2.625,
+      "digestSeconds": 0.16280509997159243,
+      "decodedBytes": 2570500000,
+      "seconds": 2.78356330038514,
+      "rowsPerSecond": 1742371.0103265636,
+      "scanMillisecondsP50P95P99": [
+        9.212799952365458,
+        10.783119988627732,
+        12.469479991123102
+      ],
+      "rssBytes": 174817280,
+      "peakResidentBytes": 174817280
+    },
+    {
+      "iteration": 2,
+      "rows": 4850000,
+      "batches": 297,
+      "cpuSeconds": 2.734375,
+      "digestSeconds": 0.18185649998486042,
+      "decodedBytes": 2570500000,
+      "seconds": 2.7848273012787104,
+      "rowsPerSecond": 1741580.1682829752,
+      "scanMillisecondsP50P95P99": [
+        9.28080000448972,
+        10.286659956909716,
+        11.547375987283889
+      ],
+      "rssBytes": 177500160,
+      "peakResidentBytes": 250535936
+    }
+  ],
+  "indexOpenMs": 176.567,
+  "sqliteMicroseconds": {
+    "first": {
+      "n": 898,
+      "p50": 110.39999999957217,
+      "p95": 161.7999999998574,
+      "p99": 278.50000000034925,
+      "max": 1391.9999999998254
+    },
+    "cached": {
+      "n": 898,
+      "p50": 0.7000000005064066,
+      "p95": 1.1000000004059984,
+      "p99": 2.0999999997002305,
+      "max": 52.29999999937718
+    },
+    "hits": 898,
+    "misses": 898
+  },
+  "warmup": {
+    "n": 10000,
+    "ms": 100.71280000000024,
+    "obsPerSec": 99292.24487850576,
+    "adapterMs": 56.823299999949086,
+    "reduceAndEmitMs": 42.303800000066076,
+    "peakRss": 159379456,
+    "cpuMs": 78,
+    "events": 2430,
+    "starts": 342,
+    "out": 1927
+  },
+  "trials": [
+    {
+      "n": 1000,
+      "ms": 9.251999999999498,
+      "obsPerSec": 108084.73843493886,
+      "adapterMs": 6.004899999997178,
+      "reduceAndEmitMs": 3.147400000010748,
+      "peakRss": 156659712,
+      "cpuMs": 0,
+      "events": 229,
+      "starts": 33,
+      "out": 192
+    },
+    {
+      "n": 10000,
+      "ms": 80.75909999999931,
+      "obsPerSec": 123825.05500928176,
+      "adapterMs": 42.07210000000396,
+      "reduceAndEmitMs": 37.5142999999789,
+      "peakRss": 161640448,
+      "cpuMs": 62,
+      "events": 2430,
+      "starts": 342,
+      "out": 1927
+    },
+    {
+      "n": 100000,
+      "ms": 738.5412000000006,
+      "obsPerSec": 135402.0601694258,
+      "adapterMs": 415.5781999997771,
+      "reduceAndEmitMs": 316.36400000005324,
+      "peakRss": 159928320,
+      "cpuMs": 704,
+      "events": 23431,
+      "starts": 3187,
+      "out": 19092
+    },
+    {
+      "n": 1000000,
+      "ms": 7271.375699999999,
+      "obsPerSec": 137525.55792159113,
+      "adapterMs": 4075.6234999994667,
+      "reduceAndEmitMs": 3126.169199999362,
+      "peakRss": 164888576,
+      "cpuMs": 6281,
+      "events": 236254,
+      "starts": 33008,
+      "out": 189166
+    },
+    {
+      "n": 1000000,
+      "ms": 7930.817400000002,
+      "obsPerSec": 126090.40778066582,
+      "adapterMs": 4458.518300001491,
+      "reduceAndEmitMs": 3407.514700001293,
+      "peakRss": 188993536,
+      "cpuMs": 7125,
+      "events": 236254,
+      "starts": 33008,
+      "out": 189166
+    },
+    {
+      "n": 1393696,
+      "ms": 10660.081300000002,
+      "obsPerSec": 130739.71584062869,
+      "adapterMs": 6003.132499996918,
+      "reduceAndEmitMs": 4566.665799999599,
+      "peakRss": 191832064,
+      "cpuMs": 9609,
+      "events": 328829,
+      "starts": 44500,
+      "out": 267211
+    }
+  ],
+  "costs": {
+    "unit": "microseconds",
+    "matched": 400,
+    "adapter": {
+      "n": 6400,
+      "p50": 4.300000000512227,
+      "p95": 7.899999996880069,
+      "p99": 13.59999999840511,
+      "max": 2432.8999999997905
+    },
+    "stateUpdateWithEvents": {
+      "n": 6400,
+      "p50": 2.700000004551839,
+      "p95": 7.2000000000116415,
+      "p99": 11.400000003050081,
+      "max": 2322.0000000001164
+    },
+    "emitAgain": {
+      "n": 6400,
+      "p50": 0.10000000474974513,
+      "p95": 2.3999999975785613,
+      "p99": 4.199999995762482,
+      "max": 123.8999999986845
+    },
+    "nonemptyEmitAgain": {
+      "n": 1550,
+      "p50": 2.0000000004074536,
+      "p95": 4.000000000814907,
+      "p99": 8.19999999657739,
+      "max": 123.8999999986845
+    },
+    "checkpoint": {
+      "n": 400,
+      "p50": 22.800000006100163,
+      "p95": 32.39999999641441,
+      "p99": 49.80000000068685,
+      "max": 191.5999999982887
+    },
+    "restore": {
+      "n": 400,
+      "p50": 104.89999999845168,
+      "p95": 153.89999999752035,
+      "p99": 246.10000000393484,
+      "max": 4517.800000001444
+    },
+    "checkpointChecksum": {
+      "n": 400,
+      "p50": 19.200000002456363,
+      "p95": 25.09999999892898,
+      "p99": 46.900000001187436,
+      "max": 68.7000000034459
+    }
+  },
+  "http": {
+    "bootMs": 46.14679999999498,
+    "open": {
+      "ms": 313.35719999999856,
+      "bytes": 4959
+    },
+    "first": {
+      "ms": 17.939800000000105,
+      "bytes": 29082,
+      "checksum": "878a146d9ac2de27858d2d5ecb573ec9b95586f954cf7373e246925e9989810f"
+    },
+    "repeatedMs": {
+      "n": 120,
+      "p50": 2.986800000006042,
+      "p95": 4.6806999999971595,
+      "p99": 5.825000000004366,
+      "max": 7.708699999995588
+    },
+    "rotatingStoresMs": {
+      "n": 120,
+      "p50": 9.444900000002235,
+      "p95": 19.15780000000086,
+      "p99": 25.22559999999794,
+      "max": 27.706599999997707
+    },
+    "peakResponseBytes": 30441
+  },
+  "inference": {
+    "batches": 196,
+    "rows": 3904928,
+    "seconds": 2.919139700359665,
+    "millisecondsP50P95P99": [
+      14.168899971991777,
+      19.05190001707524,
+      19.73766998271458
+    ]
+  },
+  "logicalBytes": {
+    "train.parquet": 106436287,
+    "eval.parquet": 8440124,
+    "observations.sqlite": 235737088,
+    "risk.sqlite": 102658048,
+    "models.json": 1489457,
+    "profile.json": 17060,
+    "training.json": 68387,
+    "verified.json": 1846,
+    "evaluation.json": 138878,
+    "policy.json": 6475
+  },
+  "peakRss": 239923200,
+  "measurement": [
+    "No system cache flush. Two independent decoder passes, 16384 daily rows per PyArrow batch.",
+    "Replay predecodes the lowest numeric SKU of each store, then visits [06,22) in ascending store and business day order.",
+    "Adapter includes packed record lookup. State update includes events and a new immutable frame. Separate emission times repeat that work.",
+    "Checkpoint creation includes its digest. Restore excludes JSON parsing. Peak RSS is process-wide, not incremental memory.",
+    "HTTP loopback includes transport and JSON parsing. Rotating stores are postmortem queries. Inference is from the original locked scoring pass."
+  ]
+}
