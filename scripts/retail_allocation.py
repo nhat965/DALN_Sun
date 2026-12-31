@@ -18,6 +18,8 @@ def main():
     audit.add_argument("--fold", type=int, choices=FOLDS, required=True)
     evaluate = commands.add_parser("compare", help="score locked forecasts and pair whole stores across weeks")
     evaluate.add_argument("--group", choices=["development", "retrospective"], required=True)
+    publish = commands.add_parser("publish", help="recheck previously measured receipts for the local replay reader")
+    publish.add_argument("--group", choices=["development", "retrospective"], required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
@@ -30,10 +32,14 @@ def main():
         root = study_root()
         run_node(root, args.fold)
         print(json.dumps(crosscheck(root, args.fold), allow_nan=False))
-    elif args.command == "compare":
-        from packages.dataset_validation.allocation_evaluation import study_result
-        result = study_result(study_root(), args.group)
-        print(json.dumps(result["combined"]["bootstrap"], allow_nan=False))
+    elif args.command in {"compare", "publish"}:
+        from packages.dataset_validation.allocation_publish import publish
+        root = study_root()
+        if args.command == "compare":
+            from packages.dataset_validation.allocation_evaluation import study_result
+            result = study_result(root, args.group)
+            print(json.dumps(result["combined"]["bootstrap"], allow_nan=False))
+        print(json.dumps(publish(root, args.group), allow_nan=False))
     elif args.command == "forecast":
         from packages.retail_dashboard.allocation_forecast import forecast
         root = study_root()

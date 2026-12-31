@@ -8,7 +8,9 @@ const slots = Array.from({ length: 16 }, (_, i) => i + 6);
 const recovery = (t: Slot) => t.events.includes('AVAILABILITY_RECOVERED');
 const shade = (v: Slot) => v.status === 'IN_STOCK' ? 'in' : v.status === 'OUT_OF_STOCK' ? 'out' : 'gap';
 
-function Timeline({ rows, threshold, seek }: { rows: Slot[]; threshold: number; seek: (h: number) => void }) {
+export function Timeline({ rows, threshold, seek, cursor }: {
+  rows: Slot[]; threshold: number; seek: (h: number) => void; cursor?: number;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(520);
   const [hover, setHover] = useState<number | null>(null);
@@ -25,7 +27,8 @@ function Timeline({ rows, threshold, seek }: { rows: Slot[]; threshold: number; 
   const limit = maxSales > 0 ? Math.ceil(maxSales * 100) / 100 : 1;
   const maxRisk = Math.max(.5, ...rows.map(t => Math.ceil((t.score ?? 0) * 2) / 2));
   const y = (v: number) => 204 - v / maxRisk * 79;
-  const selected = hover !== null && rows[hover] ? hover : rows.length - 1;
+  const active = cursor === undefined ? rows.length - 1 : cursor - 6;
+  const selected = hover !== null && rows[hover] ? hover : active;
   const point = rows[selected];
   const reference = rows.some(t => t.score !== null);
   const w = Math.max(5, column * .54);
@@ -67,9 +70,10 @@ function Timeline({ rows, threshold, seek }: { rows: Slot[]; threshold: number; 
     <div className="ri-hour-targets" style={{ left, right }} onMouseLeave={() => setHover(null)}>
       {slots.map((h, i) => <button type="button" key={h} aria-label={rows[i] ? describeSlot(rows[i]) : 'Tua đến ô ' + pad(h) + 'h'}
         onMouseMove={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
-        onClick={() => { setHover(null); seek(h); }} aria-current={i === rows.length - 1 ? 'time' : undefined}/>)}
+        onClick={() => { setHover(null); seek(h); }} aria-current={i === active ? 'time' : undefined}/>)}
     </div>
-    <p className="ri-readout">{selected < rows.length - 1 && <strong>Ô trước · </strong>}{describeSlot(point)}</p>
+    <p className="ri-readout">{selected < active && <strong>Ô trước · </strong>}
+      {selected > active && <strong>Hậu kiểm · </strong>}{describeSlot(point)}</p>
   </div>;
 }
 

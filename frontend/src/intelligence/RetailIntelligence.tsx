@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarRange, ClipboardCheck, History, Info, Link2, RotateCcw } from 'lucide-react';
 import type { Evidence } from '../types-ui';
@@ -14,6 +14,7 @@ import './intelligence.css';
 
 type OpenEvidence = (value: Evidence) => void;
 const prefix = 'retail-intelligence';
+const AllocationWorkspace = lazy(() => import('./AllocationWorkspace'));
 const hours = Array.from({ length: 16 }, (_, i) => i + 6);
 const horizons: Horizon[] = ['1', '3', '6', '16'];
 const cache = { retry: false, staleTime: 60_000, gcTime: 90_000 } as const;
@@ -47,6 +48,20 @@ function InvalidPosition() {
 }
 
 export default function RetailIntelligence({ onEvidence }: { onEvidence: OpenEvidence }) {
+  const allocation = new URLSearchParams(location.search).has('allocation');
+  return <>
+    <nav className="ri-pages" aria-label="Rủi ro hết hàng">
+      <a href="?source=RESEARCH#intelligence" aria-current={!allocation ? 'page' : undefined}>Diễn biến và dự báo</a>
+      <a href="?source=RESEARCH&allocation=v2#intelligence" aria-current={allocation ? 'page' : undefined}>
+        Phân bổ lượt kiểm tra
+      </a>
+    </nav>
+    {allocation ? <Suspense fallback={<Loading label="Đang mở lịch phân bổ…"/>}><AllocationWorkspace onEvidence={onEvidence}/></Suspense>
+      : <ForecastWorkspace onEvidence={onEvidence}/>}
+  </>;
+}
+
+function ForecastWorkspace({ onEvidence }: { onEvidence: OpenEvidence }) {
   const index = useQuery({ queryKey: [prefix, 'overview'], queryFn: ({ signal }) => getStudy('overview', overview, '', signal),
     ...cache, staleTime: 0, gcTime: 0 });
   if (index.isError) return <div className="ri"><MissingStudy error={index.error} retry={() => index.refetch()}/></div>;

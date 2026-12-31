@@ -1,0 +1,192 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { Bell, CheckCircle2, FileSearch } from 'lucide-react';
+import { Button, Status } from '../ui/primitives';
+import type { Evidence } from '../types-ui';
+import { Timeline } from './InventoryTimeline';
+import type { Slot } from './api';
+import { policyLabel, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
+import { amount, availability, dateLabel, pad, pct } from './format';
+
+export const slotLabel = (hour: number) => pad(hour) + '–' + pad(hour + 1) + 'h';
+export const reasonText = (d: Decision) => d ? reasons[d.reason] : 'Ngoài kỳ dự báo';
+export const outcomeText = (o: Outcome) => o ? reasons[o.status] : 'Chưa hậu kiểm';
+
+function StepChart({ a, hour, seek }: { a: Allocation; hour: number; seek: (h: number) => void }) {
+  const element = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(380);
+  const [hover, setHover] = useState<number | null>(null);
+  const label = useId();
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(220, Math.floor(entry.contentRect.width))));
+    observer.observe(element.current!);
+    return () => observer.disconnect();
+  }, []);
+  const left = 24, right = 2, column = (width - left - right) / 13;
+  const x = (i: number) => left + column*i;
+  const y = (count: number) => 106 - count*9;
+  const line = (series: number[]) => series.map((v, i) =>
+    (i === 0 ? 'M' + x(i) + ' ' : 'V') + y(v) + 'H' + x(i + 1)).join('');
+  const cursor = Math.min(12, hour-6);
+  const i = hover ?? cursor;
+  const p = a.curve[i];
+  const planned = a.plan ?? a.curve.map(c => c.released);
+  return <div className="al-step" ref={element}>
+    <svg width="100%" height="135" viewBox={'0 0 ' + width + ' 135'} role="img" aria-labelledby={label}>
+      <title id={label}>{a.policy} · Đã dùng {a.used} trong {a.released} lượt được cấp đến ô {pad(hour)}h</title>
+      <rect className="ri-future" x={x(cursor+1)} y={9} width={column*(12-cursor)} height={98}/>
+      <rect className="ri-cursor" x={x(i)} y={9} width={column} height={98}/>
+      {[0, 5, 10].map(n => <g key={n}>
+        <path className="ri-rule" d={'M'+left+' '+y(n)+'H'+x(13)}/>
+        <text x={left-6} y={y(n)+4} textAnchor="end">{n}</text>
+      </g>)}
+      <path className="al-spent-area" d={line(a.curve.map(c => c.used))+'V106H'+left+'Z'}/>
+      <path className="al-used" d={line(a.curve.map(c => c.used))}/>
+      <path className="al-allowance" d={line(planned)}/>
+      {a.curve.map((c, j) => c.used > c.before && <circle key={c.hour} cx={x(j+.5)}
+        cy={y(c.used)} r={j === i ? 4 : 2.8} className="al-spent-dot"/>)}
+      {Array.from({ length: 13 }, (_, j) => (column >= 22 || j % 2 === 0) &&
+        <text key={j} className={i === j ? 'ri-now' : ''} x={x(j+.5)} y={125} textAnchor="middle">{pad(j + 6)}</text>)}
+    </svg>
+    <div style={{ left, right }} className="al-step-targets" onMouseLeave={() => setHover(null)}>
+      {Array.from({ length: 13 }, (_, j) => <button key={j} type="button" aria-label={a.policy + ' · Tua đến ô ' +
+        slotLabel(j+6) + (a.curve[j] ? ', đã dùng ' + a.curve[j].used : '')} onFocus={() => setHover(j)}
+        onMouseMove={() => setHover(j)} onBlur={() => setHover(null)} onClick={() => { setHover(null); seek(j+6); }}/>)}
+    </div>
+    <p className="al-readout"><strong>{slotLabel(i+6)}</strong> · {p ?
+      <>Cấp thêm {p.used - p.before} việc · Đã dùng {p.used}/{p.released} lượt mở</> :
+      planned[i] != null ? 'Dự kiến mở ' + planned[i] + ' lượt lũy kế' : 'Chờ điểm ở ô này'}</p>
+  </div>;
+}
+
+export function BudgetCard({ a, data, index, select, seek }: {
+  a: Allocation; data: AllocationResult; index: number; select: (sku: number, h: number) => void;
+  seek: (hour: number) => void;
+}) {
+  const { product, hour } = data.scope;
+  const total = data.review?.totals[index];
+  return <section className={'ri-sheet al-budget al-side-'+index} aria-label={'Phân bổ '+a.policy}>
+    <div className="ri-row">
+      <h2><span className="al-code">{a.policy}</span>{policyLabel[a.policy]}</h2>
+      <span className="al-remaining">{a.exhaustedAt ? 'Hết lượt ở ô '+pad(a.exhaustedAt)+'h' : 'Còn '+a.remaining+' lượt'}</span>
+    </div>
+    <div className="al-budget-numbers"><strong>{a.used}<small> / 10</small></strong>
+      <div><span>lượt đã dùng</span><span>{a.released} lượt đã mở · {10 - a.released} lượt giữ lại</span></div>
+    </div>
+    <StepChart a={a} hour={hour} seek={seek}/>
+    <div className="al-jobs" aria-label={'SKU được cấp lượt theo '+a.policy}>
+      {!a.work.length && <span>Chưa cấp việc trong ngày.</span>}
+      {a.work.map(w => <button type="button" key={w.workItemId} title={'SKU ' + w.product + ' · ' + slotLabel(w.hour) +
+        ' · ' + pct(w.score) + (w.outcome ? ' · ' + outcomeText(w.outcome) : '')}
+        aria-label={a.policy+' · SKU '+w.product+' lúc '+pad(w.hour)+'h' + (w.outcome ? ' · '+outcomeText(w.outcome) : '')}
+        aria-pressed={w.product === product && hour === w.hour}
+        onClick={() => select(w.product, w.hour)} data-outcome={w.outcome?.status}>
+        <span>{pad(w.hour)}h</span> {w.product}
+        {w.outcome && <em>{w.outcome.status === 'EARLY' ? 'Sớm' : w.outcome.status === 'NEAR' ? 'Sát' : outcomeText(w.outcome)}</em>}
+      </button>)}
+    </div>
+    {a.fallback && <p className="ri-caption">Lịch sử chưa đủ tín hiệu. Đã dùng lịch chia đều ({a.fallback}).</p>}
+    {total && <p className="al-totals">Cả ngày · <b>{total.counts.EARLY} sớm</b> · {total.counts.NEAR} sát giờ · {total.counts.FALSE} sai
+      {total.exhaustedAt !== null ? ' · Hết lượt ở ô '+pad(total.exhaustedAt)+'h' : ' · Còn '+(10-total.used)+' lượt'}</p>}
+  </section>;
+}
+
+function detail(data: AllocationResult): Evidence {
+  const { scope: s, allocations, prior } = data;
+  const obs = data.timeline[s.hour-6];
+  const issued = allocations.flatMap(a => a.work.filter(w => w.product === s.product && w.hour === s.hour));
+  return {
+    title: 'Cửa hàng ' + s.store + ' · SKU ' + s.product, source: 'FreshRetailNet-50K · train · RESEARCH_ONLY',
+    classification: 'real', summary: 'Dữ liệu công khai theo ô giờ. Điểm là xác suất ước tính. Lượt kiểm tra không giao cho nhân viên.',
+    facts: [
+      { label: 'Nguồn', value: obs.reference + ' · ' + s.asOf.replace('T', ' ') },
+      { label: 'Trạng thái', value: availability(obs.state) + ' · Mức bán ' + amount(obs.sale) },
+      { label: 'Rủi ro 3 giờ', value: pct(obs.score) + ' · Ngưỡng ' + pct(s.threshold) },
+      { label: 'Tuần trước', value: prior.signals + ' tín hiệu đạt ngưỡng · ' + prior.daySkus + ' cặp ngày và SKU' },
+      ...allocations.map((a, i) => ({ label: a.policy + ' · ' + policyLabel[a.policy],
+        value: reasonText(obs.decisions[i]) + ' · Đã dùng ' + a.used + '/10' })),
+      { label: 'Mô hình', value: s.modelVersion }, { label: 'Chính sách', value: data.policyVersion },
+    ],
+    raw: { observation: obs, issued, prior, policyVersion: data.policyVersion, model: s.modelSha256,
+      protocol: data.protocolSha256, checksum: data.positionChecksum, release: data.release },
+  };
+}
+
+export function DecisionLabel({ item }: { item: Decision }) {
+  return <span className="al-decision" data-reason={item?.reason}>{reasonText(item)}</span>;
+}
+
+function explain(d: Decision, a: Allocation, data: AllocationResult) {
+  if (!d) return 'Đã qua ô 18h, không còn đủ ba ô để dự báo trong ngày.';
+  const { hour, threshold } = data.scope;
+  const used = d.before;
+  switch (d.reason) {
+    case 'DEFERRED': return a.plan === null ? 'Điểm thấp hơn mức ' + pct(d.floor) + ' cần để dùng lượt kế tiếp.' :
+      'Đã dùng cả ' + used + ' lượt đang mở. Có thể xét lại khi mở thêm lượt.';
+    case 'ISSUED': return 'Cấp lượt thứ ' + d.after + ' trong ngày' + (a.plan === null ? ' với mức yêu cầu ' + pct(d.floor) : '') + '.';
+    case 'COOLDOWN': {
+      const previous = [...a.work].reverse().find(w => w.product === data.scope.product && w.hour < hour);
+      return previous ? 'Đã báo ở ô ' + pad(previous.hour) + 'h. ' + (a.remaining === 0 ?
+        'Ngân sách hôm nay cũng đã hết.' : previous.hour + 3 <= 18 ?
+        'Xét lại từ ô ' + pad(previous.hour + 3) + 'h hoặc sau khi có lại hàng.' :
+        'Chỉ xét lại trong ngày nếu hàng có lại trước khi đóng kỳ dự báo.') : 'Đã có cảnh báo còn hạn.';
+    }
+    case 'EXHAUSTED': return 'Đã dùng đủ 10 lượt trước khi xét SKU này.';
+    case 'UNAVAILABLE': return 'Nhãn nguồn cho biết đã hết hàng tại ô này.';
+    case 'BELOW_THRESHOLD': return 'Chưa đạt ngưỡng ' + pct(threshold) + ' của tuần.';
+    default: return 'Chưa có đủ thông tin để cấp việc.';
+  }
+}
+
+export function ProductPanel({ data, select, evidence }: {
+  data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
+}) {
+  const { scope: s, timeline, review, allocations } = data;
+  const current = timeline[s.hour-6];
+  const slots: Slot[] = timeline.map(v => ({ hour: v.hour, sale: v.sale, status: v.state, duration: v.duration,
+    quality: 'PUBLISHER_LABEL', leftCensored: v.hour === 6 && v.state === 'OUT_OF_STOCK', episode: null,
+    events: v.events, alert: v.decisions.some(d => d?.reason === 'ISSUED'), alertHorizon: 3,
+    score: v.score, above: v.score !== null && v.score >= Math.fround(s.threshold), outcome: null }));
+  return <section className="ri-sheet al-product ri-main" aria-label="Căn cứ của SKU">
+    <header className="ri-row">
+      <div className="ri-inline">
+        <h2>SKU {s.product}</h2>
+        <Status tone={current.state === 'IN_STOCK' ? 'success' : 'danger'}>{availability(current.state)}</Status>
+      </div>
+      <Button variant="ghost" onClick={() => evidence(detail(data))}><FileSearch size={15}/>Bằng chứng</Button>
+    </header>
+    <div className="al-context">{dateLabel(s.date)} · {slotLabel(s.hour)} · Biết tại {pad(s.hour+1)}h</div>
+    <div className="ri-values">
+      <div><span>Mức bán</span><b>{amount(current.sale)}</b></div>
+      <div><span>Rủi ro 3 ô</span><b>{pct(current.score)}</b></div>
+      <div><span>Ngưỡng</span><b>{pct(s.threshold)}</b></div>
+    </div>
+    {allocations.map((a, i) => <div className={'al-why al-side-'+i} key={a.policy}>
+      <b className="al-code">{a.policy}</b>
+      <div><DecisionLabel item={current.decisions[i]}/>
+        {current.decisions[i]?.rank && <span> · Hạng {current.decisions[i]?.rank} trong ô</span>}
+        <p>{explain(current.decisions[i], a, data)}</p>
+      </div>
+    </div>)}
+    {review && current.outcome && <div className="al-outcome">
+      <CheckCircle2 size={16}/><span>{current.outcome.status === 'INCOMPLETE' ? 'Chưa đủ nhãn để kết luận.' : current.outcome.lead ?
+        'Nhãn hết hàng đầu tiên ở ô ' + pad(s.hour + current.outcome.lead) + 'h, cách ' + current.outcome.lead + ' ô.' :
+        'Không có nhãn hết hàng trong ba ô tiếp theo.'}</span>
+    </div>}
+    <div className="ri-legend">
+      <span><i className="ri-l-sale"/>Bán chuẩn hóa</span><span><i className="ri-l-risk"/>Rủi ro</span>
+      <span><i className="ri-l-threshold"/>Ngưỡng</span>
+      <span><Bell size={13}/>Được chọn</span><span><i className="ri-l-out"/>Hết hàng</span>
+    </div>
+    <Timeline rows={slots} threshold={s.threshold} cursor={s.hour} seek={h => select(s.product, h)}/>
+    {review && <div className="al-episodes">
+      <h3>Đợt hết hàng trong ngày</h3>
+      {!review.episodes.length && <p>Không có đợt nào theo nhãn nguồn.</p>}
+      {review.episodes.map(ep => <div key={ep.start}>
+        <button className="ri-link" onClick={() => select(s.product, ep.start)}>
+          {pad(ep.start)}h{ep.recovered ? ' · Có lại lúc '+pad(ep.recovered)+'h' : ' · Đến cuối ngày'}</button>
+        {ep.decisions.map((d, i) => <span key={i}>{allocations[i].policy} · {reasons[d.reason]}
+          {d.hour !== null && (d.reason === 'EXHAUSTED' ? ' khi xét ô ' : ' ở ô ')+pad(d.hour)+'h'}</span>)}
+      </div>)}
+    </div>}
+  </section>;
+}

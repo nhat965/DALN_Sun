@@ -1,0 +1,301 @@
+import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeftRight, ChevronLeft, ChevronRight, ClipboardCheck, History, Info, Link2, ListFilter } from 'lucide-react';
+import type { Evidence } from '../types-ui';
+import { Button, Loading } from '../ui/primitives';
+import { ReplayBar } from './InventoryTimeline';
+import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
+  readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
+import { amount, dateLabel, pad, pct, quantity } from './format';
+import './allocation.css';
+
+type OpenEvidence = (value: Evidence) => void;
+type Filters = { store: number; product: number | null; category: string; date: string; hour: number;
+  policy: Policy; compare: Policy; review: boolean; page: number; filter: string; checksum?: string };
+const cache = { retry: false, staleTime: 60_000, gcTime: 90_000 } as const;
+const entry = '?source=RESEARCH&allocation=v2#intelligence';
+const allHours = Array.from({ length: 16 }, (_, i) => i + 6);
+const cases = { saved: 'P2 bắt được', lost: 'P2 bỏ lỡ', near: 'Báo sát giờ' };
+const size = 7;
+const numberLabel = (value: number) => (value > 0 ? '+' : '') + amount(value);
+
+function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean }) {
+  return <section className="ri-sheet ri-unavailable" role="alert">
+    <h2>{invalid ? 'Không xác minh được mốc phân bổ' : 'Chưa mở được chỉ mục phân bổ'}</h2>
+    {invalid ? <p>Liên kết có thể khác phiên bản, cửa hàng hoặc ngày đã xử lý. <a href={entry}>Mở lại từ đầu</a></p> :
+      <><p>Kiểm tra thư mục nghiên cứu v2 và phiên bản dữ liệu. Nếu chưa có chỉ mục, chạy các lệnh sau từ thư mục dự án.</p>
+        <pre>{['npm run retail:allocation -- prepare', 'npm run retail:allocation -- forecast --fold 70 77',
+          'npm run retail:allocation -- compare --group retrospective'].join('\n')}</pre></>}
+    {retry && <Button variant="primary" onClick={retry}>Thử lại</Button>}
+  </section>;
+}
+
+function Findings({ pin, choose, scope }: {
+  pin: string; choose: (v: Case) => void; scope: AllocationResult['scope'];
+}) {
+  const params = pin + '&view=review&store=' + scope.store + '&date=' + scope.date;
+  const results = useQuery({ ...cache, queryKey: ['allocation', 'review', params],
+    queryFn: ({ signal }) => fetchAllocation('allocation-findings', findings, params, signal) });
+  const report = results.data;
+  if (results.isError) return <Unavailable retry={() => results.refetch()}/>;
+  if (!report) return <Loading label="Đang đọc kết quả đã khóa…"/>;
+  const { early, false: unwanted } = report.delta;
+  const { storeReview: local, transfer } = report;
+  const a = local.policies.find(x => x.policy === scope.policy);
+  const b = local.policies.find(x => x.policy === scope.compare);
+  if (!a || !b || local.store !== scope.store) return <Unavailable invalid/>;
+  return <section className="ri-sheet al-findings" aria-label="Hậu kiểm các chính sách">
+    <header className="ri-row"><h2>Đối chiếu cùng một danh mục</h2>
+      <span>{report.group === 'retrospective' ? 'Hồi cứu' : 'Phát triển'} · {quantity(report.summary[0].days)} ngày-cửa hàng</span>
+    </header>
+    <div className="al-local">
+      <div>
+        <b>Cửa hàng {local.store} · {local.days} ngày · {local.products} SKU</b>
+        <p>So với {a.policy}, {b.policy} có {numberLabel(b.early-a.early)} đợt đúng sớm và {numberLabel(b.false-a.false)} báo sai.</p>
+        <p>Bỏ sót do hết lượt · {a.policy} {quantity(a.exhausted)} đợt · {b.policy} {quantity(b.exhausted)} đợt.</p>
+      </div>
+      <div className="ri-scroll"><table><thead><tr>
+        <th>Bên</th><th>Việc</th><th>Sớm</th><th>Sát</th><th>Sai</th></tr></thead>
+        <tbody>{[a,b].map(x => <tr key={x.policy}><th scope="row">{x.policy}</th><td>{x.issued}</td>
+          <td>{x.early}</td><td>{x.near}</td><td>{x.false}</td></tr>)}</tbody>
+      </table></div>
+    </div>
+    <h3>Ba tình huống P0 và P2 trong tập nghiên cứu</h3>
+    <div className="al-cases" id="al-cases">
+      {report.examples.map(x => <button key={x.kind} onClick={() => choose(x)} type="button">
+        <b>{cases[x.kind]}</b><span>CH {x.store} · SKU {x.product} · {pad(x.hour)}h → {pad(x.onset)}h</span>
+      </button>)}
+    </div>
+    <details>
+      <summary>So sánh bốn chính sách trên các tuần đã chấm</summary>
+      <div className="ri-scroll">
+        <table><thead><tr><th>Chính sách</th><th>Số việc</th><th>Đúng sớm</th><th>Sát giờ</th>
+          <th>Sai/ngày</th><th>Precision</th><th>Recall</th><th>Bỏ sót do hết lượt</th></tr></thead>
+          <tbody>{report.summary.map(x => <tr key={x.policy}><th>{x.policy} · {policyLabel[x.policy]}</th>
+            <td>{quantity(x.issued)}</td><td>{quantity(x.early)}</td><td>{quantity(x.near)}</td>
+            <td>{amount(x.false/x.days)}</td><td>{pct(x.precision)}</td><td>{pct(x.recall)}</td><td>{quantity(x.budgetMiss)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p>So với P0, mỗi ngày-cửa hàng P2 có {numberLabel(early.perDay)} đợt đúng sớm và {numberLabel(unwanted.perDay)} báo sai.
+        Khoảng tin cậy 95% theo cửa hàng lần lượt là [{early.ci95.map(numberLabel).join(' đến ')}] và [{unwanted.ci95.map(numberLabel).join(' đến ')}].</p>
+      <p>Cả hai cùng bắt {quantity(report.paired.both)} đợt. Riêng P2 bắt {quantity(report.paired.p2Only)} đợt,
+        riêng P0 bắt {quantity(report.paired.p0Only)} đợt. Cả hai bỏ sót {quantity(report.paired.neither)} đợt.</p>
+      <p>Đúng sớm khi còn ít nhất một ô trọn vẹn giữa cảnh báo và nhãn hết hàng đầu tiên. Recall chỉ tính đợt có thể báo.
+        Kết quả trên các tuần train đã từng được nghiên cứu, chưa xác nhận hiệu quả tại cửa hàng.</p>
+    </details>
+    {transfer.status === 'AVAILABLE' ? <div className="al-transfer">
+      <b>Kỳ kiểm tra riêng · FreshRetailNet-LT</b>
+      <p>Tuần từ {dateLabel(transfer.start)} · {transfer.stores} cửa hàng · {quantity(transfer.days)} ngày-cửa hàng.
+        Ngưỡng {pct(transfer.threshold)} tính trên tuần trước.</p>
+      <p>P2 so với P0 mỗi ngày-cửa hàng · Đúng sớm {numberLabel(transfer.delta.early.perDay)} ·
+        Báo sai {numberLabel(transfer.delta.false.perDay)}.
+        {transfer.delta.early.ci95[0] <= 0 && transfer.delta.early.ci95[1] >= 0 &&
+          ' Chưa có đủ bằng chứng về tăng số đợt báo sớm vì khoảng tin cậy 95% chứa 0.'}</p>
+    </div> : <p className="ri-caption">{transfer.status === 'NOT_RUN' ? 'Chưa chạy đối chiếu LT.' :
+      'Chưa xác minh được kết quả LT.'}</p>}
+  </section>;
+}
+
+function Ranking({ data, update, select, categories }: {
+  data: AllocationResult; update: (x: Partial<Filters>) => void; select: (sku: number, h: number) => void; categories: number[];
+}) {
+  const { scope: s, ranking: r } = data;
+  const first = r.page*r.size;
+  return <section className="ri-sheet al-ranking" aria-label="Danh mục tại ô đang xem">
+    <header className="ri-row">
+      <h2><ListFilter size={17}/>Danh mục lúc {pad(s.hour)}h</h2>
+      <span>{r.total}/{s.products} SKU</span>
+    </header>
+    <div className="al-filters">
+      <label>Nhóm hàng<select value={s.category ?? ''} onChange={e => update({ category: e.target.value })}>
+        <option value="">Tất cả nhóm</option>{categories.map(c => <option key={c} value={c}>Nhóm {c}</option>)}
+      </select></label>
+      <label>Lọc quyết định<select value={s.filter} onChange={e => update({ filter: e.target.value })}>
+        <option value="all">Tất cả SKU</option><option value="eligible">Đạt ngưỡng</option>
+        <option value="issued">Được chọn</option><option value="skipped">Đạt ngưỡng nhưng chưa cấp</option>
+        <option value="different">Hai bên khác nhau</option>
+      </select></label>
+    </div>
+    <p className="ri-caption">Xếp hạng theo điểm trong ô. Mọi bộ lọc giữ nguyên ngân sách toàn cửa hàng.</p>
+    {r.items.length > 0 ? <div className="ri-scroll"><table>
+      <thead><tr><th>SKU</th><th>Điểm</th><th>{s.policy}</th><th>{s.compare}</th>{s.review && <th>Nếu báo</th>}</tr></thead>
+      <tbody>{r.items.map(row => <tr key={row.product} data-selected={row.product === s.product}>
+        <th scope="row"><button className="ri-link" type="button" onClick={() => select(row.product, s.hour)}
+          aria-label={'Xem SKU '+row.product}>{row.product}</button></th>
+        <td>{pct(row.score)}</td>
+        {row.decisions.map((d, i) => <td key={i}><DecisionLabel item={d}/></td>)}
+        {s.review && <td>{row.outcome ? outcomeText(row.outcome) : '—'}</td>}
+      </tr>)}</tbody>
+    </table></div> : <p className="al-empty">Không có SKU phù hợp ở ô giờ này.
+      <Button variant="ghost" onClick={() => update({ category: '', filter: 'all' })}>Xóa bộ lọc</Button></p>}
+    <div className="ri-row al-pages">
+      <span>{r.total ? [first+1, Math.min(first+r.size, r.total)].join('–')+' / '+r.total : '0 SKU'}</span>
+      <div className="ri-pager">
+        <Button aria-label="Trang trước" disabled={!r.page} onClick={() => update({ page: r.page-1 })}><ChevronLeft size={16}/></Button>
+        <Button aria-label="Trang sau" disabled={first+r.size >= r.total} onClick={() => update({ page: r.page+1 })}><ChevronRight size={16}/></Button>
+      </div>
+    </div>
+  </section>;
+}
+
+type Initial = Exclude<ReturnType<typeof readAllocationPosition>, 'invalid'>;
+function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence: OpenEvidence }) {
+  const [filters, set] = useState<Filters>({ store: 0, product: null, category: '', date: '', hour: 13, policy: 'P0',
+    compare: 'P2', review: false, filter: 'all', page: 0, ...initial });
+  const [playing, play] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [copied, setCopied] = useState('');
+  const focus = useRef<'sku' | 'controls' | null>(null);
+  const detail = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const { store, hour, policy, compare, review, page, filter, category, checksum } = filters;
+  const catalog = useQuery({ ...cache, queryKey: ['allocation', 'stores', store],
+    queryFn: ({ signal }) => fetchAllocation('allocation-catalog', allocationCatalog, 'store='+store, signal) });
+  const info = catalog.data;
+  const product = filters.product ?? info?.products[0].product;
+  const date = filters.date || info?.initialDate || '';
+  const valid = Boolean(info && info.store === store && info.products.some(s => s.product === product) && info.dates.includes(date));
+  const pin = new URLSearchParams({ revision: info?.revision ?? '', protocol: info?.protocolSha256 ?? '' }).toString();
+  const params = new URLSearchParams({ store: String(store), product: String(product), date, hour: String(hour),
+    policy, compare, view: review ? 'review' : 'replay', size: String(size), page: String(page), filter,
+    ...(category && { category }), ...(checksum && { position: checksum }) });
+  const serialized = params.toString() + '&' + pin;
+  const response = useQuery({ ...cache, queryKey: ['allocation', 'frame', info?.selectorSha256, serialized], enabled: valid,
+    queryFn: async ({ signal }) => {
+      const frame = await fetchAllocation('allocation', allocationResult, serialized, signal);
+      const s = frame.scope;
+      if (s.store !== store || s.product !== product || s.hour !== hour || s.policy !== policy || s.compare !== compare ||
+          s.date !== date || s.review !== review || frame.ranking.page !== page || s.filter !== filter ||
+          String(s.category ?? '') !== category || frame.selectorSha256 !== info?.selectorSha256 ||
+          checksum && checksum !== frame.positionChecksum) throw Error('REVISION_CHANGED');
+      return frame;
+    } });
+  const data = response.data;
+  function update(fields: Partial<Filters>, pause = true) {
+    if (pause) play(false);
+    setCopied('');
+    set(last => ({ ...last, checksum: undefined, page: 0, ...fields }));
+    if (location.search.includes('allocation=v2.')) history.replaceState(null, '', entry);
+  }
+  function select(sku: number, h: number) {
+    focus.current = 'sku';
+    update({ product: sku, hour: h, page: h === hour ? page : 0 });
+  }
+  function choose(x: Case) {
+    focus.current = 'controls';
+    update({ store: x.store, product: x.product, date: x.date, hour: x.hour, policy: 'P0', compare: 'P2',
+      category: '', filter: 'all', review: true });
+  }
+  useEffect(() => {
+    if (!playing) return;
+    if (hour === 21 || response.isError || catalog.isError) { play(false); return; }
+    if (!data) return;
+    const clock = window.setTimeout(() => update({ hour: hour+1 }, false), 1500 / speed);
+    return () => window.clearTimeout(clock);
+  }, [playing, hour, speed, response.isError, catalog.isError, data]);
+  useEffect(() => {
+    if (!data || !focus.current) return;
+    const item = focus.current === 'sku' ? detail.current : controls.current;
+    item?.scrollIntoView({ block: 'start' });
+    item?.focus({ preventScroll: true });
+    focus.current = null;
+  }, [data]);
+  async function copy() {
+    if (!data) return;
+    const link = new URL(allocationHref(data.scope, data.positionChecksum), location.href).href;
+    try { await navigator.clipboard.writeText(link); setCopied('Đã sao chép'); }
+    catch { setCopied(link); }
+  }
+  if (catalog.isError) return <Unavailable retry={() => catalog.refetch()}/>;
+  if (!info) return <Loading label="Đang xác minh chỉ mục và danh mục cửa hàng…"/>;
+  if (!valid) return <Unavailable invalid/>;
+  const categories = [...new Set(info.products.map(x => x.category))].sort((a, b) => a-b);
+  const policyOptions = (other: Policy) => policyIds.map(id =>
+    <option key={id} value={id} disabled={id === other}>{id} · {policyLabel[id]}</option>);
+  return <>
+    <div className="ri-row ri-modes">
+      <p>FreshRetailNet-50K · {info.stores.length} cửa hàng · {info.dates.length} ngày · PUBLIC RESEARCH DATA</p>
+      <div className="ri-switch" role="group" aria-label="Chế độ thời gian">
+        <button aria-pressed={!review} onClick={() => update({ review: false })}><History size={15}/>Phát lại</button>
+        <button aria-pressed={review} onClick={() => update({ review: true })}><ClipboardCheck size={15}/>Hậu kiểm</button>
+      </div>
+    </div>
+    {review && <p className="ri-review-note" role="status"><Info size={16}/>Hậu kiểm dùng nhãn cả ngày để đối chiếu.
+      Lựa chọn tại mỗi ô chỉ dựa vào dữ liệu đã biết lúc đó.</p>}
+    <div className="ri-sheet ri-tools al-tools" tabIndex={-1} ref={controls}>
+      <div className="ri-fields">
+        <label>Cửa hàng<select value={store} onChange={e => update({ store: +e.target.value, product: null, category: '' })}>
+          {info.stores.map(s => <option key={s} value={s}>Cửa hàng {s}</option>)}
+        </select></label>
+        <label>Ngày phát<select value={date} onChange={e => update({ date: e.target.value })}>
+          {info.dates.map(d => <option key={d} value={d}>{dateLabel(d)}</option>)}
+        </select></label>
+        <label>Sản phẩm<select value={product} onChange={e => update({ product: +e.target.value })}>
+          {info.products.map(x => <option value={x.product} key={x.product}>SKU {x.product}</option>)}
+        </select></label>
+        <label>Ô giờ<select value={hour} onChange={e => update({ hour: +e.target.value })}>
+          {allHours.map(h => <option value={h} key={h}>{slotLabel(h)}</option>)}
+        </select></label>
+        <label>Chính sách A<select value={policy} onChange={e => update({ policy: e.target.value as Policy })}>
+          {policyOptions(compare)}</select></label>
+        <label>So sánh với B<select value={compare} onChange={e => update({ compare: e.target.value as Policy })}>
+          {policyOptions(policy)}</select></label>
+      </div>
+      <div className="ri-transport">
+        <ReplayBar hour={hour} playing={playing} speed={speed} atStart={hour === 6} atEnd={hour === 21}
+          play={() => { if (hour === 21) update({ hour: 6 }, false); play(!playing); }}
+          step={delta => update({ hour: hour+delta })} seek={h => update({ hour: h })} setSpeed={setSpeed}/>
+        <div className="ri-inline">
+          <Button onClick={() => update({ policy: compare, compare: policy })}><ArrowLeftRight size={14}/>Đổi bên</Button>
+          <Button disabled={!data} onClick={copy}><Link2 size={15}/>{copied === 'Đã sao chép' ? copied : 'Sao chép mốc'}</Button>
+        </div>
+      </div>
+      {copied.startsWith('http') && <a className="al-wrap" href={copied}>{copied}</a>}
+    </div>
+    {response.isError ? <Unavailable invalid={Boolean(checksum) || response.error.message === 'REVISION_CHANGED'}
+      retry={() => response.refetch()}/> : !data ? <Loading label="Đang phát lại quyết định…"/> : <>
+      <div className="al-quick">
+        <button className="al-jump" onClick={() => {
+          detail.current?.scrollIntoView({ block: 'start' }); detail.current?.focus({ preventScroll: true });
+        }}><b>SKU {product} · {slotLabel(hour)}</b>
+          <span>{data.timeline[hour-6].score === null ? hour > 18 ? 'Ngoài kỳ dự báo' :
+            'Đã hết hàng' : 'Rủi ro '+pct(data.timeline[hour-6].score)+' · Ngưỡng '+pct(data.scope.threshold)}</span>
+        </button>
+        {data.allocations.map((a, i) => <div key={a.policy} className={'al-side-'+i}>
+          <b className="al-code">{a.policy}</b>
+          <div><DecisionLabel item={data.timeline[hour-6].decisions[i]}/>
+            <span>{a.used}/10 lượt đã dùng</span></div>
+        </div>)}
+        {review && <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
+          Xem tình huống</button>}
+      </div>
+      <div className="ri-row al-caption"><h2>10 lượt mỗi ngày · Dự báo 3 giờ</h2>
+        <div className="al-legend"><span>Lượt mở lũy kế</span><span>Đã dùng</span><span>Ô đang xem</span></div>
+      </div>
+      <div className="al-compare">{data.allocations.map((a, i) => <BudgetCard key={a.policy} a={a} data={data}
+        index={i} select={select} seek={h => update({ hour: h })}/>)}</div>
+      <div className="al-analysis">
+        <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} evidence={onEvidence}/></div>
+        <Ranking data={data} update={update} select={select} categories={categories}/>
+      </div>
+      {review && <Findings pin={pin} choose={choose} scope={data.scope}/>}
+      <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
+        <p>P0 mở đủ 10 lượt đầu ngày. P1 mở dần theo 13 mốc. P2 dựa trên tổng điểm đạt ngưỡng từng giờ của tuần trước,
+          cộng một cho mỗi giờ. P3 giữ lượt theo điểm cao nhất có thể gặp ở các giờ muộn hơn, ước tính từ 7 ngày đã qua.</p>
+        <p>Chỉ SKU có hàng và đạt ngưỡng được xét, điểm bằng nhau ưu tiên mã nhỏ hơn. Chặn trùng sau khi cấp
+          đến ô thứ ba hoặc sau khi hết rồi có lại. Lượt còn lại không chuyển qua ngày khác.</p>
+        <p>Dữ liệu của <a href="https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K">Dingdong-Inc</a> ·
+          CC BY 4.0 · Mức bán đã chuẩn hóa, không biểu thị số lượng tồn. Không phân công nhân viên thật.</p>
+      </details>
+    </>}
+    <footer className="al-boundary">HISTORICAL REPLAY · DIAGNOSTIC · RESEARCH ONLY · NOT VALIDATED FOR REAL-STORE OPERATIONS</footer>
+  </>;
+}
+
+export default function AllocationWorkspace({ onEvidence }: { onEvidence: OpenEvidence }) {
+  const [initial] = useState(() => readAllocationPosition(location.search));
+  return <div className="ri al">{initial === 'invalid' ? <Unavailable invalid/> :
+    <AllocationPage initial={initial} onEvidence={onEvidence}/>}</div>;
+}

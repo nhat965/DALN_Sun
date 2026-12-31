@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
+import { allocationCatalog, allocationHref, allocationResult, findings, readAllocationPosition } from '../src/intelligence/allocationApi.ts';
+
+test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
+  const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };
+  const checksum = 'a'.repeat(64);
+  const search = allocationHref(x, checksum).split('#')[0];
+  assert.deepEqual(readAllocationPosition(search), { ...x, checksum });
+  for (const value of [search+'&store=2', search.replace('.P1.', '.P3.'), search.replace('.9.', '.04.'),
+    search.replace('2024-06-12', '2024-06-32'), search.replace('v2', 'v1'), search.slice(0, -4)]) {
+    assert.equal(readAllocationPosition(value), 'invalid');
+  }
+  assert.equal(readAllocationPosition('?source=RESEARCH&allocation=v2'), null);
+});
+
+test('real dashboard schemas accept the current fold and reject review leakage into replay',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs the locked train index' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const get = (route, params) => {
+      const response = api.query(intelligenceBase + route + '.json', new URLSearchParams(params).toString());
+      assert.equal(response.status, 200);
+      return response.body;
+    };
+    const cat = allocationCatalog.parse(get('allocation-catalog', { store: 0 }));
+    for (const date of [cat.dates[0], cat.dates.at(-1)]) {
+      const r = findings.parse(get('allocation-findings', { store: 65, date, view: 'review' }));
+      assert.equal(r.storeReview.store, 65);
+      assert.equal(r.storeReview.days, r.group === 'retrospective' ? 14 : 21);
+      for (const example of r.examples) {
+        const { product, store, date, hour } = example;
+        const params = { product, store, date, hour, policy: 'P1', compare: 'P3' };
+        const x = allocationResult.parse(get('allocation', params));
+        const y = allocationResult.parse(get('allocation', { ...params, view: 'review' }));
+        assert.equal(x.positionChecksum, y.positionChecksum);
+        assert.equal(x.ranking.items.some(row => row.outcome), false);
+        assert.equal(allocationResult.safeParse({ ...y, scope: x.scope }).success, false);
+        assert.equal(allocationResult.safeParse({ ...x, timeline: y.timeline }).success, false);
+        assert.equal(allocationResult.safeParse({ ...x, ranking: y.ranking }).success, false);
+        const position = allocationHref(x.scope, x.positionChecksum).split('#')[0];
+        assert.equal(readAllocationPosition(position).product, product);
+      }
+    }
+  });

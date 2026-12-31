@@ -1,0 +1,127 @@
+import { z } from 'zod';
+
+const count = z.int().nonnegative();
+const hour = count.min(6).max(21);
+const date = z.iso.date();
+const probability = z.number().min(0).max(1);
+const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const cap = count.max(10);
+const model = z.string().regex(/^lgbm-\d\d-[a-f0-9]{16}$/);
+export const policyIds = ['P0', 'P1', 'P2', 'P3'] as const;
+const policy = z.enum(policyIds);
+export type Policy = z.infer<typeof policy>;
+export const policyLabel = { P0: 'Cấp từ đầu ngày', P1: 'Chia đều', P2: 'Theo lịch sử', P3: 'Thích nghi' };
+export const reasons = {
+  MISSING: 'Thiếu dữ liệu', UNAVAILABLE: 'Đang hết hàng', NO_SCORE: 'Thiếu dự báo',
+  BELOW_THRESHOLD: 'Dưới ngưỡng', COOLDOWN: 'Chặn trùng', EXHAUSTED: 'Hết lượt',
+  DEFERRED: 'Giữ lượt', ISSUED: 'Đã cấp', OPENING: 'Hết lúc mở đầu', NOT_FIRST: 'Đợt sau',
+  NO_ORIGIN: 'Thiếu mốc dự báo', NEAR: 'Đúng sát giờ', EARLY: 'Đúng sớm', FALSE: 'Báo sai',
+  PENDING: 'Đang chờ', INCOMPLETE: 'Thiếu nhãn',
+};
+const reason = z.enum(Object.keys(reasons) as (keyof typeof reasons)[]);
+const base = z.object({
+  schemaVersion: z.literal('retail.allocation.v2'), mode: z.literal('RESEARCH'),
+  evidenceClass: z.literal('PUBLIC_RESEARCH_DATA'), evidenceStatus: z.literal('DIAGNOSTIC'),
+  queue: z.literal('RESEARCH_ONLY'), revision: z.literal('c374e85975c82816c495acfa904cc55ab14a47d3'),
+  protocolSha256: z.literal('ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b'),
+  policyVersion: z.literal('allocation-2.0.0'), selectorSha256: hash,
+  release: z.object({ realDataReplay: z.literal('NOT_RUN'), groundTruthRelease: z.literal('BLOCKED'),
+    businessImpactRelease: z.literal('CANDIDATE_OR_BLOCKED'), geometry: z.null(), independentEvidence: z.literal(false) }),
+});
+export const allocationCatalog = base.extend({
+  store: count, stores: z.array(count).length(898), products: z.array(z.object({ product: count, category: count })).min(1).max(256),
+  dates: z.array(date).min(7).max(35), initialDate: date,
+});
+const outcome = z.object({
+  status: z.enum(['EARLY', 'NEAR', 'FALSE', 'PENDING', 'INCOMPLETE']), lead: count.max(3).nullable(),
+}).nullable();
+const decision = z.object({ reason, before: cap, after: cap, floor: probability.nullable(), rank: count.nullable() })
+  .refine(x => x.after === x.before + Number(x.reason === 'ISSUED')).nullable();
+const origin = z.object({ score: probability.nullable(), reference: z.string().regex(/^train:\d+:\d+$/),
+  decisions: z.tuple([decision, decision]), sale: z.number().nonnegative().nullable(), outcome });
+const observation = origin.extend({ hour, duration: count, events: z.array(z.string()).max(10),
+  state: z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'MISSING_DATA', 'UNKNOWN', 'NOT_OBSERVED', 'HOLD_FOR_REVIEW']) });
+const job = z.object({ store: count, product: count, date, hour, score: probability, threshold: probability,
+  budget: z.literal(10), horizon: z.literal(3), reasonCode: z.literal('ISSUED'), policy, modelVersion: model,
+  modelSha256: hash, protocolSha256: hash, policyVersion: z.literal('allocation-2.0.0'), schedule: z.array(cap).max(13),
+  used: cap, before: cap, remaining: cap, floor: probability, availableAt: z.string(), sourceReference: z.string(),
+  decisionId: z.string(), alertId: z.string(), workItemId: z.string(), replayReference: z.string(),
+  snapshotId: z.string(), evidenceReferences: z.array(z.string()), outcome,
+  queue: z.literal('RESEARCH_ONLY'), executable: z.literal(false) });
+const allocation = z.object({
+  policy, used: cap, remaining: cap, released: cap, exhaustedAt: hour.nullable(),
+  plan: z.array(cap).length(13).nullable(), fallback: z.string().nullable(),
+  curve: z.array(z.object({ hour, released: cap, before: cap, used: cap, remaining: cap })).max(13),
+  work: z.array(job).max(10), checkpointSha256: hash,
+}).refine(a => a.used + a.remaining === 10 && a.used === a.work.length && a.used <= a.released &&
+  a.work.every((w, i) => w.used === i + 1 && w.policy === a.policy && w.remaining + w.used === 10));
+const scope = z.object({ store: count, product: count, date, hour, asOf: z.string(), policy, compare: policy,
+  review: z.boolean(), budget: z.literal(10), horizon: z.literal(3), threshold: probability,
+  modelVersion: model, modelSha256: hash, fold: count, category: count.nullable(), filter: z.string(), products: count });
+const reviewDecision = z.object({ reason, hour: hour.nullable() });
+export const allocationResult = base.extend({
+  scope, positionChecksum: hash, prior: z.object({ signals: count, daySkus: count, mass: z.array(z.number()).length(13) }),
+  allocations: z.tuple([allocation, allocation]), timeline: z.array(observation).min(1).max(16),
+  ranking: z.object({ page: count, size: count.max(20), total: count,
+    items: z.array(origin.extend({ product: count, category: count, stock: count.nullable() })).max(20) }),
+  review: z.object({ episodes: z.array(z.object({ start: hour, recovered: hour.nullable(),
+    decisions: z.tuple([reviewDecision, reviewDecision]) })).max(8),
+    totals: z.array(z.object({ policy, used: cap, exhaustedAt: hour.nullable(),
+      counts: z.object({ EARLY: cap, NEAR: cap, FALSE: cap, INCOMPLETE: cap }) })).length(2) }).nullable(),
+}).refine(({ scope: s, timeline, review, ranking, allocations }) =>
+  timeline.length === (s.review ? 16 : s.hour - 5) && s.review === Boolean(review) &&
+  timeline.every((v, i) => v.hour === i + 6 && (s.review || v.outcome === null) &&
+    (v.hour <= s.hour || v.score === null && v.decisions.every(d => d === null))) &&
+  (s.review || ranking.items.every(r => r.outcome === null)) &&
+  allocations.every((a, i) => a.policy === (i ? s.compare : s.policy) &&
+    a.curve.length === Math.min(s.hour - 5, 13) && a.work.every(w => w.hour <= s.hour && w.store === s.store &&
+      w.date === s.date && w.modelVersion === s.modelVersion && (s.review || w.outcome === null))));
+const delta = z.object({ perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
+export const findings = base.extend({
+  group: z.enum(['development', 'retrospective']),
+  storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
+    neither: count, policies: z.array(z.object({ policy, issued: count, early: count, near: count, false: count,
+      exhausted: count })).length(4) }),
+  transfer: z.union([z.object({ status: z.literal('AVAILABLE'), days: count, stores: count,
+    threshold: probability, start: date, delta: z.object({ early: delta, false: delta }) }),
+    z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]),
+  examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
+  summary: z.array(z.object({ policy, days: count, issued: count, early: count, near: count, false: count,
+    precision: probability, recall: probability, budgetMiss: count })).length(4),
+  paired: z.object({ both: count, p2Only: count, p0Only: count, neither: count, nearToEarly: count, earlyToNear: count }),
+  delta: z.object({ early: delta, false: delta }),
+});
+
+export type AllocationResult = z.infer<typeof allocationResult>;
+export type Allocation = AllocationResult['allocations'][number];
+export type Case = z.infer<typeof findings>['examples'][number];
+export type AllocationPosition = Pick<AllocationResult['scope'], 'store'|'product'|'date'|'hour'|'policy'|'compare'|'review'>;
+export type Decision = z.infer<typeof decision>;
+export type Outcome = z.infer<typeof outcome>;
+
+export function allocationHref(p: AllocationPosition, checksum: string) {
+  return '?source=RESEARCH&allocation=' + ['v2', p.store, p.product, p.date, p.hour, p.policy, p.compare,
+    p.review ? 'review' : 'replay', checksum].join('.') + '#intelligence';
+}
+export function readAllocationPosition(search: string): (AllocationPosition & { checksum: string }) | 'invalid' | null {
+  const q = new URLSearchParams(search);
+  const raw = q.get('allocation');
+  if (q.size !== 2 || q.get('source') !== 'RESEARCH' || !raw || raw.length > 140) return 'invalid';
+  if (raw === 'v2') return null;
+  const [v, store, product, d, h, a, b, mode, checksum, ...rest] = raw.split('.');
+  if (v !== 'v2' || rest.length || !/^(0|[1-9]\d{0,2})$/.test(store) || +store > 897 ||
+    !/^(0|[1-9]\d{0,2})$/.test(product) || +product > 864 || !/^(?:[6-9]|1\d|2[01])$/.test(h) ||
+    !date.safeParse(d).success || !policy.safeParse(a).success || !policy.safeParse(b).success ||
+    a === b || !['review', 'replay'].includes(mode) || !hash.safeParse(checksum).success) return 'invalid';
+  return { store: +store, product: +product, date: d, hour: +h, policy: policy.parse(a), compare: policy.parse(b),
+    review: mode === 'review', checksum };
+}
+
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings',
+  schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
+  const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
+    { cache: 'no-store', credentials: 'omit', signal });
+  if (!response.ok) throw Error(response.status === 409 ? 'REVISION_CHANGED' :
+    response.status === 503 ? 'PUBLIC_ALLOCATION_NOT_READY' : 'BAD_SCOPE');
+  return schema.parse(await response.json());
+}
