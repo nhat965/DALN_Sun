@@ -38,9 +38,9 @@ function ComparisonAction({ scope: { start, end }, zone, simulation: { sku, cand
 }
 
 function Comparison({ simulation }: { simulation: Projection }) {
-  const { baseline, candidate, horizonDays } = simulation;
+  const { baseline, candidate, horizonDays, cutoffDate } = simulation;
   return <table className="shelf-comparison">
-    <caption>Dự báo mô phỏng trong {number(horizonDays)} ngày</caption>
+    <caption>Dự báo mô phỏng trong {number(horizonDays)} ngày từ {cutoffDate.split('-').reverse().join('/')}</caption>
     <thead><tr><th scope="col">Chỉ số</th><th scope="col">Lịch gốc</th><th scope="col">Lịch thử</th></tr></thead>
     <tbody>
       <tr><th scope="row">Nhận sau (ngày)</th><td>{number(baseline.etaDays)}</td><td>{number(candidate.etaDays)}</td></tr>

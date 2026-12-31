@@ -226,22 +226,91 @@ function consistentSources({ snapshot, decision }: EvidenceState) {
 
 // Both policies start at zero on the same shelf and change only the ETA.
 // Closing + pending + fulfilled - new orders recovers the original inbound units.
-function consistentSupply(sim: EvidenceState['simulatedState']) {
+type Schedule = { units: number; leadTimeDays: number; reorderPoint: number };
+
+function consistentSupply(sim: EvidenceState['simulatedState'], schedule?: Schedule) {
   if (sim.status === 'WITHHELD') return true;
   const { baseline, candidate, horizonDays } = sim;
   const inbound = (row: z.infer<typeof policy>) =>
     row.endingStock + row.endingPendingUnits + row.dailyDemand * horizonDays - row.lostDemandUnits - row.orderedUnits;
   const original = inbound(baseline);
-  if (candidate.etaDays >= baseline.etaDays || !Number.isSafeInteger(original) || original < 0 ||
-      original !== inbound(candidate)) return false;
+  if (candidate.etaDays >= baseline.etaDays || !Number.isSafeInteger(original) || original <= 0 ||
+      original !== inbound(candidate) || (schedule && original !== schedule.units)) return false;
+  // A new order cannot arrive on its order day. The catalog supplies the
+  // exact lead time once the overview has matched the selected SKU.
+  const lead = schedule?.leadTimeDays ?? 1;
+  if (lead > horizonDays) return false;
   return [baseline, candidate].every(row => {
     // SS-06 receives shipments on days 0..horizonDays-1. Any later inbound
     // is still pending, alongside only whole lots from orders in this run.
     const pendingOrders = row.endingPendingUnits - (row.etaDays >= horizonDays ? original : 0);
-    return pendingOrders >= 0 && pendingOrders <= row.orderedUnits && pendingOrders % row.orderQuantity === 0 &&
-      row.orderedUnits % row.orderQuantity === 0 && row.lostDemandUnits >= row.stockoutDays &&
-      row.lostDemandUnits <= row.stockoutDays * row.dailyDemand;
+    const receivedOrders = row.orderedUnits - pendingOrders;
+    if (pendingOrders < 0 || receivedOrders < 0 || pendingOrders % row.orderQuantity ||
+        row.orderedUnits % row.orderQuantity || receivedOrders > (horizonDays - lead) * row.orderQuantity) return false;
+    if (schedule) {
+      // Receipts only move units from pending to on hand. After the last
+      // order, their sum cannot exceed the trigger plus a single lot.
+      const position = row.endingStock + row.endingPendingUnits;
+      if (pendingOrders > lead * row.orderQuantity ||
+          (row.orderedUnits > 0 && position > schedule.reorderPoint + row.orderQuantity) ||
+          (position <= schedule.reorderPoint && !pendingOrders)) return false;
+    }
+
+    // Starting empty, only the original shipment can serve the first lead
+    // days. Unmet demand is lost. Additional orders can only reduce losses.
+    const demand = row.dailyDemand;
+    const lossWithoutOrders = (days: number) => Math.max(Math.min(days, row.etaDays) * demand, days * demand - original);
+    const loss = lossWithoutOrders(horizonDays);
+    const avoided = loss - row.lostDemandUnits;
+    if (avoided < 0 || avoided > receivedOrders) return false;
+    // When the inbound alone exceeds the trigger, no order is placed
+    // until the first shipment arrives and some demand has been met.
+    const firstOrder = schedule && original > schedule.reorderPoint ? row.etaDays : 0;
+    const firstReceipt = Math.min(horizonDays, firstOrder + lead);
+    const initialLoss = lossWithoutOrders(firstReceipt);
+    const laterLoss = row.lostDemandUnits - initialLoss;
+    const laterDays = row.stockoutDays - (demand ? Math.ceil(initialLoss / demand) : 0);
+    return laterDays >= 0 && laterDays <= horizonDays - firstReceipt && laterLoss >= laterDays && laterLoss <= laterDays * demand;
   });
+}
+
+const forecast = z.object({
+  status: z.literal('AVAILABLE'), source: z.literal('SYNTHETIC_DAILY_POS_AND_ETA'), unit: z.literal('items/day'),
+  target: z.literal('OBSERVED_SYNTHETIC_UNITS_SOLD_PROXY'),
+  cutoff: z.object({
+    date: z.iso.date(), clockId: id, anchorSeconds: count, timeZone: z.literal('Asia/Ho_Chi_Minh'),
+  }),
+  horizonDays: count.positive(), predictedDailyUnits: count, forecastTotalUnits: count,
+  replenishment: z.object({
+    status: z.literal('AVAILABLE'), sku: id, onHandUnits: z.literal(0),
+    scheduledInbound: z.object({ units: count.positive(), etaDate: z.iso.date() }),
+    assumptions: z.object({
+      startDate: z.iso.date(), timeZone: z.literal('Asia/Ho_Chi_Minh'), unit: z.literal('items'),
+      horizonDays: count.positive(), leadTimeDays: count.positive(), orderQuantity: count.positive(), reorderPoint: count,
+      ordering: z.literal('RECEIVE_THEN_DEMAND_THEN_REORDER'), unmetDemand: z.literal('LOST'),
+    }),
+  }),
+});
+
+// The existing retail context carries the SS-06 inputs. Match the business
+// date separately from the elapsed simulation clock, without a second model.
+export function matchesShelfForecast({ scope, simulatedState: sim }: EvidenceState,
+  catalog?: { sku: string; forecast?: unknown }[]) {
+  if (sim.status !== 'SIMULATION_ONLY') return false;
+  const rows = catalog?.filter(item => item.sku === sim.sku);
+  if (rows?.length !== 1) return false;
+  const parsed = forecast.safeParse(rows[0].forecast);
+  if (!parsed.success) return false;
+  const { cutoff, horizonDays, predictedDailyUnits, forecastTotalUnits, replenishment } = parsed.data;
+  const { assumptions, scheduledInbound } = replenishment;
+  const etaDays = (Date.parse(scheduledInbound.etaDate) - Date.parse(cutoff.date)) / 86_400_000;
+  return replenishment.sku === sim.sku && cutoff.clockId === scope.clockId && cutoff.anchorSeconds === scope.end &&
+    cutoff.date === sim.cutoffDate && assumptions.startDate === cutoff.date && assumptions.horizonDays === horizonDays &&
+    horizonDays === sim.horizonDays && predictedDailyUnits === sim.baseline.dailyDemand &&
+    forecastTotalUnits === predictedDailyUnits * horizonDays && assumptions.orderQuantity === sim.baseline.orderQuantity &&
+    etaDays === sim.baseline.etaDays && consistentSupply(sim, {
+      units: scheduledInbound.units, leadTimeDays: assumptions.leadTimeDays, reorderPoint: assumptions.reorderPoint,
+    });
 }
 
 // Match the server's ordinal JSON key order. Public integrity does not establish source authenticity.

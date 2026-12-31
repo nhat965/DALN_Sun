@@ -3,7 +3,7 @@ import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from '
 import { z } from 'zod';
 import { api } from './api';
 import { EvidenceStateSummary } from './EvidenceState';
-import { evidenceStateSchema, verifyEvidenceView } from './evidence-state';
+import { evidenceStateSchema, matchesShelfForecast, verifyEvidenceView } from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
 import { Button, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
@@ -26,6 +26,7 @@ const retailSchema = z.object({
     quantityUnit: z.string().optional(), coverage: z.string().optional(), timeUnit: z.string().optional(),
     timebase: z.object({ numerator: count, denominator: count }).optional(),
   }),
+  catalog: z.array(z.object({ sku: z.string(), forecast: z.unknown() })).catch([]),
   placements: z.array(z.object({
     sku: z.string(), shelfId: z.string(), shelfName: z.string(), zoneId: z.string(),
     fromSeconds: count, toSeconds: count, placementRevision: z.string(), layoutRevision: count,
@@ -128,12 +129,14 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     placement.fromSeconds === retailScope.start && placement.toSeconds === retailScope.end &&
     decision.objectReference === 'shelf.' + placement.shelfId + '.stockStatus' ? placement : undefined;
   const aligned = state && sameScope(retailScope, state.scope) && retailScope.layoutVersion === state.scope.layoutVersion;
-  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf);
+  const forecastMatch = state && decision?.state === 'CANDIDATE' && matchesShelfForecast(state, retail.data.catalog);
+  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf && forecastMatch);
   const unavailableReason = !aligned ? undefined
     : !consistentWindow ? 'Kỳ mô phỏng, đồng hồ hoặc đơn vị tính chưa khớp.'
     : duplicateSku ? 'Có nhiều số dư cho cùng một mã sản phẩm. Cần đối chiếu tồn cuối kỳ.'
     : !stockout ? 'Chưa xác nhận được sản phẩm đã hết hàng vào cuối kỳ.'
-    : !shelf ? 'Chưa xác định được kệ của sản phẩm trong kỳ.' : undefined;
+    : !shelf ? 'Chưa xác định được kệ của sản phẩm trong kỳ.'
+    : !forecastMatch ? 'Dự báo hoặc lịch nhận hàng không khớp với kỳ mô phỏng.' : undefined;
   const period = `${retailScope.start}–${retailScope.end} giây · Mặt bằng mẫu`;
 
   return <div className="manager-overview">

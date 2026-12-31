@@ -12,7 +12,8 @@ import { evidenceChecksum } from '../../packages/contracts/evidence_state.mjs';
 import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
 import { buildEvidenceStore, syntheticSource } from '../../packages/retail_dashboard/evidence_state_simulation.mjs';
 import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
-import { evidenceStateSchema, verifyEvidenceView } from '../src/evidence-state.ts';
+import { retailForecast } from '../../packages/retail_dashboard/retail_forecast.mjs';
+import { evidenceStateSchema, matchesShelfForecast, verifyEvidenceView } from '../src/evidence-state.ts';
 import { readWorkspace } from '../src/workspaceContext.ts';
 
 const nominal = buildSyntheticOperationalBundle();
@@ -201,6 +202,51 @@ test('an ETA comparison preserves inbound supply and reconciles lost units and f
   }
 });
 
+test('balanced totals cannot fill demand before a shipment or receive an order on its last day', async () => {
+  for (const change of [
+    sim => Object.assign(sim.baseline, { stockoutDays: 0, lostDemandUnits: 0, endingStock: 5 }),
+    sim => Object.assign(sim.candidate, { stockoutDays: 5, lostDemandUnits: 5, endingStock: 10 }),
+    sim => Object.assign(sim.candidate, { orderedUnits: 56, endingStock: 53, endingPendingUnits: 0 }),
+  ]) {
+    const data = publish(nominal, item => change(item.simulatedState));
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+});
+
+test('only received orders can cover a shortage and the closing position respects the reorder point', () => {
+  const sku = nominal.decision.sku;
+  const forecast = retailForecast(buildEvidenceStore().fixture, sku);
+  const catalog = [{ sku, forecast }];
+  const { scheduledInbound, assumptions } = forecast.replenishment;
+  scheduledInbound.etaDate = '2026-12-09';
+  scheduledInbound.units = 10;
+  assumptions.leadTimeDays = 2;
+  assumptions.reorderPoint = 0;
+  Object.assign(forecast.replenishment, {
+    eligibleInboundUnits: 0, demandDuringLeadTime: 2, shortfallUnits: 2, shortfallBeforeEtaUnits: 2,
+  });
+  // Ten pending items keep the position above zero before day four.
+  // Starting empty, all four days before that shipment have lost demand.
+  const reference = publish(nominal, data => {
+    Object.assign(data.simulatedState.baseline, {
+      etaDays: 4, orderedUnits: 0, stockoutDays: 4, lostDemandUnits: 4, endingStock: 7,
+    });
+    Object.assign(data.simulatedState.candidate, { orderedUnits: 0, endingStock: 3, endingPendingUnits: 0 });
+  });
+  assert.equal(matchesShelfForecast(reference, catalog), true);
+  for (const orderedUnits of [0, 8]) {
+    const impossible = publish(reference, data => Object.assign(data.simulatedState.baseline, {
+      orderedUnits, stockoutDays: 2, lostDemandUnits: 2, endingStock: 5 + orderedUnits,
+    }));
+    assert.equal(matchesShelfForecast(impossible, catalog), false);
+  }
+  const extraOrder = publish(nominal, data => {
+    data.simulatedState.candidate.orderedUnits += 8;
+    data.simulatedState.candidate.endingPendingUnits += 8;
+  });
+  assert.equal(matchesShelfForecast(extraOrder, [{ sku, forecast: retailForecast(buildEvidenceStore().fixture, sku) }]), false);
+});
+
 test('the overview renders the ETA trade-off and withholds the action on stale, conflict and error paths', async t => {
   const vite = await dashboardServer(t);
   const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
@@ -209,6 +255,7 @@ test('the overview renders the ETA trade-off and withholds the action on stale, 
     onRetry() {},
   }));
   const ready = render(nominal);
+  assert.match(ready, /7 ngày từ 05\/12\/2026/);
   for (const label of ['Mật ong', 'Kệ đặc sản', 'SIMULATION_ONLY', 'Hết hàng tại giây 240', 'Thử lịch nhập',
     'Ngày hết hàng', 'Số lượng đặt', 'INVENTORY_RISK_CANDIDATE', 'CANDIDATE', 'OPEN', 'Hai lần phát lại trùng khớp',
     'Chưa chạy dữ liệu cửa hàng thật', nominal.snapshot.geometrySummary[0], nominal.snapshot.calibrationSummary[0]]) {
@@ -237,6 +284,7 @@ test('the overview requires one compatible stock balance and placement before sh
     scope: { ...nominal.scope, mode: 'SIMULATION', classification: 'synthetic', quantityUnit: 'items',
       coverage: 'COMPLETE_FIXTURE_WINDOW', timeUnit: 'elapsed-second', timebase: { numerator: 1, denominator: 1 } },
     compatibility: { status: 'AVAILABLE', mismatches: [] },
+    catalog: [{ sku, forecast: retailForecast(buildEvidenceStore().fixture, sku) }],
     behavior: { arrivals: 0, occupancy: { mean: null, peak: null } },
     sales: { status: 'AVAILABLE', grossRecordedMinor: 0, transactions: 0 },
     inventory: { status: 'AVAILABLE', throughSeconds: end, rows: [{ sku, name: 'Mật ong', onHandUnits: 0, status: 'STOCKOUT' }] },
@@ -272,6 +320,39 @@ test('the overview requires one compatible stock balance and placement before sh
   const review = render(r => { r.placements[0].layoutRevision++; }, held);
   assert.match(review, /Các nguồn chưa thống nhất/);
   assert.doesNotMatch(review, /Kệ đặc sản|Thử lịch nhập/);
+
+  // The aggregate replay can be internally consistent but describe another
+  // SS-06 calendar. Withhold this action without losing the rest of the page.
+  const unavailable = html => {
+    assert.match(html, /Tình hình cửa hàng/);
+    assert.match(html, /lịch nhận hàng|Lịch nhận hàng/);
+    assert.match(html, /Tải lại bằng chứng/);
+    assert.doesNotMatch(html, /Thử lịch nhập|Lịch thử|Hai lần phát lại/);
+  };
+  for (const change of [
+    sim => { sim.baseline.etaDays = 3; },
+    sim => { sim.cutoffDate = '2027-01-22'; },
+    sim => { sim.horizonDays++; },
+    sim => { sim.baseline.endingStock++; sim.candidate.endingStock++; },
+    sim => { sim.baseline.dailyDemand++; sim.candidate.dailyDemand++; },
+    sim => { sim.baseline.orderQuantity = sim.candidate.orderQuantity = 4; },
+  ]) unavailable(render(() => {}, publish(nominal, data => change(data.simulatedState))));
+  for (const edit of [
+    r => { delete r.catalog; }, r => r.catalog.push({ ...r.catalog[0] }),
+    r => { r.catalog[0].sku = 'another'; }, r => { r.catalog[0].forecast = null; },
+    r => { r.catalog[0].forecast.status = 'UNAVAILABLE'; },
+    r => { r.catalog[0].forecast.cutoff.clockId = 'another'; },
+    r => { r.catalog[0].forecast.cutoff.anchorSeconds--; },
+    r => { r.catalog[0].forecast.cutoff.timeZone = 'UTC'; },
+    r => { r.catalog[0].forecast.replenishment.sku = 'another'; },
+    r => { r.catalog[0].forecast.replenishment.onHandUnits++; },
+    r => { r.catalog[0].forecast.replenishment.assumptions.leadTimeDays = 0; },
+    r => { r.catalog[0].forecast.replenishment.scheduledInbound.etaDate = '2026-12-07'; },
+    r => { r.catalog[0].forecast.replenishment.scheduledInbound.units++; },
+  ]) unavailable(render(edit));
+  assert.match(render(r => r.catalog.unshift({ sku: 'other', forecast: null })), /Thử lịch nhập/);
+  assert.match(render(r => { delete r.catalog; }, held), /Các nguồn chưa thống nhất/);
+  assert.match(render(r => { delete r.catalog; }, stale), /Nguồn đã cũ/);
 });
 
 test('the SS-07 comparison button restores the shelf and both SS-06 outcomes, including a day-zero arrival', async t => {
