@@ -76,7 +76,7 @@ export function AllocationStores({ scope, pin, visit }: Props) {
                 <thead><tr><th>Cửa hàng</th><th>SKU</th><th>Đúng sớm</th><th>Báo sai</th></tr></thead>
                 <tbody>{data.items.map(x => <tr key={x.store} data-selected={scope.store === x.store}>
                   <th scope="row"><button type="button" className="ri-link" onClick={() => visit(x.store)}
-                    aria-label={'Mở cửa hàng '+x.store+' vào ngày đang xem'}>{x.store}</button></th>
+                    aria-label={'Mở cửa hàng '+x.store+' để xem chênh lệch cả kỳ'}>{x.store}</button></th>
                   <td>{x.products}</td><td>{delta(x.early)}</td><td>{delta(x.false)}</td>
                 </tr>)}</tbody>
               </table>
@@ -89,8 +89,7 @@ export function AllocationStores({ scope, pin, visit }: Props) {
             </div>
           </div>
         </div>
-        <p>Danh sách xếp theo độ lớn chênh lệch báo sớm, sau đó là báo sai. Chọn mã cửa hàng để xem các đợt
-          của ngày đang chọn. Số liệu từng cửa hàng có thể dao động mạnh vì kỳ quan sát ngắn.</p>
+        <p>Danh sách xếp theo độ lớn chênh lệch báo sớm, sau đó là báo sai. Chọn mã cửa hàng để xem những SKU làm thay đổi kết quả trong cả kỳ. Số liệu từng cửa hàng có thể dao động mạnh vì kỳ quan sát ngắn.</p>
       </>}
   </div>;
 }

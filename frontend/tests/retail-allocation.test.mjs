@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
   const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };
@@ -27,6 +27,17 @@ test('real dashboard schemas accept the current fold and reject review leakage i
     const cat = allocationCatalog.parse(get('allocation-catalog', { store: 0 }));
     for (const date of [cat.dates[0], cat.dates.at(-1)]) {
       const r = findings.parse(get('allocation-findings', { store: 65, date, view: 'review' }));
+      const changed = changePage.parse(get('allocation-changes', { date, store: 0, view: 'review',
+        policy: 'P1', compare: 'P3', kind: 'earlyGain', size: 5 }));
+      assert.ok(changed.items.length);
+      for (const corrupt of [x => { x.items[0].date = '2024-06-26'; },
+        x => { x.items[0].onset = x.items[0].hour + 1; }, x => { x.items[0].kind = 'falseSaved'; },
+        x => { x.items[0].otherReason = 'ISSUED'; }, x => { x.review = false; },
+        x => { x.counts.earlyGain = 211; }, x => { x.items[0].modelVersion = 'lgbm-99-0000000000000000'; }]) {
+        const copy = structuredClone(changed);
+        corrupt(copy);
+        assert.equal(changePage.safeParse(copy).success, false);
+      }
       const paired = episodePage.parse(get('allocation-episodes', { store: 65, date, view: 'review' }));
       for (const cohort of ['all','external','small','medium','large']) {
         const matrix = storeComparison.parse(get('allocation-stores', { date, view: 'review', cohort, policy: 'P1', compare: 'P3' }));

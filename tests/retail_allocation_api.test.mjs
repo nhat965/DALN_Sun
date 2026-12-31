@@ -96,6 +96,61 @@ test('focus uses only current admissions and resolves to the same explicit repla
   } finally { api.close(); }
 });
 
+test('paired changes locate the exact admitted SKU and distinguish near losses from missed onsets', real, t => {
+  const api = realQuery();
+  t.after(() => api.close());
+  const date = ask(api, 'allocation-catalog', {}).body.initialDate;
+  const query = { date, store: 65, policy: 'P0', compare: 'P2', view: 'review', kind: 'earlyLoss', size: 4 };
+  const get = args => ask(api, 'allocation-changes', { ...query, ...args });
+  for (const args of [{ kind: 'other' }, { size: 21 }, { view: 'replay' }, { date: '2024-07-02' },
+    { compare: 'P0' }, { page: 210 }, { store: 898 }, { hour: 17 }, { filename: 'test' }])
+    assert.equal(get(args).status, 400);
+  assert.equal(get({ model: 'stale' }).status, 409);
+  const { policies: rows } = ask(api, 'allocation-findings', { view: 'review', store: 65, date }).body.storeReview;
+  const { counts } = get({}).body;
+  assert.equal(counts.earlyGain - counts.earlyLoss, rows[2].early - rows[0].early);
+  assert.equal(counts.falseAdded - counts.falseSaved, rows[2].false - rows[0].false);
+  const reverse = get({ policy: 'P2', compare: 'P0' }).body;
+  assert.deepEqual(reverse.counts, { earlyLoss: counts.earlyGain, earlyGain: counts.earlyLoss,
+    falseSaved: counts.falseAdded, falseAdded: counts.falseSaved });
+  for (const [kind, n] of Object.entries(counts)) {
+    const keys = new Set();
+    for (let page = 0; page*query.size < n; page++) {
+      const result = get({ kind, page });
+      assert.equal(result.status, 200);
+      assert.equal(result.body.review, true);
+      assert.equal(result.body.items.length, Math.min(n-page*query.size, query.size));
+      for (const x of result.body.items) {
+        assert.equal(x.kind, kind);
+        keys.add([x.date,x.product,x.onset ?? x.hour].join('.'));
+        if (page) continue;
+        const q = { store: 65, product: x.product, date: x.date, hour: x.hour, model: x.modelVersion };
+        const replay = ask(api, 'allocation', q).body;
+        assert.equal(replay.review, null);
+        const row = ask(api, 'allocation', { ...q, view: 'review' }).body;
+        const issued = ['earlyLoss','falseSaved'].includes(kind) ? 0 : 1;
+        const peer = 1-issued;
+        const at = row.timeline[x.hour-6];
+        assert.equal(at.decisions[issued].reason, 'ISSUED');
+        assert.equal(at.decisions[issued].after, x.used);
+        assert.equal(at.decisions[peer].reason, x.otherReason);
+        if (kind.startsWith('early')) {
+          assert.equal(at.outcome.status, 'EARLY');
+          const episode = row.review.episodes.find(e => e.start === x.onset);
+          assert.deepEqual(episode.decisions[issued], { hour: x.hour, reason: 'EARLY' });
+          assert.equal(episode.decisions[peer].reason === 'NEAR', x.nearHour !== null);
+          if (x.nearHour !== null) assert.equal(episode.decisions[peer].hour, x.nearHour);
+          else assert.notEqual(episode.decisions[peer].reason, 'EARLY');
+        } else {
+          assert.equal(at.outcome.status, 'FALSE');
+          assert.equal(x.onset, null);
+        }
+      }
+    }
+    assert.equal(keys.size, n);
+  }
+});
+
 test('mutating the future cannot change an earlier API response, rank, schedule or alert', real, () => {
   const root = allocationRoot();
   const standard = createAllocationQuery(root);

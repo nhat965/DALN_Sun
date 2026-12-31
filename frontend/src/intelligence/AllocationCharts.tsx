@@ -183,7 +183,8 @@ function ResultAtOrigin({ data, select }: {
   </div>;
 }
 
-export function ProductPanel({ data, select, evidence }: {
+export function ProductPanel({ data, select, evidence, toggleView, returnToChanges }: {
+  toggleView: () => void; returnToChanges?: () => void;
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
   const { scope: s, timeline, review, allocations } = data;
@@ -220,6 +221,12 @@ export function ProductPanel({ data, select, evidence }: {
       </button>{' · '}{preceding.reasons.map((reason,i) => allocations[i].policy+' '+reasons[reason].toLowerCase()).join(' · ')}.
     </p>}
     <ResultAtOrigin data={data} select={select}/>
+    <div className="ri-row al-navigate">
+      <button type="button" className="ri-link" onClick={toggleView}>
+        {review ? 'Phát lại đến ô này' : 'Xem kết quả cả ngày'}
+      </button>
+      {returnToChanges && <button className="ri-link" type="button" onClick={returnToChanges}>Về chênh lệch cả kỳ</button>}
+    </div>
     <div className="ri-legend">
       <span><i className="ri-l-sale"/>Bán chuẩn hóa</span><span><i className="ri-l-risk"/>Rủi ro</span>
       <span><i className="ri-l-threshold"/>Ngưỡng</span>

@@ -8,15 +8,19 @@ import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, f
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
 import { AllocationHours } from './AllocationHours';
 import { AllocationStores } from './AllocationStores';
+import { AllocationChanges } from './AllocationChanges';
+import type { Change, ChangePage } from './allocationApi';
 import { AllocationChecks } from './AllocationChecks';
 import { AllocationEpisodes } from './AllocationEpisodes';
 import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
 import { amount, dateLabel, pad, pct, quantity } from './format';
 import './allocation.css';
 
+const firstChanges: ChangePage = { kind: 'earlyGain', page: 0 };
+type Panel = 'episodes' | 'checks' | 'changes';
 type OpenEvidence = (value: Evidence) => void;
 type Filters = { store: number; product: number | null; category: string; date: string; hour: number;
-  policy: Policy; compare: Policy; review: boolean; page: number; filter: string; checksum?: string };
+  policy: Policy; compare: Policy; review: boolean; page: number; filter: string; checksum?: string; model?: string };
 const cache = { retry: false, staleTime: 60_000, gcTime: 90_000 } as const;
 const entry = '?source=RESEARCH&allocation=v2#intelligence';
 const allHours = Array.from({ length: 16 }, (_, i) => i + 6);
@@ -35,7 +39,8 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
   </section>;
 }
 
-function Findings({ pin, choose, scope, visit, visitHour }: {
+function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
+  inspect: () => void;
   visitHour: (hour: number) => void;
   pin: string; choose: (v: Case) => void; scope: AllocationResult['scope']; visit: (store: number) => void;
 }) {
@@ -58,8 +63,9 @@ function Findings({ pin, choose, scope, visit, visitHour }: {
     <div className="al-local">
       <div>
         <b>Cửa hàng {local.store} · {local.days} ngày · {local.products} SKU</b>
-        <p>So với {a.policy}, {b.policy} có {numberLabel(b.early-a.early)} đợt đúng sớm và {numberLabel(b.false-a.false)} báo sai.</p>
+        <p>{b.policy} so với {a.policy} · Đúng sớm {numberLabel(b.early-a.early)} đợt · Báo sai {numberLabel(b.false-a.false)} lượt</p>
         <p>Bỏ sót do hết lượt · {a.policy} {quantity(a.exhausted)} đợt · {b.policy} {quantity(b.exhausted)} đợt.</p>
+        <button className="ri-link" type="button" onClick={inspect}>Xem các SKU làm thay đổi kết quả</button>
       </div>
       <div className="ri-scroll"><table><thead><tr>
         <th>Bên</th><th>Việc</th><th>Sớm</th><th>Sát</th><th>Sai</th></tr></thead>
@@ -172,10 +178,11 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     compare: 'P2', review: false, filter: 'all', page: 0, ...initial });
   const [playing, play] = useState(false);
   const [speed, setSpeed] = useState(1);
-  const [showChecks, setShowChecks] = useState(false);
+  const [panel, setPanel] = useState<Panel>('episodes');
+  const [position, move] = useState<ChangePage>(firstChanges);
   const daily = useRef<HTMLDivElement>(null);
-  function showDaily(checks: boolean) {
-    setShowChecks(checks);
+  function showDaily(panel: Panel) {
+    setPanel(panel);
     daily.current?.scrollIntoView({ block: 'start' });
     daily.current?.focus({ preventScroll: true });
   }
@@ -198,7 +205,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     selector: info?.selectorSha256 ?? '' }).toString();
   const params = new URLSearchParams({ store: String(store), product: String(requested), date, hour: String(hour),
     policy, compare, view: review ? 'review' : 'replay', size: String(size), page: String(page), filter,
-    ...(category && { category }), ...(checksum && { position: checksum }) });
+    ...(category && { category }), ...(checksum && { position: checksum }), ...(filters.model && { model: filters.model }) });
   const serialized = params.toString() + '&' + pin;
   const response = useQuery({ ...cache, queryKey: ['allocation', 'frame', info?.selectorSha256, serialized], enabled: valid,
     queryFn: async ({ signal }) => {
@@ -216,11 +223,16 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const admissions = data?.allocations.flatMap(a => a.work.filter(w => w.hour === hour)) ?? [];
   function update(fields: Partial<Filters>, pause = true) {
     if (pause) play(false);
+    if (fields.store !== undefined || fields.policy || fields.compare || fields.review !== undefined ||
+        fields.date && !fields.model) {
+      move(firstChanges);
+      setPanel('episodes');
+    }
     setCopied('');
     moved.current = true;
     // Once a store has loaded, hold the same SKU while playing or switching
     // modes. Only a store switch or an explicit request picks a new focus.
-    set(last => ({ ...last, product: last.product ?? product, checksum: undefined, page: 0, ...fields }));
+    set(last => ({ ...last, product: last.product ?? product, checksum: undefined, model: undefined, page: 0, ...fields }));
     // While a replay response is loading, reloading must not re-enter
     // the previous review with full-day outcomes.
     if (fields.review === false && location.search.includes('.review.')) history.replaceState(history.state, '', entry);
@@ -231,8 +243,13 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   }
   function visit(store: number) {
     focus.current = 'daily';
-    setShowChecks(false);
     update({ store, product: null, category: '', filter: 'all' });
+    setPanel('changes');
+  }
+  function inspectChange(item: Change) {
+    focus.current = 'sku';
+    update({ product: item.product, date: item.date, hour: item.hour, model: item.modelVersion,
+      category: '', filter: 'all' });
   }
   function choose(x: Case) {
     focus.current = 'controls';
@@ -350,8 +367,9 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           </button>
         </div>}
         {review && <div className="al-review-links">
-          <button className="ri-link" onClick={() => showDaily(false)}>Đối chiếu từng đợt</button>
-          <button className="ri-link" onClick={() => showDaily(true)}>Kiểm tra báo sai</button>
+          <button className="ri-link" onClick={() => showDaily('episodes')}>Đối chiếu từng đợt</button>
+          <button className="ri-link" onClick={() => showDaily('checks')}>Kiểm tra báo sai</button>
+          <button className="ri-link" onClick={() => showDaily('changes')}>Chênh lệch cả kỳ</button>
           <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
             Xem tình huống</button>
           <button className="ri-link" onClick={() => {
@@ -367,18 +385,22 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         index={i} select={select} seek={h => update({ hour: h })}/>)}</div>
       <div className="al-analysis">
         <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select}
+          toggleView={() => { focus.current = 'sku'; update({ review: !review }); }}
+          returnToChanges={review && panel === 'changes' ? () => showDaily('changes') : undefined}
           evidence={value => { play(false); onEvidence(value); }}/></div>
         <Ranking data={data} update={update} select={select} categories={categories}/>
       </div>
       {review && <div id="al-daily" ref={daily} tabIndex={-1}>
-        <div className="ri-switch" role="group" aria-label="Hậu kiểm trong ngày">
-          <button aria-pressed={!showChecks} onClick={() => setShowChecks(false)}>Đợt hết hàng</button>
-          <button aria-pressed={showChecks} onClick={() => setShowChecks(true)}>Lượt đã cấp</button>
+        <div className="ri-switch" role="group" aria-label="Hậu kiểm tại cửa hàng">
+          <button aria-pressed={panel === 'episodes'} onClick={() => setPanel('episodes')}>Đợt hết hàng</button>
+          <button aria-pressed={panel === 'checks'} onClick={() => setPanel('checks')}>Lượt đã cấp</button>
+          <button aria-pressed={panel === 'changes'} onClick={() => setPanel('changes')}>Cả kỳ</button>
         </div>
-        {showChecks ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
+        {panel === 'changes' ? <AllocationChanges pin={pin} scope={data.scope} select={inspectChange} position={position} move={move}/> :
+          panel === 'checks' ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
           <AllocationEpisodes pin={pin} scope={data.scope} select={select} key={[store,date,policy,compare].join(':')}/>}
       </div>}
-      {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}
+      {review && <Findings pin={pin} choose={choose} inspect={() => showDaily('changes')} scope={data.scope} visit={visit}
         visitHour={h => { focus.current = 'controls'; update({ hour: h, product: null, category: '', filter: 'all' }); }}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>Sau khi đổi mốc, tải lại trang sẽ mở đúng cửa hàng, SKU, ô giờ, chính sách và chế độ gần nhất đã được xác minh.

@@ -168,6 +168,19 @@ function postmortem(index, params, series, selected, day, observations, timeline
     results.push({ start: point.hour, recovered: end?.hour ?? null,
       decisions: whole.map(v => episodeReason(v.rows, selected.productId, point.hour, observations)) });
   }
+  return { episodes: results, ...issuedChecks(series, day, whole) };
+}
+
+// This is also the only source of per-origin outcomes for a store drill-down.
+// The caller explicitly enters review and gets no history outside this fold.
+export function reviewIssuedDay(index, params) {
+  const day = index.week.indexOf(params.date);
+  check(params.review === true && day >= 0 && params.policy !== params.compare);
+  const whole = evaluateDay(index, params, 18);
+  return issuedChecks(index.read(params.store).series, day, whole);
+}
+
+function issuedChecks(series, day, whole) {
   const lookup = new Map(series.map(s => [s.productId, s]));
   // Match identical decisions by (store, day, SKU, origin), not by SKU
   // alone. Two policies can inspect the same SKU at different hours with
@@ -198,7 +211,7 @@ function postmortem(index, params, series, selected, day, observations, timeline
     return { policy: checkpoint.identity.arm, used: checkpoint.used, counts,
       exhaustedAt: checkpoint.issued[K - 1]?.hour ?? null };
   });
-  return { episodes: results, totals,
+  return { totals,
     checks: [...checks.values()].sort((a,b) => a.hour - b.hour || b.score - a.score || a.product - b.product) };
 }
 

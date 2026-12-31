@@ -102,6 +102,7 @@ test('case CLI replays real, read-only HTTP positions without a v1 study', real,
   assert.equal((await fetch(route+'&file=report')).status, 400);
   assert.equal((await fetch(base+'allocation-episodes.json?view=replay')).status, 400);
   assert.equal((await fetch(base+'allocation-findings.json?view=replay')).status, 400);
+  assert.equal((await fetch(base+'allocation-changes.json?view=replay')).status, 400);
   assert.equal((await fetch(base+'overview.json')).status, 503);
   const link = new URL(a.url);
   assert.equal(link.searchParams.get('allocation').split('.').at(-1), a.positionChecksum);

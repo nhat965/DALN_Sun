@@ -155,6 +155,33 @@ export const storeComparison = base.extend({
   new Set(x.items.map(r => r.store)).size === x.items.length &&
   x.items.every(r => r.cell === (1 - Math.sign(r.early))*3 + 1 + Math.sign(r.false) &&
     (x.cell === null || x.cell === r.cell)));
+const changeKind = z.enum(['earlyGain','earlyLoss','falseSaved','falseAdded']);
+export type ChangePage = { kind: z.infer<typeof changeKind>; page: number };
+const change = z.object({ kind: changeKind, product: count.max(864), date, modelVersion: model,
+  hour: hour.max(18), used: cap.min(1), otherReason: z.enum(['DEFERRED','COOLDOWN','EXHAUSTED']),
+  onset: hour.nullable(), nearHour: hour.max(18).nullable(),
+}).refine(x => x.kind === 'earlyGain' || x.kind === 'earlyLoss' ?
+  x.onset !== null && [2,3].includes(x.onset-x.hour) && (x.nearHour === null || x.nearHour === x.onset-1) :
+  x.onset === null && x.nearHour === null);
+export type Change = z.infer<typeof change>;
+export const changePage = base.extend({
+  review: z.literal(true), group: z.enum(['development','retrospective']), days: count.max(21),
+  store: count.max(897), date, modelVersion: model, policy, compare: policy,
+  kind: changeKind, counts: z.record(changeKind, count.max(210)), page: count, size: count.min(1).max(20),
+  items: z.array(change).max(20),
+}).refine(x => {
+  const foldFor = (d: string) => 7 * Math.floor((Date.parse(d) - Date.parse('2024-03-28')) / 604800000);
+  const folds = x.group === 'development' ? [35,42,49] : [70,77];
+  const c = x.counts;
+  return x.policy !== x.compare && x.days === folds.length*7 && folds.includes(foldFor(x.date)) &&
+    x.modelVersion.startsWith('lgbm-'+foldFor(x.date)+'-') &&
+    c.earlyGain + c.falseAdded <= 10*x.days && c.earlyLoss + c.falseSaved <= 10*x.days &&
+    x.items.length === Math.min(x.size, Math.max(0, c[x.kind]-x.page*x.size)) &&
+    new Set(x.items.map(r => [r.date, r.product, r.onset ?? r.hour].join('.'))).size === x.items.length &&
+    x.items.every(r => r.kind === x.kind && folds.includes(foldFor(r.date)) &&
+      r.modelVersion.startsWith('lgbm-'+foldFor(r.date)+'-') &&
+      (foldFor(x.date) !== foldFor(r.date) || x.modelVersion === r.modelVersion));
+});
 const delta = z.object({ delta: z.int(), perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
 const changes = z.object({ early: delta, false: delta });
 const results = ['issued', 'early', 'near', 'false'] as const;
@@ -216,7 +243,7 @@ export function readAllocationPosition(search: string): (AllocationPosition & { 
     review: mode === 'review', checksum };
 }
 
-export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes'|'allocation-stores',
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes'|'allocation-stores'|'allocation-changes',
   schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { cache: 'no-store', credentials: 'omit', signal });

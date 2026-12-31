@@ -7,12 +7,14 @@ import { allocationRoot, allocationScope, allocationTag, openAllocationIndex, pr
   selectorSha256, study, verifyDescriptor } from './allocation_index.mjs';
 import { allocationFindings, compareStores, storeCohorts } from './allocation_findings.mjs';
 import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
+import { changeKinds, storeChanges } from './allocation_changes.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
 export const allocationRoutes = {
   'allocation-catalog': ['store', 'protocol', 'selector'],
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
     'category', 'filter', 'protocol', 'position', 'selector'],
+  'allocation-changes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'kind', 'protocol', 'selector'],
   'allocation-episodes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'filter', 'protocol', 'selector'],
   'allocation-stores': ['view', 'protocol', 'date', 'selector', 'policy', 'compare', 'cohort', 'cell', 'size', 'page'],
   'allocation-findings': ['view', 'protocol', 'store', 'date', 'selector'],
@@ -70,12 +72,13 @@ export function openPublishedAllocation(root, fold) {
 
 export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
   let root, folds;
-  const indexes = new Map(), cache = new Map();
+  const indexes = new Map(), cache = new Map(), changes = new Map();
   function get(fold) {
     if (!indexes.has(fold)) {
       const index = open(root, fold);
       if (index.meta.foldSha256 !== folds.get(fold)?.meta.foldSha256) { index.close(); check(false); }
-      if (indexes.size >= 2) {
+      // Hold at most one complete comparison period (three development weeks).
+      if (indexes.size >= study.folds.development.length) {
         const first = indexes.keys().next().value;
         indexes.get(first).close();
         indexes.delete(first);
@@ -90,10 +93,11 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       if (q.revision !== undefined && q.revision !== common.revision ||
           q.protocol !== undefined && q.protocol !== protocolSha256 ||
           q.selector !== undefined && q.selector !== selectorSha256) return conflict();
+      const drill = route === 'allocation-changes';
       const episodes = route === 'allocation-episodes';
       const stores = route === 'allocation-stores';
       validate(route !== 'allocation-catalog' || q.model === undefined);
-      if (route === 'allocation-findings' || episodes || stores) validate(q.view === 'review');
+      if (route === 'allocation-findings' || episodes || stores || drill) validate(q.view === 'review');
       if (!folds) {
         root = allocationRoot({ SMARTSTORE_POLICY_ROOT: policyRoot });
         folds = descriptors(root);
@@ -119,7 +123,7 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           products: index.read(store).series.map(s => ({ product: s.productId, category: s.category })),
           dates: [...folds.keys()].flatMap(d => dates.slice(d, d+7)), initialDate: dates[defaultFold] };
       } else {
-        validate(route === 'allocation' || episodes || stores);
+        validate(route === 'allocation' || episodes || stores || drill);
         const date = q.date;
         const day = dates.indexOf(date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
@@ -132,7 +136,21 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           size: number(q.size ?? '8', 20, 1) };
         const scope = allocationScope(folds.get(fold).meta, store, date);
         if (q.model !== undefined && q.model !== scope.modelVersion) return conflict();
-        if (stores) {
+        if (drill) {
+          const kind = choice(q.kind, changeKinds);
+          const group = folds.get(fold).publication.group;
+          const { size, page } = options;
+          validate(page <= 209);
+          const studyKey = evidenceChecksum([folds.get(fold).publication.publicationSha256, store, policy, compare]);
+          if (!changes.has(studyKey)) {
+            const review = storeChanges(root, folds, get, group, options);
+            if (changes.size === 8) changes.delete(changes.keys().next().value);
+            changes.set(studyKey, review);
+          }
+          const { days, cases, counts } = changes.get(studyKey);
+          body = { ...options, kind, group, days, counts, modelVersion: scope.modelVersion,
+            items: cases[kind].slice(page * size, (page+1) * size) };
+        } else if (stores) {
           const cohort = choice(q.cohort ?? 'all', storeCohorts);
           const cell = q.cell === undefined ? null : number(q.cell, 8);
           validate(options.page <= 897);
@@ -166,5 +184,5 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
     }
   }
 
-  return { query, close() { for (const i of indexes.values()) i.close(); indexes.clear(); cache.clear(); } };
+  return { query, close() { for (const i of indexes.values()) i.close(); indexes.clear(); cache.clear(); changes.clear(); } };
 }

@@ -39,6 +39,11 @@ function storeResult({ rows, keys }, result, store) {
     }) };
 }
 
+export function reviewedStore(root, folds, group, store) {
+  const result = studyResult(root, folds, group);
+  return storeResult(storeTable(root, group, result), result, store);
+}
+
 function delta(result) {
   const contrast = result.combined.bootstrap.contrasts['P2-P0'];
   return { early: contrast.early, false: contrast.false };

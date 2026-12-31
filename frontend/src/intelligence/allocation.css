@@ -51,6 +51,9 @@
 .al-jump b { font-size: 14px; color: var(--color-accent-hover); }
 .al-jump:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .al-quick > .al-review-links { margin-left: auto; display: grid; gap: 2px; }
+@container (min-width: 1010px) {
+  .al-quick > .al-review-links:has(button:nth-child(4)) { grid-template-columns: auto auto; column-gap: 18px; }
+}
 .al-budget { display: flex; flex-direction: column; }
 .al-budget .ri-row { gap: 6px; }
 .al-remaining { font-size: 12px; font-weight: 500; color: var(--used); }
@@ -254,6 +257,13 @@
 }
 
 #al-daily > .ri-switch { width: fit-content; margin-bottom: 10px; }
+.al-changes header span { font-size: 12px; color: var(--color-secondary); }
+.al-changes .al-check-row [data-status="EARLY"] b { color: var(--color-ink); }
+.al-navigate { margin-top: 4px; }
+.al-navigate .ri-link { min-height: 36px; font-size: 12px; }
+@container (max-width: 400px) {
+  #al-daily > .ri-switch button { padding-inline: 4px; font-size: 12px; min-height: 36px; }
+}
 .al-checks label { display: grid; font-size: 12px; gap: 4px; }
 .al-compare-false { font-size: 13px; line-height: 1.65; margin-top: 12px; }
 .al-check-grid {

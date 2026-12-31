@@ -61,6 +61,7 @@ jobs:
         run: |
           npm run retail:allocation -- compare --group development
           node scripts/check_allocation_episodes.mjs --group development
+          node scripts/check_allocation_changes.mjs --group development
           npm run retail:allocation -- summary --group development
       - name: Check temporal isolation, replay, UI, HTTP and durable cursors
         env:
