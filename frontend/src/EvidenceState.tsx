@@ -5,6 +5,7 @@ import { Button, Section, Status, number } from './ui/primitives';
 type Props = {
   data?: EvidenceState;
   loading: boolean;
+  unavailableReason?: string;
   product?: string;
   shelf?: string;
   onRetry: () => void;
@@ -54,10 +55,11 @@ function EvidenceDetails({ data }: { data: EvidenceState }) {
   </details>;
 }
 
-export function EvidenceStateSummary({ data, loading, product, shelf, onRetry, onCompare }: Props) {
+export function EvidenceStateSummary({ data, loading, unavailableReason, product, shelf, onRetry, onCompare }: Props) {
   if (loading || !data) return <Section title="Đối chiếu tồn trên kệ" className="shelf-evidence">
     <div className="manager-inline-error" role="status">
-      <p>{loading ? 'Đang kiểm tra nguồn mô phỏng…' : 'Chưa đối chiếu được phiên, vị trí kệ hoặc bằng chứng. Tạm giữ đề xuất.'}</p>
+      <p>{loading ? 'Đang kiểm tra nguồn mô phỏng…'
+        : (unavailableReason ?? 'Chưa đối chiếu được phiên, vị trí kệ hoặc bằng chứng.') + ' Tạm giữ đề xuất.'}</p>
       {!loading && <Button onClick={onRetry}>Tải lại bằng chứng</Button>}
     </div>
   </Section>;

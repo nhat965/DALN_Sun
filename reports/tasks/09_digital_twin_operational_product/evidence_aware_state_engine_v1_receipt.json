@@ -315,6 +315,18 @@
         "npm run test:evidence-state-engine 45/45, contracts 19/19, preflight syntax 13/13 and handoff metadata 6/6, dashboard 8/8, modern server and SS-06 14/14, replay timeline 4/4 and git diff --check exit 0.",
         "Expiry and clock CI https://github.com/nhat965/DALN_Sun/actions/runs/52944518013 passed at 54fb633. Its published receipt was NOT_RUN during revalidation."
       ]
+    },
+    {
+      "stage": "Dashboard scope, closing balance and placement validation",
+      "timeUtc": "2026-12-31T10:13:59.713Z",
+      "parent": "f7ffc9c7a93f6cfcb489e793a9b3645035055c7e",
+      "results": [
+        "Whole-overview render initially allowed comparison for duplicate SKU balances, contradictory units, partial coverage and mismatched metadata. The regression test failed before correction.",
+        "Chrome loopback with empty data root verified a nominal comparison, duplicate balance, incompatible quantity unit and a held action with an outdated placement. No unverified shelf name or forecast appears during the hold. 390px viewport width equals 390px content width.",
+        "npm run test:evidence-state-engine 45/45, contracts 19/19, preflight 13 syntax checks and 6/6 metadata tests, frontend 9/9, production build and git diff --check exit 0. Existing bundler warnings unchanged.",
+        "Review and QA at f7ffc9c independently verified private forecast binding, gated recovery and all four replay variants. Run https://github.com/nhat965/DALN_Sun/actions/runs/52944901807 passed, draft receipt NOT_RUN.",
+        "Additional synthetic probes at f7ffc9c exercised 256 combinations, 768 permutations and rollbacks, including JSON round trips. A 1,000-observation batch applied 120 current readings and retained 880 expired records. Observation 1,001 was rejected."
+      ]
     }
   ]
 }

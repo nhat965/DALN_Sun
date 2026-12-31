@@ -22,6 +22,8 @@ Only the replay function can run the shelf forecast. It builds its own canonical
 
 Both channel signals use the same fixture. The camera channel models agreement or a dispute. No image observation is inferred from coverage. The digest of the public view covers scope and snapshot metadata. The client recomputes this digest and the visible output hashes with Web Crypto before it presents work. Only the server can compare the redacted snapshot to the canonical envelopes. An authentic real-store publisher would require separate authorization and verification.
 
+The overview checks the existing retail context before offering the comparison. It requires a complete fixture window, the agreed elapsed-second clock and item unit, a single closing balance per SKU, and one active placement at the stated revision. Conflicting evidence remains visible for review without assigning an unconfirmed shelf name.
+
 ## Compatibility and rollback
 
 Exercise the existing modern server guard, contract suite, dashboard build and release limitations alongside focused negative tests. Other consumers retain their existing routes and fields. A reviewed revert removes the additive route, UI, tooling and schemas together. There is no persisted state migration or external store to restore. Any future handoff requires a separately reviewed adapter, policy and version change.

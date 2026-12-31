@@ -21,13 +21,17 @@ const scope = z.object({ storeId: z.string(), floorId: z.string(), fixtureRevisi
   clockId: z.string(), layoutRevision: count, placementRevision: z.string(), start: count, end: count });
 const retailSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
-  layout: z.literal('fixture'), scope: scope.extend({ layoutVersion: z.string() }),
+  layout: z.literal('fixture'), scope: scope.extend({
+    layoutVersion: z.string(), mode: z.string().optional(), classification: z.string().optional(),
+    quantityUnit: z.string().optional(), coverage: z.string().optional(), timeUnit: z.string().optional(),
+    timebase: z.object({ numerator: count, denominator: count }).optional(),
+  }),
   placements: z.array(z.object({
     sku: z.string(), shelfId: z.string(), shelfName: z.string(), zoneId: z.string(),
     fromSeconds: count, toSeconds: count, placementRevision: z.string(), layoutRevision: count,
     status: z.string(), provenance: z.string(),
   })).optional(),
-  compatibility: z.object({ status: z.literal('AVAILABLE') }),
+  compatibility: z.object({ status: z.literal('AVAILABLE'), mismatches: z.array(z.string()).optional() }),
   behavior: z.object({
     arrivals: count,
     occupancy: z.object({ mean: z.number().nonnegative().nullable(), peak: count.nullable() }),
@@ -105,18 +109,31 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const profile = staffingMatch ? staffing.data?.source : undefined;
   const priority = profile?.priority[0];
   const topZone = profile?.topZone;
-  const stockouts = inventory.status === 'AVAILABLE' ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
+  const consistentWindow = retailScope.mode === 'SIMULATION' && retailScope.classification === 'synthetic' &&
+    retailScope.coverage === 'COMPLETE_FIXTURE_WINDOW' && retailScope.quantityUnit === 'items' &&
+    retailScope.timeUnit === 'elapsed-second' && retailScope.timebase?.numerator === 1 &&
+    retailScope.timebase.denominator === 1 && retail.data.compatibility.mismatches?.length === 0;
+  const duplicateSku = new Set(inventory.rows.map(row => row.sku)).size !== inventory.rows.length;
+  const consistentBalance = consistentWindow && inventory.status === 'AVAILABLE' && inventory.throughSeconds === retailScope.end &&
+    inventory.rows.length > 0 && !duplicateSku && inventory.rows.every(row => (row.status === 'STOCKOUT') === (row.onHandUnits === 0));
+  const stockouts = consistentBalance ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
   const state = evidence.isError ? undefined : evidence.data;
   const decision = state?.decision;
   const stockout = stockouts?.find(item => item.sku === decision?.sku && item.onHandUnits === 0);
   const placements = retail.data.placements?.filter(row => row.sku === decision?.sku) ?? [];
-  const shelf = placements.length === 1 ? placements[0] : undefined;
+  const placement = placements.length === 1 ? placements[0] : undefined;
+  const shelf = consistentWindow && decision && placement && placement.zoneId === decision.zoneId &&
+    placement.status === 'ACTIVE' && placement.provenance === 'synthetic' &&
+    placement.placementRevision === retailScope.placementRevision && placement.layoutRevision === retailScope.layoutRevision &&
+    placement.fromSeconds === retailScope.start && placement.toSeconds === retailScope.end &&
+    decision.objectReference === 'shelf.' + placement.shelfId + '.stockStatus' ? placement : undefined;
   const aligned = state && sameScope(retailScope, state.scope) && retailScope.layoutVersion === state.scope.layoutVersion;
-  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' ||
-    (stockout && inventory.throughSeconds === retailScope.end && shelf && shelf.zoneId === decision.zoneId &&
-      shelf.status === 'ACTIVE' && shelf.provenance === 'synthetic' && shelf.placementRevision === retailScope.placementRevision &&
-      shelf.layoutRevision === retailScope.layoutRevision && shelf.fromSeconds === retailScope.start &&
-      shelf.toSeconds === retailScope.end && decision.objectReference === 'shelf.' + shelf.shelfId + '.stockStatus');
+  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf);
+  const unavailableReason = !aligned ? undefined
+    : !consistentWindow ? 'Kỳ mô phỏng, đồng hồ hoặc đơn vị tính chưa khớp.'
+    : duplicateSku ? 'Có nhiều số dư cho cùng một mã sản phẩm. Cần đối chiếu tồn cuối kỳ.'
+    : !stockout ? 'Chưa xác nhận được sản phẩm đã hết hàng vào cuối kỳ.'
+    : !shelf ? 'Chưa xác định được kệ của sản phẩm trong kỳ.' : undefined;
   const period = `${retailScope.start}–${retailScope.end} giây · Mặt bằng mẫu`;
 
   return <div className="manager-overview">
@@ -126,7 +143,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
         <Stat label="Lượt vào" value={number(behavior.arrivals)} note="Lượt trong kỳ" icon={Users}/>
         <Stat label="Hiện diện trung bình" value={number(behavior.occupancy.mean)} note={`Quỹ đạo/mẫu · đỉnh ${number(behavior.occupancy.peak)}`} icon={Activity}/>
         <Stat label="Tổng tiền ghi trên POS" value={money(sales.grossRecordedMinor)} note={`${number(sales.transactions)} biên lai`} icon={ShoppingBag}/>
-        <Stat label="SKU hết hàng" value={number(stockouts?.length)} note={inventory.throughSeconds === null ? 'Tồn kho chưa khả dụng'
+        <Stat label="SKU hết hàng" value={number(stockouts?.length)} note={!consistentBalance ? 'Tồn kho chưa khả dụng'
           : `Tồn tại giây ${number(inventory.throughSeconds)}`} icon={Package}/>
         <Stat label="Lượt chờ cuối kỳ" value={number(queue?.metrics.waitingAtHorizon)} note={queue ?
           `${queue.parameters.counters} quầy · ${queue.parameters.serviceSeconds} giây/lượt` :
@@ -134,8 +151,9 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       </div>
     </Section>
 
-    <EvidenceStateSummary data={aligned && eligible ? state : undefined} loading={evidence.isPending}
-      product={stockout?.name} shelf={shelf?.zoneId === decision?.zoneId ? shelf?.shelfName : undefined}
+    <EvidenceStateSummary data={aligned && eligible ? state : undefined}
+      loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
+      product={stockout?.name} shelf={shelf?.shelfName}
       onRetry={() => { void evidence.refetch(); void retail.refetch(); }}
       onCompare={sku => onNavigate('what-if-inventory', { kind: 'sku', id: sku, source: 'synthetic' })}/>
 
