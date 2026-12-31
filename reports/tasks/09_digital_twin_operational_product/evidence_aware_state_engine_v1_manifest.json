@@ -1,0 +1,76 @@
+{
+  "task": "Evidence-Aware Multi-Source Digital Twin State Engine v1",
+  "branch": "feature/evidence-aware-state-engine-v1",
+  "baseSha": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
+  "architectureLayer": [
+    "canonical observation envelope",
+    "evidence validation",
+    "deterministic state reducer",
+    "conflict resolver",
+    "operational decision",
+    "alert",
+    "work queue",
+    "deterministic replay",
+    "API/dashboard"
+  ],
+  "allowedFiles": [
+    "packages/retail_dashboard/evidence_state_engine.mjs",
+    "schemas/evidence-aware-observation-1.0.0.schema.json",
+    "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+    "tests/evidence_state_engine.test.mjs",
+    "packages/retail_dashboard/modern_data.mjs",
+    "packages/retail_dashboard/server.mjs",
+    "frontend/src/ProductOverview.tsx",
+    "frontend/src/product-overview.css",
+    "package.json",
+    "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+    "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+    "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md"
+  ],
+  "excludedFiles": [
+    "packages/retail_digital_twin/**",
+    "PR #8 implementation files",
+    "raw datasets",
+    "POS/inventory/PII/real-store handoff",
+    "ground truth",
+    "evaluator",
+    "calibration",
+    "geometry",
+    "checkpoint",
+    "Historical Batch 1",
+    "sealed receipts",
+    "generated output",
+    "model weights",
+    "cache"
+  ],
+  "testPlan": [
+    "npm ci",
+    "npm --prefix frontend ci",
+    "node --test tests/evidence_state_engine.test.mjs",
+    "npm run test:contracts",
+    "npm run validate:manifests",
+    "npm run frontend:build",
+    "node syntax checks",
+    "API smoke",
+    "git diff --check"
+  ],
+  "receiptPlan": [
+    "stage receipts",
+    "deterministic checksums",
+    "rollback receipt",
+    "release boundary"
+  ],
+  "rollback": "Revert stage commits on this branch. No changes to origin/integration, PR #8 or protected artifacts.",
+  "missingBaselineDocs": [
+    "docs/INDEX.md",
+    "docs/ARCHITECTURE_LOCK.md",
+    "configs/architecture/smartstore-digital-twin-1.0.0.json",
+    "docs/collaboration/SMARTSTORE_PROJECT_HANDOFF.md"
+  ],
+  "release": {
+    "mode": "SIMULATION_ONLY",
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  }
+}

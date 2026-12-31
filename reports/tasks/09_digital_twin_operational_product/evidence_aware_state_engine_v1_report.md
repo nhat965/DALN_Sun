@@ -1,0 +1,15 @@
+# Evidence-Aware State Engine v1
+
+## Stage 1–2 receipt
+
+- Branch: `feature/evidence-aware-state-engine-v1`
+- Base: `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`
+- Scope: canonical observation envelope, evidence evaluator, deterministic reducer, immutable snapshot, conflict records and rollback.
+- Tests: focused `10/10 PASS`, syntax `PASS`, `git diff --check PASS`.
+- Release boundary: `SIMULATION_ONLY`; real replay `NOT_RUN`; ground truth `BLOCKED`; business impact `CANDIDATE_OR_BLOCKED`.
+
+The implementation does not read POS, inventory rows, PII, private handoff data or real-store data. Synthetic observations are explicitly marked `SYNTHETIC` and cannot become verified evidence.
+
+## Known baseline limitation
+
+The approved integration-product baseline does not contain `docs/INDEX.md`, `docs/ARCHITECTURE_LOCK.md`, the architecture JSON named in the task prompt or the collaboration handoff report. This is recorded as a missing-document baseline finding. No replacement governance document was invented.

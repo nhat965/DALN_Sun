@@ -1,0 +1,50 @@
+{
+  "stage": "STAGE_1_2_OBSERVATION_REDUCER",
+  "timestamp_utc": "2026-12-31T08:50:20.9782270Z",
+  "branch": "feature/evidence-aware-state-engine-v1",
+  "baseSha": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
+  "tests": {
+    "focused": "PASS 10/10",
+    "syntax": "PASS",
+    "diffCheck": "PASS",
+    "npmCi": "PASS"
+  },
+  "files": [
+    {
+      "path": "packages/retail_dashboard/evidence_state_engine.mjs",
+      "sha256": "7e41e8ec994f8998c4eb16d8767c078d28e820e4db5c72fe0cffcf3cd7eb1c24",
+      "bytes": 15877
+    },
+    {
+      "path": "schemas/evidence-aware-observation-1.0.0.schema.json",
+      "sha256": "76650f4e5c7b5b8f010bc32a0d71e471a1c7019891bb7d8cf559c1ccb8220593",
+      "bytes": 2265
+    },
+    {
+      "path": "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+      "sha256": "584804427954be1dbe252e2045d3092502b190515a5fd13b11424e45d1e4f527",
+      "bytes": 3573
+    },
+    {
+      "path": "tests/evidence_state_engine.test.mjs",
+      "sha256": "74dbb64746d00b7492bb75278d06422c86145eff1e986211637ed90e46c67175",
+      "bytes": 7481
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+      "sha256": "114e27c2cbe3677efecad45c69e8dba2f65fd62b3df3ca12c57d01e0cb5c282b",
+      "bytes": 2528
+    }
+  ],
+  "invariants": {
+    "deterministicObservationId": true,
+    "inputImmutable": true,
+    "snapshotImmutable": true,
+    "stableOrdering": true,
+    "staleMissingFailClosed": true,
+    "conflictsHoldForReview": true,
+    "rollback": true,
+    "release": "SIMULATION_ONLY"
+  },
+  "rollback": "Revert the stage commit. No protected data or PR #8 changes."
+}
