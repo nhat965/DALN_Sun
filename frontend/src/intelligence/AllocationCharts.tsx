@@ -77,7 +77,7 @@ export function BudgetCard({ a, data, index, select, seek }: {
       {!a.work.length && <span>Chưa cấp việc trong ngày.</span>}
       {a.work.map(w => <button type="button" key={w.workItemId} title={'SKU ' + w.product + ' · ' + slotLabel(w.hour) +
         ' · ' + pct(w.score) + (w.outcome ? ' · ' + outcomeText(w.outcome) : '')}
-        aria-label={a.policy+' · SKU '+w.product+' lúc '+pad(w.hour)+'h' + (w.outcome ? ' · '+outcomeText(w.outcome) : '')}
+        aria-label={a.policy+' · SKU '+w.product+' ở ô '+slotLabel(w.hour)+' · Biết tại '+pad(w.hour+1)+'h' + (w.outcome ? ' · '+outcomeText(w.outcome) : '')}
         aria-pressed={w.product === product && hour === w.hour}
         onClick={() => select(w.product, w.hour)} data-outcome={w.outcome?.status}>
         <span>{pad(w.hour)}h</span> {w.product}
@@ -238,7 +238,7 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       {!review.episodes.length && <p>Không có đợt nào theo nhãn nguồn.</p>}
       {review.episodes.map(ep => <div key={ep.start}>
         <button className="ri-link" onClick={() => select(s.product, ep.start)}>
-          {pad(ep.start)}h{ep.recovered ? ' · Có lại lúc '+pad(ep.recovered)+'h' : ' · Đến cuối ngày'}</button>
+          {pad(ep.start)}h{ep.recovered ? ' · Có lại ở ô '+pad(ep.recovered)+'h' : ' · Đến cuối ngày'}</button>
         {ep.decisions.map((d, i) => <span key={i}>{allocations[i].policy} · {reasons[d.reason]}
           {d.hour !== null && (d.reason === 'EXHAUSTED' ? ' khi xét ô ' : ' ở ô ')+pad(d.hour)+'h'}</span>)}
       </div>)}

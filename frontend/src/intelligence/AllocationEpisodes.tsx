@@ -63,7 +63,7 @@ export function AllocationEpisodes({ scope, pin, select }: Props) {
             <thead><tr><th>SKU</th><th>Ô hết hàng</th><th>{policy}</th><th>{compare}</th></tr></thead>
             <tbody>{data.items.map(item => <tr key={item.start+'-'+item.product} data-selected={scope.product === item.product}>
               <th scope="row">{item.product}</th>
-              <td><button className="ri-link" aria-label={'SKU '+item.product+' · nhãn lúc '+pad(item.start)+'h'}
+              <td><button className="ri-link" aria-label={'SKU '+item.product+' · nhãn ở ô '+pad(item.start)+'h'}
                 onClick={() => select(item.product, item.start)}>{pad(item.start)}h</button></td>
               {item.decisions.map(({ hour, reason }, i) =>
                 <td key={i}>{hour === null ? reasons[reason] : <button className="ri-link" data-reason={reason}

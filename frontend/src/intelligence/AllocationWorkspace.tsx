@@ -130,8 +130,8 @@ function Ranking({ data, update, select, categories }: {
   const first = r.page*r.size;
   return <section className="ri-sheet al-ranking" aria-label="Danh mục tại ô đang xem">
     <header className="ri-row">
-      <h2><ListFilter size={17}/>Danh mục lúc {pad(s.hour)}h</h2>
-      <span>{r.total}/{s.products} SKU</span>
+      <h2><ListFilter size={17}/>Danh mục ô {slotLabel(s.hour)}</h2>
+      <span>{r.total}/{s.products} SKU · Biết tại {pad(s.hour+1)}h</span>
     </header>
     {total ? <details className="al-frame">
       <summary>{total.eligible} SKU đạt ngưỡng trong {total.scored} dự báo · Cả cửa hàng</summary>

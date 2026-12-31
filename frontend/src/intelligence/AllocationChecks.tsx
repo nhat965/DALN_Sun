@@ -62,7 +62,7 @@ export function AllocationChecks({ data, select }: {
       </div>
       {shown.slice(page*size,(page+1)*size).map(item =>
         <button type="button" className="al-check-grid al-check-row" key={item.hour + '-' + item.product}
-          aria-label={'Xem lượt SKU '+item.product+' lúc '+pad(item.hour)+'h · '+reasons[item.outcome.status]}
+          aria-label={'Xem lượt SKU '+item.product+' ở ô '+pad(item.hour)+'h · Biết tại '+pad(item.hour+1)+'h · '+reasons[item.outcome.status]}
           aria-pressed={s.hour === item.hour && s.product === item.product} onClick={() => select(item.product, item.hour)}>
           <span><b>{pad(item.hour)}h · SKU {item.product}</b><small>Điểm {pct(item.score)}</small></span>
           {item.decisions.map((d,i) => <span key={i} data-granted={d.reason === 'ISSUED'}>
