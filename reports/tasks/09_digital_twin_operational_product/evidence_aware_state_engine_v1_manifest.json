@@ -165,6 +165,10 @@
       "gitBlob": "9d0319684f7dd45de96b3b5a0b05ad9bdac47520"
     },
     {
+      "path": "packages/retail_dashboard/pilot_readiness.mjs",
+      "gitBlob": "89c1dda23c2308366b93b8325ba8e4a20f04e630"
+    },
+    {
       "path": "packages/retail_dashboard/r14_store_geometry.mjs",
       "gitBlob": "ffdf7a7611d9d40167357d392db07909be92bcf1"
     },
@@ -189,6 +193,14 @@
       "gitBlob": "a46e41437767011d68a8d2563228f1f6686e9f90"
     },
     {
+      "path": "packages/retail_dashboard/store_checkout.mjs",
+      "gitBlob": "090ae6b295aa684a5e41568e934794165dd210e0"
+    },
+    {
+      "path": "packages/retail_dashboard/store_connected_scenarios.mjs",
+      "gitBlob": "2032044924533ffee57823fc6afd014bff837b4d"
+    },
+    {
       "path": "packages/retail_dashboard/store_context.mjs",
       "gitBlob": "90bb8378ed57cad2817aa917604d3db7ab7f4357"
     },
@@ -199,6 +211,10 @@
     {
       "path": "packages/retail_dashboard/store_inventory_connected.mjs",
       "gitBlob": "6abae66409240b7b1c925d824d30225a3ef11f05"
+    },
+    {
+      "path": "packages/retail_dashboard/store_layout_connected.mjs",
+      "gitBlob": "94711c435f591e41dc8e01e187ce95f7e6bf46fb"
     },
     {
       "path": "packages/retail_dashboard/store_projection.mjs",

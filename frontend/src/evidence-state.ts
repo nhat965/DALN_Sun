@@ -146,6 +146,49 @@ export const evidenceStateSchema = z.strictObject({
 
 export type EvidenceState = z.infer<typeof evidenceStateSchema>;
 
+// The public v1 facade models one closing tick. The internal reducer can keep
+// many versions, but this view only receives the fixture's initial snapshot.
+const modeledSource = {
+  manifestId: 'synthetic-state-engine-v1', sourceVersion: '1.0.0',
+  epoch: '2026-12-01T00:00:00.000Z', maxAgeSeconds: 60,
+};
+
+function consistentWindow({ scope, snapshot: s, replay, observedState, simulatedState, decision }: EvidenceState) {
+  if (s.stateVersion !== 1 || s.previousStateChecksum !== null || s.previousSnapshotChecksum !== null) return false;
+  const paths = Object.keys(observedState);
+  if (simulatedState.status === 'WITHHELD' &&
+      simulatedState.reasonCode !== (decision?.reasonCode ?? 'INSUFFICIENT_EVIDENCE')) return false;
+  if (!s.lineage.length) return !decision && !paths.length && !replay.timeline && !s.storeId && !s.sessionId &&
+    s.tick === undefined && !s.clockSummary.length && !s.geometrySummary.length && !s.calibrationSummary.length &&
+    s.evidenceSummary.reasons.length === 1 && s.evidenceSummary.reasons[0] === 'SOURCE_MISSING';
+
+  const camera = s.lineage.find(row => row.sourceType === 'CAMERA');
+  const stock = s.lineage.find(row => row.sourceType === 'INVENTORY');
+  if (s.lineage.length !== 2 || !camera || !stock || s.lineage[0].sourceId >= s.lineage[1].sourceId ||
+      s.clockSummary.length !== 1 || s.geometrySummary.length !== 1 || s.calibrationSummary.length !== 1 ||
+      s.calibrationSummary[0] !== modeledCalibration(camera.sourceId) ||
+      replay.timeline?.frames.length !== 1 || replay.timeline.index !== 0) return false;
+
+  const event = Date.parse(modeledSource.epoch) + scope.end * 1000;
+  const elapsed = Date.parse(stock.ingestTime) - event;
+  if (elapsed < 0 || stock.ingestTime !== camera.ingestTime || s.lineage.some(row =>
+    row.sourceVersion !== modeledSource.sourceVersion || row.manifestId !== modeledSource.manifestId ||
+    Date.parse(row.eventTime) !== event)) return false;
+  const stale = elapsed > modeledSource.maxAgeSeconds * 1000;
+  const held = decision?.state === 'HOLD_FOR_REVIEW';
+  const reasons = new Set(['INDEPENDENT_EVIDENCE_MISSING', 'SYNTHETIC_ONLY']);
+  if (stale) reasons.add('SOURCE_STALE');
+  if (held) reasons.add('SOURCE_VALUE_CONFLICT');
+  if (s.evidenceSummary.reasons.length !== reasons.size || ![...reasons].every(r => s.evidenceSummary.reasons.includes(r)) ||
+      !s.freshnessSummary.every(row => row.status === (stale ? 'STALE' : 'FRESH'))) return false;
+  if (!decision) return stale && !paths.length;
+  if (decision.floorId !== scope.floorId || !decision.zoneId || !decision.sku || paths.length !== 1 ||
+      observedState[paths[0]].sourceReferences.length !== s.lineage.length) return false;
+  if (held) return s.conflicts.length === 1 && !s.conflicts[0].previousConflictId &&
+    s.conflicts[0].reasonCode === 'SOURCE_VALUE_CONFLICT' && observedState[paths[0]].value === undefined;
+  return !stale && simulatedState.status === 'SIMULATION_ONLY' && Object.keys(simulatedState.projection).length === 1;
+}
+
 // The route describes a single boundary tick. Every visible reading must be
 // accounted for once, including both expired sources in a held comparison.
 function consistentSources({ snapshot, decision }: EvidenceState) {
@@ -163,25 +206,19 @@ function consistentSources({ snapshot, decision }: EvidenceState) {
         (status === 'FRESH' ? !applied.has(id) : rejected.get(id) !== 'SOURCE_' + status)) return false;
   }
   if (!decision) return !conflicts.length;
+  if (decision.evidenceReferences.length !== ids.size || new Set(decision.evidenceReferences).size !== ids.size) return false;
   const manifests = new Set(lineage.map(row => row.manifestId));
   if (decision.sourceManifestReferences.length !== manifests.size ||
       decision.reviewReferences.length !== conflicts.length) return false;
   return conflicts.every(c => {
     const fields = [c.observationIds, c.sourceIds, c.sourceVersions, c.eventTimes, c.values,
       c.freshnessStatuses, c.evidenceStatuses];
-    // This v1 view originates at the modeled zero-stock alert. Only its
-    // simulated camera channel can supply the contrary in-stock claim.
-    if (c.reasonCode === 'SOURCE_VALUE_CONFLICT') {
-      const camera = lineage.findIndex(row => row.sourceType === 'CAMERA');
-      const stock = lineage.findIndex(row => row.sourceType === 'INVENTORY');
-      if (lineage.length !== 2 || camera < 0 || stock < 0 || c.values[stock] !== 'OUT_OF_STOCK' ||
-          c.values[camera] !== 'IN_STOCK' ||
-          snapshot.calibrationSummary[0] !== modeledCalibration(lineage[camera].sourceId)) return false;
-    }
+    // The stock alert reports zero. Only the modeled camera can disagree.
     return c.statePath === decision.objectReference && fields.every(field => field.length === ids.size) &&
       c.createdAt === lineage.map(row => row.ingestTime).sort().at(-1) &&
       snapshot.evidenceSummary.reasons.includes(c.reasonCode) &&
       lineage.every((row, i) => c.observationIds[i] === row.observationId && c.sourceIds[i] === row.sourceId &&
+        c.values[i] === (row.sourceType === 'INVENTORY' ? 'OUT_OF_STOCK' : 'IN_STOCK') &&
         c.sourceVersions[i] === row.sourceVersion && c.eventTimes[i] === row.eventTime &&
         c.freshnessStatuses[i] === freshnessSummary[i].status && decision.evidenceReferences.includes(row.observationId));
   });
@@ -195,9 +232,16 @@ function consistentSupply(sim: EvidenceState['simulatedState']) {
   const inbound = (row: z.infer<typeof policy>) =>
     row.endingStock + row.endingPendingUnits + row.dailyDemand * horizonDays - row.lostDemandUnits - row.orderedUnits;
   const original = inbound(baseline);
-  return Number.isSafeInteger(original) && original >= 0 && original === inbound(candidate) &&
-    [baseline, candidate].every(row => row.orderedUnits % row.orderQuantity === 0 &&
-      row.lostDemandUnits >= row.stockoutDays && row.lostDemandUnits <= row.stockoutDays * row.dailyDemand);
+  if (candidate.etaDays >= baseline.etaDays || !Number.isSafeInteger(original) || original < 0 ||
+      original !== inbound(candidate)) return false;
+  return [baseline, candidate].every(row => {
+    // SS-06 receives shipments on days 0..horizonDays-1. Any later inbound
+    // is still pending, alongside only whole lots from orders in this run.
+    const pendingOrders = row.endingPendingUnits - (row.etaDays >= horizonDays ? original : 0);
+    return pendingOrders >= 0 && pendingOrders <= row.orderedUnits && pendingOrders % row.orderQuantity === 0 &&
+      row.orderedUnits % row.orderQuantity === 0 && row.lostDemandUnits >= row.stockoutDays &&
+      row.lostDemandUnits <= row.stockoutDays * row.dailyDemand;
+  });
 }
 
 // Match the server's ordinal JSON key order. Public integrity does not establish source authenticity.
@@ -207,6 +251,29 @@ async function digest(value: unknown) {
       ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
   return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+// The browser can verify these links from public fields. Only the server
+// has the full envelopes needed to verify the input and snapshot digests.
+async function consistentIdentifiers({ snapshot, schemaVersion, replay, decision, alert, workItem }: EvidenceState) {
+  const bindings: [string, string, unknown][] = [
+    [replay.replayId, 'replay', { snapshotChecksum: snapshot.checksum, mode: 'SIMULATION', version: schemaVersion }],
+  ];
+  if (decision && alert && workItem) {
+    const { decisionId, objectReference: statePath, state, reasonCode } = decision;
+    bindings.push(
+      [decisionId, 'decision', { snapshotId: snapshot.snapshotId, statePath, state, reasonCode }],
+      [alert.alertId, 'alert', { decisionId }],
+      [workItem.workItemId, 'work', { alertId: alert.alertId }],
+    );
+  }
+  for (const { conflictId, reviewReference, statePath, observationIds, reasonCode } of snapshot.conflicts) {
+    bindings.push([conflictId, 'conflict', { statePath, observationIds, reasonCode }],
+      [reviewReference, 'review', { conflictId }]);
+  }
+  const valid = await Promise.all(bindings.map(async ([id, kind, seed]) =>
+    id === kind + ':' + (await digest(seed)).slice(0, 32)));
+  return valid.every(Boolean);
 }
 
 export async function verifyEvidenceView(data: EvidenceState) {
@@ -223,7 +290,8 @@ export async function verifyEvidenceView(data: EvidenceState) {
   ] as const;
   const valid = await Promise.all(checks.map(async ([expected, value]) => await digest(value) === expected));
   if (!deterministic || runs !== 2 || !valid.every(Boolean) ||
-      !consistentSources(data) || !consistentSupply(data.simulatedState)) {
+      !consistentWindow(data) || !consistentSources(data) || !consistentSupply(data.simulatedState) ||
+      !await consistentIdentifiers(data)) {
     throw new Error('Bằng chứng và kết quả phát lại không khớp.');
   }
   return data;

@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { evidenceChecksum } from '../../packages/contracts/evidence_state.mjs';
 import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
+import { buildEvidenceStore, syntheticSource } from '../../packages/retail_dashboard/evidence_state_simulation.mjs';
 import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
 import { evidenceStateSchema, verifyEvidenceView } from '../src/evidence-state.ts';
 import { readWorkspace } from '../src/workspaceContext.ts';
@@ -97,12 +98,64 @@ function publish(sample, change) {
   const data = structuredClone(sample);
   change(data);
   const { replay, scope, mode, schemaVersion, snapshot, releaseLimitation } = data;
+  const observed = evidenceChecksum(data.observedState);
+  snapshot.currentStateChecksum = data.simulatedState.parentStateChecksum = observed;
+  replay.observedBeforeChecksum = replay.observedAfterChecksum = observed;
+  replay.decisionChecksum = evidenceChecksum(data.decision);
+  replay.alertChecksum = evidenceChecksum(data.alert);
+  replay.workQueueChecksum = evidenceChecksum(data.workItem);
   replay.viewChecksum = evidenceChecksum({ schemaVersion, mode, scope, snapshot });
   replay.simulatedChecksum = evidenceChecksum(data.simulatedState);
   const { replayChecksum, runs, deterministic, ...components } = replay;
   replay.replayChecksum = evidenceChecksum({ ...components, releaseLimitation });
   return data;
 }
+
+test('a matching digest cannot justify impossible timing, history or shelf outcomes', async () => {
+  const empty = buildEvidenceStore();
+  empty.command.alerts = [];
+  const missing = buildSyntheticOperationalBundle({}, empty);
+  assert.deepEqual(await verifyEvidenceView(evidenceStateSchema.parse(missing)), missing);
+  const ingest = (row, seconds) => { row.ingestTime = new Date(Date.parse(row.eventTime) + seconds * 1000).toISOString(); };
+  for (const [sample, change] of [
+    [nominal, b => { ingest(b.snapshot.lineage[1], 999); }],
+    [nominal, b => { b.snapshot.lineage.forEach(row => ingest(row, syntheticSource.maxAgeSeconds + 0.001)); }],
+    [nominal, b => { b.snapshot.lineage.forEach(row => { row.sourceVersion = '2.0.0'; }); }],
+    [stale, b => { b.snapshot.lineage.forEach(row => ingest(row, syntheticSource.maxAgeSeconds)); }],
+    [nominal, b => { b.snapshot.previousStateChecksum = b.snapshot.currentStateChecksum; }],
+    [nominal, b => { b.snapshot.stateVersion = 2; }],
+    [nominal, b => { b.simulatedState.baseline.etaDays = b.simulatedState.candidate.etaDays; }],
+    [nominal, b => { b.replay.timeline.frames.unshift(0); b.replay.timeline.index = 1; }],
+    [held, b => { b.decision.floorId = b.alert.floorId = b.workItem.floorId = 'other'; }],
+    [held, b => { b.snapshot.conflicts[0].reasonCode = 'SYNTHETIC_ONLY'; }],
+    [held, b => {
+      const entry = b.observedState[b.decision.objectReference];
+      entry.sourceReferences.push(entry.sourceReferences[0]);
+    }],
+    [stale, b => { b.observedState = structuredClone(nominal.observedState); }],
+    [missing, b => { b.replay.timeline = structuredClone(nominal.replay.timeline); }],
+  ]) {
+    const data = publish(sample, change);
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+});
+
+test('public action and review identifiers must derive from this snapshot even after rehashing', async () => {
+  for (const [sample, change] of [
+    [nominal, b => { b.workItem.workItemId = held.workItem.workItemId; }],
+    [nominal, b => { b.alert.alertId = b.workItem.alertReference = held.alert.alertId; }],
+    [nominal, b => {
+      b.decision.decisionId = b.snapshot.decisionReferences[0] = held.decision.decisionId;
+      b.alert.decisionReference = b.workItem.decisionReference = held.decision.decisionId;
+    }],
+    [nominal, b => { b.replay.replayId = b.workItem.replayReference = held.replay.replayId; }],
+    [held, b => { b.snapshot.conflicts[0].conflictId = 'conflict:' + 'f'.repeat(32); }],
+    [held, b => { b.snapshot.conflicts[0].reviewReference = b.decision.reviewReferences[0] = 'review:' + '0'.repeat(32); }],
+  ]) {
+    const data = publish(sample, change);
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+});
 
 test('the dashboard checks which source, shelf and observation each disputed value refers to', async () => {
   for (const change of [
@@ -133,6 +186,9 @@ test('the dashboard checks which source, shelf and observation each disputed val
 
 test('an ETA comparison preserves inbound supply and reconciles lost units and full order quantities', async () => {
   for (const change of [
+    sim => { sim.baseline.etaDays = sim.horizonDays; },
+    sim => { sim.baseline.etaDays = 30; },
+    sim => { sim.candidate.endingPendingUnits--; sim.candidate.endingStock++; },
     sim => { sim.candidate.endingStock = 1000000; },
     sim => { sim.baseline.stockoutDays = 0; },
     sim => { sim.candidate.stockoutDays = 1; },

@@ -689,6 +689,30 @@ test('modeled shelf risk binds the command alert, geometry and source manifest t
   }
 });
 
+test('a modeled stock alert needs one agreeing product summary in both dashboard views', () => {
+  const store = buildEvidenceStore();
+  const alert = store.command.alerts.find(row => row.kind === 'stock');
+  for (const summaries of [s => s.command.products, s => s.context.metrics.skuRows]) {
+    for (const change of [
+      (rows, product) => { rows.splice(rows.indexOf(product), 1); },
+      (rows, product) => { rows.push({ ...product }); },
+      (_, product) => { product.endingStock = 1; },
+      (_, product) => { product.zoneId = 'another'; },
+    ]) {
+      const copy = structuredClone(store);
+      const rows = summaries(copy);
+      change(rows, rows.find(row => row.sku === alert.sku));
+      const before = structuredClone(copy);
+      assert.throws(() => buildSyntheticOperationalBundle({}, copy), { code: 'INCOMPATIBLE_SIMULATION' });
+      assert.deepEqual(copy, before);
+    }
+  }
+  const missing = structuredClone(store);
+  missing.command.alerts = [];
+  missing.command.products = [];
+  assert.equal(buildSyntheticOperationalBundle({}, missing).decision, null);
+});
+
 test('zone and calibration must match the read-only projection and verified placement window', () => {
   const baseline = buildEvidenceStore();
   for (const change of [

@@ -29,6 +29,7 @@ function validate(condition) {
 }
 
 function only(rows, predicate) {
+  validate(Array.isArray(rows));
   const matches = rows.filter(predicate);
   validate(matches.length === 1);
   return matches[0];
@@ -54,6 +55,12 @@ function qualifyShelf({ context, command, fixture }) {
   const alert = only(alerts, () => true);
   const { sku, zoneId } = alert;
   validate(alert.id === 'stock-' + sku && alert.endingStock === 0);
+  // The alert is derived from these two aggregate views of the same fixture.
+  // Neither a duplicate balance nor a contrary quantity can justify a forecast.
+  for (const rows of [command.products, context.metrics?.skuRows]) {
+    const product = only(rows, row => row?.sku === sku);
+    validate(product.zoneId === zoneId && product.endingStock === alert.endingStock);
+  }
   const placement = only(context.placements, row => row.sku === sku);
   validate(placement.zoneId === zoneId && placement.fromSeconds === scope.startSeconds &&
     placement.toSeconds === scope.endSeconds);
