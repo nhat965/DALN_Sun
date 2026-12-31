@@ -12,6 +12,73 @@ function dayTrace(series, day, through) {
   return rows;
 }
 
+// Hard daily limits stop the very same stream at K. Rank is the position
+// after cooldown in this uncapped chronological stream, never a full-day
+// reranking by risk. This comparison is separate from issuing actual work.
+export function reviewDay(series, day, through, lock) {
+  const prefix = dayPrefix(series, day, through, lock);
+  const byId = new Map(series.map(item => [item.productId, item]));
+  const ranks = new Map();
+  selectWork(prefix, null).forEach(({ product, hour }, i) => {
+    if (!ranks.has(product)) ranks.set(product, new Map());
+    ranks.get(product).set(hour, i + 1);
+  });
+  return (product, capacity) => {
+    const positions = ranks.get(product);
+    const traces = dayTrace(byId.get(product), day, through);
+    const result = [];
+    for (const { frame, events } of traces) {
+      const { date, hour, sourceReference } = frame.observation.lineage;
+      if (events.some(e => e.eventType === 'AVAILABILITY_RECOVERED')) {
+        result.at(-1).recoveredAt = hour;
+      }
+      if (frame.value !== 'OUT_OF_STOCK') continue;
+      if (frame.duration > 1) {
+        result.at(-1).last = hour;
+        continue;
+      }
+      // Only the first outage in an origin's horizon is credited. Nothing
+      // after this onset enters the choice of the supporting forecast.
+      const candidates = [];
+      let earlierOut = false, covered = false;
+      for (let t = hour - 1; t >= Math.max(6, hour - primary); t--) {
+        const { score, stock } = prefix.hours.get(t).bySku.get(product);
+        if (stock === 1) earlierOut = true;
+        if (score === null) continue;
+        covered = true;
+        if (!earlierOut) candidates.push({ hour: t, score, rank: positions?.get(t) ?? null,
+          reference: traces[t - 6].frame.observation.lineage.sourceReference });
+      }
+      // Prefer the original admitted signal. For suppressed signals show
+      // the highest eligible score, breaking ties by the earliest origin.
+      const origin = candidates.find(c => c.rank !== null) ??
+        candidates.sort((a, b) => b.score - a.score || a.hour - b.hour)[0] ?? null;
+      const reason = !origin ? (covered ? 'NOT_FIRST' : 'NO_ORIGIN')
+        : !isAbove(origin.score, lock.threshold) ? 'BELOW_THRESHOLD'
+          : origin.rank === null ? 'COOLDOWN'
+            : capacity === 0 ? 'DISABLED'
+              : capacity !== null && origin.rank > capacity ? 'CAPACITY' : 'WARNED';
+      result.push({ date, start: hour, last: hour, recoveredAt: null, leftCensored: frame.leftCensored,
+        episodeId: frame.episodeId, reference: sourceReference, origin, reason });
+    }
+    return result;
+  };
+}
+
+// A bounded, read-only review of the selected SKU. Even here we stop at the
+// requested slot and never complete an episode with unobserved future labels.
+export function reviewStockouts(study, { store, product, from, day, hour, capacity }) {
+  const series = study.products(store).map(row => study.read(store, row.product));
+  const items = [];
+  for (let d = from; d <= day; d++) {
+    const review = reviewDay(series, d, d === day ? hour : 21, study.locks[primary]);
+    items.push(...review(product, capacity));
+  }
+  const result = { view: 'REVIEW_ONLY', store, product, from: dates[from], date: dates[day], hour, capacity,
+    horizon: primary, ...study.locks[primary], items };
+  return { ...result, reviewChecksum: evidenceChecksum(result) };
+}
+
 // Build a second, read-only prefix only after freezing the decision at its origin.
 // Do not infer overnight stock from yesterday's closing label.
 function followUp(series, day, origin, horizon, outcome) {

@@ -121,6 +121,35 @@ export const replay = base.extend({
     (s.review || (outcome.lead === null || hour + outcome.lead <= s.hour) &&
       (outcome.status !== 'CLEAR' || hour + decision.horizon <= s.hour)));
 }, 'Inconsistent research prefix');
+const stockout = z.object({
+  date: day, start: hour, last: hour, recoveredAt: hour.nullable(), leftCensored: z.boolean(),
+  episodeId: z.string().regex(/^episode:[a-f0-9]{32}$/), reference: z.string().regex(/^eval:\d{1,6}:\d{1,2}$/),
+  origin: z.object({ hour, score: num.min(0).max(1), rank: count.positive().nullable(), reference: z.string() }).nullable(),
+  reason: z.enum(['WARNED', 'NO_ORIGIN', 'NOT_FIRST', 'COOLDOWN', 'BELOW_THRESHOLD', 'CAPACITY', 'DISABLED']),
+});
+export const stockouts = base.extend(lock.shape).extend({
+  view: z.literal('REVIEW_ONLY'), horizon: z.literal(3), store: count, product: count,
+  capacity: count.nullable(), from: day, date: day, hour, reviewChecksum: digest,
+  items: z.array(stockout).max(56),
+}).refine(data => {
+  if (data.from > data.date || new Set(data.items.map(e => e.episodeId)).size !== data.items.length) return false;
+  return data.items.every((e, i) => {
+    const prev = data.items[i - 1], source = e.reference.split(':');
+    const lastKnown = e.date === data.date ? data.hour : 21;
+    if (e.date < data.from || e.date > data.date || e.start > e.last || e.last > lastKnown ||
+      e.leftCensored !== (e.start === 6) || source[2] !== String(e.start) ||
+      e.recoveredAt !== (e.last < lastKnown ? e.last + 1 : null) ||
+      prev && (prev.date > e.date || prev.date === e.date && prev.last + 1 >= e.start)) return false;
+    const p = e.origin;
+    if (p === null) return e.reason === 'NO_ORIGIN' || e.reason === 'NOT_FIRST';
+    if (p.hour >= e.start || p.hour + data.horizon < e.start || p.hour + data.horizon > 21 ||
+      p.reference !== 'eval:' + source[1] + ':' + p.hour) return false;
+    if (p.rank === null) return e.reason === (p.score < Math.fround(data.threshold) ? 'BELOW_THRESHOLD' : 'COOLDOWN');
+    if (p.score < Math.fround(data.threshold)) return false;
+    if (data.capacity === 0) return e.reason === 'DISABLED';
+    return e.reason === (data.capacity !== null && p.rank > data.capacity ? 'CAPACITY' : 'WARNED');
+  });
+}, 'Inconsistent stockout review');
 export const evaluation = base.extend({
   view: z.literal('REVIEW_ONLY'), start: day, end: day, horizon, chosen: z.string(),
   models: z.array(z.object({ name: z.string(), n: count, positives: count, alerts: count, precision: score,
@@ -143,6 +172,7 @@ export const evaluation = base.extend({
 
 export type Overview = z.infer<typeof overview>;
 export type Replay = z.infer<typeof replay>;
+export type Stockout = z.infer<typeof stockout>;
 export type Evaluation = z.infer<typeof evaluation>;
 export type Signal = z.infer<typeof task>;
 export type Outcome = z.infer<typeof outcome>;
@@ -173,7 +203,7 @@ export function parsePosition(search: string, study: Overview): Position | 'inva
   return { store: +store, product: +product, date, hour: +at, horizon: h as Horizon, capacity, checksum };
 }
 
-export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog' | 'replay' | 'evaluation',
+export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog' | 'replay' | 'evaluation' | 'stockouts',
   schema: T, query: string, signal: AbortSignal, expected?: Overview): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { signal, cache: 'no-store', credentials: 'omit' });
@@ -184,6 +214,18 @@ export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog'
     throw new Error('REVISION_CHANGED');
   }
   const data = schema.parse(payload);
+  if (expected && path === 'stockouts') {
+    const report = data as z.infer<typeof stockouts>;
+    const q = new URLSearchParams(query);
+    const pinned = expected.locks['3'];
+    if (q.get('view') !== 'review' || report.from < expected.evalStart || report.date > expected.end ||
+      !expected.stores.includes(report.store) || report.modelSha256 !== pinned.modelSha256 ||
+      report.method !== pinned.method || report.threshold !== pinned.threshold ||
+      String(report.capacity ?? 'threshold') !== (q.get('capacity') ?? '10') ||
+      (['store', 'product', 'from', 'date', 'hour'] as const).some(k => String(report[k]) !== q.get(k))) {
+      throw Error('REVISION_CHANGED');
+    }
+  }
   if (expected && path === 'evaluation') {
     const report = data as Evaluation;
     const period = new URLSearchParams(query).get('horizon') as Horizon;

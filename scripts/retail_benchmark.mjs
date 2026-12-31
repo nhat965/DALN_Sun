@@ -116,7 +116,7 @@ async function httpBenchmark(series) {
     const body = JSON.parse(Buffer.from(bytes));
     assert.equal(response.status, 200);
     assert.equal(body.revision, publicRetail.revision);
-    return { ms: now() - start, bytes: bytes.byteLength, checksum: body.replayChecksum };
+    return { ms: now() - start, bytes: bytes.byteLength, checksum: body.replayChecksum ?? body.reviewChecksum };
   }
   try {
     const open = await get('overview.json');
@@ -137,7 +137,19 @@ async function httpBenchmark(series) {
       peakResponseBytes = Math.max(peakResponseBytes, response.bytes);
       varied.push(response.ms);
     }
-    return { bootMs, open, first, repeatedMs: distribution(warm), rotatingStoresMs: distribution(varied), peakResponseBytes };
+    // Same rotating store panel, now reviewing all seven evaluation days per SKU.
+    // Keep this pass separate so it cannot warm the measured replay queries.
+    const weekly = [];
+    let weeklyPeakBytes = 0;
+    for (const { storeId, productId } of series.slice(0, samples)) {
+      const response = await get('stockouts.json?view=review&from=2024-06-26&date=2024-07-02&hour=21&capacity=10' +
+        '&store=' + storeId + '&product=' + productId);
+      assert.match(response.checksum, /^[a-f0-9]{64}$/);
+      weekly.push(response.ms);
+      weeklyPeakBytes = Math.max(weeklyPeakBytes, response.bytes);
+    }
+    return { bootMs, open, first, repeatedMs: distribution(warm), rotatingStoresMs: distribution(varied), peakResponseBytes,
+      stockouts: { rotatingStoresMs: distribution(weekly), peakResponseBytes: weeklyPeakBytes } };
   } finally { await stopModernFrontendServer(server); }
 }
 

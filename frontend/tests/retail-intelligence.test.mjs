@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluation, getStudy, overview, parsePosition, positionHref, replay } from '../src/intelligence/api.ts';
+import { evaluation, getStudy, overview, parsePosition, positionHref, replay, stockouts } from '../src/intelligence/api.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
 import { publicRetailRoot } from '../../packages/retail_dashboard/retail_history.mjs';
 
@@ -107,6 +107,29 @@ test('actual forecast is the same at the origin and in hindsight, future labels 
   await assert.rejects(verify(6), /REVISION_CHANGED/);
   payload.policies[2].lead1++;
   assert.equal(evaluation.safeParse(payload).success, false);
+});
+
+test('stockout review rejects a fabricated recovery, inconsistent reason, future slot and stale scope', real, async t => {
+  const service = createIntelligenceQuery(publicRetailRoot());
+  t.after(() => service.close());
+  const pinned = overview.parse(service.query(intelligenceBase + 'overview.json', '').body);
+  const q = 'store=0&product=6&from=2024-06-26&date=2024-07-02&hour=21&view=review&capacity=10';
+  const input = service.query(intelligenceBase + 'stockouts.json', q).body;
+  t.mock.method(globalThis, 'fetch', async () => Response.json(input));
+  const load = query => getStudy('stockouts', stockouts, query, new AbortController().signal, pinned);
+  assert.equal((await load(q)).items[0].origin.reference, 'eval:413:8');
+  await assert.rejects(load(q.replace('product=6', 'product=38')), /REVISION_CHANGED/);
+  await assert.rejects(load(q.replace('capacity=10', 'capacity=5')), /REVISION_CHANGED/);
+  for (const tamper of [
+    b => { b.items[0].recoveredAt = 16; }, b => { b.items[2].reason = 'WARNED'; },
+    b => { b.items[1].origin.reference = 'eval:413:21'; }, b => { b.items[0].origin.hour = 11; },
+    b => { b.items[4].last = 22; }, b => { b.hour = 12; }, b => { b.items.reverse(); },
+    b => { b.items[0].origin.score = 0; }, b => { b.items[4].leftCensored = false; },
+  ]) {
+    const b = structuredClone(input);
+    tamper(b);
+    assert.equal(stockouts.safeParse(b).success, false);
+  }
 });
 
 test('next day review has 16 separate labels, with no carry-over or invented last-day outcome', real, t => {

@@ -8,6 +8,8 @@
 
 ## Thử một trường hợp trong hai phút
 
+Nếu trang trắng hoặc trả HTTP 403 khi bấm liên kết từ GitHub hoặc tệp cục bộ, sao chép địa chỉ liên kết rồi dán vào thanh địa chỉ trình duyệt. Máy chủ chặn điều hướng từ trang ngoài. Trên máy đã cài, có thể mở `D:\SmartStore_Demos\SmartStore_FreshRetailNet_v1.html` để xem video theo chương và sao chép từng mốc. Tệp HTML cùng video nằm ngoài Git.
+
 Mở nhanh [dự báo đúng của SKU 6](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.6.2024-06-26.8.3.10.d11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759#intelligence) hoặc [dự báo sai của SKU 118](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.118.2024-06-26.21.16.10.d82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec#intelligence) sau khi khởi động máy chủ. Cả hai đều mở ở thời điểm lập dự báo. Bật **Hậu kiểm** để xem điều đã xảy ra. Ở mục bối cảnh cửa hàng, **Liên kết phát lại** cho phép mở mốc đang chọn trong thẻ mới hoặc lưu địa chỉ.
 
 Bản demo lưu ngoài Git tại `D:\SmartStore_Demos\SmartStore_FreshRetailNet_v1.mp4`. Bốn chương bắt đầu ở giây 0, 25, 49 và 73. Video 1920 × 1080, 25 khung/giây, dài 96,6 giây, có chú thích tiếng Việt và không có âm thanh. Xem checksum và phép kiểm tra giải mã trong [checks.json](checks.json).
@@ -17,8 +19,9 @@ Bản demo lưu ngoài Git tại `D:\SmartStore_Demos\SmartStore_FreshRetailNet_
 3. Bấm **Phát lại**. Cột xanh lục biểu diễn mức bán, đường xanh lam là điểm rủi ro. Từ 11–12h đến hết 14–15h, bốn ô liên tiếp mang nhãn hết hàng. Ô 15–16h ghi nhận có hàng lại. Đợt kéo dài không sinh thêm một việc mỗi giờ.
 4. Tua về 08h và chọn **Hậu kiểm**. Xem ba ô 09h, 10h, 11h, bấm ô hết hàng để mở quan sát, sau đó quay về dự báo gốc. Thử giới hạn 5, 10, 20 hoặc chỉ theo ngưỡng và đối chiếu số báo sai ở cuối trang. Việc được cấp hạn mức theo cửa hàng, bộ lọc nhóm hàng chỉ thu hẹp danh sách xếp hạng.
 5. Để thấy một dự báo sai, chọn SKU 118 của cùng cửa hàng, ô 21h ngày 26/06, kỳ **Ngày kế tiếp**. Điểm 48,9% nhưng cả 16 ô ngày 27/06 đều có hàng. Tại ô 21h ngày 02/07, SKU 6 vẫn có điểm ngày sau nhưng thiếu nhãn đối chiếu. Màn hình giữ trạng thái chưa có ngày sau.
+6. Để tìm nguyên nhân bỏ sót, quay về SKU 6, hạn mức 10, bật **Hậu kiểm**. Trong mục **Đợt hết hàng của SKU 6**, bấm **Xem cả tuần đánh giá** nếu chưa ở cuối tuần. Chọn dự báo 14–15h ngày 30/06. Tín hiệu đạt 22,95% và đứng ở lượt 72 sau lọc trùng nếu bỏ hạn mức. Nhãn hết hàng đầu tiên ở ô 17h. Bấm **Bằng chứng** để kiểm bản ghi `eval:417:14`, rồi **Về danh sách đợt hết hàng**. Đổi giới hạn thành **Theo ngưỡng** ở bảng công việc để đối chiếu.
 
-[Ảnh desktop](desktop.png) · [Ảnh điện thoại](mobile.png) · [Bản ghi thao tác và phản hồi](browser.json) · [Kiểm thử truy ngược mốc quan sát](../../../tests/retail_intelligence_api.test.mjs) · [Kiểm thử hai ranh giới ngày](../../../frontend/tests/retail-intelligence.test.mjs)
+[Ảnh desktop](desktop.png) · [Ảnh điện thoại](mobile.png) · [Từng đợt](stockouts.png) · [Bản ghi thao tác và phản hồi](browser.json) · [Kiểm thử truy ngược mốc quan sát](../../../tests/retail_intelligence_api.test.mjs) · [Kiểm thử hai ranh giới ngày](../../../frontend/tests/retail-intelligence.test.mjs)
 
 ![Giao diện lịch sử, các ô đã quan sát và hàng đợi nghiên cứu](desktop.png)
 
@@ -249,6 +252,7 @@ Màn **Rủi ro hết hàng** trong không gian nghiên cứu phục vụ tất 
 | `catalog.json?store=0` | Các SKU của cửa hàng cùng nhóm hàng cấp ba. |
 | `replay.json?store=0&product=6&date=2024-06-26&hour=8&horizon=3` | Snapshot đến cuối ô, chuỗi, xếp hạng, thời hạn cảnh báo, công việc, checksum. Có thể thêm `from`, `category`, `risk`, `kind`, `capacity`, `page`, `size` (1–20), `queuePage` (8 việc/trang). Trang bắt đầu từ 0. `view=review` mở đối chiếu và `promotion`. Kỳ 16 chỉ ngày kế tiếp. |
 | `evaluation.json?view=review&horizon=3` | Kết quả 8 phương pháp, chính sách công việc và chất lượng. Không cung cấp trong chế độ phát lại. |
+| `stockouts.json?view=review&store=0&product=6&from=2024-06-26&date=2024-07-02&hour=21&capacity=10` | Hậu kiểm các đợt của một SKU, chỉ trong 7 ngày eval, tối đa 56 đợt. Cắt đúng tại ô đang xem. Cố định kỳ 3 giờ của hàng đợi. Thiếu chế độ hậu kiểm hoặc vượt cửa sổ trả 400. |
 
 Có thể ghim `revision` và `model` từ overview. Mã mô hình của ứng dụng Windows là `freshretailnet-risk-1-5a1b9a66b8cb`, tính từ giao thức, train, tham số mô hình và ngưỡng đã khóa. Tệp lưu lần huấn luyện gốc có cả thời gian fit, mang mã `freshretailnet-risk-1-c3cae7012d7b`. Bộ đọc xác minh SHA-256 gốc. Các lần huấn luyện mới tách thời gian khỏi định danh. Không hoán đổi trọng số và chỉ mục giữa các lần chạy.
 
@@ -257,6 +261,18 @@ Liên kết `retailAt` giữ cửa hàng, SKU, ngày, giờ, kỳ dự báo, h�
 **Kiểm tra Chrome thực** ở 1440 × 960, 1100 × 800, 390 × 844 và 360 × 800. Đã kiểm tra chọn nguồn và mốc, đổi SKU/nhóm, ngày sau, lọc khuyến mãi, xem hàng đợi, so sánh 5/10 lượt, truy nguồn và chuyển lại chế độ ẩn nhãn. Thử một truy vấn bị hủy giữ mốc để thử lại. Máy chủ tắt quyền đọc nguồn công khai trả 503 và hiện hướng dẫn. Ảnh desktop, điện thoại và hậu kiểm chỉ chứa kết quả tổng hợp công khai đã xử lý. Đây là kiểm tra thao tác, chưa có nghiên cứu với người dùng thực địa.
 
 ![Hậu kiểm tín hiệu ở ô 08h và giới hạn hàng đợi](review.png)
+
+### Vì sao một đợt hết hàng không được báo trước?
+
+Trong Hậu kiểm, [danh sách của từng SKU](../../../frontend/src/intelligence/StockoutReview.tsx) dùng lại [trạng thái theo giờ và thứ tự cấp lượt](../../../packages/retail_dashboard/intelligence_replay.mjs). Từng dòng mở được ô dự báo, ô đầu ghi nhận hết hàng và ô đầu có lại nếu đã có nhãn. Bấm xem cả tuần chuyển mốc tới cuối ngày 02/07. Khi trở về Phát lại, giao diện dừng truy vấn danh sách này. Bản ghi video có trước phần bổ sung này.
+
+![Năm đợt của SKU 6, gồm một đợt được báo trước, ba đợt bỏ sót và một đợt thiếu mốc](stockouts.png)
+
+Các giới hạn cứng 5, 10, 20 đều lấy phần đầu của cùng một chuỗi theo thời gian. Hệ thống xét điểm trong từng ô, lọc trùng rồi xác định số thứ tự của tín hiệu khi chưa xét trần. Bảng ưu tiên mốc sẽ được cấp lượt sau lọc trùng. Nếu không có mốc như vậy, bảng lấy điểm cao nhất trong các mốc mà đợt này là lần hết hàng đầu tiên, hòa thì lấy mốc sớm hơn. Đây là cách chọn bằng chứng trong hậu kiểm. Không xếp hạng ra quyết định bằng nhãn tương lai. Tác động của lọc trùng được tính trước phần mất vì hạn mức.
+
+[Kiểm thử toàn bộ đợt](../../../tests/retail_stockout_review.test.mjs) trên 898 cửa hàng đối chiếu hàng đợi gốc, từng khoảng quan sát và thống kê độc lập từ Parquet. [Kết quả](episode_review.json) phân loại đủ 153.008 đợt ở mức 10 lượt, gồm 16.766 được báo, 66.516 vượt hạn mức, 3.640 bị lọc trùng, 45.629 dưới ngưỡng, 20.340 thiếu mốc hợp lệ và 117 là đợt sau trong cùng kỳ. Có 22.405 lần thấy có lại trong ngày. Với cửa hàng 0 và SKU 6, bỏ giới hạn làm số đợt được báo tăng từ 1 lên 3 trong 5 đợt ghi nhận. Phương án này cũng tăng số báo sai trên toàn bộ cửa hàng như bảng chính sách đã nêu.
+
+Chrome thực hiện 20 kiểm tra trên 360 và 1.440 px, gồm xem bằng chứng, chuyển giữa mốc và danh sách, ẩn phục hồi chưa xảy ra, đổi hạn mức, xem chín đợt của SKU 223 và danh sách rỗng của SKU 834. Trong 120 truy vấn bảy ngày luân phiên cửa hàng qua HTTP cục bộ, P50/P95/P99 lần lượt là 10,04 / 21,23 / 36,00 ms. Mỗi cửa hàng chọn SKU có mã nhỏ nhất. Đo sau lượt phát lại, gồm truyền và đọc JSON, phản hồi lớn nhất trong mẫu 2.523 byte.
 
 ## Chẩn đoán camera độc lập
 
@@ -321,6 +337,7 @@ npm run retail:pace
 $env:SMARTSTORE_TEST_PUBLIC='1'
 $env:SMARTSTORE_TEST_EXPLANATIONS='1'
 npm run test:retail-intelligence
+node --test tests/retail_stockout_review.test.mjs
 .venv/Scripts/python.exe -B -m unittest discover -s tests -p test_freshretail.py
 .venv/Scripts/python.exe -B -m unittest discover -s tests -p test_retail_forecast.py
 ```
@@ -362,7 +379,8 @@ Các mốc mã nguồn gồm `1875870` đưa dữ liệu vào, `25dad8b` chuyể
 
 Xem [lệnh và mã thoát](checks.json), [chứng cứ trình duyệt](browser.json) và [SHA-256 các tệp tổng hợp](SHA256SUMS). Các số đếm kiểm thử có phần giao nhau, không cộng tổng.
 
-- `EXECUTED` npm ci hai cây, pip check, frontend build, git diff --check. Hợp đồng 19/19, State Engine 85/85, preflight 6/6, server 2/2, retail 21/21, frontend 57/57, Python 4/4 và 11/11. Cú pháp 23 tệp MJS và 16 tệp Python. Kiểm tra đầy đủ ShopMap 10/10 ở checkout nghiên cứu gốc ở chế độ đọc.
+- `EXECUTED` npm ci hai cây, pip check, frontend build, git diff --check. Hợp đồng 19/19, State Engine 85/85, preflight 6/6, server 2/2, Python 4/4 và 11/11. Cú pháp 23 tệp MJS và 16 tệp Python trong lần kiểm đầu. Kiểm tra đầy đủ ShopMap 10/10 ở checkout nghiên cứu gốc ở chế độ đọc.
+- [CI trên ebdde87](https://github.com/nhat965/DALN_Sun/actions/runs/53030846637) đạt trước phần hậu kiểm từng đợt. [Lần kiểm sau bổ sung](episode_review.json) đạt 24/24 retail, 58/58 frontend, 1/1 kiểm toàn bộ đợt, build, 7 tệp MJS và phép đo HTTP. Lệnh kiểm toàn bộ đợt dùng Python để tính lại đối chứng trong bộ nhớ. Xem [check mới nhất của PR](https://github.com/nhat965/DALN_Sun/pull/16/checks) để xác nhận đúng commit.
 - `NOT_RUN` trong worktree #16 đối với bộ riêng của #8, #12, #13 và kiểm thử ShopMap ở cây sản phẩm. Các tệp không có tại nền #15. Không lấy mã chéo nhánh để lấp chỗ trống.
 - Kiểm tra 5 manifest cũ trả mã 0, 18 cảnh báo và 0 lỗi. Trong đó có 10 cảnh báo chưa đối chiếu metadata, 6 chưa rõ revision hiệu chuẩn, 1 về stereo và 1 về đơn vị tọa độ. Giữ nguyên. Kiểm tra FreshRetailNet riêng. Build vẫn cảnh báo chú thích trong Zod và chunk vượt 700 kB.
 - [Danh mục dữ liệu](../../../research_library/DATASET_INVENTORY.csv) và [sổ giấy phép](../../../research_library/LICENSE_REGISTER.csv) bổ sung DS-24 và DS-25. Chỉ mã, cấu hình, hợp đồng, kiểm thử, tài liệu, ảnh giao diện và số liệu tổng hợp nhỏ đi vào Git. Không có video, Parquet, SQLite, mô hình, môi trường, cache hay dữ liệu nghiệp vụ riêng.

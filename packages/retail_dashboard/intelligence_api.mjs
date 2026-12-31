@@ -1,16 +1,17 @@
 import { dates, publicRetail } from '../contracts/retail_observation.mjs';
 import { publicRetailRoot, readPublicJson } from './retail_history.mjs';
-import { capacities, horizons, openRiskStudy, primary } from './retail_policy.mjs';
-import { intelligenceReplay } from './intelligence_replay.mjs';
+import { capacities, holdoutDay, horizons, openRiskStudy, primary } from './retail_policy.mjs';
+import { intelligenceReplay, reviewStockouts } from './intelligence_replay.mjs';
 import { openExplanations } from './retail_explanation.mjs';
 
 export const intelligenceBase = '/retail/intelligence/';
-const routes = ['overview', 'catalog', 'replay', 'evaluation'];
 const allowed = {
   overview: [], catalog: ['store'], evaluation: ['view', 'horizon'],
+  stockouts: ['store', 'product', 'date', 'from', 'hour', 'view', 'capacity'],
   replay: ['store', 'product', 'date', 'from', 'hour', 'horizon', 'view', 'capacity', 'category',
     'promotion', 'risk', 'kind', 'page', 'size', 'queuePage'],
 };
+const routes = Object.keys(allowed);
 const response = (status, body) => ({ status, body });
 const unavailable = () => response(503, { status: 'UNAVAILABLE', code: 'PUBLIC_RETAIL_NOT_READY' });
 const badQuery = Symbol('bad query');
@@ -37,21 +38,25 @@ function parameters(route, query) {
   return values;
 }
 
-function replayOptions(q, store, products) {
+function timeScope(q, store, products) {
   const product = integer(q.product, 864);
   if (!products.some(row => row.product === product)) throw missing;
   const day = parseDay(q.date);
   const from = parseDay(q.from ?? q.date);
   requireQuery(from <= day);
   const hour = integer(q.hour, 21, 6);
-  const horizon = oneOf(integer(q.horizon ?? '3', 16), horizons);
   const capacity = oneOf(q.capacity === 'threshold' ? null : integer(q.capacity ?? '10', 20), capacities);
+  return { store, product, from, day, hour, capacity };
+}
+
+function replayOptions(q, scope) {
+  const horizon = oneOf(integer(q.horizon ?? '3', 16), horizons);
   const review = oneOf(q.view ?? 'replay', ['replay', 'review']) === 'review';
   const promotion = oneOf(q.promotion ?? 'all', review ? ['all', 'yes', 'no'] : ['all']);
   const risk = oneOf(q.risk ?? 'all', ['all', 'above', 'below', 'high']);
   const view = oneOf(q.kind ?? 'prediction', ['prediction', 'observed']);
   const category = q.category === undefined ? null : integer(q.category, 232);
-  return { store, product, from, day, hour, horizon, capacity, review, promotion, risk, category, view,
+  return { ...scope, horizon, review, promotion, risk, category, view,
     page: integer(q.page ?? '0', 200), size: integer(q.size ?? '6', 20, 1), queuePage: integer(q.queuePage ?? '0', 200) };
 }
 
@@ -98,7 +103,12 @@ function dispatch(route, q, study, policies) {
   const products = study.products(store);
   if (!products.length) throw missing;
   if (route === 'catalog') return { store, products: products.map(({ product, category }) => ({ product, category })) };
-  return intelligenceReplay(study, replayOptions(q, store, products));
+  const scope = timeScope(q, store, products);
+  if (route === 'stockouts') {
+    requireQuery(q.view === 'review' && scope.from >= holdoutDay);
+    return reviewStockouts(study, scope);
+  }
+  return intelligenceReplay(study, replayOptions(q, scope));
 }
 
 export function createIntelligenceQuery(retailRoot) {

@@ -83,6 +83,7 @@ jobs:
           .venv/bin/python -m unittest discover -s tests -p test_freshretail.py
           .venv/bin/python -m unittest discover -s tests -p test_retail_forecast.py
           npm run test:retail-intelligence
+          node --test tests/retail_stockout_review.test.mjs
           npm --prefix frontend test
           npm run retail:benchmark -- --quick
           git diff --exit-code

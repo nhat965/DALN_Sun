@@ -4,6 +4,7 @@ import { dates, publicHour } from '../packages/contracts/retail_observation.mjs'
 import { buildResearchBundle, createRetailSession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { dayPrefix, openRiskStudy, outcomeAt, selectWork } from '../packages/retail_dashboard/retail_policy.mjs';
 import { publicRetailRoot } from '../packages/retail_dashboard/retail_history.mjs';
+import { reviewDay } from '../packages/retail_dashboard/intelligence_replay.mjs';
 
 const lock = { threshold: 0.2, modelSha256: '3'.repeat(64) };
 
@@ -31,6 +32,20 @@ test('rank only within the current hour, break ties by product and suppress over
   assert.throws(() => selectWork(prefix, 8));
   assert.throws(() => dayPrefix([...x, x[0]], 90, 7, lock));
   assert.throws(() => dayPrefix([...x, { ...x[0], storeId: 2, productId: 8 }], 90, 7, lock));
+});
+
+test('an observed episode stops at the cursor and cannot take credit for a second outage', () => {
+  const item = series(4, { 19: 1, 21: 1 }, { 18: .25 }, 21);
+  assert.deepEqual(reviewDay([item], 90, 21, lock)(4, 10).map(e => [e.reason, e.start, e.recoveredAt]),
+    [['WARNED', 19, 20], ['NOT_FIRST', 21, null]]);
+  const cut = series(4, { 19: 1 }, { 18: .25 }, 19);
+  const [episode] = reviewDay([cut], 90, 19, lock)(4, 10);
+  assert.equal(episode.last, 19);
+  assert.equal(episode.recoveredAt, null);
+  const suppressed = series(9, { 10: 1 }, { 6: .71, 8: .63 }, 10);
+  const [miss] = reviewDay([suppressed], 90, 10, lock)(9, 10);
+  assert.equal(miss.reason, 'COOLDOWN');
+  assert.deepEqual(miss.origin, { hour: 8, score: .63, rank: null, reference: 'eval:63:8' });
 });
 
 test('a deferred signal consumes no cooldown and a cumulative cap cannot use future hours', () => {

@@ -128,6 +128,42 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.equal((await (await fetch(base + '/store/context.json')).json()).scope.mode, 'SIMULATION');
 });
 
+test('review links a real episode to its first warning, budget or unavailable forecast without looking past the cursor', real, async t => {
+  const base = await start(t, publicRetailRoot());
+  const url = base + intelligenceBase + 'stockouts.json?';
+  const review = async q => {
+    const res = await fetch(url + q);
+    assert.equal(res.status, 200);
+    const body = await res.text();
+    assert.ok(Buffer.byteLength(body) < 196608);
+    return JSON.parse(body);
+  };
+  const q = 'store=0&product=6&from=2024-06-26&date=2024-07-02&hour=21&view=review';
+  for (const invalid of [q.replace('&view=review', ''), q.replace('review', 'replay'),
+    q.replace('06-26', '06-25'), q + '&horizon=6', q + '&path=bad', q + '&hour=12']) {
+    assert.equal((await fetch(url + invalid)).status, 400);
+  }
+  assert.equal((await fetch(url + q + '&model=other')).status, 409);
+  assert.equal((await fetch(url + q.replace('product=6', 'product=0'))).status, 404);
+  assert.deepEqual((await review(origin + '&view=review')).items, []);
+  const one = (await review(origin.replace('hour=8', 'hour=11') + '&view=review')).items;
+  assert.equal(one.length, 1);
+  assert.deepEqual([one[0].last, one[0].recoveredAt], [11, null]);
+  const week = await review(q);
+  assert.equal(week.view, 'REVIEW_ONLY');
+  assert.equal(week.items[0].episodeId, one[0].episodeId);
+  assert.deepEqual(week.items.map(e => [e.start, e.last, e.recoveredAt, e.reason, e.origin?.rank ?? null]), [
+    [11, 14, 15, 'WARNED', 2], [21, 21, null, 'BELOW_THRESHOLD', null],
+    [17, 21, null, 'CAPACITY', 72], [18, 21, null, 'CAPACITY', 30], [6, 13, 14, 'NO_ORIGIN', null],
+  ]);
+  const unlimited = await review(q + '&capacity=threshold');
+  assert.equal(unlimited.items[2].reason, 'WARNED');
+  assert.deepEqual(week.items[2].origin, unlimited.items[2].origin);
+  assert.equal((await review(q + '&capacity=0')).items[0].reason, 'DISABLED');
+  assert.equal((await review(q)).reviewChecksum, week.reviewChecksum);
+  assert.notEqual(week.reviewChecksum, unlimited.reviewChecksum);
+});
+
 test('bounded queries reject invalid joins, dates, paths, unsupported scopes and stale model caches', real, () => {
   const service = createIntelligenceQuery(publicRetailRoot());
   const replay = q => service.query(intelligenceBase + 'replay.json', q);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarRange, ClipboardCheck, History, Info, Link2 } from 'lucide-react';
+import { CalendarRange, ClipboardCheck, History, Info, Link2, RotateCcw } from 'lucide-react';
 import type { Evidence } from '../types-ui';
 import { Button, ErrorState, Loading } from '../ui/primitives';
 import { catalog, getStudy, overview, parsePosition, positionHref, replay,
@@ -9,6 +9,7 @@ import { amount, dateLabel, horizonLabel, pad, pct, quantity } from './format';
 import { InventoryTimeline, ReplayBar } from './InventoryTimeline';
 import { Ranking, WorkQueue, detail } from './ResearchWork';
 import { StudyReview } from './StudyReview';
+import { StockoutReview } from './StockoutReview';
 import './intelligence.css';
 
 type OpenEvidence = (value: Evidence) => void;
@@ -75,7 +76,10 @@ function Workspace({ study, position, onEvidence, refresh }: {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [origin, setOrigin] = useState<Filters | null>(null);
+  const [reviewList, setReviewList] = useState<Filters | null>(null);
   const top = useRef<HTMLDivElement>(null);
+  const episodes = useRef<HTMLDivElement>(null);
+  const focusList = useRef(false);
   const { store, date, from, to, hour, horizon, category, review, kind, capacity, page, queuePage, risk, promotion } = filters;
   const pin = { revision: study.revision, model: study.modelVersion };
   const scope = new URLSearchParams({ ...pin, store: String(store) }).toString();
@@ -110,13 +114,26 @@ function Workspace({ study, position, onEvidence, refresh }: {
     setLocked(false);
     if (pause) setPlaying(false);
     setOrigin(null);
+    setReviewList(null);
+    focusList.current = false;
     setFilters(prev => ({ ...prev, page: 0, queuePage: 0, ...fields }));
   }
   function follow(date: string, hour: number) {
     if (!review || !data?.followUp?.some(v => v.date === date && v.hour === hour)) return;
     change({ date, hour, to: date > to ? date : to });
     setOrigin(filters);
+    setReviewList(reviewList);
   }
+  function showEpisodes(scope: Partial<Filters>) {
+    change(scope);
+    focusList.current = true;
+  }
+  useEffect(() => {
+    if (!focusList.current || !episodes.current || !data) return;
+    episodes.current.scrollIntoView({ block: 'start' });
+    episodes.current.focus({ preventScroll: true });
+    focusList.current = false;
+  }, [data, reviewList]);
   function showDate(value: string) {
     if (value < study.start || value > study.end) return;
     change({ date: value, from: value < from ? value : from, to: value > to ? value : to });
@@ -144,8 +161,10 @@ function Workspace({ study, position, onEvidence, refresh }: {
     setPlaying(false);
     onEvidence(value);
   }
-  function jump(id: number, at?: number) {
-    change({ product: id, ...(at != null && { hour: at, category: '', horizon: '3', risk: 'all', promotion: 'all' }) });
+  function jump(id: number, at?: number, targetDate?: string) {
+    change({ product: id, ...(targetDate && { date: targetDate }),
+      ...(at != null && { hour: at, category: '', horizon: '3', risk: 'all', promotion: 'all' }) });
+    if (targetDate) setReviewList(filters);
     top.current?.scrollIntoView({ block: 'start' });
     top.current?.focus({ preventScroll: true });
   }
@@ -208,6 +227,8 @@ function Workspace({ study, position, onEvidence, refresh }: {
           </div>
         </details>
       </div>
+      {review && reviewList && <Button variant="ghost" onClick={() => showEpisodes(reviewList)}>
+        <RotateCcw size={14}/>Về danh sách đợt hết hàng</Button>}
     </div>
     <div className="ri-data" aria-busy={options.isFetching || response.isFetching}>
       {err ? <ErrorState error={new Error(errorMessage)}
@@ -215,12 +236,17 @@ function Workspace({ study, position, onEvidence, refresh }: {
         !data ? <Loading label="Đang dựng lại trạng thái theo giờ…"/> : <>
         <div className="ri-grid">
           <InventoryTimeline data={data} seek={seek} evidence={() => open(detail(data))} follow={follow}
-            back={origin && review ? { date: origin.date, hour: origin.hour, go: () => change(origin) } : null}/>
+            back={origin && review ? { date: origin.date, hour: origin.hour,
+              go: () => { change(origin); setReviewList(reviewList); } } : null}/>
           <Ranking data={data} risk={risk} setRisk={risk => change({ risk })} kind={kind} setKind={kind => change({ kind, risk: 'all' })}
             promotion={promotion} setPromotion={promotion => change({ promotion })} page={page => change({ page, queuePage })}
             jump={jump}/>
         </div>
         <Current data={data} jump={showDate}/>
+        {review && date >= study.evalStart && <div className="ri-episode-panel" ref={episodes} tabIndex={-1}>
+          <StockoutReview key={params} study={study} data={data} inspect={(d, h) => jump(data.scope.product, h, d)}
+            showWeek={() => showEpisodes({ from: study.evalStart, to: study.end, date: study.end, hour: 21 })}/>
+        </div>}
         <WorkQueue data={data} page={queuePage => change({ page, queuePage })} jump={jump}
           capacity={capacity} setCapacity={capacity => change({ capacity })} evidence={open}/>
         {review && <StudyReview study={study} horizon={horizon} capacity={data.queue.capacity}/>}
