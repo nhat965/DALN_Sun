@@ -145,6 +145,52 @@ export const evidenceStateSchema = z.strictObject({
 
 export type EvidenceState = z.infer<typeof evidenceStateSchema>;
 
+// The route describes a single boundary tick. Every visible reading must be
+// accounted for once, including both expired sources in a held comparison.
+function consistentSources({ snapshot, decision }: EvidenceState) {
+  const { lineage, observationsApplied, observationsRejected, freshnessSummary, conflicts } = snapshot;
+  const ids = new Set(lineage.map(row => row.observationId));
+  const applied = new Set(observationsApplied);
+  const rejected = new Map(observationsRejected.map(row => [row.observationId, row.reasonCode]));
+  if (ids.size !== lineage.length || freshnessSummary.length !== ids.size ||
+      applied.size !== observationsApplied.length || rejected.size !== observationsRejected.length ||
+      applied.size + rejected.size !== ids.size) return false;
+  for (const [index, row] of lineage.entries()) {
+    const id = row.observationId;
+    const status = freshnessSummary[index].status;
+    if (Date.parse(row.ingestTime) < Date.parse(row.eventTime) || applied.has(id) === rejected.has(id) ||
+        (status === 'FRESH' ? !applied.has(id) : rejected.get(id) !== 'SOURCE_' + status)) return false;
+  }
+  if (!decision) return !conflicts.length;
+  const manifests = new Set(lineage.map(row => row.manifestId));
+  if (decision.sourceManifestReferences.length !== manifests.size ||
+      decision.reviewReferences.length !== conflicts.length) return false;
+  return conflicts.every(c => {
+    const fields = [c.observationIds, c.sourceIds, c.sourceVersions, c.eventTimes, c.values,
+      c.freshnessStatuses, c.evidenceStatuses];
+    return c.statePath === decision.objectReference && fields.every(field => field.length === ids.size) &&
+      c.createdAt === lineage.map(row => row.ingestTime).sort().at(-1) &&
+      snapshot.evidenceSummary.reasons.includes(c.reasonCode) &&
+      (c.reasonCode !== 'SOURCE_VALUE_CONFLICT' || new Set(c.values).size > 1) &&
+      lineage.every((row, i) => c.observationIds[i] === row.observationId && c.sourceIds[i] === row.sourceId &&
+        c.sourceVersions[i] === row.sourceVersion && c.eventTimes[i] === row.eventTime &&
+        c.freshnessStatuses[i] === freshnessSummary[i].status && decision.evidenceReferences.includes(row.observationId));
+  });
+}
+
+// Both policies start at zero on the same shelf and change only the ETA.
+// Closing + pending + fulfilled - new orders recovers the original inbound units.
+function consistentSupply(sim: EvidenceState['simulatedState']) {
+  if (sim.status === 'WITHHELD') return true;
+  const { baseline, candidate, horizonDays } = sim;
+  const inbound = (row: z.infer<typeof policy>) =>
+    row.endingStock + row.endingPendingUnits + row.dailyDemand * horizonDays - row.lostDemandUnits - row.orderedUnits;
+  const original = inbound(baseline);
+  return Number.isSafeInteger(original) && original >= 0 && original === inbound(candidate) &&
+    [baseline, candidate].every(row => row.orderedUnits % row.orderQuantity === 0 &&
+      row.lostDemandUnits >= row.stockoutDays && row.lostDemandUnits <= row.stockoutDays * row.dailyDemand);
+}
+
 // Match the server's ordinal JSON key order. Public integrity does not establish source authenticity.
 async function digest(value: unknown) {
   const canonical = JSON.stringify(value, (_, item) =>
@@ -167,6 +213,9 @@ export async function verifyEvidenceView(data: EvidenceState) {
     [replayChecksum, { ...components, releaseLimitation }],
   ] as const;
   const valid = await Promise.all(checks.map(async ([expected, value]) => await digest(value) === expected));
-  if (!deterministic || runs !== 2 || !valid.every(Boolean)) throw new Error('Bằng chứng và kết quả phát lại không khớp.');
+  if (!deterministic || runs !== 2 || !valid.every(Boolean) ||
+      !consistentSources(data) || !consistentSupply(data.simulatedState)) {
+    throw new Error('Bằng chứng và kết quả phát lại không khớp.');
+  }
   return data;
 }

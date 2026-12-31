@@ -28,6 +28,8 @@ Both channel signals use the same fixture. The camera channel models agreement o
 
 The overview checks the existing retail context before offering the comparison. It requires a complete fixture window, the agreed elapsed-second clock and item unit, a single closing balance per SKU, and one active placement at the stated revision. Conflicting evidence remains visible for review without assigning an unconfirmed shelf name.
 
+The browser also matches each dispute to the source, observation, timestamp, revision, freshness and shelf in the response. A rejected reading cannot count as fresh. The comparison starts at zero units on hand and varies only arrival time. Both policies must imply the same incoming quantity when adding closing stock, pending stock and fulfilled demand, then subtracting new orders. A mismatch withholds the action and the replay confirmation. These checks cover the public aggregate fields. They cannot authenticate a publisher or the underlying observation.
+
 The comparison link uses the current workspace URL contract. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The link carries no raw observations, credentials or operator identity.
 
 ## Compatibility and rollback

@@ -460,6 +460,61 @@
           "use": "Temporary test tool outside Git. Only the backend state suite and branch preflight are in this secondary runtime check."
         }
       }
+    },
+    {
+      "stage": "7 · Match displayed source tuples and reconcile the two ETA scenarios before showing work",
+      "timeUtc": "2026-12-31T10:45:00.589Z",
+      "parent": "e045b2901b9fc4e0cb3e0d017e534a65a694f84b",
+      "results": {
+        "previousCI": {
+          "sourceCommit": "e045b2901b9fc4e0cb3e0d017e534a65a694f84b",
+          "mergeRef": "f7d46b9dc2d3362866782510b9a0f1761f798e18",
+          "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52949660359",
+          "event": "pull_request",
+          "conclusion": "success"
+        },
+        "priorDraftReceipt": "NOT_RUN",
+        "recoveryProbe": {
+          "head": "e045b2901b9fc4e0cb3e0d017e534a65a694f84b",
+          "clean": true,
+          "mode": "SIMULATION_ONLY",
+          "sequences": 256,
+          "states": 1536,
+          "permutations": 1536,
+          "rollbacks": 1536,
+          "jsonTransitions": 1536,
+          "late": 896,
+          "failures": []
+        },
+        "review": "Independent probes at e045b29 confirmed the late anchor chain, cross-version freshness block, corrected third-version projection, and rollback through five versions.",
+        "reproduced": "Two failing frontend tests. Public digests matched incorrect source names and inconsistent stock totals. All eight local public response probes were accepted before the fix and rejected after it.",
+        "verification": "12/12 dashboard and workspace, 53/53 state/API, 19/19 contracts, metadata 6/6. Preflight, build and git diff --check exited 0.",
+        "browser": {
+          "scope": "Temporary empty root and Chrome with the production build. Synthetic JSON only.",
+          "widths": [
+            320,
+            390,
+            1280
+          ],
+          "malformed": [
+            "unbalanced projection",
+            "inverted observation time",
+            "wrong source conflict",
+            "missing rejection"
+          ],
+          "replayTextOnInvalid": 0,
+          "actionOnInvalid": 0,
+          "retriesRecovered": 4,
+          "withheld": [
+            "conflict",
+            "stale",
+            "stale + conflict"
+          ],
+          "actionOnWithheld": 0,
+          "normalAfterReload": true,
+          "horizontalOverflow": false
+        }
+      }
     }
   ]
 }

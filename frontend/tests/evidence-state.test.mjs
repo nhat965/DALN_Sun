@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
+import { evidenceChecksum } from '../../packages/contracts/evidence_state.mjs';
 import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
 import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
 import { evidenceStateSchema, verifyEvidenceView } from '../src/evidence-state.ts';
@@ -87,6 +88,54 @@ test('the browser recomputes public hashes before presenting an action or replay
     tamper(changed);
     const parsed = evidenceStateSchema.parse(changed);
     await assert.rejects(verifyEvidenceView(parsed), /không khớp/);
+  }
+});
+
+// Simulate a publisher bug before hashing. Matching bytes alone cannot show
+// which source reported a disputed value or whether a forecast balances.
+function publish(sample, change) {
+  const data = structuredClone(sample);
+  change(data);
+  const { replay, scope, mode, schemaVersion, snapshot, releaseLimitation } = data;
+  replay.viewChecksum = evidenceChecksum({ schemaVersion, mode, scope, snapshot });
+  replay.simulatedChecksum = evidenceChecksum(data.simulatedState);
+  const { replayChecksum, runs, deterministic, ...components } = replay;
+  replay.replayChecksum = evidenceChecksum({ ...components, releaseLimitation });
+  return data;
+}
+
+test('the dashboard checks which source, shelf and observation each disputed value refers to', async () => {
+  for (const change of [
+    c => { c.sourceIds.reverse(); }, c => { c.observationIds.reverse(); },
+    c => { c.freshnessStatuses.pop(); }, c => { c.eventTimes.pop(); },
+    c => { c.sourceVersions[1] = 'other'; }, c => { c.evidenceStatuses = []; },
+    c => { c.statePath = 'shelf.other.stockStatus'; }, c => { c.values[1] = c.values[0]; },
+    c => { c.createdAt = '2025-12-01T00:00:00.000Z'; },
+  ]) {
+    const data = publish(held, item => change(item.snapshot.conflicts[0]));
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+  for (const [sample, change] of [
+    [stale, data => { data.snapshot.observationsRejected = []; }],
+    [stale, data => { data.snapshot.observationsApplied.push(data.snapshot.lineage[0].observationId); }],
+    [nominal, data => { data.snapshot.lineage[0].ingestTime = '2025-12-01T00:00:00.000Z'; }],
+  ]) {
+    const data = publish(sample, change);
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+});
+
+test('an ETA comparison preserves inbound supply and reconciles lost units and full order quantities', async () => {
+  for (const change of [
+    sim => { sim.candidate.endingStock = 1000000; },
+    sim => { sim.baseline.stockoutDays = 0; },
+    sim => { sim.candidate.stockoutDays = 1; },
+    sim => { sim.candidate.orderedUnits--; sim.candidate.endingPendingUnits--; },
+    sim => { sim.candidate.endingPendingUnits++; },
+    sim => { sim.candidate.orderedUnits += 8; sim.baseline.orderedUnits += 8; },
+  ]) {
+    const data = publish(nominal, item => change(item.simulatedState));
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
   }
 });
 
