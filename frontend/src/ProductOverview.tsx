@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from 'lucide-react';
 import { z } from 'zod';
 import { api } from './api';
+import { EvidenceStateSummary } from './EvidenceState';
+import { evidenceStateSchema } from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
 import { Button, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
@@ -19,7 +21,13 @@ const scope = z.object({ storeId: z.string(), floorId: z.string(), fixtureRevisi
   clockId: z.string(), layoutRevision: count, placementRevision: z.string(), start: count, end: count });
 const retailSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
-  layout: z.literal('fixture'), scope, compatibility: z.object({ status: z.literal('AVAILABLE') }),
+  layout: z.literal('fixture'), scope: scope.extend({ layoutVersion: z.string() }),
+  placements: z.array(z.object({
+    sku: z.string(), shelfId: z.string(), shelfName: z.string(), zoneId: z.string(),
+    fromSeconds: count, toSeconds: count, placementRevision: z.string(), layoutRevision: count,
+    status: z.string(), provenance: z.string(),
+  })).optional(),
+  compatibility: z.object({ status: z.literal('AVAILABLE') }),
   behavior: z.object({
     arrivals: count,
     occupancy: z.object({ mean: z.number().nonnegative().nullable(), peak: count.nullable() }),
@@ -44,21 +52,6 @@ const staffingSchema = z.object({
   kind: z.literal('staffing'), scope,
   source: z.object({ bins: z.array(interval), priority: z.array(interval), checkoutBins: z.array(interval),
     topZone: z.object({ id: z.string(), label: z.string(), dwellSeconds: z.number().nonnegative() }).nullable() }),
-});
-const evidenceStateSchema = z.object({
-  mode: z.literal('SIMULATION_ONLY'),
-  snapshot: z.object({
-    releaseState: z.string(),
-    evidenceSummary: z.object({ status: z.string(), reasons: z.array(z.string()) }),
-    freshnessSummary: z.array(z.object({ sourceId: z.string(), status: z.string() })),
-    geometrySummary: z.array(z.string()), calibrationSummary: z.array(z.string()),
-    conflicts: z.array(z.object({ reasonCode: z.string(), resolutionState: z.string() })),
-  }),
-  decision: z.object({ reasonCode: z.string(), state: z.string(), releaseState: z.string() }),
-  alert: z.object({ lifecycle: z.string(), evidenceStatus: z.string(), simulationOnly: z.boolean() }),
-  workItem: z.object({ status: z.string(), evidenceStatus: z.string(), simulationOnly: z.boolean() }),
-  replay: z.object({ deterministic: z.boolean(), observedBeforeChecksum: z.string(), observedAfterChecksum: z.string(), replayChecksum: z.string() }),
-  releaseLimitation: z.object({ realDataReplay: z.string(), groundTruthRelease: z.string(), businessImpactRelease: z.string() }),
 });
 const researchSummarySchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'),
@@ -113,7 +106,17 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const priority = profile?.priority[0];
   const topZone = profile?.topZone;
   const stockouts = inventory.status === 'AVAILABLE' ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
-  const stockout = stockouts?.[0];
+  const state = evidence.isError ? undefined : evidence.data;
+  const decision = state?.decision;
+  const stockout = stockouts?.find(item => item.sku === decision?.sku && item.onHandUnits === 0);
+  const placements = retail.data.placements?.filter(row => row.sku === decision?.sku) ?? [];
+  const shelf = placements.length === 1 ? placements[0] : undefined;
+  const aligned = state && sameScope(retailScope, state.scope) && retailScope.layoutVersion === state.scope.layoutVersion;
+  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' ||
+    (stockout && inventory.throughSeconds === retailScope.end && shelf && shelf.zoneId === decision.zoneId &&
+      shelf.status === 'ACTIVE' && shelf.provenance === 'synthetic' && shelf.placementRevision === retailScope.placementRevision &&
+      shelf.layoutRevision === retailScope.layoutRevision && shelf.fromSeconds === retailScope.start &&
+      shelf.toSeconds === retailScope.end && decision.objectReference === 'shelf.' + shelf.shelfId + '.stockStatus');
   const period = `${retailScope.start}–${retailScope.end} giây · Mặt bằng mẫu`;
 
   return <div className="manager-overview">
@@ -131,16 +134,14 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       </div>
     </Section>
 
+    <EvidenceStateSummary data={aligned && eligible ? state : undefined} loading={evidence.isPending}
+      product={stockout?.name} shelf={shelf?.zoneId === decision?.zoneId ? shelf?.shelfName : undefined}
+      onRetry={() => { void evidence.refetch(); void retail.refetch(); }}
+      onCompare={sku => onNavigate('what-if-inventory', { kind: 'sku', id: sku, source: 'synthetic' })}/>
+
     <div className="manager-overview-grid">
-      <EvidenceStateSummary data={evidence.data} loading={evidence.isPending} error={evidence.isError}/>
       <Section title="Việc cần xem xét" description="Mở phương án với đúng sản phẩm hoặc phạm vi nguồn." className="manager-actions">
         <ul className="manager-rows">
-          {stockout && <li><div><Status tone="danger">Hết hàng</Status><h3>{stockout.name}</h3>
-            <p>Còn {number(stockout.onHandUnits)} sản phẩm tại giây {number(inventory.throughSeconds)}.</p></div>
-            <Button onClick={() => onNavigate('what-if-inventory', { kind: 'sku', id: stockout.sku, source: 'synthetic' })}>
-              Thử lịch nhập<ArrowRight aria-hidden size={15}/>
-            </Button>
-          </li>}
           {queue && queue.metrics.waitingAtHorizon > 0 && <li><div><Status tone="warning">Quầy thanh toán</Status>
             <h3>{number(queue.metrics.waitingAtHorizon)} lượt còn chờ cuối kỳ</h3>
             <p>{number(queue.metrics.arrivalCount)} lượt đến quầy trong phương án gốc.</p></div>
@@ -153,10 +154,10 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
             <Button onClick={() => onNavigate('what-if-staffing')}>Xem tải theo khung<ArrowRight aria-hidden size={15}/></Button>
           </li>}
         </ul>
-        {!stockout && !queue?.metrics.waitingAtHorizon && !priority && <p className="manager-message">
+        {!queue?.metrics.waitingAtHorizon && !priority && <p className="manager-message">
           {checkout.isPending || staffing.isPending ? 'Đang đối chiếu các chỉ số để tìm việc cần xem xét…'
             : inventory.status === 'UNAVAILABLE' || !checkoutMatch || !staffingMatch ? 'Chưa đủ dữ liệu để xác định các việc cần xem xét.'
-            : 'Kỳ này chưa phát hiện vấn đề về tồn kho hoặc hàng chờ.'}
+            : 'Kỳ này chưa phát hiện vấn đề về hàng chờ.'}
         </p>}
         {checkout.isError || checkout.data && !checkoutMatch ? <div className="manager-inline-error" role="status">
           <p>Chưa có kết quả quầy cùng phạm vi.</p><Button onClick={() => void checkout.refetch()}>Tải lại số lượt chờ</Button>
@@ -184,23 +185,6 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       <Button onClick={() => onNavigate('inventory')}><Package size={16} aria-hidden/>Kiểm tra tồn kho</Button>
     </nav>
   </div>;
-}
-
-function EvidenceStateSummary({ data, loading, error }: { data?: z.infer<typeof evidenceStateSchema>; loading: boolean; error: boolean }) {
-  if (loading) return <Section title="Evidence-aware state" description="Đang kiểm tra trạng thái nguồn…"><p className="manager-message" role="status">Đang kiểm tra bằng chứng và replay…</p></Section>;
-  if (error || !data) return <Section title="Evidence-aware state" description="Không có snapshot mô phỏng khả dụng."><p className="manager-message" role="status">Trạng thái bằng chứng chưa khả dụng.</p></Section>;
-  const conflict = data.snapshot.conflicts.length > 0;
-  const freshness = data.snapshot.freshnessSummary.map(row => `${row.sourceId}: ${row.status}`).join(' · ');
-  return <Section title="Evidence-aware state" description="State snapshot, decision và replay cùng một lineage."
-    action={<Status tone={conflict ? 'danger' : 'warning'}>{data.mode}</Status>}>
-    <div className="manager-message" role="status">
-      <p><strong>Evidence:</strong> {data.snapshot.evidenceSummary.status} · {freshness}</p>
-      <p><strong>Geometry:</strong> {data.snapshot.geometrySummary.join(', ')} · <strong>Calibration:</strong> {data.snapshot.calibrationSummary.join(', ')}</p>
-      <p><strong>Decision:</strong> {data.decision.reasonCode} · {data.decision.state} · <strong>Alert:</strong> {data.alert.lifecycle}</p>
-      <p><strong>Work queue:</strong> {data.workItem.status} · <strong>Replay:</strong> {data.replay.deterministic ? 'PASS' : 'FAILED'}</p>
-      <p><strong>Release:</strong> {data.releaseLimitation.realDataReplay}, {data.releaseLimitation.groundTruthRelease}, {data.releaseLimitation.businessImpactRelease}</p>
-    </div>
-  </Section>;
 }
 
 type Interval = z.infer<typeof interval>;

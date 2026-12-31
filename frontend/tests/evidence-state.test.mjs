@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
+import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
+import { evidenceStateSchema } from '../src/evidence-state.ts';
+
+const nominal = buildSyntheticOperationalBundle();
+const held = buildSyntheticOperationalBundle({ conflict: true });
+const stale = buildSyntheticOperationalBundle({ stale: true });
+
+test('dashboard accepts only linked, isolated evidence from the simulation contract', () => {
+  for (const sample of [nominal, held, stale]) assert.ok(evidenceStateSchema.parse(sample));
+  for (const change of [
+    b => { delete b.snapshot; }, b => { delete b.observedState; }, b => { b.mode = 'REAL_STORE'; },
+    b => { b.schemaVersion = '2.0.0'; }, b => { b.scope.storeId = 'other'; },
+    b => { b.snapshot.sessionId = 'other'; }, b => { b.snapshot.geometrySummary = ['different']; },
+    b => { b.snapshot.calibrationSummary = []; }, b => { b.snapshot.clockSummary = ['VERIFIED']; },
+    b => { b.snapshot.freshnessSummary[0].status = 'STALE'; }, b => { b.snapshot.lineage = []; },
+    b => { b.snapshot.decisionReferences = []; }, b => { b.alert.lifecycle = 'CLOSED'; },
+    b => { b.workItem.status = 'CLOSED'; }, b => { b.workItem.alertReference = 'alert:' + 'a'.repeat(32); },
+    b => { b.workItem.zoneId = 'different'; }, b => { b.decision.state = 'VERIFIED'; },
+    b => { b.decision.sourceManifestReferences = ['different']; }, b => { b.replay.deterministic = false; },
+    b => { b.replay.observedAfterChecksum = 'a'.repeat(64); },
+    b => { b.replay.simulatedChecksum = b.replay.observedBeforeChecksum; },
+    b => { b.simulatedState.sku = 'other'; }, b => { b.releaseLimitation.realDataReplay = 'PASS'; },
+    b => { b.releaseLimitation.groundTruthRelease = 'VERIFIED'; },
+    b => { b.releaseLimitation.businessImpactRelease = 'VERIFIED'; },
+  ]) {
+    const changed = structuredClone(nominal);
+    change(changed);
+    assert.equal(evidenceStateSchema.safeParse(changed).success, false, String(change));
+  }
+  assert.equal(evidenceStateSchema.safeParse({ ...held, simulatedState: nominal.simulatedState }).success, false);
+  assert.equal(evidenceStateSchema.safeParse({ ...stale, decision: nominal.decision }).success, false);
+});
+
+test('the overview renders the ETA trade-off and withholds the action on stale, conflict and error paths', async t => {
+  const vite = await createServer({
+    root: fileURLToPath(new URL('../', import.meta.url)), configFile: false, appType: 'custom',
+    server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true },
+    esbuild: { jsx: 'automatic' },
+  });
+  t.after(() => vite.close());
+  const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
+  const render = (sample, loading = false) => renderToStaticMarkup(createElement(EvidenceStateSummary, {
+    data: sample && evidenceStateSchema.parse(sample), loading, product: 'Mật ong', shelf: 'Kệ đặc sản',
+    onRetry() {}, onCompare() {},
+  }));
+  const ready = render(nominal);
+  for (const label of ['Mật ong', 'Kệ đặc sản', 'SIMULATION_ONLY', 'Hết hàng tại giây 240', 'Thử lịch nhập',
+    'Ngày hết hàng', 'Số lượng đặt', 'INVENTORY_RISK_CANDIDATE', 'CANDIDATE', 'OPEN', 'Hai lần phát lại trùng khớp',
+    'Chưa chạy dữ liệu cửa hàng thật', nominal.snapshot.geometrySummary[0], nominal.snapshot.calibrationSummary[0]]) {
+    assert.ok(ready.includes(label), label);
+  }
+  assert.match(ready, /Ngày hết hàng<\/th><td>1<\/td><td>0<\/td>/);
+  assert.match(ready, /Số lượng đặt<\/th><td>8<\/td><td>16<\/td>/);
+  assert.match(render(held), /HOLD_FOR_REVIEW/);
+  assert.match(render(held), /Các nguồn chưa thống nhất/);
+  assert.match(render(stale), /Nguồn đã cũ/);
+  assert.match(render(undefined, true), /Đang kiểm tra/);
+  assert.match(render(undefined), /Tải lại bằng chứng/);
+  for (const invalid of [held, stale, undefined]) {
+    assert.doesNotMatch(render(invalid), /Thử lịch nhập|Lịch thử|Nhận sau/);
+  }
+});

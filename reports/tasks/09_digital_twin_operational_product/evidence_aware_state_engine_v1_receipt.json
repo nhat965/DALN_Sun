@@ -92,6 +92,18 @@
         "Existing modern server and data tests 4/4 exit 0",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "7b • dashboard guards and responsive comparison",
+      "timeUtc": "2026-12-31T09:33:39.836Z",
+      "parent": "4e381c43b8689cad72ceb1d4a750beba0f358aae",
+      "results": [
+        "npm run test:evidence-state-engine 31/31 exit 0",
+        "node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs 7/7 exit 0 including 2 state-specific tests",
+        "npm run frontend:build exit 0. Existing Zod annotations and >700kB chunks warnings.",
+        "Local Chrome via Playwright with an empty data root. 1440x980 and 390x844 visuals, keyboard disclosure, no overflow on 390 and 320, correct VN-MAT-01 navigation. Routed conflict/stale responses hide action. Substituted placement revision suppresses action and retry restores expected SKU.",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }
