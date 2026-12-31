@@ -14,6 +14,7 @@ import {
 } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
 import { buildEvidenceStore, syntheticSource } from '../../packages/retail_dashboard/evidence_state_simulation.mjs';
 import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
+import { createRetailContextQuery } from '../../packages/retail_dashboard/retail_context.mjs';
 import { retailForecast } from '../../packages/retail_dashboard/retail_forecast.mjs';
 import { evidenceStateSchema, matchesShelfForecast, verifyEvidenceView } from '../src/evidence-state.ts';
 import { readWorkspace } from '../src/workspaceContext.ts';
@@ -329,6 +330,22 @@ test('only received orders can cover a shortage and the closing position respect
   assert.equal(matchesShelfForecast(extraOrder, [{ sku, forecast: retailForecast(buildEvidenceStore().fixture, sku) }]), false);
 });
 
+// The two public contexts publish the same modeled floor and time window.
+// Keep the outer compatibility claim positive to test the actual bindings.
+const mismatchedFrames = [
+  row => { delete row.behaviorScope; },
+  row => { row.behaviorScope.storeId = 'different-store'; },
+  row => { row.behaviorScope.floorId = 'other-floor'; },
+  row => { row.behaviorScope.layoutRevision++; },
+  row => { row.behaviorScope.placementRevision = 'old'; },
+  row => { row.behaviorScope.timebase.denominator = 25; },
+  row => { row.behaviorScope.end--; },
+  row => { row.behaviorScope.coverage = 'INCOMPLETE'; },
+  row => { row.scope.coordinateRef = 'camera-pixels'; },
+  row => { row.scope.coordinateRef = row.behaviorScope.coordinateRef = 'other-frame'; },
+  row => { row.behaviorScope.currency = 'other'; },
+];
+
 async function shelfRequest(t) {
   const vite = await dashboardServer(t);
   const { loadShelfEvidence } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
@@ -390,6 +407,7 @@ test('the shelf request checks the same workspace and never compares a withheld 
   await assert.rejects(load(drift));
   assert.equal(calls.length, 0);
   for (const edit of [
+    ...mismatchedFrames,
     d => { d.selected.zone = 'other'; }, d => { d.sku = 'other'; }, d => { d.mode = 'RESEARCH'; },
     d => { d.scope.layoutVersion = 'other'; }, d => { d.scope.placementRevision = 'other'; },
     d => { d.scope.clockId = 'other'; }, d => { d.cutoff.date = '2026-12-06'; },
@@ -448,16 +466,20 @@ test('the overview renders the ETA trade-off and withholds the action on stale, 
 
 test('the overview requires one compatible stock balance and placement before showing a comparison', async t => {
   const vite = await dashboardServer(t);
-  const { ProductOverview } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
+  const { ProductOverview, retailOverviewSchema } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
   const { sku, zoneId } = nominal.decision;
   const { start, end, layoutRevision, placementRevision } = nominal.scope;
+  const root = await mkdtemp(join(tmpdir(), 'smartstore-overview-scope-'));
+  t.after(() => rmdir(root));
+  const sample = createRetailContextQuery(root)('mode=SIMULATION&layout=fixture');
+  assert.equal(sample.status, 200);
+  const { scope, behaviorScope, sources, compatibility, behavior } = sample.body;
   const context = {
     schemaVersion: 1, mode: 'SIMULATION', status: 'AVAILABLE', provenance: 'synthetic', layout: 'fixture',
-    scope: { ...nominal.scope, mode: 'SIMULATION', classification: 'synthetic', quantityUnit: 'items',
-      coverage: 'COMPLETE_FIXTURE_WINDOW', timeUnit: 'elapsed-second', timebase: { numerator: 1, denominator: 1 } },
-    compatibility: { status: 'AVAILABLE', mismatches: [] },
+    scope, behaviorScope, sources, compatibility, metricVersion: sample.body.metricVersion,
     catalog: [{ sku, forecast: retailForecast(buildEvidenceStore().fixture, sku) }],
-    behavior: { arrivals: 0, occupancy: { mean: null, peak: null } },
+    behavior: { status: behavior.status, metricVersion: behavior.metricVersion, coverage: behavior.coverage,
+      arrivals: 0, occupancy: { mean: null, peak: null } },
     sales: { status: 'AVAILABLE', grossRecordedMinor: 0, transactions: 0 },
     inventory: { status: 'AVAILABLE', throughSeconds: end, rows: [{ sku, name: 'Mật ong', onHandUnits: 0, status: 'STOCKOUT' }] },
     placements: [{ sku, zoneId, shelfId: 'specialty-shelf', shelfName: 'Kệ đặc sản', layoutRevision, placementRevision,
@@ -469,7 +491,7 @@ test('the overview requires one compatible stock balance and placement before sh
     const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
     const retail = structuredClone(context);
     mutate(retail);
-    client.setQueryData(['overview', 'retail'], retail);
+    client.setQueryData(['overview', 'retail'], retailOverviewSchema.parse(retail));
     client.setQueryData(['overview', 'evidence-state'], { state, schedule: comparison });
     try {
       return renderToStaticMarkup(createElement(QueryClientProvider, { client },
@@ -478,6 +500,23 @@ test('the overview requires one compatible stock balance and placement before sh
   };
   assert.match(render(() => {}), /Thử lịch nhập/);
   assert.match(render(r => r.inventory.rows.push({ ...r.inventory.rows[0] })), /Có nhiều số dư/);
+  // A failed cross-source join does not invalidate the inventory ledger.
+  for (const edit of [
+    r => { delete r.sources.forecast; }, r => { delete r.behaviorScope; },
+    r => { r.sources.placement = 'old'; }, r => { r.behavior.coverage.processedSamples--; },
+  ]) {
+    const html = render(edit);
+    assert.match(html, /SKU hết hàng<\/span><strong[^>]*>1<\/strong><small>Tồn tại giây 240/, String(edit));
+    assert.doesNotMatch(html, /Tồn kho chưa khả dụng|Thử lịch nhập|Hai lần phát lại/);
+  }
+  for (const edit of [
+    r => { r.scope.timebase.denominator = 25; }, r => { r.inventory.throughSeconds--; },
+    r => { r.sources.inventory = 'unknown'; }, r => { r.balanceWindowValid = true; delete r.sources; },
+  ]) {
+    const html = render(edit);
+    assert.match(html, /Tồn kho chưa khả dụng/, String(edit));
+    assert.doesNotMatch(html, /Thử lịch nhập|Hai lần phát lại/);
+  }
   for (const mutate of [
     r => r.inventory.rows.push({ ...r.inventory.rows[0], onHandUnits: 2, status: 'IN_STOCK' }),
     r => r.inventory.rows.push({ ...r.inventory.rows[0] }), r => { r.inventory.throughSeconds--; },
@@ -490,6 +529,27 @@ test('the overview requires one compatible stock balance and placement before sh
     const html = render(mutate);
     assert.doesNotMatch(html, /Thử lịch nhập|Lịch thử|Nhận sau/, String(mutate));
     assert.match(html, /Tải lại bằng chứng/);
+  }
+  for (const edit of [
+    ...mismatchedFrames,
+    r => { delete r.behavior.coverage; }, r => { r.behavior.coverage.processedSamples--; },
+    r => { r.behavior.coverage.expectedSamples--; r.behavior.coverage.processedSamples--; },
+    r => { r.behavior.status = 'UNAVAILABLE'; }, r => { r.behavior.metricVersion = 'other'; },
+    r => { r.shelfWindowValid = true; delete r.behaviorScope; },
+    r => { r.sources.placement = 'older'; }, r => { r.sources.behavior = 'other'; },
+    r => { r.sources.inventory = 'unknown'; }, r => { delete r.sources.forecast; },
+    r => { r.metricVersion = 'unreviewed'; }, r => { r.sources.pos = 'unknown'; },
+    r => { delete r.sources; }, r => { r.behaviorScope = null; },
+  ]) {
+    const html = render(edit);
+    assert.match(html, /Tải lại bằng chứng/, String(edit));
+    assert.match(html, /Tình hình cửa hàng/);
+    assert.doesNotMatch(html, /Thử lịch nhập|Lịch thử|Hai lần phát lại/);
+    for (const [state, label] of [[held, /Các nguồn chưa thống nhất/], [stale, /Nguồn đã cũ/]]) {
+      const withheld = render(edit, state);
+      assert.match(withheld, label);
+      assert.doesNotMatch(withheld, /Kệ đặc sản|Mật ong|Thử lịch nhập/);
+    }
   }
   const review = render(r => { r.placements[0].layoutRevision++; }, held);
   assert.match(review, /Các nguồn chưa thống nhất/);

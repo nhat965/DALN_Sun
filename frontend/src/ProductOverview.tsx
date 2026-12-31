@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { api } from './api';
 import { EvidenceStateSummary } from './EvidenceState';
 import {
-  evidenceStateSchema, matchShelfSchedule, matchesShelfForecast, shelfComparisonControls, shelfDecisionSchema, verifyEvidenceView,
+  evidenceStateSchema, matchShelfSchedule, matchesShelfForecast, shelfComparisonControls, shelfDecisionSchema,
+  retailWindowChecks, verifyEvidenceView,
 } from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
@@ -21,13 +22,11 @@ const count = z.number().int().nonnegative();
 const interval = z.object({ startSeconds: count, endSeconds: count, arrivals: count });
 const scope = z.object({ storeId: z.string(), floorId: z.string(), fixtureRevision: z.string(),
   clockId: z.string(), layoutRevision: count, placementRevision: z.string(), start: count, end: count });
-const retailSchema = z.object({
+// Check the raw response before stripping metadata. A missing forecast
+// withholds the shelf comparison but leaves a valid closing count visible.
+export const retailOverviewSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
-  layout: z.literal('fixture'), scope: scope.extend({
-    layoutVersion: z.string(), mode: z.string().optional(), classification: z.string().optional(),
-    quantityUnit: z.string().optional(), coverage: z.string().optional(), timeUnit: z.string().optional(),
-    timebase: z.object({ numerator: count, denominator: count }).optional(),
-  }),
+  layout: z.literal('fixture'), scope: scope.extend({ layoutVersion: z.string() }),
   catalog: z.array(z.object({ sku: z.string(), forecast: z.unknown() })).catch([]),
   placements: z.array(z.object({
     sku: z.string(), shelfId: z.string(), shelfName: z.string(), zoneId: z.string(),
@@ -45,7 +44,7 @@ const retailSchema = z.object({
     rows: z.array(z.object({ sku: z.string(), name: z.string(), onHandUnits: count,
       status: z.enum(['STOCKOUT', 'LOW_STOCK', 'IN_STOCK']) })),
   }),
-});
+}).and(z.unknown().transform(retailWindowChecks));
 const decisionSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
   kind: z.literal('checkout'), scope,
@@ -114,7 +113,7 @@ export async function loadShelfEvidence(signal: AbortSignal) {
 
 function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const retail = useQuery({ queryKey: ['overview', 'retail'],
-    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailSchema, signal), retry: false });
+    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailOverviewSchema, signal), retry: false });
   const checkout = useQuery({ queryKey: ['overview', 'checkout'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=checkout&layout=fixture', decisionSchema, signal), retry: false });
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
@@ -131,12 +130,9 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const profile = staffingMatch ? staffing.data?.source : undefined;
   const priority = profile?.priority[0];
   const topZone = profile?.topZone;
-  const consistentWindow = retailScope.mode === 'SIMULATION' && retailScope.classification === 'synthetic' &&
-    retailScope.coverage === 'COMPLETE_FIXTURE_WINDOW' && retailScope.quantityUnit === 'items' &&
-    retailScope.timeUnit === 'elapsed-second' && retailScope.timebase?.numerator === 1 &&
-    retailScope.timebase.denominator === 1 && retail.data.compatibility.mismatches?.length === 0;
+  const consistentWindow = retail.data.shelfWindowValid;
   const duplicateSku = new Set(inventory.rows.map(row => row.sku)).size !== inventory.rows.length;
-  const consistentBalance = consistentWindow && inventory.status === 'AVAILABLE' && inventory.throughSeconds === retailScope.end &&
+  const consistentBalance = retail.data.balanceWindowValid && inventory.status === 'AVAILABLE' && inventory.throughSeconds === retailScope.end &&
     inventory.rows.length > 0 && !duplicateSku && inventory.rows.every(row => (row.status === 'STOCKOUT') === (row.onHandUnits === 0));
   const stockouts = consistentBalance ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
   const state = evidence.isError ? undefined : evidence.data?.state;
@@ -155,7 +151,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf && forecastMatch);
   const unavailableReason = evidence.error instanceof ShelfComparisonMismatch ? evidence.error.message
     : !aligned ? undefined
-    : !consistentWindow ? 'Kỳ mô phỏng, đồng hồ hoặc đơn vị tính chưa khớp.'
+    : !consistentWindow ? 'Chưa xác nhận được cùng mặt bằng, nguồn và kỳ mô phỏng.'
     : duplicateSku ? 'Có nhiều số dư cho cùng một mã sản phẩm. Cần đối chiếu tồn cuối kỳ.'
     : !stockout ? 'Chưa xác nhận được sản phẩm đã hết hàng vào cuối kỳ.'
     : !shelf ? 'Chưa xác định được kệ của sản phẩm trong kỳ.'
@@ -179,7 +175,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
 
     <EvidenceStateSummary data={aligned && eligible ? state : undefined}
       loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
-      product={stockout?.name} shelf={shelf?.shelfName}
+      product={shelf ? stockout?.name : undefined} shelf={shelf?.shelfName}
       onRetry={() => { void evidence.refetch(); void retail.refetch(); }}/>
 
     <div className="manager-overview-grid">

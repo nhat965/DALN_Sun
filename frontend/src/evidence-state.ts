@@ -172,6 +172,45 @@ const forecastCutoff = z.object({
 const shipment = z.object({ etaDate: z.iso.date(), units: count.positive() });
 const forecastSource = z.literal('SYNTHETIC_DAILY_POS_AND_ETA');
 const { storeId, floorId, layoutVersion, clockId, start, end } = evidenceStateSchema.shape.scope.shape;
+// Retail and SS-06 expose both the store ledger window and the modeled
+// spatial window. Each must agree with the registered frame, even if both
+// responses repeat the same wrong coordinate reference.
+const shelfWindow = z.object({
+  ...evidenceStateSchema.shape.scope.shape, mode: z.literal('SIMULATION'), classification: z.literal('synthetic'),
+  coordinateRef: z.literal('r11-floor-metres'), currency: z.literal('VND'),
+  quantityUnit: z.literal('items'), coverage: z.literal('COMPLETE_FIXTURE_WINDOW'), timeUnit: z.literal('elapsed-second'),
+  timebase: z.object({ numerator: z.literal(1), denominator: z.literal(1) }),
+});
+const shelfScopes = { scope: shelfWindow, behaviorScope: shelfWindow };
+
+const balanceContext = z.object({
+  scope: shelfWindow.pick({
+    mode: true, classification: true, quantityUnit: true, coverage: true, timeUnit: true, timebase: true,
+  }),
+  compatibility: z.object({ status: z.literal('AVAILABLE'), mismatches: z.array(z.string()).length(0) }),
+  sources: z.object({ inventory: z.literal('R12_SYNTHETIC_WINDOW_BALANCE') }),
+});
+const shelfContext = balanceContext.extend({
+  ...shelfScopes,
+  metricVersion: z.literal('1.0.0'),
+  sources: balanceContext.shape.sources.extend({
+    behavior: z.literal('R11_SEEDED_JOURNEYS'), pos: z.literal('R12_SYNTHETIC_POS'),
+    placement: shelfWindow.shape.placementRevision, forecast: forecastSource,
+  }),
+  behavior: z.object({
+    status: z.literal('AVAILABLE'), metricVersion: z.literal('1.0.0'),
+    coverage: z.object({ processedSamples: count, expectedSamples: count }),
+  }),
+}).refine(({ scope, behavior: { coverage } }) =>
+  coverage.processedSamples === coverage.expectedSamples && coverage.expectedSamples === scope.end - scope.start);
+
+export function retailWindowChecks(raw: unknown) {
+  return {
+    balanceWindowValid: balanceContext.safeParse(raw).success,
+    shelfWindowValid: shelfContext.safeParse(raw).success,
+  };
+}
+
 const scheduleArm = z.object({
   parameters: z.object({ ...policyParameters, etaDate: z.iso.date() }), metrics: z.object(policyMetrics),
 });
@@ -188,11 +227,7 @@ export const shelfDecisionSchema = z.object({
       storeId, floorId, layoutVersion, clockId, startSeconds: start, endSeconds: end,
     }),
   }),
-  scope: z.object({
-    ...evidenceStateSchema.shape.scope.shape, mode: z.literal('SIMULATION'), classification: z.literal('synthetic'),
-    quantityUnit: z.literal('items'), coverage: z.literal('COMPLETE_FIXTURE_WINDOW'), timeUnit: z.literal('elapsed-second'),
-    timebase: z.object({ numerator: z.literal(1), denominator: z.literal(1) }),
-  }),
+  ...shelfScopes,
   objective: z.object({ id: z.literal('stockout'), metric: z.literal('stockoutDays'), direction: z.literal('min') }),
   selected: z.object({ sku: id, zone: id }), sku: id, initialOnHandUnits: z.literal(0),
   cutoff: forecastCutoff, scheduledInbound: shipment,
