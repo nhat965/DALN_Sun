@@ -7,7 +7,7 @@
     "groundTruthRelease": "BLOCKED",
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
   },
-  "stage": "REVALIDATION",
+  "stage": "VERIFIED_SYNTHETIC",
   "audit": {
     "revision": "de41cb421533c65739c51ec00d36e940f592fa59",
     "previous": {
@@ -45,6 +45,14 @@
         "npm run test:evidence-state-engine 16/16 exit 0",
         "npm run test:contracts 19/19 exit 0",
         "node --check on staged modules and git diff --check exit 0"
+      ],
+      "commit": "90f1d6abd5e745c204c7c08ab0b2d33a23c40934",
+      "files": [
+        "packages/contracts/evidence_state.mjs",
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "schemas/evidence-aware-observation-1.0.0.schema.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -56,6 +64,14 @@
         "npm run test:contracts 19/19 exit 0",
         "Synthetic DT-02 unknown frames test 1/1 exit 0, real bundle excluded",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "87d945aa8668c2b45917ef8511e48dfd74ef0127",
+      "files": [
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/evidence_state_reducer.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -67,6 +83,15 @@
         "node --test tests/retail_modern_data.test.mjs tests/retail_modern_server.test.mjs tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs 14/14 exit 0",
         "Node syntax and git diff --check exit 0",
         "No independent camera proof, human owner or verified business impact"
+      ],
+      "commit": "c0070c07f92bf08a6f6129aa59085b8278497cc4",
+      "files": [
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/evidence_state_simulation.mjs",
+        "packages/retail_dashboard/modern_data.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -79,6 +104,14 @@
         "node --test tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs 10/10 exit 0",
         "Selected replay2d timeline and mode tests 4/4 exit 0. Real publisher tests excluded.",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "e6c00bb844118663553d02d47e12b7c08b3aa7d8",
+      "files": [
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/evidence_state_simulation.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -91,6 +124,13 @@
         "Bad flags 400, foreign origin 403, POST 405, incompatible fixture 500 with redacted error",
         "Existing modern server and data tests 4/4 exit 0",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "4e381c43b8689cad72ceb1d4a750beba0f358aae",
+      "files": [
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/modern_data.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "tests/evidence_state_api.test.mjs"
       ]
     },
     {
@@ -103,6 +143,15 @@
         "npm run frontend:build exit 0. Existing Zod annotations and >700kB chunks warnings.",
         "Local Chrome via Playwright with an empty data root. 1440x980 and 390x844 visuals, keyboard disclosure, no overflow on 390 and 320, correct VN-MAT-01 navigation. Routed conflict/stale responses hide action. Substituted placement revision suppresses action and retry restores expected SKU.",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "4a49af514303a96366b3b3aa5c8147bf518c9932",
+      "files": [
+        "frontend/src/EvidenceState.tsx",
+        "frontend/src/ProductOverview.tsx",
+        "frontend/src/evidence-state.ts",
+        "frontend/src/product-overview.css",
+        "frontend/tests/evidence-state.test.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json"
       ]
     },
     {
@@ -115,6 +164,18 @@
         "npm run test:contracts 19/19 exit 0",
         "npm run frontend:build exit 0 with existing annotations and chunk warnings",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "a8794f87294bf8988a1ddbf8ba77212491edfd77",
+      "files": [
+        "frontend/src/EvidenceState.tsx",
+        "frontend/src/evidence-state.ts",
+        "frontend/tests/evidence-state.test.mjs",
+        "packages/contracts/evidence_state.mjs",
+        "packages/retail_dashboard/evidence_state_reducer.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "schemas/evidence-aware-observation-1.0.0.schema.json",
+        "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -127,6 +188,14 @@
         "Dashboard and workspace context 7/7 exit 0",
         "Vertical slice, zone, decision and canonical ShopMap suites NOT_RUN because their paths do not exist at this base",
         "git diff --check exit 0. Await direct workflow evidence, then verify published receipt."
+      ],
+      "commit": "45c0ace2b5d64d2c4b8577c780fb93d67ca29829",
+      "files": [
+        ".github/workflows/integration-product-ci.yml",
+        "package.json",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "scripts/verify_evidence_state.mjs",
+        "tests/evidence_state_verification.test.mjs"
       ]
     },
     {
@@ -137,6 +206,11 @@
         "First two post-HTTP heap deltas were negative (-46,952 and -68,216 bytes). Do not interpret them as allocation costs.",
         "node --expose-gc scripts/verify_evidence_state.mjs --profile exit 0, separate retained-heap sample and serialized payload sizes.",
         "node --test tests/evidence_state_verification.test.mjs 4/4 exit 0, node --check and git diff --check exit 0"
+      ],
+      "commit": "06dae83701e8f42e82240a3251607ef443faeb70",
+      "files": [
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "scripts/verify_evidence_state.mjs"
       ]
     },
     {
@@ -147,6 +221,14 @@
         "Both negative probes failed before correction at 06dae83. Unknown identifiers block dispatch. A full same-source refresh can replace a merely expired claim. Rejected rows remain traceable.",
         "npm run test:evidence-state-engine 40/40 exit 0",
         "node --check and git diff --check exit 0"
+      ],
+      "commit": "ffa778b8f0bc0becff414b04ec2f21e1e3b1628f",
+      "files": [
+        "packages/contracts/evidence_state.mjs",
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/evidence_state_reducer.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "tests/evidence_state_engine.test.mjs"
       ]
     },
     {
@@ -159,6 +241,14 @@
         "npm run frontend:build exit 0 with existing annotation and chunk warnings",
         "Chrome at 1280x800, loopback host and temporary data root. Changed response quantity 16 to 8, then substituted replay checksum. Both hid the action and replay message. Retry restored the intact result.",
         "Node syntax and git diff --check exit 0"
+      ],
+      "commit": "3ba8af4bd1b8f23860d4bab8fcb6f3857bfc7121",
+      "files": [
+        "frontend/src/ProductOverview.tsx",
+        "frontend/src/evidence-state.ts",
+        "frontend/tests/evidence-state.test.mjs",
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json"
       ]
     },
     {
@@ -171,7 +261,424 @@
         "npm run test:evidence-state-engine 40/40 exit 0, verification 4/4 included",
         "node scripts/verify_evidence_state.mjs --check 13 syntax checks, metadata tests 6/6, exit 0",
         "git diff --check exit 0"
+      ],
+      "commit": "d560c926f7d2ed008905d212c8eecbfdf4643ccd",
+      "files": [
+        "docs/ADR_EVIDENCE_AWARE_STATE_V1.md",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+        "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
+        "scripts/verify_evidence_state.mjs",
+        "tests/evidence_state_verification.test.mjs"
       ]
+    }
+  ],
+  "timestampUtc": "2026-12-31T09:54:37.205Z",
+  "sourceCommit": "d560c926f7d2ed008905d212c8eecbfdf4643ccd",
+  "pullRequest": "https://github.com/nhat965/DALN_Sun/pull/15",
+  "targetBranch": "integration-product",
+  "ci": {
+    "sourceCommit": "d560c926f7d2ed008905d212c8eecbfdf4643ccd",
+    "mergeRef": "0c5ea1ba701606b88315c54844eee99f2275997a",
+    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52942817363",
+    "event": "pull_request",
+    "conclusion": "success",
+    "publishedReceipt": "NOT_RUN on source during draft revalidation. Verify the subsequent evidence commit separately."
+  },
+  "checks": {
+    "ci": {
+      "command": "npm ci",
+      "exitCode": 0
+    },
+    "frontend-ci": {
+      "command": "npm --prefix frontend ci",
+      "exitCode": 0
+    },
+    "focused": {
+      "command": "npm run test:evidence-state-engine",
+      "exitCode": 0,
+      "passed": 40,
+      "total": 40
+    },
+    "preflight": {
+      "command": "node scripts/verify_evidence_state.mjs --check",
+      "exitCode": 0,
+      "passed": 6,
+      "total": 6,
+      "syntaxChecks": 13
+    },
+    "contracts": {
+      "command": "npm run test:contracts",
+      "exitCode": 0,
+      "passed": 19,
+      "total": 19
+    },
+    "manifest": {
+      "command": "npm run validate:manifests",
+      "exitCode": 0,
+      "warnings": {
+        "METADATA_CONSISTENCY_NOT_EVALUATED": 10,
+        "CALIBRATION_REVISION_UNKNOWN": 6,
+        "STEREO_LAYOUT_NOT_EVALUATED": 1,
+        "COORDINATE_UNITS_UNKNOWN": 1
+      },
+      "physical": "NOT_RUN"
+    },
+    "compat": {
+      "command": "node --test tests/retail_modern_data.test.mjs tests/retail_modern_server.test.mjs tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs",
+      "exitCode": 0,
+      "passed": 14,
+      "total": 14
+    },
+    "replay": {
+      "command": "node --test --test-name-pattern \"^(timeline seeking|incompatible timelines|mode switch|mode rows)\" tests/replay2d.test.mjs",
+      "exitCode": 0,
+      "passed": 4,
+      "total": 4
+    },
+    "semantic": {
+      "command": "node --test --test-name-pattern \"^DT-02 preserves unknown frames\" tests/dt02_semantic.test.mjs",
+      "exitCode": 0,
+      "passed": 1,
+      "total": 1
+    },
+    "frontend": {
+      "command": "node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs",
+      "exitCode": 0,
+      "passed": 8,
+      "total": 8
+    },
+    "build": {
+      "command": "npm run frontend:build",
+      "exitCode": 0,
+      "warnings": [
+        "Zod pure annotations",
+        "Chunks over 700 kB after minification"
+      ]
+    },
+    "rollback": {
+      "command": "node scripts/verify_evidence_state.mjs --rollback",
+      "exitCode": 0
+    },
+    "profile": {
+      "command": "node --expose-gc scripts/verify_evidence_state.mjs --profile",
+      "exitCode": 0
+    },
+    "diff": {
+      "command": "git diff --check && git diff --check origin/integration-product...HEAD",
+      "exitCode": 0
+    }
+  },
+  "branchPlan": {
+    "syntax": [
+      "frontend/start.mjs",
+      "frontend/tests/evidence-state.test.mjs",
+      "packages/contracts/evidence_state.mjs",
+      "packages/retail_dashboard/evidence_state_engine.mjs",
+      "packages/retail_dashboard/evidence_state_reducer.mjs",
+      "packages/retail_dashboard/evidence_state_simulation.mjs",
+      "packages/retail_dashboard/modern_data.mjs",
+      "packages/retail_dashboard/pilot_preflight.mjs",
+      "scripts/verify_evidence_state.mjs",
+      "tests/evidence_state_api.test.mjs",
+      "tests/evidence_state_engine.test.mjs",
+      "tests/evidence_state_verification.test.mjs",
+      "tests/retail_handoff_metadata.test.mjs"
+    ],
+    "optional": [
+      {
+        "label": "vertical slice",
+        "status": "NOT_RUN",
+        "reason": "Absent on checked revision, belongs to PR #8",
+        "files": [
+          "packages/retail_dashboard/operational_vertical_slice.mjs",
+          "tests/retail_operational_vertical_slice.test.mjs"
+        ]
+      },
+      {
+        "label": "zone evidence",
+        "status": "NOT_RUN",
+        "reason": "Absent on checked revision, belongs to PR #12",
+        "files": [
+          "tests/retail_operational_zone.test.mjs"
+        ]
+      },
+      {
+        "label": "decision evidence",
+        "status": "NOT_RUN",
+        "reason": "Absent on checked revision, belongs to PR #13",
+        "files": [
+          "tests/retail_operational_decision_evidence.test.mjs"
+        ]
+      },
+      {
+        "label": "ShopMap canonical suite",
+        "status": "NOT_RUN",
+        "reason": "Absent on checked revision, belongs to canonical checkout",
+        "files": [
+          "tests/shopmap.test.mjs"
+        ]
+      }
+    ],
+    "additionalTests": [
+      "tests/retail_handoff_metadata.test.mjs"
+    ]
+  },
+  "routes": {
+    "nominal": "200 CANDIDATE",
+    "conflict": "200 HOLD_FOR_REVIEW",
+    "stale": "200 BLOCKED"
+  },
+  "profile": {
+    "mode": "SIMULATION_ONLY",
+    "node": "v24.16.0",
+    "platform": "win32",
+    "arch": "x64",
+    "observations": 2,
+    "warmupPerOperation": 10,
+    "reducer": {
+      "samples": 500,
+      "p50Ms": 0.4553,
+      "p95Ms": 0.7383
+    },
+    "snapshotHash": {
+      "samples": 1000,
+      "p50Ms": 0.034,
+      "p95Ms": 0.042
+    },
+    "doubleReplay": {
+      "samples": 200,
+      "p50Ms": 3.048,
+      "p95Ms": 4.3291
+    },
+    "http": {
+      "samples": 100,
+      "p50Ms": 3.7725,
+      "p95Ms": 4.9003
+    },
+    "heapBytes": {
+      "retainedPerBatch": 100,
+      "cumulative": true,
+      "batches": [
+        {
+          "before": 17511888,
+          "after": 17658176,
+          "delta": 146288,
+          "rss": 177606656
+        },
+        {
+          "before": 17561816,
+          "after": 18005400,
+          "delta": 443584,
+          "rss": 177377280
+        },
+        {
+          "before": 17987208,
+          "after": 18550464,
+          "delta": 563256,
+          "rss": 227172352
+        }
+      ]
+    },
+    "v8SerializedObservationBytes": 1954,
+    "v8SerializedSnapshotBytes": 4021,
+    "bundleJsonBytes": 5606,
+    "replayChecksum": "8f25385f511840fb8807aab2b56613531e00f5f719335099b79960d1f9628978"
+  },
+  "replay": {
+    "replayId": "replay:31f80c5e685cca497c3da82d6ded7617",
+    "timeline": {
+      "mode": "SYNTHETIC",
+      "timeline_id": "sim-clock-v1",
+      "frames": [
+        240
+      ],
+      "index": 0
+    },
+    "snapshotChecksum": "29ada96a42602486bd808fe19ed3f8b9c789587e61ee58a8ed2942986f46a648",
+    "viewChecksum": "fef8f39ab43728413b88107d2a90ba24aa0e2ea249d82c6a267ff0c514ad44c1",
+    "inputChecksum": "245372c7e204d1ddabbf69a8b7a12ca426b4635f5213a39e01bfb147640ac4fb",
+    "observedBeforeChecksum": "c86a6872bc19b8a572aa39613b75bd0ccaf733d2478e9f4e5534af6f2ebbda67",
+    "observedAfterChecksum": "c86a6872bc19b8a572aa39613b75bd0ccaf733d2478e9f4e5534af6f2ebbda67",
+    "simulatedChecksum": "85f566d81bb59505cb7aadfdc573bd3503af366575a877d5055a708ed4030a78",
+    "decisionChecksum": "528c8388e277e8d694e222246e6ee4006528878483699d1622db720b23c2398c",
+    "alertChecksum": "4332c5283713f199bd670bb196f826a3f1db44ff5ea0ba11b9964c665cabb2f5",
+    "workQueueChecksum": "fbb37432c91044225c4be674babd3e0869e2886f25d39cf608146e38f83b589d",
+    "replayChecksum": "8f25385f511840fb8807aab2b56613531e00f5f719335099b79960d1f9628978",
+    "deterministic": true,
+    "runs": 2
+  },
+  "failureReplay": {
+    "conflict": {
+      "replayId": "replay:875000355452526caffa956b4892f365",
+      "timeline": {
+        "mode": "SYNTHETIC",
+        "timeline_id": "sim-clock-v1",
+        "frames": [
+          240
+        ],
+        "index": 0
+      },
+      "snapshotChecksum": "7fa1a9f6ad76c58047133de95cfc5fefce7b5a28a4ec5a9ed3560778f71efc5a",
+      "viewChecksum": "a7d5b6bf9bdd0bc7db222f7430a540e3e62bc72a665fa2c8ae55fe7220def061",
+      "inputChecksum": "a1c694d70447c9e33de9de1fa7b3d4f6c7b113f48cb97f3c317e829bdb92eaaa",
+      "observedBeforeChecksum": "85668adc13b466a338a09f183691c04a2cab17facb8e69cb9570e6cfa10326b0",
+      "observedAfterChecksum": "85668adc13b466a338a09f183691c04a2cab17facb8e69cb9570e6cfa10326b0",
+      "simulatedChecksum": "77ed18a54eb3a593d3cd14926cf2ed0ce8b23e8b941108c9b2f60c8bbcca529b",
+      "decisionChecksum": "4dd2247e652f35ef1e63aa94d2f069b17131e2a78288646fcc7414ad0ccc4e83",
+      "alertChecksum": "a31f217ea925d35f9b2c318268b4195022e8b1654cd5ee7208ecba41b4d67863",
+      "workQueueChecksum": "2c8e73c9a32686373d2106aa7a5a0393f15c5ccfc0d43db3145cf1abb83ef706",
+      "replayChecksum": "422f0fa2880033a735dc16cb3539c679400d60aedb6a81055ee1f9fbe8498a27",
+      "deterministic": true,
+      "runs": 2
+    },
+    "stale": {
+      "replayId": "replay:09f3dc2fa3d146c51e26870221d08b7a",
+      "timeline": {
+        "mode": "SYNTHETIC",
+        "timeline_id": "sim-clock-v1",
+        "frames": [
+          240
+        ],
+        "index": 0
+      },
+      "snapshotChecksum": "942fcd85f9668123c99e8a13ef0fbdbd7486814774124c6370c9de455fb53539",
+      "viewChecksum": "2e432d555ecd42cb69af12783bb65b0da10349d5f5e7e6580ec95763beae2aa9",
+      "inputChecksum": "d5c82f822cd7e7e1d785bf1d6ed60b92d49ca9316ccb19d8a60047be5c4c2ea8",
+      "observedBeforeChecksum": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "observedAfterChecksum": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "simulatedChecksum": "9876eed774f4ff0ca372e2b155623204f6f8cdd2c12cf9ae39eae03fb22ce594",
+      "decisionChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "alertChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "workQueueChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+      "replayChecksum": "0a07312a5451f7949e8ebf951f8936230bde1bcffe57517e995b67b9a94d10a9",
+      "deterministic": true,
+      "runs": 2
+    }
+  },
+  "operationIds": [
+    "decision:ace199e26a7ea4fd605eb9613f1bcacc",
+    "alert:d58a701f8dbf4c9f7cf71cbc91332683",
+    "work:e6098987ad5666a7f738557d5dfdd5ee"
+  ],
+  "scope": "Synthetic aggregate fixture only. No real handoff, raw assets, ground truth, physical validation or storage qualification.",
+  "review": "Independent synthetic review at 3ba8af4. Contract and frontend maintainer review still required.",
+  "rollbackProof": {
+    "base": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
+    "ref": "d560c926f7d2ed008905d212c8eecbfdf4643ccd",
+    "restored": "7dd02dccebbf3e009346c808fd0c983e3bd90738",
+    "patchSha256": "583dbc7b6767790e3986512305b041ffd7e0e7755a7b278ad15e06f1c402a0db",
+    "result": "PASS"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/integration-product-ci.yml",
+      "sha256": "786f63f6ec0ad56d6463695cf39b35cfc5044f8ab293390ef970842d14298390",
+      "bytes": 11258
+    },
+    {
+      "path": "docs/ADR_EVIDENCE_AWARE_STATE_V1.md",
+      "sha256": "fac1d5ce79b06f54ee998584a0e6e81f9c248184796c1f7490f6fd9ba77c889a",
+      "bytes": 3186
+    },
+    {
+      "path": "frontend/src/EvidenceState.tsx",
+      "sha256": "6c50fce089d9d2ee280993ac5f394ed4e4dd334d39b9bbf14ef3a646ed306f71",
+      "bytes": 6225
+    },
+    {
+      "path": "frontend/src/ProductOverview.tsx",
+      "sha256": "dec00a2bf57aa8a66cd67ef05b2ee12a6a69422426703ff5ac0bd308022931db",
+      "bytes": 18312
+    },
+    {
+      "path": "frontend/src/evidence-state.ts",
+      "sha256": "4519362e1fc5f9dc5713033f66c2a4d4decbfa4ab3c7ec61eea5d73da1fc5f80",
+      "bytes": 12251
+    },
+    {
+      "path": "frontend/src/product-overview.css",
+      "sha256": "6e7337d7937f75661a35f3dd62de477a5d35eccb4c9b4fc467efea6f7d594672",
+      "bytes": 8030
+    },
+    {
+      "path": "frontend/start.mjs",
+      "sha256": "41b62e5d35e28d55cc3426a69349873abfe381899960fbd5e8a040bad7fc3afe",
+      "bytes": 7678
+    },
+    {
+      "path": "frontend/tests/evidence-state.test.mjs",
+      "sha256": "9402710dbe1e6891b675c5be964cd9ef56daf30836d281259125b84e5065d156",
+      "bytes": 6404
+    },
+    {
+      "path": "package.json",
+      "sha256": "690584a6a2b333bff947acc0c9397183e839067c022272a7ee7d478ed1d11404",
+      "bytes": 6242
+    },
+    {
+      "path": "packages/contracts/evidence_state.mjs",
+      "sha256": "385adc6525e6d9721d242bc7692c213204859d43c58e0754e1271c31bcdc357a",
+      "bytes": 9141
+    },
+    {
+      "path": "packages/retail_dashboard/evidence_state_engine.mjs",
+      "sha256": "1360a8ee945adea2467a2dba623a324ccb7b3a47d8a8530b1df2f2e87d850624",
+      "bytes": 7334
+    },
+    {
+      "path": "packages/retail_dashboard/evidence_state_reducer.mjs",
+      "sha256": "ea5b7af8e95a1de2087a8eadb0b5839c8744649ac894c8b9de579e7d1848b427",
+      "bytes": 14970
+    },
+    {
+      "path": "packages/retail_dashboard/evidence_state_simulation.mjs",
+      "sha256": "c24d3f5cd338d906b0682c0a07c097967d2bb73a3a9bcdaa4e14b0a300823405",
+      "bytes": 8149
+    },
+    {
+      "path": "packages/retail_dashboard/modern_data.mjs",
+      "sha256": "6f625da8ef349850362ecdacb3c67283eddcc7cd057902c613b7d7d90bea7455",
+      "bytes": 3575
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
+      "sha256": "c3b9d30123200043234f11f9d0818667d28c2b7a4d771ab765cbb5831791e2b5",
+      "bytes": 7123
+    },
+    {
+      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md",
+      "sha256": "254404ca5c61fa3c8af0357f40be8bf0e4b5a142ac2c270b21ff5b385f9dbc2b",
+      "bytes": 7832
+    },
+    {
+      "path": "schemas/evidence-aware-observation-1.0.0.schema.json",
+      "sha256": "36945cf6ebd928cdd82989bb208fa6b90a8d3600a0ba87f745b718e0e1f1d846",
+      "bytes": 4734
+    },
+    {
+      "path": "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+      "sha256": "cdb6373a17090c04424c921adf8d1ea0510d25ab212a39862f2e8ed2467328fe",
+      "bytes": 7133
+    },
+    {
+      "path": "scripts/verify_evidence_state.mjs",
+      "sha256": "6ce45ef6480c35f8c88a47f53634ebd34797aee1108e54351883ebf2dcac1888",
+      "bytes": 15709
+    },
+    {
+      "path": "tests/evidence_state_api.test.mjs",
+      "sha256": "73b18bf179d9d3bc8087ed3b64f0533b3481368ea8eb773aea44badc3dad3ae3",
+      "bytes": 5604
+    },
+    {
+      "path": "tests/evidence_state_engine.test.mjs",
+      "sha256": "fd8dced6ba28e16fe1295ca8e7e3fa12d35f565a8ce71186a40149f2a5b8d144",
+      "bytes": 36281
+    },
+    {
+      "path": "tests/evidence_state_verification.test.mjs",
+      "sha256": "b461c115ba1313dcfce91fa258fa00ab52bfa64e639f555296b98130d359b33e",
+      "bytes": 3598
     }
   ]
 }
