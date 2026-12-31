@@ -1,0 +1,28 @@
+{
+  "protocol": "First 1,000,000 business buckets in ascending store order for each store's lowest numeric product. Predecoded series. 10,000 warmup, performance.now, RSS every 1,600. No HTTP or Parquet time. Adapter, reducer and events included.",
+  "node": "24.16.0",
+  "source": "Initial unoptimized temporal implementation. See repository commit containing this file.",
+  "runs": [
+    {
+      "n": 1000000,
+      "ms": 10499.2884,
+      "adapterMs": 6412.8707,
+      "reduceAndEmitMs": 4016.3252,
+      "peakRss": 139182080
+    },
+    {
+      "n": 1000000,
+      "ms": 10411.8279,
+      "adapterMs": 6385.8477,
+      "reduceAndEmitMs": 3957.9079,
+      "peakRss": 140632064
+    }
+  ],
+  "events": 236254,
+  "episodes": 33008,
+  "outHours": 189166,
+  "numpyCrosscheck": {
+    "episodes": 33008,
+    "outHours": 189166
+  }
+}

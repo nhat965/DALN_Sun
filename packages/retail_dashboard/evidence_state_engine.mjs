@@ -9,7 +9,7 @@ export {
   EVIDENCE_STATE_VERSION, EvidenceStateError, MODES, RELEASE_STATES,
   createObservationEnvelope, evaluateEvidence,
 } from '../contracts/evidence_state.mjs';
-export { reduceObservations, rollbackSnapshot, verifySnapshot } from './evidence_state_reducer.mjs';
+export { reduceObservations, rollbackSnapshot, verifySnapshot, createRetailSession } from './evidence_state_reducer.mjs';
 
 export { buildSyntheticObservations } from './evidence_state_simulation.mjs';
 

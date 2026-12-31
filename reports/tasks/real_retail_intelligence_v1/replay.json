@@ -1,0 +1,65 @@
+{
+  "storeId": 0,
+  "productId": 38,
+  "start": "2024-03-28",
+  "end": "2024-07-02",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "first": {
+    "n": 2328,
+    "counts": {
+      "STOCKOUT_STARTED": 35,
+      "STOCKOUT_CONTINUED": 201,
+      "PROLONGED_STOCKOUT": 27,
+      "AVAILABILITY_RECOVERED": 1,
+      "REPEATED_STOCKOUT": 1,
+      "SALES_WITHOUT_STOCK_CONFIRMATION": 1
+    },
+    "checkpoint": "c3183ae981951914d8bd8e295ce8e5fbff0819fee0128430dcfb2c08ff5f54ce",
+    "replayChecksum": "f6c612c18502ca68748a26282a43874936ee0f9ac6ebd394f13a26688170ef3b"
+  },
+  "resumed": {
+    "n": 2328,
+    "counts": {
+      "STOCKOUT_STARTED": 35,
+      "STOCKOUT_CONTINUED": 201,
+      "PROLONGED_STOCKOUT": 27,
+      "AVAILABILITY_RECOVERED": 1,
+      "REPEATED_STOCKOUT": 1,
+      "SALES_WITHOUT_STOCK_CONFIRMATION": 1
+    },
+    "checkpoint": "c3183ae981951914d8bd8e295ce8e5fbff0819fee0128430dcfb2c08ff5f54ce",
+    "replayChecksum": "f6c612c18502ca68748a26282a43874936ee0f9ac6ebd394f13a26688170ef3b"
+  },
+  "probe": {
+    "legacyStatus": "HOLD_FOR_REVIEW",
+    "legacyChecksum": "832b3daae6b2f719ebe4857e781955dd7321f144175be6385e613bcf808b69cd",
+    "reasons": [
+      "SOURCE_VALUE_CONFLICT"
+    ],
+    "operational": {
+      "decision": null,
+      "alert": null,
+      "workItem": null
+    },
+    "temporal": [
+      [
+        "IN_STOCK",
+        []
+      ],
+      [
+        "OUT_OF_STOCK",
+        [
+          "STOCKOUT_STARTED"
+        ]
+      ]
+    ]
+  },
+  "mode": "RESEARCH",
+  "privacyClass": "RESEARCH_AGGREGATE",
+  "geometry": null,
+  "calibration": null,
+  "independentEvidence": false,
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
