@@ -197,10 +197,14 @@ test('the replay receipt binds all eight checksums, per-object content, timeline
     change(changed);
     assert.throws(() => verifySyntheticReplay(changed), { code: 'REPLAY_RECEIPT_INVALID' });
   }
-  // Change the input between passes to prove that the second reduction is independent.
+  // A trusted fixture may change between reads. Fault the command feed after
+  // the first pass, independently of validation of the caller's option flags.
+  const store = buildEvidenceStore();
+  const { alerts } = store.command;
   let reads = 0;
-  assert.throws(() => buildSyntheticOperationalBundle({ get conflict() { return reads++ > 0; } }),
-    { code: 'REPLAY_MISMATCH' });
+  Object.defineProperty(store.command, 'alerts', { get() { return ++reads === 1 ? alerts : []; } });
+  assert.throws(() => buildSyntheticOperationalBundle({}, store), { code: 'REPLAY_MISMATCH' });
+  assert.equal(reads, 2);
 });
 
 test('blocked and conflicting inputs replay deterministically without running a replenishment forecast', () => {
@@ -259,6 +263,62 @@ test('normalizes explicit offsets, rejects impossible dates and never relies on 
   const inverted = evaluateEvidence(fixture({ ingestTime: '2026-11-30T23:59:59Z' }));
   assert.equal(inverted.status, 'BLOCKED');
   assert.ok(inverted.reasons.includes('CLOCK_INVERTED'));
+});
+
+test('the inclusive freshness window survives fractional seconds, restoration and rollback', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  const time = ms => new Date(Date.parse(stock.eventTime) + ms).toISOString();
+  const sample = (row, offset, age = offset / 1000, limit = 0.3) => ({
+    ...row, ingestTime: time(offset), freshness: { status: 'FRESH', ageSeconds: age, maxAgeSeconds: limit },
+  });
+  const first = reduceObservations([sample(stock, 100)]);
+  const atLimit = reduceObservations([sample(camera, 300)], first);
+  assert.deepEqual(atLimit.freshnessSummary.map(row => row.status), ['FRESH', 'FRESH']);
+  assert.equal(buildOperationalBundle(JSON.parse(JSON.stringify(atLimit))).decision.state, 'CANDIDATE');
+  const expired = reduceObservations([sample(camera, 301)], atLimit);
+  assert.ok(expired.freshnessSummary.every(row => row.status === 'STALE'));
+  assert.equal(buildOperationalBundle(expired).decision, null);
+  assert.deepEqual(rollbackSnapshot(expired, atLimit), atLimit);
+  assert.deepEqual(rollbackSnapshot(atLimit, first), first);
+});
+
+test('both measured latency and declared age obey the exact limit without a grace period', () => {
+  const [row] = buildSyntheticObservations();
+  const time = ms => new Date(Date.parse(row.eventTime) + ms).toISOString();
+  for (const [latency, ageSeconds, maxAgeSeconds, deadline] of [
+    [1, 0, 0.009, 9], [100, 0.1, 0.3, 300], [1, 0.2, 0.3, 101],
+    [1, 0.2001, 0.3001, 101], [0, 1e-7, 0.0010001, 1],
+    [0, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, 0],
+  ]) {
+    const input = { ...row, ingestTime: time(latency), freshness: { status: 'FRESH', ageSeconds, maxAgeSeconds } };
+    assert.equal(evaluateEvidence(input, time(deadline)).freshness, 'FRESH');
+    assert.equal(evaluateEvidence(input, time(deadline + 1)).freshness, 'STALE');
+  }
+  const input = { ...row, ingestTime: time(0),
+    freshness: { status: 'FRESH', ageSeconds: 0.20000000000000004, maxAgeSeconds: 0.3 } };
+  assert.equal(evaluateEvidence(input, time(100)).freshness, 'STALE');
+});
+
+test('observation batches and simulation options reject executable input before reading it', () => {
+  let reads = 0;
+  const trap = () => { reads++; throw new Error('synthetic accessor'); };
+  const item = fixture();
+  const accessor = Object.defineProperty([item], 0, { get: trap });
+  const iterator = Object.defineProperty([item], Symbol.iterator, { get: trap });
+  const proxy = new Proxy([item], { get: trap, getPrototypeOf: trap });
+  for (const batch of [accessor, iterator, proxy, Array(1)]) {
+    assert.throws(() => reduceObservations(batch), { code: 'INVALID_OBSERVATIONS' });
+  }
+  for (const row of [
+    new Proxy(item, { getOwnPropertyDescriptor: trap }),
+    { ...item, payload: new Proxy(item.payload, { ownKeys: trap }) },
+  ]) assert.throws(() => reduceObservations([row]), { code: 'INVALID_DATA' });
+  for (const options of [
+    { get conflict() { return trap(); } },
+    Object.defineProperty({}, 'stale', { enumerable: true, get: trap }),
+    new Proxy({ conflict: true }, { getPrototypeOf: trap, get: trap }),
+  ]) assert.throws(() => buildSyntheticOperationalBundle(options), { code: 'INCOMPATIBLE_SIMULATION' });
+  assert.equal(reads, 0);
 });
 
 test('observation validation rejects unsafe fields and does not echo values or invoke getters', () => {

@@ -1,3 +1,4 @@
+import { isProxy } from 'node:util/types';
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence,
   evidenceChecksum, evidenceId, freezeEvidence, isUnresolvedIdentifier, requireEvidence,
@@ -292,10 +293,19 @@ export function verifySnapshot(snapshot) {
 }
 
 export function reduceObservations(input, previousSnapshot = null) {
-  requireEvidence(Array.isArray(input) && input.length <= 1000, 'INVALID_OBSERVATIONS', 'Expected a bounded observation batch.');
+  requireEvidence(!isProxy(input) && Array.isArray(input) && Object.getPrototypeOf(input) === Array.prototype &&
+    input.length <= 1000 && Reflect.ownKeys(input).length === input.length + 1,
+  'INVALID_OBSERVATIONS', 'Expected a bounded, dense observation array.');
   if (previousSnapshot !== null) verifySnapshot(previousSnapshot);
-  const incoming = Array.from(input, createObservationEnvelope).sort(order);
-  return transition(incoming, previousSnapshot);
+  // Reading through an iterator or getter could invoke code before the privacy gate.
+  const incoming = [];
+  for (let i = 0; i < input.length; i++) {
+    const field = Object.getOwnPropertyDescriptor(input, i);
+    requireEvidence(field?.enumerable && Object.hasOwn(field, 'value'),
+      'INVALID_OBSERVATIONS', 'Each observation must be a data entry.');
+    incoming.push(createObservationEnvelope(field.value));
+  }
+  return transition(incoming.sort(order), previousSnapshot);
 }
 
 function transition(incoming, previousSnapshot) {

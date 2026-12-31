@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { isProxy } from 'node:util/types';
 import Ajv2020 from 'ajv/dist/2020.js';
 
 export const EVIDENCE_STATE_VERSION = '1.0.0';
@@ -28,6 +29,7 @@ export function assertEvidenceData(value, depth = 0) {
   if (value === null || typeof value === 'boolean') return;
   if (typeof value === 'string' && value.length <= 256) return;
   if (Number.isFinite(value)) return;
+  requireEvidence(!isProxy(value), 'INVALID_DATA', 'Evidence must contain only plain data.');
   const array = Array.isArray(value);
   const valid = value && typeof value === 'object' && depth < 12 &&
     (array ? Object.getPrototypeOf(value) === Array.prototype && value.length <= 10000
@@ -90,6 +92,7 @@ export function assertSnapshotShape(snapshot) {
 
 export function createObservationEnvelope(input) {
   // Reject unapproved modes and privacy classes before accessing the payload.
+  requireEvidence(!isProxy(input), 'INVALID_DATA', 'Observation must contain only plain data.');
   const own = key => input && Object.getOwnPropertyDescriptor(input, key)?.value;
   const mode = own('mode');
   requireEvidence(MODES.includes(mode), 'INVALID_MODE', 'Observation mode is unsupported.');
@@ -120,23 +123,44 @@ export function isUnresolvedIdentifier(value) {
   return /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE|NULL|UNDEFINED|UNSET|TBD|N_A)$/i.test(value);
 }
 
+// Canonical JSON decimals can be more precise than the millisecond clock.
+// Compare them in a common unit so rounding never grants a grace period.
+function decimalParts(seconds) {
+  const [mantissa, exponent = '0'] = String(seconds).split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  return { units: BigInt(whole + fraction), places: fraction.length - Number(exponent) };
+}
+
+function declaredAgeExpired(age, limit, elapsedMs) {
+  if (age >= limit) return age > limit || elapsedMs > 0;
+  if (elapsedMs === 0) return false;
+  if (Number.isInteger(age) && Number.isInteger(limit)) return elapsedMs / 1000 > limit - age;
+  const start = decimalParts(age);
+  const end = decimalParts(limit);
+  const scale = Math.max(3, start.places, end.places);
+  const factor = places => 10n ** BigInt(scale - places);
+  return start.units * factor(start.places) + BigInt(elapsedMs) * factor(3) > end.units * factor(end.places);
+}
+
 export function evaluateEvidence(input, asOf = null) {
   const row = createObservationEnvelope(input);
   const watermark = asOf === null ? row.ingestTime : utcInstant(asOf);
   requireEvidence(watermark && watermark >= row.ingestTime, 'INVALID_WATERMARK', 'Evaluation cannot precede ingestion.');
   const { gates } = row.lineage;
   const { ageSeconds, maxAgeSeconds } = row.freshness;
-  const latency = (Date.parse(row.ingestTime) - Date.parse(row.eventTime)) / 1000;
-  const elapsed = (Date.parse(watermark) - Date.parse(row.ingestTime)) / 1000;
+  const ingestMs = Date.parse(row.ingestTime);
+  const latencyMs = ingestMs - Date.parse(row.eventTime);
+  const elapsedMs = Date.parse(watermark) - ingestMs;
   let freshness = row.freshness.status;
   if (freshness === 'FRESH') {
     if (ageSeconds === null || maxAgeSeconds === undefined) freshness = 'UNKNOWN';
-    else if (Math.max(ageSeconds, latency) + elapsed > maxAgeSeconds) freshness = 'STALE';
+    else if ((latencyMs + elapsedMs) / 1000 > maxAgeSeconds ||
+      declaredAgeExpired(ageSeconds, maxAgeSeconds, elapsedMs)) freshness = 'STALE';
   }
   const synthetic = row.mode === 'SIMULATION';
   const blockers = [];
   if (freshness !== 'FRESH') blockers.push('SOURCE_' + freshness);
-  if (latency < 0) blockers.push('CLOCK_INVERTED');
+  if (latencyMs < 0) blockers.push('CLOCK_INVERTED');
   if (!gates.privacyReviewed) blockers.push('PRIVACY_UNREVIEWED');
   if ([row.storeId, row.sessionId, row.sourceId, row.sourceVersion, row.lineage.manifestId,
     row.lineage.sourceReference, row.clockQuality.clockId, row.payload.statePath.split('.')[1],
@@ -159,7 +183,7 @@ export function evaluateEvidence(input, asOf = null) {
     status, reasons, freshness, evidenceStatus: row.evidenceStatus,
     releaseState: hold ? 'HOLD_FOR_REVIEW' : blockers.length ? 'BLOCKED_PREFLIGHT' : row.releaseState,
     privacyReviewed: gates.privacyReviewed === true,
-    clockVerified: !synthetic && !blockers.includes('CLOCK_UNVERIFIED') && latency >= 0,
+    clockVerified: !synthetic && !blockers.includes('CLOCK_UNVERIFIED') && latencyMs >= 0,
     expiredOnly: blockers.length === 1 && blockers[0] === 'SOURCE_STALE' && !hold,
     geometryAuthorized: !blockers.includes('GEOMETRY_UNAUTHORIZED'),
     calibrationKnown: !blockers.includes('CALIBRATION_UNKNOWN'),

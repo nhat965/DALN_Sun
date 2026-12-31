@@ -1,3 +1,4 @@
+import { isProxy } from 'node:util/types';
 import { evidenceChecksum, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
 import { buildRetailCommandData } from './retail_command_data.mjs';
 import { demoStoreConfiguration } from './store_camera_registration.mjs';
@@ -82,11 +83,16 @@ function qualifyShelf({ context, command, fixture }) {
 }
 
 export function buildSyntheticObservations(options = {}, store = buildEvidenceStore()) {
-  validate(options && Object.getPrototypeOf(options) === Object.prototype &&
+  validate(options && !isProxy(options) && Object.getPrototypeOf(options) === Object.prototype &&
     Reflect.ownKeys(options).every(key => key === 'conflict' || key === 'stale'));
-  const conflict = Object.hasOwn(options, 'conflict') ? options.conflict : false;
-  const stale = Object.hasOwn(options, 'stale') ? options.stale : false;
-  validate(typeof conflict === 'boolean' && typeof stale === 'boolean');
+  const flag = key => {
+    const field = Object.getOwnPropertyDescriptor(options, key);
+    if (!field) return false;
+    validate(field.enumerable && typeof field.value === 'boolean');
+    return field.value;
+  };
+  const conflict = flag('conflict');
+  const stale = flag('stale');
   const source = qualifyShelf(store);
   if (!source) return [];
   const { alert, camera, scope, shelf } = source;
