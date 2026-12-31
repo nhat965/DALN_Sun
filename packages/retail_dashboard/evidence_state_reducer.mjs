@@ -10,6 +10,7 @@ const compareTime = (a, b) => compare(a.eventTime, b.eventTime) || compare(a.ing
 const order = (a, b) => compareTime(a, b) || compare(a.sourceId, b.sourceId) || compare(a.observationId, b.observationId);
 const unique = values => [...new Set(values)].sort();
 const different = values => new Set(values).size > 1;
+const latestIngest = rows => rows.reduce((time, row) => time > row.ingestTime ? time : row.ingestTime, undefined);
 const sameScope = (a, b) => a.storeId === b.storeId && a.sessionId === b.sessionId && a.mode === b.mode;
 
 // Keep deterministic insertion order on the product's Node 20 baseline.
@@ -36,7 +37,7 @@ function conflictRecord(statePath, rows, reasonCode, freshnessStatuses, previous
     evidenceStatuses: rows.map(row => row.evidenceStatus),
     freshnessStatuses,
     reasonCode, resolutionState: 'HOLD_FOR_REVIEW',
-    createdAt: rows.map(row => row.ingestTime).sort().at(-1),
+    createdAt: latestIngest(rows),
     reviewReference: evidenceId('review', { conflictId }),
   };
 }
@@ -62,12 +63,15 @@ function refreshKey(row) {
 
 // One source and state path share a validity policy throughout this session.
 // A conflicting limit disqualifies this stream even while its first reading is fresh.
+function ageLimitMismatch(rows) {
+  return different(rows.map(row => row.freshness.maxAgeSeconds).filter(limit => limit !== undefined));
+}
+
 function sessionGates(observations) {
-  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
+  const watermark = latestIngest(observations);
   const gates = new Map();
   for (const rows of groupRows(observations, row => row.sourceId + ':' + row.payload.statePath).values()) {
-    const limits = rows.map(row => row.freshness.maxAgeSeconds).filter(limit => limit !== undefined);
-    const mismatch = different(limits);
+    const mismatch = ageLimitMismatch(rows);
     for (const row of rows) {
       const gate = evaluateEvidence(row, watermark);
       gates.set(row.observationId, mismatch ? {
@@ -221,6 +225,24 @@ function reviewClock(observations, gates) {
   };
 }
 
+// A retained value must have been observable before the hold. All strictly
+// earlier, nonlate events were already present by this delivery. Equal times
+// can span different batches, regardless of source ID or observation ID.
+function couldHaveBeenObserved(row, observations, gates, late) {
+  if (late.has(row.observationId)) return false;
+  const prefix = observations.filter(other => !late.has(other.observationId) && compareTime(other, row) < 0);
+  prefix.push(row);
+  const gate = evaluateEvidence(row, latestIngest(prefix));
+  if (!['CANDIDATE', 'DIAGNOSTIC'].includes(gate.status)) return false;
+  const samePath = other => other.payload.statePath === row.payload.statePath;
+  const local = prefix.filter(samePath);
+  if (ageLimitMismatch(local.filter(other => other.sourceId === row.sourceId))) return false;
+  // Aging can move a claim from fresh to stale. Both still participate in
+  // value disagreements, while missing or unknown readings never do.
+  return !compareClaims(local, gates, late).length &&
+    !scopeConflicts(prefix).some(([, claims]) => claims.some(samePath));
+}
+
 function checkReviewHistory(snapshot, gates) {
   const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
   const seen = new Map();
@@ -259,7 +281,7 @@ function checkReviewHistory(snapshot, gates) {
     if (entry.retainedValue) consistent(snapshot.stateVersion > 1 && entry.sourceReferences.some(id => {
       const row = byId.get(id);
       return row?.payload.statePath === path && row.payload.value === entry.retainedValue &&
-        evaluateEvidence(row).status !== 'BLOCKED';
+        couldHaveBeenObserved(row, snapshot.observations, gates, late);
     }));
   }
 }
@@ -318,7 +340,7 @@ function restoreRejections({ observations, observationsRejected, stateVersion },
   }
 
   const immediate = new Set();
-  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
+  const watermark = latestIngest(observations);
   for (const [id, records] of groupRows(observationsRejected, record => record.observationId)) {
     const row = rows.get(id);
     const late = records[0].reasonCode === 'OUT_OF_ORDER_OBSERVATION';

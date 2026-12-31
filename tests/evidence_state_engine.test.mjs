@@ -662,6 +662,77 @@ test('restored review records bind the exact claims and their immutable referenc
   }
 });
 
+test('retained values cannot originate from late, explicitly held or later contradictory evidence', () => {
+  const first = fixture({ eventTime: '2026-12-01T00:00:02Z' });
+  const { statePath } = first.payload;
+  const prior = reduceObservations([first]);
+  const claim = { ...first, sourceId: 'camera', sourceType: 'CAMERA', payload: { statePath, value: 'IN_STOCK' } };
+  for (const change of [
+    { eventTime: '2026-12-01T00:00:01Z' },
+    { releaseState: 'HOLD_FOR_REVIEW' },
+    { eventTime: '2026-12-01T00:00:03Z' },
+    { ingestTime: '2026-12-01T00:00:06Z' },
+  ]) {
+    const held = reduceObservations([{ ...claim, ...change }], prior);
+    assert.equal(held.observedState[statePath].retainedValue, first.payload.value);
+    assert.deepEqual(rollbackSnapshot(held, prior), prior);
+    const invalid = serializeProjection(held, body => {
+      body.observedState[statePath].retainedValue = claim.payload.value;
+    });
+    assert.equal(validateSnapshot(invalid), true);
+    for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+      s => rollbackSnapshot(s, prior)]) {
+      assert.throws(() => consume(invalid), { code: 'SNAPSHOT_PROJECTION_INVALID' }, JSON.stringify(change));
+    }
+  }
+});
+
+test('a retained claim must be eligible at the earliest possible session time with its prior policy and scope', () => {
+  const first = fixture();
+  const { statePath } = first.payload;
+  const other = { ...first, eventTime: '2026-12-01T00:00:00Z',
+    payload: { statePath: 'shelf.b.stockStatus', value: 'IN_STOCK' } };
+  const dispute = { ...first, sourceId: 'camera', sourceType: 'CAMERA', payload: { statePath, value: 'IN_STOCK' } };
+  for (const earlier of [
+    { ...other, ingestTime: '2026-12-01T00:02:00Z' },
+    { ...other, calibrationVersion: 'calibration-v2' },
+    { ...other, payload: first.payload, freshness: { status: 'FRESH', ageSeconds: null, maxAgeSeconds: 30 } },
+  ]) {
+    const prior = reduceObservations([earlier]);
+    const held = reduceObservations([first, dispute], prior);
+    assert.equal(held.observedState[statePath].retainedValue, undefined);
+    assert.deepEqual(rollbackSnapshot(held, prior), prior);
+    const invalid = serializeProjection(held, body => {
+      body.observedState[statePath].retainedValue = first.payload.value;
+    });
+    assert.throws(() => verifySnapshot(invalid), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+});
+
+test('unknown readings, exact time ties and later expiry preserve possible pre-dispute evidence', () => {
+  for (const mode of [{}, {
+    mode: 'RESEARCH', privacyClass: 'RESEARCH_AGGREGATE', evidenceStatus: 'DIAGNOSTIC',
+    clockQuality: { status: 'VERIFIED', clockId: 'diagnostic-clock' },
+  }]) {
+    const first = fixture({ ...mode, sourceId: 'z', eventTime: '2026-12-01T00:00:02Z' });
+    const { statePath } = first.payload;
+    const other = { ...first, sourceId: 'a', payload: { statePath, value: 'IN_STOCK' } };
+    const unknown = { ...other, eventTime: '2026-12-01T00:00:01Z', freshness: { ...first.freshness, ageSeconds: null } };
+    const prior = reduceObservations([unknown, first]);
+    const held = reduceObservations([other], prior);
+    const after = reduceObservations([{ ...first, eventTime: '2026-12-01T00:02:00Z',
+      ingestTime: '2026-12-01T00:02:01Z', freshness: { ...first.freshness, maxAgeSeconds: 120 } }], held);
+    const restored = JSON.parse(JSON.stringify(after));
+    assert.equal(restored.observedState[statePath].retainedValue, first.payload.value);
+    assert.equal(restored.evidenceSummary.status, 'HOLD_FOR_REVIEW');
+    assert.deepEqual(rollbackSnapshot(restored, held), held);
+    assert.deepEqual(rollbackSnapshot(held, prior), prior);
+    const bundle = buildOperationalBundle(restored);
+    if (mode.mode === 'RESEARCH') assert.equal(bundle.decision, null);
+    else assert.equal(bundle.workItem.status, 'OPEN');
+  }
+});
+
 test('a saved review cannot mark an already expired claim fresh beside a later reading', () => {
   const [stock, camera] = buildSyntheticObservations({ conflict: true });
   const prior = reduceObservations([stock]);
