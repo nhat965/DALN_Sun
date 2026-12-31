@@ -126,30 +126,53 @@ export function dayPrefix(series, day, through, lock) {
   return { hours, through, lock };
 }
 
-// The optional schedule is for the train-only pacing experiment. A daily
-// ceiling is cumulative, so unused slots carry forward, never across days.
-export function selectWork({ hours, lock }, capacity, schedule = null) {
-  check(capacities.includes(capacity));
-  if (schedule !== null) {
-    check(capacity === 10 && Array.isArray(schedule) && schedule.length === 13 &&
-      schedule.at(-1) === capacity && Array.from(schedule).every((n, i) =>
-        Number.isInteger(n) && n >= (schedule[i - 1] ?? 0) && n <= capacity));
+export function checkSchedule(schedule, capacity = 10) {
+  check(capacity === 10 && Array.isArray(schedule) && schedule.length === 13 &&
+    schedule.at(-1) === capacity && Array.from(schedule).every((n, i) =>
+      Number.isInteger(n) && n >= (schedule[i - 1] ?? 0) && n <= capacity));
+  return schedule;
+}
+
+// The only admission and cooldown path for v1 and the hourly research replay.
+// The caller supplies one already ranked frame. No future frame can be consulted.
+export function selectHour({ hour, bySku, ranking }, { active, used, capacity, threshold,
+  released = capacity, reserve = null, trace, preserveGaps = false }) {
+  for (const [sku, until] of active) {
+    const stock = bySku.get(sku)?.stock;
+    if (until <= hour || stock === 1 || (!preserveGaps && stock !== 0)) active.delete(sku);
   }
-  const active = new Map();
-  const work = [];
-  for (const [hour, { bySku, ranking }] of hours) {
-    for (const [sku, until] of active) {
-      if (until <= hour || bySku.get(sku).stock !== 0) active.delete(sku);
-    }
-    for (const row of ranking) {
-      if (capacity !== null && work.length >= capacity) return work;
-      if (schedule && work.length >= schedule[hour - 6]) break;
-      // Both sides of the locked Python decision boundary are little-endian float32.
-      if (Math.fround(row.score) < Math.fround(lock.threshold)) break;
-      if (active.has(row.product)) continue;
-      work.push({ ...row, ...lock, horizon: primary });
+  const cutoff = Math.fround(threshold);
+  for (const row of ranking) {
+    const before = used;
+    const score = Math.fround(row.score);
+    let reason, floor = cutoff;
+    if (score < cutoff) reason = 'BELOW_THRESHOLD';
+    else if (active.has(row.product)) reason = 'COOLDOWN';
+    else if (capacity !== null && used >= capacity) reason = 'EXHAUSTED';
+    else if (released !== null && used >= released) reason = 'DEFERRED';
+    else if (reserve && score < (floor = reserve[capacity - used - 1])) reason = 'DEFERRED';
+    else {
+      reason = 'ISSUED';
+      used++;
       active.set(row.product, hour + primary);
     }
+    trace(row, reason, before, floor);
+  }
+  return used;
+}
+
+// A ceiling is cumulative. Unused slots carry forward only within this day.
+export function selectWork({ hours, lock }, capacity, schedule = null) {
+  check(capacities.includes(capacity));
+  if (schedule !== null) checkSchedule(schedule, capacity);
+  const active = new Map(), work = [];
+  for (const [hour, frame] of hours) {
+    if (capacity !== null && work.length >= capacity) break;
+    selectHour({ ...frame, hour }, { active, used: work.length, capacity,
+      threshold: lock.threshold, released: schedule?.[hour - 6] ?? capacity,
+      trace(row, reason) {
+        if (reason === 'ISSUED') work.push({ ...row, ...lock, horizon: primary });
+      } });
   }
   return work;
 }
