@@ -123,6 +123,27 @@ function scopeConflicts(rows) {
   return mismatches;
 }
 
+function lateClaims(rejected) {
+  return new Set(rejected.filter(row => row.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(row => row.observationId));
+}
+
+// Several channels can produce the same reason on a shelf. Creation and
+// restoration must agree on the union of claims supporting that review.
+function conflictClaims(observations, groups, gates, late) {
+  const pending = new Map();
+  const add = (path, rows, reason) => {
+    const key = path + ':' + reason;
+    if (!pending.has(key)) pending.set(key, { path, reason, claims: new Set() });
+    const { claims } = pending.get(key);
+    for (const row of rows) claims.add(row);
+  };
+  for (const [reason, claims] of scopeConflicts(observations)) add(claims[0].payload.statePath, claims, reason);
+  for (const [path, rows] of groups) {
+    for (const reason of compareClaims(rows, gates, late)) add(path, rows, reason);
+  }
+  return pending;
+}
+
 // v1 offers one review or one modeled stock risk. There is no implicit close transition.
 export function selectAction(snapshot) {
   if (snapshot.mode !== 'SIMULATION' || snapshot.evidenceSummary.reasons.some(reason =>
@@ -159,30 +180,78 @@ function consistent(condition) {
   requireEvidence(condition, 'SNAPSHOT_PROJECTION_INVALID', 'Snapshot is inconsistent with its observation history.');
 }
 
-// A later watermark can expire a previously fresh reading. Preserve the freshness
-// recorded at review creation when the observation permits that earlier status.
+// Every recorded review used one of the session's ingestion instants. An unrelated
+// shelf may already have advanced that time beyond the latest claim in the review.
+// Find the first expired instant once per stale reading, using the canonical gate.
+function reviewClock(observations, gates) {
+  const times = unique(observations.map(row => row.ingestTime));
+  const index = new Map(times.map((time, i) => [time, i]));
+  const expiry = new Map();
+  function firstStale(row) {
+    if (expiry.has(row.observationId)) return expiry.get(row.observationId);
+    let low = index.get(row.ingestTime);
+    let high = times.length - 1;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (evaluateEvidence(row, times[mid]).freshness === 'STALE') high = mid;
+      else low = mid + 1;
+    }
+    expiry.set(row.observationId, low);
+    return low;
+  }
+
+  // Later reviews cannot move the session clock back. Keep the earliest possible
+  // time so simultaneous revisions can share it without inventing batch boundaries.
+  let earliest = 0;
+  return (rows, statuses) => {
+    let latest = times.length - 1;
+    for (const [i, row] of rows.entries()) {
+      earliest = Math.max(earliest, index.get(row.ingestTime));
+      const current = gates.get(row.observationId).freshness;
+      if (current !== 'STALE') consistent(statuses[i] === current);
+      else if (statuses[i] === 'FRESH') latest = Math.min(latest, firstStale(row) - 1);
+      else {
+        consistent(statuses[i] === 'STALE');
+        earliest = Math.max(earliest, firstStale(row));
+      }
+    }
+    consistent(earliest <= latest);
+  };
+}
+
 function checkReviewHistory(snapshot, gates) {
   const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
   const seen = new Map();
+  const latest = new Map();
+  const checkTime = reviewClock(snapshot.observations, gates);
+  const late = lateClaims(snapshot.observationsRejected);
   for (const record of snapshot.conflicts) {
     const rows = record.observationIds.map(id => byId.get(id));
     const previous = seen.get(record.previousConflictId);
+    const key = record.statePath + ':' + record.reasonCode;
     consistent(!seen.has(record.conflictId) && rows.length > 0 && rows.length === record.freshnessStatuses.length &&
       rows.every((row, index) => row && (!index || order(rows[index - 1], row) < 0)) &&
       rows.some(row => row.payload.statePath === record.statePath));
+    if (latest.has(key)) consistent(previous === latest.get(key));
     if (record.previousConflictId) {
       consistent(previous?.reasonCode === record.reasonCode && (previous.statePath === record.statePath ||
         previous.observationIds.some(id => record.observationIds.includes(id))));
+    } else if (seen.size) {
+      // A late claim can move the anchor. An earlier review wholly contained
+      // in this one cannot be an unrelated sibling from the same transition.
+      const ids = new Set(record.observationIds);
+      for (const prior of seen.values()) {
+        if (prior.reasonCode === record.reasonCode) consistent(!prior.observationIds.every(id => ids.has(id)));
+      }
     }
-    for (const [i, row] of rows.entries()) {
-      const current = gates.get(row.observationId).freshness;
-      const saved = record.freshnessStatuses[i];
-      consistent(saved === current ||
-        (saved === 'FRESH' && current === 'STALE' && evaluateEvidence(row).freshness === 'FRESH'));
-    }
+    checkTime(rows, record.freshnessStatuses);
+    const saved = new Map(rows.map((row, i) => [row.observationId, { freshness: record.freshnessStatuses[i] }]));
+    const support = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late);
+    consistent(support.get(key)?.claims.size === rows.length);
     const expected = conflictRecord(record.statePath, rows, record.reasonCode, record.freshnessStatuses, previous);
     consistent(evidenceChecksum(record) === evidenceChecksum(expected));
     seen.set(record.conflictId, record);
+    latest.set(key, record);
   }
   for (const [path, entry] of Object.entries(snapshot.observedState)) {
     if (entry.retainedValue) consistent(snapshot.stateVersion > 1 && entry.sourceReferences.some(id => {
@@ -264,7 +333,7 @@ function transition(incoming, previousSnapshot) {
 
 function projectState(observations, gates, rejected, previousSnapshot) {
   const scope = observations[0];
-  const late = new Set(rejected.filter(r => r.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(r => r.observationId));
+  const late = lateClaims(rejected);
   const applied = [];
   const groups = groupRows(observations, row => row.payload.statePath);
   for (const row of observations) {
@@ -281,27 +350,12 @@ function projectState(observations, gates, rejected, previousSnapshot) {
 
   const observedState = {};
   const conflicts = structuredClone(previousSnapshot?.conflicts ?? []);
+  const reviewed = new Set(conflicts.map(record => record.conflictId));
   const accepted = new Set(applied);
   const heldPaths = new Set(conflicts.map(record => record.statePath));
-  // Several sources can report the same kind of split on the same anchor shelf.
-  // Union their claims before making one immutable revision for that review.
-  const pending = new Map();
-  const addConflict = (path, rows, reason) => {
-    const key = path + ':' + reason;
-    if (!pending.has(key)) pending.set(key, { path, reason, claims: new Set() });
-    const { claims } = pending.get(key);
-    for (const row of rows) {
-      claims.add(row);
-      heldPaths.add(row.payload.statePath);
-    }
-  };
-  for (const [reason, claims] of scopeConflicts(observations)) {
-    addConflict(claims[0].payload.statePath, claims, reason);
-  }
-  for (const [path, rows] of groups) {
-    for (const reason of compareClaims(rows, gates, late)) addConflict(path, rows, reason);
-  }
+  const pending = conflictClaims(observations, groups, gates, late);
   for (const { path, reason, claims } of pending.values()) {
+    for (const row of claims) heldPaths.add(row.payload.statePath);
     // An earlier, late event can change the first path of a cross-shelf disagreement.
     // Follow overlapping claims only in the previous version, never sibling records.
     const ids = new Set([...claims].map(row => row.observationId));
@@ -310,7 +364,9 @@ function projectState(observations, gates, rejected, previousSnapshot) {
       history.findLast(record => record.reasonCode === reason && record.observationIds.some(id => ids.has(id)));
     const rows = [...claims].sort(order);
     const next = conflictRecord(path, rows, reason, rows.map(row => gates.get(row.observationId).freshness), prior);
-    if (next.conflictId !== prior?.conflictId) conflicts.push(next);
+    // When a cross-shelf review moves, its original shelf can once again
+    // have exactly its earlier local claims. Keep that review open only once.
+    if (!reviewed.has(next.conflictId)) conflicts.push(next);
   }
   for (const [path, rows] of groups) {
     const refs = rows.map(row => row.observationId);

@@ -512,6 +512,70 @@ test('restored review records bind the exact claims and their immutable referenc
   }
 });
 
+test('a saved review cannot mark an already expired claim fresh beside a later reading', () => {
+  const [stock, camera] = buildSyntheticObservations({ conflict: true });
+  const prior = reduceObservations([stock]);
+  const held = reduceObservations([{
+    ...camera, tick: 360, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z',
+  }], prior);
+  assert.deepEqual(held.conflicts[0].freshnessStatuses, ['STALE', 'FRESH']);
+  assert.deepEqual(rollbackSnapshot(held, prior), prior);
+  const impossible = serializeProjection(held, body => {
+    for (const record of body.conflicts) record.freshnessStatuses[0] = 'FRESH';
+  });
+  assert.equal(validateSnapshot(impossible), true);
+  for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+    s => rollbackSnapshot(s, prior)]) {
+    assert.throws(() => consume(impossible), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+
+  const aged = reduceObservations([{
+    ...camera, tick: 480, eventTime: '2026-12-01T00:08:00Z', ingestTime: '2026-12-01T00:08:01Z',
+    payload: { ...camera.payload, statePath: 'shelf.other.stockStatus' },
+  }], held);
+  assert.ok(aged.conflicts.some(record => record.reasonCode === 'STALE_SOURCE_CONFLICT'));
+  assert.deepEqual(rollbackSnapshot(aged, held), held);
+  // The clock now permits two expired readings, but that pair cannot explain
+  // a dispute between a fresh and a stale source at the time of review.
+  const impossibleReason = serializeProjection(aged, body => {
+    for (const record of body.conflicts) record.freshnessStatuses.fill('STALE');
+  });
+  assert.throws(() => verifySnapshot(impossibleReason), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+});
+
+test('linked reviews share feasible session times and cannot skip a predecessor or reverse expiry', () => {
+  const claim = (sourceId, second, value, statePath = 'shelf.a.stockStatus') => fixture({
+    sourceId, payload: { statePath, value },
+    eventTime: new Date(Date.UTC(2026, 11, 1, 0, 0, second)).toISOString(),
+    ingestTime: new Date(Date.UTC(2026, 11, 1, 0, 0, second + 1)).toISOString(),
+  });
+  const pair = [claim('a', 1, 'LOW_STOCK'), claim('b', 2, 'IN_STOCK')];
+  const start = reduceObservations(pair);
+  const second = reduceObservations([claim('c', 3, 'LOW_STOCK')], start);
+  const third = reduceObservations([claim('d', 4, 'IN_STOCK')], second);
+  const other = claim('e', 125, 'IN_STOCK', 'shelf.b.stockStatus');
+  const aged = reduceObservations([other], third);
+  assert.deepEqual(aged.conflicts, third.conflicts);
+  assert.deepEqual(aged.conflicts[0].freshnessStatuses, ['FRESH', 'FRESH']);
+  assert.deepEqual(rollbackSnapshot(JSON.parse(JSON.stringify(aged)), third), third);
+  assert.deepEqual(buildOperationalBundle(aged).decision.reviewReferences,
+    third.conflicts.map(row => row.reviewReference));
+
+  // The unrelated shelf can also arrive in the original batch and advance its watermark.
+  const simultaneous = reduceObservations([...pair, other]);
+  assert.deepEqual(simultaneous.conflicts[0].freshnessStatuses, ['STALE', 'STALE']);
+  verifySnapshot(JSON.parse(JSON.stringify(reduceObservations([], simultaneous))));
+  for (const change of [
+    body => { body.conflicts[0].freshnessStatuses.fill('STALE'); },
+    body => { body.conflicts[1].freshnessStatuses[0] = 'STALE'; },
+    body => { delete body.conflicts[1].previousConflictId; },
+    body => { body.conflicts[2].previousConflictId = body.conflicts[0].conflictId; },
+  ]) {
+    const impossible = serializeProjection(aged, change);
+    assert.throws(() => buildOperationalBundle(impossible), { code: 'SNAPSHOT_PROJECTION_INVALID' }, String(change));
+  }
+});
+
 test('rollback requires a reproducible transition including duplicates and retained values', () => {
   const [left, right] = buildSyntheticObservations({ conflict: true });
   const prior = reduceObservations([left, left]);
@@ -739,6 +803,35 @@ test('a late change of anchor keeps the entire linked review and excludes unrela
   assert.equal(workItem.alertReference, alert.alertId);
   assert.deepEqual(reduceObservations([], latest).conflicts, latest.conflicts);
   assert.deepEqual(rollbackSnapshot(latest, revised), revised);
+  const detached = serializeProjection(latest, body => {
+    delete body.conflicts.find(record => record.conflictId === revisions[1].conflictId).previousConflictId;
+  });
+  assert.throws(() => buildOperationalBundle(detached), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+});
+
+test('moving a cross-shelf dispute cannot reissue an existing local review ID', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  const shelf = (row, name, offset, calibrationVersion) => ({
+    ...row, tick: row.tick + offset, calibrationVersion,
+    eventTime: new Date(Date.parse(row.eventTime) + offset * 1000).toISOString(),
+    ingestTime: new Date(Date.parse(row.ingestTime) + offset * 1000).toISOString(),
+    payload: { ...row.payload, statePath: 'shelf.' + name + '.stockStatus' },
+  });
+  const local = reduceObservations([shelf(stock, 'A', 0, 'c0'), shelf(camera, 'A', 1, 'c1')]);
+  const combined = reduceObservations([shelf(camera, 'B', 2, 'c2')], local);
+  const moved = reduceObservations([shelf(camera, 'C', -1, 'c3')], combined);
+  const ids = moved.conflicts.map(record => record.conflictId);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(moved.conflicts.slice(0, combined.conflicts.length), combined.conflicts);
+  const restored = JSON.parse(JSON.stringify(moved));
+  const { decision, alert, workItem } = buildOperationalBundle(restored);
+  assert.equal(decision.state, 'HOLD_FOR_REVIEW');
+  assert.deepEqual(decision.reviewReferences, moved.conflicts.map(record => record.reviewReference));
+  assert.equal(decision.evidenceReferences.length, 4);
+  assert.equal(alert.lifecycle, 'OPEN');
+  assert.equal(workItem.status, 'OPEN');
+  assert.deepEqual(reduceObservations([], restored).conflicts, moved.conflicts);
+  assert.deepEqual(rollbackSnapshot(restored, combined), combined);
 });
 
 test('concurrent cross-shelf revisions retain every implicated source in the same review', () => {

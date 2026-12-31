@@ -7,7 +7,7 @@
     "groundTruthRelease": "BLOCKED",
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
   },
-  "stage": "VERIFIED_SYNTHETIC",
+  "stage": "REVALIDATION",
   "audit": {
     "revision": "de41cb421533c65739c51ec00d36e940f592fa59",
     "previous": {
@@ -59,6 +59,14 @@
       "ci": "https://github.com/nhat965/DALN_Sun/actions/runs/52951333491",
       "mergeRef": "2a3834b53386d921ebb05dc431708f4add99cb19",
       "supersededBecause": "The isolated Chrome manager workflow found a link in place of the existing SS-07 replenishment button. Preserve the SS-06 parameters and restore the keyboard-accessible action before review."
+    },
+    {
+      "head": "b41793322f2e83a1a43a19f99c6f6fc423e46cec",
+      "receiptSha256": "e149e59627c6204ac6b3244ce8c41fa43134b7e6a6f51573f702597e4cb86c01",
+      "source": "6dbcf04e07e163836a889590ca5b568b08bb1166",
+      "ci": "https://github.com/nhat965/DALN_Sun/actions/runs/52952614376",
+      "mergeRef": "3737f08f8428d6e732670ee83c50533e411a0d11",
+      "supersededBecause": "A saved review could claim that an expired reading was fresh at a later claim, omit its predecessor or contain source states that never coexisted. Revalidate restoration against the possible session ingestion times and the prior review before accepting work. All prior synthetic receipts stay in Git."
     }
   ],
   "stages": [
@@ -622,527 +630,62 @@
         "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
         "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md"
       ]
-    }
-  ],
-  "timestampUtc": "2026-12-31T10:58:57.350Z",
-  "sourceCommit": "6dbcf04e07e163836a889590ca5b568b08bb1166",
-  "pullRequest": "https://github.com/nhat965/DALN_Sun/pull/15",
-  "targetBranch": "integration-product",
-  "ci": {
-    "sourceCommit": "6dbcf04e07e163836a889590ca5b568b08bb1166",
-    "mergeRef": "4ae57225e5c6721f4f381d2fa136a7017b523be6",
-    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52952071398",
-    "event": "pull_request",
-    "conclusion": "success",
-    "publishedReceipt": "NOT_RUN on source during draft revalidation. Verify the subsequent evidence commit separately."
-  },
-  "checks": {
-    "ci": {
-      "command": "npm ci",
-      "exitCode": 0
     },
-    "frontend-ci": {
-      "command": "npm --prefix frontend ci",
-      "exitCode": 0
-    },
-    "focused": {
-      "command": "npm run test:evidence-state-engine",
-      "exitCode": 0,
-      "passed": 53,
-      "total": 53
-    },
-    "preflight": {
-      "command": "node scripts/verify_evidence_state.mjs --check",
-      "exitCode": 0,
-      "passed": 6,
-      "total": 6,
-      "syntaxChecks": 13
-    },
-    "contracts": {
-      "command": "npm run test:contracts",
-      "exitCode": 0,
-      "passed": 19,
-      "total": 19
-    },
-    "manifest": {
-      "command": "npm run validate:manifests",
-      "exitCode": 0,
-      "warnings": {
-        "METADATA_CONSISTENCY_NOT_EVALUATED": 10,
-        "CALIBRATION_REVISION_UNKNOWN": 6,
-        "STEREO_LAYOUT_NOT_EVALUATED": 1,
-        "COORDINATE_UNITS_UNKNOWN": 1
-      },
-      "physical": "NOT_RUN"
-    },
-    "compat": {
-      "command": "node --test tests/retail_modern_data.test.mjs tests/retail_modern_server.test.mjs tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs",
-      "exitCode": 0,
-      "passed": 14,
-      "total": 14
-    },
-    "replay": {
-      "command": "node --test --test-name-pattern \"^(timeline seeking|incompatible timelines|mode switch|mode rows)\" tests/replay2d.test.mjs",
-      "exitCode": 0,
-      "passed": 4,
-      "total": 4
-    },
-    "semantic": {
-      "command": "node --test --test-name-pattern \"^DT-02 preserves unknown frames\" tests/dt02_semantic.test.mjs",
-      "exitCode": 0,
-      "passed": 1,
-      "total": 1
-    },
-    "frontend": {
-      "command": "node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs",
-      "exitCode": 0,
-      "passed": 12,
-      "total": 12
-    },
-    "build": {
-      "command": "npm run frontend:build",
-      "exitCode": 0,
-      "warnings": [
-        "Zod pure annotations",
-        "Chunks over 700 kB after minification"
-      ]
-    },
-    "rollback": {
-      "command": "node scripts/verify_evidence_state.mjs --rollback",
-      "exitCode": 0
-    },
-    "profile": {
-      "command": "node --expose-gc scripts/verify_evidence_state.mjs --profile",
-      "exitCode": 0
-    },
-    "diff": {
-      "command": "git diff --check && git diff --check origin/integration-product...HEAD",
-      "exitCode": 0
-    }
-  },
-  "branchPlan": {
-    "syntax": [
-      "frontend/start.mjs",
-      "frontend/tests/evidence-state.test.mjs",
-      "packages/contracts/evidence_state.mjs",
-      "packages/retail_dashboard/evidence_state_engine.mjs",
-      "packages/retail_dashboard/evidence_state_reducer.mjs",
-      "packages/retail_dashboard/evidence_state_simulation.mjs",
-      "packages/retail_dashboard/modern_data.mjs",
-      "packages/retail_dashboard/pilot_preflight.mjs",
-      "scripts/verify_evidence_state.mjs",
-      "tests/evidence_state_api.test.mjs",
-      "tests/evidence_state_engine.test.mjs",
-      "tests/evidence_state_verification.test.mjs",
-      "tests/retail_handoff_metadata.test.mjs"
-    ],
-    "optional": [
-      {
-        "label": "vertical slice",
-        "status": "NOT_RUN",
-        "reason": "Absent on checked revision, belongs to PR #8",
-        "files": [
-          "packages/retail_dashboard/operational_vertical_slice.mjs",
-          "tests/retail_operational_vertical_slice.test.mjs"
-        ]
-      },
-      {
-        "label": "zone evidence",
-        "status": "NOT_RUN",
-        "reason": "Absent on checked revision, belongs to PR #12",
-        "files": [
-          "tests/retail_operational_zone.test.mjs"
-        ]
-      },
-      {
-        "label": "decision evidence",
-        "status": "NOT_RUN",
-        "reason": "Absent on checked revision, belongs to PR #13",
-        "files": [
-          "tests/retail_operational_decision_evidence.test.mjs"
-        ]
-      },
-      {
-        "label": "ShopMap canonical suite",
-        "status": "NOT_RUN",
-        "reason": "Absent on checked revision, belongs to canonical checkout",
-        "files": [
-          "tests/shopmap.test.mjs"
-        ]
+    {
+      "stage": "RESTORE_REVIEW_CLOCK_AND_ANCHORS",
+      "timeUtc": "2026-12-31T11:18:40.881Z",
+      "parent": "b41793322f2e83a1a43a19f99c6f6fc423e46cec",
+      "results": {
+        "prior": "b417933 accepted invalid review times, unsupported stale disagreement and detached references. Previously a split after a late anchor change also repeated an earlier review ID.",
+        "red": [
+          {
+            "command": "node --test --test-name-pattern '^(a saved review|linked reviews share)' tests/evidence_state_engine.test.mjs",
+            "exitCode": 1,
+            "failures": 2
+          },
+          {
+            "command": "node --test --test-name-pattern '^(a saved review|a late change of anchor)' tests/evidence_state_engine.test.mjs",
+            "exitCode": 1,
+            "failures": 2
+          },
+          {
+            "command": "node --test --test-name-pattern '^moving a cross-shelf dispute' tests/evidence_state_engine.test.mjs",
+            "exitCode": 1,
+            "failures": 1
+          }
+        ],
+        "focused": "56/56",
+        "contracts": "19/19",
+        "preflight": "13 syntax checks and 6/6 metadata",
+        "frontend": "12/12",
+        "clockOracle": "1024 saved freshness assignments, 32 feasible, 992 rejected, all matched exhaustive nondecreasing session times.",
+        "recovery": {
+          "sequences": 256,
+          "transitions": 1536,
+          "hash": "6bcc626cb83d23091fdacb6a131e7c1cc18399e1829e92677da847307bcbe4e4",
+          "reducerSha256": "03f87eccd73a503735cc1da755354a8dc2dac42eb41ae704f1fa891a20333757",
+          "priorDuplicate": [
+            {
+              "trial": 142,
+              "step": 3,
+              "priorReviews": 48,
+              "retained": 47
+            }
+          ],
+          "continuation": [
+            {
+              "trial": 142,
+              "step": 4
+            },
+            {
+              "trial": 142,
+              "step": 5
+            }
+          ]
+        },
+        "review": "Independent synthetic verification of two seven-version sequences including an actually later ingestion. All 12 predecessor rollbacks restored the expected state.",
+        "release": "SIMULATION_ONLY"
       }
-    ],
-    "additionalTests": [
-      "tests/retail_handoff_metadata.test.mjs"
-    ]
-  },
-  "routes": {
-    "nominal": "200 CANDIDATE",
-    "conflict": "200 HOLD_FOR_REVIEW",
-    "stale": "200 BLOCKED"
-  },
-  "profile": {
-    "mode": "SIMULATION_ONLY",
-    "node": "v24.16.0",
-    "platform": "win32",
-    "arch": "x64",
-    "observations": 2,
-    "warmupPerOperation": 10,
-    "reducer": {
-      "samples": 500,
-      "p50Ms": 0.4496,
-      "p95Ms": 0.7263
-    },
-    "snapshotHash": {
-      "samples": 1000,
-      "p50Ms": 0.0338,
-      "p95Ms": 0.0492
-    },
-    "doubleReplay": {
-      "samples": 200,
-      "p50Ms": 3.3675,
-      "p95Ms": 4.0293
-    },
-    "http": {
-      "samples": 100,
-      "p50Ms": 3.8795,
-      "p95Ms": 4.568
-    },
-    "heapBytes": {
-      "retainedPerBatch": 100,
-      "cumulative": true,
-      "batches": [
-        {
-          "before": 17640600,
-          "after": 17806984,
-          "delta": 166384,
-          "rss": 131125248
-        },
-        {
-          "before": 17710400,
-          "after": 18149472,
-          "delta": 439072,
-          "rss": 130211840
-        },
-        {
-          "before": 18118760,
-          "after": 18680088,
-          "delta": 561328,
-          "rss": 154087424
-        }
-      ]
-    },
-    "v8SerializedObservationBytes": 1954,
-    "v8SerializedSnapshotBytes": 4021,
-    "bundleJsonBytes": 5606,
-    "replayChecksum": "8f25385f511840fb8807aab2b56613531e00f5f719335099b79960d1f9628978"
-  },
-  "replay": {
-    "replayId": "replay:31f80c5e685cca497c3da82d6ded7617",
-    "timeline": {
-      "mode": "SYNTHETIC",
-      "timeline_id": "sim-clock-v1",
-      "frames": [
-        240
-      ],
-      "index": 0
-    },
-    "snapshotChecksum": "29ada96a42602486bd808fe19ed3f8b9c789587e61ee58a8ed2942986f46a648",
-    "viewChecksum": "fef8f39ab43728413b88107d2a90ba24aa0e2ea249d82c6a267ff0c514ad44c1",
-    "inputChecksum": "245372c7e204d1ddabbf69a8b7a12ca426b4635f5213a39e01bfb147640ac4fb",
-    "observedBeforeChecksum": "c86a6872bc19b8a572aa39613b75bd0ccaf733d2478e9f4e5534af6f2ebbda67",
-    "observedAfterChecksum": "c86a6872bc19b8a572aa39613b75bd0ccaf733d2478e9f4e5534af6f2ebbda67",
-    "simulatedChecksum": "85f566d81bb59505cb7aadfdc573bd3503af366575a877d5055a708ed4030a78",
-    "decisionChecksum": "528c8388e277e8d694e222246e6ee4006528878483699d1622db720b23c2398c",
-    "alertChecksum": "4332c5283713f199bd670bb196f826a3f1db44ff5ea0ba11b9964c665cabb2f5",
-    "workQueueChecksum": "fbb37432c91044225c4be674babd3e0869e2886f25d39cf608146e38f83b589d",
-    "replayChecksum": "8f25385f511840fb8807aab2b56613531e00f5f719335099b79960d1f9628978",
-    "deterministic": true,
-    "runs": 2
-  },
-  "failureReplay": {
-    "conflict": {
-      "replayId": "replay:875000355452526caffa956b4892f365",
-      "timeline": {
-        "mode": "SYNTHETIC",
-        "timeline_id": "sim-clock-v1",
-        "frames": [
-          240
-        ],
-        "index": 0
-      },
-      "snapshotChecksum": "7fa1a9f6ad76c58047133de95cfc5fefce7b5a28a4ec5a9ed3560778f71efc5a",
-      "viewChecksum": "a7d5b6bf9bdd0bc7db222f7430a540e3e62bc72a665fa2c8ae55fe7220def061",
-      "inputChecksum": "a1c694d70447c9e33de9de1fa7b3d4f6c7b113f48cb97f3c317e829bdb92eaaa",
-      "observedBeforeChecksum": "85668adc13b466a338a09f183691c04a2cab17facb8e69cb9570e6cfa10326b0",
-      "observedAfterChecksum": "85668adc13b466a338a09f183691c04a2cab17facb8e69cb9570e6cfa10326b0",
-      "simulatedChecksum": "77ed18a54eb3a593d3cd14926cf2ed0ce8b23e8b941108c9b2f60c8bbcca529b",
-      "decisionChecksum": "4dd2247e652f35ef1e63aa94d2f069b17131e2a78288646fcc7414ad0ccc4e83",
-      "alertChecksum": "a31f217ea925d35f9b2c318268b4195022e8b1654cd5ee7208ecba41b4d67863",
-      "workQueueChecksum": "2c8e73c9a32686373d2106aa7a5a0393f15c5ccfc0d43db3145cf1abb83ef706",
-      "replayChecksum": "422f0fa2880033a735dc16cb3539c679400d60aedb6a81055ee1f9fbe8498a27",
-      "deterministic": true,
-      "runs": 2
-    },
-    "stale": {
-      "replayId": "replay:09f3dc2fa3d146c51e26870221d08b7a",
-      "timeline": {
-        "mode": "SYNTHETIC",
-        "timeline_id": "sim-clock-v1",
-        "frames": [
-          240
-        ],
-        "index": 0
-      },
-      "snapshotChecksum": "942fcd85f9668123c99e8a13ef0fbdbd7486814774124c6370c9de455fb53539",
-      "viewChecksum": "2e432d555ecd42cb69af12783bb65b0da10349d5f5e7e6580ec95763beae2aa9",
-      "inputChecksum": "d5c82f822cd7e7e1d785bf1d6ed60b92d49ca9316ccb19d8a60047be5c4c2ea8",
-      "observedBeforeChecksum": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "observedAfterChecksum": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-      "simulatedChecksum": "9876eed774f4ff0ca372e2b155623204f6f8cdd2c12cf9ae39eae03fb22ce594",
-      "decisionChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "alertChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "workQueueChecksum": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
-      "replayChecksum": "0a07312a5451f7949e8ebf951f8936230bde1bcffe57517e995b67b9a94d10a9",
-      "deterministic": true,
-      "runs": 2
     }
-  },
-  "operationIds": [
-    "decision:ace199e26a7ea4fd605eb9613f1bcacc",
-    "alert:d58a701f8dbf4c9f7cf71cbc91332683",
-    "work:e6098987ad5666a7f738557d5dfdd5ee"
-  ],
-  "scope": "Synthetic aggregate fixture only. No real handoff, raw assets, ground truth, physical validation or storage qualification.",
-  "review": "Independent synthetic review at 3ba8af4 and f7ffc9c. Additional read-only probes at e045b29 confirmed correct review linkage and snapshot reconstruction. Review at 2c68548 found a swapped value tuple. Static review confirmed its correction at 37a3fba and the SS-07 button contract at 6dbcf04. Contract and frontend maintainer review still required.",
-  "rollbackProof": {
-    "base": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
-    "ref": "6dbcf04e07e163836a889590ca5b568b08bb1166",
-    "restored": "7dd02dccebbf3e009346c808fd0c983e3bd90738",
-    "patchSha256": "deaae3043e88e8afe5378aad1f246505a5375651405189440fb07b3653bddbd2",
-    "result": "PASS"
-  },
-  "files": [
-    {
-      "path": ".github/workflows/integration-product-ci.yml",
-      "sha256": "1395956d6c32fdc68f0565427a0f0189e6486e596d8a726a8e9e959507c35e24",
-      "bytes": 11779
-    },
-    {
-      "path": "docs/ADR_EVIDENCE_AWARE_STATE_V1.md",
-      "sha256": "683ce201b2893a796b82aa98703eacecd1db67b08979fed33af70dfd57d6e503",
-      "bytes": 6395
-    },
-    {
-      "path": "frontend/src/EvidenceState.tsx",
-      "sha256": "769ba3d85b18a91d7b79c707fe74df537c471be87aa6eebcb9a406026077aca0",
-      "bytes": 7633
-    },
-    {
-      "path": "frontend/src/ProductOverview.tsx",
-      "sha256": "dcdd74ceafac5835928f297b32ace1f963eef6a9d2e2fb389cf3faf7241d9713",
-      "bytes": 19801
-    },
-    {
-      "path": "frontend/src/evidence-state.ts",
-      "sha256": "5ea2abee379e10a36cdba0906fc1899c5da8c28fdb8c01545012964d30f26f20",
-      "bytes": 15973
-    },
-    {
-      "path": "frontend/src/product-overview.css",
-      "sha256": "9496ca5d26456dcd3a47b6d2c367fe13fe805b47dfc029a2ff1c124d0797d5f4",
-      "bytes": 8053
-    },
-    {
-      "path": "frontend/start.mjs",
-      "sha256": "41b62e5d35e28d55cc3426a69349873abfe381899960fbd5e8a040bad7fc3afe",
-      "bytes": 7678
-    },
-    {
-      "path": "frontend/tests/evidence-state.test.mjs",
-      "sha256": "f0aab6b522958676b76a7abf00643a9b00e1a2f7bec3ec9993f2277eb1743713",
-      "bytes": 15832
-    },
-    {
-      "path": "package.json",
-      "sha256": "690584a6a2b333bff947acc0c9397183e839067c022272a7ee7d478ed1d11404",
-      "bytes": 6242
-    },
-    {
-      "path": "packages/contracts/evidence_state.mjs",
-      "sha256": "fff79507c73af88933e81ecf2f3b2ff0f5629284651769979b67be9d14a70014",
-      "bytes": 9235
-    },
-    {
-      "path": "packages/retail_dashboard/evidence_state_engine.mjs",
-      "sha256": "a6f994efb14e094ef1e87f04b965a9e71c1e4017c3c7e16bc4519bb5dc0cdac4",
-      "bytes": 11194
-    },
-    {
-      "path": "packages/retail_dashboard/evidence_state_reducer.mjs",
-      "sha256": "37cc7e9f9c7be3821068a72f9477994d0f67349d97bb656b79836e36af487018",
-      "bytes": 21112
-    },
-    {
-      "path": "packages/retail_dashboard/evidence_state_simulation.mjs",
-      "sha256": "49f7dd1e837f893db9692828645550d78f16802eb2e68fb8e30ad10a22d36b08",
-      "bytes": 6492
-    },
-    {
-      "path": "packages/retail_dashboard/modern_data.mjs",
-      "sha256": "6f625da8ef349850362ecdacb3c67283eddcc7cd057902c613b7d7d90bea7455",
-      "bytes": 3575
-    },
-    {
-      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
-      "sha256": "b510793179d3384200f2e01b045e3e7e38728a4049286d1a06ef94aee40ad09f",
-      "bytes": 7996
-    },
-    {
-      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md",
-      "sha256": "b9fd0542ecf0813454416f817c1a9d8e4b6a44890985c56a236f86510c7f5212",
-      "bytes": 14615
-    },
-    {
-      "path": "schemas/evidence-aware-observation-1.0.0.schema.json",
-      "sha256": "36945cf6ebd928cdd82989bb208fa6b90a8d3600a0ba87f745b718e0e1f1d846",
-      "bytes": 4734
-    },
-    {
-      "path": "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
-      "sha256": "4627702a065790e53b15e08b5a389cc8258ae3910f796102d56c9583f22f204f",
-      "bytes": 7157
-    },
-    {
-      "path": "scripts/verify_evidence_state.mjs",
-      "sha256": "1716c8349508173822c71302425ca6e0881967c4d8530f20adc60b372710c525",
-      "bytes": 18757
-    },
-    {
-      "path": "tests/evidence_state_api.test.mjs",
-      "sha256": "de34438bbe6107a0382dd8fe317c751b4cb8800a25f8a83f3f473b69bd646570",
-      "bytes": 5705
-    },
-    {
-      "path": "tests/evidence_state_engine.test.mjs",
-      "sha256": "bc7efc199de0c1d6db8604eb99d4bf943ae9e9cfa3d4db26810176becc69387d",
-      "bytes": 52560
-    },
-    {
-      "path": "tests/evidence_state_verification.test.mjs",
-      "sha256": "4d73d1ac175a056d36d102f9107bee0a402ef70973c6ed6f4643367d46729f3c",
-      "bytes": 5839
-    }
-  ],
-  "supplemental": {
-    "browser": {
-      "sourceCommit": "6dbcf04e07e163836a889590ca5b568b08bb1166",
-      "smoke": [
-        "SS-07 isolated action selector 1 button 0 link",
-        "SS-07 isolated comparison reached analytics with SKU and restored day-zero ETA through history",
-        "320 Space OK",
-        "390 Enter OK",
-        "1280 Enter OK",
-        "Chrome 126.0.6478.127 standalone synthetic workflow PASS. Gated SS-07 suite NOT_RUN."
-      ],
-      "negative": {
-        "chrome": "126.0.6478.127",
-        "verified": [
-          "hold",
-          "stale",
-          "both",
-          "missing",
-          "wrong channel",
-          "wrong units",
-          "wrong timing",
-          "omitted rejected claim",
-          "missing snapshot"
-        ],
-        "errors": 0
-      },
-      "existing": "node --test tests/ss06_decision_browser.test.mjs tests/ss08_release.test.mjs",
-      "count": 2,
-      "exitCode": 0,
-      "scope": "Temporary isolated synthetic configuration used by the existing tests. Complete SS-07 is NOT_RUN due to the qualified CITIC requirement."
-    },
-    "compatibility": {
-      "runtime": "Node v20.20.2",
-      "revision": "6dbcf04e07e163836a889590ca5b568b08bb1166",
-      "tool": {
-        "source": "https://nodejs.org/dist/v20.20.2/win-x64/node.exe",
-        "license": "https://github.com/nodejs/node/blob/v20.20.2/LICENSE",
-        "authenticode": "Valid, OpenJS Foundation",
-        "sha256": "56c1520ee33b801e8bdb92fb321cf2e98529735b6d12bd4a2a6dec0ac0bab937",
-        "use": "Temporary test tool outside Git. Only the backend state suite and branch preflight are in this secondary runtime check."
-      },
-      "tests": {
-        "state": 53,
-        "metadata": 6,
-        "syntax": 13,
-        "http": 3
-      },
-      "exitCode": 0,
-      "scope": "Only the backend state test files and --check. Full local acceptance and CI use Node 24."
-    },
-    "inMemory": {
-      "source": "f7ffc9c7a93f6cfcb489e793a9b3645035055c7e",
-      "mode": "SIMULATION_ONLY",
-      "cases": 256,
-      "snapshotChecks": 768,
-      "permutations": 768,
-      "rollbacks": 768,
-      "immutable": 768,
-      "failures": [],
-      "decisions": {
-        "CANDIDATE": 18,
-        "HOLD_FOR_REVIEW": 336,
-        "NONE": 414
-      }
-    },
-    "boundary": {
-      "source": "f7ffc9c7a93f6cfcb489e793a9b3645035055c7e",
-      "synthetic": true,
-      "observations": 1000,
-      "batches": [
-        {
-          "size": 20,
-          "reduceMs": 10.883,
-          "verifyMs": 3.399,
-          "heapDelta": 347000,
-          "applied": 20,
-          "expired": 0,
-          "serializedBytes": 32976
-        },
-        {
-          "size": 100,
-          "reduceMs": 20.668,
-          "verifyMs": 11.798,
-          "heapDelta": 221472,
-          "applied": 100,
-          "expired": 0,
-          "serializedBytes": 160896
-        },
-        {
-          "size": 500,
-          "reduceMs": 82.359,
-          "verifyMs": 46.872,
-          "heapDelta": 911680,
-          "applied": 120,
-          "expired": 380,
-          "serializedBytes": 800141
-        },
-        {
-          "size": 1000,
-          "reduceMs": 172.804,
-          "verifyMs": 92.552,
-          "heapDelta": 1733232,
-          "applied": 120,
-          "expired": 880,
-          "serializedBytes": 1599141
-        }
-      ],
-      "boundChecks": 2,
-      "duplicateReason": "DUPLICATE_OBSERVATION"
-    },
-    "qualification": "Additional local diagnostic on the stated revision. Single-session timings are individual observations. See the separate clean acceptance profile for percentiles."
-  }
+  ]
 }
