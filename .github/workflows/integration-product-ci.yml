@@ -5,6 +5,8 @@ on:
     branches:
       - integration-product
   pull_request:
+    # A green draft revalidation may have explicitly deferred the published receipt.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - integration-product
 
@@ -182,13 +184,15 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           IS_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD^1)" = "$PR_BASE"
           test "$(git rev-parse HEAD^2)" = "$PR_HEAD"
           echo "pr_head=$PR_HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "pr_action=$PR_ACTION draft=$IS_DRAFT" | tee -a "$GITHUB_STEP_SUMMARY"
           node scripts/verify_evidence_state.mjs --rollback | tee -a "$GITHUB_STEP_SUMMARY"
-          if [[ "$IS_DRAFT" == true ]] && node -e "process.exit(require('./reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json').stage === 'REVALIDATION' ? 0 : 1)"; then
+          if [[ "$IS_DRAFT" == true && "$PR_ACTION" != ready_for_review ]] && node -e "process.exit(require('./reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json').stage === 'REVALIDATION' ? 0 : 1)"; then
             echo "status=NOT_RUN" >> "$GITHUB_OUTPUT"
             echo "receipt=NOT_RUN reason=draft_revalidation" | tee -a "$GITHUB_STEP_SUMMARY"
           else
