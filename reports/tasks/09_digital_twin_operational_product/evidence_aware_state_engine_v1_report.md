@@ -37,3 +37,9 @@ The approved integration-product baseline does not contain `docs/INDEX.md`, `doc
 - Target: `integration-product`
 - Remote run `52935164507`: PASS.
 - The workflow checked out the PR head, installed root/frontend dependencies, ran syntax checks, contracts, manifest validation, frontend build, route smoke and release-boundary checks.
+
+## Traceability hardening
+
+- Decisions now retain source manifest references in addition to observation references.
+- Work items carry a deterministic replay reference derived from the snapshot checksum.
+- Focused tests remain 12/12 PASS. Remote CI run `52935528458` passed on head `6efbeec4701f54d5f6cfa217ea19f9af5635f902`.

@@ -94,5 +94,16 @@
     "remoteCiRun": "52935164507",
     "remoteCiUrl": "https://github.com/nhat965/DALN_Sun/actions/runs/52935164507",
     "remoteCi": "PASS"
+  },
+  "latestHead": "6efbeec4701f54d5f6cfa217ea19f9af5635f902",
+  "latestRemoteCi": {
+    "run": "52935528458",
+    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52935528458",
+    "result": "PASS"
+  },
+  "traceability": {
+    "decisionSourceManifestReferences": true,
+    "workItemReplayReference": true,
+    "conflictAlertOpen": true
   }
 }
