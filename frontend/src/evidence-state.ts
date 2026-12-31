@@ -171,6 +171,10 @@ const forecastCutoff = z.object({
 });
 const shipment = z.object({ etaDate: z.iso.date(), units: count.positive() });
 const forecastSource = z.literal('SYNTHETIC_DAILY_POS_AND_ETA');
+const forecastIdentity = {
+  target: z.literal('OBSERVED_SYNTHETIC_UNITS_SOLD_PROXY'),
+  method: z.literal('TRAILING_3_DAY_MOVING_AVERAGE'),
+};
 const { storeId, floorId, layoutVersion, clockId, start, end } = evidenceStateSchema.shape.scope.shape;
 // Retail and SS-06 expose both the store ledger window and the modeled
 // spatial window. Each must agree with the registered frame, even if both
@@ -212,14 +216,20 @@ export function retailWindowChecks(raw: unknown) {
 }
 
 const scheduleArm = z.object({
-  parameters: z.object({ ...policyParameters, etaDate: z.iso.date() }), metrics: z.object(policyMetrics),
+  parameters: z.object({ ...policyParameters, etaDate: z.iso.date() }),
+  metrics: z.object({ ...policyMetrics, ordersPlaced: count, demandUnits: count, fulfilledUnits: count }),
 });
+const range = z.tuple([count, count]);
+const delta = z.object({ absolute: z.number().int(), relative: z.number().nullable() });
 export const shelfDecisionSchema = z.object({
   schemaVersion: z.literal(1), metricVersion: z.literal('1.0.0'), kind: z.literal('inventory'),
   status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
   evaluation: z.literal('DETERMINISTIC_SYNTHETIC'), unit: z.literal('items'), demandUnit: z.literal('items/day'),
   units: z.object({ primary: z.literal('items'), horizon: z.literal('business-day') }),
-  constraints: z.object({ status: z.literal('SATISFIED'), sourceRevision: id }),
+  constraints: z.object({
+    status: z.literal('SATISFIED'), sourceRevision: id,
+    ranges: z.object({ etaDays: range, orderQuantity: range, dailyDemand: range }),
+  }),
   source: z.object({
     kind: forecastSource, provenance: z.literal('synthetic'), cutoff: forecastCutoff,
     scope: z.object({
@@ -228,23 +238,53 @@ export const shelfDecisionSchema = z.object({
     }),
   }),
   ...shelfScopes,
-  objective: z.object({ id: z.literal('stockout'), metric: z.literal('stockoutDays'), direction: z.literal('min') }),
+  id: z.literal('ss06-inventory'),
+  objective: z.object({
+    id: z.literal('stockout'), metric: z.literal('stockoutDays'), direction: z.literal('min'),
+    ranking: z.literal('PRIMARY_METRIC_ONLY_WITH_TRADE_OFFS'),
+  }),
   selected: z.object({ sku: id, zone: id }), sku: id, initialOnHandUnits: z.literal(0),
-  cutoff: forecastCutoff, scheduledInbound: shipment,
+  cutoff: forecastCutoff, scheduledInbound: shipment, expiryDateExclusive: z.iso.date(),
+  forecastProxy: z.object({ ...forecastIdentity, dailyUnits: count }),
   horizonDays: count.positive(), leadTimeDays: count.positive(), reorderPoint: count,
   baseline: scheduleArm, candidate: scheduleArm,
+  comparison: z.object({
+    stockoutDays: delta, lostDemandUnits: delta, orderedUnits: delta, endingStock: delta, endingPendingUnits: delta,
+    ordersPlaced: delta, demandUnits: delta, fulfilledUnits: delta,
+  }),
   recommendation: z.object({
+    id: z.literal('inventory-stockout'), category: z.literal('inventory'),
+    objectiveResult: z.enum(['UNCHANGED', 'CANDIDATE_IMPROVES_OBJECTIVE', 'BASELINE_BETTER_ON_OBJECTIVE']),
+    severity: z.enum(['HIGH', 'INFORMATIONAL']),
     humanReview: z.literal(true), availability: z.literal('AVAILABLE'),
     evidence: z.object({ metric: z.literal('stockoutDays'), baselineValue: count, candidateValue: count }),
   }),
-  unavailable: z.object({ realImpact: z.literal('NOT_EVALUATED') }),
+  unavailable: z.object({ realImpact: z.literal('NOT_EVALUATED'), financialOptimization: z.literal('NOT_EVALUATED') }),
 });
 
 function deliveryDays(etaDate: string, cutoff: string) {
   return (Date.parse(etaDate) - Date.parse(cutoff)) / 86_400_000;
 }
 
-export function matchShelfSchedule(state: EvidenceState, result: z.infer<typeof shelfDecisionSchema>): Schedule | null {
+type ShelfSchedule = z.infer<typeof shelfDecisionSchema>;
+
+// The workspace displays the supplied verdict and differences. A matching
+// pair of replay totals alone does not guarantee the same recommendation.
+function consistentConclusion({ baseline, candidate, comparison, recommendation }: ShelfSchedule) {
+  const a = baseline.metrics;
+  const b = candidate.metrics;
+  const change = b.stockoutDays - a.stockoutDays;
+  const outcome = change === 0 ? 'UNCHANGED' : change < 0 ? 'CANDIDATE_IMPROVES_OBJECTIVE' : 'BASELINE_BETTER_ON_OBJECTIVE';
+  if (recommendation.objectiveResult !== outcome ||
+      recommendation.severity !== (a.lostDemandUnits ? 'HIGH' : 'INFORMATIONAL')) return false;
+  return (Object.keys(comparison) as (keyof typeof comparison)[]).every(key => {
+    const difference = b[key] - a[key];
+    return comparison[key].absolute === difference &&
+      comparison[key].relative === (a[key] === 0 ? null : difference / a[key]);
+  });
+}
+
+export function matchShelfSchedule(state: EvidenceState, result: ShelfSchedule): Schedule | null {
   const { simulatedState: sim, decision, scope } = state;
   if (sim.status !== 'SIMULATION_ONLY' || decision?.state !== 'CANDIDATE') return null;
   const { scheduledInbound, leadTimeDays, reorderPoint } = result;
@@ -253,10 +293,20 @@ export function matchShelfSchedule(state: EvidenceState, result: z.infer<typeof 
   const matches = (key: 'baseline' | 'candidate') => {
     const { parameters, metrics } = result[key];
     const summary = { ...parameters, ...metrics };
-    return (Object.keys(sim[key]) as (keyof typeof sim.baseline)[]).every(field => sim[key][field] === summary[field]);
+    const { ranges } = result.constraints;
+    const inRange = (Object.keys(ranges) as (keyof typeof ranges)[]).every(field => {
+      const [min, max] = ranges[field];
+      return min <= parameters[field] && parameters[field] <= max;
+    });
+    return inRange && metrics.demandUnits === parameters.dailyDemand * sim.horizonDays &&
+      metrics.fulfilledUnits === metrics.demandUnits - metrics.lostDemandUnits &&
+      metrics.ordersPlaced * parameters.orderQuantity === metrics.orderedUnits &&
+      (Object.keys(sim[key]) as (keyof typeof sim.baseline)[]).every(field => sim[key][field] === summary[field]);
   };
   if (result.sku !== sim.sku || result.selected.sku !== sim.sku || result.selected.zone !== decision.zoneId ||
       result.constraints.sourceRevision !== scope.fixtureRevision || result.horizonDays !== sim.horizonDays ||
+      deliveryDays(result.expiryDateExclusive, sim.cutoffDate) !== sim.horizonDays ||
+      result.forecastProxy.dailyUnits !== sim.baseline.dailyDemand || !consistentConclusion(result) ||
       ![result.cutoff, result.source.cutoff].every(cutoff => cutoff.date === sim.cutoffDate &&
         cutoff.clockId === scope.clockId && cutoff.anchorSeconds === scope.end) ||
       result.baseline.parameters.etaDate !== scheduledInbound.etaDate ||
@@ -404,8 +454,7 @@ function consistentSupply(sim: EvidenceState['simulatedState'], schedule?: Sched
 
 const forecast = z.object({
   status: z.literal('AVAILABLE'), source: forecastSource, unit: z.literal('items/day'),
-  target: z.literal('OBSERVED_SYNTHETIC_UNITS_SOLD_PROXY'),
-  cutoff: forecastCutoff,
+  ...forecastIdentity, cutoff: forecastCutoff,
   horizonDays: count.positive(), predictedDailyUnits: count, forecastTotalUnits: count,
   replenishment: z.object({
     status: z.literal('AVAILABLE'), sku: id, onHandUnits: z.literal(0),

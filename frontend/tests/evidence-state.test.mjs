@@ -426,6 +426,37 @@ test('the shelf request checks the same workspace and never compares a withheld 
   assert.deepEqual((await load()).state, nominal);
 });
 
+test('the shelf comparison requires the same SS-06 conclusion, time window and quantities the manager will see', async t => {
+  const { load } = await shelfRequest(t);
+  // Keep both sets of replay metrics intact. A contradictory SS-06 summary
+  // would still change the advice, period or differences in the workspace.
+  for (const edit of [
+    d => { d.recommendation.objectiveResult = 'BASELINE_BETTER_ON_OBJECTIVE'; },
+    d => { delete d.recommendation.objectiveResult; },
+    d => { d.recommendation.id = 'inventory-unmet'; }, d => { d.recommendation.category = 'checkout'; },
+    d => { d.recommendation.severity = 'INFORMATIONAL'; }, d => { d.id = 'ss06-layout'; },
+    d => { d.objective.ranking = 'OTHER'; }, d => { d.expiryDateExclusive = d.cutoff.date; },
+    d => { d.forecastProxy.dailyUnits++; }, d => { d.forecastProxy.method = 'unknown'; },
+    d => { d.forecastProxy.target = 'other'; }, d => { d.unavailable.financialOptimization = 'VERIFIED'; },
+    d => { d.constraints.ranges.etaDays = [1, 30]; }, d => { d.constraints.ranges.dailyDemand = [0, 0]; },
+    d => { d.constraints.ranges.orderQuantity = [1, 7]; },
+    d => { d.comparison.stockoutDays.absolute = 1; }, d => { d.comparison.stockoutDays.relative = 1; },
+    d => { d.comparison.endingPendingUnits.relative = 0; }, d => { d.comparison.endingStock.absolute++; },
+    d => { d.comparison.orderedUnits.absolute = 0; }, d => { d.comparison.lostDemandUnits.absolute = 1; },
+    d => { d.comparison.ordersPlaced.absolute = 0; },
+    // Even matching differences cannot excuse inconsistent order or demand totals.
+    d => { d.candidate.metrics.ordersPlaced = 0; d.comparison.ordersPlaced = { absolute: -1, relative: -1 }; },
+    d => { d.baseline.metrics.demandUnits = 8; d.comparison.demandUnits = { absolute: -1, relative: -1 / 8 }; },
+    d => { d.candidate.metrics.fulfilledUnits = 6; d.comparison.fulfilledUnits = { absolute: 0, relative: 0 }; },
+  ]) await assert.rejects(load(nominal, edit), /không khớp|chưa khả dụng/, String(edit));
+
+  // The overview does not retain the daily trace or free text.
+  assert.deepEqual(await load(nominal, d => {
+    delete d.candidate.days;
+    d.recommendation.action = 'Untrusted narrative';
+  }), { state: nominal, schedule: { units: 4, leadTimeDays: 3, reorderPoint: 5 } });
+});
+
 test('the shelf request preserves cancellation while reading the SS-06 response', async t => {
   const { load } = await shelfRequest(t);
   await assert.rejects(load(nominal, (_, controller) => ({
@@ -764,6 +795,7 @@ test('the overview requires one compatible stock balance and placement before sh
     r => { delete r.catalog; }, r => r.catalog.push({ ...r.catalog[0] }),
     r => { r.catalog[0].sku = 'another'; }, r => { r.catalog[0].forecast = null; },
     r => { r.catalog[0].forecast.status = 'UNAVAILABLE'; },
+    r => { r.catalog[0].forecast.method = 'other'; },
     r => { r.catalog[0].forecast.cutoff.clockId = 'another'; },
     r => { r.catalog[0].forecast.cutoff.anchorSeconds--; },
     r => { r.catalog[0].forecast.cutoff.timeZone = 'UTC'; },

@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · validate the shelf comparison against SS-06 advice
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/95b2d1e0ba3853c375e2408ed355aeee651a48b1/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/95b2d1e0ba3853c375e2408ed355aeee651a48b1/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 95b2d1e0ba3853c375e2408ed355aeee651a48b1. This draft records the local result before direct CI.
+
+On 95b2d1e the overview could open a shelf comparison even if the SS-06 summary ranked the baseline higher despite the stockout count falling from one day to zero. The unmodified simulation returned the expected verdict. This discrepancy required changing the response in a controlled test.
+
+Before showing the action, reconcile the supplied SS-06 verdict, objective, business dates, demand assumptions, control ranges, order counts, unit totals and their differences against the existing shelf replay. Leave the model, workspace, API and state engine unchanged.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from 95b2d1e
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `65ad9339a83b45bd493d4771444988857502c067`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
