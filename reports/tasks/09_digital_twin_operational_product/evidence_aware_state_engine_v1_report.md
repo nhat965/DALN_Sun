@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · retain every review attached to cited shelf evidence
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/ff4a206be29039199dcc8d7aa450c92eceefb471/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/ff4a206be29039199dcc8d7aa450c92eceefb471/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at ff4a206be29039199dcc8d7aa450c92eceefb471. This draft records the local result before direct CI.
-
-On ff4a206 a held decision could cite a reading from its selected shelf yet omit the review that disputed that exact reading when the review opened at another shelf. This could leave a misleading SKU or zone on the decision, alert and work item. The action itself always stayed on hold.
-
-Start from the selected shelf and the observation IDs already used by the decision. Follow existing review references in recorded order and derive location and event time from the complete set. Leave separate disputes out. No change to snapshots, identifiers, status or public fixture responses.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from ff4a206
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `cd178ed1820dfeb5bdd16bc4310b5d419b89e0e7`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `65ad9339a83b45bd493d4771444988857502c067`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,12 +24,12 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 53002895875](https://github.com/nhat965/DALN_Sun/actions/runs/53002895875) checked merge ref `ba52e0ce7fdfba52faf870cd4f9d611c015db67e` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 53005131424](https://github.com/nhat965/DALN_Sun/actions/runs/53005131424) checked merge ref `24a2b5632c3316ecb5fa8789232b25b8151d54ce` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
-| State, API, branch selection and rollback invariants | 84/84 | 84/84 |
+| State, API, branch selection and rollback invariants | 85/85 | 85/85 |
 | Dashboard evidence and workspace | 27/27 | 27/27 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
@@ -57,11 +41,19 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 | Selected synthetic timeline and DT-02 semantics | 4/4 and 1/1 | NOT_RUN |
 | Whitespace and inverse patch | PASS | PASS |
 
-Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (84/84), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
+Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (85/85), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
 
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Evidence behind a multi-shelf hold on 65ad933
+
+A shift lead could see a SKU and zone on a hold even though a cited observation was under review at another shelf. The previous lookup began with the selected shelf name. It could miss a dispute that started elsewhere and included a reading already cited by the decision. Lookup now also starts with those observation IDs. The decision follows the connected revisions in order and includes their manifests. If the readings disagree about a field, the decision, alert and work item show no value for it.
+
+A focused test first failed because the second review was missing. The corrected test covers source and calibration revisions, the creation time of the latest cited event, a later revision, reversed input and rollback. In a separate 384-case comparison on Node 24, 64 directly linked holds gained the missing evidence. Their previously misleading SKU and zone became null. The other 320 outputs were identical, including 64 separate disputes sharing only a secondary shelf and 256 restricted or diagnostic cases with no action. Node 20 produced the same corrected results. Snapshot and action IDs remained stable. All four public flag combinations and the in-memory missing-alert output retained identical JSON and replay digests.
+
+Prior checks at ff4a206 compared partial and complete source renewal under 20 evidence conditions. Node 20 and Node 24 agreed across 640 cases and 1,924 states. Interleaving expiry, late arrivals, revisions and duplicates produced another 1,920 histories and 6,592 state transitions. Both runtimes restored and rolled back those states on the parent. Repeating the interleaved checks on the corrected source with Node 24 preserved both sequences of snapshot digests. These in-memory checks use simulation and diagnostic inputs only.
 
 ## Rechecking shelf evidence after navigation on cd178ed
 
@@ -341,12 +333,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4264 | 0.7981 |
-| Snapshot SHA-256 | 1000 | 0.0334 | 0.0613 |
-| Complete two-pass replay | 200 | 3.18 | 4.5248 |
-| Loopback API | 100 | 4.4123 | 6.0006 |
+| Reducer | 500 | 0.4273 | 0.7237 |
+| Snapshot SHA-256 | 1000 | 0.0337 | 0.0716 |
+| Complete two-pass replay | 200 | 3.5253 | 5.4557 |
+| Loopback API | 100 | 4.5385 | 6.0729 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -117512, 395696, 506960 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -123384, 395792, 510120 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
