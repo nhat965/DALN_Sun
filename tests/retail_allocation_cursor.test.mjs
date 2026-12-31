@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, realpathSync, rmdirSync, unlinkSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -8,6 +8,7 @@ import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { policies } from '../packages/retail_dashboard/allocation.mjs';
 import { runAllocationCursor, interruptedDelivery } from '../packages/retail_dashboard/allocation_cursor.mjs';
 import { allocationRoot, openAllocationIndex } from '../packages/retail_dashboard/allocation_index.mjs';
+import { openPublishedAllocation } from '../packages/retail_dashboard/allocation_api.mjs';
 import { allocationReplay, createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
 
 const real = { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'requires a verified development index' };
@@ -21,6 +22,44 @@ function withLedger(t) {
   t.after(() => { index.close(); unlinkSync(file); rmdirSync(root); rmdirSync(base); });
   return { index, root, file, scope: { policy: 'P2', store: 0, date: index.week[0] } };
 }
+
+test('the CLI and API both require publication with the current selector', real, t => {
+  const base = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'allocation-cli-')));
+  const root = path.join(base, 'study');
+  mkdirSync(root);
+  const filename = 'development-published.json';
+  const file = path.join(root, filename);
+  t.after(() => { unlinkSync(file); rmdirSync(root); rmdirSync(base); });
+  assert.throws(() => openPublishedAllocation(root, 35), { code: 'INVALID_ALLOCATION' });
+  const { publicationSha256, ...fields } = JSON.parse(readFileSync(path.join(allocationRoot(), filename)));
+  assert.equal(publicationSha256, evidenceChecksum(fields));
+  fields.selectorSha256 = '0'.repeat(64);
+  writeFileSync(file, JSON.stringify({ ...fields, publicationSha256: evidenceChecksum(fields) }));
+  assert.throws(() => openPublishedAllocation(root, 35), { code: 'INVALID_ALLOCATION' });
+  const index = openPublishedAllocation(allocationRoot(), 35);
+  assert.equal(index.meta.fold, 35);
+  index.close();
+});
+
+test('a caller cannot erase cooldowns or mutate a restored work prefix', real, t => {
+  const index = openAllocationIndex(allocationRoot(), 35);
+  t.after(() => index.close());
+  const scope = { store: 0, date: index.week[0], policy: 'P0' };
+  const original = createAllocationStream(index, scope);
+  while (original.cursor < 17 && original.checkpoint().active.length === 0) original.next();
+  const saved = structuredClone(original.checkpoint());
+  assert.ok(saved.active.length > 0);
+  const { checksum, ...changed } = saved;
+  changed.active = [];
+  assert.notEqual(evidenceChecksum(changed), checksum);
+  assert.throws(() => createAllocationStream(index, scope, { ...changed, checksum: evidenceChecksum(changed) }));
+  const restored = createAllocationStream(index, scope, saved);
+  saved.issued[0].score = -1;
+  saved.active.length = 0;
+  restored.next();
+  original.next();
+  assert.deepEqual(restored.checkpoint(), original.checkpoint());
+});
 
 test('durable per-hour cursor resumes with the same work IDs as replay, never reissues', real, t => {
   const { index, root, scope } = withLedger(t);

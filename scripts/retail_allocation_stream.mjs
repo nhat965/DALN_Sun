@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { dates } from '../packages/contracts/retail_observation.mjs';
-import { allocationRoot, openAllocationIndex, studyFolds } from '../packages/retail_dashboard/allocation_index.mjs';
+import { openPublishedAllocation } from '../packages/retail_dashboard/allocation_api.mjs';
+import { allocationRoot, studyFolds } from '../packages/retail_dashboard/allocation_index.mjs';
 import { interruptedDelivery, runAllocationCursor } from '../packages/retail_dashboard/allocation_cursor.mjs';
 import { policies } from '../packages/retail_dashboard/allocation.mjs';
 
@@ -21,7 +22,7 @@ if (!fold || !policies.includes(args.policy) || !/^(0|[1-9]\d{0,2})$/.test(args.
     (gap !== undefined && (!/^([6-9]|1[0-7])$/.test(gap) || args.through !== '18')) ||
     [args.resume, args.continuous, gap !== undefined].filter(Boolean).length > 1) throw Error(usage);
 const root = allocationRoot();
-const index = openAllocationIndex(root, fold);
+const index = openPublishedAllocation(root, fold);
 try {
   const scope = { store: Number(args.store), policy: args.policy, date: args.date };
   const result = gap !== undefined ? interruptedDelivery(index, scope, Number(gap)) :

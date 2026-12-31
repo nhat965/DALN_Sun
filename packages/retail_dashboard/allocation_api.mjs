@@ -57,6 +57,16 @@ function descriptors(root) {
   return folds;
 }
 
+// The command-line stream must honor the same publication gate as the UI.
+// Only the research pipeline itself may open a not-yet-published train index.
+export function openPublishedAllocation(root, fold) {
+  const published = descriptors(root).get(fold);
+  check(published);
+  const index = openAllocationIndex(root, fold);
+  if (index.meta.foldSha256 !== published.meta.foldSha256) { index.close(); check(false); }
+  return index;
+}
+
 export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
   let root, folds;
   const indexes = new Map(), cache = new Map();

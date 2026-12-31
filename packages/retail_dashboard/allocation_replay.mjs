@@ -17,7 +17,15 @@ export function createAllocationStream(index, { store, date, policy }, checkpoin
   verifyDescriptor(index.meta, index.meta.fold);
   const { series, plans } = index.read(store);
   const scope = allocationScope(index.meta, store, date);
-  const state = startAllocation(scope, plans, policy, checkpoint);
+  // Hashes identify a position but cannot establish that a caller kept all
+  // cooldowns. Reconstruct at most 13 frames from the verified day before
+  // accepting an external cursor. Continue from private state only.
+  const state = startAllocation(scope, plans, policy);
+  if (checkpoint !== null) {
+    check(Number.isSafeInteger(checkpoint.cursor) && checkpoint.cursor >= 5 && checkpoint.cursor <= 18);
+    while (state.cursor < checkpoint.cursor) receive(state.cursor + 1);
+    check(evidenceChecksum(checkpoint) === evidenceChecksum(allocationCheckpoint(state)));
+  }
   function receive(hour, observe) {
     check(Number.isSafeInteger(hour) && hour >= 6 && hour <= 18);
     if (hour <= state.cursor) {

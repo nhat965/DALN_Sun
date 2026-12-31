@@ -94,7 +94,7 @@ export function runAllocationCursor(index, scope, { through, root, session = 'de
     if (Boolean(raw) !== resume) {
       throw Error(raw ? 'Position already exists. Use --resume or another --session.' : 'No saved position in this scope.');
     }
-    let stream = createAllocationStream(index, scope);
+    const stream = createAllocationStream(index, scope);
     const project = createWorkProjection(index, scope);
     let receipt, work;
     if (raw) {
@@ -102,14 +102,13 @@ export function runAllocationCursor(index, scope, { through, root, session = 'de
       const { checksum, ...fields } = saved;
       check(checksum === evidenceChecksum(fields) && saved.version === version && saved.selectorSha256 === selectorSha256 &&
         saved.state.cursor >= 6 && saved.state.cursor <= through);
-      const restored = createAllocationStream(index, scope, saved.state);
-      // At most 13 frames. Re-derive the prefix to detect even a rehashed
-      // change to cooldowns or receipts before allowing another issue.
-      while (stream.cursor < restored.cursor) {
+      // Reconstruct the stream and its work projection in one bounded pass.
+      // The entire receipt, including the selector and cooldowns, must match.
+      check(Number.isSafeInteger(saved.state.cursor));
+      while (stream.cursor < saved.state.cursor) {
         ({ receipt, work } = advance(stream, project, receipt?.traceSha256 ?? null));
       }
       check(saved.checksum === receipt.checksum);
-      stream = restored;
     }
     const from = stream.cursor;
     const used = receipt?.state.used ?? 0;
