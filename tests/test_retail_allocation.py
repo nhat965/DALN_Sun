@@ -61,6 +61,36 @@ class AdjudicationTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("SMARTSTORE_TEST_ALLOCATION") == "1", "needs the locked d35 train forecasts")
 class PublicPrefixTests(unittest.TestCase):
+    def test_published_summary_uses_only_verified_past_results(self):
+        from packages.dataset_validation import allocation_summary as report
+
+        root = study_root()
+        original = report.file_ref
+        with patch.object(report, "file_ref", side_effect=original) as opened:
+            dev = report.report_group(root, "development")
+        for call in opened.call_args_list:
+            self.assertIn(call.args[0].suffix, (".json", ".npz", ".csv"))
+        stats = dev["P2-P0"]
+        paired = dev["paired"]
+        a, b = dev["policies"]["P0"], dev["policies"]["P2"]
+        self.assertEqual(a["false"] - b["false"], stats["extraHits"] + stats["fewerJobs"])
+        self.assertEqual(b["early"] - a["early"], stats["p2OnlyEarly"] - stats["p0OnlyEarly"]
+                         + paired["nearToEarly"] - paired["earlyToNear"])
+        for split in ("spend", "catalog"):
+            self.assertEqual(sum(g["storeDays"] for g in stats[split].values()), 898*21)
+            for k in report.KEYS:
+                self.assertEqual(sum(g["delta"][k] for g in stats[split].values()), b[k]-a[k])
+
+        def mismatch(path):
+            ref = original(path)
+            if path.name == "d42-counts.npz":
+                ref["sha256"] = "0"*64
+            return ref
+
+        with patch.object(report, "file_ref", side_effect=mismatch):
+            with self.assertRaisesRegex(ValueError, "Invalid weekly counts"):
+                report.report_group(root, "development")
+
     def test_changed_features_abort_before_transfer(self):
         from scripts.retail_allocation import transfer_command
         from packages.retail_dashboard import allocation_transfer as lt

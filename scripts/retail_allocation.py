@@ -37,12 +37,17 @@ def main():
     evaluate.add_argument("--group", choices=["development", "retrospective"], required=True)
     publish = commands.add_parser("publish", help="recheck previously measured receipts for the local replay reader")
     publish.add_argument("--group", choices=["development", "retrospective"], required=True)
+    summary = commands.add_parser("summary", help="reconcile published counts without re-running forecasts or scores")
+    summary.add_argument("--group", choices=["all", "development", "retrospective", "transfer"], default="all")
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
     elif args.command in {"transfer-lock", "transfer"}:
         result = transfer_command(study_root(), freeze=args.command == "transfer-lock")
         print(json.dumps(result, allow_nan=False))
+    elif args.command == "summary":
+        from packages.dataset_validation.allocation_summary import summarize
+        print(json.dumps(summarize(study_root(), args.group), allow_nan=False))
     elif args.command == "check":
         from packages.dataset_validation.allocation_check import crosscheck, run_node
         root = study_root()
