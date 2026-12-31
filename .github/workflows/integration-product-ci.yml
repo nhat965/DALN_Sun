@@ -25,12 +25,29 @@ jobs:
       GROUND_TRUTH_RELEASE: BLOCKED
       BUSINESS_IMPACT_RELEASE: CANDIDATE_OR_BLOCKED
     steps:
+      - name: Include the state receipt history in the checkout
+        id: state_history
+        if: github.head_ref == 'feature/evidence-aware-state-engine-v1'
+        shell: bash
+        env:
+          PR_COMMITS: ${{ github.event.pull_request.commits }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Missing or invalid state PR commit count" >&2
+            exit 1
+          fi
+          # Walk from the merge ref through the feature commits to the pinned base.
+          depth=$((PR_COMMITS + 2))
+          echo "depth=$depth" >> "$GITHUB_OUTPUT"
+          echo "state_pr_commits=$PR_COMMITS" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "state_checkout_depth=$depth" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Check out source
         id: checkout
         uses: actions/checkout@v4
         with:
-          # The feature receipt verifies ancestry and the inverse patch against its pinned base.
-          fetch-depth: ${{ github.head_ref == 'feature/evidence-aware-state-engine-v1' && 64 || 2 }}
+          fetch-depth: ${{ steps.state_history.outputs.depth || 2 }}
           persist-credentials: false
 
       - name: Set up Node.js 24
