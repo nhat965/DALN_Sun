@@ -21,7 +21,7 @@ export function detail(data: Replay): Evidence {
       ...(selected.outcome ? [{ label: 'Hậu kiểm', value: resultLabel(selected.outcome) }] : []),
       { label: 'Phiên bản', value: data.revision.slice(0, 12) },
     ],
-    raw: { snapshot, events, forecasts, behavior, release: data.release, replayChecksum: data.replayChecksum },
+    raw: { snapshot, events, forecasts, behavior, followUp: data.followUp, release: data.release, replayChecksum: data.replayChecksum },
   };
 }
 

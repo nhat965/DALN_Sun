@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, CircleCheck, FileText, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react';
 import { Button, Status } from '../ui/primitives';
 import type { Replay, Slot } from './api';
-import { amount, availability, describeSlot, horizonLabel, pad, pct, resultLabel } from './format';
+import { amount, availability, dateLabel, describeSlot, horizonLabel, pad, pct, resultLabel } from './format';
 
 const slots = Array.from({ length: 16 }, (_, i) => i + 6);
 const recovery = (t: Slot) => t.events.includes('AVAILABILITY_RECOVERED');
@@ -96,12 +96,15 @@ export function ReplayBar({ hour, playing, speed, atStart, atEnd, play, seek, st
     </div>;
 }
 
-export function InventoryTimeline({ data, seek, evidence }: {
+export function InventoryTimeline({ data, seek, evidence, follow, back }: {
   data: Replay; seek: (h: number) => void; evidence: () => void;
+  follow: (date: string, hour: number) => void;
+  back: { date: string; hour: number; go: () => void } | null;
 }) {
   const { scope, timeline, snapshot, behavior } = data;
   const forecast = data.forecasts.find(f => f.horizon === scope.horizon)!;
   const active = timeline.at(-1)!;
+  const observed = data.followUp;
   const stock = snapshot.value;
   const noScore = snapshot.observation.lineage.split === 'train' ? 'Dự báo chỉ có ở tập đánh giá từ ngày 26/06.'
     : stock !== 'IN_STOCK' ? 'Chỉ dự báo khi đang có hàng.'
@@ -136,6 +139,20 @@ export function InventoryTimeline({ data, seek, evidence }: {
       {forecast.score == null ? noScore : 'Dự báo dùng dữ liệu đến cuối ô ' + pad(scope.hour) + 'h.'}
       {forecast.outcome && <strong> Hậu kiểm · {resultLabel(forecast.outcome)}.</strong>}
     </p>
+    {back && <Button variant="ghost" onClick={back.go}><RotateCcw size={14}/>
+      Về dự báo {dateLabel(back.date)} · ô {pad(back.hour)}h</Button>}
+    {scope.review && observed && observed.length > 0 && <section className="ri-follow" aria-label="Nhãn sau dự báo">
+      <div className="ri-row"><strong>{dateLabel(observed[0].date)} · Nhãn sau dự báo</strong>
+        <span>{active.above ? 'Đạt' : 'Dưới'} ngưỡng {pct(forecast.threshold)}</span></div>
+      <div className="ri-outcomes">{observed.map(v =>
+        <button key={v.hour} className={v.status === 'OUT_OF_STOCK' ? 'ri-empty-slot' : ''}
+          aria-label={'Đối chiếu ô ' + pad(v.hour) + 'h · ' + availability(v.status)}
+          title={v.reference + ' · Bán chuẩn hóa ' + amount(v.sale)} onClick={() => follow(v.date, v.hour)}>
+          <span>{pad(v.hour)}–{pad(v.hour + 1)}h</span>
+          <strong>{availability(v.status)}</strong>
+        </button>)}</div>
+      <span>Chọn một ô để mở quan sát và bản ghi nguồn tương ứng.</span>
+    </section>}
     <details className="ri-table-toggle">
       <summary>Bảng từng giờ và mốc chuyển trạng thái</summary>
       <div className="ri-scroll"><table>

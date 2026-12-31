@@ -12,6 +12,19 @@ function dayTrace(series, day, through) {
   return rows;
 }
 
+// Build a second, read-only prefix only after freezing the decision at its origin.
+// Do not infer overnight stock from yesterday's closing label.
+function followUp(series, day, origin, horizon, outcome) {
+  if (!outcome || !['HIT', 'CLEAR'].includes(outcome.status)) return [];
+  const next = horizon === 16;
+  const last = next ? 21 : origin + horizon;
+  return dayTrace(series, day + Number(next), last).slice(-horizon).map(({ frame }) => {
+    const { lineage, payload } = frame.observation;
+    return { date: lineage.date, hour: lineage.hour, reference: lineage.sourceReference,
+      status: frame.value, sale: payload.sale, snapshotId: frame.snapshotId };
+  });
+}
+
 function contextBefore(series, day, hour) {
   const days = Math.min(day, 7);
   let out = 0, sameHourOut = 0, sales = 0, yesterdayOut = 0;
@@ -137,5 +150,9 @@ export function intelligenceReplay(study, params) {
     context: review ? selected.context(day) : null, history: historyThrough(selected, from, day, hour),
     behavior: contextBefore(selected, day, hour), forecasts: selectedForecasts, ranking, queue,
   };
+  if (review) {
+    const forecast = selectedForecasts.find(f => f.horizon === horizon);
+    trace.followUp = followUp(selected, day, hour, horizon, forecast.outcome);
+  }
   return { ...trace, replayChecksum: evidenceChecksum(trace) };
 }

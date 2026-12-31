@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { evaluation, getStudy, overview, replay } from '../src/intelligence/api.ts';
+import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
+import { publicRetailRoot } from '../../packages/retail_dashboard/retail_history.mjs';
+
+const real = { skip: process.env.SMARTSTORE_TEST_PUBLIC !== '1' && 'requires the frozen public study' };
+
+test('actual forecast is the same at the origin and in hindsight, future labels are review only', real, async t => {
+  const service = createIntelligenceQuery(publicRetailRoot());
+  t.after(() => service.close());
+  const fetchStudy = (name, query) => {
+    const r = service.query(intelligenceBase + name + '.json', query);
+    assert.equal(r.status, 200);
+    return JSON.parse(JSON.stringify(r.body));
+  };
+  const pinned = overview.parse(fetchStudy('overview', ''));
+  const q = 'store=0&product=6&date=2024-06-26&hour=8&horizon=3';
+  const raw = fetchStudy('replay', q);
+  const early = replay.parse(raw);
+  const review = fetchStudy('replay', q + '&view=review');
+  const after = replay.parse(review);
+  assert.equal(early.followUp, undefined);
+  assert.deepEqual(early.snapshot, after.snapshot);
+  assert.deepEqual(early.queue.items.map(t => t.decision), after.queue.items.map(t => t.decision));
+  assert.deepEqual(after.followUp.map(t => t.hour), [9, 10, 11]);
+  assert.ok(after.followUp[2].status === 'OUT_OF_STOCK');
+  for (const change of [
+    b => { b.followUp = after.followUp; },
+    b => { b.timeline[0].outcome = { status: 'CLEAR', lead: null }; },
+    b => { b.forecasts[1].horizon = 6; },
+    b => { b.snapshot.observation.sourceVersion = 'other'; },
+    b => { b.scope.store++; },
+    b => { b.release.groundTruthRelease = 'VERIFIED'; },
+    b => { b.queue.items[0].workItem.executable = true; },
+    b => { b.queue.items[0].workItem.sku = 'other'; },
+    b => { b.queue.items[0].alert.snapshotReference = 'wrong'; },
+    b => { b.queue.items.find(r => r.product === 6).outcome = { status: 'HIT', lead: 3 }; },
+  ]) {
+    const b = structuredClone(raw);
+    change(b);
+    assert.equal(replay.safeParse(b).success, false);
+  }
+  for (const change of [
+    b => { b.followUp[0].reference = 'eval:413:10'; },
+    b => { b.followUp[0].status = 'OUT_OF_STOCK'; },
+    b => { b.followUp[1].date = '2024-06-27'; },
+    b => { b.followUp.pop(); },
+  ]) {
+    const b = structuredClone(review);
+    change(b);
+    assert.equal(replay.safeParse(b).success, false);
+  }
+  let payload = review;
+  t.mock.method(globalThis, 'fetch', async () => Response.json(payload));
+  const load = () => getStudy('replay', replay, q + '&view=review', new AbortController().signal, pinned);
+  assert.deepEqual(await load(), after);
+  payload = { ...review, revision: 'other' };
+  await assert.rejects(load, /REVISION_CHANGED/);
+  payload = structuredClone(review);
+  payload.forecasts[0].modelSha256 = '1'.repeat(64);
+  await assert.rejects(load, /REVISION_CHANGED/);
+  payload = fetchStudy('evaluation', 'horizon=3&view=review');
+  const verify = period => getStudy('evaluation', evaluation, 'horizon=' + period, new AbortController().signal, pinned);
+  assert.equal((await verify(3)).policyHorizon, 3);
+  await assert.rejects(verify(6), /REVISION_CHANGED/);
+  payload.policies[2].lead1++;
+  assert.equal(evaluation.safeParse(payload).success, false);
+});
+
+test('next day review has 16 separate labels, with no carry-over or invented last-day outcome', real, t => {
+  const service = createIntelligenceQuery(publicRetailRoot());
+  t.after(() => service.close());
+  const review = (product, date) => replay.parse(service.query(intelligenceBase + 'replay.json',
+    'store=0&product=' + product + '&date=' + date + '&hour=21&horizon=16&view=review').body);
+  const first = review(118, '2024-06-26');
+  assert.equal(first.followUp.length, 16);
+  assert.equal(first.followUp[0].reference, 'eval:288:6');
+  assert.ok(first.followUp.every(r => r.date === '2024-06-27' && r.status === 'IN_STOCK'));
+  assert.equal(first.forecasts.at(-1).outcome.status, 'CLEAR');
+  const last = review(6, '2024-07-02');
+  assert.equal(last.forecasts.at(-1).outcome.status, 'NO_FOLLOW_UP');
+  assert.deepEqual(last.followUp, []);
+});

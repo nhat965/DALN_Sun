@@ -77,7 +77,7 @@ function assessment(study, policies, horizon) {
     episodes: numeric(result.events, ['allEpisodes', 'anyOrigin', 'firstReachable', 'additionalEvents', 'noEligibleOrigin', 'leftCensored']),
     policyHorizon: primary, policies: policies.policies.map(row => numeric(row, ['capacity', 'alerts', 'hits',
       'days', 'precision', 'episodeRecall', 'medianLeadBuckets', 'alertsPerStoreDay', 'falseAlertsPerStoreDay',
-      'duplicates', 'missedReachable', 'eligible'])) };
+      'duplicates', 'missedReachable', 'eligible', 'exhaustedDays', 'lead1', 'lead2', 'lead3'])) };
 }
 
 function dispatch(route, q, study, policies) {
@@ -120,6 +120,8 @@ export function createIntelligenceQuery(retailRoot) {
           p.capacity === capacities[i] && p.days === reference.storeDays && p.eligible === expected.events.firstReachable &&
           p.episodes === expected.events.allEpisodes && p.duplicates === 0 &&
           p.hits >= 0 && p.hits <= p.eligible && p.alerts === p.hits + p.falseAlerts &&
+          [p.lead1, p.lead2, p.lead3, p.exhaustedDays].every(n => Number.isInteger(n) && n >= 0) &&
+          p.exhaustedDays <= (p.capacity > 0 ? p.days : 0) &&
           p.hits === p.lead1 + p.lead2 + p.lead3 && p.missedReachable === p.eligible - p.hits &&
           p.precision === (p.alerts ? p.hits / p.alerts : null) && p.episodeRecall === p.hits / p.eligible &&
           p.alertsPerStoreDay === p.alerts / p.days && p.falseAlertsPerStoreDay === p.falseAlerts / p.days &&

@@ -4,13 +4,14 @@ import { ErrorState, Loading } from '../ui/primitives';
 import { evaluation, getStudy, type Horizon, type Overview } from './api';
 import { amount, dateLabel, horizonLabel, method, pct, quantity } from './format';
 
-export function StudyReview({ study, horizon }: { study: Overview; horizon: Horizon }) {
+export function StudyReview({ study, horizon, capacity }: { study: Overview; horizon: Horizon; capacity: number | null }) {
   const params = new URLSearchParams({ horizon, view: 'review', revision: study.revision, model: study.modelVersion });
   const report = useQuery({ queryKey: ['retail-intelligence', 'evaluation', params.toString()],
     queryFn: ({ signal }) => getStudy('evaluation', evaluation, params.toString(), signal, study), retry: false });
   if (report.isError) return <ErrorState error={new Error('Chưa tải được kết quả hậu kiểm.')} onRetry={() => report.refetch()}/>;
   if (!report.data) return <Loading label="Đang đọc kết quả hậu kiểm…"/>;
   const { models, chosen, quality, episodes, policies, start, end, total } = report.data;
+  const active = policies.find(p => p.capacity === capacity);
   return <>
     <section className="ri-sheet ri-eval" aria-label="So sánh mô hình">
       <header className="ri-row"><h2><ChartNoAxesCombined size={19}/>So sánh mô hình</h2>
@@ -40,12 +41,21 @@ export function StudyReview({ study, horizon }: { study: Overview; horizon: Hori
       <div className="ri-scroll"><table>
         <thead><tr><th>Chính sách</th><th>Việc/ngày</th><th>Sai/ngày</th><th>Precision</th><th>Đợt được báo</th>
           <th>Recall theo đợt</th><th>Bỏ sót¹</th><th>Trùng</th></tr></thead>
-        <tbody>{policies.map(p => <tr key={String(p.capacity)}>
+        <tbody>{policies.map(p => <tr key={String(p.capacity)} className={p === active ? 'ri-chosen' : ''}>
           <th>{p.capacity === null ? 'Theo ngưỡng' : p.capacity === 0 ? 'Không báo' : 'Tối đa ' + p.capacity}</th>
           <td>{amount(p.alertsPerStoreDay)}</td><td>{amount(p.falseAlertsPerStoreDay)}</td><td>{pct(p.precision)}</td>
           <td>{quantity(p.hits)}</td><td>{pct(p.episodeRecall)}</td><td>{quantity(p.missedReachable)}</td><td>{p.duplicates}</td>
         </tr>)}</tbody>
       </table></div>
+      {active && active.hits > 0 && <div className="ri-workload">
+        <p><strong>{capacity === null ? 'Theo ngưỡng' : 'Tối đa ' + capacity} · {quantity(active.hits)} đợt được báo trước</strong>
+          {capacity !== null && <> · Đã dùng hết giới hạn trong {quantity(active.exhaustedDays)}/{quantity(active.days)} ngày-cửa hàng.</>}</p>
+        <div>{[active.lead1, active.lead2, active.lead3].map((n, i) => <span key={i}>
+          <strong>{pct(n / active.hits)}</strong> trước {i + 1} ô
+          <meter min={0} max={active.hits} value={n} aria-label={'Báo trước ' + (i + 1) + ' ô'}/>
+          {quantity(n)} đợt
+        </span>)}</div>
+      </div>}
       <p className="ri-mini">¹ Trong {quantity(policies[0].eligible)} đợt có thể báo trước. Chưa đo ảnh hưởng của việc kiểm tra hàng.</p>
     </section>
     <section className="ri-sheet ri-quality" aria-label="Chất lượng nguồn">

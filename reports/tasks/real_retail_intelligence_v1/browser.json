@@ -72,5 +72,18 @@
       "max": 7.3
     }
   },
-  "review": "Five initial findings resolved on reinspection. No user study or field performance claim."
+  "review": "Five initial findings resolved on reinspection. No user study or field performance claim.",
+  "comparisonQA": [
+    "no future panel at decision",
+    "3 follow-up labels",
+    "top 10 matches",
+    "jump observed",
+    "return to origin",
+    "top 5 matches",
+    "next day 16 labels",
+    "mobile postmortem fits",
+    "day rolls over",
+    "prior date restored",
+    "no labels on mode switch"
+  ]
 }

@@ -76,6 +76,7 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.ok(first.timeline.every(t => t.hour <= 8 && t.outcome === null));
   assert.equal(first.forecasts.find(f => f.horizon === 3).outcome, null);
   assert.equal(first.context, null);
+  assert.ok(!Object.hasOwn(first, 'followUp'));
   const tomorrow = await get('replay', origin + '&horizon=16');
   assert.equal(tomorrow.timeline.at(-1).alertHorizon, 3);
   assert.equal(tomorrow.timeline.at(-1).score, null);
@@ -89,6 +90,12 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   assert.deepEqual(candidate(retrospect).outcome, { status: 'HIT', lead: 3 });
   assert.deepEqual(candidate(retrospect).decision, candidate(first).decision);
   assert.deepEqual(retrospect.snapshot, first.snapshot);
+  assert.deepEqual(retrospect.followUp.map(v => [v.hour, v.status, v.reference]), [
+    [9, 'IN_STOCK', 'eval:413:9'], [10, 'IN_STOCK', 'eval:413:10'], [11, 'OUT_OF_STOCK', 'eval:413:11'],
+  ]);
+  const outcome = await get('replay', origin.replace('hour=8', 'hour=11'));
+  assert.equal(retrospect.followUp[2].snapshotId, outcome.snapshot.snapshotId);
+  assert.equal(retrospect.followUp[2].sale, outcome.timeline.at(-1).sale);
   const later = await get('replay', origin.replace('hour=8', 'hour=15'));
   assert.equal(later.timeline[5].status, 'OUT_OF_STOCK');
   assert.deepEqual(later.timeline.at(-1).events, ['AVAILABILITY_RECOVERED']);
@@ -101,6 +108,7 @@ test('actual HTTP replay is scoped by time and product, with a separate review-o
   const evalView = await get('evaluation', 'view=review');
   assert.equal(evalView.models.length, 8);
   assert.equal(evalView.policies[2].alerts, 61108);
+  assert.ok(evalView.policies.every(p => p.hits === p.lead1 + p.lead2 + p.lead3));
   assert.equal(evalView.quality.validFraction, 1);
   assert.equal(evalView.episodes.allEpisodes, evalView.episodes.noEligibleOrigin +
     evalView.episodes.firstReachable + evalView.episodes.additionalEvents);

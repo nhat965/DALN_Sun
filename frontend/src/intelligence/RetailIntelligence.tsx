@@ -57,6 +57,7 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
   });
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [origin, setOrigin] = useState<Filters | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const { store, date, from, to, hour, horizon, category, review, kind, capacity, page, queuePage, risk, promotion } = filters;
   const pin = { revision: study.revision, model: study.modelVersion };
@@ -90,7 +91,13 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
   const atEnd = date === to && hour === 21;
   function change(fields: Partial<Filters>, pause = true) {
     if (pause) setPlaying(false);
+    setOrigin(null);
     setFilters(prev => ({ ...prev, page: 0, queuePage: 0, ...fields }));
+  }
+  function follow(date: string, hour: number) {
+    if (!review || !data?.followUp?.some(v => v.date === date && v.hour === hour)) return;
+    change({ date, hour, to: date > to ? date : to });
+    setOrigin(filters);
   }
   function showDate(value: string) {
     if (value < study.start || value > study.end) return;
@@ -183,7 +190,8 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
         onRetry={() => { if (changed) refresh(); if (options.isError) options.refetch(); else response.refetch(); }}/> :
         !data ? <Loading label="Đang dựng lại trạng thái theo giờ…"/> : <>
         <div className="ri-grid">
-          <InventoryTimeline data={data} seek={seek} evidence={() => open(detail(data))}/>
+          <InventoryTimeline data={data} seek={seek} evidence={() => open(detail(data))} follow={follow}
+            back={origin && review ? { date: origin.date, hour: origin.hour, go: () => change(origin) } : null}/>
           <Ranking data={data} risk={risk} setRisk={risk => change({ risk })} kind={kind} setKind={kind => change({ kind, risk: 'all' })}
             promotion={promotion} setPromotion={promotion => change({ promotion })} page={page => change({ page, queuePage })}
             jump={jump}/>
@@ -191,7 +199,7 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
         <Current data={data} jump={showDate}/>
         <WorkQueue data={data} page={queuePage => change({ page, queuePage })} jump={jump}
           capacity={capacity} setCapacity={capacity => change({ capacity })} evidence={open}/>
-        {review && <StudyReview study={study} horizon={horizon}/>}
+        {review && <StudyReview study={study} horizon={horizon} capacity={data.queue.capacity}/>}
       </>}
     </div>
     <footer className="ri-notes">

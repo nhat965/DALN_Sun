@@ -27,7 +27,7 @@ export const catalog = base.extend({
   store: count, products: z.array(z.object({ product: count, category: count })).min(1).max(256),
 });
 const outcome = z.object({ status: z.enum(['PENDING', 'HIT', 'CLEAR', 'NO_FOLLOW_UP', 'INCOMPLETE']),
-  lead: count.nullable() });
+  lead: count.min(1).max(24).nullable() }).refine(v => (v.status === 'HIT') === (v.lead !== null));
 const behavior = z.object({ days: count, sameHourOut: count, yesterdayOut: count, outRate: score,
   mean: num.nullable(), today: num, salesVsUsual: num.nullable() });
 const state = z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'UNKNOWN', 'NOT_OBSERVED', 'MISSING_DATA', 'HOLD_FOR_REVIEW']);
@@ -42,7 +42,8 @@ const queueLinks = z.object({ decisionReference: z.string(), snapshotReference: 
   queue: z.literal('RESEARCH_ONLY'), executable: z.literal(false), sku: z.string() });
 const task = z.object({
   product: count, hour, active: z.boolean(), outcome, history: behavior,
-  decision: z.looseObject({ decisionId: z.string(), stateReference: z.string(), score: num, threshold: num,
+  decision: z.looseObject({ decisionId: z.string(), stateReference: z.string(), storeId: count, sku: z.string(),
+    score: num.min(0).max(1), threshold: num.min(0).max(1),
     priority: z.enum(['HIGH', 'REVIEW']), horizon: z.literal(3), createdEventTime: z.string(),
     sourceReference: z.string(), expiresAfterHour: hour, reasonCode: z.literal('STOCKOUT_RISK_ABOVE_THRESHOLD'),
     modelSha256: digest, releaseState: z.literal('BLOCKED_PREFLIGHT'), mode: z.literal('RESEARCH'),
@@ -55,7 +56,7 @@ const observation = z.looseObject({
   storeId: count, productId: count, observationId: z.string(), eventTime: z.string(), effectiveTo: z.string(),
   sourceVersion: z.string(), mode: z.literal('RESEARCH'), privacyClass: z.literal('RESEARCH_AGGREGATE'),
   evidenceStatus: z.literal('DIAGNOSTIC'), releaseState: z.literal('BLOCKED_PREFLIGHT'),
-  lineage: z.looseObject({ sourceReference: z.string(), split: z.enum(['train', 'eval']), date: day, hour }),
+  lineage: z.looseObject({ sourceReference: z.string(), split: z.enum(['train', 'eval']), row: count, date: day, hour }),
 });
 export const replay = base.extend({
   scope: z.object({ store: count, product: count, category: count, from: day, date: day, hour,
@@ -65,6 +66,8 @@ export const replay = base.extend({
   snapshot: z.looseObject({ observation, value: state, snapshotId: z.string(), currentStateChecksum: digest,
     replayReference: z.string(), episodesToday: count, duration: count }),
   forecasts: z.array(lock.extend({ horizon, score, outcome: outcome.nullable() })).length(4),
+  followUp: z.array(z.object({ date: day, hour, reference: z.string(), snapshotId: z.string(),
+    status: z.enum(['IN_STOCK', 'OUT_OF_STOCK']), sale: num.nonnegative() })).max(16).optional(),
   timeline: z.array(slot).min(1).max(16), events: z.array(z.record(z.string(), z.unknown())),
   ranking: page.extend({ countOut: count, countRisk: count, eligible: count, results: z.array(ranked).max(20) }),
   queue: page.extend({ horizon: z.literal(3), capacity: count.nullable(), active: count, items: z.array(task).max(8) }),
@@ -78,10 +81,27 @@ export const replay = base.extend({
     row.lineage.hour !== s.hour || s.asOf !== row.effectiveTo || row.sourceVersion !== data.revision ||
     data.timeline.length !== s.hour - 5 || data.timeline.some((v, i) => v.hour !== i + 6) ||
     data.history.some(r => r.date > s.date) || data.timeline.at(-1)?.status !== data.snapshot.value) return false;
-  if (!s.review && (data.context || data.timeline.some(r => r.outcome) || data.forecasts.some(r => r.outcome) ||
+  if (!s.review && (data.followUp || data.context || data.timeline.some(r => r.outcome) || data.forecasts.some(r => r.outcome) ||
     data.ranking.results.some(r => r.activity !== null || r.outcome))) return false;
+  if (s.review) {
+    const observed = data.followUp;
+    if (!observed || data.forecasts.some(f => (f.score === null) !== (f.outcome === null))) return false;
+    const expected = current.outcome;
+    if (expected && ['HIT', 'CLEAR'].includes(expected.status)) {
+      const next = s.horizon === 16;
+      const date = next ? new Date(Date.parse(s.date + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10) : s.date;
+      const index = row.lineage.row + Number(next);
+      if (observed.length !== s.horizon || observed.some((v, i) => v.date !== date ||
+        v.hour !== (next ? 6 : s.hour + 1) + i || v.reference !== 'eval:' + index + ':' + v.hour)) return false;
+      const hit = observed.findIndex(v => v.status === 'OUT_OF_STOCK');
+      if ((hit < 0 ? null : hit + 1 + (next ? 8 : 0)) !== expected.lead) return false;
+    } else if (observed.length) return false;
+  }
   return data.queue.items.every(({ alert, decision, hour, workItem, product, outcome }) =>
     hour <= s.hour && alert.storeId === s.store && workItem.storeId === s.store && alert.sku === String(product) &&
+    decision.storeId === s.store && decision.sku === alert.sku && workItem.sku === alert.sku &&
+    decision.score >= Math.fround(decision.threshold) && decision.expiresAfterHour === hour + decision.horizon &&
+    alert.snapshotReference === decision.stateReference && (outcome.lead ?? 0) <= decision.horizon &&
     alert.decisionReference === decision.decisionId && alert.alertId === workItem.alertReference &&
     workItem.decisionReference === decision.decisionId && workItem.snapshotReference === decision.stateReference &&
     (s.review || (outcome.lead === null || hour + outcome.lead <= s.hour) &&
@@ -102,7 +122,9 @@ export const evaluation = base.extend({
   policyHorizon: z.literal(3),
   policies: z.array(z.object({ capacity: count.nullable(), days: count, alerts: count, hits: count,
     precision: score, episodeRecall: score, medianLeadBuckets: num.nullable(), alertsPerStoreDay: num,
-    falseAlertsPerStoreDay: num, duplicates: count, missedReachable: count, eligible: count })).length(5),
+    falseAlertsPerStoreDay: num, duplicates: count, missedReachable: count, eligible: count,
+    exhaustedDays: count, lead1: count, lead2: count, lead3: count }).refine(p => p.exhaustedDays <= p.days &&
+      p.hits === p.lead1 + p.lead2 + p.lead3 && p.hits + p.missedReachable === p.eligible)).length(5),
 });
 
 export type Overview = z.infer<typeof overview>;
