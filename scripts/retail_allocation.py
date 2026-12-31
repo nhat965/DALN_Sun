@@ -12,9 +12,22 @@ def main():
     commands.add_parser("prepare", help="verify or fetch only the pinned 50K train split")
     forecast = commands.add_parser("forecast", help="fit prefix models and publish verified weekly indexes")
     forecast.add_argument("--fold", type=int, choices=FOLDS, required=True, nargs="+")
+    audit = commands.add_parser("check", help="dispatch one train week and independently check every decision")
+    audit.add_argument("--fold", type=int, choices=FOLDS, required=True)
+    evaluate = commands.add_parser("compare", help="score locked forecasts and pair whole stores across weeks")
+    evaluate.add_argument("--group", choices=["development", "retrospective"], required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
+    elif args.command == "check":
+        from packages.dataset_validation.allocation_check import crosscheck, run_node
+        root = study_root()
+        run_node(root, args.fold)
+        print(json.dumps(crosscheck(root, args.fold), allow_nan=False))
+    elif args.command == "compare":
+        from packages.dataset_validation.allocation_evaluation import study_result
+        result = study_result(study_root(), args.group)
+        print(json.dumps(result["combined"]["bootstrap"], allow_nan=False))
     elif args.command == "forecast":
         from packages.retail_dashboard.allocation_forecast import forecast
         root = study_root()

@@ -1,0 +1,95 @@
+"""Allocation truth semantics, input locks and time leakage checks."""
+import os
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+from packages.dataset_manifest.freshretail import HOURS, batches, public_root
+from packages.dataset_manifest.retail_study import read_fold, read_locked, study_root
+from packages.dataset_validation.allocation_check import (
+    ARMS, COOL, EXHAUSTED, HELD, ISSUED, LOW, UNAVAILABLE, first_label, independent_day, prior_tables,
+)
+from packages.dataset_validation.allocation_events import FIELDS, adjudicate
+from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
+
+
+class AdjudicationTests(unittest.TestCase):
+    def scene(self, outages, actions, gaps=()):
+        status = np.zeros((1, 16, 1), dtype=np.uint8)
+        status[0, outages, 0] = 1
+        status[0, list(gaps), 0] = 2
+        trace = np.full((4, 1, 13, 1), LOW, dtype=np.uint8)
+        for h, code in actions.items():
+            trace[:, 0, h] = code
+        events = adjudicate(status, first_label(status), trace)
+        return dict(zip(FIELDS, events.daily[0, 0].tolist(), strict=True))
+
+    def test_at_most_one_first_episode_per_issue(self):
+        x = self.scene([0, 13, 15], {12: ISSUED})
+        self.assertEqual([x[k] for k in ("allEpisodes", "opening", "reachable", "near", "notFirst")],
+                         [3, 1, 1, 1, 1])
+        self.assertEqual(self.scene([11, 12, 13, 14, 15], {8: ISSUED})["early"], 1)
+        self.assertEqual(self.scene([12, 13, 15], {9: ISSUED})["noOrigin"], 1)
+
+    def test_precedence_of_deferral_and_later_issue(self):
+        for first, last, key in [(COOL, COOL, "cooldown"), (HELD, EXHAUSTED, "deferred"),
+                                 (LOW, EXHAUSTED, "exhausted"), (LOW, LOW, "below")]:
+            self.assertEqual(self.scene([2], {0: first, 1: last})[key], 1)
+        x = self.scene([2], {0: HELD, 1: ISSUED})
+        self.assertEqual((x["near"], x["deferred"], x["false"]), (1, 0, 0))
+        with self.assertRaises(ValueError):
+            self.scene([2], {0: ISSUED, 1: ISSUED})
+
+    def test_missing_data_never_means_false_or_recovery(self):
+        x = self.scene([2], {0: ISSUED}, gaps=[1])
+        self.assertEqual((x["incompleteWork"], x["false"], x["incompleteEpisodes"]), (1, 0, 1))
+        self.assertEqual(self.scene([], {})["idleDays"], 1)
+
+    def test_prior_and_float32_ties(self):
+        history = np.full((2, 7, 13), .21, dtype=np.float32)
+        plans, floor, n, _ = prior_tables(history, .21)
+        self.assertEqual(n, 182)
+        self.assertEqual(plans[2].tolist(), plans[1].tolist())
+        s = np.full((7, 13, 2), .21, dtype=np.float32)
+        status = np.zeros((7, 16, 2), dtype=np.uint8)
+        status[:, 1, 0] = 1
+        s[:, 1, 0] = -1
+        issued = independent_day(status, s, s, .21, "P1", plans, floor) % 8
+        self.assertEqual(issued[0, :3].tolist(), [[ISSUED, HELD], [UNAVAILABLE, ISSUED], [ISSUED, COOL]])
+
+
+@unittest.skipUnless(os.getenv("SMARTSTORE_TEST_ALLOCATION") == "1", "needs the locked d35 train forecasts")
+class PublicPrefixTests(unittest.TestCase):
+    def test_future_interventions_leave_feature_and_score_prefix_identical(self):
+        root = study_root()
+        read_fold(root, 35)
+        model = read_locked(root / "d35-model.json")
+        predictor = RollingPredictor(model["parameters"])
+        off, keys, (values,), _ = next(batches(public_root(), include_eval=False, size=128))
+        real = Panel(np.arange(off, off+len(keys)), keys, values)
+        original = examples(real, 3, 35, 42)
+        priors = predictor.predict(real, 28, history=True)[0]
+        baseline = predictor.predict(real, 35, history=False)
+        for end in (6, 12, 18):
+            changed = real.select(slice(None))
+            changed.values = changed.values.copy()
+            for index in [(slice(None), 35, slice(end+1, 22)), (slice(None), slice(36, 42), HOURS)]:
+                changed.values["stock"][index] ^= 1
+                changed.values["sale"][index] += 20.
+            changed.values["activity"][:, 35:] ^= 1
+            after = examples(changed, 3, 35, 42)
+            def prefix(rows):
+                return rows[(rows["day"] == 35) & (rows["slot"] <= end-6)]
+            a, b = prefix(original), prefix(after)
+            self.assertTrue(np.any(a["lead"] != b["lead"]))
+            for field in ["ordinal", "day", "slot", "x"]:
+                np.testing.assert_array_equal(a[field], b[field])
+            np.testing.assert_array_equal(priors, predictor.predict(changed, 28, history=True)[0])
+            for p, q in zip(baseline, predictor.predict(changed, 35, history=False), strict=True):
+                np.testing.assert_array_equal(p[:, 0, :end-5], q[:, 0, :end-5])
+                self.assertTrue((p[:, 1:] != q[:, 1:]).any())
+
+
+if __name__ == "__main__":
+    unittest.main()
