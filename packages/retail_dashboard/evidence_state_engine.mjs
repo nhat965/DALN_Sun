@@ -110,8 +110,14 @@ export function buildSyntheticOperationalBundle(options = {}, store = buildEvide
   requireEvidence(evidenceChecksum(first.replay) === evidenceChecksum(second.replay),
     'REPLAY_MISMATCH', 'Replay outputs disagree. No result released.');
   const { snapshot, decision, alert, workItem, simulatedState, replay } = first;
+  const { storeId, floorId, layoutVersion, clockId, startSeconds, endSeconds } = store.context.scope;
   return freezeEvidence({
     schemaVersion: snapshot.schemaVersion, mode: 'SIMULATION_ONLY', snapshot: snapshotView(snapshot),
+    scope: {
+      storeId, floorId, layoutVersion, clockId, start: startSeconds, end: endSeconds,
+      fixtureRevision: syntheticSource.fixtureRevision, placementRevision: syntheticSource.placementRevision,
+      layoutRevision: 0,
+    },
     observedState: snapshot.observedState, simulatedState, decision, alert, workItem,
     replay: { ...replay, deterministic: true, runs: 2 }, releaseLimitation,
   });

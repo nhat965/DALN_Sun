@@ -44,8 +44,11 @@ export function buildModernData(fixture = buildUnifiedStoreFixture()) {
       unavailable: 'Trạng thái bằng chứng mô phỏng chưa khả dụng.',
       read: query => {
         const params = new URLSearchParams(query);
-        const allowed = new Set(['conflict', 'stale']);
-        for (const key of params.keys()) if (!allowed.has(key)) throw new ConnectedScenarioInputError('Tham số không được hỗ trợ.');
+        for (const [key, value] of params) {
+          if (!['conflict', 'stale'].includes(key) || params.getAll(key).length !== 1 || !['0', '1'].includes(value)) {
+            throw new ConnectedScenarioInputError('Tham số mô phỏng không hợp lệ.');
+          }
+        }
         const flag = key => params.get(key) === '1';
         return buildSyntheticOperationalBundle({ conflict: flag('conflict'), stale: flag('stale') }, { fixture, context, command });
       },

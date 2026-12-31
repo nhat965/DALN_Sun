@@ -80,6 +80,18 @@
         "Selected replay2d timeline and mode tests 4/4 exit 0. Real publisher tests excluded.",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "7a • scoped API and HTTP smoke",
+      "timeUtc": "2026-12-31T09:25:30.989Z",
+      "parent": "e6c00bb844118663553d02d47e12b7c08b3aa7d8",
+      "results": [
+        "npm run test:evidence-state-engine 31/31 exit 0",
+        "GET /store/evidence-state.json HTTP 200 CANDIDATE, conflict=1 HTTP 200 HOLD_FOR_REVIEW, stale=1 HTTP 200 BLOCKED",
+        "Bad flags 400, foreign origin 403, POST 405, incompatible fixture 500 with redacted error",
+        "Existing modern server and data tests 4/4 exit 0",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }
