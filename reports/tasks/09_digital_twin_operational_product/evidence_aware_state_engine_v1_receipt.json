@@ -85,5 +85,14 @@
     "manifestValidation": "PASS exit 0 with existing warnings",
     "frontendBuild": "PASS",
     "gitDiffCheck": "PASS"
+  },
+  "pullRequest": {
+    "number": 15,
+    "url": "https://github.com/nhat965/DALN_Sun/pull/15",
+    "head": "f7bb060120bf9397b54ca2f1d4221fb21888479b",
+    "target": "integration-product",
+    "remoteCiRun": "52935164507",
+    "remoteCiUrl": "https://github.com/nhat965/DALN_Sun/actions/runs/52935164507",
+    "remoteCi": "PASS"
   }
 }

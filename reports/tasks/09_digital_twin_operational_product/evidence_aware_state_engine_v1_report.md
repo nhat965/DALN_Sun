@@ -30,3 +30,10 @@ The approved integration-product baseline does not contain `docs/INDEX.md`, `doc
 - Process memory at measurement: RSS `117,489,664` bytes, heap used `31,960,408` bytes.
 - These are synthetic engineering measurements only. They are not a production capacity or real-store latency claim.
 - Contracts 19/19, manifest validation exit 0 with existing warnings, frontend build and diff check passed on commit `976586d`.
+
+## Pull request and remote CI
+
+- PR: https://github.com/nhat965/DALN_Sun/pull/15
+- Target: `integration-product`
+- Remote run `52935164507`: PASS.
+- The workflow checked out the PR head, installed root/frontend dependencies, ran syntax checks, contracts, manifest validation, frontend build, route smoke and release-boundary checks.
