@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · preserve review references through expiry
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/99d6ca51ddc4b909ae8c0d852f330d0c8a1db6dd/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/99d6ca51ddc4b909ae8c0d852f330d0c8a1db6dd/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 99d6ca51ddc4b909ae8c0d852f330d0c8a1db6dd. This draft records the local result before direct CI.
+
+At 99d6ca5, restoration accepted an incomplete list of shelf reviews after both original readings expired. Removing the freshness review and its reason changed the references displayed to the reviewer. Reversing the pair or dropping the earlier source hold or late-delivery record could also pass. These probes used a valid schema and recomputed identifiers. Exact replay with the preceding snapshot already rejected the change. The hold remained in effect.
+
+Check the opening order and complete observation set for each path-specific review. A later review can prove a mixed-freshness interval for an unchanged set of readings. A new set triggers a revision. Keep cross-path scope reasons separate. No change to state generation, public output or schema.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from 99d6ca5
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `5b10167c3dc0a75072eb2a92ca6c621e0354ce7b`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.

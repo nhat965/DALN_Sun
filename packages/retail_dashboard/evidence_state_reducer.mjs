@@ -237,10 +237,18 @@ function reviewClockSources(observations, late, first) {
 // Reviews use the same ingestion instant as the gates in the opening batch.
 // Find the first expiry once per affected reading so later revisions can
 // validate their recorded clock without repeatedly evaluating every source.
-function reviewSchedule({ observations, observedState, stateVersion }, gates, late, first) {
+function reviewSchedule({ observations, observedState, stateVersion, conflicts }, gates, late, first) {
   const clockSources = reviewClockSources(observations, late, first);
   const times = unique(observations.map(row => row.ingestTime));
   const index = new Map(times.map((time, i) => [time, i]));
+  // A recorded opening proves the session reached that instant. An
+  // ingestion timestamp alone may belong to a later batch.
+  const openings = new Set(conflicts.map(record => record.createdAt));
+  const nextOpening = [];
+  nextOpening[times.length] = times.length;
+  for (let i = times.length - 1; i >= 0; i--) {
+    nextOpening[i] = openings.has(times[i]) ? i : nextOpening[i + 1];
+  }
   const expiry = new Map();
   function firstStale(row) {
     if (expiry.has(row.observationId)) return expiry.get(row.observationId);
@@ -257,19 +265,35 @@ function reviewSchedule({ observations, observedState, stateVersion }, gates, la
     return low;
   }
 
+  const staleDue = new Map();
   let previousTime;
   let version = 1;
   const batch = new Set();
   return (rows, record, localClaims) => {
-    const { createdAt } = record;
+    const { createdAt, statePath, reasonCode } = record;
     const witnesses = clockSources(rows, record, localClaims);
     consistent(witnesses.length && (!previousTime || createdAt >= previousTime));
+    const limits = [];
     for (const [i, row] of rows.entries()) {
       consistent(createdAt >= first.get(row.observationId));
       const current = gates.get(row.observationId).freshness;
-      const atReview = current === 'STALE' && index.get(createdAt) < firstStale(row) ? 'FRESH' : current;
+      const limit = current === 'STALE' ? firstStale(row) : times.length;
+      const atReview = current === 'STALE' && index.get(createdAt) < limit ? 'FRESH' : current;
       consistent(record.freshnessStatuses[i] === atReview);
+      if (atReview === 'FRESH') limits.push(limit);
     }
+
+    // A change of local membership always revises an open value dispute.
+    // Until then, a proven mixed-freshness window requires a stale review.
+    if (reasonCode === 'SOURCE_VALUE_CONFLICT' || reasonCode === 'STALE_SOURCE_CONFLICT') {
+      consistent(!staleDue.has(statePath) || createdAt <= staleDue.get(statePath));
+      staleDue.delete(statePath);
+      if (reasonCode === 'SOURCE_VALUE_CONFLICT' && !record.freshnessStatuses.includes('STALE')) {
+        const opening = nextOpening[Math.min(...limits)];
+        if (opening < Math.max(...limits)) staleDue.set(statePath, times[opening]);
+      }
+    }
+    if (record === conflicts.at(-1)) consistent(!staleDue.size);
 
     // Siblings can share a transition. Revisions and advancing clocks cannot.
     const needsPrior = version === 1 && (witnesses.every(row => late.has(row.observationId)) ||
@@ -303,12 +327,50 @@ function couldHaveBeenObserved(row, observations, gates, late) {
     !scopeConflicts(prefix).some(([, claims]) => claims.some(samePath));
 }
 
+// These reasons always cover the complete history of one path. Other
+// reasons can merge claims from several paths and need not have the same IDs.
+const pathReasons = new Set([
+  'SOURCE_VALUE_CONFLICT', 'STALE_SOURCE_CONFLICT', 'OUT_OF_ORDER_OBSERVATION', 'SOURCE_HOLD_FOR_REVIEW',
+]);
+
+function pathReviewOrder(records) {
+  const local = records.filter(record => pathReasons.has(record.reasonCode));
+  const latest = new Map();
+  const sameClaims = (a, b) => a.statePath === b.statePath && a.observationIds.length === b.observationIds.length &&
+    a.observationIds.every((id, i) => id === b.observationIds[i]);
+  let next = 0;
+  return (record, claims, index) => {
+    if (record !== local[next]) return;
+    const previous = latest.get(record.statePath);
+    // Only expiry can add a local reason without adding an observation.
+    if (record.reasonCode === 'STALE_SOURCE_CONFLICT') {
+      consistent(previous?.reasonCode === 'SOURCE_VALUE_CONFLICT' && sameClaims(record, previous) &&
+        previous.createdAt < record.createdAt);
+      next++;
+      return;
+    }
+    if (previous) {
+      const ids = new Set(record.observationIds);
+      consistent(ids.size > previous.observationIds.length && previous.observationIds.every(id => ids.has(id)));
+    }
+    latest.set(record.statePath, record);
+    // Replay the resolver's order at opening time, even after both readings expire.
+    for (const { reason } of claims.values()) {
+      if (!pathReasons.has(reason)) continue;
+      const sibling = local[next++];
+      consistent(sibling?.reasonCode === reason && sibling.createdAt === record.createdAt && sameClaims(record, sibling));
+      if (reason === 'STALE_SOURCE_CONFLICT') consistent(sibling === records[index + 1]);
+    }
+  };
+}
+
 function checkReviewHistory(snapshot, gates, late, first) {
   const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
   const seen = new Map();
   const latest = new Map();
   const checkSchedule = reviewSchedule(snapshot, gates, late, first);
-  for (const record of snapshot.conflicts) {
+  const checkPathOrder = pathReviewOrder(snapshot.conflicts);
+  for (const [index, record] of snapshot.conflicts.entries()) {
     const rows = record.observationIds.map(id => byId.get(id));
     const previous = seen.get(record.previousConflictId);
     const key = record.statePath + ':' + record.reasonCode;
@@ -328,8 +390,10 @@ function checkReviewHistory(snapshot, gates, late, first) {
       }
     }
     const saved = new Map(rows.map((row, i) => [row.observationId, { freshness: record.freshnessStatuses[i] }]));
-    const support = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late).get(key);
+    const claims = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late);
+    const support = claims.get(key);
     consistent(support?.claims.size === rows.length);
+    checkPathOrder(record, claims, index);
     checkSchedule(rows, record, support.coversPath ? saved : null);
     const expected = conflictRecord(record.statePath, rows, record.reasonCode, record.freshnessStatuses, previous, record.createdAt);
     consistent(evidenceChecksum(record) === evidenceChecksum(expected));

@@ -863,6 +863,89 @@ test('a saved review cannot mark an already expired claim fresh beside a later r
   assert.throws(() => verifySnapshot(impossibleReason), { code: 'SNAPSHOT_PROJECTION_INVALID' });
 });
 
+test('expiry cannot erase or reorder a mixed-freshness review when the local readings stay the same', () => {
+  const [stock, camera] = buildSyntheticObservations({ conflict: true });
+  const prior = reduceObservations([stock]);
+  const held = reduceObservations([{
+    ...camera, tick: 360, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z',
+  }], prior);
+  const aged = reduceObservations([{
+    ...stock, tick: 480, eventTime: '2026-12-01T00:08:00Z', ingestTime: '2026-12-01T00:08:01Z',
+    payload: { ...stock.payload, statePath: 'shelf.other.stockStatus' },
+  }], held);
+  assert.deepEqual(aged.conflicts.map(row => row.reasonCode), ['SOURCE_VALUE_CONFLICT', 'STALE_SOURCE_CONFLICT']);
+  assert.deepEqual(buildOperationalBundle(aged).decision.reviewReferences, held.conflicts.map(row => row.reviewReference));
+  assert.deepEqual(rollbackSnapshot(JSON.parse(JSON.stringify(aged)), held), held);
+  for (const change of [
+    body => {
+      body.conflicts.pop();
+      body.evidenceSummary.reasons = body.evidenceSummary.reasons.filter(code => code !== 'STALE_SOURCE_CONFLICT');
+    },
+    body => body.conflicts.reverse(),
+  ]) {
+    const incomplete = serializeProjection(aged, change);
+    assert.equal(validateSnapshot(incomplete), true);
+    for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+      s => rollbackSnapshot(s, held)]) {
+      assert.throws(() => consume(incomplete), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+    }
+  }
+});
+
+test('revising a shelf dispute cannot discard the matching late delivery or source hold review', () => {
+  const [stock, camera] = buildSyntheticObservations({ conflict: true });
+  const prior = reduceObservations([stock]);
+  const held = reduceObservations([{
+    ...camera, releaseState: 'HOLD_FOR_REVIEW', tick: 239,
+    eventTime: '2026-12-01T00:03:59Z', ingestTime: '2026-12-01T00:04:00Z',
+  }], prior);
+  const revision = reduceObservations([{ ...stock, sourceId: 'other-stock' }], held);
+  assert.deepEqual(held.conflicts.map(row => row.reasonCode),
+    ['SOURCE_VALUE_CONFLICT', 'OUT_OF_ORDER_OBSERVATION', 'SOURCE_HOLD_FOR_REVIEW']);
+  assert.deepEqual(rollbackSnapshot(revision, held), held);
+  for (const { conflictId } of held.conflicts) {
+    const dropped = serializeProjection(revision, body => {
+      body.conflicts = body.conflicts.filter(row => row.conflictId !== conflictId);
+      const successor = body.conflicts.find(row => row.previousConflictId === conflictId);
+      delete successor.previousConflictId;
+    });
+    assert.equal(validateSnapshot(dropped), true);
+    assert.throws(() => buildOperationalBundle(dropped), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+});
+
+test('a review on a second shelf can prove a later freshness dispute, an ingestion timestamp alone cannot', () => {
+  const pair = buildSyntheticObservations({ conflict: true });
+  pair[0].freshness.maxAgeSeconds = 10;
+  const other = (row, seconds) => ({
+    ...row, tick: row.tick + seconds,
+    eventTime: new Date(Date.parse(row.eventTime) + 1000 * seconds).toISOString(),
+    ingestTime: new Date(Date.parse(row.ingestTime) + 1000 * seconds).toISOString(),
+    payload: { ...row.payload, statePath: 'shelf.other.stockStatus' },
+  });
+  const start = reduceObservations(pair);
+  const middle = reduceObservations(pair.map(row => other(row, 25)), start);
+  const end = reduceObservations([other(pair[1], 100)], middle);
+  const reason = 'STALE_SOURCE_CONFLICT';
+  const stale = middle.conflicts.find(row => row.reasonCode === reason);
+  assert.equal(stale.statePath, pair[0].payload.statePath);
+  assert.ok(middle.conflicts.some(row => row.statePath !== stale.statePath && row.createdAt === stale.createdAt));
+  assert.deepEqual(rollbackSnapshot(end, middle), middle);
+  const missing = serializeProjection(end, body => {
+    body.conflicts = body.conflicts.filter(row => row.conflictId !== stale.conflictId);
+    if (!body.conflicts.some(row => row.reasonCode === reason)) {
+      body.evidenceSummary.reasons = body.evidenceSummary.reasons.filter(code => code !== reason);
+    }
+  });
+  assert.equal(validateSnapshot(missing), true);
+  assert.throws(() => verifySnapshot(missing), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+
+  // The same event times can all arrive together after both sources have expired.
+  const grouped = reduceObservations([...pair.map(row => other(row, 25)), other(pair[1], 100)], start);
+  assert.ok(!grouped.conflicts.some(row => row.reasonCode === reason && row.statePath === stale.statePath));
+  assert.deepEqual(rollbackSnapshot(grouped, start), start);
+});
+
 test('linked reviews share feasible session times and cannot skip a predecessor or reverse expiry', () => {
   const claim = (sourceId, second, value, statePath = 'shelf.a.stockStatus') => fixture({
     sourceId, payload: { statePath, value },
