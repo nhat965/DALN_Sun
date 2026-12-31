@@ -60,6 +60,10 @@ The overview matches the candidate to one forecast for the selected SKU in the e
 
 With zero starting stock, only the original shipment can meet demand before the first new order could arrive. Orders placed in the final lead-time window remain pending. Each received unit can offset at most one unit of unmet demand. A receipt transfers units from pending to on hand. Their sum after the last order cannot exceed the reorder point plus one order quantity. The overview checks those bounds. SS-06 remains responsible for calculating the daily trace.
 
+Balanced totals can still place a shipment on the shelf before its delivery date. For a candidate that passes the replay checks, the overview makes one additional read of the public SS-06 decision context using the exact controls for the comparison button. It matches the two sets of results, cutoff, arrival dates, units, objective and source revision. It keeps only the inbound quantity, lead time and reorder point alongside the validated view for comparison with the catalog.
+
+This adds one sequential request for a candidate. A missing, inconsistent or pending response withholds the comparison and replay confirmation. The operator can retry without leaving the overview. Both reads share cancellation. A withheld or invalid state never requests the comparison. All three views use the same synthetic fixture. Agreement cannot establish independent evidence.
+
 The SS-07 comparison button submits a same-page GET using the current workspace URL contract. Its fields replace any earlier query. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The request carries no raw observations, credentials or operator identity.
 
 ## Compatibility and rollback

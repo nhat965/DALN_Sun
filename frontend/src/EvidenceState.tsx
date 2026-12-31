@@ -1,5 +1,5 @@
 import { ArrowRight, CircleCheck, TriangleAlert } from 'lucide-react';
-import type { EvidenceState } from './evidence-state';
+import { shelfComparisonControls, type EvidenceState } from './evidence-state';
 import { Button, Section, Status, number } from './ui/primitives';
 import { initialResearch, makeWorkspaceUrl } from './workspaceContext';
 
@@ -17,19 +17,17 @@ const stock = { IN_STOCK: 'Còn hàng', LOW_STOCK: 'Sắp hết', OUT_OF_STOCK: 
 
 type Projection = Extract<EvidenceState['simulatedState'], { status: 'SIMULATION_ONLY' }>;
 
-function ComparisonAction({ scope: { start, end }, zone, simulation: { sku, candidate } }: {
+function ComparisonAction({ scope: { start, end }, zone, simulation }: {
   scope: EvidenceState['scope']; zone: string; simulation: Projection;
 }) {
   // Native GET replaces the previous query. Only the verified workspace
   // parameters are submitted, even from a saved layout or a different ETA.
+  const { sku } = simulation;
   const url = makeWorkspaceUrl(new URL(import.meta.url), {
     mode: 'SIMULATION', route: 'what-if-inventory', bin: 'all', research: initialResearch,
     analytics: { start, end, zone, sku, layout: 'fixture' },
     selected: { kind: 'sku', id: sku, source: 'synthetic' },
-    decisions: { inventory: {
-      sku, layout: 'fixture', objective: 'stockout', etaDays: String(candidate.etaDays),
-      dailyDemand: String(candidate.dailyDemand), orderQuantity: String(candidate.orderQuantity),
-    } },
+    decisions: { inventory: shelfComparisonControls(simulation) },
   });
   return <form method="get" action={url.hash}>
     {Array.from(url.searchParams, ([name, value]) => <input key={name} type="hidden" name={name} value={value}/>)}

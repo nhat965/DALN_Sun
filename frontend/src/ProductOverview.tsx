@@ -3,7 +3,9 @@ import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from '
 import { z } from 'zod';
 import { api } from './api';
 import { EvidenceStateSummary } from './EvidenceState';
-import { evidenceStateSchema, matchesShelfForecast, verifyEvidenceView } from './evidence-state';
+import {
+  evidenceStateSchema, matchShelfSchedule, matchesShelfForecast, shelfComparisonControls, shelfDecisionSchema, verifyEvidenceView,
+} from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
 import { Button, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
@@ -71,7 +73,9 @@ async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): 
     if (signal.aborted) throw error;
     throw new Error('Mất kết nối với SmartStore. Hãy kiểm tra kết nối rồi tải lại.');
   });
-  const result = schema.safeParse(await response.json().catch(() => null));
+  const body = await response.json().catch(() => null);
+  signal.throwIfAborted();
+  const result = schema.safeParse(body);
   if (!response.ok || !result.success) {
     throw new Error('Dữ liệu chưa khả dụng hoặc chưa khớp với nguồn đã chọn.');
   }
@@ -91,6 +95,23 @@ export function ProductOverview(props: Props) {
   return <SimulationOverview onNavigate={props.onNavigate}/>;
 }
 
+class ShelfComparisonMismatch extends Error {}
+
+export async function loadShelfEvidence(signal: AbortSignal) {
+  const state = await verifyEvidenceView(await get('/store/evidence-state.json', evidenceStateSchema, signal));
+  signal.throwIfAborted();
+  if (state.simulatedState.status === 'WITHHELD') return { state, schedule: null };
+  const zone = state.decision?.zoneId;
+  if (!zone) throw new Error('Chưa xác nhận khu vực của kệ.');
+  const query = new URLSearchParams({
+    mode: 'SIMULATION', kind: 'inventory', zone, ...shelfComparisonControls(state.simulatedState),
+  });
+  const decision = await get('/store/decision-context.json?' + query, shelfDecisionSchema, signal);
+  const schedule = matchShelfSchedule(state, decision);
+  if (!schedule) throw new ShelfComparisonMismatch('Kết quả phát lại không khớp với lịch nhập hàng mô phỏng.');
+  return { state, schedule };
+}
+
 function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const retail = useQuery({ queryKey: ['overview', 'retail'],
     queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailSchema, signal), retry: false });
@@ -99,7 +120,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
   const evidence = useQuery({ queryKey: ['overview', 'evidence-state'],
-    queryFn: ({ signal }) => get('/store/evidence-state.json', evidenceStateSchema, signal).then(verifyEvidenceView), retry: false });
+    queryFn: ({ signal }) => loadShelfEvidence(signal), retry: false });
 
   if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
@@ -118,7 +139,8 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const consistentBalance = consistentWindow && inventory.status === 'AVAILABLE' && inventory.throughSeconds === retailScope.end &&
     inventory.rows.length > 0 && !duplicateSku && inventory.rows.every(row => (row.status === 'STOCKOUT') === (row.onHandUnits === 0));
   const stockouts = consistentBalance ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
-  const state = evidence.isError ? undefined : evidence.data;
+  const state = evidence.isError ? undefined : evidence.data?.state;
+  const schedule = evidence.data?.schedule;
   const decision = state?.decision;
   const stockout = stockouts?.find(item => item.sku === decision?.sku && item.onHandUnits === 0);
   const placements = retail.data.placements?.filter(row => row.sku === decision?.sku) ?? [];
@@ -129,9 +151,10 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     placement.fromSeconds === retailScope.start && placement.toSeconds === retailScope.end &&
     decision.objectReference === 'shelf.' + placement.shelfId + '.stockStatus' ? placement : undefined;
   const aligned = state && sameScope(retailScope, state.scope) && retailScope.layoutVersion === state.scope.layoutVersion;
-  const forecastMatch = state && decision?.state === 'CANDIDATE' && matchesShelfForecast(state, retail.data.catalog);
+  const forecastMatch = state && decision?.state === 'CANDIDATE' && schedule && matchesShelfForecast(state, retail.data.catalog, schedule);
   const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf && forecastMatch);
-  const unavailableReason = !aligned ? undefined
+  const unavailableReason = evidence.error instanceof ShelfComparisonMismatch ? evidence.error.message
+    : !aligned ? undefined
     : !consistentWindow ? 'Kỳ mô phỏng, đồng hồ hoặc đơn vị tính chưa khớp.'
     : duplicateSku ? 'Có nhiều số dư cho cùng một mã sản phẩm. Cần đối chiếu tồn cuối kỳ.'
     : !stockout ? 'Chưa xác nhận được sản phẩm đã hết hàng vào cuối kỳ.'

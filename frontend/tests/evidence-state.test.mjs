@@ -329,6 +329,96 @@ test('only received orders can cover a shortage and the closing position respect
   assert.equal(matchesShelfForecast(extraOrder, [{ sku, forecast: retailForecast(buildEvidenceStore().fixture, sku) }]), false);
 });
 
+async function shelfRequest(t) {
+  const vite = await dashboardServer(t);
+  const { loadShelfEvidence } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
+  const root = await mkdtemp(join(tmpdir(), 'smartstore-shelf-check-'));
+  t.after(() => rmdir(root));
+  const compare = createDecisionContextQuery(root);
+  const calls = [];
+  let evidence, change, controller;
+  t.mock.method(globalThis, 'fetch', async (path, { signal }) => {
+    assert.equal(signal, controller.signal);
+    if (path === '/store/evidence-state.json') return Response.json(evidence);
+    const url = new URL(path, 'http://127.0.0.1');
+    assert.equal(url.pathname, '/store/decision-context.json');
+    const params = Object.fromEntries(url.searchParams);
+    calls.push(params);
+    const { status, body } = compare(url.search.slice(1));
+    assert.equal(status, 200);
+    return change(body, controller) ?? Response.json(body);
+  });
+  return {
+    calls,
+    load(sample = nominal, edit = () => {}) {
+      evidence = sample;
+      change = edit;
+      controller = new AbortController();
+      return loadShelfEvidence(controller.signal);
+    },
+  };
+}
+
+test('the shelf request withholds balanced totals that disagree with the SS-06 schedule', async t => {
+  const { load, calls } = await shelfRequest(t);
+  // Both rows conserve all units, but the second lot is still pending on day 6.
+  const earlyReceipt = publish(nominal, d => Object.assign(d.simulatedState.candidate,
+    { endingStock: 13, endingPendingUnits: 0 }));
+  const extraShortage = publish(nominal, d => Object.assign(d.simulatedState.baseline,
+    { stockoutDays: 2, lostDemandUnits: 2, endingStock: 7 }));
+  for (const data of [earlyReceipt, extraShortage]) {
+    assert.deepEqual(await verifyEvidenceView(evidenceStateSchema.parse(data)), data);
+    await assert.rejects(load(data), /không khớp/);
+  }
+  assert.deepEqual(await load(), { state: nominal, schedule: { units: 4, leadTimeDays: 3, reorderPoint: 5 } });
+  assert.equal(calls.length, 3);
+  for (const params of calls) assert.deepEqual(params, {
+    mode: 'SIMULATION', kind: 'inventory', layout: 'fixture', objective: 'stockout',
+    zone: nominal.decision.zoneId, sku: nominal.decision.sku, etaDays: '0', dailyDemand: '1', orderQuantity: '8',
+  });
+});
+
+test('the shelf request checks the same workspace and never compares a withheld or unverified claim', async t => {
+  const { load, calls } = await shelfRequest(t);
+  const empty = buildEvidenceStore();
+  empty.command.alerts = [];
+  for (const state of [held, stale, buildSyntheticOperationalBundle({}, empty)]) {
+    assert.deepEqual(await load(state), { state, schedule: null });
+  }
+  const drift = structuredClone(nominal);
+  drift.replay.replayChecksum = '0'.repeat(64);
+  await assert.rejects(load(drift));
+  assert.equal(calls.length, 0);
+  for (const edit of [
+    d => { d.selected.zone = 'other'; }, d => { d.sku = 'other'; }, d => { d.mode = 'RESEARCH'; },
+    d => { d.scope.layoutVersion = 'other'; }, d => { d.scope.placementRevision = 'other'; },
+    d => { d.scope.clockId = 'other'; }, d => { d.cutoff.date = '2026-12-06'; },
+    d => { d.baseline.parameters.etaDate = d.scheduledInbound.etaDate = '2027-01-01'; },
+    d => { d.units.primary = 'boxes'; }, d => { d.units.horizon = 'hours'; },
+    d => { d.constraints.status = 'UNSATISFIED'; }, d => { d.constraints.sourceRevision = 'other'; },
+    d => { d.source.provenance = 'unknown'; }, d => { d.source.cutoff.anchorSeconds++; },
+    d => { d.source.scope.endSeconds++; }, d => { d.recommendation.evidence.baselineValue++; },
+    d => { d.horizonDays++; }, d => { d.unit = 'boxes'; }, d => { d.objective.metric = 'lostDemandUnits'; },
+    d => { d.candidate.parameters.etaDays++; }, d => { d.baseline.metrics.orderedUnits++; },
+    d => { d.candidate.metrics.endingPendingUnits--; }, d => { d.recommendation.humanReview = false; },
+    d => { d.unavailable.realImpact = 'VERIFIED'; }, d => { d.status = 'UNAVAILABLE'; },
+    () => Response.json({ detail: 'untrusted response' }, { status: 503 }),
+  ]) await assert.rejects(load(nominal, edit), /không khớp|chưa khả dụng/, String(edit));
+  await assert.rejects(load(nominal, (_, controller) => controller.abort()), { name: 'AbortError' });
+  assert.deepEqual((await load()).state, nominal);
+});
+
+test('the shelf request preserves cancellation while reading the SS-06 response', async t => {
+  const { load } = await shelfRequest(t);
+  await assert.rejects(load(nominal, (_, controller) => ({
+    ok: true,
+    async json() {
+      controller.abort();
+      throw controller.signal.reason;
+    },
+  })), { name: 'AbortError' });
+});
+
 test('the overview renders the ETA trade-off and withholds the action on stale, conflict and error paths', async t => {
   const vite = await dashboardServer(t);
   const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
@@ -373,12 +463,14 @@ test('the overview requires one compatible stock balance and placement before sh
     placements: [{ sku, zoneId, shelfId: 'specialty-shelf', shelfName: 'Kệ đặc sản', layoutRevision, placementRevision,
       status: 'ACTIVE', provenance: 'synthetic', fromSeconds: start, toSeconds: end }],
   };
-  const render = (mutate, state = nominal) => {
+  const { scheduledInbound, assumptions } = context.catalog[0].forecast.replenishment;
+  const schedule = { units: scheduledInbound.units, leadTimeDays: assumptions.leadTimeDays, reorderPoint: assumptions.reorderPoint };
+  const render = (mutate, state = nominal, comparison = state === nominal ? schedule : null) => {
     const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } });
     const retail = structuredClone(context);
     mutate(retail);
     client.setQueryData(['overview', 'retail'], retail);
-    client.setQueryData(['overview', 'evidence-state'], state);
+    client.setQueryData(['overview', 'evidence-state'], { state, schedule: comparison });
     try {
       return renderToStaticMarkup(createElement(QueryClientProvider, { client },
         createElement(ProductOverview, { mode: 'SIMULATION', onNavigate() {}, onOpenResearch() {} })));
@@ -418,7 +510,10 @@ test('the overview requires one compatible stock balance and placement before sh
     sim => { sim.baseline.endingStock++; sim.candidate.endingStock++; },
     sim => { sim.baseline.dailyDemand++; sim.candidate.dailyDemand++; },
     sim => { sim.baseline.orderQuantity = sim.candidate.orderQuantity = 4; },
-  ]) unavailable(render(() => {}, publish(nominal, data => change(data.simulatedState))));
+  ]) unavailable(render(() => {}, publish(nominal, data => change(data.simulatedState)), schedule));
+  for (const comparison of [null, { ...schedule, units: 5 }, { ...schedule, leadTimeDays: 2 }, { ...schedule, reorderPoint: 6 }]) {
+    unavailable(render(() => {}, nominal, comparison));
+  }
   for (const edit of [
     r => { delete r.catalog; }, r => r.catalog.push({ ...r.catalog[0] }),
     r => { r.catalog[0].sku = 'another'; }, r => { r.catalog[0].forecast = null; },
@@ -429,6 +524,8 @@ test('the overview requires one compatible stock balance and placement before sh
     r => { r.catalog[0].forecast.replenishment.sku = 'another'; },
     r => { r.catalog[0].forecast.replenishment.onHandUnits++; },
     r => { r.catalog[0].forecast.replenishment.assumptions.leadTimeDays = 0; },
+    r => { r.catalog[0].forecast.replenishment.assumptions.leadTimeDays = 2; },
+    r => { r.catalog[0].forecast.replenishment.assumptions.reorderPoint = 6; },
     r => { r.catalog[0].forecast.replenishment.scheduledInbound.etaDate = '2026-12-07'; },
     r => { r.catalog[0].forecast.replenishment.scheduledInbound.units++; },
   ]) unavailable(render(edit));

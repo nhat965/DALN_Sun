@@ -14,10 +14,13 @@ const state = z.enum(['CANDIDATE', 'HOLD_FOR_REVIEW']);
 const reason = z.enum(['INVENTORY_RISK_CANDIDATE', 'SOURCE_CONFLICT_HOLD_FOR_REVIEW']);
 const observedValue = z.enum(['IN_STOCK', 'LOW_STOCK', 'OUT_OF_STOCK']);
 const freshness = z.enum(['FRESH', 'STALE', 'MISSING', 'UNKNOWN']);
-const policy = z.strictObject({
-  etaDays: count.max(30), dailyDemand: count.max(100), orderQuantity: count.positive().max(100), stockoutDays: count,
-  lostDemandUnits: count, orderedUnits: count, endingStock: count, endingPendingUnits: count,
-});
+const policyParameters = {
+  etaDays: count.max(30), dailyDemand: count.max(100), orderQuantity: count.positive().max(100),
+};
+const policyMetrics = {
+  stockoutDays: count, lostDemandUnits: count, orderedUnits: count, endingStock: count, endingPendingUnits: count,
+};
+const policy = z.strictObject({ ...policyParameters, ...policyMetrics });
 const linked = z.strictObject({
   decisionReference: reference('decision'), snapshotReference: reference('snapshot'),
   zoneId: id.nullable(), floorId: id.nullable(), sku: id.nullable(),
@@ -152,6 +155,82 @@ export const evidenceStateSchema = z.strictObject({
 }, 'Bằng chứng hoặc liên kết giữa các trạng thái chưa hợp lệ.');
 
 export type EvidenceState = z.infer<typeof evidenceStateSchema>;
+type ShelfProjection = Extract<EvidenceState['simulatedState'], { status: 'SIMULATION_ONLY' }>;
+
+// Use the same inputs for the read-only cross-check and the workspace link.
+export function shelfComparisonControls({ sku, candidate }: ShelfProjection) {
+  return {
+    sku, layout: 'fixture', objective: 'stockout', etaDays: String(candidate.etaDays),
+    dailyDemand: String(candidate.dailyDemand), orderQuantity: String(candidate.orderQuantity),
+  };
+}
+
+// Read only the public SS-06 summary. The decision workspace owns the daily trace.
+const forecastCutoff = z.object({
+  date: z.iso.date(), clockId: id, anchorSeconds: count, timeZone: z.literal('Asia/Ho_Chi_Minh'),
+});
+const shipment = z.object({ etaDate: z.iso.date(), units: count.positive() });
+const forecastSource = z.literal('SYNTHETIC_DAILY_POS_AND_ETA');
+const { storeId, floorId, layoutVersion, clockId, start, end } = evidenceStateSchema.shape.scope.shape;
+const scheduleArm = z.object({
+  parameters: z.object({ ...policyParameters, etaDate: z.iso.date() }), metrics: z.object(policyMetrics),
+});
+export const shelfDecisionSchema = z.object({
+  schemaVersion: z.literal(1), metricVersion: z.literal('1.0.0'), kind: z.literal('inventory'),
+  status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
+  evaluation: z.literal('DETERMINISTIC_SYNTHETIC'), unit: z.literal('items'), demandUnit: z.literal('items/day'),
+  units: z.object({ primary: z.literal('items'), horizon: z.literal('business-day') }),
+  constraints: z.object({ status: z.literal('SATISFIED'), sourceRevision: id }),
+  source: z.object({
+    kind: forecastSource, provenance: z.literal('synthetic'), cutoff: forecastCutoff,
+    scope: z.object({
+      mode: z.literal('SIMULATION'), classification: z.literal('SIMULATED_DATA'),
+      storeId, floorId, layoutVersion, clockId, startSeconds: start, endSeconds: end,
+    }),
+  }),
+  scope: z.object({
+    ...evidenceStateSchema.shape.scope.shape, mode: z.literal('SIMULATION'), classification: z.literal('synthetic'),
+    quantityUnit: z.literal('items'), coverage: z.literal('COMPLETE_FIXTURE_WINDOW'), timeUnit: z.literal('elapsed-second'),
+    timebase: z.object({ numerator: z.literal(1), denominator: z.literal(1) }),
+  }),
+  objective: z.object({ id: z.literal('stockout'), metric: z.literal('stockoutDays'), direction: z.literal('min') }),
+  selected: z.object({ sku: id, zone: id }), sku: id, initialOnHandUnits: z.literal(0),
+  cutoff: forecastCutoff, scheduledInbound: shipment,
+  horizonDays: count.positive(), leadTimeDays: count.positive(), reorderPoint: count,
+  baseline: scheduleArm, candidate: scheduleArm,
+  recommendation: z.object({
+    humanReview: z.literal(true), availability: z.literal('AVAILABLE'),
+    evidence: z.object({ metric: z.literal('stockoutDays'), baselineValue: count, candidateValue: count }),
+  }),
+  unavailable: z.object({ realImpact: z.literal('NOT_EVALUATED') }),
+});
+
+function deliveryDays(etaDate: string, cutoff: string) {
+  return (Date.parse(etaDate) - Date.parse(cutoff)) / 86_400_000;
+}
+
+export function matchShelfSchedule(state: EvidenceState, result: z.infer<typeof shelfDecisionSchema>): Schedule | null {
+  const { simulatedState: sim, decision, scope } = state;
+  if (sim.status !== 'SIMULATION_ONLY' || decision?.state !== 'CANDIDATE') return null;
+  const { scheduledInbound, leadTimeDays, reorderPoint } = result;
+  const schedule = { units: scheduledInbound.units, leadTimeDays, reorderPoint };
+  const { evidence } = result.recommendation;
+  const matches = (key: 'baseline' | 'candidate') => {
+    const { parameters, metrics } = result[key];
+    const summary = { ...parameters, ...metrics };
+    return (Object.keys(sim[key]) as (keyof typeof sim.baseline)[]).every(field => sim[key][field] === summary[field]);
+  };
+  if (result.sku !== sim.sku || result.selected.sku !== sim.sku || result.selected.zone !== decision.zoneId ||
+      result.constraints.sourceRevision !== scope.fixtureRevision || result.horizonDays !== sim.horizonDays ||
+      ![result.cutoff, result.source.cutoff].every(cutoff => cutoff.date === sim.cutoffDate &&
+        cutoff.clockId === scope.clockId && cutoff.anchorSeconds === scope.end) ||
+      result.baseline.parameters.etaDate !== scheduledInbound.etaDate ||
+      deliveryDays(scheduledInbound.etaDate, sim.cutoffDate) !== sim.baseline.etaDays ||
+      result.candidate.parameters.etaDate !== sim.cutoffDate ||
+      evidence.baselineValue !== sim.baseline.stockoutDays || evidence.candidateValue !== sim.candidate.stockoutDays ||
+      !matches('baseline') || !matches('candidate') || !consistentSupply(sim, schedule)) return null;
+  return schedule;
+}
 
 // The public v1 facade models one closing tick. The internal reducer can keep
 // many versions, but this view only receives the fixture's initial snapshot.
@@ -289,15 +368,13 @@ function consistentSupply(sim: EvidenceState['simulatedState'], schedule?: Sched
 }
 
 const forecast = z.object({
-  status: z.literal('AVAILABLE'), source: z.literal('SYNTHETIC_DAILY_POS_AND_ETA'), unit: z.literal('items/day'),
+  status: z.literal('AVAILABLE'), source: forecastSource, unit: z.literal('items/day'),
   target: z.literal('OBSERVED_SYNTHETIC_UNITS_SOLD_PROXY'),
-  cutoff: z.object({
-    date: z.iso.date(), clockId: id, anchorSeconds: count, timeZone: z.literal('Asia/Ho_Chi_Minh'),
-  }),
+  cutoff: forecastCutoff,
   horizonDays: count.positive(), predictedDailyUnits: count, forecastTotalUnits: count,
   replenishment: z.object({
     status: z.literal('AVAILABLE'), sku: id, onHandUnits: z.literal(0),
-    scheduledInbound: z.object({ units: count.positive(), etaDate: z.iso.date() }),
+    scheduledInbound: shipment,
     assumptions: z.object({
       startDate: z.iso.date(), timeZone: z.literal('Asia/Ho_Chi_Minh'), unit: z.literal('items'),
       horizonDays: count.positive(), leadTimeDays: count.positive(), orderQuantity: count.positive(), reorderPoint: count,
@@ -309,7 +386,7 @@ const forecast = z.object({
 // The existing retail context carries the SS-06 inputs. Match the business
 // date separately from the elapsed simulation clock, without a second model.
 export function matchesShelfForecast({ scope, simulatedState: sim }: EvidenceState,
-  catalog?: { sku: string; forecast?: unknown }[]) {
+  catalog?: { sku: string; forecast?: unknown }[], schedule?: Schedule) {
   if (sim.status !== 'SIMULATION_ONLY') return false;
   const rows = catalog?.filter(item => item.sku === sim.sku);
   if (rows?.length !== 1) return false;
@@ -317,12 +394,13 @@ export function matchesShelfForecast({ scope, simulatedState: sim }: EvidenceSta
   if (!parsed.success) return false;
   const { cutoff, horizonDays, predictedDailyUnits, forecastTotalUnits, replenishment } = parsed.data;
   const { assumptions, scheduledInbound } = replenishment;
-  const etaDays = (Date.parse(scheduledInbound.etaDate) - Date.parse(cutoff.date)) / 86_400_000;
+  if (schedule && (schedule.units !== scheduledInbound.units || schedule.leadTimeDays !== assumptions.leadTimeDays ||
+      schedule.reorderPoint !== assumptions.reorderPoint)) return false;
   return replenishment.sku === sim.sku && cutoff.clockId === scope.clockId && cutoff.anchorSeconds === scope.end &&
     cutoff.date === sim.cutoffDate && assumptions.startDate === cutoff.date && assumptions.horizonDays === horizonDays &&
     horizonDays === sim.horizonDays && predictedDailyUnits === sim.baseline.dailyDemand &&
     forecastTotalUnits === predictedDailyUnits * horizonDays && assumptions.orderQuantity === sim.baseline.orderQuantity &&
-    etaDays === sim.baseline.etaDays && consistentSupply(sim, {
+    deliveryDays(scheduledInbound.etaDate, cutoff.date) === sim.baseline.etaDays && consistentSupply(sim, {
       units: scheduledInbound.units, leadTimeDays: assumptions.leadTimeDays, reorderPoint: assumptions.reorderPoint,
     });
 }
