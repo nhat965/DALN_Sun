@@ -257,13 +257,27 @@ function sourceLineage(base, source) {
   };
 }
 
+// The replay reads working files. Checking HEAD alone cannot verify local
+// copies of the pinned inputs or the active suites (including their schemas).
+export function checkVerifiedCheckout(manifest, plan, run = git) {
+  const skipped = new Set(plan.optional.map(row => row.label));
+  const active = branchFeatures.filter(row => !skipped.has(row.label)).flatMap(row => row.files);
+  const paths = [...new Set([...manifest.allowedFiles, ...manifest.sourceInputs.map(row => row.path), ...active])].sort();
+  const inspect = (...args) => run(['--no-optional-locks', '--literal-pathspecs', ...args, '-z', '--', ...paths])
+    .toString().split('\0').filter(Boolean);
+  // Lowercase tags and S can hide working edits from git status.
+  assert.deepEqual(inspect('ls-files', '-v').sort(), paths.map(path => 'H ' + path),
+    'Receipt inputs must be tracked and visible to Git');
+  assert.deepEqual(inspect('status', '--porcelain=v1', '--no-renames', '--untracked-files=no'), [],
+    'Check the receipt from an unmodified feature checkout and index');
+}
+
 export async function verifyReceipt(receipt, manifest) {
   checkAttestation(receipt, manifest);
   assert.equal(manifest.finalScope.scopeStatus, 'EXACT');
   assert.equal(manifest.finalScope.prFiles, manifest.allowedFiles.length);
   assert.deepEqual(receipt.branchPlan, currentPlan(), 'Branch-local checks differ from the report');
-  assert.equal(git(['diff', '--name-only', 'HEAD', '--', ...manifest.allowedFiles]).length, 0,
-    'Check the receipt from an unmodified feature checkout');
+  checkVerifiedCheckout(manifest, receipt.branchPlan);
   git(['merge-base', '--is-ancestor', manifest.baseSha, receipt.sourceCommit]);
   git(['merge-base', '--is-ancestor', receipt.sourceCommit, 'HEAD']);
   checkReceiptLineage(receipt, manifest, sourceLineage(manifest.baseSha, receipt.sourceCommit));

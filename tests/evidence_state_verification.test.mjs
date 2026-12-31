@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
 import {
-  checkAttestation, checkExecutionEvidence, checkReceiptLineage, checkScope, verificationPlan,
+  checkAttestation, checkExecutionEvidence, checkReceiptLineage, checkScope, checkVerifiedCheckout, verificationPlan,
 } from '../scripts/verify_evidence_state.mjs';
 
 const engine = 'packages/retail_dashboard/evidence_state_engine.mjs';
@@ -41,6 +45,47 @@ test('scope equality fails for omissions, extras, duplicates and unrelated evide
   assert.throws(() => checkScope(allowed, [...allowed, 'report.json']), /manifest/);
   assert.throws(() => checkScope([engine, engine], [engine, engine]), /Repeated/);
   assert.throws(() => checkScope(allowed, [engine, 'different']), /manifest/);
+});
+
+test('publication checks local, staged and hidden changes to pinned and active branch inputs only', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'smartstore-receipt-checkout-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  // A separate repository with no inherited index, working tree, template or signing hooks.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key)));
+  const run = args => execFileSync('git', ['-c', 'core.autocrlf=false', '-c', 'core.hooksPath=' + join(cwd, 'no-hooks'),
+    ...args], { cwd, env });
+  run(['init', '--quiet', '--template=']);
+  const lock = 'frontend/package-lock.json';
+  const extra = 'unrelated.txt';
+  const write = (path, value) => {
+    mkdirSync(dirname(join(cwd, path)), { recursive: true });
+    writeFileSync(join(cwd, path), value);
+  };
+  const paths = [engine, pilot, metadata, schema, lock, extra];
+  for (const path of paths) write(path, 'base\n');
+  run(['add', '--', ...paths]);
+  run(['-c', 'user.name=QA', '-c', 'user.email=qa@example.invalid', 'commit', '--no-gpg-sign', '-qm', 'fixture']);
+
+  const plan = verificationPlan(paths, {}, [engine], ['handoff metadata']);
+  const manifest = { allowedFiles: [engine], sourceInputs: [{ path: lock }] };
+  const verify = () => checkVerifiedCheckout(manifest, plan, run);
+  write(extra, 'out of scope\n');
+  verify();
+  for (const file of [engine, lock, schema]) {
+    write(file, 'modified\n');
+    assert.throws(verify, /unmodified/, file);
+    write(file, 'base\n');
+  }
+  for (const flag of ['assume-unchanged', 'skip-worktree']) {
+    run(['update-index', '--' + flag, '--', lock]);
+    assert.throws(verify, /visible/, flag);
+    run(['update-index', '--no-' + flag, '--', lock]);
+  }
+  verify();
+  write(lock, 'staged\n');
+  run(['add', '--', lock]);
+  write(lock, 'base\n');
+  assert.throws(verify, /unmodified/);
 });
 
 test('receipt rejects different lineage, release gates and incomplete evidence before trusting hashes', () => {
