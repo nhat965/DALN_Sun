@@ -100,7 +100,13 @@
 .al .al-decision[data-reason="ISSUED"] { color: var(--color-success); }
 .al .al-decision[data-reason="EXHAUSTED"] { color: var(--color-danger); }
 .al .al-decision[data-reason="DEFERRED"] { color: var(--color-warn); }
-.al-outcome { gap: 8px; padding: 9px 11px; background: var(--color-tint); border-radius: 5px; font-size: 12px; }
+.al-outcome { gap: 8px; align-items: start; padding: 9px 11px; background: var(--color-tint); border-radius: 5px; font-size: 12px; }
+.al-outcome > svg { flex-shrink: 0; margin-top: 2px; }
+.al-outcome[data-status="EARLY"] { background: var(--color-success-bg); }
+.al-outcome[data-status="NEAR"] { background: var(--color-warn-bg); }
+.al-outcome[data-status="FALSE"] { background: var(--color-danger-bg, var(--color-bg)); }
+.al-outcome[data-status="FALSE"] :is(b,svg) { color: var(--color-danger); }
+.al-outcome .ri-link { display: block; text-align: left; min-height: 32px; text-underline-offset: 3px; }
 .al-product .ri-legend { margin-top: 12px; }
 .al-episodes { margin-top: 16px; }
 .al-episodes h3 { font-size: 14px; }
@@ -240,4 +246,34 @@
 @container (max-width: 360px) {
   .al .al-ranking .ri-scroll table :is(td,th), .al-ranking .al-decision { font-size: 11px; }
   .al .al-tools .ri-fields select { padding-left: 6px; padding-right: 0; }
+}
+
+#al-daily > .ri-switch { width: fit-content; margin-bottom: 10px; }
+.al-checks label { display: grid; font-size: 12px; gap: 4px; }
+.al-compare-false { font-size: 13px; line-height: 1.65; margin-top: 12px; }
+.al-check-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1.6fr;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 12px;
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  border-bottom: var(--line);
+}
+.al-check-head { color: var(--color-secondary); background: var(--color-bg); margin-top: 12px; }
+.al-check-row:is(:focus-visible,:hover,[aria-pressed=true]) { background: var(--color-tint); }
+.al-check-row > span:first-child b { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+.al-check-row small { display: block; font-size: 11px; color: var(--color-secondary); }
+.al-check-row em { display: none; font-style: normal; }
+.al-check-row [data-granted="true"] { font-weight: 600; }
+.al-check-row [data-status="FALSE"] b { color: var(--color-danger); }
+.al-check-row [data-status="EARLY"] b { color: var(--color-success); }
+@container (max-width: 700px) {
+  #al-daily > .ri-switch, .al-checks label { width: 100%; }
+  .al-check-head { display: none; }
+  .al-check-row { grid-template-columns: 1fr 1fr; gap: 5px 10px; padding: 12px 2px; }
+  .al-check-row > span:last-child { grid-area: 1 / 2; }
+  .al-check-row em { display: inline; }
 }

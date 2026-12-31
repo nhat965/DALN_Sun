@@ -6,6 +6,7 @@ import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { AllocationChecks } from './AllocationChecks';
 import { AllocationEpisodes } from './AllocationEpisodes';
 import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
 import { amount, dateLabel, pad, pct, quantity } from './format';
@@ -150,6 +151,13 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     compare: 'P2', review: false, filter: 'all', page: 0, ...initial });
   const [playing, play] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [showChecks, setShowChecks] = useState(false);
+  const daily = useRef<HTMLDivElement>(null);
+  function showDaily(checks: boolean) {
+    setShowChecks(checks);
+    daily.current?.scrollIntoView({ block: 'start' });
+    daily.current?.focus({ preventScroll: true });
+  }
   const [copied, setCopied] = useState('');
   const focus = useRef<'sku' | 'controls' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
@@ -285,8 +293,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
             <span>{a.used}/10 lượt đã dùng</span></div>
         </div>)}
         {review && <div className="al-review-links">
-          <button className="ri-link" onClick={() => document.getElementById('al-daily')?.scrollIntoView({ block: 'start' })}>
-            Đối chiếu từng đợt</button>
+          <button className="ri-link" onClick={() => showDaily(false)}>Đối chiếu từng đợt</button>
+          <button className="ri-link" onClick={() => showDaily(true)}>Kiểm tra báo sai</button>
           <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
             Xem tình huống</button>
         </div>}
@@ -300,8 +308,14 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} evidence={onEvidence}/></div>
         <Ranking data={data} update={update} select={select} categories={categories}/>
       </div>
-      {review && <div id="al-daily"><AllocationEpisodes pin={pin} scope={data.scope} select={select}
-        key={[store,date,policy,compare].join(':')}/></div>}
+      {review && <div id="al-daily" ref={daily} tabIndex={-1}>
+        <div className="ri-switch" role="group" aria-label="Hậu kiểm trong ngày">
+          <button aria-pressed={!showChecks} onClick={() => setShowChecks(false)}>Đợt hết hàng</button>
+          <button aria-pressed={showChecks} onClick={() => setShowChecks(true)}>Lượt đã cấp</button>
+        </div>
+        {showChecks ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
+          <AllocationEpisodes pin={pin} scope={data.scope} select={select} key={[store,date,policy,compare].join(':')}/>}
+      </div>}
       {review && <Findings pin={pin} choose={choose} scope={data.scope}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>P0 mở đủ 10 lượt đầu ngày. P1 mở dần theo 13 mốc. P2 dựa trên tổng điểm đạt ngưỡng từng giờ của tuần trước,

@@ -167,6 +167,46 @@ test('published examples are the same decisions in replay and review', real, () 
   } finally { api.close(); }
 });
 
+test('review reconciles every issued slot and separates false alerts from later stockouts', real, () => {
+  const api = realQuery();
+  try {
+    const cat = ask(api, 'allocation-catalog', { store: 0 }).body;
+    const seen = new Set();
+    for (const [policy,compare] of [['P0','P2'],['P1','P3']]) {
+      for (const date of [cat.dates[0], cat.dates.at(-1)]) {
+        const base = { store: 0, product: 6, date, policy, compare, hour: 6 };
+        const q = { ...base, view: 'review' };
+        const morning = ask(api, 'allocation', q).body;
+        const end = ask(api, 'allocation', { ...q, hour: 21 }).body;
+        const { checks, totals } = morning.review;
+        assert.deepEqual(checks, end.review.checks);
+        assert.equal(new Set(checks.map(row => [row.product, row.hour].join(':'))).size, checks.length);
+        assert.ok(checks.length <= 20);
+        assert.ok(!JSON.stringify(ask(api, 'allocation', base).body).includes('laterOnset'));
+        for (const [i, a] of end.allocations.entries()) {
+          const rows = checks.filter(row => row.decisions[i].reason === 'ISSUED');
+          assert.deepEqual(rows.map(x => [x.hour, x.product, x.outcome]), a.work.map(x => [x.hour, x.product, x.outcome]));
+          assert.equal(totals[i].counts.FALSE, rows.filter(x => x.outcome.status === 'FALSE').length);
+        }
+        for (const row of checks) {
+          const frame = ask(api, 'allocation', { ...q, hour: row.hour, product: row.product }).body;
+          const origin = frame.timeline[row.hour - 6];
+          assert.equal(row.score, origin.score);
+          assert.deepEqual(row.outcome, origin.outcome);
+          assert.deepEqual(row.decisions, origin.decisions);
+          if (row.outcome.status === 'FALSE') {
+            const out = frame.timeline.find(t => t.hour > row.hour && t.state === 'OUT_OF_STOCK');
+            assert.equal(row.laterOnset, out?.hour ?? null);
+            if (out) assert.ok(out.hour > row.hour + 3);
+            seen.add(Boolean(out));
+          }
+        }
+      }
+    }
+    assert.equal(seen.size, 2);
+  } finally { api.close(); }
+});
+
 test('only retrospective episode queries can search the whole store and reconcile with Python', real, () => {
   const api = realQuery();
   try {

@@ -42,6 +42,12 @@ const outcome = z.object({
 }).nullable();
 const decision = z.object({ reason: admission, before: cap, after: cap, floor: probability.nullable(), rank: count.nullable() })
   .refine(x => x.after === x.before + Number(x.reason === 'ISSUED')).nullable();
+const reviewCheck = z.object({ product: count, hour: count.min(6).max(18), score: probability,
+  outcome: outcome.unwrap(), laterOnset: hour.nullable(), decisions: z.tuple([decision.unwrap(), decision.unwrap()]) })
+  .refine(x => x.decisions.some(d => d.reason === 'ISSUED') &&
+    (x.laterOnset === null || x.outcome.status === 'FALSE' && x.laterOnset > x.hour + 3) &&
+    (x.outcome.status === 'EARLY' ? [2,3].includes(x.outcome.lead ?? 0) : x.outcome.status === 'NEAR' ?
+      x.outcome.lead === 1 : x.outcome.status === 'FALSE' ? x.outcome.lead === 0 : x.outcome.lead === null));
 const origin = z.object({ score: probability.nullable(), reference: z.string().regex(/^train:\d+:\d+$/),
   decisions: z.tuple([decision, decision]), sale: z.number().nonnegative().nullable(), outcome });
 const observation = origin.extend({ hour, duration: count, events: z.array(observedEvent).max(10),
@@ -81,10 +87,16 @@ export const allocationResult = base.extend({
   allocations: z.tuple([allocation, allocation]), timeline: z.array(observation).min(1).max(16),
   ranking: z.object({ page: count, size: count.max(20), total: count,
     items: z.array(origin.extend({ product: count, category: count, stock: count.nullable() })).max(20) }),
-  review: z.object({ episodes: z.array(z.object({ start: hour, recovered: hour.nullable(),
+  review: z.object({ checks: z.array(reviewCheck).max(20), episodes: z.array(z.object({ start: hour, recovered: hour.nullable(),
     decisions: z.tuple([reviewDecision, reviewDecision]) })).max(8),
     totals: z.array(z.object({ policy, used: cap, exhaustedAt: hour.nullable(),
-      counts: z.object({ EARLY: cap, NEAR: cap, FALSE: cap, INCOMPLETE: cap }) })).length(2) }).nullable(),
+      counts: z.object({ EARLY: cap, NEAR: cap, FALSE: cap, INCOMPLETE: cap }) })).length(2) })
+    .refine(({ checks, totals }) => new Set(checks.map(x => x.product + ':' + x.hour)).size === checks.length &&
+      totals.every((total,i) => {
+        const selected = checks.filter(x => x.decisions[i].reason === 'ISSUED');
+        return selected.length === total.used && (selected[9]?.hour ?? null) === total.exhaustedAt &&
+          Object.entries(total.counts).every(([status,n]) => n === selected.filter(x => x.outcome.status === status).length);
+      })).nullable(),
 }).refine(({ scope: s, timeline, review, ranking, allocations, protocolSha256 }) =>
   s.asOf === clock(s.date, s.hour) && s.modelVersion.startsWith('lgbm-'+s.fold+'-') && s.policy !== s.compare &&
   timeline.length === (s.review ? 16 : s.hour - 5) && s.review === Boolean(review) &&
@@ -94,6 +106,7 @@ export const allocationResult = base.extend({
   ranking.items.every(r => (s.review || r.outcome === null) &&
     (s.hour <= 18 ? r.decisions.every(Boolean) : r.decisions.every(d => d === null))) &&
   allocations.every((a, i) => a.policy === (i ? s.compare : s.policy) &&
+    (!review || review.totals[i]?.policy === a.policy) &&
     a.curve.length === Math.min(s.hour - 5, 13) && a.work.every(w => w.hour <= s.hour && w.store === s.store &&
       w.date === s.date && w.modelVersion === s.modelVersion && w.modelSha256 === s.modelSha256 &&
       w.protocolSha256 === protocolSha256 && w.threshold === s.threshold && (s.review || w.outcome === null))));
@@ -129,6 +142,7 @@ export const findings = base.extend({
 });
 
 export type AllocationResult = z.infer<typeof allocationResult>;
+export type ReviewCheck = z.infer<typeof reviewCheck>;
 export type Allocation = AllocationResult['allocations'][number];
 export type Case = z.infer<typeof findings>['examples'][number];
 export type AllocationPosition = Pick<AllocationResult['scope'], 'store'|'product'|'date'|'hour'|'policy'|'compare'|'review'>;

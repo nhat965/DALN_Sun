@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Bell, CheckCircle2, FileSearch } from 'lucide-react';
+import { Bell, CheckCircle2, CircleAlert, Clock3, FileSearch, Info } from 'lucide-react';
 import { Button, Status } from '../ui/primitives';
 import type { Evidence } from '../types-ui';
 import { Timeline } from './InventoryTimeline';
@@ -149,6 +149,40 @@ function explain(d: Decision, a: Allocation, data: AllocationResult) {
   }
 }
 
+function ResultAtOrigin({ data, select }: {
+  data: AllocationResult; select: (sku: number, h: number) => void;
+}) {
+  const { scope: s, timeline, review } = data;
+  const current = timeline[s.hour-6];
+  const chosen = current.decisions.flatMap((d,i) => d?.reason === 'ISSUED' ? [data.allocations[i].policy] : []);
+  if (!review) return chosen.length ? <div className="al-outcome"><Clock3 size={16}/>
+    <span>Đang chờ nhãn các ô {pad(s.hour+1)}h đến {pad(s.hour+3)}h. Xem kết quả trong Hậu kiểm.</span>
+  </div> : null;
+  const outcome = current.outcome;
+  if (!outcome) return null;
+  const { status, lead } = outcome;
+  const code = chosen.length ? status : 'UNISSUED';
+  const Icon = code === 'FALSE' ? CircleAlert : code === 'EARLY' ? CheckCircle2 : code === 'NEAR' ? Clock3 : Info;
+  const label = chosen.length ? chosen.join(' và ') + ' · ' + reasons[status] : 'Không cấp lượt ở ô này';
+  const later = review.episodes.find(ep => ep.start > s.hour + 3);
+  const others = review.checks.filter(x => x.product === s.product && x.hour !== s.hour);
+  return <div className="al-outcome" data-status={code}>
+    <Icon size={16}/>
+    <div><b>{label}</b>
+      <p>{status === 'INCOMPLETE' || status === 'PENDING' ? 'Chưa đủ nhãn để kết luận.' : lead ?
+        'Hết ở ô ' + pad(s.hour + lead) + 'h. ' + (lead === 1 ? 'Không còn ô trọn vẹn ở giữa.' :
+          'Còn ' + (lead - 1) + ' ô trọn vẹn ở giữa.') :
+        'Không hết trong các ô ' + pad(s.hour+1) + 'h đến ' + pad(s.hour+3) + 'h.' +
+          (later ? ' Nhãn ở ô ' + pad(later.start) + 'h nằm ngoài kỳ.' : '')}</p>
+      {others.map(x => <button type="button" className="ri-link" key={x.hour}
+        onClick={() => select(s.product, x.hour)}>
+        {x.decisions.flatMap((d,i) => d.reason === 'ISSUED' ? [data.allocations[i].policy] : []).join(' và ')}
+        {' · Ô ' + pad(x.hour) + 'h · ' + reasons[x.outcome.status]}
+      </button>)}
+    </div>
+  </div>;
+}
+
 export function ProductPanel({ data, select, evidence }: {
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
@@ -179,11 +213,7 @@ export function ProductPanel({ data, select, evidence }: {
         <p>{explain(current.decisions[i], a, data)}</p>
       </div>
     </div>)}
-    {review && current.outcome && <div className="al-outcome">
-      <CheckCircle2 size={16}/><span>{current.outcome.status === 'INCOMPLETE' ? 'Chưa đủ nhãn để kết luận.' : current.outcome.lead ?
-        'Nhãn hết hàng đầu tiên ở ô ' + pad(s.hour + current.outcome.lead) + 'h, cách ' + current.outcome.lead + ' ô.' :
-        'Không có nhãn hết hàng trong ba ô tiếp theo.'}</span>
-    </div>}
+    <ResultAtOrigin data={data} select={select}/>
     <div className="ri-legend">
       <span><i className="ri-l-sale"/>Bán chuẩn hóa</span><span><i className="ri-l-risk"/>Rủi ro</span>
       <span><i className="ri-l-threshold"/>Ngưỡng</span>

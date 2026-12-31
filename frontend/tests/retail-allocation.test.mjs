@@ -80,6 +80,14 @@ test('as-of validation rejects outcome codes, future spending and mixed work lin
       corrupt(testFrame);
       assert.equal(allocationResult.safeParse(testFrame).success, false, corrupt.toString());
     }
+    const review = allocationResult.parse(get({ ...q, hour: 6, view: 'review' }));
+    const extra = structuredClone(review);
+    extra.review.checks.push(extra.review.checks[0]);
+    assert.equal(allocationResult.safeParse(extra).success, false, 'same SKU and hour twice');
+    const falseAlert = review.review.checks.find(c => c.outcome.status === 'FALSE');
+    assert.ok(falseAlert);
+    falseAlert.laterOnset = falseAlert.hour + 3;
+    assert.equal(allocationResult.safeParse(review).success, false, 'later onset inside the true window');
     for (const hour of [6, 18, 19, 21]) {
       for (const view of ['replay', 'review']) allocationResult.parse(get({ ...q, hour, view }));
     }

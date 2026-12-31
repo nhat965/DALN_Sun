@@ -150,16 +150,37 @@ function postmortem(index, params, series, selected, day, observations, timeline
       decisions: whole.map(v => episodeReason(v.rows, selected.productId, point.hour, observations)) });
   }
   const lookup = new Map(series.map(s => [s.productId, s]));
+  // Match identical decisions by (store, day, SKU, origin), not by SKU
+  // alone. Two policies can inspect the same SKU at different hours with
+  // different outcomes. At most two daily budgets reach the client.
+  const checks = new Map();
   const totals = whole.map(({ checkpoint }) => {
     const counts = { EARLY: 0, NEAR: 0, FALSE: 0, INCOMPLETE: 0 };
     for (const item of checkpoint.issued) {
-      const outcome = reviewAllocation(h => lookup.get(item.product).stockAt(day, h), item.hour);
-      counts[outcome.status]++;
+      const { product, hour, score } = item;
+      const key = product + ':' + hour;
+      if (!checks.has(key)) {
+        const stockAt = h => lookup.get(product).stockAt(day, h);
+        const outcome = reviewAllocation(stockAt, hour);
+        let laterOnset = null;
+        if (outcome.status === 'FALSE') {
+          // A later label supplies context only. Never extend the scoring window.
+          for (let h = hour + 4; h <= 21; h++) {
+            const stock = stockAt(h);
+            if (stock == null) break;
+            if (stock === 1) { laterOnset = h; break; }
+          }
+        }
+        checks.set(key, { product, hour, score, outcome, laterOnset,
+          decisions: whole.map(v => issueReason(v.rows, product, hour)) });
+      }
+      counts[checks.get(key).outcome.status]++;
     }
     return { policy: checkpoint.identity.arm, used: checkpoint.used, counts,
       exhaustedAt: checkpoint.issued[K - 1]?.hour ?? null };
   });
-  return { episodes: results, totals };
+  return { episodes: results, totals,
+    checks: [...checks.values()].sort((a,b) => a.hour - b.hour || b.score - a.score || a.product - b.product) };
 }
 
 export const episodeViews = Object.freeze(['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both',
