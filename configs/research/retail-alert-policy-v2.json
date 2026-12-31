@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "retail.alert-policy.v2",
+  "policyVersion": "allocation-2.0.0",
+  "mode": "RESEARCH_ONLY",
+  "base": "73572e00b2abd577b0b8a1e635c06999ea69b345",
+  "hypothesis": "With ten reviews, distributing capacity by prior-week hourly risk mass reduces false alarms per store-day and increases distinct episodes warned at least two indices ahead.",
+  "source": {
+    "id": "Dingdong-Inc/FreshRetailNet-50K",
+    "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+    "manifestSha256": "fbbbd36f85705dceafc830e11c6ef8ad356f699bc1c0637d49f2fc7d2103de61",
+    "trainSha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "specSha256": "945f23aa901d0db6a29714a7c68df5f7e409aef19b4d37f8c0ace9f62a5c3ead",
+    "split": "train",
+    "day0": "2024-03-28",
+    "days": 90
+  },
+  "seed": 23017,
+  "horizon": 3,
+  "open": 6,
+  "lastOrigin": 18,
+  "closeExclusive": 22,
+  "budget": 10,
+  "policies": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "silent": "No issuance. Same denominators, undefined precision.",
+  "primary": "P2-P0",
+  "secondary": [
+    "P1-P0",
+    "P3-P0"
+  ],
+  "folds": {
+    "development": [
+      35,
+      42,
+      49
+    ],
+    "retrospective": [
+      70,
+      77
+    ],
+    "replication": [
+      56,
+      63
+    ],
+    "days": 7,
+    "fit": "[7,d-7), take (day+ordinal)%3=0",
+    "calibration": "[d-7,d), 69 complete stores",
+    "score": "[d,d+7), all eligible origins at all 898 stores with full panels; never v1 eval",
+    "priorUse": "All retrospective weeks are train dates exposed in v1. d56/63 are pacing replication only; d70/77 overlap model selection in v1. No new holdout on 50K."
+  },
+  "samples": {
+    "fit": "v1 partitions, 2048 pairs, default_rng(23017), store%11!=0 and SKU%11!=0",
+    "threshold": "store%13==3",
+    "externalStores": "store%11==0 and store%13!=3, absent from fit and threshold, with own seven-day schedule",
+    "panels": "all store SKUs, no down-sampling at dispatch; every day including zero issues",
+    "groups": "fold, origin hour, episode hour, activity, category3, catalog <=40 / 41-70 / >70 SKUs, sparse prior (<13 qualifying signals per store-week), fit membership"
+  },
+  "model": "LightGBM boost_history using the v1 26 end-of-hour features, fixed tree settings from retail_models.fit_model. Refit per fold. Incomplete or duplicate series fail closed. A missing isolated slot cannot be a sale of zero; PENDING and INCOMPLETE are not negatives.",
+  "threshold": "Max F1 on calibration store-week for any first occurrence in the next three same-day slots. Grid .01:.01:1, largest on ties. Score and threshold compared as float32. One common cutoff per fold.",
+  "eligibility": "Publisher stock=0 at origin. Known through h inclusive, available at end of h. Label is first observed stock=1 in h+1..h+3. Observation gaps break runs. One episode credit only, no cross-day carry. Positions 6..18. Unavailable after 18 for new work.",
+  "order": "time ascending, within time score descending (binary32), then numeric SKU ascending; only issued work suppresses same SKU until h+3 or an observed outage. Reset overnight. Reasons recorded before review in order unobserved, unavailable, no score, below threshold, cooldown, exhausted, deferred, issued.",
+  "plans": {
+    "P0": "10 cumulative from the first hour.",
+    "P1": "ceil(10*i/13) for i=1..13, unused carried in day only.",
+    "P2": "m_i=1+sum of prior seven days' valid same-hour scores >= fold cutoff in this store. ceil(10*cumsum(m)_i/sum(m)), calculated in float64 with binary32 inputs.",
+    "P3": "For each hour and prior complete day-SKU, take its highest eligible risk strictly later in that day (no same-day future). For remaining r, reserve for better opportunities using the 7*r-th largest of these above-cutoff maxima across 7 days, or the common cutoff if fewer. Recompute r after each admission. Admit when current risk >= that bound. At the last hour use the common threshold. Realized cumulative release equals used after each slot, ending at K, no borrowing. Floor equals the common cutoff. No optimization on score weeks.",
+    "fallback": "Missing or incomplete history or no prior eligible origin: P1 with reason. With complete history and zero qualifying scores, P2 is uniform. P3 uses P1 with flag when prior qualifying day-SKUs <10."
+  },
+  "metrics": {
+    "primary": [
+      "earlyPerStoreDay",
+      "falsePerStoreDay"
+    ],
+    "early": [
+      2,
+      3
+    ],
+    "near": [
+      1
+    ],
+    "denominator": "All store-days. Precision over issued, reachable recall over unique first reachable onsets, all-run recall over all daily runs. Report unresolved separately. Exhaustion median by index only among exhausted days.",
+    "miss": "No eligible origin (opening separately), only subsequent episode, all scores below, then cooldown-only, then deferred at least once, else budget exhausted. Credited later issue supersedes all earlier deferrals. No imputation.",
+    "paired": "Same stores and dates. Count both/P2-only/P0-only/neither and lead changes. Store-by-store early and false deltas.",
+    "interval": "2000 paired store bootstrap draws with replacement, numpy.default_rng(23017), percentile .025/.975, keep every date from sampled stores, same draws across policies.",
+    "resamples": 2000,
+    "criterion": "Lower CI of early/day change >0 AND upper CI false/day <=0 for P2-P0, no duplicate, leakage, budget or parity errors. Retrospective only yields CANDIDATE_RETROSPECTIVE. Keep v1 and P0 default research control."
+  },
+  "examples": "First eligible case in (d,store,day,onset,SKU) ascending in d70/77 by saved, lost and near. No v1 eval. No favorable selection or intervention claims.",
+  "auxiliary": "Separate LightGBM with same parameters on first occurrence in slots +2/+3. Calibrate on previous-week out-of-time forecasts with logistic regression on clipped logits. Compare AP, Brier and ECE10 for early against original risk and calibrated early. Compare ranking only under identical P2 or P0 candidate cutoff and calendar using mean(original risk, calibrated early) to break spending order. Retain original score, horizon, truth and threshold; no model promotion.",
+  "transfer": "Only after verifying a compatible new period, non-overlap, scope and provenance. Freeze a separate transfer receipt and a predictor fit before that period. Score once. Keep dataset namespaces and panels separate."
+}
