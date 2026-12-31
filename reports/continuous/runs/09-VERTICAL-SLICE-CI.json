@@ -1,0 +1,148 @@
+{
+  "task": "P0 / P1 · Operational Vertical Slice v1 independent verification",
+  "branch": "ci/vertical-slice-v1-verify",
+  "approvedBase": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "workflowCommit": "8e247a1ae36d19417b7faa11ebac220e1f0b12ea",
+  "workflow": {
+    "path": ".github/workflows/vertical-slice-v1-verify.yml",
+    "bytes": 6276,
+    "sha256": "cf472f9056a72470423b4ffde966aeddadd148086b0ca14eb86d6b41bb70a7bc"
+  },
+  "tested": {
+    "commit": "1c6020a07baf4c0028960ec4288333152928edcd",
+    "tree": "82e73baadf16c37a09f1c448051ce1cd0e58ddbb",
+    "parent": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+    "gitBlobs": [
+      {
+        "path": "packages/retail_dashboard/operational_vertical_slice.mjs",
+        "bytes": 14879,
+        "sha256": "899c39d18b6e6239e6a11bebafba4548d85ff5dbeac916dd7cf89f569fb097d5"
+      },
+      {
+        "path": "packages/retail_dashboard/operational_scenarios.mjs",
+        "bytes": 20776,
+        "sha256": "5ecdf24cfe5e5cdd3c7e391816aff4b6df3963af14f1ade8c40d5d3833df7233"
+      },
+      {
+        "path": "packages/retail_dashboard/server.mjs",
+        "bytes": 11891,
+        "sha256": "68d2053dd26841db454563558f61d11fda60813444a01338dfe5f62765487e52"
+      },
+      {
+        "path": "frontend/src/ProductOverview.tsx",
+        "bytes": 19467,
+        "sha256": "3ce13781b5244368af7dbbae7c28cb56ca835a504742ab2a4216d7a3dacc4ae1"
+      },
+      {
+        "path": "package.json",
+        "bytes": 6182,
+        "sha256": "879a6f158578a75b481f523386ba5d2850b995e89451c11b609cc8e028e5cc9a"
+      },
+      {
+        "path": "tests/retail_operational_vertical_slice.test.mjs",
+        "bytes": 5567,
+        "sha256": "90647b982d5f570991fd0378966f8b4bcad0a1fe7b1c9b9e2bf431fc2a15aa96"
+      },
+      {
+        "path": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json",
+        "bytes": 3083,
+        "sha256": "8c9cc6f2e039f03073a7ed8a8a81f4b0691925c4f4ef7aaa1377a17ca04dc0da"
+      },
+      {
+        "path": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json",
+        "bytes": 4710,
+        "sha256": "3a3a67a3980faa59c3d5729d3f9e1ce0b40928a38056f1f9c4a453c4437288cd"
+      },
+      {
+        "path": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
+        "bytes": 5038,
+        "sha256": "4d3ce948ce0ab4e19d2493b89fc947d0415abfc5ffa932509ae04fd40ddeeb22"
+      }
+    ]
+  },
+  "run": {
+    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52801449878",
+    "jobId": 163439692337,
+    "attempt": 1,
+    "event": "push",
+    "completedAt": "2026-12-30T17:22:28Z",
+    "conclusion": "success",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "stepSummary": "success"
+  },
+  "checks": [
+    [
+      "git rev-parse HEAD, parent, tree and exact file allowlist",
+      0,
+      "9/9"
+    ],
+    [
+      "npm ci",
+      0
+    ],
+    [
+      "npm --prefix frontend ci",
+      0
+    ],
+    [
+      "node --check",
+      0,
+      "4/4"
+    ],
+    [
+      "npm run test:operational-vertical-slice",
+      0,
+      "7/7 including HTTP 200 and unsupported legacy route 404"
+    ],
+    [
+      "Compare two replays with the historical runtime receipt",
+      0,
+      "observed checksum unchanged, simulated copy distinct"
+    ],
+    [
+      "npm run test:contracts",
+      0,
+      "19/19"
+    ],
+    [
+      "npm run validate:manifests",
+      0,
+      "18 existing semantic warnings"
+    ],
+    [
+      "npm run frontend:build",
+      0,
+      "Vite chunk size warning"
+    ],
+    [
+      "git diff --check and clean checkout",
+      0
+    ]
+  ],
+  "localNegativeControls": [
+    "wrong head rejected",
+    "wrong parent rejected",
+    "extra path rejected"
+  ],
+  "replay": "014254d1b2d1f4b8328d31fd16f1bee35a9d559c2a14323f61f2b2fa0ce35578",
+  "observedBeforeAndAfter": "eba92cd46f0a6b6f8c6d4029caeeb149a0e96e86976c19dbc75a249ede706d6d",
+  "simulated": "d125fdd43c41355c88caf079279e47cd517f654bc4a62c1f65ed28f8dcb69598",
+  "historicalManifest": {
+    "status": "BYTE_DIFFERENCES_REPRODUCIBLE",
+    "details": "Three historical worktree digests differ from the Git blobs above. CRLF for server.mjs and ProductOverview.tsx and one additional final LF for the focused test reproduce those digests in memory. Original evidence stays unchanged. Review required before accepting byte equivalence."
+  },
+  "promotion": {
+    "pr": 8,
+    "target": "integration-product",
+    "checkRunsOnPromotion": 0,
+    "commitStatusesOnPromotion": 0,
+    "status": "PR_OPEN_CI_BLOCKED",
+    "next": "Require a valid promotion check or an explicit owner exception, source evidence reconciliation and review before merge."
+  },
+  "rollback": "Close the independent PR before merge. If merged, revert the workflow commit through review and retain this evidence. Leave PR #8 and both integration refs untouched.",
+  "releaseStatus": "SIMULATION_ONLY",
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
