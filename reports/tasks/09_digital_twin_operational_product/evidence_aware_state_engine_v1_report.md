@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · align the proposed schema and the observation gate
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0. This draft records the local result before direct CI.
-
-On 2ac2d8b the draft v1 observation schema accepted 56 shelf, equipment or null readings which the canonical observation API rejected. Current and retained values in a snapshot could also belong to the other kind of object. No invalid reading produced work in the running system.
-
-Make the two new v1 schemas enforce the existing domain and nullability policy. The runtime now reads those rules from the observation schema. Preserve the intake error codes, mode and privacy checks, non-null missing metadata, and mixed-path reviews. No historical product contract, dataset, public response or release boundary changed.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from 2ac2d8b
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `2ef1bde6075cad2f960a4893aaa600d96605656e`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `3c37c7b149f145e7e843f8c31f566988b71680f9`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,12 +24,12 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 52997605065](https://github.com/nhat965/DALN_Sun/actions/runs/52997605065) checked merge ref `6aeea3f9b087bcd30b7d83e1b14d7777d7165eeb` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 52999927494](https://github.com/nhat965/DALN_Sun/actions/runs/52999927494) checked merge ref `7e410f41f4e490d6f9065e7e00f908718d5fe0b4` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
-| State, API, branch selection and rollback invariants | 82/82 | 82/82 |
+| State, API, branch selection and rollback invariants | 84/84 | 84/84 |
 | Dashboard evidence and workspace | 24/24 | 24/24 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
@@ -57,11 +41,23 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 | Selected synthetic timeline and DT-02 semantics | 4/4 and 1/1 | NOT_RUN |
 | Whitespace and inverse patch | PASS | PASS |
 
-Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (82/82), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
+Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (84/84), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
 
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Shelf and equipment contracts on 3c37c7b
+
+A store cannot treat a service request as a shelf balance. The earlier schema accepted 56 invalid combinations in a 144-case comparison. The canonical intake already rejected all 56. No invalid input produced an action. The proposed observation schema now applies the same domain and null rules. The snapshot schema applies them to embedded readings and to observed or retained values. A multi-path conflict can still preserve a shelf status and an equipment status together.
+
+The two new tests failed against the earlier schemas. With the change, 56 observations passed and 88 were rejected. All 24 known values attached to missing or unknown freshness stayed traceable and were excluded from applied state. Node 20 and 24 agreed on the valid digest sequence and on rejection counts for INVALID_PAYLOAD and INVALID_OBSERVATION. Python 3.12.10 with jsonschema 4.23.0 and an offline registry agreed with AJV on the 144 observations and 117 snapshots. Of the snapshots, 69 passed and 48 contained wrong-domain values. Another 1,458 historical transitions reproduced their earlier checksum sequence.
+
+The two schemas are new in this unmerged proposal. Consumers should validate by schema ID and resolve references. A tool that directly inspected the draft root properties or flat value enum needs to follow the definitions in the ADR. An invalid embedded reading fails earlier with INVALID_SNAPSHOT. Valid payloads, state generation and HTTP responses are unchanged. Runtime checks still establish identifier consistency and review history.
+
+### Host clock and language check on 2ac2d8b
+
+On the parent revision, 18 isolated Node 20 and Node 24 processes covered nine time zones. Each compared 216 equivalent timestamps, 108 restorations, 16 invalid timestamps and five modeled outcomes. The output digests agreed across processes. Repeating the same 18-process check on the aligned schema produced identical results for all five outcomes. Changing LANG and LC_ALL kept one Windows ICU locale. Chrome 126 separately verified nine distinct browser locales and time zones. All 45 renders preserved the date, action parameters and reference text for their respective outcomes. The 36 held or blocked renders requested no forecast comparison. The missing-alert response came from the same fixture in memory. This checks portability only.
 
 ## Recover all related shelf reviews on 2ef1bde
 
@@ -321,12 +317,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4232 | 0.7382 |
-| Snapshot SHA-256 | 1000 | 0.0335 | 0.0683 |
-| Complete two-pass replay | 200 | 3.4382 | 4.999 |
-| Loopback API | 100 | 4.3583 | 5.7482 |
+| Reducer | 500 | 0.4168 | 0.7595 |
+| Snapshot SHA-256 | 1000 | 0.0333 | 0.038 |
+| Complete two-pass replay | 200 | 3.1648 | 4.7225 |
+| Loopback API | 100 | 4.4565 | 6.8317 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -127024, 399040, 506456 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -124432, 397480, 507104 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
