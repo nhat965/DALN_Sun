@@ -6,6 +6,7 @@ import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { AllocationStores } from './AllocationStores';
 import { AllocationChecks } from './AllocationChecks';
 import { AllocationEpisodes } from './AllocationEpisodes';
 import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, slotLabel } from './AllocationCharts';
@@ -33,9 +34,10 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
   </section>;
 }
 
-function Findings({ pin, choose, scope }: {
-  pin: string; choose: (v: Case) => void; scope: AllocationResult['scope'];
+function Findings({ pin, choose, scope, visit }: {
+  pin: string; choose: (v: Case) => void; scope: AllocationResult['scope']; visit: (store: number) => void;
 }) {
+  const [byStore, showStores] = useState(false);
   const params = pin + '&view=review&store=' + scope.store + '&date=' + scope.date + '&model=' + scope.modelVersion;
   const results = useQuery({ ...cache, queryKey: ['allocation', 'review', params],
     queryFn: ({ signal }) => fetchAllocation('allocation-findings', findings, params, signal) });
@@ -63,6 +65,10 @@ function Findings({ pin, choose, scope }: {
           <td>{x.early}</td><td>{x.near}</td><td>{x.false}</td></tr>)}</tbody>
       </table></div>
     </div>
+    <details className="al-by-store" onToggle={e => showStores(e.currentTarget.open)}>
+      <summary>So sánh theo cửa hàng và quy mô danh mục</summary>
+      {byStore && <AllocationStores scope={scope} pin={pin} visit={visit} key={[scope.policy,scope.compare].join('.')}/>}
+    </details>
     <h3>Ba tình huống P0 và P2 trong tập nghiên cứu</h3>
     <div className="al-cases" id="al-cases">
       {report.examples.map(x => <button key={x.kind} onClick={() => choose(x)} type="button">
@@ -159,7 +165,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     daily.current?.focus({ preventScroll: true });
   }
   const [copied, setCopied] = useState('');
-  const focus = useRef<'sku' | 'controls' | null>(null);
+  const focus = useRef<'sku' | 'controls' | 'daily' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
   const region = useRef<HTMLDivElement>(null);
@@ -198,6 +204,11 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     focus.current = 'sku';
     update({ product: sku, hour: h, page: h === hour ? page : 0 });
   }
+  function visit(store: number) {
+    focus.current = 'daily';
+    setShowChecks(false);
+    update({ store, product: null, category: '', filter: 'all' });
+  }
   function choose(x: Case) {
     focus.current = 'controls';
     update({ store: x.store, product: x.product, date: x.date, hour: x.hour, policy: 'P0', compare: 'P2',
@@ -219,7 +230,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   }, [data]);
   useLayoutEffect(() => {
     if (!data || !focus.current) return;
-    const item = focus.current === 'sku' ? detail.current : controls.current;
+    const item = focus.current === 'daily' ? daily.current : focus.current === 'sku' ? detail.current : controls.current;
     item?.scrollIntoView({ block: 'start' });
     item?.focus({ preventScroll: true });
     focus.current = null;
@@ -316,7 +327,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         {showChecks ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
           <AllocationEpisodes pin={pin} scope={data.scope} select={select} key={[store,date,policy,compare].join(':')}/>}
       </div>}
-      {review && <Findings pin={pin} choose={choose} scope={data.scope}/>}
+      {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>P0 mở đủ 10 lượt đầu ngày. P1 mở dần theo 13 mốc. P2 dựa trên tổng điểm đạt ngưỡng từng giờ của tuần trước,
           cộng một cho mỗi giờ. P3 giữ lượt theo điểm cao nhất có thể gặp ở các giờ muộn hơn, ước tính từ 7 ngày đã qua.</p>

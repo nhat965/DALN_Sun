@@ -207,6 +207,43 @@ test('review reconciles every issued slot and separates false alerts from later 
   } finally { api.close(); }
 });
 
+test('paired store cohorts preserve all days, expose adverse cases and reverse when swapping policies', real, () => {
+  const api = realQuery();
+  try {
+    const { initialDate: date } = ask(api, 'allocation-catalog', { store: 0 }).body;
+    const get = opts => ask(api, 'allocation-stores', { date, view: 'review', ...opts });
+    for (const invalid of [{ view: 'replay' }, { cell: 9 }, { size: 21 }, { cohort: 'vip' }, { hour: 6 }, { store: 0 },
+      { policy: 'P2' }, { date: '2024-07-01' }]) assert.equal(get(invalid).status, 400);
+    for (const pin of ['selector','protocol','model']) assert.equal(get({ [pin]: 'old' }).status, 409);
+    const all = get({}).body;
+    const review = ask(api, 'allocation-findings', { view: 'review', date }).body;
+    assert.equal(all.stores, 898);
+    assert.equal(all.total, all.stores);
+    assert.equal(all.counts.reduce((a,b) => a+b), all.stores);
+    assert.equal(all.days, review.storeReview.days);
+    assert.equal(all.deltaEarly, review.delta.early.delta);
+    assert.equal(all.deltaFalse, review.delta.false.delta);
+    const swapped = get({ policy: 'P2', compare: 'P0' }).body;
+    assert.deepEqual(swapped.counts, [...all.counts].reverse());
+    assert.equal(swapped.deltaEarly, -all.deltaEarly);
+    assert.equal(swapped.deltaFalse, -all.deltaFalse);
+    const cohorts = ['small','medium','large'].map(cohort => get({ cohort }).body);
+    for (const k of ['stores','deltaEarly','deltaFalse']) assert.equal(cohorts.reduce((sum,c) => sum+c[k],0), all[k]);
+    assert.equal(get({ cohort: 'external' }).body.stores, 76);
+    const adverse = get({ cell: 8, size: 2 }).body;
+    assert.equal(adverse.total, all.counts[8]);
+    const items = [...adverse.items];
+    for (let page=1; page*2 < adverse.total; page++) items.push(...get({ cell: 8, size: 2, page }).body.items);
+    assert.equal(new Set(items.map(s => s.store)).size, adverse.total);
+    for (const row of items) {
+      const selected = ask(api, 'allocation-findings', { view: 'review', date, store: row.store }).body.storeReview;
+      assert.ok(row.early < 0 && row.false > 0);
+      assert.equal(row.early, selected.policies[2].early-selected.policies[0].early);
+      assert.equal(row.false, selected.policies[2].false-selected.policies[0].false);
+    }
+  } finally { api.close(); }
+});
+
 test('only retrospective episode queries can search the whole store and reconcile with Python', real, () => {
   const api = realQuery();
   try {

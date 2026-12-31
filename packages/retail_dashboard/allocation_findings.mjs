@@ -18,10 +18,14 @@ export function verifiedSummary(root, descriptor, expectedName) {
   return buffer;
 }
 
-function storeResult(root, group, result, store) {
+function storeTable(root, group, result) {
   const rows = verifiedSummary(root, result.storeTable, group + '-stores.csv').toString('utf8').trim().split('\n');
   check(rows.length === 899);
   const keys = rows[0].split(',');
+  return { rows, keys };
+}
+
+function storeResult({ rows, keys }, result, store) {
   const values = rows[store+1].split(',').map(Number);
   check(values.length === keys.length && values.every(n => Number.isSafeInteger(n) && n >= 0));
   const s = Object.fromEntries(keys.map((key, i) => [key, values[i]]));
@@ -61,19 +65,24 @@ function transferResult(root) {
   } catch (e) { return { status: !once && e.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' }; }
 }
 
-export function allocationFindings(root, folds, store, group) {
+function studyResult(root, folds, group) {
   const publication = folds.get(study.folds[group][0]).publication;
   const result = JSON.parse(verifiedSummary(root, publication.review, group + '-results.json'));
   check(result.population === group && result.protocolSha256 === protocolSha256 &&
     result.scope === 'RETROSPECTIVE_ONLY' && result.weeks.length === study.folds[group].length &&
     result.weeks.every((w, i) => w.fold === study.folds[group][i] && w.mismatches === 0 &&
       w.foldSha256 === folds.get(w.fold)?.meta.foldSha256 && w.selectorSha256 === selectorSha256));
+  return result;
+}
+
+export function allocationFindings(root, folds, store, group) {
+  const result = studyResult(root, folds, group);
   const examples = Object.entries(result.examples).map(([kind, x]) => {
     check(['saved', 'lost', 'near'].includes(kind) && study.folds[group].includes(x.fold));
     const hour = x.policies[kind === 'lost' ? 'P0' : 'P2'].hour;
     return { kind, store: x.store, product: x.product, date: x.date, hour, onset: x.onset };
   });
-  const storeReview = storeResult(root, group, result, store);
+  const storeReview = storeResult(storeTable(root, group, result), result, store);
   return { group, examples, storeReview, paired: result.combined.paired, transfer: transferResult(root),
     delta: delta(result), summary: policies.map(policy => {
       const x = result.combined.policies[policy];
@@ -82,4 +91,48 @@ export function allocationFindings(root, folds, store, group) {
       return { policy, days: x.storeDays, issued: x.issued, early: x.early, near: x.near, false: x.false,
         precision: x.precision, recall: x.reachableRecall, budgetMiss: x.miss.exhausted };
     }) };
+}
+
+export const storeCohorts = Object.freeze(['all', 'small', 'medium', 'large', 'external']);
+const inGroup = (key, store, products) => ({
+  all: true, small: products <= 40, medium: products > 40 && products <= 70,
+  large: products > 70, external: store % 11 === 0 && store % 13 !== 3,
+})[key];
+
+// A cell represents the signs of two paired changes over the same days.
+// Rows: early up/equal/down. Columns: false down/equal/up. Filtering is
+// strictly post hoc and does not change admission, thresholds or budgets.
+export function compareStores(root, folds, group, { policy, compare, cohort, cell, size, page }) {
+  const result = studyResult(root, folds, group);
+  const table = storeTable(root, group, result);
+  const a = policies.indexOf(policy), b = policies.indexOf(compare);
+  check(a !== b && a >= 0 && b >= 0 && storeCohorts.includes(cohort));
+  const counts = Array(9).fill(0);
+  const rows = [];
+  const totals = [0, 0, 0, 0];
+  const days = 7 * result.weeks.length;
+  for (let store = 0; store < 898; store++) {
+    const entry = storeResult(table, result, store);
+    if (!inGroup(cohort, store, entry.products)) continue;
+    const first = entry.policies[a], second = entry.policies[b];
+    const early = second.early - first.early;
+    const unwanted = second.false - first.false;
+    const index = (1 - Math.sign(early)) * 3 + 1 + Math.sign(unwanted);
+    counts[index]++;
+    totals[0] += first.early;
+    totals[1] += second.early;
+    totals[2] += first.false;
+    totals[3] += second.false;
+    if (cell === null || cell === index) {
+      rows.push({ store, products: entry.products, early, false: unwanted, cell: index });
+    }
+  }
+  const n = counts.reduce((x,y) => x+y);
+  const expected = cohort === 'all' ? result.combined.policies : result.combined.groups[cohort].policies;
+  check(n * days === expected[policy].storeDays &&
+    totals.every((v,i) => v === expected[i%2 ? compare : policy][i < 2 ? 'early' : 'false']));
+  rows.sort((x,y) => Math.abs(y.early) - Math.abs(x.early) || Math.abs(y.false) - Math.abs(x.false) || x.store-y.store);
+  return { review: true, group, days, policy, compare, cohort, cell, size, page, counts, stores: n,
+    deltaEarly: totals[1] - totals[0], deltaFalse: totals[3] - totals[2],
+    total: rows.length, items: rows.slice(page*size, (page+1)*size) };
 }

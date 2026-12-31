@@ -277,3 +277,45 @@
   .al-check-row > span:last-child { grid-area: 1 / 2; }
   .al-check-row em { display: inline; }
 }
+
+.al-by-store { padding-bottom: 14px; border-bottom: var(--line); margin-bottom: 14px; }
+.al-by-store > summary { color: var(--color-accent-hover); }
+.al-stores { min-height: 380px; margin: 12px 0; }
+.al-stores label { display: grid; gap: 4px; font-size: 12px; }
+.al .al-stores p { color: var(--color-secondary); padding-top: 5px; }
+.al .al-stores .al-store-summary { padding: 9px; background: var(--color-bg); margin-top: 12px; border-radius: 6px; }
+.al-stores-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: 16px; }
+.al-stores-grid > div { min-width: 0; }
+.al-stores-grid .ri-scroll table :is(th,td) { padding-block: 3px; }
+.al-stores-grid tr[data-selected="true"] { background: var(--color-tint); }
+.al-stores-grid .ri-link { min-height: 32px; min-width: 35px; justify-content: start; }
+.al-matrix { width: 100%; font-size: 12px; table-layout: fixed; border-spacing: 4px; border-collapse: separate; }
+.al-matrix caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+.al-matrix th { font-weight: 500; line-height: 1.45; }
+.al-matrix tbody th { text-align: left; }
+.al-matrix button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  border: var(--line);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 16px;
+}
+.al-matrix [data-trend="gain"] { background: var(--color-success-bg); color: var(--color-success); }
+.al-matrix [data-trend="loss"] { background: var(--color-danger-bg, var(--color-bg)); color: var(--color-danger); }
+.al-matrix button:disabled { color: var(--color-muted); background: var(--color-surface); font-weight: 400; }
+.al-matrix button:is([aria-pressed=true],:enabled:hover) { box-shadow: inset 0 0 0 2px var(--color-accent); }
+@container (max-width: 840px) {
+  .al-stores-grid { grid-template-columns: minmax(0,1fr); }
+  .al-stores label { width: 100%; }
+}
+@container (max-width: 450px) {
+  .al-stores-grid .ri-scroll table { table-layout: fixed; white-space: normal; }
+  .al-stores-grid .ri-scroll table :is(th,td) { padding-inline: 3px; }
+  .al-matrix { font-size: 11px; border-spacing: 2px; }
+  .al-stores label { min-width: 0; }
+  .al-stores select { max-width: 100%; min-width: 0; }
+}

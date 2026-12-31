@@ -125,6 +125,25 @@ export const episodePage = base.extend({
   c.different === c.onlyA + c.onlyB + c.earlier + c.later &&
   items.length === Math.min(size, Math.max(0, c[filter] - page * size)) &&
   items.every(x => x.decisions.every(d => d.hour === null || d.hour < x.start)));
+export const cohortLabels = {
+  all: 'Tất cả cửa hàng', small: 'Tối đa 40 SKU', medium: '41 đến 70 SKU', large: 'Trên 70 SKU',
+  external: 'Ngoài tập học và chọn ngưỡng',
+};
+const cohort = z.enum(['all','small','medium','large','external']);
+export type Cohort = z.infer<typeof cohort>;
+export const storeComparison = base.extend({
+  review: z.literal(true), date, group: z.enum(['development','retrospective']), modelVersion: model,
+  policy, compare: policy, days: z.union([z.literal(14), z.literal(21)]), cohort, cell: count.max(8).nullable(),
+  stores: count.max(898), counts: z.array(count.max(898)).length(9), deltaEarly: z.int(), deltaFalse: z.int(),
+  page: count, size: count.min(1).max(20), total: count.max(898),
+  items: z.array(z.object({ store: count.max(897), products: count.min(1), early: z.int(), false: z.int(),
+    cell: count.max(8) })).max(20),
+}).refine(x => x.policy !== x.compare && x.days === (x.group === 'development' ? 21 : 14) &&
+  x.counts.reduce((sum,n) => sum+n) === x.stores && x.total === (x.cell === null ? x.stores : x.counts[x.cell]) &&
+  x.items.length === Math.min(x.size, Math.max(0, x.total - x.page*x.size)) &&
+  new Set(x.items.map(r => r.store)).size === x.items.length &&
+  x.items.every(r => r.cell === (1 - Math.sign(r.early))*3 + 1 + Math.sign(r.false) &&
+    (x.cell === null || x.cell === r.cell)));
 const delta = z.object({ perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
 export const findings = base.extend({
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
@@ -167,7 +186,7 @@ export function readAllocationPosition(search: string): (AllocationPosition & { 
     review: mode === 'review', checksum };
 }
 
-export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes',
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes'|'allocation-stores',
   schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { cache: 'no-store', credentials: 'omit', signal });

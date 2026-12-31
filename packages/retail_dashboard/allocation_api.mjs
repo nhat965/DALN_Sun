@@ -5,7 +5,7 @@ import { dates, publicRetail } from '../contracts/retail_observation.mjs';
 import { allocationVersion, checkAllocation as check, policies } from './allocation.mjs';
 import { allocationRoot, allocationScope, allocationTag, openAllocationIndex, protocolSha256,
   selectorSha256, study, verifyDescriptor } from './allocation_index.mjs';
-import { allocationFindings } from './allocation_findings.mjs';
+import { allocationFindings, compareStores, storeCohorts } from './allocation_findings.mjs';
 import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
@@ -14,6 +14,7 @@ export const allocationRoutes = {
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
     'category', 'filter', 'protocol', 'position', 'selector'],
   'allocation-episodes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'filter', 'protocol', 'selector'],
+  'allocation-stores': ['view', 'protocol', 'date', 'selector', 'policy', 'compare', 'cohort', 'cell', 'size', 'page'],
   'allocation-findings': ['view', 'protocol', 'store', 'date', 'selector'],
 };
 
@@ -90,8 +91,9 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           q.protocol !== undefined && q.protocol !== protocolSha256 ||
           q.selector !== undefined && q.selector !== selectorSha256) return conflict();
       const episodes = route === 'allocation-episodes';
+      const stores = route === 'allocation-stores';
       validate(route !== 'allocation-catalog' || q.model === undefined);
-      if (route === 'allocation-findings' || episodes) validate(q.view === 'review');
+      if (route === 'allocation-findings' || episodes || stores) validate(q.view === 'review');
       if (!folds) {
         root = allocationRoot({ SMARTSTORE_POLICY_ROOT: policyRoot });
         folds = descriptors(root);
@@ -117,12 +119,12 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           products: index.read(store).series.map(s => ({ product: s.productId, category: s.category })),
           dates: [...folds.keys()].flatMap(d => dates.slice(d, d+7)), initialDate: dates[defaultFold] };
       } else {
-        validate(route === 'allocation' || episodes);
+        validate(route === 'allocation' || episodes || stores);
         const date = q.date;
         const day = dates.indexOf(date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
         validate(fold !== undefined);
-        const store = number(q.store, 897);
+        const store = stores ? null : number(q.store, 897);
         const policy = choice(q.policy ?? 'P0', policies), compare = choice(q.compare ?? 'P2', policies);
         validate(policy !== compare);
         const review = choice(q.view ?? 'replay', ['replay', 'review']) === 'review';
@@ -130,7 +132,13 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
           size: number(q.size ?? '8', 20, 1) };
         const scope = allocationScope(folds.get(fold).meta, store, date);
         if (q.model !== undefined && q.model !== scope.modelVersion) return conflict();
-        if (episodes) {
+        if (stores) {
+          const cohort = choice(q.cohort ?? 'all', storeCohorts);
+          const cell = q.cell === undefined ? null : number(q.cell, 8);
+          validate(options.page <= 897);
+          body = { date, modelVersion: scope.modelVersion,
+            ...compareStores(root, folds, folds.get(fold).publication.group, { ...options, cohort, cell }) };
+        } else if (episodes) {
           const filter = choice(q.filter ?? 'different', episodeViews);
           body = reviewAllocationEpisodes(get(fold), { ...options, filter });
         } else {

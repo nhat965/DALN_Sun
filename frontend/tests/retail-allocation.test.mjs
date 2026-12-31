@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
   const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };
@@ -28,6 +28,13 @@ test('real dashboard schemas accept the current fold and reject review leakage i
     for (const date of [cat.dates[0], cat.dates.at(-1)]) {
       const r = findings.parse(get('allocation-findings', { store: 65, date, view: 'review' }));
       const paired = episodePage.parse(get('allocation-episodes', { store: 65, date, view: 'review' }));
+      for (const cohort of ['all','external','small','medium','large']) {
+        const matrix = storeComparison.parse(get('allocation-stores', { date, view: 'review', cohort, policy: 'P1', compare: 'P3' }));
+        assert.equal(matrix.modelVersion, paired.modelVersion);
+        assert.equal(storeComparison.safeParse({ ...matrix, review: false }).success, false);
+        assert.equal(storeComparison.safeParse({ ...matrix, counts: matrix.counts.map(n => n+1) }).success, false);
+        assert.equal(storeComparison.safeParse({ ...matrix, items: matrix.items.map(x => ({ ...x, cell: (x.cell+1)%9 })) }).success, false);
+      }
       assert.ok(paired.counts.all >= paired.counts.different);
       assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
       assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
