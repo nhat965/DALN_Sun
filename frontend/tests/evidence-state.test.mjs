@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
@@ -511,6 +511,142 @@ test('shelf evidence separates the observation from the trial and identifies exp
     }
     assert.doesNotMatch(trace, /sourcePath|payload|packages\/|fixtures\/|sourceReference/);
     assert.doesNotMatch(render(true), /shelf-trace|Thử lịch nhập|Phát lại|observation:/);
+  }
+});
+
+test('returning to the overview with a fresh cache withholds the trial until both reads settle', async t => {
+  const vite = await dashboardServer(t);
+  const { ProductOverview, retailOverviewSchema } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
+  const root = await mkdtemp(join(tmpdir(), 'smartstore-overview-remount-'));
+  t.after(() => rmdir(root));
+  const sample = createRetailContextQuery(root)('mode=SIMULATION&layout=fixture');
+  assert.equal(sample.status, 200);
+  const retail = retailOverviewSchema.parse(sample.body);
+  const { scheduledInbound, assumptions } = retailForecast(buildEvidenceStore().fixture, nominal.decision.sku).replenishment;
+  const schedule = { units: scheduledInbound.units, leadTimeDays: assumptions.leadTimeDays, reorderPoint: assumptions.reorderPoint };
+
+  // SSR exposes React Query's optimistic mount result without issuing a request.
+  // Disable the other query to check each dependency independently.
+  const render = enabled => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
+    for (const key of ['retail', 'evidence-state']) {
+      client.setQueryDefaults(['overview', key], { enabled: enabled.includes(key) });
+    }
+    client.setQueryData(['overview', 'retail'], retail);
+    client.setQueryData(['overview', 'evidence-state'], { state: nominal, schedule });
+    try {
+      return renderToStaticMarkup(createElement(QueryClientProvider, { client },
+        createElement(ProductOverview, { mode: 'SIMULATION', onNavigate() {}, onOpenResearch() {} })));
+    } finally { client.clear(); }
+  };
+  const previous = onlineManager.isOnline();
+  try {
+    onlineManager.setOnline(true);
+    assert.match(render([]), /Thử lịch nhập/);
+    for (const online of [true, false]) {
+      onlineManager.setOnline(online);
+      for (const keys of [['retail'], ['evidence-state'], ['retail', 'evidence-state']]) {
+        const html = render(keys);
+        assert.doesNotMatch(html, /Thử lịch nhập|Lịch thử|Hai lần phát lại|shelf-trace/, JSON.stringify({ online, keys }));
+        assert.match(html, online ? /Đang kiểm tra/ : /Đang chờ kết nối/);
+        if (!keys.includes('retail')) assert.match(html, /Tình hình cửa hàng/);
+      }
+    }
+  } finally { onlineManager.setOnline(previous); }
+});
+
+test('retry cancels an unfinished first comparison and waits for fresh shelf and retail reads', async t => {
+  const vite = await dashboardServer(t);
+  const { recheckShelf } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const previous = onlineManager.isOnline();
+  onlineManager.setOnline(true);
+  client.mount();
+  const reads = { retail: 0, evidence: 0, staffing: 0 };
+  let finishOld, firstSignal;
+  const first = new Promise(resolve => { finishOld = resolve; });
+  const observe = (key, queryFn) => new QueryObserver(client, {
+    queryKey: ['overview', key], queryFn, staleTime: key === 'staffing' ? 60_000 : 0,
+  }).subscribe(() => {});
+  const unsubscribe = [
+    observe('staffing', () => ++reads.staffing),
+    observe('retail', () => {
+      if (++reads.retail === 1) throw new Error('context unavailable');
+      return reads.retail;
+    }),
+    observe('evidence-state', ({ signal }) => {
+      if (++reads.evidence > 1) return held;
+      firstSignal = signal;
+      return first;
+    }),
+  ];
+  const evidence = () => client.getQueryState(['overview', 'evidence-state']);
+  const retail = () => client.getQueryState(['overview', 'retail']);
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(retail().status, 'error');
+    assert.equal(evidence().fetchStatus, 'fetching');
+    const retry = recheckShelf(client);
+    assert.equal(firstSignal.aborted, true);
+    finishOld(nominal);
+    await retry;
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(evidence().data.decision.state, 'HOLD_FOR_REVIEW');
+    assert.equal(retail().data, 2);
+    assert.deepEqual(reads, { retail: 2, evidence: 2, staffing: 1 });
+
+    onlineManager.setOnline(false);
+    await recheckShelf(client);
+    assert.equal(evidence().data, undefined);
+    assert.equal(evidence().fetchStatus, 'paused');
+    assert.equal(retail().fetchStatus, 'paused');
+    assert.deepEqual(reads, { retail: 2, evidence: 2, staffing: 1 });
+    onlineManager.setOnline(true);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(evidence().data.decision.state, 'HOLD_FOR_REVIEW');
+    assert.equal(retail().data, 3);
+    assert.deepEqual(reads, { retail: 3, evidence: 3, staffing: 1 });
+  } finally {
+    finishOld(nominal);
+    for (const stop of unsubscribe) stop();
+    client.unmount();
+    client.clear();
+    onlineManager.setOnline(previous);
+  }
+});
+
+test('disconnect cancels a first retail request before it can join newer evidence', async t => {
+  const vite = await dashboardServer(t);
+  const { recheckShelf } = await vite.ssrLoadModule('/src/ProductOverview.tsx');
+  const client = new QueryClient();
+  const previous = onlineManager.isOnline();
+  onlineManager.setOnline(true);
+  client.mount();
+  const queryKey = ['overview', 'retail'];
+  let finishOld, firstSignal;
+  const first = new Promise(resolve => { finishOld = resolve; });
+  const stop = new QueryObserver(client, { queryKey, queryFn: ({ signal }) => {
+    if (firstSignal) return 'refreshed';
+    firstSignal = signal;
+    return first;
+  } }).subscribe(() => {});
+  try {
+    onlineManager.setOnline(false);
+    const retry = recheckShelf(client);
+    assert.equal(firstSignal.aborted, true);
+    finishOld('obsolete');
+    await retry;
+    assert.equal(client.getQueryState(queryKey).fetchStatus, 'paused');
+    assert.equal(client.getQueryData(queryKey), undefined);
+    onlineManager.setOnline(true);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(client.getQueryData(queryKey), 'refreshed');
+  } finally {
+    finishOld('obsolete');
+    stop();
+    client.unmount();
+    client.clear();
+    onlineManager.setOnline(previous);
   }
 });
 

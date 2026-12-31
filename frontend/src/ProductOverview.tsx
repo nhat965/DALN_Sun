@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
+import { onlineManager, type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from 'lucide-react';
 import { z } from 'zod';
 import { api } from './api';
@@ -111,17 +112,40 @@ export async function loadShelfEvidence(signal: AbortSignal) {
   return { state, schedule };
 }
 
+// A shelf comparison is valid only after both sources have been checked on this visit.
+const shelfQuery = { refetchOnMount: 'always', staleTime: 0, retry: false } as const;
+const retailKey = ['overview', 'retail'] as const;
+const evidenceKey = ['overview', 'evidence-state'] as const;
+
+export function recheckShelf(client: QueryClient) {
+  // Refetch alone reuses a pending first read. Cancel it on either side
+  // of the join, but keep settled retail metrics visible during a retry.
+  const retail = { queryKey: retailKey, exact: true };
+  return Promise.all([
+    client.resetQueries({ queryKey: evidenceKey, exact: true }),
+    client.getQueryData(retailKey) === undefined ? client.resetQueries(retail) : client.refetchQueries(retail),
+  ]);
+}
+
 function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
-  const retail = useQuery({ queryKey: ['overview', 'retail'],
-    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailOverviewSchema, signal), retry: false });
+  const client = useQueryClient();
+  const retail = useQuery({ ...shelfQuery, queryKey: retailKey,
+    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailOverviewSchema, signal) });
   const checkout = useQuery({ queryKey: ['overview', 'checkout'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=checkout&layout=fixture', decisionSchema, signal), retry: false });
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
-  const evidence = useQuery({ queryKey: ['overview', 'evidence-state'],
-    queryFn: ({ signal }) => loadShelfEvidence(signal), retry: false });
+  const evidence = useQuery({ ...shelfQuery, queryKey: evidenceKey, queryFn: ({ signal }) => loadShelfEvidence(signal) });
 
-  if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
+  // An idle query does not become paused on its own. Discard the comparison
+  // on disconnect so that both reads must settle again after reconnect.
+  useEffect(() => onlineManager.subscribe(online => {
+    if (!online) void recheckShelf(client);
+  }), [client]);
+  const retryOverview = () => void recheckShelf(client);
+
+  if (retail.isPaused) return <Loading label="Đang chờ kết nối để kiểm tra lại tổng quan mô phỏng…"/>;
+  if (retail.isError) return <ErrorState error={retail.error} onRetry={retryOverview}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
   const { behavior, sales, inventory, scope: retailScope } = retail.data;
   const checkoutMatch = checkout.data && sameScope(retailScope, checkout.data.scope);
@@ -173,10 +197,10 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       </div>
     </Section>
 
-    <EvidenceStateSummary data={aligned && eligible ? state : undefined}
-      loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
-      product={shelf ? stockout?.name : undefined} shelf={shelf?.shelfName}
-      onRetry={() => { void evidence.refetch(); void retail.refetch(); }}/>
+    {evidence.isPaused ? <Loading label="Đang chờ kết nối để kiểm tra lại bằng chứng trên kệ…"/> :
+      <EvidenceStateSummary data={aligned && eligible ? state : undefined}
+        loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
+        product={shelf ? stockout?.name : undefined} shelf={shelf?.shelfName} onRetry={retryOverview}/>}
 
     <div className="manager-overview-grid">
       <Section title="Việc cần xem xét" description="Mở phương án với đúng sản phẩm hoặc phạm vi nguồn." className="manager-actions">

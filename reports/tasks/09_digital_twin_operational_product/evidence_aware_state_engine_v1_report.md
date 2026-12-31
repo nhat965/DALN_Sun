@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · recheck shelf evidence on return and recovery
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 5d3a2a7ec2b9d287a7ce5ae8a748598a336a401f. This draft records the local result before direct CI.
+
+On 5d3a2a7 a quick return to the overview could offer a cached replenishment trial despite an expired or disputed source. Retrying after a retail failure could reuse an older comparison. A delayed first read could also survive a disconnect.
+
+Recheck the existing retail and shelf queries on each visit and after retry or reconnect. Withhold the comparison and replay confirmation during checks or disconnection. Preserve settled retail metrics on manual retries. Changes are limited to the simulation overview, tests, ADR and development evidence.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from 5d3a2a7
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `3c37c7b149f145e7e843f8c31f566988b71680f9`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.

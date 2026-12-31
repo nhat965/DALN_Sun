@@ -80,6 +80,8 @@ Balanced totals can still place a shipment on the shelf before its delivery date
 
 This adds one sequential request for a candidate. A missing, inconsistent or pending response withholds the comparison and replay confirmation. The operator can retry without leaving the overview. Both reads share cancellation. A withheld or invalid state never requests the comparison. All three views use the same synthetic fixture. Agreement cannot establish independent evidence.
 
+On each return to the simulation overview, recheck the retail scope and evidence before showing a shelf comparison or replay confirmation. The rest of the dashboard retains its normal cache policy. Either retry action starts both checks again and cancels any outstanding evidence request, including a pending SS-06 response. When the browser signals a disconnect, discard the cached comparison and wait for both reads to finish after reconnection. This is a check at the time of a visit, retry or connection change. It provides no background monitoring or physical freshness guarantee.
+
 The SS-07 comparison button submits a same-page GET using the current workspace URL contract. Its fields replace any earlier query. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The request carries no raw observations, credentials or operator identity.
 
 ## Compatibility and rollback
