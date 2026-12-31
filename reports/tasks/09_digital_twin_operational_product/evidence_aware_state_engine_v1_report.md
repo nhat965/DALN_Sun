@@ -13,3 +13,11 @@ The implementation does not read POS, inventory rows, PII, private handoff data 
 ## Known baseline limitation
 
 The approved integration-product baseline does not contain `docs/INDEX.md`, `docs/ARCHITECTURE_LOCK.md`, the architecture JSON named in the task prompt or the collaboration handoff report. This is recorded as a missing-document baseline finding. No replacement governance document was invented.
+
+## Stage 3–7 API and dashboard
+
+- Added `/store/evidence-state.json` through the existing modern data boundary.
+- Default response is `SIMULATION_ONLY` with candidate inventory-risk decision and deterministic replay.
+- `?conflict=1` preserves both source values, returns `HOLD_FOR_REVIEW`, and leaves alert/work item open.
+- Focused tests: 12/12 PASS. Frontend dependency install and production build PASS. Route smoke returned HTTP 200.
+- No PR #8 code was copied. No real data was read.

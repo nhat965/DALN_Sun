@@ -5,6 +5,7 @@ import { compareStoreCheckout, readCheckoutOptions, StoreCheckoutInputError } fr
 import { buildConnectedScenario, ConnectedScenarioInputError } from './store_connected_scenarios.mjs';
 import { buildStoreContext } from './store_context.mjs';
 import { buildUnifiedStoreFixture, checkoutHandoffSource } from './store_fixture.mjs';
+import { buildSyntheticOperationalBundle } from './evidence_state_engine.mjs';
 
 const json = value => ['application/json; charset=utf-8', Buffer.from(JSON.stringify(value))];
 
@@ -36,6 +37,17 @@ export function buildModernData(fixture = buildUnifiedStoreFixture()) {
       limit: 150, InputError: ConnectedScenarioInputError,
       unavailable: 'Chi tiết mô phỏng chưa khả dụng.',
       read: query => readScenarioDetail(fixture, query),
+    }],
+    ['/store/evidence-state.json', {
+      limit: 32, InputError: ConnectedScenarioInputError,
+      unavailable: 'Trạng thái bằng chứng mô phỏng chưa khả dụng.',
+      read: query => {
+        const params = new URLSearchParams(query);
+        const allowed = new Set(['conflict', 'stale']);
+        for (const key of params.keys()) if (!allowed.has(key)) throw new ConnectedScenarioInputError('Tham số không được hỗ trợ.');
+        const flag = key => params.get(key) === '1';
+        return buildSyntheticOperationalBundle({ conflict: flag('conflict'), stale: flag('stale') });
+      },
     }],
   ]);
 

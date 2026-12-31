@@ -1,6 +1,6 @@
 {
   "stage": "STAGE_1_2_OBSERVATION_REDUCER",
-  "timestamp_utc": "2026-12-31T08:50:20.9782270Z",
+  "timestamp_utc": "2026-12-31T08:50:20.978227Z",
   "branch": "feature/evidence-aware-state-engine-v1",
   "baseSha": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
   "tests": {
@@ -46,5 +46,24 @@
     "rollback": true,
     "release": "SIMULATION_ONLY"
   },
-  "rollback": "Revert the stage commit. No protected data or PR #8 changes."
+  "rollback": "Revert the stage commit. No protected data or PR #8 changes.",
+  "stage3_7": {
+    "focused": "PASS 12/12",
+    "apiSmoke": "PASS HTTP 200",
+    "conflictApi": "PASS HOLD_FOR_REVIEW",
+    "frontendCI": "PASS",
+    "frontendBuild": "PASS",
+    "syntax": "PASS",
+    "diffCheck": "PASS",
+    "route": "/store/evidence-state.json",
+    "defaultDecision": "INVENTORY_RISK_CANDIDATE",
+    "conflictDecision": "HOLD_FOR_REVIEW",
+    "replayDeterministic": true
+  },
+  "release": {
+    "mode": "SIMULATION_ONLY",
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  }
 }

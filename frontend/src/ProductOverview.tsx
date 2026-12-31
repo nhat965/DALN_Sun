@@ -45,6 +45,21 @@ const staffingSchema = z.object({
   source: z.object({ bins: z.array(interval), priority: z.array(interval), checkoutBins: z.array(interval),
     topZone: z.object({ id: z.string(), label: z.string(), dwellSeconds: z.number().nonnegative() }).nullable() }),
 });
+const evidenceStateSchema = z.object({
+  mode: z.literal('SIMULATION_ONLY'),
+  snapshot: z.object({
+    releaseState: z.string(),
+    evidenceSummary: z.object({ status: z.string(), reasons: z.array(z.string()) }),
+    freshnessSummary: z.array(z.object({ sourceId: z.string(), status: z.string() })),
+    geometrySummary: z.array(z.string()), calibrationSummary: z.array(z.string()),
+    conflicts: z.array(z.object({ reasonCode: z.string(), resolutionState: z.string() })),
+  }),
+  decision: z.object({ reasonCode: z.string(), state: z.string(), releaseState: z.string() }),
+  alert: z.object({ lifecycle: z.string(), evidenceStatus: z.string(), simulationOnly: z.boolean() }),
+  workItem: z.object({ status: z.string(), evidenceStatus: z.string(), simulationOnly: z.boolean() }),
+  replay: z.object({ deterministic: z.boolean(), observedBeforeChecksum: z.string(), observedAfterChecksum: z.string(), replayChecksum: z.string() }),
+  releaseLimitation: z.object({ realDataReplay: z.string(), groundTruthRelease: z.string(), businessImpactRelease: z.string() }),
+});
 const researchSummarySchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'),
   scope: z.object({ mode: z.literal('RESEARCH'), cameraId: z.enum(['HallSeg', 'HallWide']),
@@ -85,6 +100,8 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=checkout&layout=fixture', decisionSchema, signal), retry: false });
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
+  const evidence = useQuery({ queryKey: ['overview', 'evidence-state'],
+    queryFn: ({ signal }) => get('/store/evidence-state.json', evidenceStateSchema, signal), retry: false });
 
   if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
@@ -115,6 +132,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     </Section>
 
     <div className="manager-overview-grid">
+      <EvidenceStateSummary data={evidence.data} loading={evidence.isPending} error={evidence.isError}/>
       <Section title="Việc cần xem xét" description="Mở phương án với đúng sản phẩm hoặc phạm vi nguồn." className="manager-actions">
         <ul className="manager-rows">
           {stockout && <li><div><Status tone="danger">Hết hàng</Status><h3>{stockout.name}</h3>
@@ -166,6 +184,23 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       <Button onClick={() => onNavigate('inventory')}><Package size={16} aria-hidden/>Kiểm tra tồn kho</Button>
     </nav>
   </div>;
+}
+
+function EvidenceStateSummary({ data, loading, error }: { data?: z.infer<typeof evidenceStateSchema>; loading: boolean; error: boolean }) {
+  if (loading) return <Section title="Evidence-aware state" description="Đang kiểm tra trạng thái nguồn…"><p className="manager-message" role="status">Đang kiểm tra bằng chứng và replay…</p></Section>;
+  if (error || !data) return <Section title="Evidence-aware state" description="Không có snapshot mô phỏng khả dụng."><p className="manager-message" role="status">Trạng thái bằng chứng chưa khả dụng.</p></Section>;
+  const conflict = data.snapshot.conflicts.length > 0;
+  const freshness = data.snapshot.freshnessSummary.map(row => `${row.sourceId}: ${row.status}`).join(' · ');
+  return <Section title="Evidence-aware state" description="State snapshot, decision và replay cùng một lineage."
+    action={<Status tone={conflict ? 'danger' : 'warning'}>{data.mode}</Status>}>
+    <div className="manager-message" role="status">
+      <p><strong>Evidence:</strong> {data.snapshot.evidenceSummary.status} · {freshness}</p>
+      <p><strong>Geometry:</strong> {data.snapshot.geometrySummary.join(', ')} · <strong>Calibration:</strong> {data.snapshot.calibrationSummary.join(', ')}</p>
+      <p><strong>Decision:</strong> {data.decision.reasonCode} · {data.decision.state} · <strong>Alert:</strong> {data.alert.lifecycle}</p>
+      <p><strong>Work queue:</strong> {data.workItem.status} · <strong>Replay:</strong> {data.replay.deterministic ? 'PASS' : 'FAILED'}</p>
+      <p><strong>Release:</strong> {data.releaseLimitation.realDataReplay}, {data.releaseLimitation.groundTruthRelease}, {data.releaseLimitation.businessImpactRelease}</p>
+    </div>
+  </Section>;
 }
 
 type Interval = z.infer<typeof interval>;
