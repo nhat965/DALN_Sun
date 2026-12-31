@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · retain every review attached to cited shelf evidence
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/ff4a206be29039199dcc8d7aa450c92eceefb471/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/ff4a206be29039199dcc8d7aa450c92eceefb471/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at ff4a206be29039199dcc8d7aa450c92eceefb471. This draft records the local result before direct CI.
+
+On ff4a206 a held decision could cite a reading from its selected shelf yet omit the review that disputed that exact reading when the review opened at another shelf. This could leave a misleading SKU or zone on the decision, alert and work item. The action itself always stayed on hold.
+
+Start from the selected shelf and the observation IDs already used by the decision. Follow existing review references in recorded order and derive location and event time from the complete set. Leave separate disputes out. No change to snapshots, identifiers, status or public fixture responses.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from ff4a206
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `cd178ed1820dfeb5bdd16bc4310b5d419b89e0e7`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.

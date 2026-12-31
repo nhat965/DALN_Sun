@@ -1479,6 +1479,53 @@ test('a late change of anchor keeps the entire linked review and excludes unrela
   assert.throws(() => buildOperationalBundle(detached), { code: 'SNAPSHOT_PROJECTION_INVALID' });
 });
 
+test('a held decision follows a cited observation into a review anchored at another shelf', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  for (const field of ['sourceVersion', 'calibrationVersion']) {
+    const reading = (row, shelf, offset, version) => ({
+      ...row, [field]: version, tick: row.tick + offset,
+      eventTime: new Date(Date.parse(row.eventTime) + offset * 1000).toISOString(),
+      ingestTime: new Date(Date.parse(row.ingestTime) + offset * 1000).toISOString(),
+      lineage: { ...row.lineage, manifestId: shelf === 'C' ? 'another' : 'original' },
+      payload: { ...row.payload, statePath: 'shelf.' + shelf + '.stockStatus',
+        ...(shelf === 'C' && { sku: 'another-sku', zoneId: 'another-zone' }) },
+    });
+    const first = reduceObservations([reading(camera, 'A', 0, 'v1'), reading(camera, 'B', 1, 'v2')]);
+    for (const [shelf, version] of [['A', 'v1'], ['B', 'v2']]) {
+      // The second dispute starts at C. Only a stock reading at the selected
+      // shelf A connects it to the decision. Sharing B alone is insufficient.
+      const batch = [reading(stock, 'C', 2, 'v3'), reading(stock, shelf, 3, version)];
+      const next = reduceObservations(batch, first);
+      const linked = shelf === 'A';
+      const { decision, alert, workItem } = buildOperationalBundle(JSON.parse(JSON.stringify(next)));
+      assert.equal(decision.objectReference, 'shelf.A.stockStatus');
+      assert.deepEqual(next.conflicts.map(row => row.statePath), ['shelf.A.stockStatus', 'shelf.C.stockStatus']);
+      const expected = linked ? next : first;
+      assert.deepEqual(decision.reviewReferences, expected.conflicts.map(row => row.reviewReference));
+      assert.deepEqual(decision.evidenceReferences, expected.observations.map(row => row.observationId));
+      assert.deepEqual(decision.sourceManifestReferences, linked ? ['another', 'original'] : ['original']);
+      assert.equal(decision.createdEventTime, expected.observations.at(-1).eventTime);
+      for (const item of [decision, alert, workItem]) {
+        assert.equal(item.state, 'HOLD_FOR_REVIEW');
+        assert.equal(item.sku, linked ? null : stock.payload.sku);
+        assert.equal(item.zoneId, linked ? null : stock.payload.zoneId);
+        assert.equal(item.floorId, stock.payload.floorId);
+      }
+      assert.equal(alert.lifecycle, 'OPEN');
+      assert.equal(workItem.status, 'OPEN');
+      assert.deepEqual(reduceObservations(batch.toReversed(), first), next);
+      assert.deepEqual(rollbackSnapshot(next, first), first);
+
+      const revised = reduceObservations([reading(stock, 'C', 4, 'v3')], next);
+      const review = buildOperationalBundle(revised).decision;
+      const relevant = linked ? revised : first;
+      assert.deepEqual(review.reviewReferences, relevant.conflicts.map(row => row.reviewReference));
+      assert.equal(review.createdEventTime, relevant.observations.at(-1).eventTime);
+      assert.deepEqual(rollbackSnapshot(revised, next), next);
+    }
+  }
+});
+
 test('moving a cross-shelf dispute cannot reissue an existing local review ID', () => {
   const [stock, camera] = buildSyntheticObservations();
   const shelf = (row, name, offset, calibrationVersion) => ({

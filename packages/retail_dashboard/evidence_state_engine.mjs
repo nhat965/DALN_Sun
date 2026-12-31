@@ -19,7 +19,7 @@ function replayId(snapshot) {
 
 // A review can span shelves and change its anchor when late evidence arrives.
 // Follow only linked records, keeping unrelated open reviews out of this decision.
-function linkedReviews(records, statePath) {
+function linkedReviews(records, statePath, support) {
   const byKey = new Map();
   for (const record of records) {
     const keys = [record.statePath, record.conflictId, ...record.observationIds];
@@ -30,7 +30,9 @@ function linkedReviews(records, statePath) {
     }
   }
   const visited = new Set();
-  const pending = new Set([statePath]);
+  // A reading on this shelf may also be disputed under a different anchor.
+  // Start from every reading the decision cites, without adding other shelves by name.
+  const pending = new Set([statePath, ...support]);
   for (const key of pending) {
     for (const record of byKey.get(key) ?? []) {
       if (visited.has(record)) continue;
@@ -50,9 +52,9 @@ export function buildOperationalBundle(snapshot) {
 
   const { decisionId, reasonCode, state, statePath } = action;
   const hold = state === 'HOLD_FOR_REVIEW';
-  const conflicts = hold ? linkedReviews(snapshot.conflicts, statePath) : [];
-  const involved = new Set(conflicts.flatMap(record => record.observationIds));
   const support = new Set(snapshot.observedState[statePath].sourceReferences);
+  const conflicts = hold ? linkedReviews(snapshot.conflicts, statePath, support) : [];
+  const involved = new Set(conflicts.flatMap(record => record.observationIds));
   const rows = snapshot.observations.filter(row => support.has(row.observationId) || involved.has(row.observationId));
   const unanimous = key => {
     const values = new Set(rows.map(row => row.payload[key]));
