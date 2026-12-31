@@ -12,9 +12,10 @@ const json = value => ['application/json; charset=utf-8', Buffer.from(JSON.strin
 export function buildModernData(fixture = buildUnifiedStoreFixture()) {
   const context = buildStoreContext(fixture);
   const checkoutSource = checkoutHandoffSource(fixture);
+  const command = buildRetailCommandData(fixture, context);
   const assets = new Map([
     ['/store/context.json', json(context)],
-    ['/store/command.json', json(buildRetailCommandData(fixture, context))],
+    ['/store/command.json', json(command)],
     ['/store/display-geometry.json', json(buildStoreDisplayGeometry(fixture))],
     ['/store/spatial-view.json', json({
       schemaVersion: 1, scope: context.scope, unit: 'metre', source: 'SIMULATED_ROUTE_WAYPOINTS',
@@ -46,7 +47,7 @@ export function buildModernData(fixture = buildUnifiedStoreFixture()) {
         const allowed = new Set(['conflict', 'stale']);
         for (const key of params.keys()) if (!allowed.has(key)) throw new ConnectedScenarioInputError('Tham số không được hỗ trợ.');
         const flag = key => params.get(key) === '1';
-        return buildSyntheticOperationalBundle({ conflict: flag('conflict'), stale: flag('stale') });
+        return buildSyntheticOperationalBundle({ conflict: flag('conflict'), stale: flag('stale') }, { fixture, context, command });
       },
     }],
   ]);

@@ -57,6 +57,17 @@
         "Synthetic DT-02 unknown frames test 1/1 exit 0, real bundle excluded",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "5 • modeled shelf decision, alert and work queue",
+      "timeUtc": "2026-12-31T09:21:54.642Z",
+      "parent": "87d945aa8668c2b45917ef8511e48dfd74ef0127",
+      "results": [
+        "npm run test:evidence-state-engine 27/27 exit 0",
+        "node --test tests/retail_modern_data.test.mjs tests/retail_modern_server.test.mjs tests/ss06_decision.test.mjs tests/ss06_replenishment.test.mjs 14/14 exit 0",
+        "Node syntax and git diff --check exit 0",
+        "No independent camera proof, human owner or verified business impact"
+      ]
     }
   ]
 }

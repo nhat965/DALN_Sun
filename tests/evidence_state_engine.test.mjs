@@ -3,6 +3,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { buildEvidenceStore, syntheticSource } from '../packages/retail_dashboard/evidence_state_simulation.mjs';
 import {
   buildOperationalBundle,
   buildSyntheticObservations,
@@ -382,5 +383,82 @@ test('a new shelf cannot hide a session geometry or clock split', () => {
     assert.equal(state.conflicts.length, 1);
     assert.equal(state.conflicts[0].observationIds.length, 2);
     assert.ok(Object.values(state.observedState).every(entry => entry.status === 'HOLD_FOR_REVIEW'));
+  }
+});
+
+test('modeled shelf risk binds the command alert, geometry and source manifest to one open review queue', () => {
+  const store = buildEvidenceStore();
+  const alertSource = store.command.alerts.find(row => row.kind === 'stock');
+  const rows = buildSyntheticObservations({}, store);
+  assert.equal(rows[0].lineage.sourceReference, alertSource.id);
+  assert.ok(rows.every(row => row.privacyClass === 'SYNTHETIC' && !row.lineage.gates.independentEvidencePresent));
+  for (const path of [...rows.map(row => row.lineage.sourcePath), syntheticSource.generator]) {
+    assert.ok(fs.statSync(new URL('../' + path, import.meta.url)).isFile());
+  }
+  const path = rows[0].payload.statePath;
+  assert.equal(path, 'shelf.specialty-shelf.stockStatus');
+  assert.equal(rows[1].calibrationVersion, store.context.geometry.cameras.find(c => c.id === rows[1].sourceId).calibrationRef);
+  rows[1].confidence = 0.25;
+  const unrelated = { ...rows[0], sourceId: 'modeled-other', lineage: { ...rows[0].lineage, manifestId: 'other' },
+    payload: { statePath: 'shelf.another.stockStatus', value: 'IN_STOCK' } };
+  const state = reduceObservations([unrelated, ...rows]);
+  const { decision, alert, workItem } = buildOperationalBundle(state);
+  assert.equal(decision.objectReference, path);
+  assert.equal(decision.confidence, 0.25);
+  assert.equal(decision.state, 'CANDIDATE');
+  assert.equal(decision.snapshotChecksum, state.checksum);
+  assert.deepEqual(state.decisionReferences, [decision.decisionId]);
+  assert.deepEqual(decision.evidenceReferences, state.observedState[path].sourceReferences);
+  assert.deepEqual(decision.sourceManifestReferences, [syntheticSource.manifestId]);
+  assert.equal(decision.createdEventTime, rows[0].eventTime);
+  assert.equal(alert.reasonCode, decision.reasonCode);
+  assert.equal(workItem.priority, decision.priority);
+  assert.equal(workItem.ownerGroup, null);
+  for (const entry of [alert, workItem]) {
+    assert.equal(entry.decisionReference, decision.decisionId);
+    assert.equal(entry.snapshotReference, state.snapshotId);
+    assert.equal(entry.zoneId, alertSource.zoneId);
+    assert.equal(entry.sku, alertSource.sku);
+    assert.equal(entry.floorId, store.context.scope.floorId);
+    assert.equal(entry.simulationOnly, true);
+    assert.ok(Object.isFrozen(entry));
+  }
+});
+
+test('zone and calibration must match the read-only projection and verified placement window', () => {
+  const baseline = buildEvidenceStore();
+  for (const change of [
+    s => { s.context.scope.mode = 'REAL_STORE'; },
+    s => { s.command.scope.clockId = 'other'; },
+    s => { s.context.scope.floorId = 'other'; },
+    s => { s.context.placements.find(row => row.sku === 'VN-MAT-01').toSeconds--; },
+    s => { s.command.alerts[0].endingStock = 1; },
+    s => { s.command.alerts[0].zoneId = 'product-featured'; },
+    s => { s.context.geometry.scope.layoutVersion = 'new-layout'; },
+    s => { s.context.geometry.cameras[1].calibrationRef = 'unknown'; },
+    s => { s.context.geometry.cameras[1].zoneCoverage.find(row => row.zoneId === 'product-low').fraction = 0; },
+    s => { s.context.layout.zones.find(row => row.id === 'product-low').vertices[0][0]++; },
+  ]) {
+    const changed = structuredClone(baseline);
+    change(changed);
+    assert.throws(() => buildSyntheticObservations({}, changed), { code: 'INCOMPATIBLE_SIMULATION' });
+  }
+  const withoutAlert = structuredClone(baseline);
+  withoutAlert.command.alerts = [];
+  assert.deepEqual(buildSyntheticObservations({}, withoutAlert), []);
+  assert.equal(buildSyntheticOperationalBundle({}, withoutAlert).workItem, null);
+});
+
+test('conflicts request human review without assigning a person or claiming an ambiguous zone', () => {
+  const rows = buildSyntheticObservations({ conflict: true });
+  rows[1].payload.zoneId = 'disputed';
+  const state = reduceObservations(rows);
+  const { decision, alert, workItem } = buildOperationalBundle(state);
+  assert.deepEqual(decision.reviewReferences, state.conflicts.map(row => row.reviewReference));
+  assert.equal(decision.confidence, 0);
+  assert.equal(workItem.ownerGroup, null);
+  for (const item of [decision, alert, workItem]) {
+    assert.equal(item.zoneId, null);
+    assert.equal(item.state, 'HOLD_FOR_REVIEW');
   }
 });
