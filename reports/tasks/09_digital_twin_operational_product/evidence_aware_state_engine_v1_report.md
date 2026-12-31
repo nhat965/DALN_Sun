@@ -43,3 +43,9 @@ The approved integration-product baseline does not contain `docs/INDEX.md`, `doc
 - Decisions now retain source manifest references in addition to observation references.
 - Work items carry a deterministic replay reference derived from the snapshot checksum.
 - Focused tests remain 12/12 PASS. Remote CI run `52935528458` passed on head `6efbeec4701f54d5f6cfa217ea19f9af5635f902`.
+
+## Invariant hardening
+
+- Added repeated permutation invariance, duplicate accounting and API redaction assertions.
+- Focused state/API suite is now `13/13 PASS`.
+- Remote CI run `52935975319` passed on head `38eeaf3a03c8c7f5c8b5448e9335248206524580`.
