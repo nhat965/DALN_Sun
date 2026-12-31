@@ -836,6 +836,55 @@ test('linked reviews share feasible session times and cannot skip a predecessor 
   }
 });
 
+function checkRequiredReviewVersions(snapshot, previous) {
+  const restored = JSON.parse(JSON.stringify(snapshot));
+  assert.deepEqual(rollbackSnapshot(restored, previous), previous);
+  assert.equal(buildOperationalBundle(restored).workItem.state, 'HOLD_FOR_REVIEW');
+  const compressed = serializeProjection(restored, body => { body.stateVersion--; });
+  assert.equal(validateSnapshot(compressed), true);
+  for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+    s => rollbackSnapshot(s, previous)]) {
+    assert.throws(() => consume(compressed), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+}
+
+test('review revisions consume distinct versions and respect an earlier observed value or late arrival', () => {
+  const [stock, camera] = buildSyntheticObservations({ conflict: true });
+  const third = { ...stock, sourceId: 'other-stock' };
+  // All clocks tie. The predecessor link still requires a distinct transition.
+  const initial = reduceObservations([stock, camera]);
+  const updated = reduceObservations([third], initial);
+  checkRequiredReviewVersions(reduceObservations([{ ...camera, sourceId: 'other-camera' }], updated), updated);
+  const observed = reduceObservations([stock]);
+  const retained = reduceObservations([camera], observed);
+  checkRequiredReviewVersions(reduceObservations([third], retained), retained);
+
+  const earlier = { ...camera, tick: 239, eventTime: '2026-12-01T00:03:59Z', ingestTime: '2026-12-01T00:04:00Z' };
+  const late = reduceObservations([earlier], observed);
+  checkRequiredReviewVersions(reduceObservations([third], late), late);
+  // A later delivery cannot disqualify the first review on that same shelf.
+  assert.deepEqual(rollbackSnapshot(reduceObservations([earlier], initial), initial), initial);
+});
+
+test('review batches share a possible watermark and leave room for the final session clock', () => {
+  const shelf = (name, seconds) => buildSyntheticObservations({ conflict: true }).map(row => ({
+    ...row, tick: row.tick + seconds,
+    eventTime: new Date(Date.parse(row.eventTime) + seconds * 1000).toISOString(),
+    ingestTime: new Date(Date.parse(row.ingestTime) + seconds * 1000).toISOString(),
+    payload: { ...row.payload, sku: name, statePath: 'shelf.' + name + '.stockStatus' },
+  }));
+  const start = reduceObservations(shelf('a', 0));
+  const disputed = reduceObservations(shelf('b', 70), start);
+  checkRequiredReviewVersions(reduceObservations(shelf('c', 140), disputed), disputed);
+  // The last batch ages both earlier disputes without creating another one.
+  checkRequiredReviewVersions(reduceObservations([shelf('c', 140)[0]], disputed), disputed);
+
+  const siblings = reduceObservations([...shelf('a', 0), ...shelf('b', 15), ...shelf('c', 30)]);
+  const revised = reduceObservations([...shelf('a', 31), ...shelf('b', 32), ...shelf('c', 33)], siblings);
+  assert.equal(revised.conflicts.length, 6);
+  assert.deepEqual(rollbackSnapshot(JSON.parse(JSON.stringify(revised)), siblings), siblings);
+});
+
 test('rollback requires a reproducible transition including duplicates and retained values', () => {
   const [left, right] = buildSyntheticObservations({ conflict: true });
   const prior = reduceObservations([left, left]);

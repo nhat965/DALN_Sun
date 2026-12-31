@@ -189,7 +189,7 @@ function consistent(condition) {
 // Every recorded review used one of the session's ingestion instants. An unrelated
 // shelf may already have advanced that time beyond the latest claim in the review.
 // Find the first expired instant once per stale reading, using the canonical gate.
-function reviewClock(observations, gates) {
+function reviewSchedule({ observations, observedState, stateVersion }, gates, late) {
   const times = unique(observations.map(row => row.ingestTime));
   const index = new Map(times.map((time, i) => [time, i]));
   const expiry = new Map();
@@ -211,8 +211,13 @@ function reviewClock(observations, gates) {
   // Later reviews cannot move the session clock back. Keep the earliest possible
   // time so simultaneous revisions can share it without inventing batch boundaries.
   let earliest = 0;
-  return (rows, statuses) => {
-    let latest = times.length - 1;
+  let version = 1;
+  const end = times.length - 1;
+  let batchLatest = end;
+  const batch = new Set();
+  return (rows, record) => {
+    const statuses = record.freshnessStatuses;
+    let latest = end;
     for (const [i, row] of rows.entries()) {
       earliest = Math.max(earliest, index.get(row.ingestTime));
       const current = gates.get(row.observationId).freshness;
@@ -224,6 +229,21 @@ function reviewClock(observations, gates) {
       }
     }
     consistent(earliest <= latest);
+
+    // Pack the longest feasible prefix into each transition. Sibling reviews
+    // may share a predecessor, but a revision cannot share its parent's batch.
+    const needsPrior = version === 1 && rows.some(row =>
+      late.has(row.observationId) || observedState[row.payload.statePath]?.retainedValue);
+    if (needsPrior || batch.has(record.previousConflictId) || earliest > batchLatest) {
+      version++;
+      batch.clear();
+      batchLatest = end;
+    }
+    batch.add(record.conflictId);
+    batchLatest = Math.min(batchLatest, latest);
+    // A later clock can age an open dispute without creating a new review.
+    // If that clock cannot belong to this batch, it needs one more transition.
+    consistent(version + (batchLatest < end ? 1 : 0) <= stateVersion);
   };
 }
 
@@ -249,8 +269,8 @@ function checkReviewHistory(snapshot, gates) {
   const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
   const seen = new Map();
   const latest = new Map();
-  const checkTime = reviewClock(snapshot.observations, gates);
   const late = lateClaims(snapshot.observationsRejected);
+  const checkSchedule = reviewSchedule(snapshot, gates, late);
   for (const record of snapshot.conflicts) {
     const rows = record.observationIds.map(id => byId.get(id));
     const previous = seen.get(record.previousConflictId);
@@ -270,7 +290,7 @@ function checkReviewHistory(snapshot, gates) {
         if (prior.reasonCode === record.reasonCode) consistent(!prior.observationIds.every(id => ids.has(id)));
       }
     }
-    checkTime(rows, record.freshnessStatuses);
+    checkSchedule(rows, record);
     const saved = new Map(rows.map((row, i) => [row.observationId, { freshness: record.freshnessStatuses[i] }]));
     const support = conflictClaims(rows, groupRows(rows, row => row.payload.statePath), saved, late);
     consistent(support.get(key)?.claims.size === rows.length);
