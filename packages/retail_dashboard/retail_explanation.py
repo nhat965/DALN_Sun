@@ -1,5 +1,6 @@
-"""Local TreeSHAP explanations for already-issued, three-hour research signals.
+"""Local TreeSHAP explanations for above-threshold three-hour forecast origins.
 
+Include all threshold crossings before overlap suppression or daily capacity.
 Contributions add in LightGBM raw margin (log odds). They neither estimate
 causal effects nor change a threshold, a forecast, or a decision.
 """

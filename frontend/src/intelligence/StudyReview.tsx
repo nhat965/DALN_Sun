@@ -55,6 +55,8 @@ export function StudyReview({ study, horizon, capacity }: { study: Overview; hor
           <meter min={0} max={active.hits} value={n} aria-label={'Báo trước ' + (i + 1) + ' ô'}/>
           {quantity(n)} đợt
         </span>)}</div>
+        <p className="ri-caption">Dự báo lập cuối ô. Với {quantity(active.lead1)} lần báo trước 1 ô,
+          ô tiếp theo đã có nhãn hết hàng. Không có ô trọn vẹn ở giữa để can thiệp.</p>
       </div>}
       <p className="ri-mini">¹ Trong {quantity(policies[0].eligible)} đợt có thể báo trước. Chưa đo ảnh hưởng của việc kiểm tra hàng.</p>
     </section>
