@@ -12,6 +12,7 @@
     "retail:replay": "node scripts/retail_replay.mjs",
     "retail:train": "node scripts/retail_intelligence.mjs train",
     "retail:evaluate": "node scripts/retail_intelligence.mjs evaluate",
+    "retail:policy": "node scripts/retail_policy.mjs",
     "frontend:build": "npm --prefix frontend run build",
     "spatial:citic:build": "node scripts/build_citic_spatial.mjs",
     "spatial:setup:validate": "node scripts/validate_spatial_setup.mjs",

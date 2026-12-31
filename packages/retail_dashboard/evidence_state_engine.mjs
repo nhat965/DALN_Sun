@@ -72,17 +72,62 @@ export function buildOperationalBundle(snapshot) {
     confidence: hold ? 0 : Math.min(...rows.map(row => row.confidence)),
     evidenceStatus, releaseState: snapshot.releaseState, mode: snapshot.mode, createdEventTime: rows.at(-1).eventTime,
   };
+  return linkedWork(decision, location, replayId(snapshot));
+}
+
+// One alert and one work identity per decision. The research projection never
+// enters selectAction, the operational queue, or the replenishment simulator.
+function linkedWork(decision, location, replayReference) {
+  const { decisionId, stateReference, state, evidenceStatus, reasonCode, priority } = decision;
   const links = {
-    decisionReference: decisionId, snapshotReference: snapshot.snapshotId, ...location,
-    state, evidenceStatus, simulationOnly: snapshot.mode === 'SIMULATION',
+    decisionReference: decisionId, snapshotReference: stateReference, ...location,
+    state, evidenceStatus, simulationOnly: decision.mode === 'SIMULATION',
   };
   const alert = { alertId: evidenceId('alert', { decisionId }), ...links, lifecycle: 'OPEN', reasonCode };
   const workItem = {
     workItemId: evidenceId('work', { alertId: alert.alertId }), ...links,
     alertReference: alert.alertId, priority, ownerGroup: null, status: 'OPEN',
-    replayReference: replayId(snapshot),
+    replayReference,
   };
   return freezeEvidence({ decision, alert, workItem });
+}
+
+export function buildResearchBundle(frame, candidate) {
+  const row = frame.observation;
+  requireEvidence(row.mode === 'RESEARCH' && row.privacyClass === 'RESEARCH_AGGREGATE' &&
+    row.lineage.evidenceClass === 'PUBLIC_RESEARCH_DATA' && row.releaseState === 'BLOCKED_PREFLIGHT' &&
+    row.evidenceStatus === 'DIAGNOSTIC' && row.freshness.status === 'FRESH' &&
+    frame.value === 'IN_STOCK' && !frame.conflicts.length && row.lineage.split === 'eval' &&
+    row.storeId === candidate.store && row.productId === candidate.product &&
+    row.lineage.date === candidate.date && row.lineage.hour === candidate.hour &&
+    candidate.horizon === 3 && candidate.hour + candidate.horizon <= 21 &&
+    /^[0-9a-f]{64}$/.test(candidate.modelSha256) && Number.isFinite(candidate.score) &&
+    Number.isFinite(candidate.threshold) && candidate.threshold > 0 && candidate.threshold <= 1 &&
+    Math.fround(candidate.score) >= Math.fround(candidate.threshold) && candidate.score <= 1,
+  'INVALID_RISK_ORIGIN', 'A research forecast needs a matching, available publisher observation.');
+  const { modelSha256, threshold, score, horizon } = candidate;
+  const eventType = 'STOCKOUT_RISK_CANDIDATE';
+  const ruleVersion = 'public-risk-1.0.0';
+  const eventId = evidenceId('event', [eventType, ruleVersion, row.observationId, horizon, modelSha256]);
+  const event = {
+    eventId, eventType, storeId: row.storeId, productId: row.productId, eventTime: row.effectiveTo,
+    previousState: frame.value, currentState: frame.value, sourceReferences: frame.evidenceReferences,
+    evidenceStatus: 'DIAGNOSTIC', uncertainty: 'MODEL_ESTIMATE', ruleVersion,
+    reasonCode: 'STOCKOUT_RISK_ABOVE_THRESHOLD', replayReference: frame.replayReference,
+  };
+  const location = { storeId: row.storeId, sku: row.payload.sku, queue: 'RESEARCH_ONLY', executable: false };
+  const decision = {
+    decisionId: evidenceId('decision', { eventId }), event, ...location,
+    reasonCode: event.reasonCode, priority: score >= 0.5 ? 'HIGH' : 'REVIEW',
+    state: 'DIAGNOSTIC', objectReference: row.payload.statePath, stateReference: frame.snapshotId,
+    snapshotChecksum: frame.currentStateChecksum, evidenceReferences: frame.evidenceReferences,
+    sourceManifestReferences: [row.lineage.manifestId], sourceReference: row.lineage.sourceReference,
+    confidence: null, evidenceStatus: row.evidenceStatus, releaseState: row.releaseState,
+    mode: row.mode, createdEventTime: row.effectiveTo, modelSha256, score, threshold, horizon,
+    recommendation: 'REVIEW_PRODUCT_AVAILABILITY', expiresAfterHour: candidate.hour + horizon,
+    expiryRule: 'FIRST_OUT_LABEL_OR_HORIZON', expectedLead: null,
+  };
+  return linkedWork(decision, location, frame.replayReference);
 }
 
 const releaseLimitation = Object.freeze({
