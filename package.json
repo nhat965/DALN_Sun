@@ -32,7 +32,7 @@
     "test:iterator": "node scripts/run_test_suites.mjs iterator",
     "test:ground-truth": "node scripts/run_test_suites.mjs ground-truth",
     "test:contracts": "node scripts/run_test_suites.mjs contracts",
-    "test:evidence-state-engine": "node --test tests/evidence_state_engine.test.mjs tests/evidence_state_api.test.mjs",
+    "test:evidence-state-engine": "node --test tests/evidence_state_engine.test.mjs tests/evidence_state_api.test.mjs tests/evidence_state_verification.test.mjs",
     "test:detector": "node scripts/run_test_suites.mjs detector",
     "test:tracker": "node scripts/run_test_suites.mjs tracker",
     "test:geometry-adapter": "node scripts/run_test_suites.mjs geometry-adapter",

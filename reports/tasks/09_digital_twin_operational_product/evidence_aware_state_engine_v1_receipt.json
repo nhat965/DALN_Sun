@@ -116,6 +116,18 @@
         "npm run frontend:build exit 0 with existing annotations and chunk warnings",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "Verification • mandatory focused CI, branch-aware syntax, profiling and rollback tools",
+      "timeUtc": "2026-12-31T09:40:58.273Z",
+      "parent": "a8794f87294bf8988a1ddbf8ba77212491edfd77",
+      "results": [
+        "npm run test:evidence-state-engine 38/38 exit 0",
+        "Preflight via isolated index 13 syntax checks and 6/6 metadata-only tests exit 0",
+        "Dashboard and workspace context 7/7 exit 0",
+        "Vertical slice, zone, decision and canonical ShopMap suites NOT_RUN because their paths do not exist at this base",
+        "git diff --check exit 0. Await direct workflow evidence, then verify published receipt."
+      ]
     }
   ]
 }

@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { once } from 'node:events';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const report = 'reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1';
+const manifestPath = report + '_manifest.json';
+const receiptPath = report + '_receipt.json';
+const reportPath = report + '_report.md';
+const json = name => JSON.parse(readFileSync(join(root, name), 'utf8'));
+const git = (args, options = {}) => execFileSync('git', args, { cwd: root, ...options });
+const revision = ref => git(['rev-parse', '--verify', ref]).toString().trim();
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const scriptName = 'test:operational-vertical-slice';
+const branchFeatures = [
+  {
+    label: 'handoff metadata', requiredBy: 'PR #11',
+    files: ['packages/retail_dashboard/pilot_preflight.mjs', 'tests/retail_handoff_metadata.test.mjs',
+      'schemas/pilot-handoff-metadata-1.0.0.schema.json'],
+  },
+  {
+    label: 'vertical slice', requiredBy: 'PR #8', script: scriptName,
+    files: ['packages/retail_dashboard/operational_vertical_slice.mjs', 'tests/retail_operational_vertical_slice.test.mjs'],
+  },
+  { label: 'zone evidence', requiredBy: 'PR #12', files: ['tests/retail_operational_zone.test.mjs'] },
+  { label: 'decision evidence', requiredBy: 'PR #13', files: ['tests/retail_operational_decision_evidence.test.mjs'] },
+  { label: 'ShopMap canonical suite', requiredBy: 'canonical checkout', files: ['tests/shopmap.test.mjs'] },
+];
+
+// Only the current tree participates. A partial feature is an error, never an optional skip.
+export function verificationPlan(paths, scripts, required, requiredFeatures = []) {
+  const files = new Set(paths);
+  const expected = new Set(required);
+  const optional = [];
+  for (const { label, requiredBy, script, files: group } of branchFeatures) {
+    const declared = script && Object.hasOwn(scripts, script);
+    const present = group.some(path => files.has(path)) || declared || requiredFeatures.includes(label);
+    if (present) {
+      for (const path of group) expected.add(path);
+      if (script) assert.ok(declared && scripts[script].trim(), 'Missing required npm script ' + script);
+    } else {
+      optional.push({ label, status: 'NOT_RUN', reason: 'Absent on checked revision, belongs to ' + requiredBy, files: group });
+    }
+  }
+  const missing = [...expected].filter(path => !files.has(path));
+  assert.deepEqual(missing, [], 'Missing required paths ' + missing.join(', '));
+  return {
+    syntax: [...expected].filter(path => path.endsWith('.mjs')).sort(),
+    optional,
+    additionalTests: branchFeatures.filter(f => !f.script).flatMap(f => f.files)
+      .filter(path => files.has(path) && path.endsWith('.test.mjs')),
+  };
+}
+
+export function checkScope(expected, actual) {
+  assert.equal(new Set(expected).size, expected.length, 'Repeated manifest path');
+  assert.deepEqual([...actual].sort(), [...expected].sort(), 'Changed paths must match the approved manifest');
+}
+
+function say(line) {
+  console.log(line);
+  if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, '- ' + line + '\n');
+  }
+}
+
+export function currentPlan() {
+  const manifest = json(manifestPath);
+  const paths = git(['ls-files', '-z', '--', 'frontend', 'packages/retail_dashboard', 'packages/contracts',
+    'schemas', 'tests', 'scripts', '.github/workflows', 'package.json', manifestPath, reportPath, receiptPath,
+    'docs/ADR_EVIDENCE_AWARE_STATE_V1.md']).toString().split('\0').filter(path => path && existsSync(join(root, path)));
+  return verificationPlan(paths, json('package.json').scripts, manifest.allowedFiles, ['handoff metadata']);
+}
+
+async function verify() {
+  const plan = currentPlan();
+  say('Checked revision ' + revision('HEAD'));
+  for (const row of plan.optional) say(row.label + ' ' + row.status + ' (' + row.reason + ')');
+  for (const file of plan.syntax) {
+    execFileSync(process.execPath, ['--check', file], { cwd: root, stdio: 'inherit' });
+    say('node --check ' + file + ' exit 0');
+  }
+  if (plan.additionalTests.length) {
+    execFileSync(process.execPath, ['--test', ...plan.additionalTests], { cwd: root, stdio: 'inherit' });
+    say('node --test ' + plan.additionalTests.join(' ') + ' exit 0');
+  }
+  const { buildSyntheticOperationalBundle, verifySyntheticReplay } = await import('../packages/retail_dashboard/evidence_state_engine.mjs');
+  const { syntheticSource } = await import('../packages/retail_dashboard/evidence_state_simulation.mjs');
+  const manifest = json(manifestPath);
+  assert.deepEqual(manifest.source, syntheticSource);
+  const bundle = buildSyntheticOperationalBundle();
+  assert.equal(verifySyntheticReplay(bundle), true);
+  assert.deepEqual({ mode: bundle.mode, ...bundle.releaseLimitation }, manifest.release);
+  say('Synthetic replay checksum ' + bundle.replay.replayChecksum);
+  say('Observed before and after ' + bundle.replay.observedBeforeChecksum);
+  say('Separate simulation ' + bundle.replay.simulatedChecksum);
+}
+
+export function changedArtifacts(base, ref, allowed) {
+  const changes = git(['diff', '--no-renames', '--name-only', '-z', base, ref, '--']).toString().split('\0').filter(Boolean);
+  checkScope(allowed, changes);
+  return changes.filter(path => path !== receiptPath).map(path => {
+    const bytes = git(['cat-file', 'blob', ref + ':' + path]);
+    return { path, sha256: sha256(bytes), bytes: bytes.length };
+  });
+}
+
+// Inverse check uses only the index created in our private temporary directory.
+export function verifyRollback(base, ref, allowed) {
+  changedArtifacts(base, ref, allowed);
+  const folder = mkdtempSync(join(tmpdir(), 'smartstore-state-rollback-'));
+  const env = { ...process.env, GIT_INDEX_FILE: join(folder, 'index') };
+  try {
+    const input = git(['diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--full-index', '--binary',
+      '--no-color', '--diff-algorithm=myers', '--src-prefix=a/', '--dst-prefix=b/', base, ref, '--', ...allowed]);
+    git(['read-tree', ref], { env });
+    git(['apply', '--reverse', '--cached', '--check', '-'], { env, input });
+    git(['apply', '--reverse', '--cached', '-'], { env, input });
+    const restored = git(['write-tree'], { env }).toString().trim();
+    assert.equal(restored, revision(base + '^{tree}'));
+    return { base, ref, restored, patchSha256: sha256(input), result: 'PASS' };
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+export async function verifyReceipt(receipt, manifest) {
+  assert.equal(receipt.baseSha, manifest.baseSha);
+  assert.equal(receipt.branch, manifest.branch);
+  assert.deepEqual(receipt.release, manifest.release);
+  assert.equal(receipt.stage, 'VERIFIED_SYNTHETIC');
+  assert.match(receipt.sourceCommit, /^[a-f0-9]{40}$/);
+  git(['merge-base', '--is-ancestor', manifest.baseSha, receipt.sourceCommit]);
+  git(['merge-base', '--is-ancestor', receipt.sourceCommit, 'HEAD']);
+  const files = changedArtifacts(manifest.baseSha, 'HEAD', manifest.allowedFiles);
+  assert.deepEqual(files, receipt.files, 'Evidence Git blobs differ from the receipt');
+  const runtime = files.filter(({ path }) => !path.startsWith('reports/'));
+  for (const { path, sha256: digest } of runtime) {
+    assert.equal(sha256(git(['cat-file', 'blob', receipt.sourceCommit + ':' + path])), digest, 'Source drift at ' + path);
+  }
+  const { buildSyntheticOperationalBundle } = await import('../packages/retail_dashboard/evidence_state_engine.mjs');
+  const bundle = buildSyntheticOperationalBundle();
+  assert.deepEqual(receipt.replay, bundle.replay, 'Replay receipt does not match the current synthetic output');
+  assert.deepEqual(receipt.operationIds, [bundle.decision.decisionId, bundle.alert.alertId, bundle.workItem.workItemId]);
+  assert.deepEqual(receipt.rollbackProof, verifyRollback(manifest.baseSha, receipt.sourceCommit, manifest.allowedFiles));
+  return true;
+}
+
+function distribution(values) {
+  const sorted = values.toSorted((a, b) => a - b);
+  const percentile = p => Number(sorted[Math.ceil(p * sorted.length) - 1].toFixed(5));
+  return { samples: sorted.length, p50Ms: percentile(0.5), p95Ms: percentile(0.95) };
+}
+
+async function profile() {
+  assert.equal(typeof global.gc, 'function', 'Run Node with --expose-gc for a measured heap sample.');
+  const { buildSyntheticObservations, buildSyntheticOperationalBundle, reduceObservations } =
+    await import('../packages/retail_dashboard/evidence_state_engine.mjs');
+  const { buildEvidenceStore } = await import('../packages/retail_dashboard/evidence_state_simulation.mjs');
+  const { evidenceChecksum } = await import('../packages/contracts/evidence_state.mjs');
+  const { createModernFrontendServer, stopModernFrontendServer } = await import('../frontend/start.mjs');
+  const store = buildEvidenceStore();
+  const rows = buildSyntheticObservations({}, store);
+  const reduce = () => reduceObservations(rows);
+  const snapshot = reduce();
+  const replay = () => buildSyntheticOperationalBundle({}, store);
+  const measure = async (iterations, operation) => {
+    for (let i = 0; i < 10; i++) await operation();
+    const timings = [];
+    for (let i = 0; i < iterations; i++) {
+      const start = performance.now();
+      await operation();
+      timings.push(performance.now() - start);
+    }
+    return distribution(timings);
+  };
+  const folder = mkdtempSync(join(tmpdir(), 'smartstore-state-profile-'));
+  let server;
+  try {
+    mkdirSync(join(folder, 'assets'));
+    writeFileSync(join(folder, 'index.html'), '<title>Synthetic fixture</title>');
+    server = createModernFrontendServer(folder, folder);
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const url = 'http://127.0.0.1:' + server.address().port + '/store/evidence-state.json';
+    const checksum = replay().replay.replayChecksum;
+    const reducer = await measure(500, reduce);
+    const snapshotHash = await measure(1000, () => evidenceChecksum(snapshot));
+    const doubleReplay = await measure(200, replay);
+    const http = await measure(100, async () => {
+      const response = await fetch(url);
+      assert.equal(response.status, 200);
+      assert.equal((await response.json()).replay.replayChecksum, checksum);
+    });
+    global.gc();
+    const before = process.memoryUsage();
+    const retained = Array.from({ length: 100 }, replay);
+    global.gc();
+    const after = process.memoryUsage();
+    return {
+      mode: 'SIMULATION_ONLY', node: process.version, platform: process.platform, arch: process.arch,
+      observations: rows.length, warmupPerOperation: 10, reducer, snapshotHash, doubleReplay, http,
+      heapBeforeBytes: before.heapUsed, heapAfterBytes: after.heapUsed, rssAfterBytes: after.rss,
+      retainedBundles: retained.length, heapDeltaBytes: after.heapUsed - before.heapUsed,
+      bundleJsonBytes: Buffer.byteLength(JSON.stringify(retained[0])), replayChecksum: checksum,
+    };
+  } finally {
+    if (server?.listening) await stopModernFrontendServer(server);
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const operation = process.argv[2] ?? '--check';
+  if (operation === '--check') await verify();
+  else if (operation === '--profile') console.log(JSON.stringify(await profile(), null, 2));
+  else if (operation === '--receipt') {
+    await verifyReceipt(json(receiptPath), json(manifestPath));
+    say('Receipt, scope and rollback PASS at ' + revision('HEAD'));
+  } else if (operation === '--rollback') {
+    const { baseSha, allowedFiles } = json(manifestPath);
+    console.log(JSON.stringify(verifyRollback(baseSha, revision('HEAD'), allowedFiles)));
+  } else throw new Error('Expected --check, --profile, --rollback or --receipt');
+}
