@@ -128,6 +128,16 @@
         "Vertical slice, zone, decision and canonical ShopMap suites NOT_RUN because their paths do not exist at this base",
         "git diff --check exit 0. Await direct workflow evidence, then verify published receipt."
       ]
+    },
+    {
+      "stage": "Profiling • bracket retained fixture heap before HTTP requests",
+      "timeUtc": "2026-12-31T09:44:08.880Z",
+      "parent": "45c0ace2b5d64d2c4b8577c780fb93d67ca29829",
+      "results": [
+        "First two post-HTTP heap deltas were negative (-46,952 and -68,216 bytes). Do not interpret them as allocation costs.",
+        "node --expose-gc scripts/verify_evidence_state.mjs --profile exit 0, separate retained-heap sample and serialized payload sizes.",
+        "node --test tests/evidence_state_verification.test.mjs 4/4 exit 0, node --check and git diff --check exit 0"
+      ]
     }
   ]
 }

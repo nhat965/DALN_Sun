@@ -6,6 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { serialize } from 'node:v8';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const report = 'reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1';
@@ -157,6 +158,23 @@ function distribution(values) {
   return { samples: sorted.length, p50Ms: percentile(0.5), p95Ms: percentile(0.95) };
 }
 
+// Sample retained output before serving HTTP. Closing request buffers can otherwise
+// obscure the heap delta. These are process observations, not per-object byte counts.
+function retainedHeap(replay) {
+  const batches = [];
+  const retained = [];
+  for (let index = 0; index < 3; index++) {
+    global.gc();
+    const before = process.memoryUsage().heapUsed;
+    for (let i = 0; i < 100; i++) retained.push(replay());
+    global.gc();
+    const { heapUsed: after, rss } = process.memoryUsage();
+    batches.push({ before, after, delta: after - before, rss });
+  }
+  assert.ok(retained.every(bundle => bundle.replay.replayChecksum === retained[0].replay.replayChecksum));
+  return { retainedPerBatch: 100, cumulative: true, batches };
+}
+
 async function profile() {
   assert.equal(typeof global.gc, 'function', 'Run Node with --expose-gc for a measured heap sample.');
   const { buildSyntheticObservations, buildSyntheticOperationalBundle, reduceObservations } =
@@ -192,22 +210,18 @@ async function profile() {
     const reducer = await measure(500, reduce);
     const snapshotHash = await measure(1000, () => evidenceChecksum(snapshot));
     const doubleReplay = await measure(200, replay);
+    const heap = retainedHeap(replay);
     const http = await measure(100, async () => {
       const response = await fetch(url);
       assert.equal(response.status, 200);
       assert.equal((await response.json()).replay.replayChecksum, checksum);
     });
-    global.gc();
-    const before = process.memoryUsage();
-    const retained = Array.from({ length: 100 }, replay);
-    global.gc();
-    const after = process.memoryUsage();
     return {
       mode: 'SIMULATION_ONLY', node: process.version, platform: process.platform, arch: process.arch,
       observations: rows.length, warmupPerOperation: 10, reducer, snapshotHash, doubleReplay, http,
-      heapBeforeBytes: before.heapUsed, heapAfterBytes: after.heapUsed, rssAfterBytes: after.rss,
-      retainedBundles: retained.length, heapDeltaBytes: after.heapUsed - before.heapUsed,
-      bundleJsonBytes: Buffer.byteLength(JSON.stringify(retained[0])), replayChecksum: checksum,
+      heapBytes: heap, v8SerializedObservationBytes: serialize(rows).length,
+      v8SerializedSnapshotBytes: serialize(snapshot).length,
+      bundleJsonBytes: Buffer.byteLength(JSON.stringify(replay())), replayChecksum: checksum,
     };
   } finally {
     if (server?.listening) await stopModernFrontendServer(server);
