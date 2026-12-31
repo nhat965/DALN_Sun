@@ -106,6 +106,29 @@
 .al .al-decision[data-reason="ISSUED"] { color: var(--color-success); }
 .al .al-decision[data-reason="EXHAUSTED"] { color: var(--color-danger); }
 .al .al-decision[data-reason="DEFERRED"] { color: var(--color-warn); }
+.al-why .al-next { min-height: 32px; text-align: left; white-space: normal; }
+.al-product .al-trace { margin-top: 12px; font-variant-numeric: tabular-nums; }
+.al .al-trace summary { font-size: 12px; color: var(--color-accent-hover); }
+.al-trace-head, .al .al-trace-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(58px, .9fr) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px 8px;
+  align-items: center;
+  text-align: left;
+  font-size: 12px;
+  border-radius: 5px;
+}
+.al-trace-head { background: var(--color-bg); margin-top: 10px; color: var(--color-secondary); font-weight: 600; }
+.al-trace-row > span { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.al-trace-row small { font-size: 11px; color: var(--color-secondary); }
+.al-trace-row:hover { background: var(--color-bg); }
+.al-trace-row[aria-current="time"] { background: var(--color-tint); }
+@container (max-width: 400px) {
+  .al .al-trace-row, .al-trace-head { padding-inline: 4px; gap: 3px; line-height: 1.45; }
+  .al-trace-row .al-decision { font-size: 11px; }
+}
 .al-outcome { gap: 8px; align-items: start; padding: 9px 11px; background: var(--color-tint); border-radius: 5px; font-size: 12px; }
 .al-outcome > svg { flex-shrink: 0; margin-top: 2px; }
 .al-outcome[data-status="EARLY"] { background: var(--color-success-bg); }

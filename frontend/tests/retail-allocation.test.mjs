@@ -3,7 +3,7 @@ import test from 'node:test';
 import { allocationRates, historicalShare } from '../src/intelligence/allocationRates.ts';
 import { describeSlot, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
   const cutoff = Math.fround(.20);
@@ -96,6 +96,39 @@ test('locating a filtered or unscored SKU preserves the full-store budget and re
         assert.equal(allocationResult.safeParse(copy).success, false, corrupt.toString());
       }
     }
+  });
+
+test('deferral links only use the known plan and never assume another admission', () => {
+  const held = { reason: 'DEFERRED', before: 1, after: 1 };
+  const plan = [1,1,1,3,4,4,4,5,6,7,9,10,10];
+  assert.deepEqual(nextPlannedRelease(plan, 7, held), { hour: 9, extra: 2 });
+  assert.equal(nextPlannedRelease(null, 7, held), null, 'adaptive P3 has no fixed promises');
+  assert.equal(nextPlannedRelease(plan, 7, { ...held, reason: 'COOLDOWN' }), null);
+  assert.equal(nextPlannedRelease(plan, 18, held), null);
+});
+
+test('a real deferred SKU is re-ranked later and hindsight never extends the as-of decision trace',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs the published development week' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const get = (hour, view, product) => {
+      const params = { store: 0, date: '2024-05-08', product, hour, view, policy: 'P0', compare: 'P2' };
+      const res = api.query(intelligenceBase + 'allocation.json', new URLSearchParams(params).toString());
+      assert.equal(res.status, 200);
+      return allocationResult.parse(res.body);
+    };
+    const held = get(16, 'replay', 6);
+    const later = get(17, 'replay', 6);
+    const review = get(16, 'review', 6);
+    const [row] = qualifiedOrigins(held);
+    assert.deepEqual([row.hour, row.decisions[1].reason, row.decisions[1].before], [16, 'DEFERRED', 9]);
+    assert.deepEqual(nextPlannedRelease(held.allocations[1].plan, 16, row.decisions[1]), { hour: 17, extra: 1 });
+    assert.equal(held.allocations[1].work.some(x => x.product === 6), false);
+    assert.deepEqual(qualifiedOrigins(later).map(x => [x.hour, x.decisions[1].after]), [[16,9], [17,10]]);
+    assert.deepEqual(qualifiedOrigins(review).map(x => x.hour), [16]);
+    assert.equal(later.allocations[1].work.at(-1).product, 6);
+    const future = { ...held, timeline: later.timeline };
+    assert.deepEqual(qualifiedOrigins(future), qualifiedOrigins(held));
   });
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {

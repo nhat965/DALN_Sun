@@ -4,7 +4,7 @@ import { Button, Status } from '../ui/primitives';
 import type { Evidence } from '../types-ui';
 import { Timeline } from './InventoryTimeline';
 import type { Slot } from './api';
-import { policyLabel, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
+import { nextPlannedRelease, policyLabel, qualifiedOrigins, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
 import { amount, availability, dateLabel, pad, pct } from './format';
 import { allocationRates, historicalShare } from './allocationRates';
 
@@ -134,8 +134,10 @@ function explain(d: Decision, a: Allocation, data: AllocationResult, floor: stri
   const { hour, threshold } = data.scope;
   const used = d.before;
   switch (d.reason) {
-    case 'DEFERRED': return a.plan === null ? 'Điểm thấp hơn mức ' + floor + ' cần để dùng lượt kế tiếp.' :
-      'Đã dùng cả ' + used + ' lượt đang mở. Có thể xét lại khi mở thêm lượt.';
+    case 'DEFERRED': return a.plan === null ?
+      'Còn ' + (10 - used) + ' lượt khi xét SKU. Điểm thấp hơn mức ' + floor +
+      ' cần để dùng lượt kế tiếp. P3 chưa ấn định ô mở lượt.' :
+      'Đã dùng cả ' + used + ' lượt đang mở. Khi có lượt mới, SKU được xếp hạng lại nếu vẫn đủ điều kiện.';
     case 'ISSUED': return 'Cấp lượt thứ ' + d.after + ' trong ngày' + (a.plan === null ? ' với mức yêu cầu ' + floor : '') + '.';
     case 'COOLDOWN': {
       const previous = [...a.work].reverse().find(w => w.product === data.scope.product && w.hour < hour);
@@ -149,6 +151,39 @@ function explain(d: Decision, a: Allocation, data: AllocationResult, floor: stri
     case 'BELOW_THRESHOLD': return 'Chưa đạt ngưỡng ' + pct(threshold) + ' của tuần.';
     default: return 'Chưa có đủ thông tin để cấp việc.';
   }
+}
+
+function ReleaseLink({ decision, allocation, hour, seek }: {
+  decision: Decision; allocation: Allocation; hour: number; seek: (hour: number) => void;
+}) {
+  const next = nextPlannedRelease(allocation.plan, hour, decision);
+  if (!next) return null;
+  return <button type="button" className="ri-link al-next" onClick={() => seek(next.hour)}>
+    Tới ô {slotLabel(next.hour)} · {allocation.policy} mở thêm {next.extra} lượt
+  </button>;
+}
+
+function OriginTrace({ data, select }: { data: AllocationResult; select: (sku: number, hour: number) => void }) {
+  const { product, hour, policy, compare, threshold } = data.scope;
+  const rows = qualifiedOrigins(data);
+  if (rows.length < 2) return null;
+  return <details className="al-trace">
+    <summary>{rows.length} lần SKU {product} đạt ngưỡng đến ô {pad(Math.min(18, hour))}h</summary>
+    <p>Lượt đã dùng tại cửa hàng trước → sau khi xét riêng SKU này. Chọn ô để xem lại quyết định.</p>
+    <div className="al-trace-head" aria-hidden="true">
+      <span>Ô · Điểm</span><span>{policy}</span><span>{compare}</span>
+    </div>
+    {rows.map(row => {
+      const score = allocationRates(row, threshold).score;
+      const labels = row.decisions.map((d,i) => (i ? compare : policy)+' '+reasonText(d)+', từ '+d?.before+' đến '+d?.after+' lượt');
+      return <button className="al-trace-row" type="button" key={row.hour}
+        aria-label={'Ô '+slotLabel(row.hour)+' · '+score+' · '+labels.join(' · ')}
+        aria-current={hour === row.hour ? 'time' : undefined} onClick={() => select(product, row.hour)}>
+        <span><b>{pad(row.hour)}h</b><small>{score}</small></span>
+        {row.decisions.map((d,i) => <span key={i}><DecisionLabel item={d}/><small>{d?.before} → {d?.after}</small></span>)}
+      </button>;
+    })}
+  </details>;
 }
 
 function ResultAtOrigin({ data, select }: {
@@ -218,6 +253,7 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       <div><DecisionLabel item={current.decisions[i]}/>
         {current.decisions[i]?.rank && <span> · Hạng {current.decisions[i]?.rank} trong ô</span>}
         <p>{explain(current.decisions[i], a, data, display.floors[i])}</p>
+        <ReleaseLink decision={current.decisions[i]} allocation={a} hour={s.hour} seek={h => select(s.product, h)}/>
       </div>
     </div>)}
     {preceding && <p className="al-precedes">
@@ -226,6 +262,7 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       </button>{' · '}{preceding.reasons.map((reason,i) => allocations[i].policy+' '+reasons[reason].toLowerCase()).join(' · ')}.
     </p>}
     <ResultAtOrigin data={data} select={select}/>
+    <OriginTrace data={data} select={select}/>
     <div className="ri-row al-navigate">
       <button type="button" className="ri-link" onClick={toggleView}>
         {review ? 'Phát lại đến ô này' : 'Xem kết quả cả ngày'}

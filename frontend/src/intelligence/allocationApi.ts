@@ -242,6 +242,21 @@ export type AllocationPosition = Pick<AllocationResult['scope'], 'store'|'produc
 export type Decision = z.infer<typeof decision>;
 export type Outcome = z.infer<typeof outcome>;
 
+// A fixed plan is available before the store-day starts. Adaptive P3 has
+// no promised next opening. A P3 fallback follows the fixed P1 plan.
+export function nextPlannedRelease(plan: readonly number[] | null, hour: number, decision: Decision) {
+  if (!plan || decision?.reason !== 'DEFERRED' || hour >= 18) return null;
+  const slot = plan.findIndex((limit, i) => i+6 > hour && limit > decision.after);
+  return slot < 0 ? null : { hour: slot + 6, extra: plan[slot] - decision.after };
+}
+
+export function qualifiedOrigins(data: Pick<AllocationResult, 'scope' | 'timeline'>) {
+  const through = Math.min(18, data.scope.hour);
+  return data.timeline.filter(row => row.hour <= through && row.score !== null &&
+    row.decisions.every(d => d?.reason === 'ISSUED' || d?.reason === 'COOLDOWN' ||
+      d?.reason === 'EXHAUSTED' || d?.reason === 'DEFERRED'));
+}
+
 export function allocationHref(p: AllocationPosition, checksum: string) {
   return '?source=RESEARCH&allocation=' + ['v2', p.store, p.product, p.date, p.hour, p.policy, p.compare,
     p.review ? 'review' : 'replay', checksum].join('.') + '#intelligence';
