@@ -1,7 +1,13 @@
-import { useQuery } from '@tanstack/react-query';
+import { onlineManager, type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from 'lucide-react';
 import { z } from 'zod';
 import { api } from './api';
+import { EvidenceStateSummary } from './EvidenceState';
+import {
+  evidenceStateSchema, matchShelfSchedule, matchesShelfForecast, shelfComparisonControls, shelfDecisionSchema,
+  retailWindowChecks, verifyEvidenceView,
+} from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
 import { Button, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
@@ -17,9 +23,18 @@ const count = z.number().int().nonnegative();
 const interval = z.object({ startSeconds: count, endSeconds: count, arrivals: count });
 const scope = z.object({ storeId: z.string(), floorId: z.string(), fixtureRevision: z.string(),
   clockId: z.string(), layoutRevision: count, placementRevision: z.string(), start: count, end: count });
-const retailSchema = z.object({
+// Check the raw response before stripping metadata. A missing forecast
+// withholds the shelf comparison but leaves a valid closing count visible.
+export const retailOverviewSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
-  layout: z.literal('fixture'), scope, compatibility: z.object({ status: z.literal('AVAILABLE') }),
+  layout: z.literal('fixture'), scope: scope.extend({ layoutVersion: z.string() }),
+  catalog: z.array(z.object({ sku: z.string(), forecast: z.unknown() })).catch([]),
+  placements: z.array(z.object({
+    sku: z.string(), shelfId: z.string(), shelfName: z.string(), zoneId: z.string(),
+    fromSeconds: count, toSeconds: count, placementRevision: z.string(), layoutRevision: count,
+    status: z.string(), provenance: z.string(),
+  })).optional(),
+  compatibility: z.object({ status: z.literal('AVAILABLE'), mismatches: z.array(z.string()).optional() }),
   behavior: z.object({
     arrivals: count,
     occupancy: z.object({ mean: z.number().nonnegative().nullable(), peak: count.nullable() }),
@@ -30,7 +45,7 @@ const retailSchema = z.object({
     rows: z.array(z.object({ sku: z.string(), name: z.string(), onHandUnits: count,
       status: z.enum(['STOCKOUT', 'LOW_STOCK', 'IN_STOCK']) })),
   }),
-});
+}).and(z.unknown().transform(retailWindowChecks));
 const decisionSchema = z.object({
   schemaVersion: z.literal(1), status: z.literal('AVAILABLE'), mode: z.literal('SIMULATION'), provenance: z.literal('synthetic'),
   kind: z.literal('checkout'), scope,
@@ -58,7 +73,9 @@ async function get<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal): 
     if (signal.aborted) throw error;
     throw new Error('Mất kết nối với SmartStore. Hãy kiểm tra kết nối rồi tải lại.');
   });
-  const result = schema.safeParse(await response.json().catch(() => null));
+  const body = await response.json().catch(() => null);
+  signal.throwIfAborted();
+  const result = schema.safeParse(body);
   if (!response.ok || !result.success) {
     throw new Error('Dữ liệu chưa khả dụng hoặc chưa khớp với nguồn đã chọn.');
   }
@@ -78,15 +95,57 @@ export function ProductOverview(props: Props) {
   return <SimulationOverview onNavigate={props.onNavigate}/>;
 }
 
+class ShelfComparisonMismatch extends Error {}
+
+export async function loadShelfEvidence(signal: AbortSignal) {
+  const state = await verifyEvidenceView(await get('/store/evidence-state.json', evidenceStateSchema, signal));
+  signal.throwIfAborted();
+  if (state.simulatedState.status === 'WITHHELD') return { state, schedule: null };
+  const zone = state.decision?.zoneId;
+  if (!zone) throw new Error('Chưa xác nhận khu vực của kệ.');
+  const query = new URLSearchParams({
+    mode: 'SIMULATION', kind: 'inventory', zone, ...shelfComparisonControls(state.simulatedState),
+  });
+  const decision = await get('/store/decision-context.json?' + query, shelfDecisionSchema, signal);
+  const schedule = matchShelfSchedule(state, decision);
+  if (!schedule) throw new ShelfComparisonMismatch('Kết quả phát lại không khớp với lịch nhập hàng mô phỏng.');
+  return { state, schedule };
+}
+
+// A shelf comparison is valid only after both sources have been checked on this visit.
+const shelfQuery = { refetchOnMount: 'always', staleTime: 0, retry: false } as const;
+const retailKey = ['overview', 'retail'] as const;
+const evidenceKey = ['overview', 'evidence-state'] as const;
+
+export function recheckShelf(client: QueryClient) {
+  // Refetch alone reuses a pending first read. Cancel it on either side
+  // of the join, but keep settled retail metrics visible during a retry.
+  const retail = { queryKey: retailKey, exact: true };
+  return Promise.all([
+    client.resetQueries({ queryKey: evidenceKey, exact: true }),
+    client.getQueryData(retailKey) === undefined ? client.resetQueries(retail) : client.refetchQueries(retail),
+  ]);
+}
+
 function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
-  const retail = useQuery({ queryKey: ['overview', 'retail'],
-    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailSchema, signal), retry: false });
+  const client = useQueryClient();
+  const retail = useQuery({ ...shelfQuery, queryKey: retailKey,
+    queryFn: ({ signal }) => get('/store/retail-context.json?mode=SIMULATION&layout=fixture', retailOverviewSchema, signal) });
   const checkout = useQuery({ queryKey: ['overview', 'checkout'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=checkout&layout=fixture', decisionSchema, signal), retry: false });
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
+  const evidence = useQuery({ ...shelfQuery, queryKey: evidenceKey, queryFn: ({ signal }) => loadShelfEvidence(signal) });
 
-  if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
+  // An idle query does not become paused on its own. Discard the comparison
+  // on disconnect so that both reads must settle again after reconnect.
+  useEffect(() => onlineManager.subscribe(online => {
+    if (!online) void recheckShelf(client);
+  }), [client]);
+  const retryOverview = () => void recheckShelf(client);
+
+  if (retail.isPaused) return <Loading label="Đang chờ kết nối để kiểm tra lại tổng quan mô phỏng…"/>;
+  if (retail.isError) return <ErrorState error={retail.error} onRetry={retryOverview}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
   const { behavior, sales, inventory, scope: retailScope } = retail.data;
   const checkoutMatch = checkout.data && sameScope(retailScope, checkout.data.scope);
@@ -95,8 +154,32 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const profile = staffingMatch ? staffing.data?.source : undefined;
   const priority = profile?.priority[0];
   const topZone = profile?.topZone;
-  const stockouts = inventory.status === 'AVAILABLE' ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
-  const stockout = stockouts?.[0];
+  const consistentWindow = retail.data.shelfWindowValid;
+  const duplicateSku = new Set(inventory.rows.map(row => row.sku)).size !== inventory.rows.length;
+  const consistentBalance = retail.data.balanceWindowValid && inventory.status === 'AVAILABLE' && inventory.throughSeconds === retailScope.end &&
+    inventory.rows.length > 0 && !duplicateSku && inventory.rows.every(row => (row.status === 'STOCKOUT') === (row.onHandUnits === 0));
+  const stockouts = consistentBalance ? inventory.rows.filter(item => item.status === 'STOCKOUT') : undefined;
+  const state = evidence.isError ? undefined : evidence.data?.state;
+  const schedule = evidence.data?.schedule;
+  const decision = state?.decision;
+  const stockout = stockouts?.find(item => item.sku === decision?.sku && item.onHandUnits === 0);
+  const placements = retail.data.placements?.filter(row => row.sku === decision?.sku) ?? [];
+  const placement = placements.length === 1 ? placements[0] : undefined;
+  const shelf = consistentWindow && decision && placement && placement.zoneId === decision.zoneId &&
+    placement.status === 'ACTIVE' && placement.provenance === 'synthetic' &&
+    placement.placementRevision === retailScope.placementRevision && placement.layoutRevision === retailScope.layoutRevision &&
+    placement.fromSeconds === retailScope.start && placement.toSeconds === retailScope.end &&
+    decision.objectReference === 'shelf.' + placement.shelfId + '.stockStatus' ? placement : undefined;
+  const aligned = state && sameScope(retailScope, state.scope) && retailScope.layoutVersion === state.scope.layoutVersion;
+  const forecastMatch = state && decision?.state === 'CANDIDATE' && schedule && matchesShelfForecast(state, retail.data.catalog, schedule);
+  const eligible = !decision || decision.state === 'HOLD_FOR_REVIEW' || (stockout && shelf && forecastMatch);
+  const unavailableReason = evidence.error instanceof ShelfComparisonMismatch ? evidence.error.message
+    : !aligned ? undefined
+    : !consistentWindow ? 'Chưa xác nhận được cùng mặt bằng, nguồn và kỳ mô phỏng.'
+    : duplicateSku ? 'Có nhiều số dư cho cùng một mã sản phẩm. Cần đối chiếu tồn cuối kỳ.'
+    : !stockout ? 'Chưa xác nhận được sản phẩm đã hết hàng vào cuối kỳ.'
+    : !shelf ? 'Chưa xác định được kệ của sản phẩm trong kỳ.'
+    : !forecastMatch ? 'Dự báo hoặc lịch nhận hàng không khớp với kỳ mô phỏng.' : undefined;
   const period = `${retailScope.start}–${retailScope.end} giây · Mặt bằng mẫu`;
 
   return <div className="manager-overview">
@@ -106,7 +189,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
         <Stat label="Lượt vào" value={number(behavior.arrivals)} note="Lượt trong kỳ" icon={Users}/>
         <Stat label="Hiện diện trung bình" value={number(behavior.occupancy.mean)} note={`Quỹ đạo/mẫu · đỉnh ${number(behavior.occupancy.peak)}`} icon={Activity}/>
         <Stat label="Tổng tiền ghi trên POS" value={money(sales.grossRecordedMinor)} note={`${number(sales.transactions)} biên lai`} icon={ShoppingBag}/>
-        <Stat label="SKU hết hàng" value={number(stockouts?.length)} note={inventory.throughSeconds === null ? 'Tồn kho chưa khả dụng'
+        <Stat label="SKU hết hàng" value={number(stockouts?.length)} note={!consistentBalance ? 'Tồn kho chưa khả dụng'
           : `Tồn tại giây ${number(inventory.throughSeconds)}`} icon={Package}/>
         <Stat label="Lượt chờ cuối kỳ" value={number(queue?.metrics.waitingAtHorizon)} note={queue ?
           `${queue.parameters.counters} quầy · ${queue.parameters.serviceSeconds} giây/lượt` :
@@ -114,15 +197,14 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
       </div>
     </Section>
 
+    {evidence.isPaused ? <Loading label="Đang chờ kết nối để kiểm tra lại bằng chứng trên kệ…"/> :
+      <EvidenceStateSummary data={aligned && eligible ? state : undefined}
+        loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
+        product={shelf ? stockout?.name : undefined} shelf={shelf?.shelfName} onRetry={retryOverview}/>}
+
     <div className="manager-overview-grid">
       <Section title="Việc cần xem xét" description="Mở phương án với đúng sản phẩm hoặc phạm vi nguồn." className="manager-actions">
         <ul className="manager-rows">
-          {stockout && <li><div><Status tone="danger">Hết hàng</Status><h3>{stockout.name}</h3>
-            <p>Còn {number(stockout.onHandUnits)} sản phẩm tại giây {number(inventory.throughSeconds)}.</p></div>
-            <Button onClick={() => onNavigate('what-if-inventory', { kind: 'sku', id: stockout.sku, source: 'synthetic' })}>
-              Thử lịch nhập<ArrowRight aria-hidden size={15}/>
-            </Button>
-          </li>}
           {queue && queue.metrics.waitingAtHorizon > 0 && <li><div><Status tone="warning">Quầy thanh toán</Status>
             <h3>{number(queue.metrics.waitingAtHorizon)} lượt còn chờ cuối kỳ</h3>
             <p>{number(queue.metrics.arrivalCount)} lượt đến quầy trong phương án gốc.</p></div>
@@ -135,10 +217,10 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
             <Button onClick={() => onNavigate('what-if-staffing')}>Xem tải theo khung<ArrowRight aria-hidden size={15}/></Button>
           </li>}
         </ul>
-        {!stockout && !queue?.metrics.waitingAtHorizon && !priority && <p className="manager-message">
+        {!queue?.metrics.waitingAtHorizon && !priority && <p className="manager-message">
           {checkout.isPending || staffing.isPending ? 'Đang đối chiếu các chỉ số để tìm việc cần xem xét…'
             : inventory.status === 'UNAVAILABLE' || !checkoutMatch || !staffingMatch ? 'Chưa đủ dữ liệu để xác định các việc cần xem xét.'
-            : 'Kỳ này chưa phát hiện vấn đề về tồn kho hoặc hàng chờ.'}
+            : 'Kỳ này chưa phát hiện vấn đề về hàng chờ.'}
         </p>}
         {checkout.isError || checkout.data && !checkoutMatch ? <div className="manager-inline-error" role="status">
           <p>Chưa có kết quả quầy cùng phạm vi.</p><Button onClick={() => void checkout.refetch()}>Tải lại số lượt chờ</Button>

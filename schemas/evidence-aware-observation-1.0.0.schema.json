@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smartstore.local/schemas/evidence-aware-observation-1.0.0.schema.json",
+  "title": "SmartStore aggregate observation v1",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"},
+    "observationId": {"type": "string", "pattern": "^observation:[a-f0-9]{32}$"},
+    "time": {"type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$"},
+    "statePath": {"type": "string", "pattern": "^(shelf\\.[A-Za-z0-9][A-Za-z0-9-]{0,63}\\.stockStatus|equipment\\.[A-Za-z0-9][A-Za-z0-9-]{0,63}\\.status)$"},
+    "shelfValue": {"enum": ["LOW_STOCK", "IN_STOCK", "OUT_OF_STOCK"]},
+    "equipmentValue": {"enum": ["AVAILABLE", "UNAVAILABLE", "NEEDS_SERVICE"]},
+    "value": {"anyOf": [{"$ref": "#/$defs/shelfValue"}, {"$ref": "#/$defs/equipmentValue"}]},
+    "release": {"enum": ["CANDIDATE_OR_BLOCKED", "BLOCKED_PREFLIGHT", "HOLD_FOR_REVIEW"]},
+    "evidence": {"enum": ["SYNTHETIC", "RESEARCH", "DIAGNOSTIC", "UNKNOWN", "BLOCKED"]},
+    "mode": {"enum": ["SIMULATION", "RESEARCH"]},
+    "sourceType": {"enum": ["POS", "INVENTORY", "CAMERA", "MANUAL_REVIEW", "EQUIPMENT", "MAINTENANCE", "OPERATIONAL"]},
+    "freshness": {"enum": ["FRESH", "STALE", "MISSING", "UNKNOWN"]},
+    "clock": {"enum": ["SIMULATED", "VERIFIED", "UNVERIFIED", "UNKNOWN"]},
+    "envelopeFields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion", "observationId", "storeId", "sessionId", "sourceId", "sourceType",
+        "sourceVersion", "eventTime", "ingestTime", "timezone", "clockQuality", "geometryVersion",
+        "calibrationVersion", "lineage", "freshness", "evidenceStatus", "confidence",
+        "privacyClass", "mode", "releaseState", "payload"
+      ],
+      "properties": {
+        "schemaVersion": {"const": "1.0.0"},
+        "observationId": {"$ref": "#/$defs/observationId"},
+        "storeId": {"$ref": "#/$defs/id"},
+        "sessionId": {"$ref": "#/$defs/id"},
+        "sourceId": {"$ref": "#/$defs/id"},
+        "sourceType": {"$ref": "#/$defs/sourceType"},
+        "sourceVersion": {"$ref": "#/$defs/id"},
+        "eventTime": {"$ref": "#/$defs/time"},
+        "ingestTime": {"$ref": "#/$defs/time"},
+        "timezone": {"enum": ["UTC", "Etc/UTC", "Asia/Bangkok", "Asia/Ho_Chi_Minh"]},
+        "clockQuality": {
+          "type": "object", "additionalProperties": false, "required": ["status", "clockId"],
+          "properties": {
+            "clockId": {"$ref": "#/$defs/id"},
+            "status": {"$ref": "#/$defs/clock"}
+          }
+        },
+        "tick": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "geometryVersion": {"$ref": "#/$defs/id"},
+        "calibrationVersion": {"$ref": "#/$defs/id"},
+        "lineage": {
+          "type": "object", "additionalProperties": false, "required": ["manifestId", "sourcePath", "gates"],
+          "properties": {
+            "manifestId": {"$ref": "#/$defs/id"},
+            "sourcePath": {"type": "string", "pattern": "^(packages/retail_dashboard/[a-z0-9_]+\\.mjs|(fixtures|datasets/manifests|configs)/[a-zA-Z0-9_-]+\\.json)$"},
+            "sourceReference": {"$ref": "#/$defs/id"},
+            "gates": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "privacyReviewed": {"type": "boolean"},
+                "geometryAuthorized": {"type": "boolean"},
+                "calibrationKnown": {"type": "boolean"},
+                "independentEvidencePresent": {"type": "boolean"}
+              }
+            }
+          }
+        },
+        "freshness": {
+          "type": "object", "additionalProperties": false, "required": ["status", "ageSeconds"],
+          "properties": {
+            "status": {"$ref": "#/$defs/freshness"},
+            "ageSeconds": {"type": ["number", "null"], "minimum": 0, "maximum": 9007199254740991},
+            "maxAgeSeconds": {"type": "number", "minimum": 0, "maximum": 9007199254740991}
+          }
+        },
+        "evidenceStatus": {"$ref": "#/$defs/evidence"},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "privacyClass": {"enum": ["SYNTHETIC", "RESEARCH_AGGREGATE"]},
+        "mode": {"$ref": "#/$defs/mode"},
+        "releaseState": {"$ref": "#/$defs/release"},
+        "payload": {
+          "type": "object", "required": ["statePath", "value"], "additionalProperties": false,
+          "properties": {
+            "statePath": {"$ref": "#/$defs/statePath"},
+            "value": {"anyOf": [{"$ref": "#/$defs/value"}, {"type": "null"}]},
+            "sku": {"$ref": "#/$defs/id"},
+            "zoneId": {"$ref": "#/$defs/id"},
+            "floorId": {"$ref": "#/$defs/id"}
+          }
+        }
+      },
+      "if": {"properties": {"mode": {"const": "SIMULATION"}}},
+      "then": {"properties": {"privacyClass": {"const": "SYNTHETIC"}, "evidenceStatus": {"enum": ["SYNTHETIC", "UNKNOWN", "BLOCKED"]}}},
+      "else": {"properties": {"privacyClass": {"const": "RESEARCH_AGGREGATE"}, "evidenceStatus": {"enum": ["RESEARCH", "DIAGNOSTIC", "UNKNOWN", "BLOCKED"]}}}
+    },
+    "reading": {
+      "type": "object",
+      "if": {"properties": {"payload": {"type": "object", "properties": {"value": {"type": "null"}}}}},
+      "then": {"properties": {"freshness": {"type": "object", "properties": {"status": {"enum": ["MISSING", "UNKNOWN"]}}}}},
+      "else": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "if": {"properties": {"statePath": {"type": "string", "pattern": "^shelf\\."}}},
+            "then": {"properties": {"value": {"$ref": "#/$defs/shelfValue"}}},
+            "else": {"properties": {"value": {"$ref": "#/$defs/equipmentValue"}}}
+          }
+        }
+      }
+    }
+  },
+  "allOf": [{"$ref": "#/$defs/envelopeFields"}, {"$ref": "#/$defs/reading"}]
+}

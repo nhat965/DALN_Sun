@@ -5,6 +5,8 @@ on:
     branches:
       - integration-product
   pull_request:
+    # A green draft revalidation may have explicitly deferred the published receipt.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - integration-product
 
@@ -23,11 +25,29 @@ jobs:
       GROUND_TRUTH_RELEASE: BLOCKED
       BUSINESS_IMPACT_RELEASE: CANDIDATE_OR_BLOCKED
     steps:
+      - name: Include the state receipt history in the checkout
+        id: state_history
+        if: github.head_ref == 'feature/evidence-aware-state-engine-v1'
+        shell: bash
+        env:
+          PR_COMMITS: ${{ github.event.pull_request.commits }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PR_COMMITS" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Missing or invalid state PR commit count" >&2
+            exit 1
+          fi
+          # Walk from the merge ref through the feature commits to the pinned base.
+          depth=$((PR_COMMITS + 2))
+          echo "depth=$depth" >> "$GITHUB_OUTPUT"
+          echo "state_pr_commits=$PR_COMMITS" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "state_checkout_depth=$depth" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Check out source
         id: checkout
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: ${{ steps.state_history.outputs.depth || 2 }}
           persist-credentials: false
 
       - name: Set up Node.js 24
@@ -44,6 +64,8 @@ jobs:
           set -euo pipefail
           echo "checked_out_sha=$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "target_branch=$TARGET_BRANCH" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "event_sha=$GITHUB_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
           paths=(
             packages/retail_dashboard/operational_vertical_slice.mjs
             packages/retail_dashboard/operational_scenarios.mjs
@@ -62,6 +84,9 @@ jobs:
             runtime_checksum=NOT_PRESENT_ON_BASELINE
           fi
           echo "runtime_checksum=$runtime_checksum" | tee -a "$GITHUB_STEP_SUMMARY"
+          sha256sum packages/contracts/evidence_state.mjs packages/retail_dashboard/evidence_state_*.mjs \
+            schemas/evidence-aware-*.schema.json frontend/src/EvidenceState.tsx frontend/src/evidence-state.ts \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Install root dependencies
         id: root
@@ -110,24 +135,86 @@ jobs:
         shell: bash
         run: |
           set +e
-          if npm run | grep -q 'test:operational-vertical-slice'; then
+          if node -e "process.exit(Object.hasOwn(require('./package.json').scripts, 'test:operational-vertical-slice') ? 0 : 1)"; then
             npm run test:operational-vertical-slice
             code=$?
             echo "operational_vertical_slice_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
             exit "$code"
           fi
           echo "operational_vertical_slice=NOT_RUN reason=script_absent_on_checked_revision" >> "$GITHUB_STEP_SUMMARY"
+          echo "status=NOT_RUN" >> "$GITHUB_OUTPUT"
           exit 0
+
+      - name: Check required state files and branch-local suites
+        id: state_syntax
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          node scripts/verify_evidence_state.mjs --check | tee "$RUNNER_TEMP/state-preflight.log"
+          code=$?
+          echo "state_preflight_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Run evidence state invariants and loopback HTTP smoke
+        id: state_tests
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          npm run test:evidence-state-engine | tee "$RUNNER_TEMP/state-tests.log"
+          code=$?
+          echo "npm run test:evidence-state-engine exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          if ((code)); then exit "$code"; fi
+          set -e
+          for result in CANDIDATE HOLD_FOR_REVIEW BLOCKED; do
+            grep -F "HTTP 200 $result" "$RUNNER_TEMP/state-tests.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Check dashboard evidence, error and review states
+        id: state_dashboard
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs | tee "$RUNNER_TEMP/state-frontend.log"
+          code=$?
+          echo "dashboard_state_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
 
       - name: Run contract tests
         id: contracts
         shell: bash
         run: |
           set +e
-          npm run test:contracts
+          set -o pipefail
+          npm run test:contracts | tee "$RUNNER_TEMP/state-contracts.log"
           code=$?
           echo "contracts_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
+
+      - name: Verify state PR scope and published receipt
+        if: github.head_ref == 'feature/evidence-aware-state-engine-v1'
+        id: state_receipt
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = "$PR_BASE"
+          test "$(git rev-parse HEAD^2)" = "$PR_HEAD"
+          echo "pr_head=$PR_HEAD" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "pr_action=$PR_ACTION draft=$IS_DRAFT" | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/verify_evidence_state.mjs --rollback | tee -a "$GITHUB_STEP_SUMMARY"
+          if [[ "$IS_DRAFT" == true && "$PR_ACTION" != ready_for_review ]] && node -e "process.exit(require('./reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json').stage === 'REVALIDATION' ? 0 : 1)"; then
+            echo "status=NOT_RUN" >> "$GITHUB_OUTPUT"
+            echo "receipt=NOT_RUN reason=draft_revalidation" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            node scripts/verify_evidence_state.mjs --receipt --ci
+          fi
 
       - name: Validate manifests
         id: manifests
@@ -154,8 +241,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! -f packages/retail_dashboard/server.mjs ]] || ! npm run | grep -q 'test:operational-vertical-slice'; then
+          if [[ "${{ steps.vertical_slice.outputs.status }}" == "NOT_RUN" ]]; then
             echo "route_smoke=NOT_RUN reason=operational_route_absent_on_checked_revision" >> "$GITHUB_STEP_SUMMARY"
+            echo "status=NOT_RUN" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           node packages/retail_dashboard/server.mjs --product > "$RUNNER_TEMP/smartstore-server.log" 2>&1 &
@@ -181,7 +269,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          git diff --check
+          git diff --check && git diff --check HEAD^1 HEAD
           code=$?
           echo "git_diff_check_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
           echo "release_status=$RELEASE_STATUS" >> "$GITHUB_STEP_SUMMARY"
@@ -207,11 +295,15 @@ jobs:
           | Root dependencies | ${{ steps.root.outcome }} |
           | Frontend dependencies | ${{ steps.frontend.outcome }} |
           | Node syntax | ${{ steps.syntax.outcome }} |
-          | Operational Vertical Slice | ${{ steps.vertical_slice.outcome }} |
+          | Operational Vertical Slice | ${{ steps.vertical_slice.outputs.status || steps.vertical_slice.outcome }} |
+          | State syntax and branch-local suites | ${{ steps.state_syntax.outcome }} |
+          | Evidence state and loopback HTTP | ${{ steps.state_tests.outcome }} |
+          | Dashboard evidence | ${{ steps.state_dashboard.outcome }} |
+          | Published state receipt | ${{ steps.state_receipt.outputs.status || steps.state_receipt.outcome }} |
           | Contracts | ${{ steps.contracts.outcome }} |
           | Manifest validation | ${{ steps.manifests.outcome }} |
           | Frontend build | ${{ steps.build.outcome }} |
-          | Route smoke | ${{ steps.route.outcome }} |
+          | Operational Vertical Slice route | ${{ steps.route.outputs.status || steps.route.outcome }} |
           | Whitespace and release boundary | ${{ steps.integrity.outcome }} |
 
           Real replay remains `NOT_RUN`. Ground truth remains `BLOCKED`. Business impact remains `CANDIDATE_OR_BLOCKED`.

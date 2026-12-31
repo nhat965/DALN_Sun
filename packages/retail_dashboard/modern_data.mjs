@@ -5,15 +5,17 @@ import { compareStoreCheckout, readCheckoutOptions, StoreCheckoutInputError } fr
 import { buildConnectedScenario, ConnectedScenarioInputError } from './store_connected_scenarios.mjs';
 import { buildStoreContext } from './store_context.mjs';
 import { buildUnifiedStoreFixture, checkoutHandoffSource } from './store_fixture.mjs';
+import { buildSyntheticOperationalBundle } from './evidence_state_engine.mjs';
 
 const json = value => ['application/json; charset=utf-8', Buffer.from(JSON.stringify(value))];
 
 export function buildModernData(fixture = buildUnifiedStoreFixture()) {
   const context = buildStoreContext(fixture);
   const checkoutSource = checkoutHandoffSource(fixture);
+  const command = buildRetailCommandData(fixture, context);
   const assets = new Map([
     ['/store/context.json', json(context)],
-    ['/store/command.json', json(buildRetailCommandData(fixture, context))],
+    ['/store/command.json', json(command)],
     ['/store/display-geometry.json', json(buildStoreDisplayGeometry(fixture))],
     ['/store/spatial-view.json', json({
       schemaVersion: 1, scope: context.scope, unit: 'metre', source: 'SIMULATED_ROUTE_WAYPOINTS',
@@ -36,6 +38,20 @@ export function buildModernData(fixture = buildUnifiedStoreFixture()) {
       limit: 150, InputError: ConnectedScenarioInputError,
       unavailable: 'Chi tiết mô phỏng chưa khả dụng.',
       read: query => readScenarioDetail(fixture, query),
+    }],
+    ['/store/evidence-state.json', {
+      limit: 32, InputError: ConnectedScenarioInputError,
+      unavailable: 'Trạng thái bằng chứng mô phỏng chưa khả dụng.',
+      read: query => {
+        const params = new URLSearchParams(query);
+        for (const [key, value] of params) {
+          if (!['conflict', 'stale'].includes(key) || params.getAll(key).length !== 1 || !['0', '1'].includes(value)) {
+            throw new ConnectedScenarioInputError('Tham số mô phỏng không hợp lệ.');
+          }
+        }
+        const flag = key => params.get(key) === '1';
+        return buildSyntheticOperationalBundle({ conflict: flag('conflict'), stale: flag('stale') }, { fixture, context, command });
+      },
     }],
   ]);
 

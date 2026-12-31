@@ -36,7 +36,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
     const isApp=route==='/'||route==='/app'||route.startsWith('/app/');
     const isConfiguration=route===storeConfigurationPath||route===validateConfigurationPath;
     const isStudio=isStudioRoute(route);
-    const isModernData=isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json';
+    const isModernData=isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json'||route==='/store/evidence-state.json';
     if (!isApp&&!isModernData) {legacyRequest.call(server,request,response);return;}
     const {host,origin,'sec-fetch-site':site}=request.headers;
     const hosts=['127.0.0.1:'+request.socket.localPort,'localhost:'+request.socket.localPort];
