@@ -1,0 +1,83 @@
+{
+  "manifestVersion": "1.0.0",
+  "task": "operational-vertical-slice-v1-hardening",
+  "branch": "feature/operational-vertical-slice-v1-hardening",
+  "sourceCommit": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "baseRef": "integration-ref-incompatible: scoped hardening isolated from current product HEAD",
+  "baseCommit": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "verticalSliceCommit": "df89fd18fd4ade15fc6091c2281f4cddbbfac951",
+  "integrationRef": "origin/integration",
+  "integrationCommit": "6f894909ea4bd6d92208e6c10dd1cbec0eda6e89",
+  "integrationMergeBase": "b5f3e93bf5193239779171df415b80414f98559f",
+  "integrationCompatibility": "BLOCKED_UNRELATED_RUNTIME_DIVERGENCE",
+  "includedFiles": [
+    {
+      "path": "packages/retail_dashboard/operational_vertical_slice.mjs",
+      "bytes": 14879,
+      "sha256": "899c39d18b6e6239e6a11bebafba4548d85ff5dbeac916dd7cf89f569fb097d5",
+      "mtime": "2026-12-30T14:18:29.866Z"
+    },
+    {
+      "path": "packages/retail_dashboard/operational_scenarios.mjs",
+      "bytes": 20776,
+      "sha256": "5ecdf24cfe5e5cdd3c7e391816aff4b6df3963af14f1ade8c40d5d3833df7233",
+      "mtime": "2026-12-10T11:08:33.542Z"
+    },
+    {
+      "path": "packages/retail_dashboard/server.mjs",
+      "bytes": 12111,
+      "sha256": "3b322b4e545610765474295f90ebf234393a6ae7f223e0d64a2cf2f15c97d7a3",
+      "mtime": "2026-12-30T14:15:18.770Z"
+    },
+    {
+      "path": "frontend/src/ProductOverview.tsx",
+      "bytes": 19742,
+      "sha256": "b502ec841b8d583e4a6a88f58619778f8b9c8f19dec62b17d0dd3592e62b6d9f",
+      "mtime": "2026-12-30T14:15:45.980Z"
+    },
+    {
+      "path": "package.json",
+      "bytes": 6182,
+      "sha256": "879a6f158578a75b481f523386ba5d2850b995e89451c11b609cc8e028e5cc9a",
+      "mtime": "2026-12-30T14:15:55.945Z"
+    },
+    {
+      "path": "tests/retail_operational_vertical_slice.test.mjs",
+      "bytes": 5568,
+      "sha256": "1dd891b48379ae41dffabe508cf109832c40463e6c652cc7029464a899842ef4",
+      "mtime": "2026-12-30T14:16:59.503Z"
+    }
+  ],
+  "excludedFiles": [
+    {
+      "path": "packages/retail_dashboard/operational_api.mjs",
+      "reason": "Current dirty-worktree facade file was not needed because the clean branch wires the route in server.mjs."
+    },
+    {
+      "path": "frontend/start-studio.mjs",
+      "reason": "Untracked pre-existing runtime rewrite outside vertical-slice scope."
+    },
+    {
+      "path": "frontend/local-app-server.mjs",
+      "reason": "Untracked pre-existing runtime helper outside vertical-slice scope."
+    },
+    {
+      "path": "packages/retail_digital_twin/",
+      "reason": "Explicitly excluded parallel architecture."
+    },
+    {
+      "path": "datasets/raw/, reports/generated/, models/, checkpoints/",
+      "reason": "Raw or generated artifacts excluded."
+    },
+    {
+      "path": "all other dirty and untracked files",
+      "reason": "Unrelated or unclassified worktree changes were not copied."
+    }
+  ],
+  "validation": {
+    "noRealDataRead": true,
+    "noPii": true,
+    "noGroundTruthCreated": true,
+    "releaseStatus": "SIMULATION_ONLY"
+  }
+}

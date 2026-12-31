@@ -1,0 +1,105 @@
+{
+  "receiptVersion": "1.1.0",
+  "taskName": "operational-vertical-slice-v1-hardening",
+  "branch": "feature/operational-vertical-slice-v1-hardening",
+  "sourceCommit": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "cleanBase": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "scenarioId": "inventory-policy-v1",
+  "inputChecksum": "971c0a5e38cb31dbfddf557f1316b435fbb90bd5319acc2f2d89a5d94cfa37ec",
+  "observedStateChecksumBefore": "eba92cd46f0a6b6f8c6d4029caeeb149a0e96e86976c19dbc75a249ede706d6d",
+  "observedStateChecksumAfter": "eba92cd46f0a6b6f8c6d4029caeeb149a0e96e86976c19dbc75a249ede706d6d",
+  "simulatedStateChecksum": "d125fdd43c41355c88caf079279e47cd517f654bc4a62c1f65ed28f8dcb69598",
+  "replayChecksum": "014254d1b2d1f4b8328d31fd16f1bee35a9d559c2a14323f61f2b2fa0ce35578",
+  "decisionId": "decision-4dd72c438506c1d539d7fab8",
+  "alertId": "alert-24b92d1bf5ca6a4e1f7a728a",
+  "workItemId": "work-0e774b4689ed1b8be1d56f01",
+  "route": {
+    "path": "/retail/operational-vertical-slice.json",
+    "expectedStatus": 200,
+    "mode": "SIMULATION"
+  },
+  "routeCompatibility": {
+    "path": "/research/shelf.json",
+    "decision": "404_NOT_SUPPORTED",
+    "reason": "No current handler or contract advertises this route. Legacy test must assert 404."
+  },
+  "focusedTests": [
+    "npm run test:operational-vertical-slice",
+    "npm run validate:manifests",
+    "npm run test:contracts",
+    "npm run frontend:build"
+  ],
+  "testResults": {
+    "deterministicReplay": true,
+    "observedImmutable": true,
+    "releaseStatus": "SIMULATION_ONLY",
+    "realDataReplay": "NOT_RUN",
+    "groundTruthRelease": "BLOCKED",
+    "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  },
+  "includedFiles": [
+    "packages/retail_dashboard/operational_vertical_slice.mjs",
+    "packages/retail_dashboard/operational_scenarios.mjs",
+    "packages/retail_dashboard/server.mjs",
+    "frontend/src/ProductOverview.tsx",
+    "package.json",
+    "tests/retail_operational_vertical_slice.test.mjs",
+    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
+    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_receipt.json",
+    "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json"
+  ],
+  "excludedFiles": [
+    {
+      "path": "packages/retail_dashboard/operational_api.mjs",
+      "reason": "Current dirty-worktree facade file was not needed because the clean branch wires the route in server.mjs."
+    },
+    {
+      "path": "frontend/start-studio.mjs",
+      "reason": "Untracked pre-existing runtime rewrite outside vertical-slice scope."
+    },
+    {
+      "path": "frontend/local-app-server.mjs",
+      "reason": "Untracked pre-existing runtime helper outside vertical-slice scope."
+    },
+    {
+      "path": "packages/retail_digital_twin/",
+      "reason": "Explicitly excluded parallel architecture."
+    },
+    {
+      "path": "datasets/raw/, reports/generated/, models/, checkpoints/",
+      "reason": "Raw or generated artifacts excluded."
+    },
+    {
+      "path": "all other dirty and untracked files",
+      "reason": "Unrelated or unclassified worktree changes were not copied."
+    }
+  ],
+  "rollbackProcedure": "Revert df89fd1 (hardening implementation). To return the branch to its clean base including attestation files, also revert bbf13a9, b068456 and ef7b27e in reverse order. No dataset, ground truth, receipt history or release gate is changed.",
+  "manifestPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_manifest.json",
+  "manifestSha256": "8c9cc6f2e039f03073a7ed8a8a81f4b0691925c4f4ef7aaa1377a17ca04dc0da",
+  "reportPath": "reports/tasks/09_digital_twin_operational_product/operational_vertical_slice_v1_hardening_report.md",
+  "reportSha256": "4d3ce948ce0ab4e19d2493b89fc947d0415abfc5ffa932509ae04fd40ddeeb22",
+  "routeSmoke": {
+    "path": "/retail/operational-vertical-slice.json",
+    "status": 200,
+    "mode": "SIMULATION"
+  },
+  "legacyRouteDecision": {
+    "path": "/research/shelf.json",
+    "status": 404,
+    "decision": "NOT_SUPPORTED"
+  },
+  "focusedTestResults": {
+    "verticalSlice": "7/7 PASS",
+    "contracts": "19/19 PASS",
+    "manifests": "PASS_WITH_WARNINGS",
+    "frontendBuild": "PASS",
+    "nodeSyntax": "PASS",
+    "gitDiffCheck": "PASS_WITH_EXISTING_CRLF_WARNINGS"
+  },
+  "verticalSliceCommit": "df89fd18fd4ade15fc6091c2281f4cddbbfac951",
+  "integrationRef": "origin/integration",
+  "integrationCommit": "6f894909ea4bd6d92208e6c10dd1cbec0eda6e89",
+  "integrationCompatibility": "BLOCKED_UNRELATED_RUNTIME_DIVERGENCE",
+  "pullRequestStatus": "NOT_OPENED_PENDING_BASE_ALIGNMENT"
+}
