@@ -28,14 +28,14 @@ function conflictRecord(statePath, rows, reasonCode, gates, previous) {
   };
 }
 
-function clockRegressed(rows) {
-  let last;
-  for (const row of rows) {
-    if (row.tick === undefined) continue;
-    if (last && (row.tick < last.tick || (row.eventTime === last.eventTime && row.tick !== last.tick))) return true;
-    last = row;
-  }
-  return false;
+function ticksDisagree(rows) {
+  if (rows.every(row => row.tick === undefined)) return false;
+  return rows.some((row, index) => {
+    if (row.tick === undefined) return true;
+    const prior = rows[index - 1];
+    if (!prior) return false;
+    return row.eventTime === prior.eventTime ? row.tick !== prior.tick : row.tick <= prior.tick;
+  });
 }
 
 // An expired reading can stop blocking only when the same source refreshes the
@@ -44,7 +44,7 @@ function refreshKey(row) {
   const { sourceId, sourceVersion, sourceType, clockQuality, geometryVersion, calibrationVersion,
     lineage, payload, timezone } = row;
   return evidenceChecksum({ sourceId, sourceVersion, sourceType, clockQuality, geometryVersion,
-    calibrationVersion, lineage, payload, timezone });
+    calibrationVersion, lineage, payload, timezone, maxAgeSeconds: row.freshness.maxAgeSeconds });
 }
 
 function compareClaims(rows, gates, late) {
@@ -58,7 +58,7 @@ function compareClaims(rows, gates, late) {
   if (different(rows.map(row => row.geometryVersion))) reasons.push('GEOMETRY_VERSION_MISMATCH');
   if (different(rows.map(row => row.calibrationVersion))) reasons.push('CALIBRATION_VERSION_MISMATCH');
   if (different(rows.map(row => row.clockQuality.status)) || different(rows.map(row => row.clockQuality.clockId)) ||
-      different(rows.map(row => row.timezone)) || clockRegressed(rows)) {
+      different(rows.map(row => row.timezone)) || ticksDisagree(rows)) {
     reasons.push('CLOCK_MISMATCH');
   }
   if (['sku', 'floorId', 'zoneId'].some(key => different(rows.map(row => row.payload[key]).filter(Boolean)))) {
@@ -79,7 +79,7 @@ function scopeConflicts(rows) {
   ];
   const mismatches = [];
   if (different(rows.map(row => row.payload.statePath))) {
-    if (clockRegressed(rows)) mismatches.push(['CLOCK_MISMATCH', rows]);
+    if (ticksDisagree(rows)) mismatches.push(['CLOCK_MISMATCH', rows]);
     for (const [reason, read] of checks) {
       if (different(rows.map(read).filter(Boolean))) mismatches.push([reason, rows]);
     }

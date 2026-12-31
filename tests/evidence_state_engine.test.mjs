@@ -666,3 +666,36 @@ test('fresh observations from the identical source can replace expired support b
   changedSource[0].lineage.manifestId = 'another';
   assert.equal(buildOperationalBundle(reduceObservations(changedSource, first)).decision, null);
 });
+
+test('a refresh cannot lengthen its own freshness window to revive an expired shelf', () => {
+  const rows = buildSyntheticObservations();
+  const first = reduceObservations(rows);
+  const later = rows.map(row => ({
+    ...row, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z', tick: 360,
+    freshness: { status: 'FRESH', ageSeconds: 999, maxAgeSeconds: 1200 },
+  }));
+  const renewed = reduceObservations(later, first);
+  assert.equal(renewed.evidenceSummary.status, 'BLOCKED');
+  assert.ok(renewed.evidenceSummary.reasons.includes('SOURCE_STALE'));
+  assert.equal(buildOperationalBundle(renewed).workItem, null);
+  assert.deepEqual(rollbackSnapshot(renewed, first), first);
+});
+
+test('different event instants cannot reuse a tick or inherit a missing one during refresh', () => {
+  const rows = buildSyntheticObservations();
+  const first = reduceObservations(rows);
+  const later = rows.map(row => ({
+    ...row, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z',
+  }));
+  const unticked = later.map(({ tick, ...row }) => row);
+  for (const batch of [later, unticked, [later[0], unticked[1]]]) {
+    const state = reduceObservations(batch, first);
+    assert.ok(state.conflicts.some(c => c.reasonCode === 'CLOCK_MISMATCH'));
+    assert.equal(state.releaseState, 'HOLD_FOR_REVIEW');
+    assert.equal(buildOperationalBundle(state).workItem.priority, 'REVIEW');
+    assert.deepEqual(rollbackSnapshot(state, first), first);
+  }
+  const sequence = reduceObservations(unticked, reduceObservations(rows.map(({ tick, ...row }) => row)));
+  assert.equal(sequence.conflicts.length, 0);
+  assert.equal(Object.hasOwn(sequence, 'tick'), false);
+});

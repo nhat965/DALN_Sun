@@ -14,6 +14,8 @@ The v1 session accepts up to 1,000 distinct observations. Its clock advances to 
 
 Within one session a source ID identifies a single channel type. Reusing the ID for a different type requires review. When several channels report the same kind of mismatch on a shelf, one conflict revision retains the union of affected observations in canonical time order. Adding evidence keeps the earlier review reference intact.
 
+Replacing expired evidence requires an unchanged maximum age. The session can omit ticks entirely. When ticks are supplied, every event must carry one, distinct instants must advance it and equal instants must agree. A gap or disagreement triggers clock review. Tick order alone gives no physical time guarantee.
+
 The simulation uses the current synthetic store scope, placement and modeled coverage. It compares the existing replenishment policies. The observed fixture and forecast calendar remain distinct. replay2d supplies the synthetic timeline. The modern API projects only display fields. No new service, ingest endpoint, writable review journal or ground truth is introduced.
 
 Both channel signals use the same fixture. The camera channel models agreement or a dispute. No image observation is inferred from coverage. The digest of the public view covers scope and snapshot metadata. The client recomputes this digest and the visible output hashes with Web Crypto before it presents work. Only the server can compare the redacted snapshot to the canonical envelopes. An authentic real-store publisher would require separate authorization and verification.

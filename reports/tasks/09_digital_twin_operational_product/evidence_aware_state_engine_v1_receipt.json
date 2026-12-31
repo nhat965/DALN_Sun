@@ -291,6 +291,18 @@
         "npm run test:contracts 19/19, handoff metadata 6/6, preflight 13 syntax checks and frontend 8/8, all exit 0",
         "git diff --check exit 0. Nominal replay remains unchanged. Follow-up on clock, expiry and simulator binding pending."
       ]
+    },
+    {
+      "stage": "Source renewal and clock alignment",
+      "timeUtc": "2026-12-31T10:02:37.789Z",
+      "parent": "7a7b181a9835cb8e4e27c5f05dd1b287cbfc7bc2",
+      "results": [
+        "Independent probes at 02e8688 found stale ticks and a relaxed expiry policy reopening candidate work. Both new tests failed at 7a7b181.",
+        "Clock reuse, partial tick histories and a missing later tick now require review. Tick-free sessions remain valid. Expired support cannot be replaced using a longer age limit.",
+        "node --test --test-name-pattern \"a refresh cannot|different event instants\" tests/evidence_state_engine.test.mjs 2/2 exit 0 after fix",
+        "npm run test:evidence-state-engine 44/44 exit 0, contracts 19/19, frontend 8/8, metadata 6/6, syntax 13/13 and git diff --check exit 0. Replay unchanged.",
+        "Cross-shelf review CI https://github.com/nhat965/DALN_Sun/actions/runs/52944226789 passed on PR head 7a7b181, receipt NOT_RUN during draft revalidation."
+      ]
     }
   ]
 }
