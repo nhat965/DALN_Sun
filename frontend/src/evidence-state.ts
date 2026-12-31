@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 const count = z.number().int().nonnegative();
+// The v1 envelope emits canonical UTC milliseconds. Date.parse alone
+// truncates sub-millisecond delays, including those just past expiry.
+const instant = z.iso.datetime({ precision: 3 });
 const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/)
   .refine(value => !/^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE|NULL|UNDEFINED|UNSET|TBD|N_A)$/i.test(value));
 const reference = (kind: string) => z.string().regex(new RegExp('^' + kind + ':[a-f0-9]{32}$'));
@@ -26,9 +29,13 @@ const modeledCalibration = (sourceId: string) => 'r12-nadir-v1-' + sourceId;
 
 export const evidenceStateSchema = z.strictObject({
   schemaVersion: z.literal('1.0.0'), mode: z.literal('SIMULATION_ONLY'),
+  // Only this fixed fixture is published by the simulation endpoint.
+  // Keep these restrictions out of the multi-source session reducer.
   scope: z.strictObject({
-    storeId: id, floorId: id, fixtureRevision: id, layoutVersion: id, layoutRevision: count,
-    placementRevision: id, clockId: id, start: count, end: count,
+    storeId: z.literal('r12-synthetic-store'), floorId: z.literal('floor-main'),
+    fixtureRevision: z.literal('r11-graph-v1-seed-2026-front'), layoutVersion: z.literal('r11-graph-v1'),
+    layoutRevision: z.literal(0), placementRevision: z.literal('r12-static-placements-v1'),
+    clockId: z.literal('sim-clock-v1'), start: z.literal(0), end: z.literal(240),
   }),
   snapshot: z.strictObject({
     snapshotId: reference('snapshot'), checksum: hash, stateVersion: count.positive(), currentStateChecksum: hash,
@@ -43,7 +50,7 @@ export const evidenceStateSchema = z.strictObject({
     })),
     lineage: z.array(z.strictObject({
       observationId, sourceId: id, sourceType: z.enum(['INVENTORY', 'CAMERA']), manifestId: id, sourceVersion: id,
-      eventTime: z.iso.datetime(), ingestTime: z.iso.datetime(),
+      eventTime: instant, ingestTime: instant,
     })),
     observationsApplied: z.array(observationId),
     observationsRejected: z.array(z.strictObject({ observationId, reasonCode: id })),
@@ -52,7 +59,7 @@ export const evidenceStateSchema = z.strictObject({
       conflictId: reference('conflict'), reasonCode: id, resolutionState: z.literal('HOLD_FOR_REVIEW'),
       reviewReference: reference('review'), sourceIds: z.array(id), values: z.array(observedValue.nullable()),
       previousConflictId: reference('conflict').optional(), statePath: path, observationIds: z.array(observationId),
-      sourceVersions: z.array(id), eventTimes: z.array(z.iso.datetime()), createdAt: z.iso.datetime(),
+      sourceVersions: z.array(id), eventTimes: z.array(instant), createdAt: instant,
       evidenceStatuses: z.array(z.literal('SYNTHETIC')), freshnessStatuses: z.array(freshness),
     })),
   }),
@@ -73,7 +80,7 @@ export const evidenceStateSchema = z.strictObject({
     evidenceReferences: z.array(observationId).nonempty(), sourceManifestReferences: z.array(id).nonempty(),
     reviewReferences: z.array(reference('review')), reasonCode: reason, state, releaseState: release, priority,
     evidenceStatus: state, sku: id.nullable(), floorId: id.nullable(), zoneId: id.nullable(),
-    mode: z.literal('SIMULATION'), confidence: z.number().min(0).max(1), createdEventTime: z.iso.datetime(),
+    mode: z.literal('SIMULATION'), confidence: z.number().min(0).max(1), createdEventTime: instant,
   }).nullable(),
   alert: linked.extend({ alertId: reference('alert'), lifecycle: z.literal('OPEN'), reasonCode: reason }).nullable(),
   workItem: linked.extend({
@@ -93,7 +100,7 @@ export const evidenceStateSchema = z.strictObject({
 }).refine(data => {
   const { scope, snapshot: s, replay: r, decision: d, alert, workItem: work, simulatedState: sim } = data;
   const status = s.evidenceSummary.status;
-  if (scope.end <= scope.start || s.checksum !== r.snapshotChecksum || s.currentStateChecksum !== r.observedBeforeChecksum ||
+  if (s.checksum !== r.snapshotChecksum || s.currentStateChecksum !== r.observedBeforeChecksum ||
       r.observedBeforeChecksum !== r.observedAfterChecksum || r.simulatedChecksum === r.observedBeforeChecksum ||
       sim.parentStateChecksum !== s.currentStateChecksum ||
       (s.lineage.length > 0 && !s.evidenceSummary.reasons.includes('SYNTHETIC_ONLY'))) return false;
@@ -151,6 +158,10 @@ export type EvidenceState = z.infer<typeof evidenceStateSchema>;
 const modeledSource = {
   manifestId: 'synthetic-state-engine-v1', sourceVersion: '1.0.0',
   epoch: '2026-12-01T00:00:00.000Z', maxAgeSeconds: 60,
+  // The producer checks the active placement and full coverage of this zone.
+  // Changing the camera together with its calibration label is insufficient.
+  zoneId: 'product-low', sku: 'VN-MAT-01', statePath: 'shelf.specialty-shelf.stockStatus',
+  stockId: 'modeled-stock', cameraId: 'synthetic-camera-b', confidence: 0.5,
 };
 
 function consistentWindow({ scope, snapshot: s, replay, observedState, simulatedState, decision }: EvidenceState) {
@@ -164,7 +175,8 @@ function consistentWindow({ scope, snapshot: s, replay, observedState, simulated
 
   const camera = s.lineage.find(row => row.sourceType === 'CAMERA');
   const stock = s.lineage.find(row => row.sourceType === 'INVENTORY');
-  if (s.lineage.length !== 2 || !camera || !stock || s.lineage[0].sourceId >= s.lineage[1].sourceId ||
+  if (s.lineage.length !== 2 || camera?.sourceId !== modeledSource.cameraId || stock?.sourceId !== modeledSource.stockId ||
+      s.lineage[0].sourceId >= s.lineage[1].sourceId ||
       s.clockSummary.length !== 1 || s.geometrySummary.length !== 1 || s.calibrationSummary.length !== 1 ||
       s.calibrationSummary[0] !== modeledCalibration(camera.sourceId) ||
       replay.timeline?.frames.length !== 1 || replay.timeline.index !== 0) return false;
@@ -182,11 +194,13 @@ function consistentWindow({ scope, snapshot: s, replay, observedState, simulated
   if (s.evidenceSummary.reasons.length !== reasons.size || ![...reasons].every(r => s.evidenceSummary.reasons.includes(r)) ||
       !s.freshnessSummary.every(row => row.status === (stale ? 'STALE' : 'FRESH'))) return false;
   if (!decision) return stale && !paths.length;
-  if (decision.floorId !== scope.floorId || !decision.zoneId || !decision.sku || paths.length !== 1 ||
-      observedState[paths[0]].sourceReferences.length !== s.lineage.length) return false;
+  if (decision.floorId !== scope.floorId || decision.zoneId !== modeledSource.zoneId ||
+      decision.sku !== modeledSource.sku || decision.objectReference !== modeledSource.statePath ||
+      paths.length !== 1 || observedState[paths[0]].sourceReferences.length !== s.lineage.length) return false;
   if (held) return s.conflicts.length === 1 && !s.conflicts[0].previousConflictId &&
     s.conflicts[0].reasonCode === 'SOURCE_VALUE_CONFLICT' && observedState[paths[0]].value === undefined;
-  return !stale && simulatedState.status === 'SIMULATION_ONLY' && Object.keys(simulatedState.projection).length === 1;
+  return !stale && decision.confidence === modeledSource.confidence &&
+    simulatedState.status === 'SIMULATION_ONLY' && Object.keys(simulatedState.projection).length === 1;
 }
 
 // The route describes a single boundary tick. Every visible reading must be

@@ -9,7 +9,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { evidenceChecksum } from '../../packages/contracts/evidence_state.mjs';
-import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
+import {
+  buildOperationalBundle, buildSyntheticObservations, buildSyntheticOperationalBundle, reduceObservations,
+} from '../../packages/retail_dashboard/evidence_state_engine.mjs';
 import { buildEvidenceStore, syntheticSource } from '../../packages/retail_dashboard/evidence_state_simulation.mjs';
 import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
 import { retailForecast } from '../../packages/retail_dashboard/retail_forecast.mjs';
@@ -138,6 +140,86 @@ test('a matching digest cannot justify impossible timing, history or shelf outco
   ]) {
     const data = publish(sample, change);
     await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, String(change));
+  }
+});
+
+test('the public clock requires exact UTC milliseconds and keeps the 60-second boundary inclusive', async () => {
+  const stamp = (sample, value) => publish(sample, ({ snapshot }) => {
+    for (const row of snapshot.lineage) row.ingestTime = value;
+    for (const record of snapshot.conflicts) record.createdAt = value;
+  });
+  const limit = new Date(Date.parse(nominal.snapshot.lineage[0].eventTime) + syntheticSource.maxAgeSeconds * 1000);
+  const after = new Date(limit.getTime() + 1).toISOString();
+  for (const sample of [nominal, held, stale, buildSyntheticOperationalBundle({ stale: true, conflict: true })]) {
+    const fresh = sample.snapshot.freshnessSummary[0].status === 'FRESH';
+    const valid = stamp(sample, fresh ? limit.toISOString() : after);
+    assert.deepEqual(await verifyEvidenceView(evidenceStateSchema.parse(valid)), valid);
+    // Date.parse would silently discard the last digit beyond the milliseconds.
+    const between = stamp(sample, limit.toISOString().replace('Z', '1Z'));
+    assert.equal(evidenceStateSchema.safeParse(between).success, false);
+    const shifted = publish(sample, ({ snapshot, decision }) => {
+      const event = snapshot.lineage[0].eventTime.replace('Z', '9Z');
+      for (const row of snapshot.lineage) row.eventTime = event;
+      for (const record of snapshot.conflicts) record.eventTimes.fill(event);
+      if (decision) decision.createdEventTime = event;
+    });
+    assert.equal(evidenceStateSchema.safeParse(shifted).success, false);
+  }
+});
+
+test('the simulation view binds the public scope to its registered fixture and clock', () => {
+  const empty = buildEvidenceStore();
+  empty.command.alerts = [];
+  for (const sample of [nominal, held, stale, buildSyntheticOperationalBundle({}, empty)]) {
+    for (const update of [
+      b => { b.scope.fixtureRevision = 'other'; if (b.snapshot.sessionId) b.snapshot.sessionId = 'other'; },
+      b => { b.scope.clockId = 'other'; if (b.replay.timeline) b.replay.timeline.timeline_id = 'other'; },
+      b => { b.scope.placementRevision = 'other'; }, b => { b.scope.layoutRevision++; },
+      b => { b.scope.start++; }, b => { b.scope.end++; },
+      b => { b.scope.layoutVersion = 'other'; if (b.snapshot.lineage.length) b.snapshot.geometrySummary[0] = 'other'; },
+      b => { b.scope.storeId = 'other'; if (b.snapshot.storeId) b.snapshot.storeId = 'other'; },
+      b => { b.scope.floorId = 'other'; if (b.decision) b.decision.floorId = b.alert.floorId = b.workItem.floorId = 'other'; },
+    ]) assert.equal(evidenceStateSchema.safeParse(publish(sample, update)).success, false, String(update));
+  }
+});
+
+test('relabeling both source references and calibration cannot substitute a different shelf signal', async () => {
+  for (const sample of [nominal, held, stale, buildSyntheticOperationalBundle({ stale: true, conflict: true })]) {
+    for (const [type, id] of [['INVENTORY', 'other-stock'], ['CAMERA', 'synthetic-camera-a']]) {
+      const altered = publish(sample, ({ snapshot }) => {
+        const index = snapshot.lineage.findIndex(row => row.sourceType === type);
+        snapshot.lineage[index].sourceId = snapshot.freshnessSummary[index].sourceId = id;
+        if (type === 'CAMERA') snapshot.calibrationSummary[0] = 'r12-nadir-v1-' + id;
+        for (const record of snapshot.conflicts) record.sourceIds[index] = id;
+      });
+      await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(altered)), /không khớp/);
+    }
+  }
+  const inflated = publish(nominal, data => { data.decision.confidence = 1; });
+  await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(inflated)), /không khớp/);
+});
+
+// The reducer can represent other shelves. The public v1 endpoint is limited
+// to the registered shelf, even when the other review is internally valid.
+function alternativeReview(source, change) {
+  const observations = buildSyntheticObservations({ conflict: true });
+  for (const row of observations) Object.assign(row.payload, change);
+  const session = reduceObservations(observations);
+  const work = buildOperationalBundle(session);
+  assert.equal(work.decision.state, 'HOLD_FOR_REVIEW');
+  return publish(source, view => {
+    for (const field of Object.keys(view.snapshot)) view.snapshot[field] = session[field];
+    Object.assign(view, work, { observedState: session.observedState });
+    view.replay.inputChecksum = evidenceChecksum({ source: syntheticSource, observations: session.observations });
+    view.replay.snapshotChecksum = session.checksum;
+    view.replay.replayId = work.workItem.replayReference;
+  });
+}
+
+test('a review for another item or shelf cannot replace the modeled alert in the overview', async () => {
+  for (const change of [{ sku: 'other-sku' }, { statePath: 'shelf.other.stockStatus' }, { zoneId: 'other-zone' }]) {
+    const data = alternativeReview(held, change);
+    await assert.rejects(verifyEvidenceView(evidenceStateSchema.parse(data)), /không khớp/, JSON.stringify(change));
   }
 });
 
