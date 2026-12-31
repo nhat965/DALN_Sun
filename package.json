@@ -17,6 +17,7 @@
     "retail:policy": "node scripts/retail_policy.mjs",
     "retail:crosscheck": "node scripts/retail_intelligence.mjs crosscheck",
     "retail:pace": "node scripts/retail_intelligence.mjs pace",
+    "retail:allocation": "node scripts/retail_allocation.mjs",
     "retail:reproduce": "node scripts/retail_intelligence.mjs reproduce",
     "retail:benchmark": "node scripts/retail_benchmark.mjs",
     "retail:dev": "node frontend/start.mjs --public-retail",
