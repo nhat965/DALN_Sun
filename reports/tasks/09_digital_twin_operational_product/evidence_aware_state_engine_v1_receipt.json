@@ -148,6 +148,18 @@
         "npm run test:evidence-state-engine 40/40 exit 0",
         "node --check and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "Dashboard integrity • verify replay and public evidence before rendering actions",
+      "timeUtc": "2026-12-31T09:48:00.851Z",
+      "parent": "ffa778b8f0bc0becff414b04ec2f21e1e3b1628f",
+      "results": [
+        "npm run test:evidence-state-engine 40/40 exit 0",
+        "Frontend evidence and workspace tests 8/8 exit 0. Reject zero confidence, invalid horizon, UNKNOWN, broken source linkage and modified digests.",
+        "npm run frontend:build exit 0 with existing annotation and chunk warnings",
+        "Chrome at 1280x800, loopback host and temporary data root. Changed response quantity 16 to 8, then substituted replay checksum. Both hid the action and replay message. Retry restored the intact result.",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }

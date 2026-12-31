@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
-import { evidenceStateSchema } from '../src/evidence-state.ts';
+import { evidenceStateSchema, verifyEvidenceView } from '../src/evidence-state.ts';
 
 const nominal = buildSyntheticOperationalBundle();
 const held = buildSyntheticOperationalBundle({ conflict: true });
@@ -19,6 +19,12 @@ test('dashboard accepts only linked, isolated evidence from the simulation contr
     b => { b.snapshot.sessionId = 'other'; }, b => { b.snapshot.geometrySummary = ['different']; },
     b => { b.snapshot.calibrationSummary = []; }, b => { b.snapshot.clockSummary = ['VERIFIED']; },
     b => { b.snapshot.evidenceSummary.reasons.push('PRIVACY_UNREVIEWED'); },
+    b => { b.snapshot.lineage.forEach(row => { row.sourceVersion = 'UNKNOWN'; }); },
+    b => { b.decision.confidence = 0; }, b => { b.decision.createdEventTime = '2030-01-01T00:00:00Z'; },
+    b => { b.simulatedState.candidate.stockoutDays = 999; }, b => { b.simulatedState.baseline.dailyDemand = 101; },
+    b => { b.simulatedState.candidate.orderedUnits = 9999; }, b => { b.replay.timeline.frames.push(1); },
+    b => { b.snapshot.payload = { extra: true }; }, b => { b.alert.sku = 'UNKNOWN'; },
+    b => { b.workItem.priority = b.decision.priority = 'REVIEW'; },
     b => { b.snapshot.calibrationSummary = ['UNKNOWN']; },
     b => { b.snapshot.lineage[0].sourceId = b.snapshot.freshnessSummary[0].sourceId = b.snapshot.lineage[1].sourceId; },
     b => {
@@ -45,6 +51,27 @@ test('dashboard accepts only linked, isolated evidence from the simulation contr
   }
   assert.equal(evidenceStateSchema.safeParse({ ...held, simulatedState: nominal.simulatedState }).success, false);
   assert.equal(evidenceStateSchema.safeParse({ ...stale, decision: nominal.decision }).success, false);
+});
+
+test('the browser recomputes public hashes before presenting an action or replay success', async () => {
+  for (const sample of [nominal, held, stale, buildSyntheticOperationalBundle({ stale: true, conflict: true })]) {
+    const parsed = evidenceStateSchema.parse(JSON.parse(JSON.stringify(sample)));
+    assert.deepEqual(await verifyEvidenceView(parsed), sample);
+  }
+  for (const tamper of [
+    b => { b.simulatedState.candidate.orderedUnits = 8; },
+    b => { b.replay.replayChecksum = '0'.repeat(64); },
+    b => { b.decision.confidence = 0.4; },
+    b => { b.snapshot.lineage[0].ingestTime = '2026-12-01T00:04:02.000Z'; },
+    b => { b.replay.inputChecksum = '1'.repeat(64); },
+    b => { b.workItem.workItemId = 'work:' + 'f'.repeat(32); },
+    b => { b.replay.alertChecksum = 'a'.repeat(64); },
+  ]) {
+    const changed = structuredClone(nominal);
+    tamper(changed);
+    const parsed = evidenceStateSchema.parse(changed);
+    await assert.rejects(verifyEvidenceView(parsed), /không khớp/);
+  }
 });
 
 test('the overview renders the ETA trade-off and withholds the action on stale, conflict and error paths', async t => {

@@ -81,14 +81,23 @@ function replayOnce(options, store) {
   const observedAfterChecksum = evidenceChecksum(snapshot.observedState);
   requireEvidence(observedBeforeChecksum === observedAfterChecksum && observedBeforeChecksum === snapshot.currentStateChecksum,
     'OBSERVED_MUTATION', 'Simulation changed observed state.');
+  const { storeId, floorId, layoutVersion, clockId, startSeconds, endSeconds } = store.context.scope;
+  const view = {
+    schemaVersion: snapshot.schemaVersion, mode: 'SIMULATION_ONLY', snapshot: snapshotView(snapshot),
+    scope: {
+      storeId, floorId, layoutVersion, clockId, start: startSeconds, end: endSeconds,
+      fixtureRevision: syntheticSource.fixtureRevision, placementRevision: syntheticSource.placementRevision,
+      layoutRevision: 0,
+    },
+  };
   const components = {
-    replayId: replayId(snapshot), timeline, snapshotChecksum: snapshot.checksum, inputChecksum,
+    replayId: replayId(snapshot), timeline, snapshotChecksum: snapshot.checksum, viewChecksum: evidenceChecksum(view), inputChecksum,
     observedBeforeChecksum, observedAfterChecksum, simulatedChecksum: evidenceChecksum(simulatedState),
     decisionChecksum: evidenceChecksum(decision), alertChecksum: evidenceChecksum(alert),
     workQueueChecksum: evidenceChecksum(workItem),
   };
   const replay = { ...components, replayChecksum: evidenceChecksum({ ...components, releaseLimitation }) };
-  return { snapshot, decision, alert, workItem, simulatedState, replay };
+  return { ...view, observedState: snapshot.observedState, decision, alert, workItem, simulatedState, replay };
 }
 
 function snapshotView(snapshot) {
@@ -110,17 +119,8 @@ export function buildSyntheticOperationalBundle(options = {}, store = buildEvide
   const second = replayOnce(options, store);
   requireEvidence(evidenceChecksum(first.replay) === evidenceChecksum(second.replay),
     'REPLAY_MISMATCH', 'Replay outputs disagree. No result released.');
-  const { snapshot, decision, alert, workItem, simulatedState, replay } = first;
-  const { storeId, floorId, layoutVersion, clockId, startSeconds, endSeconds } = store.context.scope;
   return freezeEvidence({
-    schemaVersion: snapshot.schemaVersion, mode: 'SIMULATION_ONLY', snapshot: snapshotView(snapshot),
-    scope: {
-      storeId, floorId, layoutVersion, clockId, start: startSeconds, end: endSeconds,
-      fixtureRevision: syntheticSource.fixtureRevision, placementRevision: syntheticSource.placementRevision,
-      layoutRevision: 0,
-    },
-    observedState: snapshot.observedState, simulatedState, decision, alert, workItem,
-    replay: { ...replay, deterministic: true, runs: 2 }, releaseLimitation,
+    ...first, replay: { ...first.replay, deterministic: true, runs: 2 }, releaseLimitation,
   });
 }
 

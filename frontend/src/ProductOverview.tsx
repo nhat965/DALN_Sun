@@ -3,7 +3,7 @@ import { Activity, ArrowRight, Box, Camera, Package, ShoppingBag, Users } from '
 import { z } from 'zod';
 import { api } from './api';
 import { EvidenceStateSummary } from './EvidenceState';
-import { evidenceStateSchema } from './evidence-state';
+import { evidenceStateSchema, verifyEvidenceView } from './evidence-state';
 import type { ResearchDataset } from './citic';
 import type { Selection, SourceMode } from './types-ui';
 import { Button, ErrorState, Loading, Section, Stat, Status, money, number } from './ui/primitives';
@@ -94,7 +94,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
   const staffing = useQuery({ queryKey: ['overview', 'staffing'],
     queryFn: ({ signal }) => get('/store/decision-context.json?mode=SIMULATION&kind=staffing&layout=fixture', staffingSchema, signal), retry: false });
   const evidence = useQuery({ queryKey: ['overview', 'evidence-state'],
-    queryFn: ({ signal }) => get('/store/evidence-state.json', evidenceStateSchema, signal), retry: false });
+    queryFn: ({ signal }) => get('/store/evidence-state.json', evidenceStateSchema, signal).then(verifyEvidenceView), retry: false });
 
   if (retail.isError) return <ErrorState error={retail.error} onRetry={() => void retail.refetch()}/>;
   if (!retail.data) return <Loading label="Đang tải tổng quan cửa hàng mô phỏng…"/>;
