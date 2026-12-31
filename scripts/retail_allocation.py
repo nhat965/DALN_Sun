@@ -10,6 +10,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("prepare", help="verify or fetch only the pinned 50K train split")
+    commands.add_parser("transfer-lock", help="verify LT, freeze d77 and the previous LT week without scoring")
+    commands.add_parser("transfer", help="run or retrieve a single later-period check against the preregistered lock")
     forecast = commands.add_parser("forecast", help="fit prefix models and publish verified weekly indexes")
     forecast.add_argument("--fold", type=int, choices=FOLDS, required=True, nargs="+")
     audit = commands.add_parser("check", help="dispatch one train week and independently check every decision")
@@ -19,6 +21,10 @@ def main():
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
+    elif args.command in {"transfer-lock", "transfer"}:
+        from packages.retail_dashboard.allocation_transfer import evaluate_transfer, freeze_transfer
+        action = freeze_transfer if args.command == "transfer-lock" else evaluate_transfer
+        print(json.dumps(action(study_root()), allow_nan=False))
     elif args.command == "check":
         from packages.dataset_validation.allocation_check import crosscheck, run_node
         root = study_root()
