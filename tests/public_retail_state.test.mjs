@@ -124,6 +124,25 @@ test('unknown between outages cannot confirm repeated stockout without an availa
   assert.equal(result.frame.duration, 1);
 });
 
+test('a night is not a gap, but skipped business slots on either side of midnight are', () => {
+  const next = h => publicHour(0, 0, 38, 2, h, 1, 0);
+  for (const [last, first, gap] of [[21, 6, false], [20, 6, true], [21, 7, true], [6, 6, true], [23, 6, false]]) {
+    const s = start();
+    s.append(hour(last, 1));
+    const step = s.append(next(first));
+    assert.equal(step.frame.gap, gap);
+    assert.equal(types(step).includes('DATA_GAP'), gap);
+    assert.equal(step.frame.duration, 1);
+    assert.equal(step.frame.leftCensored, true);
+    assert.equal(createRetailSession(scope, s.checkpoint()).checkpoint().checksum, s.checkpoint().checksum);
+  }
+  const s = start();
+  s.append(hour(19, 1));
+  assert.deepEqual(types(s.append(hour(22))), ['DATA_GAP']);
+  const resumed = createRetailSession(scope, s.checkpoint());
+  assert.deepEqual(types(resumed.append(next(6))), ['STOCKOUT_STARTED']);
+});
+
 test('pinned full series crosses 1000 slots and matches the independent day counts',
   { skip: process.env.SMARTSTORE_TEST_PUBLIC !== '1' && 'requires local public index' }, () => {
     const db = openPublicStore(publicRetailRoot());

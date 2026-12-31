@@ -4,6 +4,10 @@ import { createRetailObservation, recoverRetailObservation, publicRetail } from 
 
 const version = 'availability-interval-1.0.0';
 const observed = state => state === 'IN_STOCK' || state === 'OUT_OF_STOCK';
+const [open, close] = publicRetail.clock.window;
+// Prefix count of expected observations in [0, tick). Hours outside the
+// publisher's window do not hide a dropped close or create an artificial gap.
+const slotsBefore = tick => Math.floor(tick / 24) * (close - open) + Math.max(0, Math.min(tick % 24, close) - open);
 const fail = (ok, code) => requireEvidence(ok, code, 'Public research history is inconsistent.');
 const output = (frame, events, reason = null) => Object.freeze({ frame, events: Object.freeze(events), reason });
 
@@ -73,7 +77,7 @@ function checkCurrent(current, scope, rules) {
   valid(Number.isInteger(episodesToday) && episodesToday >= 0 &&
     episodesToday <= Math.min(stateVersion, Math.ceil(activeSlots / 2)) &&
     typeof leftCensored === 'boolean' && typeof gap === 'boolean' &&
-    (!gap || stateVersion > 1 && activeSlots > 0 && row.lineage.hour <= 21));
+    (!gap || stateVersion > 1 && slotsBefore(row.tick) > 0 && stateVersion <= row.tick));
   if (expected === 'OUT_OF_STOCK') {
     valid(Number.isInteger(duration) && duration > 0 && duration <= Math.min(activeSlots, stateVersion) &&
       episodesToday > 0 && typeof episodeId === 'string' && /^episode:[a-f0-9]{32}$/.test(episodeId) &&
@@ -132,8 +136,8 @@ export function temporalProjection(scope, rules, checkpoint) {
     const active = row.lineage.hour >= 6 && row.lineage.hour < 22;
     const sameDay = previous?.lineage.date === row.lineage.date;
     const priorHour = sameDay && previous.lineage.hour >= 6 && previous.lineage.hour < 22;
-    const gap = Boolean(current && active && (priorHour ? current.watermark + 1 < row.tick :
-      row.lineage.hour > 6 || row.tick - current.watermark > 24));
+    const gap = Boolean(current && current.watermark + 1 < row.tick &&
+      slotsBefore(row.tick) > slotsBefore(current.watermark + 1));
     const adjacent = !gap && priorHour && active && previous.tick + 1 === row.tick ? current : null;
     const prior = adjacent && observed(adjacent.value) ? adjacent : null;
     const refs = Object.freeze(group.map(r => r.observationId));
