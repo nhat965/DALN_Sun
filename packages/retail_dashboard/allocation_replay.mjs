@@ -2,7 +2,7 @@ import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mj
 import { buildAllocationBundle, createRetailSession } from './evidence_state_engine.mjs';
 import { advanceAllocation, allocationCheckpoint, allocationFrame, checkAllocation as check,
   K, policies, startAllocation } from './allocation.mjs';
-import { allocationScope, selectorSha256 } from './allocation_index.mjs';
+import { allocationScope, selectorSha256, verifyDescriptor } from './allocation_index.mjs';
 import { reviewAllocation } from './allocation_review.mjs';
 
 const at = (date, h) => date + 'T' + String(h + 1).padStart(2, '0') + ':00';
@@ -14,19 +14,56 @@ const top = hour => Math.min(18, hour);
 export function createAllocationStream(index, { store, date, policy }, checkpoint = null) {
   const day = index.week.indexOf(date);
   check(day >= 0 && policies.includes(policy) && index.meta.split === 'train');
+  verifyDescriptor(index.meta, index.meta.fold);
   const { series, plans } = index.read(store);
   const scope = allocationScope(index.meta, store, date);
   const state = startAllocation(scope, plans, policy, checkpoint);
+  function receive(hour, observe) {
+    check(Number.isSafeInteger(hour) && hour >= 6 && hour <= 18);
+    if (hour <= state.cursor) {
+      return { status: hour === state.cursor ? 'DUPLICATE_FRAME' : 'LATE_REPLAY_REQUIRED' };
+    }
+    // A gap must be explicitly represented, never silently shifted or filled.
+    check(hour === state.cursor + 1);
+    const frame = allocationFrame(hour, series.map(item => item.origin(day, hour)));
+    return { status: 'COMMITTED', tick: advanceAllocation(state, frame, observe) };
+  }
   return {
-    scope,
+    scope, receive,
     get cursor() { return state.cursor; },
-    next(observe) {
-      const hour = state.cursor + 1;
-      check(hour <= 18);
-      return advanceAllocation(state, allocationFrame(hour, series.map(item => item.origin(day, hour))), observe);
-    },
+    next(observe) { return receive(state.cursor + 1, observe).tick; },
     checkpoint() { return allocationCheckpoint(state); },
   };
+}
+
+function framesForDay(day) {
+  const sessions = new Map();
+  function frameAt(item, atHour) {
+    let entry = sessions.get(item.productId);
+    if (!entry) {
+      entry = { session: createRetailSession(item), frames: [] };
+      sessions.set(item.productId, entry);
+    }
+    const { frames, session } = entry;
+    while (frames.length <= atHour - 6) frames.push(session.append(item.hour(day, 6 + frames.length)));
+    return frames[atHour - 6];
+  }
+  return frameAt;
+}
+
+// The stream and dashboard use the same observed frames and linked work IDs.
+// The reader is limited to the hours of already admitted items.
+export function admittedWork(index, checkpoint) {
+  const { store, date } = checkpoint.identity;
+  const day = index.week.indexOf(date);
+  check(day >= 0 && index.meta.split === 'train');
+  const { series } = index.read(store);
+  const frameAt = framesForDay(day);
+  const lookup = new Map(series.map(s => [s.productId, s]));
+  return checkpoint.issued.map(item => {
+    check(item.hour <= checkpoint.cursor && lookup.has(item.product));
+    return toWork(frameAt(lookup.get(item.product), item.hour).frame, checkpoint, item, null);
+  });
 }
 
 function evaluateDay(index, { store, date, policy, compare }, through) {
@@ -119,17 +156,7 @@ export function allocationReplay(index, params) {
   check(selected);
   const prefix = evaluateDay(index, params, hour);
   const scope = allocationScope(index.meta, store, date);
-  const sessions = new Map();
-  function frameAt(item, atHour) {
-    let entry = sessions.get(item.productId);
-    if (!entry) {
-      entry = { session: createRetailSession(item), frames: [] };
-      sessions.set(item.productId, entry);
-    }
-    const { frames, session } = entry;
-    while (frames.length <= atHour - 6) frames.push(session.append(item.hour(day, 6 + frames.length)));
-    return frames[atHour - 6];
-  }
+  const frameAt = framesForDay(day);
   const reference = (s, h) => ['train', s.ordinal * 90 + index.meta.fold + day, h].join(':');
   // Never attach labels, review totals or future scores in replay, including
   // for an earlier issue whose outcome has since matured.
