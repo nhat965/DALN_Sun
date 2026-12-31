@@ -1,22 +1,6 @@
-# Evidence-aware state v1 · record the clock used for each shelf review
-
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/d1e1a407290209d1661e1f667ab1f2d6e033b531/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/d1e1a407290209d1661e1f667ab1f2d6e033b531/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at d1e1a407290209d1661e1f667ab1f2d6e033b531. This draft records the local result before direct CI.
-
-With d1e1a40 a conflict could predate the expiry that caused it. A different shelf advanced the session clock by 20 seconds while the review recorded only the ingestion time of the disputed readings. A later empty batch could also allow impossible fresh labels on late claims.
-
-Record the opening session watermark on each new conflict. Match saved freshness to that clock. Use the earliest feasible delivery time when restoring late and on-time claims. Reject a clock that would require absent readings on a locally exhaustive path. Keep source-event time, earlier reviews, action state and observed values intact.
-
-Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
-
----
-
-## Retained evidence from d1e1a40
-
-The results below apply to the previously published source only.
-
 # Evidence-aware state v1 · simulation review
 
-[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `caa7d3cd0fdb7a99d7235a2779b2e9064598ddc0`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `25dbe556df3ebef6b65a86ef5c333a7ace46b4bc`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
 
 ## Operational result
 
@@ -40,12 +24,12 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 
 ## Verification on 2026-12-31 UTC
 
-[Source CI run 52991637122](https://github.com/nhat965/DALN_Sun/actions/runs/52991637122) checked merge ref `28ff81d6d90e89ad9919d9139e5fee85e8e06b54` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+[Source CI run 52993728597](https://github.com/nhat965/DALN_Sun/actions/runs/52993728597) checked merge ref `fff2902e86ad54f40c060d2decc018b28da45613` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
 
 | Check | Local | Source CI |
 | --- | --- | --- |
 | Root and frontend npm ci | Both exit 0 | Both exit 0 |
-| State, API, branch selection and rollback invariants | 76/76 | 76/76 |
+| State, API, branch selection and rollback invariants | 79/79 | 79/79 |
 | Dashboard evidence and workspace | 23/23 | 23/23 |
 | Handoff metadata in memory | 6/6 | 6/6 |
 | Contracts | 19/19 | 19/19 |
@@ -57,11 +41,23 @@ The engine uses the existing contracts, retail dashboard, replay2d and modern fr
 | Selected synthetic timeline and DT-02 semantics | 4/4 and 1/1 | NOT_RUN |
 | Whitespace and inverse patch | PASS | PASS |
 
-Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (76/76), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
+Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (79/79), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
 
 Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
 
 Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Review time and source freshness on 25dbe55
+
+A shift lead needs to know when a shelf conflict opened and which signals were still fresh then. In the previous draft a different shelf could advance the session by 20 seconds while the review kept the earlier time of the two local claims. At that recorded time both readings were fresh. At the session time one had expired. Six of ten records in the initial diagnostic contradicted their saved freshness labels.
+
+The reducer now uses the session ingestion time for every review opened in the same batch. Source event time is separate. Later batches preserve earlier reviews. The verifier checks for an eligible observation at that time and recomputes the historical labels. A late observation needs a strictly newer event in an earlier batch. A shelf review that includes every local claim cannot borrow its opening time from a later revision. Same-time claims on another shelf can supply the clock. Independent review reproduced both the missing local claim and a clock supplied exclusively by a late arrival. Regression tests failed before each fix.
+
+The final diagnostic reproduced all ten opening times and freshness labels. A second check tried six timing patterns for four signals distributed over three transitions. All 486 histories and 1,458 transitions passed reversed delivery, JSON, work linkage and rollback checks. Of 1,755 new reviews, 949 used a session time beyond the last local claim. The check included duplicate deliveries, 72 histories of research-mode diagnostic metadata and no external inputs.
+
+A separate comparison against the reducer at d1e1a40 used the same partitions without duplicates or diagnostic overrides. All observed values, current state digests and action states agreed. The four existing public flag combinations were identical. Of the 1,458 internal snapshots, 861 retained the exact digest and 597 changed because of review time. Standalone verification rejected 595 prior snapshots. Two earlier timestamps still admitted another possible ordering. Exact rollback with the predecessor identified all 597 differences.
+
+There is no persistent store migration. Keep the original draft and its evidence at their pinned revision. Use that revision for the original replay. Recreate a corrected session only from the original ordered batches. A single snapshot cannot prove the missing batch boundaries.
 
 ## Floor and observation window on caa7d3c
 
@@ -291,12 +287,12 @@ Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per
 
 | Operation | Samples | p50 ms | p95 ms |
 | --- | ---: | ---: | ---: |
-| Reducer | 500 | 0.4255 | 0.8232 |
-| Snapshot SHA-256 | 1000 | 0.0339 | 0.0559 |
-| Complete two-pass replay | 200 | 3.2164 | 4.4799 |
-| Loopback API | 100 | 3.8849 | 5.0801 |
+| Reducer | 500 | 0.4045 | 0.6441 |
+| Snapshot SHA-256 | 1000 | 0.033 | 0.0534 |
+| Complete two-pass replay | 200 | 3.1472 | 4.1023 |
+| Loopback API | 100 | 3.9692 | 4.8529 |
 
-V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -121152, 395712, 506768 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by -127184, 400488, 504600 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
 
 ## Reproduce and roll back
 
