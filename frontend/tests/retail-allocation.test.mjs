@@ -39,6 +39,15 @@ test('real dashboard schemas accept the current fold and reject review leakage i
       assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
       assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
       assert.equal(r.storeReview.store, 65);
+      assert.ok(r.hourly.every(a => a.slots.length === 13 && a.slots[12].hour === 18));
+      const incorrect = structuredClone(r);
+      incorrect.hourly[2].slots[0].early++;
+      incorrect.hourly[2].slots[0].issued++;
+      assert.equal(findings.safeParse(incorrect).success, false);
+      if (r.transfer.status === 'AVAILABLE') {
+        const mixed = { ...r, transfer: { ...r.transfer, hourly: r.hourly } };
+        assert.equal(findings.safeParse(mixed).success, false);
+      }
       const pin = 'selector=' + cat.selectorSha256 + '&model=' + paired.modelVersion;
       for (const payload of [r, paired]) {
         verifyAllocationVersion(payload, pin);

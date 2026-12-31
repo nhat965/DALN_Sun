@@ -321,3 +321,60 @@
   .al-stores label { min-width: 0; }
   .al-stores select { max-width: 100%; min-width: 0; }
 }
+
+.al-hours { padding: 14px 0 4px; font-variant-numeric: tabular-nums; }
+.al-hours label { display: grid; gap: 4px; font-size: 12px; }
+.al .al-hours .ri-row p { padding: 3px 0 0; }
+.al-clock-total {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  border-block: var(--line);
+  padding: 12px 0;
+}
+.al-clock-total div { display: grid; gap: 2px; padding-inline: 14px; }
+.al-clock-total div + div { border-left: var(--line); }
+.al-clock-total span, .al-hour-head { font-size: 12px; color: var(--color-secondary); }
+.al-clock-total b { color: var(--color-ink); font-size: 19px; font-weight: 600; }
+.al-hour-plot { margin-top: 10px; }
+.al-hour-head, .al .al-hour-line {
+  display: grid;
+  grid-template-columns: 77px 74px 74px minmax(0,1fr) 70px;
+  width: 100%;
+  gap: 12px;
+  text-align: right;
+  align-items: center;
+  padding: 4px 12px;
+}
+.al-hour-head { background: var(--color-bg); border-radius: 6px; }
+.al .al-hour-line { min-height: 30px; font-size: 12px; color: var(--color-ink); border-radius: 5px; }
+.al-hour-head span:first-child, .al-hour-line span:first-child { text-align: left; }
+.al-hour-head span:nth-child(4) { text-align: center; }
+.al-difference { position: relative; height: 10px; }
+.al-difference::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  bottom: -10px;
+  border-left: 1px solid var(--color-muted);
+}
+.al-difference i { position: absolute; height: 100%; left: 50%; background: var(--color-success); border-radius: 0 3px 3px 0; }
+.al-difference i[data-negative=true] { left: auto; right: 50%; background: var(--color-accent); border-radius: 3px 0 0 3px; }
+.al-hour-plot[data-metric="false"] .al-difference i { background: var(--color-danger); }
+.al-hour-plot[data-metric="false"] .al-difference i[data-negative=true] { background: var(--color-success); }
+.al-hour-line small { display: none; }
+.al-hour-line:hover { background: var(--color-bg); }
+.al-hour-line[aria-pressed=true] { background: var(--color-tint); }
+.al-hour-line[aria-pressed=true] span:first-child { color: var(--color-accent-hover); font-weight: 600; }
+.al-clock-readout { padding: 12px; border: var(--line); border-radius: 8px; margin-top: 10px; }
+@container (max-width: 720px) {
+  .al-clock-total div { padding-inline: 5px; }
+  .al-clock-total span { font-size: 11px; }
+  .al-clock-total b { font-size: 16px; }
+  .al-hour-head, .al .al-hour-line { grid-template-columns: 58px minmax(0,1fr) 52px; gap: 6px; min-height: 36px; padding-inline: 4px; }
+  .al-hour-plot :is(.al-hour-head,.al-hour-line) span:is(:nth-child(2),:nth-child(3)) { display: none; }
+  .al-hour-line small { display: block; grid-column: 1 / -1; font-size: 11px; color: var(--color-secondary); }
+  .al-clock-readout, .al-hours label { width: 100%; min-width: 0; }
+  .al .al-clock-readout button { white-space: normal; min-height: 36px; height: auto; }
+}
+#al-hours-study { scroll-margin-top: 84px; }

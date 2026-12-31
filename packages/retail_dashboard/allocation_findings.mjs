@@ -44,6 +44,29 @@ function delta(result) {
   return { early: contrast.early, false: contrast.false };
 }
 
+// Compare issuance at the origin, not at the onset. Read only the sealed
+// aggregate for this population. No SKU or store joins across releases.
+function hourlyReview(root, result) {
+  const slice = JSON.parse(verifiedSummary(root, result.slices, result.population + '-slices.json'));
+  const { first, fields, hourArmCounts } = slice.origin;
+  const metrics = ['issued', 'early', 'near', 'false'];
+  check(first === 6 && hourArmCounts.length === 13 && fields.length === 4 && fields.every((k,i) => k === metrics[i]));
+  return policies.map((policy, arm) => {
+    check(slice.arms[arm] === policy);
+    const stats = result.combined.policies[policy];
+    const slots = hourArmCounts.map((row, i) => {
+      const counts = row[arm];
+      check(counts.length === 4 && counts.every(v => Number.isSafeInteger(v) && v >= 0) &&
+        counts[0] === counts[1] + counts[2] + counts[3]);
+      const [issued, early, near, wrong] = counts;
+      return { hour: first + i, issued, early, near, false: wrong };
+    });
+    check(stats.overBudget === 0 && stats.duplicates === 0 && stats.incompleteWork === 0 &&
+      metrics.every(k => slots.reduce((sum, x) => sum + x[k], 0) === stats[k]));
+    return { policy, slots, fullDays: stats.fullDays, fullBy12: stats.exhaustedBy12 };
+  });
+}
+
 function transferResult(root) {
   let once;
   try {
@@ -59,9 +82,11 @@ function transferResult(root) {
       week.fold === 'lt' && week.foldSha256 === once.foldSha256 && week.modelSha256 === locked.modelSha256 &&
       result.protocolSha256 === protocolSha256 && week.protocolSha256 === protocolSha256 &&
       week.threshold === locked.threshold && week.selectorSha256 === selectorSha256 &&
-      week.mismatches === 0 && week.dataSha256 === locked.quality.eval.sha256);
+      week.primarySha256 === locked.primarySha256 && week.mismatches === 0 &&
+      week.dataSha256 === locked.quality.eval.sha256 && week.firstDate === locked.quality.eval.windowStart);
     return { status: 'AVAILABLE', days: result.combined.policies.P0.storeDays, stores: week.cohort.scoredStores,
-      threshold: week.threshold, start: week.firstDate, delta: delta(result) };
+      source: locked.scoreNamespace, protocolSha256: locked.transferSha256, primarySha256: locked.primarySha256,
+      threshold: week.threshold, start: week.firstDate, delta: delta(result), hourly: hourlyReview(root, result) };
   } catch (e) { return { status: !once && e.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' }; }
 }
 
@@ -83,7 +108,8 @@ export function allocationFindings(root, folds, store, group) {
     return { kind, store: x.store, product: x.product, date: x.date, hour, onset: x.onset };
   });
   const storeReview = storeResult(storeTable(root, group, result), result, store);
-  return { group, examples, storeReview, paired: result.combined.paired, transfer: transferResult(root),
+  return { group, examples, storeReview, hourly: hourlyReview(root, result),
+    paired: result.combined.paired, transfer: transferResult(root),
     delta: delta(result), summary: policies.map(policy => {
       const x = result.combined.policies[policy];
       check(x.issued === x.early + x.near + x.false && x.issued <= 10 * x.storeDays &&

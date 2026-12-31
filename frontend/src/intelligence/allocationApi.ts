@@ -144,21 +144,40 @@ export const storeComparison = base.extend({
   new Set(x.items.map(r => r.store)).size === x.items.length &&
   x.items.every(r => r.cell === (1 - Math.sign(r.early))*3 + 1 + Math.sign(r.false) &&
     (x.cell === null || x.cell === r.cell)));
-const delta = z.object({ perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
+const delta = z.object({ delta: z.int(), perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
+const changes = z.object({ early: delta, false: delta });
+const results = ['issued', 'early', 'near', 'false'] as const;
+const hourly = z.array(z.object({ policy, fullDays: count, fullBy12: count,
+  slots: z.array(z.object({ hour, issued: count, early: count, near: count, false: count })).length(13) })).length(4)
+  .refine(xs => xs.every((x,i) => x.policy === policyIds[i] && x.fullBy12 <= x.fullDays &&
+    x.slots.every((s,j) => s.hour === j+6 && s.issued === s.early + s.near + s.false)));
+type Hours = z.infer<typeof hourly>;
+function checkedHours(byHour: Hours, days: number, summary: z.infer<typeof changes>) {
+  const total = (i: number, key: 'early'|'false') => byHour[i].slots.reduce((n,x) => n+x[key], 0);
+  return byHour.length === 4 && byHour.every(x => x.fullDays <= days &&
+    x.slots.reduce((n,s) => n+s.issued, 0) <= 10*days) && (['early','false'] as const).every(key =>
+      total(2,key) - total(0,key) === summary[key].delta && summary[key].delta/days === summary[key].perDay);
+}
 export const findings = base.extend({
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
     neither: count, policies: z.array(z.object({ policy, issued: count, early: count, near: count, false: count,
       exhausted: count })).length(4) }),
   transfer: z.union([z.object({ status: z.literal('AVAILABLE'), days: count, stores: count,
-    threshold: probability, start: date, delta: z.object({ early: delta, false: delta }) }),
+    source: z.literal('FreshRetailNet-LT'), protocolSha256: z.literal('20bec0066c0460baf4927734df5e4fd46b338b88758ba20d04b4d00144dd49a2'),
+    primarySha256: hash, threshold: probability, start: date, delta: changes, hourly })
+    .refine(x => x.days === x.stores*7 && checkedHours(x.hourly, x.days, x.delta)),
     z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]),
   examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
   summary: z.array(z.object({ policy, days: count, issued: count, early: count, near: count, false: count,
     precision: probability, recall: probability, budgetMiss: count })).length(4),
   paired: z.object({ both: count, p2Only: count, p0Only: count, neither: count, nearToEarly: count, earlyToNear: count }),
-  delta: z.object({ early: delta, false: delta }),
-});
+  delta: changes, hourly,
+}).refine(x => checkedHours(x.hourly, x.group === 'development' ? 898*21 : 898*14, x.delta) &&
+  x.summary.every((s,i) => s.policy === x.hourly[i]?.policy && s.days === 898*x.storeReview.days &&
+    results.every(k => s[k] === x.hourly[i].slots.reduce((n,v) => n+v[k], 0))));
+
+export type AllocationStudy = z.infer<typeof findings>;
 
 export type AllocationResult = z.infer<typeof allocationResult>;
 export type ReviewCheck = z.infer<typeof reviewCheck>;

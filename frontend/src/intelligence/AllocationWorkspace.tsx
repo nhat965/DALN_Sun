@@ -6,6 +6,7 @@ import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
   readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+import { AllocationHours } from './AllocationHours';
 import { AllocationStores } from './AllocationStores';
 import { AllocationChecks } from './AllocationChecks';
 import { AllocationEpisodes } from './AllocationEpisodes';
@@ -34,7 +35,8 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
   </section>;
 }
 
-function Findings({ pin, choose, scope, visit }: {
+function Findings({ pin, choose, scope, visit, visitHour }: {
+  visitHour: (hour: number) => void;
   pin: string; choose: (v: Case) => void; scope: AllocationResult['scope']; visit: (store: number) => void;
 }) {
   const [byStore, showStores] = useState(false);
@@ -65,6 +67,10 @@ function Findings({ pin, choose, scope, visit }: {
           <td>{x.early}</td><td>{x.near}</td><td>{x.false}</td></tr>)}</tbody>
       </table></div>
     </div>
+    <details className="al-by-store" id="al-hours-study">
+      <summary>So sánh báo sớm và báo sai theo ô giờ</summary>
+      <AllocationHours report={report} scope={scope} visitHour={visitHour}/>
+    </details>
     <details className="al-by-store" onToggle={e => showStores(e.currentTarget.open)}>
       <summary>So sánh theo cửa hàng và quy mô danh mục</summary>
       {byStore && <AllocationStores scope={scope} pin={pin} visit={visit} key={[scope.policy,scope.compare].join('.')}/>}
@@ -99,7 +105,9 @@ function Findings({ pin, choose, scope, visit }: {
       <b>Kỳ kiểm tra riêng · FreshRetailNet-LT</b>
       <p>Tuần từ {dateLabel(transfer.start)} · {transfer.stores} cửa hàng · {quantity(transfer.days)} ngày-cửa hàng.
         Ngưỡng {pct(transfer.threshold)} tính trên tuần trước.</p>
-      <p>P2 so với P0 mỗi ngày-cửa hàng · Đúng sớm {numberLabel(transfer.delta.early.perDay)} ·
+      <p>Trong cả kỳ, P2 so với P0 có {numberLabel(transfer.delta.early.delta)} đợt đúng sớm và
+        {' '}{numberLabel(transfer.delta.false.delta)} báo sai.</p>
+      <p>Mỗi ngày-cửa hàng · Đúng sớm {numberLabel(transfer.delta.early.perDay)} ·
         Báo sai {numberLabel(transfer.delta.false.perDay)}. Khoảng tin cậy 95% lần lượt là
         [{transfer.delta.early.ci95.map(numberLabel).join(' đến ')}] và [{transfer.delta.false.ci95.map(numberLabel).join(' đến ')}].
         {transfer.delta.early.ci95[0] <= 0 && transfer.delta.early.ci95[1] >= 0 &&
@@ -325,6 +333,10 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           <button className="ri-link" onClick={() => showDaily(true)}>Kiểm tra báo sai</button>
           <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
             Xem tình huống</button>
+          <button className="ri-link" onClick={() => {
+            const panel = document.querySelector<HTMLDetailsElement>('#al-hours-study');
+            if (panel) { panel.open = true; panel.scrollIntoView({ block: 'start' }); panel.querySelector('summary')?.focus({ preventScroll: true }); }
+          }}>So sánh theo giờ</button>
         </div>}
       </div>
       <div className="ri-row al-caption"><h2>10 lượt mỗi ngày · Dự báo 3 giờ</h2>
@@ -345,7 +357,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         {showChecks ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
           <AllocationEpisodes pin={pin} scope={data.scope} select={select} key={[store,date,policy,compare].join(':')}/>}
       </div>}
-      {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}/>}
+      {review && <Findings pin={pin} choose={choose} scope={data.scope} visit={visit}
+        visitHour={h => { focus.current = 'controls'; update({ hour: h, product: null, category: '', filter: 'all' }); }}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>Khi mở cửa hàng, màn hình ưu tiên SKU vừa được một bên cấp lượt, sau đó là SKU cả hai bên cùng chọn.
           Nếu có nhiều SKU, ưu tiên điểm cao hơn rồi mã nhỏ hơn. Khi không cấp lượt, màn hình chọn điểm cao nhất
