@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
+import { readCase } from '../scripts/retail_allocation_case.mjs';
 import { allocationRoot } from '../packages/retail_dashboard/allocation_index.mjs';
 
 const real = { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'requires the train index and frontend:build' };
@@ -13,6 +14,22 @@ function runCase(scene, options = []) {
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout);
 }
+
+test('explicit CLI positions request only the selected prefix without a findings lookup', () => {
+  const routes = [];
+  const api = { query(path, query) {
+    routes.push(path);
+    assert.equal(path, intelligenceBase + 'allocation.json');
+    assert.equal(new URLSearchParams(query).get('view'), 'replay');
+    return { status: 400, body: { code: 'STOP_AFTER_REQUEST' } };
+  } };
+  const args = ['--store','0','--date','2024-06-06','--product','500','--hour','13'];
+  for (const bad of [args.slice(0,-2), [...args,'--case','lost'], [...args,'--review','--replay']]) {
+    assert.throws(() => readCase(api, bad), /retail:allocation:case/);
+  }
+  assert.throws(() => readCase(api, args), /STOP_AFTER_REQUEST/);
+  assert.equal(routes.length, 1);
+});
 
 test('case CLI replays real, read-only HTTP positions without a v1 study', real, async t => {
   const policyRoot = allocationRoot();
@@ -25,6 +42,13 @@ test('case CLI replays real, read-only HTTP positions without a v1 study', real,
   const [a,b] = [runCase('saved', ['--replay']), runCase('saved')];
   assert.equal(a.positionChecksum, b.positionChecksum);
   assert.equal(a.review, null);
+  assert.equal(a.selection.source, 'RETROSPECTIVE_EXAMPLE');
+  assert.equal(a.selection.comparison, 'P2-P0');
+  const explicit = spawnSync(process.execPath, ['scripts/retail_allocation_case.mjs', '--store', String(a.scope.store),
+    '--product', String(a.scope.product), '--date', a.scope.date, '--hour', String(a.scope.hour)],
+  { timeout: 30000, maxBuffer: 128_000, encoding: 'utf8', windowsHide: true });
+  assert.equal(explicit.status, 0, explicit.stderr);
+  assert.deepEqual(JSON.parse(explicit.stdout), { ...a, selection: { source: 'EXPLICIT_POSITION' } });
   assert.ok(b.review.episodes.length > 0);
   const q = new URLSearchParams(Object.fromEntries(['store','date','product','hour','policy','compare']
     .map(k => [k, a.scope[k]])));
