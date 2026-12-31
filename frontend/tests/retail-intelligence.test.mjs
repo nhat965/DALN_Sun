@@ -1,10 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { evaluation, getStudy, overview, replay } from '../src/intelligence/api.ts';
+import { evaluation, getStudy, overview, parsePosition, positionHref, replay } from '../src/intelligence/api.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
 import { publicRetailRoot } from '../../packages/retail_dashboard/retail_history.mjs';
 
 const real = { skip: process.env.SMARTSTORE_TEST_PUBLIC !== '1' && 'requires the frozen public study' };
+
+test('a review link binds the origin, winning forecast and daily budget without future labels', real, t => {
+  const service = createIntelligenceQuery(publicRetailRoot());
+  t.after(() => service.close());
+  const read = (resource, query = '') => service.query(intelligenceBase + resource + '.json', query).body;
+  const pinned = overview.parse(read('overview'));
+  const at = 'store=0&product=6&date=2024-06-26&hour=8&horizon=3';
+  const current = replay.parse(read('replay', at));
+  // Keep both published Windows bookmarks resolvable on a clean CI refit.
+  assert.equal(current.positionChecksum, 'd11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759');
+  assert.equal(read('replay', 'store=0&product=118&date=2024-06-26&hour=21&horizon=16').positionChecksum,
+    'd82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec');
+  const review = replay.parse(read('replay', at + '&view=review&promotion=yes&category=170'));
+  assert.equal(positionHref(current), positionHref(review));
+  assert.notEqual(current.replayChecksum, review.replayChecksum);
+  assert.notEqual(current.positionChecksum, read('replay', at + '&capacity=5').positionChecksum);
+  assert.notEqual(current.positionChecksum, read('replay', at.replace('hour=8', 'hour=9')).positionChecksum);
+  assert.notEqual(current.positionChecksum, read('replay', at.replace('horizon=3', 'horizon=1')).positionChecksum);
+  const { search } = new URL(positionHref(review), 'http://127.0.0.1/app/');
+  assert.deepEqual(parsePosition(search, pinned), { store: 0, product: 6, date: '2024-06-26', hour: 8,
+    horizon: '3', capacity: '10', checksum: current.positionChecksum });
+  assert.equal(parsePosition('?source=RESEARCH', pinned), null);
+  for (const bad of [search + '&view=review', search + '&retailAt=1', search + '&dataset=site03',
+    search.replace('.8.', '.25.'), search.replace('.6.', '.999.'), search.replace('2024-06-26', '2024-06-31'),
+    search.replace('.3.10.', '.3.7.'), search.slice(0, -1), search.replace('RESEARCH', 'RETAIL_PILOT')]) {
+    assert.equal(parsePosition(bad, pinned), 'invalid');
+  }
+});
 
 test('actual forecast is the same at the origin and in hindsight, future labels are review only', real, async t => {
   const service = createIntelligenceQuery(publicRetailRoot());

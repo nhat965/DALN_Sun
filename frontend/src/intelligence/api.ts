@@ -80,7 +80,7 @@ export const replay = base.extend({
   timeline: z.array(slot).min(1).max(16), events: z.array(z.record(z.string(), z.unknown())),
   ranking: page.extend({ countOut: count, countRisk: count, eligible: count, results: z.array(ranked).max(20) }),
   queue: page.extend({ horizon: z.literal(3), capacity: count.nullable(), active: count, items: z.array(task).max(8) }),
-  replayChecksum: digest,
+  replayChecksum: digest, positionChecksum: digest,
 }).refine(data => {
   const s = data.scope, row = data.snapshot.observation;
   const current = data.forecasts.find(f => f.horizon === s.horizon);
@@ -148,6 +148,30 @@ export type Signal = z.infer<typeof task>;
 export type Outcome = z.infer<typeof outcome>;
 export type Slot = z.infer<typeof slot>;
 export type Horizon = keyof Overview['locks'];
+
+export type Position = { store: number; product: number; date: string; hour: number; horizon: Horizon;
+  capacity: string; checksum: string };
+
+// A local URL is a locator, never authorization to see follow-up labels.
+export function positionHref({ scope: p, queue, positionChecksum }: Replay) {
+  const locator = ['v1', p.store, p.product, p.date, p.hour, p.horizon, queue.capacity ?? 'threshold', positionChecksum];
+  return '?source=RESEARCH&retailAt=' + locator.join('.') + '#intelligence';
+}
+
+export function parsePosition(search: string, study: Overview): Position | 'invalid' | null {
+  const query = new URLSearchParams(search);
+  const raw = query.get('retailAt');
+  if (raw === null) return null;
+  if (query.size !== 2 || query.get('source') !== 'RESEARCH' || raw.length > 128) return 'invalid';
+  const [v, store, product, date, at, h, capacity, checksum, ...extra] = raw.split('.');
+  const id = /^(0|[1-9][0-9]{0,2})$/;
+  if (v !== 'v1' || extra.length || !id.test(store) || !study.stores.includes(+store) ||
+    !id.test(product) || +product >= study.products || !day.safeParse(date).success ||
+    date < study.start || date > study.end || !id.test(at) || !hour.safeParse(+at).success ||
+    !['1', '3', '6', '16'].includes(h) || !['0', '5', '10', '20', 'threshold'].includes(capacity) ||
+    !digest.safeParse(checksum).success) return 'invalid';
+  return { store: +store, product: +product, date, hour: +at, horizon: h as Horizon, capacity, checksum };
+}
 
 export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog' | 'replay' | 'evaluation',
   schema: T, query: string, signal: AbortSignal, expected?: Overview): Promise<z.infer<T>> {

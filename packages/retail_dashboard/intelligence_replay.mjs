@@ -158,5 +158,10 @@ export function intelligenceReplay(study, params) {
     const forecast = selectedForecasts.find(f => f.horizon === horizon);
     trace.followUp = followUp(selected, day, hour, horizon, forecast.outcome);
   }
-  return { ...trace, replayChecksum: evidenceChecksum(trace) };
+  // A bookmark always reopens the decision-time view. Page numbers, future
+  // labels, hindsight filters and machine-local model file IDs cannot enter it.
+  const positionChecksum = evidenceChecksum(['retail-position-v1', study.forecastKey,
+    latest.currentStateChecksum, horizon, capacity, selectedForecasts.map(f => [f.horizon, f.score]),
+    work.map(w => [w.product, w.hour, w.score])]);
+  return { ...trace, replayChecksum: evidenceChecksum(trace), positionChecksum };
 }

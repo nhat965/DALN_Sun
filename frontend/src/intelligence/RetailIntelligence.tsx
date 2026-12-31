@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CalendarRange, ClipboardCheck, History, Info } from 'lucide-react';
+import { CalendarRange, ClipboardCheck, History, Info, Link2 } from 'lucide-react';
 import type { Evidence } from '../types-ui';
 import { Button, ErrorState, Loading } from '../ui/primitives';
-import { catalog, getStudy, overview, replay, type Horizon, type Overview, type Replay } from './api';
+import { catalog, getStudy, overview, parsePosition, positionHref, replay,
+  type Horizon, type Overview, type Position, type Replay } from './api';
 import { amount, dateLabel, horizonLabel, pad, pct, quantity } from './format';
 import { InventoryTimeline, ReplayBar } from './InventoryTimeline';
 import { Ranking, WorkQueue, detail } from './ResearchWork';
@@ -36,12 +37,22 @@ function MissingStudy({ retry, error }: { retry: () => void; error: Error }) {
   </section>;
 }
 
+function InvalidPosition() {
+  return <section className="ri-sheet ri-unavailable" role="alert">
+    <h2>Không xác minh được mốc phát lại</h2>
+    <p>Liên kết không hợp lệ hoặc dữ liệu, dự báo hay danh sách việc đã thay đổi.</p>
+    <a className="ri-link" href="?source=RESEARCH#intelligence">Mở bảng nghiên cứu từ đầu</a>
+  </section>;
+}
+
 export default function RetailIntelligence({ onEvidence }: { onEvidence: OpenEvidence }) {
   const index = useQuery({ queryKey: [prefix, 'overview'], queryFn: ({ signal }) => getStudy('overview', overview, '', signal),
     ...cache, staleTime: 0, gcTime: 0 });
   if (index.isError) return <div className="ri"><MissingStudy error={index.error} retry={() => index.refetch()}/></div>;
   if (!index.data) return <Loading label="Đang kiểm tra phiên bản dữ liệu và mô hình…"/>;
-  return <Workspace key={index.data.revision + index.data.modelVersion} study={index.data} onEvidence={onEvidence}
+  const position = parsePosition(location.search, index.data);
+  if (position === 'invalid') return <InvalidPosition/>;
+  return <Workspace key={index.data.revision + index.data.modelVersion} study={index.data} position={position} onEvidence={onEvidence}
     refresh={() => index.refetch()}/>;
 }
 
@@ -49,10 +60,16 @@ type Filters = { store: number; product: number | null; category: string; date: 
   hour: number; horizon: Horizon; review: boolean; risk: string; kind: string; promotion: string;
   capacity: string; page: number; queuePage: number };
 
-function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence: OpenEvidence; refresh: () => void }) {
+function Workspace({ study, position, onEvidence, refresh }: {
+  study: Overview; position: Position | null; onEvidence: OpenEvidence; refresh: () => void;
+}) {
+  const [locked, setLocked] = useState(Boolean(position));
   const [filters, setFilters] = useState<Filters>({
-    store: study.stores[0], product: 6, category: '', date: study.evalStart, from: study.evalStart, to: study.end,
-    hour: 16, horizon: '3', review: false, risk: 'all', kind: 'prediction', promotion: 'all', capacity: '10',
+    store: position?.store ?? study.stores[0], product: position?.product ?? 6, category: '',
+    date: position?.date ?? study.evalStart, from: position?.date ?? study.evalStart, to: study.end,
+    hour: position?.hour ?? 16, horizon: position?.horizon ?? '3', review: false, risk: 'all',
+    kind: position && position.date < study.evalStart ? 'observed' : 'prediction', promotion: 'all',
+    capacity: position?.capacity ?? '10',
     page: 0, queuePage: 0,
   });
   const [playing, setPlaying] = useState(false);
@@ -70,7 +87,7 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
   const products = options.data?.products ?? [];
   const categories = [...new Set(products.map(p => p.category))].sort((a, b) => a - b);
   const visible = products.filter(p => category === '' || String(p.category) === category);
-  const product = visible.find(p => p.product === filters.product)?.product ?? visible[0]?.product;
+  const product = visible.find(p => p.product === filters.product)?.product ?? (locked ? undefined : visible[0]?.product);
   const params = new URLSearchParams({ ...pin, store: String(store), product: String(product), from, date, hour: String(hour),
     horizon, view: review ? 'review' : 'replay', capacity, risk, kind, promotion, page: String(page),
     queuePage: String(queuePage), ...(category && { category }) }).toString();
@@ -90,6 +107,7 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
   const atStart = date === from && hour === 6;
   const atEnd = date === to && hour === 21;
   function change(fields: Partial<Filters>, pause = true) {
+    setLocked(false);
     if (pause) setPlaying(false);
     setOrigin(null);
     setFilters(prev => ({ ...prev, page: 0, queuePage: 0, ...fields }));
@@ -137,6 +155,12 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
   const errorMessage = changed ? 'Nguồn hoặc mô hình vừa thay đổi. Đồng bộ phiên bản trước khi phát lại.' :
     err?.message === 'PUBLIC_RETAIL_NOT_READY' ? 'Chỉ mục hoặc kết quả chưa sẵn sàng. Kiểm tra nguồn dữ liệu đã mở.' :
       'Chưa tải được đúng mốc đang chọn. Kiểm tra kết nối và thử lại.';
+  if (locked && (options.data && product == null || data && data.positionChecksum !== position?.checksum)) {
+    return <InvalidPosition/>;
+  }
+  if (locked && !data && !err) return <Loading label="Đang xác minh mốc phát lại…"/>;
+  if (locked && err) return <ErrorState error={new Error(errorMessage)}
+    onRetry={() => { if (changed) refresh(); else if (options.isError) options.refetch(); else response.refetch(); }}/>;
   return <div className="ri">
     <div className="ri-modes ri-row">
       <p>PUBLIC RESEARCH DATA <span>·</span> {quantity(study.stores.length)} cửa hàng · {quantity(study.products)} SKU
@@ -215,7 +239,12 @@ function Workspace({ study, onEvidence, refresh }: { study: Overview; onEvidence
 function Current({ data, jump }: { data: Replay; jump: (v: string) => void }) {
   const { scope, history, ranking, behavior, context } = data;
   return <section className="ri-sheet ri-current" aria-label="Bối cảnh cửa hàng">
-    <h2>Cửa hàng {scope.store} lúc kết thúc ô {pad(scope.hour)}h</h2>
+    <div className="ri-row">
+      <h2>Cửa hàng {scope.store} lúc kết thúc ô {pad(scope.hour)}h</h2>
+      <a className="ri-link" href={positionHref(data)} target="_blank" rel="noopener noreferrer"
+        title="Mở lại mốc trong thẻ mới, ẩn các nhãn tương lai. Sao chép địa chỉ liên kết để lưu.">
+        <Link2 size={16}/>Liên kết phát lại</a>
+    </div>
     <p><strong>{ranking.countOut}/{scope.products}</strong> SKU có nhãn hết hàng.{' '}
       {ranking.eligible > 0 ? <><strong>{ranking.countRisk}/{ranking.eligible}</strong> SKU có dự báo đạt ngưỡng.</> :
         'Chưa có dự báo hợp lệ ở kỳ này.'}

@@ -12,6 +12,7 @@ function Timeline({ rows, threshold, seek }: { rows: Slot[]; threshold: number; 
   const root = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(520);
   const [hover, setHover] = useState<number | null>(null);
+  useEffect(() => setHover(null), [rows]);
   const label = useId();
   useEffect(() => {
     const box = new ResizeObserver(([entry]) => setWidth(Math.max(250, Math.floor(entry.contentRect.width))));
@@ -65,10 +66,10 @@ function Timeline({ rows, threshold, seek }: { rows: Slot[]; threshold: number; 
     </svg>
     <div className="ri-hour-targets" style={{ left, right }} onMouseLeave={() => setHover(null)}>
       {slots.map((h, i) => <button type="button" key={h} aria-label={rows[i] ? describeSlot(rows[i]) : 'Tua đến ô ' + pad(h) + 'h'}
-        onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
+        onMouseMove={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(null)}
         onClick={() => { setHover(null); seek(h); }} aria-current={i === rows.length - 1 ? 'time' : undefined}/>)}
     </div>
-    <p className="ri-readout">{describeSlot(point)}</p>
+    <p className="ri-readout">{selected < rows.length - 1 && <strong>Ô trước · </strong>}{describeSlot(point)}</p>
   </div>;
 }
 

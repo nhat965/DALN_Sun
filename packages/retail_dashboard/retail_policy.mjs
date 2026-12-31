@@ -49,7 +49,16 @@ function verifyStudy(root, profile) {
   }).slice(0, 12);
   check(evidenceChecksum(model.features) === evidenceChecksum(training.features) &&
     evidenceChecksum(model.features) === evidenceChecksum(model.horizons[primary].features));
-  return freezeEvidence({ evaluation, locks, modelVersion, features: model.features });
+  // A replay link binds the winning predictors. A different binary encoding
+  // of an unused baseline must not break a link to identical forecast content.
+  const forecastKey = evidenceChecksum([expectedProtocol, training.trainSha256, model.features,
+    horizons.map(h => {
+      const { method, threshold } = locks[h];
+      const predictor = model.horizons[h][method];
+      if (method === 'boost_history' || method === 'boost') check(typeof predictor === 'string' && predictor.length > 0);
+      return [h, method, threshold, predictor ?? locks[h].modelSha256];
+    })]);
+  return freezeEvidence({ evaluation, locks, modelVersion, features: model.features, forecastKey });
 }
 
 // Python emits one bounded vector per series, using the same zero-based pair
@@ -58,7 +67,7 @@ export function openRiskStudy(root) {
   const source = openPublicStore(root);
   let db;
   try {
-    const { evaluation, locks, modelVersion, features } = verifyStudy(root, source.profile);
+    const { evaluation, locks, modelVersion, features, forecastKey } = verifyStudy(root, source.profile);
     db = openReadOnly(root, evaluation.index, 'risk.sqlite');
     check(db.prepare('SELECT count(*) AS n FROM risk').get().n === source.profile.series);
     const lookup = db.prepare('SELECT scores FROM risk WHERE ordinal = ?');
@@ -86,7 +95,7 @@ export function openRiskStudy(root) {
       cache.set(data.ordinal, series);
       return series;
     }
-    return { ...source, evaluation, modelVersion, locks, features, read,
+    return { ...source, evaluation, modelVersion, locks, features, forecastKey, read,
       close() { cache.clear(); db.close(); source.close(); } };
   } catch (error) { db?.close(); source.close(); throw error; }
 }
