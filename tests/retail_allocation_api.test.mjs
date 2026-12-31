@@ -387,6 +387,18 @@ test('only retrospective episode queries can search the whole store and reconcil
       const reversed = get({ ...params, policy: 'P2', compare: 'P0' }).body;
       assert.equal(reversed.counts.onlyA, c.onlyB);
       assert.equal(reversed.counts.earlier, c.later);
+      for (const why of ['BELOW_THRESHOLD','COOLDOWN','DEFERRED','EXHAUSTED']) {
+        assert.equal(reversed.counts['B-'+why], c['A-'+why]);
+        assert.equal(reversed.counts['A-'+why], c['B-'+why]);
+      }
+      const deferred = get({ ...params, filter: 'B-DEFERRED' }).body;
+      assert.deepEqual(deferred.counts, c);
+      assert.equal(deferred.items.length, Math.min(3, c['B-DEFERRED']));
+      for (const ep of deferred.items) {
+        assert.equal(ep.decisions[1].reason, 'DEFERRED');
+        assert.ok(ep.kind === 'onlyA' || ep.kind === 'neither');
+      }
+      assert.equal(c['A-DEFERRED'], 0);
       const rows = [...r.items];
       for (let page = 1; page * 3 < c.different; page++) rows.push(...get({ ...params, page }).body.items);
       assert.equal(new Set(rows.map(i => i.product + ':' + i.start)).size, c.different);

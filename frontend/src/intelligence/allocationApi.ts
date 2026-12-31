@@ -138,9 +138,11 @@ export const allocationResult = base.extend({
     a.curve.length === Math.min(s.hour - 5, 13) && a.work.every(w => w.hour <= s.hour && w.store === s.store &&
       w.date === s.date && w.modelVersion === s.modelVersion && w.modelSha256 === s.modelSha256 &&
       w.protocolSha256 === protocolSha256 && w.threshold === s.threshold && (s.review || w.outcome === null))));
+export const missedReasons = ['BELOW_THRESHOLD','COOLDOWN','DEFERRED','EXHAUSTED'] as const;
 const views = ['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both', 'neither', 'unreachable', 'all'] as const;
-const view = z.enum(views);
+const view = z.enum([...views, ...missedReasons.flatMap(reason => [`A-${reason}`,`B-${reason}`] as const)]);
 export type EpisodeView = z.infer<typeof view>;
+export type EpisodePosition = { filter: EpisodeView; page: number };
 export const episodePage = base.extend({
   review: z.literal(true), store: count, date, policy, compare: policy, modelVersion: model,
   filter: view, page: count, size: count.min(1).max(20), counts: z.record(view, count),
@@ -151,6 +153,9 @@ export const episodePage = base.extend({
 }).refine(({ counts: c, items, page, size, filter }) =>
   c.all === c.onlyA + c.onlyB + c.both + c.neither + c.unreachable &&
   c.different === c.onlyA + c.onlyB + c.earlier + c.later &&
+  missedReasons.reduce((n,k) => n+c[`A-${k}`], 0) === c.onlyB + c.neither &&
+  missedReasons.reduce((n,k) => n+c[`B-${k}`], 0) === c.onlyA + c.neither &&
+  items.every(x => !filter.includes('-') || x.decisions[filter.startsWith('A-') ? 0 : 1].reason === filter.slice(2)) &&
   items.length === Math.min(size, Math.max(0, c[filter] - page * size)) &&
   items.every(x => x.decisions.every(d => d.hour === null || d.hour < x.start)));
 export const cohortLabels = {
@@ -199,7 +204,8 @@ export const changePage = base.extend({
       r.modelVersion.startsWith('lgbm-'+foldFor(r.date)+'-') &&
       (foldFor(x.date) !== foldFor(r.date) || x.modelVersion === r.modelVersion));
 });
-const delta = z.object({ delta: z.int(), perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) });
+const delta = z.object({ delta: z.int(), perDay: z.number(), ci95: z.tuple([z.number(), z.number()]) })
+  .refine(x => x.ci95[0] <= x.ci95[1]);
 const changes = z.object({ early: delta, false: delta });
 const results = ['issued', 'early', 'near', 'false'] as const;
 const hourly = z.array(z.object({ policy, fullDays: count, fullBy12: count,
@@ -213,6 +219,40 @@ function checkedHours(byHour: Hours, days: number, summary: z.infer<typeof chang
     x.slots.reduce((n,s) => n+s.issued, 0) <= 10*days) && (['early','false'] as const).every(key =>
       total(2,key) - total(0,key) === summary[key].delta && summary[key].delta/days === summary[key].perDay);
 }
+const pairedResults = z.object({
+  coverage: z.object({ allEpisodes: count, reachable: count.min(1), opening: count, noOrigin: count,
+    notFirst: count, incompleteEpisodes: count }),
+  paired: z.object({ both: count, p2Only: count, p0Only: count, neither: count, nearToEarly: count,
+    earlyToNear: count, bothEarly: count, bothNear: count }),
+  summary: z.array(z.object({ policy, days: count.min(1), issued: count.min(1), early: count, near: count, false: count,
+    precision: probability, recall: probability, budgetMiss: count, below: count, cooldown: count, deferred: count,
+    missed: count, idleDays: count, medianExhaustedHour: z.number().min(6).max(18).nullable(),
+    versusP0: changes.nullable() })).length(4),
+  delta: changes, hourly,
+});
+export type PairedResults = z.infer<typeof pairedResults>;
+function balanced(x: PairedResults, days: number) {
+  const { coverage: c, paired: p, summary, hourly } = x;
+  if (summary.length !== 4 || !checkedHours(hourly, days, x.delta) ||
+    c.allEpisodes !== c.reachable + c.opening + c.noOrigin + c.notFirst + c.incompleteEpisodes ||
+    p.both + p.p2Only + p.p0Only + p.neither !== c.reachable ||
+    p.bothEarly + p.bothNear + p.earlyToNear + p.nearToEarly !== p.both ||
+    summary[0].early + summary[0].near !== p.both + p.p0Only ||
+    summary[2].early + summary[2].near !== p.both + p.p2Only) return false;
+  return summary.every((s,i) => {
+    const hits = s.early + s.near;
+    return s.days === days && s.policy === hourly[i].policy && s.idleDays + hourly[i].fullDays <= days &&
+      (s.medianExhaustedHour === null) === (hourly[i].fullDays === 0) &&
+      s.missed + hits === c.reachable && s.missed === s.below + s.deferred + s.budgetMiss + s.cooldown &&
+      s.precision === hits/s.issued && s.recall === hits/c.reachable &&
+      results.every(k => s[k] === hourly[i].slots.reduce((n,v) => n+v[k], 0)) &&
+      (i === 0 ? s.versusP0 === null : s.versusP0 && (['early','false'] as const).every(key => {
+        const diff = s.versusP0![key];
+        return diff.delta === s[key] - summary[0][key] && diff.perDay === diff.delta / days &&
+          (i !== 2 || diff.ci95.every((limit, j) => x.delta[key].ci95[j] === limit));
+      }));
+  });
+}
 export const findings = base.extend({
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
@@ -220,17 +260,12 @@ export const findings = base.extend({
       exhausted: count })).length(4) }),
   transfer: z.union([z.object({ status: z.literal('AVAILABLE'), days: count, stores: count,
     source: z.literal('FreshRetailNet-LT'), protocolSha256: z.literal('20bec0066c0460baf4927734df5e4fd46b338b88758ba20d04b4d00144dd49a2'),
-    primarySha256: hash, threshold: probability, start: date, delta: changes, hourly })
-    .refine(x => x.days === x.stores*7 && checkedHours(x.hourly, x.days, x.delta)),
+    primarySha256: hash, threshold: probability, start: z.literal('2025-07-14'), ...pairedResults.shape })
+    .refine(x => x.stores === 982 && x.days === x.stores*7 && balanced(x, x.days)),
     z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]),
   examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
-  summary: z.array(z.object({ policy, days: count, issued: count, early: count, near: count, false: count,
-    precision: probability, recall: probability, budgetMiss: count })).length(4),
-  paired: z.object({ both: count, p2Only: count, p0Only: count, neither: count, nearToEarly: count, earlyToNear: count }),
-  delta: changes, hourly,
-}).refine(x => checkedHours(x.hourly, x.group === 'development' ? 898*21 : 898*14, x.delta) &&
-  x.summary.every((s,i) => s.policy === x.hourly[i]?.policy && s.days === 898*x.storeReview.days &&
-    results.every(k => s[k] === x.hourly[i].slots.reduce((n,v) => n+v[k], 0))));
+  ...pairedResults.shape,
+}).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) && balanced(x, 898*x.storeReview.days));
 
 export type AllocationStudy = z.infer<typeof findings>;
 

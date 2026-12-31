@@ -1,20 +1,22 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Loading } from '../ui/primitives';
-import { episodePage, fetchAllocation, reasons, type AllocationResult, type EpisodeView } from './allocationApi';
+import { episodePage, fetchAllocation, missedReasons, reasons, type AllocationResult, type EpisodePosition, type EpisodeView } from './allocationApi';
 import { dateLabel, pad } from './format';
 
 type Props = {
   scope: AllocationResult['scope'];
   pin: string;
+  position: EpisodePosition;
+  move: (position: EpisodePosition) => void;
   select: (sku: number, hour: number) => void;
 };
 const size = 5;
-export function AllocationEpisodes({ scope, pin, select }: Props) {
+export function AllocationEpisodes({ scope, pin, select, position, move }: Props) {
   const { store, date, policy, compare, modelVersion } = scope;
-  const [filter, change] = useState<EpisodeView>('different');
-  const [page, turn] = useState(0);
+  const { filter, page } = position;
+  const turn = (page: number) => move({ filter, page });
+  const change = (filter: EpisodeView) => move({ filter, page: 0 });
   const args = new URLSearchParams({ store: String(store), date, policy, compare, model: modelVersion,
     view: 'review', filter, page: String(page), size: String(size) }).toString() + '&' + pin;
   const result = useQuery({
@@ -29,7 +31,7 @@ export function AllocationEpisodes({ scope, pin, select }: Props) {
     },
   });
   if (!scope.review) return null;
-  const labels: Record<EpisodeView, string> = {
+  const labels = {
     different: 'Kết quả khác nhau', onlyA: 'Chỉ '+policy+' báo', onlyB: 'Chỉ '+compare+' báo',
     earlier: compare+' báo sớm, '+policy+' báo sát', later: compare+' báo sát, '+policy+' báo sớm',
     both: 'Cả hai cùng báo', neither: 'Cả hai bỏ sót', unreachable: 'Không có mốc hợp lệ', all: 'Mọi đợt',
@@ -42,9 +44,18 @@ export function AllocationEpisodes({ scope, pin, select }: Props) {
         <p className="ri-caption">Cửa hàng {store} · {dateLabel(date)} · Nhãn cả ngày, đủ {scope.products} SKU</p>
       </div>
       <label>Lọc đợt hết hàng
-        <select value={filter} onChange={e => { change(e.target.value as EpisodeView); turn(0); }}>
-          {(Object.keys(labels) as EpisodeView[]).map(k => <option value={k} key={k}>
+        <select value={filter} onChange={e => change(e.target.value as EpisodeView)}>
+          {(Object.keys(labels) as (keyof typeof labels)[]).map(k => <option value={k} key={k}>
             {labels[k]}{data ? ' ('+data.counts[k]+')' : ''}</option>)}
+          {(['A','B'] as const).map(side => {
+            const id = side === 'A' ? policy : compare;
+            return <optgroup label={'Bỏ sót của '+id} key={side}>
+              {missedReasons.map(reason => {
+                const key = `${side}-${reason}` as const;
+                return <option key={key} value={key}>{id} · {reasons[reason]}{data ? ' ('+data.counts[key]+')' : ''}</option>;
+              })}
+            </optgroup>;
+          })}
         </select>
       </label>
     </header>
@@ -53,10 +64,28 @@ export function AllocationEpisodes({ scope, pin, select }: Props) {
       !data ? <Loading label="Đang ghép cảnh báo với nhãn đầu tiên…"/> : <>
         <div className="al-counts" aria-label="Đợt có mốc báo hợp lệ">
           {(['onlyA','onlyB','both','neither'] as const).map(k => <button key={k} type="button"
-            aria-pressed={filter === k} onClick={() => { change(filter === k ? 'different' : k); turn(0); }}>
+            aria-pressed={filter === k} onClick={() => change(filter === k ? 'different' : k)}>
             {labels[k]} <b>{data.counts[k]}</b>
           </button>)}
         </div>
+        <details className="al-miss-day" open={filter.includes('-') || undefined}>
+          <summary>Vì sao bỏ sót trong ngày này?</summary>
+          <p>Chọn số đợt để lọc danh sách theo nguyên nhân cuối cùng của mỗi chính sách.</p>
+          <table className="al-summary">
+            <thead><tr><th scope="col">Nguyên nhân</th><th scope="col">{policy}</th><th scope="col">{compare}</th></tr></thead>
+            <tbody>{missedReasons.map(reason => <tr key={reason}>
+              <th scope="row">{reasons[reason]}</th>
+              {(['A','B'] as const).map(side => {
+                const key = `${side}-${reason}` as const;
+                return <td key={key}>
+                  <button className="ri-link" type="button" aria-pressed={filter === key} disabled={!data.counts[key]}
+                    aria-label={(side === 'A' ? policy : compare)+' · '+reasons[reason]+' · '+data.counts[key]+' đợt'}
+                    onClick={() => change(filter === key ? 'different' : key)}>{data.counts[key]}</button>
+                </td>;
+              })}
+            </tr>)}</tbody>
+          </table>
+        </details>
         {data.items.length ? <>
           <p className="ri-caption">Chọn ô giờ để mở căn cứ. “Giữ lượt” chỉ tính khi SKU không được báo kịp ở các ô sau.</p>
           <div className="ri-scroll"><table>
@@ -78,7 +107,7 @@ export function AllocationEpisodes({ scope, pin, select }: Props) {
             </div>
           </div>
         </> : <p className="al-empty">Không có đợt thuộc nhóm này trong ngày.
-          <Button variant="ghost" onClick={() => { change('all'); turn(0); }}>Xem mọi đợt</Button></p>}
+          <Button variant="ghost" onClick={() => change('all')}>Xem mọi đợt</Button></p>}
       </>}
   </section>;
 }

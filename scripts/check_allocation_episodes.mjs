@@ -21,6 +21,9 @@ assert.equal(lines.length, 898);
 const columns = fields.split(',');
 const pairs = { onlyA: 'p0Only', onlyB: 'p2Only', both: 'both', neither: 'neither', earlier: 'nearToEarly', later: 'earlyToNear' };
 const byStore = Array.from({ length: 898 }, () => Object.fromEntries(Object.values(pairs).map(k => [k, 0])));
+const reasons = { BELOW_THRESHOLD: 'below', COOLDOWN: 'cooldown', DEFERRED: 'deferred', EXHAUSTED: 'exhausted' };
+const missed = Object.fromEntries(['P0','P1','P2','P3'].map(k =>
+  [k, Object.fromEntries(Object.values(reasons).map(key => [key, 0]))]));
 const positions = createHash('sha256');
 let n = 0, all = 0, unreachable = 0, maxBytes = 0;
 const start = performance.now();
@@ -32,7 +35,18 @@ try {
         const q = { store, date, policy: 'P0', compare: 'P2', view: 'review', filter: 'different', size: 20 };
         const r = api.query(intelligenceBase + 'allocation-episodes.json', new URLSearchParams(q).toString());
         assert.equal(r.status, 200, JSON.stringify([store, date, r.body.code]));
+        const secondary = api.query(intelligenceBase + 'allocation-episodes.json',
+          new URLSearchParams({ ...q, policy: 'P1', compare: 'P3', size: 1 }).toString());
+        assert.equal(secondary.status, 200, JSON.stringify([store,date,secondary.body.code]));
         const { counts, items } = r.body;
+        assert.equal(counts.all, secondary.body.counts.all);
+        assert.equal(counts.unreachable, secondary.body.counts.unreachable);
+        for (const [a, b, countsByReason] of [['P0','P2',counts], ['P1','P3',secondary.body.counts]]) {
+          for (const [code, field] of Object.entries(reasons)) {
+            missed[a][field] += countsByReason['A-'+code];
+            missed[b][field] += countsByReason['B-'+code];
+          }
+        }
         assert.equal(items.length, counts.different);
         assert.equal(new Set(items.map(x => x.start + ':' + x.product)).size, counts.different);
         assert.equal(counts.all, counts.onlyA + counts.onlyB + counts.both + counts.neither + counts.unreachable);
@@ -46,6 +60,9 @@ try {
     }
     console.log('d'+fold, n, 'store-days processed');
   }
+  for (const [name, counts] of Object.entries(missed)) {
+    assert.deepEqual(counts, summary.policies[name].miss, name+' episode reasons differ from Python');
+  }
   assert.equal(n, summary.policies.P0.storeDays);
   assert.equal(all, summary.policies.P0.allEpisodes);
   assert.equal(all - unreachable, summary.policies.P0.reachable);
@@ -57,6 +74,6 @@ try {
     }
   }
   console.log(JSON.stringify({ group, days: n, all, reachable: all - unreachable, stores: byStore.length,
-    pairedColumns: Object.values(pairs), mismatches: 0, maxBytes, positions: positions.digest('hex'),
+    missed, pairedColumns: Object.values(pairs), mismatches: 0, maxBytes, positions: positions.digest('hex'),
     table: result.storeTable.sha256, wallMs: performance.now()-start, peakBytes: process.resourceUsage().maxRSS*1024 }));
 } finally { api.close(); }

@@ -5,8 +5,9 @@ import type { Evidence } from '../types-ui';
 import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
-  readAllocationPosition, type AllocationResult, type Case, type Policy } from './allocationApi';
+  readAllocationPosition, type AllocationResult, type Case, type EpisodePosition, type Policy } from './allocationApi';
 import { allocationRates } from './allocationRates';
+import { AllocationComparison } from './AllocationComparison';
 import { AllocationHours } from './AllocationHours';
 import { AllocationStores } from './AllocationStores';
 import { AllocationChanges } from './AllocationChanges';
@@ -17,6 +18,7 @@ import { BudgetCard, DecisionLabel, ProductPanel, outcomeText, reasonText, slotL
 import { amount, dateLabel, pad, pct, quantity } from './format';
 import './allocation.css';
 
+const firstEpisodes: EpisodePosition = { filter: 'different', page: 0 };
 const firstChanges: ChangePage = { kind: 'earlyGain', page: 0 };
 type Panel = 'episodes' | 'checks' | 'changes';
 type OpenEvidence = (value: Evidence) => void;
@@ -40,7 +42,8 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
   </section>;
 }
 
-function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
+function Findings({ pin, choose, scope, visit, visitHour, inspect, inspectMiss }: {
+  inspectMiss: () => void;
   inspect: () => void;
   visitHour: (hour: number) => void;
   pin: string; choose: (v: Case) => void; scope: AllocationResult['scope']; visit: (store: number) => void;
@@ -52,8 +55,8 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
   const report = results.data;
   if (results.isError) return <Unavailable retry={() => results.refetch()}/>;
   if (!report) return <Loading label="Đang đọc kết quả đã khóa…"/>;
-  const { early, false: unwanted } = report.delta;
   const { storeReview: local, transfer } = report;
+  const reachable = local.both + local.p2Only + local.p0Only + local.neither;
   const a = local.policies.find(x => x.policy === scope.policy);
   const b = local.policies.find(x => x.policy === scope.compare);
   if (!a || !b || local.store !== scope.store || report.date !== scope.date) return <Unavailable invalid/>;
@@ -65,7 +68,9 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
       <div>
         <b>Cửa hàng {local.store} · {local.days} ngày · {local.products} SKU</b>
         <p>{b.policy} so với {a.policy} · Đúng sớm {numberLabel(b.early-a.early)} đợt · Báo sai {numberLabel(b.false-a.false)} lượt</p>
-        <p>Bỏ sót do hết lượt · {a.policy} {quantity(a.exhausted)} đợt · {b.policy} {quantity(b.exhausted)} đợt.</p>
+        <p>Trong các đợt có thể báo, {a.policy} bỏ sót {quantity(reachable - a.early - a.near)} đợt
+          ({quantity(a.exhausted)} do hết lượt), {b.policy} bỏ sót {quantity(reachable - b.early - b.near)} đợt
+          ({quantity(b.exhausted)} do hết lượt).</p>
         <button className="ri-link" type="button" onClick={inspect}>Xem các SKU làm thay đổi kết quả</button>
       </div>
       <div className="ri-scroll"><table><thead><tr>
@@ -88,25 +93,9 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
         <b>{cases[x.kind]}</b><span>CH {x.store} · SKU {x.product} · {pad(x.hour)}h → {pad(x.onset)}h</span>
       </button>)}
     </div>
-    <details>
+    <details id="al-results-study">
       <summary>So sánh bốn chính sách trên các tuần đã chấm</summary>
-      <div className="ri-scroll">
-        <table><thead><tr><th>Chính sách</th><th>Số việc</th><th>Đúng sớm</th><th>Sát giờ</th>
-          <th>Sai/ngày</th><th>Precision</th><th>Recall</th><th>Bỏ sót do hết lượt</th></tr></thead>
-          <tbody>{report.summary.map(x => <tr key={x.policy}><th>{x.policy} · {policyLabel[x.policy]}</th>
-            <td>{quantity(x.issued)}</td><td>{quantity(x.early)}</td><td>{quantity(x.near)}</td>
-            <td>{amount(x.false/x.days)}</td><td>{pct(x.precision)}</td><td>{pct(x.recall)}</td><td>{quantity(x.budgetMiss)}</td>
-          </tr>)}</tbody>
-        </table>
-      </div>
-      <p>So với P0, mỗi ngày-cửa hàng P2 có {numberLabel(early.perDay)} đợt đúng sớm và {numberLabel(unwanted.perDay)} báo sai.
-        Khoảng tin cậy 95% theo cửa hàng lần lượt là [{early.ci95.map(numberLabel).join(' đến ')}] và [{unwanted.ci95.map(numberLabel).join(' đến ')}].</p>
-      <p>Cả hai cùng bắt {quantity(report.paired.both)} đợt. Riêng P2 bắt {quantity(report.paired.p2Only)} đợt,
-        riêng P0 bắt {quantity(report.paired.p0Only)} đợt. Cả hai bỏ sót {quantity(report.paired.neither)} đợt.</p>
-      <p>Trong các đợt cùng được báo, chuyển từ P0 sang P2 có {quantity(report.paired.nearToEarly)} đợt
-        từ sát giờ thành sớm và {quantity(report.paired.earlyToNear)} đợt từ sớm thành sát giờ.</p>
-      <p>Đúng sớm khi còn ít nhất một ô trọn vẹn giữa cảnh báo và nhãn hết hàng đầu tiên. Recall chỉ tính đợt có thể báo.
-        Kết quả trên các tuần train đã từng được nghiên cứu, chưa xác nhận hiệu quả tại cửa hàng.</p>
+      <AllocationComparison report={report} inspectMiss={inspectMiss} compare={scope.compare}/>
     </details>
     {transfer.status === 'AVAILABLE' ? <div className="al-transfer">
       <b>Kỳ kiểm tra riêng · FreshRetailNet-LT</b>
@@ -114,11 +103,9 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect }: {
         Ngưỡng {pct(transfer.threshold)} tính trên tuần trước.</p>
       <p>Trong cả kỳ, P2 so với P0 có {numberLabel(transfer.delta.early.delta)} đợt đúng sớm và
         {' '}{numberLabel(transfer.delta.false.delta)} báo sai.</p>
-      <p>Mỗi ngày-cửa hàng · Đúng sớm {numberLabel(transfer.delta.early.perDay)} ·
-        Báo sai {numberLabel(transfer.delta.false.perDay)}. Khoảng tin cậy 95% lần lượt là
-        [{transfer.delta.early.ci95.map(numberLabel).join(' đến ')}] và [{transfer.delta.false.ci95.map(numberLabel).join(' đến ')}].
-        {transfer.delta.early.ci95[0] <= 0 && transfer.delta.early.ci95[1] >= 0 &&
-          ' Chưa có đủ bằng chứng về tăng số đợt báo sớm vì khoảng tin cậy 95% chứa 0.'}</p>
+      <p>{transfer.delta.early.ci95[0] <= 0 && transfer.delta.early.ci95[1] >= 0 &&
+          'Khoảng tin cậy 95% của số báo sớm chứa 0. Chưa có đủ bằng chứng để thay P0.'}
+        {' '}Chọn “LT · Kỳ mới” trong bảng trên để xem khoảng tin cậy của từng chính sách.</p>
     </div> : <p className="ri-caption">{transfer.status === 'NOT_RUN' ? 'Chưa chạy đối chiếu LT.' :
       'Chưa xác minh được kết quả LT.'}</p>}
   </section>;
@@ -190,7 +177,16 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const [speed, setSpeed] = useState(1);
   const [panel, setPanel] = useState<Panel>('episodes');
   const [position, move] = useState<ChangePage>(firstChanges);
+  const [episodes, setEpisodes] = useState<EpisodePosition>(firstEpisodes);
   const daily = useRef<HTMLDivElement>(null);
+  function openStudy(id: string) {
+    play(false);
+    const node = document.getElementById(id);
+    if (!(node instanceof HTMLDetailsElement)) return;
+    node.open = true;
+    node.scrollIntoView({ block: 'start' });
+    node.querySelector('summary')?.focus({ preventScroll: true });
+  }
   function showDaily(panel: Panel) {
     setPanel(panel);
     daily.current?.scrollIntoView({ block: 'start' });
@@ -233,6 +229,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const admissions = data?.allocations.flatMap(a => a.work.filter(w => w.hour === hour)) ?? [];
   function update(fields: Partial<Filters>, pause = true) {
     if (pause) play(false);
+    if (fields.store !== undefined || fields.date || fields.policy || fields.compare || fields.review !== undefined)
+      setEpisodes(firstEpisodes);
     if (fields.store !== undefined || fields.policy || fields.compare || fields.review !== undefined ||
         fields.date && !fields.model) {
       move(firstChanges);
@@ -389,10 +387,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           <button className="ri-link" onClick={() => showDaily('changes')}>Chênh lệch cả kỳ</button>
           <button className="ri-link" onClick={() => document.getElementById('al-cases')?.scrollIntoView({ block: 'center' })}>
             Xem tình huống</button>
-          <button className="ri-link" onClick={() => {
-            const panel = document.querySelector<HTMLDetailsElement>('#al-hours-study');
-            if (panel) { panel.open = true; panel.scrollIntoView({ block: 'start' }); panel.querySelector('summary')?.focus({ preventScroll: true }); }
-          }}>So sánh theo giờ</button>
+          <button className="ri-link" onClick={() => openStudy('al-hours-study')}>So sánh theo giờ</button>
+          <button className="ri-link" onClick={() => openStudy('al-results-study')}>Báo sớm và bỏ sót</button>
         </div>}
       </div>
       <div className="ri-row al-caption"><h2>10 lượt mỗi ngày · Dự báo 3 giờ</h2>
@@ -415,9 +411,12 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
         </div>
         {panel === 'changes' ? <AllocationChanges pin={pin} scope={data.scope} select={inspectChange} position={position} move={move}/> :
           panel === 'checks' ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
-          <AllocationEpisodes pin={pin} scope={data.scope} select={select} key={[store,date,policy,compare].join(':')}/>}
+          <AllocationEpisodes pin={pin} scope={data.scope} select={select} position={episodes} move={setEpisodes}/>}
       </div>}
-      {review && <Findings pin={pin} choose={choose} inspect={() => showDaily('changes')} scope={data.scope} visit={visit}
+      {review && <Findings inspectMiss={() => {
+        setEpisodes({ filter: 'B-DEFERRED', page: 0 });
+        showDaily('episodes');
+      }} pin={pin} choose={choose} inspect={() => showDaily('changes')} scope={data.scope} visit={visit}
         visitHour={h => { focus.current = 'controls'; update({ hour: h, product: null, category: '', filter: 'all' }); }}/>}
       <details className="ri-sheet al-notes"><summary>Quy tắc phân bổ và giới hạn</summary>
         <p>Sau khi đổi mốc, tải lại trang sẽ mở đúng cửa hàng, SKU, ô giờ, chính sách và chế độ gần nhất đã được xác minh.

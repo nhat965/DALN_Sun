@@ -215,8 +215,9 @@ function issuedChecks(series, day, whole) {
     checks: [...checks.values()].sort((a,b) => a.hour - b.hour || b.score - a.score || a.product - b.product) };
 }
 
+const missReasons = ['BELOW_THRESHOLD', 'COOLDOWN', 'DEFERRED', 'EXHAUSTED'];
 export const episodeViews = Object.freeze(['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both',
-  'neither', 'unreachable', 'all']);
+  'neither', 'unreachable', 'all', ...missReasons.flatMap(reason => ['A-'+reason, 'B-'+reason])]);
 
 // Review is aggregated across the full catalog before filtering. A delayed
 // selection still counts and one start can occupy at most one row.
@@ -246,13 +247,22 @@ export function reviewAllocationEpisodes(index, params) {
       counts[kind]++;
       if (change) counts[change]++;
       if (different) counts.different++;
-      if (filter === 'all' || filter === kind || filter === change || (filter === 'different' && different)) {
+      // One attributed miss per policy and reachable episode, after every
+      // later opportunity has been adjudicated. Never count a held origin here.
+      const missedA = missReasons.includes(a.reason) ? 'A-'+a.reason : null;
+      const missedB = missReasons.includes(b.reason) ? 'B-'+b.reason : null;
+      if (missedA) counts[missedA]++;
+      if (missedB) counts[missedB]++;
+      if (filter === 'all' || filter === kind || filter === change || filter === missedA || filter === missedB ||
+          (filter === 'different' && different)) {
         filtered.push({ product: sku.productId, category: sku.category, start, kind, change, decisions });
       }
     }
   }
   filtered.sort((a, b) => a.start - b.start || a.product - b.product);
-  check(filtered.length === counts[filter]);
+  const missed = side => missReasons.reduce((n,k) => n + counts[side+'-'+k], 0);
+  check(filtered.length === counts[filter] && missed('A') === counts.onlyB + counts.neither &&
+    missed('B') === counts.onlyA + counts.neither);
   const { modelVersion } = allocationScope(index.meta, store, date);
   return { review: true, store, date, modelVersion, policy, compare, page, size, filter, counts,
     items: filtered.slice(page * size, (page + 1) * size) };

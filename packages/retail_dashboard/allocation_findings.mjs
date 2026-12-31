@@ -44,9 +44,37 @@ export function reviewedStore(root, folds, group, store) {
   return storeResult(storeTable(root, group, result), result, store);
 }
 
-function delta(result) {
-  const contrast = result.combined.bootstrap.contrasts['P2-P0'];
-  return { early: contrast.early, false: contrast.false };
+// Keep each missed episode in exactly one bucket. Decisions to defer at
+// individual hours are not misses if a later check reaches that episode.
+function outcomeSummary(result) {
+  const { policies: all, paired, bootstrap } = result.combined;
+  const { reachable, allEpisodes, opening, noOrigin, notFirst, incompleteEpisodes } = all.P0;
+  const days = all.P0.storeDays;
+  check(bootstrap.unit === 'store' && bootstrap.seed === study.seed &&
+    bootstrap.resamples === study.metrics.resamples && bootstrap.storeDays === days &&
+    days === (result.population === 'transfer' ? 982 : 898) * 7 * result.weeks.length &&
+    reachable + opening + noOrigin + notFirst + incompleteEpisodes === allEpisodes &&
+    paired.both + paired.neither + paired.p2Only + paired.p0Only === reachable &&
+    paired.both + paired.p2Only === all.P2.hits && paired.both + paired.p0Only === all.P0.hits);
+  const summary = policies.map(policy => {
+    const x = all[policy];
+    const { below, cooldown, deferred, exhausted } = x.miss;
+    check(x.storeDays === days && x.reachable === reachable && x.allEpisodes === allEpisodes &&
+      x.issued === x.early + x.near + x.false && x.issued <= 10*days &&
+      x.hits === x.early + x.near && x.missedReachable === reachable - x.hits &&
+      [below,cooldown,deferred,exhausted].every(n => Number.isSafeInteger(n) && n >= 0) &&
+      below + cooldown + deferred + exhausted === x.missedReachable);
+    const comparison = policy === 'P0' ? null : bootstrap.contrasts[policy+'-P0'];
+    if (policy !== 'P0') check(['early','false'].every(k => comparison[k].delta === x[k] - all.P0[k] &&
+      comparison[k].perDay === comparison[k].delta / days && comparison[k].ci95[0] <= comparison[k].ci95[1]));
+    return { policy, days, issued: x.issued, early: x.early, near: x.near, false: x.false,
+      precision: x.precision, recall: x.reachableRecall, budgetMiss: exhausted,
+      missed: x.missedReachable, below, cooldown, deferred, idleDays: x.idleDays,
+      medianExhaustedHour: x.medianExhaustedHour,
+      versusP0: comparison && { early: comparison.early, false: comparison.false } };
+  });
+  return { paired, summary, coverage: { allEpisodes, reachable, opening, noOrigin, notFirst, incompleteEpisodes },
+    delta: summary[2].versusP0 };
 }
 
 // Compare issuance at the origin, not at the onset. Read only the sealed
@@ -91,7 +119,7 @@ function transferResult(root) {
       week.dataSha256 === locked.quality.eval.sha256 && week.firstDate === locked.quality.eval.windowStart);
     return { status: 'AVAILABLE', days: result.combined.policies.P0.storeDays, stores: week.cohort.scoredStores,
       source: locked.scoreNamespace, protocolSha256: locked.transferSha256, primarySha256: locked.primarySha256,
-      threshold: week.threshold, start: week.firstDate, delta: delta(result), hourly: hourlyReview(root, result) };
+      threshold: week.threshold, start: week.firstDate, ...outcomeSummary(result), hourly: hourlyReview(root, result) };
   } catch (e) { return { status: !once && e.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' }; }
 }
 
@@ -114,14 +142,7 @@ export function allocationFindings(root, folds, store, group) {
   });
   const storeReview = storeResult(storeTable(root, group, result), result, store);
   return { group, examples, storeReview, hourly: hourlyReview(root, result),
-    paired: result.combined.paired, transfer: transferResult(root),
-    delta: delta(result), summary: policies.map(policy => {
-      const x = result.combined.policies[policy];
-      check(x.issued === x.early + x.near + x.false && x.issued <= 10 * x.storeDays &&
-        x.storeDays === 7 * 898 * result.weeks.length && x.overBudget === 0 && x.duplicates === 0);
-      return { policy, days: x.storeDays, issued: x.issued, early: x.early, near: x.near, false: x.false,
-        precision: x.precision, recall: x.reachableRecall, budgetMiss: x.miss.exhausted };
-    }) };
+    transfer: transferResult(root), ...outcomeSummary(result) };
 }
 
 export const storeCohorts = Object.freeze(['all', 'small', 'medium', 'large', 'external']);

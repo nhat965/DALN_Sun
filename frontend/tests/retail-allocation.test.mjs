@@ -183,7 +183,20 @@ test('real dashboard schemas accept the current fold and reject review leakage i
       incorrect.hourly[2].slots[0].early++;
       incorrect.hourly[2].slots[0].issued++;
       assert.equal(findings.safeParse(incorrect).success, false);
+      for (const corrupt of [
+        x => { x.summary[2].deferred++; }, x => { x.coverage.reachable--; },
+        x => { x.summary[1].versusP0.early.ci95.reverse(); },
+        x => { x.summary[3].versusP0.false.delta++; }, x => { x.summary[3].recall = .5; },
+        x => { x.paired.neither++; }, x => { x.paired.earlyToNear++; },
+        x => { x.summary[2].versusP0.early.ci95[1]++; }, x => { x.summary[1].idleDays = x.summary[0].days; },
+      ]) {
+        const copy = structuredClone(r);
+        corrupt(copy);
+        assert.equal(findings.safeParse(copy).success, false, corrupt.toString());
+      }
       if (r.transfer.status === 'AVAILABLE') {
+        const copiedTotals = { ...r, transfer: { ...r.transfer, summary: r.summary } };
+        assert.equal(findings.safeParse(copiedTotals).success, false, 'never mix the LT and train denominators');
         const mixed = { ...r, transfer: { ...r.transfer, hourly: r.hourly } };
         assert.equal(findings.safeParse(mixed).success, false);
       }
