@@ -1,6 +1,6 @@
 import { isProxy } from 'node:util/types';
 import {
-  EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence,
+  EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence, prepareEvidenceEvaluation,
   evidenceChecksum, evidenceId, freezeEvidence, isUnresolvedIdentifier, requireEvidence,
 } from '../contracts/evidence_state.mjs';
 
@@ -197,9 +197,11 @@ function reviewClock(observations, gates) {
     if (expiry.has(row.observationId)) return expiry.get(row.observationId);
     let low = index.get(row.ingestTime);
     let high = times.length - 1;
+    if (low === high) return low;
+    const evaluateAt = prepareEvidenceEvaluation(row);
     while (low < high) {
       const mid = Math.floor((low + high) / 2);
-      if (evaluateEvidence(row, times[mid]).freshness === 'STALE') high = mid;
+      if (evaluateAt(times[mid]).freshness === 'STALE') high = mid;
       else low = mid + 1;
     }
     expiry.set(row.observationId, low);

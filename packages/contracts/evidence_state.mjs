@@ -143,7 +143,17 @@ function declaredAgeExpired(age, limit, elapsedMs) {
 }
 
 export function evaluateEvidence(input, asOf = null) {
+  return evaluateEnvelope(createObservationEnvelope(input), asOf);
+}
+
+// One defensive copy per observation. Every evaluation still checks its own
+// watermark and runs the full gate against that immutable source.
+export function prepareEvidenceEvaluation(input) {
   const row = createObservationEnvelope(input);
+  return (asOf = null) => evaluateEnvelope(row, asOf);
+}
+
+function evaluateEnvelope(row, asOf) {
   const watermark = asOf === null ? row.ingestTime : utcInstant(asOf);
   requireEvidence(watermark && watermark >= row.ingestTime, 'INVALID_WATERMARK', 'Evaluation cannot precede ingestion.');
   const { gates } = row.lineage;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import Ajv2020 from 'ajv/dist/2020.js';
 import fs from 'node:fs';
 import test from 'node:test';
-import { evidenceChecksum, evidenceId } from '../packages/contracts/evidence_state.mjs';
+import { evidenceChecksum, evidenceId, prepareEvidenceEvaluation } from '../packages/contracts/evidence_state.mjs';
 import { selectAction } from '../packages/retail_dashboard/evidence_state_reducer.mjs';
 import * as syntheticAdapter from '../packages/retail_dashboard/evidence_state_simulation.mjs';
 import {
@@ -297,6 +297,45 @@ test('both measured latency and declared age obey the exact limit without a grac
   const input = { ...row, ingestTime: time(0),
     freshness: { status: 'FRESH', ageSeconds: 0.20000000000000004, maxAgeSeconds: 0.3 } };
   assert.equal(evaluateEvidence(input, time(100)).freshness, 'STALE');
+});
+
+test('a prepared observation uses the full gate at each watermark without retaining a caller reference', () => {
+  const input = fixture({ ingestTime: '2026-12-01T00:00:01.100Z',
+    freshness: { status: 'FRESH', ageSeconds: 0.125, maxAgeSeconds: 1.125 } });
+  const saved = structuredClone(input);
+  const at = prepareEvidenceEvaluation(input);
+  assert.deepEqual(input, saved);
+  input.lineage.gates.privacyReviewed = false;
+  input.freshness.maxAgeSeconds = 600;
+  input.clockQuality.status = 'UNKNOWN';
+  input.payload.value = 'IN_STOCK';
+  const atLimit = '2026-12-01T00:00:02.100Z';
+  const expired = '2026-12-01T00:00:02.101Z';
+  for (const time of [null, atLimit, expired, saved.ingestTime, expired, '2026-12-01T07:00:02.100+07:00']) {
+    const result = at(time);
+    assert.deepEqual(result, evaluateEvidence(saved, time));
+    assert.equal(result.freshness, time === expired ? 'STALE' : 'FRESH');
+    assert.ok(Object.isFrozen(result) && Object.isFrozen(result.reasons));
+  }
+  for (const invalid of ['2026-12-01T00:00:01.099Z', '2026-12-01T00:00:02.1001Z', 'invalid']) {
+    assert.throws(() => at(invalid), { code: 'INVALID_WATERMARK' });
+  }
+  assert.deepEqual(at(), evaluateEvidence(saved));
+  assert.equal(prepareEvidenceEvaluation(input)().status, 'BLOCKED');
+});
+
+test('preparing retrospective evidence validates the source before any historical lookup', () => {
+  let reads = 0;
+  const trap = () => { reads++; throw new Error('unexpected payload access'); };
+  const badId = { ...fixture(), observationId: 'observation:' + '0'.repeat(32) };
+  for (const [input, code] of [
+    [badId, 'OBSERVATION_ID_NOT_DETERMINISTIC'],
+    [{ ...fixture(), mode: 'REAL_STORE', get payload() { return trap(); } }, 'INVALID_MODE'],
+    [{ ...fixture(), privacyClass: 'PRIVATE', get payload() { return trap(); } }, 'INVALID_PRIVACY_CLASS'],
+    [{ ...fixture(), get payload() { return trap(); } }, 'INVALID_DATA'],
+    [new Proxy(fixture(), { get: trap, getOwnPropertyDescriptor: trap }), 'INVALID_DATA'],
+  ]) assert.throws(() => prepareEvidenceEvaluation(input), { code });
+  assert.equal(reads, 0);
 });
 
 test('observation batches and simulation options reject executable input before reading it', () => {
