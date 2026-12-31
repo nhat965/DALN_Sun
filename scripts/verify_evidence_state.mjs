@@ -197,6 +197,66 @@ export function verifyRollback(base, ref, allowed) {
   }
 }
 
+// Bind a publication to the draft that was tested. Only the just-tested
+// stage lacks a commit and file list when the source is written.
+export function checkReceiptLineage(receipt, manifest, { history, sourceManifest, draft, readReceipt }) {
+  assert.deepEqual(manifest, sourceManifest, 'Published manifest differs from the tested source manifest');
+  assert.equal(draft.stage, 'REVALIDATION', 'Expected a source draft');
+  assert.equal(draft.baseSha, manifest.baseSha);
+  assert.equal(draft.branch, manifest.branch);
+  assert.deepEqual(receipt.previousVerifications, draft.previousVerifications, 'Source receipt history changed');
+  const last = receipt.stages.at(-1);
+  assert.equal(last.commit, receipt.sourceCommit, 'Final stage must name the tested source');
+  assert.deepEqual(receipt.stages.slice(0, -1), draft.stages.slice(0, -1), 'Source stage history changed');
+  assert.deepEqual(last, { ...draft.stages.at(-1), commit: last.commit, files: last.files }, 'Source stage results changed');
+
+  // Read objects only by commit IDs returned by Git. A changed receipt may
+  // be a working draft, so check its state before counting it as published.
+  let stageIndex = 0;
+  let published = 0;
+  for (const revision of history) {
+    const blob = revision.files.includes(receiptPath) ? readReceipt(revision.commit) : null;
+    const saved = blob && JSON.parse(blob);
+    const recorded = receipt.stages[stageIndex];
+    if (recorded?.commit === revision.commit) {
+      assert.notEqual(saved?.stage, 'VERIFIED_SYNTHETIC', 'An earlier publication cannot be a source stage');
+      assert.equal(recorded.parent, revision.parent, 'Stage predecessor differs from Git');
+      checkScope(recorded.files, revision.files);
+      stageIndex++;
+      continue;
+    }
+    if (saved?.stage !== 'VERIFIED_SYNTHETIC') continue;
+    const entry = receipt.previousVerifications[published];
+    assert.equal(entry?.head, revision.commit, 'Missing or reordered receipt publication');
+    assert.equal(entry.receiptSha256, sha256(blob), 'Archived receipt digest differs');
+    assert.equal(entry.source, revision.parent, 'Archived source differs from the publication parent');
+    assert.equal(saved.sourceCommit, entry.source, 'Archived receipt names another source');
+    assert.equal(saved.baseSha, manifest.baseSha);
+    assert.equal(saved.branch, manifest.branch);
+    assert.deepEqual(saved.previousVerifications ?? [], receipt.previousVerifications.slice(0, published),
+      'Earlier publication history changed');
+    assert.deepEqual(saved.stages, receipt.stages.slice(0, stageIndex), 'Earlier stage evidence changed');
+    published++;
+  }
+  assert.equal(stageIndex, receipt.stages.length, 'Missing or unordered source stages');
+  assert.equal(published, receipt.previousVerifications.length, 'Unknown receipt publication');
+}
+
+function sourceLineage(base, source) {
+  const log = git(['log', '--first-parent', '--reverse', '--no-renames', '--format=%x1e%H %P',
+    '--name-only', base + '..' + source, '--']).toString();
+  const history = log.split('\x1e').slice(1).map(block => {
+    const [ids, ...files] = block.trim().split(/\n+/);
+    const [commit, parent] = ids.split(' ');
+    return { commit, parent, files };
+  });
+  const readReceipt = ref => git(['cat-file', 'blob', ref + ':' + receiptPath]);
+  return {
+    history, readReceipt, draft: JSON.parse(readReceipt(source)),
+    sourceManifest: JSON.parse(git(['cat-file', 'blob', source + ':' + manifestPath])),
+  };
+}
+
 export async function verifyReceipt(receipt, manifest) {
   checkAttestation(receipt, manifest);
   assert.equal(manifest.finalScope.scopeStatus, 'EXACT');
@@ -206,6 +266,7 @@ export async function verifyReceipt(receipt, manifest) {
     'Check the receipt from an unmodified feature checkout');
   git(['merge-base', '--is-ancestor', manifest.baseSha, receipt.sourceCommit]);
   git(['merge-base', '--is-ancestor', receipt.sourceCommit, 'HEAD']);
+  checkReceiptLineage(receipt, manifest, sourceLineage(manifest.baseSha, receipt.sourceCommit));
   const files = changedArtifacts(manifest.baseSha, 'HEAD', manifest.allowedFiles);
   assert.deepEqual(files, receipt.files, 'Evidence Git blobs differ from the receipt');
   const runtime = files.filter(({ path }) => !path.startsWith('reports/'));

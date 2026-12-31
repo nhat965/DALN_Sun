@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { checkAttestation, checkExecutionEvidence, checkScope, verificationPlan } from '../scripts/verify_evidence_state.mjs';
+import {
+  checkAttestation, checkExecutionEvidence, checkReceiptLineage, checkScope, verificationPlan,
+} from '../scripts/verify_evidence_state.mjs';
 
 const engine = 'packages/retail_dashboard/evidence_state_engine.mjs';
 const pilot = 'packages/retail_dashboard/pilot_preflight.mjs';
@@ -52,6 +55,61 @@ test('receipt rejects different lineage, release gates and incomplete evidence b
     [{ ci: { ...ci, event: 'push' } }, /direct pull request/], [{ ci: { ...ci, conclusion: 'failure' } }, /Source CI failed/],
     [{ ci }, /Missing merge ref/],
   ]) assert.throws(() => checkAttestation({ ...envelope, ...change }, expected), expectedError);
+});
+
+test('published evidence must preserve the source pins, stage changes and earlier receipt chain', () => {
+  const baseSha = 'a'.repeat(40);
+  const source = 'b'.repeat(40);
+  const head = 'c'.repeat(40);
+  const sourceCommit = 'd'.repeat(40);
+  const file = 'reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json';
+  const manifest = { baseSha, branch: 'feature', sourceInputs: [{ path: pilot, gitBlob: 'e'.repeat(40) }] };
+  const first = { stage: 'Reducer', commit: source, parent: baseSha, files: [engine, file] };
+  const last = { stage: 'Verification', parent: head, results: { focused: '1/1' } };
+  const history = [
+    { commit: source, parent: baseSha, files: [file, engine] },
+    { commit: head, parent: source, files: [file] },
+    { commit: sourceCommit, parent: head, files: [file, 'scripts/verify_evidence_state.mjs'] },
+  ];
+  const prior = JSON.stringify({ stage: 'VERIFIED_SYNTHETIC', baseSha, branch: manifest.branch,
+    sourceCommit: source, stages: [first], previousVerifications: [] });
+  const previousVerifications = [{ head, source, receiptSha256: createHash('sha256').update(prior).digest('hex') }];
+  const draft = { stage: 'REVALIDATION', baseSha, branch: manifest.branch, stages: [first, last], previousVerifications };
+  const receipt = { ...draft, stage: 'VERIFIED_SYNTHETIC', sourceCommit,
+    stages: [first, { ...last, commit: sourceCommit, files: history.at(-1).files }] };
+  const validate = (r, m, recorded = draft, blob = prior) => checkReceiptLineage(r, m, {
+    history, sourceManifest: manifest, draft: recorded,
+    readReceipt: ref => {
+      if (ref === head) return Buffer.from(blob);
+      assert.ok(ref === source || ref === sourceCommit);
+      return Buffer.from(JSON.stringify({ stage: 'REVALIDATION' }));
+    },
+  });
+  validate(receipt, manifest);
+  for (const change of [
+    row => { row.previousVerifications[0].receiptSha256 = '0'.repeat(64); },
+    row => { row.previousVerifications[0].source = baseSha; },
+    row => { row.previousVerifications = []; },
+    row => { row.stages[0].files[0] = pilot; },
+    row => { row.stages[0].commit = sourceCommit; },
+    row => { row.stages[1].results.focused = '7/7'; },
+    row => { row.stages.reverse(); },
+  ]) {
+    const altered = structuredClone(receipt);
+    change(altered);
+    assert.throws(() => validate(altered, manifest), { name: 'AssertionError' }, String(change));
+  }
+  assert.throws(() => validate(receipt, { ...manifest, sourceInputs: [] }), /manifest/i);
+  assert.throws(() => validate(receipt, manifest, draft, prior + '\n'), /digest/i);
+  // Even when both documents omit the same prior publication, Git still has it.
+  assert.throws(() => validate({ ...receipt, previousVerifications: [] }, manifest,
+    { ...draft, previousVerifications: [] }), /history|publication/i);
+  const disguise = document => ({ ...document, previousVerifications: [],
+    stages: [first, { ...history[1], stage: 'Verification' }, document.stages.at(-1)] });
+  assert.throws(() => validate(disguise(receipt), manifest, disguise(draft)), /publication/i);
+  const alias = structuredClone(receipt);
+  alias.stages.at(-1).files[1] = pilot;
+  assert.throws(() => validate(alias, manifest), /manifest|paths/i);
 });
 
 test('published totals, receipt digests and route outcomes must match this checkout’s test output', () => {
