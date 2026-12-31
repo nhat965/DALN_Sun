@@ -129,7 +129,8 @@
 .shelf-evidence .section-heading { flex-wrap: wrap; }
 .shelf-review {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* The tablet sidebar can leave less room than a phone in landscape. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   align-items: center;
   gap: var(--space-xl);
   padding: 0 var(--gutter) var(--space-lg);
