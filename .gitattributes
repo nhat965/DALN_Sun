@@ -84,4 +84,8 @@ scripts/verify_ss01_preservation.py text eol=lf
 # Public benchmark. Keep source and protocol digests portable.
 datasets/manifests/freshretailnet-50k.json text eol=lf
 configs/research/freshretailnet-risk-1.json text eol=lf
+configs/research/site03-replay-continuity-1.json text eol=lf
 reports/tasks/real_retail_intelligence_v1/*.json text eol=lf
+reports/tasks/real_retail_intelligence_v1/*.md text eol=lf
+reports/tasks/real_retail_intelligence_v1/*.svg text eol=lf
+reports/tasks/real_retail_intelligence_v1/SHA256SUMS text eol=lf

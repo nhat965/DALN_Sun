@@ -73,6 +73,24 @@
     }
   },
   "review": "Five initial findings resolved on reinspection. No user study or field performance claim.",
+  "withContributions": {
+    "protocol": "Same sequence after adding explanations. No simultaneous full stream. Prior to the portable replay link.",
+    "reloadReadyMs": 987,
+    "selectionMs": {
+      "n": 100,
+      "p50": 67,
+      "p95": 72,
+      "p99": 82,
+      "max": 85
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 4.3,
+      "p95": 5.6,
+      "p99": 5.9,
+      "max": 6.4
+    }
+  },
   "comparisonQA": [
     "local risk factors visible",
     "matches queue",
@@ -88,5 +106,57 @@
     "day rolls over",
     "prior date restored",
     "no labels on mode switch"
-  ]
+  ],
+  "bookmarkQA": {
+    "commit": "03fa710",
+    "viewport": [
+      1440,
+      960
+    ],
+    "mobile": [
+      360,
+      800
+    ],
+    "status": "EXECUTED",
+    "errors": [],
+    "checks": [
+      "bookmark time",
+      "forecast hidden follow-up",
+      "threshold score",
+      "link scope only",
+      "review link opens blind",
+      "second forecast",
+      "no outage next day",
+      "mobile link fits",
+      "changed digest",
+      "wrong scope",
+      "invalid mix",
+      "wrong budget",
+      "recovered from rejected link"
+    ]
+  },
+  "anchors": [
+    "?source=RESEARCH&retailAt=v1.0.6.2024-06-26.8.3.10.d11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759#intelligence",
+    "?source=RESEARCH&retailAt=v1.0.118.2024-06-26.21.16.10.d82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec#intelligence"
+  ],
+  "afterBookmark": {
+    "commit": "03fa710",
+    "protocol": "New Chrome session, no cursor pacing. Same 100 changes, matching title and two animation frames.",
+    "reloadReadyMs": 931,
+    "selectionMs": {
+      "n": 100,
+      "p50": 66,
+      "p95": 73,
+      "p99": 82,
+      "max": 84
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 3.9,
+      "p95": 5.4,
+      "p99": 5.8,
+      "max": 6.3
+    },
+    "instrumentation": "The first post-capture session retained Playwright video cursor pacing (800 ms per action). Its measured p50/95/99 of 883/885/900 ms includes this injected delay. Separate fresh session used for application timings."
+  }
 }

@@ -30,6 +30,12 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn Recovery](docs/SMARTSTORE_DT02_RECOVERY.md) mô tả đối chiếu góc nhìn camera, chiếu ngược hình học và suy luận liên tục từ tệp Site03.
 
+## Dự báo hết hàng trên dữ liệu công khai
+
+Sau khi [chuẩn bị FreshRetailNet-50K và mô hình](reports/tasks/real_retail_intelligence_v1/overall_report.md#chay-lai), chạy `npm run retail:dev` và mở [Rủi ro hết hàng](http://127.0.0.1:18769/app/?source=RESEARCH#intelligence). Chọn cửa hàng 0, SKU 6, ngày 26/06/2024, ô 08–09h để xem dự báo. Chuyển sang **Hậu kiểm** để đối chiếu từng giờ, mở bằng chứng và xem số lần cảnh báo sai theo hạn mức công việc.
+
+Mở nhanh [ví dụ có hết hàng](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.6.2024-06-26.8.3.10.d11e9ab56b56c8edf33d4e72e7baf958ec3e51d7cb78cb0ef784df13cb6cd759#intelligence) hoặc [cảnh báo sai](http://127.0.0.1:18769/app/?source=RESEARCH&retailAt=v1.0.118.2024-06-26.21.16.10.d82c9fb31abc41d550177964af4fe9caed098d3c859cff43b482ebae8c3518ec#intelligence). Liên kết mở lại đúng lúc lập dự báo và ẩn kết quả tương lai. Dữ liệu tổng hợp công khai chỉ dùng để nghiên cứu lịch sử. Chế độ này tách biệt với Site03, không gửi cảnh báo hay giao việc cho nhân viên.
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |
