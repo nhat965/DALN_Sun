@@ -47,6 +47,24 @@ function refreshKey(row) {
     calibrationVersion, lineage, payload, timezone, maxAgeSeconds: row.freshness.maxAgeSeconds });
 }
 
+// One source and state path share a validity policy throughout this session.
+// A conflicting limit disqualifies this stream even while its first reading is fresh.
+function sessionGates(observations) {
+  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
+  const gates = new Map();
+  for (const rows of Map.groupBy(observations, row => row.sourceId + ':' + row.payload.statePath).values()) {
+    const limits = rows.map(row => row.freshness.maxAgeSeconds).filter(limit => limit !== undefined);
+    const mismatch = different(limits);
+    for (const row of rows) {
+      const gate = evaluateEvidence(row, watermark);
+      gates.set(row.observationId, mismatch ? {
+        ...gate, status: 'BLOCKED', expiredOnly: false, reasons: ['FRESHNESS_POLICY_MISMATCH', ...gate.reasons],
+      } : gate);
+    }
+  }
+  return gates;
+}
+
 function compareClaims(rows, gates, late) {
   const reasons = [];
   const claims = rows.filter(row => ['FRESH', 'STALE'].includes(gates.get(row.observationId).freshness));
@@ -170,8 +188,7 @@ export function reduceObservations(input, previousSnapshot = null) {
   requireEvidence(history.size <= 1000, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
   const observations = [...history.values()].sort(order);
   // All sources age together on the last known ingestion instant, independent of wall time.
-  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
-  const gates = new Map(observations.map(row => [row.observationId, evaluateEvidence(row, watermark)]));
+  const gates = sessionGates(observations);
   const applied = [];
   const groups = new Map();
   for (const row of observations) {
@@ -211,7 +228,12 @@ export function reduceObservations(input, previousSnapshot = null) {
     for (const reason of compareClaims(rows, gates, late)) addConflict(path, rows, reason);
   }
   for (const { path, reason, claims } of pending.values()) {
-    const prior = conflicts.findLast(record => record.statePath === path && record.reasonCode === reason);
+    // An earlier, late event can change the first path of a cross-shelf disagreement.
+    // Follow overlapping claims only in the previous version, never sibling records.
+    const ids = new Set([...claims].map(row => row.observationId));
+    const history = previousSnapshot?.conflicts ?? [];
+    const prior = history.findLast(record => record.statePath === path && record.reasonCode === reason) ??
+      history.findLast(record => record.reasonCode === reason && record.observationIds.some(id => ids.has(id)));
     const next = conflictRecord(path, [...claims].sort(order), reason, gates, prior);
     if (next.conflictId !== prior?.conflictId) conflicts.push(next);
   }

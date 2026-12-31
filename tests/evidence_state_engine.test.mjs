@@ -605,6 +605,38 @@ test('new evidence on a held path appends a linked conflict revision without los
   assert.ok(buildOperationalBundle(second).decision.reviewReferences.includes(second.conflicts[1].reviewReference));
 });
 
+test('a late change of anchor keeps the entire linked review and excludes unrelated shelf disputes', () => {
+  const [source] = buildSyntheticObservations();
+  const shelf = (id, offset) => ({
+    ...source, tick: source.tick + offset, calibrationVersion: 'calibration-' + id,
+    eventTime: new Date(Date.parse(source.eventTime) + offset * 1000).toISOString(),
+    ingestTime: new Date(Date.parse(source.ingestTime) + offset * 1000).toISOString(),
+    payload: { ...source.payload, sku: id, statePath: 'shelf.' + id + '.stockStatus' },
+  });
+  const unrelated = buildSyntheticObservations({ conflict: true }).map(row => ({
+    ...row, sourceId: 'other-' + row.sourceId,
+    payload: { ...row.payload, sku: 'other', statePath: 'shelf.other.stockStatus' },
+  }));
+  const initial = reduceObservations([shelf('A', 0), shelf('B', 1), ...unrelated]);
+  const revised = reduceObservations([shelf('C', -1)], initial);
+  const latest = reduceObservations([shelf('D', -2)], revised);
+  const revisions = latest.conflicts.filter(record => record.reasonCode === 'CALIBRATION_VERSION_MISMATCH');
+  assert.deepEqual(revisions.map(r => r.statePath), ['A', 'C', 'D'].map(id => 'shelf.' + id + '.stockStatus'));
+  assert.deepEqual(revisions.slice(1).map(r => r.previousConflictId), revisions.slice(0, 2).map(r => r.conflictId));
+  const related = latest.conflicts.filter(record => record.statePath !== 'shelf.other.stockStatus');
+  const { decision, alert, workItem } = buildOperationalBundle(latest);
+  assert.equal(decision.objectReference, 'shelf.A.stockStatus');
+  assert.equal(decision.state, 'HOLD_FOR_REVIEW');
+  assert.equal(decision.sku, null);
+  assert.deepEqual(decision.reviewReferences, related.map(r => r.reviewReference));
+  assert.deepEqual(decision.evidenceReferences, latest.observations
+    .filter(row => row.sourceId === source.sourceId).map(row => row.observationId));
+  assert.equal(alert.decisionReference, decision.decisionId);
+  assert.equal(workItem.alertReference, alert.alertId);
+  assert.deepEqual(reduceObservations([], latest).conflicts, latest.conflicts);
+  assert.deepEqual(rollbackSnapshot(latest, revised), revised);
+});
+
 test('concurrent cross-shelf revisions retain every implicated source in the same review', () => {
   const original = buildSyntheticObservations();
   const prior = reduceObservations(original);
@@ -707,6 +739,30 @@ test('a refresh cannot lengthen its own freshness window to revive an expired sh
   assert.ok(renewed.evidenceSummary.reasons.includes('SOURCE_STALE'));
   assert.equal(buildOperationalBundle(renewed).workItem, null);
   assert.deepEqual(rollbackSnapshot(renewed, first), first);
+});
+
+test('an overlapping reading cannot relax the same source policy before the original expires', () => {
+  const pair = buildSyntheticObservations();
+  const prior = reduceObservations([pair[0]]);
+  const changed = pair.map(row => ({
+    ...row, tick: row.tick + 3,
+    eventTime: '2026-12-01T00:04:03Z', ingestTime: '2026-12-01T00:04:04Z',
+    freshness: { status: 'FRESH', ageSeconds: 999, maxAgeSeconds: 1200 },
+  }));
+  const original = structuredClone(changed);
+  const incremental = reduceObservations(changed, prior);
+  for (const state of [incremental, reduceObservations([pair[0], ...changed].toReversed())]) {
+    assert.equal(state.evidenceSummary.status, 'BLOCKED');
+    assert.ok(state.evidenceSummary.reasons.includes('FRESHNESS_POLICY_MISMATCH'));
+    assert.equal(state.releaseState, 'BLOCKED_PREFLIGHT');
+    assert.equal(buildOperationalBundle(state).workItem, null);
+    assert.ok(!state.observationsApplied.includes(createObservationEnvelope(changed[0]).observationId));
+  }
+  assert.deepEqual(rollbackSnapshot(incremental, prior), prior);
+  assert.deepEqual(changed, original);
+  const differentChannel = structuredClone(pair);
+  differentChannel[1].freshness.maxAgeSeconds = 30;
+  assert.equal(buildOperationalBundle(reduceObservations(differentChannel)).decision.state, 'CANDIDATE');
 });
 
 test('different event instants cannot reuse a tick or inherit a missing one during refresh', () => {

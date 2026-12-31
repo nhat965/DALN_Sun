@@ -17,6 +17,32 @@ function replayId(snapshot) {
   return evidenceId('replay', { snapshotChecksum: snapshot.checksum, mode: snapshot.mode, version: snapshot.schemaVersion });
 }
 
+// A review can span shelves and change its anchor when late evidence arrives.
+// Follow only linked records, keeping unrelated open reviews out of this decision.
+function linkedReviews(records, statePath) {
+  const byKey = new Map();
+  for (const record of records) {
+    const keys = [record.statePath, record.conflictId, ...record.observationIds];
+    if (record.previousConflictId) keys.push(record.previousConflictId);
+    for (const key of keys) {
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(record);
+    }
+  }
+  const visited = new Set();
+  const pending = new Set([statePath]);
+  for (const key of pending) {
+    for (const record of byKey.get(key) ?? []) {
+      if (visited.has(record)) continue;
+      visited.add(record);
+      pending.add(record.statePath).add(record.conflictId);
+      if (record.previousConflictId) pending.add(record.previousConflictId);
+      for (const id of record.observationIds) pending.add(id);
+    }
+  }
+  return records.filter(record => visited.has(record));
+}
+
 export function buildOperationalBundle(snapshot) {
   verifySnapshot(snapshot);
   const action = selectAction(snapshot);
@@ -24,7 +50,7 @@ export function buildOperationalBundle(snapshot) {
 
   const { decisionId, reasonCode, state, statePath } = action;
   const hold = state === 'HOLD_FOR_REVIEW';
-  const conflicts = snapshot.conflicts.filter(record => record.statePath === statePath);
+  const conflicts = hold ? linkedReviews(snapshot.conflicts, statePath) : [];
   const involved = new Set(conflicts.flatMap(record => record.observationIds));
   const support = new Set(snapshot.observedState[statePath].sourceReferences);
   const rows = snapshot.observations.filter(row => support.has(row.observationId) || involved.has(row.observationId));
