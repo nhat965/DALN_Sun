@@ -1,0 +1,234 @@
+import {
+  EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence,
+  evidenceChecksum, evidenceId, freezeEvidence, requireEvidence,
+} from '../contracts/evidence_state.mjs';
+
+const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const compareTime = (a, b) => compare(a.eventTime, b.eventTime) || compare(a.ingestTime, b.ingestTime);
+const order = (a, b) => compareTime(a, b) || compare(a.sourceId, b.sourceId) || compare(a.observationId, b.observationId);
+const unique = values => [...new Set(values)].sort();
+const different = values => new Set(values).size > 1;
+const sameScope = (a, b) => a.storeId === b.storeId && a.sessionId === b.sessionId && a.mode === b.mode;
+
+function conflictRecord(statePath, rows, reasonCode, gates) {
+  // Keep parallel fields in the same observation order, including rejected stale claims.
+  const observationIds = rows.map(row => row.observationId);
+  const conflictId = evidenceId('conflict', { statePath, observationIds, reasonCode });
+  return {
+    conflictId, statePath, observationIds,
+    sourceIds: rows.map(row => row.sourceId),
+    sourceVersions: rows.map(row => row.sourceVersion),
+    values: rows.map(row => row.payload.value),
+    eventTimes: rows.map(row => row.eventTime),
+    evidenceStatuses: rows.map(row => row.evidenceStatus),
+    freshnessStatuses: rows.map(row => gates.get(row.observationId).freshness),
+    reasonCode, resolutionState: 'HOLD_FOR_REVIEW',
+    createdAt: rows.map(row => row.ingestTime).sort().at(-1),
+    reviewReference: evidenceId('review', { conflictId }),
+  };
+}
+
+function compareClaims(rows, gates, late) {
+  const reasons = [];
+  const claims = rows.filter(row => ['FRESH', 'STALE'].includes(gates.get(row.observationId).freshness));
+  if (different(claims.map(row => row.payload.value))) {
+    reasons.push('SOURCE_VALUE_CONFLICT');
+    if (different(claims.map(row => gates.get(row.observationId).freshness))) reasons.push('STALE_SOURCE_CONFLICT');
+  }
+  if (different(rows.map(row => row.sourceVersion))) reasons.push('SOURCE_VERSION_MISMATCH');
+  if (different(rows.map(row => row.geometryVersion))) reasons.push('GEOMETRY_VERSION_MISMATCH');
+  if (different(rows.map(row => row.calibrationVersion))) reasons.push('CALIBRATION_VERSION_MISMATCH');
+  if (different(rows.map(row => row.clockQuality.status)) || different(rows.map(row => row.clockQuality.clockId)) ||
+      different(rows.map(row => row.timezone)) || rows.some((row, i) => i && row.tick < rows[i - 1].tick)) {
+    reasons.push('CLOCK_MISMATCH');
+  }
+  if (['sku', 'floorId', 'zoneId'].some(key => different(rows.map(row => row.payload[key]).filter(Boolean)))) {
+    reasons.push('OBJECT_MISMATCH');
+  }
+  if (rows.some(row => late.has(row.observationId))) reasons.push('OUT_OF_ORDER_OBSERVATION');
+  if (rows.some(row => row.releaseState === 'HOLD_FOR_REVIEW')) reasons.push('SOURCE_HOLD_FOR_REVIEW');
+  return reasons;
+}
+
+// A session has one floor, layout and clock domain. Local paths cannot hide a split
+// scope. Calibration and adapter revisions are also compared for the same source.
+function scopeConflicts(rows) {
+  const checks = [
+    ['GEOMETRY_VERSION_MISMATCH', row => row.geometryVersion],
+    ['CLOCK_MISMATCH', row => [row.clockQuality.clockId, row.timezone, row.clockQuality.status].join('|')],
+    ['OBJECT_MISMATCH', row => row.payload.floorId],
+  ];
+  const mismatches = [];
+  if (different(rows.map(row => row.payload.statePath))) {
+    for (const [reason, read] of checks) {
+      if (different(rows.map(read).filter(Boolean))) mismatches.push([reason, rows]);
+    }
+    const bySource = Map.groupBy(rows, row => row.sourceId);
+    for (const claims of bySource.values()) {
+      if (!different(claims.map(row => row.payload.statePath))) continue;
+      if (different(claims.map(row => row.sourceVersion))) mismatches.push(['SOURCE_VERSION_MISMATCH', claims]);
+      if (different(claims.map(row => row.calibrationVersion))) mismatches.push(['CALIBRATION_VERSION_MISMATCH', claims]);
+    }
+  }
+  return mismatches;
+}
+
+// v1 offers one review or one modeled stock risk. There is no implicit close transition.
+export function selectAction(snapshot) {
+  if (snapshot.mode !== 'SIMULATION' || snapshot.evidenceSummary.reasons.includes('PRIVACY_UNREVIEWED')) return null;
+  const held = snapshot.conflicts[0];
+  let plan;
+  if (held) {
+    plan = { statePath: held.statePath, state: 'HOLD_FOR_REVIEW', reasonCode: 'SOURCE_CONFLICT_HOLD_FOR_REVIEW' };
+  } else if (snapshot.evidenceSummary.status === 'CANDIDATE') {
+    const statePath = Object.keys(snapshot.observedState).sort().find(path => {
+      const entry = snapshot.observedState[path];
+      return entry.status === 'OBSERVED' && ['LOW_STOCK', 'OUT_OF_STOCK'].includes(entry.value) &&
+        snapshot.observations.some(row => row.payload.statePath === path && row.sourceType === 'INVENTORY' &&
+          row.payload.sku && row.payload.zoneId && row.payload.floorId && row.confidence > 0);
+    });
+    if (statePath) plan = { statePath, state: 'CANDIDATE', reasonCode: 'INVENTORY_RISK_CANDIDATE' };
+  }
+  if (!plan) return null;
+  return { ...plan, decisionId: evidenceId('decision', { snapshotId: snapshot.snapshotId, ...plan }) };
+}
+
+function identify(body) {
+  const snapshotId = evidenceId('snapshot', body);
+  const action = selectAction({ ...body, snapshotId });
+  const decisionReferences = action ? [action.decisionId] : [];
+  const identified = { ...body, snapshotId, decisionReferences };
+  return { ...identified, checksum: evidenceChecksum(identified) };
+}
+
+export function verifySnapshot(snapshot) {
+  assertSnapshotShape(snapshot);
+  const { checksum, snapshotId, decisionReferences, ...body } = snapshot;
+  const expected = identify(body);
+  const genesis = snapshot.stateVersion === 1;
+  requireEvidence(checksum === expected.checksum && snapshotId === expected.snapshotId &&
+    evidenceChecksum(decisionReferences) === evidenceChecksum(expected.decisionReferences) &&
+    body.currentStateChecksum === evidenceChecksum(body.observedState) &&
+    genesis === (body.previousSnapshotChecksum === null) && genesis === (body.previousStateChecksum === null),
+  'SNAPSHOT_CHECKSUM_INVALID', 'Snapshot checksum or chain is invalid.');
+  for (const [index, row] of body.observations.entries()) {
+    createObservationEnvelope(row);
+    requireEvidence(sameScope(row, body) && (!index || order(body.observations[index - 1], row) < 0),
+      'INVALID_OBSERVATION_HISTORY', 'Invalid observation history.');
+  }
+}
+
+export function reduceObservations(input, previousSnapshot = null) {
+  requireEvidence(Array.isArray(input) && input.length <= 1000, 'INVALID_OBSERVATIONS', 'Expected a bounded observation batch.');
+  if (previousSnapshot !== null) verifySnapshot(previousSnapshot);
+  const incoming = Array.from(input, createObservationEnvelope).sort(order);
+  const previous = structuredClone(previousSnapshot?.observations ?? []);
+  const scope = previous[0] ?? incoming[0];
+  requireEvidence(incoming.every(row => sameScope(row, scope)), 'SCOPE_MISMATCH', 'Store, session and mode must match.');
+
+  // Once a batch is committed its event watermark is immutable. Late inputs need review.
+  const history = new Map(previous.map(row => [row.observationId, row]));
+  const known = new Set(history.keys());
+  const rejected = structuredClone(previousSnapshot?.observationsRejected ?? []);
+  const late = new Set(rejected.filter(r => r.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(r => r.observationId));
+  for (const row of incoming) {
+    const { observationId } = row;
+    if (history.has(observationId)) {
+      rejected.push({ observationId, reasonCode: 'DUPLICATE_OBSERVATION' });
+      continue;
+    }
+    history.set(observationId, row);
+    if (previous.length && compareTime(row, previous.at(-1)) < 0) {
+      late.add(observationId);
+      rejected.push({ observationId, reasonCode: 'OUT_OF_ORDER_OBSERVATION' });
+    }
+  }
+  requireEvidence(history.size <= 1000, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
+  const observations = [...history.values()].sort(order);
+  const gates = new Map(observations.map(row => [row.observationId, evaluateEvidence(row)]));
+  const applied = [];
+  const groups = new Map();
+  for (const row of observations) {
+    const { observationId, payload: { statePath } } = row;
+    const gate = gates.get(observationId);
+    if (gate.status === 'BLOCKED') {
+      if (!known.has(observationId)) {
+        rejected.push({ observationId, reasonCode: gate.reasons[0] });
+      }
+    } else if (!late.has(observationId)) {
+      applied.push(observationId);
+    }
+    if (!groups.has(statePath)) groups.set(statePath, []);
+    groups.get(statePath).push(row);
+  }
+
+  const observedState = {};
+  const conflicts = structuredClone(previousSnapshot?.conflicts ?? []);
+  const accepted = new Set(applied);
+  const heldPaths = new Set(conflicts.map(record => record.statePath));
+  const addConflict = (path, rows, reason) => {
+    if (!conflicts.some(record => record.statePath === path && record.reasonCode === reason)) {
+      conflicts.push(conflictRecord(path, rows, reason, gates));
+    }
+    heldPaths.add(path);
+  };
+  for (const [reason, claims] of scopeConflicts(observations)) {
+    addConflict(claims[0].payload.statePath, claims, reason);
+    for (const row of claims) heldPaths.add(row.payload.statePath);
+  }
+  for (const [path, rows] of groups) {
+    for (const reason of compareClaims(rows, gates, late)) addConflict(path, rows, reason);
+    const refs = rows.map(row => row.observationId);
+    if (heldPaths.has(path)) {
+      const prior = previousSnapshot?.observedState[path];
+      const retainedValue = prior?.value ?? prior?.retainedValue;
+      observedState[path] = { status: 'HOLD_FOR_REVIEW', sourceReferences: refs, ...(retainedValue && { retainedValue }) };
+    } else {
+      const eligible = rows.filter(row => accepted.has(row.observationId));
+      // All eligible claims agree at this point. A rejected claim never supplies the value.
+      if (eligible.length) observedState[path] = {
+        status: 'OBSERVED', value: eligible[0].payload.value, sourceReferences: eligible.map(row => row.observationId),
+      };
+    }
+  }
+
+  const evidence = [...gates.values()];
+  const blocked = !applied.length || evidence.some(gate => gate.status === 'BLOCKED');
+  const status = conflicts.length ? 'HOLD_FOR_REVIEW' : blocked ? 'BLOCKED'
+    : scope.mode === 'RESEARCH' ? 'DIAGNOSTIC' : 'CANDIDATE';
+  const reasons = unique([...evidence.flatMap(gate => gate.reasons), ...conflicts.map(record => record.reasonCode)]);
+  if (!observations.length) reasons.push('SOURCE_MISSING');
+  const ticks = observations.flatMap(row => row.tick === undefined ? [] : [row.tick]);
+  const snapshot = identify({
+    schemaVersion: EVIDENCE_STATE_VERSION, storeId: scope?.storeId ?? null, sessionId: scope?.sessionId ?? null,
+    mode: scope?.mode ?? 'SIMULATION', ...(ticks.length > 0 && { tick: Math.max(...ticks) }),
+    stateVersion: (previousSnapshot?.stateVersion ?? 0) + 1,
+    previousSnapshotChecksum: previousSnapshot?.checksum ?? null,
+    previousStateChecksum: previousSnapshot?.currentStateChecksum ?? null,
+    currentStateChecksum: evidenceChecksum(observedState),
+    releaseState: conflicts.length ? 'HOLD_FOR_REVIEW' : blocked ? 'BLOCKED_PREFLIGHT' : 'CANDIDATE_OR_BLOCKED',
+    observations, observationsApplied: applied, observationsRejected: rejected, observedState, conflicts,
+    evidenceSummary: { status, reasons },
+    freshnessSummary: observations.map(({ observationId, sourceId }) =>
+      ({ observationId, sourceId, status: gates.get(observationId).freshness })),
+    geometrySummary: unique(observations.map(row => row.geometryVersion)),
+    calibrationSummary: unique(observations.map(row => row.calibrationVersion)),
+    clockSummary: unique(observations.map(row => row.clockQuality.status)),
+    lineage: observations.map(({ observationId, sourceId, sourceVersion, lineage, eventTime, ingestTime }) =>
+      ({ observationId, sourceId, sourceVersion, manifestId: lineage.manifestId, eventTime, ingestTime })),
+  });
+  assertSnapshotShape(snapshot);
+  return freezeEvidence(snapshot);
+}
+
+export function rollbackSnapshot(snapshot, previousSnapshot = null) {
+  verifySnapshot(snapshot);
+  if (previousSnapshot === null && snapshot.stateVersion === 1) return null;
+  requireEvidence(previousSnapshot !== null, 'ROLLBACK_CHAIN_INVALID', 'A predecessor is required for rollback.');
+  verifySnapshot(previousSnapshot);
+  requireEvidence(snapshot.previousStateChecksum === previousSnapshot.currentStateChecksum &&
+    snapshot.previousSnapshotChecksum === previousSnapshot.checksum && snapshot.stateVersion === previousSnapshot.stateVersion + 1 &&
+    (!previousSnapshot.observations.length || sameScope(snapshot, previousSnapshot)),
+  'ROLLBACK_CHAIN_INVALID', 'Previous snapshot does not match the rollback chain.');
+  return freezeEvidence(structuredClone(previousSnapshot));
+}

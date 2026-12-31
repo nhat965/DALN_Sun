@@ -46,6 +46,17 @@
         "npm run test:contracts 19/19 exit 0",
         "node --check on staged modules and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "2 and 4 • incremental reducer, conflicts and rollback",
+      "timeUtc": "2026-12-31T09:18:55.706Z",
+      "parent": "90f1d6abd5e745c204c7c08ab0b2d33a23c40934",
+      "results": [
+        "npm run test:evidence-state-engine 24/24 exit 0 including 24 permutations",
+        "npm run test:contracts 19/19 exit 0",
+        "Synthetic DT-02 unknown frames test 1/1 exit 0, real bundle excluded",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }

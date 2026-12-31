@@ -214,3 +214,173 @@ test('gate preserves source restrictions and treats all self-reported evidence a
   assert.ok(diagnostic.reasons.includes('RESEARCH_ONLY'));
   assert.ok(diagnostic.reasons.includes('INDEPENDENT_EVIDENCE_UNVERIFIED'));
 });
+
+test('a reducer cannot combine stores, sessions or modes in a batch or across versions', () => {
+  const original = reduceObservations([fixture()]);
+  for (const wrong of [
+    { storeId: 'other' }, { sessionId: 'other' },
+    { mode: 'RESEARCH', privacyClass: 'RESEARCH_AGGREGATE', evidenceStatus: 'RESEARCH' },
+  ]) {
+    assert.throws(() => reduceObservations([fixture(), fixture(wrong)]), { code: 'SCOPE_MISMATCH' });
+    assert.throws(() => reduceObservations([fixture(wrong)], original), { code: 'SCOPE_MISMATCH' });
+  }
+  assert.deepEqual(original, reduceObservations([fixture()]));
+});
+
+test('incremental replay preserves prior observations, duplicates, unresolved holds and unrelated paths', () => {
+  const input = fixture({ tick: 1 });
+  const first = reduceObservations([input]);
+  const second = reduceObservations([input, fixture({
+    sourceId: 'camera', sourceType: 'CAMERA', tick: 2, eventTime: '2026-12-01T00:00:02Z',
+    payload: { ...input.payload, value: 'IN_STOCK' },
+  })], first);
+  const third = reduceObservations([fixture({
+    eventTime: '2026-12-01T00:00:03Z', tick: 3, payload: { statePath: 'shelf.b.stockStatus', value: 'IN_STOCK' },
+  })], second);
+  assert.equal(second.observationsRejected[0].reasonCode, 'DUPLICATE_OBSERVATION');
+  assert.equal(third.observationsApplied.length, 3);
+  assert.equal(third.observationsRejected.length, 1);
+  assert.equal(third.tick, 3);
+  assert.equal(third.previousSnapshotChecksum, second.checksum);
+  assert.equal(third.observedState['shelf.b.stockStatus'].value, 'IN_STOCK');
+  assert.equal(third.observedState[input.payload.statePath].retainedValue, input.payload.value);
+  assert.equal(third.observedState[input.payload.statePath].status, 'HOLD_FOR_REVIEW');
+  assert.deepEqual(third.conflicts, second.conflicts);
+  assert.equal(third.releaseState, 'HOLD_FOR_REVIEW');
+  assert.equal(buildOperationalBundle(third).decision.objectReference, input.payload.statePath);
+  assert.deepEqual(rollbackSnapshot(rollbackSnapshot(third, second), first), first);
+  assert.deepEqual(reduceObservations([], third).conflicts, second.conflicts);
+  assert.equal(first.observedState[input.payload.statePath].status, 'OBSERVED');
+});
+
+test('late claims cannot replace the observed value and all conflict tuples preserve alignment', () => {
+  const a = fixture({ sourceId: 'a', eventTime: '2026-12-01T00:00:04Z', tick: 4 });
+  const first = reduceObservations([a]);
+  const b = fixture({ sourceId: 'z', sourceType: 'MANUAL_REVIEW', sourceVersion: '3.1.0', tick: 1,
+    geometryVersion: 'another-layout', calibrationVersion: 'another-calibration',
+    clockQuality: { status: 'SIMULATED', clockId: 'another-clock' },
+    payload: { ...a.payload, value: 'IN_STOCK' }, freshness: { status: 'STALE', ageSeconds: 901 } });
+  const held = reduceObservations([b], first);
+  assert.deepEqual(held.observationsApplied, first.observationsApplied);
+  assert.equal(held.observedState[a.payload.statePath].retainedValue, 'LOW_STOCK');
+  assert.deepEqual(held.observationsRejected.map(row => row.reasonCode), ['OUT_OF_ORDER_OBSERVATION', 'SOURCE_STALE']);
+  assert.deepEqual(held.conflicts.map(row => row.reasonCode), [
+    'SOURCE_VALUE_CONFLICT', 'STALE_SOURCE_CONFLICT', 'SOURCE_VERSION_MISMATCH',
+    'GEOMETRY_VERSION_MISMATCH', 'CALIBRATION_VERSION_MISMATCH', 'CLOCK_MISMATCH', 'OUT_OF_ORDER_OBSERVATION',
+  ]);
+  for (const record of held.conflicts) {
+    assert.deepEqual(record.sourceIds, ['z', 'a']);
+    assert.deepEqual(record.values, ['IN_STOCK', 'LOW_STOCK']);
+    assert.deepEqual(record.sourceVersions, [b.sourceVersion, a.sourceVersion]);
+    assert.deepEqual(record.freshnessStatuses, ['STALE', 'FRESH']);
+    assert.deepEqual(record.observationIds, [b, a].map(row => createObservationEnvelope(row).observationId));
+    assert.equal(record.resolutionState, 'HOLD_FOR_REVIEW');
+    assert.match(record.reviewReference, /^review:/);
+  }
+  assert.equal(new Set(held.conflicts.map(row => row.conflictId)).size, held.conflicts.length);
+});
+
+test('each modeled source disagreement opens review without selecting a winner', () => {
+  for (const [left, right, statePath, a, b] of [
+    ['POS', 'INVENTORY', 'shelf.a.stockStatus', 'IN_STOCK', 'LOW_STOCK'],
+    ['INVENTORY', 'MANUAL_REVIEW', 'shelf.a.stockStatus', 'OUT_OF_STOCK', 'IN_STOCK'],
+    ['EQUIPMENT', 'MAINTENANCE', 'equipment.cooler.status', 'AVAILABLE', 'NEEDS_SERVICE'],
+    ['CAMERA', 'OPERATIONAL', 'shelf.a.stockStatus', 'LOW_STOCK', 'IN_STOCK'],
+  ]) {
+    const rows = [fixture({ sourceId: 'a', sourceType: left, payload: { statePath, value: a } }),
+      fixture({ sourceId: 'b', sourceType: right, payload: { statePath, value: b } })];
+    const state = reduceObservations(rows);
+    assert.deepEqual(reduceObservations([...rows].reverse()), state);
+    assert.equal(state.releaseState, 'HOLD_FOR_REVIEW');
+    assert.equal(state.observedState[statePath].value, undefined);
+    const { decision, alert, workItem } = buildOperationalBundle(state);
+    assert.equal(decision.releaseState, 'HOLD_FOR_REVIEW');
+    assert.equal(alert.lifecycle, 'OPEN');
+    assert.equal(workItem.status, 'OPEN');
+  }
+});
+
+test('prior hash, whole snapshot and version must match before rollback or downstream use', () => {
+  const one = reduceObservations([fixture()]);
+  const two = reduceObservations([], one);
+  const three = reduceObservations([], two);
+  assert.equal(rollbackSnapshot(one), null);
+  assert.throws(() => rollbackSnapshot(two), { code: 'ROLLBACK_CHAIN_INVALID' });
+  assert.throws(() => rollbackSnapshot(three, one), { code: 'ROLLBACK_CHAIN_INVALID' });
+  assert.equal(one.currentStateChecksum, two.currentStateChecksum);
+  assert.notEqual(one.checksum, two.checksum);
+  const copy = structuredClone(one);
+  const rolled = rollbackSnapshot(two, copy);
+  assert.ok(Object.isFrozen(rolled.observations[0].lineage));
+  reduceObservations([], copy);
+  assert.equal(Object.isFrozen(copy.observations[0]), false);
+  for (const mutate of [
+    s => { s.stateVersion++; }, s => { s.lineage[0].manifestId = 'other'; },
+    s => { s.observedState['shelf.a.stockStatus'].value = 'IN_STOCK'; },
+    s => { s.decisionReferences.push('decision:' + 'a'.repeat(32)); },
+    s => { s.observations[0].confidence = 1; }, s => { s.clockSummary[0] = 'VERIFIED'; },
+    s => { s.evidenceSummary.status = 'BLOCKED'; }, s => { s.tick = 5; },
+  ]) {
+    const changed = structuredClone(one);
+    mutate(changed);
+    assert.throws(() => rollbackSnapshot(two, changed), /checksum/i);
+    assert.throws(() => reduceObservations([], changed), /checksum/i);
+    assert.throws(() => buildOperationalBundle(changed), /checksum/i);
+  }
+});
+
+test('empty, stale, withheld, research and healthy inputs never manufacture an operational action', () => {
+  const source = buildSyntheticObservations()[0];
+  for (const rows of [
+    [], buildSyntheticObservations({ stale: true }), [{ ...source, releaseState: 'BLOCKED_PREFLIGHT' }],
+    [{ ...source, freshness: { status: 'MISSING', ageSeconds: null }, payload: { ...source.payload, value: null } }],
+    [{ ...source, payload: { ...source.payload, value: 'IN_STOCK' } }],
+    [{ ...source, mode: 'RESEARCH', evidenceStatus: 'RESEARCH', privacyClass: 'RESEARCH_AGGREGATE',
+      clockQuality: { status: 'VERIFIED', clockId: 'research-clock' } }],
+    [fixture({ payload: { statePath: 'equipment.cooler.status', value: 'AVAILABLE' } })],
+  ]) {
+    const state = reduceObservations(rows);
+    assert.deepEqual(buildOperationalBundle(state), { decision: null, alert: null, workItem: null });
+    assert.deepEqual(state.decisionReferences, []);
+  }
+  assert.equal(reduceObservations([]).releaseState, 'BLOCKED_PREFLIGHT');
+  assert.equal(reduceObservations(buildSyntheticObservations({ stale: true })).evidenceSummary.status, 'BLOCKED');
+  assert.equal(reduceObservations([fixture({ releaseState: 'HOLD_FOR_REVIEW' })]).releaseState, 'HOLD_FOR_REVIEW');
+});
+
+test('all permutations respect event, ingest, source and ID tie breaks with immutable transitions', () => {
+  const observations = [
+    fixture({ sourceId: 'a', confidence: 0.2 }), fixture({ sourceId: 'a', confidence: 0.9 }),
+    fixture({ sourceId: 'A' }), fixture({ sourceId: 'z', ingestTime: '2026-12-01T00:00:04Z' }),
+  ];
+  function* permutations(rows) {
+    if (!rows.length) yield [];
+    for (const [i, row] of rows.entries()) {
+      for (const rest of permutations(rows.filter((_, k) => k !== i))) yield [row, ...rest];
+    }
+  }
+  const saved = structuredClone(observations);
+  const basis = reduceObservations(observations);
+  assert.deepEqual(basis.lineage.map(row => row.sourceId), ['z', 'A', 'a', 'a']);
+  assert.ok(basis.lineage[2].observationId < basis.lineage[3].observationId);
+  for (const batch of permutations(observations)) {
+    assert.deepEqual(reduceObservations(batch), basis);
+    assert.deepEqual(rollbackSnapshot(reduceObservations(batch, basis), basis), basis);
+  }
+  assert.deepEqual(observations, saved);
+});
+
+test('a new shelf cannot hide a session geometry or clock split', () => {
+  for (const overrides of [
+    { geometryVersion: 'other' }, { clockQuality: { status: 'SIMULATED', clockId: 'alternate' } },
+    { sourceVersion: '2.0.0' }, { calibrationVersion: 'other' },
+  ]) {
+    const state = reduceObservations([fixture(), fixture({
+      payload: { statePath: 'shelf.b.stockStatus', value: 'IN_STOCK' }, ...overrides,
+    })]);
+    assert.equal(state.releaseState, 'HOLD_FOR_REVIEW');
+    assert.equal(state.conflicts.length, 1);
+    assert.equal(state.conflicts[0].observationIds.length, 2);
+    assert.ok(Object.values(state.observedState).every(entry => entry.status === 'HOLD_FOR_REVIEW'));
+  }
+});

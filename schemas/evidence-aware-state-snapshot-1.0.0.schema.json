@@ -1,30 +1,126 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://smartstore.local/schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
-  "title": "SmartStore evidence-aware immutable state snapshot",
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["schemaVersion", "snapshotId", "storeId", "sessionId", "mode", "releaseState", "stateVersion", "observedState", "observationsApplied", "observationsRejected", "conflicts", "evidenceSummary", "freshnessSummary", "geometrySummary", "calibrationSummary", "lineage", "previousStateChecksum", "currentStateChecksum", "decisionReferences", "checksum"],
+  "title": "SmartStore immutable session state v1 (internal)",
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "priorHash": {"anyOf": [{"$ref": "#/$defs/hash"}, {"type": "null"}]},
+    "id": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/id"},
+    "ids": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+    "observationId": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/observationId"},
+    "references": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/observationId"}},
+    "time": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/time"},
+    "statePath": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/statePath"},
+    "value": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/value"},
+    "values": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/value"}, {"type": "null"}]}},
+    "evidence": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/evidence"},
+    "freshness": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/freshness"},
+    "clock": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/clock"},
+    "entry": {
+      "type": "object", "additionalProperties": false, "required": ["status", "sourceReferences"],
+      "properties": {
+        "status": {"enum": ["HOLD_FOR_REVIEW", "OBSERVED"]},
+        "value": {"$ref": "#/$defs/value"},
+        "retainedValue": {"$ref": "#/$defs/value"},
+        "sourceReferences": {"$ref": "#/$defs/references"}
+      },
+      "if": {"properties": {"status": {"const": "OBSERVED"}}},
+      "then": {"required": ["value"], "properties": {"value": true, "retainedValue": false}},
+      "else": {"properties": {"value": false}}
+    },
+    "conflict": {
+      "type": "object", "additionalProperties": false,
+      "required": [
+        "conflictId", "statePath", "observationIds", "sourceIds", "sourceVersions", "values",
+        "eventTimes", "evidenceStatuses", "freshnessStatuses", "reasonCode", "resolutionState",
+        "createdAt", "reviewReference"
+      ],
+      "properties": {
+        "conflictId": {"type": "string", "pattern": "^conflict:[a-f0-9]{32}$"},
+        "statePath": {"$ref": "#/$defs/statePath"},
+        "observationIds": {"$ref": "#/$defs/references"},
+        "sourceIds": {"$ref": "#/$defs/ids"},
+        "sourceVersions": {"$ref": "#/$defs/ids"},
+        "values": {"$ref": "#/$defs/values"},
+        "eventTimes": {"type": "array", "items": {"$ref": "#/$defs/time"}},
+        "evidenceStatuses": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "freshnessStatuses": {"type": "array", "items": {"$ref": "#/$defs/freshness"}},
+        "reasonCode": {"enum": [
+          "SOURCE_VALUE_CONFLICT", "SOURCE_VERSION_MISMATCH", "GEOMETRY_VERSION_MISMATCH",
+          "CALIBRATION_VERSION_MISMATCH", "CLOCK_MISMATCH", "STALE_SOURCE_CONFLICT",
+          "OUT_OF_ORDER_OBSERVATION", "SOURCE_HOLD_FOR_REVIEW", "OBJECT_MISMATCH"
+        ]},
+        "resolutionState": {"const": "HOLD_FOR_REVIEW"},
+        "createdAt": {"$ref": "#/$defs/time"},
+        "reviewReference": {"type": "string", "pattern": "^review:[a-f0-9]{32}$"}
+      }
+    }
+  },
+  "type": "object", "additionalProperties": false,
+  "required": [
+    "schemaVersion", "snapshotId", "storeId", "sessionId", "mode", "releaseState", "stateVersion",
+    "observedState", "observations", "observationsApplied", "observationsRejected", "conflicts",
+    "evidenceSummary", "freshnessSummary", "geometrySummary", "calibrationSummary", "clockSummary",
+    "lineage", "previousSnapshotChecksum", "previousStateChecksum", "currentStateChecksum",
+    "decisionReferences", "checksum"
+  ],
   "properties": {
     "schemaVersion": {"const": "1.0.0"},
     "snapshotId": {"type": "string", "pattern": "^snapshot:[a-f0-9]{32}$"},
-    "storeId": {"type": ["string", "null"]},
-    "sessionId": {"type": ["string", "null"]},
-    "mode": {"enum": ["SIMULATION", "RESEARCH", "REAL_STORE"]},
-    "releaseState": {"enum": ["CANDIDATE_OR_BLOCKED", "BLOCKED_PREFLIGHT", "HOLD_FOR_REVIEW"]},
-    "stateVersion": {"type": "integer", "minimum": 1},
-    "observedState": {"type": "object"},
-    "observationsApplied": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "observationsRejected": {"type": "array", "items": {"type": "object", "required": ["observationId", "reasonCode"], "additionalProperties": false, "properties": {"observationId": {"type": "string"}, "reasonCode": {"type": "string"}}}},
-    "conflicts": {"type": "array", "items": {"type": "object", "required": ["conflictId", "statePath", "sourceIds", "sourceVersions", "values", "eventTimes", "evidenceStatuses", "reasonCode", "resolutionState", "createdAt", "reviewReference"], "additionalProperties": false, "properties": {"conflictId": {"type": "string"}, "statePath": {"type": "string"}, "sourceIds": {"type": "array", "items": {"type": "string"}}, "sourceVersions": {"type": "array", "items": {"type": "string"}}, "values": {"type": "array"}, "eventTimes": {"type": "array", "items": {"type": "string", "format": "date-time"}}, "evidenceStatuses": {"type": "array", "items": {"type": "string"}}, "reasonCode": {"type": "string"}, "resolutionState": {"const": "HOLD_FOR_REVIEW"}, "createdAt": {"type": "string", "format": "date-time"}, "reviewReference": {"type": "string"}}}},
-    "evidenceSummary": {"type": "object", "required": ["status", "reasons"], "additionalProperties": false, "properties": {"status": {"type": "string"}, "reasons": {"type": "array", "items": {"type": "string"}}}},
-    "freshnessSummary": {"type": "array", "items": {"type": "object", "required": ["sourceId", "status"], "additionalProperties": false, "properties": {"sourceId": {"type": "string"}, "status": {"type": "string"}}}},
-    "geometrySummary": {"type": "array", "items": {"type": "string"}},
-    "calibrationSummary": {"type": "array", "items": {"type": "string"}},
-    "lineage": {"type": "array", "items": {"type": "object", "required": ["observationId", "sourceId", "manifestId", "sourcePath", "eventTime"], "additionalProperties": false, "properties": {"observationId": {"type": "string"}, "sourceId": {"type": "string"}, "manifestId": {"type": "string"}, "sourcePath": {"type": "string"}, "eventTime": {"type": "string", "format": "date-time"}}}},
-    "previousStateChecksum": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
-    "currentStateChecksum": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
-    "decisionReferences": {"type": "array", "items": {"type": "string"}},
-    "checksum": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+    "storeId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "sessionId": {"anyOf": [{"$ref": "#/$defs/id"}, {"type": "null"}]},
+    "mode": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/mode"},
+    "releaseState": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/release"},
+    "stateVersion": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+    "tick": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "observedState": {"type": "object", "propertyNames": {"$ref": "#/$defs/statePath"}, "additionalProperties": {"$ref": "#/$defs/entry"}},
+    "observations": {"type": "array", "maxItems": 1000, "items": {"$ref": "evidence-aware-observation-1.0.0.schema.json"}},
+    "observationsApplied": {"$ref": "#/$defs/references"},
+    "observationsRejected": {
+      "type": "array", "maxItems": 10000, "items": {
+        "type": "object", "required": ["observationId", "reasonCode"], "additionalProperties": false,
+        "properties": {"observationId": {"$ref": "#/$defs/observationId"}, "reasonCode": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "conflicts": {"type": "array", "items": {"$ref": "#/$defs/conflict"}},
+    "evidenceSummary": {
+      "type": "object", "additionalProperties": false, "required": ["status", "reasons"],
+      "properties": {
+        "status": {"enum": ["BLOCKED", "CANDIDATE", "HOLD_FOR_REVIEW", "DIAGNOSTIC"]},
+        "reasons": {"$ref": "#/$defs/ids"}
+      }
+    },
+    "freshnessSummary": {
+      "type": "array", "items": {
+        "type": "object", "required": ["observationId", "sourceId", "status"], "additionalProperties": false,
+        "properties": {
+          "observationId": {"$ref": "#/$defs/observationId"},
+          "sourceId": {"$ref": "#/$defs/id"},
+          "status": {"$ref": "#/$defs/freshness"}
+        }
+      }
+    },
+    "geometrySummary": {"$ref": "#/$defs/ids"},
+    "calibrationSummary": {"$ref": "#/$defs/ids"},
+    "clockSummary": {"type": "array", "items": {"$ref": "#/$defs/clock"}},
+    "lineage": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["observationId", "sourceId", "sourceVersion", "manifestId", "eventTime", "ingestTime"],
+        "properties": {
+          "observationId": {"$ref": "#/$defs/observationId"},
+          "sourceId": {"$ref": "#/$defs/id"},
+          "sourceVersion": {"$ref": "#/$defs/id"},
+          "manifestId": {"$ref": "#/$defs/id"},
+          "eventTime": {"$ref": "#/$defs/time"},
+          "ingestTime": {"$ref": "#/$defs/time"}
+        }
+      }
+    },
+    "previousSnapshotChecksum": {"$ref": "#/$defs/priorHash"},
+    "previousStateChecksum": {"$ref": "#/$defs/priorHash"},
+    "currentStateChecksum": {"$ref": "#/$defs/hash"},
+    "decisionReferences": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^decision:[a-f0-9]{32}$"}},
+    "checksum": {"$ref": "#/$defs/hash"}
   }
 }
