@@ -1,0 +1,218 @@
+name: SmartStore integration-product verification
+
+on:
+  push:
+    branches:
+      - integration-product
+  pull_request:
+    branches:
+      - integration-product
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify integration-product runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TARGET_BRANCH: integration-product
+      RELEASE_STATUS: SIMULATION_ONLY
+      REAL_DATA_REPLAY: NOT_RUN
+      GROUND_TRUTH_RELEASE: BLOCKED
+      BUSINESS_IMPACT_RELEASE: CANDIDATE_OR_BLOCKED
+    steps:
+      - name: Check out source
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Record checkout and runtime checksum
+        id: lineage
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "checked_out_sha=$(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "target_branch=$TARGET_BRANCH" | tee -a "$GITHUB_STEP_SUMMARY"
+          paths=(
+            packages/retail_dashboard/operational_vertical_slice.mjs
+            packages/retail_dashboard/operational_scenarios.mjs
+            packages/retail_dashboard/server.mjs
+            frontend/src/ProductOverview.tsx
+            package.json
+            tests/retail_operational_vertical_slice.test.mjs
+          )
+          existing=()
+          for path in "${paths[@]}"; do
+            if [[ -f "$path" ]]; then existing+=("$path"); fi
+          done
+          if ((${#existing[@]})); then
+            runtime_checksum=$(printf '%s\n' "${existing[@]}" | sort | xargs sha256sum | sha256sum | awk '{print $1}')
+          else
+            runtime_checksum=NOT_PRESENT_ON_BASELINE
+          fi
+          echo "runtime_checksum=$runtime_checksum" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Install root dependencies
+        id: root
+        shell: bash
+        run: |
+          set +e
+          npm ci
+          code=$?
+          echo "root_install_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Install frontend dependencies
+        id: frontend
+        shell: bash
+        run: |
+          set +e
+          npm --prefix frontend ci
+          code=$?
+          echo "frontend_install_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Run Node syntax checks
+        id: syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(
+            packages/retail_dashboard/operational_vertical_slice.mjs
+            packages/retail_dashboard/operational_scenarios.mjs
+            packages/retail_dashboard/server.mjs
+            tests/retail_operational_vertical_slice.test.mjs
+          )
+          ran=0
+          for file in "${files[@]}"; do
+            if [[ -f "$file" ]]; then
+              node --check "$file"
+              ran=$((ran + 1))
+            else
+              echo "syntax_skip=$file reason=absent_on_checked_revision" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          echo "syntax_files_checked=$ran" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Operational Vertical Slice tests
+        id: vertical_slice
+        shell: bash
+        run: |
+          set +e
+          if npm run | grep -q 'test:operational-vertical-slice'; then
+            npm run test:operational-vertical-slice
+            code=$?
+            echo "operational_vertical_slice_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+            exit "$code"
+          fi
+          echo "operational_vertical_slice=NOT_RUN reason=script_absent_on_checked_revision" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Run contract tests
+        id: contracts
+        shell: bash
+        run: |
+          set +e
+          npm run test:contracts
+          code=$?
+          echo "contracts_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Validate manifests
+        id: manifests
+        shell: bash
+        run: |
+          set +e
+          npm run validate:manifests
+          code=$?
+          echo "manifest_validation_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Build frontend
+        id: build
+        shell: bash
+        run: |
+          set +e
+          npm run frontend:build
+          code=$?
+          echo "frontend_build_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Smoke test Operational Vertical Slice route
+        id: route
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f packages/retail_dashboard/server.mjs ]] || ! npm run | grep -q 'test:operational-vertical-slice'; then
+            echo "route_smoke=NOT_RUN reason=operational_route_absent_on_checked_revision" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node packages/retail_dashboard/server.mjs --product > "$RUNNER_TEMP/smartstore-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for _ in {1..30}; do
+            if curl --silent --fail http://127.0.0.1:18767/product/ >/dev/null; then break; fi
+            sleep 1
+          done
+          response=$(curl --silent --show-error --write-out $'\n%{http_code}' http://127.0.0.1:18767/retail/operational-vertical-slice.json)
+          body=$(sed '$d' <<<"$response")
+          status=$(tail -n 1 <<<"$response")
+          echo "route_http_status=$status" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$status" != "200" ]]; then
+            echo "$body"
+            exit 1
+          fi
+          grep -q 'SIMULATION_ONLY' <<<"$body"
+          echo "route_smoke=PASS" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check whitespace and release boundary
+        id: integrity
+        shell: bash
+        run: |
+          set +e
+          git diff --check
+          code=$?
+          echo "git_diff_check_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          echo "release_status=$RELEASE_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo "real_data_replay=$REAL_DATA_REPLAY" >> "$GITHUB_STEP_SUMMARY"
+          echo "ground_truth_release=$GROUND_TRUTH_RELEASE" >> "$GITHUB_STEP_SUMMARY"
+          echo "business_impact_release=$BUSINESS_IMPACT_RELEASE" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Summarize verification
+        if: always()
+        shell: bash
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
+          ## SmartStore integration-product verification
+
+          This workflow validates the checked revision of `integration-product` and pull requests targeting it.
+          The Operational Vertical Slice remains `SIMULATION_ONLY`.
+
+          | Check | Result |
+          | --- | --- |
+          | Checkout | ${{ steps.checkout.outcome }} |
+          | Lineage and runtime checksum | ${{ steps.lineage.outcome }} |
+          | Root dependencies | ${{ steps.root.outcome }} |
+          | Frontend dependencies | ${{ steps.frontend.outcome }} |
+          | Node syntax | ${{ steps.syntax.outcome }} |
+          | Operational Vertical Slice | ${{ steps.vertical_slice.outcome }} |
+          | Contracts | ${{ steps.contracts.outcome }} |
+          | Manifest validation | ${{ steps.manifests.outcome }} |
+          | Frontend build | ${{ steps.build.outcome }} |
+          | Route smoke | ${{ steps.route.outcome }} |
+          | Whitespace and release boundary | ${{ steps.integrity.outcome }} |
+
+          Real replay remains `NOT_RUN`. Ground truth remains `BLOCKED`. Business impact remains `CANDIDATE_OR_BLOCKED`.
+          SUMMARY
