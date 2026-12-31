@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
+import { startAllocationDashboard } from '../scripts/retail_allocation_dev.mjs';
 import { readCase } from '../scripts/retail_allocation_case.mjs';
 import { allocationRoot } from '../packages/retail_dashboard/allocation_index.mjs';
 
@@ -29,6 +30,35 @@ test('explicit CLI positions request only the selected prefix without a findings
   }
   assert.throws(() => readCase(api, args), /STOP_AFTER_REQUEST/);
   assert.equal(routes.length, 1);
+});
+
+test('open only the bound v2 loopback address and respect the stop time', real, async () => {
+  const env = { SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_POLICY_ROOT: allocationRoot() };
+  const opened = [];
+  const visit = url => opened.push(url);
+  await assert.rejects(startAllocationDashboard(['--open', '--case', 'unregistered'], env, visit));
+  await assert.rejects(startAllocationDashboard(['--open'], { ...env, RETAIL_JOB_END: '2024-01-01' }, visit));
+  assert.equal(opened.length, 0);
+  for (const args of [[], ['--open'], ['--open', '--case', 'lost']]) {
+    const { page, shutdown } = await startAllocationDashboard(args, env, visit);
+    try {
+      const url = new URL(page);
+      assert.equal(url.hostname, '127.0.0.1');
+      assert.equal(url.pathname, '/app/');
+      assert.equal(url.hash, '#intelligence');
+      assert.equal(url.searchParams.get('source'), 'RESEARCH');
+      if (args.includes('--case')) assert.match(url.searchParams.get('allocation'), /^v2[.].+[.]review[.][a-f0-9]{64}$/);
+      else assert.equal(url.searchParams.get('allocation'), 'v2');
+      if (args.includes('--open')) assert.equal(opened.at(-1), page);
+      else assert.equal(opened.length, 0);
+      const app = await fetch(page);
+      assert.equal(app.status, 200);
+      await app.text();
+      await assert.rejects(startAllocationDashboard(['--open'], { ...env, SMARTSTORE_FRONTEND_PORT: url.port }, visit),
+        /already in use/);
+    } finally { await shutdown(); }
+  }
+  assert.equal(opened.length, 2);
 });
 
 test('case CLI replays real, read-only HTTP positions without a v1 study', real, async t => {
