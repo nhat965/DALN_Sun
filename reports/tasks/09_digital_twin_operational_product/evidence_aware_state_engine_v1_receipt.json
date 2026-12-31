@@ -436,6 +436,30 @@
         "verified": "8/8 targeted and 49/49 state, HTTP and verification tests. Contracts 19/19. Preflight 13 syntax checks, metadata 6/6. Dashboard and workspace 10/10. Whitespace exit 0 with Git working-copy line-ending warnings.",
         "pending": "Separately verify the observations behind a restored snapshot before using its projected values."
       }
+    },
+    {
+      "stage": "2–6 · Recompute restored projections and reproduce transitions before rollback",
+      "timeUtc": "2026-12-31T10:39:20.258Z",
+      "parent": "0fd182e7781ef849c41248bcd9f6e872ef97c36a",
+      "results": {
+        "priorCI": {
+          "sourceCommit": "0fd182e7781ef849c41248bcd9f6e872ef97c36a",
+          "mergeRef": "81bcef4589429fabf6e9da1e07850e83c00e21ec",
+          "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52948861839",
+          "event": "pull_request",
+          "conclusion": "success"
+        },
+        "priorDraftReceipt": "NOT_RUN",
+        "observations": "Reproduced four failing restoration tests. Newly calculated writer digests carried a wrong stock value, a missing privacy/expiry restriction, mismatched review fields or an inconsistent predecessor. Reproduced Map.groupBy failure on Node 20.",
+        "verification": "53/53 state tests on Node 20.20.2 and 24.16.0, 13 syntax files and 6/6 metadata tests on both. 19/19 contracts and 10/10 frontend on Node 24.16.0. Same synthetic replay and observed checksums. git diff --check exit 0. Source revalidation on a clean revision follows.",
+        "compatibility": {
+          "source": "https://nodejs.org/dist/v20.20.2/win-x64/node.exe",
+          "license": "https://github.com/nodejs/node/blob/v20.20.2/LICENSE",
+          "authenticode": "Valid, OpenJS Foundation",
+          "sha256": "56c1520ee33b801e8bdb92fb321cf2e98529735b6d12bd4a2a6dec0ac0bab937",
+          "use": "Temporary test tool outside Git. Only the backend state suite and branch preflight are in this secondary runtime check."
+        }
+      }
     }
   ]
 }

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import Ajv2020 from 'ajv/dist/2020.js';
 import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
-import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
+import { evidenceChecksum, evidenceId } from '../packages/contracts/evidence_state.mjs';
+import { selectAction } from '../packages/retail_dashboard/evidence_state_reducer.mjs';
 import * as syntheticAdapter from '../packages/retail_dashboard/evidence_state_simulation.mjs';
 import {
   buildOperationalBundle,
@@ -13,13 +13,14 @@ import {
   evaluateEvidence,
   reduceObservations,
   rollbackSnapshot,
+  verifySnapshot,
   verifySyntheticReplay,
 } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 
 const { buildEvidenceStore, syntheticSource } = syntheticAdapter;
-const root = path.resolve(import.meta.dirname, '..');
-const observationSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-observation-1.0.0.schema.json')));
-const snapshotSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-state-snapshot-1.0.0.schema.json')));
+const schema = name => JSON.parse(fs.readFileSync(new URL('../schemas/evidence-aware-' + name + '-1.0.0.schema.json', import.meta.url)));
+const observationSchema = schema('observation');
+const snapshotSchema = schema('state-snapshot');
 const ajv = new Ajv2020({ strict: true, allErrors: true, formats: { 'date-time': value => Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value } });
 const validateObservation = ajv.compile(observationSchema);
 const validateSnapshot = ajv.compile(snapshotSchema);
@@ -423,6 +424,109 @@ test('prior hash, whole snapshot and version must match before rollback or downs
     assert.throws(() => rollbackSnapshot(two, changed), /checksum/i);
     assert.throws(() => reduceObservations([], changed), /checksum/i);
     assert.throws(() => buildOperationalBundle(changed), /checksum/i);
+  }
+});
+
+// Model a faulty snapshot writer that emits valid identifiers over inconsistent
+// derived fields. A digest alone cannot verify the observation-to-state projection.
+function serializeProjection(snapshot, change) {
+  const { checksum, snapshotId, decisionReferences, ...body } = structuredClone(snapshot);
+  change(body);
+  body.currentStateChecksum = evidenceChecksum(body.observedState);
+  const id = evidenceId('snapshot', body);
+  const action = selectAction({ ...body, snapshotId: id });
+  const identified = { ...body, snapshotId: id, decisionReferences: action ? [action.decisionId] : [] };
+  return JSON.parse(JSON.stringify({ ...identified, checksum: evidenceChecksum(identified) }));
+}
+
+test('restored projections must agree with canonical values, references, gates and lineage before use', () => {
+  const stocked = buildSyntheticObservations();
+  for (const row of stocked) row.payload.value = 'IN_STOCK';
+  const path = stocked[0].payload.statePath;
+  const first = reduceObservations([stocked[0]]);
+  for (const state of [reduceObservations(stocked), reduceObservations([stocked[1]], first)]) {
+    assert.equal(buildOperationalBundle(JSON.parse(JSON.stringify(state))).decision, null);
+    for (const change of [
+      body => { body.observedState[path].value = 'OUT_OF_STOCK'; },
+      body => { body.observedState[path].sourceReferences.pop(); },
+      body => { body.observationsApplied.shift(); },
+      body => { body.freshnessSummary[0].status = 'MISSING'; },
+      body => { body.lineage[0].manifestId = 'unrelated'; },
+      body => { body.clockSummary = ['VERIFIED']; },
+      body => { body.geometrySummary = ['other']; },
+      body => { body.calibrationSummary = ['other']; },
+      body => { body.evidenceSummary.reasons = []; },
+      body => { body.releaseState = 'HOLD_FOR_REVIEW'; },
+    ]) {
+      const inconsistent = serializeProjection(state, change);
+      assert.equal(validateSnapshot(inconsistent), true);
+      for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s),
+        s => rollbackSnapshot(s, state.stateVersion > 1 ? first : null)]) {
+        assert.throws(() => consume(inconsistent), { code: 'SNAPSHOT_PROJECTION_INVALID' }, change.toString());
+      }
+    }
+  }
+});
+
+test('restoration cannot omit a privacy restriction or present an expired channel as current', () => {
+  const rows = buildSyntheticObservations();
+  const approved = reduceObservations(rows);
+  const path = rows[0].payload.statePath;
+  for (const changed of [
+    row => { row.lineage.gates.privacyReviewed = false; },
+    row => { row.freshness.ageSeconds = 999; },
+  ]) {
+    const blocked = structuredClone(rows);
+    changed(blocked[1]);
+    const state = reduceObservations(blocked);
+    const inconsistent = serializeProjection(state, body => {
+      const ids = body.observations.map(row => row.observationId);
+      body.observedState[path].sourceReferences = ids;
+      body.observationsApplied = ids;
+      body.observationsRejected = [];
+      for (const item of body.freshnessSummary) item.status = 'FRESH';
+      body.evidenceSummary = approved.evidenceSummary;
+      body.releaseState = approved.releaseState;
+    });
+    assert.throws(() => buildOperationalBundle(inconsistent), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+    assert.equal(buildOperationalBundle(state).workItem, null);
+  }
+});
+
+test('restored review records bind the exact claims and their immutable references across versions', () => {
+  const rows = buildSyntheticObservations({ conflict: true });
+  const prior = reduceObservations([rows[0]]);
+  const held = reduceObservations([rows[1]], prior);
+  assert.deepEqual(buildOperationalBundle(JSON.parse(JSON.stringify(held))), buildOperationalBundle(held));
+  for (const change of [
+    s => { s.conflicts[0].values.reverse(); },
+    s => { s.conflicts[0].sourceVersions[1] = 'different'; },
+    s => { s.conflicts[0].reviewReference = 'review:' + '0'.repeat(32); },
+    s => { s.conflicts[0].observationIds.shift(); },
+    s => { s.conflicts[0].previousConflictId = s.conflicts[0].conflictId; },
+    s => { s.conflicts = []; },
+    s => { s.observedState[rows[0].payload.statePath].retainedValue = 'LOW_STOCK'; },
+  ]) {
+    const inconsistent = serializeProjection(held, change);
+    assert.throws(() => buildOperationalBundle(inconsistent), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+});
+
+test('rollback requires a reproducible transition including duplicates and retained values', () => {
+  const [left, right] = buildSyntheticObservations({ conflict: true });
+  const prior = reduceObservations([left, left]);
+  const held = reduceObservations([right, left, right], prior);
+  assert.deepEqual(rollbackSnapshot(JSON.parse(JSON.stringify(held)), prior), prior);
+  const wrongRetained = serializeProjection(held, body => {
+    body.observedState[left.payload.statePath].retainedValue = right.payload.value;
+  });
+  const lostPrior = serializeProjection(reduceObservations([right]), body => {
+    body.previousStateChecksum = prior.currentStateChecksum;
+    body.previousSnapshotChecksum = prior.checksum;
+    body.stateVersion = prior.stateVersion + 1;
+  });
+  for (const state of [wrongRetained, lostPrior]) {
+    assert.throws(() => rollbackSnapshot(state, prior), { code: 'ROLLBACK_CHAIN_INVALID' });
   }
 });
 

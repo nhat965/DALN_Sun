@@ -10,7 +10,18 @@ const unique = values => [...new Set(values)].sort();
 const different = values => new Set(values).size > 1;
 const sameScope = (a, b) => a.storeId === b.storeId && a.sessionId === b.sessionId && a.mode === b.mode;
 
-function conflictRecord(statePath, rows, reasonCode, gates, previous) {
+// Keep deterministic insertion order on the product's Node 20 baseline.
+function groupRows(rows, keyOf) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return groups;
+}
+
+function conflictRecord(statePath, rows, reasonCode, freshnessStatuses, previous) {
   // Keep parallel fields in the same observation order, including rejected stale claims.
   const observationIds = rows.map(row => row.observationId);
   const conflictId = evidenceId('conflict', { statePath, observationIds, reasonCode });
@@ -21,7 +32,7 @@ function conflictRecord(statePath, rows, reasonCode, gates, previous) {
     values: rows.map(row => row.payload.value),
     eventTimes: rows.map(row => row.eventTime),
     evidenceStatuses: rows.map(row => row.evidenceStatus),
-    freshnessStatuses: rows.map(row => gates.get(row.observationId).freshness),
+    freshnessStatuses,
     reasonCode, resolutionState: 'HOLD_FOR_REVIEW',
     createdAt: rows.map(row => row.ingestTime).sort().at(-1),
     reviewReference: evidenceId('review', { conflictId }),
@@ -52,7 +63,7 @@ function refreshKey(row) {
 function sessionGates(observations) {
   const watermark = observations.map(row => row.ingestTime).sort().at(-1);
   const gates = new Map();
-  for (const rows of Map.groupBy(observations, row => row.sourceId + ':' + row.payload.statePath).values()) {
+  for (const rows of groupRows(observations, row => row.sourceId + ':' + row.payload.statePath).values()) {
     const limits = rows.map(row => row.freshness.maxAgeSeconds).filter(limit => limit !== undefined);
     const mismatch = different(limits);
     for (const row of rows) {
@@ -102,7 +113,7 @@ function scopeConflicts(rows) {
       if (different(rows.map(read).filter(Boolean))) mismatches.push([reason, rows]);
     }
   }
-  for (const [id, claims] of Map.groupBy(rows, row => row.sourceId)) {
+  for (const [id, claims] of groupRows(rows, row => row.sourceId)) {
     if (isUnresolvedIdentifier(id)) continue;
     if (different(claims.map(row => row.sourceType))) mismatches.push(['SOURCE_TYPE_MISMATCH', claims]);
     if (!different(claims.map(row => row.payload.statePath))) continue;
@@ -144,6 +155,44 @@ function identify(body) {
   return { ...identified, checksum: evidenceChecksum(identified) };
 }
 
+function consistent(condition) {
+  requireEvidence(condition, 'SNAPSHOT_PROJECTION_INVALID', 'Snapshot is inconsistent with its observation history.');
+}
+
+// A later watermark can expire a previously fresh reading. Preserve the freshness
+// recorded at review creation when the observation permits that earlier status.
+function checkReviewHistory(snapshot, gates) {
+  const byId = new Map(snapshot.observations.map(row => [row.observationId, row]));
+  const seen = new Map();
+  for (const record of snapshot.conflicts) {
+    const rows = record.observationIds.map(id => byId.get(id));
+    const previous = seen.get(record.previousConflictId);
+    consistent(!seen.has(record.conflictId) && rows.length > 0 && rows.length === record.freshnessStatuses.length &&
+      rows.every((row, index) => row && (!index || order(rows[index - 1], row) < 0)) &&
+      rows.some(row => row.payload.statePath === record.statePath));
+    if (record.previousConflictId) {
+      consistent(previous?.reasonCode === record.reasonCode && (previous.statePath === record.statePath ||
+        previous.observationIds.some(id => record.observationIds.includes(id))));
+    }
+    for (const [i, row] of rows.entries()) {
+      const current = gates.get(row.observationId).freshness;
+      const saved = record.freshnessStatuses[i];
+      consistent(saved === current ||
+        (saved === 'FRESH' && current === 'STALE' && evaluateEvidence(row).freshness === 'FRESH'));
+    }
+    const expected = conflictRecord(record.statePath, rows, record.reasonCode, record.freshnessStatuses, previous);
+    consistent(evidenceChecksum(record) === evidenceChecksum(expected));
+    seen.set(record.conflictId, record);
+  }
+  for (const [path, entry] of Object.entries(snapshot.observedState)) {
+    if (entry.retainedValue) consistent(snapshot.stateVersion > 1 && entry.sourceReferences.some(id => {
+      const row = byId.get(id);
+      return row?.payload.statePath === path && row.payload.value === entry.retainedValue &&
+        evaluateEvidence(row).status !== 'BLOCKED';
+    }));
+  }
+}
+
 export function verifySnapshot(snapshot) {
   assertSnapshotShape(snapshot);
   const { checksum, snapshotId, decisionReferences, ...body } = snapshot;
@@ -155,16 +204,32 @@ export function verifySnapshot(snapshot) {
     genesis === (body.previousSnapshotChecksum === null) && genesis === (body.previousStateChecksum === null),
   'SNAPSHOT_CHECKSUM_INVALID', 'Snapshot checksum or chain is invalid.');
   for (const [index, row] of body.observations.entries()) {
-    createObservationEnvelope(row);
     requireEvidence(sameScope(row, body) && (!index || order(body.observations[index - 1], row) < 0),
       'INVALID_OBSERVATION_HISTORY', 'Invalid observation history.');
   }
+  // Reuse the canonical reducer to check the present projection after a JSON round trip.
+  // Preserve recorded duplicate/late arrivals and prior holds, never a supplied action.
+  const gates = sessionGates(body.observations);
+  checkReviewHistory(body, gates);
+  for (const { observationId, reasonCode } of body.observationsRejected) {
+    const gate = gates.get(observationId);
+    consistent(gate && (reasonCode === 'DUPLICATE_OBSERVATION' ||
+      (!genesis && reasonCode === 'OUT_OF_ORDER_OBSERVATION') ||
+      (gate.status === 'BLOCKED' && gate.reasons.includes(reasonCode))));
+  }
+  const rebuilt = projectState(body.observations, gates, [...body.observationsRejected], genesis ? null : body);
+  const { stateVersion, previousSnapshotChecksum, previousStateChecksum, ...projection } = body;
+  consistent(evidenceChecksum(projection) === evidenceChecksum(rebuilt));
 }
 
 export function reduceObservations(input, previousSnapshot = null) {
   requireEvidence(Array.isArray(input) && input.length <= 1000, 'INVALID_OBSERVATIONS', 'Expected a bounded observation batch.');
   if (previousSnapshot !== null) verifySnapshot(previousSnapshot);
   const incoming = Array.from(input, createObservationEnvelope).sort(order);
+  return transition(incoming, previousSnapshot);
+}
+
+function transition(incoming, previousSnapshot) {
   const previous = structuredClone(previousSnapshot?.observations ?? []);
   const scope = previous[0] ?? incoming[0];
   requireEvidence(incoming.every(row => sameScope(row, scope)), 'SCOPE_MISMATCH', 'Store, session and mode must match.');
@@ -172,7 +237,6 @@ export function reduceObservations(input, previousSnapshot = null) {
   // Once a batch is committed its event watermark is immutable. Late inputs need review.
   const history = new Map(previous.map(row => [row.observationId, row]));
   const rejected = structuredClone(previousSnapshot?.observationsRejected ?? []);
-  const late = new Set(rejected.filter(r => r.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(r => r.observationId));
   for (const row of incoming) {
     const { observationId } = row;
     if (history.has(observationId)) {
@@ -181,7 +245,6 @@ export function reduceObservations(input, previousSnapshot = null) {
     }
     history.set(observationId, row);
     if (previous.length && compareTime(row, previous.at(-1)) < 0) {
-      late.add(observationId);
       rejected.push({ observationId, reasonCode: 'OUT_OF_ORDER_OBSERVATION' });
     }
   }
@@ -189,10 +252,23 @@ export function reduceObservations(input, previousSnapshot = null) {
   const observations = [...history.values()].sort(order);
   // All sources age together on the last known ingestion instant, independent of wall time.
   const gates = sessionGates(observations);
+  const snapshot = identify({
+    ...projectState(observations, gates, rejected, previousSnapshot),
+    stateVersion: (previousSnapshot?.stateVersion ?? 0) + 1,
+    previousSnapshotChecksum: previousSnapshot?.checksum ?? null,
+    previousStateChecksum: previousSnapshot?.currentStateChecksum ?? null,
+  });
+  assertSnapshotShape(snapshot);
+  return freezeEvidence(snapshot);
+}
+
+function projectState(observations, gates, rejected, previousSnapshot) {
+  const scope = observations[0];
+  const late = new Set(rejected.filter(r => r.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(r => r.observationId));
   const applied = [];
-  const groups = new Map();
+  const groups = groupRows(observations, row => row.payload.statePath);
   for (const row of observations) {
-    const { observationId, payload: { statePath } } = row;
+    const { observationId } = row;
     const gate = gates.get(observationId);
     if (gate.status === 'BLOCKED') {
       if (!rejected.some(record => record.observationId === observationId && record.reasonCode === gate.reasons[0])) {
@@ -201,8 +277,6 @@ export function reduceObservations(input, previousSnapshot = null) {
     } else if (!late.has(observationId)) {
       applied.push(observationId);
     }
-    if (!groups.has(statePath)) groups.set(statePath, []);
-    groups.get(statePath).push(row);
   }
 
   const observedState = {};
@@ -234,7 +308,8 @@ export function reduceObservations(input, previousSnapshot = null) {
     const history = previousSnapshot?.conflicts ?? [];
     const prior = history.findLast(record => record.statePath === path && record.reasonCode === reason) ??
       history.findLast(record => record.reasonCode === reason && record.observationIds.some(id => ids.has(id)));
-    const next = conflictRecord(path, [...claims].sort(order), reason, gates, prior);
+    const rows = [...claims].sort(order);
+    const next = conflictRecord(path, rows, reason, rows.map(row => gates.get(row.observationId).freshness), prior);
     if (next.conflictId !== prior?.conflictId) conflicts.push(next);
   }
   for (const [path, rows] of groups) {
@@ -268,12 +343,9 @@ export function reduceObservations(input, previousSnapshot = null) {
   if (evidence.length < observations.length) reasons.push('HISTORICAL_SOURCE_STALE');
   if (!observations.length) reasons.push('SOURCE_MISSING');
   const ticks = observations.flatMap(row => row.tick === undefined ? [] : [row.tick]);
-  const snapshot = identify({
+  return {
     schemaVersion: EVIDENCE_STATE_VERSION, storeId: scope?.storeId ?? null, sessionId: scope?.sessionId ?? null,
     mode: scope?.mode ?? 'SIMULATION', ...(ticks.length > 0 && { tick: Math.max(...ticks) }),
-    stateVersion: (previousSnapshot?.stateVersion ?? 0) + 1,
-    previousSnapshotChecksum: previousSnapshot?.checksum ?? null,
-    previousStateChecksum: previousSnapshot?.currentStateChecksum ?? null,
     currentStateChecksum: evidenceChecksum(observedState),
     releaseState: conflicts.length ? 'HOLD_FOR_REVIEW' : blocked ? 'BLOCKED_PREFLIGHT' : 'CANDIDATE_OR_BLOCKED',
     observations, observationsApplied: applied, observationsRejected: rejected, observedState, conflicts,
@@ -285,9 +357,7 @@ export function reduceObservations(input, previousSnapshot = null) {
     clockSummary: unique(observations.map(row => row.clockQuality.status)),
     lineage: observations.map(({ observationId, sourceId, sourceType, sourceVersion, lineage, eventTime, ingestTime }) =>
       ({ observationId, sourceId, sourceType, sourceVersion, manifestId: lineage.manifestId, eventTime, ingestTime })),
-  });
-  assertSnapshotShape(snapshot);
-  return freezeEvidence(snapshot);
+  };
 }
 
 export function rollbackSnapshot(snapshot, previousSnapshot = null) {
@@ -299,5 +369,16 @@ export function rollbackSnapshot(snapshot, previousSnapshot = null) {
     snapshot.previousSnapshotChecksum === previousSnapshot.checksum && snapshot.stateVersion === previousSnapshot.stateVersion + 1 &&
     (!previousSnapshot.observations.length || sameScope(snapshot, previousSnapshot)),
   'ROLLBACK_CHAIN_INVALID', 'Previous snapshot does not match the rollback chain.');
+  // Both snapshots are available here. Rebuild the batch, including repeated
+  // deliveries, to prove that the retained observations and review log came from it.
+  const previousIds = new Set(previousSnapshot.observations.map(row => row.observationId));
+  const rows = new Map(snapshot.observations.map(row => [row.observationId, row]));
+  const batch = snapshot.observations.filter(row => !previousIds.has(row.observationId));
+  for (const record of snapshot.observationsRejected.slice(previousSnapshot.observationsRejected.length)) {
+    if (record.reasonCode === 'DUPLICATE_OBSERVATION') batch.push(rows.get(record.observationId));
+  }
+  requireEvidence(batch.length <= 1000 && previousSnapshot.observations.every(row => rows.has(row.observationId)) &&
+    transition(structuredClone(batch).sort(order), previousSnapshot).checksum === snapshot.checksum,
+  'ROLLBACK_CHAIN_INVALID', 'Snapshot transition does not match the recorded predecessor.');
   return freezeEvidence(structuredClone(previousSnapshot));
 }

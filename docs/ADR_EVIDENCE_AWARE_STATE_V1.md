@@ -18,6 +18,8 @@ Within a session, a source must use one maximum age for each state path. Differe
 
 Late evidence can change the first shelf in a dispute. A revision follows an earlier dispute of the same kind through shared observation references when the shelf changes. The selected review follows the linked paths, conflicts and observations in their recorded order. A separate dispute stays outside the decision.
 
+When restoring a snapshot, recompute the current projection and evidence gates from the canonical observations. Validate prior review tuples and preserve the recorded duplicate and late deliveries. A single snapshot cannot authenticate an earlier batch or its author. Rollback additionally requires the predecessor and repeats the transition from that predecessor, including duplicate deliveries. It must reproduce the recorded snapshot before returning the immutable prior version.
+
 The simulation uses the current synthetic store scope, placement and modeled coverage. It compares the existing replenishment policies. The observed fixture and forecast calendar remain distinct. replay2d supplies the synthetic timeline. The modern API projects only display fields. No new service, ingest endpoint, writable review journal or ground truth is introduced.
 
 Only the replay function can run the shelf forecast. It builds its own canonical decision after source validation and checks the event epoch against the fixture tick. Callers can supply the two boolean failure flags. They cannot provide a decision, snapshot, observations or alternative time window to the forecast.
