@@ -1,3 +1,19 @@
+# Evidence-aware state v1 · align the proposed schema and the observation gate
+
+The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) remain at 2ac2d8be55bbc229f35dbba44b3b3bdc19768fa0. This draft records the local result before direct CI.
+
+On 2ac2d8b the draft v1 observation schema accepted 56 shelf, equipment or null readings which the canonical observation API rejected. Current and retained values in a snapshot could also belong to the other kind of object. No invalid reading produced work in the running system.
+
+Make the two new v1 schemas enforce the existing domain and nullability policy. The runtime now reads those rules from the observation schema. Preserve the intake error codes, mode and privacy checks, non-null missing metadata, and mixed-path reviews. No historical product contract, dataset, public response or release boundary changed.
+
+Keep PR #15 in draft until direct CI and the final receipt pass. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+
+---
+
+## Retained evidence from 2ac2d8b
+
+The results below apply to the previously published source only.
+
 # Evidence-aware state v1 · simulation review
 
 [PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `2ef1bde6075cad2f960a4893aaa600d96605656e`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.

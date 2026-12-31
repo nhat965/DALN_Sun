@@ -96,6 +96,7 @@ const ajv = new Ajv2020({
   strict: true, ownProperties: true, formats: { 'date-time': value => utcInstant(value) === value },
 });
 const validateObservation = ajv.compile(observation);
+const validateEnvelopeFields = ajv.getSchema(observation.$id + '#/$defs/envelopeFields');
 const validateSnapshot = ajv.compile(schema('state-snapshot'));
 
 export function assertSnapshotShape(snapshot) {
@@ -125,13 +126,11 @@ export function createObservationEnvelope(input) {
   requireEvidence(fields.eventTime && fields.ingestTime, 'INVALID_TIME', 'Observation needs valid timestamps with offsets.');
   const canonical = { schemaVersion: EVIDENCE_STATE_VERSION, ...fields };
   const result = { ...canonical, observationId: evidenceId('observation', canonical) };
-  requireEvidence(validateObservation(result), 'INVALID_OBSERVATION', 'Observation does not match the aggregate v1 contract.');
-  const { statePath, value } = result.payload;
-  const missing = ['MISSING', 'UNKNOWN'].includes(result.freshness.status);
-  const allowed = statePath.startsWith('shelf.') ? ['LOW_STOCK', 'IN_STOCK', 'OUT_OF_STOCK']
-    : ['AVAILABLE', 'UNAVAILABLE', 'NEEDS_SERVICE'];
-  requireEvidence((missing && value === null) || allowed.includes(value),
-    'INVALID_PAYLOAD', 'Observation payload does not match the state path.');
+  if (!validateObservation(result)) {
+    // Keep malformed fields distinct from a known reading on the wrong path.
+    requireEvidence(validateEnvelopeFields(result), 'INVALID_OBSERVATION', 'Observation does not match the aggregate v1 contract.');
+    throw new EvidenceStateError('INVALID_PAYLOAD', 'Observation payload does not match the state path.');
+  }
   requireEvidence(!Object.hasOwn(input, 'observationId') || observationId === result.observationId,
     'OBSERVATION_ID_NOT_DETERMINISTIC', 'Observation ID does not match the canonical content.');
   // Copy only after validating plain data and all typed fields. Equivalent

@@ -47,6 +47,64 @@ test('canonical observation envelope is deterministic, immutable and schema-vali
   assert.equal(input.observationId, undefined);
 });
 
+test('the portable observation contract matches the runtime for shelf and equipment readings', () => {
+  const domains = [
+    ['shelf.a.stockStatus', ['LOW_STOCK', 'IN_STOCK', 'OUT_OF_STOCK']],
+    ['equipment.a.status', ['AVAILABLE', 'UNAVAILABLE', 'NEEDS_SERVICE']],
+  ];
+  for (const [statePath, allowed] of domains) {
+    for (const status of ['FRESH', 'STALE', 'MISSING', 'UNKNOWN']) {
+      const missing = status === 'MISSING' || status === 'UNKNOWN';
+      for (const value of [...domains.flatMap(([, codes]) => codes), null, 'NOT_A_READING']) {
+        const input = fixture({
+          sourceType: 'MANUAL_REVIEW', payload: { statePath, value },
+          freshness: { status, ageSeconds: missing ? null : 1, maxAgeSeconds: 60 },
+        });
+        const fields = { schemaVersion: '1.0.0', ...input };
+        const envelope = { ...fields, observationId: evidenceId('observation', fields) };
+        const valid = allowed.includes(value) || (missing && value === null);
+        assert.equal(validateObservation(envelope), valid, [statePath, status, value].join(' / '));
+        if (valid) {
+          assert.deepEqual(createObservationEnvelope(input), envelope);
+          if (missing) assert.deepEqual(reduceObservations([input]).observationsApplied, []);
+        } else {
+          const code = value === 'NOT_A_READING' ? 'INVALID_OBSERVATION' : 'INVALID_PAYLOAD';
+          assert.throws(() => createObservationEnvelope(input), { code });
+          assert.throws(() => reduceObservations([input]), { code });
+        }
+      }
+    }
+  }
+});
+
+test('snapshot entries use the domain of their own path while a joint review can span both domains', () => {
+  const shelf = fixture();
+  const equipment = fixture({ sourceType: 'EQUIPMENT', sourceId: 'unit',
+    payload: { statePath: 'equipment.a.status', value: 'AVAILABLE' } });
+  for (const [row, alternate, invalid] of [
+    [shelf, 'IN_STOCK', 'AVAILABLE'], [equipment, 'NEEDS_SERVICE', 'OUT_OF_STOCK'],
+  ]) {
+    const { statePath } = row.payload;
+    const first = reduceObservations([row]);
+    const held = reduceObservations([{ ...row, sourceId: 'other', payload: { statePath, value: alternate } }], first);
+    assert.deepEqual(rollbackSnapshot(held, first), first);
+    for (const [snapshot, field] of [[first, 'value'], [held, 'retainedValue']]) {
+      assert.equal(validateSnapshot(snapshot), true);
+      for (const target of ['entry', 'observation']) {
+        const copy = structuredClone(snapshot);
+        if (target === 'entry') copy.observedState[statePath][field] = invalid;
+        else copy.observations[0].payload.value = invalid;
+        assert.equal(validateSnapshot(copy), false, statePath + ' ' + target + ' ' + field);
+        assert.throws(() => buildOperationalBundle(copy), { code: 'INVALID_SNAPSHOT' });
+      }
+    }
+  }
+  const joint = reduceObservations([shelf, { ...equipment, geometryVersion: 'geometry-v2' }]);
+  assert.equal(validateSnapshot(joint), true);
+  assert.deepEqual(new Set(joint.conflicts[0].values), new Set([shelf.payload.value, equipment.payload.value]));
+  assert.equal(buildOperationalBundle(joint).workItem.state, 'HOLD_FOR_REVIEW');
+});
+
 function reverseFields(value) {
   if (Array.isArray(value)) return value.map(reverseFields);
   if (!value || typeof value !== 'object') return value;
