@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkAttestation, checkScope, verificationPlan } from '../scripts/verify_evidence_state.mjs';
+import { checkAttestation, checkExecutionEvidence, checkScope, verificationPlan } from '../scripts/verify_evidence_state.mjs';
 
 const engine = 'packages/retail_dashboard/evidence_state_engine.mjs';
 const pilot = 'packages/retail_dashboard/pilot_preflight.mjs';
@@ -52,4 +52,41 @@ test('receipt rejects different lineage, release gates and incomplete evidence b
     [{ ci: { ...ci, event: 'push' } }, /direct pull request/], [{ ci: { ...ci, conclusion: 'failure' } }, /Source CI failed/],
     [{ ci }, /Missing merge ref/],
   ]) assert.throws(() => checkAttestation({ ...envelope, ...change }, expected), expectedError);
+});
+
+test('published totals, receipt digests and route outcomes must match this checkout’s test output', () => {
+  const sha = 'c'.repeat(40);
+  const receipt = {
+    checks: { focused: { passed: 4, total: 4 }, frontend: { passed: 2, total: 2 },
+      preflight: { passed: 1, total: 1, syntaxChecks: 1 }, contracts: { passed: 3, total: 3 } },
+    branchPlan: { syntax: [engine] },
+    routes: { nominal: '200 CANDIDATE', conflict: '200 HOLD_FOR_REVIEW', stale: '200 BLOCKED' },
+    replay: { replayChecksum: 'a'.repeat(64), observedBeforeChecksum: 'b'.repeat(64), simulatedChecksum: 'd'.repeat(64) },
+  };
+  const summary = n => ['ℹ tests ' + n, 'ℹ pass ' + n, 'ℹ fail 0', 'ℹ cancelled 0', 'ℹ skipped 0', 'ℹ todo 0'].join('\r\n');
+  const logs = {
+    focused: [summary(4), 'ℹ GET /store/evidence-state.json HTTP 200 CANDIDATE',
+      'ℹ GET /store/evidence-state.json?conflict=1 HTTP 200 HOLD_FOR_REVIEW',
+      'ℹ GET /store/evidence-state.json?stale=1 HTTP 200 BLOCKED'].join('\n'),
+    frontend: summary(2),
+    preflight: [summary(1), 'Checked revision ' + sha, 'node --check ' + engine + ' exit 0',
+      'Synthetic replay checksum ' + receipt.replay.replayChecksum,
+      'Observed before and after ' + receipt.replay.observedBeforeChecksum,
+      'Separate simulation ' + receipt.replay.simulatedChecksum].join('\n'),
+    contracts: 'Commit: ' + sha + '\ncontracts: 3/3 passed, 0 failed, 0 skipped, 0 blocked, exit 0',
+  };
+  checkExecutionEvidence(receipt, logs, sha);
+  for (const change of [
+    l => { l.focused = l.focused.replace('stale=1', 'stale=0'); },
+    l => { l.focused += '\n' + summary(4); }, l => { l.frontend = summary(1); },
+    l => { l.preflight = l.preflight.replace('skipped 0', 'skipped 1'); },
+    l => { l.preflight = l.preflight.replace(engine, pilot); },
+    l => { l.preflight = l.preflight.replace(receipt.replay.replayChecksum, 'b'.repeat(64)); },
+    l => { l.contracts = l.contracts.replace(sha, '9'.repeat(40)); },
+    l => { l.contracts = l.contracts.replace('3/3', '2/3'); },
+  ]) {
+    const output = { ...logs };
+    change(output);
+    assert.throws(() => checkExecutionEvidence(receipt, output, sha), { name: 'AssertionError' }, String(change));
+  }
 });

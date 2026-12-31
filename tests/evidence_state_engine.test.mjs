@@ -727,3 +727,26 @@ test('different event instants cannot reuse a tick or inherit a missing one duri
   assert.equal(sequence.conflicts.length, 0);
   assert.equal(Object.hasOwn(sequence, 'tick'), false);
 });
+
+test('the session bound counts distinct observations and retains history through rejection and rollback', () => {
+  const pair = buildSyntheticObservations();
+  const batch = Array.from({ length: 500 }, (_, i) => pair.map(row => ({
+    ...row, tick: row.tick + i,
+    eventTime: new Date(Date.parse(row.eventTime) + i * 1000).toISOString(),
+    ingestTime: new Date(Date.parse(row.ingestTime) + i * 1000).toISOString(),
+  }))).flat();
+  const full = reduceObservations(batch);
+  assert.equal(full.lineage.length, 1000);
+  // Each channel contributes 60 readings within its 60s policy, including the ingestion delay.
+  assert.equal(full.observationsApplied.length, 120);
+  assert.equal(full.observationsRejected.length, 880);
+  assert.ok(full.observationsRejected.every(row => row.reasonCode === 'SOURCE_STALE'));
+  assert.equal(reduceObservations(batch.toReversed()).checksum, full.checksum);
+  const extra = { ...batch.at(-1), confidence: 0.4 };
+  assert.throws(() => reduceObservations([extra], full), { code: 'SESSION_LIMIT' });
+  assert.throws(() => reduceObservations([...batch, extra]), { code: 'INVALID_OBSERVATIONS' });
+  const duplicate = reduceObservations([batch[0]], full);
+  assert.equal(duplicate.observationsRejected.at(-1).reasonCode, 'DUPLICATE_OBSERVATION');
+  assert.equal(duplicate.lineage.length, full.lineage.length);
+  assert.deepEqual(rollbackSnapshot(duplicate, full), full);
+});

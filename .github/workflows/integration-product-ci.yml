@@ -131,7 +131,8 @@ jobs:
         shell: bash
         run: |
           set +e
-          node scripts/verify_evidence_state.mjs --check
+          set -o pipefail
+          node scripts/verify_evidence_state.mjs --check | tee "$RUNNER_TEMP/state-preflight.log"
           code=$?
           echo "state_preflight_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
@@ -156,9 +157,21 @@ jobs:
         shell: bash
         run: |
           set +e
-          node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs
+          set -o pipefail
+          node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs | tee "$RUNNER_TEMP/state-frontend.log"
           code=$?
           echo "dashboard_state_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      - name: Run contract tests
+        id: contracts
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+          npm run test:contracts | tee "$RUNNER_TEMP/state-contracts.log"
+          code=$?
+          echo "contracts_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
           exit "$code"
 
       - name: Verify state PR scope and published receipt
@@ -179,18 +192,8 @@ jobs:
             echo "status=NOT_RUN" >> "$GITHUB_OUTPUT"
             echo "receipt=NOT_RUN reason=draft_revalidation" | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            node scripts/verify_evidence_state.mjs --receipt
+            node scripts/verify_evidence_state.mjs --receipt --ci
           fi
-
-      - name: Run contract tests
-        id: contracts
-        shell: bash
-        run: |
-          set +e
-          npm run test:contracts
-          code=$?
-          echo "contracts_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
-          exit "$code"
 
       - name: Validate manifests
         id: manifests

@@ -6,6 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { stripVTControlCharacters } from 'node:util';
 import { serialize } from 'node:v8';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -74,6 +75,8 @@ export function checkAttestation(receipt, manifest) {
   assert.equal(receipt.ci?.conclusion, 'success', 'Source CI failed');
   assert.match(receipt.ci?.mergeRef ?? '', /^[a-f0-9]{40}$/, 'Missing merge ref');
   assert.match(receipt.ci?.url ?? '', /^https:\/\/github\.com\/nhat965\/DALN_Sun\/actions\/runs\/[0-9]+$/, 'Missing CI evidence');
+  assert.equal(receipt.targetBranch, manifest.targetBranch, 'Target branch mismatch');
+  assert.equal(receipt.rollback, manifest.rollback, 'Rollback instructions differ');
   assert.equal(receipt.profile?.replayChecksum, receipt.replay?.replayChecksum, 'Benchmark input drift');
   for (const key of ['reducer', 'snapshotHash', 'doubleReplay', 'http']) {
     const sample = receipt.profile?.[key];
@@ -85,11 +88,46 @@ export function checkAttestation(receipt, manifest) {
     'semantic', 'frontend', 'build', 'rollback', 'profile', 'diff']) {
     const suite = receipt.checks?.[key];
     assert.equal(suite?.exitCode, 0, 'Missing or failed check ' + key);
+    assert.ok(typeof suite.command === 'string' && suite.command.trim(), 'Missing command for ' + key);
     if (['focused', 'preflight', 'contracts', 'compat', 'replay', 'semantic', 'frontend'].includes(key)) {
-      assert.ok(suite.total > 0 && suite.passed === suite.total, 'Incomplete tests for ' + key);
+      assert.ok(Number.isSafeInteger(suite.total) && suite.total > 0 && suite.passed === suite.total, 'Incomplete tests for ' + key);
     }
   }
   assert.deepEqual(receipt.routes, { nominal: '200 CANDIDATE', conflict: '200 HOLD_FOR_REVIEW', stale: '200 BLOCKED' });
+}
+
+// Match the actual Node 24 summaries on this checkout. Logs stay in runner temp.
+export function checkExecutionEvidence(receipt, outputs, sha) {
+  const lines = key => stripVTControlCharacters(outputs[key]).split(/\r?\n/);
+  for (const key of ['focused', 'frontend', 'preflight']) {
+    const { passed, total } = receipt.checks[key];
+    const summary = lines(key).filter(line => /^(ℹ|#) (tests|pass|fail|cancelled|skipped|todo) /.test(line));
+    assert.deepEqual(summary.map(line => line.slice(2)), [
+      'tests ' + total, 'pass ' + passed, 'fail 0', 'cancelled 0', 'skipped 0', 'todo 0',
+    ], 'Inconsistent or incomplete ' + key + ' output');
+  }
+  const { passed, total } = receipt.checks.contracts;
+  const contracts = lines('contracts');
+  assert.ok(contracts.includes('Commit: ' + sha), 'Contract checkout differs');
+  assert.deepEqual(contracts.filter(line => line.startsWith('contracts: ')),
+    ['contracts: ' + passed + '/' + total + ' passed, 0 failed, 0 skipped, 0 blocked, exit 0'], 'Contract results differ');
+  const preflight = lines('preflight');
+  assert.ok(preflight.includes('Checked revision ' + sha), 'Preflight checkout differs');
+  assert.equal(receipt.checks.preflight.syntaxChecks, receipt.branchPlan.syntax.length, 'Syntax count differs');
+  assert.deepEqual(preflight.filter(line => line.startsWith('node --check ')),
+    receipt.branchPlan.syntax.map(file => 'node --check ' + file + ' exit 0'), 'Syntax paths differ');
+  for (const [label, checksum] of [
+    ['Synthetic replay checksum', receipt.replay.replayChecksum],
+    ['Observed before and after', receipt.replay.observedBeforeChecksum],
+    ['Separate simulation', receipt.replay.simulatedChecksum],
+  ]) assert.ok(preflight.includes(label + ' ' + checksum), label + ' differs');
+  const smoke = lines('focused').filter(line => /^(ℹ|#) GET \/store\/evidence-state\.json/.test(line));
+  const { nominal, conflict, stale } = receipt.routes;
+  assert.deepEqual(smoke.map(line => line.slice(2)), [
+    'GET /store/evidence-state.json HTTP ' + nominal,
+    'GET /store/evidence-state.json?conflict=1 HTTP ' + conflict,
+    'GET /store/evidence-state.json?stale=1 HTTP ' + stale,
+  ], 'HTTP outcomes differ');
 }
 
 function say(line) {
@@ -275,7 +313,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (operation === '--check') await verify();
   else if (operation === '--profile') console.log(JSON.stringify(await profile(), null, 2));
   else if (operation === '--receipt') {
-    await verifyReceipt(json(receiptPath), json(manifestPath));
+    const receipt = json(receiptPath);
+    await verifyReceipt(receipt, json(manifestPath));
+    if (process.argv[3] === '--ci') {
+      const output = key => readFileSync(join(process.env.RUNNER_TEMP, 'state-' + key + '.log'), 'utf8');
+      checkExecutionEvidence(receipt, {
+        focused: output('tests'), frontend: output('frontend'), preflight: output('preflight'), contracts: output('contracts'),
+      }, revision('HEAD'));
+      say('Published receipt matches executed test totals, syntax paths, replay and HTTP outcomes');
+    }
     say('Receipt, scope and rollback PASS at ' + revision('HEAD'));
   } else if (operation === '--rollback') {
     const { baseSha, allowedFiles } = json(manifestPath);

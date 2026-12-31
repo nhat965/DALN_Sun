@@ -339,6 +339,18 @@
         "npm run test:evidence-state-engine 45/45, frontend 10/10, contracts 19/19, metadata 6/6, syntax 13/13, modern and SS-06 14/14, replay timeline 4/4, production build and git diff --check exit 0. Existing build warnings remain.",
         "Previous dashboard run https://github.com/nhat965/DALN_Sun/actions/runs/52946127668 passed, receipt NOT_RUN in draft. Pinned six additional unmodified navigation and context dependencies. Changed paths remain 23."
       ]
+    },
+    {
+      "stage": "Match the published receipt to executed CI evidence and test the session boundary",
+      "timeUtc": "2026-12-31T10:21:58.284Z",
+      "parent": "97b984970abd6d28b7651fd5bd19b5554078b5c8",
+      "results": [
+        "The public workflow now verifies the Node 24 summaries, contract checkout, exact syntax paths, nominal, held and blocked HTTP outcomes, replay, observed and simulation hashes against the receipt on the feature PR. Logs stay in runner temp.",
+        "Verification suite 5/5 includes rejection of duplicate, incomplete, mismatched revision, wrong path, wrong HTTP result and changed checksum reports. Cross-checked output parser on Windows and historical Linux run 52943499348 with its own receipt.",
+        "The session capacity regression covers the 1,000-observation limit, duplicate accounting, 1,001st distinct rejection, permutation and immutable rollback.",
+        "npm run test:evidence-state-engine 47/47, contracts 19/19, frontend 10/10, metadata 6/6, syntax 13/13, git diff --check exit 0.",
+        "Workspace comparison run https://github.com/nhat965/DALN_Sun/actions/runs/52946684181 passed at 97b9849. Published receipt NOT_RUN during draft."
+      ]
     }
   ]
 }
