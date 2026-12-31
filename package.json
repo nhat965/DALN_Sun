@@ -19,6 +19,7 @@
     "retail:pace": "node scripts/retail_intelligence.mjs pace",
     "retail:allocation": "node scripts/retail_allocation.mjs",
     "retail:allocation:dev": "node scripts/retail_allocation_dev.mjs",
+    "retail:allocation:benchmark": "node scripts/benchmark_allocation.mjs",
     "retail:allocation:stream": "node scripts/retail_allocation_stream.mjs",
     "retail:allocation:case": "node scripts/retail_allocation_case.mjs",
     "test:retail-allocation": "node --test tests/retail_allocation.test.mjs tests/retail_allocation_api.test.mjs tests/retail_allocation_cursor.test.mjs frontend/tests/retail-allocation.test.mjs",
