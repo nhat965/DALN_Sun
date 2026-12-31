@@ -113,6 +113,8 @@ test('decision, alert and work queue preserve traceability and fail-closed state
   assert.equal(bundle.alert.decisionReference, bundle.decision.decisionId);
   assert.equal(bundle.alert.lifecycle, 'OPEN');
   assert.equal(bundle.workItem.alertReference, bundle.alert.alertId);
+  assert.equal(bundle.decision.sourceManifestReferences[0], 'synthetic-state-engine-v1');
+  assert.match(bundle.workItem.replayReference, /^replay:/u);
   assert.equal(bundle.workItem.status, 'OPEN');
   assert.equal(bundle.workItem.simulationOnly, true);
 });

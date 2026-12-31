@@ -11,6 +11,7 @@ test('evidence state API returns simulation bundle with traceable operational ob
   assert.equal(result.body.decision.state, 'CANDIDATE');
   assert.equal(result.body.alert.decisionReference, result.body.decision.decisionId);
   assert.equal(result.body.workItem.alertReference, result.body.alert.alertId);
+  assert.match(result.body.workItem.replayReference, /^replay:/u);
   assert.equal(result.body.replay.deterministic, true);
 });
 
