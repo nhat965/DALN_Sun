@@ -70,7 +70,8 @@
     "node scripts/verify_evidence_state.mjs --check",
     "node --expose-gc scripts/verify_evidence_state.mjs --profile",
     "node scripts/verify_evidence_state.mjs --rollback",
-    "node scripts/verify_evidence_state.mjs --receipt"
+    "node scripts/verify_evidence_state.mjs --receipt",
+    "node --test frontend/tests/evidence-state.test.mjs frontend/tests/workspace-context.test.mjs"
   ],
   "receiptPlan": [
     "One development receipt with stage results, exact Git blob SHA-256, replay digests, CI revision and exclusions",
@@ -132,6 +133,18 @@
       "gitBlob": "984a5d9aa4c6202587bf9abeaeb904a000b24d72"
     },
     {
+      "path": "frontend/src/App.tsx",
+      "gitBlob": "2bfa906ba4bf3cf4bc14850731b7bb6cda6baa3d"
+    },
+    {
+      "path": "frontend/src/business/DecisionWorkspace.tsx",
+      "gitBlob": "c2915586a882cf08899ead4cb6cf7a109cd4178a"
+    },
+    {
+      "path": "frontend/src/workspaceContext.ts",
+      "gitBlob": "40241652ec6e6a4d5e2f7d51e6a2e544291ae0c5"
+    },
+    {
       "path": "package-lock.json",
       "gitBlob": "ed1b6861a69a43087d82fae94da063163b09bd07"
     },
@@ -142,6 +155,10 @@
     {
       "path": "packages/replay2d/core.mjs",
       "gitBlob": "2fa411a367dd4f6ef5f548b25c30480643419ad8"
+    },
+    {
+      "path": "packages/retail_dashboard/decision_context.mjs",
+      "gitBlob": "61f29c911c4c705e6c2a38ba98d1d50780201004"
     },
     {
       "path": "packages/retail_dashboard/decision_replenishment.mjs",
@@ -156,8 +173,16 @@
       "gitBlob": "c82fb9f047a09c01f074655b7113fe0cdd2e7597"
     },
     {
+      "path": "packages/retail_dashboard/retail_context.mjs",
+      "gitBlob": "7e4bf27bcdc03ed236bbd9ad8c2add8f958434f8"
+    },
+    {
       "path": "packages/retail_dashboard/retail_forecast.mjs",
       "gitBlob": "e05c6c7ede63de8870df4df240d92ddeb78fea0e"
+    },
+    {
+      "path": "packages/retail_dashboard/retail_sales.mjs",
+      "gitBlob": "f21012a1cc56caff59bdccd1f84efbf98eb6572e"
     },
     {
       "path": "packages/retail_dashboard/store_camera_registration.mjs",

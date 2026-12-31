@@ -1,6 +1,7 @@
 import { ArrowRight, CircleCheck, TriangleAlert } from 'lucide-react';
 import type { EvidenceState } from './evidence-state';
 import { Button, Section, Status, number } from './ui/primitives';
+import { initialResearch, makeWorkspaceUrl } from './workspaceContext';
 
 type Props = {
   data?: EvidenceState;
@@ -9,13 +10,29 @@ type Props = {
   product?: string;
   shelf?: string;
   onRetry: () => void;
-  onCompare: (sku: string) => void;
 };
 
 const freshness = { FRESH: 'Còn hạn', STALE: 'Đã cũ', MISSING: 'Thiếu nguồn', UNKNOWN: 'Chưa rõ' };
 const stock = { IN_STOCK: 'Còn hàng', LOW_STOCK: 'Sắp hết', OUT_OF_STOCK: 'Hết hàng' };
 
-function Comparison({ simulation }: { simulation: Extract<EvidenceState['simulatedState'], { status: 'SIMULATION_ONLY' }> }) {
+type Projection = Extract<EvidenceState['simulatedState'], { status: 'SIMULATION_ONLY' }>;
+
+function comparisonHref({ start, end }: EvidenceState['scope'], zone: string, { sku, candidate }: Projection) {
+  // Use the workspace serializer and return only the relative query and fragment.
+  // A previously saved layout or a different ETA must not replace this comparison.
+  const url = makeWorkspaceUrl(new URL(import.meta.url), {
+    mode: 'SIMULATION', route: 'what-if-inventory', bin: 'all', research: initialResearch,
+    analytics: { start, end, zone, sku, layout: 'fixture' },
+    selected: { kind: 'sku', id: sku, source: 'synthetic' },
+    decisions: { inventory: {
+      sku, layout: 'fixture', objective: 'stockout', etaDays: String(candidate.etaDays),
+      dailyDemand: String(candidate.dailyDemand), orderQuantity: String(candidate.orderQuantity),
+    } },
+  });
+  return url.search + url.hash;
+}
+
+function Comparison({ simulation }: { simulation: Projection }) {
   const { baseline, candidate, horizonDays } = simulation;
   return <table className="shelf-comparison">
     <caption>Dự báo mô phỏng trong {number(horizonDays)} ngày</caption>
@@ -25,6 +42,7 @@ function Comparison({ simulation }: { simulation: Extract<EvidenceState['simulat
       <tr><th scope="row">Ngày hết hàng</th><td>{number(baseline.stockoutDays)}</td><td>{number(candidate.stockoutDays)}</td></tr>
       <tr><th scope="row">Số lượng đặt</th><td>{number(baseline.orderedUnits)}</td><td>{number(candidate.orderedUnits)}</td></tr>
       <tr><th scope="row">Tồn cuối kỳ</th><td>{number(baseline.endingStock)}</td><td>{number(candidate.endingStock)}</td></tr>
+      <tr><th scope="row">Chờ nhận cuối kỳ</th><td>{number(baseline.endingPendingUnits)}</td><td>{number(candidate.endingPendingUnits)}</td></tr>
     </tbody>
   </table>;
 }
@@ -55,7 +73,7 @@ function EvidenceDetails({ data }: { data: EvidenceState }) {
   </details>;
 }
 
-export function EvidenceStateSummary({ data, loading, unavailableReason, product, shelf, onRetry, onCompare }: Props) {
+export function EvidenceStateSummary({ data, loading, unavailableReason, product, shelf, onRetry }: Props) {
   if (loading || !data) return <Section title="Đối chiếu tồn trên kệ" className="shelf-evidence">
     <div className="manager-inline-error" role="status">
       <p>{loading ? 'Đang kiểm tra nguồn mô phỏng…'
@@ -70,7 +88,7 @@ export function EvidenceStateSummary({ data, loading, unavailableReason, product
   const location = [product, shelf, sku].filter(Boolean).join(' · ');
   return <Section title="Đối chiếu tồn trên kệ" description={location || 'Cửa hàng mô phỏng'}
     action={<Status tone="warning">{data.mode}</Status>} className="shelf-evidence">
-    {simulation.status === 'SIMULATION_ONLY' && decision && sku ?
+    {simulation.status === 'SIMULATION_ONLY' && decision?.state === 'CANDIDATE' && decision.zoneId && sku ?
       <div className="shelf-review">
         <div className="shelf-finding">
           <Status tone="warning">Đề xuất cần xem xét</Status>
@@ -78,7 +96,9 @@ export function EvidenceStateSummary({ data, loading, unavailableReason, product
           <p>Hai nguồn mô phỏng cùng báo hết hàng. Kiểm tra tồn trên kệ và lịch nhận trước khi đặt bổ sung.</p>
           <p>Nếu nhận sớm, cuối kỳ dự kiến còn {number(simulation.candidate.endingStock)} sản phẩm
             và {number(simulation.candidate.endingPendingUnits)} sản phẩm đang chờ nhận.</p>
-          <Button variant="primary" onClick={() => onCompare(sku)}>Thử lịch nhập<ArrowRight size={16} aria-hidden/></Button>
+          <a className="button button--primary" href={comparisonHref(data.scope, decision.zoneId, simulation)}>
+            Thử lịch nhập<ArrowRight size={16} aria-hidden/>
+          </a>
         </div>
         <Comparison simulation={simulation}/>
       </div> : <div className="shelf-hold" role="status">

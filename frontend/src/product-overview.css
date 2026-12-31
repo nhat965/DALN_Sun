@@ -142,7 +142,7 @@
   line-height: 1.6;
   color: var(--color-secondary);
 }
-.shelf-finding .button { margin-top: var(--space-xs); min-height: 44px; }
+.shelf-finding .button { margin-top: var(--space-xs); min-height: 44px; text-decoration: none; }
 .shelf-comparison {
   width: 100%;
   border-collapse: collapse;

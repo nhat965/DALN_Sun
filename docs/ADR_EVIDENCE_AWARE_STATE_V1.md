@@ -24,6 +24,8 @@ Both channel signals use the same fixture. The camera channel models agreement o
 
 The overview checks the existing retail context before offering the comparison. It requires a complete fixture window, the agreed elapsed-second clock and item unit, a single closing balance per SKU, and one active placement at the stated revision. Conflicting evidence remains visible for review without assigning an unconfirmed shelf name.
 
+The comparison link uses the current workspace URL contract. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The link carries no raw observations, credentials or operator identity.
+
 ## Compatibility and rollback
 
 Exercise the existing modern server guard, contract suite, dashboard build and release limitations alongside focused negative tests. Other consumers retain their existing routes and fields. A reviewed revert removes the additive route, UI, tooling and schemas together. There is no persisted state migration or external store to restore. Any future handoff requires a separately reviewed adapter, policy and version change.

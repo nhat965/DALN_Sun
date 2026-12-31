@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtemp, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -6,7 +9,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 import { buildSyntheticOperationalBundle } from '../../packages/retail_dashboard/evidence_state_engine.mjs';
+import { createDecisionContextQuery } from '../../packages/retail_dashboard/decision_context.mjs';
 import { evidenceStateSchema, verifyEvidenceView } from '../src/evidence-state.ts';
+import { readWorkspace } from '../src/workspaceContext.ts';
 
 const nominal = buildSyntheticOperationalBundle();
 const held = buildSyntheticOperationalBundle({ conflict: true });
@@ -90,7 +95,7 @@ test('the overview renders the ETA trade-off and withholds the action on stale, 
   const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
   const render = (sample, loading = false) => renderToStaticMarkup(createElement(EvidenceStateSummary, {
     data: sample && evidenceStateSchema.parse(sample), loading, product: 'Mật ong', shelf: 'Kệ đặc sản',
-    onRetry() {}, onCompare() {},
+    onRetry() {},
   }));
   const ready = render(nominal);
   for (const label of ['Mật ong', 'Kệ đặc sản', 'SIMULATION_ONLY', 'Hết hàng tại giây 240', 'Thử lịch nhập',
@@ -100,6 +105,7 @@ test('the overview renders the ETA trade-off and withholds the action on stale, 
   }
   assert.match(ready, /Ngày hết hàng<\/th><td>1<\/td><td>0<\/td>/);
   assert.match(ready, /Số lượng đặt<\/th><td>8<\/td><td>16<\/td>/);
+  assert.match(ready, /Chờ nhận cuối kỳ<\/th><td>0<\/td><td>8<\/td>/);
   assert.match(render(held), /HOLD_FOR_REVIEW/);
   assert.match(render(held), /Các nguồn chưa thống nhất/);
   assert.match(render(stale), /Nguồn đã cũ/);
@@ -155,4 +161,39 @@ test('the overview requires one compatible stock balance and placement before sh
   const review = render(r => { r.placements[0].layoutRevision++; }, held);
   assert.match(review, /Các nguồn chưa thống nhất/);
   assert.doesNotMatch(review, /Kệ đặc sản|Thử lịch nhập/);
+});
+
+test('the comparison link restores the replayed shelf and both SS-06 outcomes, including a day-zero arrival', async t => {
+  const vite = await dashboardServer(t);
+  const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
+  const render = data => renderToStaticMarkup(createElement(EvidenceStateSummary, { data, loading: false, onRetry() {} }));
+  const href = render(nominal).match(/href="([^"]+#what-if-inventory)"/)?.[1]?.replaceAll('&amp;', '&');
+  assert.ok(href?.startsWith('?'), 'Expected a relative link carrying the verified SS-06 parameters');
+  const page = new URL('http://127.0.0.1/app/?layout=saved&revision=9&zone=other&inventory.etaDays=5#overview');
+  const view = readWorkspace(new URL(href, page));
+  assert.equal(view.invalid, false);
+  assert.equal(view.route, 'what-if-inventory');
+  assert.equal(view.mode, 'SIMULATION');
+  assert.deepEqual(view.analytics, { layout: 'fixture', start: nominal.scope.start, end: nominal.scope.end,
+    sku: nominal.decision.sku, zone: nominal.decision.zoneId });
+  assert.equal(view.decisions.inventory.etaDays, '0');
+  assert.equal(view.decisions.inventory.sku, view.analytics.sku);
+  const root = await mkdtemp(join(tmpdir(), 'smartstore-shelf-workspace-'));
+  t.after(() => rmdir(root));
+  const result = createDecisionContextQuery(root)(new URLSearchParams({
+    ...view.decisions.inventory, mode: view.mode, kind: 'inventory', zone: view.analytics.zone,
+  }).toString());
+  assert.equal(result.status, 200);
+  assert.equal(result.body.status, 'AVAILABLE');
+  assert.equal(result.body.objective.metric, 'stockoutDays');
+  assert.equal(result.body.scope.placementRevision, nominal.scope.placementRevision);
+  assert.equal(result.body.cutoff.date, nominal.simulatedState.cutoffDate);
+  assert.equal(result.body.horizonDays, nominal.simulatedState.horizonDays);
+  for (const arm of ['baseline', 'candidate']) {
+    const model = result.body[arm];
+    for (const [key, expected] of Object.entries(nominal.simulatedState[arm])) {
+      assert.equal(model.parameters[key] ?? model.metrics[key], expected, arm + '.' + key);
+    }
+  }
+  for (const blocked of [held, stale, undefined]) assert.doesNotMatch(render(blocked), /#what-if-inventory/);
 });

@@ -327,6 +327,18 @@
         "Review and QA at f7ffc9c independently verified private forecast binding, gated recovery and all four replay variants. Run https://github.com/nhat965/DALN_Sun/actions/runs/52944901807 passed, draft receipt NOT_RUN.",
         "Additional synthetic probes at f7ffc9c exercised 256 combinations, 768 permutations and rollbacks, including JSON round trips. A 1,000-observation batch applied 120 current readings and retained 880 expired records. Observation 1,001 was rejected."
       ]
+    },
+    {
+      "stage": "Open the exact simulated ETA comparison in the existing decision workspace",
+      "timeUtc": "2026-12-31T10:17:54.656Z",
+      "parent": "db6b2ff7a18c381ca391e415acdc3c490ef79e1a",
+      "results": [
+        "Before correction, Chrome opened the selected SKU with default day 1 instead of simulated day 0. The new workspace link test failed at db6b2ff.",
+        "A same-origin relative link uses the product workspace serializer. SS-06 confirms both modeled outcomes, same SKU, placement, and simulated calendar. The overview lists pending units for both arms.",
+        "Loopback Chrome with prior saved layout 9, foreign zone and ETA 5 opened the fixture SKU VN-MAT-01, product-low, day 0, demand 1, order size 8 and stockout objective. Keyboard activation, Back and reload worked. Widths 1280, 390 and 320 did not overflow. At 320, duplicate balances, wrong units and wrong placement each hid the link. Retry returned the valid comparison.",
+        "npm run test:evidence-state-engine 45/45, frontend 10/10, contracts 19/19, metadata 6/6, syntax 13/13, modern and SS-06 14/14, replay timeline 4/4, production build and git diff --check exit 0. Existing build warnings remain.",
+        "Previous dashboard run https://github.com/nhat965/DALN_Sun/actions/runs/52946127668 passed, receipt NOT_RUN in draft. Pinned six additional unmodified navigation and context dependencies. Changed paths remain 23."
+      ]
     }
   ]
 }

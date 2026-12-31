@@ -154,8 +154,7 @@ function SimulationOverview({ onNavigate }: Pick<Props, 'onNavigate'>) {
     <EvidenceStateSummary data={aligned && eligible ? state : undefined}
       loading={evidence.isPending || evidence.isFetching || retail.isFetching} unavailableReason={unavailableReason}
       product={stockout?.name} shelf={shelf?.shelfName}
-      onRetry={() => { void evidence.refetch(); void retail.refetch(); }}
-      onCompare={sku => onNavigate('what-if-inventory', { kind: 'sku', id: sku, source: 'synthetic' })}/>
+      onRetry={() => { void evidence.refetch(); void retail.refetch(); }}/>
 
     <div className="manager-overview-grid">
       <Section title="Việc cần xem xét" description="Mở phương án với đúng sản phẩm hoặc phạm vi nguồn." className="manager-actions">
