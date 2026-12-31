@@ -63,6 +63,35 @@ export function checkScope(expected, actual) {
   assert.deepEqual([...actual].sort(), [...expected].sort(), 'Changed paths must match the approved manifest');
 }
 
+export function checkAttestation(receipt, manifest) {
+  assert.equal(receipt.baseSha, manifest.baseSha, 'Base revision mismatch');
+  assert.equal(receipt.branch, manifest.branch, 'Source branch mismatch');
+  assert.deepEqual(receipt.release, manifest.release, 'Release limitation mismatch');
+  assert.equal(receipt.stage, 'VERIFIED_SYNTHETIC', 'Unverified receipt');
+  assert.match(receipt.sourceCommit, /^[a-f0-9]{40}$/, 'Expected immutable source revision');
+  assert.equal(receipt.ci?.sourceCommit, receipt.sourceCommit, 'Run revision mismatch');
+  assert.equal(receipt.ci?.event, 'pull_request', 'Expected direct pull request CI');
+  assert.equal(receipt.ci?.conclusion, 'success', 'Source CI failed');
+  assert.match(receipt.ci?.mergeRef ?? '', /^[a-f0-9]{40}$/, 'Missing merge ref');
+  assert.match(receipt.ci?.url ?? '', /^https:\/\/github\.com\/nhat965\/DALN_Sun\/actions\/runs\/[0-9]+$/, 'Missing CI evidence');
+  assert.equal(receipt.profile?.replayChecksum, receipt.replay?.replayChecksum, 'Benchmark input drift');
+  for (const key of ['reducer', 'snapshotHash', 'doubleReplay', 'http']) {
+    const sample = receipt.profile?.[key];
+    assert.ok(sample && Number.isInteger(sample.samples) && sample.samples > 0 && Number.isFinite(sample.p50Ms) &&
+      Number.isFinite(sample.p95Ms) && sample.p50Ms >= 0 && sample.p95Ms >= sample.p50Ms, 'Missing timing for ' + key);
+  }
+  assert.equal(receipt.profile?.mode, 'SIMULATION_ONLY', 'Unqualified benchmark');
+  for (const key of ['ci', 'frontend-ci', 'focused', 'preflight', 'contracts', 'manifest', 'compat', 'replay',
+    'semantic', 'frontend', 'build', 'rollback', 'profile', 'diff']) {
+    const suite = receipt.checks?.[key];
+    assert.equal(suite?.exitCode, 0, 'Missing or failed check ' + key);
+    if (['focused', 'preflight', 'contracts', 'compat', 'replay', 'semantic', 'frontend'].includes(key)) {
+      assert.ok(suite.total > 0 && suite.passed === suite.total, 'Incomplete tests for ' + key);
+    }
+  }
+  assert.deepEqual(receipt.routes, { nominal: '200 CANDIDATE', conflict: '200 HOLD_FOR_REVIEW', stale: '200 BLOCKED' });
+}
+
 function say(line) {
   console.log(line);
   if (process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_STEP_SUMMARY) {
@@ -131,11 +160,12 @@ export function verifyRollback(base, ref, allowed) {
 }
 
 export async function verifyReceipt(receipt, manifest) {
-  assert.equal(receipt.baseSha, manifest.baseSha);
-  assert.equal(receipt.branch, manifest.branch);
-  assert.deepEqual(receipt.release, manifest.release);
-  assert.equal(receipt.stage, 'VERIFIED_SYNTHETIC');
-  assert.match(receipt.sourceCommit, /^[a-f0-9]{40}$/);
+  checkAttestation(receipt, manifest);
+  assert.equal(manifest.finalScope.scopeStatus, 'EXACT');
+  assert.equal(manifest.finalScope.prFiles, manifest.allowedFiles.length);
+  assert.deepEqual(receipt.branchPlan, currentPlan(), 'Branch-local checks differ from the report');
+  assert.equal(git(['diff', '--name-only', 'HEAD', '--', ...manifest.allowedFiles]).length, 0,
+    'Check the receipt from an unmodified feature checkout');
   git(['merge-base', '--is-ancestor', manifest.baseSha, receipt.sourceCommit]);
   git(['merge-base', '--is-ancestor', receipt.sourceCommit, 'HEAD']);
   const files = changedArtifacts(manifest.baseSha, 'HEAD', manifest.allowedFiles);
@@ -144,10 +174,21 @@ export async function verifyReceipt(receipt, manifest) {
   for (const { path, sha256: digest } of runtime) {
     assert.equal(sha256(git(['cat-file', 'blob', receipt.sourceCommit + ':' + path])), digest, 'Source drift at ' + path);
   }
+  for (const { path, gitBlob } of manifest.sourceInputs) {
+    assert.equal(revision(manifest.baseSha + ':' + path), gitBlob, 'Unpinned dependency ' + path);
+    assert.equal(revision('HEAD:' + path), gitBlob, 'Baseline dependency changed ' + path);
+  }
   const { buildSyntheticOperationalBundle } = await import('../packages/retail_dashboard/evidence_state_engine.mjs');
+  const { syntheticSource } = await import('../packages/retail_dashboard/evidence_state_simulation.mjs');
+  assert.deepEqual(manifest.source, syntheticSource);
   const bundle = buildSyntheticOperationalBundle();
+  assert.deepEqual({ mode: bundle.mode, ...bundle.releaseLimitation }, receipt.release);
   assert.deepEqual(receipt.replay, bundle.replay, 'Replay receipt does not match the current synthetic output');
   assert.deepEqual(receipt.operationIds, [bundle.decision.decisionId, bundle.alert.alertId, bundle.workItem.workItemId]);
+  for (const flag of ['conflict', 'stale']) {
+    assert.deepEqual(receipt.failureReplay?.[flag], buildSyntheticOperationalBundle({ [flag]: true }).replay,
+      flag + ' replay drift');
+  }
   assert.deepEqual(receipt.rollbackProof, verifyRollback(manifest.baseSha, receipt.sourceCommit, manifest.allowedFiles));
   return true;
 }

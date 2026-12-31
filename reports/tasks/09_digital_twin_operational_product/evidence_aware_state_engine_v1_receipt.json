@@ -160,6 +160,18 @@
         "Chrome at 1280x800, loopback host and temporary data root. Changed response quantity 16 to 8, then substituted replay checksum. Both hid the action and replay message. Retry restored the intact result.",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "Review and evidence • pin source dependencies and reject mismatched attestations",
+      "timeUtc": "2026-12-31T09:50:20.128Z",
+      "parent": "3ba8af4bd1b8f23860d4bab8fcb6f3857bfc7121",
+      "results": [
+        "Independent in-memory QA at 3ba8af4 confirmed both latest P1 corrections. All four authorized variants verified and 12 altered responses rejected.",
+        "Manifest matches the 23-path Git diff. Pin 15 unchanged dependencies from the product base.",
+        "npm run test:evidence-state-engine 40/40 exit 0, verification 4/4 included",
+        "node scripts/verify_evidence_state.mjs --check 13 syntax checks, metadata tests 6/6, exit 0",
+        "git diff --check exit 0"
+      ]
     }
   ]
 }

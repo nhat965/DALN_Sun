@@ -10,7 +10,11 @@ Only synthetic fixtures and research diagnostic metadata can enter this reducer.
 
 Use an immutable event history for one bounded session. Sort by event time, ingest time, source ID and observation ID. Reject repeat IDs. Keep late, unresolved and mismatched evidence traceable. No winner is inferred. Snapshot identifiers precede decision references to avoid a cycle. The final digest includes the references, version and predecessor digest. SHA-256 checks consistency, without authenticating a publisher.
 
+The v1 session accepts up to 1,000 distinct observations. Its clock advances to the latest ingestion instant. A newer reading can replace solely expired support when the source, version, gates, location and value match. Keep rejected records and any open dispute across transitions. Other restrictions require review. The retail facade returns a single action, using the earliest unresolved review first and then the first eligible shelf in ordinal path order. A risk requires distinct camera and inventory channels with a complete shared binding. An owner group remains unassigned.
+
 The simulation uses the current synthetic store scope, placement and modeled coverage. It compares the existing replenishment policies. The observed fixture and forecast calendar remain distinct. replay2d supplies the synthetic timeline. The modern API projects only display fields. No new service, ingest endpoint, writable review journal or ground truth is introduced.
+
+Both channel signals use the same fixture. The camera channel models agreement or a dispute. No image observation is inferred from coverage. The digest of the public view covers scope and snapshot metadata. The client recomputes this digest and the visible output hashes with Web Crypto before it presents work. Only the server can compare the redacted snapshot to the canonical envelopes. An authentic real-store publisher would require separate authorization and verification.
 
 ## Compatibility and rollback
 

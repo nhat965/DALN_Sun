@@ -40,7 +40,7 @@
   ],
   "excludedFiles": [
     "packages/retail_digital_twin/**",
-    "PR #8 implementation files",
+    "Unmerged PR #8, #12 and #13 patches and integration attestations",
     "raw datasets",
     "POS/inventory/PII/real-store handoff",
     "ground truth",
@@ -66,7 +66,11 @@
     "loopback HTTP smoke",
     "synthetic replay twice and performance sample",
     "git diff --check against approved base",
-    "reverse patch in an isolated Git index"
+    "reverse patch in an isolated Git index",
+    "node scripts/verify_evidence_state.mjs --check",
+    "node --expose-gc scripts/verify_evidence_state.mjs --profile",
+    "node scripts/verify_evidence_state.mjs --rollback",
+    "node scripts/verify_evidence_state.mjs --receipt"
   ],
   "receiptPlan": [
     "One development receipt with stage results, exact Git blob SHA-256, replay digests, CI revision and exclusions",
@@ -86,7 +90,8 @@
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
   },
   "finalScope": {
-    "scopeStatus": "PLANNED",
+    "scopeStatus": "EXACT",
+    "prFiles": 23,
     "priorAudit": {
       "declared": 13,
       "filesChanged": 12,
@@ -117,5 +122,70 @@
       "contract": "SS06",
       "etaDays": 0
     }
-  }
+  },
+  "targetBranch": "integration-product",
+  "protectedIntegration": "6f894909ea4bd6d92208e6c10dd1cbec0eda6e89",
+  "measurement": "Two synthetic inputs, one boundary tick and the existing SS-06 replenishment policy. Timings include warm-up exclusion. Heap changes include runtime overhead. They are not a capacity estimate.",
+  "sourceInputs": [
+    {
+      "path": "frontend/package-lock.json",
+      "gitBlob": "984a5d9aa4c6202587bf9abeaeb904a000b24d72"
+    },
+    {
+      "path": "package-lock.json",
+      "gitBlob": "ed1b6861a69a43087d82fae94da063163b09bd07"
+    },
+    {
+      "path": "packages/anonymous_spatial_analytics/core.mjs",
+      "gitBlob": "e52422bd7af039e15bf4e24156f768282ae0e1a9"
+    },
+    {
+      "path": "packages/replay2d/core.mjs",
+      "gitBlob": "2fa411a367dd4f6ef5f548b25c30480643419ad8"
+    },
+    {
+      "path": "packages/retail_dashboard/decision_replenishment.mjs",
+      "gitBlob": "9d0319684f7dd45de96b3b5a0b05ad9bdac47520"
+    },
+    {
+      "path": "packages/retail_dashboard/r14_store_geometry.mjs",
+      "gitBlob": "ffdf7a7611d9d40167357d392db07909be92bcf1"
+    },
+    {
+      "path": "packages/retail_dashboard/retail_command_data.mjs",
+      "gitBlob": "c82fb9f047a09c01f074655b7113fe0cdd2e7597"
+    },
+    {
+      "path": "packages/retail_dashboard/retail_forecast.mjs",
+      "gitBlob": "e05c6c7ede63de8870df4df240d92ddeb78fea0e"
+    },
+    {
+      "path": "packages/retail_dashboard/store_camera_registration.mjs",
+      "gitBlob": "a46e41437767011d68a8d2563228f1f6686e9f90"
+    },
+    {
+      "path": "packages/retail_dashboard/store_context.mjs",
+      "gitBlob": "90bb8378ed57cad2817aa917604d3db7ab7f4357"
+    },
+    {
+      "path": "packages/retail_dashboard/store_fixture.mjs",
+      "gitBlob": "b34dda4a9540041b7969570bf94b98f9d7a8654e"
+    },
+    {
+      "path": "packages/retail_dashboard/store_inventory_connected.mjs",
+      "gitBlob": "6abae66409240b7b1c925d824d30225a3ef11f05"
+    },
+    {
+      "path": "packages/retail_dashboard/store_projection.mjs",
+      "gitBlob": "f949003e03547540a97a8ad85bc81c3111502bcf"
+    },
+    {
+      "path": "packages/retail_dashboard/whatif_operations.mjs",
+      "gitBlob": "7d78a2d9afdd788c4bdb0dd7b2bdfdca79c02a0b"
+    },
+    {
+      "path": "packages/retail_dashboard/whatif_spatial.mjs",
+      "gitBlob": "89b8ff1d441a6c036f7cabf2b97aaee55d21247c"
+    }
+  ]
 }

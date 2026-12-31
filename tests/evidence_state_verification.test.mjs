@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { checkScope, verificationPlan, verifyReceipt } from '../scripts/verify_evidence_state.mjs';
+import { checkAttestation, checkScope, verificationPlan } from '../scripts/verify_evidence_state.mjs';
 
 const engine = 'packages/retail_dashboard/evidence_state_engine.mjs';
 const pilot = 'packages/retail_dashboard/pilot_preflight.mjs';
@@ -40,11 +40,16 @@ test('scope equality fails for omissions, extras, duplicates and unrelated evide
   assert.throws(() => checkScope(allowed, [engine, 'different']), /manifest/);
 });
 
-test('receipt rejects different lineage, release gates and incomplete evidence before trusting hashes', async () => {
+test('receipt rejects different lineage, release gates and incomplete evidence before trusting hashes', () => {
   const expected = { baseSha: 'a'.repeat(40), branch: 'feature', release: { realDataReplay: 'NOT_RUN' } };
-  const envelope = { ...expected, stage: 'VERIFIED_SYNTHETIC', sourceCommit: 'invalid' };
-  for (const change of [
-    { baseSha: 'b'.repeat(40) }, { branch: 'other' }, { stage: 'REVALIDATION' },
-    { release: { realDataReplay: 'PASS' } }, { sourceCommit: 'HEAD' },
-  ]) await assert.rejects(verifyReceipt({ ...envelope, ...change }, expected), assert.AssertionError);
+  const sourceCommit = 'b'.repeat(40);
+  const ci = { sourceCommit, event: 'pull_request', conclusion: 'success' };
+  const envelope = { ...expected, stage: 'VERIFIED_SYNTHETIC', sourceCommit, ci };
+  for (const [change, expectedError] of [
+    [{ baseSha: sourceCommit }, /Base revision/], [{ branch: 'other' }, /Source branch/],
+    [{ stage: 'REVALIDATION' }, /Unverified receipt/], [{ release: { realDataReplay: 'PASS' } }, /Release limitation/],
+    [{ sourceCommit: 'HEAD' }, /immutable source/], [{ ci: { ...ci, sourceCommit: expected.baseSha } }, /Run revision/],
+    [{ ci: { ...ci, event: 'push' } }, /direct pull request/], [{ ci: { ...ci, conclusion: 'failure' } }, /Source CI failed/],
+    [{ ci }, /Missing merge ref/],
+  ]) assert.throws(() => checkAttestation({ ...envelope, ...change }, expected), expectedError);
 });
