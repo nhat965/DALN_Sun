@@ -93,11 +93,35 @@ function linkedWork(decision, location, replayReference) {
 }
 
 export function buildResearchBundle(frame, candidate) {
+  return researchBundle(frame, candidate, null);
+}
+
+// Train-origin work is a separate replay projection. Keep the original
+// public eval-only contract, event ids and operational queue unchanged.
+export function buildAllocationBundle(frame, candidate, assignment) {
+  assertEvidenceData(assignment);
+  requireEvidence(assignment?.policyVersion === 'allocation-2.0.0' &&
+    ['P0', 'P1', 'P2', 'P3'].includes(assignment.policy) &&
+    /^[a-f0-9]{64}$/.test(assignment.protocolSha256) &&
+    /^lgbm-\d\d-[a-f0-9]{16}$/.test(assignment.modelVersion) &&
+    assignment.reasonCode === 'ISSUED' && assignment.budget === 10 &&
+    Number.isInteger(assignment.used) && assignment.used > 0 && assignment.used <= assignment.budget &&
+    assignment.before + 1 === assignment.used && assignment.remaining === assignment.budget - assignment.used &&
+    Array.isArray(assignment.schedule) && assignment.schedule.length === candidate.hour - 5 &&
+    assignment.schedule.every((x, i, a) => Number.isInteger(x) && x >= (a[i-1] ?? 0) && x <= 10) &&
+    assignment.schedule.at(-1) >= assignment.used &&
+    Number.isFinite(assignment.floor) && assignment.floor >= Math.fround(candidate.threshold) &&
+    Math.fround(candidate.score) >= assignment.floor,
+  'INVALID_ALLOCATION', 'Expected an admitted public research candidate.');
+  return researchBundle(frame, candidate, assignment);
+}
+
+function researchBundle(frame, candidate, assignment) {
   const row = frame.observation;
   requireEvidence(row.mode === 'RESEARCH' && row.privacyClass === 'RESEARCH_AGGREGATE' &&
     row.lineage.evidenceClass === 'PUBLIC_RESEARCH_DATA' && row.releaseState === 'BLOCKED_PREFLIGHT' &&
     row.evidenceStatus === 'DIAGNOSTIC' && row.freshness.status === 'FRESH' &&
-    frame.value === 'IN_STOCK' && !frame.conflicts.length && row.lineage.split === 'eval' &&
+    frame.value === 'IN_STOCK' && !frame.conflicts.length && row.lineage.split === (assignment ? 'train' : 'eval') &&
     row.storeId === candidate.store && row.productId === candidate.product &&
     row.lineage.date === candidate.date && row.lineage.hour === candidate.hour &&
     candidate.horizon === 3 && candidate.hour + candidate.horizon <= 21 &&
@@ -107,13 +131,17 @@ export function buildResearchBundle(frame, candidate) {
   'INVALID_RISK_ORIGIN', 'A research forecast needs a matching, available publisher observation.');
   const { modelSha256, threshold, score, horizon } = candidate;
   const eventType = 'STOCKOUT_RISK_CANDIDATE';
-  const ruleVersion = 'public-risk-1.0.0';
-  const eventId = evidenceId('event', [eventType, ruleVersion, row.observationId, horizon, modelSha256]);
+  const ruleVersion = assignment?.policyVersion ?? 'public-risk-1.0.0';
+  const key = [eventType, ruleVersion, row.observationId, horizon, modelSha256];
+  if (assignment) key.push(assignment.policy, assignment.protocolSha256, assignment.modelVersion);
+  const eventId = evidenceId('event', key);
+  const replayReference = assignment
+    ? [frame.replayReference, assignment.policy, assignment.modelVersion].join(':') : frame.replayReference;
   const event = {
     eventId, eventType, storeId: row.storeId, productId: row.productId, eventTime: row.effectiveTo,
     previousState: frame.value, currentState: frame.value, sourceReferences: frame.evidenceReferences,
     evidenceStatus: 'DIAGNOSTIC', uncertainty: 'MODEL_ESTIMATE', ruleVersion,
-    reasonCode: 'STOCKOUT_RISK_ABOVE_THRESHOLD', replayReference: frame.replayReference,
+    reasonCode: 'STOCKOUT_RISK_ABOVE_THRESHOLD', replayReference,
   };
   const location = { storeId: row.storeId, sku: row.payload.sku, queue: 'RESEARCH_ONLY', executable: false };
   const decision = {
@@ -127,7 +155,8 @@ export function buildResearchBundle(frame, candidate) {
     recommendation: 'REVIEW_PRODUCT_AVAILABILITY', expiresAfterHour: candidate.hour + horizon,
     expiryRule: 'FIRST_OUT_LABEL_OR_HORIZON', expectedLead: null,
   };
-  return linkedWork(decision, location, frame.replayReference);
+  if (assignment) decision.allocation = assignment;
+  return linkedWork(decision, location, replayReference);
 }
 
 const releaseLimitation = Object.freeze({

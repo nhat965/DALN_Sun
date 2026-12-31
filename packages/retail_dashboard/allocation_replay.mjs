@@ -1,0 +1,183 @@
+import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
+import { buildAllocationBundle, createRetailSession } from './evidence_state_engine.mjs';
+import { advanceAllocation, allocationCheckpoint, allocationFrame, checkAllocation as check,
+  K, policies, startAllocation } from './allocation.mjs';
+import { allocationScope, selectorSha256 } from './allocation_index.mjs';
+import { reviewAllocation } from './allocation_review.mjs';
+
+const at = (date, h) => date + 'T' + String(h + 1).padStart(2, '0') + ':00';
+const top = hour => Math.min(18, hour);
+
+// Expose one frame at a time. The state holds no outcomes or future frames.
+// The compact checkpoint is sufficient to restore admission, work IDs and
+// cooldowns, irrespective of whether the caller kept previous UI explanations.
+export function createAllocationStream(index, { store, date, policy }, checkpoint = null) {
+  const day = index.week.indexOf(date);
+  check(day >= 0 && policies.includes(policy) && index.meta.split === 'train');
+  const { series, plans } = index.read(store);
+  const scope = allocationScope(index.meta, store, date);
+  const state = startAllocation(scope, plans, policy, checkpoint);
+  return {
+    scope,
+    get cursor() { return state.cursor; },
+    next(observe) {
+      const hour = state.cursor + 1;
+      check(hour <= 18);
+      return advanceAllocation(state, allocationFrame(hour, series.map(item => item.origin(day, hour))), observe);
+    },
+    checkpoint() { return allocationCheckpoint(state); },
+  };
+}
+
+function evaluateDay(index, { store, date, policy, compare }, through) {
+  const streams = [policy, compare].map(p => createAllocationStream(index, { store, date, policy: p }));
+  return streams.map(stream => {
+    const curve = [], rows = new Map();
+    for (let h = 6; h <= top(through); h++) {
+      const decisions = new Map();
+      const tick = stream.next((row, reason, before, floor, rank) => {
+        decisions.set(row.product, { reason, before, after: before + Number(reason === 'ISSUED'), floor, rank });
+      });
+      rows.set(h, decisions);
+      curve.push(tick);
+    }
+    return { curve, rows, checkpoint: stream.checkpoint() };
+  });
+}
+
+function toWork(frame, saved, item, outcome) {
+  const { identity, releases } = saved;
+  const { product, hour, score, used, floor } = item;
+  const { store, date, modelSha256, modelVersion, arm: policy, policyVersion, threshold, protocolSha256 } = identity;
+  const schedule = releases.slice(0, hour - 5);
+  const assignment = { policy, policyVersion, modelVersion, protocolSha256, schedule, budget: K,
+    used, before: used - 1, remaining: K - used, reasonCode: 'ISSUED', floor };
+  const origin = { store, product, date, hour, score, threshold, horizon: 3, modelSha256 };
+  const { decision, alert, workItem } = buildAllocationBundle(frame, origin, assignment);
+  return { ...origin, ...assignment, availableAt: decision.createdEventTime, sourceReference: decision.sourceReference,
+    decisionId: decision.decisionId, alertId: alert.alertId, workItemId: workItem.workItemId,
+    replayReference: workItem.replayReference, snapshotId: decision.stateReference,
+    evidenceReferences: decision.evidenceReferences, queue: workItem.queue, executable: workItem.executable, outcome };
+}
+
+function issueReason(rows, product, hour) {
+  return rows.get(hour)?.get(product) ?? null;
+}
+
+function episodeReason(rows, product, start, observations) {
+  const possible = [];
+  let priorOut = false, covered = false;
+  for (let h = start - 1; h >= Math.max(6, start - 3); h--) {
+    const status = observations[h - 6].stock;
+    if (status === null) break;
+    if (status === 1) priorOut = true;
+    const item = issueReason(rows, product, h);
+    if (status !== 0 || !item || item.reason === 'NO_SCORE') continue;
+    covered = true;
+    if (!priorOut) possible.push({ hour: h, reason: item.reason });
+  }
+  const grant = possible.find(i => i.reason === 'ISSUED');
+  if (grant) return { reason: start - grant.hour === 1 ? 'NEAR' : 'EARLY', hour: grant.hour };
+  const reason = start === 6 ? 'OPENING' : !possible.length ? (covered ? 'NOT_FIRST' : 'NO_ORIGIN') :
+    ['DEFERRED', 'EXHAUSTED', 'COOLDOWN', 'BELOW_THRESHOLD'].find(k => possible.some(i => i.reason === k));
+  return { reason, hour: possible.find(i => i.reason === reason)?.hour ?? null };
+}
+
+// Kept behind a review-only branch. A later grant supersedes deferrals. This
+// function never feeds labels, ranks or totals back to the issuance stream.
+function postmortem(index, params, series, selected, day, observations, timeline) {
+  const whole = evaluateDay(index, params, 18);
+  const results = [];
+  for (const point of timeline) {
+    if (point.state !== 'OUT_OF_STOCK' || point.duration !== 1) continue;
+    const end = timeline.find(x => x.hour > point.hour && x.state === 'IN_STOCK');
+    results.push({ start: point.hour, recovered: end?.hour ?? null,
+      decisions: whole.map(v => episodeReason(v.rows, selected.productId, point.hour, observations)) });
+  }
+  const lookup = new Map(series.map(s => [s.productId, s]));
+  const totals = whole.map(({ checkpoint }) => {
+    const counts = { EARLY: 0, NEAR: 0, FALSE: 0, INCOMPLETE: 0 };
+    for (const item of checkpoint.issued) {
+      const outcome = reviewAllocation(h => lookup.get(item.product).stockAt(day, h), item.hour);
+      counts[outcome.status]++;
+    }
+    return { policy: checkpoint.identity.arm, used: checkpoint.used, counts,
+      exhaustedAt: checkpoint.issued[K - 1]?.hour ?? null };
+  });
+  return { episodes: results, totals };
+}
+
+export function allocationReplay(index, params) {
+  const { store, date, product, hour, policy, compare, review = false, page = 0, size = 8,
+    category = null, filter = 'all' } = params;
+  const day = index.week.indexOf(date);
+  check(day >= 0 && policy !== compare && Number.isInteger(hour) && hour >= 6 && hour <= 21 &&
+    Number.isInteger(page) && page >= 0 && Number.isInteger(size) && size >= 1 && size <= 20);
+  const { series, plans } = index.read(store);
+  const lookup = new Map(series.map(s => [s.productId, s]));
+  const selected = lookup.get(product);
+  check(selected);
+  const prefix = evaluateDay(index, params, hour);
+  const scope = allocationScope(index.meta, store, date);
+  const sessions = new Map();
+  function frameAt(item, atHour) {
+    let entry = sessions.get(item.productId);
+    if (!entry) {
+      entry = { session: createRetailSession(item), frames: [] };
+      sessions.set(item.productId, entry);
+    }
+    const { frames, session } = entry;
+    while (frames.length <= atHour - 6) frames.push(session.append(item.hour(day, 6 + frames.length)));
+    return frames[atHour - 6];
+  }
+  const reference = (s, h) => ['train', s.ordinal * 90 + index.meta.fold + day, h].join(':');
+  // Never attach labels, review totals or future scores in replay, including
+  // for an earlier issue whose outcome has since matured.
+  const resultAt = (s, h) => review ? reviewAllocation(t => s.stockAt(day, t), h) : null;
+  const allocations = prefix.map(({ checkpoint, curve }) => {
+    const arm = checkpoint.identity.arm;
+    const plan = plans[arm];
+    const work = checkpoint.issued.map(issue => {
+      const sku = lookup.get(issue.product);
+      return toWork(frameAt(sku, issue.hour).frame, checkpoint, issue, resultAt(sku, issue.hour));
+    });
+    return { policy: arm, used: checkpoint.used, remaining: checkpoint.remaining, released: checkpoint.releases.at(-1),
+      exhaustedAt: work[K - 1]?.hour ?? null, plan: plan.schedule, fallback: plan.fallback,
+      curve, work, checkpointSha256: checkpoint.checksum };
+  });
+  const observations = [], timeline = [];
+  for (let h = 6; h <= (review ? 21 : hour); h++) {
+    const { frame, events } = frameAt(selected, h);
+    const observation = selected.origin(day, h);
+    observations.push(observation);
+    timeline.push({ hour: h, state: frame.value, duration: frame.duration,
+      events: events.map(e => e.eventType), sale: observation.sale,
+      score: h <= hour ? observation.score : null, reference: reference(selected, h),
+      decisions: prefix.map(({ rows }) => issueReason(rows, product, h)),
+      outcome: h <= hour && observation.score !== null ? resultAt(selected, h) : null });
+  }
+  const current = series.map(s => {
+    const row = s.origin(day, hour);
+    return { product: row.product, category: row.category, stock: row.stock, score: row.score, sale: row.sale,
+      reference: reference(s, hour), decisions: prefix.map(v => issueReason(v.rows, row.product, hour)),
+      outcome: row.score !== null ? resultAt(s, hour) : null };
+  }).sort((a, b) => (a.decisions[0]?.rank ?? Infinity) - (b.decisions[0]?.rank ?? Infinity) || a.product - b.product);
+  const filtered = current.filter(r => {
+    if (category !== null && r.category !== category) return false;
+    const chosen = r.decisions.some(d => d?.reason === 'ISSUED');
+    const above = r.score !== null && r.score >= Math.fround(scope.threshold);
+    return filter === 'all' || (filter === 'issued' && chosen) || (filter === 'skipped' && above && !chosen) ||
+      (filter === 'eligible' && above) || (filter === 'different' && r.decisions[0]?.reason !== r.decisions[1]?.reason);
+  });
+  const positionChecksum = evidenceChecksum([scope.protocolSha256, selectorSha256, scope.modelVersion, store, product,
+    date, hour, policy, compare, allocations.map(a => a.work.map(w => w.workItemId)),
+    timeline.slice(0, hour - 5).map(x => [x.state, x.score, x.sale, x.decisions])]);
+  return freezeEvidence({
+    scope: { store, product, date, hour, asOf: at(date, hour), policy, compare, review, budget: K, horizon: 3,
+      threshold: scope.threshold, modelVersion: scope.modelVersion, modelSha256: scope.modelSha256,
+      fold: index.meta.fold, category, filter, products: series.length },
+    positionChecksum, prior: { signals: plans.signals, daySkus: plans.daySkus, mass: plans.mass },
+    allocations, timeline, ranking: { page, size, total: filtered.length, items: filtered.slice(page*size, (page+1)*size) },
+    review: review ? postmortem(index, params, series, selected, day, observations, timeline) : null,
+  });
+}

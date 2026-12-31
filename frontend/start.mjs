@@ -15,7 +15,7 @@ const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot } = {}) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot, policyRoot } = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -28,7 +28,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const retailContext = createRetailContextQuery(dataRoot);
   const decisionContext = createDecisionContextQuery(dataRoot);
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
-  const intelligence = createIntelligenceQuery(retailRoot);
+  const intelligence = createIntelligenceQuery(retailRoot, policyRoot);
   server.once('close', () => intelligence.close());
   const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
@@ -92,6 +92,7 @@ export async function startModernFrontend({ env = process.env, args = process.ar
   try {
     server = createModernFrontendServer(retail ? repoRoot : env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, retail ? {
       retailRoot: env.SMARTSTORE_PUBLIC_RETAIL_ROOT ?? 'D:/SmartStore_Datasets/FreshRetailNet-50K',
+      policyRoot: env.SMARTSTORE_POLICY_ROOT,
     } : {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,
       dt02: { bundle: env.SMARTSTORE_DT02_BUNDLE, candidates: env.SMARTSTORE_DT02_CANDIDATES,

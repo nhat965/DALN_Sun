@@ -1,0 +1,168 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
+import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
+import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
+import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
+import { createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
+
+const real = { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'requires the verified public development or retrospective index' };
+const ask = (api, route, params) => api.query(intelligenceBase + route + '.json', new URLSearchParams(params).toString());
+const realQuery = () => createIntelligenceQuery('enable-public-research-without-v1', allocationRoot());
+
+test('read only, unavailable, strict query allowlist and explicit review gate', () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), 'policy-'));
+  const api = createIntelligenceQuery('enabled', path.join(tmp, 'study'));
+  try {
+    assert.equal(ask(api, 'allocation-catalog', {}).status, 503);
+    assert.equal(ask(api, 'allocation-findings', {}).status, 400);
+    assert.equal(ask(api, 'allocation', { path: '../wrong' }).status, 400);
+    assert.equal(ask(api, 'allocation', { capacity: 20 }).status, 400);
+    assert.equal(api.query(intelligenceBase + 'allocation.json', 'hour=6&hour=9').status, 400);
+    assert.equal(ask(api, 'allocation', { revision: 'v1' }).status, 409);
+    assert.equal(ask(createIntelligenceQuery(undefined), 'allocation-catalog', {}).status, 503);
+  } finally { api.close(); rmdirSync(tmp); }
+});
+
+test('real allocation endpoints are bounded, isolated and linked to temporal observations', real, () => {
+  const api = realQuery();
+  try {
+    const cat = ask(api, 'allocation-catalog', { store: 0 });
+    assert.equal(cat.status, 200);
+    assert.equal(cat.body.stores.length, 898);
+    const req = { store: 0, product: cat.body.products[0].product, hour: 18,
+      date: cat.body.initialDate, policy: 'P0', compare: 'P2', size: 3 };
+    for (const change of [{ date: '2024-06-26' }, { hour: 5 }, { size: 0 }, { size: 21 }, { compare: 'P0' },
+      { policy: 'P4' }, { page: -1 }, { view: 'both' }, { hour: '06' }, { filter: 'later' }]) {
+      assert.equal(ask(api, 'allocation', { ...req, ...change }).status, 400);
+    }
+    for (const pin of ['model', 'protocol', 'revision', 'position']) {
+      assert.equal(ask(api, 'allocation', { ...req, [pin]: 'changed' }).status, 409);
+    }
+    const x = ask(api, 'allocation', req);
+    assert.equal(x.status, 200);
+    assert.equal(x.body.review, null);
+    assert.ok(JSON.stringify(x.body).length < 131072);
+    assert.ok(!JSON.stringify(x.body).includes('.sqlite'));
+    assert.equal(x.body.ranking.items.length, 3);
+    const filtered = ask(api, 'allocation', { ...req, page: 1, category: cat.body.products[0].category });
+    assert.deepEqual(x.body.allocations, filtered.body.allocations);
+    assert.equal(x.body.positionChecksum, filtered.body.positionChecksum);
+    const assignments = x.body.allocations.flatMap(a => a.work);
+    assert.ok(assignments.length > 0);
+    for (const k of ['alertId', 'decisionId', 'workItemId', 'replayReference']) {
+      assert.equal(new Set(assignments.map(w => w[k])).size, assignments.length);
+    }
+    for (const item of assignments) {
+      assert.equal(item.queue, 'RESEARCH_ONLY');
+      assert.equal(item.executable, false);
+      assert.match(item.sourceReference, /^train:\d+:\d+$/);
+      assert.equal(item.availableAt, item.date + 'T' + String(item.hour + 1).padStart(2, '0') + ':00');
+      assert.equal(item.outcome, null);
+      assert.equal(item.used + item.remaining, 10);
+      assert.equal(item.schedule.length, item.hour - 5);
+      assert.ok(item.schedule.at(-1) >= item.used);
+    }
+    assert.equal(ask(api, 'overview', {}).status, 503, 'v1 does not open the allocation index');
+    assert.equal(ask(api, 'allocation', { ...req, view: 'review' }).body.positionChecksum, x.body.positionChecksum);
+  } finally { api.close(); }
+  assert.equal(ask(api, 'allocation-catalog', {}).status, 503);
+});
+
+test('mutating the future cannot change an earlier API response, rank, schedule or alert', real, () => {
+  const root = allocationRoot();
+  const standard = createAllocationQuery(root);
+  for (const cut of [6, 12, 18]) {
+    let altered = 0;
+    const changed = createAllocationQuery(root, (dir, d) => {
+      const index = openAllocationIndex(dir, d);
+      return { ...index, read(store) {
+        const { plans, series } = index.read(store);
+        const updated = series.map(sku => {
+          function change(row, h) {
+            if (h <= cut) return row;
+            altered++;
+            const copy = { ...row, sale: row.sale + 3, stock: 1 - row.stock };
+            if (Object.hasOwn(row, 'score')) copy.score = row.stock && h <= 18 ? .98 : null;
+            return copy;
+          }
+          return { ...sku, hour: (day, h) => change(sku.hour(day, h), h),
+            origin: (day, h) => change(sku.origin(day, h), h),
+            stockAt: (day, h) => h <= cut ? sku.stockAt(day, h) : 1 - sku.stockAt(day, h) };
+        });
+        return { plans, series: updated };
+      } };
+    });
+    try {
+      const base = { store: '0', product: '6', date: '2024-05-02', hour: String(cut) };
+      for (const [policy, compare] of [['P0', 'P1'], ['P2', 'P3']]) {
+        const q = { ...base, policy, compare };
+        const reference = standard.query('allocation', q);
+        assert.equal(reference.status, 200);
+        assert.equal(reference.body.timeline.length, cut - 5);
+        assert.ok(reference.body.timeline.every(x => x.outcome === null));
+        assert.deepEqual(changed.query('allocation', q), reference);
+      }
+      assert.equal(altered, 0, 'replay must not even request a subsequent observation');
+      const review = changed.query('allocation', { ...base, view: 'review' });
+      assert.equal(review.status, 200);
+      assert.ok(altered > 0);
+      assert.notDeepEqual(review.body.timeline, standard.query('allocation', { ...base, view: 'review' }).body.timeline);
+    } finally { changed.close(); }
+  }
+  standard.close();
+});
+
+test('close, restart mid-day and exhaust identically on real series, reject stale model and scope', real, () => {
+  const root = allocationRoot();
+  let source = openAllocationIndex(root, 35);
+  const variants = ['P0', 'P1', 'P2', 'P3'].map(policy => {
+    const scope = { policy, store: 0, date: source.week[0] };
+    const stream = createAllocationStream(source, scope);
+    while (stream.cursor < 11) stream.next();
+    const saved = structuredClone(stream.checkpoint());
+    while (stream.cursor < 18) stream.next();
+    return { scope, saved, final: stream.checkpoint() };
+  });
+  for (const k of ['modelSha256', 'dataSha256', 'protocolSha256']) {
+    assert.throws(() => verifyDescriptor({ ...source.meta, [k]: '0'.repeat(64) }, 35));
+  }
+  source.close();
+  source = openAllocationIndex(root, 35);
+  try {
+    for (const { scope, saved, final } of variants) {
+      const stream = createAllocationStream(source, scope, saved);
+      while (stream.cursor < 18) stream.next();
+      assert.deepEqual(stream.checkpoint(), final);
+      for (const change of [{ store: 1 }, { date: source.week[1] }, { policy: scope.policy === 'P2' ? 'P1' : 'P2' }]) {
+        assert.throws(() => createAllocationStream(source, { ...scope, ...change }, saved));
+      }
+      const { checksum, ...tamper } = structuredClone(saved);
+      tamper.remaining++;
+      assert.throws(() => createAllocationStream(source, scope, { ...tamper, checksum: evidenceChecksum(tamper) }));
+    }
+  } finally { source.close(); }
+});
+
+test('published examples are the same decisions in replay and review', real, () => {
+  const api = realQuery();
+  try {
+    const report = ask(api, 'allocation-findings', { view: 'review' });
+    assert.equal(report.status, 200);
+    assert.deepEqual(report.body.examples.map(x => x.kind).sort(), ['lost', 'near', 'saved']);
+    for (const { store, product, date, hour, kind, onset } of report.body.examples) {
+      const q = { store, product, date, hour };
+      const z = ask(api, 'allocation', { ...q, view: 'review' }).body;
+      const w = ask(api, 'allocation', q).body;
+      assert.equal(w.positionChecksum, z.positionChecksum);
+      assert.ok(w.timeline.every(t => t.hour <= hour && t.outcome === null));
+      const event = z.review.episodes.find(e => e.start === onset);
+      const won = event.decisions.map(d => ['EARLY', 'NEAR'].includes(d.reason));
+      if (kind === 'near') assert.equal(event.decisions[1].reason, 'NEAR');
+      else assert.deepEqual(won, kind === 'saved' ? [false, true] : [true, false]);
+    }
+  } finally { api.close(); }
+});
