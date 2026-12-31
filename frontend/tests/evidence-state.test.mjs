@@ -108,6 +108,7 @@ test('the dashboard checks which source, shelf and observation each disputed val
   for (const change of [
     c => { c.sourceIds.reverse(); }, c => { c.observationIds.reverse(); },
     c => { c.freshnessStatuses.pop(); }, c => { c.eventTimes.pop(); },
+    c => { c.values.reverse(); }, c => { c.values[0] = null; }, c => { c.values[1] = null; },
     c => { c.sourceVersions[1] = 'other'; }, c => { c.evidenceStatuses = []; },
     c => { c.statePath = 'shelf.other.stockStatus'; }, c => { c.values[1] = c.values[0]; },
     c => { c.createdAt = '2025-12-01T00:00:00.000Z'; },
@@ -118,6 +119,11 @@ test('the dashboard checks which source, shelf and observation each disputed val
   for (const [sample, change] of [
     [stale, data => { data.snapshot.observationsRejected = []; }],
     [stale, data => { data.snapshot.observationsApplied.push(data.snapshot.lineage[0].observationId); }],
+    [held, data => {
+      data.snapshot.conflicts[0].values.reverse();
+      for (const row of data.snapshot.lineage) row.sourceType = row.sourceType === 'CAMERA' ? 'INVENTORY' : 'CAMERA';
+    }],
+    [buildSyntheticOperationalBundle({ conflict: true, stale: true }), data => { data.snapshot.conflicts[0].values.reverse(); }],
     [nominal, data => { data.snapshot.lineage[0].ingestTime = '2025-12-01T00:00:00.000Z'; }],
   ]) {
     const data = publish(sample, change);

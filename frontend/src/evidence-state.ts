@@ -22,6 +22,7 @@ const linked = z.strictObject({
 });
 const priority = z.enum(['HIGH', 'REVIEW']);
 const observationId = reference('observation');
+const modeledCalibration = (sourceId: string) => 'r12-nadir-v1-' + sourceId;
 
 export const evidenceStateSchema = z.strictObject({
   schemaVersion: z.literal('1.0.0'), mode: z.literal('SIMULATION_ONLY'),
@@ -131,7 +132,7 @@ export const evidenceStateSchema = z.strictObject({
     baseline.orderQuantity === candidate.orderQuantity && baseline.dailyDemand === candidate.dailyDemand &&
     s.lineage.length === 2 && ids.size === 2 && new Set(s.lineage.map(row => row.sourceId)).size === 2 &&
     !!camera && s.lineage.some(row => row.sourceType === 'INVENTORY') && s.lineage[0].sourceVersion === s.lineage[1].sourceVersion &&
-    s.calibrationSummary[0] === 'r12-nadir-v1-' + camera.sourceId &&
+    s.calibrationSummary[0] === modeledCalibration(camera.sourceId) &&
     s.evidenceSummary.reasons.includes('INDEPENDENT_EVIDENCE_MISSING') &&
     s.evidenceSummary.reasons.every(value => ['SYNTHETIC_ONLY', 'INDEPENDENT_EVIDENCE_MISSING'].includes(value)) &&
     complete(s.observationsApplied) && complete(d.evidenceReferences) && complete(entry.sourceReferences) &&
@@ -168,10 +169,18 @@ function consistentSources({ snapshot, decision }: EvidenceState) {
   return conflicts.every(c => {
     const fields = [c.observationIds, c.sourceIds, c.sourceVersions, c.eventTimes, c.values,
       c.freshnessStatuses, c.evidenceStatuses];
+    // This v1 view originates at the modeled zero-stock alert. Only its
+    // simulated camera channel can supply the contrary in-stock claim.
+    if (c.reasonCode === 'SOURCE_VALUE_CONFLICT') {
+      const camera = lineage.findIndex(row => row.sourceType === 'CAMERA');
+      const stock = lineage.findIndex(row => row.sourceType === 'INVENTORY');
+      if (lineage.length !== 2 || camera < 0 || stock < 0 || c.values[stock] !== 'OUT_OF_STOCK' ||
+          c.values[camera] !== 'IN_STOCK' ||
+          snapshot.calibrationSummary[0] !== modeledCalibration(lineage[camera].sourceId)) return false;
+    }
     return c.statePath === decision.objectReference && fields.every(field => field.length === ids.size) &&
       c.createdAt === lineage.map(row => row.ingestTime).sort().at(-1) &&
       snapshot.evidenceSummary.reasons.includes(c.reasonCode) &&
-      (c.reasonCode !== 'SOURCE_VALUE_CONFLICT' || new Set(c.values).size > 1) &&
       lineage.every((row, i) => c.observationIds[i] === row.observationId && c.sourceIds[i] === row.sourceId &&
         c.sourceVersions[i] === row.sourceVersion && c.eventTimes[i] === row.eventTime &&
         c.freshnessStatuses[i] === freshnessSummary[i].status && decision.evidenceReferences.includes(row.observationId));

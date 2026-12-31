@@ -515,6 +515,23 @@
           "horizontalOverflow": false
         }
       }
+    },
+    {
+      "stage": "7 · Bind the held v1 alert values to their modeled channels",
+      "timeUtc": "2026-12-31T10:47:33.534Z",
+      "parent": "2c68548a3b569f1f6805d1c69260460b500e4d96",
+      "results": {
+        "priorCI": {
+          "sourceCommit": "2c68548a3b569f1f6805d1c69260460b500e4d96",
+          "mergeRef": "fb3266309c53d3a8b5730e99ebc561fd38e0d5ac",
+          "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52950439969",
+          "event": "pull_request",
+          "conclusion": "success"
+        },
+        "priorDraftReceipt": "NOT_RUN",
+        "reproduced": "Independent review of 2c68548 reproduced an inverted value tuple with otherwise matching source IDs and digests. The focused test failed before the fix.",
+        "verification": "A dashboard viewer of the modeled zero-stock alert must show the stock channel reporting OUT_OF_STOCK and its bound camera reporting IN_STOCK when the simulated value conflict is present. Ten inconsistent views were rejected. Nominal, conflict, stale, stale with conflict and no-alert views all verified, with only the nominal projection offered. Dashboard and workspace 12/12, state 53/53, contracts 19/19, metadata 6/6, frontend build and git diff --check exit 0."
+      }
     }
   ]
 }
