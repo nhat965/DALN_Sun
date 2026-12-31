@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": "https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking",
+  "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+  "license": "CC-BY-NC-4.0",
+  "attribution": "PRCV Labs, Perceive / Aaron Michaux. Aggregate decoding and frame availability diagnostics only.",
+  "use": "NON_COMMERCIAL_RESEARCH_ONLY",
+  "provenance": "real_privacy_processed",
+  "site": "site03",
+  "scene": "site03_scene03",
+  "sceneRevision": "site03_scene03_v1",
+  "sceneSha256": "32a986770ecccca5e15225f62d52ce1b3ca21bbd592d2cb02a5c7deef5ec047b",
+  "reference": "007_site03_sparse_tracks",
+  "referenceManifest": "19a8103ec2e615350b98002ef3f37cc3c4fd6aee9a32fd69a2fa5e86eb831784",
+  "secondary": "006_site03_tracks",
+  "secondaryManifest": "6bbcc0ecbe3cec741f96c5b02338c5f94c9a9c5f7a6af2d70dd7c1b09a005b12",
+  "coordinateFrame": "dataset_world",
+  "plane": "z=0, computational only, no localization",
+  "epoch": "1970-01-01T00:00:00.000000",
+  "fps": 15,
+  "width": 1792,
+  "height": 672,
+  "order": [
+    "C0001020_v1",
+    "C0001025_v1",
+    "C0001029_v2",
+    "C0001053_v5",
+    "C0001055_v4",
+    "C0001056_v2"
+  ],
+  "calibrationAliases": {"C0001020_v1": "c0001020_v1"},
+  "calibration": [
+    "8e1c652dcdea1fb220f38fe3003fc1bd671196622d9cca679f3727a0a57d2c55",
+    "ba2f6a1321e2eba3e7f255743f7ca7cbab1ac32c4d7e201e070ffcbcf6880ba5",
+    "94ddeb271a97b4c93001cb09f7b5072c07c522036d2d2513e27409621a2ad1eb",
+    "78c41826a34bfb5e78bbfae402d27864742994fd6ab57ade4822b1bac26f6546",
+    "1083c5520cbd910d0391023ddbb5486722c673940431ba858e173c6e275dae13",
+    "80958186d2addb698e5c9ade2cad09ace7939cae149f6d45560e978684f5ff0c"
+  ],
+  "secondaryBytes": [
+    9853376,
+    5739572,
+    9069032,
+    6199530,
+    7022141,
+    10552517
+  ],
+  "secondarySha256": [
+    "3dd39a41b536df3f1e2eb46b1f32869ad57a05e594104bfc64b154c8bd7eca2c",
+    "d772051ec5fa35aa9498f8c29156ad7d206e87911639b5a229875144eb105042",
+    "1011dd58199550a726292289dfadecac6fb83863177fcad238d061b2fceb6ab4",
+    "f8223fd6c25ec3cd02388917395e09d9c0c3acaa14940c57070ef35a5e264cb1",
+    "25201b10b0d8eae6944187c0e6a8829155882f252402e4c0476276c6dd99ccfb",
+    "2a9f1a109f8a8d37d624d4d8d650d8c15ae3b71b49901c6660e0b07f33a6c90e"
+  ]
+}

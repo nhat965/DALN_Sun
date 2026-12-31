@@ -16,6 +16,7 @@
     "retail:policy": "node scripts/retail_policy.mjs",
     "retail:benchmark": "node scripts/retail_benchmark.mjs",
     "retail:dev": "node frontend/start.mjs --public-retail",
+    "retail:site03": "node scripts/site03_replay_continuity.mjs",
     "frontend:build": "npm --prefix frontend run build",
     "spatial:citic:build": "node scripts/build_citic_spatial.mjs",
     "spatial:setup:validate": "node scripts/validate_spatial_setup.mjs",
