@@ -70,6 +70,23 @@ test('reducer ordering is deterministic and permutation invariant', () => {
   assert.equal(first.lineage[0].eventTime, '2026-12-01T00:00:01.000Z');
 });
 
+test('reducer remains invariant across repeated permutations and accounts for duplicates', () => {
+  const rows = [
+    fixture({ sourceId: 'source-c', eventTime: '2026-12-01T00:00:03.000Z', payload: { statePath: 'shelf.c.stockStatus', value: 'IN_STOCK' } }),
+    fixture({ sourceId: 'source-a', eventTime: '2026-12-01T00:00:01.000Z', payload: { statePath: 'shelf.a.stockStatus', value: 'LOW_STOCK' } }),
+    fixture({ sourceId: 'source-b', eventTime: '2026-12-01T00:00:02.000Z', payload: { statePath: 'shelf.b.stockStatus', value: 'IN_STOCK' } }),
+  ];
+  const checksums = new Set();
+  for (let offset = 0; offset < rows.length; offset += 1) {
+    const rotated = rows.map((_, index) => rows[(index + offset) % rows.length]);
+    checksums.add(reduceObservations(rotated).checksum);
+  }
+  assert.equal(checksums.size, 1);
+  const duplicate = reduceObservations([rows[0], rows[0]]);
+  assert.equal(duplicate.observationsApplied.length, 1);
+  assert.equal(duplicate.observationsRejected[0].reasonCode, 'DUPLICATE_OBSERVATION');
+});
+
 test('stale and missing sources are rejected without imputation', () => {
   const snapshot = reduceObservations([fixture({ freshness: { status: 'STALE', ageSeconds: 100 } }), fixture({ sourceId: 'camera', freshness: { status: 'MISSING', ageSeconds: null } })]);
   assert.equal(snapshot.observationsApplied.length, 0);

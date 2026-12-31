@@ -13,6 +13,7 @@ test('evidence state API returns simulation bundle with traceable operational ob
   assert.equal(result.body.workItem.alertReference, result.body.alert.alertId);
   assert.match(result.body.workItem.replayReference, /^replay:/u);
   assert.equal(result.body.replay.deterministic, true);
+  assert.equal(JSON.stringify(result.body).includes('payload'), false);
 });
 
 test('evidence state API exposes conflict and stale failure paths without verified claims', () => {
