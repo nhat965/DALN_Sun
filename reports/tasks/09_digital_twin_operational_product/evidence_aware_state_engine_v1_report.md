@@ -1,9 +1,186 @@
-# Evidence-aware state v1 · observation recovery revalidation
+# Evidence-aware state v1 · simulation review
 
-The [previous receipt](https://github.com/nhat965/DALN_Sun/blob/22ef8f515cda1e68022055d85f575b621e32b76f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json) and [report](https://github.com/nhat965/DALN_Sun/blob/22ef8f515cda1e68022055d85f575b621e32b76f/reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md) are retained at `22ef8f515cda1e68022055d85f575b621e32b76f`. The revised source needs fresh verification before review.
+[PR #15](https://github.com/nhat965/DALN_Sun/pull/15) targets `integration-product` at `32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3`. The tested source is `039bc3bbba81460b0e9b6a6322441ecf49ab346f`. The development receipt is a later documentation change. Review remains with the contract and dashboard maintainers.
+
+## Operational result
+
+At the end of the modeled 0–240 second window the existing command dashboard flags VN-MAT-01 on the specialty shelf in product-low. The two synthetic signals share a fixture assumption. The projection verifies the floor, placement period, zone coverage and modeled calibration reference. Coverage alone provides no evidence of actual stock.
+
+The SS-06 comparison moves arrival from day 1 to day 0. In the seven-day simulation this changes stockout days from 1 to 0 and units ordered from 8 to 16. The trial finishes with 5 units on hand and 8 pending. The dashboard shows both outcomes. The overview button opens the existing inventory workspace with the same fixture, zone, SKU, stockout objective, arrival day, daily demand and order size. It does not place an order. The decision remains CANDIDATE. The alert and work item are OPEN and unassigned.
+
+| GET on /store/evidence-state.json | HTTP | Action |
+| --- | --- | --- |
+| No flags | 200 | Candidate with the existing replenishment comparison |
+| ?conflict=1 | 200 | HOLD_FOR_REVIEW, both source values retained, no forecast |
+| ?stale=1 | 200 | BLOCKED, no replenishment work or forecast |
+| Duplicate, unsupported or invalid flags | 400 | Sanitized error |
+| Foreign Origin or POST | 403 or 405 | Access denied |
+
+## Scope and evidence
+
+The [manifest](evidence_aware_state_engine_v1_manifest.json) lists all 23 changed paths and pins 25 unchanged dependencies at the product base. The [receipt](evidence_aware_state_engine_v1_receipt.json) records stage results, the other 22 Git blob SHA-256 digests, three replay variants, branch-aware exclusions and rollback proof. Its own digest belongs in the PR body. The [ADR](../../../docs/ADR_EVIDENCE_AWARE_STATE_V1.md) records the v1 bounds, contract mapping, compatibility and review requirements.
+
+The engine uses the existing contracts, retail dashboard, replay2d and modern frontend boundaries. It uses the modeled store projection read-only. The integration reference at 6f894909ea4bd6d92208e6c10dd1cbec0eda6e89 supplied four governance documents absent on this product base. The feature imports no runtime patches from that reference or from PRs #8, #12 or #13. The original working tree, backup, sealed evidence, historical data and storage budgets remain outside this diff.
+
+## Verification on 2026-12-31 UTC
+
+[Source CI run 52966061513](https://github.com/nhat965/DALN_Sun/actions/runs/52966061513) checked merge ref `9197545dfb7d8099a7de034af826b83acd0e9aad` and confirmed its PR parent. The source run verified the inverse patch. Its final receipt check was explicitly NOT_RUN during draft revalidation. The subsequent evidence commit must match the recorded totals, syntax paths, HTTP outcomes and replay digests with the current CI logs before review. CI on this PR provides no check for PR #8.
+
+| Check | Local | Source CI |
+| --- | --- | --- |
+| Root and frontend npm ci | Both exit 0 | Both exit 0 |
+| State, API, branch selection and rollback invariants | 66/66 | 66/66 |
+| Dashboard evidence and workspace | 14/14 | 14/14 |
+| Handoff metadata in memory | 6/6 | 6/6 |
+| Contracts | 19/19 | 19/19 |
+| Node syntax in the state preflight | 13/13 | 13/13 |
+| Loopback smoke | Three HTTP 200 | Three HTTP 200 |
+| Manifest validation and frontend build | Both exit 0 | Both exit 0 |
+| Modern server, context and SS-06 compatibility | 14/14 | NOT_RUN |
+| Existing SS-06 Chrome and SS-08 isolated startup | 2/2 | NOT_RUN |
+| Selected synthetic timeline and DT-02 semantics | 4/4 and 1/1 | NOT_RUN |
+| Whitespace and inverse patch | PASS | PASS |
+
+Node 20.20.2 initially failed at Map.groupBy. The reducer now groups with Map and verifies rollback membership on both supported runtimes tested. The temporary OpenJS Windows binary passed the official SHA-256 and Authenticode checks. On this source revision Node 20 ran the backend state suite (66/66), three HTTP cases and the branch preflight (13 syntax checks and 6/6 metadata tests) with the same replay digests as Node 24. The frontend and CI verification used Node 24.
+
+Manifest validation retained 18 warnings across five manifests. Six concern calibration revisions, ten concern metadata consistency, one concerns coordinate units and one concerns stereo layout. Physical validation was not run. Rollup retained its Zod annotation and chunk-size warnings. No broad data-dependent suite was requested for these changes. The older Vertical Slice, zone, decision and canonical ShopMap tests do not exist on this revision. Their status is NOT_RUN. The handoff metadata validator is present and was checked.
+
+Earlier browser checks at 60dd4a9 used a temporary empty data root. Desktop and mobile checks covered layout, keyboard disclosure, SKU navigation, stale and conflicting responses, mismatched placement, altered quantities, an altered replay digest and recovery by retry. The navigation check started from a saved layout, another zone and a five-day ETA. The comparison restored day 0, one item of demand per day and eight items per order even after reload. With duplicated balances, a different unit or mismatched placement, the action stayed hidden. At 320, 390 and 1280 pixels the document fit the viewport. UI snapshots and build output remain outside Git.
+
+## Restored deliveries on 039bc3b
 
 At 22ef8f5 a saved initial snapshot containing 1,001 deliveries could produce a candidate. The verifier also accepted repeated gate rejections, classification labels presented as blockers and impossible ordering in a rehashed projection.
 
-Regenerate initial gate rejections. Bound the number of deliveries and the minimum number of batches. Keep a mandatory first rejection in the arrival batch and check the primary blocker order against the earliest possible clock, expiry and session policy. Exact transition verification requires the predecessor.
+The verifier regenerates the initial gate decisions. A second delivery consumes capacity. Aging the first delivery does not. For later versions the verifier checks the minimum number of batches and possible order of primary blockers. An already expired late claim must have its first rejection in the same batch. Independent review confirmed that an added version cannot shift the 1,001st delivery past that limit. A genuine later duplicate after expiry remains valid.
 
-The PR remains in draft pending verification. SIMULATION_ONLY · realDataReplay = NOT_RUN · groundTruthRelease = BLOCKED · businessImpactRelease = CANDIDATE_OR_BLOCKED.
+All six inconsistent saved projections in the initial diagnostic were rejected. The focused suite includes the late and empty-batch cases found during review. A separate local diagnostic checked 160 synthetic histories of seven batches each. All 1,120 transitions retained their checksums under permutation, restored from JSON and rolled back to their immediate predecessor. In 16 additional short histories, 80 transitions with 63,520 deliveries satisfied the same invariants. The decision, alert, work item and replay hashes of the existing fixture stayed unchanged.
+
+The rejection log omits ordinary deliveries. Standalone checks establish necessary bounds. Verifying an exact transition still requires its predecessor. Neither result proves that a physical store supplied the claims.
+
+## Receipt integrity on 28c43e7
+
+At 54d40d5 an independent check of all eight published receipts and 28 stage entries matched the Git history. A negative check then showed that the verifier could accept six edited in-memory copies, including a missing dependency pin or a changed historical digest.
+
+The verifier now compares the published manifest, previous verification entries and stage results to the tested draft. It obtains the commit IDs, parents and file lists from the first-parent history through the tested source. It reads the saved receipt at each revision that changed it. A publication cannot be counted as a new source stage. Archived SHA-256 values cover the exact Git blob bytes.
+
+Independent review reproduced the disguised publication and confirmed its rejection after the correction. The valid chain passed. All 14 edited copies were rejected, including seven matching changes in both documents and one attempt to relabel a publication. This checks the recorded lineage and consistency of this branch. It does not authenticate the publisher or independently reproduce historical experiments.
+
+## Spatial evidence on a6d0dd4
+
+Two regression tests reproduced a binding error at 2688651. The in-memory adapter could still publish an alert with a mismatched floor unit, floor extent, source placement or dashboard camera summary. The read-only HTTP route accepts no arbitrary map input.
+
+The adapter now checks both layout references against the registered floor and selected product zone. It matches the SKU placement interval and both camera summaries by camera and zone, with exact area and coverage fraction. The original projection and calibration are unchanged. A mismatch prevents issuing work under contradictory spatial evidence.
+
+In each of four existing source flag combinations, 12 inconsistent spatial inputs were rejected. A JSON round trip of the projection and reordering the public summaries and placements preserved the replay digests. The valid decision, alert and work item refer to the same floor-main, product-low and VN-MAT-01. The modeled camera uses r12-nadir-v1-synthetic-camera-b on layout r11-graph-v1. This check provides no measured ShopMap coverage or real zone authorization.
+
+## Inclusive deadlines and input validation on 0c175e8
+
+An observation reported at 100 ms and still required at 300 ms was expiring at an inclusive 300 ms deadline. A local reference check reproduced 1,525 false expirations out of 12,000 boundary cases. An extreme permitted integer age could also hide a millisecond of lateness. The reducer now measures elapsed time using integer timestamps. It compares fractional source ages as exact decimals in the canonical input. A source cannot gain a grace period.
+
+The corrected gate matched 12,000 exact deadlines, 12,000 following milliseconds and 14,400 checks around fractional source ages. Six independently selected tests and 126 additional synthetic comparisons passed. Session restore and replay continued to agree across 200 modeled sequences of eight batches each. Reversing each batch, serializing each result and rolling back each transition preserved all 1,600 expected states. The digest sequence matched the previous build on those whole-second cases.
+
+All three new regression tests failed before the fix. After the input gate began rejecting executable flags, the prior fault injection was stopped before replay and one full run returned 59/60. The test now switches the trusted in-memory command feed between the two passes. It requires two reads and REPLAY_MISMATCH. A separate negative test requires zero getter or proxy calls on incoming batches, envelopes and flag objects. That revision passed all 60 tests.
+
+## Aggregate checks on 3453b5c
+
+The modeled stock alert now needs exactly one matching closing balance in each of the command and context views. A wrong zone, contrary quantity, duplicate or missing balance withholds the forecast. The two views share a generator and provide no independent confirmation.
+
+The dashboard rejects incompatible source versions, inconsistent time or freshness, detached review and action identifiers, and a forecast that violates shipment accounting. The seven-day SS-06 window covers days 0 through 6. Shipments due on day 7 or later must remain pending at the end. Each additional pending order must be a whole lot.
+
+Independent review rejected recalculated public digests for impossible arrivals on days 7, 8 and 30 and for two v2 producers under v1 clock assumptions. All five valid outputs retained their expected behavior, including an absent alert and a stale dispute.
+
+Chrome opened the correct simulated shelf with ETA 0, demand 1 and order size 8. At 390 pixels, a locally intercepted response with an impossible day 7 shipment and matching public digests withheld the action and replay confirmation. Retry showed a stale disagreement with both channels, both stale flags and the two open records. Reloading the valid response restored the action. The SS-06 and SS-08 isolated regression tests also passed.
+
+## Historic shelf disputes
+
+[Previous evidence at b417933](https://github.com/nhat965/DALN_Sun/actions/runs/52952614376) passed its configured checks. A later diagnostic found a 60-second reading labeled fresh in a review containing a second reading ingested 120 seconds later. A faulty writer could recalculate all identifiers and the checksum. The previous restoration path accepted this contradiction. The prior rollback check detected it only when supplied with the predecessor.
+
+At 60dd4a9 each saved review needs a possible common session time. A later review cannot make an expired claim fresh again. The same conflict rules check the reason against the saved labels and claims. If the anchor changes, the earlier review stays linked. A local dispute that reappears after the cross-shelf dispute moves keeps its original ID. An unrelated shelf can advance the session clock. An earlier valid review remains valid even after those claims have expired.
+
+An exhaustive local check tried all 512 assignments of nine freshness labels under each of two sets of ingestion times. Comparing the verifier with enumeration of the possible nondecreasing session clocks produced 32 feasible assignments and 992 rejections, with no differences. This checks time consistency, without proving unrecorded batch boundaries.
+
+A separate local check with 256 six-batch sequences verified 1,536 transitions, including reversed inputs, JSON restoration, action linkage and predecessor rollback. 1,135 restored snapshots included a late claim and 891 included a review that changed anchor. The prior reducer produced a duplicate review during the fourth batch of sequence 143. It failed to verify its own snapshot. The revised reducer preserved all 47 distinct records, and the following two transitions completed on the revised reducer. All 1,533 other paired transitions matched the previous output. A focused four-observation test reproduces the split. Independent review verified two seven-version histories and all 12 predecessor rollbacks.
+
+Eight isolated processes ran Node 20.20.2 and 24.16.0 in UTC, Asia/Bangkok, America/New_York and Pacific/Apia. The four replay variants, reversed batch, incremental state and review bundle were identical across processes. No machine clock enters the reducer.
+
+### Long synthetic reviews
+
+The prior CPU sample attributed 57% of inclusive samples to review history validation. The revised reducer finds each affected observation's first expired instant by binary search over the current snapshot's distinct ingestion times. The result is local to one restoration. It keeps the complete history and uses the canonical evidence gate.
+
+The comparison used 96 successive pairs from the existing disputed fixture at one-second intervals, with no profiler. Both implementations consumed the same 192-observation snapshot with 132 review records. We alternated the run order after warm-up and took the median of seven iterations on Windows with Node 24.16.0. Times are in milliseconds.
+
+| Operation | b417933 | 60dd4a9 |
+| --- | ---: | ---: |
+| Restore and verify | 425.2108 | 212.4901 |
+| Apply the next pair | 557.0334 | 340.6423 |
+| Verify and build the next action | 452.7579 | 229.0699 |
+| Verify 192 agreeing observations | 24.2747 | 24.836 |
+
+Shorter histories showed mixed timings. For 32 fresh disputed readings, median verification went from 7.667 to 7.8515 ms. For 32 readings with aging, it went from 19.5774 to 14.3818 ms. The receipt also records the two-reading and agreement comparisons.
+
+Both reducers returned the same long-history checksum `aaa165a9cf806251b5480bd45e0d8b9f36d61b70c8fcf9e41f082a2105b20c26` and next checksum `46fcb42a6a602ef569d12ba7ca0c71cbc3a05adc9c6b589dad18eac4dc5d1565`. The conflict tuples still grow with the length of an unresolved dispute. The 1,000-observation limit does not establish a throughput or memory budget for sustained disagreements. These diagnostics are local and are separate from the two-observation CI fixture.
+
+## Manager workflow compatibility
+
+[Prior verification at 3abf278](https://github.com/nhat965/DALN_Sun/actions/runs/52951333491) passed the configured checks. An isolated Chrome walkthrough then found that the existing SS-07 workflow expected the “Thử lịch nhập” button and the overview exposed a link. At 6dbcf04 the native button submits a same-page GET with the existing workspace serializer. The component test checks the actual form fields and both policy results. The existing SS-07 tests are unchanged.
+
+Chrome 126 navigated from checkout through staffing and back to the overview, opened the comparison, visited business analytics and restored the same SKU and day-zero ETA through browser history. Reapplying the zero-day option also succeeded. Space and Enter worked at the tested widths. A previously saved layout, a different zone and a five-day ETA did not override the fixture. Nine checks across disputed, stale, missing and malformed evidence withheld the action. Five malformed cases also hid replay success and recovered after retry.
+
+The separate browser diagnostic used an empty temporary root. The complete SS-07 suite is NOT_RUN because its gate requires qualified CITIC data. The existing SS-06 and SS-08 tests used their own temporary simulation roots. These tests did not modify product geometry or read an external handoff.
+
+## Session and recovery checks
+
+At f7ffc9c an in-memory diagnostic varied the two modeled claims across eight binary conditions including conflict, expiry, clock progression, calibration, source revision, privacy, shelf and duplication. All 256 combinations passed checks on the incremental, empty follow-up and combined batches. Each of the 768 checks included reverse ordering, JSON round trip, input immutability and rollback. The focused suite checks the 1,000-observation boundary with 500 pairs one simulated second apart. At the closing watermark 120 readings remain current and 880 are retained as expired. A new distinct observation is refused. A duplicate is rejected without consuming another observation slot.
+
+## Deterministic result
+
+Both passes independently reduce, select work, project and hash the public state. The retained source snapshot, clock and placement remain separate from the SS-06 forecast calendar. The browser checks the public digests before offering a comparison. SHA-256 does not prove authenticity or independence.
+
+| SHA-256 | Value |
+| --- | --- |
+| Input | `245372c7e204d1ddabbf69a8b7a12ca426b4635f5213a39e01bfb147640ac4fb` |
+| Observed before and after | `c86a6872bc19b8a572aa39613b75bd0ccaf733d2478e9f4e5534af6f2ebbda67` |
+| Simulated | `85f566d81bb59505cb7aadfdc573bd3503af366575a877d5055a708ed4030a78` |
+| Decision | `528c8388e277e8d694e222246e6ee4006528878483699d1622db720b23c2398c` |
+| Alert | `4332c5283713f199bd670bb196f826a3f1db44ff5ea0ba11b9964c665cabb2f5` |
+| Work item | `fbb37432c91044225c4be674babd3e0869e2886f25d39cf608146e38f83b589d` |
+| Replay | `8f25385f511840fb8807aab2b56613531e00f5f719335099b79960d1f9628978` |
+
+## Synthetic performance
+
+Windows x64, Node v24.16.0, two aggregate observations and ten warm-up calls per operation. Loopback measurements include HTTP and JSON decoding.
+
+| Operation | Samples | p50 ms | p95 ms |
+| --- | ---: | ---: | ---: |
+| Reducer | 500 | 0.445 | 0.7636 |
+| Snapshot SHA-256 | 1000 | 0.0347 | 0.059 |
+| Complete two-pass replay | 200 | 3.112 | 4.2318 |
+| Loopback API | 100 | 3.8716 | 4.6705 |
+
+V8 serialized the observations in 1954 bytes and the internal snapshot in 4021 bytes. JSON response size was 5606 bytes. Successive batches of 100 retained bundles changed process heap by 90368, 437616, 561904 bytes. The receipt includes RSS and heap measurements taken after garbage collection on both sides of each batch. These samples include process overhead and variance. No production throughput or physical accuracy follows from them.
+
+## Reproduce and roll back
+
+Use a clean checkout of the feature with its evidence commit and the pinned base available. Run `npm ci` and `npm --prefix frontend ci`, then the commands in the receipt. Run `node scripts/verify_evidence_state.mjs --receipt` to verify the Git sources, metadata, current outputs and tested source rollback. Run `node scripts/verify_evidence_state.mjs --rollback` for the complete evidence revision. Verification uses a temporary Git index, leaving the checkout untouched. The restored tree must be `7dd02dccebbf3e009346c808fd0c983e3bd90738`.
+
+Close the unmerged PR to withhold the change. If merged later, revert the complete feature through a reviewed revert PR on the product line and rerun the baseline checks. There is no data migration. Keep origin/integration and the backup ref unchanged.
+
+## Review log and release
+
+At de41cb4 the manifest omitted frontend/start.mjs and listed two unused paths. The early workflow did not run state checks. The original development receipt remains in Git history. Negative tests reproduced cross-store mixing, lost holds, stale work, tampered predecessors and a simulated copy identical to observation. Independent review also found cross-shelf aging, incomplete bindings, placeholder identifiers, stale conflict revisions and client integrity gaps. Focused fixes and failure-path reruns are recorded by stage in the receipt.
+
+After the first receipt at 02e8688, additional probes found lost references in simultaneous shelf conflicts, channel drift, tick reuse, policy changes and a public helper accepting substituted decisions. Revised conflict records retain the union of affected claims. A changed channel or clock requires review. A refresh cannot extend the original evidence window. Only replay can run the shelf projection. Independent synthetic QA at f7ffc9c confirmed all four input variants and the corrected failure cases. Whole-overview tests subsequently caught a duplicate balance and a navigation mismatch. Superseded receipts and their digests remain traceable through Git.
+
+At 31057e8 the workflow began checking ready_for_review events. A draft marked REVALIDATION can defer receipt verification only while it remains a draft. A ready event must verify the recorded results against the checked revision.
+
+At eb98ba5 the ready event ran [the complete receipt check](https://github.com/nhat965/DALN_Sun/actions/runs/52947982270). Later multi-source probes exposed two cases outside those tests. An earlier arrival could move a dispute to a new shelf without linking the old review. An increased age limit could admit expired evidence during an overlapping window. These findings put the PR back in draft. The earlier evidence remains at that Git revision.
+
+At 0fd182e, linked reviews follow shared observations and prior revisions across shelf changes. Unrelated disputes stay separate. A source that changes its maximum age on one state path blocks that stream for the session. Other channels may retain their own limits.
+
+At e045b29, restoration recomputes the current projection and gates from the envelopes. A newly calculated checksum cannot make a projection eligible when it contradicts the recorded observations. Rollback replays the transition with the supplied predecessor, including duplicate deliveries. A standalone snapshot does not prove its entire prior history. Independent checks covered two late shelf changes, overlap, a third-version projection error and recovery through five versions. A clean local diagnostic at this commit exercised 256 six-step sequences. All 1,536 transitions preserved input, order invariance, JSON restoration and rollback. 896 snapshots contained at least one late claim.
+
+At 2c68548, the overview checks source attribution, the treatment of rejected readings and the implied incoming supply in both schedules. Chrome withheld the comparison and the replay confirmation for conflicting source IDs, missing rejection records, an inverted timestamp and an unbalanced forecast, each with matching public digests. Every retry restored the comparison. Conflict, expiry and their combination showed a replay result with no comparison. No horizontal overflow occurred at the tested widths of 320, 390 and 1280 pixels.
+
+At 37a3fba a further negative test checks that the values of a disagreement cannot be swapped between the two named channels. The modeled alert originates at an empty shelf, and the modeled camera supplies the contrary claim. The check holds for fresh and stale disagreements. The ten malformed public views in the local diagnostic were all rejected. The four supported flag combinations and an empty alert list still passed verification.
+
+The mode stays SIMULATION_ONLY. realDataReplay is NOT_RUN, groundTruthRelease is BLOCKED and businessImpactRelease is CANDIDATE_OR_BLOCKED. State and replay used modeled aggregates and in-memory diagnostic fixtures. Manifest validation read only the listed metadata. No real POS, inventory, transaction rows, PII, private handoff root, raw images or videos were read. No external pilot or canonical storage qualification was performed.
