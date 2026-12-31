@@ -7,6 +7,8 @@
   "scripts": {
     "spatial:citic": "node frontend/start.mjs --citic",
     "product:start": "node frontend/start.mjs",
+    "retail:data:prepare": "node scripts/retail_intelligence.mjs prepare",
+    "retail:data:profile": "node scripts/retail_intelligence.mjs profile",
     "frontend:build": "npm --prefix frontend run build",
     "spatial:citic:build": "node scripts/build_citic_spatial.mjs",
     "spatial:setup:validate": "node scripts/validate_spatial_setup.mjs",
