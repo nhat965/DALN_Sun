@@ -3,6 +3,7 @@
 import { lstatSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { evidenceChecksum } from '../contracts/evidence_state.mjs';
 import { checkAllocation as check, policies } from './allocation.mjs';
 import { protocolSha256, selectorSha256, study, transferSha256 } from './allocation_index.mjs';
 import { readPublicJson } from './retail_history.mjs';
@@ -44,12 +45,16 @@ function transferResult(root) {
   try {
     once = readPublicJson(root, 'lt-once.json');
     const locked = readPublicJson(root, 'lt-lock.json');
-    check(once.inputSha256 === locked.inputSha256 && locked.transferSha256 === transferSha256 &&
+    const registered = JSON.parse(readFileSync(new URL('../../reports/tasks/retail_alert_policy_v2/lt_lock.json', import.meta.url)));
+    check(evidenceChecksum(registered) === evidenceChecksum(locked) && once.inputSha256 === locked.inputSha256 &&
+      once.modelSha256 === locked.modelSha256 && locked.transferSha256 === transferSha256 &&
       locked.protocolSha256 === protocolSha256 && locked.selectorSha256 === selectorSha256);
     const result = JSON.parse(verifiedSummary(root, once.results, 'transfer-results.json'));
     const [week] = result.weeks;
     check(result.population === 'transfer' && result.scope === 'TEMPORAL_TRANSFER' && result.weeks.length === 1 &&
       week.fold === 'lt' && week.foldSha256 === once.foldSha256 && week.modelSha256 === locked.modelSha256 &&
+      result.protocolSha256 === protocolSha256 && week.protocolSha256 === protocolSha256 &&
+      week.threshold === locked.threshold && week.selectorSha256 === selectorSha256 &&
       week.mismatches === 0 && week.dataSha256 === locked.quality.eval.sha256);
     return { status: 'AVAILABLE', days: result.combined.policies.P0.storeDays, stores: week.cohort.scoredStores,
       threshold: week.threshold, start: week.firstDate, delta: delta(result) };

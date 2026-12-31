@@ -35,7 +35,7 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
 function Findings({ pin, choose, scope }: {
   pin: string; choose: (v: Case) => void; scope: AllocationResult['scope'];
 }) {
-  const params = pin + '&view=review&store=' + scope.store + '&date=' + scope.date;
+  const params = pin + '&view=review&store=' + scope.store + '&date=' + scope.date + '&model=' + scope.modelVersion;
   const results = useQuery({ ...cache, queryKey: ['allocation', 'review', params],
     queryFn: ({ signal }) => fetchAllocation('allocation-findings', findings, params, signal) });
   const report = results.data;
@@ -45,7 +45,7 @@ function Findings({ pin, choose, scope }: {
   const { storeReview: local, transfer } = report;
   const a = local.policies.find(x => x.policy === scope.policy);
   const b = local.policies.find(x => x.policy === scope.compare);
-  if (!a || !b || local.store !== scope.store) return <Unavailable invalid/>;
+  if (!a || !b || local.store !== scope.store || report.date !== scope.date) return <Unavailable invalid/>;
   return <section className="ri-sheet al-findings" aria-label="Hậu kiểm các chính sách">
     <header className="ri-row"><h2>Đối chiếu cùng một danh mục</h2>
       <span>{report.group === 'retrospective' ? 'Hồi cứu' : 'Phát triển'} · {quantity(report.summary[0].days)} ngày-cửa hàng</span>
@@ -163,7 +163,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
   const product = filters.product ?? info?.products[0].product;
   const date = filters.date || info?.initialDate || '';
   const valid = Boolean(info && info.store === store && info.products.some(s => s.product === product) && info.dates.includes(date));
-  const pin = new URLSearchParams({ revision: info?.revision ?? '', protocol: info?.protocolSha256 ?? '' }).toString();
+  const pin = new URLSearchParams({ revision: info?.revision ?? '', protocol: info?.protocolSha256 ?? '',
+    selector: info?.selectorSha256 ?? '' }).toString();
   const params = new URLSearchParams({ store: String(store), product: String(product), date, hour: String(hour),
     policy, compare, view: review ? 'review' : 'replay', size: String(size), page: String(page), filter,
     ...(category && { category }), ...(checksum && { position: checksum }) });

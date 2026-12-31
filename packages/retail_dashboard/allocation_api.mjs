@@ -10,11 +10,11 @@ import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allo
 import { readPublicJson } from './retail_history.mjs';
 
 export const allocationRoutes = {
-  'allocation-catalog': ['store', 'protocol'],
+  'allocation-catalog': ['store', 'protocol', 'selector'],
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
-    'category', 'filter', 'protocol', 'position'],
-  'allocation-episodes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'filter', 'protocol'],
-  'allocation-findings': ['view', 'protocol', 'store', 'date'],
+    'category', 'filter', 'protocol', 'position', 'selector'],
+  'allocation-episodes': ['store', 'date', 'policy', 'compare', 'view', 'page', 'size', 'filter', 'protocol', 'selector'],
+  'allocation-findings': ['view', 'protocol', 'store', 'date', 'selector'],
 };
 
 const forbidden = Symbol('invalid allocation query');
@@ -87,9 +87,10 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
   function query(route, q) {
     try {
       if (q.revision !== undefined && q.revision !== common.revision ||
-          q.protocol !== undefined && q.protocol !== protocolSha256) return conflict();
+          q.protocol !== undefined && q.protocol !== protocolSha256 ||
+          q.selector !== undefined && q.selector !== selectorSha256) return conflict();
       const episodes = route === 'allocation-episodes';
-      validate(route === 'allocation' || episodes || q.model === undefined);
+      validate(route !== 'allocation-catalog' || q.model === undefined);
       if (route === 'allocation-findings' || episodes) validate(q.view === 'review');
       if (!folds) {
         root = allocationRoot({ SMARTSTORE_POLICY_ROOT: policyRoot });
@@ -102,7 +103,11 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
         const day = q.date === undefined ? (folds.has(70) ? 70 : 35) : dates.indexOf(q.date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
         validate(fold !== undefined);
-        body = allocationFindings(root, folds, number(q.store ?? '0', 897), folds.get(fold).publication.group);
+        const store = number(q.store ?? '0', 897);
+        const { modelVersion } = allocationScope(folds.get(fold).meta, store, dates[day]);
+        if (q.model !== undefined && q.model !== modelVersion) return conflict();
+        body = { date: dates[day], modelVersion,
+          ...allocationFindings(root, folds, store, folds.get(fold).publication.group) };
       }
       else if (route === 'allocation-catalog') {
         const store = number(q.store ?? '0', 897);

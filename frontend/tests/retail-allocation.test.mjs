@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, episodePage, findings, readAllocationPosition, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('only a versioned scope with an unambiguous time and policy pair may be shared', () => {
   const x = { store: 57, product: 42, date: '2024-06-12', hour: 9, policy: 'P1', compare: 'P3', review: false };
@@ -32,6 +32,13 @@ test('real dashboard schemas accept the current fold and reject review leakage i
       assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
       assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
       assert.equal(r.storeReview.store, 65);
+      const pin = 'selector=' + cat.selectorSha256 + '&model=' + paired.modelVersion;
+      for (const payload of [r, paired]) {
+        verifyAllocationVersion(payload, pin);
+        assert.throws(() => verifyAllocationVersion({ ...payload, selectorSha256: '0'.repeat(64) }, pin), /REVISION_CHANGED/);
+        assert.throws(() => verifyAllocationVersion({ ...payload, modelVersion: 'changed' }, pin), /REVISION_CHANGED/);
+      }
+      assert.equal(r.date, date);
       assert.equal(r.storeReview.days, r.group === 'retrospective' ? 14 : 21);
       for (const example of r.examples) {
         const { product, store, date, hour } = example;
@@ -46,5 +53,34 @@ test('real dashboard schemas accept the current fold and reject review leakage i
         const position = allocationHref(x.scope, x.positionChecksum).split('#')[0];
         assert.equal(readAllocationPosition(position).product, product);
       }
+    }
+  });
+
+test('as-of validation rejects outcome codes, future spending and mixed work lineage',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'requires train forecasts' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const get = params => api.query(intelligenceBase + 'allocation.json', new URLSearchParams(params).toString()).body;
+    const q = { store: 0, product: 6, date: '2024-05-02', policy: 'P0', compare: 'P3' };
+    const original = allocationResult.parse(get({ ...q, hour: 14 }));
+    assert.ok(original.allocations[0].work.length);
+    for (const corrupt of [
+      x => { x.timeline[0].decisions[0].reason = 'NEAR'; },
+      x => { x.ranking.items.find(r => r.decisions[0].reason !== 'ISSUED').decisions[0].reason = 'EARLY'; },
+      x => { x.timeline[0].events.push('FALSE'); },
+      x => { x.scope.asOf = '2024-05-02T16:00'; },
+      x => { x.allocations[1].curve[0].hour = 18; },
+      x => { x.allocations[0].work[0].schedule.push(10); },
+      x => { x.allocations[0].work[0].availableAt = '2024-05-02T20:00'; },
+      x => { x.allocations[0].exhaustedAt = 17; },
+      x => { x.allocations[0].work[0].protocolSha256 = '0'.repeat(64); },
+      x => { x.allocations[0].work[0].modelSha256 = '0'.repeat(64); },
+    ]) {
+      const testFrame = structuredClone(original);
+      corrupt(testFrame);
+      assert.equal(allocationResult.safeParse(testFrame).success, false, corrupt.toString());
+    }
+    for (const hour of [6, 18, 19, 21]) {
+      for (const view of ['replay', 'review']) allocationResult.parse(get({ ...q, hour, view }));
     }
   });

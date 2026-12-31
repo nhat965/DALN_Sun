@@ -39,7 +39,7 @@ test('real allocation endpoints are bounded, isolated and linked to temporal obs
       { policy: 'P4' }, { page: -1 }, { view: 'both' }, { hour: '06' }, { filter: 'later' }]) {
       assert.equal(ask(api, 'allocation', { ...req, ...change }).status, 400);
     }
-    for (const pin of ['model', 'protocol', 'revision', 'position']) {
+    for (const pin of ['model', 'protocol', 'revision', 'position', 'selector']) {
       assert.equal(ask(api, 'allocation', { ...req, [pin]: 'changed' }).status, 409);
     }
     const x = ask(api, 'allocation', req);
@@ -177,7 +177,14 @@ test('only retrospective episode queries can search the whole store and reconcil
     for (const params of [{}, { view: 'replay' }, { view: 'review', hour: 7 },
       { view: 'review', filter: 'unknown' }, { view: 'review', size: 21 }]) assert.equal(get(params).status, 400);
     assert.equal(get({ view: 'review', model: 'changed' }).status, 409);
-    const review = ask(api, 'allocation-findings', { view: 'review', date: start, store: 0 }).body;
+    const focus = { view: 'review', date: start, store: 0 };
+    const review = ask(api, 'allocation-findings', focus).body;
+    for (const route of ['allocation-episodes', 'allocation-findings']) {
+      for (const pin of ['selector', 'model']) {
+        assert.equal(ask(api, route, { ...focus, [pin]: 'wrong' }).status, 409);
+      }
+      assert.equal(ask(api, route, { ...focus, selector: cat.selectorSha256, model: review.modelVersion }).status, 200);
+    }
     const dates = cat.dates.filter(d => (d >= '2024-06-06') === (start >= '2024-06-06'));
     const paired = { onlyA: 0, onlyB: 0, both: 0, neither: 0 };
     for (const date of dates) {
