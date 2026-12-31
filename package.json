@@ -14,6 +14,7 @@
     "retail:train": "node scripts/retail_intelligence.mjs train",
     "retail:evaluate": "node scripts/retail_intelligence.mjs evaluate",
     "retail:policy": "node scripts/retail_policy.mjs",
+    "retail:crosscheck": "node scripts/retail_intelligence.mjs crosscheck",
     "retail:benchmark": "node scripts/retail_benchmark.mjs",
     "retail:dev": "node frontend/start.mjs --public-retail",
     "retail:site03": "node scripts/site03_replay_continuity.mjs",

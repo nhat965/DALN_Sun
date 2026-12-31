@@ -18,6 +18,22 @@ def make(values):
 
 
 class TestForecastProtocol(unittest.TestCase):
+    def test_independent_capacity_prefix_and_unknown_score_guard(self):
+        from packages.dataset_validation.retail_crosscheck import audit_block, rank_by_day
+        ranks = rank_by_day(*map(np.array, (
+            [0, 0, 1, 0, 0], [1, 1, 1, 2, 1], [0, 1, 0, 0, 0], [.3, .99, .5, .2, .3], [6, 5, 1, 3, 4])))
+        self.assertEqual(ranks.tolist(), [2, 3, 1, 1, 1])
+        stock = np.zeros((1, 7, 16), dtype='int8')
+        risk = np.full(stock.shape, .3)
+        risk[..., 13:] = -1
+        stock[0, 0, 1] = 1
+        with self.assertRaisesRegex(ValueError, 'Misaligned'):
+            audit_block(stock, risk, .2)
+        risk[0, 0, 1] = -1
+        lead, issued, counts = audit_block(stock, risk, .2)
+        self.assertEqual((lead[0, 0, 0], counts['reachable'], counts['afterCooldown']), (1, 1, 1))
+        self.assertEqual(np.flatnonzero(issued[0, 0]).tolist(), [0, 2, 5, 8, 11])
+
     def test_horizon_and_censoring(self):
         m = np.zeros((1, 3, 16), dtype=np.uint8)
         m[0, 0, 4] = 1
