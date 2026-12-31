@@ -30,7 +30,7 @@ The overview checks the existing retail context before offering the comparison. 
 
 The browser also matches each dispute to the source, observation, timestamp, revision, freshness and shelf in the response. A rejected reading cannot count as fresh. The comparison starts at zero units on hand and varies only arrival time. Both policies must imply the same incoming quantity when adding closing stock, pending stock and fulfilled demand, then subtracting new orders. A mismatch withholds the action and the replay confirmation. These checks cover the public aggregate fields. They cannot authenticate a publisher or the underlying observation.
 
-The comparison link uses the current workspace URL contract. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The link carries no raw observations, credentials or operator identity.
+The SS-07 comparison button submits a same-page GET using the current workspace URL contract. Its fields replace any earlier query. It opens the simulated shelf, SKU and fixture layout with the same arrival day, daily demand and order size used for the replay. Stockout days are the comparison objective. The request carries no raw observations, credentials or operator identity.
 
 ## Compatibility and rollback
 

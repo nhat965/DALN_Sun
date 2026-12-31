@@ -218,14 +218,29 @@ test('the overview requires one compatible stock balance and placement before sh
   assert.doesNotMatch(review, /Kệ đặc sản|Thử lịch nhập/);
 });
 
-test('the comparison link restores the replayed shelf and both SS-06 outcomes, including a day-zero arrival', async t => {
+test('the SS-07 comparison button restores the shelf and both SS-06 outcomes, including a day-zero arrival', async t => {
   const vite = await dashboardServer(t);
   const { EvidenceStateSummary } = await vite.ssrLoadModule('/src/EvidenceState.tsx');
   const render = data => renderToStaticMarkup(createElement(EvidenceStateSummary, { data, loading: false, onRetry() {} }));
-  const href = render(nominal).match(/href="([^"]+#what-if-inventory)"/)?.[1]?.replaceAll('&amp;', '&');
-  assert.ok(href?.startsWith('?'), 'Expected a relative link carrying the verified SS-06 parameters');
+  const form = render(nominal).match(/<form\b[^>]*>.*?<\/form>/s)?.[0] ?? '';
+  assert.match(form, /<button\b[^>]*type="submit"[^>]*>Thử lịch nhập/);
+  assert.match(form, /method="get"/i);
+  const action = form.match(/action="([^"]+)"/)?.[1];
+  assert.equal(action, '#what-if-inventory');
   const page = new URL('http://127.0.0.1/app/?layout=saved&revision=9&zone=other&inventory.etaDays=5#overview');
-  const view = readWorkspace(new URL(href, page));
+  const submitted = new URL(action, page);
+  const params = new URLSearchParams();
+  for (const [input] of form.matchAll(/<input\b[^>]*>/g)) {
+    assert.match(input, /type="hidden"/);
+    const key = input.match(/\bname="([^"]+)"/)?.[1];
+    const value = input.match(/\bvalue="([^"]+)"/)?.[1];
+    assert.ok(key && value && !params.has(key));
+    params.append(key, value);
+  }
+  submitted.search = params.toString();
+  assert.equal(submitted.pathname, page.pathname);
+  assert.equal(submitted.origin, page.origin);
+  const view = readWorkspace(submitted);
   assert.equal(view.invalid, false);
   assert.equal(view.route, 'what-if-inventory');
   assert.equal(view.mode, 'SIMULATION');

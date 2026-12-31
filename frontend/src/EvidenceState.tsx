@@ -17,9 +17,11 @@ const stock = { IN_STOCK: 'Còn hàng', LOW_STOCK: 'Sắp hết', OUT_OF_STOCK: 
 
 type Projection = Extract<EvidenceState['simulatedState'], { status: 'SIMULATION_ONLY' }>;
 
-function comparisonHref({ start, end }: EvidenceState['scope'], zone: string, { sku, candidate }: Projection) {
-  // Use the workspace serializer and return only the relative query and fragment.
-  // A previously saved layout or a different ETA must not replace this comparison.
+function ComparisonAction({ scope: { start, end }, zone, simulation: { sku, candidate } }: {
+  scope: EvidenceState['scope']; zone: string; simulation: Projection;
+}) {
+  // Native GET replaces the previous query. Only the verified workspace
+  // parameters are submitted, even from a saved layout or a different ETA.
   const url = makeWorkspaceUrl(new URL(import.meta.url), {
     mode: 'SIMULATION', route: 'what-if-inventory', bin: 'all', research: initialResearch,
     analytics: { start, end, zone, sku, layout: 'fixture' },
@@ -29,7 +31,10 @@ function comparisonHref({ start, end }: EvidenceState['scope'], zone: string, { 
       dailyDemand: String(candidate.dailyDemand), orderQuantity: String(candidate.orderQuantity),
     } },
   });
-  return url.search + url.hash;
+  return <form method="get" action={url.hash}>
+    {Array.from(url.searchParams, ([name, value]) => <input key={name} type="hidden" name={name} value={value}/>)}
+    <Button variant="primary" type="submit">Thử lịch nhập<ArrowRight size={16} aria-hidden/></Button>
+  </form>;
 }
 
 function Comparison({ simulation }: { simulation: Projection }) {
@@ -96,9 +101,7 @@ export function EvidenceStateSummary({ data, loading, unavailableReason, product
           <p>Hai nguồn mô phỏng cùng báo hết hàng. Kiểm tra tồn trên kệ và lịch nhận trước khi đặt bổ sung.</p>
           <p>Nếu nhận sớm, cuối kỳ dự kiến còn {number(simulation.candidate.endingStock)} sản phẩm
             và {number(simulation.candidate.endingPendingUnits)} sản phẩm đang chờ nhận.</p>
-          <a className="button button--primary" href={comparisonHref(data.scope, decision.zoneId, simulation)}>
-            Thử lịch nhập<ArrowRight size={16} aria-hidden/>
-          </a>
+          <ComparisonAction scope={data.scope} zone={decision.zoneId} simulation={simulation}/>
         </div>
         <Comparison simulation={simulation}/>
       </div> : <div className="shelf-hold" role="status">
