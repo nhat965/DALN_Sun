@@ -10,12 +10,12 @@ const unique = values => [...new Set(values)].sort();
 const different = values => new Set(values).size > 1;
 const sameScope = (a, b) => a.storeId === b.storeId && a.sessionId === b.sessionId && a.mode === b.mode;
 
-function conflictRecord(statePath, rows, reasonCode, gates) {
+function conflictRecord(statePath, rows, reasonCode, gates, previous) {
   // Keep parallel fields in the same observation order, including rejected stale claims.
   const observationIds = rows.map(row => row.observationId);
   const conflictId = evidenceId('conflict', { statePath, observationIds, reasonCode });
   return {
-    conflictId, statePath, observationIds,
+    conflictId, statePath, observationIds, ...(previous && { previousConflictId: previous.conflictId }),
     sourceIds: rows.map(row => row.sourceId),
     sourceVersions: rows.map(row => row.sourceVersion),
     values: rows.map(row => row.payload.value),
@@ -26,6 +26,16 @@ function conflictRecord(statePath, rows, reasonCode, gates) {
     createdAt: rows.map(row => row.ingestTime).sort().at(-1),
     reviewReference: evidenceId('review', { conflictId }),
   };
+}
+
+function clockRegressed(rows) {
+  let last;
+  for (const row of rows) {
+    if (row.tick === undefined) continue;
+    if (last && (row.tick < last.tick || (row.eventTime === last.eventTime && row.tick !== last.tick))) return true;
+    last = row;
+  }
+  return false;
 }
 
 function compareClaims(rows, gates, late) {
@@ -39,7 +49,7 @@ function compareClaims(rows, gates, late) {
   if (different(rows.map(row => row.geometryVersion))) reasons.push('GEOMETRY_VERSION_MISMATCH');
   if (different(rows.map(row => row.calibrationVersion))) reasons.push('CALIBRATION_VERSION_MISMATCH');
   if (different(rows.map(row => row.clockQuality.status)) || different(rows.map(row => row.clockQuality.clockId)) ||
-      different(rows.map(row => row.timezone)) || rows.some((row, i) => i && row.tick < rows[i - 1].tick)) {
+      different(rows.map(row => row.timezone)) || clockRegressed(rows)) {
     reasons.push('CLOCK_MISMATCH');
   }
   if (['sku', 'floorId', 'zoneId'].some(key => different(rows.map(row => row.payload[key]).filter(Boolean)))) {
@@ -60,6 +70,7 @@ function scopeConflicts(rows) {
   ];
   const mismatches = [];
   if (different(rows.map(row => row.payload.statePath))) {
+    if (clockRegressed(rows)) mismatches.push(['CLOCK_MISMATCH', rows]);
     for (const [reason, read] of checks) {
       if (different(rows.map(read).filter(Boolean))) mismatches.push([reason, rows]);
     }
@@ -83,9 +94,12 @@ export function selectAction(snapshot) {
   } else if (snapshot.evidenceSummary.status === 'CANDIDATE') {
     const statePath = Object.keys(snapshot.observedState).sort().find(path => {
       const entry = snapshot.observedState[path];
-      return entry.status === 'OBSERVED' && ['LOW_STOCK', 'OUT_OF_STOCK'].includes(entry.value) &&
-        snapshot.observations.some(row => row.payload.statePath === path && row.sourceType === 'INVENTORY' &&
-          row.payload.sku && row.payload.zoneId && row.payload.floorId && row.confidence > 0);
+      if (entry.status !== 'OBSERVED' || !['LOW_STOCK', 'OUT_OF_STOCK'].includes(entry.value)) return false;
+      const support = snapshot.observations.filter(row => row.payload.statePath === path);
+      const stock = support.find(row => row.sourceType === 'INVENTORY');
+      return stock && support.some(row => row.sourceType === 'CAMERA' && row.sourceId !== stock.sourceId) &&
+        support.every(row => row.confidence > 0 && entry.sourceReferences.includes(row.observationId) &&
+          ['sku', 'zoneId', 'floorId'].every(key => row.payload[key] && row.payload[key] === stock.payload[key]));
     });
     if (statePath) plan = { statePath, state: 'CANDIDATE', reasonCode: 'INVENTORY_RISK_CANDIDATE' };
   }
@@ -128,7 +142,6 @@ export function reduceObservations(input, previousSnapshot = null) {
 
   // Once a batch is committed its event watermark is immutable. Late inputs need review.
   const history = new Map(previous.map(row => [row.observationId, row]));
-  const known = new Set(history.keys());
   const rejected = structuredClone(previousSnapshot?.observationsRejected ?? []);
   const late = new Set(rejected.filter(r => r.reasonCode === 'OUT_OF_ORDER_OBSERVATION').map(r => r.observationId));
   for (const row of incoming) {
@@ -145,14 +158,16 @@ export function reduceObservations(input, previousSnapshot = null) {
   }
   requireEvidence(history.size <= 1000, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
   const observations = [...history.values()].sort(order);
-  const gates = new Map(observations.map(row => [row.observationId, evaluateEvidence(row)]));
+  // All sources age together on the last known ingestion instant, independent of wall time.
+  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
+  const gates = new Map(observations.map(row => [row.observationId, evaluateEvidence(row, watermark)]));
   const applied = [];
   const groups = new Map();
   for (const row of observations) {
     const { observationId, payload: { statePath } } = row;
     const gate = gates.get(observationId);
     if (gate.status === 'BLOCKED') {
-      if (!known.has(observationId)) {
+      if (!rejected.some(record => record.observationId === observationId && record.reasonCode === gate.reasons[0])) {
         rejected.push({ observationId, reasonCode: gate.reasons[0] });
       }
     } else if (!late.has(observationId)) {
@@ -166,10 +181,14 @@ export function reduceObservations(input, previousSnapshot = null) {
   const conflicts = structuredClone(previousSnapshot?.conflicts ?? []);
   const accepted = new Set(applied);
   const heldPaths = new Set(conflicts.map(record => record.statePath));
+  const revised = new Set();
   const addConflict = (path, rows, reason) => {
-    if (!conflicts.some(record => record.statePath === path && record.reasonCode === reason)) {
-      conflicts.push(conflictRecord(path, rows, reason, gates));
-    }
+    const key = path + ':' + reason;
+    if (revised.has(key)) return;
+    const prior = conflicts.findLast(record => record.statePath === path && record.reasonCode === reason);
+    const next = conflictRecord(path, rows, reason, gates, prior);
+    if (next.conflictId !== prior?.conflictId) conflicts.push(next);
+    revised.add(key);
     heldPaths.add(path);
   };
   for (const [reason, claims] of scopeConflicts(observations)) {
@@ -214,8 +233,8 @@ export function reduceObservations(input, previousSnapshot = null) {
     geometrySummary: unique(observations.map(row => row.geometryVersion)),
     calibrationSummary: unique(observations.map(row => row.calibrationVersion)),
     clockSummary: unique(observations.map(row => row.clockQuality.status)),
-    lineage: observations.map(({ observationId, sourceId, sourceVersion, lineage, eventTime, ingestTime }) =>
-      ({ observationId, sourceId, sourceVersion, manifestId: lineage.manifestId, eventTime, ingestTime })),
+    lineage: observations.map(({ observationId, sourceId, sourceType, sourceVersion, lineage, eventTime, ingestTime }) =>
+      ({ observationId, sourceId, sourceType, sourceVersion, manifestId: lineage.manifestId, eventTime, ingestTime })),
   });
   assertSnapshotShape(snapshot);
   return freezeEvidence(snapshot);

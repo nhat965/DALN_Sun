@@ -18,6 +18,16 @@ test('dashboard accepts only linked, isolated evidence from the simulation contr
     b => { b.schemaVersion = '2.0.0'; }, b => { b.scope.storeId = 'other'; },
     b => { b.snapshot.sessionId = 'other'; }, b => { b.snapshot.geometrySummary = ['different']; },
     b => { b.snapshot.calibrationSummary = []; }, b => { b.snapshot.clockSummary = ['VERIFIED']; },
+    b => { b.snapshot.evidenceSummary.reasons.push('PRIVACY_UNREVIEWED'); },
+    b => { b.snapshot.calibrationSummary = ['UNKNOWN']; },
+    b => { b.snapshot.lineage[0].sourceId = b.snapshot.freshnessSummary[0].sourceId = b.snapshot.lineage[1].sourceId; },
+    b => {
+      b.snapshot.lineage.pop();
+      b.snapshot.freshnessSummary.pop();
+      b.snapshot.observationsApplied.pop();
+      b.decision.evidenceReferences.pop();
+      b.observedState[b.decision.objectReference].sourceReferences.pop();
+    },
     b => { b.snapshot.freshnessSummary[0].status = 'STALE'; }, b => { b.snapshot.lineage = []; },
     b => { b.snapshot.decisionReferences = []; }, b => { b.alert.lifecycle = 'CLOSED'; },
     b => { b.workItem.status = 'CLOSED'; }, b => { b.workItem.alertReference = 'alert:' + 'a'.repeat(32); },

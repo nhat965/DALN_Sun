@@ -37,7 +37,9 @@ export const evidenceStateSchema = z.object({
     freshnessSummary: z.array(z.object({
       observationId, sourceId: id, status: z.enum(['FRESH', 'STALE', 'MISSING', 'UNKNOWN']),
     })),
-    lineage: z.array(z.object({ observationId, sourceId: id, manifestId: id, sourceVersion: id })),
+    lineage: z.array(z.object({
+      observationId, sourceId: id, sourceType: z.enum(['INVENTORY', 'CAMERA']), manifestId: id, sourceVersion: id,
+    })),
     observationsApplied: z.array(observationId),
     geometrySummary: z.array(id), calibrationSummary: z.array(id), clockSummary: z.array(z.literal('SIMULATED')),
     conflicts: z.array(z.object({
@@ -84,7 +86,8 @@ export const evidenceStateSchema = z.object({
   const status = s.evidenceSummary.status;
   if (scope.end <= scope.start || s.checksum !== r.snapshotChecksum || s.currentStateChecksum !== r.observedBeforeChecksum ||
       r.observedBeforeChecksum !== r.observedAfterChecksum || r.simulatedChecksum === r.observedBeforeChecksum ||
-      sim.parentStateChecksum !== s.currentStateChecksum || !s.evidenceSummary.reasons.includes('SYNTHETIC_ONLY') && s.lineage.length) return false;
+      sim.parentStateChecksum !== s.currentStateChecksum ||
+      (s.lineage.length > 0 && !s.evidenceSummary.reasons.includes('SYNTHETIC_ONLY'))) return false;
   if (s.lineage.length) {
     if (s.storeId !== scope.storeId || s.sessionId !== scope.fixtureRevision || s.tick !== scope.end ||
         !r.timeline || r.timeline.timeline_id !== scope.clockId || r.timeline.frames[r.timeline.index] !== s.tick ||
@@ -107,7 +110,16 @@ export const evidenceStateSchema = z.object({
     d.reasonCode === 'SOURCE_CONFLICT_HOLD_FOR_REVIEW' && entry.status === status && d.confidence === 0 &&
     s.conflicts.every(c => d.reviewReferences.includes(c.reviewReference) && c.sourceIds.length === c.values.length) &&
     sim.status === 'WITHHELD';
-  return !s.conflicts.length && !d.reviewReferences.length && d.reasonCode === 'INVENTORY_RISK_CANDIDATE' &&
+  const ids = new Set(s.lineage.map(row => row.observationId));
+  const complete = (refs: string[]) => refs.length === 2 && new Set(refs).size === 2 && refs.every(ref => ids.has(ref));
+  const camera = s.lineage.find(row => row.sourceType === 'CAMERA');
+  return s.lineage.length === 2 && ids.size === 2 && new Set(s.lineage.map(row => row.sourceId)).size === 2 &&
+    !!camera && s.lineage.some(row => row.sourceType === 'INVENTORY') && s.lineage[0].sourceVersion === s.lineage[1].sourceVersion &&
+    s.calibrationSummary[0] === 'r12-nadir-v1-' + camera.sourceId &&
+    s.evidenceSummary.reasons.includes('INDEPENDENT_EVIDENCE_MISSING') &&
+    s.evidenceSummary.reasons.every(value => ['SYNTHETIC_ONLY', 'INDEPENDENT_EVIDENCE_MISSING'].includes(value)) &&
+    complete(s.observationsApplied) && complete(d.evidenceReferences) && complete(entry.sourceReferences) &&
+    !s.conflicts.length && !d.reviewReferences.length && d.reasonCode === 'INVENTORY_RISK_CANDIDATE' &&
     s.releaseState === 'CANDIDATE_OR_BLOCKED' && d.floorId === scope.floorId && !!d.sku && !!d.zoneId &&
     s.geometrySummary.length === 1 && s.calibrationSummary.length === 1 &&
     s.freshnessSummary.every(row => row.status === 'FRESH' && s.observationsApplied.includes(row.observationId)) &&

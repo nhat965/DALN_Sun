@@ -116,23 +116,27 @@ export function createObservationEnvelope(input) {
   return freezeEvidence(result);
 }
 
-export function evaluateEvidence(input) {
+export function evaluateEvidence(input, asOf = null) {
   const row = createObservationEnvelope(input);
+  const watermark = asOf === null ? row.ingestTime : utcInstant(asOf);
+  requireEvidence(watermark && watermark >= row.ingestTime, 'INVALID_WATERMARK', 'Evaluation cannot precede ingestion.');
   const { gates } = row.lineage;
   const { ageSeconds, maxAgeSeconds } = row.freshness;
   const latency = (Date.parse(row.ingestTime) - Date.parse(row.eventTime)) / 1000;
+  const elapsed = (Date.parse(watermark) - Date.parse(row.ingestTime)) / 1000;
   let freshness = row.freshness.status;
   if (freshness === 'FRESH') {
     if (ageSeconds === null || maxAgeSeconds === undefined) freshness = 'UNKNOWN';
-    else if (Math.max(ageSeconds, latency) > maxAgeSeconds) freshness = 'STALE';
+    else if (Math.max(ageSeconds, latency) + elapsed > maxAgeSeconds) freshness = 'STALE';
   }
   const synthetic = row.mode === 'SIMULATION';
   const blockers = [];
   if (freshness !== 'FRESH') blockers.push('SOURCE_' + freshness);
   if (latency < 0) blockers.push('CLOCK_INVERTED');
   if (!gates.privacyReviewed) blockers.push('PRIVACY_UNREVIEWED');
-  if (!gates.geometryAuthorized || row.geometryVersion === 'UNKNOWN') blockers.push('GEOMETRY_UNAUTHORIZED');
-  if (!gates.calibrationKnown || row.calibrationVersion === 'UNKNOWN') blockers.push('CALIBRATION_UNKNOWN');
+  const unknown = /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE)$/i;
+  if (!gates.geometryAuthorized || unknown.test(row.geometryVersion)) blockers.push('GEOMETRY_UNAUTHORIZED');
+  if (!gates.calibrationKnown || unknown.test(row.calibrationVersion)) blockers.push('CALIBRATION_UNKNOWN');
   if (row.clockQuality.status !== (synthetic ? 'SIMULATED' : 'VERIFIED')) blockers.push('CLOCK_UNVERIFIED');
   if (['UNKNOWN', 'BLOCKED'].includes(row.evidenceStatus)) blockers.push('EVIDENCE_' + row.evidenceStatus);
   if (row.releaseState === 'BLOCKED_PREFLIGHT') blockers.push('BLOCKED_PREFLIGHT');

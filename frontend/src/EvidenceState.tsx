@@ -48,7 +48,8 @@ function EvidenceDetails({ data }: { data: EvidenceState }) {
       <div><dt>Trạng thái quan sát</dt><dd>{replay.observedBeforeChecksum}</dd></div>
       <div><dt>Phát lại</dt><dd>{replay.replayChecksum}</dd></div>
     </dl>
-    <p>Camera và đồng hồ đều được mô phỏng. Chưa chạy dữ liệu cửa hàng thật, chưa công bố dữ liệu chuẩn
+    <p>Camera mô phỏng dùng chung giả định với nguồn tồn kho. Đồng hồ chưa được xác minh thực địa.
+      Chưa chạy dữ liệu cửa hàng thật, chưa công bố dữ liệu chuẩn
       và chưa xác minh tác động kinh doanh.</p>
   </details>;
 }

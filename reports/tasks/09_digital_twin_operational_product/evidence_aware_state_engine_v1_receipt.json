@@ -104,6 +104,18 @@
         "Local Chrome via Playwright with an empty data root. 1440x980 and 390x844 visuals, keyboard disclosure, no overflow on 390 and 320, correct VN-MAT-01 navigation. Routed conflict/stale responses hide action. Substituted placement revision suppresses action and retry restores expected SKU.",
         "Node syntax and git diff --check exit 0"
       ]
+    },
+    {
+      "stage": "Independent review • chronology, complete evidence, linked conflict revisions",
+      "timeUtc": "2026-12-31T09:37:45.055Z",
+      "parent": "4a49af514303a96366b3b3aa5c8147bf518c9932",
+      "results": [
+        "4 regression tests failed before correction on 4a49af5",
+        "node --test tests/evidence_state_engine.test.mjs tests/evidence_state_api.test.mjs frontend/tests/evidence-state.test.mjs 36/36 exit 0",
+        "npm run test:contracts 19/19 exit 0",
+        "npm run frontend:build exit 0 with existing annotations and chunk warnings",
+        "Node syntax and git diff --check exit 0"
+      ]
     }
   ]
 }

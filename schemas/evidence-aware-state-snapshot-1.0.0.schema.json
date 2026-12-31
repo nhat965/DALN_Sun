@@ -37,6 +37,7 @@
       ],
       "properties": {
         "conflictId": {"type": "string", "pattern": "^conflict:[a-f0-9]{32}$"},
+        "previousConflictId": {"type": "string", "pattern": "^conflict:[a-f0-9]{32}$"},
         "statePath": {"$ref": "#/$defs/statePath"},
         "observationIds": {"$ref": "#/$defs/references"},
         "sourceIds": {"$ref": "#/$defs/ids"},
@@ -106,10 +107,11 @@
     "lineage": {
       "type": "array", "items": {
         "type": "object", "additionalProperties": false,
-        "required": ["observationId", "sourceId", "sourceVersion", "manifestId", "eventTime", "ingestTime"],
+        "required": ["observationId", "sourceId", "sourceType", "sourceVersion", "manifestId", "eventTime", "ingestTime"],
         "properties": {
           "observationId": {"$ref": "#/$defs/observationId"},
           "sourceId": {"$ref": "#/$defs/id"},
+          "sourceType": {"$ref": "evidence-aware-observation-1.0.0.schema.json#/$defs/sourceType"},
           "sourceVersion": {"$ref": "#/$defs/id"},
           "manifestId": {"$ref": "#/$defs/id"},
           "eventTime": {"$ref": "#/$defs/time"},

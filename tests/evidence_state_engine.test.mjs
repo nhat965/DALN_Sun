@@ -530,3 +530,49 @@ test('conflicts request human review without assigning a person or claiming an a
     assert.equal(item.state, 'HOLD_FOR_REVIEW');
   }
 });
+
+test('session time ages evidence across shelves and regressing ticks hold every affected path', () => {
+  const initial = reduceObservations(buildSyntheticObservations());
+  const other = tick => fixture({
+    ...buildSyntheticObservations()[1], tick,
+    payload: { statePath: 'shelf.b.stockStatus', value: 'IN_STOCK', sku: 'B' },
+  });
+  const aged = reduceObservations([{ ...other(360), eventTime: '2026-12-01T00:06:00Z',
+    ingestTime: '2026-12-01T00:06:01Z' }], initial);
+  assert.deepEqual(aged.freshnessSummary.map(row => row.status), ['STALE', 'STALE', 'FRESH']);
+  assert.ok(aged.evidenceSummary.reasons.includes('SOURCE_STALE'));
+  assert.equal(aged.observationsRejected.filter(row => row.reasonCode === 'SOURCE_STALE').length, 2);
+  assert.equal(buildOperationalBundle(aged).workItem, null);
+  assert.equal(initial.freshnessSummary[0].status, 'FRESH');
+  const backwards = reduceObservations([{ ...other(10), eventTime: '2026-12-01T00:04:01Z',
+    ingestTime: '2026-12-01T00:04:02Z' }], initial);
+  assert.equal(backwards.conflicts[0].reasonCode, 'CLOCK_MISMATCH');
+  assert.equal(backwards.releaseState, 'HOLD_FOR_REVIEW');
+  assert.equal(buildOperationalBundle(backwards).decision.state, 'HOLD_FOR_REVIEW');
+});
+
+test('a candidate requires distinct, completely bound and current inventory and camera claims', () => {
+  const [a, b] = buildSyntheticObservations();
+  for (const rows of [
+    [a], [b], [a, { ...b, sourceId: a.sourceId }], [a, { ...b, sourceType: 'INVENTORY' }],
+    [a, { ...b, confidence: 0 }], [a, { ...b, payload: { statePath: b.payload.statePath, value: b.payload.value } }],
+    [a, { ...b, calibrationVersion: 'unknown' }], [a, { ...b, geometryVersion: 'UNKNOWN' }],
+  ]) {
+    const bundle = buildOperationalBundle(reduceObservations(rows));
+    assert.notEqual(bundle.decision?.state, 'CANDIDATE');
+    if (bundle.decision) assert.equal(bundle.decision.state, 'HOLD_FOR_REVIEW');
+  }
+});
+
+test('new evidence on a held path appends a linked conflict revision without losing the original', () => {
+  const [a, b] = buildSyntheticObservations({ conflict: true });
+  const first = reduceObservations([a, b]);
+  const second = reduceObservations([{ ...a, sourceType: 'MANUAL_REVIEW', sourceId: 'review',
+    payload: { ...a.payload, value: 'LOW_STOCK' } }], first);
+  assert.deepEqual(second.conflicts[0], first.conflicts[0]);
+  assert.equal(second.conflicts[1].previousConflictId, first.conflicts[0].conflictId);
+  assert.equal(second.conflicts[1].sourceIds.length, 3);
+  assert.ok(second.conflicts[1].values.includes('LOW_STOCK'));
+  assert.deepEqual(reduceObservations([], second).conflicts, second.conflicts);
+  assert.ok(buildOperationalBundle(second).decision.reviewReferences.includes(second.conflicts[1].reviewReference));
+});

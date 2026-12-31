@@ -11,6 +11,7 @@
     "release": {"enum": ["CANDIDATE_OR_BLOCKED", "BLOCKED_PREFLIGHT", "HOLD_FOR_REVIEW"]},
     "evidence": {"enum": ["SYNTHETIC", "RESEARCH", "DIAGNOSTIC", "UNKNOWN", "BLOCKED"]},
     "mode": {"enum": ["SIMULATION", "RESEARCH"]},
+    "sourceType": {"enum": ["POS", "INVENTORY", "CAMERA", "MANUAL_REVIEW", "EQUIPMENT", "MAINTENANCE", "OPERATIONAL"]},
     "freshness": {"enum": ["FRESH", "STALE", "MISSING", "UNKNOWN"]},
     "clock": {"enum": ["SIMULATED", "VERIFIED", "UNVERIFIED", "UNKNOWN"]}
   },
@@ -28,7 +29,7 @@
     "storeId": {"$ref": "#/$defs/id"},
     "sessionId": {"$ref": "#/$defs/id"},
     "sourceId": {"$ref": "#/$defs/id"},
-    "sourceType": {"enum": ["POS", "INVENTORY", "CAMERA", "MANUAL_REVIEW", "EQUIPMENT", "MAINTENANCE", "OPERATIONAL"]},
+    "sourceType": {"$ref": "#/$defs/sourceType"},
     "sourceVersion": {"$ref": "#/$defs/id"},
     "eventTime": {"$ref": "#/$defs/time"},
     "ingestTime": {"$ref": "#/$defs/time"},
