@@ -1,0 +1,88 @@
+name: Public retail intelligence
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - feature/evidence-aware-state-engine-v1
+      - integration-product
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    if: github.head_ref == 'feature/real-retail-intelligence-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    name: Reproduce the pinned FreshRetailNet study
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: '3'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12'
+      - name: Verify the merge ref and keep staging outside the checkout
+        env:
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$BASE_COMMIT"
+          test "$(git rev-parse HEAD^2)" = "$HEAD_COMMIT"
+          git diff --check HEAD^1 HEAD
+          printf 'SMARTSTORE_PUBLIC_RETAIL_ROOT=%s/FreshRetailNet-50K\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'Merge %s of head %s on %s\n' "$GITHUB_SHA" "$HEAD_COMMIT" "$BASE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum datasets/manifests/freshretailnet-50k.json configs/research/freshretailnet-risk-1.json
+          git diff --name-only --diff-filter=ACM -z HEAD^1 HEAD -- '*.mjs' | xargs -0 -n 1 -r node --check
+      - name: Install locked runtime and CPU wheels
+        run: |
+          npm ci
+          npm --prefix frontend ci
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r requirements/retail-intelligence.lock.txt
+          .venv/bin/python -m pip check
+      - name: Verify shared contracts and compatibility
+        run: |
+          npm run validate:manifests
+          npm run test:contracts
+          npm run test:evidence-state-engine
+          node --test tests/retail_modern_server.test.mjs
+          npm run frontend:build
+      - name: Validate the two official files and replay a complete series twice
+        run: |
+          npm run retail:data:prepare
+          npm run retail:data:profile
+          npm run retail:replay -- --probe
+      - name: Reproduce fixed walk-forward training and locked holdout
+        run: |
+          npm run retail:train
+          npm run retail:evaluate
+          npm run retail:policy
+          npm run retail:crosscheck
+          npm run retail:explain
+      - name: Exercise real public examples and the loopback dashboard
+        env:
+          SMARTSTORE_TEST_PUBLIC: '1'
+          SMARTSTORE_TEST_EXPLANATIONS: '1'
+        run: |
+          .venv/bin/python -m unittest discover -s tests -p test_freshretail.py
+          .venv/bin/python -m unittest discover -s tests -p test_retail_forecast.py
+          npm run test:retail-intelligence
+          npm --prefix frontend test
+          npm run retail:benchmark -- --quick
+          git diff --exit-code
+      - name: Record the public benchmark boundary
+        if: always()
+        run: |
+          echo 'Public research only. No owner replay, operational work, ground truth or business impact release.' >> "$GITHUB_STEP_SUMMARY"
