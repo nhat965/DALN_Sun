@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronRight, Clock3, Download, FileCheck2, Search, ShieldCheck, X } from 'lucide-react';
 import { api, sameStoreScope } from './api';
@@ -28,6 +28,8 @@ import { ReconstructedTwin } from './scene/ReconstructedTwin';
 import { SemanticTwin } from './scene/SemanticTwin';
 import { Studio } from './scene/Studio';
 
+const RetailIntelligence = lazy(() => import('./intelligence/RetailIntelligence'));
+
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
   'twin-reconstructed': 'Digital Twin · Site03 tái dựng',
@@ -35,11 +37,12 @@ const titles: Record<string, string> = {
   'twin-semantic': 'Digital Twin · Showroom Site03',
   behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
   operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
+  intelligence: 'Rủi ro hết hàng',
   quality: 'Chất lượng dữ liệu', research: 'Nghiên cứu', retailaction: 'Hành vi tương tác',
 };
 const businessRoutes = ['sales', 'retail', 'inventory', 'operations'];
 const researchPanels = ['twin', 'camera', 'research', 'retailaction'];
-const isSourceRoute = (route: string) => ['research', 'retailaction', 'twin-reconstructed', 'twin-semantic'].includes(route);
+const isSourceRoute = (route: string) => ['research', 'retailaction', 'intelligence', 'twin-reconstructed', 'twin-semantic'].includes(route);
 const pageKey = (route: string) => route.startsWith('what-if-') ? 'whatif' : route === 'twin-config' ? 'twin' : route;
 
 function withSelection(view: WorkspaceContext, selection: Selection): WorkspaceContext {
@@ -77,6 +80,7 @@ export function App() {
   const key = pageKey(route);
   const normal = mode === 'SIMULATION';
   const retailAction = route === 'retailaction';
+  const intelligence = route === 'intelligence';
   const researchDataset = view.dataset ?? 'site03';
   const legacyResearch = mode === 'RESEARCH' && view.dataset !== undefined;
 
@@ -194,12 +198,12 @@ export function App() {
   const spatial = useQuery({ queryKey: ['store', 'spatial'], queryFn: ({ signal }) => api.spatial(signal), enabled: normal });
   const site03 = useQuery({ queryKey: ['research-site03'], queryFn: ({ signal }) => api.site03(signal), enabled: legacyResearch && view.dataset === 'site03' });
   const citic = useQuery({ queryKey: ['research-citic'], queryFn: ({ signal }) => api.citic(signal), enabled: legacyResearch && view.dataset === 'citic' });
-  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && (retailAction || !legacyResearch) });
+  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && !intelligence && (retailAction || !legacyResearch) });
   const context = normal ? store.data : undefined;
   const cmd = normal ? command.data : undefined;
   const geo = normal ? geometry.data : undefined;
   const paths = normal ? spatial.data : undefined;
-  const activeSource = view.dataset === 'citic' ? citic.data : site03.data;
+  const activeSource = !legacyResearch ? undefined : view.dataset === 'citic' ? citic.data : site03.data;
   const researchTimes = useMemo(() => researchFrameTimes(activeSource?.status === 'AVAILABLE' ? activeSource.timeline : undefined), [activeSource]);
   const playback = usePlayback({ sourceKey: mode + '/' + (normal ? context?.scope.clockId ?? 'pending' : researchDataset),
     start: normal ? context?.scope.startSeconds ?? 0 : 0, end: normal ? context?.scope.endSeconds ?? 0 : researchTimes.at(-1) ?? 0,
@@ -254,6 +258,11 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : intelligence ? {
+    title: 'FreshRetailNet-50K', classification: 'real', source: 'Dingdong-Inc · CC BY 4.0',
+    summary: 'Nghiên cứu lịch sử từ các tổng hợp theo giờ. Mức bán đã chuẩn hóa. Nhãn của nhà phát hành chỉ cho biết trạng thái hàng, không cho biết lượng tồn hoặc thời điểm nhập hàng.',
+    facts: [{ label: 'Phạm vi', value: 'PUBLIC RESEARCH DATA · DIAGNOSTIC' },
+      { label: 'Giới hạn', value: 'NOT VALIDATED FOR REAL-STORE OPERATIONS' }],
   } : mode === 'RESEARCH' ? {
     title: view.dataset === 'citic' ? 'CITIC Capture 3 · Sảnh HA' : view.dataset === 'site03' ? 'Nghiên cứu Site03' : 'Nguồn nghiên cứu độc lập',
     classification: 'real', source: view.dataset === 'citic' ? 'CITIC-MTMC' : undefined,
@@ -304,6 +313,10 @@ export function App() {
       <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
       <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
     </>;
+  } else if (intelligence && mode === 'RESEARCH') {
+    content = <Suspense fallback={<Loading label="Đang mở lịch sử hàng hóa…"/>}>
+      <RetailIntelligence onEvidence={setEvidence}/>
+    </Suspense>;
   } else if (retailAction && mode === 'RESEARCH') {
     content = <RetailActionWorkspace overview={retailOverview} selection={retailSelection} onSelectionChange={setRetailSelection} initialPanel={retailPanel}/>;
   } else if (mode === 'RESEARCH' && !legacyResearch && !['setup', 'quality'].includes(key)) {
@@ -343,12 +356,12 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = normal && ['retail', 'behavior'].includes(key)
+  const scopedWindow = intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
   const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality', 'twin-studio'].includes(id)
-    : mode === 'RESEARCH' ? ['overview', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'intelligence', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
       : !isSourceRoute(id));
 
   return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : (['twin-reconstructed', 'twin-semantic'].includes(route) || (route === 'twin-studio' && mode !== 'RETAIL_PILOT')) ? 'twin' : key} mode={mode} onNavigate={navigate}
@@ -365,6 +378,7 @@ export function App() {
         <button type="button" className={view.dataset === 'site03' ? 'active' : ''} aria-pressed={view.dataset === 'site03'} onClick={() => changeDataset('site03')}>Site03 · lịch sử</button>
         <button type="button" className={view.dataset === 'citic' ? 'active' : ''} aria-pressed={view.dataset === 'citic'} onClick={() => changeDataset('citic')}>CITIC · lịch sử</button>
         <button type="button" className={retailAction ? 'active' : ''} aria-pressed={retailAction} onClick={() => navigate('retailaction')}>RetailAction</button>
+        <button type="button" onClick={() => navigate('intelligence')}>FreshRetailNet</button>
       </div>}
       {(key === 'customers' || key === 'behavior') &&
         <div className="sub-navigation" role="group" aria-label="Phân tích khách hàng">

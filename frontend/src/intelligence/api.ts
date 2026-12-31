@@ -1,0 +1,145 @@
+import { z } from 'zod';
+
+const num = z.number().finite();
+const count = z.int().nonnegative();
+const score = num.min(0).max(1).nullable();
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const hour = count.min(6).max(21);
+const horizon = z.union([z.literal(1), z.literal(3), z.literal(6), z.literal(16)]);
+const day = z.iso.date();
+const base = z.object({
+  schemaVersion: z.literal('retail.intelligence.v1'), mode: z.literal('RESEARCH'), status: z.literal('AVAILABLE'),
+  evidenceClass: z.literal('PUBLIC_RESEARCH_DATA'), evidenceStatus: z.literal('DIAGNOSTIC'),
+  revision: z.string().regex(/^[0-9a-f]{40}$/), modelVersion: z.string().regex(/^freshretailnet-risk-1-[a-f0-9]{12}$/),
+  release: z.object({ realDataReplay: z.literal('NOT_RUN'), groundTruthRelease: z.literal('BLOCKED'),
+    businessImpactRelease: z.literal('CANDIDATE_OR_BLOCKED'), independentEvidence: z.literal(false),
+    geometry: z.null(), calibration: z.null() }),
+});
+const lock = z.object({ method: z.string(), threshold: num.min(0).max(1), modelSha256: digest });
+export const overview = base.extend({
+  dataset: z.literal('Dingdong-Inc/FreshRetailNet-50K'), stores: z.array(count).min(1).max(1000),
+  source: z.literal('https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K'),
+  licenseUrl: z.literal('https://creativecommons.org/licenses/by/4.0/'), attribution: z.string(),
+  products: count, categories: count, pairs: count, days: count, start: day, end: day, evalStart: day,
+  locks: z.object({ '1': lock, '3': lock, '6': lock, '16': lock }),
+});
+export const catalog = base.extend({
+  store: count, products: z.array(z.object({ product: count, category: count })).min(1).max(256),
+});
+const outcome = z.object({ status: z.enum(['PENDING', 'HIT', 'CLEAR', 'NO_FOLLOW_UP', 'INCOMPLETE']),
+  lead: count.nullable() });
+const behavior = z.object({ days: count, sameHourOut: count, yesterdayOut: count, outRate: score,
+  mean: num.nullable(), today: num, salesVsUsual: num.nullable() });
+const state = z.enum(['IN_STOCK', 'OUT_OF_STOCK', 'UNKNOWN', 'NOT_OBSERVED', 'MISSING_DATA', 'HOLD_FOR_REVIEW']);
+const slot = z.object({ hour, sale: num.nullable(), status: state, duration: count, quality: z.string(),
+  leftCensored: z.boolean(), episode: z.string().nullable(), events: z.array(z.string()),
+  alert: z.boolean(), alertHorizon: z.literal(3), score, above: z.boolean(), outcome: outcome.nullable() });
+const page = z.object({ total: count, page: count, size: count });
+const ranked = z.object({ product: count, category: count, sale: num.nullable(), stock: count.nullable(),
+  score, above: z.boolean(), activity: z.boolean().nullable(), duration: count, status: state,
+  reference: z.string(), history: behavior, outcome: outcome.nullable() });
+const queueLinks = z.object({ decisionReference: z.string(), snapshotReference: z.string(), storeId: count,
+  queue: z.literal('RESEARCH_ONLY'), executable: z.literal(false), sku: z.string() });
+const task = z.object({
+  product: count, hour, active: z.boolean(), outcome, history: behavior,
+  decision: z.looseObject({ decisionId: z.string(), stateReference: z.string(), score: num, threshold: num,
+    priority: z.enum(['HIGH', 'REVIEW']), horizon: z.literal(3), createdEventTime: z.string(),
+    sourceReference: z.string(), expiresAfterHour: hour, reasonCode: z.literal('STOCKOUT_RISK_ABOVE_THRESHOLD'),
+    modelSha256: digest, releaseState: z.literal('BLOCKED_PREFLIGHT'), mode: z.literal('RESEARCH'),
+    evidenceReferences: z.array(z.string()), executable: z.literal(false) }),
+  alert: queueLinks.extend({ alertId: z.string(), lifecycle: z.literal('OPEN') }),
+  workItem: queueLinks.extend({ status: z.literal('OPEN'), ownerGroup: z.null(), alertReference: z.string(),
+    workItemId: z.string(), replayReference: z.string() }),
+});
+const observation = z.looseObject({
+  storeId: count, productId: count, observationId: z.string(), eventTime: z.string(), effectiveTo: z.string(),
+  sourceVersion: z.string(), mode: z.literal('RESEARCH'), privacyClass: z.literal('RESEARCH_AGGREGATE'),
+  evidenceStatus: z.literal('DIAGNOSTIC'), releaseState: z.literal('BLOCKED_PREFLIGHT'),
+  lineage: z.looseObject({ sourceReference: z.string(), split: z.enum(['train', 'eval']), date: day, hour }),
+});
+export const replay = base.extend({
+  scope: z.object({ store: count, product: count, category: count, from: day, date: day, hour,
+    asOf: z.string(), horizon, review: z.boolean(), products: count }),
+  history: z.array(z.object({ date: day, hours: count, out: count, sales: num })).min(1).max(97),
+  behavior, context: z.object({ activity: z.boolean(), discount: num, holiday: z.boolean() }).nullable(),
+  snapshot: z.looseObject({ observation, value: state, snapshotId: z.string(), currentStateChecksum: digest,
+    replayReference: z.string(), episodesToday: count, duration: count }),
+  forecasts: z.array(lock.extend({ horizon, score, outcome: outcome.nullable() })).length(4),
+  timeline: z.array(slot).min(1).max(16), events: z.array(z.record(z.string(), z.unknown())),
+  ranking: page.extend({ countOut: count, countRisk: count, eligible: count, results: z.array(ranked).max(20) }),
+  queue: page.extend({ horizon: z.literal(3), capacity: count.nullable(), active: count, items: z.array(task).max(8) }),
+  replayChecksum: digest,
+}).refine(data => {
+  const s = data.scope, row = data.snapshot.observation;
+  const current = data.forecasts.find(f => f.horizon === s.horizon);
+  if (new Set(data.forecasts.map(f => f.horizon)).size !== 4 || !current ||
+    current.score !== data.timeline.at(-1)?.score) return false;
+  if (row.storeId !== s.store || row.productId !== s.product || row.lineage.date !== s.date ||
+    row.lineage.hour !== s.hour || s.asOf !== row.effectiveTo || row.sourceVersion !== data.revision ||
+    data.timeline.length !== s.hour - 5 || data.timeline.some((v, i) => v.hour !== i + 6) ||
+    data.history.some(r => r.date > s.date) || data.timeline.at(-1)?.status !== data.snapshot.value) return false;
+  if (!s.review && (data.context || data.timeline.some(r => r.outcome) || data.forecasts.some(r => r.outcome) ||
+    data.ranking.results.some(r => r.activity !== null || r.outcome))) return false;
+  return data.queue.items.every(({ alert, decision, hour, workItem, product, outcome }) =>
+    hour <= s.hour && alert.storeId === s.store && workItem.storeId === s.store && alert.sku === String(product) &&
+    alert.decisionReference === decision.decisionId && alert.alertId === workItem.alertReference &&
+    workItem.decisionReference === decision.decisionId && workItem.snapshotReference === decision.stateReference &&
+    (s.review || (outcome.lead === null || hour + outcome.lead <= s.hour) &&
+      (outcome.status !== 'CLEAR' || hour + decision.horizon <= s.hour)));
+}, 'Inconsistent research prefix');
+export const evaluation = base.extend({
+  view: z.literal('REVIEW_ONLY'), start: day, end: day, horizon, chosen: z.string(),
+  models: z.array(z.object({ name: z.string(), n: count, positives: count, alerts: count, precision: score,
+    recall: score, f1: score, prAuc: score, rocAuc: score, brier: score, ece: score, episodeRecall: score,
+    medianLeadBuckets: num.nullable(), falseSignalsPerStoreDay: num, threshold: score,
+    eligibleEvents: count, warnedEvents: count, missedEvents: count, seconds: num, rows: count })).length(8),
+  quality: z.object({ validFraction: score, duplicates: count, missingDays: count, missingHours: count,
+    unknownStock: count, counterMismatches: count, nullFields: count, overlapKeys: count }),
+  total: z.object({ businessHours: count, episodes: count, inStockZero: count, salesWhileOut: count,
+    recoveries: count, out: count, leftCensored: count }),
+  episodes: z.object({ allEpisodes: count, firstReachable: count, noEligibleOrigin: count,
+    leftCensored: count, anyOrigin: count, additionalEvents: count }),
+  policyHorizon: z.literal(3),
+  policies: z.array(z.object({ capacity: count.nullable(), days: count, alerts: count, hits: count,
+    precision: score, episodeRecall: score, medianLeadBuckets: num.nullable(), alertsPerStoreDay: num,
+    falseAlertsPerStoreDay: num, duplicates: count, missedReachable: count, eligible: count })).length(5),
+});
+
+export type Overview = z.infer<typeof overview>;
+export type Replay = z.infer<typeof replay>;
+export type Evaluation = z.infer<typeof evaluation>;
+export type Signal = z.infer<typeof task>;
+export type Outcome = z.infer<typeof outcome>;
+export type Slot = z.infer<typeof slot>;
+export type Horizon = keyof Overview['locks'];
+
+export async function getStudy<T extends z.ZodType>(path: 'overview' | 'catalog' | 'replay' | 'evaluation',
+  schema: T, query: string, signal: AbortSignal, expected?: Overview): Promise<z.infer<T>> {
+  const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
+    { signal, cache: 'no-store', credentials: 'omit' });
+  if (!response.ok) throw new Error(response.status === 409 ? 'REVISION_CHANGED' :
+    response.status === 503 ? 'PUBLIC_RETAIL_NOT_READY' : 'PUBLIC_QUERY_FAILED');
+  const payload = await response.json();
+  if (expected && (expected.revision !== payload.revision || expected.modelVersion !== payload.modelVersion)) {
+    throw new Error('REVISION_CHANGED');
+  }
+  const data = schema.parse(payload);
+  if (expected && path === 'evaluation') {
+    const report = data as Evaluation;
+    const period = new URLSearchParams(query).get('horizon') as Horizon;
+    const selected = report.models.find(m => m.name === report.chosen);
+    if (report.horizon !== Number(period) || report.chosen !== expected.locks[period]?.method ||
+      selected?.threshold !== expected.locks[period]?.threshold || new Set(report.models.map(m => m.name)).size !== 8 ||
+      report.start !== expected.evalStart || report.end !== expected.end) throw Error('REVISION_CHANGED');
+  }
+  if (expected && path === 'replay') {
+    for (const forecast of (data as Replay).forecasts) {
+      const pinned = expected.locks[String(forecast.horizon) as Horizon];
+      if (pinned.method !== forecast.method || pinned.threshold !== forecast.threshold ||
+        pinned.modelSha256 !== forecast.modelSha256) throw Error('REVISION_CHANGED');
+    }
+    if ((data as Replay).queue.items.some(t => t.decision.modelSha256 !== expected.locks['3'].modelSha256 ||
+      t.decision.threshold !== expected.locks['3'].threshold)) throw Error('REVISION_CHANGED');
+  }
+  return data;
+}

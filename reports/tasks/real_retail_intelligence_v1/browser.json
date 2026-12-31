@@ -1,0 +1,76 @@
+{
+  "status": "EXECUTED",
+  "browser": "Chrome 126.0.6478.127",
+  "backend": "frontend/start.mjs --public-retail, loopback",
+  "mode": "PUBLIC_RESEARCH_DATA",
+  "model": "freshretailnet-risk-1-5a1b9a66b8cb",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "viewports": [
+    [
+      1440,
+      960
+    ],
+    [
+      1100,
+      800
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "overflow": "No viewport overflow. Model tables have their own horizontal scroll. Mobile items reflow.",
+  "actions": [
+    "origin hidden future",
+    "evidence waiting",
+    "retrospective label",
+    "no review after switching",
+    "out",
+    "recovered",
+    "risk detail",
+    "lineage",
+    "change scope",
+    "history",
+    "observed",
+    "observed clears risk",
+    "all products after switch",
+    "category",
+    "promotion filter",
+    "zero capacity",
+    "next day time",
+    "promotion hidden",
+    "retains after failed request",
+    "no synthetic fallback",
+    "setup commands"
+  ],
+  "errors": [],
+  "intentionalFailures": [
+    "Aborted replay fetch at 2024-07-02 12h, successful retry kept the cursor",
+    "Disabled public root returned 503, no simulation fallback"
+  ],
+  "measurement": {
+    "protocol": "Chrome automation on loopback. Warm server, page reload. Store 0 / SKU 6, 100 successive hour selections from 2024-06-26 06. Measure selectOption through matching heading and two animation frames, browser network timings on last 100 of 101 requests. Clock includes interaction overhead. Concurrent full-dataset stream.",
+    "width": 1366,
+    "height": 840,
+    "reloadReadyMs": 940,
+    "selectionMs": {
+      "n": 100,
+      "p50": 67,
+      "p95": 83,
+      "p99": 84,
+      "max": 85
+    },
+    "networkMs": {
+      "n": 100,
+      "p50": 3.8,
+      "p95": 5.5,
+      "p99": 6.1,
+      "max": 7.3
+    }
+  },
+  "review": "Five initial findings resolved on reinspection. No user study or field performance claim."
+}

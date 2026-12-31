@@ -16,6 +16,7 @@ const settings = ['setup', 'Cấu hình cửa hàng', Settings2] as const;
 const quality = ['quality', 'Chất lượng dữ liệu', ShieldCheck] as const;
 const research = ['research', 'Nghiên cứu', FlaskConical] as const;
 const interaction = ['retailaction', 'Hành vi tương tác', Activity] as const;
+const intelligence = ['intelligence', 'Rủi ro hết hàng', Package] as const;
 
 const groupsByMode = {
   SIMULATION: [
@@ -25,7 +26,7 @@ const groupsByMode = {
     { label: 'Thiết lập', items: [settings, quality] },
   ],
   RESEARCH: [
-    { label: 'Nguồn nghiên cứu', items: [overview, twin, camera, customers, research, interaction] },
+    { label: 'Nguồn nghiên cứu', items: [overview, intelligence, twin, camera, customers, research, interaction] },
     { label: 'Thiết lập', items: [quality, settings] },
   ],
   RETAIL_PILOT: [
