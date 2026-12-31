@@ -4,6 +4,7 @@ import {
   evidenceChecksum, evidenceId, freezeEvidence, isUnresolvedIdentifier, requireEvidence,
 } from '../contracts/evidence_state.mjs';
 
+const MAX_OBSERVATIONS = 1000;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const compareTime = (a, b) => compare(a.eventTime, b.eventTime) || compare(a.ingestTime, b.ingestTime);
 const order = (a, b) => compareTime(a, b) || compare(a.sourceId, b.sourceId) || compare(a.observationId, b.observationId);
@@ -263,6 +264,96 @@ function checkReviewHistory(snapshot, gates) {
   }
 }
 
+// Each transition records sorted late or duplicate deliveries, then the
+// primary blockers in strict observation order. Count only forced boundaries,
+// since the log omits ordinary deliveries and batches with no rejections.
+function checkRejectionOrder(records, rows, stateVersion, immediate) {
+  let batch = 1;
+  let deliveries = 0;
+  let checkingGates = false;
+  let prior;
+  const due = new Set();
+  let inseparable = 0;
+  for (const record of records) {
+    const { observationId, reasonCode } = record;
+    const row = rows.get(observationId);
+    const late = reasonCode === 'OUT_OF_ORDER_OBSERVATION';
+    const delivery = late || reasonCode === 'DUPLICATE_OBSERVATION';
+    const sequence = prior ? order(prior, row) : -1;
+    const split = delivery ? checkingGates || sequence > 0 : checkingGates && sequence >= 0;
+    if (split) consistent(!due.size);
+    // Before the first mandatory rejection, a duplicate also implies an
+    // original delivery in this batch. A late marker already counts it.
+    const cost = delivery ? (immediate.has(record) && !late ? 2 : 1) : 0;
+    if (split || (late && batch === 1) || deliveries + cost > MAX_OBSERVATIONS) {
+      batch++;
+      consistent(batch <= stateVersion);
+      // Move the entire pending group together when filling a new batch.
+      deliveries = inseparable;
+    }
+    if (delivery) {
+      if (immediate.has(record)) due.add(observationId);
+      if (due.size) inseparable += cost;
+      deliveries += cost;
+      consistent(deliveries <= MAX_OBSERVATIONS);
+    } else if (due.delete(observationId) && !due.size) {
+      inseparable = 0;
+    }
+    checkingGates = !delivery;
+    prior = row;
+  }
+}
+
+// A delivery is either a new observation or a duplicate. A later expiry or
+// policy mismatch can reject an earlier delivery without receiving it again.
+function restoreRejections({ observations, observationsRejected, stateVersion }, gates) {
+  if (!observationsRejected.length) return [];
+  const rows = new Map(observations.map(row => [row.observationId, row]));
+  const duplicates = observationsRejected.filter(record => record.reasonCode === 'DUPLICATE_OBSERVATION');
+  consistent(Math.ceil((rows.size + duplicates.length) / MAX_OBSERVATIONS) <= stateVersion);
+  consistent(observationsRejected.every(record => rows.has(record.observationId)));
+  // The first batch has no late deliveries. Recompute all gate rejections.
+  if (stateVersion === 1) {
+    return duplicates.sort((a, b) => order(rows.get(a.observationId), rows.get(b.observationId)));
+  }
+
+  const immediate = new Set();
+  const watermark = observations.map(row => row.ingestTime).sort().at(-1);
+  for (const [id, records] of groupRows(observationsRejected, record => record.observationId)) {
+    const row = rows.get(id);
+    const late = records[0].reasonCode === 'OUT_OF_ORDER_OBSERVATION';
+    if (late) consistent(compareTime(row, observations.at(-1)) < 0);
+    const causes = records.slice(late ? 1 : 0).map(record => record.reasonCode)
+      .filter(reason => reason !== 'DUPLICATE_OBSERVATION');
+    if (!causes.length) continue;
+    const current = gates.get(id);
+    consistent(current.status === 'BLOCKED' && causes.at(-1) === current.reasons[0]);
+    const startsWithDelivery = late || records[0].reasonCode === 'DUPLICATE_OBSERVATION';
+    if (causes.length === 1 && !startsWithDelivery) continue;
+    // A late claim arrived after at least one newer observation. The clock
+    // could already have expired it before the first gate was evaluated.
+    let earliest = row.ingestTime;
+    if (late) {
+      let prior = watermark;
+      for (const other of observations) {
+        if (compareTime(row, other) < 0 && other.ingestTime < prior) prior = other.ingestTime;
+      }
+      if (prior > earliest) earliest = prior;
+    }
+    const first = evaluateEvidence(row, earliest);
+    if (startsWithDelivery && first.status === 'BLOCKED') immediate.add(records[0]);
+    if (causes.length === 1) continue;
+    // Only the primary blocker is recorded, once. A watermark can expire
+    // the source and a changed age policy can then block the whole stream.
+    const possible = new Set([first, evaluateEvidence(row, watermark), current]
+      .filter(gate => gate.status === 'BLOCKED').map(gate => gate.reasons[0]));
+    const recorded = [...possible].filter(reason => causes.includes(reason));
+    consistent(recorded.length === causes.length && recorded.every((reason, i) => reason === causes[i]));
+  }
+  checkRejectionOrder(observationsRejected, rows, stateVersion, immediate);
+  return [...observationsRejected];
+}
+
 export function verifySnapshot(snapshot) {
   assertSnapshotShape(snapshot);
   const { checksum, snapshotId, decisionReferences, ...body } = snapshot;
@@ -280,21 +371,16 @@ export function verifySnapshot(snapshot) {
   // Reuse the canonical reducer to check the present projection after a JSON round trip.
   // Preserve recorded duplicate/late arrivals and prior holds, never a supplied action.
   const gates = sessionGates(body.observations);
+  const rejections = restoreRejections(body, gates);
   checkReviewHistory(body, gates);
-  for (const { observationId, reasonCode } of body.observationsRejected) {
-    const gate = gates.get(observationId);
-    consistent(gate && (reasonCode === 'DUPLICATE_OBSERVATION' ||
-      (!genesis && reasonCode === 'OUT_OF_ORDER_OBSERVATION') ||
-      (gate.status === 'BLOCKED' && gate.reasons.includes(reasonCode))));
-  }
-  const rebuilt = projectState(body.observations, gates, [...body.observationsRejected], genesis ? null : body);
+  const rebuilt = projectState(body.observations, gates, rejections, genesis ? null : body);
   const { stateVersion, previousSnapshotChecksum, previousStateChecksum, ...projection } = body;
   consistent(evidenceChecksum(projection) === evidenceChecksum(rebuilt));
 }
 
 export function reduceObservations(input, previousSnapshot = null) {
   requireEvidence(!isProxy(input) && Array.isArray(input) && Object.getPrototypeOf(input) === Array.prototype &&
-    input.length <= 1000 && Reflect.ownKeys(input).length === input.length + 1,
+    input.length <= MAX_OBSERVATIONS && Reflect.ownKeys(input).length === input.length + 1,
   'INVALID_OBSERVATIONS', 'Expected a bounded, dense observation array.');
   if (previousSnapshot !== null) verifySnapshot(previousSnapshot);
   // Reading through an iterator or getter could invoke code before the privacy gate.
@@ -327,7 +413,7 @@ function transition(incoming, previousSnapshot) {
       rejected.push({ observationId, reasonCode: 'OUT_OF_ORDER_OBSERVATION' });
     }
   }
-  requireEvidence(history.size <= 1000, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
+  requireEvidence(history.size <= MAX_OBSERVATIONS, 'SESSION_LIMIT', 'Session exceeds the v1 observation bound.');
   const observations = [...history.values()].sort(order);
   // All sources age together on the last known ingestion instant, independent of wall time.
   const gates = sessionGates(observations);
@@ -443,7 +529,7 @@ export function rollbackSnapshot(snapshot, previousSnapshot = null) {
   for (const record of snapshot.observationsRejected.slice(previousSnapshot.observationsRejected.length)) {
     if (record.reasonCode === 'DUPLICATE_OBSERVATION') batch.push(rows.get(record.observationId));
   }
-  requireEvidence(batch.length <= 1000 && previousSnapshot.observations.every(row => rows.has(row.observationId)) &&
+  requireEvidence(batch.length <= MAX_OBSERVATIONS && previousSnapshot.observations.every(row => rows.has(row.observationId)) &&
     transition(structuredClone(batch).sort(order), previousSnapshot).checksum === snapshot.checksum,
   'ROLLBACK_CHAIN_INVALID', 'Snapshot transition does not match the recorded predecessor.');
   return freezeEvidence(structuredClone(previousSnapshot));

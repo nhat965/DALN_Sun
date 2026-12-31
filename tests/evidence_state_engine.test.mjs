@@ -499,6 +499,96 @@ function serializeProjection(snapshot, change) {
   return JSON.parse(JSON.stringify({ ...identified, checksum: evidenceChecksum(identified) }));
 }
 
+test('restoration counts deliveries separately from evidence rejections and replays the first batch in order', () => {
+  const pair = buildSyntheticObservations();
+  const full = reduceObservations([...pair, ...Array(998).fill(pair[0])]);
+  const repeat = { observationId: full.observations[0].observationId, reasonCode: 'DUPLICATE_OBSERVATION' };
+  assert.equal(full.observationsRejected.length, 998);
+  assert.equal(buildOperationalBundle(JSON.parse(JSON.stringify(full))).decision.state, 'CANDIDATE');
+  const next = reduceObservations(Array(1000).fill(pair[1]), full);
+  assert.deepEqual(rollbackSnapshot(next, full), full);
+  for (const valid of [full, next]) {
+    const impossible = serializeProjection(valid, body => body.observationsRejected.unshift(repeat));
+    for (const consume of [verifySnapshot, buildOperationalBundle, s => reduceObservations([], s)]) {
+      assert.throws(() => consume(impossible), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+    }
+  }
+
+  const expired = buildSyntheticObservations({ stale: true });
+  const stale = reduceObservations([...expired, ...Array(998).fill(expired[0])]);
+  // There are 1,000 deliveries and two additional expiry reasons for the distinct observations.
+  assert.equal(stale.observationsRejected.length, 1000);
+  assert.equal(rollbackSnapshot(stale), null);
+  for (const edit of [
+    rows => rows.reverse(),
+    rows => rows.push(rows.at(-1)),
+    rows => rows.push({ ...rows.at(-1), reasonCode: 'SYNTHETIC_ONLY' }),
+    rows => rows.push({ ...rows.at(-1), reasonCode: 'INDEPENDENT_EVIDENCE_MISSING' }),
+  ]) {
+    const invalid = serializeProjection(stale, body => edit(body.observationsRejected));
+    assert.throws(() => rollbackSnapshot(invalid), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+});
+
+test('later rejection records require a possible first blocker, expiry and policy order for that source', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  stock.lineage.gates.privacyReviewed = false;
+  const original = reduceObservations([stock]);
+  const later = { ...camera, tick: 360, eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z' };
+  const expired = reduceObservations([later, stock], original);
+  const changed = { ...stock, tick: 360, eventTime: later.eventTime, ingestTime: later.ingestTime,
+    freshness: { ...stock.freshness, maxAgeSeconds: 120 } };
+  const latest = reduceObservations([changed], expired);
+  const id = original.observations[0].observationId;
+  const previous = latest.observationsRejected.filter(row => row.observationId === id);
+  assert.deepEqual(previous.map(row => row.reasonCode),
+    ['PRIVACY_UNREVIEWED', 'DUPLICATE_OBSERVATION', 'SOURCE_STALE', 'FRESHNESS_POLICY_MISMATCH']);
+  assert.deepEqual(rollbackSnapshot(latest, expired), expired);
+  assert.equal(buildOperationalBundle(latest).decision, null);
+  for (const edit of [
+    rows => { rows[0].reasonCode = 'SYNTHETIC_ONLY'; },
+    rows => { rows[0].reasonCode = 'INDEPENDENT_EVIDENCE_MISSING'; },
+    rows => { rows[0].reasonCode = 'SOURCE_STALE'; },
+    rows => { [rows[0], rows[2]] = [rows[2], rows[0]]; },
+    rows => rows.push({ observationId: id, reasonCode: 'SOURCE_STALE' }),
+  ]) {
+    const inconsistent = serializeProjection(latest, body => edit(body.observationsRejected));
+    assert.throws(() => verifySnapshot(inconsistent), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+});
+
+test('a late observation cannot consume first-batch capacity or record a second gate transition in its arrival batch', () => {
+  const [stock, camera] = buildSyntheticObservations();
+  stock.lineage.gates.privacyReviewed = false;
+  const initial = reduceObservations([{ ...camera, tick: 360,
+    eventTime: '2026-12-01T00:06:00Z', ingestTime: '2026-12-01T00:06:01Z' }]);
+  const late = reduceObservations([stock], initial);
+  const full = reduceObservations(Array(1000).fill(stock), initial);
+  const duplicate = { observationId: late.observations[0].observationId, reasonCode: 'DUPLICATE_OBSERVATION' };
+  assert.deepEqual(late.observationsRejected.map(row => row.reasonCode), ['OUT_OF_ORDER_OBSERVATION', 'SOURCE_STALE']);
+  assert.deepEqual(rollbackSnapshot(full, initial), initial);
+  const repeated = reduceObservations([stock], late);
+  assert.deepEqual(rollbackSnapshot(repeated, late), late);
+  const afterEmptyBatch = reduceObservations([], late);
+  // Even with an extra version, this late observation was already stale
+  // at the earliest possible arrival after the only newer event.
+  for (const [state, edit] of [
+    [full, rows => rows.splice(1, 0, duplicate)],
+    [reduceObservations([], full), rows => rows.splice(1, 0, duplicate)],
+    [late, rows => rows.push(duplicate)],
+    [late, rows => rows.splice(1, 0, { ...duplicate, reasonCode: 'PRIVACY_UNREVIEWED' })],
+    [afterEmptyBatch, rows => rows.splice(1, 0, { ...duplicate, reasonCode: 'PRIVACY_UNREVIEWED' })],
+  ]) {
+    const invalid = serializeProjection(state, body => edit(body.observationsRejected));
+    assert.throws(() => verifySnapshot(invalid), { code: 'SNAPSHOT_PROJECTION_INVALID' });
+  }
+  const newer = { ...camera, tick: 241, eventTime: '2026-12-01T00:04:01Z', ingestTime: '2026-12-01T00:04:02Z' };
+  const beforeExpiry = reduceObservations([stock], reduceObservations([newer]));
+  const aged = reduceObservations(initial.observations, beforeExpiry);
+  assert.deepEqual(rollbackSnapshot(aged, beforeExpiry), beforeExpiry);
+  assert.deepEqual(rollbackSnapshot(reduceObservations([stock], full), full), full);
+});
+
 test('restored projections must agree with canonical values, references, gates and lineage before use', () => {
   const stocked = buildSyntheticObservations();
   for (const row of stocked) row.payload.value = 'IN_STOCK';
