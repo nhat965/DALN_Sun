@@ -71,6 +71,8 @@ jobs:
           npm run retail:policy
           npm run retail:crosscheck
           npm run retail:explain
+      - name: Verify exact per-series payloads and decisions across platforms
+        run: npm run retail:reproduce
       - name: Compare review pacing on earlier train weeks only
         run: npm run retail:pace
       - name: Exercise real public examples and the loopback dashboard

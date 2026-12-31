@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { dates, publicRetail } from '../packages/contracts/retail_observation.mjs';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { buildResearchBundle, createRetailSession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
-import { publicRetailRoot } from '../packages/retail_dashboard/retail_history.mjs';
+import { publicRetailRoot, readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { capacities, dayPrefix, holdoutDay, openRiskStudy, primary, selectWork } from '../packages/retail_dashboard/retail_policy.mjs';
 
+const { values } = parseArgs({ options: { verify: { type: 'boolean' } } });
 const root = publicRetailRoot();
 const study = openRiskStudy(root);
 const lock = study.locks[primary];
@@ -111,6 +113,10 @@ function measureDay(series, day) {
         assert.ok(!issued.has(bundle.alert.alertId));
         issued.add(bundle.alert.alertId);
         hash.update(evidenceChecksum(bundle));
+        // Separate the cross-run business comparison from the full artifact-bound IDs.
+        if (values.verify) decisions.update(evidenceChecksum([frame.currentStateChecksum,
+          item.store, item.date, product, hour, item.score, item.threshold, item.horizon,
+          bundle.decision.reasonCode, bundle.decision.priority, bundle.alert.lifecycle, lead]));
       }
     }
   }
@@ -118,6 +124,7 @@ function measureDay(series, day) {
 
 let origins = 0, positives = 0, rawSignals = 0;
 const hash = createHash('sha256');
+const decisions = createHash('sha256');
 try {
   for (const { store } of study.stores) {
     const series = study.products(store).map(r => study.read(store, r.product));
@@ -136,11 +143,16 @@ try {
     modelVersion: study.evaluation.modelVersion, horizon: primary, ...lock,
     inputChecksum: study.evaluation.index.sha256, observationChecksum: study.profile.index.sha256,
     origins, positives, rawSignals, top10BundleChecksum: hash.digest('hex'), policies };
-  const file = path.join(root, 'policy.json');
-  const staging = file + '.' + process.pid + '.part';
-  writeFileSync(staging, JSON.stringify(output, null, 2) + '\n', { flag: 'wx' });
-  renameSync(staging, file);
-  console.table(policies.map(({ capacity, alerts, hits, precision, episodeRecall, falseAlertsPerStoreDay, medianLeadBuckets }) =>
-    ({ capacity: capacity ?? 'threshold', alerts, hits, precision, episodeRecall, falseAlertsPerStoreDay, medianLeadBuckets })));
-  console.log('Top 10 research queue checksum', output.top10BundleChecksum);
+  if (values.verify) {
+    assert.deepEqual(output, readPublicJson(root, 'policy.json'));
+    console.log(JSON.stringify({ decisions: decisions.digest('hex'), bundle: output.top10BundleChecksum }));
+  } else {
+    const file = path.join(root, 'policy.json');
+    const staging = file + '.' + process.pid + '.part';
+    writeFileSync(staging, JSON.stringify(output, null, 2) + '\n', { flag: 'wx' });
+    renameSync(staging, file);
+    console.table(policies.map(({ capacity, alerts, hits, precision, episodeRecall, falseAlertsPerStoreDay, medianLeadBuckets }) =>
+      ({ capacity: capacity ?? 'threshold', alerts, hits, precision, episodeRecall, falseAlertsPerStoreDay, medianLeadBuckets })));
+    console.log('Top 10 research queue checksum', output.top10BundleChecksum);
+  }
 } finally { study.close(); }
