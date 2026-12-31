@@ -25,7 +25,8 @@
     "package.json",
     "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
     "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
-    "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md"
+    "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md",
+    "tests/evidence_state_api.test.mjs"
   ],
   "excludedFiles": [
     "packages/retail_digital_twin/**",
@@ -72,5 +73,13 @@
     "realDataReplay": "NOT_RUN",
     "groundTruthRelease": "BLOCKED",
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  },
+  "finalScope": {
+    "prFiles": 12,
+    "runtimeFiles": 5,
+    "schemaFiles": 2,
+    "testFiles": 2,
+    "receiptReportFiles": 3,
+    "scopeStatus": "EXACT"
   }
 }
