@@ -1,98 +1,20 @@
-import { createHash } from 'node:crypto';
+import {
+  EVIDENCE_STATE_VERSION, EvidenceStateError, createObservationEnvelope, evaluateEvidence,
+  evidenceChecksum as sha256, evidenceId as id, freezeEvidence as deepFreeze,
+} from '../contracts/evidence_state.mjs';
 
-export const EVIDENCE_STATE_VERSION = '1.0.0';
-export const RELEASE_STATES = Object.freeze(['CANDIDATE_OR_BLOCKED', 'BLOCKED_PREFLIGHT', 'HOLD_FOR_REVIEW']);
-export const MODES = Object.freeze(['SIMULATION', 'RESEARCH', 'REAL_STORE']);
-
-const REQUIRED = Object.freeze([
-  'storeId', 'sessionId', 'sourceId', 'sourceType', 'sourceVersion', 'eventTime', 'ingestTime',
-  'timezone', 'clockQuality', 'geometryVersion', 'calibrationVersion', 'lineage', 'freshness',
-  'evidenceStatus', 'confidence', 'privacyClass', 'mode', 'releaseState', 'payload',
-]);
+export {
+  EVIDENCE_STATE_VERSION, EvidenceStateError, MODES, RELEASE_STATES,
+  createObservationEnvelope, evaluateEvidence,
+} from '../contracts/evidence_state.mjs';
 
 const clone = value => structuredClone(value);
-const deepFreeze = value => {
-  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
-  for (const child of Object.values(value)) deepFreeze(child);
-  return Object.freeze(value);
-};
-const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const stable = value => {
-  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
-  if (isObject(value)) return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
-  return JSON.stringify(value);
-};
-const sha256 = value => createHash('sha256').update(typeof value === 'string' ? value : stable(value)).digest('hex');
-const id = (prefix, value) => `${prefix}:${sha256(value).slice(0, 32)}`;
-const asIso = (value, field) => {
-  if (typeof value !== 'string' || Number.isNaN(Date.parse(value))) throw new EvidenceStateError('INVALID_TIME', `${field} must be an ISO timestamp.`);
-  return value;
-};
-const compareTime = (a, b) => String(a).localeCompare(String(b), 'en');
+const stable = sha256;
+const compareTime = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const compareObservation = (a, b) => compareTime(a.eventTime, b.eventTime)
   || compareTime(a.ingestTime, b.ingestTime)
-  || String(a.sourceId).localeCompare(String(b.sourceId), 'en')
-  || String(a.observationId).localeCompare(String(b.observationId), 'en');
-
-export class EvidenceStateError extends Error {
-  constructor(code, message, details = undefined) {
-    super(message); this.name = 'EvidenceStateError'; this.code = code; this.details = details;
-  }
-}
-
-function validateLineage(lineage) {
-  if (!isObject(lineage) || typeof lineage.manifestId !== 'string' || typeof lineage.sourcePath !== 'string') {
-    throw new EvidenceStateError('MISSING_LINEAGE', 'Observation lineage must include manifestId and sourcePath.');
-  }
-}
-
-export function createObservationEnvelope(input) {
-  if (!isObject(input)) throw new EvidenceStateError('INVALID_OBSERVATION', 'Observation must be an object.');
-  const source = clone(input);
-  for (const field of REQUIRED) {
-    if (!Object.hasOwn(source, field) || source[field] === undefined || source[field] === null) {
-      throw new EvidenceStateError(`MISSING_${field.toUpperCase()}`, `Observation is missing ${field}.`);
-    }
-  }
-  for (const field of ['storeId', 'sessionId', 'sourceId', 'sourceType', 'sourceVersion', 'timezone', 'geometryVersion', 'calibrationVersion', 'privacyClass']) {
-    if (typeof source[field] !== 'string' || source[field].length === 0) throw new EvidenceStateError('INVALID_OBSERVATION_FIELD', `${field} must be a non-empty string.`);
-  }
-  asIso(source.eventTime, 'eventTime');
-  asIso(source.ingestTime, 'ingestTime');
-  validateLineage(source.lineage);
-  if (!MODES.includes(source.mode)) throw new EvidenceStateError('INVALID_MODE', `Unsupported mode ${source.mode}.`);
-  if (!RELEASE_STATES.includes(source.releaseState)) throw new EvidenceStateError('INVALID_RELEASE_STATE', `Unsupported release state ${source.releaseState}.`);
-  if (typeof source.confidence !== 'number' || source.confidence < 0 || source.confidence > 1) throw new EvidenceStateError('INVALID_CONFIDENCE', 'confidence must be between 0 and 1.');
-  if (!isObject(source.freshness) || typeof source.freshness.status !== 'string') throw new EvidenceStateError('INVALID_FRESHNESS', 'freshness.status is required.');
-  if (!isObject(source.clockQuality) || typeof source.clockQuality.status !== 'string') throw new EvidenceStateError('INVALID_CLOCK_QUALITY', 'clockQuality.status is required.');
-  if (typeof source.evidenceStatus !== 'string') throw new EvidenceStateError('INVALID_EVIDENCE_STATUS', 'evidenceStatus is required.');
-  if (!isObject(source.payload) || typeof source.payload.statePath !== 'string' || source.payload.statePath.length === 0) {
-    throw new EvidenceStateError('INVALID_PAYLOAD', 'payload.statePath is required.');
-  }
-  if (Object.hasOwn(source, 'observationId') && typeof source.observationId !== 'string') throw new EvidenceStateError('INVALID_OBSERVATION_ID', 'observationId must be a string.');
-  const canonical = { ...source };
-  delete canonical.observationId;
-  const observationId = id('observation', canonical);
-  if (source.observationId && source.observationId !== observationId) throw new EvidenceStateError('OBSERVATION_ID_NOT_DETERMINISTIC', 'observationId does not match deterministic content.');
-  return deepFreeze({ ...clone(source), observationId });
-}
-
-export function evaluateEvidence(observation) {
-  const obs = createObservationEnvelope(observation);
-  const gates = isObject(obs.lineage.gates) ? obs.lineage.gates : {};
-  const reasons = [];
-  if (obs.freshness.status === 'STALE') reasons.push('SOURCE_STALE');
-  if (obs.freshness.status === 'MISSING') reasons.push('SOURCE_MISSING');
-  if (obs.clockQuality.status !== 'VERIFIED') reasons.push('CLOCK_UNVERIFIED');
-  if (gates.geometryAuthorized !== true) reasons.push('GEOMETRY_UNAUTHORIZED');
-  if (gates.calibrationKnown !== true) reasons.push('CALIBRATION_UNKNOWN');
-  if (gates.independentEvidencePresent !== true) reasons.push('INDEPENDENT_EVIDENCE_MISSING');
-  if (obs.mode === 'SIMULATION' || obs.privacyClass === 'SYNTHETIC') reasons.push('SYNTHETIC_ONLY');
-  if (obs.mode === 'RESEARCH') reasons.push('RESEARCH_ONLY');
-  const status = reasons.includes('SOURCE_MISSING') || reasons.includes('SOURCE_STALE') ? 'BLOCKED' :
-    reasons.includes('SYNTHETIC_ONLY') || reasons.includes('RESEARCH_ONLY') || reasons.length ? 'CANDIDATE' : 'VERIFIED';
-  return Object.freeze({ status, reasons: Object.freeze(reasons), releaseState: status === 'VERIFIED' ? 'CANDIDATE_OR_BLOCKED' : 'CANDIDATE_OR_BLOCKED', evidenceStatus: obs.evidenceStatus });
-}
+  || compareTime(a.sourceId, b.sourceId)
+  || compareTime(a.observationId, b.observationId);
 
 function conflictRecord(statePath, observations, reasonCode) {
   return {
@@ -127,15 +49,20 @@ export function reduceObservations(input, previousSnapshot = null) {
       continue;
     }
     byId.set(observation.observationId, observation);
+    // Retain gated claims for comparison. Only eligible rows may supply an observed value.
+    const rows = byPath.get(observation.payload.statePath) ?? [];
+    rows.push(observation);
+    byPath.set(observation.payload.statePath, rows);
     if (evidence.status === 'BLOCKED') {
       rejected.push({ observationId: observation.observationId, reasonCode: evidence.reasons.join('|') });
       continue;
     }
-    const rows = byPath.get(observation.payload.statePath) ?? [];
-    rows.push(observation); byPath.set(observation.payload.statePath, rows); applied.push(observation.observationId);
+    applied.push(observation.observationId);
   }
   const observedState = {};
   for (const [statePath, rows] of byPath.entries()) {
+    const eligible = rows.filter(row => applied.includes(row.observationId));
+    if (!eligible.length) continue;
     const values = rows.map(row => stable(row.payload.value));
     const unique = [...new Set(values)];
     const metadataChecks = [
@@ -150,7 +77,7 @@ export function reduceObservations(input, previousSnapshot = null) {
       observedState[statePath] = Object.freeze({ status: 'HOLD_FOR_REVIEW', values: rows.map(row => clone(row.payload.value)), sourceReferences: rows.map(row => row.observationId) });
       continue;
     }
-    const winner = rows.at(-1);
+    const winner = eligible.at(-1);
     observedState[statePath] = Object.freeze({ status: 'OBSERVED', value: clone(winner.payload.value), sourceReferences: rows.map(row => row.observationId), sourceId: winner.sourceId, evidenceStatus: winner.evidenceStatus });
   }
   const evidenceRows = observations.map(evaluateEvidence);
@@ -195,7 +122,7 @@ export function buildOperationalBundle(snapshot, { decisionReason = 'INVENTORY_R
 }
 
 export function buildSyntheticObservations({ conflict = false, stale = false } = {}) {
-  const base = { storeId: 'r12-synthetic-store', sessionId: 'state-engine-sim-v1', sourceVersion: '1.0.0', eventTime: '2026-12-01T00:00:42.000Z', ingestTime: '2026-12-01T00:00:43.000Z', timezone: 'Asia/Bangkok', clockQuality: { status: 'UNVERIFIED', reason: 'synthetic fixture clock' }, geometryVersion: 'r11-graph-v1', calibrationVersion: 'sim-calibration-v1', lineage: { manifestId: 'synthetic-state-engine-v1', sourcePath: 'fixtures/evidence-aware-state-engine.json', gates: { geometryAuthorized: true, calibrationKnown: true, independentEvidencePresent: false } }, freshness: { status: stale ? 'STALE' : 'FRESH', ageSeconds: stale ? 999 : 0 }, evidenceStatus: 'SYNTHETIC', confidence: 0.5, privacyClass: 'SYNTHETIC', mode: 'SIMULATION', releaseState: 'CANDIDATE_OR_BLOCKED' };
+  const base = { storeId: 'r12-synthetic-store', sessionId: 'state-engine-sim-v1', sourceVersion: '1.0.0', eventTime: '2026-12-01T00:00:42.000Z', ingestTime: '2026-12-01T00:00:43.000Z', timezone: 'Asia/Bangkok', clockQuality: { status: 'SIMULATED', clockId: 'sim-clock-v1' }, geometryVersion: 'r11-graph-v1', calibrationVersion: 'sim-calibration-v1', lineage: { manifestId: 'synthetic-state-engine-v1', sourcePath: 'packages/retail_dashboard/evidence_state_engine.mjs', gates: { privacyReviewed: true, geometryAuthorized: true, calibrationKnown: true, independentEvidencePresent: false } }, freshness: { status: stale ? 'STALE' : 'FRESH', ageSeconds: stale ? 999 : 1, maxAgeSeconds: 60 }, evidenceStatus: 'SYNTHETIC', confidence: 0.5, privacyClass: 'SYNTHETIC', mode: 'SIMULATION', releaseState: 'CANDIDATE_OR_BLOCKED' };
   return [
     { ...base, sourceId: 'inventory-sim-v1', sourceType: 'INVENTORY', payload: { statePath: 'shelf.product-essentials.stockStatus', value: 'LOW_STOCK', sku: 'VN-GAO-01' } },
     { ...base, sourceId: 'camera-sim-v1', sourceType: 'CAMERA', payload: { statePath: 'shelf.product-essentials.stockStatus', value: conflict ? 'IN_STOCK' : 'LOW_STOCK', zoneId: 'product-essentials' } },

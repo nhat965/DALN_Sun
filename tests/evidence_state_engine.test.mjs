@@ -16,17 +16,17 @@ import {
 const root = path.resolve(import.meta.dirname, '..');
 const observationSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-observation-1.0.0.schema.json')));
 const snapshotSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-state-snapshot-1.0.0.schema.json')));
-const ajv = new Ajv2020({ strict: false, allErrors: true, formats: { 'date-time': true } });
+const ajv = new Ajv2020({ strict: true, allErrors: true, formats: { 'date-time': value => Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value } });
 const validateObservation = ajv.compile(observationSchema);
 const validateSnapshot = ajv.compile(snapshotSchema);
 
 function fixture(overrides = {}) {
   return {
     storeId: 'synthetic-store', sessionId: 'synthetic-session', sourceId: 'inventory-v1', sourceType: 'INVENTORY', sourceVersion: '1.0.0',
-    eventTime: '2026-12-01T00:00:01.000Z', ingestTime: '2026-12-01T00:00:02.000Z', timezone: 'Asia/Bangkok',
-    clockQuality: { status: 'UNVERIFIED' }, geometryVersion: 'geometry-v1', calibrationVersion: 'calibration-v1',
-    lineage: { manifestId: 'manifest-v1', sourcePath: 'fixtures/synthetic.json', gates: { geometryAuthorized: true, calibrationKnown: true, independentEvidencePresent: false } },
-    freshness: { status: 'FRESH', ageSeconds: 0 }, evidenceStatus: 'SYNTHETIC', confidence: 0.5, privacyClass: 'SYNTHETIC',
+    eventTime: '2026-12-01T00:00:01.000Z', ingestTime: '2026-12-01T00:00:05.000Z', timezone: 'Asia/Bangkok',
+    clockQuality: { status: 'SIMULATED', clockId: 'sim-clock-v1' }, geometryVersion: 'geometry-v1', calibrationVersion: 'calibration-v1',
+    lineage: { manifestId: 'manifest-v1', sourcePath: 'fixtures/synthetic.json', gates: { privacyReviewed: true, geometryAuthorized: true, calibrationKnown: true, independentEvidencePresent: false } },
+    freshness: { status: 'FRESH', ageSeconds: 1, maxAgeSeconds: 60 }, evidenceStatus: 'SYNTHETIC', confidence: 0.5, privacyClass: 'SYNTHETIC',
     mode: 'SIMULATION', releaseState: 'CANDIDATE_OR_BLOCKED', payload: { statePath: 'shelf.a.stockStatus', value: 'LOW_STOCK' }, ...overrides,
   };
 }
@@ -101,7 +101,7 @@ test('value, source-version, geometry, calibration and clock conflicts hold for 
     [fixture({ sourceId: 'camera', sourceVersion: '2.0.0' }), 'SOURCE_VERSION_MISMATCH'],
     [fixture({ sourceId: 'camera', geometryVersion: 'geometry-v2' }), 'GEOMETRY_VERSION_MISMATCH'],
     [fixture({ sourceId: 'camera', calibrationVersion: 'calibration-v2' }), 'CALIBRATION_VERSION_MISMATCH'],
-    [fixture({ sourceId: 'camera', clockQuality: { status: 'VERIFIED' } }), 'CLOCK_MISMATCH'],
+    [fixture({ sourceId: 'camera', clockQuality: { status: 'VERIFIED', clockId: 'sim-clock-v1' } }), 'CLOCK_MISMATCH'],
   ];
   for (const [other, reason] of cases) {
     const snapshot = reduceObservations([base, other]);
@@ -149,4 +149,68 @@ test('deterministic replay keeps observed state unchanged and checksums stable',
 test('malformed payload and unsupported release state are rejected', () => {
   assert.throws(() => createObservationEnvelope(fixture({ payload: { value: 'LOW_STOCK' } })), /statePath/i);
   assert.throws(() => createObservationEnvelope(fixture({ releaseState: 'VERIFIED' })), /release state/i);
+});
+
+test('normalizes explicit offsets, rejects impossible dates and never relies on the host timezone', () => {
+  const utc = createObservationEnvelope(fixture());
+  assert.deepEqual(createObservationEnvelope(fixture({ eventTime: '2026-12-01T07:00:01+07:00' })), utc);
+  for (const eventTime of ['2026-02-29T00:00:00Z', '2026-12-01', '2026-12-01T24:00:00Z',
+    '2026-12-01T00:00:01', '2026-12-01T00:00:01-00:00', '2026-12-01T00:00:01+14:01']) {
+    assert.throws(() => createObservationEnvelope(fixture({ eventTime })), { code: 'INVALID_TIME' });
+  }
+  const inverted = evaluateEvidence(fixture({ ingestTime: '2026-11-30T23:59:59Z' }));
+  assert.equal(inverted.status, 'BLOCKED');
+  assert.ok(inverted.reasons.includes('CLOCK_INVERTED'));
+});
+
+test('observation validation rejects unsafe fields and does not echo values or invoke getters', () => {
+  let reads = 0;
+  const marker = 'SENSITIVE_FIXTURE_SENTINEL';
+  for (const mode of ['REAL_STORE', 'SIMULATION']) {
+    const input = fixture({ mode });
+    Object.defineProperty(input, 'payload', { get() { reads++; throw new Error(marker); } });
+    assert.throws(() => createObservationEnvelope(input), { code: mode === 'REAL_STORE' ? 'INVALID_MODE' : 'INVALID_DATA' });
+  }
+  assert.equal(reads, 0);
+  const { payload, lineage } = fixture();
+  const forged = createObservationEnvelope(fixture());
+  for (const overrides of [
+    { extra: marker }, { payload: { ...payload, opaque: marker } }, { payload: { ...payload, value: marker } },
+    { payload: { ...payload, statePath: '__proto__' } }, { payload: { ...payload, value: 'NEEDS_SERVICE' } },
+    { payload: { ...payload, value: null } }, { evidenceStatus: 'VERIFIED' }, { observationId: '' },
+    { sourceId: '' }, { sourceId: '   ' }, { schemaVersion: '2.0.0' }, { sourceType: 'OTHER' },
+    { lineage: { ...lineage, sourcePath: '../' + marker } }, { lineage: { ...lineage, manifestId: '' } },
+    { confidence: Number.NaN }, { confidence: Infinity }, { confidence: 1.01 }, { privacyClass: 'PRIVATE' },
+    { ...forged, sourceVersion: 'forged' },
+  ]) assert.throws(() => createObservationEnvelope(fixture(overrides)),
+    error => error.name === 'EvidenceStateError' && !error.message.includes(marker));
+});
+
+test('gate preserves source restrictions and treats all self-reported evidence as unverified', () => {
+  const { lineage } = fixture();
+  for (const key of ['privacyReviewed', 'geometryAuthorized', 'calibrationKnown']) {
+    const gates = { ...lineage.gates };
+    delete gates[key];
+    const result = evaluateEvidence(fixture({ lineage: { ...lineage, gates } }));
+    assert.equal(result.status, 'BLOCKED');
+    assert.equal(result.releaseState, 'BLOCKED_PREFLIGHT');
+    assert.equal(result[key], false);
+  }
+  for (const overrides of [
+    { releaseState: 'BLOCKED_PREFLIGHT' }, { evidenceStatus: 'BLOCKED' }, { evidenceStatus: 'UNKNOWN' },
+    { freshness: { status: 'FRESH', ageSeconds: 5 } }, { freshness: { status: 'FRESH', ageSeconds: null, maxAgeSeconds: 7 } },
+    { freshness: { status: 'FRESH', ageSeconds: 12, maxAgeSeconds: 10 } },
+    { freshness: { status: 'FRESH', ageSeconds: 1, maxAgeSeconds: 2 } },
+    { freshness: { status: 'UNKNOWN', ageSeconds: null } },
+  ]) assert.equal(evaluateEvidence(fixture(overrides)).status, 'BLOCKED');
+  assert.equal(evaluateEvidence(fixture({ releaseState: 'HOLD_FOR_REVIEW' })).status, 'HOLD_FOR_REVIEW');
+  const diagnostic = evaluateEvidence(fixture({
+    mode: 'RESEARCH', privacyClass: 'RESEARCH_AGGREGATE', evidenceStatus: 'DIAGNOSTIC',
+    clockQuality: { status: 'VERIFIED', clockId: 'diagnostic-clock' },
+    lineage: { ...lineage, gates: { ...lineage.gates, independentEvidencePresent: true } },
+  }));
+  assert.equal(diagnostic.independentEvidencePresent, false);
+  assert.equal(diagnostic.status, 'DIAGNOSTIC');
+  assert.ok(diagnostic.reasons.includes('RESEARCH_ONLY'));
+  assert.ok(diagnostic.reasons.includes('INDEPENDENT_EVIDENCE_UNVERIFIED'));
 });

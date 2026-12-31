@@ -34,5 +34,18 @@
       "Stale disagreement discarded"
     ]
   },
-  "rollback": "Revert the merged feature through a reviewed revert PR, or close the unmerged PR. Check the inverse patch against the base tree in a separate temporary index. No data or schema migration."
+  "rollback": "Revert the merged feature through a reviewed revert PR, or close the unmerged PR. Check the inverse patch against the base tree in a separate temporary index. No data or schema migration.",
+  "stages": [
+    {
+      "stage": "1 and 3 • observation validation and evidence gate",
+      "timeUtc": "2026-12-31T09:14:27.574Z",
+      "parent": "e135d49ecdc9fcca242cbb80622758cf71d57609",
+      "results": [
+        "Focused initial 15/16, mismatched clocks disappeared when the evidence gate rejected a claim. Kept rejected claims for comparison.",
+        "npm run test:evidence-state-engine 16/16 exit 0",
+        "npm run test:contracts 19/19 exit 0",
+        "node --check on staged modules and git diff --check exit 0"
+      ]
+    }
+  ]
 }
