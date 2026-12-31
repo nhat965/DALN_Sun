@@ -116,6 +116,10 @@ export function createObservationEnvelope(input) {
   return freezeEvidence(result);
 }
 
+export function isUnresolvedIdentifier(value) {
+  return /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE|NULL|UNDEFINED|UNSET|TBD|N_A)$/i.test(value);
+}
+
 export function evaluateEvidence(input, asOf = null) {
   const row = createObservationEnvelope(input);
   const watermark = asOf === null ? row.ingestTime : utcInstant(asOf);
@@ -134,15 +138,14 @@ export function evaluateEvidence(input, asOf = null) {
   if (freshness !== 'FRESH') blockers.push('SOURCE_' + freshness);
   if (latency < 0) blockers.push('CLOCK_INVERTED');
   if (!gates.privacyReviewed) blockers.push('PRIVACY_UNREVIEWED');
-  const unknown = /^(UNKNOWN|UNVERIFIED|UNAVAILABLE|MISSING|NONE|NULL|UNDEFINED|UNSET|TBD|N_A)$/i;
   if ([row.storeId, row.sessionId, row.sourceId, row.sourceVersion, row.lineage.manifestId,
     row.lineage.sourceReference, row.clockQuality.clockId, row.payload.statePath.split('.')[1],
-    row.payload.sku, row.payload.floorId, row.payload.zoneId].some(value => value && unknown.test(value))) {
+    row.payload.sku, row.payload.floorId, row.payload.zoneId].some(value => value && isUnresolvedIdentifier(value))) {
     blockers.push('UNRESOLVED_IDENTIFIER');
   }
-  if (!gates.geometryAuthorized || unknown.test(row.geometryVersion)) blockers.push('GEOMETRY_UNAUTHORIZED');
-  if (!gates.calibrationKnown || unknown.test(row.calibrationVersion)) blockers.push('CALIBRATION_UNKNOWN');
-  if (unknown.test(row.clockQuality.clockId) || row.clockQuality.status !== (synthetic ? 'SIMULATED' : 'VERIFIED')) {
+  if (!gates.geometryAuthorized || isUnresolvedIdentifier(row.geometryVersion)) blockers.push('GEOMETRY_UNAUTHORIZED');
+  if (!gates.calibrationKnown || isUnresolvedIdentifier(row.calibrationVersion)) blockers.push('CALIBRATION_UNKNOWN');
+  if (isUnresolvedIdentifier(row.clockQuality.clockId) || row.clockQuality.status !== (synthetic ? 'SIMULATED' : 'VERIFIED')) {
     blockers.push('CLOCK_UNVERIFIED');
   }
   if (['UNKNOWN', 'BLOCKED'].includes(row.evidenceStatus)) blockers.push('EVIDENCE_' + row.evidenceStatus);

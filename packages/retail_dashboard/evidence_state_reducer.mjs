@@ -1,6 +1,6 @@
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence,
-  evidenceChecksum, evidenceId, freezeEvidence, requireEvidence,
+  evidenceChecksum, evidenceId, freezeEvidence, isUnresolvedIdentifier, requireEvidence,
 } from '../contracts/evidence_state.mjs';
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -83,19 +83,21 @@ function scopeConflicts(rows) {
     for (const [reason, read] of checks) {
       if (different(rows.map(read).filter(Boolean))) mismatches.push([reason, rows]);
     }
-    const bySource = Map.groupBy(rows, row => row.sourceId);
-    for (const claims of bySource.values()) {
-      if (!different(claims.map(row => row.payload.statePath))) continue;
-      if (different(claims.map(row => row.sourceVersion))) mismatches.push(['SOURCE_VERSION_MISMATCH', claims]);
-      if (different(claims.map(row => row.calibrationVersion))) mismatches.push(['CALIBRATION_VERSION_MISMATCH', claims]);
-    }
+  }
+  for (const [id, claims] of Map.groupBy(rows, row => row.sourceId)) {
+    if (isUnresolvedIdentifier(id)) continue;
+    if (different(claims.map(row => row.sourceType))) mismatches.push(['SOURCE_TYPE_MISMATCH', claims]);
+    if (!different(claims.map(row => row.payload.statePath))) continue;
+    if (different(claims.map(row => row.sourceVersion))) mismatches.push(['SOURCE_VERSION_MISMATCH', claims]);
+    if (different(claims.map(row => row.calibrationVersion))) mismatches.push(['CALIBRATION_VERSION_MISMATCH', claims]);
   }
   return mismatches;
 }
 
 // v1 offers one review or one modeled stock risk. There is no implicit close transition.
 export function selectAction(snapshot) {
-  if (snapshot.mode !== 'SIMULATION' || snapshot.evidenceSummary.reasons.includes('PRIVACY_UNREVIEWED')) return null;
+  if (snapshot.mode !== 'SIMULATION' || snapshot.evidenceSummary.reasons.some(reason =>
+    reason === 'PRIVACY_UNREVIEWED' || reason === 'UNRESOLVED_IDENTIFIER')) return null;
   const held = snapshot.conflicts[0];
   let plan;
   if (held) {
@@ -190,22 +192,30 @@ export function reduceObservations(input, previousSnapshot = null) {
   const conflicts = structuredClone(previousSnapshot?.conflicts ?? []);
   const accepted = new Set(applied);
   const heldPaths = new Set(conflicts.map(record => record.statePath));
-  const revised = new Set();
+  // Several sources can report the same kind of split on the same anchor shelf.
+  // Union their claims before making one immutable revision for that review.
+  const pending = new Map();
   const addConflict = (path, rows, reason) => {
     const key = path + ':' + reason;
-    if (revised.has(key)) return;
-    const prior = conflicts.findLast(record => record.statePath === path && record.reasonCode === reason);
-    const next = conflictRecord(path, rows, reason, gates, prior);
-    if (next.conflictId !== prior?.conflictId) conflicts.push(next);
-    revised.add(key);
-    heldPaths.add(path);
+    if (!pending.has(key)) pending.set(key, { path, reason, claims: new Set() });
+    const { claims } = pending.get(key);
+    for (const row of rows) {
+      claims.add(row);
+      heldPaths.add(row.payload.statePath);
+    }
   };
   for (const [reason, claims] of scopeConflicts(observations)) {
     addConflict(claims[0].payload.statePath, claims, reason);
-    for (const row of claims) heldPaths.add(row.payload.statePath);
   }
   for (const [path, rows] of groups) {
     for (const reason of compareClaims(rows, gates, late)) addConflict(path, rows, reason);
+  }
+  for (const { path, reason, claims } of pending.values()) {
+    const prior = conflicts.findLast(record => record.statePath === path && record.reasonCode === reason);
+    const next = conflictRecord(path, [...claims].sort(order), reason, gates, prior);
+    if (next.conflictId !== prior?.conflictId) conflicts.push(next);
+  }
+  for (const [path, rows] of groups) {
     const refs = rows.map(row => row.observationId);
     if (heldPaths.has(path)) {
       const prior = previousSnapshot?.observedState[path];

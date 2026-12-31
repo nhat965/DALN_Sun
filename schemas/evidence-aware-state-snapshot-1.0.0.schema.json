@@ -47,7 +47,7 @@
         "evidenceStatuses": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
         "freshnessStatuses": {"type": "array", "items": {"$ref": "#/$defs/freshness"}},
         "reasonCode": {"enum": [
-          "SOURCE_VALUE_CONFLICT", "SOURCE_VERSION_MISMATCH", "GEOMETRY_VERSION_MISMATCH",
+          "SOURCE_VALUE_CONFLICT", "SOURCE_VERSION_MISMATCH", "SOURCE_TYPE_MISMATCH", "GEOMETRY_VERSION_MISMATCH",
           "CALIBRATION_VERSION_MISMATCH", "CLOCK_MISMATCH", "STALE_SOURCE_CONFLICT",
           "OUT_OF_ORDER_OBSERVATION", "SOURCE_HOLD_FOR_REVIEW", "OBJECT_MISMATCH"
         ]},

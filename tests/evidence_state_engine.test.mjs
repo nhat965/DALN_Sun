@@ -577,6 +577,56 @@ test('new evidence on a held path appends a linked conflict revision without los
   assert.ok(buildOperationalBundle(second).decision.reviewReferences.includes(second.conflicts[1].reviewReference));
 });
 
+test('concurrent cross-shelf revisions retain every implicated source in the same review', () => {
+  const original = buildSyntheticObservations();
+  const prior = reduceObservations(original);
+  for (const [field, reason] of [
+    ['calibrationVersion', 'CALIBRATION_VERSION_MISMATCH'],
+    ['sourceVersion', 'SOURCE_VERSION_MISMATCH'],
+  ]) {
+    const changes = original.map(row => ({
+      ...row, [field]: 'revision-two', tick: 242,
+      eventTime: '2026-12-01T00:04:02Z', ingestTime: '2026-12-01T00:04:03Z',
+      payload: { ...row.payload, statePath: 'shelf.second.stockStatus', sku: 'SECOND' },
+    }));
+    const snapshot = reduceObservations(changes, prior);
+    const decision = buildOperationalBundle(snapshot).decision;
+    const conflicts = snapshot.conflicts.filter(row => row.reasonCode === reason);
+    const ids = snapshot.observations.map(row => row.observationId);
+    assert.equal(decision.state, 'HOLD_FOR_REVIEW');
+    assert.equal(decision.sku, null);
+    assert.deepEqual([...new Set(conflicts.flatMap(row => row.observationIds))], ids);
+    assert.deepEqual(decision.evidenceReferences, ids);
+    assert.deepEqual(decision.reviewReferences, conflicts.map(row => row.reviewReference));
+    assert.ok(Object.values(snapshot.observedState).every(entry => entry.status === 'HOLD_FOR_REVIEW'));
+    assert.deepEqual(reduceObservations(changes.toReversed(), prior), snapshot);
+    assert.deepEqual(reduceObservations([], snapshot).conflicts, snapshot.conflicts);
+    assert.deepEqual(rollbackSnapshot(snapshot, prior), prior);
+    const partial = reduceObservations([changes[0]], prior);
+    const completed = reduceObservations([changes[1]], partial);
+    assert.equal(completed.conflicts.at(-1).previousConflictId, partial.conflicts[0].conflictId);
+    assert.deepEqual(completed.conflicts.at(-1).observationIds, ids);
+  }
+});
+
+test('one source identifier cannot change its channel and still justify a candidate', () => {
+  const rows = buildSyntheticObservations();
+  const prior = reduceObservations(rows);
+  const drift = { ...rows[1], sourceType: 'INVENTORY' };
+  for (const snapshot of [reduceObservations([...rows, drift]), reduceObservations([drift], prior)]) {
+    const { decision, alert, workItem } = buildOperationalBundle(snapshot);
+    assert.equal(snapshot.releaseState, 'HOLD_FOR_REVIEW');
+    assert.equal(snapshot.conflicts[0].reasonCode, 'SOURCE_TYPE_MISMATCH');
+    assert.equal(snapshot.conflicts[0].observationIds.length, 2);
+    assert.deepEqual(new Set(snapshot.conflicts[0].sourceIds), new Set([drift.sourceId]));
+    assert.equal(decision.state, 'HOLD_FOR_REVIEW');
+    assert.equal(decision.confidence, 0);
+    assert.equal(alert.state, 'HOLD_FOR_REVIEW');
+    assert.equal(workItem.priority, 'REVIEW');
+  }
+  assert.equal(buildOperationalBundle(prior).decision.state, 'CANDIDATE');
+});
+
 test('placeholder bindings never qualify as a source, version, clock, shelf or action target', () => {
   for (const change of [
     row => { row.sourceVersion = 'UNKNOWN'; }, row => { row.clockQuality.clockId = 'unknown'; },
