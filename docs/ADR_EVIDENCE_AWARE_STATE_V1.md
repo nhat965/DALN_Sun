@@ -18,6 +18,8 @@ Replacing expired evidence requires an unchanged maximum age. The session can om
 
 The simulation uses the current synthetic store scope, placement and modeled coverage. It compares the existing replenishment policies. The observed fixture and forecast calendar remain distinct. replay2d supplies the synthetic timeline. The modern API projects only display fields. No new service, ingest endpoint, writable review journal or ground truth is introduced.
 
+Only the replay function can run the shelf forecast. It builds its own canonical decision after source validation and checks the event epoch against the fixture tick. Callers can supply the two boolean failure flags. They cannot provide a decision, snapshot, observations or alternative time window to the forecast.
+
 Both channel signals use the same fixture. The camera channel models agreement or a dispute. No image observation is inferred from coverage. The digest of the public view covers scope and snapshot metadata. The client recomputes this digest and the visible output hashes with Web Crypto before it presents work. Only the server can compare the redacted snapshot to the canonical envelopes. An authentic real-store publisher would require separate authorization and verification.
 
 ## Compatibility and rollback

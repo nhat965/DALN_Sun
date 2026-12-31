@@ -53,7 +53,8 @@ test('API rejects malformed or duplicate flags and sanitizes internal errors', (
   const { handleQuery } = buildModernData(fixture);
   const route = '/store/evidence-state.json';
   for (const query of ['stale', 'stale=', 'stale=-1', 'stale=0&stale=1', 'conflict=2',
-    'conflict=1&%63onflict=0', 'conflict=true', 'mode=REAL_STORE', 'root=SECRET_SENTINEL', 'x'.repeat(33)]) {
+    'conflict=1&%63onflict=0', 'conflict=true', 'mode=REAL_STORE', 'root=SECRET_SENTINEL', 'x'.repeat(33),
+    'snapshot=alternate', 'decision=CANDIDATE', 'tick=360', 'zone=other', 'geometryVersion=foreign']) {
     const result = handleQuery(route, query);
     assert.equal(result.status, 400, query);
     assert.equal(result.body.status, 'INVALID_INPUT');

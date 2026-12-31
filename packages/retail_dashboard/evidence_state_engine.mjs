@@ -1,6 +1,8 @@
 import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
+import { buildDecisionReplenishment } from './decision_replenishment.mjs';
+import { buildUnifiedStoreFixture } from './store_fixture.mjs';
 import { makeTimeline, seek } from '../replay2d/core.mjs';
-import { buildEvidenceStore, buildSyntheticObservations, simulateShelf, syntheticSource } from './evidence_state_simulation.mjs';
+import { buildEvidenceStore, buildSyntheticObservations, syntheticSource } from './evidence_state_simulation.mjs';
 import { reduceObservations, selectAction, verifySnapshot } from './evidence_state_reducer.mjs';
 
 export {
@@ -68,6 +70,48 @@ function replayTimeline(snapshot) {
       calibrationVersion: row.calibrationVersion, floorId: row.payload.floorId },
   }));
   return seek(makeTimeline('SYNTHETIC', entries), snapshot.tick);
+}
+
+function requireProjection(condition) {
+  requireEvidence(condition, 'INCOMPATIBLE_SIMULATION', 'The comparison is incompatible with the synthetic snapshot.');
+}
+
+function policyResult({ parameters, metrics }) {
+  const { etaDays, dailyDemand, orderQuantity } = parameters;
+  const { stockoutDays, lostDemandUnits, orderedUnits, endingStock, endingPendingUnits } = metrics;
+  return { etaDays, dailyDemand, orderQuantity, stockoutDays, lostDemandUnits, orderedUnits, endingStock, endingPendingUnits };
+}
+
+// Only replayOnce can supply this snapshot and its canonical decision.
+function simulateShelf(snapshot, decision) {
+  const parentStateChecksum = snapshot.currentStateChecksum;
+  if (decision?.state !== 'CANDIDATE') {
+    return { status: 'WITHHELD', reasonCode: decision?.reasonCode ?? 'INSUFFICIENT_EVIDENCE', parentStateChecksum };
+  }
+  // The comparison always uses a fresh, local fixture. No caller-supplied commerce rows are accepted.
+  const fixture = buildUnifiedStoreFixture();
+  requireProjection(snapshot.mode === 'SIMULATION' && snapshot.storeId === fixture.scope.storeId &&
+    snapshot.evidenceSummary.status === 'CANDIDATE' && snapshot.decisionReferences[0] === decision.decisionId &&
+    snapshot.tick === syntheticSource.endSeconds && snapshot.observations.every(row =>
+      row.lineage.manifestId === syntheticSource.manifestId && row.clockQuality.clockId === syntheticSource.clockId &&
+      Date.parse(row.eventTime) === Date.parse(syntheticSource.epoch) + snapshot.tick * 1000) &&
+    snapshot.sessionId === syntheticSource.fixtureRevision && decision.stateReference === snapshot.snapshotId &&
+    decision.snapshotChecksum === snapshot.checksum && decision.floorId === fixture.scope.floorId &&
+    snapshot.observedState[decision.objectReference]?.value === 'OUT_OF_STOCK');
+  const model = buildDecisionReplenishment(fixture, { sku: decision.sku, etaDays: syntheticSource.scenario.etaDays });
+  requireProjection(model.status === 'AVAILABLE' && model.source.provenance === 'synthetic' &&
+    model.initialOnHandUnits === 0 && model.cutoff.clockId === syntheticSource.clockId &&
+    model.cutoff.anchorSeconds === snapshot.tick && model.cutoff.timeZone === 'Asia/Ho_Chi_Minh');
+  const baseline = policyResult(model.baseline);
+  const candidate = policyResult(model.candidate);
+  const projection = structuredClone(snapshot.observedState);
+  projection[decision.objectReference] = {
+    status: 'PROJECTED', value: candidate.endingStock > 0 ? 'IN_STOCK' : 'OUT_OF_STOCK',
+  };
+  return {
+    status: 'SIMULATION_ONLY', parentStateChecksum, sku: decision.sku, unit: model.unit,
+    cutoffDate: model.cutoff.date, horizonDays: model.horizonDays, baseline, candidate, projection,
+  };
 }
 
 function replayOnce(options, store) {

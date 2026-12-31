@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
-import { buildEvidenceStore, syntheticSource } from '../packages/retail_dashboard/evidence_state_simulation.mjs';
+import * as syntheticAdapter from '../packages/retail_dashboard/evidence_state_simulation.mjs';
 import {
   buildOperationalBundle,
   buildSyntheticObservations,
@@ -16,6 +16,7 @@ import {
   verifySyntheticReplay,
 } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 
+const { buildEvidenceStore, syntheticSource } = syntheticAdapter;
 const root = path.resolve(import.meta.dirname, '..');
 const observationSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-observation-1.0.0.schema.json')));
 const snapshotSchema = JSON.parse(fs.readFileSync(path.join(root, 'schemas/evidence-aware-state-snapshot-1.0.0.schema.json')));
@@ -213,6 +214,33 @@ test('blocked and conflicting inputs replay deterministically without running a 
     assert.equal(bundle.replay.observedBeforeChecksum, bundle.replay.observedAfterChecksum);
     assert.equal(bundle.decision?.state ?? null, options.conflict ? 'HOLD_FOR_REVIEW' : null);
   }
+});
+
+test('only the pinned replay path can project a shelf, never a supplied snapshot or decision', () => {
+  const rows = buildSyntheticObservations();
+  const candidate = buildOperationalBundle(reduceObservations(rows)).decision;
+  const rejected = structuredClone(rows);
+  rejected[1].lineage.gates.privacyReviewed = false;
+  const snapshot = reduceObservations(rejected);
+  assert.equal(buildOperationalBundle(snapshot).decision, null);
+  const decision = { ...candidate, stateReference: snapshot.snapshotId, snapshotChecksum: snapshot.checksum };
+  // The forecast operation must remain private to replay. It used to accept this pair.
+  assert.equal(Object.hasOwn(syntheticAdapter, 'simulateShelf'), false);
+  for (const options of [
+    { snapshot, decision }, { decision }, { snapshot }, { observations: rows }, { mode: 'REAL_STORE' },
+    { conflict: '0' }, { stale: 0 }, { stale: null }, [], null,
+  ]) {
+    assert.throws(() => buildSyntheticOperationalBundle(options), { code: 'INCOMPATIBLE_SIMULATION' });
+  }
+  const store = buildEvidenceStore();
+  for (const key of ['physicalSync', 'realBusinessClaims']) {
+    const altered = structuredClone(store);
+    altered.context.quality[key] = 'VERIFIED';
+    assert.throws(() => buildSyntheticOperationalBundle({}, altered), { code: 'INCOMPATIBLE_SIMULATION' });
+  }
+  const result = buildSyntheticOperationalBundle({}, store);
+  assert.deepEqual(result.decision, candidate);
+  assert.equal(result.simulatedState.parentStateChecksum, result.snapshot.currentStateChecksum);
 });
 
 test('malformed payload and unsupported release state are rejected', () => {
