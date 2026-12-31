@@ -22,7 +22,7 @@
     "retail:allocation:benchmark": "node scripts/benchmark_allocation.mjs",
     "retail:allocation:stream": "node scripts/retail_allocation_stream.mjs",
     "retail:allocation:case": "node scripts/retail_allocation_case.mjs",
-    "test:retail-allocation": "node --test tests/retail_allocation.test.mjs tests/retail_allocation_api.test.mjs tests/retail_allocation_cursor.test.mjs frontend/tests/retail-allocation.test.mjs",
+    "test:retail-allocation": "node --test tests/retail_allocation.test.mjs tests/retail_allocation_api.test.mjs tests/retail_allocation_cursor.test.mjs tests/retail_allocation_http.test.mjs frontend/tests/retail-allocation.test.mjs",
     "retail:reproduce": "node scripts/retail_intelligence.mjs reproduce",
     "retail:benchmark": "node scripts/retail_benchmark.mjs",
     "retail:dev": "node frontend/start.mjs --public-retail",
