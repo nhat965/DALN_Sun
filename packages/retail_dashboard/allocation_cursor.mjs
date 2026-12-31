@@ -6,7 +6,7 @@ import path from 'node:path';
 import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkAllocation as check, policies } from './allocation.mjs';
 import { selectorSha256 } from './allocation_index.mjs';
-import { admittedWork, createAllocationStream } from './allocation_replay.mjs';
+import { createWorkProjection, createAllocationStream } from './allocation_replay.mjs';
 
 const version = 'retail.public.cursor.v2';
 const applicationId = 0x52544332; // RTC2
@@ -26,6 +26,7 @@ function checkStaging(root) {
   for (const name of readdirSync(root)) {
     const st = lstatSync(path.join(root, name));
     check(st.isFile() && !st.isSymbolicLink());
+    if (name.startsWith(dbName + '-')) check(st.nlink === 1);
     if (name === dbName) check(st.nlink === 1 && st.size > 0 && st.size <= dbLimit);
     bytes += st.size;
   }
@@ -45,15 +46,19 @@ function openLedger(root) {
       db.exec('BEGIN IMMEDIATE; PRAGMA application_id=' + applicationId + '; ' +
         'CREATE TABLE cursor_v2 (key TEXT PRIMARY KEY, body TEXT NOT NULL) STRICT; COMMIT;');
     }
+    // A complete transaction per observed hour. Reuse the write-ahead log
+    // instead of opening and deleting a rollback journal for every tick.
+    check(db.prepare('PRAGMA journal_mode=WAL').get().journal_mode === 'wal');
+    db.exec('PRAGMA synchronous=FULL; PRAGMA wal_autocheckpoint=32;');
     const size = db.prepare('PRAGMA page_size').get().page_size;
     db.exec('PRAGMA max_page_count=' + Math.floor(dbLimit / size));
     return db;
   } catch (error) { db.close(); throw error; }
 }
 
-function envelope(stream, index, previous, tick, trace) {
+function envelope(stream, project, previous, tick, trace) {
   const state = stream.checkpoint();
-  const work = admittedWork(index, state);
+  const work = project(state);
   const workItemIds = work.map(w => w.workItemId);
   check(workItemIds.length === state.used && new Set(workItemIds).size === workItemIds.length &&
     work.every(w => w.executable === false && w.queue === 'RESEARCH_ONLY' && w.outcome === null));
@@ -62,7 +67,7 @@ function envelope(stream, index, previous, tick, trace) {
   return { receipt: { ...fields, checksum: evidenceChecksum(fields) }, work };
 }
 
-function advance(stream, index, previous, missing) {
+function advance(stream, project, previous, missing) {
   const trace = [];
   const tick = stream.next((row, reason, before, floor, rank) => {
     trace.push([row.product, row.stock, row.score, reason, before, floor, rank]);
@@ -71,7 +76,7 @@ function advance(stream, index, previous, missing) {
       if (missing) missing.count++;
     }
   });
-  return envelope(stream, index, previous, tick, trace);
+  return envelope(stream, project, previous, tick, trace);
 }
 
 // used, cooldowns, selector, references and the compact ordered trace all
@@ -90,6 +95,7 @@ export function runAllocationCursor(index, scope, { through, root, session = 'de
       throw Error(raw ? 'Position already exists. Use --resume or another --session.' : 'No saved position in this scope.');
     }
     let stream = createAllocationStream(index, scope);
+    const project = createWorkProjection(index, scope);
     let receipt, work;
     if (raw) {
       const saved = JSON.parse(raw);
@@ -100,7 +106,7 @@ export function runAllocationCursor(index, scope, { through, root, session = 'de
       // At most 13 frames. Re-derive the prefix to detect even a rehashed
       // change to cooldowns or receipts before allowing another issue.
       while (stream.cursor < restored.cursor) {
-        ({ receipt, work } = advance(stream, index, receipt?.traceSha256 ?? null));
+        ({ receipt, work } = advance(stream, project, receipt?.traceSha256 ?? null));
       }
       check(saved.checksum === receipt.checksum);
       stream = restored;
@@ -110,7 +116,7 @@ export function runAllocationCursor(index, scope, { through, root, session = 'de
     const insert = db?.prepare('INSERT INTO cursor_v2 (key, body) VALUES (?,?)');
     const replace = db?.prepare('UPDATE cursor_v2 SET body=? WHERE key=? AND body=?');
     while (stream.cursor < through) {
-      ({ receipt, work } = advance(stream, index, receipt?.traceSha256 ?? null));
+      ({ receipt, work } = advance(stream, project, receipt?.traceSha256 ?? null));
       if (db) {
         const body = JSON.stringify(receipt);
         const commit = raw ? replace.run(body, key, raw) : insert.run(key, body);
@@ -138,9 +144,10 @@ export function interruptedDelivery(index, scope, gap) {
   } };
   const missing = { count: 0 };
   let stream = createAllocationStream(masked, scope);
+  const project = createWorkProjection(masked, scope);
   let receipt;
   const next = () => {
-    ({ receipt } = advance(stream, masked, receipt?.traceSha256 ?? null, missing));
+    ({ receipt } = advance(stream, project, receipt?.traceSha256 ?? null, missing));
   };
   while (stream.cursor < gap) next();
   check(missing.count === series.series.length && !receipt.state.issued.some(w => w.hour === gap));

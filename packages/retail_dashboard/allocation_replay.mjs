@@ -53,17 +53,27 @@ function framesForDay(day) {
 
 // The stream and dashboard use the same observed frames and linked work IDs.
 // The reader is limited to the hours of already admitted items.
-export function admittedWork(index, checkpoint) {
-  const { store, date } = checkpoint.identity;
+export function createWorkProjection(index, { store, date, policy }) {
   const day = index.week.indexOf(date);
   check(day >= 0 && index.meta.split === 'train');
   const { series } = index.read(store);
   const frameAt = framesForDay(day);
   const lookup = new Map(series.map(s => [s.productId, s]));
-  return checkpoint.issued.map(item => {
-    check(item.hour <= checkpoint.cursor && lookup.has(item.product));
-    return toWork(frameAt(lookup.get(item.product), item.hour).frame, checkpoint, item, null);
-  });
+  const work = [];
+  let cursor = 5;
+  return checkpoint => {
+    const scope = checkpoint.identity;
+    check(scope.store === store && scope.date === date && scope.arm === policy &&
+      checkpoint.cursor === cursor + 1 && work.length <= checkpoint.issued.length);
+    // A work item carries its prefix at admission, so subsequent frames
+    // cannot mutate its evidence, position or remaining allowance.
+    for (const item of checkpoint.issued.slice(work.length)) {
+      check(item.hour === checkpoint.cursor && lookup.has(item.product));
+      work.push(toWork(frameAt(lookup.get(item.product), item.hour).frame, checkpoint, item, null));
+    }
+    cursor = checkpoint.cursor;
+    return work.slice();
+  };
 }
 
 function evaluateDay(index, { store, date, policy, compare }, through) {
