@@ -7,11 +7,14 @@ from packages.dataset_manifest.freshretail import prepare, public_root, reserve
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "profile", "train", "evaluate", "scan", "crosscheck", "explain"])
+    parser.add_argument("command", choices=["prepare", "profile", "train", "evaluate", "scan", "crosscheck", "explain", "pace"])
     args = parser.parse_args()
     root = public_root()
     reserve(root, 100_000)
-    if args.command == "explain":
+    if args.command == "pace":
+        from packages.dataset_validation.retail_pacing import experiment
+        result = experiment(root)
+    elif args.command == "explain":
         from packages.retail_dashboard.retail_explanation import explain
         result = explain(root)
     elif args.command == "crosscheck":

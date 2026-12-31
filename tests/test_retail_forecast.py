@@ -18,6 +18,18 @@ def make(values):
 
 
 class TestForecastProtocol(unittest.TestCase):
+    def test_ten_slot_release_is_cumulative_and_paired_by_store(self):
+        from packages.dataset_validation.retail_pacing import paired_delta, schedule
+        uniform = schedule(np.arange(13), np.full(13, .1), .2)
+        self.assertEqual(uniform, [1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10, 10])
+        later = schedule(np.array([12]*100), np.full(100, .6), .2)
+        self.assertTrue(later[-1] == 10 and later[11] < 10 and later == sorted(later))
+        base = np.array([[10, 4, 2, 1], [10, 3, 2, 1]])
+        self.assertFalse(paired_delta(base, base)["meetsCriterion"])
+        diff = paired_delta(base + [0, 1, 1, 0], base)
+        self.assertTrue(diff["meetsCriterion"])
+        self.assertEqual(diff["false"]["ci95"], [-1., -1.])
+
     def test_margin_roundtrip_retains_sign_and_rejects_another_score(self):
         from scipy.special import expit
         from packages.retail_dashboard.retail_explanation import pack

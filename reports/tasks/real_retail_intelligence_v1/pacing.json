@@ -1,0 +1,172 @@
+{
+  "schemaVersion": "retail.pacing.v1",
+  "mode": "TRAIN_ONLY_DIAGNOSTIC",
+  "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+  "input": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+  "split": "train",
+  "horizon": 3,
+  "budget": 10,
+  "folds": [
+    {
+      "origin": 56,
+      "fitExclusive": 49,
+      "calibrationRows": 316634,
+      "origins": 316159,
+      "eligibleEpisodes": 10333,
+      "threshold": 0.21,
+      "modelSha256": "e3a5485ee83afbf31bb9d77f5f3bd1680f92c23b58666752e4d3a7009041ca70",
+      "inputSha256": "8b6704273074e5d648e02f9364eb59874ff6680811acb412bbd040b00ac92828",
+      "picksSha256": "0c75f6638f38863071d9b6161f02f13019c75440a5f1187b5381ebdd216dc311",
+      "results": {
+        "chronological": {
+          "storeDays": 483,
+          "jobs": 4622,
+          "hits": 1323,
+          "leadAtLeastTwo": 803,
+          "false": 3299,
+          "earlyPerDay": 1.6625258799171843,
+          "falsePerDay": 6.830227743271221,
+          "precision": 0.28623972306360884
+        },
+        "even": {
+          "storeDays": 483,
+          "jobs": 4621,
+          "hits": 1803,
+          "leadAtLeastTwo": 881,
+          "false": 2818,
+          "earlyPerDay": 1.824016563146998,
+          "falsePerDay": 5.834368530020704,
+          "precision": 0.39017528673447305
+        },
+        "history": {
+          "storeDays": 483,
+          "jobs": 4611,
+          "hits": 2026,
+          "leadAtLeastTwo": 903,
+          "false": 2585,
+          "earlyPerDay": 1.8695652173913044,
+          "falsePerDay": 5.351966873706004,
+          "precision": 0.4393840815441336
+        }
+      }
+    },
+    {
+      "origin": 63,
+      "fitExclusive": 56,
+      "calibrationRows": 316159,
+      "origins": 316610,
+      "eligibleEpisodes": 10364,
+      "threshold": 0.21,
+      "modelSha256": "bf559758ff7f39a78398929d9ac637957704566b3b03b6b87a8033152954dde3",
+      "inputSha256": "286fc5d3011a2da6b66875a01369909ca93af29c78b512d80072465c37cb1880",
+      "picksSha256": "098290e987337149509274f58eea4a2da164d37d91dac8d8f6037079dd0bb2dd",
+      "results": {
+        "chronological": {
+          "storeDays": 483,
+          "jobs": 4621,
+          "hits": 1390,
+          "leadAtLeastTwo": 833,
+          "false": 3231,
+          "earlyPerDay": 1.7246376811594204,
+          "falsePerDay": 6.6894409937888195,
+          "precision": 0.3008006924908029
+        },
+        "even": {
+          "storeDays": 483,
+          "jobs": 4621,
+          "hits": 1900,
+          "leadAtLeastTwo": 944,
+          "false": 2721,
+          "earlyPerDay": 1.9544513457556936,
+          "falsePerDay": 5.633540372670807,
+          "precision": 0.4111664141960615
+        },
+        "history": {
+          "storeDays": 483,
+          "jobs": 4606,
+          "hits": 2064,
+          "leadAtLeastTwo": 1011,
+          "false": 2542,
+          "earlyPerDay": 2.093167701863354,
+          "falsePerDay": 5.262939958592132,
+          "precision": 0.44811115935735996
+        }
+      }
+    }
+  ],
+  "byPolicy": {
+    "chronological": {
+      "storeDays": 966,
+      "jobs": 9243,
+      "hits": 2713,
+      "leadAtLeastTwo": 1636,
+      "false": 6530,
+      "earlyPerDay": 1.6935817805383022,
+      "falsePerDay": 6.75983436853002,
+      "precision": 0.29351942010169857
+    },
+    "even": {
+      "storeDays": 966,
+      "jobs": 9242,
+      "hits": 3703,
+      "leadAtLeastTwo": 1825,
+      "false": 5539,
+      "earlyPerDay": 1.8892339544513457,
+      "falsePerDay": 5.733954451345756,
+      "precision": 0.40067085046526724
+    },
+    "history": {
+      "storeDays": 966,
+      "jobs": 9217,
+      "hits": 4090,
+      "leadAtLeastTwo": 1914,
+      "false": 5127,
+      "earlyPerDay": 1.9813664596273293,
+      "falsePerDay": 5.307453416149069,
+      "precision": 0.44374525333622655
+    }
+  },
+  "bootstrap": {
+    "unit": "store",
+    "clusters": 69,
+    "seed": 23017,
+    "resamples": 1000,
+    "relativeTo": "chronological"
+  },
+  "paired": {
+    "even": {
+      "early": {
+        "perDay": 0.1956521739130435,
+        "ci95": [
+          0.11485507246376811,
+          0.2836438923395445
+        ]
+      },
+      "false": {
+        "perDay": -1.025879917184265,
+        "ci95": [
+          -1.1998447204968945,
+          -0.8715062111801244
+        ]
+      },
+      "meetsCriterion": true
+    },
+    "history": {
+      "early": {
+        "perDay": 0.28778467908902694,
+        "ci95": [
+          0.19148550724637683,
+          0.38509316770186336
+        ]
+      },
+      "false": {
+        "perDay": -1.4523809523809523,
+        "ci95": [
+          -1.6449534161490682,
+          -1.2660196687370602
+        ]
+      },
+      "meetsCriterion": true
+    }
+  }
+}

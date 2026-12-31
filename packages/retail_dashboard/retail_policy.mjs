@@ -117,8 +117,15 @@ export function dayPrefix(series, day, through, lock) {
   return { hours, through, lock };
 }
 
-export function selectWork({ hours, lock }, capacity) {
+// The optional schedule is for the train-only pacing experiment. A daily
+// ceiling is cumulative, so unused slots carry forward, never across days.
+export function selectWork({ hours, lock }, capacity, schedule = null) {
   check(capacities.includes(capacity));
+  if (schedule !== null) {
+    check(capacity === 10 && Array.isArray(schedule) && schedule.length === 13 &&
+      schedule.at(-1) === capacity && Array.from(schedule).every((n, i) =>
+        Number.isInteger(n) && n >= (schedule[i - 1] ?? 0) && n <= capacity));
+  }
   const active = new Map();
   const work = [];
   for (const [hour, { bySku, ranking }] of hours) {
@@ -127,6 +134,7 @@ export function selectWork({ hours, lock }, capacity) {
     }
     for (const row of ranking) {
       if (capacity !== null && work.length >= capacity) return work;
+      if (schedule && work.length >= schedule[hour - 6]) break;
       // Both sides of the locked Python decision boundary are little-endian float32.
       if (Math.fround(row.score) < Math.fround(lock.threshold)) break;
       if (active.has(row.product)) continue;

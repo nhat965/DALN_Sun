@@ -33,6 +33,21 @@ test('rank only within the current hour, break ties by product and suppress over
   assert.throws(() => dayPrefix([...x, { ...x[0], storeId: 2, productId: 8 }], 90, 7, lock));
 });
 
+test('a deferred signal consumes no cooldown and a cumulative cap cannot use future hours', () => {
+  const schedule = [0, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 9, 10];
+  const x = [series(2, {}, { 6: .4, 7: .5 }, 9), series(4, {}, { 8: .9, 9: .8 }, 9),
+    series(1, {}, { 9: .7 }, 9)];
+  const prefix = dayPrefix(x, 90, 9, lock);
+  const picks = selectWork(prefix, 10, schedule);
+  assert.deepEqual(picks.map(s => [s.product, s.hour]), [[2, 7], [4, 8], [1, 9]]);
+  const earlier = selectWork(dayPrefix(x, 90, 8, lock), 10, schedule);
+  assert.deepEqual(earlier, picks.slice(0, 2));
+  assert.throws(() => selectWork(prefix, 10, schedule.slice(1)));
+  assert.throws(() => selectWork(prefix, 10, schedule.with(3, 0)));
+  assert.throws(() => selectWork(prefix, 10, schedule.with(12, 11)));
+  assert.throws(() => selectWork(prefix, 5, schedule));
+});
+
 test('a confirmed outage ends suppression but never rewrites a prior work item', () => {
   const data = series(14, { 7: 1 }, { 6: .5, 8: .7, 9: .9 }, 9);
   const work = selectWork(dayPrefix([data], 90, 9, lock), 10);
