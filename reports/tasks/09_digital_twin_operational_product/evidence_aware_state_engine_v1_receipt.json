@@ -1,117 +1,38 @@
 {
-  "stage": "STAGE_1_2_OBSERVATION_REDUCER",
-  "timestamp_utc": "2026-12-31T08:50:20.978227Z",
   "branch": "feature/evidence-aware-state-engine-v1",
   "baseSha": "32c78cdfc66a236cf2d0d4d8377935d7ea9ea9d3",
-  "tests": {
-    "focused": "PASS 10/10",
-    "syntax": "PASS",
-    "diffCheck": "PASS",
-    "npmCi": "PASS"
-  },
-  "files": [
-    {
-      "path": "packages/retail_dashboard/evidence_state_engine.mjs",
-      "sha256": "7e41e8ec994f8998c4eb16d8767c078d28e820e4db5c72fe0cffcf3cd7eb1c24",
-      "bytes": 15877
-    },
-    {
-      "path": "schemas/evidence-aware-observation-1.0.0.schema.json",
-      "sha256": "76650f4e5c7b5b8f010bc32a0d71e471a1c7019891bb7d8cf559c1ccb8220593",
-      "bytes": 2265
-    },
-    {
-      "path": "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
-      "sha256": "584804427954be1dbe252e2045d3092502b190515a5fd13b11424e45d1e4f527",
-      "bytes": 3573
-    },
-    {
-      "path": "tests/evidence_state_engine.test.mjs",
-      "sha256": "74dbb64746d00b7492bb75278d06422c86145eff1e986211637ed90e46c67175",
-      "bytes": 7481
-    },
-    {
-      "path": "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
-      "sha256": "114e27c2cbe3677efecad45c69e8dba2f65fd62b3df3ca12c57d01e0cb5c282b",
-      "bytes": 2528
-    }
-  ],
-  "invariants": {
-    "deterministicObservationId": true,
-    "inputImmutable": true,
-    "snapshotImmutable": true,
-    "stableOrdering": true,
-    "staleMissingFailClosed": true,
-    "conflictsHoldForReview": true,
-    "rollback": true,
-    "release": "SIMULATION_ONLY"
-  },
-  "rollback": "Revert the stage commit. No protected data or PR #8 changes.",
-  "stage3_7": {
-    "focused": "PASS 12/12",
-    "apiSmoke": "PASS HTTP 200",
-    "conflictApi": "PASS HOLD_FOR_REVIEW",
-    "frontendCI": "PASS",
-    "frontendBuild": "PASS",
-    "syntax": "PASS",
-    "diffCheck": "PASS",
-    "route": "/store/evidence-state.json",
-    "defaultDecision": "INVENTORY_RISK_CANDIDATE",
-    "conflictDecision": "HOLD_FOR_REVIEW",
-    "replayDeterministic": true
-  },
   "release": {
     "mode": "SIMULATION_ONLY",
     "realDataReplay": "NOT_RUN",
     "groundTruthRelease": "BLOCKED",
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
   },
-  "stage8Performance": {
-    "fixtureObservations": 2,
-    "reducerIterations": 1000,
-    "reducerAverageMs": 0.2425174,
-    "replayBundleAverageMs": 0.7642434,
-    "apiRequests": 100,
-    "apiAverageMs": 1.765348,
-    "memoryRssBytes": 117489664,
-    "heapUsedBytes": 31960408,
-    "syntheticOnly": true,
-    "inputChecksum": "not persisted",
-    "observedChecksum": "f6e5af06725a3e628827399e60b5bc77d7d84c36c0ccc396beb26145308c4bf8",
-    "replayChecksum": "b9b3bbebd87b0a80d295ec7526188a21d3bc169269f8b04f8821264f76fea4bd"
+  "stage": "REVALIDATION",
+  "audit": {
+    "revision": "de41cb421533c65739c51ec00d36e940f592fa59",
+    "previous": {
+      "declared": 13,
+      "filesChanged": 12,
+      "omitted": [
+        "frontend/start.mjs"
+      ],
+      "unused": [
+        "packages/retail_dashboard/server.mjs",
+        "frontend/src/product-overview.css"
+      ]
+    },
+    "ciRun": "https://github.com/nhat965/DALN_Sun/actions/runs/52936401997",
+    "baselineCi": "SUCCESS",
+    "stateEngineRemoteChecks": "NOT_RUN",
+    "oldVerticalSlice": "NOT_RUN",
+    "defects": [
+      "Mixed scopes accepted",
+      "Incremental transitions lost holds",
+      "Stale data opened work",
+      "Tampered predecessor accepted",
+      "Simulation copied observed values",
+      "Stale disagreement discarded"
+    ]
   },
-  "baselineChecks": {
-    "contracts": "19/19 PASS",
-    "manifestValidation": "PASS exit 0 with existing warnings",
-    "frontendBuild": "PASS",
-    "gitDiffCheck": "PASS"
-  },
-  "pullRequest": {
-    "number": 15,
-    "url": "https://github.com/nhat965/DALN_Sun/pull/15",
-    "head": "f7bb060120bf9397b54ca2f1d4221fb21888479b",
-    "target": "integration-product",
-    "remoteCiRun": "52935164507",
-    "remoteCiUrl": "https://github.com/nhat965/DALN_Sun/actions/runs/52935164507",
-    "remoteCi": "PASS"
-  },
-  "traceability": {
-    "decisionSourceManifestReferences": true,
-    "workItemReplayReference": true,
-    "conflictAlertOpen": true
-  },
-  "latestHead": "38eeaf3a03c8c7f5c8b5448e9335248206524580",
-  "latestRemoteCi": {
-    "run": "52935975319",
-    "url": "https://github.com/nhat965/DALN_Sun/actions/runs/52935975319",
-    "result": "PASS"
-  },
-  "focusedInvariantTests": "PASS 13/13",
-  "finalManifest": {
-    "allowedFiles": 12,
-    "prChangedFiles": 12,
-    "extraFiles": 0,
-    "missingFiles": 0,
-    "scopeStatus": "EXACT"
-  }
+  "rollback": "Revert the merged feature through a reviewed revert PR, or close the unmerged PR. Check the inverse patch against the base tree in a separate temporary index. No data or schema migration."
 }

@@ -14,19 +14,29 @@
     "API/dashboard"
   ],
   "allowedFiles": [
-    "packages/retail_dashboard/evidence_state_engine.mjs",
-    "schemas/evidence-aware-observation-1.0.0.schema.json",
-    "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
-    "tests/evidence_state_engine.test.mjs",
-    "packages/retail_dashboard/modern_data.mjs",
-    "packages/retail_dashboard/server.mjs",
+    ".github/workflows/integration-product-ci.yml",
+    "docs/ADR_EVIDENCE_AWARE_STATE_V1.md",
+    "frontend/src/EvidenceState.tsx",
     "frontend/src/ProductOverview.tsx",
+    "frontend/src/evidence-state.ts",
     "frontend/src/product-overview.css",
+    "frontend/start.mjs",
+    "frontend/tests/evidence-state.test.mjs",
     "package.json",
+    "packages/contracts/evidence_state.mjs",
+    "packages/retail_dashboard/evidence_state_engine.mjs",
+    "packages/retail_dashboard/evidence_state_reducer.mjs",
+    "packages/retail_dashboard/evidence_state_simulation.mjs",
+    "packages/retail_dashboard/modern_data.mjs",
     "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_manifest.json",
     "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_receipt.json",
     "reports/tasks/09_digital_twin_operational_product/evidence_aware_state_engine_v1_report.md",
-    "tests/evidence_state_api.test.mjs"
+    "schemas/evidence-aware-observation-1.0.0.schema.json",
+    "schemas/evidence-aware-state-snapshot-1.0.0.schema.json",
+    "scripts/verify_evidence_state.mjs",
+    "tests/evidence_state_api.test.mjs",
+    "tests/evidence_state_engine.test.mjs",
+    "tests/evidence_state_verification.test.mjs"
   ],
   "excludedFiles": [
     "packages/retail_digital_twin/**",
@@ -47,21 +57,22 @@
   "testPlan": [
     "npm ci",
     "npm --prefix frontend ci",
-    "node --test tests/evidence_state_engine.test.mjs",
+    "npm run test:evidence-state-engine",
     "npm run test:contracts",
     "npm run validate:manifests",
     "npm run frontend:build",
-    "node syntax checks",
-    "API smoke",
-    "git diff --check"
+    "node --test frontend/tests/evidence-state.test.mjs",
+    "Node syntax and branch-local checks",
+    "loopback HTTP smoke",
+    "synthetic replay twice and performance sample",
+    "git diff --check against approved base",
+    "reverse patch in an isolated Git index"
   ],
   "receiptPlan": [
-    "stage receipts",
-    "deterministic checksums",
-    "rollback receipt",
-    "release boundary"
+    "One development receipt with stage results, exact Git blob SHA-256, replay digests, CI revision and exclusions",
+    "Do not self-hash the receipt. Record its Git blob SHA-256 externally in PR #15."
   ],
-  "rollback": "Revert stage commits on this branch. No changes to origin/integration, PR #8 or protected artifacts.",
+  "rollback": "Revert the merged feature through a reviewed revert PR, or close the unmerged PR. Check the inverse patch against the base tree in a separate temporary index. No data or schema migration.",
   "missingBaselineDocs": [
     "docs/INDEX.md",
     "docs/ARCHITECTURE_LOCK.md",
@@ -75,11 +86,19 @@
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
   },
   "finalScope": {
-    "prFiles": 12,
-    "runtimeFiles": 5,
-    "schemaFiles": 2,
-    "testFiles": 2,
-    "receiptReportFiles": 3,
-    "scopeStatus": "EXACT"
-  }
+    "scopeStatus": "PLANNED",
+    "priorAudit": {
+      "declared": 13,
+      "filesChanged": 12,
+      "omitted": [
+        "frontend/start.mjs"
+      ],
+      "unused": [
+        "packages/retail_dashboard/server.mjs",
+        "frontend/src/product-overview.css"
+      ]
+    }
+  },
+  "readScope": "Product Git blobs, schemas, governed docs, synthetic generator, modeled geometry, aggregate synthetic alert and existing What-if calculation. No external data access.",
+  "governanceSource": "Read missingBaselineDocs from origin/integration at 6f894909ea4bd6d92208e6c10dd1cbec0eda6e89 without importing files."
 }

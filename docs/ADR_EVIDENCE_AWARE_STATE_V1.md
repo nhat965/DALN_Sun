@@ -1,0 +1,17 @@
+# Evidence-aware state v1
+
+Proposed for PR #15. Contract and dashboard maintainers must review before merge.
+
+## Decision
+
+Keep the existing retail dashboard boundary. Validate the retail camelCase envelope and snapshot as additive JSON Schema 2020-12 contracts in packages/contracts. Their schemaVersion is the retail equivalent of schema_version. Event and ingest times use canonical UTC and an explicit source timezone. Existing prediction, analytics and replay contracts remain unchanged.
+
+Only synthetic fixtures and research diagnostic metadata can enter this reducer. A real-store mode fails before payload access. A source flag cannot establish independent evidence. Unreviewed, unknown, stale, missing and blocked evidence cannot create replenishment work. A conflicting claim goes to review. Source observations and decisions keep their original restrictions.
+
+Use an immutable event history for one bounded session. Sort by event time, ingest time, source ID and observation ID. Reject repeat IDs. Keep late, unresolved and mismatched evidence traceable. No winner is inferred. Snapshot identifiers precede decision references to avoid a cycle. The final digest includes the references, version and predecessor digest. SHA-256 checks consistency, without authenticating a publisher.
+
+The simulation uses the current synthetic store scope, placement and modeled coverage. It compares the existing replenishment policies. The observed fixture and forecast calendar remain distinct. replay2d supplies the synthetic timeline. The modern API projects only display fields. No new service, ingest endpoint, writable review journal or ground truth is introduced.
+
+## Compatibility and rollback
+
+Exercise the existing modern server guard, contract suite, dashboard build and release limitations alongside focused negative tests. Other consumers retain their existing routes and fields. A reviewed revert removes the additive route, UI, tooling and schemas together. There is no persisted state migration or external store to restore. Any future handoff requires a separately reviewed adapter, policy and version change.
