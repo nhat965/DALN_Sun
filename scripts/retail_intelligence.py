@@ -7,7 +7,7 @@ from packages.dataset_manifest.freshretail import prepare, public_root, reserve
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["prepare", "profile"])
+    parser.add_argument("command", choices=["prepare", "profile", "train", "evaluate"])
     args = parser.parse_args()
     root = public_root()
     reserve(root, 100_000)
@@ -18,6 +18,15 @@ def main():
         report = profile(root)
         result = {k: report[k] for k in ["index", "series", "days", "stores", "products", "seconds"]}
         result.update({k: report["splits"]["all"][k] for k in ["stockoutRate", "episodes", "businessHours"]})
+    elif args.command == "train":
+        from packages.retail_dashboard.retail_training import train
+        report = train(root)
+        result = {k: report[k] for k in ["seconds", "peakResidentBytes", "artifactSha256"]}
+        result["models"] = {h: value["name"] for h, value in report["selection"].items()}
+    elif args.command == "evaluate":
+        from packages.retail_dashboard.retail_evaluation import evaluate
+        report = evaluate(root)
+        result = {k: report[k] for k in ["seconds", "peakResidentBytes", "index", "modelVersion"]}
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
