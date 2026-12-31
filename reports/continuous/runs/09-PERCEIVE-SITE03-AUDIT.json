@@ -1,0 +1,148 @@
+{
+  "task": "P2 · Site03 scenario 007 public metadata audit",
+  "branch": "feature/perceive-site03-evidence-audit",
+  "target": "integration-product",
+  "base": "49b73c7eb9edbc2f922743d20e460c6b999570d9",
+  "checkedAt": "2026-12-30 17:27:47 UTC",
+  "scope": "One public dataset. Metadata only. No media, annotations, calibration payloads or private data.",
+  "report": {
+    "path": "reports/tasks/09_digital_twin_operational_product/perceive_site03_evidence_audit.md",
+    "bytes": 8677,
+    "sha256": "923335d0ec7135f3c1474e5d2162f97fc0918d1d40bfed1f7c253f08ca557a7d"
+  },
+  "sources": [
+    {
+      "path": "datasets/manifests/perceive-site03-scenario007.json",
+      "bytes": 2800,
+      "sha256": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d"
+    },
+    {
+      "path": "docs/RESEARCH_AND_OPEN_SOURCE.md",
+      "bytes": 11603,
+      "sha256": "8364867f6858ed9708582e94c1d687d3b07defb966d88b1e5c49cdc4c4014bcb"
+    },
+    {
+      "path": "docs/CALIBRATION_VERIFICATION.md",
+      "bytes": 3891,
+      "sha256": "532cdb7c9b6aea5b08431bf2369191c3985e08a25b5aca7bc8e3aa20ab77e961"
+    },
+    {
+      "path": "packages/dataset_validation/profiles/perceive_site03.mjs",
+      "bytes": 9812,
+      "sha256": "b1814713718e3a42b2b42368e4fb7cd9365fd68eeb13930a32ba22fa16828b6b"
+    },
+    {
+      "path": "schemas/dataset-manifest-1.0.0.schema.json",
+      "bytes": 13987,
+      "sha256": "300b9fed5d62ee9c215abe40680a1fe3959421bcc45d6afacbf3241cea1e7ac1"
+    },
+    {
+      "path": "schemas/zone-config-1.0.0.schema.json",
+      "bytes": 1769,
+      "sha256": "95c6dc47274e41ffcc1f3fe3ee45fb7bf1e67c93d611dd68d3ee4c8f49ffcfc0"
+    },
+    {
+      "path": "schemas/retail-event-1.0.0.schema.json",
+      "bytes": 14209,
+      "sha256": "0fbe4b0b2b50c1157eec25d8dd5fe3c95810c8be8ca759271e1d50e222fd13dd"
+    }
+  ],
+  "upstream": {
+    "id": "prcvlabs/multiview-retail-tracking",
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "license": "CC-BY-NC-4.0",
+    "cardSha256": "4c88ac43a5ed54e55b6c8348cf95b69bfdbeaf713ff5bc6b2cc6145580e55186",
+    "scenarioManifestSha256": "19a8103ec2e615350b98002ef3f37cc3c4fd6aee9a32fd69a2fa5e86eb831784",
+    "refs": {
+      "calibration/scenes/site03_scene03.json": "ac45311a416ca267fd7c283442060ae1f1a355b8",
+      "testcases/007_site03_sparse_tracks/ground-truth.json": "f70b1030080404be1f7872dd0d1c3a841e118981",
+      "testcases/007_site03_sparse_tracks/manifest.json": "0c1350a42c4f5a568eac563b6956ceae77afd03e",
+      "calibration/binocular/C0001020_v1.json": "586ea65c74ee1e53bcb9a71cc379c847e3600e17",
+      "calibration/binocular/C0001025_v1.json": "d8dcdc84a3b2da9c4eb138570d52202c16456489",
+      "calibration/binocular/C0001029_v2.json": "939a506b0e3fcdb4b5286411dc33e7184161314b",
+      "calibration/binocular/C0001053_v5.json": "9245761bc393a406d4b4bf7879d26f580fd29a1f",
+      "calibration/binocular/C0001055_v4.json": "868671decae10509fcd8f9c0be662b6c38543501",
+      "calibration/binocular/C0001056_v2.json": "e25a96485a1a99f84a8e94ebb467375a64cb3956"
+    },
+    "videos": [
+      {
+        "id": "C0001020_v1",
+        "bytes": 12601809,
+        "lfsSha256": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa"
+      },
+      {
+        "id": "C0001025_v1",
+        "bytes": 9332140,
+        "lfsSha256": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df"
+      },
+      {
+        "id": "C0001029_v2",
+        "bytes": 12517749,
+        "lfsSha256": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68"
+      },
+      {
+        "id": "C0001053_v5",
+        "bytes": 11897615,
+        "lfsSha256": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6"
+      },
+      {
+        "id": "C0001055_v4",
+        "bytes": 10095159,
+        "lfsSha256": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28"
+      },
+      {
+        "id": "C0001056_v2",
+        "bytes": 11617175,
+        "lfsSha256": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048"
+      }
+    ]
+  },
+  "assessment": {
+    "publisherMetadata": "MATCH",
+    "videoBytesRehashed": false,
+    "structural": "PASS",
+    "semantic": "WARNING",
+    "warnings": {
+      "CALIBRATION_REVISION_UNKNOWN": 6,
+      "METADATA_CONSISTENCY_NOT_EVALUATED": 6
+    },
+    "physical": "NOT_EVALUATED",
+    "operationalExperiment": "BLOCKED_FOR_OPERATIONAL_EXPERIMENT",
+    "gaps": [
+      "commercial permission",
+      "calibration revision mapping",
+      "physical synchronization",
+      "survey control points",
+      "authorized zone geometry",
+      "entry/exit, dwell and behavior label evidence",
+      "role label evidence",
+      "independent annotation quality and holdout"
+    ]
+  },
+  "checks": [
+    [
+      "npm ci",
+      0
+    ],
+    [
+      "node scripts/validate_manifest_schema.mjs --scope semantic --json datasets/manifests/perceive-site03-scenario007.json",
+      0,
+      "12 warnings"
+    ],
+    [
+      "node --test tests/dataset_validation_semantic.test.mjs",
+      0,
+      "25/25"
+    ],
+    [
+      "npm run validate:manifests",
+      0,
+      "18 warnings across configured manifests"
+    ]
+  ],
+  "rollback": "Close isolated audit draft or revert its documentation commit via review without changing sources.",
+  "releaseStatus": "SIMULATION_ONLY",
+  "realDataReplay": "NOT_RUN",
+  "groundTruthRelease": "BLOCKED",
+  "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+}
