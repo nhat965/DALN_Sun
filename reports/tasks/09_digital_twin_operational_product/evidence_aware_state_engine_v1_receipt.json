@@ -65,5 +65,25 @@
     "realDataReplay": "NOT_RUN",
     "groundTruthRelease": "BLOCKED",
     "businessImpactRelease": "CANDIDATE_OR_BLOCKED"
+  },
+  "stage8Performance": {
+    "fixtureObservations": 2,
+    "reducerIterations": 1000,
+    "reducerAverageMs": 0.2425174,
+    "replayBundleAverageMs": 0.7642434,
+    "apiRequests": 100,
+    "apiAverageMs": 1.765348,
+    "memoryRssBytes": 117489664,
+    "heapUsedBytes": 31960408,
+    "syntheticOnly": true,
+    "inputChecksum": "not persisted",
+    "observedChecksum": "f6e5af06725a3e628827399e60b5bc77d7d84c36c0ccc396beb26145308c4bf8",
+    "replayChecksum": "b9b3bbebd87b0a80d295ec7526188a21d3bc169269f8b04f8821264f76fea4bd"
+  },
+  "baselineChecks": {
+    "contracts": "19/19 PASS",
+    "manifestValidation": "PASS exit 0 with existing warnings",
+    "frontendBuild": "PASS",
+    "gitDiffCheck": "PASS"
   }
 }

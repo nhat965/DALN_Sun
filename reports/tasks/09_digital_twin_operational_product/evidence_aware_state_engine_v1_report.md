@@ -21,3 +21,12 @@ The approved integration-product baseline does not contain `docs/INDEX.md`, `doc
 - `?conflict=1` preserves both source values, returns `HOLD_FOR_REVIEW`, and leaves alert/work item open.
 - Focused tests: 12/12 PASS. Frontend dependency install and production build PASS. Route smoke returned HTTP 200.
 - No PR #8 code was copied. No real data was read.
+
+## Stage 8 synthetic performance
+
+- Reducer average: `0.2425 ms` over 1,000 reductions of two synthetic observations.
+- Full replay bundle average: `0.7642 ms` over 1,000 runs.
+- API smoke average: `1.7653 ms` over 100 local HTTP requests.
+- Process memory at measurement: RSS `117,489,664` bytes, heap used `31,960,408` bytes.
+- These are synthetic engineering measurements only. They are not a production capacity or real-store latency claim.
+- Contracts 19/19, manifest validation exit 0 with existing warnings, frontend build and diff check passed on commit `976586d`.
