@@ -83,6 +83,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           <p>{decision.recommendation}</p>
           <p>{issueLabels[decision.reasonCode] || (s.inventoryStatus === 'LOW_STOCK_CANDIDATE' ?
             'Số tồn không vượt ngưỡng theo lịch sử bán.' : 'Cần xác nhận số lượng hàng thực tế.')}</p>
+          {!decision.due && <p>Đang theo dõi định kỳ · Hẹn xem {asDate(decision.nextReview)}</p>}
+          {f.shortfallShare !== null && <p>Phần bán vượt số tồn hiện tại trong các cửa sổ lịch sử · {fmt(100 * f.shortfallShare, 1)}%</p>}
           <p className="iv-note">Đang mở · Chưa phân công. Thiếu xác minh tại cửa hàng và dữ liệu nhập hàng.</p>
           <details><summary>Cách kiểm tra khác</summary>{decision.alternatives.map(a => <p key={a}>{a}</p>)}</details>
         </> : <p><CircleCheck size={16}/> Chưa có đề xuất kiểm tra tại mốc này.</p>}
@@ -137,6 +139,7 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
       <p>Cửa sổ từ {asDate(s.windowStart)} đến {asDate(end)}. Mẫu có hiệu lực theo ngày, không chứng nhận giờ bán hay số tồn tại kệ.</p>
       <p>Phiên bản nguồn <code>{s.sourceRevision}</code></p>
       <p>Trạng thái <code>{s.checksum}</code></p><p>Dự báo <code>{f.modelVersion}</code></p>
+      {decision && <p>Nhóm kiểm tra <code>{decision.caseReference}</code></p>}
       {workItem && <p>Mã việc <code>{workItem.workItemId}</code></p>}
       {data.observations.map(r => <div className="iv-anomaly" key={r.checksum}>
         <b>{r.kind} · {fmt(r.quantity)}</b><p>{r.sourceRecordReference} · Hiệu lực từ {asDate(r.effectiveFrom)} · Có khi chốt {asDate(r.availableAt)}</p>

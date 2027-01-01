@@ -3,7 +3,7 @@ import { checkInventory as check, dayDistance, directions, inventoryScope, isDay
   isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const ledgerVersion = 'inventory.ledger.1';
-const checkpointVersion = 'inventory.checkpoint.2';
+const checkpointVersion = 'inventory.checkpoint.3';
 const verified = new WeakSet();
 const components = Object.keys(directions);
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -38,12 +38,15 @@ function estimate(points, policy, onHand) {
     sales.at(-1) !== null && blocks.length >= 5;
   const threshold = supported ? blocks.toSorted((a, b) => a - b)[Math.ceil(blocks.length * policy.serviceLevel) - 1] : null;
   const eligible = supported && onHand !== null && onHand >= 0;
+  const missing = eligible ? blocks.map(n => Math.max(0, n - onHand)) : [];
+  const volume = eligible ? sum(blocks) : 0;
   return {
     modelVersion: 'observed-sales-window.1', target: 'OBSERVED_SALES', policy, periods: points.length,
     observations: usable.length, blocks: blocks.length, velocity, censoredPeriods: points.filter(p => p.out).length,
     salesEstimate: supported ? velocity * policy.horizon : null, threshold, riskProbability: null,
     historicalExceedance: eligible ? blocks.filter(n => n > onHand).length / blocks.length : null,
-    expectedShortfall: eligible ? mean(blocks.map(n => Math.max(0, n - onHand))) : null,
+    expectedShortfall: eligible ? mean(missing) : null,
+    shortfallShare: volume > 0 ? sum(missing) / volume : null,
     coveragePeriods: eligible && velocity > 0 ? onHand / velocity : null,
     status: supported ? 'ESTIMATED' : 'UNAVAILABLE',
   };
@@ -200,6 +203,8 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const ledger = reconcile(previous, claims, adjacent, onHand);
   const forecast = estimate(points, policy, onHand);
   const issues = anomalies(onHand, claims, ledger, points, forecast, stale);
+  const stablePeriods = points.length >= 7 && onHand > 0 &&
+    points.slice(-7).every(p => p.onHand === onHand && p.sales === 0);
   const inventoryStatus = held ? 'CONFLICTED_INVENTORY' : stale ? 'STALE_INVENTORY' :
     onHand === null ? (claims.availability === 0 ? 'OUT_OF_STOCK_CANDIDATE' : 'UNKNOWN_INVENTORY') :
     onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
@@ -209,7 +214,8 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
       scope.datasetId === 'test-shop' ? 'LEDGER_ONLY' : 'OBSERVED';
   if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
-    expectedShortfall: forecast.expectedShortfall, coveragePeriods: forecast.coveragePeriods, ageDays };
+    expectedShortfall: forecast.expectedShortfall, shortfallShare: forecast.shortfallShare,
+    coveragePeriods: forecast.coveragePeriods, ageDays, stablePeriods, businessDate: day, cadenceDays: scope.cadenceDays };
   const shelfSignals = claims.rows.filter(r => r.kind === 'ShelfAvailability').map(r => r.checksum);
   const snapshot = {
     ...(shelfSignals.length ? { shelfSignals } : {}),
@@ -220,7 +226,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     knownAdjustments: held ? null : claims.flows.StockAdjustment, ledger, lastObservation: point.lastStockDay, ageDays,
     sourceCoverage: { balances: points.filter(p => p.onHand !== null).length, periods: points.length,
       sales: forecast.observations, completeFlows: components.length - ledger.missingFlows.length },
-    sourceQuality, qualityFlags: claims.flags, inventoryStatus, forecast, issues,
+    sourceQuality, qualityFlags: claims.flags, inventoryStatus, forecast, issues, stablePeriods,
     conflicts: claims.conflicts, conflictReasons: claims.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
     evidenceReferences: refs, evidenceStatus: 'DIAGNOSTIC', mode: scope.datasetId === 'synthetic' ? 'SIMULATION' : 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
     evidenceClass: scope.datasetId === 'synthetic' ? 'SYNTHETIC' : 'PUBLIC_RESEARCH_DATA',

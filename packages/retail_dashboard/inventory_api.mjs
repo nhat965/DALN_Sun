@@ -55,13 +55,13 @@ function parse(route, raw) {
   return q;
 }
 
-const priority = row => row.review ? levels.indexOf(row.review.priority) : levels.length;
+const priority = row => !row.review ? levels.length + 1 : row.review.due ? levels.indexOf(row.review.priority) : levels.length;
 const compareText = (x, y) => x < y ? -1 : x > y ? 1 : 0;
 const bySKU = (x, y) => compareText(x.productId, y.productId) || compareText(x.channelId, y.channelId);
-const shortage = r => r.expectedShortfall ?? -1;
+const shortage = r => r.shortfallShare ?? -1;
 function decorate(data) {
   const categories = new Set(), issues = new Set();
-  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0 };
+  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0 };
   for (const row of data.products) {
     categories.add(row.categoryId);
     row.issues.forEach(code => issues.add(code));
@@ -74,17 +74,22 @@ function decorate(data) {
     if (row.sourceQuality === 'STALE') counts.stale++;
     if (row.threshold !== null && row.onHand > 0) counts.assessable++;
     if (['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(row.inventoryStatus)) counts.risk++;
-    if (row.review) { counts.alerts++; counts.work++; }
+    if (row.review) {
+      counts.alerts++;
+      counts.work++;
+      if (row.review.due) counts.due++;
+      else counts.monitoring++;
+    }
   }
   const sorted = data.products.sort((a, b) => priority(a) - priority(b) || shortage(b) - shortage(a) || bySKU(a, b));
-  sorted.forEach((row, i) => { row.rank = row.review ? i + 1 : null; });
+  sorted.forEach((row, i) => { row.rank = row.review?.due ? i + 1 : null; });
   return { products: sorted, trend: data.trend, counts, categories: [...categories].sort(), issues: [...issues].sort() };
 }
 
 function listing(data, q, route) {
   const budget = Number(q.budget ?? 10);
   const { counts, trend, categories, issues } = data;
-  const capped = { budget, proposed: Math.min(budget, counts.work), deferred: Math.max(0, counts.work - budget) };
+  const capped = { budget, proposed: Math.min(budget, counts.due), deferred: Math.max(0, counts.due - budget) };
   const items = data.products.filter(r => {
     if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
     if (q.q && !r.productId.toUpperCase().includes(q.q.toUpperCase())) return false;

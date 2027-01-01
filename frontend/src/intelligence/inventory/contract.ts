@@ -35,6 +35,7 @@ export const actionLabels: Record<string, string> = {
 };
 export const priorities = { REVIEW: 'Chờ xác minh', HIGH: 'Cao', MEDIUM: 'Vừa', LOW: 'Thấp' };
 const reviewFields = {
+  due: z.boolean(), cadence: id, nextReview: day,
   action: id, reasonCode: id, recommendation: z.string(), priority: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]),
 };
 const status = z.enum(Object.keys(statusLabels) as (keyof typeof statusLabels)[]);
@@ -42,7 +43,7 @@ const quality = z.enum(Object.keys(qualityLabels) as (keyof typeof qualityLabels
 const product = z.object({
   productId: id, categoryId: id, channelId: id, inventoryStatus: status, sourceQuality: quality,
   onHand: optionalNumber, sales: optionalNumber, ageDays: optionalNumber, threshold: optionalNumber,
-  velocity: optionalNumber, expectedShortfall: optionalNumber, coveragePeriods: optionalNumber,
+  velocity: optionalNumber, expectedShortfall: optionalNumber, shortfallShare: optionalNumber, coveragePeriods: optionalNumber,
   issues: z.array(id), review: z.object(reviewFields).nullable(), rank: optionalNumber,
 });
 export type Product = z.infer<typeof product>;
@@ -50,7 +51,7 @@ export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number,
   counts: z.object({ products: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
-    missing: number, stale: number, alerts: number, work: number }),
+    missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
 });
 export type Listing = z.infer<typeof listing>;
@@ -82,12 +83,12 @@ export const detail = z.object({
       unexplainedNetFlow: optionalNumber, missingFlows: z.array(id), flows: z.record(z.string(), optionalNumber) }),
     forecast: z.object({ status: id, modelVersion: z.string(), threshold: optionalNumber, velocity: optionalNumber, observations: number,
       historicalExceedance: optionalNumber, periods: number, censoredPeriods: number, blocks: number,
-      salesEstimate: optionalNumber, expectedShortfall: optionalNumber, coveragePeriods: optionalNumber,
+      salesEstimate: optionalNumber, expectedShortfall: optionalNumber, shortfallShare: optionalNumber, coveragePeriods: optionalNumber,
       policy: z.object({ serviceLevel: number, horizon: number }) }),
   }),
   anomalies: z.array(z.object({ anomalyType: id, anomalyId: z.string(), severity: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]), group: id,
     recommendedVerification: z.string(), possibleExplanations: z.array(z.string()) })),
-  decision: z.object({ ...reviewFields, state: id, decisionId: z.string(), alternatives: z.array(z.string()) }).nullable(),
+  decision: z.object({ ...reviewFields, state: id, decisionId: z.string(), caseReference: z.string(), alternatives: z.array(z.string()) }).nullable(),
   alert: z.object({ alertId: z.string(), lifecycle: z.literal('OPEN') }).nullable(),
   workItem: z.object({ workItemId: z.string(), status: z.literal('OPEN'), ownerGroup: z.null() }).nullable(),
   observations: z.array(z.object({ kind: id, quantity: optionalNumber, sourceRecordReference: z.string(), availableAt: day,

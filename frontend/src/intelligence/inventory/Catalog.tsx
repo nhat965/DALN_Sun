@@ -77,6 +77,7 @@ function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
         <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} mã</b></div>
         <div className="iv-pair"><span>Dữ liệu cũ</span><b>{fmt(c.stale)} mã</b></div>
         <div className="iv-pair"><span>Cảnh báo mở</span><b>{fmt(c.alerts)}</b></div>
+        <div className="iv-pair"><span>Đến kỳ kiểm tra</span><b>{fmt(c.due)} việc</b></div>
         <div className="iv-pair"><span>Lượt đề xuất</span><b>{data.proposed} / {data.budget}</b></div>
         <button className="iv-link" onClick={() => navigate({ tab: 'queue', ...resetFilters }, true)}>Xem thứ tự kiểm tra <ArrowRight size={16}/></button>
       </section>
@@ -94,6 +95,7 @@ function InventoryRows({ data, navigate, queue, anomalies }: { data: Listing; na
       <span><StockLabel status={r.inventoryStatus}/></span>
       <span><small>Tồn </small>{fmt(r.onHand)}</span><span><small>Bán </small>{fmt(r.sales)}</span>
       <span>{anomalies ? r.issues.map(i => issueLabels[i]).join(' · ') : r.review ? actionLabels[r.review.action] : 'Theo dõi'}
+        {r.review && !r.review.due && <small>Hẹn xem {asDate(r.review.nextReview)}</small>}
         {queue && r.rank && <small>#{r.rank} · {r.rank <= data.budget ? 'Trong hạn mức' : 'Ngoài hạn mức'}</small>}</span>
       <span>{r.review ? priorities[r.review.priority] : '—'}</span><ChevronRight aria-hidden size={17}/>
     </button>)}
@@ -118,7 +120,16 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
         {overview && <Button onClick={() => navigate({ tab: 'products', ...resetFilters }, true)}>Tất cả sản phẩm <ArrowRight size={16}/></Button>}
         {queue && <Filter label="Lượt kiểm tra" value={String(data.budget)} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
           onChange={budget => navigate({ budget })}/>}</div>
-        {queue && <p className="iv-note">Đề xuất {data.proposed} việc, còn {data.deferred} ngoài hạn mức. Xem mâu thuẫn trước, sau đó theo mức ưu tiên, thiếu hụt ước tính và mã hàng. Chưa phân công.</p>}
+        {queue && <>
+          <p className="iv-note">Đề xuất {data.proposed} việc, còn {data.deferred} việc đến hạn ngoài ngân sách.
+            Có {data.counts.monitoring} việc đang theo dõi định kỳ. Chưa phân công.</p>
+          <details><summary>Cách xếp việc</summary>
+            <p>Trong nhóm đến hạn, xem mâu thuẫn trước, sau đó theo mức ưu tiên, tỷ lệ thiếu dự kiến và mã hàng.
+              Tỷ lệ thiếu là tổng lượng vượt số tồn hiện tại chia tổng lượng bán trong các cửa sổ lịch sử đủ dữ liệu.</p>
+            <p>Các mã có mức ưu tiên thấp, 7 kỳ liên tiếp không bán và không đổi số tồn được chia lịch 7 ngày hoặc 4 tuần.
+              Nguồn chậm cập nhật được kiểm tra từ kỳ đầu và nhắc lại theo lịch. Các việc này vẫn mở.</p>
+          </details>
+        </>}
         {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
         {data.items.length && (!overview || data.counts.work) ?
           <InventoryRows data={overview ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies}/> :

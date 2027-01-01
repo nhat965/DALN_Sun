@@ -41,6 +41,9 @@ function reconstruct(reader) {
     note: 'Coverage between first and last source row of each series. Audit flags are retrospective only.' };
   const clock = timing();
   const hash = createHash('sha256');
+  const workloads = new Map();
+  const schedule = { version: 'inventory.review.1.1', eligible: 0, scheduledLater: 0, urgent: 0,
+    urgentDeferredByCadence: 0, byReason: {}, budgets: {} };
   let best = 0;
   for (const { store } of reader.stores) {
     for (const record of reader.catalog(store, reader.summary.last)) {
@@ -64,7 +67,18 @@ function reconstruct(reader) {
         hash.update(s.checksum);
         inc(out.status, s.inventoryStatus);
         const review = reviewSummary(s);
+        const bucket = store + '/' + s.businessDate;
+        if (!workloads.has(bucket)) workloads.set(bucket, { all: 0, due: 0, urgent: 0 });
+        const current = workloads.get(bucket);
         if (review) {
+          current.all++;
+          if (review.due) { current.due++; schedule.eligible++; }
+          else { schedule.scheduledLater++; inc(schedule.byReason, review.cadence); }
+          if (review.priority === 'REVIEW' || review.priority === 'HIGH') {
+            current.urgent++;
+            schedule.urgent++;
+            if (!review.due) schedule.urgentDeferredByCadence++;
+          }
           out.workload.candidatePeriods++;
           inc(out.workload.priority, review.priority);
           inc(out.workload.actions, review.action);
@@ -108,6 +122,20 @@ function reconstruct(reader) {
     assert.equal(out.balances + out.raw.beforeLedger, out.rows);
     out.note = 'Shifted public history only. A week-end ledger level can be carried forward. No warehouse receipts, hidden weeks or physical counts. SHOP is a local identifier.';
   }
+  assert.equal(schedule.urgentDeferredByCadence, 0);
+  assert.equal(schedule.eligible + schedule.scheduledLater, out.workload.candidatePeriods);
+  schedule.storePeriods = workloads.size;
+  for (const k of [5, 10, 20]) {
+    const totals = { proposedBefore: 0, proposedAfter: 0, dueAboveCapacity: 0, urgentAboveCapacity: 0 };
+    for (const row of workloads.values()) {
+      totals.proposedBefore += Math.min(row.all, k);
+      totals.proposedAfter += Math.min(row.due, k);
+      totals.dueAboveCapacity += Math.max(0, row.due-k);
+      totals.urgentAboveCapacity += Math.max(0, row.urgent-k);
+    }
+    schedule.budgets[k] = totals;
+  }
+  out.workload.schedule = schedule;
   out.ledgerCoverage = out.balances / out.states;
   out.workload.basis = 'Potential checks per SKU-period before inspection budget. Consecutive same actions are not independently verified incidents.';
   out.timelineCoverage = out.rows / out.states;

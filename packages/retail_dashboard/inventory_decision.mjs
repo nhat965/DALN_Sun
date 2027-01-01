@@ -1,5 +1,5 @@
 import { evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
-import { checkInventory } from '../contracts/inventory_observation.mjs';
+import { checkInventory, shiftDay } from '../contracts/inventory_observation.mjs';
 import { shelfConflict } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 
@@ -57,12 +57,29 @@ export function inventoryAnomalies(state, binding) {
   });
 }
 
-export function reviewSummary({ inventoryStatus, issues }) {
+// Research triage of still-open cases. No update of source status or automatic closure.
+// Spread stable low-urgency checks over seven days or four weeks. A change breaks the rotation.
+function schedule(row, priority, reasonCode) {
+  const { ageDays, businessDate, cadenceDays, productId, stablePeriods } = row;
+  const stale = reasonCode === 'STALE_INVENTORY' && row.issues.length === 1 && ageDays > cadenceDays;
+  const steady = priority === 'LOW' && stablePeriods;
+  if (!stale && !steady) return { due: true, cadence: 'IMMEDIATE', nextReview: businessDate };
+  const cycle = cadenceDays === 1 ? 7 : 4;
+  const offset = [...productId].reduce((v, c) => (v * 31 + c.charCodeAt(0)) % cycle, 0);
+  const tick = Math.floor(Date.parse(businessDate) / (86400000 * cadenceDays));
+  const wait = ((offset - tick) % cycle + cycle) % cycle;
+  return { due: wait === 0, cadence: stale ? 'STALE_FOLLOWUP' : 'STABLE_REVIEW',
+    nextReview: shiftDay(businessDate, wait * cadenceDays) };
+}
+
+export function reviewSummary(row) {
+  const { inventoryStatus, issues } = row;
   const hold = inventoryStatus === 'CONFLICTED_INVENTORY';
   const missing = ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(inventoryStatus);
   const risky = inventoryStatus === low;
   const zero = inventoryStatus === 'OUT_OF_STOCK_OBSERVED';
-  const dataIssue = issues.find(type => rules[type][0] === 'DATA');
+  const dataIssue = issues.find(type => rules[type][0] === 'DATA' && rules[type][1] === 'HIGH') ??
+    issues.find(type => rules[type][0] === 'DATA');
   const primary = dataIssue ?? issues.find(type => rules[type][1] === 'HIGH') ?? issues[0];
   if (!primary && !risky && !zero && inventoryStatus !== 'OUT_OF_STOCK_CANDIDATE') return null;
   const rule = rules[primary];
@@ -74,7 +91,7 @@ export function reviewSummary({ inventoryStatus, issues }) {
     'Xác minh tồn thực tế, hàng đang chuyển và thời điểm chốt.');
   const priority = hold ? 'REVIEW' : dataIssue ? rule[1] : zero || risky ? 'HIGH' : rule?.[1] ?? 'MEDIUM';
   const eligibility = hold ? 'HOLD_FOR_REVIEW' : missing || dataIssue ? 'DIAGNOSTIC' : 'CANDIDATE';
-  return { action, priority, recommendation, reasonCode, eligibility };
+  return { action, priority, recommendation, reasonCode, eligibility, ...schedule(row, priority, reasonCode) };
 }
 
 export function inventoryDecision(state, binding) {
@@ -86,13 +103,16 @@ export function inventoryDecision(state, binding) {
     reviewSummary(state);
   if (!summary) return null;
   const { action, priority, recommendation, reasonCode, eligibility } = summary;
-  const version = 'inventory.review.1';
+  const version = 'inventory.review.1.1';
+  const { due = true, cadence = 'IMMEDIATE', nextReview = businessDate } = summary;
   const decisionId = evidenceId('decision', [version, checksum, action, eligibility, ...(binding ? [binding.bindingId] : [])]);
   const placement = conflict ?? (binding?.placements.length === 1 ? binding.placements[0] : null);
   return freezeEvidence({
-    decisionId, version, reasonCode, action, priority, state: eligibility, recommendation,
+    decisionId, version, reasonCode, action, priority, state: eligibility, recommendation, due, cadence, nextReview,
+    caseReference: evidenceId('review', [version, state.namespace, action, reasonCode, placement?.placementId ?? null]),
     alternatives: ['Đối chiếu chứng từ cùng kỳ', 'Đếm lại trước khi thay đổi kế hoạch'],
-    ranking: { rule: 'REVIEW_THEN_SEVERITY_THEN_SHORTFALL_THEN_SKU', expectedShortfall: forecast.expectedShortfall,
+    ranking: { rule: 'DUE_THEN_REVIEW_THEN_SEVERITY_THEN_SHORTFALL_SHARE_THEN_SKU',
+      shortfallShare: forecast.shortfallShare, expectedShortfall: forecast.expectedShortfall,
       threshold: forecast.threshold, velocity: forecast.velocity, version },
     observed: state.onHand, missingFlows: state.ledger.missingFlows, sourceQuality: state.sourceQuality,
     blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_PURCHASE_AUTHORITY', 'UNKNOWN_RECEIPT_COVERAGE'],

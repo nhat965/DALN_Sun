@@ -141,3 +141,27 @@ test('review threshold uses observed history and does not promote sparse evidenc
   assert.equal(slow.asOf(shiftDay(a, 27)).inventoryStatus, 'IN_STOCK');
   assert.equal(session().step(b, [stock(1), row('Sales', 3, 2)]).forecast.threshold, null);
 });
+
+test('stable work stays open through its rotation, urgent evidence is never postponed', () => {
+  const history = session();
+  const summaries = [];
+  for (let i = 0; i < 34; i++) {
+    const day = shiftDay(a, i);
+    const state = history.step(day, [stock(10, day), row('Sales', 0, 2, day)]);
+    if (i >= 27) summaries.push(buildInventoryBundle(state));
+  }
+  assert.equal(summaries.filter(b => b.decision.due).length, 1);
+  assert.equal(new Set(summaries.map(b => b.workItem.caseReference)).size, 1);
+  assert(summaries.every(b => b.workItem.status === 'OPEN' && b.workItem.ownerGroup === null));
+  const day = shiftDay(a, 34);
+  const urgent = buildInventoryBundle(history.step(day, [stock(-2, day), row('Sales', 4, 2, day)]));
+  assert.equal(urgent.decision.due, true);
+  assert.equal(urgent.decision.priority, 'HIGH');
+  assert.equal(urgent.decision.cadence, 'IMMEDIATE');
+  assert.notEqual(urgent.workItem.caseReference, summaries[0].workItem.caseReference);
+  const stale = history.step(shiftDay(day, 1), []);
+  assert.equal(buildInventoryBundle(stale).decision.due, true);
+  const uncovered = history.step(shiftDay(day, 2), [row('Sales', 1, 1, shiftDay(day, 2))]);
+  assert.equal(buildInventoryBundle(uncovered).decision.action, 'REVIEW_MISSING_COVERAGE');
+  assert.equal(buildInventoryBundle(uncovered).decision.due, true);
+});

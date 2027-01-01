@@ -14,9 +14,10 @@ for (const dataset of ['set-c', 'set-d', 'set-a', 'test-shop']) {
     const detail = reader.catalog(store, day).map(r => {
       const { state: s } = replayProduct(reader, r, day, day).next().value;
       const { productId, channelId, categoryId, inventoryStatus, sourceQuality, onHand, knownSales: sales, issues,
-        forecast: { threshold, velocity, expectedShortfall, coveragePeriods }, ageDays } = s;
+        forecast: { threshold, velocity, expectedShortfall, shortfallShare, coveragePeriods }, ageDays,
+        stablePeriods, businessDate, cadenceDays } = s;
       return { productId, channelId, categoryId, inventoryStatus, sourceQuality, onHand, sales, issues,
-        threshold, velocity, expectedShortfall, coveragePeriods, ageDays };
+        threshold, velocity, expectedShortfall, shortfallShare, coveragePeriods, ageDays, stablePeriods, businessDate, cadenceDays };
     });
     const baselineMs = performance.now() - start;
     const samples = [];
