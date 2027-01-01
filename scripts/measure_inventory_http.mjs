@@ -16,7 +16,7 @@ const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
-const report = { version: 'inventory.http.4', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.5', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
@@ -86,6 +86,16 @@ async function measure(label, route, params, n = 100, payload) {
       }
     }
     if (route === 'allocation') assert.equal(r.data.curve.length, Number(params(i).hour)-5);
+    if (label === 'C_stale_prior') {
+      assert.equal(r.data.stale.prior.day, '2025-12-27');
+      assert.equal(r.data.stale.snapshot, r.data.state.checksum);
+      assert.equal(r.data.state.onHand, null);
+      assert.equal(r.data.stale.imputed, false);
+    }
+    if (label === 'C_stale_group') {
+      assert.equal(r.data.total, 18);
+      assert.ok(r.data.items.every(r => r.onHand === null && r.ageDays === 114));
+    }
     if (route === 'simulation') {
       assert.ok(cold.data.outputChecksum);
       assert.equal(r.data.outputChecksum, cold.data.outputChecksum);
@@ -182,6 +192,9 @@ try {
   await contention(true);
   await distinctStores();
   await measure('C_evidence', 'evidence', i => ({ ...c, date: shiftDay(c.date,-i) }));
+  const stale = { dataset: 'set-c', store: 'STR-016', date: '2026-04-20' };
+  await measure('C_stale_prior', 'replay', i => ({ ...stale, sku: 'PROD-0000310', date: shiftDay(stale.date,-i) }));
+  await measure('C_stale_group', 'anomalies', i => ({ ...stale, lastSeen: '2025-12-27', page: 1+i%2 }));
   const phases = [];
   for (let phase = 0; phase < 8; phase++) {
     for (let i = 0; i < 125; i++) {

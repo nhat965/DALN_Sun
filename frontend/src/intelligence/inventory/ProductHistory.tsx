@@ -54,6 +54,22 @@ function HistoryControls({ first, date, last, cadence, navigate, review, ready }
 }
 
 function GapReview({ data, navigate }: { data: Detail; navigate: Navigate }) {
+  if (data.stale) {
+    const { prior, ageDays, outsideWindow } = data.stale;
+    return <section className="iv-panel" aria-label="Số dư trước khi gián đoạn">
+      <h3>Đã {fmt(ageDays)} ngày chưa có số tồn mới</h3>
+      <p>Ngày {asDate(prior.day)} nguồn ghi <strong>{fmt(prior.stock)}</strong>.
+        {outsideWindow && ' Bản ghi này nằm trước cửa sổ 28 kỳ.'} Chưa biết số dư hiện tại.
+        Cần xác minh lịch cập nhật và mặt hàng còn thuộc danh mục kinh doanh hay không.</p>
+      <div className="iv-actions">
+        <Button onClick={() => navigate({ tab: 'replay', date: prior.day, review: undefined }, true)}>
+          Xem lần ghi tồn ngày {asDate(prior.day)}</Button>
+        {data.state.datasetId === 'set-c' && <button className="iv-link" onClick={() => navigate({ ...resetFilters,
+          tab: 'anomalies', lastSeen: prior.day, sku: undefined, channel: undefined, origin: undefined }, true)}>
+          Các mã có cùng ngày ghi cuối</button>}
+      </div>
+    </section>;
+  }
   const gap = data.gap;
   if (!gap) return null;
   const { prior, equal } = gap;

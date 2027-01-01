@@ -160,6 +160,60 @@ test('a changed legacy runtime input cannot silently alter LT replay on an old s
   assert.throws(() => verifyPolicyRuntime(() => '0'.repeat(64)), { code: 'INCOMPATIBLE_INDEX' });
 });
 
+test('staleness is linked to an earlier balance even beyond the window without filling the gap or revealing its end', {
+  skip: present('set-c') ? false : 'External Set C index required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const query = (key, selection) => {
+    const result = api.query(route(key), new URLSearchParams(selection).toString());
+    assert.equal(result.status, 200);
+    return result.body.data;
+  };
+  const store = { dataset: 'set-c', store: 'STR-016', date: '2026-04-20' };
+  const all = query('overview', store);
+  assert.deepEqual(all.staleGroups[0], { lastSeen: '2025-12-27', ageDays: 114, outsideWindow: true,
+    products: 18, due: 2, proposed: 0 });
+  assert.equal(all.staleGroups.reduce((sum, g) => sum + g.products, 0), all.counts.stale);
+  const group = query('anomalies', { ...store, lastSeen: '2025-12-27', size: 50 });
+  assert.equal(group.items.length, 18);
+  assert.ok(group.items.every(r => r.sourceQuality === 'STALE' && r.ageDays === 114 && r.onHand === null));
+  assert.deepEqual(group.staleGroups, all.staleGroups);
+  const first = group.items[0];
+  assert.equal(query('work-queue', { ...store, q: first.productId }).items[0].rank, first.rank);
+  assert.equal(query('products', { ...store, lastSeen: '2025-12-27', allocation: 'proposed' }).total, 0);
+  for (const choice of [{ lastSeen: store.date }, { lastSeen: '2026-02-30' }, { lastSeen: '2025-12-27', dataset: 'set-d' }]) {
+    const q = new URLSearchParams({ ...store, ...choice }).toString();
+    assert.equal(api.query(route('anomalies'), q).status, 400);
+  }
+  const item = { dataset: 'set-c', store: 'STR-007', sku: 'PROD-0000110' };
+  const original = query('replay', { ...item, date: '2024-08-24' });
+  const row = original.observations.find(r => r.kind === 'InventorySnapshot');
+  for (const [date, age] of [['2024-09-20', 27], ['2024-09-21', 28], ['2026-01-27', 521], ['2024-08-25', 1]]) {
+    const q = { ...item, date };
+    const { state, decision, stale, dailyPlanning } = query('replay', q);
+    assert.equal(state.knownSales, null);
+    assert.equal(state.onHand, null);
+    assert.equal(dailyPlanning.allowed, false);
+    assert.equal(stale.imputed, false);
+    assert.equal(stale.ageDays, age);
+    assert.equal(stale.outsideWindow, age >= 28);
+    assert.equal(stale.snapshot, decision.snapshotChecksum);
+    assert.equal(stale.prior.snapshot, original.state.checksum);
+    assert.equal(stale.prior.observationId, row.observationId);
+    assert.equal(stale.prior.checksum, row.checksum);
+    assert.equal(stale.prior.fileSha256, row.lineage.fileSha256);
+    assert.equal(stale.prior.stock, row.quantity);
+    assert.equal(stale.prior.sourceRecordReference, row.sourceRecordReference);
+    for (const endpoint of ['evidence', 'decisions', 'reconciliation', 'history']) {
+      const data = query(endpoint, q);
+      assert.deepEqual(data.stale, stale);
+      assert.ok(!JSON.stringify(data).includes('2026-01-28'));
+    }
+  }
+  assert.equal(query('replay', { ...item, date: '2026-01-28' }).stale, undefined);
+});
+
 test('invalid and mismatched filters fail before data access, broken metadata is unavailable', t => {
   const directory = mkdtempSync(join(tmpdir(), 'inventory-reader-'));
   const folder = join(directory, 'study');

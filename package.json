@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "retail:inventory:originals": "node scripts/inventory.mjs originals",
+    "retail:inventory:staleness": "node scripts/inventory.mjs staleness",
     "retail:inventory:calendar": "node scripts/inventory.mjs calendar",
     "retail:inventory:alignment": "node scripts/inventory.mjs alignment",
     "retail:inventory:apparel": "node scripts/inventory.mjs apparel",

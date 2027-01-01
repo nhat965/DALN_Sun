@@ -13,7 +13,7 @@ export function StockLabel({ status, threshold }: { status: keyof typeof statusL
   return <Status tone={tone}>{statusLabels[status]}</Status>;
 }
 
-export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation', 'flow', 'gap'].map(k => [k, undefined]));
+export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation', 'flow', 'gap', 'lastSeen'].map(k => [k, undefined]));
 const clear = Object.keys(resetFilters);
 export function Filter({ label, value, values, onChange, empty }: {
   label: string; value?: string; values: Record<string, string>; onChange: (s: string) => void; empty?: string;
@@ -199,6 +199,30 @@ function CloseReview({ data, params, navigate }: { data: Listing; params: Query;
   </section>;
 }
 
+function StaleReview({ data, params, navigate }: { data: Listing; params: Query; navigate: Navigate }) {
+  const groups = data.staleGroups;
+  if (!groups || (!groups.length && !params.lastSeen)) return null;
+  const outside = groups.reduce((n, g) => n + (g.outsideWindow ? g.products : 0), 0);
+  const select = (lastSeen?: string) => navigate({ ...resetFilters,
+    tab: params.tab === 'queue' ? 'queue' : 'anomalies', lastSeen }, true);
+  return <section className="iv-panel" aria-label="Đối chiếu ngày ngừng cập nhật">
+    {params.lastSeen && <Button onClick={() => select()}>Bỏ lọc · Ghi lần cuối {asDate(params.lastSeen)}</Button>}
+    <details>
+      <summary>{fmt(data.counts.stale)} mã chậm cập nhật · Xem theo ngày ghi tồn gần nhất</summary>
+      <p>{fmt(outside)} mã không có số dư trong 28 ngày gần nhất. Kiểm tra lịch xuất sổ, nhóm hàng còn kinh doanh và
+        kết nối nguồn trước khi kiểm đếm từng mã. Cùng ngày ghi cuối chưa chứng minh cùng nguyên nhân.</p>
+      <div className="iv-scroll" tabIndex={0} role="region" aria-label="Các nhóm cùng ngày ghi tồn">
+        <table><thead><tr><th>Lần ghi cuối</th><th>Số ngày thiếu</th><th>Số mã</th><th>Đến hạn</th><th>Trong hạn mức</th></tr></thead>
+          <tbody>{groups.map(g => <tr key={g.lastSeen}>
+            <th><button className="iv-link" onClick={() => select(g.lastSeen)}>{asDate(g.lastSeen)}</button></th>
+            <td>{fmt(g.ageDays)}</td><td>{fmt(g.products)}</td><td>{fmt(g.due)}</td><td>{fmt(g.proposed)}</td>
+          </tr>)}</tbody></table>
+      </div>
+      <p className="iv-note">Chọn một ngày để xem các mã tương ứng. Giữ nguyên thứ tự và hạn mức {data.budget} lượt của cả cửa hàng.</p>
+    </details>
+  </section>;
+}
+
 export function Catalog({ scope, params, navigate }: { scope: Selection; params: Query; navigate: Navigate }) {
   const overview = params.tab === 'overview', queue = params.tab === 'queue', anomalies = params.tab === 'anomalies';
   const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
@@ -212,6 +236,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
       {overview && <Overview data={data} navigate={navigate} dataset={scope.dataset}/>}
       {(overview || anomalies || queue || params.gap) && <CoverageReview data={data} params={params} navigate={navigate}/>}
       {(overview || anomalies || queue || params.flow) && <CloseReview data={data} params={params} navigate={navigate}/>}
+      {(overview || anomalies || queue || params.lastSeen) && <StaleReview data={data} params={params} navigate={navigate}/>}
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>
           <h2>{overview ? salesOnly ? 'Mã hàng theo ngày' : 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>

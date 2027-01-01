@@ -19,6 +19,8 @@ export function EvidenceWindow({ data, selection, navigate }: { data: Detail; se
   const trace = q.data;
   const point = trace?.periods.find(p => p.day === day);
   const matches = trace?.checksum === s.checksum && trace.windowDigest === s.windowDigest &&
+    trace.stale?.snapshot === data.stale?.snapshot && trace.stale?.ageDays === data.stale?.ageDays &&
+    trace.stale?.prior.checksum === data.stale?.prior.checksum && trace.stale?.prior.snapshot === data.stale?.prior.snapshot &&
     trace.periods[0].day === s.windowStart && trace.periods.length === s.forecast.periods;
   return <details className="iv-panel" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary><FileSearch size={17}/> Bằng chứng và nguồn gốc</summary>
@@ -56,6 +58,17 @@ export function EvidenceWindow({ data, selection, navigate }: { data: Detail; se
               </details>
             </div>)}
             {!point.sources.length && <p>Không có quan sát trong kỳ. Không thể suy ra lượng bán hay tồn kho bằng 0.</p>}
+            {trace.stale && day === s.businessDate && <div className="iv-anomaly">
+              <b>Bằng chứng về tuổi dữ liệu · {fmt(trace.stale.ageDays)} ngày</b>
+              <p>{trace.stale.prior.sourceRecordReference} · Ngày {asDate(trace.stale.prior.day)}.
+                Chỉ dùng để xác định lần ghi cuối. Không điền bù số tồn.</p>
+              <details><summary>Đối chiếu lần ghi cuối</summary>
+                <p>Quan sát <code>{trace.stale.prior.observationId}</code></p>
+                <p>SHA-256 quan sát <code>{trace.stale.prior.checksum}</code></p>
+                <p>SHA-256 tệp <code>{trace.stale.prior.fileSha256}</code></p>
+                <p>Trạng thái tại lần ghi cuối <code>{trace.stale.prior.snapshot}</code></p>
+              </details>
+            </div>}
             {data.mode === 'POST_REVIEW' && ['set-c', 'set-d'].includes(s.datasetId) && !!point.sources.length &&
               <PublicationCheck revision={s.sourceRevision} files={trace.files}
                 references={point.sources.map(r => r.sourceRecordReference)}/>}

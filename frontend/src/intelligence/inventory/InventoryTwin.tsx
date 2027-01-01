@@ -29,6 +29,7 @@ const cases = [
   { title: 'Điểm rủi ro Set D', dataset: 'set-d', store: 'STR-1222', sku: 'PROD-100805', date: '2026-04-02', tab: 'replay' },
   { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },
   { title: 'Ngày chốt sổ', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-01-26' },
+  { title: 'Sổ chậm cập nhật', dataset: 'set-c', store: 'STR-016', sku: 'PROD-0000310', date: '2026-04-20' },
   { title: 'Số dư biến động', dataset: 'set-c', store: 'STR-010', sku: 'PROD-0000148', date: '2025-07-26', tab: 'replay' },
   { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
@@ -68,6 +69,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   const isProduct = ['product', 'replay', 'simulation'].includes(tab);
   const navigate: Navigate = (change, push = false) => {
     const next = { ...params, ...change };
+    if (change.date && change.date !== date) delete next.lastSeen;
     if (next.tab !== 'pickup') delete next.rcReview;
     if (next.tab !== params.tab) delete next.review;
     const query = Object.fromEntries(Object.entries(next).map(([k, v]) => ['iv.' + k, v]));

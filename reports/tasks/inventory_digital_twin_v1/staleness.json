@@ -1,0 +1,106 @@
+{
+  "schema": "inventory.staleness.1",
+  "classification": "EXPLORATORY",
+  "use": "POST_REVIEW_ONLY",
+  "dataset": "set-c",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+  "implementation": "91ad6874ed27ad6524f69e8358c4b28a838906dd271c740296a3d7da6806304f",
+  "sourceRows": 491857,
+  "pairs": 851,
+  "asOf": "2026-04-20",
+  "periods": 28,
+  "betweenFirstAndLast": {"days": 586084, "coverage": 0.839226117757864},
+  "throughPanelClose": {"days": 692978, "coverage": 0.7097728932231615},
+  "limitations": [
+    "Full-panel diagnostics after inspecting C. Internal gaps end with another report. Right-censored gaps run to panel close. Neither active assortment nor outages are verified.",
+    "Age 28 or greater places the last observed balance outside a 28-day inclusive window. Shared means at least two series in the same store had the same last report at gap start.",
+    "Next-day comparison counts only dates with a row the day before. Exclude the last panel date as a predictor. Count initial missing days once regardless of subsequent gap length.",
+    "One at-risk gap per age reached. At age k count a new report in the next h days only when k+h is in the panel. Short follow-up is excluded from both numerator and denominator. No observed receipt, business incident, causal attribution or imputation."
+  ],
+  "episodes": {
+    "internal": {
+      "episodes": 1567,
+      "days": 94227,
+      "ageAtLeast28": 64199,
+      "episodesReaching28": 839,
+      "episodesAfterZero": 131,
+      "episodesSharingLastDateInStore": 1461,
+      "episodesStartingOnLastSunday": 1500,
+      "longestObservedGap": 521
+    },
+    "rightCensored": {
+      "episodes": 485,
+      "days": 106894,
+      "ageAtLeast28": 94167,
+      "episodesReaching28": 393,
+      "episodesAfterZero": 51,
+      "episodesSharingLastDateInStore": 428,
+      "episodesStartingOnLastSunday": 444,
+      "longestObservedGap": 695
+    }
+  },
+  "nextReport": {
+    "age1_all": {
+      "atRisk": 2052,
+      "complete7": 2052,
+      "reportedWithin7": 324,
+      "complete28": 1940,
+      "reportedWithin28": 725,
+      "complete90": 1808,
+      "reportedWithin90": 1139,
+      "shortFollowUp90": 244,
+      "shortFollowUp28": 112
+    },
+    "age1_shared": {
+      "atRisk": 1889,
+      "complete7": 1889,
+      "reportedWithin7": 299,
+      "complete28": 1780,
+      "reportedWithin28": 674,
+      "complete90": 1656,
+      "reportedWithin90": 1061,
+      "shortFollowUp28": 109,
+      "shortFollowUp90": 233
+    },
+    "age28_all": {"atRisk": 1232, "complete7": 1232, "reportedWithin7": 102, "complete28": 1232, "reportedWithin28": 304, "complete90": 1073, "reportedWithin90": 574, "shortFollowUp90": 159},
+    "age28_shared": {"atRisk": 1123, "complete7": 1123, "reportedWithin7": 96, "complete28": 1123, "reportedWithin28": 285, "complete90": 976, "reportedWithin90": 538, "shortFollowUp90": 147},
+    "age90_all": {"atRisk": 670, "complete7": 670, "reportedWithin7": 17, "complete28": 603, "reportedWithin28": 104, "complete90": 562, "reportedWithin90": 192, "shortFollowUp28": 67, "shortFollowUp90": 108},
+    "age90_shared": {"atRisk": 596, "complete7": 596, "reportedWithin7": 16, "complete28": 534, "reportedWithin28": 96, "complete90": 505, "reportedWithin90": 182, "shortFollowUp28": 62, "shortFollowUp90": 91},
+    "age1_single": {"atRisk": 163, "complete7": 163, "reportedWithin7": 25, "complete28": 160, "reportedWithin28": 51, "complete90": 152, "reportedWithin90": 78, "shortFollowUp90": 11, "shortFollowUp28": 3},
+    "age28_single": {"atRisk": 109, "complete7": 109, "reportedWithin7": 6, "complete28": 109, "reportedWithin28": 19, "complete90": 97, "reportedWithin90": 36, "shortFollowUp90": 12},
+    "age90_single": {"atRisk": 74, "complete7": 74, "reportedWithin7": 1, "complete28": 69, "reportedWithin28": 8, "complete90": 57, "reportedWithin90": 10, "shortFollowUp28": 5, "shortFollowUp90": 17}
+  },
+  "groupsAtStart": 542,
+  "sharedGroupsAtStart": 379,
+  "longestInternal": {
+    "store": "STR-007",
+    "product": "PROD-0000110",
+    "channel": "-",
+    "lastSeen": "2024-08-24",
+    "ageDays": 521,
+    "stock": 6,
+    "asOf": "2026-01-27",
+    "sourceRecordReference": "set-c/daily.parquet#218875",
+    "postReviewNextRecord": "2026-01-28"
+  },
+  "atPanelClose": {
+    "productCount": 485,
+    "groups": 244,
+    "stores": 29,
+    "sharedGroups": 93,
+    "top": [
+      {"store": "STR-016", "lastSeen": "2025-12-27", "products": 18},
+      {"store": "STR-021", "lastSeen": "2025-12-27", "products": 16},
+      {"store": "STR-010", "lastSeen": "2026-03-28", "products": 13},
+      {"store": "STR-018", "lastSeen": "2026-03-28", "products": 12},
+      {"store": "STR-009", "lastSeen": "2026-03-28", "products": 11}
+    ]
+  },
+  "nextDayMissing": {
+    "lastSunday": {"previousRecorded": 16619, "missing": 1944, "share": 0.11697454720500632},
+    "otherDay": {"previousRecorded": 420586, "missing": 0, "share": 0.0},
+    "otherSunday": {"previousRecorded": 54286, "missing": 108, "share": 0.0019894632133515087}
+  },
+  "wallSeconds": 0.9535
+}

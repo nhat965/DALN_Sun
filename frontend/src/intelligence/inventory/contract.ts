@@ -48,17 +48,25 @@ const product = z.object({
   issues: z.array(id), review: z.object(reviewFields).nullable(), rank: optionalNumber,
 });
 export type Product = z.infer<typeof product>;
+const staleGroup = z.object({
+  lastSeen: day, ageDays: number.int().positive(), outsideWindow: z.boolean(),
+  products: number.int().positive(), due: number.int().nonnegative(), proposed: number.int().nonnegative(),
+}).refine(g => g.proposed <= g.due && g.due <= g.products);
 export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
   salesGaps: z.object({ 'no-prior': number.int().nonnegative(), interrupted: number.int().nonnegative() }).nullable(),
+  staleGroups: z.array(staleGroup).max(900).nullable(),
   noSaleChanges: z.object({ increases: number.int().nonnegative(), decreases: number.int().nonnegative(),
     proposed: number.int().nonnegative() }).nullable(),
   workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
   counts: z.object({ recordedSales: number, positiveSales: number, availabilityOnly: number, products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, unassessed: number, negative: number,
     missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
-});
+}).refine(v => !v.staleGroups || v.staleGroups.every(g => span(g.lastSeen, v.date) === g.ageDays) &&
+  new Set(v.staleGroups.map(g => g.lastSeen)).size === v.staleGroups.length &&
+  v.staleGroups.reduce((n, g) => n + g.products, 0) === v.counts.stale &&
+  v.staleGroups.reduce((n, g) => n + g.proposed, 0) <= v.proposed);
 export type Listing = z.infer<typeof listing>;
 const period = z.object({ day, stock: optionalNumber, sales: optionalNumber, status, delta: optionalNumber, residual: optionalNumber,
   returns: optionalNumber, availability: optionalNumber, issues: z.array(id), forecast: optionalNumber, action: id.nullable(), threshold: optionalNumber });
@@ -152,10 +160,16 @@ const alignment = z.object({
 }).refine(v => v.eligible === v.exact + v.larger + v.smaller && (v.latest === null) === (v.eligible === v.exact) &&
   (!v.latest || v.from <= v.latest.day && v.latest.day <= v.through && v.latest.closing - v.latest.opening === v.latest.delta));
 const timeWindow = z.tuple([day, day]);
+const staleProof = z.object({
+  version: z.literal('inventory.age.1'), imputed: z.literal(false), snapshot: digest,
+  outsideWindow: z.boolean(), ageDays: number.int().positive(),
+  prior: z.object({ day, stock: number, snapshot: digest, observationId: z.string().regex(/^obs:[a-f0-9]{32}$/),
+    checksum: digest, fileSha256: digest, sourceRecordReference: z.string().regex(/^(set-c\/daily|test-shop\/history)\.parquet#[1-9]\d*$/) }),
+});
 export const evidence = z.object({
   version: z.literal('inventory.evidence.1'), mode: z.literal('AS_OF'), clock: z.literal('PERIOD_CLOSE_ASSUMED'),
   store: id, sku: id, channel: id, date: day, actualAvailabilityTimes: z.null(), timezone: z.null(),
-  windowDigest: digest, checksum: digest, files: z.record(z.string(), digest),
+  windowDigest: digest, checksum: digest, files: z.record(z.string(), digest), stale: staleProof.optional(),
   periods: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, status,
     windowStart: day, windowDigest: digest, checksum: digest,
     sources: z.array(z.object({
@@ -182,7 +196,7 @@ const followup = z.object({
   first: z.object({ day, stock: number.int() }).nullable(),
 }).refine(r => r.truncated === (r.observedDays < r.horizon));
 export const detail = z.object({
-  gap: gap.optional(),
+  gap: gap.optional(), stale: staleProof.optional(),
   dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
     .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
   alignment: alignment.nullable(),
@@ -255,12 +269,22 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         (source.dataset === 'set-c') !== (data.noSaleChanges !== null) ||
+        (source.dataset === 'set-c') !== Boolean(data.staleGroups) ||
+        q.lastSeen && data.items.some((r: Product) => r.sourceQuality !== 'STALE' || r.onHand !== null ||
+          r.ageDays !== span(q.lastSeen!, q.date!)) ||
         (source.dataset === 'set-d') !== (data.salesGaps !== null) ||
         q.gap && data.items.some((r: Product) => !r.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE') ||
           (q.gap === 'no-prior') !== (r.ageDays === null)) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision, gap } = payload.data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision, gap, stale } = payload.data as Detail;
+    if ((state.inventoryStatus === 'STALE_INVENTORY') !== !!stale || stale && (
+      state.onHand !== null || stale.snapshot !== state.checksum || state.ageDays !== stale.ageDays ||
+      stale.prior.day !== state.lastObservation || stale.ageDays !== span(stale.prior.day, asOf) ||
+      !stale.prior.sourceRecordReference.startsWith(state.datasetId + '/') ||
+      stale.outsideWindow !== (stale.prior.day < state.windowStart) ||
+      history.some(row => row.day > stale.prior.day && row.stock !== null ||
+        row.day === stale.prior.day && row.stock !== stale.prior.stock))) mismatch();
     if ((state.datasetId === 'set-d' && state.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE')) !== !!gap ||
         gap && (gap.snapshot !== state.checksum || state.onHand !== null ||
           (gap.prior?.day ?? null) !== state.lastObservation ||

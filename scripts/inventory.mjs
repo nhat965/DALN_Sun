@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
 const studies = { originals: 'packages.dataset_validation.inventory_originals',
+  staleness: 'packages.dataset_validation.inventory_staleness',
   bounds: 'packages.dataset_validation.inventory_balance_sensitivity',
   calendar: 'packages.dataset_validation.inventory_calendar', alignment: 'packages.dataset_validation.inventory_alignment', apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
@@ -22,6 +23,7 @@ const modes = {
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
   transition: ['set-d', 'STR-1222', 'PROD-100805', '2026-04-02', 'replay'],
   closing: ['set-c', 'STR-006', 'PROD-0000202', '2025-01-26', 'product'],
+  stale: ['set-c', 'STR-016', 'PROD-0000310', '2026-04-20', 'product'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
   spatial: ['exercise'],
   shelf: ['shelf', 'tray-apple'],
@@ -179,7 +181,7 @@ async function inspect() {
       status: result.body.data.status, demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : result.body.data.origins.dailyDemand,
       dailyDemand: result.body.data.configuration.dailyDemand, observedSnapshot: result.body.data.observedSnapshotChecksum,
       simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
-      { state, decision, workItem, mode: result.body.data.mode, gap: result.body.data.gap, balanceRisk: result.body.data.balanceRisk,
+      { state, decision, workItem, mode: result.body.data.mode, gap: result.body.data.gap, stale: result.body.data.stale, balanceRisk: result.body.data.balanceRisk,
         review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);
   } finally { api.close(); }
