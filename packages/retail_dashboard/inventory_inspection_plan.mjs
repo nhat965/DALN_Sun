@@ -66,12 +66,36 @@ function tally(jobs, memory) {
   return { missing, negativeSales, zeroSales, zeroBalances, ...(memory && { cases: memory.size }) };
 }
 
+// A case is identified by its reason, not by the amounts. A second sale or
+// a worse balance can therefore be hidden by the weekly duplicate rule.
+// Make changed amounts inspectable after selection, without re-ranking work.
+function changedReminders(jobs, assigned, date, name, prior) {
+  const current = new Set(assigned.map(caseKey));
+  const examples = [];
+  let omitted = 0, changed = 0, lowerNegative = 0;
+  for (const row of jobs) {
+    const id = caseKey(row);
+    const before = prior.get(id);
+    if (!before || current.has(id) || !saleReason(row) || (name === 'gap' && row.reason !== gap)) continue;
+    omitted++;
+    if (before.onHand === row.onHand && before.sales === row.sales) continue;
+    changed++;
+    if (row.onHand < 0 && row.onHand < before.onHand) lowerNegative++;
+    if (examples.length < 4) examples.push({ before, current: row });
+  }
+  for (const row of assigned) {
+    prior.set(caseKey(row), { date, onHand: row.onHand, sales: row.sales, rank: row.rank });
+  }
+  return { omitted, changed, lowerNegative, examples };
+}
+
 // Both variants see the same original and guarded prefixes. Each carries its
 // own proposed cases only, so past substitutions cannot leak from one to the other.
 export function inspectionSchedule(frames, budget, lookup) {
   const guarded = rotateWeek(frames, budget);
   const limit = budget / 5;
   const history = Object.fromEntries(['original', 'guarded', 'sale', 'gap'].map(k => [k, new Set()]));
+  const prior = { sale: new Map(), gap: new Map() };
   return frames.map((frame, i) => {
     const { jobs, date } = frame;
     const original = jobs.slice(0, budget);
@@ -105,7 +129,8 @@ export function inspectionSchedule(frames, budget, lookup) {
       const assigned = selectedJobs(frame, plan, budget);
       const counts = tally(assigned, seen);
       check(original.every(row => seen.has(caseKey(row))), 'INVALID_INDEX');
-      return { assigned, counts, redirects };
+      const reminders = changedReminders(jobs, assigned, date, name, prior[name]);
+      return { assigned, counts, redirects, reminders };
     }
     return { date, slots: original.length, due: jobs.length, pending: tally(jobs),
       original: { assigned: original, counts: tally(original, history.original) },
@@ -135,7 +160,7 @@ export function inspectionPlan(root, reader, q) {
     const schedule = inspectionSchedule(frames, budget, zeroHistory(reader, store));
     const days = schedule.map(day => {
       const { date, slots, due, pending, original, guarded, sale, gap } = day;
-      const variant = ({ counts, redirects }) => ({ counts, redirects });
+      const variant = ({ counts, redirects, reminders }) => ({ counts, redirects, reminders });
       return { date, slots, due, pending, original: original.counts, guarded: guarded.counts,
         sale: variant(sale), gap: variant(gap) };
     });

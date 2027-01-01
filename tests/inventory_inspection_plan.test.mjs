@@ -36,7 +36,12 @@ test('compare within the same slot, preserve the first reminder and an exact pri
   assert.equal(run[3].gap.redirects[0].target.rank,21);
   assert.ok(run.every(d => d.original.assigned.length === d.sale.assigned.length));
   frames[3].jobs[18].sales = 100;
-  assert.deepEqual(inspectionSchedule(frames,5,proven).slice(0,3),run.slice(0,3));
+  const changed = inspectionSchedule(frames,5,proven);
+  assert.deepEqual(changed.slice(0,3),run.slice(0,3));
+  assert.deepEqual(changed[3].sale.assigned, run[3].sale.assigned);
+  assert.equal(changed[3].sale.reminders.changed,1);
+  assert.deepEqual(changed[3].sale.reminders.examples[0].before, { date:'2026-03-17', onHand:-1, sales:1, rank:19 });
+  assert.equal(changed[3].gap.reminders.changed,0);
   frames[1].jobs[18].shortfallShare = 0;
   frames[1].jobs[19].priority = 'MEDIUM';
   const reduced = inspectionSchedule(frames,5,row => row.rank === 6 || row.rank === 2 ? null : proven(row));
@@ -92,6 +97,10 @@ test('real preview, one changed negative after a repeated case and two missing s
   assert.equal(plan.status,'SIMULATION_ONLY');
   assert.equal(plan.days[3].sale.redirects[0].target.productId,'PROD-138995');
   const today = plan.days.at(-1);
+  assert.equal(today.sale.reminders.lowerNegative,1);
+  const { before: prior,current } = today.sale.reminders.examples[0];
+  assert.deepEqual([prior.rank,prior.onHand,prior.date,current.rank,current.productId,current.onHand],
+    [29,-1,'2026-03-19',30,'PROD-138995',-2]);
   assert.deepEqual(today.sale.redirects.map(c=>c.target.rank),[46,52]);
   assert.deepEqual(today.gap.redirects.map(c=>c.target.rank),[63,70]);
   assert.ok(!JSON.stringify(plan).includes('9999-12-31'));

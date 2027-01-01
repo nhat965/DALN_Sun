@@ -123,7 +123,10 @@ function compareWeekly(store, frames, k, data, proof) {
     data.weeks++;
     data.due += due.gaps;
     for (const arm of arms) data[arm] += metrics[arm].gaps;
-    data.saleMinusGuardedCases += metrics.sale.cases - metrics.guarded.cases;
+    for (const name of variants) {
+      data[name+'MinusGuardedCases'] += metrics[name].cases - metrics.guarded.cases;
+      data[name+'MinusGuardedPairs'] += metrics[name].pairs - metrics.guarded.pairs;
+    }
   }
   const sets = by(arms, arm => lists[arm].map(rows => new Set(rows.map(caseKey))));
   for (const name of variants) {
@@ -174,15 +177,27 @@ function compareWeekly(store, frames, k, data, proof) {
       }
       // Post hoc diagnostic after seeing the illustrative -1 to -2 sequence.
       // Not all previously proposed jobs could have received a slot today.
+      const expected = { omitted: 0, changed: 0, lowerNegative: 0, examples: [] };
       for (const row of frames[i].jobs) {
         if (!saleReason(row) || (name === 'gap' && row.reason !== missing) || now.has(caseKey(row))) continue;
         const prior = history.get(caseKey(row));
         if (!prior) continue;
         const r = c.repeatDiagnostic;
         r.previouslyProposedSalesNotSelected++;
-        if (row.onHand !== prior.onHand || row.sales !== prior.sales) r.differentNumbers++;
-        if (row.onHand < 0 && row.onHand < prior.onHand) r.moreNegative++;
+        expected.omitted++;
+        if (row.onHand !== prior.onHand || row.sales !== prior.sales) {
+          r.differentNumbers++;
+          expected.changed++;
+          const dayIndex = sets[name].slice(0,i).findLastIndex(t => t.has(caseKey(row)));
+          const before = { date: run[dayIndex].date, onHand: prior.onHand, sales: prior.sales, rank: prior.rank };
+          if (expected.examples.length < 4) expected.examples.push({ before, current: row });
+        }
+        if (row.onHand < 0 && row.onHand < prior.onHand) {
+          r.moreNegative++;
+          expected.lowerNegative++;
+        }
       }
+      assert.deepEqual(day[name].reminders,expected);
       for (const row of slots) history.set(caseKey(row), row);
       for (const key of baselineHistory) assert.ok(history.has(key));
     }
@@ -223,6 +238,18 @@ function sample(api, reader, store, expected) {
     for (const name of variants) {
       assert.deepEqual(day[name].counts, correct[name].counts);
       assert.deepEqual(day[name].redirects, correct[name].redirects);
+      assert.deepEqual(day[name].reminders, correct[name].reminders);
+      for (const { before, current } of day[name].reminders.examples) {
+        for (const [date, point] of [[before.date,before], [day.date,current]]) {
+          const key = { dataset, store, sku: current.productId, channel: current.channelId, date };
+          const detail = request('replay',key);
+          const check = request('inspection',{ ...key, budget:String(primary) });
+          assert.equal(detail.mode,'AS_OF');
+          assert.deepEqual([detail.state.knownSales,detail.state.onHand,check.review.selected.rank,
+            detail.decision.reasonCode,detail.decision.action], [point.sales,point.onHand,point.rank,current.reason,current.action]);
+          audit.reminderLinks = (audit.reminderLinks ?? 0) + 1;
+        }
+      }
       for (const { repeated, displaced, source, alternative, target } of day[name].redirects) {
         for (const [row, ref] of [[repeated,source], [displaced,alternative], [target,null]]) {
           const q = { dataset, store, sku: row.productId, channel: row.channelId, date: day.date };
@@ -255,7 +282,8 @@ function reviewStore(reader, view, api, info) {
   const last = reader.summary.last;
   const middle = shiftDay(first,Math.floor(dayDistance(first,last)/2));
   const saturday = shiftDay(monday(middle),5);
-  const data = stores[store] = { weeks: 0, due: 0, saleMinusGuardedCases: 0, ...by(arms,()=>0) };
+  const data = stores[store] = { weeks: 0, due: 0, saleMinusGuardedCases: 0, saleMinusGuardedPairs: 0,
+    gapMinusGuardedCases: 0, gapMinusGuardedPairs: 0, ...by(arms,()=>0) };
   const lookup = zeroHistory(reader, store);
   let frames = [];
   const cache = new Map();
@@ -336,12 +364,16 @@ function measure() {
       assert.equal(audit.responseChecks, reader.stores.length+1);
       verify();
       const byStore = by(variants, name => {
-        const missingReviews = paired(), distinctCases = paired();
+        const missingReviews = paired(), distinctCases = paired(), distinctPairs = paired();
         for (const r of Object.values(stores)) {
           addPair(missingReviews,r[name]-r.guarded);
-          if (name === 'sale') addPair(distinctCases,r.saleMinusGuardedCases);
+          addPair(distinctCases,r[name+'MinusGuardedCases']);
+          addPair(distinctPairs,r[name+'MinusGuardedPairs']);
         }
-        return { missingReviews, ...(name === 'sale' && { distinctCases }) };
+        const verified = summary[primary].complete.changes[name].vsGuarded;
+        assert.deepEqual([missingReviews.difference,distinctCases.difference,distinctPairs.difference],
+          [verified.gapByWeek.difference,verified.casesByWeek.difference,verified.pairsByWeek.difference]);
+        return { missingReviews, distinctCases, distinctPairs };
       });
       const elapsed = process.cpuUsage(cpu);
       times.sort((a,b)=>a-b);
