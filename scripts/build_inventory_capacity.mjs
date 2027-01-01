@@ -12,8 +12,8 @@ import { inventoryPredictions } from '../packages/retail_dashboard/inventory_pre
 import { weeklyOpeningIssue, weeklyLedgerInputs } from '../packages/retail_dashboard/inventory_weekly_ledger.mjs';
 
 const reader=openInventory(p.dataset), predictions=inventoryPredictions(defaultStudy());
-function project(contract,record,date,frame) {
-  const {state}=replayProduct(reader,record,date,date).next().value;
+function project(contract,record,state,frame) {
+  const {date}=frame;
   const id={sku:record.sku,snapshot:state.checksum};
   assert.equal(state.channelId,p.channel);
   assert.equal(state.businessDate,date);
@@ -46,9 +46,29 @@ try {
   const contract=capacityContract(reader);
   console.log(JSON.stringify(contract));
   if(process.argv[2]==='build') {
-    for (const [i,date] of contract.dates.entries()) {
-      const frame={date,cutoff:p.foldStart[Math.floor(i/p.weeksPerFold)],model:null,rows:[]};
-      for(const record of reader.catalog(p.store,date)) frame.rows.push(project(contract,record,date,frame));
+    const start=performance.now(), cpu=process.cpuUsage();
+    const first=contract.dates[0], last=contract.dates.at(-1);
+    const records=reader.catalog(p.store,first);
+    // This release is a fixed panel. Never backfill an article from a later catalog.
+    assert.equal(records.length,contract.products);
+    assert.equal(contract.dates.length,39);
+    assert(records.length<=3000 && records.every(r=>r.first<=first));
+    const frames=new Map(contract.dates.map((date,i)=>[
+      date,{date,cutoff:p.foldStart[Math.floor(i/p.weeksPerFold)],model:null,rows:[]},
+    ]));
+    // Advance the shared state once per SKU, including intervening weeks.
+    // Each projected input is sealed at its own close before stepping again.
+    let visits=0;
+    const memory=[];
+    for(const [i,record] of records.entries()) {
+      for(const {state} of replayProduct(reader,record,first,last)) {
+        visits++;
+        const frame=frames.get(state.businessDate);
+        if(frame) frame.rows.push(project(contract,record,state,frame));
+      }
+      if(i%32===0) memory.push(process.memoryUsage.rss());
+    }
+    for (const [date,frame] of frames) {
       checkCapacityFrame(contract,frame,date);
       assert(reader.unchanged());
       const raw=Buffer.from(JSON.stringify(frame));
@@ -57,5 +77,10 @@ try {
       assert(raw.length<=2_000_000 && payload.length<=1_000_000);
       if(!process.stdout.write(date+' '+hash+' '+payload.toString('base64')+'\n')) await once(process.stdout,'drain');
     }
+    const used=process.cpuUsage(cpu);
+    console.error(JSON.stringify({schema:'inventory.capacity-build.1',visits,products:records.length,
+      closes:frames.size,wallSeconds:(performance.now()-start)/1000,cpuSeconds:(used.user+used.system)/1e6,
+      peakRss:process.resourceUsage().maxRSS*1024,rssSamples:memory.length,
+      meanRss:Math.round(memory.reduce((s,n)=>s+n,0)/memory.length)}));
   } else assert.equal(process.argv[2],'contract');
 } finally { predictions.close(); reader.close(); }

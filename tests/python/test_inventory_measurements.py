@@ -6,11 +6,37 @@ import unittest
 from unittest.mock import patch
 
 from packages.dataset_validation import inventory_balance_features as balances
+from packages.dataset_validation import inventory_capacity_index as capacity
 from packages.dataset_validation import inventory_grocery as grocery
 from packages.dataset_validation import inventory_index as idx
 
 
 class MeasurementRecovery(unittest.TestCase):
+    def test_interrupted_capacity_build_keeps_the_published_index_and_other_scratch_files(self):
+        previous = {"contract": {"revision": "original"}}
+
+        def project(db, _):
+            db.execute("CREATE TABLE metadata(doc TEXT NOT NULL) STRICT")
+            db.execute("INSERT INTO metadata VALUES (?)", (json.dumps(previous),))
+            db.commit()
+            return previous
+
+        with patch.object(capacity, "materialize", side_effect=project):
+            doc, path = capacity.build_projection(self.root, {})
+        marker = self.root / (capacity.NAME + ".json")
+        marker.write_text(json.dumps(doc), "utf8")
+        (self.root / "earlier.part").write_bytes(b"unrelated")
+        before = {p.name: p.read_bytes() for p in self.root.iterdir()}
+
+        def interrupt(db, _):
+            project(db, {})
+            raise KeyboardInterrupt
+
+        with patch.object(capacity, "materialize", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+            capacity.build_projection(self.root, {})
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, before)
+        self.assertEqual(idx.checked_artifact(self.root, capacity.NAME, previous), (doc, path))
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

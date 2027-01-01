@@ -65,6 +65,26 @@ def materialize(db, config):
     return metadata
 
 
+def build_projection(root, config):
+    # A non-resumable projection has no claim on a previous build's scratch files.
+    # install_database unlinks the stage on success, retaining its immutable link.
+    with tempfile.NamedTemporaryFile(dir=root, suffix=".part", delete=False) as tmp:
+        staged = Path(tmp.name)
+        identity = staged.stat(follow_symlinks=False)
+    try:
+        with closing(sqlite3.connect(staged)) as db:
+            metadata = materialize(db, config)
+        return install_database(staged, NAME, metadata)
+    finally:
+        try:
+            current = staged.stat(follow_symlinks=False)
+        except FileNotFoundError:
+            pass
+        else:
+            if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
+                staged.unlink()
+
+
 def run():
     start = time.perf_counter()
     root = study_root()
@@ -80,11 +100,7 @@ def run():
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, RecursionError):
         # 11,500 SQLite pages plus rollback journal and metadata.
         reserve(100_000_000)
-        with tempfile.NamedTemporaryFile(dir=root, suffix=".part", delete=False) as tmp:
-            staged = Path(tmp.name)
-        with closing(sqlite3.connect(staged)) as db:
-            metadata = materialize(db, config)
-        doc, path = install_database(staged, NAME, metadata)
+        doc, path = build_projection(root, config)
         publish(root / (NAME+".json"), doc)
         reused = False
     return dict(reused=reused, bytes=path.stat().st_size, sha256=doc["sha256"], builder=config["builder"],
