@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FileSearch } from 'lucide-react';
 import { ErrorState, Loading } from '../../ui/primitives';
 import { Filter } from './Catalog';
+import { PublicationCheck } from './PublicationCheck';
 import { asDate, evidence, fmt, qualityLabels, statusLabels, useInventory,
   type Detail, type Navigate, type Selection } from './contract';
 
@@ -55,6 +56,9 @@ export function EvidenceWindow({ data, selection, navigate }: { data: Detail; se
               </details>
             </div>)}
             {!point.sources.length && <p>Không có quan sát trong kỳ. Không thể suy ra lượng bán hay tồn kho bằng 0.</p>}
+            {data.mode === 'POST_REVIEW' && ['set-c', 'set-d'].includes(s.datasetId) && !!point.sources.length &&
+              <PublicationCheck revision={s.sourceRevision} files={trace.files}
+                references={point.sources.map(r => r.sourceRecordReference)}/>}
           </>}
       <p>Phiên bản nguồn <code>{s.sourceRevision}</code></p>
       <p>Trạng thái <code>{s.checksum}</code></p>

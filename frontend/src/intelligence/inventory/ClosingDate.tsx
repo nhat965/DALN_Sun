@@ -3,6 +3,10 @@ import { CalendarDays } from 'lucide-react';
 import { z } from 'zod';
 import { asDate, span } from './contract';
 
+export function validClosingDate(iso: string, first: string, last: string, weekly: boolean) {
+  return z.iso.date().safeParse(iso).success && iso >= first && iso <= last && (!weekly || span(first, iso) % 7 === 0);
+}
+
 // Native date controls follow the browser's locale even when lang="vi". Keep typed and displayed dates unambiguous.
 export function ClosingDate({ day, first, last, weekly, select }: {
   day: string; first: string; last: string; weekly: boolean; select: (date: string) => void;
@@ -17,7 +21,7 @@ export function ClosingDate({ day, first, last, weekly, select }: {
   const commit = (value: string) => {
     const date = /^(\d{2})\/?(\d{2})\/?(\d{4})$/.exec(value.trim());
     const iso = date ? [date[3], date[2], date[1]].join('-') : '';
-    if (!z.iso.date().safeParse(iso).success || iso < first || iso > last || (weekly && span(first, iso) % 7 !== 0)) {
+    if (!validClosingDate(iso, first, last, weekly)) {
       setInvalid(true);
       return;
     }
@@ -45,7 +49,7 @@ export function ClosingDate({ day, first, last, weekly, select }: {
     </div>
     <span id={id+'-hint'} role={invalid ? 'alert' : undefined} className={invalid ? 'iv-date-error' : 'sr-only'}>
       {weekly ? 'Chọn Chủ nhật' : 'Nhập ngày/tháng/năm'} từ {asDate(first)} đến {asDate(last)}.
-      {invalid && ' Đang xem ' + formatted + '.'}
+      {invalid && formatted && ' Đang xem ' + formatted + '.'}
     </span>
   </div>;
 }

@@ -90,8 +90,14 @@ export default function PickupReplay({ params, navigate }: { params: Query; navi
   const store = params.rcStore ?? choices?.pairs[0]?.store;
   const items = choices?.pairs.filter(p => p.store === store) ?? [];
   const sku = params.rcSku ?? items[0]?.sku;
+  const valid = !!choices && items.some(p => p.sku === sku) &&
+    (params.rcAt === undefined || (timestamp.safeParse(params.rcAt).success &&
+      params.rcAt >= choices.first && params.rcAt <= choices.snapshot)) &&
+    (params.rcReview === undefined || ['0', '1'].includes(params.rcReview)) &&
+    (params.rcStep === undefined || (params.rcAt !== undefined && params.rcReview !== '1' &&
+      ['next', 'previous'].includes(params.rcStep)));
   const frame = useChannel('pickup-replay', { store, sku, at: params.rcAt, move: params.rcStep,
-    review: params.rcReview, index: source.data?.index }, replay, Boolean(store && sku && source.data));
+    review: params.rcReview, index: source.data?.index }, replay, valid);
   const data = frame.data?.data;
   const reset = { rcAt: undefined, rcReview: undefined, rcStep: undefined };
   const move = (rcStep: string) => navigate({ ...reset, rcAt: data?.asOf, rcStep });
@@ -105,7 +111,11 @@ export default function PickupReplay({ params, navigate }: { params: Query; navi
     <section className="iv-panel">
       <h2><Timer size={19}/> Nhận hàng tại cửa hàng</h2>
       <p>Theo dõi tín hiệu mở và ngừng nhận theo giây. Không có số lượng tồn, doanh số, phiếu nhập hoặc bằng chứng tại kệ.</p>
-      {source.isError ? <ErrorState error={source.error} onRetry={() => void source.refetch()}/> : choices ?
+      {source.isError ? <ErrorState error={source.error} onRetry={() => void source.refetch()}/> : choices && !valid ?
+        <div role="alert">
+          <p>Điểm nhận, mã hàng hoặc thời điểm trong liên kết không thuộc danh mục này.</p>
+          <Button onClick={() => navigate({ ...reset, rcStore: undefined, rcSku: undefined })}>Chọn lại điểm nhận</Button>
+        </div> : choices ?
         <div className="iv-fields iv-anomaly">
           <Filter label="Điểm nhận" value={store} values={Object.fromEntries(choices.pairs.map(p => [p.store, p.store + ' · ' + p.country.toUpperCase()]))}
             onChange={rcStore => navigate({ ...reset, rcStore, rcSku: undefined })}/>
@@ -118,7 +128,7 @@ export default function PickupReplay({ params, navigate }: { params: Query; navi
             }}/></label>
         </div> : <Loading label="Đang mở danh mục tín hiệu…"/>}
     </section>
-    {frame.isError ? <ErrorState error={frame.error} onRetry={() => void frame.refetch()}/> :
+    {!valid ? null : frame.isError ? <ErrorState error={frame.error} onRetry={() => void frame.refetch()}/> :
       !data ? source.data && <Loading label="Đang xác minh thời điểm…"/> : <>
         <section className="iv-panel">
           <div className="iv-bar"><h2>{data.pair.store} · {data.pair.sku}</h2><b>{time(data.asOf)} UTC</b></div>

@@ -3,7 +3,7 @@ import { AlarmClock, Box, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
 import { useIsMobile } from '../../hooks/use-mobile';
-import { ClosingDate } from './ClosingDate';
+import { ClosingDate, validClosingDate } from './ClosingDate';
 import { ProductHistory } from './ProductHistory';
 import { Dataset, asDate, isWeekly, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
@@ -41,8 +41,13 @@ const cases = [
 ];
 function readLink(): Query {
   const url = new URL(window.location.href);
-  return Object.fromEntries([...url.searchParams].filter(([name]) => name.startsWith('iv.')).map(([k, v]) => [k.slice(3), v]));
+  const entries = [...url.searchParams].filter(([name]) => name.startsWith('iv.'));
+  if (new Set(entries.map(([key]) => key)).size !== entries.length) return { tab: 'invalid' };
+  return Object.fromEntries(entries.map(([k, v]) => [k.slice(3), v]));
 }
+
+const standalone = ['shelf', 'exercise', 'policy', 'pickup', 'apparel'];
+const tabs: string[] = [...standalone, 'product', ...navigation.map(([key]) => key)];
 
 export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: string) => void }) {
   const [params, setParams] = useState<Query>(readLink);
@@ -52,19 +57,19 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
-  const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores, !['shelf', 'exercise', 'policy', 'pickup', 'apparel'].includes(params.tab ?? ''));
+  const tab = params.tab ?? 'overview';
+  const dataset = Dataset.safeParse(params.dataset ?? 'set-c').data;
+  const q = useInventory('stores', { dataset }, stores, !!dataset && tabs.includes(tab) && !standalone.includes(tab));
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
   const date = params.date ?? data?.last ?? '';
-  const tab = params.tab ?? 'overview';
   useEffect(() => onTabChange(tab), [tab, onTabChange]);
-  const scope = { dataset, store, date, revision: data?.revision, index: data?.index };
-  const selection = { ...scope, sku: params.sku, channel: params.channel };
   const isProduct = ['product', 'replay', 'simulation'].includes(tab);
   const navigate: Navigate = (change, push = false) => {
     const next = { ...params, ...change };
+    if (next.tab !== 'pickup') delete next.rcReview;
+    if (next.tab !== params.tab) delete next.review;
     const query = Object.fromEntries(Object.entries(next).map(([k, v]) => ['iv.' + k, v]));
     const url = '?source=RESEARCH&' + queryString(query) + '#inventory-twin';
     if (push) history.pushState(null, '', url);
@@ -72,6 +77,19 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     setParams(next);
     if (push) window.scrollTo({ top: 0 });
   };
+  if (!dataset || !tabs.includes(tab)) return <div className="iv"><section className="iv-panel">
+    <h2>Liên kết tồn kho không hợp lệ</h2>
+    <p>Kiểm tra tên nguồn, màn hình và các tham số trùng lặp. Chọn nguồn để mở lại từ đầu.</p>
+    <div className="iv-fields">
+      <Filter label="Bộ dữ liệu" values={sourceNames} empty="Chọn bộ dữ liệu" onChange={dataset => {
+        if (dataset) navigate({ ...Object.fromEntries(Object.keys(params).map(key => [key, undefined])), dataset, tab: 'overview' });
+      }}/>
+    </div>
+  </section></div>;
+  const scope = { dataset, store, date, revision: data?.revision, index: data?.index };
+  const selection = { ...scope, sku: params.sku, channel: params.channel };
+  const first = selected?.first ?? data?.first ?? '';
+  const validDay = !!data && validClosingDate(date, first, data.last, isWeekly(dataset));
   const clear = { ...resetFilters, origin: undefined, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
   const reset = () => navigate({ ...clear, store: undefined });
   const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined, origin: undefined }, true);
@@ -120,9 +138,10 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
           apSku: undefined, apRule: undefined }, true) : dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
           rcStore: undefined, rcSku: undefined }, true) : navigate({ ...clear, dataset, store: undefined })}/>
       {data && <>
-        <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
-          onChange={store => navigate({ ...clear, store })}/>
-        <ClosingDate key={[dataset, store, date].join('/')} day={date} first={selected?.first ?? data.first}
+        <Filter label="Cửa hàng" value={selected?.store} empty={!selected ? 'Chọn cửa hàng' : undefined}
+          values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
+          onChange={store => { if (store) navigate({ ...clear, store, date }); }}/>
+        <ClosingDate key={[dataset, store, date].join('/')} day={validDay ? date : ''} first={first}
           last={data.last} weekly={isWeekly(dataset)}
           select={date => navigate({ date, page: undefined, review: undefined })}/>
         <div className="iv-source"><Store size={16}/> {isWeekly(dataset) ? 'Tuần kết thúc Chủ nhật' : 'Dữ liệu theo ngày'}
@@ -155,7 +174,13 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     </div>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ?
       <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
-        <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
+        <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : !validDay ?
+        <section className="iv-panel">
+          <h2>Ngày chốt chưa phù hợp với cửa hàng</h2>
+          <p>Chọn {isWeekly(dataset) ? 'Chủ nhật' : 'ngày'} từ {asDate(first)} đến {asDate(data.last)}.
+            Chưa có trạng thái nào được tải cho lựa chọn này.</p>
+          <Button onClick={() => navigate({ ...clear, date: first })}>Xem kỳ đầu tiên</Button>
+        </section> : <>
           {nav}
           {dataset === 'set-c' && tab !== 'overview' && <p className="iv-note">
             Set C giữ nguyên số tồn nguồn báo. Chênh lệch, ngưỡng và thứ tự kiểm tra dựa trên giả định 1:1 giữa tồn và bán. Cần xác minh đơn vị.</p>}

@@ -206,8 +206,17 @@ async function walkthrough(context, url) {
   await heading('Phát lại theo ngày').waitFor();
   assert.equal(await field('Hậu kiểm kết quả tương lai').isChecked(), false);
   await explain('Phát lại   ·   Khi lùi ngày, hệ thống dựng lại trạng thái và ẩn các kết quả tương lai.');
+  await field('Hậu kiểm kết quả tương lai').check();
+  await heading('Hậu kiểm · Sau').waitFor();
+  await press(checked('Bằng chứng và nguồn gốc'));
+  const publication = iv.getByRole('region', { name: 'Hậu kiểm bản công bố gốc' });
+  await publication.getByText('set-c/daily.parquet · Bản ghi gốc 161417').waitFor();
+  await show(publication);
+  await explain('Hậu kiểm   ·   Bản ghi 161417 khớp với dữ liệu gốc. Vẫn cần xác nhận đơn vị của số tồn.', 4.8);
+  await top();
   await press(link('Tiến một kỳ'));
   await heading('Lịch sử kiểm tra').waitFor();
+  assert.equal(await publication.count(), 0);
   await explain('Mỗi bước dùng dữ liệu đến ngày đang chọn. Doanh số trong lúc thiếu hàng có thể thấp hơn nhu cầu.');
   await tab('Phân bổ kiểm tra');
   await press(link('Mở ca tranh lượt'));

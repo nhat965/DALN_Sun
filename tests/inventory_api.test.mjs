@@ -7,6 +7,8 @@ import { verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_poli
 import { inventoryBase, createInventoryQuery } from '../packages/retail_dashboard/inventory_api.mjs';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 import { defaultStudy, openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
+import { storeSnapshot, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
+import { listingFields } from '../packages/retail_dashboard/inventory_views.mjs';
 
 const route = name => inventoryBase + name + '.json';
 const selected = 'dataset=set-c&store=STR-010&sku=PROD-0000148&date=2025-07-26';
@@ -309,6 +311,29 @@ test('Set D rolling prefixes match raw SQL after backward seeks, store changes a
   }
   assert.throws(() => [...reader.listingSeries('STR-1010', '2026-03-30', '2026-04-25')],
     { code: 'DATE_OUT_OF_RANGE' });
+});
+
+test('a missing Set D interval stays unknown on both sides of a backward seek and the listing matches replay', {
+  skip: present('set-d') ? false : 'External daily index required',
+}, t => {
+  const reader = openInventory('set-d');
+  t.after(() => reader.close());
+  const store = 'STR-1006', sku = 'PROD-100435';
+  const record = reader.product(store, sku, 'CH-1', '2026-01-15');
+  const seen = new Map();
+  for (const day of ['2026-01-15', '2026-01-16', '2026-01-23', '2026-01-16', '2026-01-15']) {
+    const { state } = replayProduct(reader, record, day, day).next().value;
+    const product = storeSnapshot(reader, store, day).products.find(r => r.productId === sku && r.channelId === record.channel);
+    assert.deepEqual(product, listingFields(state));
+    if (seen.has(day)) assert.equal(state.checksum, seen.get(day));
+    seen.set(day, state.checksum);
+    if (day === '2026-01-16') {
+      assert.equal(product.onHand, null);
+      assert.equal(product.ageDays, 1);
+      assert.equal(product.inventoryStatus, 'UNKNOWN_INVENTORY');
+      assert.ok(product.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE'));
+    } else assert.notEqual(product.onHand, null);
+  }
 });
 
 test('inspection explains the cutoff on the full queue and reads previous reasons only', {
