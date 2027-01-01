@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "retail.allocation.order.v1",
+  "purpose": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "parent": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "contention": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+  "context": "Known P2_EARLY totals, P2 contention counts and three v2 cases. No new policy, fit, cut-off, model, acceptance rule or holdout. No LT or 50K eval access.",
+  "question": "How often did the locked P2_EARLY order actually warn earlier for the same P2 deferrals, and what early warnings or false checks did the full day gain and lose?",
+  "scope": "Every published 50K train store-day, all SKUs. Development 35,42,49 and retrospective 70,77 reported separately. Retain days without work.",
+  "ordering": "P2 vs P2_EARLY as registered. At each origin rank by primary or binary32 mean(primary, calibrated early), then SKU ascending. Eligibility still uses the primary. Recompute cooldown and spending from 06 for each. No forced swap. Read outcome labels only after both complete.",
+  "pairing": "Match distinct onsets by day, store, product, first stockout hour. Compare EARLY, NEAR, MISSED. Match false checks by origin instead of onset. Compare changes in issued (product,hour) sets regardless of order. Count days strictly improved or worsened on both endpoints separately from ties.",
+  "strata": "Use the last P2 early deferral per non-early onset. Separate P2 near and missed. Stratify by no competing issue, all same-hour issues hit, any same-hour issue false. Count actual P2_EARLY onset outcomes, including early granted exactly at this deferred origin. Do not sum these opportunities as net gains.",
+  "crossCheck": "For every day compare the manager-facing union of all checks with the independently verified weekly trace for both orders. Confirm reasons, spent-before counts, ranks, outcomes, slot identity and denominators. Refuse incomplete inputs.",
+  "examples": "Within retrospective weeks use ascending fold, store and date for the first day with both strictly more early and strictly fewer false, and first day with both strictly fewer early and strictly more false. Inspect the first differing check by hour then SKU. No subgroup promotion."
+}
