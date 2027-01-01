@@ -226,12 +226,13 @@ Quy tắc lịch sử giảm điểm ở 38 cửa hàng, tăng ở 29. Khoảng 
 | D, STR-1006 · PROD-100353 · CH-1, 19/01/2026 | Bán 2, thiếu khoảng, tồn chưa biết. | Chỉ kiểm tra nguồn. Chặn lập kế hoạch khi không biết số dư đầu. |
 | D, STR-1006 · PROD-138995 · CH-1, 21/03/2026 | Tồn −2, bán 1. | Đề nghị kiểm đếm và rà soát chứng từ, không suy ra lệnh mua. |
 
-**Giao diện.** Từ tổng quan có thể chuyển danh sách, tìm và lọc mã, mở chi tiết, biểu đồ tồn và bán, các dấu hiệu, bằng chứng, công việc, so sánh P0–P5, so sánh nhập hàng, bản sao số và phát lại. Có phát, tạm dừng, tua theo kỳ, điều chỉnh tốc độ, hậu kiểm, xuất và mở lại kịch bản ngày. Đã kiểm tra trạng thái trống, lỗi và thử lại, bàn phím, đổi lựa chọn nhanh, kích thước 320–1.440 px. 33 nhóm thao tác trên Chrome, 299 yêu cầu trong lần kiểm tra giao diện, 61 ảnh và một video Full HD riêng. [Lệnh mở và minh họa](demo_guide.md) · [Bằng chứng chạy](test_evidence.json).
+**Giao diện.** Từ tổng quan có thể chuyển danh sách, tìm và lọc mã, mở chi tiết, biểu đồ tồn và bán, các dấu hiệu, bằng chứng, công việc, so sánh P0–P5, so sánh nhập hàng, bản sao số và phát lại. Có phát, tạm dừng, tua theo kỳ, điều chỉnh tốc độ, hậu kiểm, xuất và mở lại kịch bản ngày. Đã kiểm tra trạng thái trống, lỗi và thử lại, bàn phím, đổi lựa chọn nhanh, kích thước 320–1.440 px. Lần đo giao diện ban đầu có 33 nhóm thao tác trên Chrome, 299 yêu cầu và 61 ảnh. Có video Full HD riêng. Bản bổ sung cho phép lưu phiếu theo cửa hàng và ngày, nạp lại từng việc sau khi đối chiếu sổ. Lần thử bổ sung có 34 nhóm thao tác, 311 yêu cầu và 62 ảnh. Hai dấu tại STR-016 được giữ nguyên sau khi mở lại phiếu. Không cập nhật trạng thái công việc thật. [Lệnh mở và minh họa](demo_guide.md) · [Bằng chứng chạy](test_evidence.json).
 
 **Không gian.** [Kết quả gắn vị trí](spatial_binding_status.json) kiểm tra năm trường hợp công khai, R12 tổng hợp, ảnh và ví dụ bộ nhập ShopMap có sẵn riêng trên máy. Một SKU thử có số dư cửa hàng 5, hai vị trí với số dư đều trống. Tín hiệu kệ trống tạo `HOLD_FOR_REVIEW`. Phiên bản hình học sai và bản chỉ xem bị chặn. Ở AgriShelf có 2.318 cặp ảnh–nhãn hợp lệ và 21.383 điểm, 136 tệp nhãn bị loại với nguyên nhân. Điểm ảnh không cho biết số dư hay tọa độ cửa hàng. Không dùng detector mới, không gắn dữ liệu công khai vào Site03 và không nâng cổng spatial.
 
 ## 8. Thực nghiệm 8 · Thiếu dữ liệu, lỗi và khôi phục
 
+- [Dừng giữa chừng khi dựng hàng đợi Set C](queue_build.json) trong thư mục tách biệt sau 17 dòng ở cửa hàng thứ tư. Khôi phục 2.526 ngày và 10.738 việc đã chốt của ba cửa hàng đầu. Sau khi hoàn tất, cả SHA-256 của SQLite trùng với bản dựng từ đầu. Với C và D, 37.081 danh sách theo ngày khớp từng byte với bộ dựng cũ, kể cả ngày trống. Mã tệp SQLite khác bản cũ do thay đổi mã bộ dựng. Dữ liệu cấp lượt, thứ tự và quyết định không thay đổi.
 - [Gây lỗi có kiểm soát](decision_sensitivity.json) trên 5.392 mốc C và 4.656 mốc D có số dư. Trong 6.450 mốc D lấy mẫu ban đầu có 1.794 thiếu số dư, tách khỏi so sánh ghép cặp. Tất cả mốc đủ điều kiện khớp sau xử lý trùng và khôi phục. Mất nguồn tồn khiến số trường hợp có thể lập kế hoạch bằng 0. Với 1.740 mốc bán dương của C, số việc ưu tiên cao tăng từ 69 lên 1.740. Với D tăng từ 626 lên 4.656. Đây là áp lực kiểm tra dữ liệu do lỗi giả định.
 - [Thử phục hồi trên Set A](recovery.json) giữ nguyên chỉ mục đang phục vụ, tệp gián đoạn và tệp hỏng. Sau dựng lại, 599 dòng danh mục và 98.835 dòng hoạt động có cùng mã nội dung theo khóa. Tệp SQLite có thể khác byte vật lý. Không đưa bản dựng dở ra API.
 - Các thử nghiệm hợp đồng bao gồm trùng, mâu thuẫn, đến muộn, đảo thứ tự, khoảng chồng, ngày không hợp lệ, đơn vị khác nhau, đổi dữ liệu tương lai, thiếu nguồn, sai checkpoint và trạng thái sau mô phỏng. Trên trình duyệt có thử chủ động trì hoãn và làm lỗi phản hồi. Không thấy số dư cũ dưới tên cửa hàng mới trong các ca đã chạy. Đây là kiểm thử tình huống, chưa có bằng chứng lỗi thực địa.
@@ -251,7 +252,7 @@ Windows, Ryzen 5 6600H, 12 luồng logic, RAM 16.312.721.408 byte, Node.js 24.16
 | Dự báo D sau khi trích xuất | 3,75 s | Huấn luyện 0,51 s, suy luận 0,04 s, giải thích 1,35 s |
 | P5, kỳ lặp lại | 86,73 s | Dự báo 36,96 s, phân bổ 23,24 s |
 | Mô phỏng ngày | 1,07 s | 91.200 quỹ đạo, RSS đỉnh 117,7 MB |
-| Dựng trước hàng đợi C và D | 100,94 s và 278,68 s | 259.126 và 884.177 việc, chỉ mục 27,26 MB và 36,38 MB |
+| Dựng trước hàng đợi C và D | 25,28 s và 116,98 s | 259.126 và 884.177 việc, chỉ mục 27,26 MB và 36,38 MB |
 
 **Truy vấn và phục vụ.** Hai lần đo cùng 3.577 yêu cầu, 59.753.944 byte mỗi lần, cùng mã băm chuỗi yêu cầu–phản hồi. Phân bổ có giới hạn dùng một luồng phụ cho truy vấn đồng thời Set D. Toàn lần đo 26,79 s, CPU 22,31 s, RSS lấy mẫu trung bình 433,6 MB, đỉnh 568,3 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng cache. Không áp tỷ lệ này cho toàn ứng dụng.
 
@@ -273,7 +274,7 @@ Các nhóm trên dưới 200 ms ở cấu hình có luồng phụ. Mẫu ít hơ
 
 Thử phát lại 700 rồi 1.400 bước trên cùng chuỗi 175 ngày. Kiểm tra năm trường mỗi bước và mã chuỗi. Sau thu gom bộ nhớ, cuối vòng 2–8 giữ 2.066 nút DOM và 304 listener. Dung lượng đối tượng tăng 416 byte, mã V8 tăng 1.492.608 byte giữa vòng đầu và cuối. Chưa thấy tăng đều dữ liệu phát lại còn sống trong thử nghiệm này. Cần kiểm tra lâu hơn trong môi trường triển khai.
 
-**Điểm nghẽn.** Phần dựng trước hàng đợi D tốn thời gian nhất trong các bước nêu trên. Dùng chỉ mục theo phiên bản, đọc giới hạn, dùng lại phân vùng có nội dung trùng và checkpoint. Khi nguồn thay đổi trong một phân vùng vẫn cần dựng lại phân vùng đó. Không chứng minh được lợi ích di chuyển sang DuckDB trong phạm vi này.
+**Điểm nghẽn.** Phần dựng trước hàng đợi D vẫn lâu nhất trong các bước nêu trên. [Đo và đối chiếu hai bộ dựng](queue_build.json) cho thấy C mất nhiều thời gian truy vấn các cửa sổ trùng, D mất nhiều thời gian tạo từng quan sát. Đọc gộp tối đa 140 ngày của C rồi cắt đúng từng mốc, dùng ba luồng đọc riêng theo cửa hàng và một luồng ghi SQLite. So trên cùng phân vùng, thời gian C từ 100,94 xuống 25,28 giây, D từ 278,68 xuống 116,98 giây. RSS đỉnh lấy mẫu của cả nhóm tiến trình là 430,2 và 439,5 MB. Tái sử dụng hai chỉ mục mất 0,32 và 0,33 giây. Mỗi cấu hình đo một lần, khác thời điểm. Không chứng minh được lợi ích di chuyển sang DuckDB trong phạm vi này.
 
 ## 10. Bàn giao, ảnh hưởng và hoàn tác
 
