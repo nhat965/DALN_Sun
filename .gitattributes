@@ -82,6 +82,7 @@ tests/ra08_frontend_lifecycle.test.mjs text eol=lf
 scripts/verify_ss01_preservation.py text eol=lf
 
 # Public benchmark. Keep source and protocol digests portable.
+configs/sources/citic-capture3-1.0.0.json text eol=lf
 datasets/manifests/freshretailnet-50k.json text eol=lf
 configs/research/freshretailnet-risk-1.json text eol=lf
 configs/research/site03-replay-continuity-1.json text eol=lf
