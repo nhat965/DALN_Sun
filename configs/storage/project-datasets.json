@@ -4,6 +4,6 @@
   "priorAllocation": 40000000000,
   "additionalAllocation": 10000000000,
   "projectCap": 50000000000,
-  "scope": "Reserve the existing 40 GB in full. Only new local research artifacts under SMARTSTORE_V3_ROOT use the supplementary allocation. The 12 GB PhysicalAI and 2 GB staging limits remain independent.",
+  "scope": "Reserve all prior 40 GB. The supplementary 10 GB is shared by SMARTSTORE_V3_ROOT (including weekly data) and the Inventory v1 run directory including indexes, checkpoints, temporary files and captures. The 12 GB PhysicalAI and 2 GB staging limits remain independent.",
   "freeReserve": 1500000000
 }

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "LemeBase/hackathon-retail-sets",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "source": "https://huggingface.co/datasets/LemeBase/hackathon-retail-sets",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Nicolas Vandeput (SupChains), VN2 Inventory Planning Challenge v1.0.1, doi:10.5281/zenodo.23265416. LemeBase reshaped the weekly panel, renamed columns and removed challenge cost columns. SmartStore separates competition inputs from observations.",
+  "scope": "PUBLIC_RESEARCH_DATA. Weekly sales and availability history. The provided starting inventory is a challenge input, never a physical balance or realized replenishment. No identifiers shared with C or D.",
+  "files": [
+    {
+      "name": "set-a/articles.parquet",
+      "rows": 599,
+      "bytes": 6551,
+      "sha256": "d527c328ab618726a52d8790bd5bee048fdd11617f54e9691858444ef4172b99"
+    },
+    {
+      "name": "set-a/stock_snapshot.parquet",
+      "rows": 599,
+      "bytes": 5546,
+      "sha256": "b8649f40292ef1cc03b4b12dfa1a31b0ede873852148e2e67db97dc35ad897ba"
+    },
+    {
+      "name": "set-a/weekly.parquet",
+      "rows": 98835,
+      "bytes": 88095,
+      "sha256": "668d00c72854ec0f789fc259ae06539f1e422285dbb70e4216fcb2993e22adbc"
+    }
+  ]
+}
