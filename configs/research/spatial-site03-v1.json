@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0.0",
+  "experiment": "spatial-v1-site03-geometric-consistency",
+  "releaseState": "RESEARCH_ONLY",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "siteId": "site03",
+    "sessionId": "007_site03_sparse_tracks",
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "physicalSyncVerified": false,
+    "scaleVerified": false
+  },
+  "selection": {
+    "order": "frame then manifest camera order, sensor0. Prefixes include repeated poses. No extra images generated.",
+    "frames": [
+      45,
+      89,
+      255,
+      400
+    ],
+    "prefixSizes": [
+      5,
+      10,
+      15,
+      20,
+      24
+    ],
+    "existingFrames": [
+      45,
+      89,
+      400
+    ],
+    "decodeInMemory": [
+      255
+    ],
+    "stereo": "sensor1 at the same selected frame indices is an auxiliary modality only. Do not increase the sensor0 prefix denominator.",
+    "seed": 37,
+    "threads": 2
+  },
+  "matching": {
+    "methods": [
+      "SIFT",
+      "ORB",
+      "AKAZE"
+    ],
+    "maxFeatures": 1800,
+    "ratio": 0.75,
+    "mutual": true,
+    "verification": "F RANSAC, H RANSAC and calibrated E RANSAC. For generic images mark guessed intrinsics. Exclude repeated same-pose pairs from the geometric graph.",
+    "ransacConfidence": 0.999,
+    "fThresholdPx": 1.5,
+    "hThresholdPx": 3,
+    "eThresholdPx": 1.5,
+    "minMatches": 12,
+    "minCheiral": 12,
+    "minParallaxDeg": 1.5,
+    "minHullFraction": 0.025,
+    "homographyDominance": 0.85,
+    "maxReprojectionPx": 3,
+    "incremental": "Initialize from most cheiral verified correspondences. PnP RANSAC (6 inliers minimum). Optimize only reprojection in local frame with seed cameras fixed. No use of reference poses to initialize free reconstruction.",
+    "sensitivity": "Report all pairs including degeneracies. When possible compare rotation and translation direction against publisher calibration. No physical accuracy claim."
+  },
+  "calibrated": {
+    "description": "Separate pathway. Use validated lens, transforms, image support. Measure angular / pixel consistency on matches without registration claims. StereoSGBM on both rectified eyes with left-right consistency. Fit near-horizontal candidate using publisher Z prior and RANSAC. Do not infer shelves from unoccupied cells.",
+    "coverageBounds": "publisher hist-aabb, a diagnostic window only",
+    "cellSize": 0.1,
+    "floorBand": 0.15,
+    "floorCandidatesZ": [
+      -0.45,
+      0.45
+    ],
+    "planeAngleLimit": 15,
+    "disparities": 96,
+    "blockSize": 5,
+    "leftRightTolerance": 1.5,
+    "disparityMin": 3,
+    "depthRange": [
+      0.5,
+      12
+    ],
+    "minCellPoints": 3,
+    "missingCamera": "omit each camera once. Compare single frame 45 to all frames. Perturb optical yaw by +1 degree at a time.",
+    "baseline": "Compare cached VGGT-Height and Stereo-ShopMap MAP_ONLY metadata separately. No independent CAD or synchronized capture available."
+  },
+  "evidenceLimits": [
+    "NO_HELD_OUT_CAD",
+    "NO_PHYSICAL_ACCURACY",
+    "NO_INVENTORY_BINDING",
+    "NO_PERSON_ANALYSIS",
+    "NO_THRESHOLD_SELECTION_FROM_RETAIL_5_OR_6"
+  ]
+}
