@@ -1,0 +1,134 @@
+import { useState } from 'react';
+import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, ShieldQuestion, TriangleAlert } from 'lucide-react';
+import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
+import { InventoryPlot } from './InventoryPlot';
+import { actionLabels, asDate, fmt, issueLabels, listing, priorities, qualityLabels, statusLabels, useInventory,
+  type Listing, type Navigate, type Product, type Query, type Selection } from './contract';
+
+export function StockLabel({ status }: { status: keyof typeof statusLabels }) {
+  const tone = status === 'IN_STOCK' ? 'success' : ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(status) ? 'neutral' :
+    ['NEGATIVE_INVENTORY', 'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED'].includes(status) ? 'danger' : 'warning';
+  return <Status tone={tone}>{statusLabels[status]}</Status>;
+}
+
+export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page'].map(k => [k, undefined]));
+const clear = Object.keys(resetFilters);
+export function Filter({ label, value, values, onChange, empty }: {
+  label: string; value?: string; values: Record<string, string>; onChange: (s: string) => void; empty?: string;
+}) {
+  return <label>{label}<select value={value ?? ''} onChange={e => onChange(e.target.value)}>
+    {empty && <option value="">{empty}</option>}
+    {Object.entries(values).map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+  </select></label>;
+}
+function filtersOf(params: Query) {
+  return Object.fromEntries(clear.map(k => [k, params[k]]));
+}
+
+function Filters({ params, navigate, data }: { params: Query; navigate: Navigate; data?: Listing }) {
+  const [search, setSearch] = useState(params.q ?? '');
+  const pick = (k: string) => (v: string) => navigate({ [k]: v, page: undefined });
+  return <div className="iv-filters">
+    <form onSubmit={e => { e.preventDefault(); pick('q')(search.trim()); }}>
+      <label>Mã hàng<span className="iv-input"><input type="search" value={search} placeholder="Tìm SKU" maxLength={48}
+        pattern="[A-Za-z0-9_\-]*" onChange={e => { setSearch(e.target.value); if (!e.target.value) pick('q')(''); }}/>
+        <button type="submit" aria-label="Tìm sản phẩm"><Search size={17}/></button></span></label>
+    </form>
+    <Filter label="Danh mục" value={params.category} empty="Tất cả nhóm" values={Object.fromEntries(
+      (data?.categories ?? [params.category ?? '']).filter(Boolean).map(v => [v, v]))} onChange={pick('category')}/>
+    <Filter label="Tình trạng" value={params.status} empty="Mọi trạng thái" values={statusLabels} onChange={pick('status')}/>
+    <Filter label="Rủi ro" value={params.risk} empty="Tất cả" values={{ risk: 'Có nguy cơ', zero: 'Tồn bằng 0', unknown: 'Chưa có số', review: 'Cần xem' }} onChange={pick('risk')}/>
+    <Filter label="Dữ liệu" value={params.quality} empty="Mọi mức" values={qualityLabels} onChange={pick('quality')}/>
+    <Filter label="Sắp xếp" value={params.order ?? 'priority'} values={{ priority: 'Ưu tiên trước', sku: 'Mã hàng', balance: 'Tồn tăng dần', sales: 'Bán giảm dần' }} onChange={pick('order')}/>
+    {(params.tab === 'anomalies' || params.issue) && <Filter label="Bất thường" value={params.issue} empty="Tất cả"
+      values={Object.fromEntries((data?.issues ?? [params.issue ?? '']).filter(Boolean).map(v => [v, issueLabels[v] ?? v]))} onChange={pick('issue')}/>}
+    <Button onClick={() => { setSearch(''); navigate(resetFilters); }}>Xoá lọc</Button>
+  </div>;
+}
+
+function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
+  const { counts: c, trend } = data;
+  const stats = [
+    { label: 'Sản phẩm', value: c.products, Icon: Boxes, filter: {} },
+    { label: 'Tồn bằng 0', value: c.zero, Icon: PackageX, filter: { risk: 'zero' }, tone: 'critical' },
+    { label: 'Nguy cơ thiếu', value: c.assessable || c.risk ? c.risk : null, Icon: TriangleAlert, filter: { risk: 'risk' }, tone: 'warning' },
+    { label: 'Tồn âm', value: c.negative, Icon: CircleAlert, filter: { status: 'NEGATIVE_INVENTORY' }, tone: 'critical' },
+    { label: 'Chưa có số tồn', value: c.missing, Icon: ShieldQuestion, filter: { risk: 'unknown' } },
+    { label: 'Việc cần xem', value: c.work, Icon: ClipboardList, filter: { tab: 'queue' } },
+  ];
+  return <>
+    <section className="iv-stats" aria-label="Chỉ số cửa hàng">
+      {stats.map(({ Icon, label, value, filter, tone }) => <button key={label} data-tone={value ? tone : undefined}
+        onClick={() => navigate({ ...resetFilters, tab: 'products', ...filter }, true)}>
+        <span><Icon size={17} aria-hidden/>{label}</span><b>{fmt(value)}</b><ArrowUpRight size={16} aria-hidden/>
+      </button>)}
+    </section>
+    <div className="iv-duo">
+      <section className="iv-panel"><h2>Độ phủ tồn kho</h2>
+        <InventoryPlot days={trend.map(r => r.date)} label="Số mã hàng có số liệu và số mã có tồn bằng 0" unit="SKU"
+          series={[{ name: 'Có dữ liệu', color: 'traffic', values: trend.map(r => r.observed) },
+            { name: 'Tồn bằng 0', color: 'inventory', values: trend.map(r => r.zero), bar: true }]}/>
+      </section>
+      <section className="iv-panel iv-health">
+        <h2>Chất lượng dữ liệu</h2>
+        <strong>{fmt(c.observed / c.products * 100, 1)}%</strong>
+        <p>{fmt(c.observed)} / {fmt(c.products)} mã có số tồn khi chốt kỳ.</p>
+        <progress value={c.observed} max={c.products} aria-label="Độ phủ tồn kho"/>
+        <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} mã</b></div>
+        <div className="iv-pair"><span>Dữ liệu cũ</span><b>{fmt(c.stale)} mã</b></div>
+        <div className="iv-pair"><span>Cảnh báo mở</span><b>{fmt(c.alerts)}</b></div>
+        <div className="iv-pair"><span>Lượt đề xuất</span><b>{data.proposed} / {data.budget}</b></div>
+        <button className="iv-link" onClick={() => navigate({ tab: 'queue', ...resetFilters }, true)}>Xem thứ tự kiểm tra <ArrowRight size={16}/></button>
+      </section>
+    </div>
+  </>;
+}
+
+function InventoryRows({ data, navigate, queue, anomalies }: { data: Listing; navigate: Navigate; queue: boolean; anomalies: boolean }) {
+  const show = (r: Product) => navigate({ tab: 'product', sku: r.productId, channel: r.channelId, date: data.date, review: undefined }, true);
+  return <div className="iv-table">
+    <div className="iv-row iv-th" aria-hidden="true"><span>Sản phẩm</span><span>Trạng thái</span><span>Tồn</span><span>Bán</span>
+      <span>{anomalies ? 'Dấu hiệu' : 'Đề xuất kiểm tra'}</span><span>Ưu tiên</span><span/></div>
+    {data.items.map(r => <button type="button" className="iv-row" key={r.productId + r.channelId} onClick={() => show(r)}>
+      <span><b>{r.productId}</b><small>{r.categoryId}{r.channelId !== '-' && ' · ' + r.channelId}</small></span>
+      <span><StockLabel status={r.inventoryStatus}/></span>
+      <span><small>Tồn </small>{fmt(r.onHand)}</span><span><small>Bán </small>{fmt(r.sales)}</span>
+      <span>{anomalies ? r.issues.map(i => issueLabels[i]).join(' · ') : r.review ? actionLabels[r.review.action] : 'Theo dõi'}
+        {queue && r.rank && <small>#{r.rank} · {r.rank <= data.budget ? 'Trong hạn mức' : 'Ngoài hạn mức'}</small>}</span>
+      <span>{r.review ? priorities[r.review.priority] : '—'}</span><ChevronRight aria-hidden size={17}/>
+    </button>)}
+  </div>;
+}
+
+export function Catalog({ scope, params, navigate }: { scope: Selection; params: Query; navigate: Navigate }) {
+  const overview = params.tab === 'overview', queue = params.tab === 'queue', anomalies = params.tab === 'anomalies';
+  const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
+  const q = useInventory(route, { ...scope, budget: params.budget, ...(!overview && filtersOf(params)) }, listing);
+  const data = q.data;
+  const pages = data ? Math.ceil(data.total / data.size) : 0;
+  return <>
+    {!overview && <Filters key={params.q} params={params} navigate={navigate} data={data}/>}
+    {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ? <Loading label="Đang đối chiếu sổ kho…"/> : <>
+      {overview && <Overview data={data} navigate={navigate}/>}
+      <section className="iv-panel iv-list">
+        <div className="iv-bar"><div>
+          <h2>{overview ? 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>
+          <p>{asDate(data.date)} · {fmt(overview ? data.counts.work : data.total)} {overview || queue ? 'việc' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
+        </div>
+        {overview && <Button onClick={() => navigate({ tab: 'products', ...resetFilters }, true)}>Tất cả sản phẩm <ArrowRight size={16}/></Button>}
+        {queue && <Filter label="Lượt kiểm tra" value={String(data.budget)} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
+          onChange={budget => navigate({ budget })}/>}</div>
+        {queue && <p className="iv-note">Đề xuất {data.proposed} việc, còn {data.deferred} ngoài hạn mức. Xem mâu thuẫn trước, sau đó theo mức ưu tiên, thiếu hụt ước tính và mã hàng. Chưa phân công.</p>}
+        {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
+        {data.items.length && (!overview || data.counts.work) ?
+          <InventoryRows data={overview ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies}/> :
+          <Empty title={overview ? 'Chưa có việc cần kiểm tra trong kỳ' : 'Không có kết quả phù hợp'} description="Ngày thiếu số liệu không đồng nghĩa với hết hàng."/>}
+        {!overview && (pages > 1 || data.page > 1) && <div className="iv-pagination">
+          <Button aria-label="Trang trước" disabled={data.page <= 1} onClick={() => navigate({ page: String(data.page - 1) })}><ChevronLeft size={18}/></Button>
+          <span>Trang {data.page} / {pages}</span>
+          <Button aria-label="Trang tiếp" disabled={data.page >= pages} onClick={() => navigate({ page: String(data.page + 1) })}><ChevronRight size={18}/></Button>
+        </div>}
+      </section>
+    </>}
+  </>;
+}

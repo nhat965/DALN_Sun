@@ -1,0 +1,65 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fixtureInventoryObservation, shiftDay } from '../packages/contracts/inventory_observation.mjs';
+import { createInventorySession } from '../packages/retail_dashboard/evidence_state_reducer.mjs';
+import { simulateReplenishment, scenarioNames } from '../packages/retail_dashboard/inventory_simulation.mjs';
+
+function snapshot(last = 3) {
+  const scope = { datasetId: 'synthetic', storeId: 's', productId: 'p' };
+  const session = createInventorySession(scope);
+  const history = [];
+  let state;
+  for (let i = 0; i < 28; i++) {
+    const day = shiftDay('2025-01-01', i);
+    const stock = i === 27 ? last : 5, sales = i % 4;
+    state = session.step(day, [fixtureInventoryObservation(scope, { kind: 'InventorySnapshot', quantity: stock,
+      businessDate: day, line: i + 1 }), fixtureInventoryObservation(scope, { kind: 'Sales', quantity: sales,
+      businessDate: day, line: i + 1 })]);
+    history.push({ day, stock, sales, issues: state.issues });
+  }
+  return { state, history };
+}
+
+test('closing order, 1-day ETA and common demand with delayed supplier conserve quantity', () => {
+  const detail = snapshot(1), before = structuredClone(detail);
+  const policy = { policy: 'fixed', days: 4, dailyDemand: 2, leadTime: 1, quantity: 5, scenarios: ['S0', 'S3', 'S4'] };
+  const result = simulateReplenishment(detail, policy);
+  const [a, b] = result.scenarios;
+  assert.deepEqual(a.daily.map(d => d.receivedUnits), [5, 0, 0, 0]);
+  assert.deepEqual(b.daily.map(d => d.receivedUnits), [0, 0, 5, 0]);
+  assert.deepEqual(a.daily.map(d => d.demandUnits), b.daily.map(d => d.demandUnits));
+  assert.equal(a.firstSample.lostDemandUnits, 2);
+  assert.equal(b.firstSample.lostDemandUnits, 3);
+  assert.equal(a.firstSample.holdingCost, null);
+  assert.equal(result.realOrders, false);
+  assert.deepEqual(detail, before);
+  assert.equal(result.outputChecksum, simulateReplenishment(detail, policy).outputChecksum);
+});
+
+test('all presets and planning rules respect capacity, bounds and isolation with seeded variation', () => {
+  const detail = snapshot();
+  for (const policy of ['fixed', 'reorder', 'minmax', 'periodic', 'safety', 'forecast', 'quantile', 'none']) {
+    const settings = { policy, capacity: 12, scenarios: Object.keys(scenarioNames), samples: 12, variability: 2 };
+    const result = simulateReplenishment(detail, settings);
+    assert.equal(result.outputChecksum, simulateReplenishment(detail, settings).outputChecksum);
+    assert.equal(result.origins.dailyDemand, 'ESTIMATED');
+    for (const scenario of result.scenarios) {
+      assert.equal(scenario.distribution.range95.length, 2);
+      for (const day of scenario.daily) {
+        assert.equal(day.openingStock + day.receivedUnits - day.fulfilledUnits, day.closingStock);
+        assert.equal(day.fulfilledUnits + day.lostDemandUnits, day.demandUnits);
+        assert(day.closingStock + day.pendingUnits <= 12);
+      }
+    }
+  }
+});
+test('insufficient evidence or unbounded controls cannot become orders', () => {
+  for (const stock of [null, -2]) assert.throws(() => simulateReplenishment(snapshot(stock), { dailyDemand: 3 }), { code: 'BLOCKED_EVIDENCE' });
+  const detail = snapshot();
+  for (const input of [{ days: 91 }, { leadTime: 0 }, { capacity: 2 }, { scenarios: ['S0', 'S0'] },
+    { samples: 50000 }, { policy: 'invalid' }, { path: 'input' }]) {
+    assert.throws(() => simulateReplenishment(detail, input), { code: 'INVALID_SCENARIO' });
+  }
+  assert.throws(() => simulateReplenishment({ ...detail, history: [] }, {}), { code: 'NO_SALES_HISTORY' });
+  assert.equal(simulateReplenishment({ ...detail, history: [] }, { dailyDemand: 0 }).scenarios[0].firstSample.fillRate, null);
+});

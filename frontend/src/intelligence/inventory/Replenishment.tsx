@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { z } from 'zod';
+import { ArrowLeft, Play, RotateCcw } from 'lucide-react';
+import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
+import { InventoryPlot } from './InventoryPlot';
+import { Filter, StockLabel } from './Catalog';
+import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
+
+const policies = { fixed: 'Đặt một lần hôm nay', reorder: 'Theo điểm đặt lại', minmax: 'Tối thiểu – tối đa',
+  periodic: 'Kiểm tra định kỳ', safety: 'Dự trữ an toàn', forecast: 'Theo dự báo', quantile: 'Theo phân vị', none: 'Không bổ sung' };
+const options = { S1: 'Nâng điểm đặt lại', S2: 'Tăng lượng đặt 50%', S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%',
+  S5: 'Khuyến mại 3 ngày', S6: 'Nguồn cung giảm 30%', S7: 'Tăng dự trữ an toàn', S8: 'Đặt theo dự báo', S9: 'Tăng cầu và trễ giao' };
+const n = z.number().finite();
+const metrics = z.object({
+  orderedUnits: n, averageInventory: n, endingStock: n, serviceLevel: n, lostDemandUnits: n, ordersPlaced: n,
+  fillRate: n.nullable(), stockoutDays: n, stockoutEpisodes: n, maximumInventory: n,
+  coverageDays: n.nullable(), turnover: n.nullable(), holdingCost: n.nullable(), orderingCost: n.nullable(), shortageCost: n.nullable(),
+});
+const result = z.object({ status: z.literal('SIMULATION_ONLY'), realOrders: z.literal(false), initial: n, start: z.iso.date(),
+  configuration: z.object({ samples: n, dailyDemand: n, leadTime: n, days: n, variability: n }),
+  observedSnapshotChecksum: z.string(), outputChecksum: z.string(), inputChecksum: z.string(), seed: n,
+  modelVersion: z.string(), scenarioVersion: z.string(), assumptions: z.array(z.string()), eligibleHistory: n, totalHistory: n,
+  origins: z.record(z.string(), z.string()), scenarios: z.array(z.object({
+    id: z.string(), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.string(), leadTime: n, delay: n, quantity: n }),
+    distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n }), range95: z.array(n).nullable(),
+      halfRunMeanDifference: n.nullable() }),
+    openingOrder: z.object({ units: n, lead: n }),
+    daily: z.array(z.object({ date: z.iso.date(), closingStock: n, demandUnits: n, receivedUnits: n, lostDemandUnits: n,
+      orderedUnits: n, pendingUnits: n })),
+  })).length(3) });
+type Result = z.infer<typeof result>;
+const fields = {
+  days: ['Thời gian (ngày)', 1, 90, '21'], leadTime: ['Giao sau (ngày)', 1, 30, '3'], quantity: ['Lượng đặt', 1, 100000, '10'],
+  point: ['Điểm đặt lại', 0, 100000, '3'], safety: ['Tồn an toàn', 0, 100000, '1'], dailyDemand: ['Nhu cầu / ngày', 0, 10000, ''],
+  minimum: ['Đặt ít nhất', 1, 100000, '1'], maximum: ['Đích tồn tối đa', 1, 500000, '20'],
+  period: ['Chu kỳ (ngày)', 1, 30, '7'], capacity: ['Sức chứa kho', 1, 1000000, ''],
+  variability: ['Trễ thêm tối đa (ngày)', 0, 7, '0'], samples: ['Số lần lấy mẫu', 1, 300, '1'],
+  holdingCost: ['Lưu kho / đơn vị / ngày', 0, 1000000, ''], shortageCost: ['Chi phí / đơn vị thiếu', 0, 1000000, ''],
+  orderCost: ['Chi phí / đơn đặt', 0, 1000000, ''],
+} as const;
+const defaults = () => Object.fromEntries(Object.entries(fields).map(([name, rules]) => [name, rules[3] as string]));
+const metricNames = {
+  lostDemandUnits: 'Nhu cầu chưa đáp ứng', stockoutDays: 'Ngày thiếu', stockoutEpisodes: 'Đợt thiếu',
+  fillRate: 'Tỷ lệ đáp ứng số lượng', serviceLevel: 'Tỷ lệ ngày đủ hàng', averageInventory: 'Tồn trung bình',
+  maximumInventory: 'Tồn lớn nhất', endingStock: 'Tồn cuối', coverageDays: 'Số ngày đủ dùng cuối kỳ', turnover: 'Vòng quay theo lượng',
+  ordersPlaced: 'Số đơn mô phỏng', orderedUnits: 'Lượng đã đặt', holdingCost: 'Chi phí lưu kho', orderingCost: 'Chi phí đặt',
+  shortageCost: 'Chi phí thiếu hàng',
+} as const;
+function Comparison({ run }: { run: Result }) {
+  const [view, setView] = useState('0');
+  const runs = run.scenarios, multiple = run.configuration.samples > 1;
+  const selected = runs[Number(view)];
+  const colors = ['traffic', 'inventory', 'sales'] as const;
+  const letters = ['A', 'B', 'C'];
+  return <>
+    <section className="iv-panel"><h2>So sánh tồn cuối ngày</h2>
+      <p>Tồn đầu {run.initial} · Nhu cầu {fmt(run.configuration.dailyDemand)} đơn vị/ngày
+        {run.origins.dailyDemand === 'ESTIMATED' ? ' ước tính từ ' + run.eligibleHistory + '/' + run.totalHistory + ' ngày có bán ghi nhận và tồn dương' : ' theo giả định'}.</p>
+      <InventoryPlot label="Tồn cuối mỗi ngày theo ba phương án nhập hàng" unit="Đơn vị bán"
+        days={runs[0].daily.map(d => d.date)} series={runs.map((s, i) =>
+          ({ name: letters[i] + ' · ' + s.id, values: s.daily.map(d => d.closingStock), color: colors[i], dashed: i === 1 }))}/>
+      <div className="iv-scroll"><table><thead><tr><th>Chỉ số</th>{runs.map((s, i) =>
+        <th key={s.id}>{letters[i]} · {s.title}</th>)}</tr></thead>
+        <tbody><tr><th>Đặt ngay lúc chốt</th>{runs.map(s => <td key={s.id}>{fmt(s.openingOrder.units)}</td>)}</tr>
+          <tr><th>Thời gian giao cơ sở</th>{runs.map(s => <td key={s.id}>{fmt(s.policy.leadTime + s.policy.delay)} ngày</td>)}</tr>
+          {Object.entries(metricNames).map(([key, name]) => {
+            const k = key as keyof typeof metricNames;
+            const rate = k === 'fillRate' || k === 'serviceLevel';
+            if (runs.every(s => s.firstSample[k] === null)) return null;
+            return <tr key={key}><th>{name}</th>{runs.map(s => {
+              const v = s.firstSample[k];
+              return <td key={s.id}>{v !== null && rate ? fmt(100 * v, 1) + '%' : fmt(v)}</td>;
+            })}</tr>;
+          })}
+        </tbody>
+      </table></div>
+      <p className="iv-note">{multiple ? 'Biểu đồ và bảng trên dùng lần lấy mẫu đầu tiên. ' : ''}A là phương án mô phỏng tham chiếu. Ngày thiếu có nhu cầu chưa đáp ứng.</p>
+    </section>
+    {multiple && <section className="iv-panel"><h2>Độ nhạy qua {run.configuration.samples} lần lấy mẫu</h2>
+      <p>Nhu cầu chưa đáp ứng theo đơn vị bán. Khoảng 95% là khoảng phân vị mô phỏng.</p>
+      {runs.map(s => <div className="iv-anomaly" key={s.id}>
+        <b>{s.id} · Trung bình {fmt(s.distribution.mean.lostDemandUnits)}</b>
+        <p>Khoảng 95% {s.distribution.range95?.map(v => fmt(v)).join(' – ')} · Chênh trung bình so với nửa số lần chạy đầu {fmt(s.distribution.halfRunMeanDifference)}</p>
+      </div>)}
+    </section>}
+    <section className="iv-panel"><div className="iv-bar"><h2>Nhật ký mô phỏng</h2>
+      <Filter label="Phương án" value={view} values={Object.fromEntries(runs.map((s, i) => [i, s.title]))} onChange={setView}/></div>
+      <div className="iv-scroll"><table><thead><tr><th>Ngày</th><th>Nhận</th><th>Cầu</th><th>Thiếu</th><th>Tồn cuối</th><th>Đặt thêm</th><th>Đang chuyển</th></tr></thead>
+        <tbody>{selected.daily.map(d => <tr key={d.date}><td>{asDate(d.date)}</td><td>{d.receivedUnits}</td><td>{d.demandUnits}</td>
+          <td>{d.lostDemandUnits}</td><td>{d.closingStock}</td><td>{d.orderedUnits}</td><td>{d.pendingUnits}</td></tr>)}</tbody>
+      </table></div>
+      <details><summary>Giả định và bằng chứng để phát lại</summary>
+        {run.assumptions.map(a => <p key={a}>{a}</p>)}
+        <p>{run.scenarioVersion} · {run.modelVersion} · Hạt giống {run.seed}</p>
+        <p>Trạng thái quan sát <code>{run.observedSnapshotChecksum}</code></p>
+        <p>Đầu vào <code>{run.inputChecksum}</code></p><p>Đầu ra <code>{run.outputChecksum}</code></p>
+      </details>
+    </section>
+  </>;
+}
+function Planning({ selection, data }: { selection: Selection; data: Detail }) {
+  const [values, setValues] = useState(defaults);
+  const [policy, setPolicy] = useState('reorder');
+  const [b, changeB] = useState('S3'), [c, changeC] = useState('S9');
+  const [running, setRunning] = useState(false);
+  const [outcome, setOutcome] = useState<Result>();
+  const [error, setError] = useState('');
+  const controller = useRef<AbortController | null>(null);
+  const { state: s } = data;
+  useEffect(() => () => controller.current?.abort(), []);
+  function clear() {
+    controller.current?.abort();
+    setRunning(false);
+    setOutcome(undefined);
+    setError('');
+  }
+  function reset() {
+    clear(); setValues(defaults()); setPolicy('reorder'); changeB('S3'); changeC('S9');
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    clear();
+    if (b === c) { setError('Hãy chọn hai thay đổi khác nhau để so sánh.'); return; }
+    if (Number(values.minimum) > Number(values.quantity)) { setError('Lượng tối thiểu vượt lượng đặt.'); return; }
+    if (values.capacity && Number(values.capacity) < (s.onHand ?? 0)) { setError('Sức chứa thấp hơn số tồn đầu kỳ.'); return; }
+    const active = new AbortController();
+    controller.current = active;
+    const numbers = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]));
+    setRunning(true);
+    try {
+      const run = await fetchInventory('simulation', selection, result, active.signal, { ...numbers, policy, scenarios: ['S0', b, c] });
+      if (active.signal.aborted) return;
+      if (run.observedSnapshotChecksum !== s.checksum) throw new Error('Trạng thái đầu kỳ đã đổi, cần tải lại.');
+      setOutcome(run);
+    } catch (e) {
+      if (!active.signal.aborted) setError(e instanceof Error ? e.message : 'Không chạy được mô phỏng.');
+    } finally { if (!active.signal.aborted) setRunning(false); }
+  }
+  const field = (key: keyof typeof fields) => {
+    const [label, min, max, initial] = fields[key];
+    return <label key={key}>{label}<input type="number" min={min} max={max} step={key === 'dailyDemand' || key.endsWith('Cost') ? 0.01 : 1}
+      value={values[key]} required={initial !== ''} placeholder={key === 'dailyDemand' ? 'Ước tính nếu đủ dữ liệu' : 'Chưa có'}
+      onChange={e => { clear(); setValues({ ...values, [key]: e.target.value }); }}/></label>;
+  };
+  const allowed = s.timePrecision === 'DAY' && s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED';
+  return <>
+    <section className="iv-panel">
+      <div className="iv-bar"><h2>{s.productId} <StockLabel status={s.inventoryStatus}/></h2><Status tone="warning">Chỉ mô phỏng</Status></div>
+      <p>Tồn đầu lấy từ {asDate(s.businessDate)} · {fmt(s.onHand)} đơn vị. Chọn ngày phía trên để thay đổi mốc.</p>
+      {!allowed ? <p role="status">Chưa đủ số tồn theo ngày đã xác minh để chạy. Cần kiểm tra nguồn hoặc chọn một kỳ có số tồn không âm.</p> :
+        <form className="iv-plan" onSubmit={submit}>
+          <div className="iv-fields">
+            <Filter label="A · Chính sách tham chiếu" value={policy} values={policies} onChange={v => { clear(); setPolicy(v); }}/>
+            <Filter label="B · Thay đổi thứ nhất" value={b} values={options} onChange={v => { clear(); changeB(v); }}/>
+            <Filter label="C · Thay đổi thứ hai" value={c} values={options} onChange={v => { clear(); changeC(v); }}/>
+            {field('days')}{field('leadTime')}{field('quantity')}{field('point')}{field('safety')}{field('dailyDemand')}
+          </div>
+          <details><summary>Chu kỳ, giới hạn, độ trễ và chi phí giả định</summary><div className="iv-fields">
+            {field('period')}{field('minimum')}{field('maximum')}{field('capacity')}{field('variability')}{field('samples')}
+            {field('holdingCost')}{field('orderCost')}{field('shortageCost')}
+          </div><p>Nhập chi phí cùng một đơn vị tiền giả định. Khi lấy nhiều mẫu, hệ thống lấy lại mức bán từ ngày có tồn dương hoặc giữ mức cầu đã nhập.</p></details>
+          <p className="iv-note">Thông số lập kế hoạch là giả định. Bỏ trống nhu cầu để ước tính từ lịch sử. Không tạo đơn mua thật.</p>
+          {error && <p role="alert">{error}</p>}
+          <div className="iv-actions"><Button variant="primary" type="submit" disabled={running}><Play size={17}/>{running ? 'Đang tính…' : 'So sánh 3 phương án'}</Button>
+            <Button type="button" onClick={reset}><RotateCcw size={16}/> Khôi phục</Button></div>
+        </form>}
+    </section>
+    {outcome && <Comparison run={outcome}/>}
+  </>;
+}
+
+export function Replenishment({ selection, navigate }: { selection: Selection; navigate: Navigate }) {
+  const q = useInventory('replay', selection, detail);
+  return <>
+    <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
+    {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
+      <Planning key={q.data.state.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
+  </>;
+}

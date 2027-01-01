@@ -1,0 +1,118 @@
+import { z } from 'zod';
+import { useQuery } from '@tanstack/react-query';
+
+const number = z.number().finite();
+const optionalNumber = number.nullable();
+const day = z.iso.date();
+const id = z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/);
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+export const Dataset = z.enum(['set-c', 'set-d', 'set-a']);
+export const sourceNames = { 'set-c': 'Set C · Tồn theo ngày', 'set-d': 'Set D · Khoảng tồn', 'set-a': 'VN2 · Bán theo tuần' };
+const store = z.object({ store: id, first: day, products: number });
+export const stores = z.object({ stores: z.array(store).min(1), first: day, last: day });
+export const statusLabels = {
+  IN_STOCK: 'Còn hàng', LOW_STOCK_CANDIDATE: 'Nguy cơ thiếu', OUT_OF_STOCK_OBSERVED: 'Tồn bằng 0',
+  OUT_OF_STOCK_CANDIDATE: 'Cờ thiếu hàng', NEGATIVE_INVENTORY: 'Tồn âm', STALE_INVENTORY: 'Dữ liệu cũ',
+  CONFLICTED_INVENTORY: 'Mâu thuẫn', UNKNOWN_INVENTORY: 'Chưa rõ tồn',
+};
+export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu số tồn', STALE: 'Đã cũ', CONFLICT: 'Mâu thuẫn', UNVERIFIED_FLOW: 'Cần tách giao dịch' };
+export const issueLabels: Record<string, string> = {
+  NEGATIVE_INVENTORY: 'Tồn kho âm', ZERO_ON_HAND_WITH_SALES: 'Có bán và tồn bằng 0',
+  SALES_WITHOUT_INVENTORY_COVERAGE: 'Có bán, thiếu số tồn', INVENTORY_DROP_UNEXPLAINED: 'Chưa rõ nguyên nhân giảm',
+  INVENTORY_INCREASE_UNEXPLAINED: 'Chưa rõ nguyên nhân tăng', RETURN_NET_AMBIGUOUS: 'Chưa tách được hàng trả',
+  SLOW_MOVING_PRODUCT_CANDIDATE: 'Có dấu hiệu bán chậm', EXCESS_INVENTORY_CANDIDATE: 'Có thể dư hàng',
+  REPEATED_STOCKOUT: 'Nhiều lần về 0', STALE_INVENTORY: 'Chậm cập nhật', SHELF_STOCK_CONFLICT: 'Kệ trống, kho còn',
+  CONFLICTING_INVENTORY_SOURCES: 'Nguồn tồn mâu thuẫn', OVERLAPPING_STOCK_INTERVAL: 'Chồng khoảng tồn',
+};
+export const actionLabels: Record<string, string> = {
+  VERIFY_STOCK_LEVEL: 'Kiểm đếm tồn kho', INSPECT_DATA_CONFLICT: 'Xác minh mâu thuẫn', CHECK_INVENTORY_RECORD: 'Đối chiếu sổ kho',
+  MONITOR_STOCKOUT_RISK: 'Theo dõi nguy cơ thiếu hàng', REVIEW_MISSING_COVERAGE: 'Kiểm tra nguồn tồn',
+  CHECK_SHELF_AVAILABILITY: 'Kiểm tra kệ', REVIEW_REPLENISHMENT: 'Xem lại lịch bổ sung',
+  REVIEW_EXCESS_INVENTORY: 'Rà soát tồn dư', REVIEW_NEGATIVE_INVENTORY: 'Xác minh tồn âm',
+};
+export const priorities = { REVIEW: 'Chờ xác minh', HIGH: 'Cao', MEDIUM: 'Vừa', LOW: 'Thấp' };
+const reviewFields = {
+  action: id, reasonCode: id, recommendation: z.string(), priority: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]),
+};
+const status = z.enum(Object.keys(statusLabels) as (keyof typeof statusLabels)[]);
+const quality = z.enum(Object.keys(qualityLabels) as (keyof typeof qualityLabels)[]);
+const product = z.object({
+  productId: id, categoryId: id, channelId: id, inventoryStatus: status, sourceQuality: quality,
+  onHand: optionalNumber, sales: optionalNumber, ageDays: optionalNumber, threshold: optionalNumber,
+  velocity: optionalNumber, expectedShortfall: optionalNumber, coveragePeriods: optionalNumber,
+  issues: z.array(id), review: z.object(reviewFields).nullable(), rank: optionalNumber,
+});
+export type Product = z.infer<typeof product>;
+export const listing = z.object({
+  store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
+  categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number,
+  counts: z.object({ products: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
+    missing: number, stale: number, alerts: number, work: number }),
+  trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
+});
+export type Listing = z.infer<typeof listing>;
+const period = z.object({ day, stock: optionalNumber, sales: optionalNumber, status, delta: optionalNumber, residual: optionalNumber,
+  returns: optionalNumber, availability: optionalNumber, issues: z.array(id), forecast: optionalNumber, action: id.nullable(), threshold: optionalNumber });
+export const detail = z.object({
+  mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
+  review: z.object({ complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
+    outcomes: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber })), horizon: number }).optional(),
+  state: z.object({
+    datasetId: Dataset, storeId: id, productId: id, channelId: id, categoryId: id, businessDate: day, timePrecision: z.enum(['DAY', 'WEEK']),
+    checksum: digest, sourceRevision: z.string(), sourceQuality: quality, inventoryStatus: status, knownSales: optionalNumber,
+    knownReturns: optionalNumber, onHand: optionalNumber, lastObservation: day.nullable(), ageDays: optionalNumber,
+    availabilityFlag: optionalNumber, issues: z.array(id), qualityFlags: z.array(id), windowStart: day, windowDigest: digest,
+    ledger: z.object({ status: id, knownNetFlow: optionalNumber, observedDelta: optionalNumber, previousOnHand: optionalNumber,
+      unexplainedNetFlow: optionalNumber, missingFlows: z.array(id), flows: z.record(z.string(), optionalNumber) }),
+    forecast: z.object({ status: id, modelVersion: z.string(), threshold: optionalNumber, velocity: optionalNumber, observations: number,
+      historicalExceedance: optionalNumber, periods: number, censoredPeriods: number, blocks: number,
+      salesEstimate: optionalNumber, expectedShortfall: optionalNumber, coveragePeriods: optionalNumber,
+      policy: z.object({ serviceLevel: number, horizon: number }) }),
+  }),
+  anomalies: z.array(z.object({ anomalyType: id, anomalyId: z.string(), severity: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]), group: id,
+    recommendedVerification: z.string(), possibleExplanations: z.array(z.string()) })),
+  decision: z.object({ ...reviewFields, state: id, decisionId: z.string(), alternatives: z.array(z.string()) }).nullable(),
+  alert: z.object({ alertId: z.string(), lifecycle: z.literal('OPEN') }).nullable(),
+  workItem: z.object({ workItemId: z.string(), status: z.literal('OPEN'), ownerGroup: z.null() }).nullable(),
+  observations: z.array(z.object({ kind: id, quantity: optionalNumber, sourceRecordReference: z.string(), availableAt: day,
+    effectiveFrom: day, valueStatus: id, checksum: digest, lineage: z.object({ fileSha256: digest }) })),
+});
+export type Detail = z.infer<typeof detail>;
+export type Selection = { dataset: keyof typeof sourceNames; store: string; date: string; sku?: string; channel?: string };
+export type Query = Record<string, string | undefined>;
+export type Navigate = (change: Query, push?: boolean) => void;
+export const queryString = (params: Query) => {
+  const search = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) search.set(k, v);
+  return search.toString();
+};
+export const fmt = (n: number | null, digits = 2) => n === null ? '—' : n.toLocaleString('vi-VN', { maximumFractionDigits: digits });
+export const asDate = (day: string) => day.split('-').reverse().join('/');
+export const offset = (date: string, n: number) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
+export const span = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86400000;
+export const resource = '/retail/inventory/v1/';
+const header = z.object({ version: z.literal('inventory.api.1'), dataset: Dataset, revision: z.string(), index: digest,
+  release: z.literal('RESEARCH_ONLY'), evidence: z.literal('PUBLIC_RESEARCH_DATA'), model: z.literal('inventory.ledger.1') });
+const errors: Record<string, string> = {
+  INDEX_NOT_READY: 'Chưa đọc được chỉ mục. Kiểm tra nguồn rồi chạy npm run retail:inventory:build.',
+  INVENTORY_DISABLED: 'Mở SmartStore bằng lệnh npm run retail:inventory:dev để dùng nguồn tồn kho.',
+  STORE_NOT_FOUND: 'Mã cửa hàng không có trong nguồn này.', PRODUCT_NOT_FOUND: 'Chưa thấy mã hàng ở cửa hàng và ngày đã chọn.',
+  DATE_OUT_OF_RANGE: 'Ngày nằm ngoài lịch của nguồn.', INVALID_QUERY: 'Bộ lọc hoặc phạm vi ngày không hợp lệ.',
+  STALE_SELECTION: 'Chỉ mục đã đổi. Hãy mở lại nguồn.', INVALID_SCENARIO: 'Thông số mô phỏng không hợp lệ.',
+  BLOCKED_EVIDENCE: 'Cần số tồn đáng tin cậy để bắt đầu mô phỏng.', NO_SALES_HISTORY: 'Thiếu lịch sử bán. Hãy nhập giả định nhu cầu.',
+};
+export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodType<T>, signal: AbortSignal, body?: unknown): Promise<T> {
+  const result = await fetch(resource + route + '.json?' + queryString(q), body === undefined ? { signal } :
+    { signal, method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const value = await result.json();
+  if (!result.ok) throw new Error(errors[value.code] ?? 'Không truy vấn được dữ liệu. Vui lòng thử lại.');
+  const envelope = header.safeParse(value);
+  const payload = schema.safeParse(value.data);
+  if (!envelope.success || envelope.data.dataset !== q.dataset || !payload.success ||
+      q.index && q.index !== envelope.data.index) throw new Error('Phản hồi không khớp nguồn hoặc phiên bản đã chọn.');
+  return payload.data;
+}
+export function useInventory<T>(route: string, query: Query, schema: z.ZodType<T>, enabled = true) {
+  return useQuery({ queryKey: ['inventory-v1', route, queryString(query)], retry: false, enabled,
+    staleTime: 0, gcTime: 30_000, queryFn: ({ signal }) => fetchInventory(route, query, schema, signal) });
+}

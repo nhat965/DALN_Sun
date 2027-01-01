@@ -1,0 +1,199 @@
+import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
+import { checkInventory, shiftDay } from '../contracts/inventory_observation.mjs';
+import { verifiedInventory } from './inventory_ledger.mjs';
+import { simulateInventory } from './whatif_operations.mjs';
+
+export const simulationVersion = 'inventory.replenishment.1';
+export const scenarioNames = Object.freeze({
+  S0: 'Phương án tham chiếu', S1: 'Nâng điểm đặt lại', S2: 'Tăng lượng đặt 50%',
+  S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%', S5: 'Khuyến mại 3 ngày',
+  S6: 'Nguồn cung giảm 30%', S7: 'Tăng dự trữ an toàn', S8: 'Đặt theo dự báo',
+  S9: 'Nhu cầu tăng và giao trễ',
+});
+const policies = ['fixed', 'reorder', 'minmax', 'periodic', 'safety', 'forecast', 'quantile', 'none'];
+const bounds = {
+  days: [1, 90], leadTime: [1, 30], variability: [0, 7], quantity: [1, 100000], minimum: [1, 100000],
+  safety: [0, 100000], point: [0, 100000], maximum: [1, 500000], capacity: [1, 1000000], period: [1, 30],
+  seed: [1, 2147483647], samples: [1, 300], dailyDemand: [0, 10000], holdingCost: [0, 1000000],
+  shortageCost: [0, 1000000], orderCost: [0, 1000000],
+};
+const fractional = new Set(['dailyDemand', 'holdingCost', 'shortageCost', 'orderCost']);
+const validate = ok => checkInventory(ok, 'INVALID_SCENARIO');
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const quantile = (a, q) => a.toSorted((x, y) => x - y)[Math.max(0, Math.ceil(q * a.length) - 1)];
+const random = seed => {
+  let value = seed;
+  return () => {
+    value = (Math.imul(1664525, value) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+};
+
+function setup(detail, raw) {
+  try { assertEvidenceData(raw); } catch { validate(false); }
+  validate(raw && !Array.isArray(raw) && typeof raw === 'object');
+  const { state, history } = detail;
+  checkInventory(verifiedInventory(state) && state.onHand !== null && state.onHand >= 0 &&
+    state.sourceQuality === 'OBSERVED' && state.timePrecision === 'DAY' && state.conflictStatus === 'NONE',
+  'BLOCKED_EVIDENCE');
+  const config = { policy: 'reorder', days: 21, leadTime: 3, variability: 0, quantity: 10, minimum: 1,
+    safety: 1, point: 3, maximum: 20, period: 7, seed: 2601, samples: 1, scenarios: ['S0', 'S3', 'S9'], ...raw };
+  validate(policies.includes(config.policy) && Array.isArray(config.scenarios) && config.scenarios[0] === 'S0' &&
+    config.scenarios.length <= 10 && new Set(config.scenarios).size === config.scenarios.length &&
+    config.scenarios.every(id => typeof id === 'string' && Object.hasOwn(scenarioNames, id)));
+  for (const [name, value] of Object.entries(config)) {
+    if (name === 'policy' || name === 'scenarios') continue;
+    validate(Object.hasOwn(bounds, name));
+    const [lo, hi] = bounds[name];
+    validate(Number.isFinite(value) && (fractional.has(name) || Number.isInteger(value)) && value >= lo && value <= hi);
+  }
+  validate((config.capacity ?? Infinity) >= state.onHand && config.minimum <= config.quantity &&
+    (config.policy !== 'minmax' || config.maximum >= config.point));
+  // Never bootstrap a missing, negative or closing-zero period as complete demand.
+  const recent = history.filter(r => r.day >= state.windowStart && r.day <= state.businessDate);
+  const uncensoredProxy = recent.filter(r => r.stock > 0 && r.sales !== null &&
+    !r.issues.includes('RETURN_NET_AMBIGUOUS')).map(r => r.sales);
+  checkInventory(config.dailyDemand !== undefined || (uncensoredProxy.length >= 14 &&
+    state.forecast.status === 'ESTIMATED'), 'NO_SALES_HISTORY');
+  const estimated = config.dailyDemand === undefined;
+  const rate = estimated ? mean(uncensoredProxy) : config.dailyDemand;
+  const values = estimated ? uncensoredProxy : [rate];
+  config.dailyDemand = rate;
+  const origins = Object.fromEntries(Object.keys(config).map(k =>
+    [k, Object.hasOwn(raw, k) ? 'USER_ASSUMPTION' : 'SCENARIO_ASSUMPTION']));
+  if (estimated) origins.dailyDemand = 'ESTIMATED';
+  for (const key of ['capacity', 'holdingCost', 'shortageCost', 'orderCost', 'expiration', 'shelfCapacity']) {
+    if (!Object.hasOwn(origins, key)) origins[key] = 'UNAVAILABLE';
+  }
+  return { config, origins: { ...origins, initial: 'OBSERVED' }, values, eligibleHistory: uncensoredProxy.length,
+    totalHistory: recent.length, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
+}
+
+function scenario(id, setup) {
+  const { config: c, quantileDaily } = setup;
+  const params = {
+    ...c, scenarios: undefined, quantileDaily, growth: 1, promotionDays: 0, supply: 1, delay: 0,
+  };
+  delete params.scenarios;
+  if (id === 'S1') { params.policy = 'reorder'; params.point += Math.max(1, Math.ceil(c.dailyDemand * 2)); }
+  if (id === 'S2') params.quantity = Math.ceil(c.quantity * 1.5);
+  if (id === 'S3' || id === 'S9') params.delay = 2;
+  if (id === 'S4' || id === 'S9') params.growth = 1.2;
+  if (id === 'S5') params.promotionDays = 3;
+  if (id === 'S6') params.supply = 0.7;
+  if (id === 'S7') { params.policy = 'safety'; params.safety += Math.max(c.safety, 2); }
+  if (id === 'S8') params.policy = 'forecast';
+  return params;
+}
+
+function trajectory(initial, c, demandSample, delays) {
+  let cumulative = 0, assigned = 0;
+  const demand = demandSample.map((units, i) => {
+    cumulative += units * c.growth * (i < c.promotionDays ? 1.5 : 1);
+    const daily = Math.round(cumulative) - assigned;
+    assigned += daily;
+    return daily;
+  });
+  const level = Math.ceil(c.dailyDemand * c.leadTime) + c.safety;
+  const target = Math.ceil(c.dailyDemand * (c.period + c.leadTime)) + c.safety;
+  const high = Math.ceil(c.quantileDaily * (c.period + c.leadTime)) + c.safety;
+  const review = (day, position) => {
+    const lead = c.leadTime + c.delay + Math.floor(delays[day + 1] * (c.variability + 1));
+    let request = 0;
+    switch (c.policy) {
+      case 'fixed': request = day === -1 ? c.quantity : 0; break;
+      case 'reorder': request = position <= c.point + c.safety ? c.quantity : 0; break;
+      case 'minmax': request = position <= c.point ? c.maximum - position : 0; break;
+      case 'periodic': request = (day + 1) % c.period === 0 ? c.maximum - position : 0; break;
+      case 'safety': request = position <= level ? c.quantity : 0; break;
+      case 'forecast': request = position <= level ? target - position : 0; break;
+      case 'quantile': request = (day + 1) % c.period === 0 ? high - position : 0; break;
+      case 'none': break;
+      default: validate(false);
+    }
+    // Reserve capacity against all committed shipments. The supplier cap limits dispatch, not demand.
+    const room = Math.max(0, (c.capacity ?? 1000000) - position);
+    const units = request <= 0 || room < c.minimum ? 0 : Math.min(room, Math.max(c.minimum, request));
+    return { units: Math.floor(units * c.supply), lead };
+  };
+  // Review at the selected close. A one-day lead arrives before tomorrow's demand.
+  const openingOrder = review(-1, initial);
+  const { metrics: m, events } = simulateInventory({
+    horizonDays: c.days, initialStock: initial, demand, incomingUnits: openingOrder.units,
+    shipmentDelayDays: openingOrder.lead - 1, reorderPoint: c.point, orderQuantity: c.quantity, leadTimeDays: c.leadTime,
+  }, review);
+  const orders = m.ordersPlaced + Number(openingOrder.units > 0);
+  const dispatched = m.orderedUnits + openingOrder.units;
+  const cost = (rate, count) => rate === undefined ? null : rate * count;
+  const metrics = {
+    ...m, ordersPlaced: orders, orderedUnits: dispatched,
+    stockoutEpisodes: events.filter((r, i) => r.lostDemandUnits > 0 && !events[i - 1]?.lostDemandUnits).length,
+    zeroClosingDays: events.filter(r => r.closingStock === 0).length, serviceLevel: 1 - m.stockoutDays / c.days,
+    maximumInventory: Math.max(initial, ...events.map(r => r.openingStock + r.receivedUnits)),
+    coverageDays: m.demandUnits > 0 ? m.endingStock * c.days / m.demandUnits : null,
+    turnover: m.averageInventory > 0 ? m.fulfilledUnits / m.averageInventory : null,
+    holdingCost: cost(c.holdingCost, m.averageInventory * c.days), orderingCost: cost(c.orderCost, orders),
+    shortageCost: cost(c.shortageCost, m.lostDemandUnits), waste: null,
+  };
+  checkInventory(initial + m.receivedUnits - m.fulfilledUnits === m.endingStock &&
+    dispatched === m.receivedUnits + m.endingPendingUnits && metrics.maximumInventory <= (c.capacity ?? 1000000),
+  'SIMULATION_BALANCE');
+  return { openingOrder, metrics, events };
+}
+
+function distribution(runs) {
+  const lost = runs.map(r => r.lostDemandUnits);
+  const fields = ['lostDemandUnits', 'serviceLevel', 'endingStock', 'averageInventory', 'orderedUnits'];
+  const avg = Object.fromEntries(fields.map(k => [k, mean(runs.map(r => r[k]))]));
+  if (lost.length === 1) return { mean: avg, range95: null, halfRunMeanDifference: null };
+  const half = mean(lost.slice(0, Math.floor(lost.length / 2)));
+  return { mean: avg, range95: [quantile(lost, 0.025), quantile(lost, 0.975)],
+    halfRunMeanDifference: Math.abs(half - avg.lostDemandUnits) };
+}
+
+export function simulateReplenishment(detail, raw) {
+  const { state } = detail;
+  const setupResult = setup(detail, raw);
+  const { config, origins, eligibleHistory, totalHistory, values } = setupResult;
+  const observedSnapshotChecksum = state.checksum;
+  const demandRandom = random(config.seed), delayRandom = random(config.seed ^ 0x68bc21eb);
+  const samples = Array.from({ length: config.samples }, () => ({
+    demand: Array.from({ length: config.days }, () => config.samples === 1 ? config.dailyDemand :
+      values[Math.floor(demandRandom() * values.length)]),
+    delays: Array.from({ length: config.days + 1 }, () => delayRandom()),
+  }));
+  const signature = {
+    observedSnapshotChecksum, scenarioVersion: simulationVersion,
+    modelVersion: origins.dailyDemand === 'ESTIMATED' ? 'positive-balance-sales.1' : 'assumed-rate.1',
+    seed: config.seed, configuration: config, origins, eligibleHistory, totalHistory,
+    sampleChecksum: evidenceChecksum(samples), comparisonReference: 'S0', replayReference: state.replayReference,
+  };
+  const inputChecksum = evidenceChecksum(signature);
+  const scenarios = config.scenarios.map(id => {
+    const policy = scenario(id, setupResult);
+    const outcomes = [], daily = [];
+    let opening;
+    for (const [i, sample] of samples.entries()) {
+      const run = trajectory(state.onHand, policy, sample.demand, sample.delays);
+      outcomes.push(run.metrics);
+      if (!i) {
+        opening = run.openingOrder;
+        for (const e of run.events) daily.push({ ...e, date: shiftDay(state.businessDate, e.day + 1) });
+      }
+    }
+    const output = { id, title: scenarioNames[id], policy, openingOrder: opening, firstSample: outcomes[0],
+      daily, distribution: distribution(outcomes) };
+    return { ...output, outputChecksum: evidenceChecksum([inputChecksum, output]) };
+  });
+  checkInventory(state.checksum === observedSnapshotChecksum && verifiedInventory(state), 'SIMULATION_BALANCE');
+  const result = { ...signature, inputChecksum, scenarios, initial: state.onHand, start: state.businessDate,
+    status: 'SIMULATION_ONLY', demandTreatment: 'LOST_SALES', realOrders: false,
+    assumptions: [
+      'Nhận hàng trước khi bán, kiểm tra sau khi chốt. Phần thiếu tính là nhu cầu chưa đáp ứng.',
+      'Không giả định có lô hàng thực đang chuyển. Không dùng phiếu nhập tương lai hoặc tồn trên kệ.',
+      'Số bán lúc tồn dương là tín hiệu tham khảo. Chưa đo được nhu cầu bị che khuất.',
+      'Khi lấy mẫu, dùng lại cùng dãy nhu cầu và độ trễ giữa các phương án. Độ trễ phụ thêm phân bố đều theo giả định.',
+      'Ngày thiếu có nhu cầu chưa đáp ứng. Mức phục vụ là tỷ lệ ngày đáp ứng đủ. Khoảng mô phỏng không đo hiệu quả kinh doanh.',
+    ] };
+  return freezeEvidence({ ...result, outputChecksum: evidenceChecksum(result) });
+}

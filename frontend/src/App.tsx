@@ -29,6 +29,7 @@ import { SemanticTwin } from './scene/SemanticTwin';
 import { Studio } from './scene/Studio';
 
 const RetailIntelligence = lazy(() => import('./intelligence/RetailIntelligence'));
+const InventoryTwin = lazy(() => import('./intelligence/inventory/InventoryTwin'));
 
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
@@ -38,11 +39,12 @@ const titles: Record<string, string> = {
   behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
   operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
   intelligence: 'Rủi ro hết hàng',
+  'inventory-twin': 'Quản lý tồn kho thông minh',
   quality: 'Chất lượng dữ liệu', research: 'Nghiên cứu', retailaction: 'Hành vi tương tác',
 };
 const businessRoutes = ['sales', 'retail', 'inventory', 'operations'];
 const researchPanels = ['twin', 'camera', 'research', 'retailaction'];
-const isSourceRoute = (route: string) => ['research', 'retailaction', 'intelligence', 'twin-reconstructed', 'twin-semantic'].includes(route);
+const isSourceRoute = (route: string) => ['research', 'retailaction', 'intelligence', 'inventory-twin', 'twin-reconstructed', 'twin-semantic'].includes(route);
 const pageKey = (route: string) => route.startsWith('what-if-') ? 'whatif' : route === 'twin-config' ? 'twin' : route;
 
 function withSelection(view: WorkspaceContext, selection: Selection): WorkspaceContext {
@@ -81,6 +83,7 @@ export function App() {
   const normal = mode === 'SIMULATION';
   const retailAction = route === 'retailaction';
   const intelligence = route === 'intelligence';
+  const inventoryTwin = route === 'inventory-twin';
   const queryParams = new URLSearchParams(location.search);
   const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
   const researchDataset = view.dataset ?? 'site03';
@@ -200,7 +203,7 @@ export function App() {
   const spatial = useQuery({ queryKey: ['store', 'spatial'], queryFn: ({ signal }) => api.spatial(signal), enabled: normal });
   const site03 = useQuery({ queryKey: ['research-site03'], queryFn: ({ signal }) => api.site03(signal), enabled: legacyResearch && view.dataset === 'site03' });
   const citic = useQuery({ queryKey: ['research-citic'], queryFn: ({ signal }) => api.citic(signal), enabled: legacyResearch && view.dataset === 'citic' });
-  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && !intelligence && (retailAction || !legacyResearch) });
+  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && !intelligence && !inventoryTwin && (retailAction || !legacyResearch) });
   const context = normal ? store.data : undefined;
   const cmd = normal ? command.data : undefined;
   const geo = normal ? geometry.data : undefined;
@@ -260,6 +263,10 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : inventoryTwin ? {
+    title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · CC BY 4.0',
+    summary: 'Set C theo ngày, Set D theo khoảng hiệu lực và VN2 theo tuần. Mỗi nguồn có mã cửa hàng riêng. Giả định có dữ liệu khi chốt kỳ, chưa xác minh giờ hay múi giờ thực.',
+    facts: [{ label: 'Phạm vi', value: 'Nghiên cứu hồi cứu. Không tạo đơn, phân công hay liên kết với Site03.' }],
   } : morning ? {
     title: 'Phân bổ buổi sáng', classification: 'real', source: 'Dingdong-Inc · Jimmy Smith · LemeBase · CC BY 4.0',
     summary: 'Hồi cứu trên tập train FreshRetailNet-LT. Bảng tồn kho C và D được tổng hợp riêng. Chưa có xác nhận tại cửa hàng thực địa.',
@@ -319,6 +326,8 @@ export function App() {
       <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
       <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
     </>;
+  } else if (inventoryTwin && mode === 'RESEARCH') {
+    content = <Suspense fallback={<Loading label="Đang mở sổ tồn kho…"/>}><InventoryTwin/></Suspense>;
   } else if (intelligence && mode === 'RESEARCH') {
     content = <Suspense fallback={<Loading label="Đang mở lịch sử hàng hóa…"/>}>
       <RetailIntelligence onEvidence={setEvidence}/>
@@ -362,12 +371,12 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
+  const scopedWindow = inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
   const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality', 'twin-studio'].includes(id)
-    : mode === 'RESEARCH' ? ['overview', 'intelligence', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'inventory-twin', 'intelligence', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
       : !isSourceRoute(id));
 
   return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : (['twin-reconstructed', 'twin-semantic'].includes(route) || (route === 'twin-studio' && mode !== 'RETAIL_PILOT')) ? 'twin' : key} mode={mode} onNavigate={navigate}

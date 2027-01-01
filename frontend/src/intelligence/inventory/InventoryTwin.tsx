@@ -1,0 +1,94 @@
+import { lazy, Suspense, useState } from 'react';
+import { Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
+import { Button, ErrorState, Loading } from '../../ui/primitives';
+import { Catalog, Filter, resetFilters } from './Catalog';
+import { ProductHistory } from './ProductHistory';
+import { Dataset, asDate, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
+import './inventory.css';
+
+const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
+
+const navigation = [
+  ['overview', 'Tổng quan', ChartNoAxesCombined], ['products', 'Sản phẩm', Boxes],
+  ['anomalies', 'Bất thường', CircleAlert], ['queue', 'Công việc', ClipboardList],
+  ['simulation', 'Mô phỏng nhập hàng', Truck], ['replay', 'Phát lại', FileClock],
+] as const;
+const cases = [
+  { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
+  { title: 'Thiếu khoảng tồn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100353', date: '2026-01-19' },
+  { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },
+  { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
+  { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
+];
+function readLink(): Query {
+  const url = new URL(window.location.href);
+  return Object.fromEntries([...url.searchParams].filter(([name]) => name.startsWith('iv.')).map(([k, v]) => [k.slice(3), v]));
+}
+
+export default function InventoryTwin() {
+  const [params, setParams] = useState<Query>(readLink);
+  const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
+  const q = useInventory('stores', { dataset }, stores);
+  const data = q.data;
+  const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
+  const selected = data?.stores.find(r => r.store === store);
+  const date = params.date ?? data?.last ?? '';
+  const tab = params.tab ?? 'overview';
+  const scope = { dataset, store, date };
+  const selection = { ...scope, sku: params.sku, channel: params.channel };
+  const isProduct = ['product', 'replay', 'simulation'].includes(tab);
+  const navigate: Navigate = (change, push = false) => {
+    const next = { ...params, ...change };
+    const query = Object.fromEntries(Object.entries(next).map(([k, v]) => ['iv.' + k, v]));
+    const url = '?source=RESEARCH&' + queryString(query) + '#inventory-twin';
+    if (push) history.pushState(null, '', url);
+    else history.replaceState(null, '', url);
+    setParams(next);
+    if (push) window.scrollTo({ top: 0 });
+  };
+  const clear = { ...resetFilters, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
+  const reset = () => navigate({ ...clear, store: undefined });
+  const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined }, true);
+  return <div className="iv">
+    <div className="iv-context">
+      <Filter label="Bộ dữ liệu" value={dataset} values={sourceNames} onChange={dataset => navigate({ ...clear, dataset, store: undefined })}/>
+      {data && <>
+        <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
+          onChange={store => navigate({ ...clear, store })}/>
+        <label>Ngày chốt kỳ<input type="date" value={date} min={selected?.first ?? data.first} max={data.last}
+          step={dataset === 'set-a' ? 7 : 1} onChange={e => {
+            if (!e.target.value || !e.target.validity.valid) return;
+            navigate({ date: e.target.value, page: undefined, review: undefined });
+          }}/></label>
+        <div className="iv-source"><Store size={16}/> {dataset === 'set-a' ? 'Tuần kết thúc Chủ nhật' : 'Dữ liệu theo ngày'}
+          <small>{asDate(data.first)} – {asDate(data.last)}</small></div>
+      </>}
+      <details className="iv-examples"><summary><FolderOpen size={16}/> Tình huống</summary>
+        <div>{cases.map(({ title, ...value }) => <button key={title} onClick={e => {
+          e.currentTarget.closest('details')?.removeAttribute('open');
+          navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);
+        }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}</div></details>
+    </div>
+    {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ?
+      <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
+        <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
+          <nav className="iv-nav" aria-label="Quản lý tồn kho">
+            {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'products' && tab === 'product') ? 'page' : undefined}
+              onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
+          </nav>
+          {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
+          {tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
+            <Replenishment selection={selection} navigate={navigate}/>
+          </Suspense> : isProduct && params.sku ?
+            <ProductHistory key={[dataset, store, params.sku, params.channel].join('/')} selection={selection} params={{ ...params, tab }} last={data.last} navigate={navigate}/> :
+            <>
+              {isProduct && <p className="iv-note">Chọn sản phẩm để {tab === 'simulation' ? 'mô phỏng nhập hàng' : 'bắt đầu phát lại'}.</p>}
+              <Catalog key={dataset + '/' + store + '/' + tab} scope={scope} params={{ ...params, tab: isProduct ? 'products' : tab }}
+                navigate={(change, push) => navigate(isProduct && change.sku ? { ...change, tab } : change, push)}/>
+            </>}
+          <footer>Chỉ dùng cho nghiên cứu · {dataset === 'set-a' ? 'Nicolas Vandeput, SupChains' : 'Jimmy Smith'} · LemeBase · CC BY 4.0.
+            Dấu gạch ngang biểu thị thiếu số liệu. Tồn cửa hàng chưa xác định được số hàng trên kệ.</footer>
+          <div className="iv-end"><Button variant="ghost" onClick={reset}>Đặt lại lựa chọn</Button></div>
+        </>}
+  </div>;
+}

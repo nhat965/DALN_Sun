@@ -5,6 +5,13 @@
   "description": "Phase 0 validation utilities for SmartStore AI",
   "type": "module",
   "scripts": {
+    "retail:inventory:prepare": "node scripts/inventory.mjs prepare",
+    "retail:inventory:build": "node scripts/inventory.mjs build",
+    "retail:inventory:dev": "node scripts/inventory.mjs dev",
+    "retail:inventory:experiment": "node scripts/inventory.mjs experiment",
+    "retail:inventory:case": "node scripts/inventory.mjs case",
+    "retail:inventory:simulate": "node scripts/inventory.mjs simulate",
+    "test:inventory": "node --test tests/inventory_*.test.mjs",
     "spatial:citic": "node frontend/start.mjs --citic",
     "product:start": "node frontend/start.mjs",
     "retail:data:prepare": "node scripts/retail_intelligence.mjs prepare",

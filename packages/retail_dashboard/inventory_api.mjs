@@ -1,0 +1,238 @@
+import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
+import { buildInventoryBundle } from './evidence_state_engine.mjs';
+import { ledgerVersion } from './inventory_ledger.mjs';
+import { reviewSummary } from './inventory_decision.mjs';
+import { simulateReplenishment } from './inventory_simulation.mjs';
+import { inventoryRevision, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
+
+export const inventoryBase = '/retail/inventory/v1/';
+const version = 'inventory.api.1';
+const product = ['store', 'date', 'sku', 'channel'];
+const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget'];
+const rules = {
+  readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
+  history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
+  reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
+  replay: [...product, 'from', 'review'], simulation: product, 'spatial-binding': product,
+};
+const allowedStatus = ['IN_STOCK', 'NEGATIVE_INVENTORY', 'UNKNOWN_INVENTORY', 'STALE_INVENTORY',
+  'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED', 'OUT_OF_STOCK_CANDIDATE', 'LOW_STOCK_CANDIDATE'];
+const levels = ['REVIEW', 'HIGH', 'MEDIUM', 'LOW'];
+const bad = () => { throw Object.assign(new Error('Query'), { code: 'INVALID_QUERY' }); };
+const one = (value, list) => list.includes(value) ? value : bad();
+const number = (value, limit) => /^[1-9][0-9]{0,4}$/.test(value) && Number(value) <= limit ? Number(value) : bad();
+const identifier = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,48}$/.test(value) ? value : bad();
+
+function parse(route, raw) {
+  if (typeof raw !== 'string' || raw.length > 768) bad();
+  const q = Object.create(null);
+  for (const [k, v] of new URLSearchParams(raw)) {
+    if (Object.hasOwn(q, k) || !['dataset', 'revision', 'model', 'index', ...rules[route]].includes(k)) bad();
+    if (k === 'index') { if (!/^[a-f0-9]{64}$/.test(v)) bad(); }
+    else if (k === 'model') { if (!/^[a-z0-9.]{1,48}$/.test(v)) bad(); }
+    else identifier(v);
+    q[k] = v;
+  }
+  if (route !== 'readiness') one(q.dataset, inventorySources);
+  if (rules[route].includes('store')) {
+    identifier(q.store);
+    if (!isDay(q.date)) bad();
+  }
+  if (rules[route].includes('sku')) identifier(q.sku);
+  if (q.from && (!isDay(q.from) || q.from > q.date)) bad();
+  if (q.review) one(q.review, ['0', '1']);
+  if (q.status) one(q.status, allowedStatus);
+  if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW']);
+  if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review']);
+  if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
+  if (q.budget) one(q.budget, ['5', '10', '20']);
+  if (q.size) number(q.size, 50);
+  if (q.page) number(q.page, 10000);
+  return q;
+}
+
+const priority = row => row.review ? levels.indexOf(row.review.priority) : levels.length;
+const compareText = (x, y) => x < y ? -1 : x > y ? 1 : 0;
+const bySKU = (x, y) => compareText(x.productId, y.productId) || compareText(x.channelId, y.channelId);
+const shortage = r => r.expectedShortfall ?? -1;
+function decorate(data) {
+  const categories = new Set(), issues = new Set();
+  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0 };
+  for (const row of data.products) {
+    categories.add(row.categoryId);
+    row.issues.forEach(code => issues.add(code));
+    row.review = reviewSummary(row);
+    counts.products++;
+    if (row.onHand !== null) counts.observed++;
+    else counts.missing++;
+    if (row.onHand === 0) counts.zero++;
+    if (row.onHand < 0) counts.negative++;
+    if (row.sourceQuality === 'STALE') counts.stale++;
+    if (row.threshold !== null && row.onHand > 0) counts.assessable++;
+    if (['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(row.inventoryStatus)) counts.risk++;
+    if (row.review) { counts.alerts++; counts.work++; }
+  }
+  const sorted = data.products.sort((a, b) => priority(a) - priority(b) || shortage(b) - shortage(a) || bySKU(a, b));
+  sorted.forEach((row, i) => { row.rank = row.review ? i + 1 : null; });
+  return { products: sorted, trend: data.trend, counts, categories: [...categories].sort(), issues: [...issues].sort() };
+}
+
+function listing(data, q, route) {
+  const budget = Number(q.budget ?? 10);
+  const { counts, trend, categories, issues } = data;
+  const capped = { budget, proposed: Math.min(budget, counts.work), deferred: Math.max(0, counts.work - budget) };
+  const items = data.products.filter(r => {
+    if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
+    if (q.q && !r.productId.toUpperCase().includes(q.q.toUpperCase())) return false;
+    if (q.quality && r.sourceQuality !== q.quality || q.category && r.categoryId !== q.category ||
+      q.status && r.inventoryStatus !== q.status || q.issue && !r.issues.includes(q.issue)) return false;
+    if (q.risk === 'risk') return ['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(r.inventoryStatus);
+    if (q.risk === 'zero') return r.onHand === 0;
+    if (q.risk === 'unknown') return r.onHand === null;
+    if (q.risk === 'review') return Boolean(r.review);
+    return true;
+  });
+  if (q.order === 'sku') items.sort(bySKU);
+  if (q.order === 'balance') items.sort((a, b) => (a.onHand ?? Infinity) - (b.onHand ?? Infinity) || bySKU(a, b));
+  if (q.order === 'sales') items.sort((a, b) => (b.sales ?? -1) - (a.sales ?? -1) || bySKU(a, b));
+  const page = Number(q.page ?? 1), size = Number(q.size ?? (route === 'overview' ? 6 : 15));
+  const start = (page - 1) * size;
+  return { store: q.store, date: q.date, counts, trend, categories, issues, ...capped, page, size, total: items.length,
+    items: items.slice(start, start + size) };
+}
+
+export function inventoryHistory(reader, q) {
+  const channel = q.channel ?? (reader.dataset === 'set-d' ? 'CH-1' : '-');
+  const record = reader.product(q.store, q.sku, channel, q.date);
+  const width = reader.cadence;
+  const defaultFirst = shiftDay(q.date, -27 * width);
+  const first = q.from ?? (record.first > defaultFirst ? record.first : defaultFirst);
+  const length = dayDistance(first, q.date) / width;
+  if (!Number.isInteger(length) || length < 0 || length > 179) bad();
+  const rows = [...replayProduct(reader, record, first < record.first ? record.first : first, q.date)];
+  const { state, rows: observations } = rows.at(-1);
+  const work = buildInventoryBundle(state);
+  const history = rows.map(({ state: s }) => ({
+    day: s.businessDate, stock: s.onHand, sales: s.knownSales, returns: s.knownReturns, status: s.inventoryStatus,
+    delta: s.ledger.observedDelta, residual: s.ledger.unexplainedNetFlow, issues: s.issues, availability: s.availabilityFlag,
+    forecast: s.forecast.salesEstimate, threshold: s.forecast.threshold, action: reviewSummary(s)?.action ?? null,
+  }));
+  const result = { state, history, observations, ...work, first: record.first, asOf: q.date, mode: 'AS_OF' };
+  if (q.review === '1') {
+    const horizon = state.forecast.policy.horizon;
+    const next = shiftDay(q.date, width), end = shiftDay(q.date, horizon * width);
+    const last = end > reader.summary.last ? reader.summary.last : end;
+    const outcomes = next > last ? [] : [...replayProduct(reader, record, next, last)].map(({ state: s }) =>
+      ({ day: s.businessDate, stock: s.onHand, sales: s.knownSales }));
+    const complete = outcomes.length === horizon && outcomes.every(r => r.sales !== null);
+    result.mode = 'POST_REVIEW';
+    result.review = { outcomes, realizedSales: complete ? outcomes.reduce((v, r) => v + r.sales, 0) : null,
+      auditFlag: rows.at(-1).audit, horizon, complete };
+  }
+  return result;
+}
+
+const output = (status, body) => ({ status, body: { version, ...body } });
+const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code });
+
+export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
+  const readers = new Map(), cache = new Map();
+  let hits = 0, misses = 0;
+  function source(dataset) {
+    const current = readers.get(dataset);
+    if (current?.unchanged()) return current;
+    if (current) {
+      current.close();
+      readers.delete(dataset);
+      cache.clear();
+    }
+    const reader = openInventory(dataset, root);
+    readers.set(dataset, reader);
+    return reader;
+  }
+  function query(path, raw = '', body = null) {
+    if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
+    const route = path.slice(inventoryBase.length, -5);
+    if (!Object.hasOwn(rules, route)) return failure(404, 'NOT_FOUND');
+    try {
+      const q = parse(route, raw);
+      if (route === 'readiness') {
+        const sources = inventorySources.map(dataset => {
+          try {
+            const reader = source(dataset);
+            return { dataset, available: true, index: reader.sha256, ...reader.summary };
+          } catch { return { dataset, available: false }; }
+        });
+        return output(200, { sources, revision: inventoryRevision, model: ledgerVersion });
+      }
+      const reader = source(q.dataset);
+      if (q.revision && q.revision !== inventoryRevision || q.model && q.model !== ledgerVersion ||
+          q.index && q.index !== reader.sha256) return failure(409, 'STALE_SELECTION');
+      const metadata = { dataset: q.dataset, revision: inventoryRevision, index: reader.sha256, model: ledgerVersion,
+        evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
+      const ok = data => output(200, { ...metadata, data });
+      if (route === 'stores') return ok({ ...reader.summary, stores: reader.stores });
+      if (rules[route].includes('page') || route === 'overview') {
+        const key = [reader.sha256, ledgerVersion, q.store, q.date].join('|');
+        let data = cache.get(key);
+        if (data) hits++;
+        else {
+          misses++;
+          data = decorate(storeSnapshot(reader, q.store, q.date));
+          if (cache.size >= 6) cache.delete(cache.keys().next().value);
+          cache.set(key, data);
+        }
+        return ok(listing(data, q, route));
+      }
+      const detail = inventoryHistory(reader, q);
+      const { state } = detail;
+      if (route === 'simulation') {
+        return ok(simulateReplenishment(detail, body));
+      }
+      if (route === 'spatial-binding') return ok(extensions.spatial?.(detail) ??
+        { status: 'UNBOUND', placements: [], reason: 'NO_SAME_STORE_AUTHORITY' });
+      if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger });
+      if (route === 'snapshot') return ok(state);
+      if (route === 'evidence') return ok({ observations: detail.observations, checksum: state.checksum });
+      if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });
+      return ok(detail);
+    } catch (error) {
+      const { code } = error;
+      if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO'].includes(code)) return failure(400, code);
+      if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND'].includes(code)) return failure(404, code);
+      if (['BLOCKED_EVIDENCE', 'NO_SALES_HISTORY'].includes(code)) return failure(422, code);
+      return failure(503, 'INDEX_NOT_READY');
+    }
+  }
+  return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
+    close() { for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+}
+
+export async function serveInventory(api, request, response, path, raw) {
+  const send = ({ status, body }) => {
+    if (response.destroyed) return;
+    const text = JSON.stringify(body);
+    if (Buffer.byteLength(text) > 512 * 1024) return send(failure(413, 'RESPONSE_LIMIT'));
+    response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(text);
+  };
+  if (!api) return send(failure(503, 'INVENTORY_DISABLED'));
+  const simulation = path === inventoryBase + 'simulation.json';
+  if (request.method !== (simulation ? 'POST' : 'GET')) return send(failure(405, 'METHOD_NOT_ALLOWED'));
+  let input = null;
+  if (simulation) {
+    if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(request.headers['content-type'] ?? '')) {
+      return send(failure(415, 'JSON_REQUIRED'));
+    }
+    try {
+      let size = 0;
+      const chunks = [];
+      for await (const chunk of request) {
+        size += chunk.length;
+        if (size > 8192) return send(failure(413, 'BODY_LIMIT'));
+        chunks.push(chunk);
+      }
+      input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    } catch { return send(failure(400, 'INVALID_BODY')); }
+  }
+  if (!response.destroyed) send(api.query(path, raw, input));
+}

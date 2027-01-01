@@ -1,0 +1,101 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
+const [task, ...args] = process.argv.slice(2);
+const studies = { prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
+const modes = {
+  negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
+  missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
+  risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
+  simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
+};
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|simulate]';
+function run(file, params) {
+  const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
+    env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
+  if (result.status !== 0 || result.error) throw Error('Lệnh không hoàn tất. Xem thông báo bên trên.');
+}
+async function dev() {
+  if (+process.versions.node.split('.')[0] < 24) throw Error('Cần Node.js 24 để đọc chỉ mục SQLite.');
+  const selected = args.find(a => a !== '--open');
+  if (args.some(a => a !== '--open' && !Object.hasOwn(modes, a))) throw Error(help);
+  if (!existsSync(join(root, 'node_modules/ajv')) || !existsSync(join(root, 'frontend/node_modules/react'))) {
+    throw Error('Chạy npm ci và npm --prefix frontend ci trong worktree trước khi mở.');
+  }
+  const index = join(root, 'frontend/dist/index.html');
+  if (!existsSync(index) || !statSync(index).isFile()) throw Error('Thiếu giao diện. Chạy npm run frontend:build.');
+  const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
+  const api = createInventoryQuery();
+  try {
+    const { sources } = api.query(inventoryBase + 'readiness.json').body;
+    if (!sources.every(s => s.available)) {
+      console.warn('Nguồn chưa sẵn sàng:', sources.filter(s => !s.available).map(s => s.dataset).join(', '));
+      console.warn('Chuẩn bị dữ liệu bằng npm run retail:inventory:prepare rồi npm run retail:inventory:build.');
+      if (!sources.some(s => s.available)) throw Error('Không có chỉ mục hợp lệ. Không tự tải hay huấn luyện.');
+    }
+  } finally { api.close(); }
+  const { startModernFrontend, stopModernFrontendServer } = await import('../frontend/start.mjs');
+  const options = { args: ['--public-inventory'] };
+  let app;
+  try { app = await startModernFrontend(options); }
+  catch (err) {
+    if (err.code !== 'EADDRINUSE') throw err;
+    console.info('Cổng đang dùng. Chuyển sang cổng cục bộ còn trống.');
+    app = await startModernFrontend({ ...options, env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
+  }
+  const url = new URL(app.url);
+  if (selected) {
+    const params = ['dataset', 'store', 'sku', 'date', 'tab'];
+    modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
+  }
+  const shutdown = () => stopModernFrontendServer(app.server).catch(() => { process.exitCode = 1; });
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+  console.log('SmartStore · ' + url.href);
+  console.log('Nhấn Ctrl+C để dừng máy chủ cục bộ.');
+  if (args.includes('--open')) {
+    const command = process.platform === 'win32' ? 'explorer.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+    const browser = spawn(command, [url.href], { stdio: 'ignore', windowsHide: true });
+    browser.on('error', () => console.warn('Mở đường dẫn đã in ở trên bằng trình duyệt.'));
+    browser.unref();
+  }
+}
+
+async function inspect() {
+  const name = args[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
+  if (!Object.hasOwn(modes, name)) throw Error(help);
+  const [dataset, store, sku, date] = modes[name];
+  const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
+  const api = createInventoryQuery();
+  try {
+    const params = new URLSearchParams({ dataset, store, sku, date }).toString();
+    const simulation = task === 'simulate';
+    const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json', params, simulation ? {} : null);
+    if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
+    const { state, decision, workItem, scenarios, inputChecksum, outputChecksum } = result.body.data;
+    console.log(JSON.stringify(simulation ? { dataset, store, sku, date, inputChecksum, outputChecksum,
+      simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
+      { state, decision, workItem }, null, 2));
+    console.log('npm run retail:inventory:dev -- --open ' + name);
+  } finally { api.close(); }
+}
+
+try {
+  if (Object.hasOwn(studies, task)) {
+    if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
+    run(python, ['-B', '-m', studies[task], ...args]);
+  } else if (task === 'dev') await dev();
+  else if (task === 'case' || task === 'simulate') await inspect();
+  else if (task === 'experiment') {
+    run(process.execPath, ['scripts/inventory_experiment.mjs']);
+    run(process.execPath, ['scripts/inventory_sensitivity.mjs']);
+    run(process.execPath, ['scripts/measure_inventory_projection.mjs']);
+  } else throw Error(help);
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+}
