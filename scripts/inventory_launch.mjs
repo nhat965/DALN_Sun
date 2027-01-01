@@ -3,16 +3,19 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync,
 import { join, resolve } from 'node:path';
 
 export const shortcut = 'Mo_SmartStore_Inventory_v1.cmd';
+export const spatialShortcut = 'Mo_SmartStore_Spatial_Twin_v1.cmd';
 
 // Only install into a local, non-redirected directory. Never overwrite a
 // launcher, even when it belongs to a different SmartStore checkout.
-export function installLauncher(root, directory = 'D:\\SmartStore_Demos') {
+export function installLauncher(root, directory = 'D:\\SmartStore_Demos', kind = 'inventory') {
+  if (!['inventory','spatial'].includes(kind)) throw Error('Tên ứng dụng không hợp lệ.');
+  const fileName = kind === 'spatial' ? spatialShortcut : shortcut;
   if (process.platform !== 'win32') throw Error('Lệnh này dành cho Windows. Trên hệ khác dùng retail:inventory:dev.');
   const workspace = realpathSync(root);
   const target = resolve(directory);
   if (![workspace, target].every(p => /^[A-Za-z]:\\/.test(p) && !/[\r\n"%]/.test(p))) throw Error('Cần đường dẫn nội bộ hợp lệ.');
-  if (!existsSync(join(workspace, 'scripts/inventory.mjs'))) throw Error('Thiếu scripts/inventory.mjs.');
-  const template = readFileSync(join(workspace, 'scripts', shortcut), 'utf8');
+  if (!existsSync(join(workspace, 'scripts',kind+'.mjs'))) throw Error('Thiếu scripts/'+kind+'.mjs.');
+  const template = readFileSync(join(workspace, 'scripts', fileName), 'utf8');
   const marker = 'set "ROOT=%~dp0.."';
   if (template.split(marker).length !== 2) throw Error('Mẫu launcher không hợp lệ.');
   const content = template.replace(marker, () => 'set "ROOT=' + workspace + '"').replace(/\r?\n/g, '\r\n');
@@ -21,7 +24,7 @@ export function installLauncher(root, directory = 'D:\\SmartStore_Demos') {
   if (!info.isDirectory() || info.isSymbolicLink() || realpathSync(target).toLowerCase() !== target.toLowerCase()) {
     throw Error('Thư mục đích bị chuyển hướng.');
   }
-  const path = join(target, shortcut);
+  const path = join(target, fileName);
   try {
     writeFileSync(path, content, { flag: 'wx' });
   } catch (err) {

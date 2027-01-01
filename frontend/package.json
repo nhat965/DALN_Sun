@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --configLoader native",
-    "build": "tsc -b && vite build --configLoader native",
+    "build": "tsc -b && vite build --configLoader native && node spatial-build.mjs",
     "start": "node start.mjs",
     "test": "node --test tests/*.test.mjs"
   },
