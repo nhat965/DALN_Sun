@@ -4,6 +4,7 @@ import { Camera, Crosshair } from 'lucide-react';
 import { z } from 'zod';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
 import { Filter } from './Catalog';
+import { CountReview } from './spatial/CountReview';
 import { fmt, resource, type Navigate, type Query } from './contract';
 
 const names = { Apple: 'Táo', Carrot: 'Cà rốt', Cucumber: 'Dưa leo', Orange: 'Cam',
@@ -120,7 +121,10 @@ export default function ShelfReview({ params, navigate }: { params: Query; navig
   return <>
     <div className="iv-bar"><div><h2><Camera size={20}/> Ảnh kệ AgriShelf</h2>
       <p>Ảnh thật từ nghiên cứu công khai · Không gắn với cửa hàng đang xem.</p></div>
-      <Button onClick={() => navigate({ tab: 'spatial', photo: undefined }, true)}>Trở về bản đồ</Button>
+      <div className="iv-bar">
+        <Button onClick={() => navigate({ tab:'twin',photo:undefined },true)}>Bản sao số R12</Button>
+        <Button onClick={() => navigate({ tab: 'spatial', photo: undefined }, true)}>Trở về bản đồ</Button>
+      </div>
     </div>
     {catalog.isError ? <div className="iv-panel">
       <ErrorState error={catalog.error} onRetry={() => void catalog.refetch()}/>
@@ -150,6 +154,7 @@ export default function ShelfReview({ params, navigate }: { params: Query; navig
               {fmt(data.overlap)} cặp dùng ảnh trùng từng pixel với tập không nhãn.
               Hai tập chưa đủ độc lập để đo độ chính xác.</p>
           </details>
+          <CountReview sample={record.id} index={catalog.data!.index} device={record.source}/>
         </section>
         <ReviewedSample key={catalog.data!.index + record.id} record={record} index={catalog.data!.index}
           reload={() => void catalog.refetch()}/>

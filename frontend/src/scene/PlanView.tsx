@@ -1,16 +1,16 @@
 import { useId, useState, useRef } from 'react';
 import type { PointerEvent } from 'react';
 import { Camera, Maximize, Minus, Plus } from 'lucide-react';
-import type { StoreContext, StoreGeometry } from '../types';
+import type { StoreGeometry } from '../types';
 import { activePosition, box, defaultLayers, scopedGeometry, fmt, flowSegments } from './spatialModel';
 import { heatColor } from './sceneMaterials';
 import { visibleTrail } from '../playback/trajectories';
 import { zonePalette } from '../visual/palette';
-import type { Selection, ShelfMarkers, Heatmap, Layers, Point } from './spatialModel';
+import type { Selection, ShelfMarkers, Heatmap, SceneLayers as Layers, Point, SceneContext } from './spatialModel';
 import './scene.css';
 
 export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHeat, heatOpacity=.65, activeZoneId, promotionTargetId, onSelect, selected, layers, time, compact}: {
-  context: StoreContext; geometry?: StoreGeometry; paths?: number[][][]; heatmap?: Heatmap; maxHeat?: number; heatOpacity?: number;
+  context: SceneContext; geometry?: StoreGeometry; paths?: number[][][]; heatmap?: Heatmap; maxHeat?: number; heatOpacity?: number;
   activeZoneId?: string; promotionTargetId?: string; onSelect?: (selection: Selection | null) => void; selected?: Selection | null;
   shelfMarkers?: ShelfMarkers; layers?: Layers; time?: number; compact?: boolean;
 }) {
@@ -61,7 +61,7 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
   const peak = maxHeat ?? heatmap?.maxValue ?? Math.max(1,...(heatmap?.cells.map(cell=>cell.count??cell.personSeconds??0)??[]));
   const changeZoom=(factor:number)=>setZoom(old=>Math.max(.65,Math.min(4,old*factor)));
   return <div className={'sc-plan'+(compact?' sc-plan-compact':'')}>
-    <svg viewBox={`0 0 ${W} ${H}`} ref={svg} aria-label="Mặt bằng 2D theo hệ tọa độ mét" onPointerDown={start} onPointerMove={move}
+    <svg viewBox={`0 0 ${W} ${H}`} ref={svg} aria-label={layer.modelUnits?'Mặt bằng 2D theo đơn vị mô hình':'Mặt bằng 2D theo hệ tọa độ mét'} onPointerDown={start} onPointerMove={move}
       onPointerUp={stop} onPointerCancel={stop}>
       <defs><clipPath id={clip}><polygon points={poly(floor)}/></clipPath><marker id={arrow} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 10 5 0 10z" fill="#327e76"/></marker></defs>
       <polygon className="sc-plan-floor" points={poly(floor)}/>
@@ -75,7 +75,8 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
       {layer.heat && <g className="sc-plan-heat" pointerEvents="none" clipPath={`url(#${clip})`}>{heatmap?.cells.map(({x,y,personSeconds,count})=>
         <polygon key={x+','+y} points={poly(box([x,y,x+heatmap.cellSize,y+heatmap.cellSize]))} fill={'#'+heatColor(count??personSeconds??0,peak).getHexString()}
           opacity={heatOpacity}><title>{fmt(count??personSeconds??0)} {heatmap.unit??'người·giây/ô'}</title></polygon>)}</g>}
-      {context.geometry.cameras.filter(camera=>layer.coverage||selected?.kind==='camera'&&selected.id===camera.id).map(camera=><polygon key={camera.id} points={poly(camera.footprint)} className={'sc-plan-cover'+(selected?.id===camera.id?' is-selected':'')} />)}
+      {context.geometry.cameras.filter(camera=>!layer.offline?.includes(camera.id) &&
+        (layer.coverage||selected?.kind==='camera'&&selected.id===camera.id)).map(camera=><polygon key={camera.id} points={poly(camera.footprint)} className={'sc-plan-cover'+(selected?.id===camera.id?' is-selected':'')} />)}
       {layer.routes && <g className="sc-plan-routes">{paths?.map((path,index)=>time===undefined
         ? <polyline key={index} points={poly(path.map(([,x,y])=>[x,y]))}/>
         : <g key={index}>{visibleTrail(path,time,16).map(({from,to,alpha},segment)=>
@@ -111,7 +112,8 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
       })}
       {context.geometry.cameras.map((camera,index)=>{
         const [x,y]=point(camera.position[0],camera.position[1]);
-        return <g key={camera.id} transform={`translate(${x} ${y})`} className="sc-plan-camera" {...pick('camera',camera.id,'CAM '+(index+1)+' · '+camera.label)}>
+        return <g key={camera.id} transform={`translate(${x} ${y})`} className="sc-plan-camera" data-offline={layer.offline?.includes(camera.id)}
+          {...pick('camera',camera.id,'CAM '+(index+1)+' · '+camera.label+(layer.offline?.includes(camera.id)?' · Mất tín hiệu':''))}>
           {onSelect&&<rect x={-24} y={-15} width={48} height={45} fill="transparent" />}<circle r="15"/><Camera x={-9} y={-9} size={18}/><text x={0} y={26}>CAM {index+1}</text>
         </g>;
       })}

@@ -7,14 +7,14 @@ import { visibleTrail } from '../playback/trajectories';
 import { visualPalette, zonePalette } from '../visual/palette';
 import { cameraModel, cameraOrientation, contact, contactTexture, heatColor, material as fill, merchandise, vector, visualRevision, zoneColor } from './sceneMaterials';
 import type { SceneQuality } from './sceneMaterials';
-import type { StoreCommand, StoreContext, StoreGeometry, StoreSpatial } from '../types';
+import type { StoreCommand, StoreGeometry, StoreSpatial } from '../types';
 import { PlanView } from './PlanView';
 import { actorPose, defaultLayers, scopedGeometry, scopedSpatial, flowSegments, world } from './spatialModel';
-import type { ShelfMarkers, Heatmap, Layers, Point, Selection } from './spatialModel';
+import type { ShelfMarkers, Heatmap, SceneLayers as Layers, Point, Selection, SceneContext } from './spatialModel';
 export type { Selection } from './spatialModel';
 
 export type StoreSceneProps = {
-  context: StoreContext; geometry?: StoreGeometry; shelfMarkers?: ShelfMarkers; spatial?: StoreSpatial; command?: StoreCommand;
+  context: SceneContext; geometry?: StoreGeometry; shelfMarkers?: ShelfMarkers; spatial?: StoreSpatial; command?: StoreCommand;
   selected?: Selection | null; onSelect?: (selection: Selection | null) => void; time?: number;
   view?: '3d'|'2d'; projection?: 'orthographic'|'perspective'|'top'; compact?: boolean; layers?: Layers; heatmap?: Heatmap; heatOpacity?: number; quality?: SceneQuality;
   playback?: {subscribe:(listener:(time:number)=>void)=>()=>void;getTime:()=>number};
@@ -53,6 +53,7 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
   const accepted=scopedSpatial(context,spatial);
   const paths=accepted?.paths;
   const contextualSelection=selected?.source==='real'?null:selected;
+  const markerMode=Boolean(shelfMarkers);
 
   useEffect(()=>{
     const node=host.current;
@@ -112,7 +113,7 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
     scene.add(grid);
     const pickables:T.Object3D[]=[];
     const tint:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]=[];
-    const labelData:{id:string;point:T.Vector3;camera?:boolean}[]=[];
+    const labelData:{id:string;point:T.Vector3;camera?:boolean;zone?:boolean}[]=[];
     const framePoints=[x0,x1].flatMap(x=>[y0,y1].flatMap(y=>[vector(x,y,-.27),vector(x,y,.85)]));
     for(const zone of context.layout.zones){
       const base=zoneColor(zone.id);
@@ -124,7 +125,7 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
       scene.add(strip([...zone.vertices,zone.vertices[0]].map(p=>vector(...p,.027)),zonePalette[zone.id]??visualPalette.baseline,.74));
       const count=zone.vertices.length;
       const [px,py]=zone.vertices.reduce<Point>(([x,y],[a,b])=>[x+a/count,y+b/count],[0,0]);
-      labelData.push({id:zone.id,point:vector(px,py+.28,.05)});
+      labelData.push({id:zone.id,point:vector(px,py+.28,.05),zone:true});
     }
     const wallMaterial=fill('#4b6276',.7);
     for(const wall of display?.walls??[]){
@@ -136,8 +137,8 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
     }
     for(const fixture of display?.furnishings??[]){
       const [a,b,c,e]=fixture.bounds;
-      const fixtureGroup=merchandise(fixture,quality,!shelfMarkers);
-      if(shelfMarkers?.[fixture.id])labelData.push({id:fixture.id,point:vector((a+c)/2,(b+e)/2,fixture.heightMetres+.52)});
+      const fixtureGroup=merchandise(fixture,quality,!markerMode);
+      if(markerMode)labelData.push({id:fixture.id,point:vector((a+c)/2,(b+e)/2,fixture.heightMetres+.52)});
       pickables.push(...fixtureGroup.children);
       scene.add(fixtureGroup,contact((c-a)*1.17,(e-b)*2.25,(a+c)/2,(b+e)/2,shadowMap,.64));
       const ring=strip([vector(a,b,.054),vector(c,b,.054),vector(c,e,.054),vector(a,e,.054),vector(a,b,.054)],visualPalette.inventory);
@@ -294,7 +295,8 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
         request=0;
         renderer.render(scene,camera);
         const {clientWidth,clientHeight}=node!;
-        for(const label of labelData){
+        const reserved:number[][]=[];
+        for(const label of orderedLabels){
           const projected=label.point.clone().project(camera);
           const element=overlay.current?.querySelector<HTMLElement>('[data-marker="'+label.id+'"]');
           if(!element)continue;
@@ -302,14 +304,25 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
           const y=(.5-projected.y/2)*clientHeight;
           const edgeX=element.offsetWidth/2+8, edgeY=element.offsetHeight/2+8;
           // Keep the camera control reachable after orbit or zoom. Its mesh stays at the source XYZ.
-          element.style.left=(label.camera?Math.max(edgeX,Math.min(clientWidth-edgeX,x)):x)+'px';
-          element.style.top=(label.camera?Math.max(edgeY,Math.min(clientHeight-edgeY,y)):y)+'px';
+          const tx=label.camera?Math.max(edgeX,Math.min(clientWidth-edgeX,x)):x;
+          let ty=label.camera?Math.max(edgeY,Math.min(clientHeight-edgeY,y)):y;
+          const halfW=edgeX-6,halfH=edgeY-6;
+          const overlaps=(v:number)=>reserved.some(([a,b,w,h])=>Math.abs(tx-a)<w+halfW && Math.abs(v-b)<h+halfH);
+          if(markerMode && label.zone && overlaps(ty)) {
+            ty=[30,-30,48,-48].map(shift=>y+shift).find(v=>v>=edgeY && v<clientHeight-edgeY && !overlaps(v))??ty;
+          }
+          element.style.left=tx+'px';
+          element.style.top=ty+'px';
           const withinClip=projected.z>=-1&&projected.z<=1;
-          element.style.visibility=withinClip&&(label.camera||Math.abs(projected.x)<.98&&Math.abs(projected.y)<.95)?'visible':'hidden';
+          const visible=withinClip && (label.camera||Math.abs(projected.x)<.98&&Math.abs(projected.y)<.95) &&
+            !(markerMode && label.zone && (overlaps(ty)||tx<halfW||tx>clientWidth-halfW));
+          if(markerMode && visible) reserved.push([tx,ty,halfW,halfH]);
+          element.style.visibility=visible?'visible':'hidden';
           element.toggleAttribute('data-at-edge',Boolean(label.camera&&(x<edgeX||x>clientWidth-edgeX||y<edgeY||y>clientHeight-edgeY)));
         }
       });
     }
+    const orderedLabels=markerMode ? [...labelData].sort((a,b)=>Number(!!a.zone)-Number(!!b.zone)):labelData;
     function resize(){
       const width=node!.clientWidth,height=node!.clientHeight;
       if(width<1||height<1)return;
@@ -373,11 +386,13 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
       }
       for(const marker of cameraMarkers){
         const high=selection?.id===marker.body.userData.id;
-        marker.finish.color.set(high?visualPalette.operations:visualPalette.camera);
+        marker.finish.color.set(latest.current.layers.offline?.includes(marker.body.userData.id)
+          ? '#697380' : high?visualPalette.operations:visualPalette.camera);
         marker.body.scale.setScalar(high?1.32:1);
       }
       for(const object of scene.children) if(object.name.startsWith('fixture:')) object.visible=object.name==='fixture:'+selection?.id;
-      for(const object of coverage.children) object.visible=latest.current.layers.coverage||object.name===selection?.id;
+      for(const object of coverage.children) object.visible=!latest.current.layers.offline?.includes(object.name) &&
+        (latest.current.layers.coverage||object.name===selection?.id);
       coverage.visible=latest.current.layers.coverage||selection?.kind==='camera';
     }
     function setLayers(layer:Layers,selectedCoverage:boolean){
@@ -462,7 +477,10 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
       renderer.domElement.remove();
       live.current=null;
     };
-  },[context,display,shelfMarkers,paths,projection,quality,view,unavailable]);
+  },[context,display,markerMode,paths,projection,quality,view,unavailable]);
+
+  // New marker nodes need projection, while the scene and orbit should survive a replay step.
+  useEffect(()=>{live.current?.render();},[shelfMarkers]);
 
   useEffect(()=>{
     const runtime=live.current;
@@ -504,8 +522,9 @@ export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSel
           {signal.symbol}</button>;
       })}
       {context.geometry.cameras.map((cam,index)=><button type="button" key={cam.id} data-marker={cam.id} className="sc-plot-label sc-plot-camera"
+        data-offline={layers.offline?.includes(cam.id)} title={layers.offline?.includes(cam.id)?'Mất tín hiệu':cam.label}
         aria-label={'CAM '+(index+1)+' · '+cam.label} aria-pressed={contextualSelection?.id===cam.id} onClick={()=>{const next:Selection={kind:'camera',id:cam.id,source:'synthetic'};onSelect?.(next);live.current?.center(next);}}><CameraIcon size={13}/>CAM {index+1}</button>)}</div>
-    <div className="sc-scene-hint"><Box size={14}/> {projection==='top'?'3D nhìn từ trên':projection==='orthographic'?'3D trực giao':'3D phối cảnh'} <span>·</span> {context.layout.bounds[2]-context.layout.bounds[0]} × {context.layout.bounds[3]-context.layout.bounds[1]} m</div>
+    <div className="sc-scene-hint"><Box size={14}/> {projection==='top'?'3D nhìn từ trên':projection==='orthographic'?'3D trực giao':'3D phối cảnh'} <span>·</span> {context.layout.bounds[2]-context.layout.bounds[0]} × {context.layout.bounds[3]-context.layout.bounds[1]} {layers.modelUnits?'đv mô hình':'m'}</div>
     <div className="sc-map-tools">
       <button type="button" onClick={()=>live.current?.zoom(1.18)} aria-label="Phóng to"><Plus size={16}/></button>
       <button type="button" onClick={()=>live.current?.zoom(1/1.18)} aria-label="Thu nhỏ"><Minus size={16}/></button>

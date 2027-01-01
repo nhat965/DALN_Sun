@@ -9,6 +9,7 @@ import { Dataset, asDate, isWeekly, queryString, sourceNames, stores, useInvento
 import './inventory.css';
 
 const ShelfReview = lazy(() => import('./ShelfReview'));
+const TwinWorkspace = lazy(() => import('./spatial/TwinWorkspace'));
 const SpatialInventory = lazy(() => import('./SpatialInventory'));
 const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m.Exercise })));
 const ApparelReplay = lazy(() => import('./ApparelReplay'));
@@ -54,7 +55,7 @@ function readLink(): Query {
   return Object.fromEntries(entries.map(([k, v]) => [k.slice(3), v]));
 }
 
-const standalone = ['shelf', 'exercise', 'policy', 'pickup', 'apparel', 'intraday', 'commercial'];
+const standalone = ['shelf', 'exercise', 'twin', 'policy', 'pickup', 'apparel', 'intraday', 'commercial'];
 const flowDemo = { tab: 'commercial', cgWeek: '20', cgRegion: 'CA-MB', cgCommodity: 'WHEAT', cgCombined: '0' };
 const intradayDemo = { tab: 'intraday', twDate: '2020-03-28', twSku: 'MASK-A', twStep: '41', twStore: 'TW-DB85B762D3F7DA' };
 const tabs: string[] = [...standalone, 'product', ...navigation.map(([key]) => key)];
@@ -78,6 +79,9 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   const isProduct = ['product', 'replay', 'simulation'].includes(tab);
   const navigate: Navigate = (change, push = false) => {
     const next = { ...params, ...change };
+    if (next.tab !== 'twin') {
+      for (const key of Object.keys(next)) if (key.startsWith('sp')) delete next[key];
+    }
     if (change.date && change.date !== date) delete next.lastSeen;
     if (next.tab !== 'pickup') delete next.rcReview;
     if (next.tab !== 'commercial') {
@@ -118,6 +122,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         {tab === 'product' && <option value="product">Chi tiết sản phẩm</option>}
         {tab === 'shelf' && <option value="shelf">Ảnh kệ</option>}
         {tab === 'exercise' && <option value="exercise">Bản đồ tổng hợp</option>}
+        {tab === 'twin' && <option value="twin">Bản sao số cửa hàng</option>}
         {tab === 'apparel' && <option value="apparel">Mua bán theo cỡ</option>}
         {tab === 'pickup' && <option value="pickup">Nhận tại cửa hàng</option>}
         {tab === 'intraday' && <option value="intraday">Số dư theo phút</option>}
@@ -125,9 +130,12 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         {navigation.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
     </label>
-    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && ['exercise', 'shelf'].includes(tab)) || (id === 'products' && tab === 'product') ? 'page' : undefined}
+    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && ['exercise', 'shelf', 'twin'].includes(tab)) || (id === 'products' && tab === 'product') ? 'page' : undefined}
       onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
   </nav>;
+  if (tab === 'twin') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở bản sao số…"/>}><TwinWorkspace params={params} navigate={navigate}/></Suspense>
+  </div>;
   if (tab === 'shelf') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở ảnh kệ…"/>}><ShelfReview params={params} navigate={navigate}/></Suspense>
   </div>;
