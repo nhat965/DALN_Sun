@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "retail:inventory:queue": "node scripts/inventory.mjs queue",
+    "retail:inventory:flows": "node scripts/inventory.mjs flows",
     "retail:inventory:storage": "node scripts/inventory.mjs storage",
     "retail:inventory:intraday": "node scripts/inventory.mjs intraday",
     "retail:inventory:reminders": "node scripts/measure_inventory_reminders.mjs",
