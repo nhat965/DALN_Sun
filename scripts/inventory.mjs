@@ -280,6 +280,8 @@ async function inspect() {
 try {
   if (task === 'intraday' && args.length === 1 && args[0] === 'replay') {
     run(process.execPath, ['scripts/measure_inventory_intraday.mjs']);
+  } else if (task === 'transfer' && args.length === 1 && args[0] === 'verify') {
+    run(python, ['-B', '-m', 'packages.dataset_validation.inventory_nhi_report']);
   } else if (task === 'transfer' && args[0] === 'replay') {
     const { transferDates } = await import('../packages/dataset_manifest/inventory_nhi.mjs');
     if (args.length > 2 || (args.length === 2 && !transferDates.includes(args[1]))) throw Error('Buổi chưa đăng ký.');
