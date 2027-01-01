@@ -4,7 +4,7 @@ import { verifiedInventory } from './inventory_ledger.mjs';
 import { forecastAssumption } from './inventory_predictions.mjs';
 import { simulateInventory } from './whatif_operations.mjs';
 
-export const simulationVersion = 'inventory.replenishment.1.2';
+export const simulationVersion = 'inventory.replenishment.1.3';
 export const scenarioNames = Object.freeze({
   S0: 'Phương án tham chiếu', S1: 'Nâng điểm đặt lại', S2: 'Tăng lượng đặt 50%',
   S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%', S5: 'Khuyến mại 3 ngày',
@@ -209,6 +209,7 @@ export function simulateReplenishment(detail, raw) {
   }));
   const signature = {
     observedSnapshotChecksum, scenarioVersion: simulationVersion,
+    unitAssumption: 'ONE_FOR_ONE_UNVERIFIED',
     modelVersion: forecast?.version ?? (origins.dailyDemand === 'ESTIMATED' ? 'positive-balance-sales.1' : 'assumed-rate.1'),
     ...(forecast ? { forecastReference: forecast } : {}),
     seed: config.seed, configuration: config, origins, eligibleHistory, totalHistory,
@@ -239,6 +240,7 @@ export function simulateReplenishment(detail, raw) {
     status: 'SIMULATION_ONLY', demandTreatment: 'LOST_SALES', realOrders: false,
     assumptions: [
       ...(forecast ? ['Tổng bán dự báo cho 7 ngày được dàn đều và làm tròn lũy kế. Đây là giả định về nhu cầu. Biến thiên giữa các lần lấy mẫu chỉ đến từ trễ giao nếu có.'] : []),
+      'Quy ước một đơn vị bán làm giảm một đơn vị tồn. Cần đối chiếu quy cách đóng gói, quy đổi đơn vị và thời điểm chốt trước khi áp dụng.',
       'Nhận hàng trước khi bán, kiểm tra sau khi chốt. Phần thiếu tính là nhu cầu chưa đáp ứng.',
       'Lượng tối thiểu và phí đặt tính theo yêu cầu. Chỉ phần nhà cung cấp xác nhận mới được tính vào hàng đang chuyển. Phần còn lại không tự đặt bù.',
       'Không giả định có lô hàng thực đang chuyển. Không dùng phiếu nhập tương lai hoặc tồn trên kệ.',

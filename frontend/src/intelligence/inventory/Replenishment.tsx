@@ -1,3 +1,4 @@
+import { SalesAlignment } from './SalesAlignment';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ArrowLeft, Play, RotateCcw } from 'lucide-react';
@@ -17,7 +18,7 @@ const metrics = z.object({
   fillRate: n.nullable(), stockoutDays: n, stockoutEpisodes: n, maximumInventory: n,
   coverageDays: n.nullable(), turnover: n.nullable(), holdingCost: n.nullable(), orderingCost: n.nullable(), shortageCost: n.nullable(),
 });
-const result = z.object({ status: z.literal('SIMULATION_ONLY'), realOrders: z.literal(false), initial: n, start: z.iso.date(),
+const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), status: z.literal('SIMULATION_ONLY'), realOrders: z.literal(false), initial: n, start: z.iso.date(),
   configuration: z.object({ samples: n, dailyDemand: n, leadTime: n, days: n, variability: n }),
   observedSnapshotChecksum: z.string(), outputChecksum: z.string(), inputChecksum: z.string(), seed: n,
   forecastReference: z.object({ index: z.string(), model: z.string(), statistic: z.enum(['point', 'q90']), units: n,
@@ -215,6 +216,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
       <p>Tồn đầu lấy từ {asDate(s.businessDate)} · {fmt(s.onHand)} đơn vị. Chọn ngày phía trên để thay đổi mốc.</p>
       {!allowed ? <p role="status">Chưa đủ số tồn theo ngày đã xác minh để chạy. Cần kiểm tra nguồn hoặc chọn một kỳ có số tồn không âm.</p> :
         <form className="iv-plan" onSubmit={submit}>
+          <SalesAlignment data={data} planning/>
           <div className="iv-fields">
             <Filter label="A · Chính sách tham chiếu" value={policy} values={policies} onChange={v => {
               clear(); setPolicy(v);

@@ -1,3 +1,4 @@
+import { SalesAlignment } from './SalesAlignment';
 import { ForecastPanel } from './ForecastPanel';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, FileSearch, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
@@ -107,6 +108,7 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           {' '}Chưa có tổng đầy đủ để dự báo.</p>}
         <p>{l.unexplainedNetFlow === null ? 'Thiếu số dư liền kỳ hoặc dòng đã xác minh để tính chênh lệch.' :
           'Phần còn lại bằng thay đổi tồn trừ dòng ròng đã biết. Cần chứng từ để xác định nguyên nhân.'}</p>
+        <SalesAlignment data={data}/>
         <details><summary>Những dòng còn thiếu</summary><p>{l.missingFlows.map(k => flows[k]).join(', ') || 'Đủ các thành phần.'}</p>
           <p>Hàng khách trả chỉ cộng lại khi xác nhận đã nhập kho.</p></details>
       </section>

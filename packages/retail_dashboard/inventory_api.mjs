@@ -130,6 +130,28 @@ function listing(data, q, route) {
     items: items.slice(start, start + size) };
 }
 
+// Compare only the days already known to this query. A one-for-one drop on a
+// selling day neither establishes the units nor proves completeness of the flows.
+export function salesAlignment(rows) {
+  const { state } = rows.at(-1);
+  if (state.datasetId === 'set-a') return null;
+  let eligible = 0, exact = 0, larger = 0, smaller = 0, latest = null;
+  const from = rows[0].state.businessDate;
+  for (const { state: s } of rows) {
+    const { ledger, knownSales: sales, knownReturns: returns } = s;
+    if (sales === null || sales <= 0 || returns !== null || ledger.observedDelta === null ||
+        !ledger.adjacent || ledger.status === 'HOLD_FOR_REVIEW' || ledger.partialAmounts) continue;
+    eligible++;
+    if (ledger.observedDelta === -sales) { exact++; continue; }
+    if (-ledger.observedDelta > sales) larger++;
+    else smaller++;
+    latest = { day: s.businessDate, opening: ledger.previousOnHand, closing: s.onHand,
+      sales, delta: ledger.observedDelta, snapshot: s.snapshotId };
+  }
+  return { version: 'inventory.sales-identity.1', evidence: 'DIAGNOSTIC', assumption: 'ONE_FOR_ONE',
+    from, through: state.businessDate, eligible, exact, larger, smaller, latest };
+}
+
 export function inventoryHistory(reader, q) {
   const record = reader.product(q.store, q.sku, q.channel, q.date);
   const width = reader.cadence;
@@ -145,7 +167,7 @@ export function inventoryHistory(reader, q) {
     delta: s.ledger.observedDelta, residual: s.ledger.unexplainedNetFlow, issues: s.issues, availability: s.availabilityFlag,
     forecast: s.forecast.salesEstimate, threshold: s.forecast.threshold, action: reviewSummary(s)?.action ?? null,
   }));
-  const result = { state, history, observations, ...work, first: record.first, asOf: q.date, mode: 'AS_OF' };
+  const result = { state, history, alignment: salesAlignment(rows), observations, ...work, first: record.first, asOf: q.date, mode: 'AS_OF' };
   if (q.review === '1') {
     const horizon = state.forecast.policy.horizon;
     const next = shiftDay(q.date, width), end = shiftDay(q.date, horizon * width);
@@ -234,7 +256,8 @@ export function createInventoryQuery(root = defaultStudy()) {
         return ok(simulateReplenishment(detail, body));
       }
       if (route === 'spatial-binding') return ok(spatialInventoryBinding(state));
-      if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger });
+      if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger,
+        ...(route === 'reconciliation' && { alignment: detail.alignment }) });
       if (route === 'snapshot') return ok(state);
       if (route === 'evidence') return ok({ observations: detail.observations, checksum: state.checksum });
       if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });

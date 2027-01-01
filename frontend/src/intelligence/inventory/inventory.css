@@ -211,3 +211,12 @@
 .iv-map .sc-inventory-marker[aria-pressed=true] { outline: 2px solid #0f172a; color: white; }
 .iv-map .sc-inventory-marker:hover { color: white; border-color: white; }
 @media(max-width:720px) { .iv-map .sc-plot-label.sc-inventory-marker { display: inline-grid; } }
+.iv .iv-alignment {
+  margin: 12px 0;
+  border-left: 3px solid currentColor;
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+}
+.iv .iv-alignment p { margin: 5px 0; }
+.iv .iv-alignment details { margin: 4px 0 0; }

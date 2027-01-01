@@ -72,7 +72,15 @@ const predicted = z.object({
   })).max(2),
   timeline: z.array(z.object({ day, mean: number, median: number, risk: optionalNumber })).max(180),
 });
+const count = number.int().min(0).max(180);
+const alignment = z.object({
+  version: z.literal('inventory.sales-identity.1'), evidence: z.literal('DIAGNOSTIC'), assumption: z.literal('ONE_FOR_ONE'),
+  from: day, through: day, eligible: count, exact: count, larger: count, smaller: count,
+  latest: z.object({ day, opening: number, closing: number, sales: number.positive(), delta: number, snapshot: z.string() }).nullable(),
+}).refine(v => v.eligible === v.exact + v.larger + v.smaller && (v.latest === null) === (v.eligible === v.exact) &&
+  (!v.latest || v.from <= v.latest.day && v.latest.day <= v.through && v.latest.closing - v.latest.opening === v.latest.delta));
 export const detail = z.object({
+  alignment: alignment.nullable(),
   predictions: predicted,
   mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
   review: z.object({ complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
@@ -140,9 +148,11 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions } = data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment } = payload.data as Detail;
     if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
+        (alignment === null) !== (state.datasetId === 'set-a') ||
+        alignment && (alignment.through !== asOf || alignment.from !== history[0].day || alignment.eligible > history.length) ||
         state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||
         predictions.timeline.some(r => r.day > asOf) || predictions.current.some(r => r.day !== asOf || r.cutoff > asOf) ||
         mode !== (q.review === '1' ? 'POST_REVIEW' : 'AS_OF') || (review !== undefined) !== (mode === 'POST_REVIEW')) mismatch();

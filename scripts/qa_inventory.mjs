@@ -179,6 +179,10 @@ try {
   await iv.getByText('Bằng chứng và nguồn gốc').click();
   await iv.getByText(/set-c\/daily.parquet#/).first().waitFor();
   await tab('Mô phỏng nhập hàng');
+  const units = iv.getByRole('complementary', { name: 'Đơn vị bán và tồn' });
+  await units.getByText(/31\/01\/2025, bán 1, tồn từ 28 đến 0/).waitFor();
+  await units.getByText('Cách đọc đối chiếu').click();
+  await shot('unit-alignment');
   await field('Nguồn nhu cầu').selectOption('q90');
   await link('So sánh 3 phương án').click();
   await iv.getByText(/Phân vị 90% của tổng bán 7 ngày/).waitFor();

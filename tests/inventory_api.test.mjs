@@ -57,6 +57,14 @@ test('indexed historical replay separates observed, predicted and post-review da
   const after = get('replay', selected + '&review=1').body.data;
   assert.deepEqual(after.review.outcomes.slice(0, 2).map(x => x.stock), [0, 54]);
   assert.deepEqual(after.state, replay.state);
+  assert.deepEqual(after.alignment, replay.alignment);
+  assert.equal(replay.alignment.through, replay.asOf);
+  assert.deepEqual(get('reconciliation', selected).body.data.alignment, replay.alignment);
+  const prefix = get('history', selected + '&from=2025-07-26').body.data.alignment;
+  assert.equal(prefix.from, prefix.through);
+  assert.ok(prefix.eligible <= 1);
+  assert.ok(!prefix.latest || prefix.latest.day === prefix.from);
+  assert.equal(replay.alignment.eligible, replay.alignment.exact + replay.alignment.larger + replay.alignment.smaller);
   assert.deepEqual(after.predictions, replay.predictions);
   const issue = get('replay', selected.replace('2025-07-26', '2025-07-27')).body.data;
   const limit = issue.predictions.current[0].sensitivity;
@@ -70,6 +78,7 @@ test('indexed historical replay separates observed, predicted and post-review da
   const planned = simulate().body.data;
   assert.equal(planned.observedSnapshotChecksum, replay.state.checksum);
   assert.equal(planned.forecastReference.units, forecast.q90);
+  assert.equal(planned.unitAssumption, 'ONE_FOR_ONE_UNVERIFIED');
   assert.equal(planned.scenarios[0].firstSample.demandUnits, Math.round(forecast.q90));
   assert.equal(simulate().body.data.outputChecksum, planned.outputChecksum);
   assert.equal(simulate({ days: 8 }).status, 400);

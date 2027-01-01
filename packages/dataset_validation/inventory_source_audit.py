@@ -38,6 +38,74 @@ def basics(t, time, name):
                                                 if v.null_count}}
 
 
+def sales_identity(balance, units, clean, adjacent):
+    """Check a one-for-one, sales-only identity under two clock conventions.
+
+    This diagnostic uses a subsequent balance solely to compare timing assumptions on
+    identical support. It is never an input to a state, a forecast or a work item.
+    """
+    known = np.isfinite(balance)
+    same = adjacent & known[:-1] & known[1:]
+    eligible = clean[1:] & (units[1:] > 0) & same
+    drop = balance[:-1] - balance[1:]
+    paired = eligible[:-1] & same[1:]
+    close = drop[:-1] == units[1:-1]
+    opening = drop[1:] == units[1:-1]
+    return dict(cleanPositive=count(clean & (units > 0)), adjacent=count(eligible),
+                matched=count(eligible & (drop == units[1:])),
+                larger=count(eligible & (drop > units[1:])), smaller=count(eligible & (drop < units[1:])),
+                fixedSupport=dict(eligible=count(paired), close=count(paired & close),
+                                  opening=count(paired & opening), both=count(paired & close & opening)),
+                definition="Positive sale, no return line and adjacent known balances. Compare B[t-1]-B[t]=sales[t] "
+                           "versus B[t]-B[t+1]=sales[t] on the same three-period support. Diagnostic only. "
+                           "Other flows, stock timing and unit comparability are not established.")
+
+
+def interval_identity(db, last):
+    # One row per key. An overlapping stock interval is not eligible as an unambiguous balance.
+    query = """
+    WITH daily AS (
+      SELECT store, sku, channel, day, sum(units) AS net, sum(returnFlag=1) AS returns
+      FROM activity GROUP BY store, sku, channel, day
+    ), aligned AS (
+      SELECT d.*, (CASE WHEN count(s.line)=1 THEN min(s.stock) END) AS balance
+      FROM daily d LEFT JOIN spans s ON d.store=s.store AND d.sku=s.sku AND d.channel=s.channel
+         AND d.day BETWEEN s.start AND s.end
+      GROUP BY d.store,d.sku,d.channel,d.day
+    ), three AS (
+      SELECT a.*, (CASE WHEN count(p.line)=1 THEN min(p.stock) END) AS prev
+      FROM aligned a LEFT JOIN spans p ON a.store=p.store AND a.sku=p.sku AND a.channel=p.channel
+         AND date(a.day,'-1 day') BETWEEN p.start AND p.end
+      GROUP BY a.store,a.sku,a.channel,a.day
+    ), differences AS (
+      SELECT t.*, (CASE WHEN t.day<? AND count(f.line)=1 THEN min(f.stock) END) AS following
+      FROM three t LEFT JOIN spans f ON t.store=f.store AND t.sku=f.sku AND t.channel=f.channel
+         AND date(t.day,'+1 day') BETWEEN f.start AND f.end
+      GROUP BY t.store,t.sku,t.channel,t.day
+    )
+    SELECT count(*),
+      sum(net<>0 AND prev IS NOT NULL AND balance IS NOT NULL), sum(net<>0 AND prev-balance=net),
+      sum(returns=0 AND net>0), sum(returns=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL),
+      sum(returns=0 AND net>0 AND prev-balance=net),
+      sum(returns=0 AND net>0 AND prev-balance>net), sum(returns=0 AND net>0 AND prev-balance<net),
+      sum(returns=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL AND following IS NOT NULL),
+      sum(returns=0 AND net>0 AND prev-balance=net AND following IS NOT NULL),
+      sum(returns=0 AND net>0 AND balance-following=net AND prev IS NOT NULL),
+      sum(returns=0 AND net>0 AND prev-balance=net AND balance-following=net)
+    FROM differences
+    """
+    (keys, seen, reproduced, positive, eligible, matches, larger, smaller,
+     paired, closing, opening, both) = db.execute(query, (last,)).fetchone()
+    require(matches+larger+smaller == eligible and 0 <= both <= min(opening, closing) <= paired <= eligible,
+            "Invalid stock comparison support")
+    return dict(keys=keys, cleanPositive=positive, adjacent=eligible, matched=matches, larger=larger, smaller=smaller,
+                fixedSupport=dict(eligible=paired, close=closing, opening=opening, both=both),
+                signedSensitivity=dict(nonzeroWithAdjacent=seen, matched=reproduced,
+                                       reference="https://doi.org/10.5281/zenodo.25766210",
+                                       limitation="Hypothetical restocking of all signed returns. Do not credit stock "
+                                                  "in the reducer. Overlapping source, not independent confirmation."))
+
+
 def daily(t):
     keys = ["store_id", "article_id", "date"]
     t = t.sort_by([(k, "ascending") for k in keys])
@@ -57,6 +125,18 @@ def daily(t):
                zeroCost=count(array(t, "unit_cost") == 0), phasingOut=count(array(t, "is_phasing_out")),
                excludedFromReplay=["latest_on_hand", "last_receipt_date", "last_sold_date", "is_phasing_out",
                                    "is_audit_anomaly", "stock_status", "unit_price", "unit_cost"])
+    units, balance = array(t, "units"), array(t, "on_hand")
+    clean = array(t, "is_return") == 0
+    out["salesIdentity"] = sales_identity(balance, units, clean, adjacent)
+    single = adjacent & clean[1:] & (units[1:] == 1)
+    drops = -np.diff(balance)[single]
+    out["singleUnitSale"] = dict(eligible=count(single), dropOverOne=count(drops > 1),
+                                 dropQuartiles=np.quantile(drops, [0.25, 0.5, 0.75]).tolist() if len(drops) else None)
+    same_day = array(t, "last_receipt_date")[1:] == days[1:]
+    growth = np.diff(balance) > 0
+    out["receiptRecency"] = dict(adjacent=count(adjacent), sameDay=count(adjacent & same_day),
+                                 rising=count(adjacent & growth), both=count(adjacent & same_day & growth),
+                                 limitation="A last-receipt date marks recency only. No quantity or release time.")
     for key, field in (("receipt", "last_receipt_date"), ("sale", "last_sold_date")):
         stamps = array(t, field)
         elapsed = array(t, "days_since_"+key)
@@ -93,12 +173,14 @@ def independent_join():
         channels = {row[0]: dict(zip(("multilineKeys", *names), row[1:], strict=True)) for row in channel_counts}
         multiple = db.execute("SELECT count(*) FROM (SELECT 1 FROM catalog GROUP BY store,sku HAVING count(*)>1)").fetchone()[0]
         require(all(sum(x[k] for x in channels.values()) == inclusive[k] for k in names), "Channel join totals")
+        identity = interval_identity(db, doc["summary"]["last"])
+        require(identity["keys"] == inclusive["keys"], "Timing check changed the number of sales keys")
         # Sensitivity only. The adapter and frozen v3 use inclusive endpoints.
         exclusive = dict(zip(names, db.execute(query.replace("a.day BETWEEN s.start AND s.end",
                                                              "s.start<=a.day AND a.day<s.end")).fetchone(), strict=True))
     require(inclusive["lines"] == exclusive["lines"] == FILES["set-d/sales.parquet"]["rows"], "Join multiplication")
     return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive,
-                byChannel=channels, storeProductsWithMultipleChannels=multiple)
+                byChannel=channels, storeProductsWithMultipleChannels=multiple, salesIdentity=identity)
 
 
 def weekly(t):
@@ -111,7 +193,8 @@ def weekly(t):
     same = sku[1:] == sku[:-1]
     require((np.diff(array(t, "week_start"))[same] == 7).all(), "Irregular shop panel")
     known = np.isfinite(balance)
-    return dict(missing=count(~known), negative=count(balance < 0), zero=count(balance == 0),
+    return dict(salesIdentity=sales_identity(balance, sales, np.ones(len(t), dtype=bool), same),
+                missing=count(~known), negative=count(balance < 0), zero=count(balance == 0),
                 zeroWithSales=count((balance == 0) & (sales > 0)),
                 missingWithSales=count(~known & (sales > 0)), fractions=count(np.floor(sales) != sales),
                 missingAfterObserved=count(known[:-1] & ~known[1:] & same),
