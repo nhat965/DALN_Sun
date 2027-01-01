@@ -1,0 +1,4498 @@
+{
+  "schema": "inventory.simulation-review.1",
+  "stage": "EXPLORATORY",
+  "classification": [
+    "RETROSPECTIVE_ONLY",
+    "SIMULATION_ONLY"
+  ],
+  "protocol": "configs/research/inventory-simulation-review-v1.json",
+  "hashes": {
+    "configs/research/inventory-simulation-review-v1.json": "771e5b7845c4467ff4dea56d0a61b63ecd372f0e4a62218c989f33e6fc8a8465",
+    "scripts/measure_inventory_simulation_review.mjs": "b90472fd5b3cc08809355cf9411742e24a8ca715332d5bd4178bab03dfebd0ef",
+    "packages/retail_dashboard/inventory_simulation_review.mjs": "0af021fb66f01a80e2f33616f8af489cc36d310e8298daf6ea821a683521cd88",
+    "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146",
+    "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
+    "packages/retail_dashboard/inventory_predictions.mjs": "6e540bdc1e32aa4c0f5f789f2b2a5cc110f6039954c361fb610c6073dcdf1447",
+    "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+    "packages/retail_dashboard/inventory_api.mjs": "b8c5cd81acc186bfbc852e152c36cf1da0ae1aceb0db6b0771155d77b9389d29"
+  },
+  "dataset": "set-c",
+  "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "forecastIndex": "bfb26f5517840fb00c7aa4f0df2f05aac4f7b29efa0e3105160178aaf701034d",
+  "model": "inventory.forecast.1",
+  "engine": "inventory.replenishment.1.4",
+  "units": "Recorded sales, conditional inventory units and unit-days. Gap causes may overlap. Values by lead include only complete paths. Quantile is a decision input, not a mean forecast.",
+  "boundary": "The equality of selling and stock units in Set C is unverified and calendar effects can dominate. Recorded sales are not uncensored demand. Neither source includes actual execution of simulated orders. No assignments, physical availability claim, revenue or cost saving.",
+  "support": {
+    "origins": 20391,
+    "blockedBalance": 8339,
+    "insufficientHistory": 1182,
+    "noForecast": 0,
+    "planned": 10870,
+    "incomplete": 516,
+    "dueToMissing": 380,
+    "dueToReturns": 137,
+    "dueToOther": 0,
+    "beyondEnd": 0,
+    "complete": 10354
+  },
+  "total": {
+    "n": 10354,
+    "sales": 3765,
+    "noReceiptsLost": 22,
+    "byRate": {
+      "history": {
+        "projected": 4334.079434355756,
+        "absoluteError": 5227.613160320957,
+        "underUnits": 2329.266862982605,
+        "overUnits": 2898.3462973383657,
+        "pinball90": 2386.1748064182825,
+        "lead": {
+          "1": {
+            "projectedLost": 0,
+            "lost": 1,
+            "unitsFilled": 3764,
+            "receipts": 311,
+            "unitDays": 14249957,
+            "stockoutDays": 1,
+            "ending": 2034151,
+            "lostEven": 1,
+            "worseTiming": 0,
+            "betterTiming": 0,
+            "withShortage": 1,
+            "unanticipated": 1,
+            "projectedButAbsent": 0,
+            "fillRate": 0.999734395750332
+          },
+          "3": {
+            "projectedLost": 14,
+            "lost": 2,
+            "unitsFilled": 3763,
+            "receipts": 278,
+            "unitDays": 14249491,
+            "stockoutDays": 1,
+            "ending": 2034119,
+            "lostEven": 4,
+            "worseTiming": 0,
+            "betterTiming": 2,
+            "withShortage": 1,
+            "unanticipated": 0,
+            "projectedButAbsent": 9,
+            "fillRate": 0.999468791500664
+          },
+          "7": {
+            "projectedLost": 78,
+            "lost": 18,
+            "unitsFilled": 3747,
+            "receipts": 329,
+            "unitDays": 14248616,
+            "stockoutDays": 14,
+            "ending": 2034186,
+            "lostEven": 21,
+            "worseTiming": 0,
+            "betterTiming": 3,
+            "withShortage": 10,
+            "unanticipated": 5,
+            "projectedButAbsent": 33,
+            "fillRate": 0.9952191235059761
+          }
+        },
+        "mae": 0.5048882712305348,
+        "wape": 1.388476271001582,
+        "meanPinball90": 0.2304592241083912
+      },
+      "point": {
+        "projected": 4309.503444151131,
+        "absoluteError": 5239.723245962386,
+        "underUnits": 2347.6099009056215,
+        "overUnits": 2892.1133450567727,
+        "pinball90": 2402.0602453207275,
+        "lead": {
+          "1": {
+            "projectedLost": 0,
+            "lost": 2,
+            "unitsFilled": 3763,
+            "receipts": 184,
+            "unitDays": 14249480,
+            "stockoutDays": 2,
+            "ending": 2034025,
+            "lostEven": 2,
+            "worseTiming": 0,
+            "betterTiming": 0,
+            "withShortage": 2,
+            "unanticipated": 2,
+            "projectedButAbsent": 0,
+            "fillRate": 0.999468791500664
+          },
+          "3": {
+            "projectedLost": 1,
+            "lost": 4,
+            "unitsFilled": 3761,
+            "receipts": 182,
+            "unitDays": 14249143,
+            "stockoutDays": 3,
+            "ending": 2034025,
+            "lostEven": 5,
+            "worseTiming": 0,
+            "betterTiming": 1,
+            "withShortage": 2,
+            "unanticipated": 1,
+            "projectedButAbsent": 0,
+            "fillRate": 0.9989375830013281
+          },
+          "7": {
+            "projectedLost": 7,
+            "lost": 18,
+            "unitsFilled": 3747,
+            "receipts": 185,
+            "unitDays": 14248472,
+            "stockoutDays": 14,
+            "ending": 2034042,
+            "lostEven": 21,
+            "worseTiming": 0,
+            "betterTiming": 3,
+            "withShortage": 10,
+            "unanticipated": 9,
+            "projectedButAbsent": 3,
+            "fillRate": 0.9952191235059761
+          }
+        },
+        "mae": 0.5060578757931606,
+        "wape": 1.391692761211789,
+        "meanPinball90": 0.2319934561831879
+      },
+      "q90": {
+        "projected": 14139.456471433454,
+        "absoluteError": 11678.61797276201,
+        "underUnits": 652.0807506642494,
+        "overUnits": 11026.537222097768,
+        "pinball90": 1689.526397807614,
+        "lead": {
+          "1": {
+            "projectedLost": 0,
+            "lost": 0,
+            "unitsFilled": 3765,
+            "receipts": 354,
+            "unitDays": 14250108,
+            "stockoutDays": 0,
+            "ending": 2034193,
+            "lostEven": 0,
+            "worseTiming": 0,
+            "betterTiming": 0,
+            "withShortage": 0,
+            "unanticipated": 0,
+            "projectedButAbsent": 0,
+            "fillRate": 1
+          },
+          "3": {
+            "projectedLost": 15,
+            "lost": 2,
+            "unitsFilled": 3763,
+            "receipts": 358,
+            "unitDays": 14249686,
+            "stockoutDays": 1,
+            "ending": 2034199,
+            "lostEven": 4,
+            "worseTiming": 0,
+            "betterTiming": 2,
+            "withShortage": 1,
+            "unanticipated": 0,
+            "projectedButAbsent": 11,
+            "fillRate": 0.999468791500664
+          },
+          "7": {
+            "projectedLost": 91,
+            "lost": 18,
+            "unitsFilled": 3747,
+            "receipts": 366,
+            "unitDays": 14248653,
+            "stockoutDays": 14,
+            "ending": 2034223,
+            "lostEven": 21,
+            "worseTiming": 0,
+            "betterTiming": 3,
+            "withShortage": 10,
+            "unanticipated": 1,
+            "projectedButAbsent": 58,
+            "fillRate": 0.9952191235059761
+          }
+        },
+        "mae": 1.127932970133476,
+        "wape": 3.1018905638146106,
+        "meanPinball90": 0.1631762022220991
+      }
+    }
+  },
+  "folds": {
+    "2025-01-06": {
+      "support": {
+        "origins": 6775,
+        "blockedBalance": 2133,
+        "insufficientHistory": 300,
+        "noForecast": 0,
+        "planned": 4342,
+        "incomplete": 203,
+        "dueToMissing": 156,
+        "dueToReturns": 48,
+        "dueToOther": 0,
+        "beyondEnd": 0,
+        "complete": 4139
+      },
+      "matched": {
+        "n": 4139,
+        "sales": 1597,
+        "noReceiptsLost": 1,
+        "byRate": {
+          "history": {
+            "projected": 1829.1337741494026,
+            "absoluteError": 2246.8919420040907,
+            "underUnits": 1007.3790839273447,
+            "overUnits": 1239.5128580767478,
+            "pinball90": 1030.5924613422694,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 129,
+                "unitDays": 6700420,
+                "stockoutDays": 0,
+                "ending": 956558,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 8,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 112,
+                "unitDays": 6700225,
+                "stockoutDays": 0,
+                "ending": 956541,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 4,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 39,
+                "lost": 1,
+                "unitsFilled": 1596,
+                "receipts": 142,
+                "unitDays": 6699849,
+                "stockoutDays": 1,
+                "ending": 956572,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 1,
+                "unanticipated": 0,
+                "projectedButAbsent": 10,
+                "fillRate": 0.9993738259236068
+              }
+            },
+            "mae": 0.5428586475003843,
+            "wape": 1.4069454865398188,
+            "meanPinball90": 0.24899552098146158
+          },
+          "point": {
+            "projected": 1804.3222849441638,
+            "absoluteError": 2219.2227617057356,
+            "underUnits": 1005.9502383807879,
+            "overUnits": 1213.2725233249537,
+            "pinball90": 1026.6824668752056,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 64,
+                "unitDays": 6700132,
+                "stockoutDays": 0,
+                "ending": 956493,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 63,
+                "unitDays": 6700011,
+                "stockoutDays": 0,
+                "ending": 956492,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 2,
+                "lost": 1,
+                "unitsFilled": 1596,
+                "receipts": 65,
+                "unitDays": 6699772,
+                "stockoutDays": 1,
+                "ending": 956495,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 1,
+                "unanticipated": 1,
+                "projectedButAbsent": 2,
+                "fillRate": 0.9993738259236068
+              }
+            },
+            "mae": 0.5361736558844493,
+            "wape": 1.3896197631219385,
+            "meanPinball90": 0.24805084969200425
+          },
+          "q90": {
+            "projected": 5895.8248336157,
+            "absoluteError": 4982.112666481021,
+            "underUnits": 341.6439164326584,
+            "overUnits": 4640.468750048362,
+            "pinball90": 771.5263997942305,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 123,
+                "unitDays": 6700369,
+                "stockoutDays": 0,
+                "ending": 956552,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 6,
+                "lost": 0,
+                "unitsFilled": 1597,
+                "receipts": 122,
+                "unitDays": 6700211,
+                "stockoutDays": 0,
+                "ending": 956551,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 6,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 33,
+                "lost": 1,
+                "unitsFilled": 1596,
+                "receipts": 127,
+                "unitDays": 6699834,
+                "stockoutDays": 1,
+                "ending": 956557,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 1,
+                "unanticipated": 0,
+                "projectedButAbsent": 25,
+                "fillRate": 0.9993738259236068
+              }
+            },
+            "mae": 1.2036996053348685,
+            "wape": 3.119669797420802,
+            "meanPinball90": 0.18640405890172276
+          }
+        }
+      }
+    },
+    "2025-07-07": {
+      "support": {
+        "origins": 6808,
+        "blockedBalance": 2637,
+        "insufficientHistory": 450,
+        "noForecast": 0,
+        "planned": 3721,
+        "incomplete": 171,
+        "dueToMissing": 114,
+        "dueToReturns": 57,
+        "dueToOther": 0,
+        "beyondEnd": 0,
+        "complete": 3550
+      },
+      "matched": {
+        "n": 3550,
+        "sales": 1412,
+        "noReceiptsLost": 13,
+        "byRate": {
+          "history": {
+            "projected": 1666.999170499112,
+            "absoluteError": 1909.7667705564843,
+            "underUnits": 827.3838000286858,
+            "overUnits": 1082.382970527798,
+            "pinball90": 852.8837170785848,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 1,
+                "unitsFilled": 1411,
+                "receipts": 97,
+                "unitDays": 4819042,
+                "stockoutDays": 1,
+                "ending": 687839,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 1,
+                "unanticipated": 1,
+                "projectedButAbsent": 0,
+                "fillRate": 0.9992917847025495
+              },
+              "3": {
+                "projectedLost": 5,
+                "lost": 2,
+                "unitsFilled": 1410,
+                "receipts": 87,
+                "unitDays": 4818898,
+                "stockoutDays": 1,
+                "ending": 687830,
+                "lostEven": 3,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 1,
+                "unanticipated": 0,
+                "projectedButAbsent": 4,
+                "fillRate": 0.9985835694050992
+              },
+              "7": {
+                "projectedLost": 25,
+                "lost": 11,
+                "unitsFilled": 1401,
+                "receipts": 100,
+                "unitDays": 4818639,
+                "stockoutDays": 7,
+                "ending": 687852,
+                "lostEven": 12,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 3,
+                "unanticipated": 0,
+                "projectedButAbsent": 12,
+                "fillRate": 0.9922096317280453
+              }
+            },
+            "mae": 0.5379624705792914,
+            "wape": 1.352526041470598,
+            "meanPinball90": 0.24024893438833375
+          },
+          "point": {
+            "projected": 1596.4018678055288,
+            "absoluteError": 1893.9267057584261,
+            "underUnits": 854.762418976445,
+            "overUnits": 1039.1642867819733,
+            "pinball90": 873.202605756998,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 2,
+                "unitsFilled": 1410,
+                "receipts": 58,
+                "unitDays": 4818893,
+                "stockoutDays": 2,
+                "ending": 687801,
+                "lostEven": 2,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 2,
+                "unanticipated": 2,
+                "projectedButAbsent": 0,
+                "fillRate": 0.9985835694050992
+              },
+              "3": {
+                "projectedLost": 1,
+                "lost": 4,
+                "unitsFilled": 1408,
+                "receipts": 57,
+                "unitDays": 4818801,
+                "stockoutDays": 3,
+                "ending": 687802,
+                "lostEven": 4,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 2,
+                "unanticipated": 1,
+                "projectedButAbsent": 0,
+                "fillRate": 0.9971671388101983
+              },
+              "7": {
+                "projectedLost": 5,
+                "lost": 11,
+                "unitsFilled": 1401,
+                "receipts": 58,
+                "unitDays": 4818597,
+                "stockoutDays": 7,
+                "ending": 687810,
+                "lostEven": 12,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 3,
+                "unanticipated": 2,
+                "projectedButAbsent": 1,
+                "fillRate": 0.9922096317280453
+              }
+            },
+            "mae": 0.5335004804953313,
+            "wape": 1.3413078652680073,
+            "meanPinball90": 0.24597256500197126
+          },
+          "q90": {
+            "projected": 5154.991075470967,
+            "absoluteError": 4152.209028024367,
+            "underUnits": 204.60897627670647,
+            "overUnits": 3947.600051747663,
+            "pinball90": 578.9080838238029,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 1412,
+                "receipts": 122,
+                "unitDays": 4819128,
+                "stockoutDays": 0,
+                "ending": 687863,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 8,
+                "lost": 2,
+                "unitsFilled": 1410,
+                "receipts": 108,
+                "unitDays": 4818966,
+                "stockoutDays": 1,
+                "ending": 687851,
+                "lostEven": 3,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 1,
+                "unanticipated": 0,
+                "projectedButAbsent": 4,
+                "fillRate": 0.9985835694050992
+              },
+              "7": {
+                "projectedLost": 31,
+                "lost": 11,
+                "unitsFilled": 1401,
+                "receipts": 127,
+                "unitDays": 4818666,
+                "stockoutDays": 7,
+                "ending": 687879,
+                "lostEven": 12,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 3,
+                "unanticipated": 1,
+                "projectedButAbsent": 13,
+                "fillRate": 0.9922096317280453
+              }
+            },
+            "mae": 1.169636345922357,
+            "wape": 2.940657951858617,
+            "meanPinball90": 0.16307269966867688
+          }
+        }
+      }
+    },
+    "2026-01-05": {
+      "support": {
+        "origins": 6808,
+        "blockedBalance": 3569,
+        "insufficientHistory": 432,
+        "noForecast": 0,
+        "planned": 2807,
+        "incomplete": 142,
+        "dueToMissing": 110,
+        "dueToReturns": 32,
+        "dueToOther": 0,
+        "beyondEnd": 0,
+        "complete": 2665
+      },
+      "matched": {
+        "n": 2665,
+        "sales": 756,
+        "noReceiptsLost": 8,
+        "byRate": {
+          "history": {
+            "projected": 837.9464897072402,
+            "absoluteError": 1070.9544477603902,
+            "underUnits": 494.5039790265746,
+            "overUnits": 576.450468733815,
+            "pinball90": 502.6986279972973,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 85,
+                "unitDays": 2730495,
+                "stockoutDays": 0,
+                "ending": 389754,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 1,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 79,
+                "unitDays": 2730368,
+                "stockoutDays": 0,
+                "ending": 389748,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 1,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 14,
+                "lost": 6,
+                "unitsFilled": 750,
+                "receipts": 87,
+                "unitDays": 2730128,
+                "stockoutDays": 6,
+                "ending": 389762,
+                "lostEven": 8,
+                "worseTiming": 0,
+                "betterTiming": 2,
+                "withShortage": 6,
+                "unanticipated": 5,
+                "projectedButAbsent": 11,
+                "fillRate": 0.9920634920634921
+              }
+            },
+            "mae": 0.4018590798350432,
+            "wape": 1.4166064123814686,
+            "meanPinball90": 0.1886298791734699
+          },
+          "point": {
+            "projected": 908.7792914014499,
+            "absoluteError": 1126.573778498228,
+            "underUnits": 486.89724354838864,
+            "overUnits": 639.6765349498377,
+            "pinball90": 502.17517268853345,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 62,
+                "unitDays": 2730455,
+                "stockoutDays": 0,
+                "ending": 389731,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 62,
+                "unitDays": 2730331,
+                "stockoutDays": 0,
+                "ending": 389731,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 0,
+                "lost": 6,
+                "unitsFilled": 750,
+                "receipts": 62,
+                "unitDays": 2730103,
+                "stockoutDays": 6,
+                "ending": 389737,
+                "lostEven": 8,
+                "worseTiming": 0,
+                "betterTiming": 2,
+                "withShortage": 6,
+                "unanticipated": 6,
+                "projectedButAbsent": 0,
+                "fillRate": 0.9920634920634921
+              }
+            },
+            "mae": 0.42272937279483225,
+            "wape": 1.4901769556854867,
+            "meanPinball90": 0.1884334606711195
+          },
+          "q90": {
+            "projected": 3088.640562346993,
+            "absoluteError": 2544.2962782567597,
+            "underUnits": 105.8278579548833,
+            "overUnits": 2438.468420301877,
+            "pinball90": 339.09191418958386,
+            "lead": {
+              "1": {
+                "projectedLost": 0,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 109,
+                "unitDays": 2730611,
+                "stockoutDays": 0,
+                "ending": 389778,
+                "lostEven": 0,
+                "worseTiming": 0,
+                "betterTiming": 0,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 0,
+                "fillRate": 1
+              },
+              "3": {
+                "projectedLost": 1,
+                "lost": 0,
+                "unitsFilled": 756,
+                "receipts": 128,
+                "unitDays": 2730509,
+                "stockoutDays": 0,
+                "ending": 389797,
+                "lostEven": 1,
+                "worseTiming": 0,
+                "betterTiming": 1,
+                "withShortage": 0,
+                "unanticipated": 0,
+                "projectedButAbsent": 1,
+                "fillRate": 1
+              },
+              "7": {
+                "projectedLost": 27,
+                "lost": 6,
+                "unitsFilled": 750,
+                "receipts": 112,
+                "unitDays": 2730153,
+                "stockoutDays": 6,
+                "ending": 389787,
+                "lostEven": 8,
+                "worseTiming": 0,
+                "betterTiming": 2,
+                "withShortage": 6,
+                "unanticipated": 0,
+                "projectedButAbsent": 20,
+                "fillRate": 0.9920634920634921
+              }
+            },
+            "mae": 0.9547077967192344,
+            "wape": 3.3654712675353964,
+            "meanPinball90": 0.12723899219121346
+          }
+        }
+      }
+    }
+  },
+  "cohorts": {
+    "zero": {
+      "n": 66,
+      "sales": 20,
+      "noReceiptsLost": 20,
+      "byRate": {
+        "history": {
+          "projected": 59.41377097561308,
+          "absoluteError": 57.37478802873541,
+          "underUnits": 8.980508526561158,
+          "overUnits": 48.39427950217424,
+          "pinball90": 12.921885624122467,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 19,
+              "receipts": 179,
+              "unitDays": 1028,
+              "stockoutDays": 1,
+              "ending": 160,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.95
+            },
+            "3": {
+              "projectedLost": 8,
+              "lost": 2,
+              "unitsFilled": 18,
+              "receipts": 173,
+              "unitDays": 749,
+              "stockoutDays": 1,
+              "ending": 155,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 2,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 7,
+              "fillRate": 0.9
+            },
+            "7": {
+              "projectedLost": 47,
+              "lost": 16,
+              "unitsFilled": 4,
+              "receipts": 185,
+              "unitDays": 181,
+              "stockoutDays": 12,
+              "ending": 181,
+              "lostEven": 19,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 9,
+              "unanticipated": 5,
+              "projectedButAbsent": 30,
+              "fillRate": 0.2
+            }
+          },
+          "mae": 0.8693149701323547,
+          "wape": 2.8687394014367706,
+          "meanPinball90": 0.1957861458200374
+        },
+        "point": {
+          "projected": 26.839459358360955,
+          "absoluteError": 32.20476468374101,
+          "underUnits": 12.682652662690032,
+          "overUnits": 19.522112021050983,
+          "pinball90": 13.36659859852613,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 19,
+              "receipts": 141,
+              "unitDays": 901,
+              "stockoutDays": 1,
+              "ending": 122,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.95
+            },
+            "3": {
+              "projectedLost": 1,
+              "lost": 3,
+              "unitsFilled": 17,
+              "receipts": 139,
+              "unitDays": 643,
+              "stockoutDays": 2,
+              "ending": 122,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 1,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 0.85
+            },
+            "7": {
+              "projectedLost": 7,
+              "lost": 16,
+              "unitsFilled": 4,
+              "receipts": 141,
+              "unitDays": 137,
+              "stockoutDays": 12,
+              "ending": 137,
+              "lostEven": 19,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 9,
+              "unanticipated": 8,
+              "projectedButAbsent": 3,
+              "fillRate": 0.2
+            }
+          },
+          "mae": 0.48795098005668197,
+          "wape": 1.6102382341870505,
+          "meanPinball90": 0.20252422118978985
+        },
+        "q90": {
+          "projected": 98.9737613775518,
+          "absoluteError": 81.42013407930921,
+          "underUnits": 1.2231863508787177,
+          "overUnits": 80.19694772843049,
+          "pinball90": 9.120562488633901,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 20,
+              "receipts": 245,
+              "unitDays": 1339,
+              "stockoutDays": 0,
+              "ending": 225,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 15,
+              "lost": 2,
+              "unitsFilled": 18,
+              "receipts": 238,
+              "unitDays": 993,
+              "stockoutDays": 1,
+              "ending": 220,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 2,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 11,
+              "fillRate": 0.9
+            },
+            "7": {
+              "projectedLost": 88,
+              "lost": 16,
+              "unitsFilled": 4,
+              "receipts": 256,
+              "unitDays": 252,
+              "stockoutDays": 12,
+              "ending": 252,
+              "lostEven": 19,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 9,
+              "unanticipated": 0,
+              "projectedButAbsent": 56,
+              "fillRate": 0.2
+            }
+          },
+          "mae": 1.2336383951410486,
+          "wape": 4.071006703965461,
+          "meanPinball90": 0.13819034073687728
+        }
+      }
+    },
+    "oneToThree": {
+      "n": 82,
+      "sales": 9,
+      "noReceiptsLost": 2,
+      "byRate": {
+        "history": {
+          "projected": 92.70782822652382,
+          "absoluteError": 87.65101663232092,
+          "underUnits": 1.9715942028985505,
+          "overUnits": 85.67942242942237,
+          "pinball90": 10.342377025550944,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 9,
+              "receipts": 126,
+              "unitDays": 1603,
+              "stockoutDays": 0,
+              "ending": 262,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 6,
+              "lost": 0,
+              "unitsFilled": 9,
+              "receipts": 99,
+              "unitDays": 1416,
+              "stockoutDays": 0,
+              "ending": 235,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 2,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 31,
+              "lost": 2,
+              "unitsFilled": 7,
+              "receipts": 136,
+              "unitDays": 1125,
+              "stockoutDays": 2,
+              "ending": 274,
+              "lostEven": 2,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 3,
+              "fillRate": 0.7777777777777778
+            }
+          },
+          "mae": 1.0689148369795234,
+          "wape": 9.739001848035658,
+          "meanPinball90": 0.12612654909208468
+        },
+        "point": {
+          "projected": 21.73429256530572,
+          "absoluteError": 26.04536671533677,
+          "underUnits": 6.65553707501553,
+          "overUnits": 19.38982964032125,
+          "pinball90": 7.9289663315461,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 8,
+              "receipts": 43,
+              "unitDays": 1277,
+              "stockoutDays": 1,
+              "ending": 180,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.8888888888888888
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 8,
+              "receipts": 43,
+              "unitDays": 1198,
+              "stockoutDays": 1,
+              "ending": 180,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.8888888888888888
+            },
+            "7": {
+              "projectedLost": 0,
+              "lost": 2,
+              "unitsFilled": 7,
+              "receipts": 44,
+              "unitDays": 1033,
+              "stockoutDays": 2,
+              "ending": 182,
+              "lostEven": 2,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.7777777777777778
+            }
+          },
+          "mae": 0.3176264233577655,
+          "wape": 2.8939296350374186,
+          "meanPinball90": 0.09669471136031829
+        },
+        "q90": {
+          "projected": 75.9752771311447,
+          "absoluteError": 70.02817338267636,
+          "underUnits": 1.5264481257658233,
+          "overUnits": 68.50172525691053,
+          "pinball90": 8.223975838880298,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 9,
+              "receipts": 102,
+              "unitDays": 1460,
+              "stockoutDays": 0,
+              "ending": 238,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 9,
+              "receipts": 114,
+              "unitDays": 1385,
+              "stockoutDays": 0,
+              "ending": 250,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 3,
+              "lost": 2,
+              "unitsFilled": 7,
+              "receipts": 104,
+              "unitDays": 1093,
+              "stockoutDays": 2,
+              "ending": 242,
+              "lostEven": 2,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 2,
+              "fillRate": 0.7777777777777778
+            }
+          },
+          "mae": 0.8540021144228824,
+          "wape": 7.7809081536307065,
+          "meanPinball90": 0.10029238827902802
+        }
+      }
+    },
+    "fourPlus": {
+      "n": 10206,
+      "sales": 3736,
+      "noReceiptsLost": 0,
+      "byRate": {
+        "history": {
+          "projected": 4181.957835153621,
+          "absoluteError": 5082.587355659898,
+          "underUnits": 2318.3147602531453,
+          "overUnits": 2764.2725954067687,
+          "pinball90": 2362.910543768608,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 6,
+              "unitDays": 14247326,
+              "stockoutDays": 0,
+              "ending": 2033729,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 6,
+              "unitDays": 14247326,
+              "stockoutDays": 0,
+              "ending": 2033729,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 8,
+              "unitDays": 14247310,
+              "stockoutDays": 0,
+              "ending": 2033731,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            }
+          },
+          "mae": 0.4979999368665391,
+          "wape": 1.360435587703399,
+          "meanPinball90": 0.2315217072083684
+        },
+        "point": {
+          "projected": 4260.929692227471,
+          "absoluteError": 5181.473114563307,
+          "underUnits": 2328.271711167917,
+          "overUnits": 2853.2014033954006,
+          "pinball90": 2380.7646803906555,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 0,
+              "unitDays": 14247302,
+              "stockoutDays": 0,
+              "ending": 2033723,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 0,
+              "unitDays": 14247302,
+              "stockoutDays": 0,
+              "ending": 2033723,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 0,
+              "unitDays": 14247302,
+              "stockoutDays": 0,
+              "ending": 2033723,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            }
+          },
+          "mae": 0.5076889197102985,
+          "wape": 1.386903938587609,
+          "meanPinball90": 0.2332710837145459
+        },
+        "q90": {
+          "projected": 13964.507432924758,
+          "absoluteError": 11527.169665300022,
+          "underUnits": 649.3311161876048,
+          "overUnits": 10877.838549112423,
+          "pinball90": 1672.1818594800986,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 7,
+              "unitDays": 14247309,
+              "stockoutDays": 0,
+              "ending": 2033730,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 6,
+              "unitDays": 14247308,
+              "stockoutDays": 0,
+              "ending": 2033729,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3736,
+              "receipts": 6,
+              "unitDays": 14247308,
+              "stockoutDays": 0,
+              "ending": 2033729,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            }
+          },
+          "mae": 1.1294502905447796,
+          "wape": 3.0854308525963656,
+          "meanPinball90": 0.1638430197413383
+        }
+      }
+    },
+    "positiveThroughout": {
+      "n": 10253,
+      "sales": 3701,
+      "noReceiptsLost": 3,
+      "byRate": {
+        "history": {
+          "projected": 4224.664357793622,
+          "absoluteError": 5118.354264773329,
+          "underUnits": 2297.3449534898605,
+          "overUnits": 2821.0093112834857,
+          "pinball90": 2349.7113892693214,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3701,
+              "receipts": 153,
+              "unitDays": 14239671,
+              "stockoutDays": 0,
+              "ending": 2032686,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 6,
+              "lost": 0,
+              "unitsFilled": 3701,
+              "receipts": 128,
+              "unitDays": 14239452,
+              "stockoutDays": 0,
+              "ending": 2032661,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 2,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 36,
+              "lost": 3,
+              "unitsFilled": 3698,
+              "receipts": 165,
+              "unitDays": 14239066,
+              "stockoutDays": 3,
+              "ending": 2032701,
+              "lostEven": 3,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 2,
+              "unanticipated": 0,
+              "projectedButAbsent": 7,
+              "fillRate": 0.9991894082680357
+            }
+          },
+          "mae": 0.4992055266530117,
+          "wape": 1.3829652160965493,
+          "meanPinball90": 0.2291730604963739
+        },
+        "point": {
+          "projected": 4267.710684137023,
+          "absoluteError": 5174.357837645279,
+          "underUnits": 2303.8235767541305,
+          "overUnits": 2870.534260891162,
+          "pinball90": 2360.4946451678256,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 3700,
+              "receipts": 62,
+              "unitDays": 14239317,
+              "stockoutDays": 1,
+              "ending": 2032596,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.9997298027560119
+            },
+            "3": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 3700,
+              "receipts": 62,
+              "unitDays": 14239200,
+              "stockoutDays": 1,
+              "ending": 2032596,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.9997298027560119
+            },
+            "7": {
+              "projectedLost": 0,
+              "lost": 3,
+              "unitsFilled": 3698,
+              "receipts": 63,
+              "unitDays": 14238964,
+              "stockoutDays": 3,
+              "ending": 2032599,
+              "lostEven": 3,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 2,
+              "unanticipated": 2,
+              "projectedButAbsent": 0,
+              "fillRate": 0.9991894082680357
+            }
+          },
+          "mae": 0.5046676911777312,
+          "wape": 1.3980972271400376,
+          "meanPinball90": 0.2302247776424291
+        },
+        "q90": {
+          "projected": 13984.595107210047,
+          "absoluteError": 11559.980074246625,
+          "underUnits": 638.1924835182606,
+          "overUnits": 10921.787590728376,
+          "pinball90": 1666.5519942392834,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 3701,
+              "receipts": 129,
+              "unitDays": 14239519,
+              "stockoutDays": 0,
+              "ending": 2032662,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 1,
+              "lost": 0,
+              "unitsFilled": 3701,
+              "receipts": 137,
+              "unitDays": 14239396,
+              "stockoutDays": 0,
+              "ending": 2032670,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 1,
+              "fillRate": 1
+            },
+            "7": {
+              "projectedLost": 14,
+              "lost": 3,
+              "unitsFilled": 3698,
+              "receipts": 131,
+              "unitDays": 14239032,
+              "stockoutDays": 3,
+              "ending": 2032667,
+              "lostEven": 3,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 2,
+              "unanticipated": 1,
+              "projectedButAbsent": 11,
+              "fillRate": 0.9991894082680357
+            }
+          },
+          "mae": 1.1274729419922584,
+          "wape": 3.1234747566189207,
+          "meanPinball90": 0.162542864940923
+        }
+      }
+    },
+    "possibleCensoring": {
+      "n": 101,
+      "sales": 64,
+      "noReceiptsLost": 19,
+      "byRate": {
+        "history": {
+          "projected": 109.41507656213606,
+          "absoluteError": 109.25889554762553,
+          "underUnits": 31.921909492744728,
+          "overUnits": 77.33698605488078,
+          "pinball90": 36.46341714895835,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 63,
+              "receipts": 158,
+              "unitDays": 10286,
+              "stockoutDays": 1,
+              "ending": 1465,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.984375
+            },
+            "3": {
+              "projectedLost": 8,
+              "lost": 2,
+              "unitsFilled": 62,
+              "receipts": 150,
+              "unitDays": 10039,
+              "stockoutDays": 1,
+              "ending": 1458,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 2,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 7,
+              "fillRate": 0.96875
+            },
+            "7": {
+              "projectedLost": 42,
+              "lost": 15,
+              "unitsFilled": 49,
+              "receipts": 164,
+              "unitDays": 9550,
+              "stockoutDays": 11,
+              "ending": 1485,
+              "lostEven": 18,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 8,
+              "unanticipated": 5,
+              "projectedButAbsent": 26,
+              "fillRate": 0.765625
+            }
+          },
+          "mae": 1.0817712430457973,
+          "wape": 1.7071702429316489,
+          "meanPinball90": 0.36102393216790446
+        },
+        "point": {
+          "projected": 41.79276001411627,
+          "absoluteError": 65.36540831710352,
+          "underUnits": 43.78632415149362,
+          "overUnits": 21.579084165609892,
+          "pinball90": 41.56560015290523,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 1,
+              "unitsFilled": 63,
+              "receipts": 122,
+              "unitDays": 10163,
+              "stockoutDays": 1,
+              "ending": 1429,
+              "lostEven": 1,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 1,
+              "unanticipated": 1,
+              "projectedButAbsent": 0,
+              "fillRate": 0.984375
+            },
+            "3": {
+              "projectedLost": 1,
+              "lost": 3,
+              "unitsFilled": 61,
+              "receipts": 120,
+              "unitDays": 9943,
+              "stockoutDays": 2,
+              "ending": 1429,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 1,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 0.953125
+            },
+            "7": {
+              "projectedLost": 7,
+              "lost": 15,
+              "unitsFilled": 49,
+              "receipts": 122,
+              "unitDays": 9508,
+              "stockoutDays": 11,
+              "ending": 1443,
+              "lostEven": 18,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 8,
+              "unanticipated": 7,
+              "projectedButAbsent": 3,
+              "fillRate": 0.765625
+            }
+          },
+          "mae": 0.6471822605653813,
+          "wape": 1.0213345049547424,
+          "meanPinball90": 0.4115405955733191
+        },
+        "q90": {
+          "projected": 154.8613642234088,
+          "absoluteError": 118.6378985153865,
+          "underUnits": 13.888267145988856,
+          "overUnits": 104.74963136939766,
+          "pinball90": 22.974403568329734,
+          "lead": {
+            "1": {
+              "projectedLost": 0,
+              "lost": 0,
+              "unitsFilled": 64,
+              "receipts": 225,
+              "unitDays": 10589,
+              "stockoutDays": 0,
+              "ending": 1531,
+              "lostEven": 0,
+              "worseTiming": 0,
+              "betterTiming": 0,
+              "withShortage": 0,
+              "unanticipated": 0,
+              "projectedButAbsent": 0,
+              "fillRate": 1
+            },
+            "3": {
+              "projectedLost": 14,
+              "lost": 2,
+              "unitsFilled": 62,
+              "receipts": 221,
+              "unitDays": 10290,
+              "stockoutDays": 1,
+              "ending": 1529,
+              "lostEven": 4,
+              "worseTiming": 0,
+              "betterTiming": 2,
+              "withShortage": 1,
+              "unanticipated": 0,
+              "projectedButAbsent": 10,
+              "fillRate": 0.96875
+            },
+            "7": {
+              "projectedLost": 77,
+              "lost": 15,
+              "unitsFilled": 49,
+              "receipts": 235,
+              "unitDays": 9621,
+              "stockoutDays": 11,
+              "ending": 1556,
+              "lostEven": 18,
+              "worseTiming": 0,
+              "betterTiming": 3,
+              "withShortage": 8,
+              "unanticipated": 0,
+              "projectedButAbsent": 47,
+              "fillRate": 0.765625
+            }
+          },
+          "mae": 1.1746326585681832,
+          "wape": 1.853717164302914,
+          "meanPinball90": 0.22746934226069043
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "pointMinusHistory": {
+      "lost": {
+        "difference": 2,
+        "perOrigin": 0.00019316206297083252,
+        "ci95": [
+          0,
+          0.0004234148406901662
+        ],
+        "lowerStores": 0,
+        "tiedStores": 25,
+        "higherStores": 2
+      },
+      "unitDays": {
+        "difference": -348,
+        "perOrigin": -0.03361019895692486,
+        "ci95": [
+          -0.06893585647579258,
+          -0.010166476045240819
+        ],
+        "lowerStores": 12,
+        "tiedStores": 12,
+        "higherStores": 3
+      }
+    },
+    "q90MinusHistory": {
+      "lost": {
+        "difference": 0,
+        "perOrigin": 0,
+        "ci95": [
+          0,
+          0
+        ],
+        "lowerStores": 0,
+        "tiedStores": 27,
+        "higherStores": 0
+      },
+      "unitDays": {
+        "difference": 195,
+        "perOrigin": 0.018833301139656172,
+        "ci95": [
+          -0.018035264483627203,
+          0.04252593826053542
+        ],
+        "lowerStores": 2,
+        "tiedStores": 13,
+        "higherStores": 12
+      }
+    }
+  },
+  "stores": {
+    "STR-001": {
+      "n": 127,
+      "sales": 19,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 109434,
+          "stockoutDays": 0,
+          "ending": 15627,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 109434,
+          "stockoutDays": 0,
+          "ending": 15627,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 109434,
+          "stockoutDays": 0,
+          "ending": 15627,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-002": {
+      "n": 248,
+      "sales": 43,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 43,
+          "receipts": 0,
+          "unitDays": 284367,
+          "stockoutDays": 0,
+          "ending": 40606,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 43,
+          "receipts": 0,
+          "unitDays": 284367,
+          "stockoutDays": 0,
+          "ending": 40606,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 43,
+          "receipts": 0,
+          "unitDays": 284367,
+          "stockoutDays": 0,
+          "ending": 40606,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-003": {
+      "n": 122,
+      "sales": 79,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 79,
+          "receipts": 0,
+          "unitDays": 179843,
+          "stockoutDays": 0,
+          "ending": 25659,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 79,
+          "receipts": 0,
+          "unitDays": 179843,
+          "stockoutDays": 0,
+          "ending": 25659,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 79,
+          "receipts": 0,
+          "unitDays": 179843,
+          "stockoutDays": 0,
+          "ending": 25659,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-004": {
+      "n": 560,
+      "sales": 198,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 198,
+          "receipts": 24,
+          "unitDays": 567718,
+          "stockoutDays": 0,
+          "ending": 81017,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 198,
+          "receipts": 16,
+          "unitDays": 567699,
+          "stockoutDays": 0,
+          "ending": 81009,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 2,
+          "lost": 0,
+          "unitsFilled": 198,
+          "receipts": 28,
+          "unitDays": 567738,
+          "stockoutDays": 0,
+          "ending": 81021,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 2,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-005": {
+      "n": 150,
+      "sales": 57,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 57,
+          "receipts": 1,
+          "unitDays": 154497,
+          "stockoutDays": 0,
+          "ending": 22049,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 57,
+          "receipts": 0,
+          "unitDays": 154496,
+          "stockoutDays": 0,
+          "ending": 22048,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 57,
+          "receipts": 3,
+          "unitDays": 154503,
+          "stockoutDays": 0,
+          "ending": 22051,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-006": {
+      "n": 360,
+      "sales": 215,
+      "lead3": {
+        "history": {
+          "projectedLost": 6,
+          "lost": 0,
+          "unitsFilled": 215,
+          "receipts": 39,
+          "unitDays": 510509,
+          "stockoutDays": 0,
+          "ending": 72845,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 2,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 215,
+          "receipts": 9,
+          "unitDays": 510359,
+          "stockoutDays": 0,
+          "ending": 72815,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 215,
+          "receipts": 22,
+          "unitDays": 510389,
+          "stockoutDays": 0,
+          "ending": 72828,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-007": {
+      "n": 67,
+      "sales": 19,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 64873,
+          "stockoutDays": 0,
+          "ending": 9258,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 64873,
+          "stockoutDays": 0,
+          "ending": 9258,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 19,
+          "receipts": 0,
+          "unitDays": 64873,
+          "stockoutDays": 0,
+          "ending": 9258,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-008": {
+      "n": 698,
+      "sales": 246,
+      "lead3": {
+        "history": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 246,
+          "receipts": 45,
+          "unitDays": 880581,
+          "stockoutDays": 0,
+          "ending": 125712,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 246,
+          "receipts": 31,
+          "unitDays": 880529,
+          "stockoutDays": 0,
+          "ending": 125698,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 246,
+          "receipts": 62,
+          "unitDays": 880632,
+          "stockoutDays": 0,
+          "ending": 125729,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-009": {
+      "n": 384,
+      "sales": 150,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 150,
+          "receipts": 6,
+          "unitDays": 504782,
+          "stockoutDays": 0,
+          "ending": 72052,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 150,
+          "receipts": 4,
+          "unitDays": 504780,
+          "stockoutDays": 0,
+          "ending": 72050,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 150,
+          "receipts": 7,
+          "unitDays": 504787,
+          "stockoutDays": 0,
+          "ending": 72053,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-010": {
+      "n": 1783,
+      "sales": 796,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 796,
+          "receipts": 34,
+          "unitDays": 2765308,
+          "stockoutDays": 0,
+          "ending": 394727,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 796,
+          "receipts": 27,
+          "unitDays": 2765296,
+          "stockoutDays": 0,
+          "ending": 394720,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 796,
+          "receipts": 53,
+          "unitDays": 2765360,
+          "stockoutDays": 0,
+          "ending": 394746,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-011": {
+      "n": 230,
+      "sales": 31,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 31,
+          "receipts": 3,
+          "unitDays": 273873,
+          "stockoutDays": 0,
+          "ending": 39112,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 31,
+          "receipts": 3,
+          "unitDays": 273873,
+          "stockoutDays": 0,
+          "ending": 39112,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 31,
+          "receipts": 3,
+          "unitDays": 273873,
+          "stockoutDays": 0,
+          "ending": 39112,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-012": {
+      "n": 200,
+      "sales": 28,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 28,
+          "receipts": 7,
+          "unitDays": 171843,
+          "stockoutDays": 0,
+          "ending": 24537,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 28,
+          "receipts": 6,
+          "unitDays": 171841,
+          "stockoutDays": 0,
+          "ending": 24536,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 28,
+          "receipts": 8,
+          "unitDays": 171843,
+          "stockoutDays": 0,
+          "ending": 24538,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-013": {
+      "n": 184,
+      "sales": 49,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 7,
+          "unitDays": 156495,
+          "stockoutDays": 0,
+          "ending": 22334,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 2,
+          "unitDays": 156476,
+          "stockoutDays": 0,
+          "ending": 22329,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 3,
+          "unitDays": 156477,
+          "stockoutDays": 0,
+          "ending": 22330,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-014": {
+      "n": 173,
+      "sales": 24,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 0,
+          "unitDays": 129629,
+          "stockoutDays": 0,
+          "ending": 18507,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 0,
+          "unitDays": 129629,
+          "stockoutDays": 0,
+          "ending": 18507,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 0,
+          "unitDays": 129629,
+          "stockoutDays": 0,
+          "ending": 18507,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-015": {
+      "n": 136,
+      "sales": 15,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 15,
+          "receipts": 0,
+          "unitDays": 155715,
+          "stockoutDays": 0,
+          "ending": 22237,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 15,
+          "receipts": 0,
+          "unitDays": 155715,
+          "stockoutDays": 0,
+          "ending": 22237,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 15,
+          "receipts": 0,
+          "unitDays": 155715,
+          "stockoutDays": 0,
+          "ending": 22237,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-016": {
+      "n": 1523,
+      "sales": 766,
+      "lead3": {
+        "history": {
+          "projectedLost": 5,
+          "lost": 0,
+          "unitsFilled": 766,
+          "receipts": 55,
+          "unitDays": 2696436,
+          "stockoutDays": 0,
+          "ending": 384908,
+          "lostEven": 1,
+          "worseTiming": 0,
+          "betterTiming": 1,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 5,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 1,
+          "unitsFilled": 765,
+          "receipts": 36,
+          "unitDays": 2696367,
+          "stockoutDays": 1,
+          "ending": 384890,
+          "lostEven": 2,
+          "worseTiming": 0,
+          "betterTiming": 1,
+          "withShortage": 1,
+          "unanticipated": 1,
+          "projectedButAbsent": 0,
+          "fillRate": 0.9986945169712794
+        },
+        "q90": {
+          "projectedLost": 4,
+          "lost": 0,
+          "unitsFilled": 766,
+          "receipts": 74,
+          "unitDays": 2696490,
+          "stockoutDays": 0,
+          "ending": 384927,
+          "lostEven": 1,
+          "worseTiming": 0,
+          "betterTiming": 1,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 4,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-017": {
+      "n": 237,
+      "sales": 24,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 8,
+          "unitDays": 185336,
+          "stockoutDays": 0,
+          "ending": 26466,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 4,
+          "unitDays": 185322,
+          "stockoutDays": 0,
+          "ending": 26462,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 8,
+          "unitDays": 185339,
+          "stockoutDays": 0,
+          "ending": 26466,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-018": {
+      "n": 916,
+      "sales": 312,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 312,
+          "receipts": 24,
+          "unitDays": 1174259,
+          "stockoutDays": 0,
+          "ending": 167622,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 312,
+          "receipts": 20,
+          "unitDays": 1174251,
+          "stockoutDays": 0,
+          "ending": 167618,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 312,
+          "receipts": 36,
+          "unitDays": 1174301,
+          "stockoutDays": 0,
+          "ending": 167634,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-019": {
+      "n": 154,
+      "sales": 10,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 10,
+          "receipts": 0,
+          "unitDays": 210868,
+          "stockoutDays": 0,
+          "ending": 30120,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 10,
+          "receipts": 0,
+          "unitDays": 210868,
+          "stockoutDays": 0,
+          "ending": 30120,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 10,
+          "receipts": 0,
+          "unitDays": 210868,
+          "stockoutDays": 0,
+          "ending": 30120,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-020": {
+      "n": 181,
+      "sales": 25,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 25,
+          "receipts": 0,
+          "unitDays": 174764,
+          "stockoutDays": 0,
+          "ending": 24956,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 25,
+          "receipts": 0,
+          "unitDays": 174764,
+          "stockoutDays": 0,
+          "ending": 24956,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 25,
+          "receipts": 0,
+          "unitDays": 174764,
+          "stockoutDays": 0,
+          "ending": 24956,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-021": {
+      "n": 356,
+      "sales": 55,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 55,
+          "receipts": 0,
+          "unitDays": 448458,
+          "stockoutDays": 0,
+          "ending": 64040,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 55,
+          "receipts": 0,
+          "unitDays": 448458,
+          "stockoutDays": 0,
+          "ending": 64040,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 55,
+          "receipts": 0,
+          "unitDays": 448458,
+          "stockoutDays": 0,
+          "ending": 64040,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-023": {
+      "n": 154,
+      "sales": 49,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 1,
+          "unitDays": 164305,
+          "stockoutDays": 0,
+          "ending": 23451,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 2,
+          "unitDays": 164310,
+          "stockoutDays": 0,
+          "ending": 23452,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 49,
+          "receipts": 5,
+          "unitDays": 164317,
+          "stockoutDays": 0,
+          "ending": 23455,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-024": {
+      "n": 145,
+      "sales": 24,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 0,
+          "unitDays": 167305,
+          "stockoutDays": 0,
+          "ending": 23889,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 1,
+          "unitDays": 167310,
+          "stockoutDays": 0,
+          "ending": 23890,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 24,
+          "receipts": 1,
+          "unitDays": 167310,
+          "stockoutDays": 0,
+          "ending": 23890,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-025": {
+      "n": 287,
+      "sales": 45,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 45,
+          "receipts": 0,
+          "unitDays": 226085,
+          "stockoutDays": 0,
+          "ending": 32278,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 45,
+          "receipts": 0,
+          "unitDays": 226085,
+          "stockoutDays": 0,
+          "ending": 32278,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 45,
+          "receipts": 0,
+          "unitDays": 226085,
+          "stockoutDays": 0,
+          "ending": 32278,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-026": {
+      "n": 617,
+      "sales": 384,
+      "lead3": {
+        "history": {
+          "projectedLost": 1,
+          "lost": 2,
+          "unitsFilled": 382,
+          "receipts": 18,
+          "unitDays": 1423509,
+          "stockoutDays": 1,
+          "ending": 203198,
+          "lostEven": 3,
+          "worseTiming": 0,
+          "betterTiming": 1,
+          "withShortage": 1,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 0.9947916666666666
+        },
+        "point": {
+          "projectedLost": 1,
+          "lost": 3,
+          "unitsFilled": 381,
+          "receipts": 18,
+          "unitDays": 1423510,
+          "stockoutDays": 2,
+          "ending": 203199,
+          "lostEven": 3,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 1,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 0.9921875
+        },
+        "q90": {
+          "projectedLost": 5,
+          "lost": 2,
+          "unitsFilled": 382,
+          "receipts": 38,
+          "unitDays": 1423590,
+          "stockoutDays": 1,
+          "ending": 203218,
+          "lostEven": 3,
+          "worseTiming": 0,
+          "betterTiming": 1,
+          "withShortage": 1,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 0.9947916666666666
+        }
+      }
+    },
+    "STR-028": {
+      "n": 310,
+      "sales": 95,
+      "lead3": {
+        "history": {
+          "projectedLost": 1,
+          "lost": 0,
+          "unitsFilled": 95,
+          "receipts": 6,
+          "unitDays": 437251,
+          "stockoutDays": 0,
+          "ending": 62423,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 1,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 95,
+          "receipts": 3,
+          "unitDays": 437240,
+          "stockoutDays": 0,
+          "ending": 62420,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 95,
+          "receipts": 7,
+          "unitDays": 437253,
+          "stockoutDays": 0,
+          "ending": 62424,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    },
+    "STR-029": {
+      "n": 52,
+      "sales": 7,
+      "lead3": {
+        "history": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 7,
+          "receipts": 0,
+          "unitDays": 31448,
+          "stockoutDays": 0,
+          "ending": 4489,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "point": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 7,
+          "receipts": 0,
+          "unitDays": 31448,
+          "stockoutDays": 0,
+          "ending": 4489,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        },
+        "q90": {
+          "projectedLost": 0,
+          "lost": 0,
+          "unitsFilled": 7,
+          "receipts": 0,
+          "unitDays": 31448,
+          "stockoutDays": 0,
+          "ending": 4489,
+          "lostEven": 0,
+          "worseTiming": 0,
+          "betterTiming": 0,
+          "withShortage": 0,
+          "unanticipated": 0,
+          "projectedButAbsent": 0,
+          "fillRate": 1
+        }
+      }
+    }
+  },
+  "examples": {
+    "first-2025-01-06": {
+      "dataset": "set-c",
+      "store": "STR-001",
+      "sku": "PROD-0000117",
+      "channel": "-",
+      "date": "2025-01-06",
+      "initial": 56,
+      "sales": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "a6249fb992c76bff972ec823fd34267dbaf22e332ddbd7605a775971b10dedb6",
+          "snapshot": "7cdd3c8ea3fbb43e5e2ed77598c90241210962abec4872e55d7789716fb6d0f0",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            }
+          ]
+        },
+        "point": {
+          "checksum": "509e95f306588964cbe5e45ba7a02e790da6d0ff97280319c6a93ce48922be53",
+          "snapshot": "7cdd3c8ea3fbb43e5e2ed77598c90241210962abec4872e55d7789716fb6d0f0",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "0fcd5329608389da86aaccf951995a51cbd3a2242cbbe20dbf0acc4f30316467",
+          "snapshot": "7cdd3c8ea3fbb43e5e2ed77598c90241210962abec4872e55d7789716fb6d0f0",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 1,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            },
+            {
+              "lead": 7,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 389
+            }
+          ]
+        }
+      }
+    },
+    "withReturn": {
+      "dataset": "set-c",
+      "store": "STR-008",
+      "sku": "PROD-0000241",
+      "channel": "-",
+      "date": "2025-01-06",
+      "initial": 56,
+      "coverage": {
+        "expected": 7,
+        "available": 7,
+        "reported": 6,
+        "beyondEnd": 0,
+        "missing": 0,
+        "returns": 1,
+        "other": 0,
+        "positive": 7,
+        "zero": 0,
+        "negative": 0,
+        "unknown": 0
+      },
+      "snapshot": "cceecac75cf2756327ff9ba9182408c45dd495cc6380a84a66c20e6ecb1267d6",
+      "digests": {
+        "history": "0ec5ec7c1371a374f05d62ed2eb09017659d5ebab7401b2468df8d0f7dea5e00",
+        "point": "359299c84548b7add78024b9a304610cf13d79f85560e2d7d62561b4fe43e61f",
+        "q90": "6cff84c20297678a90205f71272082a822532e380ed509f9b76d6bcd3f00252b"
+      }
+    },
+    "closingZero": {
+      "dataset": "set-c",
+      "store": "STR-009",
+      "sku": "PROD-0000103",
+      "channel": "-",
+      "date": "2025-01-06",
+      "initial": 15,
+      "sales": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "ba78e3e2383a8567da5c056340810953440010544fd89b6010fe4052f4adb794",
+          "snapshot": "2dd89b200dfd3f5369bff7bb8814d07327631eef71b68b00eb97491377ed410e",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 4,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 1,
+              "planned": 4,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 7,
+              "planned": 4,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            }
+          ]
+        },
+        "point": {
+          "checksum": "805890bd274a738832542f909ac0333fbabc3d402dfe43bfeeaed15ed8120ea9",
+          "snapshot": "2dd89b200dfd3f5369bff7bb8814d07327631eef71b68b00eb97491377ed410e",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 1,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 7,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "423c047dd898880250088f582d3a5c60570e9e22a1c852967a73374d2894f229",
+          "snapshot": "2dd89b200dfd3f5369bff7bb8814d07327631eef71b68b00eb97491377ed410e",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 5,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 1,
+              "planned": 5,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            },
+            {
+              "lead": 7,
+              "planned": 5,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 97
+            }
+          ]
+        }
+      }
+    },
+    "withGap": {
+      "dataset": "set-c",
+      "store": "STR-001",
+      "sku": "PROD-0000123",
+      "channel": "-",
+      "date": "2025-01-20",
+      "initial": 18,
+      "coverage": {
+        "expected": 7,
+        "available": 7,
+        "reported": 5,
+        "beyondEnd": 0,
+        "missing": 2,
+        "returns": 0,
+        "other": 0,
+        "positive": 5,
+        "zero": 0,
+        "negative": 0,
+        "unknown": 2
+      },
+      "snapshot": "420df10550130d55f03bfc4be96df5ffc2253fde9fa411180a8caaf356d26111",
+      "digests": {
+        "history": "96584a41f62e191e9522b6c3b06baabeb2f936e2aea8588d9a94bdbb33248351",
+        "point": "ff535a790a45c4b67fb9e9b8bc1be27f8a438b7b51937d46fb51730429db11ef",
+        "q90": "77842c2323ee8d1d1ed91f223b6d26375fcd1c36c4991bc1fdcbcdc93a8b589d"
+      }
+    },
+    "first-2025-07-07": {
+      "dataset": "set-c",
+      "store": "STR-001",
+      "sku": "PROD-0000084",
+      "channel": "-",
+      "date": "2025-07-07",
+      "initial": 28,
+      "sales": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "e72703a1c217fb7a5c8b1568525b40a86bdd7ff125ac789fd302d7342c246caa",
+          "snapshot": "3155fca977677c2a99aef0173ff3e7c90d414ce5de448ab11dc5882183a0b10f",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        },
+        "point": {
+          "checksum": "85b5c7dde8a3bed47828e0cad4e68272fa79794782affeb08c45afc509b4f272",
+          "snapshot": "3155fca977677c2a99aef0173ff3e7c90d414ce5de448ab11dc5882183a0b10f",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "e3b8a43a37803fdfe9bba40f3a8246a54622d522e2333b6571cda0227d6a3573",
+          "snapshot": "3155fca977677c2a99aef0173ff3e7c90d414ce5de448ab11dc5882183a0b10f",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        }
+      }
+    },
+    "regression": {
+      "dataset": "set-c",
+      "store": "STR-016",
+      "sku": "PROD-0000307",
+      "channel": "-",
+      "date": "2025-07-07",
+      "initial": 1,
+      "sales": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "393c53599df337ca1cf1c3321882f9d16db5dd3a440ee97818527c153164ba23",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 3,
+              "receipts": [
+                0,
+                0,
+                3,
+                0,
+                1,
+                0,
+                1
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 17
+            },
+            {
+              "lead": 1,
+              "planned": 3,
+              "receipts": [
+                3,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 25
+            },
+            {
+              "lead": 7,
+              "planned": 3,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5
+              ],
+              "projectedLost": 2,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 8
+            }
+          ]
+        },
+        "point": {
+          "checksum": "029d55e98d9058d13629586fb1441b414aec7df07bcd125a6a035ab3716eb78c",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 1,
+              "lostEven": 1,
+              "unitDays": 5
+            },
+            {
+              "lead": 1,
+              "planned": 1,
+              "receipts": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 1,
+              "lostEven": 1,
+              "unitDays": 7
+            },
+            {
+              "lead": 7,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              "projectedLost": 0,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 4
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "2b16c7f05bae7278a2c6b10eea23e51101ff02bd5366dd72e4c9c1d33b277cc6",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                2,
+                0,
+                0,
+                1,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 10
+            },
+            {
+              "lead": 1,
+              "planned": 2,
+              "receipts": [
+                2,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 16
+            },
+            {
+              "lead": 7,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "projectedLost": 0,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 6
+            }
+          ]
+        }
+      }
+    },
+    "safetyTrade": {
+      "dataset": "set-c",
+      "store": "STR-016",
+      "sku": "PROD-0000307",
+      "channel": "-",
+      "date": "2025-07-07",
+      "initial": 1,
+      "sales": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "393c53599df337ca1cf1c3321882f9d16db5dd3a440ee97818527c153164ba23",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 3,
+              "receipts": [
+                0,
+                0,
+                3,
+                0,
+                1,
+                0,
+                1
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 17
+            },
+            {
+              "lead": 1,
+              "planned": 3,
+              "receipts": [
+                3,
+                0,
+                0,
+                0,
+                2,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 25
+            },
+            {
+              "lead": 7,
+              "planned": 3,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                5
+              ],
+              "projectedLost": 2,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 8
+            }
+          ]
+        },
+        "point": {
+          "checksum": "029d55e98d9058d13629586fb1441b414aec7df07bcd125a6a035ab3716eb78c",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 1,
+              "lostEven": 1,
+              "unitDays": 5
+            },
+            {
+              "lead": 1,
+              "planned": 1,
+              "receipts": [
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 1,
+              "lostEven": 1,
+              "unitDays": 7
+            },
+            {
+              "lead": 7,
+              "planned": 1,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                1
+              ],
+              "projectedLost": 0,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 4
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "2b16c7f05bae7278a2c6b10eea23e51101ff02bd5366dd72e4c9c1d33b277cc6",
+          "snapshot": "896bb18f2d3b590a987fc7dad965446e66b05833908411a667111e095e63cf84",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                2,
+                0,
+                0,
+                1,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 10
+            },
+            {
+              "lead": 1,
+              "planned": 2,
+              "receipts": [
+                2,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 16
+            },
+            {
+              "lead": 7,
+              "planned": 2,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                3
+              ],
+              "projectedLost": 0,
+              "lost": 2,
+              "lostEven": 2,
+              "unitDays": 6
+            }
+          ]
+        }
+      }
+    },
+    "first-2026-01-05": {
+      "dataset": "set-c",
+      "store": "STR-001",
+      "sku": "PROD-0000084",
+      "channel": "-",
+      "date": "2026-01-05",
+      "initial": 28,
+      "sales": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "byRate": {
+        "history": {
+          "checksum": "9e9352577f7b9a124dc867136b0966c5d701a41e1c8d399f44878c7cd1e08c75",
+          "snapshot": "fbed5b629482a1d7a4c62608e4e55ba6dedebdd91a6dc3a966295baa303b48cc",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        },
+        "point": {
+          "checksum": "1f6d51262af430b005392766a0d38562cee3cebfa26858d9a3dfe60a2fa934e1",
+          "snapshot": "fbed5b629482a1d7a4c62608e4e55ba6dedebdd91a6dc3a966295baa303b48cc",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        },
+        "q90": {
+          "checksum": "5e3939b622064a8588435bfa5c2ff562e6b2f6ec31d4c231a70fafea49d5e56d",
+          "snapshot": "fbed5b629482a1d7a4c62608e4e55ba6dedebdd91a6dc3a966295baa303b48cc",
+          "trials": [
+            {
+              "lead": 3,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 1,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            },
+            {
+              "lead": 7,
+              "planned": 0,
+              "receipts": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "projectedLost": 0,
+              "lost": 0,
+              "lostEven": 0,
+              "unitDays": 196
+            }
+          ]
+        }
+      }
+    }
+  },
+  "audit": {
+    "planned": 32610,
+    "trials": 93186,
+    "dates": 24,
+    "responseChecks": 21,
+    "maxResponseBytes": 5269,
+    "snapshotDigests": 20391,
+    "planDigests": 32610,
+    "scenarioDigests": 97830,
+    "reviewDigests": 32610,
+    "orderedPlanDigest": "82677fd8840a134f89ac69b16536d4b11958ec54f0d344990dd707623fbd6a99",
+    "orderedReviewDigest": "68172d9f0de901ed10503655c634f93f7ca4eb6d52a6e2495b07dffac7c399c1",
+    "servedDigest": "74f8e80361a3b69f9c05002cf4c3aea8d5856b84884f993fd1fe57498f9f6aa1"
+  },
+  "timing": {
+    "wallSeconds": 219.7002689,
+    "cpuSeconds": 187.875,
+    "meanEndOfDayRss": 311926101,
+    "peakRSS": 330215424
+  }
+}

@@ -3304,5 +3304,231 @@
         "cacheEntries": 0
       }
     }
+  },
+  "deliveryHTTP": {
+    "version": "inventory.http.deliveries.1",
+    "host": {
+      "os": "win32",
+      "node": "v24.16.0",
+      "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+      "logicalProcessors": 12,
+      "ram": 16312721408
+    },
+    "mode": "real",
+    "dispatch": "SERIAL",
+    "bootMs": 76.05780000000004,
+    "scope": "Loopback, sequential, one first call then 100 measured calls per group, OS caches intact. Review recomputes the entire original plan. Includes JSON parsing, excludes independent digest checks and verification reads.",
+    "routes": {
+      "C_week_plan": {
+        "firstMs": 78.6930000000001,
+        "ms": {
+          "n": 100,
+          "p50": 7.513300000000072,
+          "p95": 11.248499999999922,
+          "p99": 12.483699999999999,
+          "max": 12.558599999999956
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 12775,
+          "p95": 12775,
+          "p99": 12775,
+          "max": 12775
+        },
+        "elapsedMs": 879.4566,
+        "processCpuMs": 499,
+        "configuration": {
+          "days": 7,
+          "policy": "forecast",
+          "period": 4,
+          "scenarios": [
+            "S0",
+            "B",
+            "C"
+          ],
+          "alternatives": {
+            "B": {
+              "policy": "forecast",
+              "leadTime": 1
+            },
+            "C": {
+              "policy": "forecast",
+              "leadTime": 7
+            }
+          }
+        }
+      },
+      "C_week_review": {
+        "firstMs": 13.00409999999988,
+        "ms": {
+          "n": 100,
+          "p50": 10.007500000000164,
+          "p95": 11.582600000000184,
+          "p99": 13.763200000000097,
+          "max": 14.985699999999952
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 5230,
+          "p95": 5230,
+          "p99": 5230,
+          "max": 5230
+        },
+        "elapsedMs": 1047.4902000000002,
+        "processCpuMs": 891,
+        "reviewChecksum": "436b38fcc3e02d93eb72ff7c009493f7b55b62cd9e28c301c52a1dd2d04fd5cf"
+      },
+      "D_no_sales_plan": {
+        "firstMs": 50.61629999999968,
+        "ms": {
+          "n": 100,
+          "p50": 6.37940000000026,
+          "p95": 8.327600000000075,
+          "p99": 9.76130000000012,
+          "max": 14.366599999999835
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 12589,
+          "p95": 12589,
+          "p99": 12589,
+          "max": 12589
+        },
+        "elapsedMs": 733.2021,
+        "processCpuMs": 484,
+        "configuration": {
+          "days": 7,
+          "dailyDemand": 1
+        }
+      },
+      "D_no_sales_review": {
+        "firstMs": 8.446399999999812,
+        "ms": {
+          "n": 100,
+          "p50": 8.271499999999833,
+          "p95": 11.322100000000319,
+          "p99": 13.776699999999892,
+          "max": 14.23620000000028
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 2946,
+          "p95": 2946,
+          "p99": 2946,
+          "max": 2946
+        },
+        "elapsedMs": 897.4169999999999,
+        "processCpuMs": 750,
+        "reviewChecksum": "c6539849f75e343e75e5dd8b66610fc1f3999dc698daea616e2d98526be92575"
+      },
+      "C_month_plan": {
+        "firstMs": 16.72059999999965,
+        "ms": {
+          "n": 100,
+          "p50": 11.196600000000217,
+          "p95": 14.101300000000265,
+          "p99": 17.620900000000802,
+          "max": 21.452500000000327
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 29831,
+          "p95": 29831,
+          "p99": 29831,
+          "max": 29831
+        },
+        "elapsedMs": 1199.8463000000002,
+        "processCpuMs": 766,
+        "configuration": {
+          "days": 30,
+          "samples": 100,
+          "variability": 2
+        }
+      },
+      "C_month_review": {
+        "firstMs": 17.355399999999463,
+        "ms": {
+          "n": 100,
+          "p50": 15.117299999999886,
+          "p95": 18.80160000000069,
+          "p99": 24.599100000000362,
+          "max": 34.45600000000013
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 7664,
+          "p95": 7664,
+          "p99": 7664,
+          "max": 7664
+        },
+        "elapsedMs": 1602.6472000000003,
+        "processCpuMs": 1000,
+        "reviewChecksum": "5fea7932d9c3d167b4bee2ef301373edf9123a0444a73faa3ae85bf39cff0904"
+      },
+      "C_long_plan": {
+        "firstMs": 37.68050000000039,
+        "ms": {
+          "n": 100,
+          "p50": 37.44380000000092,
+          "p95": 42.0617000000002,
+          "p99": 44.550600000000486,
+          "max": 67.27639999999883
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 73953,
+          "p95": 73953,
+          "p99": 73953,
+          "max": 73953
+        },
+        "elapsedMs": 3916.133999999999,
+        "processCpuMs": 3344,
+        "configuration": {
+          "days": 90,
+          "samples": 300,
+          "variability": 7
+        }
+      },
+      "C_long_review": {
+        "firstMs": 46.19290000000001,
+        "ms": {
+          "n": 100,
+          "p50": 44.49880000000121,
+          "p95": 47.79370000000017,
+          "p99": 54.252300000000105,
+          "max": 75.09649999999965
+        },
+        "wireBytes": {
+          "n": 100,
+          "p50": 17986,
+          "p95": 17986,
+          "p99": 17986,
+          "max": 17986
+        },
+        "elapsedMs": 4602.656199999999,
+        "processCpuMs": 3781,
+        "reviewChecksum": "027a548e0b17d3d59cdc6b27b1e34b014e8263fcba566333f564f3c4ada46ea0"
+      }
+    },
+    "indexes": {
+      "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+      "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb"
+    },
+    "requests": 812,
+    "bytes": 16473184,
+    "skipped": [],
+    "process": {
+      "seconds": 14.979132700000001,
+      "cpuSeconds": 11.531,
+      "meanSampledRss": 200118504,
+      "rssSamples": 812,
+      "peakRss": 285945856
+    },
+    "requestResponseSha256": "850ef696e3c1aba0863406a08fe4028dd01044a759fbf5b68ec5689174b04cbc",
+    "serverCounters": {
+      "hits": 0,
+      "misses": 0,
+      "cacheEntries": 0
+    }
   }
 }
