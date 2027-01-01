@@ -156,6 +156,26 @@ Chọn **Tình huống → Giao hàng trong tuần** trong một phiên đang m�
 
 Ảnh `delivery.png`, `delivery-320.png` và `delivery-gap.png` nằm trong thư mục `output/playwright/2027-01-01T16-51-04-258Z` tại vùng kết quả. Có thể kiểm tra lại ba nguồn dự báo và trường hợp thiếu ngày bằng `npm run retail:inventory:replay -- delivery delivery-gap --review`.
 
+### 5c. Bổ sung nhiều hơn có giúp đáp ứng số bán cả tuần?
+
+```powershell
+npm run retail:inventory:dev -- --open book
+npm run retail:inventory:simulate -- book
+npm run retail:inventory:simulate -- book --review
+npm run retail:inventory:simulate -- book-extra --review
+```
+
+Test-shop, cửa hàng ẩn danh `SHOP`, tuần chốt 06/03/2022. Dùng lịch sử từ 12/12/2021 đến ngày chốt. Ngày tháng đã dịch. Số dư sổ chưa được kiểm đếm và có thể được giữ từ kỳ trước.
+
+1. Chọn **Bổ sung theo tuần**, mã `A101554`. Số dư 65, bán cộng dồn 3.347. Chọn 100%, cỡ lô 1, dự trữ 0. Xác nhận giả định rồi chọn **So sánh theo tuần**. Tùy chọn mức bán thử chỉ đổi phép thử, không đổi lượng bổ sung.
+2. Mở **Hậu kiểm với số bán tuần kế tiếp**. Quan sát đã xác minh qua Chrome và dòng lệnh ở tuần chốt 13/03 là bán 279, sổ còn 186. Với giả định hàng đến trước khi bán, dự báo trung bình bổ sung 133, thiếu 81. Phân vị 90% bổ sung 281, không thiếu và còn 67. Nếu đến trễ, cả hai thiếu 214. Đây là kết quả theo giả định. Sổ tăng dù có bán, chưa xác định nguyên nhân của dòng ròng +400.
+3. Đổi phần dùng được sang 50% và cỡ lô 6. Hậu kiểm cũ phải biến mất. Tính lại để thấy trung bình dự báo bổ sung 168. Dùng **Khôi phục** để xóa kết quả và bỏ xác nhận.
+4. Mở **Dư sau khi bổ sung**, mã `A100303`, cùng mốc và cấu hình ban đầu. Hậu kiểm ghi bán 4 trong lúc số dư đầu là 6. Trung bình dự báo và phân vị 90% lần lượt bổ sung 1 và 3, cùng không thiếu, còn 3 và 5. Ngay cả khi không bổ sung vẫn còn 2. Chọn ngày dưới bảng để mở sổ với hậu kiểm tắt.
+
+Ảnh `weekly.png`, `weekly-320.png`, `weekly-review.png` và `weekly-review-320.png` nằm trong `output/playwright/2027-01-01T17-23-21-759Z` tại vùng kết quả. Có thể đối chiếu các ca bằng `npm run retail:inventory:replay -- weekly book book-extra --review`. Lệnh `weekly` từ trước vẫn mở dữ liệu VN2.
+
+Muốn đo đủ 39 tuần Test-shop, sau khi có dự báo hãy chạy `npm run retail:inventory:weekly` rồi `npm run retail:inventory:weekly:verify`. Phép đối chiếu độc lập đọc Parquet gốc và điểm mô hình đã cố định, không huấn luyện lại.
+
 ### 6. Xem vị trí khi có quyền gắn kệ
 
 ```powershell

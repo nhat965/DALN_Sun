@@ -10,6 +10,7 @@ import { Filter, StockLabel } from './Catalog';
 import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
 
 const DeliveryCycle = lazy(() => import('./DeliveryCycle'));
+const WeeklyLedger = lazy(() => import('./WeeklyLedger'));
 const SimulationReview = lazy(() => import('./SimulationReview'));
 const n = z.number().finite();
 const metrics = z.object({
@@ -363,6 +364,9 @@ export function Replenishment({ selection, navigate }: { selection: Selection; n
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
     {cycle ? <DeliveryCycle selection={selection}/> : weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
       q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
+      selection.dataset === 'test-shop' ?
+      <WeeklyLedger key={[q.data.state.checksum,q.data.predictions.status,q.data.predictions.checksum].join('/')}
+        data={q.data} selection={selection} navigate={navigate}/> :
       <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data} navigate={navigate}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;
 }

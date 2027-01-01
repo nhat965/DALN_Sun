@@ -84,7 +84,17 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan','delivery'].includes(panel)) {
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan','delivery','weekly','weekly-review'].includes(panel)) {
+        if (panel === 'weekly') await reveal(iv.locator('.iv-weekly-output'));
+        if (panel === 'weekly-review') await reveal(iv.locator('.iv-weekly-review'));
+        if (panel === 'weekly' || panel === 'weekly-review') {
+          const complete = await iv.locator('.iv-weekly-table').evaluateAll(tables => tables.map(container => {
+            const viewport = container.getBoundingClientRect();
+            return [...container.querySelectorAll('tr > :nth-child(-n+4)')].every(cell =>
+              cell.getBoundingClientRect().right <= viewport.right+1 && cell.scrollWidth <= cell.clientWidth+1);
+          }));
+          assert.deepEqual(complete,panel === 'weekly' ? [true] : [true,true]);
+        }
         if (panel === 'delivery') await reveal(iv.locator('.iv-simulation-follow'));
         if (panel === 'plan') await reveal(iv.locator('.iv-inspection-plan'));
         if (panel === 'followup') await reveal(iv.locator('.iv-follow'));
@@ -894,11 +904,99 @@ try {
   assert.deepEqual((await iv.locator('.iv-detail-stats b').allTextContents()).slice(0,2), ['—','4']);
   assert.equal(await review.isChecked(), false);
   await shot('shop-ledger');
+  await tab('Mô phỏng nhập hàng');
+  await iv.getByText(/Không có số dư sổ tại tuần này/).waitFor();
+  assert.equal(await iv.locator('.iv-weekly-form input').count(),0);
   await tab('Công việc');
   await heading('Công việc đang mở');
   await iv.getByText(/việc ưu tiên cao vượt hạn mức của cửa hàng/).waitFor();
   await fit('large-queue');
   mark('Shifted weekly book, explicit unknown, independent review and overload warning');
+  {
+    const submit = link('So sánh theo tuần');
+    const weekly = iv.locator('.iv-weekly-form');
+    const accept = weekly.getByRole('checkbox');
+    const forecast = iv.getByRole('region',{name:'Bổ sung dự kiến theo tuần'});
+    const retrospective = iv.getByRole('region',{name:'Hậu kiểm bổ sung theo tuần'});
+    const follow = iv.locator('.iv-weekly-review');
+    const toggle = follow.locator(':scope > summary');
+    const cells = (region,id) => region.locator('tr[data-rule="'+id+'"] td').allTextContents();
+    const before = deliveryReads.length;
+    await example('Bổ sung theo tuần');
+    await heading('A101554');
+    assert.ok(await submit.isDisabled());
+    await accept.press('Space');
+    await submit.press('Enter');
+    await forecast.waitFor();
+    assert.equal(await forecast.locator('tbody tr').count(),5);
+    assert.deepEqual((await cells(forecast,'POISSON')).slice(0,3),['133','0','0,9']);
+    await field('Mức bán thử cho tuần tới').selectOption('2');
+    assert.deepEqual((await cells(forecast,'POISSON')).slice(0,3),['133','147,2','0']);
+    assert.equal(deliveryReads.length,before);
+    await reveal(iv.locator('.iv-weekly-form'));
+    await shot('weekly');
+    await fit('weekly');
+    const path = '**/inventory/v1/simulation-review.json?*';
+    const stale = async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.outcome.book += 1;
+      await route.fulfill({response,json});
+    };
+    await page.route(path,stale);
+    await toggle.press('Enter');
+    await follow.getByText(/Không khớp sổ tuần/).waitFor();
+    assert.equal(await retrospective.count(),0);
+    await page.unroute(path,stale);
+    await follow.getByRole('button',{name:'Thử tải lại'}).click();
+    await retrospective.waitFor();
+    assert.deepEqual((await cells(retrospective,'POISSON')).slice(0,3),['133','81','0']);
+    assert.deepEqual((await cells(retrospective,'Q90')).slice(0,3),['281','0','67']);
+    assert.equal(deliveryReads.length,before+2);
+    assert.equal(deliveryReads.at(-1).body.scenario.assumeBook,true);
+    assert.equal(deliveryReads.at(-1).body.scenario.mode,'WEEKLY_LEDGER');
+    await reveal(follow);
+    await shot('weekly-review');
+    await fit('weekly-review');
+    await field('Phần số dư dùng được').selectOption('50');
+    await follow.waitFor({state:'detached'});
+    await field('Đơn vị mỗi lô').fill('6');
+    await submit.click();
+    await forecast.waitFor();
+    assert.deepEqual((await cells(forecast,'POISSON')).slice(0,3),['168','0','3,4']);
+    assert.equal(deliveryReads.length,before+2);
+    await weekly.getByRole('button',{name:'Khôi phục'}).click();
+    assert.ok(await submit.isDisabled());
+    assert.equal(await accept.isChecked(),false);
+    assert.equal(await forecast.count(),0);
+    await example('Dư sau khi bổ sung');
+    await heading('A100303');
+    await accept.check();
+    await submit.click();
+    await toggle.click();
+    await retrospective.waitFor();
+    assert.deepEqual((await cells(retrospective,'POISSON')).slice(0,3),['1','0','3']);
+    assert.deepEqual((await cells(retrospective,'Q90')).slice(0,3),['3','0','5']);
+    await follow.getByRole('button',{name:/Mở sổ ngày 13\/03\/2022/}).click();
+    await heading('A100303');
+    await review.waitFor();
+    assert.equal(await review.isChecked(),false);
+    assert.equal(await date.inputValue(),'13/03/2022');
+    assert.equal(await follow.count(),0);
+    await tab('Mô phỏng nhập hàng');
+    await heading('A100303');
+    await date.fill('23/04/2023');
+    await date.press('Enter');
+    await weekly.getByText(/nằm ngoài các kỳ dự báo/).waitFor();
+    await accept.check();
+    await submit.click();
+    await forecast.waitFor();
+    assert.equal(await forecast.locator('tbody tr').count(),2);
+    await toggle.click();
+    await follow.getByText(/nằm ngoài dữ liệu đã công bố/).waitFor();
+    assert.equal(await retrospective.count(),0);
+    mark('Two weekly ledger replays, book opt-in, no prefetch, delivery delay, stale review rejection, fractions and reset');
+  }
   await example('Nhận hàng theo giây');
   await heading('R032 · MK1E4LL/A');
   await iv.getByText('13:45:22 UTC', { exact: false }).first().waitFor();

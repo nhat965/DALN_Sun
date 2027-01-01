@@ -37,6 +37,8 @@ const cases = [
   { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
   { title: 'Sổ tuần thiếu tồn', dataset: 'test-shop', store: 'SHOP', sku: 'A159343', date: '2021-02-21', tab: 'replay' },
+  { title: 'Bổ sung theo tuần', dataset: 'test-shop', store: 'SHOP', sku: 'A101554', date: '2022-03-06', tab: 'simulation' },
+  { title: 'Dư sau khi bổ sung', dataset: 'test-shop', store: 'SHOP', sku: 'A100303', date: '2022-03-06', tab: 'simulation' },
   { title: 'VN2 · Cửa hàng 61', dataset: 'set-a', store: '61', sku: '23', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Mức đáp ứng', dataset: 'set-a', store: '63', sku: '124', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Cửa hàng 60', dataset: 'set-a', store: '60', sku: '126', date: '2024-04-14', tab: 'simulation' },

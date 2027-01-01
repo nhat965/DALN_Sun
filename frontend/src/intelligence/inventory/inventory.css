@@ -45,6 +45,38 @@
 .iv .iv-delivery-list tr > :first-child { position: sticky; left: 0; background: var(--color-bg); }
 .iv .iv-delivery-list tr[aria-current=true] th { background: var(--color-tint); }
 .iv .iv-delivery-list thead th:first-child { z-index: 1; }
+.iv .iv-weekly-form .iv-check { display: grid; grid-template-columns: auto 1fr; align-items: start; line-height: 1.6; }
+.iv .iv-weekly-output { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; overflow-wrap: anywhere; }
+.iv .iv-weekly-output label { width: min(100%,440px); }
+.iv .iv-weekly-difference { color: var(--color-ink); padding: 10px 12px; border-left: 3px solid var(--color-accent); background: var(--color-canvas); }
+.iv .iv-weekly-table { container-type: inline-size; }
+.iv .iv-weekly-table tr > :first-child { position: sticky; left: 0; width: 26%; background: var(--color-bg); }
+.iv .iv-weekly-table thead th:first-child { z-index: 1; }
+.iv .iv-weekly-table progress {
+  --bar: var(--color-warn);
+  appearance: none;
+  display: block;
+  height: 6px;
+  width: 100%;
+  margin-top: 5px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--color-rule);
+}
+.iv .iv-weekly-table progress::-webkit-progress-bar { background: var(--color-rule); }
+.iv .iv-weekly-table progress::-webkit-progress-value { background: var(--bar); }
+.iv .iv-weekly-table progress::-moz-progress-bar { background: var(--bar); }
+.iv .iv-weekly-table td:nth-child(4) progress { --bar: var(--color-accent); }
+.iv .iv-weekly-hint { display: none; }
+@container (max-width: 539px) {
+  .iv .iv-weekly-hint { display: block; position: sticky; left: 0; margin-bottom: 8px; }
+  /* Keep the method, top-up, shortage and closing quantities together at 320 px. */
+  .iv .iv-weekly-table table { table-layout: fixed; width: calc(100% + 190px); }
+  .iv .iv-weekly-table tr > :is(th,td) { min-width: 0; padding: 8px 4px; overflow-wrap: anywhere; }
+  .iv .iv-weekly-table tr > :first-child { width: 32cqi; }
+  .iv .iv-weekly-table thead th:nth-child(n+5) { width: 95px; }
+}
 @media (max-width: 540px) {
   .iv .iv-delivery-list th .iv-link { min-width: 92px; width: 92px; }
   .iv .iv-delivery-list tr > :is(:nth-child(2),:nth-child(3)) { min-width: 66px; }

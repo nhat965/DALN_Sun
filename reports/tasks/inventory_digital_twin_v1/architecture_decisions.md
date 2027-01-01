@@ -90,8 +90,8 @@ Các đường dẫn dưới `/retail/inventory/v1/` kết thúc bằng `.json`.
 | Theo phút | `intraday-catalog`, `intraday-replay` | NHI, tham số `date`, `step` từ 0 đến 60 và `sku`. Chi tiết cần `store`, có thể chốt cả `index` và `scoreIndex`. `review=1` mở kết quả sau năm bản tin. |
 | Vị trí | `spatial-binding`, `spatial-exercise`, `shelf-catalog`, `shelf-annotation` | Cửa hàng công khai chưa gắn bản đồ. Tách ảnh và dữ liệu tổng hợp. |
 | Nguồn khác | `pickup-catalog`, `pickup-replay`, `apparel-catalog`, `apparel-replay`, `delivery-profile` | Phạm vi và ngày giờ theo từng bộ. |
-| Kịch bản | POST `simulation` với JSON | Dùng lại bộ mô phỏng ngày, hoặc chế độ `VN2` hay `CYCLE` đã kiểm tra nguồn và mốc. Không ghi thay đổi vào sổ. |
-| Hậu kiểm lịch giao | POST `simulation-review` với JSON | Chỉ C và D. Bắt buộc `review=1`, `dataset`, `store`, `sku`, `channel`, `date`, `revision`, `index`. Nội dung chỉ gồm `scenario`, `snapshot`, `inputChecksum` và `outputChecksum` của mô phỏng đã chạy. |
+| Kịch bản | POST `simulation` với JSON | Mô phỏng ngày, hoặc chế độ `VN2`, `CYCLE` hay `WEEKLY_LEDGER` với nguồn và mốc phù hợp. Không ghi thay đổi vào sổ. |
+| Hậu kiểm lịch giao | POST `simulation-review` với JSON | C, D và Test-shop. Bắt buộc `review=1`, `dataset`, `store`, `sku`, `channel`, `date`, `revision`, `index`. Nội dung chỉ gồm `scenario`, `snapshot`, `inputChecksum` và `outputChecksum` của mô phỏng đã chạy. |
 
 Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đường dẫn sau cổng bằng một dòng sau.
 
@@ -135,6 +135,16 @@ Với cả mã gốc và mã luân phiên, cần thấy số dư 0 không kèm d
 - Trình duyệt đối chiếu ba mã kiểm tra của danh sách, đầu vào và kết quả cùng các mốc, nguồn và cặp đổi. Các mã băm kiểm tra tính nhất quán giữa hai phản hồi, không xác thực người phát hành. Chọn một mã mở quyết định theo thứ tự mặc định. Không ghi vào hàng đợi, không dùng kết quả sau ngày chốt, không thay đổi P0–P5.
 
 [Truy vấn chỉ mục](../../../packages/retail_dashboard/inventory_inspection_access.mjs) giữ tối đa một kết nối chỉ đọc cho mỗi nguồn C và D trên mỗi bộ đọc kiểm tra. Kiểm tra lại tệp chỉ mục và mã nguồn dữ liệu trước khi dùng. Hậu kiểm cả danh sách ưu tiên kết quả cửa hàng đã có trong bộ nhớ. Khi chưa có, đọc tối đa K mã đầu từ khung đã xác minh, đối chiếu từng mã và quyết định với bộ giảm trạng thái. Nếu không đọc được chỉ mục phụ, tính lại từ nguồn. Sai liên kết trong kết quả đã dựng bị từ chối. Phiếu riêng có thể nằm ngoài danh sách đến hạn nên vẫn dùng danh sách đầy đủ. Đóng kết nối khi thay nguồn hoặc đóng API. Không lưu kết quả hậu kiểm trong bộ nhớ đệm.
+
+### Test-shop và giả định về số dư sổ
+
+[`inventory.weekly-ledger.1`](../../../packages/retail_dashboard/inventory_weekly_ledger.mjs) dùng lại trạng thái tuần đã xác minh, chỉ mục dự báo và bộ mô phỏng chung. Một bước là một tuần kinh doanh trên lịch đã dịch. Hạn mức 1.000.000 đơn vị nguyên của bộ mô phỏng cho phép biểu diễn 100.000 đơn vị hàng theo phần mười. Chỉ nhận số dư sổ cùng kỳ, không âm, trong giới hạn, không mâu thuẫn và có đủ 13 tuần bán liên tiếp. Số dư 0 được phép thử. Không có xác nhận tồn khả dụng thật.
+
+Với `dataset=test-shop`, `store=SHOP`, `channel=-`, mã, ngày và hai khóa nguồn lấy từ `replay`, gửi `mode=WEEKLY_LEDGER` sau khi người xem xác nhận `assumeBook=true`. Nội dung còn lại gồm `snapshot`, `forecast` và `settings`. Khi có dự báo một tuần, `forecast` là cặp mã `index` và `model` vừa đọc, không nhận số lượng do trình duyệt gửi. Thiếu dự báo thì gửi `null`, chỉ giữ đối chứng và bình quân. Khi mở liên kết thiếu tên kênh, giao diện dùng đúng kênh đã xác minh trong trạng thái.
+
+Ba tham số gồm phần số dư giả định dùng được `usablePercent` (0, 50, 100), cỡ lô `pack` (1–1.000), mức dự trữ `safety` (0–10.000). Mỗi cách chọn lô nguyên nhỏ nhất để đạt lượng bán mục tiêu cộng dự trữ sau khi trừ tồn đầu giả định. Đối chứng luôn nhập 0. So sánh cùng một lượng bổ sung khi nhận trước lúc bán và khi lô đó vẫn đang chờ ở lần chốt sau. Không tự đặt lại, không ghi bù thiếu hụt, không gán giá trị tiền. Số bán thử ở các phân vị và trung bình làm tròn đến 0,1. Nguồn gốc của lượng bổ sung giữ nguyên khi đổi mức bán thử.
+
+Chỉ khi mở hậu kiểm mới đọc số bán tại lần chốt sau đúng bảy ngày. Phải dựng lại được kế hoạch và đối chiếu các mã trước khi đọc. Nếu thiếu số bán hoặc vượt kỳ thì bỏ trống bảng. Số dư sau mốc, kể cả giá trị âm hoặc thiếu, chỉ để đối chiếu. Mã kết quả trên trình duyệt còn được xác minh lại với dữ liệu, phiên bản dự báo và lô đã chọn. Đổi tham số hoặc sản phẩm sẽ hủy truy vấn và loại kết quả cũ.
 
 ## 5. Hiệu năng và phục hồi
 
