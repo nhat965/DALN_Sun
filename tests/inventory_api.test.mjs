@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_policy_api.mjs';
 import { inventoryBase, createInventoryQuery } from '../packages/retail_dashboard/inventory_api.mjs';
-import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
+import { shiftDay } from '../packages/contracts/inventory_source.mjs';
+import { defaultStudy, openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
 
 const route = name => inventoryBase + name + '.json';
 const selected = 'dataset=set-c&store=STR-010&sku=PROD-0000148&date=2025-07-26';
@@ -104,6 +105,30 @@ test('indexed historical replay separates observed, predicted and post-review da
   assert.equal(get('replay', selected.replace('STR-010', 'invalid')).status, 404);
   assert.equal(get('replay', selected.replace('PROD-0000148', 'invalid')).status, 404);
   assert.equal(get('spatial-binding', selected).body.data.status, 'UNBOUND');
+});
+
+test('Set D rolling prefixes match raw SQL after backward seeks, store changes and cache replacement', {
+  skip: present('set-d') ? false : 'External daily index required',
+}, t => {
+  const reader = openInventory('set-d');
+  t.after(() => reader.close());
+  const latest = reader.summary.last;
+  for (const [store, offset] of [['STR-1010', 0], ['STR-1010', 55], ['STR-1010', 4],
+    ['STR-1006', 40], ['STR-1006', 100], ['STR-1006', 125], ['STR-1010', 240]]) {
+    const day = shiftDay(latest, -offset), from = shiftDay(day, -27);
+    const expected = [...reader.storeSeries(store, from, day)];
+    const recent = [...reader.listingSeries(store, from, day)];
+    assert.equal(recent.length, expected.length);
+    for (const [i, group] of recent.entries()) {
+      assert.deepEqual(group, expected[i]);
+      if (i % 151 === 0) {
+        const { record, ...content } = group;
+        assert.deepEqual(content, reader.series(record, from, day));
+      }
+    }
+  }
+  assert.throws(() => [...reader.listingSeries('STR-1010', '2026-03-30', '2026-04-25')],
+    { code: 'DATE_OUT_OF_RANGE' });
 });
 
 test('inspection explains the cutoff on the full queue and reads previous reasons only', {

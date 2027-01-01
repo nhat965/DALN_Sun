@@ -13,6 +13,7 @@ export function scopeOf(datasetId, record) {
 // At most one output per business key even if several stock rows overlap it.
 function* rawPeriods(scope, { lines, intervals }, first, last, dates = null) {
   let i = 0, j = 0, active = [];
+  const empty = [];
   const steps = dayDistance(first, last) / scope.cadenceDays;
   check(Number.isInteger(steps) && steps >= 0 && steps <= 1100);
   for (let t = 0; t <= steps; t++) {
@@ -22,7 +23,7 @@ function* rawPeriods(scope, { lines, intervals }, first, last, dates = null) {
     while (i < lines.length && lines[i].day === day) i++;
     while (j < intervals.length && intervals[j].start <= day) active = [...active, intervals[j++]];
     if (active.some(r => r.end < day)) active = active.filter(r => r.end >= day);
-    const daily = lines.slice(start, i);
+    const daily = i === start ? empty : lines.slice(start, i);
     yield { day, lines: daily, spans: active };
   }
 }
@@ -38,10 +39,14 @@ export function storeSnapshot(reader, store, day) {
   const dates = Array.from({ length: inventoryWindow }, (_, i) => shiftDay(day, (i + 1 - inventoryWindow) * cadence));
   const trend = dates.filter(d => d >= reader.summary.first).map(date => ({ date, products: 0, observed: 0, zero: 0 }));
   const products = [];
-  for (const data of reader.storeSeries(store, dates[0], day)) {
+  // Reuse only the empty calendar for a missing window. All scope, previous
+  // observations, claims and outputs still belong to each individual product.
+  const empty = dates.map(day => ({ day, lines: [], spans: [] }));
+  for (const data of reader.listingSeries(store, dates[0], day)) {
     const scope = scopeOf(dataset, data.record);
-    const range = dates.filter(date => date >= data.record.first);
-    const periods = Array.from(rawPeriods(scope, data, range[0], day, range));
+    const range = data.record.first <= dates[0] ? dates : dates.filter(date => date >= data.record.first);
+    const periods = data.lines.length || data.intervals.length ?
+      Array.from(rawPeriods(scope, data, range[0], day, range)) : empty.slice(dates.length - range.length);
     for (const [i, period] of periods.entries()) {
       const bucket = trend[trend.length - periods.length + i];
       bucket.products++;

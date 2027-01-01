@@ -13,11 +13,22 @@ export const inventoryFiles = Object.freeze(Object.fromEntries(
 export const checkInventory = (ok, code = 'INVALID_INVENTORY') =>
   requireEvidence(ok, code, 'Invalid inventory evidence or incompatible scope.');
 const code = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,48}$/.test(s);
-export const isDay = s => typeof s === 'string' && /^(?:19|20)\d\d-\d\d-\d\d$/.test(s) &&
-  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+// A store projection reuses the same 28 dates across many products. Only cache
+// validated ISO days, never business values, user text or failed parses.
+const calendar = new Map();
+export function isDay(s) {
+  if (calendar.has(s)) return true;
+  if (typeof s !== 'string' || !/^(?:19|20)\d\d-\d\d-\d\d$/.test(s)) return false;
+  const time = Date.parse(s);
+  if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== s) return false;
+  if (calendar.size >= 2048) calendar.clear();
+  calendar.set(s, time);
+  return true;
+}
+const timeOf = day => calendar.get(day) ?? Date.parse(day);
 // UTC arithmetic is a date index. No offset, real arrival instant or store clock is inferred.
-export const shiftDay = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
-export const dayDistance = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
+export const shiftDay = (day, n) => new Date(timeOf(day) + n * 86400000).toISOString().slice(0, 10);
+export const dayDistance = (a, b) => (timeOf(b) - timeOf(a)) / 86400000;
 
 const scopes = new WeakSet();
 export const isInventoryScope = scope => scopes.has(scope);

@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } f
 import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
-import { checkInventory as check, dayDistance, groceryInventory, inventoryFiles, inventoryRevision, isDay } from '../contracts/inventory_source.mjs';
+import { checkInventory as check, dayDistance, groceryInventory, inventoryFiles, inventoryRevision, isDay, shiftDay } from '../contracts/inventory_source.mjs';
 
 export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati']);
 export const defaultStudy = () => process.env.SMARTSTORE_INVENTORY_ROOT ??
@@ -95,6 +95,11 @@ function inventoryReader(db, dataset, summary) {
   const prior = db.prepare(dataset === 'set-d'
     ? 'SELECT max(end) AS day FROM spans WHERE store=? AND sku=? AND channel=? AND end<?'
     : 'SELECT day FROM activity WHERE store=? AND sku=? AND channel=? AND day<? AND stock IS NOT NULL ORDER BY day DESC LIMIT 1');
+  // One bounded aggregate for the store. A point lookup for every listed SKU would
+  // repeatedly cross the SQLite boundary even for products with no active stock span.
+  const priorIntervals = dataset === 'set-d' && db.prepare(
+    'SELECT sku,channel,MAX(end) AS day FROM spans WHERE store=? AND end<? GROUP BY sku,channel');
+  if (priorIntervals) priorIntervals.setReturnArrays(true);
   const allRows = db.prepare('SELECT * FROM activity WHERE store=? AND day BETWEEN ? AND ? ORDER BY sku,channel,day,line');
   const allSpans = db.prepare('SELECT * FROM spans WHERE store=? AND end>=? AND start<=? ORDER BY sku,channel,start,line');
   const selected = (store, day) => {
@@ -124,20 +129,57 @@ function inventoryReader(db, dataset, summary) {
     selected(store, last);
     const products = catalog.all(store, last);
     const key = row => row.sku + ':' + row.channel;
-    const groups = new Map(products.map(r => [key(r), { record: r, lines: [], intervals: [] }]));
+    const groups = new Map(products.map(r => [key(r), { record: r, lines: [], intervals: [], previous: null }]));
     for (const row of allRows.iterate(store, first, last)) groups.get(key(row)).lines.push(pin(row));
     if (dataset === 'set-d') {
       for (const row of allSpans.iterate(store, first, last)) groups.get(key(row)).intervals.push(pin(row));
     }
-    if (dataset !== 'set-a') for (const group of groups.values()) {
-      const r = group.record;
-      group.previous = prior.get(r.store, r.sku, r.channel, first)?.day;
+    if (priorIntervals) {
+      for (const [sku, channel, day] of priorIntervals.all(store, first)) groups.get(sku + ':' + channel).previous = day;
+    } else if (dataset !== 'set-a' && dataset !== 'bhagwati') {
+      for (const group of groups.values()) {
+        const r = group.record;
+        group.previous = prior.get(r.store, r.sku, r.channel, first)?.day;
+      }
     }
     return groups.values();
   }
+  // Keep at most one recent Set D source window per reader. Neighboring historical
+  // listings can reuse immutable input rows. Cut the catalog and both tables again
+  // before projection, including the last interval that expired before this window.
+  // Other sources and all point lookups continue to use the exact SQL range.
+  let prefix;
+  function* listingSeries(store, first, last) {
+    selected(store, last);
+    check(isDay(first) && first <= last, 'DATE_OUT_OF_RANGE');
+    if (dataset !== 'set-d' || dayDistance(first, last) > 27) {
+      yield* storeSeries(store, first, last);
+      return;
+    }
+    let range = prefix;
+    if (!range || store !== range.store || first < range.first || last > range.last) {
+      const start = shiftDay(first, -56);
+      const groups = [...storeSeries(store, start, last)];
+      const size = groups.reduce((n, g) => n + 1 + g.lines.length + g.intervals.length, 0);
+      range = { store, first: start, last, groups };
+      prefix = size <= 32000 ? range : undefined;
+    }
+    for (const group of range.groups) {
+      if (group.record.first > last) continue;
+      let previous = group.previous;
+      const intervals = [];
+      for (const row of group.intervals) {
+        if (row.start > last) break;
+        if (row.end >= first) intervals.push(row);
+        else if (!previous || row.end > previous) previous = row.end;
+      }
+      const lines = group.lines.filter(r => r.day >= first && r.day <= last);
+      yield { record: Object.freeze(group.record), intervals, previous, lines };
+    }
+  }
   // No calendar date or inventory status can be inferred from this separate lookup.
   const term = dataset === groceryInventory.id && db.prepare('SELECT line,batch,period FROM terms WHERE sku=?');
-  return { dataset, stores, summary, cadence, product, series, storeSeries,
+  return { dataset, stores, summary, cadence, product, series, storeSeries, listingSeries,
     ...(term && { scenarioTerms: sku => term.get(sku) }),
     catalog: (store, day) => { selected(store, day); return catalog.all(store, day); } };
 }

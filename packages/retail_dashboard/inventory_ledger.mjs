@@ -33,9 +33,9 @@ function estimate(points, policy, onHand) {
   const usable = sales.filter(n => n !== null);
   const velocity = usable.length ? mean(usable) : null;
   const blocks = [];
-  for (let i = policy.horizon; i <= sales.length; i++) {
-    const block = sales.slice(i - policy.horizon, i);
-    if (!block.includes(null)) blocks.push(sum(block));
+  for (let i = 0, run = 0; i < sales.length; i++) {
+    run = sales[i] === null ? 0 : run + 1;
+    if (run >= policy.horizon) blocks.push(sum(sales.slice(i + 1 - policy.horizon, i + 1)));
   }
   const supported = usable.length >= 14 && usable.length >= Math.ceil(points.length * 0.8) &&
     sales.at(-1) !== null && blocks.length >= 5;
@@ -55,9 +55,13 @@ function estimate(points, policy, onHand) {
   };
 }
 
+// An empty period has no source, date or SKU fields in its claim set. Derive the
+// immutable empty value through the same reducer, separately for each input schema.
+const emptyPeriods = new Map();
 function readClaims(scope, day, supplied, rules, knownAt) {
   check(isDay(day) && (scope.timePrecision === 'SECOND' ? pickupInstant(knownAt) : isDay(knownAt)) &&
     Array.isArray(supplied) && supplied.length <= rules.limit);
+  if (!supplied.length && emptyPeriods.has(scope.datasetId)) return emptyPeriods.get(scope.datasetId);
   const byId = new Map(), revisions = new Map(), reasons = [];
   for (const row of supplied) {
     check(isInventoryObservation(row) && row.namespace === scope.namespace && row.datasetId === scope.datasetId &&
@@ -139,8 +143,10 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS')) flags.push('INCOMPLETE_FLOW');
   if (reasons.length) for (const name of components) flows[name] = null;
   const channelFlag = scope.timePrecision === 'SECOND' ? observed('ChannelAvailability') : null;
-  return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability, channelFlag,
+  const claims = { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability, channelFlag,
     returns: aggregate('Return'), flows, unitScale, partialAmounts: reasons.length ? {} : partialAmounts, flags };
+  if (!supplied.length) emptyPeriods.set(scope.datasetId, freezeEvidence(claims));
+  return claims;
 }
 
 // Irregular UTC signals are not business periods. Resolve simultaneous claims in the same
@@ -231,13 +237,16 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const held = claims.reasons.length > 0;
   const onHand = held ? null : claims.stock;
   const sales = held ? null : claims.flows.Sales;
-  const refs = claims.rows.map(r => r.observationId);
   const point = {
     day, onHand, sales, out: onHand === 0 || (!held && claims.availability === 0), positive: onHand > 0,
-    digest: pointDigest(day, claims),
+    // A listing never creates a state, checkpoint or provenance digest.
+    digest: compact ? null : pointDigest(day, claims),
     lastStockDay: onHand !== null ? day : previous?.lastStockDay ?? seed ?? null,
   };
-  const points = [...recent.filter(p => dayDistance(p.day, day) < scope.cadenceDays * inventoryWindow), point];
+  const days = scope.cadenceDays * inventoryWindow;
+  const window = !recent.length || dayDistance(recent[0].day, day) < days ? recent :
+    recent.filter(p => dayDistance(p.day, day) < days);
+  const points = [...window, point];
   const ageDays = point.lastStockDay ? dayDistance(point.lastStockDay, day) : null;
   const stale = !held && ageDays !== null && ageDays >= scope.cadenceDays && scope.datasetId !== 'set-d';
   const ledger = reconcile(previous, claims, adjacent, onHand);
@@ -257,6 +266,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
     expectedShortfall: forecast.expectedShortfall, shortfallShare: forecast.shortfallShare,
     coveragePeriods: forecast.coveragePeriods, ageDays, stablePeriods, businessDate: day, cadenceDays: scope.cadenceDays };
+  const refs = claims.rows.map(r => r.observationId);
   const shelfSignals = claims.rows.filter(r => r.kind === 'ShelfAvailability').map(r => r.checksum);
   const snapshot = {
     ...(shelfSignals.length ? { shelfSignals } : {}),
@@ -283,7 +293,7 @@ export function catalogProjection(scope, rules, day, rows, history, seed) {
   const recent = [];
   for (const period of history) {
     const { lines, spans } = period;
-    const sales = lines.filter(r => movementKind(r) === 'Sales');
+    const sales = lines.length ? lines.filter(r => movementKind(r) === 'Sales') : lines;
     const onHand = spans.length === 1 ? spans[0].stock : lines[0]?.stock ?? null;
     if (onHand !== null) seed = period.day;
     recent.push({ day: period.day, onHand, sales: spans.length <= 1 && sales.length && !lines.some(r => movementKind(r) === 'NetUnits') ?
