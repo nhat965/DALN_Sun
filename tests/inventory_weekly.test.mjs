@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
@@ -31,6 +32,13 @@ test('weekly order can cover a later shortage, never a missed sale before delive
   const counter = weeklyTrajectory(prefix, changed, initial, 'critical');
   assert.deepEqual(counter.steps.slice(0, 3), all.steps.slice(0, 3));
   assert.equal(counter.steps[3].order, all.steps[3].order);
+});
+
+test('custom integer percentiles use the exact nearest rank at a sample boundary', () => {
+  const rising = Array.from({ length: 52 }, (_, i) => ({ units: i + 1, available: 1 }));
+  const empty = { balance: 0, transit1: 0, transit2: 0 };
+  const quantile = q => weeklyOrder(rising, empty, 'custom', q / 100).units;
+  assert.deepEqual([13, 14, 15, 56, 99].map(quantile), [9, 9, 10, 30, 52]);
 });
 
 test('scheduled receipts conserve quantity across coincident arrivals and horizon boundary', () => {
@@ -78,4 +86,10 @@ test('VN2 historical simulation requires a matching snapshot and explicit post-r
   assert.equal(simulate({ snapshot: '0'.repeat(64) }).status, 409);
   assert.equal(simulate({}, url.replace('04-14', '04-07')).status, 422);
   assert.deepEqual(snapshot(), before);
+  const inspect = (...args) => execFileSync(process.execPath, ['scripts/inventory.mjs', 'case', 'orders', ...args],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const planning = inspect();
+  assert.equal(JSON.parse(planning).mode, 'AS_OF');
+  assert.doesNotMatch(planning, /POST_REVIEW|published|unitsMissed/);
+  assert.match(inspect('--review'), /POST_REVIEW[\s\S]+published/);
 });

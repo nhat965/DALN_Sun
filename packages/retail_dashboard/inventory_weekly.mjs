@@ -52,7 +52,13 @@ export function weeklyOrder(prefix, position, method, quantile) {
   }
   const fallback = eligible.length < 12;
   const support = (fallback ? all : eligible).sort((a, b) => a - b);
-  return { units: support[Math.ceil(q * support.length) - 1], support: support.length,
+  // The API supplies integer percentages. Multiplying 0.14 by 50 first would
+  // incorrectly advance the nearest rank from 7 to 8 on a floating point tie.
+  const percent = Math.round(q * 100);
+  const rank = percent / 100 === q ? Math.ceil(percent * support.length / 100) :
+    q === missedCents / (missedCents + holdingCents) ? Math.ceil(missedCents * support.length / (missedCents + holdingCents)) :
+      Math.ceil(q * support.length);
+  return { units: support[rank - 1], support: support.length,
     target: null, quantile: q, fallback };
 }
 

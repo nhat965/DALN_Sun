@@ -18,13 +18,13 @@ const modes = {
   pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
   orders: ['set-a', '61', '23', '2024-04-14', 'simulation'],
-  surplus: ['set-a', '60', '126', '2024-04-14', 'simulation'],
+  orders60: ['set-a', '60', '126', '2024-04-14', 'simulation'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup|orders|surplus]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup|orders|orders60]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -79,21 +79,23 @@ async function dev() {
 }
 
 async function inspect() {
-  const name = args[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
-  if (!Object.hasOwn(modes, name)) throw Error(help);
+  const names = args.filter(a => a !== '--review');
+  const review = args.includes('--review');
+  const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
+  if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
+    (review && (name === 'spatial' || (task === 'simulate' && !['orders', 'orders60'].includes(name))))) throw Error(help);
+  if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
     if (name === 'pickup') {
       const [, store, sku, at] = modes.pickup;
-      const base = { dataset: 'restockcheck', store, sku, at };
-      for (const variant of [{}, { move: 'next' }, { review: '1' }]) {
-        const r = api.query(inventoryBase + 'pickup-replay.json', new URLSearchParams({ ...base, ...variant }).toString());
-        if (r.status !== 200) throw Error(r.body.code);
-        const { state, mode, decision, review } = r.body.data;
-        console.log(mode, state.eventTime, state.lastSignal, state.onHand, decision?.action, review?.seconds);
-      }
+      const base = { dataset: 'restockcheck', store, sku, at, review: review ? '1' : '0' };
+      const r = api.query(inventoryBase + 'pickup-replay.json', new URLSearchParams(base).toString());
+      if (r.status !== 200) throw Error(r.body.code);
+      const { state, mode, decision, review: result } = r.body.data;
+      console.log(JSON.stringify({ mode, state, decision, review: result }, null, 2));
       return;
     }
     if (name === 'spatial') {
@@ -105,33 +107,32 @@ async function inspect() {
     if (name === 'allocation') {
       const [window, , store, date, hour, budget] = modes.allocation;
       const result = api.query(inventoryBase + 'allocation.json', new URLSearchParams({
-        dataset: 'freshretailnet-lt', window, store, date, hour, budget, sku: '156',
+        dataset: 'freshretailnet-lt', window, store, date, hour, budget, sku: '156', review: review ? '1' : '0',
       }).toString());
       if (result.status !== 200) throw Error('Chưa có nghiên cứu LT. Chạy npm run retail:inventory:policy.');
       console.log(JSON.stringify(result.body.data, null, 2));
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
-    if (['orders', 'surplus'].includes(name)) {
+    if (['orders', 'orders60'].includes(name)) {
       const state = api.query(inventoryBase + 'snapshot.json', params);
       if (state.status !== 200) throw Error(state.body.code);
-      for (const review of [false, true]) {
-        const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: 80 };
-        const result = api.query(inventoryBase + 'simulation.json', params, scenario);
-        if (result.status !== 200) throw Error(result.body.code);
-        const { mode, status, initial, trials, inputChecksum, outputChecksum } = result.body.data;
-        console.log(JSON.stringify({ mode, status, initial, inputChecksum, outputChecksum,
-          plans: trials.map(t => [t.method, review ? t.total : t.next]) }, null, 2));
-      }
+      const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: 80 };
+      const result = api.query(inventoryBase + 'simulation.json', params, scenario);
+      if (result.status !== 200) throw Error(result.body.code);
+      const { mode, status, initial, trials, inputChecksum, outputChecksum } = result.body.data;
+      console.log(JSON.stringify({ mode, status, initial, inputChecksum, outputChecksum,
+        plans: trials.map(t => [t.method, review ? t.total : t.next]) }, null, 2));
       return;
     }
     const simulation = task === 'simulate';
-    const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json', params, simulation ? {} : null);
+    const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json',
+      review ? params + '&review=1' : params, simulation ? {} : null);
     if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
     const { state, decision, workItem, scenarios, inputChecksum, outputChecksum } = result.body.data;
     console.log(JSON.stringify(simulation ? { dataset, store, sku, date, inputChecksum, outputChecksum,
       simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
-      { state, decision, workItem }, null, 2));
+      { state, decision, workItem, mode: result.body.data.mode, review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);
   } finally { api.close(); }
 }
