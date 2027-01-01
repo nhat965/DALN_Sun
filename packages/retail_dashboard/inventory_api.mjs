@@ -312,7 +312,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
-  let policy, shelf, apparel;
+  let policy, shelf, apparel, intraday;
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -330,6 +330,10 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
     try {
+      if (route === 'intraday-catalog' || route === 'intraday-replay') {
+        intraday ??= createRequire(import.meta.url)('./inventory_intraday_api.mjs').intradayReader(root);
+        return output(200, intraday.query(route, raw));
+      }
       if (route === 'apparel-catalog' || route === 'apparel-replay') {
         apparel ??= createRequire(import.meta.url)('./inventory_apparel.mjs').apparelReader(root);
         return output(200, apparel.query(route, raw));
@@ -443,7 +447,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
     close() {
-      queues.close(); alignment.close(); apparel?.close(); shelf?.close(); policy?.close();
+      queues.close(); alignment.close(); intraday?.close(); apparel?.close(); shelf?.close(); policy?.close();
       pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close();
       for (const r of readers.values()) r.close();
       readers.clear(); cache.clear();

@@ -12,7 +12,8 @@
     "Bhagwati sheet called Opening Stock provides static lot and cycle settings. No observed opening balances or dated receipts were found. Simulations require initial assumptions.",
     "Apparel v2 optional noncommercial protocol. Acquired through a bounded in-memory projection that discards party columns. Verify purchased sizes, never treat purchase dates as receipt times. No raw party data redistributed.",
     "RestockCheck offers time-stamped pickup-channel changes. No hourly normalized sales or compatible labels for P5.",
-    "No compatible untouched post-2025-07-20 panel identified in these checks. This leaves confirmation blocked."
+    "No compatible untouched post-2025-07-20 panel identified in these checks. This leaves confirmation blocked.",
+    "Taiwan NHIA 116285 via Kiang. 83 distinct instants from 122 archive revisions. Only the first publication per instant is required to reproduce, verified identical SHA-256 on the other 39 files in discovery. Qualification overhead is additional to pinned bytes. See intraday_results.json."
   ],
   "sourceValidation": [
     {"group": "A", "source": "set-c-original", "url": "https://doi.org/10.5281/zenodo.19784493", "gate": "SOURCE_VALIDATION_ONLY", "reuses": "set-c"},
@@ -95,6 +96,13 @@
       "gate": "RESEARCH_ONLY",
       "evidence": "Normalized sales. Counts and range are train only. No eval access for this study. Publisher stock status is not a direct measurement of latent demand or the physical shelf. The two releases share a publisher.",
       "manifest": "configs/research/retail-alert-policy-v2-lt.json"
+    },
+    {
+      "source": "tw-nhi",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Rationed allocation, two separate two-hour windows, 23 and 28 March 2020. Retired public feed. Archive used HTTP upstream. No signed supplier checksum. The mirror time is a proxy for availability. Missing reports are unknown. No joining to another dataset.",
+      "manifest": "configs/research/inventory-nhi-v1.json"
     }
   ],
   "screened": [
@@ -995,6 +1003,24 @@
       "utc": "2027-01-01T11:08:45.685090+00:00",
       "metadataSha256": "5c47848b368104340d2bb5745bcaf83fdfe917eff4c814ad60ecf26dd417024b",
       "metadataBytes": 176
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=%E5%8F%A3%E7%BD%A9+%E6%AD%B7%E5%8F%B2+Taiwan&per_page=12",
+      "utc": "2027-01-01T11:33:20.857342+00:00",
+      "metadataSha256": "9c442f84d8e153ee74cbd5bcccc7e0873b0a7e8b926dc28e9aa0803dceb2cd89",
+      "metadataBytes": 5204
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=mask+stock+taiwan+archive&per_page=12",
+      "utc": "2027-01-01T11:33:20.826396+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=%E5%8F%A3%E7%BD%A9+%E5%AD%98%E9%87%8F+data&per_page=15",
+      "utc": "2027-01-01T11:33:21.092654+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
     }
   ],
   "incomplete": [

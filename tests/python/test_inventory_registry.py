@@ -40,7 +40,14 @@ class InventoryRegistry(unittest.TestCase):
             manifest = json.loads(path.read_bytes())
             self.assertEqual(str(manifest["revision"]), src["revision"])
             self.assertEqual(src["license"], manifest["license"])
-            self.assertEqual(rights[record]["license"].replace(" ", "-"), src["license"])
+            if dataset == "tw-nhi":
+                self.assertEqual(rights[record]["license"], "Open Government Data License 1.0")
+                self.assertEqual(src["license"], rights[record]["license"])
+                self.assertEqual(src["citation"], manifest["attribution"])
+                self.assertEqual(src["licenseUrl"], "https://data.gov.tw/license")
+                self.assertEqual(manifest["protocol"], sha(REPO/"configs/research/inventory-nhi-study-v1.json"))
+            else:
+                self.assertEqual(rights[record]["license"].replace(" ", "-"), src["license"])
             pinned = {f["sha256"]: f for f in manifest.get("files", []) or [manifest["file"]]}
             self.assertTrue(src["files"] and src["metadata"])
             self.assertEqual(src["storage"]["pinnedBytes"], sum(f["bytes"] for f in src["files"]))
@@ -54,6 +61,9 @@ class InventoryRegistry(unittest.TestCase):
                     self.assertTrue(f["columns"])
                 self.assertEqual(part["bytes"], f["bytes"])
                 self.assertEqual(f["retainedBytes"], part.get("projection", part)["bytes"])
+                if dataset == "tw-nhi":
+                    self.assertEqual(f["url"], part["url"])
+                    self.assertEqual(f["projectionSha256"], part["projection"]["sha256"])
                 if src["access"] == "ACQUIRED":
                     acquired += f["bytes"]
                     retained += f["retainedBytes"]

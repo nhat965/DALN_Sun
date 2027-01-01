@@ -2,9 +2,12 @@ import { evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory, shiftDay } from '../contracts/inventory_observation.mjs';
 import { shelfConflict } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
+import { intradayName, isIntradayScore } from '../dataset_manifest/inventory_nhi.mjs';
 
 // Severity orders types of verification. It is not a fraud score or an estimate of lost sales.
 const rules = {
+  FACILITY_REPORT_MISSING: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Một cơ sở có trong bản tin trước nhưng vắng ở bản tin hiện tại.', 'Kiểm tra danh sách cơ sở trong lần công bố này.'],
   PICKUP_CLOSED: ['OPERATIONAL_REVIEW', 'MEDIUM', 'VERIFY_PICKUP_CHANNEL',
     'Nguồn báo ngừng nhận tại cửa hàng. Có thể do giới hạn của kênh hoặc thay đổi số hàng sẵn sàng.',
     'Kiểm tra khả năng nhận tại cửa hàng trên kênh bán trước khi hẹn khách.'],
@@ -129,8 +132,38 @@ export function reviewSummary(row) {
   return { action, priority, recommendation, reasonCode, eligibility, ...schedule(row, priority, reasonCode) };
 }
 
-export function inventoryDecision(state, binding) {
+function timedBalanceReview(state, score) {
+  checkInventory(score == null || isIntradayScore(score) && score.asOf === state.knownAt &&
+    score.namespace === state.namespace && state.onHand > 0 && score.cutoff < state.knownAt, 'SCOPE_MISMATCH');
+  const signal = score && score.position <= score.budget;
+  const reason = state.issues[0] ?? (state.onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' : signal ? 'PUBLISHED_ZERO_RISK' : null);
+  if (!reason) return null;
+  const fallback = signal ? ['FORECAST', 'MEDIUM', 'MONITOR_STOCKOUT_RISK',
+    'Nằm trong 1% điểm cao nhất của kỳ.', 'Đọc lại bản tin trong 5 lần công bố tới trước khi thông báo còn hàng.'] :
+    ['OBSERVATION', 'HIGH', 'VERIFY_STOCK_LEVEL', 'Bản tin báo số dư bằng 0.',
+      'Kiểm tra bản tin và số lượng thực tế tại cơ sở trước khi hướng dẫn tới nhận.'];
+  const [, priority, action, explanation, recommendation] = rules[reason] ?? fallback;
+  const version = 'inventory.intraday.review.1';
+  const caseReference = evidenceId('review', [version, state.namespace, state.businessDate, reason]);
+  const decisionId = evidenceId('decision', [caseReference, state.checksum, score ?? null]);
+  return freezeEvidence({ decisionId, caseReference, version, priority, reasonCode: reason, action, explanation,
+    recommendation, observed: state.onHand, state: state.conflictStatus === 'NONE' ? 'DIAGNOSTIC' : 'HOLD_FOR_REVIEW',
+    ...(signal && { forecast: score }), signalTime: state.eventTime, createdEventTime: state.knownAt,
+    knowledgeCutoff: state.knownAt, due: true, nextReview: state.knownAt, confidence: null, retrospective: false,
+    evidenceReferences: state.evidenceReferences, sourceManifestReferences: [state.datasetId],
+    blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_POS', 'NO_PURCHASE_AUTHORITY', 'ARCHIVE_TIME_PROXY'],
+    stateReference: state.snapshotId, snapshotChecksum: state.checksum, mode: state.mode,
+    evidenceStatus: 'DIAGNOSTIC', releaseState: state.releaseState, storeId: state.storeId, sku: state.productId,
+    zoneId: null, floorId: null });
+}
+
+export function inventoryDecision(state, binding, intradayScore) {
   checkInventory(verifiedInventory(state));
+  if (state.datasetId === intradayName) {
+    checkInventory(binding == null, 'SCOPE_MISMATCH');
+    return timedBalanceReview(state, intradayScore);
+  }
+  checkInventory(intradayScore == null, 'SCOPE_MISMATCH');
   const { forecast, snapshotId, checksum, businessDate } = state;
   if (state.timePrecision === 'SECOND') {
     checkInventory(binding == null && state.channelId === 'PICKUP');

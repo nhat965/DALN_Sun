@@ -1,0 +1,129 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
+import { openIntraday, openIntradayForecast } from '../packages/dataset_manifest/inventory_nhi.mjs';
+import { intradayObservation } from '../packages/contracts/inventory_observation.mjs';
+import { buildInventoryBundle, reduceInventorySignals } from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
+
+const root = defaultStudy();
+const real = { skip: existsSync(join(root, 'tw-nhi.json')) ? false : 'Optional historical NHI index required' };
+const scored = { skip: real.skip || (existsSync(join(root, 'risk-tw-nhi.json')) ? false : 'Optional NHI scores required') };
+const replay = inventoryBase + 'intraday-replay.json', catalog = inventoryBase + 'intraday-catalog.json';
+const key = { dataset: 'tw-nhi', date: '2020-03-28', step: 41, sku: 'MASK-A' };
+const store = 'TW-DB85B762D3F7DA';
+const q = args => new URLSearchParams({ ...key, store, ...args }).toString();
+
+function client(t) {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  return { api, read(args) {
+    const result = api.query(replay, q(args));
+    assert.equal(result.status, 200, result.body.code);
+    assert.equal(result.body.license, 'Open Government Data License 1.0');
+    assert.equal(result.body.evidence, 'PUBLIC_RESEARCH_DATA');
+    assert.ok(Buffer.byteLength(JSON.stringify(result.body)) < 512*1024);
+    return result.body.data;
+  } };
+}
+
+test('require a verified intraday prefix, registered clock window, mask type, store and schedule', t => {
+  const { api } = client(t);
+  for (const bad of [{ review: 'true' }, { step: '-1' }, { step: '61' }, { step: '01' }, { store: 'STR-001' },
+    { sku: 'MASK' }, { stride: '10' }, { path: 'other' }, { date: '2020-03-27' }, { dataset: 'set-c' }, { index: '' }]) {
+    assert.equal(api.query(replay, q(bad)).status, 400);
+  }
+  assert.equal(api.query(replay, q({}) + '&step=42').status, 400);
+  assert.equal(api.query(catalog, q({})).status, 400);
+  assert.equal(api.query(inventoryBase + 'simulation.json', q({}), {}).status, 400);
+  assert.throws(() => intradayObservation({ quantity: 0 }), { code: 'UNVERIFIED_RECORD' });
+  assert.throws(() => reduceInventorySignals([], '2020-03-28T02:22:04Z', { asOf: '2020-03-28T02:22:04Z' }),
+    { code: 'SCOPE_MISMATCH' });
+});
+
+test('a repeated publication cannot create a new observation or delta, and a missed facility is never a zero', real, t => {
+  const { api, read } = client(t);
+  const r = openIntraday(root);
+  t.after(() => r.close());
+  const select = (step, sku = key.sku) => r.select({ ...key, store, step, sku });
+  const now = select(41);
+  const original = now.rows.map(intradayObservation);
+  const prefix = read({});
+  assert.equal(prefix.review, undefined);
+  assert.equal(prefix.state.onHand, 3);
+  assert.equal(prefix.state.ledger.observedDelta, -24);
+  assert.equal(prefix.state.ledger.unexplainedNetFlow, null);
+  assert.equal(prefix.state.ageSeconds, 78);
+  assert.ok(original.every(row => row.eventTime <= row.availableAt && row.availableAt <= now.asOf));
+  const all = select(60).rows.map(intradayObservation);
+  assert.deepEqual(reduceInventorySignals([...all.toReversed(), ...original], now.asOf, now), prefix.state);
+  assert.throws(() => reduceInventorySignals(original.slice(1), now.asOf, now), { code: 'SCOPE_MISMATCH' });
+  assert.throws(() => reduceInventorySignals(original, now.instant, now), { code: 'SCOPE_MISMATCH' });
+  assert.throws(() => reduceInventorySignals(select(41, 'MASK-C').rows.map(intradayObservation), now.asOf, now),
+    { code: 'SCOPE_MISMATCH' });
+  const zero = read({ step: 42 });
+  const repeat = read({ step: 43 });
+  assert.equal(zero.state.onHand, 0);
+  assert.equal(zero.decision.action, 'VERIFY_STOCK_LEVEL');
+  assert.equal(repeat.state.ageSeconds, zero.state.ageSeconds + 118);
+  assert.equal(repeat.state.ledger.status, 'REPEATED_PUBLICATION');
+  assert.equal(repeat.state.ledger.observedDelta, null);
+  assert.deepEqual(repeat.observations, zero.observations);
+  assert.equal(repeat.decision.caseReference, zero.decision.caseReference);
+  assert.equal(zero.scenario.carried, 27);
+  assert.equal(zero.scenario.guarded, null);
+  assert.equal(zero.scenario.comparison, 'FALSE_POSITIVE_BALANCE');
+  const every = read({ step: 42, stride: 1 });
+  assert.deepEqual(every.state, zero.state);
+  assert.equal(every.scenario.guarded, 0);
+  assert.notEqual(every.scenario.outputChecksum, zero.scenario.outputChecksum);
+  const gap = { store: 'TW-977084CDE4167C' };
+  const missing = read({ ...gap, step: 48 });
+  assert.equal(missing.state.inventoryStatus, 'UNKNOWN_INVENTORY');
+  assert.equal(missing.state.onHand, null);
+  assert.equal(missing.decision.action, 'CHECK_INVENTORY_RECORD');
+  assert.equal(missing.anomalies[0].anomalyType, 'FACILITY_REPORT_MISSING');
+  assert.equal(read({ ...gap, step: 56 }).state.inventoryStatus, 'STALE_INVENTORY');
+  assert.equal(read({ ...gap, step: 48, review: 1 }).review.status, 'MISSING');
+  const absent = api.query(catalog, new URLSearchParams({ ...key, step: 48, q: gap.store, filter: 'missing' }).toString());
+  assert.deepEqual(absent.body.data.items, [{ store: gap.store, remaining: null }]);
+  assert.equal(api.query(replay, q({ index: '0'.repeat(64) })).status, 409);
+  assert.equal(api.query(replay, q({ store: 'TW-00000000000000' })).status, 404);
+});
+
+test('rank without outcome filtering. Verify score provenance, additive explanation and both sides of post-review', scored, t => {
+  const { read } = client(t);
+  const observed = read({});
+  assert.equal(observed.mode, 'AS_OF');
+  assert.equal(observed.score.position, 1);
+  assert.equal(observed.score.budget, Math.ceil(observed.score.total/100));
+  const model = observed.score.explanation;
+  const logit = model.features.reduce((v, f) => v + f.effect, model.baseline);
+  assert.ok(Math.abs(observed.score.risk - 1/(1+Math.exp(-logit))) < 1e-10);
+  assert.equal(observed.decision.action, 'MONITOR_STOCKOUT_RISK');
+  assert.equal(observed.alert.alertId, observed.workItem.alertReference);
+  assert.equal(observed.workItem.ownerGroup, null);
+  const later = read({ review: 1 });
+  assert.equal(later.mode, 'POST_REVIEW');
+  assert.equal(later.review.onHand, 0);
+  assert.deepEqual(later.state, observed.state);
+  assert.deepEqual(later.score, observed.score);
+  assert.equal(JSON.stringify(observed).includes(later.review.asOf), false);
+  const wrong = read({ store: 'TW-C338900CB09965', step: 17, review: 1 });
+  assert.equal(wrong.review.onHand, 3);
+  assert.equal(wrong.score.position, 1);
+  const end = read({ sku: 'MASK-C', step: 60, review: 1 });
+  assert.equal(end.review.status, 'OUTSIDE_WINDOW');
+  assert.equal(end.score.status, 'EXPLORATORY');
+  const db = openIntraday(root);
+  const scores = openIntradayForecast(root, db);
+  t.after(() => { scores.close(); db.close(); });
+  const past = db.select({ ...key, store, step: 40 });
+  const state = reduceInventorySignals(past.rows.map(intradayObservation), past.asOf, past);
+  assert.throws(() => buildInventoryBundle(state, null, observed.score), { code: 'SCOPE_MISMATCH' });
+  const score = scores.read(past);
+  assert.throws(() => buildInventoryBundle(state, null, { ...score }), { code: 'SCOPE_MISMATCH' });
+  assert.equal(read({ date: '2020-03-23' }).scoreStatus, 'TRAINING_WINDOW');
+});

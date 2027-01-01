@@ -8,14 +8,18 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
 const studies = { queue: 'packages.dataset_validation.inventory_queue', originals: 'packages.dataset_validation.inventory_originals',
+  intraday: 'packages.dataset_validation.inventory_intraday',
   staleness: 'packages.dataset_validation.inventory_staleness',
-  bounds: 'packages.dataset_validation.inventory_balance_sensitivity',
+  bounds: 'packages.dataset_validation.inventory_balance_replay',
   calendar: 'packages.dataset_validation.inventory_calendar', alignment: 'packages.dataset_validation.inventory_alignment', apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
 const modes = {
+  intraday: ['intraday', 'TW-DB85B762D3F7DA', 'MASK-A', '2020-03-28', '41'],
+  'intraday-miss': ['intraday', 'TW-C338900CB09965', 'MASK-A', '2020-03-28', '17'],
+  'intraday-gap': ['intraday', 'TW-977084CDE4167C', 'MASK-A', '2020-03-28', '48'],
   apparel: ['apparel', 'A-69734DB71B9115', '2026-08-18'],
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
@@ -76,7 +80,8 @@ async function dev() {
   const app = await launch(startModernFrontend);
   const url = new URL(app.url);
   if (selected) {
-    const params = selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
+    const params = modes[selected][0] === 'intraday' ? ['tab', 'twStore', 'twSku', 'twDate', 'twStep'] :
+      selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       selected === 'rotation' ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
       selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
@@ -128,6 +133,19 @@ async function inspect() {
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (dataset === 'intraday') {
+      const base = { dataset: 'tw-nhi', store, sku, date, step: modes[name][4] };
+      const read = extra => api.query(inventoryBase + 'intraday-replay.json', new URLSearchParams({ ...base, ...extra }).toString());
+      const result = read({ review: review ? '1' : '0' });
+      if (result.status !== 200) throw Error('Thiếu dữ liệu theo phút. Dùng retail:inventory:intraday lần lượt với prepare, build và study.');
+      const { state, mode, score, scoreStatus, decision, workItem, scenario, review: outcome } = result.body.data;
+      const check = read({ stride: '1' });
+      if (check.status !== 200 || check.body.data.state.checksum !== state.checksum ||
+          scenario.observedSnapshotChecksum !== state.checksum) throw Error('Trạng thái thay đổi khi thử nhịp đọc.');
+      console.log(JSON.stringify({ mode, state, scoreStatus, score, action: decision?.action, workItem, scenario,
+        unchanged: true, review: outcome, attribution: result.body.attribution, archive: result.body.archive }, null, 2));
+      return;
+    }
     if (name === 'rotation') {
       const [dataset, store, date, , budget] = modes.rotation;
       const result = api.query(inventoryBase + 'queue-comparison.json',
@@ -254,7 +272,9 @@ async function inspect() {
 }
 
 try {
-  if (Object.hasOwn(studies, task)) {
+  if (task === 'intraday' && args.length === 1 && args[0] === 'replay') {
+    run(process.execPath, ['scripts/measure_inventory_intraday.mjs']);
+  } else if (Object.hasOwn(studies, task)) {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
     if (task === 'apparel') run(process.execPath, ['scripts/measure_inventory_apparel.mjs']);

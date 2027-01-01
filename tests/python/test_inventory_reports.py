@@ -203,7 +203,24 @@ class ResearchIntegrity(unittest.TestCase):
 
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature
-        result = report("forecasting_results")["intervalRisk"]
+        from packages.dataset_validation import inventory_balance_replay as parity
+        frozen = report("forecasting_results")["intervalRisk"]
+        proof = report("study_inputs")["intervalReplay"]
+        bounds, sealed = parity.reference()
+        self.assertEqual(frozen, sealed)
+        self.assertEqual(proof["frozen"]["forecast"], sha(REPORTS/"forecasting_results.json"))
+        self.assertEqual(proof["frozen"]["index"], frozen["sha256"])
+        self.assertEqual(proof["frozen"]["features"], frozen["contract"]["origins"])
+        self.assertEqual(proof["frozen"]["audit"], parity.AUDIT_SHA)
+        self.assertEqual(proof["frozen"]["protocol"], parity.frozen.PIN)
+        self.assertEqual(proof["verifier"], sha(REPO/"packages/dataset_validation/inventory_balance_replay.py"))
+        self.assertEqual(proof["evaluatedFolds"], len(frozen["folds"]))
+        self.assertEqual(proof["pooled"], bounds["pooled"])
+        parity.check_rows(proof["tables"])
+        self.assertEqual(set(proof["current"]), {"rows", "models", "sha256", "contract"})
+        for key in ("rows", "models"):
+            self.assertEqual(frozen[key], proof["current"][key])
+        result = {**frozen, **proof["current"]}
         indexes = report("study_inputs")["indexes"]
         self.assertEqual(result["sha256"], indexes["balance-set-d"])
         self.assertEqual(result["contract"], signature(indexes["set-d"], indexes["balance-features"]))
@@ -216,6 +233,27 @@ class ResearchIntegrity(unittest.TestCase):
                 for row in rows:
                     self.assertEqual(row["selected"], row["unknown"]+row["hit"]+row["false"])
                     self.assertLessEqual(row["selected"], row["budget"]*row["eligibleStoreDays"])
+
+    def test_balance_replay_detects_score_changes_even_with_identical_counts_and_aggregate_hits(self):
+        import sqlite3
+        from packages.dataset_validation import inventory_balance_replay as parity
+        values = [("S", "A", "-", "2024-01-01", .91), ("S", "B", "-", "2024-01-01", .92)]
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.execute("CREATE TABLE scores(store,sku,channel,day,risk)")
+        db.executemany("INSERT INTO scores VALUES(?,?,?,?,?)", values)
+        first = parity.rows_digest(db, "scores")
+        db.execute("DELETE FROM scores")
+        db.executemany("INSERT INTO scores VALUES(?,?,?,?,?)", reversed(values))
+        self.assertEqual(parity.rows_digest(db, "scores"), first)
+        db.execute("UPDATE scores SET risk = CASE sku WHEN 'A' THEN .92 ELSE .91 END")
+        changed = parity.rows_digest(db, "scores")
+        self.assertEqual(changed["rows"], first["rows"])
+        self.assertNotEqual(changed["sha256"], first["sha256"])
+        actual = report("study_inputs")["intervalReplay"]["tables"]
+        actual["scores"]["sha256"] = changed["sha256"]
+        with self.assertRaisesRegex(ValueError, "differ from the registered study"):
+            parity.check_rows(actual)
 
     def test_simulation_claims_match_the_current_builders(self):
         bundle = report("replenishment_simulation_results")

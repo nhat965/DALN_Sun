@@ -105,6 +105,10 @@ export function probeStudies(read, modes) {
   }
   check('agrishelf', probe('shelf-catalog', { dataset: 'agrishelf' }), 'shelf -- prepare rồi npm run retail:inventory:shelf -- build');
   check('restockcheck', probe('pickup-catalog', { dataset: 'restockcheck' }), 'build');
+  const [, store, sku, date, step] = modes.intraday;
+  const intraday = probe('intraday-replay', { dataset: 'tw-nhi', store, sku, date, step });
+  check('tw-nhi', intraday?.state, 'intraday -- prepare rồi npm run retail:inventory:intraday -- build');
+  check('risk-tw-nhi', intraday?.score?.explanation, 'intraday -- study');
   check('apparel · nghiên cứu phi thương mại', probe('apparel-catalog', { dataset: 'apparel', date: modes.apparel[2] }), 'apparel -- --fetch');
   const select = key => {
     const [dataset, store, sku, date] = modes[key];

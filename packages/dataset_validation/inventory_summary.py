@@ -219,6 +219,7 @@ class Export:
                   evidence="SIMULATION_ONLY", dailyStockBasis="Assume one balance unit per selling unit. Unverified."))
 
     def forecast(self):
+        from .inventory_balance_replay import reference, replay
         from .inventory_forecast import signature
         panels, perf = {}, {}
         for dataset in ("set-c", "set-a", "test-shop"):
@@ -241,7 +242,15 @@ class Export:
         require(transfer["signature"] == signature() and transfer["source"]["source"] == self.indexes["test-shop"] and
                 transfer["target"] == self.indexes["set-a"], "Transfer mismatch")
         interval = self.interval_forecast()
-        self.save("forecasting_results", dict(status="EXPLORATORY", panels=panels, transfer=transfer, intervalRisk=interval,
+        # The preregistered missing-outcome study pins the exact first publication.
+        # Keep the live SQLite provenance separately after a complete parity check.
+        _, sealed = reference()
+        self.interval_replay = replay()
+        active = self.interval_replay["current"]
+        require(active["sha256"] == self.indexes["balance-set-d"] and
+                active["contract"]["origins"] == self.indexes["balance-features"] and
+                rounded(interval) == {**sealed, **active}, "Different interval forecast results")
+        self.save("forecasting_results", dict(status="EXPLORATORY", panels=panels, transfer=transfer, intervalRisk=sealed,
                   scope="Observed sales and next-period proxy labels. Risk metrics by fold. No latent demand labels. "
                         "Sales summary pools errors across folds on shared support. Cohorts use rolling-supported pairs per "
                         "method and may overlap. See fold-level MASE scales, counts, quantiles and censoring."))
@@ -316,7 +325,10 @@ class Export:
 
     def finish(self):
         self.save("stage_timings", self.measured)
-        self.save("study_inputs", dict(externalStudySHA256=self.sources, outputs=self.outputs, indexes=self.indexes))
+        require(self.outputs["forecasting_results.json"] == self.interval_replay["frozen"]["forecast"],
+                "Published forecast changed. Use a new study version.")
+        self.save("study_inputs", dict(externalStudySHA256=self.sources, outputs=self.outputs, indexes=self.indexes,
+                                      intervalReplay=self.interval_replay))
         print(json.dumps(self.outputs, indent=2))
 
 

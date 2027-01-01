@@ -1,4 +1,5 @@
 import { pickupInstant, pickupSource } from '../dataset_manifest/inventory_pickup.mjs';
+import { intradayName, isIntradaySelection } from '../dataset_manifest/inventory_nhi.mjs';
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, dayDistance, directions, inventoryScope, isDay, movementKind,
   isInventoryObservation, reportedStock, shiftDay } from '../contracts/inventory_observation.mjs';
@@ -94,7 +95,8 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     }
     const flag = ['Availability', 'Promotion', 'ShelfAvailability', 'ChannelAvailability'].includes(r.kind);
     const reported = scope.datasetId === 'set-c' && r.kind === 'InventorySnapshot';
-    if (r.quantityUnit !== (flag ? 'flag' : reported ? reportedStock.stockUnit : 'selling-unit')) {
+    if (r.quantityUnit !== (flag ? 'flag' : reported ? reportedStock.stockUnit :
+      scope.datasetId === intradayName ? 'mask' : 'selling-unit')) {
       badUnits.push(r);
       continue;
     }
@@ -178,6 +180,56 @@ export function channelProjection(rows, at, rules) {
     conflicts: claims.conflicts, conflictReasons: claims.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
     replayReference: [namespace, at].join('|') };
   return sealInventory(snapshot);
+}
+
+// A source row carries two clocks. A repeat publication does not reset the source clock.
+// An absent facility stays unknown even when the preceding update reported a quantity.
+export function intradayProjection(rows, at, rules, selection) {
+  check(isIntradaySelection(selection) && selection.asOf === at && pickupInstant(at) &&
+    Array.isArray(rows) && rows.length <= rules.limit, 'SCOPE_MISMATCH');
+  const { scope, date, instant, previousInstant, maxAge, sourceFile, publication, fresh } = selection;
+  const byTime = new Map();
+  for (const r of rows) {
+    check(isInventoryObservation(r) && r.datasetId === intradayName && r.namespace === scope.namespace &&
+      r.kind === 'InventorySnapshot' && r.quantityUnit === 'mask', 'SCOPE_MISMATCH');
+    if (r.eventTime > instant || r.availableAt > at || r.ingestTime > at || hypothetical(r)) continue;
+    if (!byTime.has(r.eventTime)) byTime.set(r.eventTime, []);
+    byTime.get(r.eventTime).push(r);
+  }
+  // Only the exact prefix certified by the reader may establish a missing row. Duplicates
+  // may be replayed and late/future observations are not part of the known evidence.
+  check(byTime.size === selection.rows.length && selection.rows.every(sample => {
+    const claims = byTime.get(sample.instant);
+    return claims?.every(r => r.lineage.fileSha256 === sample.file.sha256 && r.lineage.row === sample.line &&
+      r.quantity === sample.quantity && r.availableAt === sample.published);
+  }), 'SCOPE_MISMATCH');
+  const read = time => readClaims(scope, date, byTime.get(time) ?? [], rules, at);
+  const current = read(instant);
+  const lastTime = [...byTime.keys()].sort().at(-1);
+  const last = read(lastTime);
+  const ageSeconds = (Date.parse(at)-Date.parse(lastTime))/1000;
+  const stale = ageSeconds > maxAge;
+  const held = current.reasons.length > 0;
+  const onHand = held || stale ? null : current.stock;
+  const prior = previousInstant ? read(previousInstant) : null;
+  const adjacent = fresh && prior?.stock != null && current.stock != null && !held && !stale;
+  const ledger = reconcile(prior && { onHand: prior.stock }, current, adjacent, onHand);
+  if (!fresh && !held && !stale && current.stock !== null) ledger.status = 'REPEATED_PUBLICATION';
+  const inventoryStatus = held ? 'CONFLICTED_INVENTORY' : stale ? 'STALE_INVENTORY' :
+    onHand === null ? 'UNKNOWN_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' : 'IN_STOCK';
+  const issues = held ? ['CONFLICTING_INVENTORY_SOURCES'] : stale ? ['STALE_INVENTORY'] :
+    onHand === null ? ['FACILITY_REPORT_MISSING'] : [];
+  const supporting = [...(prior?.rows ?? []), ...last.rows, ...current.rows];
+  return sealInventory({ ...scope, stateVersion: ledgerVersion, businessDate: date, eventTime: instant, knownAt: at,
+    timezone: 'UTC', businessTimezone: 'Asia/Taipei', sourceQuality: held ? 'CONFLICT' : stale ? 'STALE' :
+      current.stock === null ? 'MISSING' : 'REPORTED_REMAINING', ageSeconds, maxAgeSeconds: maxAge,
+    lastObservation: lastTime, lastReported: last.stock, firstPublishedAt: last.rows[0].availableAt,
+    publication, publicationFileSha256: sourceFile.sha256, repeatedPublication: !fresh, inventoryStatus,
+    onHand, quantityUnit: 'mask', knownSales: null, knownReceipts: null, shelfAvailable: null, ledger,
+    evidenceReferences: unique(supporting.map(r => r.observationId)), qualityFlags: unique(last.flags),
+    issues, conflicts: current.conflicts, conflictReasons: current.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
+    mode: 'RESEARCH', evidenceClass: 'PUBLIC_RESEARCH_DATA', evidenceStatus: 'DIAGNOSTIC',
+    releaseState: 'BLOCKED_PREFLIGHT', replayReference: [scope.namespace, date, at, publication].join('|') });
 }
 
 function sealInventory(snapshot) {

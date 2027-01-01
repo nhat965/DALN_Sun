@@ -1,6 +1,6 @@
 import { isProxy } from 'node:util/types';
 import { temporalProjection } from './temporal_availability.mjs';
-import { inventoryProjection, catalogProjection, channelProjection } from './inventory_ledger.mjs';
+import { inventoryProjection, catalogProjection, channelProjection, intradayProjection } from './inventory_ledger.mjs';
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence, prepareEvidenceEvaluation,
   evidenceChecksum, evidenceId, immutableSnapshotCopy, isUnresolvedIdentifier, requireEvidence,
@@ -18,8 +18,9 @@ export function createInventorySession(scope, checkpoint = null, parameters = {}
   return inventoryProjection(scope, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS }, checkpoint, parameters);
 }
 
-export function reduceInventorySignals(rows, asOf) {
-  return channelProjection(rows, asOf, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS });
+export function reduceInventorySignals(rows, asOf, selection) {
+  const rules = { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS };
+  return selection === undefined ? channelProjection(rows, asOf, rules) : intradayProjection(rows, asOf, rules, selection);
 }
 
 export function inventoryListing(scope, day, rows, history, seed) {

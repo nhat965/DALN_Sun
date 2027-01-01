@@ -2,6 +2,7 @@ import { assertEvidenceData, evidenceChecksum, evidenceId } from './evidence_sta
 import { isApparelRow } from '../dataset_manifest/inventory_apparel.mjs';
 import { apparelSource, checkInventory, groceryInventory, reportedStock, sourceAdapter, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
 import { isPickupSignal, pickupSource, pickupInstant } from '../dataset_manifest/inventory_pickup.mjs';
+import { intradayName, isIntradayBalance } from '../dataset_manifest/inventory_nhi.mjs';
 import { isSourceRow } from '../dataset_manifest/inventory_reader.mjs';
 export * from './inventory_source.mjs';
 const code = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,48}$/.test(s);
@@ -18,11 +19,15 @@ function envelope(scope, input, file) {
     availableAt = businessDate, ingestTime = availableAt, quantityUnit = 'selling-unit', shelfId = null,
     flags = [], status = quantity === null ? 'MISSING' : 'OBSERVED' } = input;
   const timed = scope.timePrecision === 'SECOND';
+  const count = scope.datasetId === intradayName;
   const apparel = scope.datasetId === apparelSource.id;
   const eventTime = timed ? input.eventTime : businessDate;
   const scale = scope.datasetId === 'test-shop' && kind === 'Sales' ? 10 : 1;
   checkInventory(kinds.has(kind) && isDay(businessDate) && isDay(effectiveFrom) && effectiveFrom <= businessDate &&
-    (timed ? kind === 'ChannelAvailability' && pickupInstant(eventTime) && eventTime.slice(0, 10) === businessDate &&
+    (count ? timed && kind === 'InventorySnapshot' && pickupInstant(eventTime) &&
+      pickupInstant(availableAt) && availableAt >= eventTime && ingestTime === availableAt &&
+      businessDate === new Date(Date.parse(eventTime)+8*3600000).toISOString().slice(0, 10) :
+      timed ? kind === 'ChannelAvailability' && pickupInstant(eventTime) && eventTime.slice(0, 10) === businessDate &&
       availableAt === eventTime && ingestTime === eventTime : kind !== 'ChannelAvailability' && isDay(availableAt) &&
       isDay(ingestTime) && availableAt >= businessDate && ingestTime >= availableAt) &&
     ['OBSERVED', 'UNVERIFIED', 'MISSING', 'NOT_APPLICABLE', 'INFERRED', 'SIMULATED'].includes(status) &&
@@ -33,13 +38,14 @@ function envelope(scope, input, file) {
     Number.isSafeInteger(line) && line > 0 && code(quantityUnit) && (shelfId === null || code(shelfId)) &&
     (kind !== 'ShelfAvailability' || shelfId !== null) &&
     Array.isArray(flags) && flags.every(code) && (file ? (scope.datasetId === groceryInventory.id || apparel ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
-  const qualityFlags = timed ? ['CHANNEL_ONLY', 'DISCRETE_POLLING', 'EVENT_AVAILABILITY_ASSUMED', 'UTC_CALENDAR'] :
+  const qualityFlags = count ? ['ARCHIVE_TIME_PROXY', 'DISCRETE_POLLING', 'TAIPEI_CALENDAR_ASSUMED', 'REPORTED_REMAINING'] :
+    timed ? ['CHANNEL_ONLY', 'DISCRETE_POLLING', 'EVENT_AVAILABILITY_ASSUMED', 'UTC_CALENDAR'] :
     [...new Set(['CLOCK_UNKNOWN', 'PERIOD_CLOSE_ASSUMED', ...flags])].sort();
   const sourceRecordReference = sourceId + '#' + line;
   const statePath = scope.namespace + ':' + kind + (shelfId ? ':' + shelfId : '');
   const evidenceClass = file ? 'PUBLIC_RESEARCH_DATA' : 'SYNTHETIC';
   const lineage = Object.freeze({ manifestId: scope.datasetId, evidenceClass, fileSha256: file?.sha256 ?? null,
-    row: line, adapter: timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : sourceAdapter(scope.datasetId), provenance: file ? 'real' : 'synthetic' });
+    row: line, adapter: count ? 'tw-nhi.1' : timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : sourceAdapter(scope.datasetId), provenance: file ? 'real' : 'synthetic' });
   // Identity excludes the value so contradictory reuse of one record cannot become a second movement.
   const observationId = evidenceId('obs', [observationVersion, statePath, sourceRecordReference, eventTime]);
   const checksum = evidenceChecksum([observationId, lineage.fileSha256, scope.categoryId, effectiveFrom,
@@ -50,7 +56,7 @@ function envelope(scope, input, file) {
     sourceVersion: scope.sourceRevision, businessDate, eventTime, availableAt, ingestTime,
     effectiveFrom: timed ? eventTime : effectiveFrom, effectiveTo: null, timezone: timed ? 'UTC' : null, shelfId, zoneId: null, quantity, quantityUnit,
     inventoryType: kind === 'InventorySnapshot' ?
-      (scope.datasetId === 'test-shop' ? 'STORE_LEDGER_BALANCE' : 'STORE_ON_HAND') : null, confidence: null,
+      (count ? 'REPORTED_REMAINING' : scope.datasetId === 'test-shop' ? 'STORE_LEDGER_BALANCE' : 'STORE_ON_HAND') : null, confidence: null,
     valueStatus: status, freshness: Object.freeze({ status: 'FRESH', basis: timed ? 'OBSERVATION_INSTANT' : 'BUSINESS_PERIOD' }),
     evidenceStatus: 'DIAGNOSTIC', qualityFlags: Object.freeze(qualityFlags), lineage, checksum,
     clockQuality: Object.freeze({ status: 'UNVERIFIED', clockId: scope.datasetId }),
@@ -87,6 +93,15 @@ export function pickupObservation(signal) {
   return envelope(scope, { kind: 'ChannelAvailability', quantity: available, quantityUnit: 'flag', line,
     sourceId: files[0].name, businessDate: instant.slice(0, 10), eventTime: instant,
     availableAt: instant, ingestTime: instant }, files[0]);
+}
+
+// The source time and the mirror publication are distinct. Neither is the physical count time.
+export function intradayObservation(sample) {
+  checkInventory(isIntradayBalance(sample), 'UNVERIFIED_RECORD');
+  const { line, quantity, instant, published, scope, file } = sample;
+  const localDate = new Date(Date.parse(instant)+8*3600000).toISOString().slice(0, 10);
+  return envelope(scope, { kind: 'InventorySnapshot', quantity, quantityUnit: 'mask', line,
+    sourceId: file.name, businessDate: localDate, eventTime: instant, availableAt: published, ingestTime: published }, file);
 }
 
 // Test and scenario inputs cannot mint a public record or overwrite an observed snapshot.

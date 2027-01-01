@@ -97,8 +97,8 @@ export function buildResearchBundle(frame, candidate) {
   return researchBundle(frame, candidate, null);
 }
 
-export function buildInventoryBundle(state, binding) {
-  const decision = inventoryDecision(state, binding);
+export function buildInventoryBundle(state, binding, intradayScore) {
+  const decision = inventoryDecision(state, binding, intradayScore);
   const anomalies = inventoryAnomalies(state, binding);
   const work = decision ? linkedWork(decision, { floorId: decision.floorId, zoneId: decision.zoneId, sku: state.productId,
     caseReference: decision.caseReference, due: decision.due, nextReview: decision.nextReview,
