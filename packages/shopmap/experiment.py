@@ -97,7 +97,14 @@ def method_analysis(views, cfg, sizes):
 
 def capture_report(views, cfg, intake):
     rows = inspect_images(views)
+    # Exact copies can otherwise join the seed through a third image in PnP.
+    # Retain all attempts for audit and only give unique decoded rasters a vote.
+    submitted = len(rows) + len(intake.get("failed", []))
+    unique_rows = [row for row in rows if row["duplicateOf"] is None]
+    views = [v for v, row in zip(views, rows, strict=True) if row["duplicateOf"] is None]
     report = dict(schemaVersion="capture.quality.v1", intake=intake, images=rows, sourceMode="real",
+                  submitted=submitted, uniqueImages=len(views), duplicatesExcluded=len(rows)-len(views),
+                  solverImageIds=[v.image_id for v in views], registrationPerSubmitted=0.,
                   evidenceStatus="LOCAL_REVIEW_ONLY", releaseState="RESEARCH_ONLY", cameraPosesVerified=False)
     if not views:
         report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
@@ -106,19 +113,35 @@ def capture_report(views, cfg, intake):
     winner = max(traces, key=lambda method: (traces[method]["solutions"][0]["registeredCameras"],
                                              traces[method]["solutions"][0]["pointCount"]))
     result = traces[winner]["solutions"][0]
-    advice = []
-    for i, row in enumerate(rows):
+    advice = [f"{r['imageId']} · Trùng ảnh {r['duplicateOf']}. Bước sang bên để chụp một góc khác."
+              for r in rows if r["duplicateOf"]]
+    advice.extend(f"{r['imageId']} · Kiểm tra lại tệp nguồn." for r in intake.get("failed", []))
+    for i, row in enumerate(unique_rows):
+        row["intrinsics"] = views[i].intrinsic_source
+        row["maxFeatures"] = max(m["perImageFeatures"][i] for m in methods.values())
+        row["registered"] = row["imageId"] in result["registeredImages"]
         if not any(m["perImageFeatures"][i] >= cfg["matching"]["minMatches"] for m in methods.values()):
             row["flags"].append("FEW_FEATURES")
         if row["flags"]:
             advice.append(f"{row['imageId']} · Kiểm tra độ nét, độ sáng và chụp thêm chi tiết riêng biệt.")
-    for comp in result["graph"][1:]:
+    seed = set(result.get("seedImages", []))
+    for comp in result["graph"]:
+        if any(views[i].image_id in seed for i in comp):
+            continue
         names = ", ".join(views[i].image_id for i in comp)
         advice.append(f"{names} · Chụp thêm góc nối với cụm chính, bước ngang và giữ chi tiết chung.")
     if result["registeredCameras"] < len(views):
         advice.append("Chụp hai đầu lối đi và góc chéo mặt kệ. Di chuyển máy giữa các ảnh.")
+    links = [{k: p[k] for k in ("a", "b", "status", "matches", "eInliers", "hInliers", "usable",
+                                   "parallaxDeg", "hullFraction")} for p in traces[winner]["pairs"]]
+    if any(e["status"] == "PLANAR_OR_ROTATION" for e in links):
+        advice.append("Cảnh phẳng hoặc xoay máy tại chỗ. Chụp chéo để thấy mặt trước và cạnh kệ ở nhiều độ sâu.")
     report.update(status=result["status"], candidates=methods, selected=winner, advice=advice,
-                  selection="most distinct poses then most landmarks, descriptive only",
+                  overlap=links, coordinateFrame=result["coordinateFrame"], scaleStatus="RELATIVE_SCALE",
+                  scaleVerified=False, calibrationVersion=result.get("calibrationVersion"),
+                  registrationPerSubmitted=result["registeredCameras"]/submitted,
+                  selection="most registered unique rasters then most landmarks, descriptive only",
+                  graph=[[views[i].image_id for i in group] for group in result["graph"]],
                   missing="Không xác định biên cửa hàng, tỷ lệ hoặc vùng khuất khi thiếu mốc độc lập.")
     if not result["points"]:
         return report, traces, None
@@ -126,6 +149,7 @@ def capture_report(views, cfg, intake):
     review = build_review(dict(datasetId="local-capture", storeId=None, sessionId=intake["collectionId"]), None,
                           cloud, result["cameras"], [intake["manifestChecksum"]]+[v.source_hash for v in views],
                           result["coordinateFrame"], "RELATIVE_SCALE", result["calibrationVersion"])
+    report["geometryVersion"] = review["geometryVersion"]
     return report, traces, review
 
 

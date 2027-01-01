@@ -12,6 +12,7 @@ from time import perf_counter
 import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
+from .photo_lens import correct
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL = ROOT / "configs/research/spatial-site03-v1.json"
@@ -122,7 +123,7 @@ def inspect_images(views):
     return rows
 
 
-def decode_photo(raw, image_id, scope):
+def decode_photo(raw, image_id, scope, lens=None):
     """Limit decode before reading pixels. Intrinsics refer to the oriented and downsampled raster."""
     require(0 < len(raw) <= MAX_BYTES, "PHOTO_BYTES")
     with Image.open(BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as photo:
@@ -131,43 +132,68 @@ def decode_photo(raw, image_id, scope):
         orientation = photo.getexif().get(274, 1)
         require(orientation in range(1, 9), "PHOTO_ORIENTATION")
         oriented = ImageOps.exif_transpose(photo).convert("L")
+        size = oriented.size
         oriented.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
-        gray = np.asarray(oriented).copy()
-        h, w = gray.shape
-        f = float(max(w, h))
-        k = np.array([[f, 0, (w-1)/2], [0, f, (h-1)/2], [0, 0, 1]])
-        return Capture(scope, image_id, image_id, digest(raw), gray, np.ones_like(gray, bool), k, "ESTIMATED_INTRINSICS",
-                       metadata={"originalSize": list(photo.size), "orientation": orientation})
+        gray, mask, k, source, meta = correct(np.asarray(oriented).copy(), size, lens)
+        return Capture(scope, image_id, image_id, digest(raw), gray, mask, k, source,
+                       metadata={"originalSize": list(photo.size), "orientation": orientation, **meta})
+
+
+def local_folder(folder):
+    folder = folder.absolute()
+    require(folder.is_dir() and folder.resolve() == folder and
+            not any(p.is_symlink() or p.is_junction() for p in (folder, *folder.parents)), "CAPTURE_ROOT")
+    return folder
+
+
+def photo_path(folder, name):
+    require(isinstance(name, str) and re.fullmatch(
+        r"[^/\\:*?\"<>|\x00-\x1f]{1,150}\.(?:jpe?g|png|webp)", name, re.I)
+        and not re.match(r"^(?:con|prn|aux|nul|com[1-9]|lpt[1-9]) *[.]", name, re.I), "CAPTURE_ENTRY")
+    path = folder / name
+    require(not path.is_symlink() and not path.is_junction() and path.resolve().parent == folder, "CAPTURE_PATH")
+    return path
 
 
 def read_capture(folder):
     """Explicit local image collection only, never enumerates a store handoff or follows links."""
     begin = perf_counter()
+    folder = local_folder(folder)
     manifest = folder / "capture.json"
     require(folder.is_dir() and not folder.is_symlink() and not folder.is_junction()
             and manifest.is_file() and not manifest.is_symlink() and manifest.stat().st_size <= 65536, "CAPTURE_MANIFEST")
-    data = manifest.read_bytes()
+    with manifest.open("rb") as stream:
+        data = stream.read(65537)
+    require(len(data) <= 65536, "CAPTURE_MANIFEST")
     config, scope = json.loads(data), digest(data)
-    require(config.get("schemaVersion") == "shopmap.capture.v1" and config.get("sourceMode") == "real"
+    require(isinstance(config, dict) and set(config) == {"schemaVersion", "sourceMode", "collectionId", "images"}
+            and config.get("schemaVersion") == "shopmap.capture.v1" and config.get("sourceMode") == "real"
+            and isinstance(config.get("collectionId"), str)
             and ID.fullmatch(config.get("collectionId", "")) and isinstance(config.get("images"), list)
             and 1 <= len(config["images"]) <= 32, "CAPTURE_SCOPE")
     seen, views, failures = set(), [], []
+    lenses = set()
     for spec in config["images"]:
+        require(isinstance(spec, dict) and set(spec) in ({"imageId", "file", "sha256"},
+                {"imageId", "file", "sha256", "lens"}), "CAPTURE_ENTRY")
         key, name, pin = spec["imageId"], spec["file"], spec["sha256"]
-        require(ID.fullmatch(key) and key not in seen and re.fullmatch(
-            r"[^/\\:*?\"<>|\x00-\x1f]{1,150}\.(?:jpe?g|png|webp)", name, re.I)
-            and re.fullmatch("[0-9a-f]{64}", pin), "CAPTURE_ENTRY")
+        require(isinstance(key, str) and ID.fullmatch(key) and key not in seen and isinstance(pin, str)
+                and re.fullmatch("[0-9a-f]{64}", pin), "CAPTURE_ENTRY")
+        lenses.add(spec.get("lens") is not None)
+        require(len(lenses) == 1, "MIXED_INTRINSICS")
         seen.add(key)
-        path = folder / name
-        require(not path.is_symlink() and path.resolve().parent == folder.resolve(), "CAPTURE_PATH")
+        path = photo_path(folder, name)
         if not path.is_file() or path.stat().st_size > MAX_BYTES:
             failures.append(dict(imageId=key, error="MISSING_OR_OVERSIZED"))
             continue
-        raw = path.read_bytes()
+        with path.open("rb") as stream:
+            raw = stream.read(MAX_BYTES+1)
         require(digest(raw) == pin, "CAPTURE_CHECKSUM")
         try:
-            views.append(decode_photo(raw, key, scope))
-        except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError, SyntaxError):
-            failures.append(dict(imageId=key, error="CORRUPT_OR_UNSUPPORTED"))
+            views.append(decode_photo(raw, key, scope, spec.get("lens")))
+        except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError, SyntaxError, cv2.error) as exc:
+            reason = str(exc) if str(exc) in ("LENS_CONVENTION", "LENS_FINITE", "LENS_DOMAIN", "LENS_VALID_REGION",
+                                               "PHOTO_ORIENTATION", "PHOTO_DIMENSIONS") else "CORRUPT_OR_UNSUPPORTED"
+            failures.append(dict(imageId=key, error=reason))
     return views, dict(collectionId=config["collectionId"], manifestChecksum=scope, failed=failures,
                        loadMs=1000*(perf_counter()-begin), authorizationStatus="LOCAL_REVIEW_ONLY")

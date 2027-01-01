@@ -20,6 +20,7 @@ from packages.shopmap.review_export import build_review, gltf, svg
 from packages.shopmap.sparse_sfm import reconstruct
 from packages.shopmap.stereo_depth import plane_ransac, measure_depth
 from packages.dataset_manifest.spatial_site import StereoView
+from scripts.spatial_prepare import prepare
 
 CFG = protocol()
 K = np.array([[400., 0., 320.], [0., 400., 240.], [0., 0., 1.]])
@@ -51,6 +52,60 @@ def exact_scene():
 
 
 class SpatialReconstruction(unittest.TestCase):
+    def test_capture_creator_and_lens_convention(self):
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            photo = Image.new("RGB", (900, 1600))
+            exif = Image.Exif()
+            exif[274] = 6
+            photo.save(root/"góc 1.jpg", exif=exif)
+            with self.assertRaisesRegex(ValueError, "CAPTURE_ENTRY"):
+                prepare(root, "trial", ["../else.jpg"])
+            data = prepare(root, "trial")
+            with self.assertRaisesRegex(ValueError, "EXISTING_CAPTURE_MANIFEST"):
+                prepare(root, "trial")
+            views, _ = read_capture(root)
+            self.assertEqual(views[0].intrinsic_source, "ESTIMATED_INTRINSICS")
+            lens = dict(orientedSize=[1600, 900], fx=1100, fy=1070, cx=799.5, cy=449.5,
+                        model="OPENCV_BROWN_5", parameters=[.1, .001, 0, 0, 0])
+            data["images"][0]["lens"] = lens
+            (root/"capture.json").write_text(json.dumps(data))
+            views, _ = read_capture(root)
+            self.assertEqual(views[0].intrinsic_source, "SUPPLIED_INTRINSICS_UNVERIFIED")
+            np.testing.assert_allclose(views[0].k, [[880., 0., 639.5], [0., 856., 359.5], [0., 0., 1.]])
+            self.assertLess(views[0].mask.mean(), 1.)
+            self.assertGreater(views[0].mask.mean(), .5)
+            lens["orientedSize"].reverse()
+            (root/"capture.json").write_text(json.dumps(data))
+            self.assertEqual(read_capture(root)[1]["failed"][0]["error"], "LENS_CONVENTION")
+            (root/"góc 1.jpg").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "CAPTURE_CHECKSUM"):
+                read_capture(root)
+
+    def test_duplicate_raster_cannot_inflate_pnp_through_another_view(self):
+        first = np.random.default_rng(34).integers(0, 256, (480, 640), np.uint8)
+        second = np.vstack([np.roll(band, -20-10*i, axis=1) for i, band in enumerate(np.split(first, 6))])
+        k = np.array([[500., 0., 320.], [0., 500., 240.], [0., 0., 1.]])
+        views = [replace(camera(i), k=k, gray=im, intrinsic_source="ESTIMATED_INTRINSICS")
+                 for i, im in enumerate([first, second, first.copy()])]
+        report, trace, model = capture_report(views, CFG, dict(collectionId="fixture", manifestChecksum=SCOPE,
+            failed=[dict(imageId="image3", error="CORRUPT_OR_UNSUPPORTED")]))
+        self.assertEqual(report["images"][2]["duplicateOf"], "image0")
+        self.assertEqual(report["solverImageIds"], ["image0", "image1"])
+        self.assertEqual(report["submitted"], 4)
+        self.assertEqual(report["duplicatesExcluded"], 1)
+        self.assertEqual(report["registrationPerSubmitted"], .5)
+        self.assertEqual(len(model["cameras"]), 2)
+        for method in trace.values():
+            self.assertEqual(len(method["pairs"]), 1)
+
+    def test_near_duplicate_cannot_register_from_same_optical_center(self):
+        v, f, e, _ = exact_scene()
+        # A second exposure from the seed position is resectable via B alone.
+        f[2] = replace(f[2], xy=f[0].xy.copy())
+        outcome = reconstruct(v, f, [e[0], e[2]], CFG["matching"])
+        self.assertEqual(outcome["registeredCameras"], 2)
+
     def test_order_pose_cheirality_and_ransac(self):
         views, f, edges, xyz = exact_scene()
         pts, mask, err, deg = triangulate(*views[:2], np.eye(3, 4), edges[0].relative, f[0].xy, f[1].xy)

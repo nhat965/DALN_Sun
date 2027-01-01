@@ -73,6 +73,16 @@ def register(target, edges, views, features, poses, landmarks, indices, cfg):
     good = front & (np.linalg.norm(uv-reproj, axis=1) <= cfg["maxReprojectionPx"])
     if good.sum() < 6 or hull_fraction(uv[good], views[target]) < cfg["minHullFraction"]:
         return None
+    # A burst or a pure rotation can be resected from another pair. Check
+    # baseline against every registered center using the shared PnP inliers.
+    def rays(pose):
+        offsets = xyz[good] + pose[:, :3].T @ pose[:, 3]
+        return offsets / np.maximum(np.linalg.norm(offsets, axis=1, keepdims=True), 1e-12)
+
+    new = rays(e)
+    min_cos = np.cos(np.radians(cfg["minParallaxDeg"]))
+    if any(np.median(np.sum(new*rays(ref), axis=1)) > min_cos for ref in poses.values()):
+        return None
     return e, {(target, key): lm for (key, lm), keep in zip(candidates.items(), good) if keep}
 
 
@@ -134,7 +144,10 @@ def camera_record(view, pose, errors, frame, calibration, origin):
     return dict(cameraId=view.camera_id, imageId=view.image_id, resolution=list(view.gray.shape[::-1]),
                 intrinsicMatrix=view.k.tolist(),
                 intrinsicSource=view.intrinsic_source, distortionModel="RECTIFIED_PINHOLE" if
-                view.intrinsic_source == "PUBLISHER_RECTIFIED" else "UNMODELED", distortionParameters=None,
+                view.intrinsic_source in ("PUBLISHER_RECTIFIED", "SUPPLIED_INTRINSICS_UNVERIFIED") else "UNMODELED",
+                distortionParameters=None,
+                **({k: view.metadata[k] for k in ("inputDistortionModel", "inputDistortionParameters")}
+                   if "inputDistortionModel" in view.metadata else {}),
                 rotation=pose[:, :3].tolist(), translation=pose[:, 3].tolist(),
                 worldToCamera=pose.tolist(), cameraToWorld=np.linalg.inv(np.vstack([pose, [0, 0, 0, 1]])).tolist(),
                 coordinateFrame=frame, convention="world_to_optical_X_right_Y_down_Z_forward",

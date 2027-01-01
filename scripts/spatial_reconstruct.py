@@ -26,7 +26,7 @@ def run(args):
     cv2.setNumThreads(cfg["selection"]["threads"])
     payloads = {}
     if args.capture is not None:
-        views, intake = read_capture(args.capture.resolve(strict=True))
+        views, intake = read_capture(args.capture)
         result, trace, review = capture_report(views, cfg, intake)
         name = "capture"
         print(json.dumps(dict(status=result["status"], images=len(views), invalid=len(intake["failed"]),
@@ -59,7 +59,7 @@ def run(args):
                                 ROOT / "packages/dataset_manifest/spatial_site.py",
                                 ROOT / "packages/dataset_manifest/spatial_outputs.py",
                                 *[ROOT / ("packages/shopmap/"+k+".py") for k in
-                                  ("capture", "coverage", "experiment", "multiview", "repeatability", "review_export",
+                                  ("capture", "photo_lens", "coverage", "experiment", "multiview", "repeatability", "review_export",
                                    "sparse_sfm", "stereo_depth", "stereo_graph")]]}
     result["artifacts"] = {k: dict(sha256=digest(data), bytes=len(data)) for k, data in payloads.items()}
     payloads[name+"-results.json"] = encode_json(result, pretty=True)
