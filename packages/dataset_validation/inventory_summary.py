@@ -148,9 +148,22 @@ class Export:
                 weekly["protocol"] == checksum(CONFIG/"inventory-vn2-v1.json") and
                 weekly["reference"] == reference["sha256"] and
                 weekly["coverage"]["discrepancies"] == 0 and weekly["prefixChecks"] == 599*6*3, "Unverified contest")
+        service = self.read("vn2-service")
+        require(service["source"] == weekly["source"] and service["reference"] == weekly["reference"] and
+                service["protocol"] == checksum(CONFIG/"inventory-vn2-service-v1.json") and
+                service["checks"] == 6*sum(r["offers"] for r in service["conditions"].values()),
+                "Service analysis disconnected from weekly inputs")
+        for arm in ("published", "historical"):
+            require(all(weekly["totals"][arm][k] == v for k, v in service["totals"][arm].items() if k != "fill"),
+                    "Original comparator changed")
+        require(set(service["implementations"]) == {"scripts/inventory_service.mjs",
+                                                     "packages/retail_dashboard/inventory_service.mjs"} and
+                all(hashlib.sha256((REPO/f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == sig
+                    for f, sig in service["implementations"].items()), "Stale service study")
+        self.measured["vn2Service"] = service.pop("performance")
         self.measured["dailySimulation"] = daily.pop("performance")
         self.measured["vn2"] = weekly.pop("performance")
-        self.save("replenishment_simulation_results", dict(daily=daily, weekly=weekly,
+        self.save("replenishment_simulation_results", dict(daily=daily, weekly=weekly, serviceSensitivity=service,
                   evidence="SIMULATION_ONLY", dailyStockBasis="Assume one balance unit per selling unit. Unverified."))
 
     def forecast(self):

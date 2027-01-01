@@ -27,6 +27,7 @@ const cases = [
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
   { title: 'Sổ tuần thiếu tồn', dataset: 'test-shop', store: 'SHOP', sku: 'A159343', date: '2021-02-21', tab: 'replay' },
   { title: 'VN2 · Cửa hàng 61', dataset: 'set-a', store: '61', sku: '23', date: '2024-04-14', tab: 'simulation' },
+  { title: 'VN2 · Mức đáp ứng', dataset: 'set-a', store: '63', sku: '124', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Cửa hàng 60', dataset: 'set-a', store: '60', sku: '126', date: '2024-04-14', tab: 'simulation' },
   { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
 ];

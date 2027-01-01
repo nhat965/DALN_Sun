@@ -1,5 +1,6 @@
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check } from '../contracts/inventory_source.mjs';
+import { serviceProfile, serviceRules } from './inventory_service.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 import { challenge, openChallenge, periodClose, weeklyComparison, weeklyRules as rules } from './inventory_weekly.mjs';
 
@@ -26,6 +27,8 @@ export function weeklyReader(root) {
       const through = input.review ? periodClose(rules.weeks) : businessDate;
       const { lines } = reader.series(record, reader.summary.first, through);
       const simulation = weeklyComparison(lines, book, storeId, productId, input.percentile / 100, input.review);
+      check(book.fit.protocol === serviceRules.parentProtocolSha256, 'INCOMPATIBLE_INDEX');
+      const service = serviceProfile(lines.slice(0, rules.weeklyHistory));
       const signature = {
         datasetId: state.datasetId, storeId, productId, start: businessDate, through,
         mode: input.review ? 'POST_REVIEW' : 'AS_OF', observedSnapshotChecksum: input.snapshot,
@@ -33,10 +36,10 @@ export function weeklyReader(root) {
         source: reader.sha256, revision: challenge.revision, scenarioIndex: book.sha256, protocol: book.fit.protocol,
         configuration: { leadWeeks: rules.leadWeeks, firstClose: rules.knownThrough, holdingCents: rules.holdingCents,
           missedCents: rules.missedCents, percentile: input.percentile },
-        seed: rules.seed, deterministic: true, comparisonReference: input.review ? 'published' : 'mean13',
+        serviceChecksum: service.checksum, seed: rules.seed, deterministic: true, comparisonReference: input.review ? 'published' : 'mean13',
         replayReference: state.replayReference,
       };
-      const result = { ...signature, ...simulation, inputChecksum: evidenceChecksum(signature),
+      const result = { ...signature, ...simulation, service, inputChecksum: evidenceChecksum(signature),
         status: 'SIMULATION_ONLY', realOrders: false, inventoryEvidence: 'CHALLENGE_INPUT_ONLY',
         assumptions: ['REPORTED_SALES_AS_DEMAND', 'LOST_SALES', 'FULL_DELIVERY', 'CONTEST_COSTS', 'NO_WASTE'] };
       check(state.checksum === input.snapshot && book.unchanged() && reader.unchanged(), 'STALE_SELECTION');

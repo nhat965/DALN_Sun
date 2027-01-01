@@ -19,6 +19,7 @@ const modes = {
   shelf: ['shelf', 'tray-apple'],
   pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
+  service: ['set-a', '63', '124', '2024-04-14', 'simulation'],
   orders: ['set-a', '61', '23', '2024-04-14', 'simulation'],
   orders60: ['set-a', '60', '126', '2024-04-14', 'simulation'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
@@ -26,7 +27,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -85,7 +86,7 @@ async function inspect() {
   const review = args.includes('--review');
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
-    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60'].includes(name))))) throw Error(help);
+    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service'].includes(name))))) throw Error(help);
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
@@ -123,14 +124,15 @@ async function inspect() {
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
-    if (['orders', 'orders60'].includes(name)) {
+    if (['orders', 'orders60', 'service'].includes(name)) {
       const state = api.query(inventoryBase + 'snapshot.json', params);
       if (state.status !== 200) throw Error(state.body.code);
-      const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: 80 };
+      const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: name === 'service' ? 95 : 80 };
       const result = api.query(inventoryBase + 'simulation.json', params, scenario);
       if (result.status !== 200) throw Error(result.body.code);
       const { mode, status, initial, trials, inputChecksum, outputChecksum } = result.body.data;
       console.log(JSON.stringify({ mode, status, initial, inputChecksum, outputChecksum,
+        ...(name === 'service' && { service: result.body.data.service }),
         plans: trials.map(t => [t.method, review ? t.total : t.next]) }, null, 2));
       return;
     }
@@ -161,6 +163,7 @@ try {
     run(process.execPath, ['scripts/inventory_experiment.mjs']);
     run(process.execPath, ['scripts/inventory_sensitivity.mjs']);
     run(process.execPath, ['scripts/inventory_vn2.mjs', 'score']);
+    run(process.execPath, ['scripts/inventory_service.mjs']);
     run(process.execPath, ['scripts/measure_inventory_projection.mjs']);
   } else throw Error(help);
 } catch (error) {

@@ -9,7 +9,7 @@ import tempfile
 from .inventory import reserve, require, study_root
 
 REPORTS = {"metrics-set-a", "metrics-set-c", "metrics-set-d", "metrics-test-shop",
-           "projection", "vn2-study", "simulation-study", "http-metrics"}
+           "projection", "vn2-study", "vn2-service", "simulation-study", "http-metrics"}
 MEDIA = {"browser": 40_000_000, "record": 650_000_000}
 LIMIT = 8_000_000
 

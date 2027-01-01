@@ -59,6 +59,7 @@
       "view": {"sha256": "ac9f02bfabd1c89998b398efe777d32fae19c75659aee25b708bddecffc6d5e3", "firstMs": 6.2146, "warmN": 20, "p50Ms": 4.5817, "p95Ms": 6.3604, "sameProducts": true}
     }
   ],
+  "vn2Service": {"wallSeconds": 2.64656, "cpuSeconds": 2.061, "processPeakRSS": 288903168},
   "dailySimulation": {"wallSeconds": 1.0149041, "cpuSeconds": 0.172, "processPeakRSS": 109068288},
   "vn2": {"wallSeconds": 1.5427812, "cpuSeconds": 1.093, "primarySimulationMs": 261.5592, "processPeakRSS": 299454464},
   "forecast": {

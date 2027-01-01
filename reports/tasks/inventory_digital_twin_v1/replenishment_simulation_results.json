@@ -1182,6 +1182,368 @@
     "limits": "Reported sales used as contest demand. Censoring possible. Initial stocks, order files, full delivery and two-week lead are challenge inputs, not actual store receipts. Study conditional on one public scenario.",
     "summaryChecksum": "264bb12aa18d2cb908026dcbe6627453b35f63cf6db3926a15cf21d74cdf9056"
   },
+  "serviceSensitivity": {
+    "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+    "reference": "6524e913dfc66627826896a18387bc1893597ccb860ce91f72b9aa6e8c1a5639",
+    "protocol": "5258384b4477c1d488e216fd874972b8648a8466b017bb35aaf0514df054b2ea",
+    "implementations": {
+      "scripts/inventory_service.mjs": "5cecde11353c3475bd098e50e84718104711e182f80ed746ffdf13eafe12f74e",
+      "packages/retail_dashboard/inventory_service.mjs": "f8bb75349e09b667dac4b023dee048de50c9fa3291379a72efed082677007e91"
+    },
+    "mode": "SIMULATION_ONLY",
+    "status": "EXPLORATORY",
+    "seed": 31017,
+    "resamples": 2000,
+    "cutoff": "2024-04-14",
+    "stores": 67,
+    "inputChecksum": "ff138d26f73346f1e63e76b32af86828ca6decff5c9b7d98715505e9c0d89af3",
+    "trace": "bce974812785f1bede8d0b135cd3955dfc4255cfbef563243f33a566cec311c0",
+    "checks": 8562,
+    "totals": {
+      "published": {"scoreCents": 433400, "holdingCents": 325600, "missedCents": 107800, "demand": 10516, "ordered": 11379, "unitsMissed": 1078, "pairs": 599, "fill": 0.89748954},
+      "historical": {"scoreCents": 409400, "holdingCents": 224300, "missedCents": 185100, "demand": 10516, "ordered": 9986, "unitsMissed": 1851, "pairs": 599, "fill": 0.823982503},
+      "target80": {"scoreCents": 509380, "holdingCents": 374880, "missedCents": 134500, "demand": 10516, "ordered": 12036, "unitsMissed": 1345, "pairs": 599, "fill": 0.872099658},
+      "target85": {"scoreCents": 579300, "holdingCents": 451900, "missedCents": 127400, "demand": 10516, "ordered": 12859, "unitsMissed": 1274, "pairs": 599, "fill": 0.878851274},
+      "target90": {"scoreCents": 474400, "holdingCents": 346900, "missedCents": 127500, "demand": 10516, "ordered": 11881, "unitsMissed": 1275, "pairs": 599, "fill": 0.878756181},
+      "target95": {"scoreCents": 455340, "holdingCents": 305340, "missedCents": 150000, "demand": 10516, "ordered": 11242, "unitsMissed": 1500, "pairs": 599, "fill": 0.857360213}
+    },
+    "conditions": {
+      "80": {
+        "offers": 525,
+        "insufficient": 0,
+        "infeasible": 74,
+        "offersWithDemand": 501,
+        "reached": 407,
+        "percentiles": {"50": 1, "60": 8, "70": 26, "75": 44, "80": 78, "85": 118, "90": 127, "95": 123},
+        "rolling": {"tests": 2995, "proposed": 2239, "withDemand": 2204, "reached": 1800, "units": 54209, "missed": 9986, "scoreCents": 2555640, "fill": 0.815787046},
+        "proposedOnly": {
+          "published": {"scoreCents": 385700, "holdingCents": 294900, "missedCents": 90800, "demand": 9657, "ordered": 10466, "unitsMissed": 908, "pairs": 525, "fill": 0.90597494},
+          "historical": {"scoreCents": 363860, "holdingCents": 201760, "missedCents": 162100, "demand": 9657, "ordered": 9194, "unitsMissed": 1621, "pairs": 525, "fill": 0.832142487},
+          "candidate": {"scoreCents": 463840, "holdingCents": 352340, "missedCents": 111500, "demand": 9657, "ordered": 11244, "unitsMissed": 1115, "pairs": 525, "fill": 0.884539712}
+        },
+        "vsHistorical": {"lowerCost": 146, "higherCost": 291, "lessMissed": 209, "moreMissed": 16, "cheaperButMoreMissed": 1, "dearerButLessMissed": 63, "dominated": 228, "dominates": 156, "identical": 77}
+      },
+      "85": {
+        "offers": 450,
+        "insufficient": 0,
+        "infeasible": 149,
+        "offersWithDemand": 430,
+        "reached": 336,
+        "percentiles": {"60": 1, "70": 14, "75": 34, "80": 34, "85": 89, "90": 114, "95": 164},
+        "rolling": {"tests": 2995, "proposed": 1882, "withDemand": 1851, "reached": 1480, "units": 49407, "missed": 8733, "scoreCents": 2317040, "fill": 0.82324367},
+        "proposedOnly": {
+          "published": {"scoreCents": 349120, "holdingCents": 268920, "missedCents": 80200, "demand": 9133, "ordered": 9897, "unitsMissed": 802, "pairs": 450, "fill": 0.912186576},
+          "historical": {"scoreCents": 327560, "holdingCents": 178960, "missedCents": 148600, "demand": 9133, "ordered": 8665, "unitsMissed": 1486, "pairs": 450, "fill": 0.837293332},
+          "candidate": {"scoreCents": 497460, "holdingCents": 406560, "missedCents": 90900, "demand": 9133, "ordered": 11538, "unitsMissed": 909, "pairs": 450, "fill": 0.90047082}
+        },
+        "vsHistorical": {"lowerCost": 123, "higherCost": 271, "lessMissed": 195, "moreMissed": 4, "cheaperButMoreMissed": 1, "dearerButLessMissed": 73, "dominated": 198, "dominates": 127, "identical": 51}
+      },
+      "90": {
+        "offers": 306,
+        "insufficient": 0,
+        "infeasible": 293,
+        "offersWithDemand": 295,
+        "reached": 235,
+        "percentiles": {"60": 1, "70": 6, "75": 8, "80": 16, "85": 42, "90": 76, "95": 157},
+        "rolling": {"tests": 2995, "proposed": 1362, "withDemand": 1342, "reached": 1053, "units": 41224, "missed": 6511, "scoreCents": 1866820, "fill": 0.842058024},
+        "proposedOnly": {
+          "published": {"scoreCents": 229540, "holdingCents": 171540, "missedCents": 58000, "demand": 6172, "ordered": 6598, "unitsMissed": 580, "pairs": 306, "fill": 0.90602722},
+          "historical": {"scoreCents": 233280, "holdingCents": 121680, "missedCents": 111600, "demand": 6172, "ordered": 5645, "unitsMissed": 1116, "pairs": 306, "fill": 0.819183409},
+          "candidate": {"scoreCents": 298280, "holdingCents": 244280, "missedCents": 54000, "demand": 6172, "ordered": 7540, "unitsMissed": 540, "pairs": 306, "fill": 0.912508101}
+        },
+        "vsHistorical": {"lowerCost": 88, "higherCost": 201, "lessMissed": 147, "moreMissed": 2, "cheaperButMoreMissed": 1, "dearerButLessMissed": 60, "dominated": 141, "dominates": 90, "identical": 14}
+      },
+      "95": {
+        "offers": 146,
+        "insufficient": 0,
+        "infeasible": 453,
+        "offersWithDemand": 139,
+        "reached": 108,
+        "percentiles": {"75": 1, "80": 5, "85": 16, "90": 27, "95": 97},
+        "rolling": {"tests": 2995, "proposed": 689, "withDemand": 674, "reached": 509, "units": 22439, "missed": 3146, "scoreCents": 987440, "fill": 0.859797674},
+        "proposedOnly": {
+          "published": {"scoreCents": 124400, "holdingCents": 92000, "missedCents": 32400, "demand": 3487, "ordered": 3717, "unitsMissed": 324, "pairs": 146, "fill": 0.907083453},
+          "historical": {"scoreCents": 119540, "holdingCents": 60340, "missedCents": 59200, "demand": 3487, "ordered": 3184, "unitsMissed": 592, "pairs": 146, "fill": 0.830226556},
+          "candidate": {"scoreCents": 165480, "holdingCents": 141380, "missedCents": 24100, "demand": 3487, "ordered": 4440, "unitsMissed": 241, "pairs": 146, "fill": 0.930886149}
+        },
+        "vsHistorical": {"lowerCost": 43, "higherCost": 99, "lessMissed": 71, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 28, "dominated": 71, "dominates": 44, "identical": 3}
+      }
+    },
+    "cohorts": {
+      "intermittent": {
+        "totals": {
+          "published": {"scoreCents": 177560, "holdingCents": 118160, "missedCents": 59400, "demand": 2522, "ordered": 2424, "unitsMissed": 594, "pairs": 459, "fill": 0.764472641},
+          "historical": {"scoreCents": 178560, "holdingCents": 111860, "missedCents": 66700, "demand": 2522, "ordered": 2376, "unitsMissed": 667, "pairs": 459, "fill": 0.735527359},
+          "target80": {"scoreCents": 234580, "holdingCents": 193680, "missedCents": 40900, "demand": 2522, "ordered": 3469, "unitsMissed": 409, "pairs": 459, "fill": 0.837827121},
+          "target85": {"scoreCents": 233900, "holdingCents": 193100, "missedCents": 40800, "demand": 2522, "ordered": 3417, "unitsMissed": 408, "pairs": 459, "fill": 0.838223632},
+          "target90": {"scoreCents": 222640, "holdingCents": 176740, "missedCents": 45900, "demand": 2522, "ordered": 3221, "unitsMissed": 459, "pairs": 459, "fill": 0.818001586},
+          "target95": {"scoreCents": 202520, "holdingCents": 145720, "missedCents": 56800, "demand": 2522, "ordered": 2812, "unitsMissed": 568, "pairs": 459, "fill": 0.774781919}
+        },
+        "targets": {
+          "80": {
+            "offers": 394,
+            "insufficient": 0,
+            "infeasible": 65,
+            "offersWithDemand": 372,
+            "reached": 303,
+            "percentiles": {"60": 6, "70": 15, "75": 23, "80": 48, "85": 86, "90": 103, "95": 113},
+            "rolling": {"tests": 2295, "proposed": 1599, "withDemand": 1566, "reached": 1289, "units": 11546, "missed": 1836, "scoreCents": 935920, "fill": 0.840983891},
+            "proposedOnly": {
+              "published": {"scoreCents": 147980, "holdingCents": 102180, "missedCents": 45800, "demand": 2107, "ordered": 2053, "unitsMissed": 458, "pairs": 394, "fill": 0.782629331},
+              "historical": {"scoreCents": 150640, "holdingCents": 97340, "missedCents": 53300, "demand": 2107, "ordered": 2013, "unitsMissed": 533, "pairs": 394, "fill": 0.747033697},
+              "candidate": {"scoreCents": 206660, "holdingCents": 179160, "missedCents": 27500, "demand": 2107, "ordered": 3106, "unitsMissed": 275, "pairs": 394, "fill": 0.869482677}
+            },
+            "vsHistorical": {"lowerCost": 104, "higherCost": 225, "lessMissed": 157, "moreMissed": 7, "cheaperButMoreMissed": 0, "dearerButLessMissed": 49, "dominated": 176, "dominates": 114, "identical": 55}
+          },
+          "85": {
+            "offers": 329,
+            "insufficient": 0,
+            "infeasible": 130,
+            "offersWithDemand": 310,
+            "reached": 246,
+            "percentiles": {"70": 9, "75": 14, "80": 20, "85": 62, "90": 88, "95": 136},
+            "rolling": {"tests": 2295, "proposed": 1302, "withDemand": 1273, "reached": 1029, "units": 9638, "missed": 1362, "scoreCents": 793840, "fill": 0.858684374},
+            "proposedOnly": {
+              "published": {"scoreCents": 122000, "holdingCents": 83900, "missedCents": 38100, "demand": 1762, "ordered": 1682, "unitsMissed": 381, "pairs": 329, "fill": 0.783768445},
+              "historical": {"scoreCents": 124280, "holdingCents": 80080, "missedCents": 44200, "demand": 1762, "ordered": 1649, "unitsMissed": 442, "pairs": 329, "fill": 0.749148695},
+              "candidate": {"scoreCents": 179620, "holdingCents": 161320, "missedCents": 18300, "demand": 1762, "ordered": 2690, "unitsMissed": 183, "pairs": 329, "fill": 0.896140749}
+            },
+            "vsHistorical": {"lowerCost": 84, "higherCost": 209, "lessMissed": 141, "moreMissed": 1, "cheaperButMoreMissed": 0, "dearerButLessMissed": 54, "dominated": 155, "dominates": 89, "identical": 31}
+          },
+          "90": {
+            "offers": 220,
+            "insufficient": 0,
+            "infeasible": 239,
+            "offersWithDemand": 210,
+            "reached": 172,
+            "percentiles": {"70": 5, "75": 2, "80": 8, "85": 26, "90": 56, "95": 123},
+            "rolling": {"tests": 2295, "proposed": 927, "withDemand": 908, "reached": 735, "units": 7009, "missed": 852, "scoreCents": 614160, "fill": 0.878442003},
+            "proposedOnly": {
+              "published": {"scoreCents": 87020, "holdingCents": 59820, "missedCents": 27200, "demand": 1225, "ordered": 1182, "unitsMissed": 272, "pairs": 220, "fill": 0.777959184},
+              "historical": {"scoreCents": 90080, "holdingCents": 58680, "missedCents": 31400, "demand": 1225, "ordered": 1158, "unitsMissed": 314, "pairs": 220, "fill": 0.743673469},
+              "candidate": {"scoreCents": 134160, "holdingCents": 123560, "missedCents": 10600, "demand": 1225, "ordered": 2003, "unitsMissed": 106, "pairs": 220, "fill": 0.913469388}
+            },
+            "vsHistorical": {"lowerCost": 58, "higherCost": 150, "lessMissed": 102, "moreMissed": 1, "cheaperButMoreMissed": 0, "dearerButLessMissed": 42, "dominated": 108, "dominates": 61, "identical": 9}
+          },
+          "95": {
+            "offers": 104,
+            "insufficient": 0,
+            "infeasible": 355,
+            "offersWithDemand": 98,
+            "reached": 80,
+            "percentiles": {"75": 1, "80": 3, "85": 9, "90": 19, "95": 72},
+            "rolling": {"tests": 2295, "proposed": 465, "withDemand": 451, "reached": 356, "units": 3568, "missed": 392, "scoreCents": 322920, "fill": 0.890134529},
+            "proposedOnly": {
+              "published": {"scoreCents": 41160, "holdingCents": 27860, "missedCents": 13300, "demand": 547, "ordered": 521, "unitsMissed": 133, "pairs": 104, "fill": 0.756855576},
+              "historical": {"scoreCents": 41940, "holdingCents": 27440, "missedCents": 14500, "demand": 547, "ordered": 514, "unitsMissed": 145, "pairs": 104, "fill": 0.734917733},
+              "candidate": {"scoreCents": 65900, "holdingCents": 61300, "missedCents": 4600, "demand": 547, "ordered": 950, "unitsMissed": 46, "pairs": 104, "fill": 0.915904936}
+            },
+            "vsHistorical": {"lowerCost": 27, "higherCost": 73, "lessMissed": 45, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 17, "dominated": 56, "dominates": 28, "identical": 3}
+          }
+        }
+      },
+      "regular": {
+        "totals": {
+          "published": {"scoreCents": 255300, "holdingCents": 206900, "missedCents": 48400, "demand": 7989, "ordered": 8945, "unitsMissed": 484, "pairs": 138, "fill": 0.939416698},
+          "historical": {"scoreCents": 230340, "holdingCents": 111940, "missedCents": 118400, "demand": 7989, "ordered": 7600, "unitsMissed": 1184, "pairs": 138, "fill": 0.85179622},
+          "target80": {"scoreCents": 274420, "holdingCents": 180820, "missedCents": 93600, "demand": 7989, "ordered": 8558, "unitsMissed": 936, "pairs": 138, "fill": 0.882838903},
+          "target85": {"scoreCents": 345140, "holdingCents": 258540, "missedCents": 86600, "demand": 7989, "ordered": 9434, "unitsMissed": 866, "pairs": 138, "fill": 0.891600951},
+          "target90": {"scoreCents": 251500, "holdingCents": 169900, "missedCents": 81600, "demand": 7989, "ordered": 8652, "unitsMissed": 816, "pairs": 138, "fill": 0.897859557},
+          "target95": {"scoreCents": 252360, "holdingCents": 159160, "missedCents": 93200, "demand": 7989, "ordered": 8420, "unitsMissed": 932, "pairs": 138, "fill": 0.883339592}
+        },
+        "targets": {
+          "80": {
+            "offers": 129,
+            "insufficient": 0,
+            "infeasible": 9,
+            "offersWithDemand": 128,
+            "reached": 103,
+            "percentiles": {"50": 1, "60": 2, "70": 10, "75": 21, "80": 30, "85": 32, "90": 24, "95": 9},
+            "rolling": {"tests": 690, "proposed": 630, "withDemand": 629, "reached": 504, "units": 42629, "missed": 8142, "scoreCents": 1613740, "fill": 0.809003261},
+            "proposedOnly": {
+              "published": {"scoreCents": 237180, "holdingCents": 192180, "missedCents": 45000, "demand": 7545, "ordered": 8403, "unitsMissed": 450, "pairs": 129, "fill": 0.940357853},
+              "historical": {"scoreCents": 212720, "holdingCents": 103920, "missedCents": 108800, "demand": 7545, "ordered": 7171, "unitsMissed": 1088, "pairs": 129, "fill": 0.855798542},
+              "candidate": {"scoreCents": 256800, "holdingCents": 172800, "missedCents": 84000, "demand": 7545, "ordered": 8129, "unitsMissed": 840, "pairs": 129, "fill": 0.888667992}
+            },
+            "vsHistorical": {"lowerCost": 41, "higherCost": 65, "lessMissed": 52, "moreMissed": 9, "cheaperButMoreMissed": 1, "dearerButLessMissed": 14, "dominated": 51, "dominates": 41, "identical": 22}
+          },
+          "85": {
+            "offers": 120,
+            "insufficient": 0,
+            "infeasible": 18,
+            "offersWithDemand": 120,
+            "reached": 90,
+            "percentiles": {"60": 1, "70": 4, "75": 20, "80": 14, "85": 27, "90": 26, "95": 28},
+            "rolling": {"tests": 690, "proposed": 570, "withDemand": 569, "reached": 444, "units": 39735, "missed": 7364, "scoreCents": 1517120, "fill": 0.814672203},
+            "proposedOnly": {
+              "published": {"scoreCents": 226800, "holdingCents": 184700, "missedCents": 42100, "demand": 7371, "ordered": 8212, "unitsMissed": 421, "pairs": 120, "fill": 0.942884276},
+              "historical": {"scoreCents": 202940, "holdingCents": 98540, "missedCents": 104400, "demand": 7371, "ordered": 7013, "unitsMissed": 1044, "pairs": 120, "fill": 0.858363858},
+              "candidate": {"scoreCents": 317740, "holdingCents": 245140, "missedCents": 72600, "demand": 7371, "ordered": 8847, "unitsMissed": 726, "pairs": 120, "fill": 0.901505902}
+            },
+            "vsHistorical": {"lowerCost": 38, "higherCost": 62, "lessMissed": 54, "moreMissed": 3, "cheaperButMoreMissed": 1, "dearerButLessMissed": 19, "dominated": 43, "dominates": 37, "identical": 20}
+          },
+          "90": {
+            "offers": 85,
+            "insufficient": 0,
+            "infeasible": 53,
+            "offersWithDemand": 85,
+            "reached": 63,
+            "percentiles": {"60": 1, "70": 1, "75": 5, "80": 8, "85": 16, "90": 20, "95": 34},
+            "rolling": {"tests": 690, "proposed": 429, "withDemand": 428, "reached": 313, "units": 34195, "missed": 5653, "scoreCents": 1249720, "fill": 0.834683433},
+            "proposedOnly": {
+              "published": {"scoreCents": 142200, "holdingCents": 111400, "missedCents": 30800, "demand": 4947, "ordered": 5413, "unitsMissed": 308, "pairs": 85, "fill": 0.937740044},
+              "historical": {"scoreCents": 142860, "holdingCents": 62660, "missedCents": 80200, "demand": 4947, "ordered": 4484, "unitsMissed": 802, "pairs": 85, "fill": 0.837881544},
+              "candidate": {"scoreCents": 164020, "holdingCents": 120620, "missedCents": 43400, "demand": 4947, "ordered": 5536, "unitsMissed": 434, "pairs": 85, "fill": 0.912270063}
+            },
+            "vsHistorical": {"lowerCost": 29, "higherCost": 51, "lessMissed": 45, "moreMissed": 1, "cheaperButMoreMissed": 1, "dearerButLessMissed": 18, "dominated": 33, "dominates": 28, "identical": 5}
+          },
+          "95": {
+            "offers": 41,
+            "insufficient": 0,
+            "infeasible": 97,
+            "offersWithDemand": 41,
+            "reached": 28,
+            "percentiles": {"80": 2, "85": 6, "90": 8, "95": 25},
+            "rolling": {"tests": 690, "proposed": 219, "withDemand": 218, "reached": 148, "units": 18861, "missed": 2754, "scoreCents": 662000, "fill": 0.853984412},
+            "proposedOnly": {
+              "published": {"scoreCents": 82920, "holdingCents": 63820, "missedCents": 19100, "demand": 2940, "ordered": 3193, "unitsMissed": 191, "pairs": 41, "fill": 0.935034014},
+              "historical": {"scoreCents": 77260, "holdingCents": 32560, "missedCents": 44700, "demand": 2940, "ordered": 2667, "unitsMissed": 447, "pairs": 41, "fill": 0.847959184},
+              "candidate": {"scoreCents": 99280, "holdingCents": 79780, "missedCents": 19500, "demand": 2940, "ordered": 3487, "unitsMissed": 195, "pairs": 41, "fill": 0.933673469}
+            },
+            "vsHistorical": {"lowerCost": 15, "higherCost": 26, "lessMissed": 26, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 11, "dominated": 15, "dominates": 15, "identical": 0}
+          }
+        }
+      },
+      "sparse": {
+        "totals": {
+          "published": {"scoreCents": 540, "holdingCents": 540, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "historical": {"scoreCents": 500, "holdingCents": 500, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target80": {"scoreCents": 380, "holdingCents": 380, "missedCents": 0, "demand": 5, "ordered": 9, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target85": {"scoreCents": 260, "holdingCents": 260, "missedCents": 0, "demand": 5, "ordered": 8, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target90": {"scoreCents": 260, "holdingCents": 260, "missedCents": 0, "demand": 5, "ordered": 8, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target95": {"scoreCents": 460, "holdingCents": 460, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1}
+        },
+        "targets": {
+          "80": {
+            "offers": 2,
+            "insufficient": 0,
+            "infeasible": 0,
+            "offersWithDemand": 1,
+            "reached": 1,
+            "percentiles": {"70": 1, "95": 1},
+            "rolling": {"tests": 10, "proposed": 10, "withDemand": 9, "reached": 7, "units": 34, "missed": 8, "scoreCents": 5980, "fill": 0.764705882},
+            "proposedOnly": {
+              "published": {"scoreCents": 540, "holdingCents": 540, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+              "historical": {"scoreCents": 500, "holdingCents": 500, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+              "candidate": {"scoreCents": 380, "holdingCents": 380, "missedCents": 0, "demand": 5, "ordered": 9, "unitsMissed": 0, "pairs": 2, "fill": 1}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 1, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 1, "dominates": 1, "identical": 0}
+          },
+          "85": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"70": 1},
+            "rolling": {"tests": 10, "proposed": 10, "withDemand": 9, "reached": 7, "units": 34, "missed": 7, "scoreCents": 6080, "fill": 0.794117647},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 100, "holdingCents": 100, "missedCents": 0, "demand": 0, "ordered": 1, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          },
+          "90": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"75": 1},
+            "rolling": {"tests": 10, "proposed": 6, "withDemand": 6, "reached": 5, "units": 20, "missed": 6, "scoreCents": 2940, "fill": 0.7},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 100, "holdingCents": 100, "missedCents": 0, "demand": 0, "ordered": 1, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          },
+          "95": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"85": 1},
+            "rolling": {"tests": 10, "proposed": 5, "withDemand": 5, "reached": 5, "units": 10, "missed": 0, "scoreCents": 2520, "fill": 1},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 300, "holdingCents": 300, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          }
+        }
+      }
+    },
+    "paired": {
+      "80": {
+        "historical": {"centsPerPair95": [104.341463415, 223.667621777], "fillPoints95": [3.020496224, 5.920023829]},
+        "published": {"centsPerPair95": [67.431693989, 180.481927711], "fillPoints95": [-6.693160427, 0.378931413]}
+      },
+      "85": {
+        "historical": {"centsPerPair95": [131.520467836, 354.653784219], "fillPoints95": [3.804203246, 6.415454329]},
+        "published": {"centsPerPair95": [114.835443038, 308.515021459], "fillPoints95": [-5.891404704, 1.093281608]}
+      },
+      "90": {
+        "historical": {"centsPerPair95": [66.228926353, 212.537313433], "fillPoints95": [4.100437687, 6.912763364]},
+        "published": {"centsPerPair95": [22.148337596, 172.65060241], "fillPoints95": [-4.81215028, 0.502478441]}
+      },
+      "95": {
+        "historical": {"centsPerPair95": [45.82619339, 196.62835249], "fillPoints95": [1.70212766, 4.67861451]},
+        "published": {"centsPerPair95": [-10.586011342, 152.202380952], "fillPoints95": [-7.242447715, -1.32780083]}
+      }
+    },
+    "examples": {
+      "largestCostIncrease": {
+        "store": "60",
+        "sku": "125",
+        "group": "regular",
+        "percentile": 95,
+        "delta": -43,
+        "cents": 7560,
+        "historical": {"holdingCents": 2400, "missedCents": 4300, "setupCents": 120, "scoreCents": 6700, "unitsMissed": 43, "ordered": 444, "demand": 434, "closing": 120},
+        "candidate": {"holdingCents": 14260, "missedCents": 0, "setupCents": 120, "scoreCents": 14260, "unitsMissed": 0, "ordered": 629, "demand": 434, "closing": 713}
+      },
+      "mostUnitsRecovered": {
+        "store": "63",
+        "sku": "124",
+        "group": "regular",
+        "percentile": 95,
+        "delta": -101,
+        "cents": -6680,
+        "historical": {"holdingCents": 820, "missedCents": 10200, "setupCents": 2500, "scoreCents": 11020, "unitsMissed": 102, "ordered": 479, "demand": 552, "closing": 41},
+        "candidate": {"holdingCents": 4240, "missedCents": 100, "setupCents": 2500, "scoreCents": 4340, "unitsMissed": 1, "ordered": 653, "demand": 552, "closing": 212}
+      },
+      "mostAdditionalShortage": {
+        "store": "19",
+        "sku": "17",
+        "group": "regular",
+        "percentile": 60,
+        "delta": 4,
+        "cents": -20,
+        "historical": {"holdingCents": 900, "missedCents": 600, "setupCents": 140, "scoreCents": 1500, "unitsMissed": 6, "ordered": 104, "demand": 108, "closing": 45},
+        "candidate": {"holdingCents": 480, "missedCents": 1000, "setupCents": 140, "scoreCents": 1480, "unitsMissed": 10, "ordered": 95, "demand": 108, "closing": 24}
+      }
+    },
+    "limits": [
+      "The historical controller scored a lower cost than the published orders but missed 773 more units. The full game has already been inspected. This is a post hoc trade-off analysis and cannot be an independent confirmation.",
+      "Unit fill = fulfilled units / total assumed demand in scored weeks. Exclude zero denominators from rates. No claims about probability of a stockout or physical availability.",
+      "Score all 599 pairs in the challenge with the exact registered start/transit and six orders. Report published and historical plus each target, with historical fallback on unsupported or infeasible pairs only in this offline comparison. Report conditional results on proposed pairs and by original demand group as well as the all-pair result."
+    ],
+    "outputChecksum": "3ecc1e7fb0c41ec0555f63053ff86e37386d941cd617d230f9f67b9860686e5a"
+  },
   "evidence": "SIMULATION_ONLY",
   "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."
 }

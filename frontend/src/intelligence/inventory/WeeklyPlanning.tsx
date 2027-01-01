@@ -15,7 +15,20 @@ const method = z.enum(['mean13', 'critical', 'historical', 'custom', 'published'
 const labels = { mean13: 'Trung bình 13 tuần', critical: 'Theo chi phí', historical: 'Học từ lịch sử',
   custom: 'Tự chọn', published: 'Đối chứng VN2' };
 const colors = { mean13: 'baseline', critical: 'inventory', historical: 'traffic', custom: 'behavior', published: 'sales' } as const;
+const rate = z.number().min(0).max(1).nullable();
+const calibration = z.object({
+  version: z.literal('inventory.vn2.service.1'), mode: z.literal('SIMULATION_ONLY'), salesProxy: z.literal('REPORTED_SALES'),
+  first: day, cutoff: day, volume: n, periods: z.literal(10), active: n, minimumUnits: n, minimumActivePercent: n,
+  protocol: checksum, checksum, historySha256: checksum,
+  curve: z.array(z.object({ percentile: n.max(99), fill: rate, missed: n, scoreCents: n })).length(8),
+  options: z.array(z.object({ target: n, status: z.enum(['CANDIDATE','UNATTAINED','INSUFFICIENT_HISTORY']),
+    percentile: n.nullable(), rolling: z.object({ tests: n, proposed: n, withDemand: n, reached: n, fill: rate }) })).length(4),
+}).refine(d => d.options.every(o => (o.status === 'CANDIDATE') === (o.percentile !== null) &&
+     (o.percentile === null || d.curve.some(c => c.percentile === o.percentile)) &&
+     o.rolling.reached <= o.rolling.withDemand && o.rolling.withDemand <= o.rolling.proposed &&
+     o.rolling.proposed <= o.rolling.tests) && d.options.some(o => o.target === 90));
 const plan = z.object({
+  service: calibration, serviceChecksum: checksum,
   status: z.literal('SIMULATION_ONLY'), realOrders: z.literal(false), inventoryEvidence: z.literal('CHALLENGE_INPUT_ONLY'),
   datasetId: z.literal('set-a'), storeId: z.string(), productId: z.string(), start: day, through: day, mode: z.enum(['AS_OF', 'POST_REVIEW']),
   configuration: z.object({ percentile: n, firstClose: day, holdingCents: n, missedCents: n, leadWeeks: n }),
@@ -33,8 +46,56 @@ type Scenario = z.infer<typeof plan>;
 const start = '2024-04-14', last = '2024-06-09';
 const money = (v: number) => (v / 100).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function Outcome({ data }: { data: Scenario }) {
-  const [selected, setSelected] = useState('historical');
+const percent = (v: number | null) => v === null ? '—' : fmt(v*100, 1) + '%';
+
+function ServiceOptions({ data, choose, target, selectTarget }: { data: Scenario; choose: (p: string) => void;
+    target: string; selectTarget: (t: string) => void }) {
+  const s = data.service;
+  const option = s.options.find(o => String(o.target) === target) ?? s.options[0];
+  const selected = s.curve.find(o => o.percentile === option.percentile);
+  const stats = option.rolling;
+  const applied = selected && selected.percentile === data.configuration.percentile;
+  return <section className="iv-panel">
+    <div className="iv-bar">
+      <div><h2>Chi phí và mức đáp ứng</h2>
+        <p>Mô phỏng trên {s.periods} giai đoạn trước cuộc thi · {asDate(s.first)} – {asDate(s.cutoff)}</p></div>
+      <Filter label="Mục tiêu đáp ứng" value={target} onChange={selectTarget}
+        values={Object.fromEntries(s.options.map(o => [o.target, o.target + '%']))}/>
+    </div>
+    <div aria-live="polite">
+      {selected ? <div className="iv-bar iv-map-actions">
+        <div><b>Phân vị {selected.percentile}% có chi phí thấp nhất trong nhóm đạt mục tiêu trên lịch sử.</b>
+          <p>Đáp ứng {percent(selected.fill)} · Thiếu {fmt(selected.missed)} trên {fmt(s.volume)} đơn vị ·
+            Tổng phí mô phỏng {money(selected.scoreCents)} EUR.</p></div>
+        {applied ? <Status tone="neutral">Đã chọn trong mô phỏng</Status> :
+          <Button variant="primary" onClick={() => choose(String(selected.percentile))}>Thử phân vị {selected.percentile}%</Button>}
+      </div> : <p className="iv-alignment">{option.status === 'INSUFFICIENT_HISTORY'
+        ? 'Chưa đủ lịch sử để đề xuất phân vị. Cần ít nhất ' + s.minimumUnits + ' đơn vị và có bán trong ' + s.minimumActivePercent + '% số giai đoạn.'
+        : 'Không phân vị nào được thử đạt mức ' + target + '% trên lịch sử. Chưa có phương án phù hợp.'}</p>}
+      <p>Kiểm tra trên các kỳ kế tiếp · Có thể đề xuất trong {stats.proposed}/{stats.tests} kỳ.
+        {stats.withDemand > 0 ? ' Đạt mục tiêu ở ' + stats.reached + '/' + stats.withDemand +
+          ' kỳ có nhu cầu và có đề xuất. Tỷ lệ đáp ứng gộp ' + percent(stats.fill) + '.' :
+          ' Chưa có kỳ đủ dữ liệu để đo tỷ lệ.'}</p>
+    </div>
+    <details><summary>So sánh tám phân vị và xem cách kiểm tra</summary>
+      <p>Mức đáp ứng là số đơn vị bán được chia cho nhu cầu giả định, khác với phân vị dùng để đặt thử.
+        Đây là kết quả hồi cứu của chính mã hàng này. Không bảo đảm mức phục vụ trong tương lai.</p>
+      <div className="iv-scroll"><table>
+        <thead><tr><th>Phân vị</th><th>Đáp ứng</th><th>Thiếu (đv)</th><th>Tổng phí (EUR)</th></tr></thead>
+        <tbody>{s.curve.map(c => <tr key={c.percentile} data-focus={c.percentile === option.percentile}>
+          <th>{c.percentile}%</th><td>{percent(c.fill)}</td><td>{fmt(c.missed)}</td><td>{money(c.scoreCents)}</td>
+        </tr>)}</tbody></table></div>
+      <p>Mười giai đoạn tách rời, mỗi giai đoạn tám tuần. Bắt đầu với tồn và hàng đang chuyển giả định bằng 0.
+        Tính từ tuần 3 đến tuần 8. Lấy lượng bán lịch sử làm nhu cầu tham khảo.
+        Để kiểm tra, chọn phân vị trên năm giai đoạn đầu rồi đo ở giai đoạn thứ sáu.
+        Mở rộng thêm một giai đoạn mỗi lần tới kỳ cuối. Chỉ dùng dữ liệu đã biết khi chọn.</p>
+      <p>Giao thức <code>{s.protocol}</code> · Lịch sử <code>{s.historySha256}</code></p>
+    </details>
+  </section>;
+}
+
+function Outcome({ data, initial }: { data: Scenario; initial: string }) {
+  const [selected, setSelected] = useState(initial);
   const trials = data.trials;
   const chosen = trials.find(t => t.method === selected) ?? trials[0];
   const count = chosen.steps.length;
@@ -72,9 +133,10 @@ function Outcome({ data }: { data: Scenario }) {
           {' '}{cost === 0 ? 'bằng nhau' : (cost < 0 ? 'thấp hơn ' : 'cao hơn ') + money(Math.abs(cost)) + ' EUR'}
           {' '}và {shortage === 0 ? 'cùng số lượng thiếu' : (shortage < 0 ? 'thiếu ít hơn ' : 'thiếu nhiều hơn ') + fmt(Math.abs(shortage)) + ' sản phẩm'}.</p>}
         <div className="iv-scroll"><table>
-          <thead><tr><th>Phương án</th><th>Đặt (đv)</th><th>Thiếu (đv)</th><th>Giữ hàng (EUR)</th><th>Thiếu hàng (EUR)</th><th>Tổng (EUR)</th></tr></thead>
+          <thead><tr><th>Phương án</th><th>Đặt (đv)</th><th>Thiếu (đv)</th><th>Đáp ứng</th><th>Giữ hàng (EUR)</th><th>Thiếu hàng (EUR)</th><th>Tổng (EUR)</th></tr></thead>
           <tbody>{trials.map(t => <tr key={t.method} data-focus={t.method === chosen.method}>
             <th>{name(t.method)}</th><td>{fmt(t.total.ordered)}</td><td>{fmt(t.total.unitsMissed)}</td>
+            <td>{percent(t.total.demand ? 1 - t.total.unitsMissed/t.total.demand : null)}</td>
             <td>{money(t.total.holdingCents)}</td><td>{money(t.total.missedCents)}</td><td><b>{money(t.total.scoreCents)}</b></td>
           </tr>)}</tbody>
         </table></div>
@@ -114,6 +176,9 @@ function Trial({ selection, state, navigate, percentile, setPercentile }: {
   selection: Selection; state: Detail['state']; navigate: Navigate; percentile: string; setPercentile: (v: string) => void;
 }) {
   const [review, setReview] = useState(false);
+  const [target, selectTarget] = useState('90');
+  const [focus, setFocus] = useState('historical');
+  const choose = (p: string) => { setFocus('custom'); setPercentile(p); };
   const date = selection.date;
   const completed = span(start, date) / 7;
   const through = review ? last : date;
@@ -122,7 +187,7 @@ function Trial({ selection, state, navigate, percentile, setPercentile }: {
     queryFn: async ({ signal }) => {
       const r = await fetchInventory('simulation', selection, plan, signal,
         { mode: 'VN2', snapshot: state.checksum, review, percentile: Number(percentile) });
-      if (r.source !== selection.index || r.storeId !== state.storeId || r.productId !== state.productId ||
+      if (r.service.cutoff !== start || r.serviceChecksum !== r.service.checksum || r.source !== selection.index || r.storeId !== state.storeId || r.productId !== state.productId ||
           r.through !== through || r.mode !== (review ? 'POST_REVIEW' : 'AS_OF') || r.observedSnapshotChecksum !== state.checksum ||
           r.configuration.percentile !== Number(percentile) || r.configuration.firstClose !== start ||
           r.trials.some(t => t.steps.length !== (review ? 8 : completed)) ||
@@ -138,15 +203,18 @@ function Trial({ selection, state, navigate, percentile, setPercentile }: {
       <div className="iv-replay">
         <Button aria-label="Tuần trước" disabled={completed === 0} onClick={() => navigate({ date: offset(date, -7) })}><ArrowLeft size={16}/></Button>
         <Button variant="primary" disabled={completed === 8} onClick={() => navigate({ date: offset(date, 7) })}>Chốt thêm một tuần <ArrowRight size={16}/></Button>
-        <Button onClick={() => { setReview(false); setPercentile('80'); navigate({ date: start }); }}><RotateCcw size={16}/> Về lúc đầu</Button>
-        <Filter label="Phân vị tự chọn" value={percentile} onChange={setPercentile}
+        <Button onClick={() => { setReview(false); setPercentile('80'); selectTarget('90'); setFocus('historical'); navigate({ date: start }); }}><RotateCcw size={16}/> Về lúc đầu</Button>
+        <Filter label="Phân vị tự chọn" value={percentile} onChange={choose}
           values={{ 50: '50%', 60: '60%', 70: '70%', 75: '75%', 80: '80%', 85: '85%', 90: '90%', 95: '95%' }}/>
         <label className="iv-check"><input type="checkbox" checked={review}
           onChange={e => setReview(e.target.checked)}/>Hậu kiểm cả tám tuần</label>
       </div>
     </section>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
-      <Outcome data={q.data}/> : <Loading label="Đang tính lịch giao và tồn cuối tuần…"/>}
+      <>
+        <ServiceOptions data={q.data} target={target} selectTarget={selectTarget} choose={choose}/>
+        <Outcome data={q.data} initial={focus}/>
+      </> : <Loading label="Đang tính lịch giao và tồn cuối tuần…"/>}
   </>;
 }
 
