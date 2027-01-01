@@ -14,6 +14,45 @@ from packages.dataset_validation.allocation_events import FIELDS, adjudicate
 from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
 
 
+class CapacityTests(unittest.TestCase):
+    def test_latest_qualified_early_origin_per_first_onset(self):
+        from packages.dataset_validation.allocation_capacity import latest_origins
+
+        stock = np.zeros((2, 16, 3), dtype=np.uint8)
+        stock[0, [3, 4, 8], 0] = 1
+        stock[0, [1, 3], 1] = 1
+        stock[0, 15, 2] = 1
+        scores = np.where(stock[:, :13] == 0, .2, -1).astype("f4")
+        scores[0, 6, 0] = np.nextafter(np.float32(.2), np.float32(0))
+        due, _, _ = latest_origins(stock, scores, .2)
+        expected = np.zeros_like(due)
+        # Both origins qualify for the first onset. Only +3 clears the
+        # threshold for the second and only +3 exists for the closing onset.
+        expected[0, [1, 5, 12]] = 1
+        np.testing.assert_array_equal(due, expected)
+        stock[1, 14, 1] = 2
+        with self.assertRaises(ValueError):
+            latest_origins(stock, scores, .2)
+
+    def test_bound_matches_enumerating_subsets_across_scarce_early_slots(self):
+        import itertools
+        from packages.dataset_validation.allocation_capacity import ceiling
+
+        cases = list(itertools.product(range(3), repeat=3))
+        due = np.zeros((len(cases), 13), dtype=int)
+        due[:, :3] = cases
+        for prefix in itertools.combinations_with_replacement(range(4), 3):
+            plan = np.array([*prefix, *([10]*10)])
+            expected = []
+            for counts in cases:
+                feasible = (sum(used) for used in itertools.product(*(range(n+1) for n in counts))
+                            if all(sum(used[:h+1]) <= cap for h, cap in enumerate(prefix)))
+                expected.append(max(feasible))
+            np.testing.assert_array_equal(ceiling(due, plan), expected)
+        with self.assertRaises(ValueError):
+            ceiling(due, np.array([1, 0, *([10]*11)]))
+
+
 class TimingTests(unittest.TestCase):
     def test_first_only_and_timing_precedence(self):
         from packages.dataset_validation.allocation_timing import CAUSES, count_timing

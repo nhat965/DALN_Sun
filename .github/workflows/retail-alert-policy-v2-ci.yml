@@ -66,6 +66,7 @@ jobs:
           npm run retail:allocation -- pressure --group development
           for d in 35 42 49; do
             npm run retail:allocation -- timing --fold "$d"
+            npm run retail:allocation -- capacity --fold "$d"
           done
           node scripts/check_allocation_display.mjs --group development
           npm run retail:allocation -- prefix --fold 35
@@ -77,6 +78,7 @@ jobs:
           SMARTSTORE_TEST_ALLOCATION: '1'
           SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS: '1'
           SMARTSTORE_TEST_ALLOCATION_TIMING: '1'
+          SMARTSTORE_TEST_ALLOCATION_CAPACITY: '1'
         run: |
           .venv/bin/python -m unittest discover -s tests -p test_retail_allocation.py
           npm run test:retail-allocation
