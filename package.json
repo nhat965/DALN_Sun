@@ -13,6 +13,7 @@
     "retail:inventory:transfer": "node scripts/inventory.mjs transfer",
     "retail:inventory:rotation": "node scripts/measure_inventory_rotation.mjs",
     "retail:inventory:followup": "node scripts/measure_inventory_followup.mjs",
+    "retail:inventory:priority": "node scripts/measure_inventory_priority.mjs",
     "retail:inventory:originals": "node scripts/inventory.mjs originals",
     "retail:inventory:staleness": "node scripts/inventory.mjs staleness",
     "retail:inventory:calendar": "node scripts/inventory.mjs calendar",
