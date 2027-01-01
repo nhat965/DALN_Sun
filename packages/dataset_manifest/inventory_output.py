@@ -9,7 +9,7 @@ import tempfile
 
 from .inventory import reserve, require, study_root
 
-REPORTS = {"inspection-priority", "work-review", "rotation-study", "nhi-work", "nhi-reminders", "nhi-reminders-transfer",
+REPORTS = {"http-inspections", "inspection-priority", "work-review", "rotation-study", "nhi-work", "nhi-reminders", "nhi-reminders-transfer",
            "policy-calls", "metrics-set-a", "metrics-set-c",
            "metrics-set-d", "metrics-test-shop", "metrics-bhagwati", "cycle-study",
            "projection", "apparel-study", "decision-sensitivity", "vn2-study", "vn2-service", "simulation-study", "http-metrics", "http-metrics-serial"}

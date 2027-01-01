@@ -10,10 +10,13 @@ import { availableParallelism, cpus, totalmem } from 'node:os';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
+import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 
 const flags = process.argv.slice(2);
-assert.ok(flags.length === 0 || flags.length === 1 && flags[0] === '--serial', 'Use --serial or no arguments');
-const serial = flags.includes('--serial') || availableParallelism() < 2;
+assert.ok(flags.length === 0 || flags.length === 1 && ['--serial','--inspections'].includes(flags[0]),
+  'Use --serial, --inspections or no arguments');
+const inspections = flags.includes('--inspections');
+const serial = inspections || flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
@@ -212,7 +215,60 @@ async function distinctStores() {
   console.log('distinctStores', report.distinctStores.ms.p95.toFixed(2));
 }
 
-try {
+async function measureInspections() {
+  report.version = 'inventory.inspections.http.1';
+  report.scope = 'Serial loopback through JSON parse. Separate first call per group, OS caches intact. ' +
+    'Cycle each store once per step. All Set D stores on three Sundays with K=5,10,20. ' +
+    'All Set C stores on four Sundays with K=10,5,20,10. The first Sunday is repeated once for warm-up. ' +
+    'No SKU, review label or result is an input to a plan. Verify all checksums after stopping the request timer.';
+  for (const dataset of ['set-d','set-c']) {
+    const { data: { stores, index }, revision } = await request('stores', { dataset });
+    assert.equal(stores.length, dataset === 'set-d' ? 40 : 29);
+    const isD = dataset === 'set-d';
+    const budgets = isD ? [5,10,20] : [10,5,20,10];
+    const n = budgets.length * stores.length;
+    const params = i => {
+      const j = Math.max(0,i-1);
+      const round = Math.floor(j / stores.length);
+      return { dataset, store: stores[j%stores.length].store, revision, index, budget: budgets[round],
+        date: shiftDay('2026-03-22', -7*round) };
+    };
+    const verify = ({ outputChecksum, ...data }) => assert.equal(outputChecksum, evidenceChecksum(data));
+    if (isD) {
+      const plans = [];
+      await measure('D_rotation', 'queue-comparison', params, n, undefined, ({ data },i) => {
+        const { view, ...rotation } = data;
+        assert.ok(view);
+        verify(rotation);
+        plans.push({ ...params(i), comparison: rotation.outputChecksum });
+      });
+      await measure('D_priority', 'inspection-plan', i => plans[i], n, undefined, ({ data }, i) => {
+        const q = plans[i];
+        assert.equal(data.comparison,q.comparison);
+        assert.equal(data.store,q.store);
+        assert.equal(data.index,q.index);
+        assert.equal(data.days.length,7);
+        assert.equal(data.days.at(-1).date,q.date);
+        assert.equal(data.budget,q.budget);
+        assert.equal(data.status,'SIMULATION_ONLY');
+        verify(data);
+      });
+    }
+    await measure((isD ? 'D' : 'C') + '_followup', 'inspection-review', i => ({ ...params(i), review:1 }), n,
+      undefined, ({ data },i) => {
+        const q = params(i);
+        assert.equal(data.mode,'POST_REVIEW');
+        assert.equal(data.through,shiftDay(q.date,7));
+        assert.equal(data.store,q.store);
+        assert.equal(data.index,q.index);
+        assert.equal(data.rows.length,Math.min(q.budget,data.due));
+        assert.ok(data.rows.every((row,n) => row.rank === n+1 && row.days.length === 7 && row.check.status === 'OPEN'));
+        verify(data);
+      });
+  }
+}
+
+async function measureCatalog() {
   const one = await measure('C_history', 'replay', i => ({ ...c, date: shiftDay(c.date,-i) }));
   await measure('D_interval_history', 'replay', i => ({ ...d, date: shiftDay(d.date,-i%8) }));
   await measure('VN2_weekly_history', 'replay', i => ({ ...a, date: shiftDay(a.date,-7*(i%40)) }));
@@ -332,6 +388,11 @@ try {
   assert.deepEqual(cache, { hits: 30, misses: 10, cacheEntries: 6 });
   report.lookupCache = { ...cache, rate: cache.hits / (cache.hits + cache.misses),
     pattern: '10 unique Set C store-days, four consecutive listing endpoints each, separate in-process test' };
+}
+
+try {
+  if (inspections) await measureInspections();
+  else await measureCatalog();
   const spent = process.cpuUsage(cpu);
   report.process = { seconds: (performance.now()-start)/1000, cpuSeconds: (spent.user+spent.system)/1e6,
     meanSampledRss: Math.round(memory.reduce((s, x) => s+x, 0)/memory.length), rssSamples: memory.length,
@@ -341,7 +402,7 @@ try {
   report.requestResponseSha256 = hash(checksums.join(''));
   report.serverCounters = app.server.inventoryStats();
   if (!serial) assert.ok(report.serverCounters.offloaded > 0, 'Concurrent worker unavailable');
-  writeStudy(serial ? 'http-metrics-serial' : 'http-metrics', report);
+  writeStudy(inspections ? 'http-inspections' : serial ? 'http-metrics-serial' : 'http-metrics', report);
   console.log(report.requests, report.process);
 } finally {
   direct.close();
