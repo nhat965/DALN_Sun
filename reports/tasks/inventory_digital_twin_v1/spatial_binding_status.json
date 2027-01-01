@@ -155,26 +155,10 @@
           "period": 7,
           "seed": 2601,
           "samples": 1,
-          "scenarios": [
-            "S0",
-            "S3"
-          ],
+          "scenarios": ["S0", "S3"],
           "dailyDemand": 1
         },
-        "runs": [
-          {
-            "id": "S0",
-            "lead": 1,
-            "endingStock": 1,
-            "unmet": 0
-          },
-          {
-            "id": "S3",
-            "lead": 3,
-            "endingStock": 1,
-            "unmet": 0
-          }
-        ]
+        "runs": [{"id": "S0", "lead": 1, "endingStock": 1, "unmet": 0}, {"id": "S3", "lead": 3, "endingStock": 1, "unmet": 0}]
       }
     },
     {
@@ -230,9 +214,7 @@
             "authorizationStatus": "AUTHORIZED_SIMULATION",
             "shelfAvailable": false,
             "shelfOnHand": null,
-            "evidenceReferences": [
-              "obs:cf3b0a1b422d1decde49d1fc4944ebed"
-            ],
+            "evidenceReferences": ["obs:cf3b0a1b422d1decde49d1fc4944ebed"],
             "conflict": true
           }
         ],
@@ -281,39 +263,16 @@
           "period": 7,
           "seed": 2601,
           "samples": 1,
-          "scenarios": [
-            "S0",
-            "S3"
-          ],
+          "scenarios": ["S0", "S3"],
           "dailyDemand": 1
         },
-        "runs": [
-          {
-            "id": "S0",
-            "lead": 1,
-            "endingStock": 1,
-            "unmet": 0
-          },
-          {
-            "id": "S3",
-            "lead": 3,
-            "endingStock": 1,
-            "unmet": 0
-          }
-        ]
+        "runs": [{"id": "S0", "lead": 1, "endingStock": 1, "unmet": 0}, {"id": "S3", "lead": 3, "endingStock": 1, "unmet": 0}]
       }
     }
   ],
   "shelf": {
     "validPairs": 2318,
-    "excluded": {
-      "empty": 2,
-      "noFrame": 36,
-      "repeated": 85,
-      "ambiguousFrame": 1,
-      "malformed": 1,
-      "outside": 11
-    },
+    "excluded": {"empty": 2, "noFrame": 36, "repeated": 85, "ambiguousFrame": 1, "malformed": 1, "outside": 11},
     "points": 21383,
     "overlap": 1979,
     "uncontested": 2314,
@@ -329,5 +288,22 @@
     "ShopMap reconstructed views remain read-only. No Site03 join or trajectory scope change.",
     "An empty-shelf exercise is an assumed inspection at the synthetic close. Store inventory is not copied to the compartment.",
     "Real binding needs authorized matching store, SKU placement, geometry, calibration, clock, session and signal evidence. No such handoff was found."
-  ]
+  ],
+  "optionalInterop": {
+    "status": "EXECUTED",
+    "scope": "Local optional synthetic ShopMap importer on uncommitted owner checkout. Not shipped as part of this branch. No private inputs, physical validation or trajectories.",
+    "checks": {
+      "mapVersion": "586dd0ad10206f1a462fde47c893142c36fe4360a8afaa8cc9fd55e21845b842",
+      "calibrationVersion": "f8fded061847c41dd3b3ee8b8530a2cd742add0b47dc847aa7f3e50fad69959c",
+      "registry": "SYNTHETIC_ONLY",
+      "placements": 2,
+      "storeBalance": 5,
+      "shelfAmounts": [null, null],
+      "decision": "HOLD_FOR_REVIEW",
+      "action": "CHECK_SHELF_AVAILABILITY",
+      "boundWork": true,
+      "rejected": ["MAP_ONLY", "GEOMETRY_MISMATCH"]
+    },
+    "logSha256": "55d5179aa897ab14def3243225e443cd03d598e7629672f9261d73bc93241eaa"
+  }
 }

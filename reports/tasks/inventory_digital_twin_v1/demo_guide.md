@@ -1,0 +1,206 @@
+# Mở và kiểm tra SmartStore Inventory v1
+
+## Trên máy Windows đã chuẩn bị
+
+Mở **D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd**. Trình mở sử dụng worktree `D:\SmartStore_Worktrees\inventory-digital-twin-v1`. Giữ cửa sổ lệnh mở trong lúc xem và nhấn Ctrl+C trong chính cửa sổ đó khi kết thúc. Cổng mặc định là 18809. Nếu cổng bận, dùng địa chỉ mới được in ra. Không cần tắt dịch vụ khác.
+
+- **Xem nhanh trong 3 phút**. Chọn **Tình huống**, xem một số tồn âm và một trường hợp thiếu bản ghi. Mở **Bằng chứng nguồn**, **Công việc** và **Phát lại**. Sau đó chọn ca Set C ở mục 5 để thử thời gian giao.
+- **Xem video có chú thích tiếng Việt**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1.lnk`. Bản quay ngày 01/01/2027 dài 4 phút 59 giây, Full HD, từ giao diện đang chạy trên dữ liệu công khai. Lần kiểm tra tương tác sau khi tối ưu mở trang được lưu riêng.
+- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T12-52-18-756Z` có 61 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png` và `lost-opportunity.png`. Ảnh và video ở máy cục bộ.
+
+Trong PowerShell có thể kiểm tra và mở bằng lệnh sau.
+
+```powershell
+Set-Location -LiteralPath 'D:\SmartStore_Worktrees\inventory-digital-twin-v1'
+npm run retail:inventory:doctor
+npm run retail:inventory:dev -- --open
+```
+
+Trên bộ chỉ mục đã đo, tổng quan đầu tiên là Set C, STR-016, ngày 20/04/2026. Trong 133 mã từng xuất hiện, 62 mã có số tồn kỳ này, 9 mã báo 0 và 71 mã có thông tin cũ. 121 việc đang mở, 35 việc đến kỳ, hiển thị 10 lượt đề xuất. Bấm vào từng chỉ số để xem phạm vi tương ứng. Số việc mở có thể lớn hơn số lượt đề xuất trong ngày.
+
+Các lựa chọn có thể lưu bằng địa chỉ hiện hành. Đổi cửa hàng sẽ bỏ lựa chọn mã cũ. Với nguồn theo tuần, chọn Chủ nhật. Nếu URL sai phạm vi, dùng thao tác phục hồi trên màn hình. **Hậu kiểm** cho phép đọc kết quả sau mốc chốt. Tắt chế độ này trước khi đánh giá quyết định tại mốc cũ. Không có lệnh đặt hàng, giao việc thật, gửi thông báo hay xác nhận tồn kệ thật.
+
+## Tình huống có thể mở lại
+
+Mỗi lệnh `dev` mở một phiên. Có thể dùng menu **Tình huống** trong phiên hiện tại hoặc đóng phiên này trước khi chạy lệnh kế tiếp. Để kiểm tra ngay trên dòng lệnh, thay `dev -- --open` bằng `case --`. Thêm `--review` ở các ca hỗ trợ hậu kiểm. Kết quả dưới đây được đối chiếu với lần chạy thực tế. Các ca được chọn sau khi xem lịch sử nên chỉ dùng để kiểm tra cách đọc hệ thống.
+
+### 1. Kiểm đếm khi số dư âm
+
+```powershell
+npm run retail:inventory:dev -- --open negative
+```
+
+Set D, **STR-1006 · PROD-138995 · CH-1**, chốt 21/03/2026. Xem biểu đồ, số dư, dòng khoảng và công việc liên quan. Cần thấy yêu cầu đối chiếu phiếu nhập, xuất, hoàn hàng trước khi cân nhắc bổ sung. Kết quả đã đọc là **−2**, bán **1**, `REVIEW_NEGATIVE_INVENTORY`, ưu tiên cao. Số âm là giá trị sổ. Không suy ra nguyên nhân, số thiếu thực tế hay trách nhiệm cá nhân.
+
+### 2. Có bán nhưng chưa biết số tồn
+
+```powershell
+npm run retail:inventory:dev -- --open missing
+npm run retail:inventory:case -- gap --review
+```
+
+Set D, **STR-1006 · PROD-100353 · CH-1**, ngày 19/01/2026. Mở lịch sử, dữ liệu còn thiếu và mô phỏng. Cần thấy số tồn chưa biết và bị chặn lập kế hoạch. Đã đọc **2 đơn vị bán**, tồn `null`, `UNKNOWN_INVENTORY` và `REVIEW_MISSING_COVERAGE`. Lệnh thứ hai kiểm tra một khoảng thiếu khác của PROD-100435 vào 16/01/2026. Dữ liệu bổ sung ở những ngày sau chỉ dùng để hậu kiểm.
+
+### 3. Phân biệt nguy cơ thiếu với hiện tượng chốt sổ
+
+```powershell
+npm run retail:inventory:dev -- --open risk
+npm run retail:inventory:case -- closing
+```
+
+Set C, **STR-006 · PROD-0000202**, đối chiếu 26/01 và 04/02/2025. Mở chi tiết ngưỡng, lịch sử, dữ liệu dùng dự báo và dòng chưa giải thích. Ngày 04/02 có số dư **2**. 28 ngày có số bán, 3 ngày có khả năng bị giới hạn bởi tồn, tốc độ 2,36 mỗi ngày. Có 22 đoạn dài 7 ngày. Phân vị 90% là **63**. Kết quả `MONITOR_STOCKOUT_RISK` yêu cầu kiểm tra tồn. Phép so sánh giả định đơn vị 1:1. Không có xác suất hết hàng đã hiệu chỉnh.
+
+Ở mốc 26/01, số dư chuyển **1.698 → 28** trong khi bán 0. Đối chiếu lịch chốt và nguồn gốc trước khi diễn giải phần dư −1.670. Không dùng biến động này để ước lượng thất thoát. Ca `volatile` ở STR-010, PROD-0000148 ngày 26/07/2025 bổ sung ví dụ sàng lọc hàng dư trên cùng nguồn.
+
+### 4. Tranh chấp lượt kiểm tra và một cơ hội bị mất
+
+```powershell
+npm run retail:inventory:dev -- --open allocation
+npm run retail:inventory:case -- allocation --review
+npm run retail:inventory:case -- lastslot --review
+```
+
+FreshRetailNet-LT, tuần bắt đầu 14/10/2024, khoảng 06–21 giờ. Chọn K = 10 ở **Phân bổ kiểm tra**, xem số lượt còn và lý do giữ lượt lúc 11 giờ. So sánh P0, P3, P5, sau đó mới bật hậu kiểm. Đổi K = 5 hoặc 20 để xem độ nhạy. Giờ là ô tổng hợp của nguồn.
+
+| Mốc và mã | Cần kiểm tra | Kết quả đã đọc |
+|---|---|---|
+| 17/10, cửa hàng 16, SKU 156 | Giữ cơ hội buổi sáng | P0 và P5 dùng lượt 5 lúc 11 giờ, sớm hai giờ. P3 cấp lúc 12 giờ, sát thời điểm chuyển cờ lúc 13 giờ. |
+| 19/10, cửa hàng 358, SKU 376 | Giá của việc giữ lượt cuối | P0 dùng lượt 10 lúc 11 giờ, sớm ba giờ. P3 và P5 bỏ lỡ. P5 cấp lượt 10 cho SKU 241 lúc 15 giờ và báo sai. Mở với `dev -- --open lastslot`. |
+
+Đây là hồi cứu trên cờ theo giờ của LT. Chưa đủ bằng chứng chuyển mặc định từ P0.
+
+### 5. Đổi thời gian nhận hàng và phát lại ba phương án
+
+```powershell
+npm run retail:inventory:dev -- --open simulate
+npm run retail:inventory:simulate -- --compare-leads
+```
+
+Set C, **STR-026 · PROD-0000116**, chốt 28/10/2024. Mô phỏng 21 ngày tiếp theo, 29/10–18/11, cùng lịch sử đầu vào.
+
+1. Ở **Mô phỏng nhập hàng**, đặt A là **Theo điểm đặt lại**, giao sau 3 ngày, lượng 10, điểm đặt lại 3, tồn an toàn 1. Dùng lịch sử và để trống nhu cầu.
+2. Với B và C chọn **Tự chọn chính sách và ngày giao**, giữ quy tắc theo điểm đặt lại, lần lượt 1 và 7 ngày. Mở **Chu kỳ, giới hạn, độ trễ và chi phí giả định**, chọn 100 lần, hạt giống 2601, trễ thêm 0. Giữ chu kỳ 7, tối thiểu 1, đích tối đa 20, để trống chi phí và sức chứa.
+3. Bấm **So sánh 3 phương án**, xem trung bình các mẫu. Dùng **Lưu kịch bản**, **Khôi phục**, **Mở kịch bản**, **Phát lại và đối chiếu**. Mã đầu vào và kết quả phải khớp. Biểu đồ đường đi của một mẫu có thể khác bảng trung bình.
+
+| Phương án | Thời gian giao | Lượng thiếu trung bình | Tồn trung bình |
+|---|---:|---:|---:|
+| A | 3 ngày | 0,69 | 6,835 |
+| B | 1 ngày | 0 | 8,717 |
+| C | 7 ngày | 3,80 | 4,025 |
+
+Đã đối chiếu `unchanged=true`, `realOrders=false`. Giao sớm giữ nhiều hàng hơn trong lần mô phỏng này. Chưa có chi phí và lead time thực để chọn phương án tối ưu. Mỗi mẫu lấy lại mức bán lịch sử của ngày có số tồn dương. Chưa xác minh tỷ lệ quy đổi từ đơn vị bán sang đơn vị tồn.
+
+### 6. Xem vị trí khi có quyền gắn kệ
+
+```powershell
+npm run retail:inventory:dev -- --open spatial
+npm run retail:inventory:case -- shelf
+```
+
+**Chỉ minh họa tổng hợp**. Chọn cửa hàng `r12-synthetic-store`, vùng `product-featured`, mã `VN-BANH-01` trong kịch bản theo giây. Xem sơ đồ 2D rồi 3D, chọn kệ, bật tín hiệu kiểm tra, xem cảnh báo và công việc. Từ giây 42 đến 233 có bốn dòng bán, tổng 6. Sổ có 4 đầu kỳ và nhận 4. Cần giữ số dư cấp cửa hàng riêng với bằng chứng ở từng vị trí. Đã thấy yêu cầu giữ để kiểm tra khi tín hiệu kệ mâu thuẫn.
+
+Mở `dev -- --open shelf` để xem khung `tray-apple` của AgriShelf. Đã đọc bốn điểm chú thích theo pixel. Không có cửa hàng, SKU nghiệp vụ hay ngày giao dịch tương ứng. Trạng thái `UNBOUND` là kết quả đúng cho ảnh này và các sổ công khai.
+
+### 7. Kiểm tra một số dư theo phút, cả cảnh báo đúng và sai
+
+```powershell
+npm run retail:inventory:dev -- --open intraday
+npm run retail:inventory:case -- intraday --review
+npm run retail:inventory:case -- intraday-miss --review
+npm run retail:inventory:case -- intraday-gap
+```
+
+Cơ sở NHI Đài Loan đã thay mã, **MASK-A** ngày 28/03/2020, 09–11 giờ Đài Bắc. Vị trí `step` trong API bắt đầu từ 0. Giao diện đếm bản tin từ 1. Chọn **Nhịp đọc**, đối chiếu giờ lưu và giờ nguồn, xem các yếu tố giải thích. Chỉ sau đó mở **Hậu kiểm sau 5 bản tin**.
+
+| Ca | Cơ sở và vị trí | Kết quả đã thấy |
+|---|---|---|
+| Phát hiện đúng | TW-DB85B762D3F7DA, 41 | 27 → 3, mô hình 69,57%, hạng 1/9.827. Bản tin thứ năm sau đó báo 0. Thử đọc thưa để thấy nguy cơ dùng số cũ. |
+| Báo sai | TW-C338900CB09965, 17 | Điểm 73,16% nhưng sau năm bản vẫn còn 3. |
+| Vắng dòng | TW-977084CDE4167C, 48 và 49 | Chưa biết tồn, lần đăng lại vẫn thiếu. Tuổi quan sát gần nhất lên 318 giây. |
+
+Giờ lưu trữ là đại diện cho thời điểm có thể đọc. Không suy ra lượng bán, lượng nhập hoặc tình trạng kệ. Khoảng năm bản tin không cố định chính xác mười phút.
+
+### Các ca bổ sung
+
+Dùng `npm run retail:inventory:dev -- --open` kèm một mã ở cột đầu. Với kịch bản VN2 hoặc Bhagwati, dùng thêm `npm run retail:inventory:simulate -- orders --review` và thay `orders` bằng mã cần kiểm tra.
+
+| Mã | Nguồn và ngày | Thao tác và kết quả đối chiếu |
+|---|---|---|
+| `interval` | Set D, STR-1198 · PROD-159674 · CH-1, 03/04/2026 | Đọc khoảng đầu, cuối và sổ. 3 → 1, bán 1, dư −1, thiếu bảy loại luồng. Mô phỏng bằng `simulate -- interval` dùng giả định một đơn vị mỗi ngày. |
+| `transition` | Set D, STR-1222 · PROD-100805 · CH-1, 02/04/2026 | Số dư 1, điểm về 0 ngày sau 19,57%. Bật hậu kiểm để thấy 0 ngày 03/04. Điểm nghiên cứu không tự đổi hàng đợi. |
+| `rotation` | Set D, STR-1006, 16–21/03/2026, toàn bộ mã | Xem 60 lượt ở K = 10. Luân phiên các ưu tiên bằng nhau tăng số việc khác nhau từ 10 lên 40. Giả định chưa có việc nào được xử lý. |
+| `stale` | Set C, STR-016 · PROD-0000310, 20/04/2026 | Đối chiếu lần báo cuối với các mã cùng ngưng báo. Giữ trạng thái cũ, số dư hiện tại để trống. |
+| `weekly` | Set A, 45 · 17, 19/02/2023 | Chọn tuần kết thúc Chủ nhật. Có một đơn vị bán và chưa có số tồn. |
+| `orders` | Set A/VN2, 61 · 23, 14/04/2024 | Kiểm tra đầu kỳ 96, đang chuyển 0 và 96. Sau hậu kiểm, quy tắc phân vị lịch sử giảm điểm chi phí từ 23.520 xuống 8.460 nhưng thiếu thêm một đơn vị. |
+| `orders60` | Set A/VN2, 60 · 126, 14/04/2024 | Cùng luật cuộc thi, điểm chi phí lại tăng từ 1.780 lên 5.980. Đơn vị là cent trong bài toán. |
+| `service` | Set A/VN2, 63 · 124, 14/04/2024 | Đối chiếu số dư ban đầu 83 và lượng đang chuyển 0, 83. Thử mục tiêu phục vụ theo sản lượng và theo kỳ có cầu. |
+| `cycle` | Bhagwati, BHAGWATI · B01, 31/10/2022 | Giả sử tồn đầu 10 và chuyến đầu sau 5 ngày. Với mức bán tháng sau, giao chậm 2 ngày làm lượng thiếu mô phỏng tăng từ 0 lên 3. |
+| `ledger` | Test-shop, SHOP · A159343, 21/02/2021 | Số bán tuần là 4, số tồn chưa biết. Không kéo lùi số dư từ cuối chuỗi. |
+| `pickup` | RestockCheck, R032 · MK1E4LL/A, 17/11/2026 13:45:22 UTC | Bật hậu kiểm để thấy cửa sổ 27 giây và thử thay nhịp đọc. Trạng thái nhận hàng trên kênh này không cho biết số dư. |
+| `apparel` | Áo khoác, A-69734DB71B9115, 18/08/2026 | Xem từng cỡ và thử quy tắc tính dòng mua khả nghi. Thiếu số dư và ngày nhận. Chỉ nghiên cứu phi thương mại. |
+
+## Chuẩn bị trên một bản làm việc mới
+
+Dùng nhánh `feature/inventory-digital-twin-v1` của [Draft PR #19](https://github.com/nhat965/DALN_Sun/pull/19). Các lệnh bên dưới dành cho worktree mới. Nếu đã có dữ liệu và bản dựng, ưu tiên `doctor`. Trình mở không tự tải, xây dựng hay huấn luyện lại.
+
+**Môi trường đã đo** gồm Windows x64, Node.js 24.16.0 với `node:sqlite`, Python 3.12.10 x64, các gói từ tệp khóa. Cài gói trong môi trường riêng. Chạy lần lượt trong thư mục chứa `package.json`.
+
+```powershell
+npm ci
+npm --prefix frontend ci
+npm run frontend:build
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements/retail-intelligence.lock.txt
+```
+
+Dùng lại các thư mục đã có. Đường dẫn tùy chỉnh phải tuyệt đối, tách biệt, bên ngoài Git, không qua liên kết, giữ nguyên tên thư mục cuối. Trên Windows đây là các giá trị mặc định.
+
+```powershell
+$env:SMARTSTORE_V3_ROOT = 'D:\SmartStore_Datasets\SmartStore-v3'
+$env:SMARTSTORE_INVENTORY_ROOT = 'D:\SmartStore_Runs\inventory-digital-twin-v1\study'
+$env:SMARTSTORE_PUBLIC_RETAIL_ROOT = 'D:\SmartStore_Datasets\FreshRetailNet-50K'
+$env:SMARTSTORE_PUBLIC_LT_ROOT = 'D:\SmartStore_Datasets\FreshRetailNet-LT'
+$env:SMARTSTORE_POLICY_ROOT = 'D:\SmartStore_Runs\retail-alert-policy-v2\replay\study'
+```
+
+Trước khi tải thêm, kiểm kê các thư mục cũ bằng [hướng dẫn lưu trữ](storage.md). Nếu số byte cũ tăng, đặt `SMARTSTORE_INVENTORY_PRIOR_BYTES` theo mức mới. Lệnh chuẩn bị chỉ tải nguồn công khai theo danh mục đã khóa. Lệnh xây dựng tạo SQLite và các phép đối chiếu. Chạy một tác vụ ghi tại một thời điểm.
+
+```powershell
+npm run retail:inventory:prepare
+npm run retail:inventory:build
+npm run retail:inventory:doctor
+npm run retail:inventory:dev -- --open negative
+```
+
+`doctor` liệt kê từng chỉ mục tùy chọn còn thiếu. Trên Windows, `npm run retail:inventory:launcher` cài trình mở nếu vị trí đích chưa có tệp khác. Dùng `SMARTSTORE_INVENTORY_WORKSPACE` để chọn một worktree khác đã kiểm tra. Khi cổng bận, launcher thử cổng trống trên loopback. Khi thiếu bản dựng hoặc toàn bộ chỉ mục, launcher báo lỗi cụ thể và dừng.
+
+### Dựng thêm các nghiên cứu
+
+- **Kiểm tra nguồn và hồi phục**. Chạy `npm run retail:inventory:originals -- --fetch` để xác minh bản công bố gốc C/D nếu cần. Dùng `npm run retail:inventory:experiment` cho sổ, phân tích nguồn và mô phỏng. `retail:inventory:recovery` gây lỗi có kiểm soát trong thư mục thử tách biệt. `retail:inventory:resilience` và `retail:inventory:staleness` đánh giá quyết định và khoảng ngưng báo.
+- **Dự báo ngày và tuần**. `npm run retail:inventory:forecast` chạy Set C, Set A, test-shop, thử chuyển tập và Set D. Có thể chạy riêng `npm run retail:inventory:balance` cho Set D, sau đó `npm run retail:inventory:bounds` để đối chiếu nghiên cứu đã khóa. Khác môi trường có thể không trùng kết quả số. Giữ bằng chứng cũ nếu đối chiếu thất bại.
+- **Hàng đợi**. Chạy `npm run retail:inventory:queue` rồi `npm run retail:inventory:rotation` để dựng trước danh sách và đo luân phiên. Khi không có chỉ mục phụ, máy chủ có thể tính lại tối đa một tuần cho cửa hàng đang chọn.
+- **Bản tin theo phút**. Chạy `npm run retail:inventory:intraday -- prepare` rồi thay `prepare` lần lượt bằng `build`, `study`, `replay`. Bản chiếu đã bỏ trường nhận dạng và thông tin liên hệ cơ sở.
+- **Ảnh kệ**. Cài `.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes -r requirements/inventory-shelf.lock.txt`. Chạy `npm run retail:inventory:shelf -- prepare` và `npm run retail:inventory:shelf -- build`. Xem [giấy phép từng nguồn](dataset_inventory.json) trước khi dùng lại. Chỉ chạy `npm run retail:inventory:apparel -- --fetch` cho mục đích phù hợp với CC BY-NC-SA 4.0.
+- **Phân bổ theo giờ**. Dùng lại dữ liệu và mô hình [v1](../real_retail_intelligence_v1/overall_report.md), [v2](../retail_alert_policy_v2/morning_report.md) và [v3](../retail_morning_v3/README.md). Cần đúng d77 và các tệp train đã khóa. Không dùng eval cho xác nhận. Chạy lần lượt các lệnh sau.
+
+```powershell
+npm run retail:inventory:policy -- diagnose
+npm run retail:inventory:policy -- development
+npm run retail:inventory:policy
+npm run retail:inventory:policy:review
+```
+
+Sau khi đủ các nghiên cứu, `npm run retail:inventory:report` xuất bản tổng hợp vào `study\summary` ngoài Git. Lệnh không cập nhật tự động các báo cáo đã khóa trên nhánh. `npm run retail:inventory:benchmark -- --serial` và `npm run retail:inventory:benchmark` đo hai chế độ bằng cùng chuỗi yêu cầu.
+
+### Khi cần xác minh lại
+
+| Dấu hiệu | Việc cần làm |
+|---|---|
+| Dữ liệu hoặc chỉ mục chưa sẵn sàng | Kiểm tra đúng thư mục và phiên bản trong `doctor`. Dựng lại phân vùng tương ứng, giữ nguyên tệp nguồn và chỉ mục cũ. |
+| Phiên bản đã đổi | Tải lại lựa chọn. Khi bảng điểm NHI thay đổi, số dư vẫn có thể xem nhưng cảnh báo cũ không còn hiệu lực. |
+| Không thể chạy mô phỏng | Kiểm tra số dư, kỳ, xung đột và mức đủ dữ liệu. Chỉ nhập một giả định khi màn hình yêu cầu, không biến giá trị thiếu thành 0. |
+| Kịch bản đã lưu không khớp | Chọn lại đúng nguồn, cửa hàng, mã, kênh, ngày và phiên bản. Không bỏ qua đối chiếu dữ liệu hoặc sửa mã băm. |
+| Mất mục giao diện hoặc lệnh báo thiếu chunk | Chạy lại `npm run frontend:build` trong worktree chứa nhánh này. |
+| Cần xác minh trình duyệt | Với Chrome và Playwright đã cài riêng, đặt `SMARTSTORE_PLAYWRIGHT_MODULE` đến thư mục gói. Chạy `npm run retail:inventory:browser`, `retail:inventory:browser:open` hoặc `retail:inventory:browser:replay`. Video dùng `npm run retail:inventory:record` với FFmpeg. |
+
+[Đọc kết quả và giới hạn](overall_report.md) · [Đường dẫn API và quy tắc sổ](architecture_decisions.md) · [Kiểm chứng](test_evidence.json)
