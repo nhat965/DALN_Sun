@@ -107,6 +107,7 @@ export function App() {
   const apparel = inventoryTwin && inventoryTab === 'apparel';
   const pickup = inventoryTwin && inventoryTab === 'pickup';
   const intraday = inventoryTwin && inventoryTab === 'intraday';
+  const commercial = inventoryTwin && inventoryTab === 'commercial';
   const hourly = inventoryTwin && inventoryTab === 'policy';
   const planning = inventoryTwin && inventoryTab === 'simulation';
   const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
@@ -299,9 +300,13 @@ export function App() {
     title: 'Mua bán theo cỡ', classification: 'real', source: 'Tayyab.1805 · Kaggle v2 · CC BY-NC-SA 4.0',
     summary: 'Chỉ nghiên cứu phi thương mại. Mã áo đã ẩn, không lưu thông tin các bên. Số mua ghi sổ chưa xác nhận hàng về hoặc tồn kho.',
     facts: [{ label: 'Phạm vi', value: 'Mức cần đầu kỳ theo cỡ chỉ áp dụng trong từng kịch bản giả định.' }],
+  } : commercial ? {
+    title: 'Đối chiếu nhập xuất', classification: 'real', source: 'Canadian Grain Commission · Grain Statistics Weekly 2024–2025',
+    summary: 'Tệp năm theo giấy phép Open Government Licence – Canada. Bảng tuần phục vụ đối chiếu phi thương mại. Không phân phối lại tệp bảng tuần.',
+    facts: [{ label: 'Phạm vi', value: 'Khối lượng ở kho cấp tỉnh. Chỉ hậu kiểm, không gắn với cửa hàng hoặc SKU bán lẻ.' }],
   } : intraday ? {
     title: 'Số dư theo phút', classification: 'real', source: 'NHI Đài Loan · Open Government Data License 1.0',
-    summary: 'Hai buổi công bố số khẩu trang còn lại vào tháng 3/2020. Dùng mốc lưu bản tin làm thời điểm biết gần đúng. Chỉ ước lượng khả năng bản tin sau báo 0.',
+    summary: 'Hai buổi tháng 3/2020 và sáu buổi tiếp theo đến 25/04/2020. Dùng mốc lưu bản tin làm thời điểm biết gần đúng. Chỉ ước lượng khả năng bản tin sau báo 0.',
     facts: [{ label: 'Phạm vi', value: 'Phân phối theo hạn mức. Chưa có bằng chứng về giao dịch, bổ sung hoặc số lượng trên kệ.' }],
   } : pickup ? {
     title: 'Tín hiệu nhận hàng', classification: 'real', source: 'RestockCheck Open Telemetry Project · CC BY 4.0',
@@ -424,6 +429,7 @@ export function App() {
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
   const scopedWindow = photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+    commercial ? 'CGC · Phi thương mại' :
     apparel ? 'CC BY-NC-SA 4.0' : intraday ? 'NHI · OGDL 1.0' : pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'

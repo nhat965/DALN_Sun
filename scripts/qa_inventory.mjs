@@ -76,8 +76,9 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning'].includes(panel)) {
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows'].includes(panel)) {
         if (panel === 'morning') await reveal(iv.locator('.iv-morning'));
+        if (panel === 'flows') await reveal(iv.locator('.iv-flow-mass'));
         await shot(panel + '-320');
       }
     }
@@ -946,6 +947,77 @@ try {
     assert.ok(!Array.from(new URL(page.url()).searchParams.keys()).some(k => k.startsWith('iv.tw')));
     mark('Minute balance replay, TreeSHAP, correct and false early calls, post-review reset, missed facility and polling age');
   }
+  if (existsSync(join(defaultStudy(), 'cgc-primary.json'))) {
+    const reads = [];
+    const track = req => {
+      if (req.url().includes('/inventory/v1/commercial-')) reads.push(new URL(req.url()).searchParams);
+    };
+    page.on('request', track);
+    await example('Đối chiếu nhập xuất');
+    const openFlow = link('Mở hậu kiểm nhập xuất');
+    await openFlow.waitFor();
+    await draw();
+    assert.equal(reads.length, 0);
+    await openFlow.press('Enter');
+    const mass = iv.locator('.iv-flow-mass');
+    await heading('Lúa mì · Manitoba');
+    assert.deepEqual(await mass.locator('strong').allTextContents(), ['226.300', '101.000', '104.000', '224.700', '+1.400']);
+    assert.equal(await field('Cửa hàng').count(), 0);
+    await page.getByRole('button', { name: 'Bằng chứng nguồn' }).click();
+    await page.getByRole('dialog').getByText(/Canadian Grain Commission/).first().waitFor();
+    await page.keyboard.press('Escape');
+    await reveal(iv.locator('.iv-flow-controls'));
+    await shot('flows');
+    await fit('flows');
+    await iv.getByText('Thử bỏ một nguồn nhập hoặc xuất', { exact: true }).click();
+    const contrast = iv.getByRole('region', { name: 'Thử thiếu nguồn nhập xuất' });
+    await contrast.getByText('+102.400', { exact: true }).waitFor();
+    await contrast.getByText('-102.600', { exact: true }).waitFor();
+    await reveal(iv.locator('.iv-flow-mask'));
+    await shot('flows-mask');
+    await iv.getByText('Đối chiếu dòng gốc và ô trong bảng tuần', { exact: true }).click();
+    await iv.locator('.iv-flows-evidence summary').filter({ hasText: 'Tuần 20 · Nhập' }).click();
+    await iv.locator('.iv-flows-evidence').getByText(/cgc-grain-primary-2024-25.csv#/).first().waitFor();
+    await iv.locator('.iv-flows-evidence').getByText(/cgc-week-2024-25-20.xlsx/).first().waitFor();
+    await fit('flows-evidence', [320,768,1440]);
+    await iv.getByRole('checkbox', { name: /Chỉ xem nhóm cần kiểm tra/ }).check();
+    const groups = iv.getByRole('region', { name: 'Nhóm hàng cùng kỳ' });
+    assert.equal(await groups.locator('tbody tr').count(), 1);
+    await field('Nhóm hàng').selectOption('BARLEY');
+    await heading('Đại mạch · Manitoba');
+    await iv.getByText('Trong biên làm tròn', { exact: true }).first().waitFor();
+    await link('Mở ví dụ tuần 20').click();
+    await heading('Lúa mì · Manitoba');
+    mark('Commodity post-review gate, original lines, signed mass, conditional rounding, missing feeds and group filter');
+    await link('Lệch ngày chốt').click();
+    await iv.locator('.iv-flow-action').getByText(/07\/06\/2025.*06\/07\/2025/).waitFor();
+    assert.equal(await iv.locator('.iv-flow-mask').count(), 0);
+    await field('Tua theo tuần công bố').press('ArrowRight');
+    await iv.getByText('Tồn đầu chưa xác minh', { exact: true }).first().waitFor();
+    await link('Hoãn cập nhật').click();
+    await iv.getByText(/hoãn cập nhật.*Các ô số 0/).first().waitFor();
+    await link('Tuần sau').click();
+    await iv.getByText(/Khoảng nhập xuất công bố chồng/).waitFor();
+    await iv.getByRole('checkbox', { name: /Xem riêng kỳ gộp/ }).check();
+    await mass.getByText('-8.000', { exact: true }).waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('iv.cgCombined'), '1');
+    await reveal(iv.locator('.iv-flow-controls'));
+    await shot('flows-combined');
+    await field('Tỉnh').selectOption('CA-SK');
+    await heading('Lúa mì · Saskatchewan');
+    await link('Đóng hậu kiểm').click();
+    assert.equal(await mass.count(), 0);
+    const n = reads.length;
+    await page.reload();
+    await openFlow.waitFor();
+    assert.equal(reads.length, n);
+    assert.ok(n > 0 && reads.every(q => q.get('review') === '1' && q.get('dataset') === 'cgc-primary' && !q.has('store')));
+    page.off('request', track);
+    await link('Tổng quan cửa hàng').click();
+    await heading('Độ phủ tồn kho');
+    assert.ok(!Array.from(new URL(page.url()).searchParams.keys()).some(k => k.startsWith('iv.cg')));
+    mark('Regional date conflict, invalid opening, archived deferral, explicit 11-day contrast and reset before returning to retail');
+  } else log.checks.push('SKIPPED optional regional material flows');
   if (existsSync(join(defaultStudy(), 'apparel.json'))) {
     const broken = new URL(app.url);
     broken.searchParams.set('iv.tab', 'apparel');

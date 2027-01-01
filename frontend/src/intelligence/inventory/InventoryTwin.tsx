@@ -14,6 +14,7 @@ const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m
 const ApparelReplay = lazy(() => import('./ApparelReplay'));
 const PickupReplay = lazy(() => import('./PickupReplay'));
 const IntradayReplay = lazy(() => import('./IntradayReplay'));
+const CommercialReplay = lazy(() => import('./CommercialReplay'));
 const PolicyAllocation = lazy(() => import('./PolicyAllocation'));
 const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
 
@@ -49,7 +50,8 @@ function readLink(): Query {
   return Object.fromEntries(entries.map(([k, v]) => [k.slice(3), v]));
 }
 
-const standalone = ['shelf', 'exercise', 'policy', 'pickup', 'apparel', 'intraday'];
+const standalone = ['shelf', 'exercise', 'policy', 'pickup', 'apparel', 'intraday', 'commercial'];
+const flowDemo = { tab: 'commercial', cgWeek: '20', cgRegion: 'CA-MB', cgCommodity: 'WHEAT', cgCombined: '0' };
 const intradayDemo = { tab: 'intraday', twDate: '2020-03-28', twSku: 'MASK-A', twStep: '41', twStore: 'TW-DB85B762D3F7DA' };
 const tabs: string[] = [...standalone, 'product', ...navigation.map(([key]) => key)];
 
@@ -74,6 +76,9 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     const next = { ...params, ...change };
     if (change.date && change.date !== date) delete next.lastSeen;
     if (next.tab !== 'pickup') delete next.rcReview;
+    if (next.tab !== 'commercial') {
+      for (const key of Object.keys(params)) if (key.startsWith('cg')) delete next[key];
+    }
     if (next.tab !== 'intraday' || params.tab !== 'intraday') {
       for (const key of Object.keys(params)) if (key.startsWith('tw') && !change[key]) delete next[key];
     }
@@ -111,6 +116,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         {tab === 'apparel' && <option value="apparel">Mua bán theo cỡ</option>}
         {tab === 'pickup' && <option value="pickup">Nhận tại cửa hàng</option>}
         {tab === 'intraday' && <option value="intraday">Số dư theo phút</option>}
+        {tab === 'commercial' && <option value="commercial">Đối chiếu nhập xuất</option>}
         {navigation.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
     </label>
@@ -119,6 +125,11 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   </nav>;
   if (tab === 'shelf') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở ảnh kệ…"/>}><ShelfReview params={params} navigate={navigate}/></Suspense>
+  </div>;
+  if (tab === 'commercial') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở đối chiếu nhập xuất…"/>}>
+      <CommercialReplay params={params} navigate={navigate}/>
+    </Suspense>
   </div>;
   if (tab === 'apparel') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở sổ mua bán…"/>}>
@@ -147,8 +158,10 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     <div className="iv-context">
       <Filter label="Bộ dữ liệu" value={dataset} values={compact ?
         { 'set-c': 'Set C · Ngày', 'set-d': 'Set D · Khoảng', 'set-a': 'VN2 · Tuần', 'test-shop': 'SHOP · Tuần',
-          bhagwati: 'Bhagwati', intraday: 'NHI · Phút', pickup: 'RestockCheck', apparel: 'Theo cỡ · NC' } :
-        { ...sourceNames, intraday: 'NHI · Số dư theo phút', pickup: 'RestockCheck · Theo giây', apparel: 'Mua bán theo cỡ · Phi thương mại' }} onChange={dataset =>
+          bhagwati: 'Bhagwati', intraday: 'NHI · Phút', pickup: 'RestockCheck', apparel: 'Theo cỡ · NC', commercial: 'CGC · Nhập xuất' } :
+        { ...sourceNames, intraday: 'NHI · Số dư theo phút', pickup: 'RestockCheck · Theo giây', apparel: 'Mua bán theo cỡ · Phi thương mại',
+          commercial: 'CGC · Đối chiếu nhập xuất' }} onChange={dataset =>
+        dataset === 'commercial' ? navigate(flowDemo, true) :
         dataset === 'intraday' ? navigate(intradayDemo, true) :
         dataset === 'apparel' ? navigate({ tab: 'apparel', apDate: undefined, apPage: undefined, apQ: undefined,
           apSku: undefined, apRule: undefined }, true) : dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
@@ -177,6 +190,9 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}
           <button onClick={() => navigate(intradayDemo, true)}>
             Số dư theo phút<small>NHI · 28/03/2020</small>
+          </button>
+          <button onClick={() => navigate(flowDemo, true)}>
+            Đối chiếu nhập xuất<small>Ngũ cốc Canada · Hậu kiểm</small>
           </button>
           <button onClick={() => navigate({ tab: 'apparel', apSku: 'A-69734DB71B9115', apDate: '2026-08-18',
             apQ: undefined, apPage: undefined, apRule: undefined }, true)}>
