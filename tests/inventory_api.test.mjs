@@ -143,7 +143,8 @@ test('Set D rolling prefixes match raw SQL after backward seeks, store changes a
   t.after(() => reader.close());
   const latest = reader.summary.last;
   for (const [store, offset] of [['STR-1010', 0], ['STR-1010', 55], ['STR-1010', 4],
-    ['STR-1006', 40], ['STR-1006', 100], ['STR-1006', 125], ['STR-1010', 240]]) {
+    ['STR-1006', 40], ['STR-1006', 100], ['STR-1006', 125], ['STR-1198', 0], ['STR-1044', 0],
+    ['STR-1010', 1], ['STR-1109', 4], ['STR-1006', 104], ['STR-1010', 240]]) {
     const day = shiftDay(latest, -offset), from = shiftDay(day, -27);
     const expected = [...reader.storeSeries(store, from, day)];
     const recent = [...reader.listingSeries(store, from, day)];

@@ -32,7 +32,9 @@ const pickup = { dataset: 'restockcheck', store: 'R032', sku: 'MK1E4LL/A', at: '
 const hourly = { dataset: 'freshretailnet-lt', window: 'validation', store: '16', date: '2024-10-17', budget: '10' };
 const busiest = { dataset: 'set-d', store: 'STR-1010', date: '2026-04-24' };
 const name = route => inventoryBase + route + '.json';
-const direct = createInventoryQuery();
+const direct = createInventoryQuery(defaultStudy(), (route, error) => {
+  console.error('Direct query failed', route, error);
+});
 async function request(route, query, payload) {
   const target = new URL(name(route) + '?' + new URLSearchParams(query), app.url);
   const begin = performance.now();
@@ -102,9 +104,30 @@ async function contention(crossStore = false) {
   const group = crossStore ? 'crossStore' : 'concurrent';
   report[group] = { label: crossStore ? 'D_4_stores' : 'D_4_concurrent_uncached',
     stores: crossStore ? stores : [busiest.store], clients: 4, batches: 10, ms: summary(elapsed),
+    firstBatch: summary(elapsed.slice(0,4)), subsequentBatches: summary(elapsed.slice(4)),
     elapsedMs: performance.now()-timer, processCpuMs: (usage.user + usage.system)/1000 };
   console.log(group, report[group].ms.p95.toFixed(2));
 }
+// Unrelated stores outside recently held date ranges. Include every store once.
+async function distinctStores() {
+  const { stores } = (await request('stores', { dataset: 'set-d' })).data;
+  const samples = [], date = '2026-01-19';
+  const timer = performance.now(), cpuAtStart = process.cpuUsage();
+  for (let i = 0; i < stores.length; i += 4) {
+    const group = stores.slice(i, i+4);
+    const results = await Promise.all(group.map(({ store }) => request('overview', { dataset: 'set-d', store, date })));
+    results.forEach(({ data, ms }, j) => {
+      assert.equal(data.store, group[j].store);
+      assert.equal(data.date, date);
+      samples.push(ms);
+    });
+  }
+  const usage = process.cpuUsage(cpuAtStart);
+  report.distinctStores = { clients: 4, date, stores: stores.length, ms: summary(samples),
+    elapsedMs: performance.now()-timer, processCpuMs: (usage.user + usage.system)/1000 };
+  console.log('distinctStores', report.distinctStores.ms.p95.toFixed(2));
+}
+
 try {
   const one = await measure('C_history', 'replay', i => ({ ...c, date: shiftDay(c.date,-i) }));
   await measure('D_interval_history', 'replay', i => ({ ...d, date: shiftDay(d.date,-i%8) }));
@@ -133,6 +156,7 @@ try {
   await measure('spatial_synthetic', 'spatial-exercise', i => ({ inspect: i%2 }), 25);
   assert.equal((await request('replay', c)).data.state.checksum, one.data.state.checksum);
   await contention(true);
+  await distinctStores();
   await measure('C_evidence', 'evidence', i => ({ ...c, date: shiftDay(c.date,-i) }));
   const phases = [];
   for (let phase = 0; phase < 8; phase++) {
@@ -152,7 +176,8 @@ try {
   for (let i = 0; i < 10; i++) {
     for (const route of ['overview','products','anomalies','work-queue']) {
       const q = { dataset: 'set-c', store: c.store, date: shiftDay(c.date, -i) };
-      assert.equal(direct.query(name(route), new URLSearchParams(q).toString()).status, 200);
+      const response = direct.query(name(route), new URLSearchParams(q).toString());
+      assert.equal(response.status, 200, route + ' ' + q.date + ' ' + response.body.code);
     }
   }
   const cache = direct.stats();

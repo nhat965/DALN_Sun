@@ -260,7 +260,7 @@ export function inventoryHistory(reader, q) {
 const output = (status, body) => ({ status, body: { version, ...body } });
 const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code });
 
-export function createInventoryQuery(root = defaultStudy()) {
+export function createInventoryQuery(root = defaultStudy(), diagnostics = null) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
   const balance = balancePredictions(root);
@@ -362,6 +362,8 @@ export function createInventoryQuery(root = defaultStudy()) {
       if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO', 'CHANNEL_REQUIRED'].includes(code)) return failure(400, code);
       if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND'].includes(code)) return failure(404, code);
       if (['BLOCKED_EVIDENCE', 'NO_SALES_HISTORY'].includes(code)) return failure(422, code);
+      // Optional local diagnostic for offline drivers. Error details never enter the HTTP response.
+      diagnostics?.(route, error);
       return failure(503, 'INDEX_NOT_READY');
     }
   }

@@ -144,11 +144,20 @@ function inventoryReader(db, dataset, summary) {
     }
     return groups.values();
   }
-  // Keep at most one recent Set D source window per reader. Neighboring historical
-  // listings can reuse immutable input rows. Cut the catalog and both tables again
-  // before projection, including the last interval that expired before this window.
+  // Cache recent source rows only. The same 32,000-row cap covers all stores
+  // combined. Evict the least recently used store first. Each request still cuts
+  // the catalog, lines, spans and prior balance at its own historical boundaries.
   // Other sources and all point lookups continue to use the exact SQL range.
-  let prefix;
+  const prefixes = new Map();
+  let resident = 0;
+  function forget(store) {
+    const removed = prefixes.get(store);
+    if (removed) {
+      resident -= removed.size;
+      prefixes.delete(store);
+    }
+    return removed;
+  }
   function* listingSeries(store, first, last) {
     selected(store, last);
     check(isDay(first) && first <= last, 'DATE_OUT_OF_RANGE');
@@ -156,13 +165,17 @@ function inventoryReader(db, dataset, summary) {
       yield* storeSeries(store, first, last);
       return;
     }
-    let range = prefix;
-    if (!range || store !== range.store || first < range.first || last > range.last) {
+    let range = forget(store);
+    if (!range || first < range.first || last > range.last) {
       const start = shiftDay(first, -56);
       const groups = [...storeSeries(store, start, last)];
       const size = groups.reduce((n, g) => n + 1 + g.lines.length + g.intervals.length, 0);
-      range = { store, first: start, last, groups };
-      prefix = size <= 32000 ? range : undefined;
+      range = { first: start, last, groups, size };
+    }
+    if (range.size <= 32000) {
+      while (prefixes.size >= 4 || resident + range.size > 32000) forget(prefixes.keys().next().value);
+      prefixes.set(store, range);
+      resident += range.size;
     }
     for (const group of range.groups) {
       if (group.record.first > last) continue;
