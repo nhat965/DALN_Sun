@@ -108,6 +108,230 @@
   "screened": [
     {
       "group": "A",
+      "title": "USAID Intelligent Forecasting Challenge · Côte d’Ivoire eLMIS",
+      "sources": [
+        {
+          "url": "https://zindi.africa/competitions/usaids-intelligent-forecasting-challenge-model-future-contraceptive-use/data",
+          "utc": "2027-01-01T13:43:29.092245+00:00",
+          "metadataSha256": "478bff706e61e19772b2a1ae788e3657db586bf7bdfbebadd3846180d71fd0b9",
+          "metadataBytes": 41024
+        },
+        {
+          "url": "https://zindi.africa/competitions/usaids-intelligent-forecasting-challenge-model-future-contraceptive-use/rules",
+          "utc": "2027-01-01T13:43:29.092245+00:00",
+          "metadataSha256": "075a49c3ea02ab49aa15726700d22376974d075fd9c015ef177d7ba95d2b8520",
+          "metadataBytes": 39912
+        }
+      ],
+      "licenseSignal": "Competition terms",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "January 2016 to June 2019 monthly supply and dispensing indicators. A zero can reflect non-reporting. No clear grant for this separate use or licensed mirror identified. No enrolment or dataset download."
+    },
+    {
+      "group": "A",
+      "title": "Assessment of Medication Availability and Stock-Out Frequency in Healthcare Facilities",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25493416",
+          "utc": "2027-01-01T13:43:37.154310+00:00",
+          "metadataSha256": "56b6ea46e19dd7360458ca439a503bae44f08ab86275a55d2560080a4bc95625",
+          "metadataBytes": 6986
+        }
+      ],
+      "licenseSignal": "CC BY 4.0 on article",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 270265,
+      "assessment": "Zenodo 25493416 lists an article PDF without the underlying facility records."
+    },
+    {
+      "group": "A",
+      "title": "SAP replicated data · cloud training",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/mustafakeser4/sap-dataset-bigquery-dataset",
+          "utc": "2027-01-01T13:43:00.403420+00:00",
+          "metadataSha256": "e2a221e090c1d68761dbd425e8b1e97bb6e603156150461f68daffd8f7cb4035",
+          "metadataBytes": 29463
+        }
+      ],
+      "licenseSignal": "MIT per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Training data with simulated volumes. Excluded from evidence of receipts or real balances."
+    },
+    {
+      "group": "A",
+      "title": "ECO5RD · Relación de Inventario de Almacén 2024–2026",
+      "sources": [
+        {
+          "url": "https://datos.gob.do/api/3/action/package_show?id=https-eco5rd-gob-do-wp-content-uploads-2025-11-eco5rd-logo-jpeg",
+          "utc": "2027-01-01T13:57:36.991370+00:00",
+          "metadataSha256": "0f202ed83351a14fe3c01c18385b031050714158012a730874a3596a0e0e743b",
+          "metadataBytes": 8961
+        },
+        {
+          "url": "https://datos.gob.do/dataset/0e55fe1c-6162-4991-b126-7fa02f943b72",
+          "utc": "2027-01-01T13:58:30.783268+00:00",
+          "metadataSha256": "9c2dd6c762d903c800449b8123247b9aa8e7ff795a5d4b034fb831a069420f87",
+          "metadataBytes": 26686
+        },
+        {
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+          "utc": "2027-01-01T13:58:30.782287+00:00",
+          "metadataSha256": "85bc21fb2c00b2effb9202b2aa785934ce5a05df954e17cbd2a1f7c10c04c633",
+          "metadataBytes": 51543
+        },
+        {
+          "url": "https://eco5rd.gob.do/transparencia/datos-abiertos/",
+          "utc": "2027-01-01T13:58:30.783268+00:00",
+          "metadataSha256": "793d0757b9fad48495b129d7270f76e3bfd803ed583aab0e4015d12b15ba7095",
+          "metadataBytes": 360750
+        }
+      ],
+      "licenseSignal": "Open Data Commons ODbL",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": null,
+      "assessment": "Description mentions entries, exits and balances. Three attachments had stock fields only. Attachment names refer to July–September while resource paths refer to different quarters. No verified period flows. Files screened only in memory."
+    },
+    {
+      "group": "A",
+      "title": "Universidade de Brasília · Estoque do Almoxarifado and Requisição de Materiais",
+      "sources": [
+        {
+          "url": "https://dados.unb.br/api/3/action/package_show?id=estoque-do-almoxarifado",
+          "utc": "2027-01-01T14:00:50.611225+00:00",
+          "metadataSha256": "c4e20c2063818a5324c72d687f44e54b7a0c931c2c3a82deb9fa4dae7726bf27",
+          "metadataBytes": 140493
+        },
+        {
+          "url": "https://dados.unb.br/api/3/action/package_show?id=requisicao-de-materiais",
+          "utc": "2027-01-01T14:00:50.612231+00:00",
+          "metadataSha256": "2e6dc7f0ac8ff8af0092bd9e5e7a216b050ef0303ac5b46421204af1d49e7252",
+          "metadataBytes": 123258
+        },
+        {
+          "url": "https://dados.unb.br/dataset/610e158e-f3f2-4438-ba78-8d88aea12784/resource/62c379e6-23f2-4bb0-beae-09bb6f325c95/download/materiais-estoque-de-almoxarifado.pdf",
+          "utc": "2027-01-01T14:01:45.628404+00:00",
+          "metadataSha256": "3b0a8ec456cf7195c4f384857f4e3837f388b0cec66bbeb311d8ab691fc0f246",
+          "metadataBytes": 47605
+        },
+        {
+          "url": "https://dados.unb.br/dataset/0e50b0b3-ebf3-47f1-9ecd-fafef00c0b9f/resource/54af0d49-8c0a-4d1b-8eb7-e2804e0ad2e8/download/materiais-requisicoes-de-materiais.pdf",
+          "utc": "2027-01-01T14:01:49.707383+00:00",
+          "metadataSha256": "02772a6a6bb0cbd1cbd7992b4d49e55826b19d299f7843833dde33029c253b20",
+          "metadataBytes": 49586
+        }
+      ],
+      "licenseSignal": "Creative Commons Attribution per UnB",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": null,
+      "assessment": "Dictionaries describe balances by material description and requisitions by monetary amount. No verified shared SKU key and fulfilled quantities. No table downloads."
+    },
+    {
+      "group": "A",
+      "title": "Retail Inventory Analytics · Zenodo 21863951",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/21863951",
+          "utc": "2027-01-01T14:03:19.786589+00:00",
+          "metadataSha256": "12650a047f71a4e0bbf160645595ed1668f481861d937d4c21a3b8b19fd1a69c",
+          "metadataBytes": 6856
+        }
+      ],
+      "licenseSignal": "CC BY 4.0 on publication",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 47405,
+      "assessment": "White paper only. The record does not include operational rows."
+    },
+    {
+      "group": "A",
+      "title": "Warehouse IoT Multi-Source Operations Data",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/colabsss/warehouse-iot-multi-source-operations-data",
+          "utc": "2027-01-01T14:03:19.786589+00:00",
+          "metadataSha256": "e04338682dfb9cb5622f5e38fb4b5641f8b16acd5c2bbb7e097199b3d980bb0e",
+          "metadataBytes": 6297
+        }
+      ],
+      "licenseSignal": "CC0 per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 240751,
+      "assessment": "Insufficient chain of custody for the claimed 2500 live operations and for counted start and end balances."
+    },
+    {
+      "group": "A",
+      "title": "Juice Corner · Restaurant and Food Delivery Relational Database",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/thesohanur/restaurant-and-food-delivery-relational-database",
+          "utc": "2027-01-01T14:03:19.787589+00:00",
+          "metadataSha256": "0d96b90ac003695e27b75d9c2d3bb5e6f544810562f820010fd2e50bdb52d799",
+          "metadataBytes": 19333
+        }
+      ],
+      "licenseSignal": "CC BY 4.0 per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 1279572272,
+      "assessment": "Uploader identifies the database as a simulation. Excluded from empirical evaluation."
+    },
+    {
+      "group": "A",
+      "title": "Kimia Farma Business Performance Analytics 2020–2023",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/dwifarhan/kimia-farma-business-performance-analytics-20-23",
+          "utc": "2027-01-01T14:03:20.338589+00:00",
+          "metadataSha256": "2b44cc112ef67109ca0dc588aa021ef447e90125bd6610b8e4104f8abf443fc2",
+          "metadataBytes": 10246
+        }
+      ],
+      "licenseSignal": "CC BY 4.0 per uploader",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 89803,
+      "assessment": "Internship analysis table. Cannot establish dated receipts and adjustments paired with independently observed closing stock."
+    },
+    {
+      "group": "A",
+      "title": "India Foodgrain Stock Dataset 2010–2025",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/lazylad99/india-foodgrain-stock-dataset-20102025",
+          "utc": "2027-01-01T14:04:25.316446+00:00",
+          "metadataSha256": "6bb453d889652f7db70c7accf6839057a8de4a36c9922c30c9be8ea138176b42",
+          "metadataBytes": 11152
+        }
+      ],
+      "licenseSignal": "MIT per uploader",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 263349466,
+      "assessment": "District and commodity balances lack the matched retail flows and receipt times required here."
+    },
+    {
+      "group": "B",
+      "title": "Vélib and San Francisco Bay Area station availability",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/adrienmorel97/velib-data",
+          "utc": "2027-01-01T14:04:25.317159+00:00",
+          "metadataSha256": "77e209e44fd67bd1794286d5e6afc9a36f5902b2e9ba60859c46431a39011f28",
+          "metadataBytes": 16468
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/benhamner/sf-bay-area-bike-share",
+          "utc": "2027-01-01T14:04:25.317159+00:00",
+          "metadataSha256": "4c77917ed788bfce2b3358a317e81a87950569e5289d80299afacbf700932777",
+          "metadataBytes": 6194
+        }
+      ],
+      "licenseSignal": "CC BY-SA 4.0 and unknown per uploaders",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": null,
+      "assessment": "Station status is a different target. No same-source retail SKU receipts and balances. Reuse rights also unclear for the second archive."
+    },
+    {
+      "group": "A",
       "title": "Robins Hypermarket",
       "sources": [
         {
@@ -1063,6 +1287,570 @@
   ],
   "queryEvidence": [
     {
+      "url": "https://api.github.com/search/repositories?q=USAID%20intelligent%20forecasting&per_page=10",
+      "utc": "2027-01-01T13:40:52.924946+00:00",
+      "metadataSha256": "17b331c93926faa89ff36ee42047a6df114a217763ef99a5155bbd3c1426af24",
+      "metadataBytes": 39275
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=contraceptives%20prediction%20Zindi&per_page=10",
+      "utc": "2027-01-01T13:40:54.066909+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=health%20commodities%20stock&rows=10",
+      "utc": "2027-01-01T13:40:52.925945+00:00",
+      "metadataSha256": "0271fec5e777bec2d2794db662b576108650a3bc8463a0c387fcfe5038083bfb",
+      "metadataBytes": 189234
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=LMIS&rows=10",
+      "utc": "2027-01-01T13:40:54.862512+00:00",
+      "metadataSha256": "8b0409239393d27e5d027703951d9eebfda691df5278b5943960a46d9b1faccc",
+      "metadataBytes": 294
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=USAID%20intelligent%20forecasting",
+      "utc": "2027-01-01T13:40:53.887827+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=contraceptive%20inventory",
+      "utc": "2027-01-01T13:40:54.540361+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=LMIS%20stock",
+      "utc": "2027-01-01T13:40:55.172430+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=ration%20shop",
+      "utc": "2027-01-01T13:40:55.814018+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stockout%20days%22%20AND%20%22facility%22&size=10",
+      "utc": "2027-01-01T13:40:54.763206+00:00",
+      "metadataSha256": "ffcab9153cb723f1bb67180cb143c650ba7803c82c9de045039f0519f1349ded",
+      "metadataBytes": 8556
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stock%20received%22%20AND%20%22stock%22%20AND%20%22balance%22&size=10",
+      "utc": "2027-01-01T13:40:57.664961+00:00",
+      "metadataSha256": "89a8c84d4c6a261693290542f4b9f80d395ade58abcd53daef4ba9504feb1295",
+      "metadataBytes": 480
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22contraceptives%22%20AND%20%22forecasting%22&size=10",
+      "utc": "2027-01-01T13:40:59.679354+00:00",
+      "metadataSha256": "5ef9a95ffe81861b8cc054e476b075b59b4bada5260779d26ea6aa2801443bac",
+      "metadataBytes": 46827
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=org%3Adrivendataorg%20contraceptive&per_page=10",
+      "utc": "2027-01-01T13:41:59.946506+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=org%3Adrivendataorg%20USAID&per_page=10",
+      "utc": "2027-01-01T13:42:00.743387+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=%22stock_distributed%22%20%22stock_received%22%20in%3Areadme&per_page=10",
+      "utc": "2027-01-01T13:42:01.454372+00:00",
+      "metadataSha256": "bbabac375a59c1a72a7f327c8a39a041874130e72f7e9a407cd7d4d71f59f6e1",
+      "metadataBytes": 52191
+    },
+    {
+      "url": "https://api.github.com/search/repositories?q=PDS%20%22stock%22%20India%20%22dataset%22%20in%3Adescription&per_page=10",
+      "utc": "2027-01-01T13:42:02.648897+00:00",
+      "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
+      "metadataBytes": 55
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22stockout%20days%22&resource-type-id=dataset&page%5Bsize%5D=10",
+      "utc": "2027-01-01T13:41:59.947508+00:00",
+      "metadataSha256": "1ca09f32588dee5bba7c201f04ac2c7ceab59ee06ba19c038c0a6b7c815964d3",
+      "metadataBytes": 184
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22stock%20cards%22%20AND%20%22received%22&resource-type-id=dataset&page%5Bsize%5D=10",
+      "utc": "2027-01-01T13:42:16.485982+00:00",
+      "metadataSha256": "4b010e10877a84a9015a6f8ad11744ecf6196624b322041eb16a967c39a9d89d",
+      "metadataBytes": 205
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stock%20received%22%20AND%20%22stock%20distributed%22&size=10",
+      "utc": "2027-01-01T13:41:59.948505+00:00",
+      "metadataSha256": "3f20c62f5dd5566e410d0df06b1180c0c5c65accd089a40dea5223ad797dc51e",
+      "metadataBytes": 474
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22Logistics%20Management%20Information%20System%22%20AND%20%22stock%22&size=10",
+      "utc": "2027-01-01T13:42:01.637113+00:00",
+      "metadataSha256": "b5dda99830a2c2cefec824522338893729e926761e97356f59f8a264a325cca0",
+      "metadataBytes": 47044
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stock%20card%22%20AND%20%22inventory%22&size=10",
+      "utc": "2027-01-01T13:42:02.841965+00:00",
+      "metadataSha256": "1ff1a7813589c7a8ee78d1ac9855f8ec6867b4a1212edb05daf90d4042ea3826",
+      "metadataBytes": 28136
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=contraceptive%20consumption",
+      "utc": "2027-01-01T13:41:59.948505+00:00",
+      "metadataSha256": "03b13ad198ffa8806a0a9758ae00084cb6208779a755dde6d725caec462c0650",
+      "metadataBytes": 11958
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=commodities%20logistics%20inventory",
+      "utc": "2027-01-01T13:42:00.809518+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=pharmacy%20stock%20movements",
+      "utc": "2027-01-01T13:42:01.447786+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=sales%20purchases%20stock%20ledger",
+      "utc": "2027-01-01T13:42:02.094749+00:00",
+      "metadataSha256": "09b427fdff2c08a68d36fe8564379513420a38386f62a405d1d586ade69266df",
+      "metadataBytes": 4404
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22contraceptive%20logistics%20data%22&resource-type-id=dataset&page%5Bsize%5D=10",
+      "utc": "2027-01-01T13:44:28.749491+00:00",
+      "metadataSha256": "29d08ab34b079eddfecdc95818b6bd5fa6a223daf7089718cbe51f6d70849aa5",
+      "metadataBytes": 201
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22intelligent%20forecasting%22%20AND%20%22USAID%22&resource-type-id=dataset&page%5Bsize%5D=10",
+      "utc": "2027-01-01T13:44:44.760700+00:00",
+      "metadataSha256": "908229ddc3f0659e1ea61d00010ce8e4a6b0058f78c16e890e35556e3fce5b89",
+      "metadataBytes": 214
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22contraceptive_logistics_data%22&size=10",
+      "utc": "2027-01-01T13:44:28.749491+00:00",
+      "metadataSha256": "609d371faaed4c6b1e08ea7a2bf8431116e0a3f9c44437659d276a02d3b9a2d0",
+      "metadataBytes": 460
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22contraceptive%22%20AND%20%22forecasting%22%20AND%20%22USAID%22&size=10",
+      "utc": "2027-01-01T13:44:29.697526+00:00",
+      "metadataSha256": "d5b1acf9a87cad6093ffc9c96b1dd2a1c3a88901b08501b0d1c7e115628567b7",
+      "metadataBytes": 483
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=contraceptive&rows=10",
+      "utc": "2027-01-01T13:44:28.753527+00:00",
+      "metadataSha256": "6fb271118414347c9c276e7ff6ff12b2cc698d379c8d4ada7f1e970624327b10",
+      "metadataBytes": 174335
+    },
+    {
+      "url": "https://www.datosabiertos.gob.pe/search/field_topic/salud-27?query=stock",
+      "utc": "2027-01-01T13:55:42.055107+00:00",
+      "metadataSha256": "3096d063f4946d9e41853c2451268f1409646209325dced477afde0c50d6da39",
+      "metadataBytes": 29984
+    },
+    {
+      "url": "https://dados.mg.gov.br/api/3/action/package_search?q=estoque",
+      "utc": "2027-01-01T13:55:45.345309+00:00",
+      "metadataSha256": "a660ec0ee49735d41e6215fc60c1f3741de6b15191248d2f801e3c40f72ce1a2",
+      "metadataBytes": 215
+    },
+    {
+      "url": "https://www.datosabiertos.gob.pe/search?query=stock",
+      "utc": "2027-01-01T13:56:31.954942+00:00",
+      "metadataSha256": "5ea7b22268ed7eee9b83d10accde2dea6cd25c6bed83ff5a8cc60a70737dc85b",
+      "metadataBytes": 45953
+    },
+    {
+      "url": "https://www.datosabiertos.gob.pe/search?query=medicamentos",
+      "utc": "2027-01-01T13:56:31.955944+00:00",
+      "metadataSha256": "7d1903b3ba68d9d0fbf6c9a98fb4b5b4937eaefd4d2ce6de56a8722dec0a981f",
+      "metadataBytes": 56484
+    },
+    {
+      "url": "https://www.datosabiertos.gob.pe/search?query=SISMED",
+      "utc": "2027-01-01T13:56:31.955944+00:00",
+      "metadataSha256": "e06f86030215a0787e767bc815f884d52182ec2f10c515f670d1a717a0a9018a",
+      "metadataBytes": 27642
+    },
+    {
+      "url": "https://www.datosabiertos.gob.pe/search?query=inventario",
+      "utc": "2027-01-01T13:56:35.528391+00:00",
+      "metadataSha256": "cd6dcafa97ca8ba2484a83e11646fda3ef4194b3db64612606b48c2dfb266d6c",
+      "metadataBytes": 77650
+    },
+    {
+      "url": "https://catalogodatos.gub.uy/api/3/action/package_search?rows=25&q=medicamentos",
+      "utc": "2027-01-01T13:56:35.998543+00:00",
+      "metadataSha256": "3f1cdfc981eb0d43e38344cde49212ad0f9013bbb04f2063c417f8d1f0e3f05c",
+      "metadataBytes": 48438
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=25&q=medicamentos",
+      "utc": "2027-01-01T13:56:40.559210+00:00",
+      "metadataSha256": "8985f965546717b320be9e5a57a97c29ad01060bf20a58b46713ff606f2661a2",
+      "metadataBytes": 85834
+    },
+    {
+      "url": "https://dadosabertos.poa.br/api/3/action/package_search?rows=25&q=estoque",
+      "utc": "2027-01-01T13:56:43.062255+00:00",
+      "metadataSha256": "b5af94e1044a3e4e3b32c95ddd899fea4b4eb92b0c85bdc008dbb835fd82b159",
+      "metadataBytes": 219
+    },
+    {
+      "url": "https://dados.es.gov.br/api/3/action/package_search?rows=25&q=estoque",
+      "utc": "2027-01-01T13:56:45.911313+00:00",
+      "metadataSha256": "2b4abc309fc277e36ce0a36e60e00eaffccb77b87a841b0860e8739b202b12ba",
+      "metadataBytes": 3584
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=inventario",
+      "utc": "2027-01-01T13:57:12.113263+00:00",
+      "metadataSha256": "788e40aa7df21fab9a6f4fd18406defc7cec2bf6533697b9d445843802a1efb8",
+      "metadataBytes": 137262
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=almac%C3%A9n",
+      "utc": "2027-01-01T13:57:12.114263+00:00",
+      "metadataSha256": "8409ec5785c054ce620474de5eea6166ff257ecb957b96897a9f941ef27e1329",
+      "metadataBytes": 188231
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=existencia",
+      "utc": "2027-01-01T13:57:12.909382+00:00",
+      "metadataSha256": "a95d9ab64c6cc45b8564534df8920a3836472ce50bc0d1539af2bb1ce872e20c",
+      "metadataBytes": 170206
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=entradas%20y%20salidas",
+      "utc": "2027-01-01T13:57:13.578855+00:00",
+      "metadataSha256": "95218d4bdddcbd6cf00509ae798229a3a433e58d249dab4c1d70fd1f94cafd6c",
+      "metadataBytes": 194066
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=kardex",
+      "utc": "2027-01-01T13:57:13.639456+00:00",
+      "metadataSha256": "dd37eb48a43f322ab004162c4fea87e561d6829f026990df89a9dcb9b156b5c1",
+      "metadataBytes": 212
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?rows=100&q=balance%20de%20almac%C3%A9n",
+      "utc": "2027-01-01T13:57:14.589743+00:00",
+      "metadataSha256": "d658cbba84246886d30435de94ded0dab8188ec0c22b54ab3acfd189500eab3d",
+      "metadataBytes": 308599
+    },
+    {
+      "url": "https://dadosabertos.ufpb.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T13:59:50.910874+00:00",
+      "metadataSha256": "1788605916f16e42f43f19ab124b17f0de61f3c018f1cda54a43493fad450f89",
+      "metadataBytes": 214
+    },
+    {
+      "url": "https://dados.ufal.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T13:59:51.342792+00:00",
+      "metadataSha256": "a12d49550bb6203a242cfd8e2a3f5b55fa730b7d61b681c1cf83e84859d90e86",
+      "metadataBytes": 127000
+    },
+    {
+      "url": "https://dados.unb.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T13:59:54.716020+00:00",
+      "metadataSha256": "7e9c92202f0dd696a0956711392e3791572360ad3a392b1a87a2fc4af946f0f0",
+      "metadataBytes": 263761
+    },
+    {
+      "url": "https://dados.ufpel.edu.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T13:59:58.730054+00:00",
+      "metadataSha256": "9c7328611986e07bdbedcfb151b8fbcf92caa1c2605252e8494d4a7beb2be6d6",
+      "metadataBytes": 218
+    },
+    {
+      "url": "https://dadosabertos.ufpr.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T14:00:03.025065+00:00",
+      "metadataSha256": "ae01c3f4471f76bd30db304a827fccd8664cd6e57c1861a684b171020a77a0c2",
+      "metadataBytes": 112630
+    },
+    {
+      "url": "https://dadosabertos.poa.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T14:00:04.438732+00:00",
+      "metadataSha256": "b5af94e1044a3e4e3b32c95ddd899fea4b4eb92b0c85bdc008dbb835fd82b159",
+      "metadataBytes": 219
+    },
+    {
+      "url": "https://dados.es.gov.br/api/3/action/package_search?q=almoxarifado&rows=30",
+      "utc": "2027-01-01T14:00:12.159301+00:00",
+      "metadataSha256": "64550f863767124a768039eedebdf8be3bd687bd4769cac5fc287dbb61658020",
+      "metadataBytes": 215
+    },
+    {
+      "url": "https://dados.gov.br/dados/conjuntos-dados?term=almoxarifado",
+      "utc": "2027-01-01T14:00:13.807262+00:00",
+      "metadataSha256": "2197b91c6f1c3f351fbbc36ecb9f4f6bd8995ed8b8c53bff8b568fc328c84337",
+      "metadataBytes": 9632
+    },
+    {
+      "url": "https://dados.unb.br/api/3/action/package_search?q=movimenta%C3%A7%C3%A3o",
+      "utc": "2027-01-01T14:00:50.612231+00:00",
+      "metadataSha256": "c13a1b59a80aa7a4dddbaaed3b1a538d9e697857d26b9c2401b7b5f43757c0b4",
+      "metadataBytes": 212
+    },
+    {
+      "url": "https://dados.unb.br/api/3/action/package_search?q=entrada",
+      "utc": "2027-01-01T14:00:51.821373+00:00",
+      "metadataSha256": "c13a1b59a80aa7a4dddbaaed3b1a538d9e697857d26b9c2401b7b5f43757c0b4",
+      "metadataBytes": 212
+    },
+    {
+      "url": "https://dados.unb.br/api/3/action/package_search?q=estoque",
+      "utc": "2027-01-01T14:00:52.921680+00:00",
+      "metadataSha256": "49eb60177716a9c44d0da1ddfe29b973b445e4b6d21f0973683ba784101e7e07",
+      "metadataBytes": 140603
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=mouvements%20de%20stock",
+      "utc": "2027-01-01T14:03:34.487123+00:00",
+      "metadataSha256": "a7ce3a8e72fdba43c632e3c7295aff0aa599164362b7b4f4eda4b20ce1125ddf",
+      "metadataBytes": 94
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=stocks%20et%20livraisons",
+      "utc": "2027-01-01T14:03:34.488126+00:00",
+      "metadataSha256": "a7ce3a8e72fdba43c632e3c7295aff0aa599164362b7b4f4eda4b20ce1125ddf",
+      "metadataBytes": 94
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=inventaire%20des%20stocks",
+      "utc": "2027-01-01T14:03:34.489125+00:00",
+      "metadataSha256": "b4a47163fddddc762295f26aca65a6f11996a43bc6d84d7846e1878ab505ee9b",
+      "metadataBytes": 9693
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=stock%20de%20masques",
+      "utc": "2027-01-01T14:03:35.515494+00:00",
+      "metadataSha256": "a7ce3a8e72fdba43c632e3c7295aff0aa599164362b7b4f4eda4b20ce1125ddf",
+      "metadataBytes": 94
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=stock%20entrep%C3%B4t",
+      "utc": "2027-01-01T14:03:35.788192+00:00",
+      "metadataSha256": "a7ce3a8e72fdba43c632e3c7295aff0aa599164362b7b4f4eda4b20ce1125ddf",
+      "metadataBytes": 94
+    },
+    {
+      "url": "https://www.data.gouv.fr/api/1/datasets/?page_size=25&q=stocks%20et%20sorties",
+      "utc": "2027-01-01T14:03:36.167541+00:00",
+      "metadataSha256": "a7ce3a8e72fdba43c632e3c7295aff0aa599164362b7b4f4eda4b20ce1125ddf",
+      "metadataBytes": 94
+    },
+    {
+      "url": "https://data.europa.eu/api/hub/search/search?filter=dataset&limit=12&q=%22stock%20movements%22",
+      "utc": "2027-01-01T14:03:36.421476+00:00",
+      "metadataSha256": "ee6966e06b4f5b15247fa9bf4002e1fc7517a09e6f4920837dce0fd2fa8dc3ef",
+      "metadataBytes": 69989
+    },
+    {
+      "url": "https://data.europa.eu/api/hub/search/search?filter=dataset&limit=12&q=%22stocks%20et%20livraisons%22",
+      "utc": "2027-01-01T14:03:37.072043+00:00",
+      "metadataSha256": "b0b0a9842da7097fcd37b150793b8b8dc870fa03786cdd31425908ae3abc74a3",
+      "metadataBytes": 1416
+    },
+    {
+      "url": "https://data.europa.eu/api/hub/search/search?filter=dataset&limit=12&q=%22stock%20balance%22%20warehouse",
+      "utc": "2027-01-01T14:03:37.107972+00:00",
+      "metadataSha256": "166fadb8a10c167f18754adca127fc82464537a8f96871a95e3783ba2276d446",
+      "metadataBytes": 392255
+    },
+    {
+      "url": "https://data.europa.eu/api/hub/search/search?filter=dataset&limit=12&q=%22entradas%20y%20salidas%22%20almac%C3%A9n",
+      "utc": "2027-01-01T14:03:37.965699+00:00",
+      "metadataSha256": "9768e2d0cae95e9a28d02970c5b21cd444cd5e7ca3ef329f63c7c2c7bdcab983",
+      "metadataBytes": 583664
+    },
+    {
+      "url": "https://catalogodatos.gub.uy/api/3/action/package_search?q=inventario&rows=20",
+      "utc": "2027-01-01T14:03:40.675834+00:00",
+      "metadataSha256": "b53146f548a4e5394bc3627467ebee89c559121f025aab6412b9767d2c361433",
+      "metadataBytes": 88105
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=movimenta%C3%A7%C3%A3o%20estoque",
+      "utc": "2027-01-01T14:02:18.337750+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=mercado%20estoque%20vendas",
+      "utc": "2027-01-01T14:02:19.064481+00:00",
+      "metadataSha256": "3192196b9acda7b26a06f7c1e7ba801a27f57b40c45ef0ff829858100efd646a",
+      "metadataBytes": 3703
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=Kardex",
+      "utc": "2027-01-01T14:02:19.786985+00:00",
+      "metadataSha256": "335a2e66ab21ea46bc15157e33b604aa7cc36d0672516c0c4eaa9b230c5cab3e",
+      "metadataBytes": 1574
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=inventario%20farmacia",
+      "utc": "2027-01-01T14:02:20.477073+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=real%20warehouse%20stock%20movements",
+      "utc": "2027-01-01T14:02:21.300859+00:00",
+      "metadataSha256": "c38f5f979ac4d4e0068a2877db299b11eb17f02352187c6143ef7a142c6a329d",
+      "metadataBytes": 25280
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=warehouse%20receipts%20goods%20issues",
+      "utc": "2027-01-01T14:02:22.120585+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=pharmaceutical%20inventory%20transactions",
+      "utc": "2027-01-01T14:02:22.745627+00:00",
+      "metadataSha256": "333d46f6237ff8d8d1ee68e11ef429c0100a099a79b28edc8548d67474886792",
+      "metadataBytes": 10450
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=SAP%20movement%20types",
+      "utc": "2027-01-01T14:02:23.445543+00:00",
+      "metadataSha256": "09b427fdff2c08a68d36fe8564379513420a38386f62a405d1d586ade69266df",
+      "metadataBytes": 4404
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=product%20purchases%20inventory%20sales%20movement",
+      "utc": "2027-01-01T14:02:24.238644+00:00",
+      "metadataSha256": "4a2afe3013ff5af5bfa685edca0d5f8deb40cfcd4a0a63ffd12211ab2d7cb2cf",
+      "metadataBytes": 7557
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22inventory%20movements%22%20AND%20%22sales%22&size=10",
+      "utc": "2027-01-01T14:02:18.338732+00:00",
+      "metadataSha256": "6b19577e1eceaae9033feaf36ec1ec15d925bdd7cf769831f17c8d80f689f5dc",
+      "metadataBytes": 17410
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22movimenta%C3%A7%C3%A3o%20de%20estoque%22&size=10",
+      "utc": "2027-01-01T14:02:19.905639+00:00",
+      "metadataSha256": "426f356c2759f1e42b53882bcdc9ba1e0c9a27e427ef730d53cf449ea5c1664d",
+      "metadataBytes": 21099
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22inventory%20transactions%22%20AND%20%22warehouse%22&size=10",
+      "utc": "2027-01-01T14:02:21.757701+00:00",
+      "metadataSha256": "386d73a0086bcd5fef7c59934fa81a33b59b6cf535e2823771805212e9888f8f",
+      "metadataBytes": 15313
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stock%20movement%22%20AND%20%22pharmacy%22&size=10",
+      "utc": "2027-01-01T14:02:23.946029+00:00",
+      "metadataSha256": "3fda3d8edad61da6c8b342dcdcbb04c8009aa8c7f8a6f100503d201a2820819c",
+      "metadataBytes": 77729
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22bicycle%22%20AND%20%22station%20availability%22%20AND%20%22trips%22&size=10",
+      "utc": "2027-01-01T14:02:25.906655+00:00",
+      "metadataSha256": "397907c4b00c1e6ba1cdf01f7531abdb410a51f7b94893149fa53d8b716a5cb8",
+      "metadataBytes": 486
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=relief%20inventory&rows=10",
+      "utc": "2027-01-01T14:02:18.339735+00:00",
+      "metadataSha256": "8b0409239393d27e5d027703951d9eebfda691df5278b5943960a46d9b1faccc",
+      "metadataBytes": 294
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=stock%20movements&rows=10",
+      "utc": "2027-01-01T14:02:19.527488+00:00",
+      "metadataSha256": "be017f0ec99c2048594519e3d2b4530d14b8677876995bf7be2fbdbef2a048fe",
+      "metadataBytes": 792715
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=warehouse%20receipts&rows=10",
+      "utc": "2027-01-01T14:02:22.346579+00:00",
+      "metadataSha256": "8b0409239393d27e5d027703951d9eebfda691df5278b5943960a46d9b1faccc",
+      "metadataBytes": 294
+    },
+    {
+      "url": "https://data.humdata.org/api/3/action/package_search?q=medical%20stores%20logistics&rows=10",
+      "utc": "2027-01-01T14:02:23.390478+00:00",
+      "metadataSha256": "5818f909cfb261e36314039a0cbe5a162d0fa38e1edc07978fa87c1bd9a49dee",
+      "metadataBytes": 352072
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bay%20area%20bike%20share%20data",
+      "utc": "2027-01-01T14:04:02.975829+00:00",
+      "metadataSha256": "79c3baf5fef98d3cbfaf1b41ddf740861f3e5733f60ac6764286c11d817fc899",
+      "metadataBytes": 15561
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=station%20status%20bikeshare%20trips",
+      "utc": "2027-01-01T14:04:03.770083+00:00",
+      "metadataSha256": "dfda856f5999b1a95f6c01a9996c1db4831338048ba1b787ea1e51b5ded61d80",
+      "metadataBytes": 4758
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bike%20rebalancing%20station%20occupancy",
+      "utc": "2027-01-01T14:04:04.488016+00:00",
+      "metadataSha256": "49e27d0508cf5679f80d8b309c256297dfe8b288ebf5b03bd022ea51667225cb",
+      "metadataBytes": 3863
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=public%20distribution%20system%20stock",
+      "utc": "2027-01-01T14:04:05.174826+00:00",
+      "metadataSha256": "eaaa667fbcb1097ae37b906884b31b6279865b9fba5afddaba6874ac0af1b78e",
+      "metadataBytes": 55834
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=rice%20ration%20shop%20monthly%20inventory",
+      "utc": "2027-01-01T14:04:06.121824+00:00",
+      "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "metadataBytes": 2
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22rebalancing%22%20AND%20%22station%20status%22&size=10",
+      "utc": "2027-01-01T14:04:02.976833+00:00",
+      "metadataSha256": "4f1f1964855f2ff2f207a81f15d5b5fabb88962fe94303f1edc6ad923eccc554",
+      "metadataBytes": 468
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22bikes%20available%22%20AND%20%22trips%22&size=10",
+      "utc": "2027-01-01T14:04:05.008920+00:00",
+      "metadataSha256": "01f29409a148647fae36da8973b50bf377fc6281f06422f43d93383260f70b37",
+      "metadataBytes": 463
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22arrival%22%20AND%20%22departures%22%20AND%20%22bike%20sharing%22&size=10",
+      "utc": "2027-01-01T14:04:05.908309+00:00",
+      "metadataSha256": "7bc06dcacf492e7d76dd816ae9ed05ba35414dba6ef57bc6c296d96b51477900",
+      "metadataBytes": 483
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22Fair%20Price%20Shops%22%20AND%20%22inventory%22&size=10",
+      "utc": "2027-01-01T14:04:06.814428+00:00",
+      "metadataSha256": "5479124345b9d533a28cd30f402fb898a1103565ee3568aad3626fa40246551f",
+      "metadataBytes": 6867
+    },
+    {
       "url": "https://www.kaggle.com/api/v1/datasets/list?search=stockout",
       "utc": "2027-01-01T03:48:35.346750+00:00",
       "metadataSha256": "de5e978fba497e0b4003b1e64b8031c6f5b0646f9be3d83542ee90ab38896ed7",
@@ -1352,9 +2140,70 @@
     }
   ],
   "incomplete": [
+    {
+      "name": "USAID Socrata search",
+      "url": "https://api.us.socrata.com/api/catalog/v1",
+      "result": "HTTP 403. Could not verify alternative source or terms."
+    },
     {"name": "GroZi", "url": "https://grozi.calit2.net/grozi.html", "result": "URLError at project root and project page. Rights and annotations unverified."},
     {"name": "Harvard Dataverse", "url": "https://dataverse.harvard.edu/api/search", "result": "HTTP 429 on the bounded search batch. No further requests."},
     {"name": "OpenML", "url": "https://www.openml.org/api/v1/json/data/list/data_name/retail/limit/30", "result": "HTTP 412. No conclusion about availability."},
     {"name": "DataCite", "url": "https://api.datacite.org/dois", "result": "Nine additional searches timed out. Only separately completed records support these findings."}
+  ],
+  "payloadScreening": {
+    "source": "ECO5RD",
+    "license": "ODbL",
+    "purpose": "Check movement fields before considering ingestion.",
+    "evidence": "CSV and JSON report code, description, unit, unit price, existence, total, month and year. One worksheet with existence. No input, output or net balance columns identified. No inference for uninspected partitions.",
+    "preflight": {
+      "charged": 4601852635,
+      "remaining": 3269540753,
+      "free": 87516151808,
+      "prior": 42128606612,
+      "accounted": 46730459247,
+      "supplementalRemaining": 5398147365
+    },
+    "retainedInputBytes": 0,
+    "screenedBytes": 185780,
+    "files": [
+      {
+        "url": "https://eco5rd.gob.do/download/911/relacion-inventario-de-almacen/26729/relacion-de-inventario-de-almacen-enero-marzo-3.csv",
+        "resource": "a75f6a17-971d-48b9-95a3-5a00726dba15",
+        "size": 38062,
+        "file": "Relacion-de-Inventario-de-Almacen-Julio-Septiembre.csv",
+        "sha256": "f03032e881459fc8cab77cb6e4b2349069642e698ab88f25c68894faf6e5bf56",
+        "at": "2027-01-01T13:59:09.783832+00:00",
+        "seconds": 1.896842399961315
+      },
+      {
+        "url": "https://eco5rd.gob.do/download/911/relacion-inventario-de-almacen/27271/relacion-de-inventario-de-almacen-abril-junio-4.json",
+        "resource": "e87e6685-fce3-43e8-8055-ba0f31a4e3c2",
+        "size": 98656,
+        "file": "Relacion-de-Inventario-de-Almacen-Julio-Septiembre.json",
+        "sha256": "a19adc21c5419a942c0e839bba114c8191348a10953a5ad6aaf4b0e41cbec85a",
+        "at": "2027-01-01T13:59:11.819100+00:00",
+        "seconds": 2.034688899992034
+      },
+      {
+        "url": "https://eco5rd.gob.do/download/911/relacion-inventario-de-almacen/26727/relacion-de-inventario-de-almacen-enero-marzo.xlsx",
+        "resource": "26ae4fba-9a34-4fd9-b0c2-9aaa70c35d46",
+        "size": 49062,
+        "file": "Relacion-de-Inventario-de-Almacen-Julio-Septiembre.xlsx",
+        "sha256": "687649c8f66f011dc939af98bb17ddbacd14b2acdc703e71c20f08fa4d302931",
+        "at": "2027-01-01T13:59:28.662836+00:00",
+        "seconds": 1.9237692999886349
+      }
+    ]
+  },
+  "temporalExtensions": [
+    {
+      "source": "tw-nhi",
+      "registryId": "DS-39",
+      "extends": "DS-38",
+      "gate": "RESEARCH_ONLY",
+      "manifest": "configs/research/inventory-nhi-transfer-v1.json",
+      "evidence": "Six separate, two-hour windows on Mondays and Saturdays. Rationed allocation. Retired feed archived by Kiang via HTTP. No signed publisher checksum. Archive times approximate availability. Missing reports are unknown. Same publisher as DS-38.",
+      "disposition": "Measured on the six dates registered before reading balances. No new source or additional training rows."
+    }
   ]
 }

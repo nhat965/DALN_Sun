@@ -32,11 +32,52 @@ class InventoryRegistry(unittest.TestCase):
         nhi = next(s["storage"] for s in registry["sources"] if s["datasetId"] == "tw-nhi")
         extra = registry["sourceValidation"]["retainedBytes"]
         inputs = inventory["inputs"]
+        partitions = [p["storage"] for p in registry["temporalExtensions"]]
+        self.assertEqual(sum(p["rawTransferBytes"] for p in partitions), inputs["extensionTransferBytes"])
+        self.assertEqual(sum(p["retainedBytes"] for p in partitions), inputs["extensionProjectionBytes"])
         self.assertEqual(registry["totals"]["pinnedAcquiredBytes"]+extra+
-                         qualification["rawTransferBytes"]-nhi["pinnedBytes"], inputs["qualifiedPayloadBytes"])
+                         qualification["rawTransferBytes"]-nhi["pinnedBytes"]+inputs["extensionTransferBytes"],
+                         inputs["qualifiedPayloadBytes"])
         self.assertEqual(registry["totals"]["retainedAcquiredBytes"]+extra+
-                         qualification["retainedProjectionBytes"]-nhi["retainedBytes"], inputs["retainedInputBytes"])
+                         qualification["retainedProjectionBytes"]-nhi["retainedBytes"]+inputs["extensionProjectionBytes"],
+                         inputs["retainedInputBytes"])
         self.assertEqual(data["roots"]["daily"]["logical"], inputs["retainedInputBytes"])
+        screening = read("dataset_discovery")["payloadScreening"]
+        self.assertEqual(sum(v["size"] for v in screening["files"]), inputs["screenedOnlyBytes"])
+        self.assertEqual(screening["retainedInputBytes"], 0)
+        self.assertEqual(inputs["observedPayloadBytes"], inputs["qualifiedPayloadBytes"]+inputs["screenedOnlyBytes"])
+
+    def test_qualified_later_sessions_keep_the_publisher_and_add_only_distinct_revisions(self):
+        registry = read("dataset_inventory")
+        later, = registry["temporalExtensions"]
+        base, = [s for s in registry["sources"] if s["registryId"] == later["extends"]]
+        self.assertEqual(later["datasetId"], base["datasetId"])
+        self.assertEqual(later["publisher"], base["publisher"])
+        self.assertNotEqual(later["revision"], base["revision"])
+        self.assertGreater(later["timeRange"][0], base["timeRange"][1])
+        index = self.register("DATASET_INVENTORY")[later["registryId"]]
+        rights = self.register("LICENSE_REGISTER")[later["registryId"]]
+        path = REPO/later["manifest"]
+        self.assertEqual(index["local_record_sha256"], sha(path))
+        self.assertEqual(sha(path), later["manifestSha256"])
+        doc = json.loads(path.read_bytes())
+        self.assertEqual(index["local_record"], later["manifest"])
+        self.assertEqual(rights["local_record"], later["manifest"])
+        self.assertEqual(rights["license"], doc["license"])
+        self.assertEqual(later["citation"], doc["attribution"])
+        results = read("intraday_transfer")
+        self.assertEqual(later["revision"], doc["revision"])
+        self.assertEqual(later["storeCount"], results["uniqueFacilities"])
+        self.assertEqual(later["observations"], results["totals"]["data"]["observations"])
+        files = [item for d in doc["days"].values() for item in d["files"]]
+        self.assertEqual(later["recordCount"], sum(f["rows"] for f in files))
+        self.assertEqual(later["storage"]["pinnedBytes"], sum(f["bytes"] for f in files))
+        self.assertEqual(later["storage"]["retainedBytes"], sum(f["projection"]["bytes"] for f in files))
+        self.assertEqual(later["storage"]["rawTransferBytes"], results["qualification"]["rawTransferBytes"])
+        for idx in later["partitionIndexes"]:
+            b = results["days"][idx["date"]]["build"]
+            for k in ("source", "indexBytes", "scores", "scoreBytes"):
+                self.assertEqual(b[k], idx[k])
 
     def register(self, name):
         with (REPO / "research_library" / (name + ".csv")).open(encoding="utf-8-sig", newline="") as source:

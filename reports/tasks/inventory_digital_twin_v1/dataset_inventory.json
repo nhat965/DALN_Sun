@@ -2362,5 +2362,156 @@
       }
     ]
   },
-  "totals": {"pinnedAcquiredBytes": 1530959240, "retainedAcquiredBytes": 1488878104, "sharedTrainBytes": 421834865, "unreadEvalBytes": 10449548}
+  "totals": {"pinnedAcquiredBytes": 1530959240, "retainedAcquiredBytes": 1488878104, "sharedTrainBytes": 421834865, "unreadEvalBytes": 10449548},
+  "temporalExtensions": [
+    {
+      "datasetId": "tw-nhi",
+      "registryId": "DS-39",
+      "title": "Taiwan NHI facility mask balances · six later mornings",
+      "sourceId": "tw-nhi",
+      "sourceUrl": "https://data.gov.tw/dataset/116285",
+      "publisher": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan",
+      "citation": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan [2020] 健保特約機構口罩剩餘數量明細清單 [116285, A21030000I-D50001-001, March and April 2020 snapshots]. The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms. Open Government Data License: https://data.gov.tw/license",
+      "license": "Open Government Data License 1.0",
+      "licenseUrl": "https://data.gov.tw/license",
+      "revision": "nhi-116285-transfer-20200330-0425-v1",
+      "manifest": "configs/research/inventory-nhi-transfer-v1.json",
+      "manifestSha256": "54fda055cb30043f1fdef1ab95015e05c6981b041b1a91ef7607d7bffd6a8b8a",
+      "provenance": "Historical mask data mirrored by Kiang / Pharmacy Mask Map. No map, contact fields, location data, application code or patient data are used. Historical source times assumed to be in Asia/Taipei. Kept only ordinal, alias and balances with a timestamp per file.",
+      "evidenceClass": "PUBLIC_RESEARCH_DATA",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "temporalResolution": "SECOND with approximately two-minute mirror cadence",
+      "entityResolution": "Facility alias × mask type × source timestamp",
+      "timeRange": ["2020-03-30T01:00:07Z", "2020-04-25T03:00:06Z"],
+      "storeCount": 6715,
+      "skuCount": 2,
+      "pairCount": 13430,
+      "recordCount": 1450545,
+      "observations": 2901090,
+      "sourceColumns": ["醫事機構代碼", "醫事機構名稱", "醫事機構地址", "醫事機構電話", "成人口罩剩餘數", "兒童口罩剩餘數", "來源資料時間"],
+      "availableColumns": ["facilityAlias", "recordOrdinal", "MASK-A", "MASK-C", "sourceTime (file)", "commitTime (proxy)"],
+      "missingColumns": ["sales", "returns", "receipts", "waste", "adjustments", "verified arrival times", "shelf status", "lead times", "cost", "verified clock"],
+      "supportedTasks": ["as-of balance replay", "temporal transfer of fixed fifth-publication forecasts", "compare reminder schedules at two clock resolutions"],
+      "unsupportedTasks": ["POS reconciliation", "sales or latent demand estimation", "shelf validation", "ordering", "FreshRetailNet-LT confirmation"],
+      "limitations": "Six separate, two-hour windows on Mondays and Saturdays. Rationed allocation. Retired feed archived by Kiang via HTTP. No signed publisher checksum. Archive times approximate availability. Missing reports are unknown. Same publisher as DS-38.",
+      "extends": "DS-38",
+      "metadata": [
+        {
+          "utc": "2027-01-01T14:05:43.579252+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-03-30T01:00:00Z&until=2020-03-30T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85035,
+          "sha256": "deb5df3045459ba56150d474e3782a921018402d82ecc6ff05cede47b0732c44"
+        },
+        {
+          "utc": "2027-01-01T14:05:44.846366+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-04T01:00:00Z&until=2020-04-04T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85035,
+          "sha256": "e88b81a7494423f60b5b930674feb33861083c63d043c19f2d8f267df3061d46"
+        },
+        {
+          "utc": "2027-01-01T14:05:45.719800+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-06T01:00:00Z&until=2020-04-06T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85035,
+          "sha256": "66cacf01a6e1884ec7fbddfc94761de8d52f14053cda24bde4f24bb32bf11e66"
+        },
+        {
+          "utc": "2027-01-01T14:05:46.990176+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-11T01:00:00Z&until=2020-04-11T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85035,
+          "sha256": "9548a919010eb78d03aabd41152594bd70e1a9e1644d28792f9c412044e2b344"
+        },
+        {
+          "utc": "2027-01-01T14:05:47.845075+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-20T01:00:00Z&until=2020-04-20T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85096,
+          "sha256": "e43c620c4cf10b129262d0a40aa11f0024d000791d782cd7033c336e8ddb3c72"
+        },
+        {
+          "utc": "2027-01-01T14:05:48.747475+00:00",
+          "source": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-25T01:00:00Z&until=2020-04-25T03:00:59Z&per_page=100",
+          "http": 200,
+          "bytes": 85096,
+          "sha256": "f8579cf22776c88867bb29dfa2d102e54d7cb19a34065d5b987436a15ab68b8a"
+        }
+      ],
+      "partitionIndexes": [
+        {
+          "date": "2020-03-30",
+          "source": "08a8597bc85ac64da77a3d6eeeadb41a48b32a3c7776e2bdd25b5642eb7602c6",
+          "indexBytes": 8855552,
+          "scores": "e08d2b53dc6728ef24f7c11a81df70d90bdf62387e0e10a54d63333661cc843d",
+          "scoreBytes": 38420480,
+          "stores": 6118,
+          "sourceRows": 242593,
+          "publications": 61,
+          "distinct": 41
+        },
+        {
+          "date": "2020-04-04",
+          "source": "39af7317a12b775445e44483dcc9f890c042f989b6f2d2b18454f720cae9d32d",
+          "indexBytes": 9371648,
+          "scores": "50468f9a0fce9a7d29e4f81d2ac566b8577cf6267645d229f75bb47107ae008c",
+          "scoreBytes": 42627072,
+          "stores": 6307,
+          "sourceRows": 255523,
+          "publications": 61,
+          "distinct": 41
+        },
+        {
+          "date": "2020-04-06",
+          "source": "d6ce18f9f121f89e2608dfcb4380cb6002ddc19595465b6504d601eeca346ae4",
+          "indexBytes": 9412608,
+          "scores": "5c69f56153a96c7012e40fc360af594aea0c6e0cdd06ca0d8573a7e07ac98cea",
+          "scoreBytes": 43356160,
+          "stores": 6338,
+          "sourceRows": 255495,
+          "publications": 61,
+          "distinct": 41
+        },
+        {
+          "date": "2020-04-11",
+          "source": "e1ac402a06327b861eb88a4c8906ac18f4a9db34679e96546cf5b26c7795825c",
+          "indexBytes": 7036928,
+          "scores": "c84561e17ebdcb3723f3d164bbd8c955bf2badff2dd952e761a12ec79db007f1",
+          "scoreBytes": 30380032,
+          "stores": 5092,
+          "sourceRows": 194159,
+          "publications": 61,
+          "distinct": 41
+        },
+        {
+          "date": "2020-04-20",
+          "source": "e31895da2fc613e2668f98960882c98891127fc8f8052a3e8c815e1a62c5fbf4",
+          "indexBytes": 9101312,
+          "scores": "72d01a066549ac1e2fc5c705906ec25f109e900a7f3f9292bef8ce226534e2be",
+          "scoreBytes": 40964096,
+          "stores": 6254,
+          "sourceRows": 247489,
+          "publications": 61,
+          "distinct": 40
+        },
+        {
+          "date": "2020-04-25",
+          "source": "fadee0a39699850f67fd2ef41139a2d6ff38ae4c2c18ac735b2d984c81d15861",
+          "indexBytes": 9486336,
+          "scores": "0fbd55373b5c0dfd682cebf8912798a9518c902f68b5e9df60b3caa5b3b04bc2",
+          "scoreBytes": 45998080,
+          "stores": 6296,
+          "sourceRows": 255286,
+          "publications": 61,
+          "distinct": 41
+        }
+      ],
+      "filesInManifest": "days[date].publications identifies each commit. Use the first commit at each frame in days[date].files for raw and projection SHA-256, length, ordinal count and time.",
+      "mirrorUrlTemplate": "https://raw.githubusercontent.com/kiang/pharmacies/{commit}/raw/maskdata.csv",
+      "storage": {"pinnedBytes": 165386487, "retainedBytes": 43987628, "rawTransferBytes": 247117708}
+    }
+  ],
+  "accountingScope": "totals covers the original sources array. Count sourceValidation publications and temporalExtensions separately. See storage_usage.json for qualification transfers and retained input bytes."
 }
