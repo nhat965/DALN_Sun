@@ -125,6 +125,7 @@ function Overview({ data, navigate, dataset }: { data: Listing; navigate: Naviga
         <h2>Chất lượng dữ liệu</h2>
         <strong>{fmt(c.observed / c.products * 100, 1)}%</strong>
         <p>{fmt(c.observed)} / {fmt(c.products)} {unit} có số tồn khi chốt kỳ.</p>
+        {dataset === 'set-c' && <p className="iv-note">Set C ghi số tồn theo ngày. Cần xác minh cách tổng hợp và đơn vị trước khi dùng số này để lập kế hoạch.</p>}
         <progress value={c.observed} max={c.products} aria-label="Độ phủ tồn kho"/>
         <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} {unit}</b></div>
         {c.unassessed > 0 && <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'products', risk: 'unassessed' }, true)}>

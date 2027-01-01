@@ -336,6 +336,21 @@ try {
   await tab('Mô phỏng nhập hàng');
   const units = iv.getByRole('complementary', { name: 'Đơn vị bán và tồn' });
   await units.getByText(/31\/01\/2025, bán 1, tồn từ 28 đến 0/).waitFor();
+  if (existsSync(join(defaultStudy(), 'alignment-set-c.json'))) {
+    await units.getByText('So với cửa hàng khác cùng ngày').click();
+    const dayComparison = field('Ngày bán cần so sánh');
+    assert.equal(await dayComparison.inputValue(), '2025-01-31');
+    await units.getByText('Khác với nhóm.', { exact: true }).waitFor();
+    await dayComparison.selectOption('2025-01-24');
+    await units.getByText('Khớp với nhóm.', { exact: true }).waitFor();
+    await units.getByText(/14.21 trường hợp, từ 4 cửa hàng/).waitFor();
+    assert.equal(await date.inputValue(), '04/02/2025');
+    await reveal(units);
+    await shot('reporting-scale');
+    await fit('reporting-scale', [320, 768, 1440]);
+    await units.getByText('So với cửa hàng khác cùng ngày').click();
+    mark('Other stores and articles only, comparison date does not affect the decision or simulation cutoff');
+  }
   await units.getByText('Cách đọc đối chiếu').click();
   await shot('unit-alignment');
   await field('Nguồn nhu cầu').selectOption('q90');

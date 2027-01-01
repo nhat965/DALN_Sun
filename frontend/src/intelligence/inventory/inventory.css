@@ -276,6 +276,9 @@
   font-size: 0.875rem;
 }
 .iv .iv-alignment p { margin: 5px 0; }
+.iv .iv-alignment code { overflow-wrap: anywhere; }
+.iv .iv-compare-day label { display: grid; gap: 4px; max-width: 15rem; font-weight: 500; margin: 10px 0; }
+.iv .iv-compare-day select { min-width: 0; width: 100%; }
 .iv .iv-alignment details { margin: 4px 0 0; }
 .iv-photo-grid {
   display: grid;

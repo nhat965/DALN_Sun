@@ -76,7 +76,7 @@ function Analysis({ data, navigate, selection, params }: {
     <div className="iv-detail-stats">{labels.map(([label, n]) => <div key={label}><span>{label}</span><b>{fmt(n)}</b></div>)}</div>
     <div className="iv-duo">
       <section className="iv-panel"><h2>Số tồn và lượng bán theo {unit}</h2>
-        <InventoryPlot separate days={history.map(r => r.day)} unit="Đơn vị bán" label="Lịch sử tồn kho, số lượng bán và các kỳ thiếu dữ liệu"
+        <InventoryPlot separate days={history.map(r => r.day)} unit={s.datasetId === 'set-c' ? 'Đơn vị theo từng cột nguồn' : 'Đơn vị bán'} label="Lịch sử tồn kho, số lượng bán và các kỳ thiếu dữ liệu"
           series={[{ name: 'Tồn', color: 'traffic', values: history.map(r => r.stock) },
             { name: 'Bán', color: 'inventory', values: history.map(r => r.sales) }]}/>
         <p className="iv-note">Mỗi biểu đồ có thang riêng. Khoảng ngắt là kỳ thiếu dữ liệu. Lượng bán khi hết hàng có thể thấp hơn nhu cầu.</p>

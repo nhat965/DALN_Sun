@@ -117,7 +117,21 @@ const predicted = z.object({
   timeline: z.array(z.object({ day, mean: number, median: number, risk: optionalNumber })).max(180),
 });
 const count = number.int().min(0).max(180);
+const comparisonRow = z.object({
+  day, peers: number.int().nonnegative(), multiple: number.int().positive().nullable(),
+  supporting: number.int().positive().nullable(), stores: number.int().positive().nullable(),
+  sales: number.int().positive(), drop: number.int(), matches: z.boolean().nullable(),
+}).refine(r => r.multiple === null ? r.supporting === null && r.stores === null && r.matches === null :
+  r.peers >= 5 && r.supporting !== null && r.stores !== null && r.stores >= 3 && r.stores <= r.supporting &&
+  r.supporting <= r.peers && 2*r.supporting > r.peers && r.matches === (r.sales*r.multiple === r.drop));
+const comparison = z.discriminatedUnion('status', [
+  z.object({ version: z.literal('inventory.stock-comparison.1'), status: z.literal('INDEX_NOT_READY') }),
+  z.object({ version: z.literal('inventory.stock-comparison.1'), status: z.literal('DIAGNOSTIC'),
+    scope: z.literal('SAME_DAY_OTHER_STORES_AND_PRODUCTS'), conversion: z.null(), protocol: digest,
+    source: digest, index: digest, snapshot: digest, examples: z.array(comparisonRow).max(180) }),
+]);
 const alignment = z.object({
+  comparison: comparison.optional(),
   version: z.literal('inventory.sales-identity.1'), evidence: z.literal('DIAGNOSTIC'), assumption: z.literal('ONE_FOR_ONE'),
   from: day, through: day, eligible: count, exact: count, larger: count, smaller: count,
   latest: z.object({ day, opening: number, closing: number, sales: number.positive(), delta: number, snapshot: z.string() }).nullable(),
@@ -213,6 +227,14 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
     const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision } = payload.data as Detail;
+    const peers = alignment?.comparison;
+    if (peers?.status === 'DIAGNOSTIC' && (
+      !['set-c', 'set-d'].includes(state.datasetId) || peers.snapshot !== state.checksum || peers.source !== source.index ||
+      peers.examples.length !== alignment?.eligible || peers.examples.some((row, i) => {
+        const actual = history.find(h => h.day === row.day);
+        return (i > 0 && peers.examples[i-1].day >= row.day) || !actual || actual.sales !== row.sales ||
+          actual.returns !== null || actual.delta !== -row.drop;
+      }))) mismatch();
     if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
         (dailyPlanning === null) !== (state.timePrecision !== 'DAY') ||
