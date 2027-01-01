@@ -26,7 +26,8 @@ const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), s
   origins: z.record(z.string(), z.string()), scenarios: z.array(z.object({
     id: z.string(), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.enum(Object.keys(policies) as (keyof typeof policies)[]),
       leadTime: n, delay: n, quantity: n, point: n, safety: n, maximum: n, period: n }),
-    distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n }), range95: z.array(n).nullable(),
+    distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n, averageInventory: n, serviceLevel: n,
+      orderedUnits: n, confirmedUnits: n }), range95: z.tuple([n, n]).nullable(),
       pairedLoss: z.object({ estimate: n, mc95: z.tuple([n, n]).nullable() }),
       halfRunMeanDifference: n.nullable() }),
     openingOrder: z.object({ orderedUnits: n, confirmedUnits: n, lead: n }),
@@ -42,6 +43,42 @@ const metricNames = {
   unconfirmedUnits: 'Lượng chưa được cấp', holdingCost: 'Chi phí lưu kho', orderingCost: 'Chi phí đặt',
   shortageCost: 'Chi phí thiếu hàng',
 } as const;
+function Sensitivity({ run }: { run: Result }) {
+  const stress = run.scenarios.some(s => ['S4', 'S5', 'S9'].includes(s.id));
+  return <section className="iv-panel" aria-label="So sánh trung bình">
+    <h2>Trung bình qua {run.configuration.samples} lần lấy mẫu</h2>
+    <p>Kết quả mô phỏng {run.configuration.days} ngày, tính theo đơn vị bán. A là phương án tham chiếu.
+      {stress ? ' Có phương án thay đổi cả nhu cầu. Không thể quy hết chênh lệch cho cách đặt hàng.' :
+        ' Các phương án dùng chung từng mẫu nhu cầu.'}</p>
+    <div className="iv-scroll" tabIndex={0} role="region" aria-label="So sánh lượng thiếu và lượng tồn">
+      <table><thead><tr><th>Phương án</th><th>Thiếu</th><th>Thiếu so với A</th><th>Tồn trung bình</th>
+        <th>Ngày đủ hàng</th><th>Lượng đặt</th><th>Được cấp</th><th>Tồn cuối</th></tr></thead>
+        <tbody>{run.scenarios.map(({ id, title, policy, distribution }, i) => {
+          const { mean, pairedLoss: { estimate } } = distribution;
+          const label = id.length === 1 || id === 'S0' ? policies[policy.policy] +
+            (policy.policy === 'none' ? '' : ' · ' + policy.leadTime + ' ngày') : title;
+          return <tr key={id}><th scope="row">{'ABC'[i]} · {label}</th><td>{fmt(mean.lostDemandUnits)}</td>
+            <td>{!i ? 'Tham chiếu' : estimate === 0 ? 'Bằng A' :
+              (estimate > 0 ? 'Nhiều hơn ' : 'Ít hơn ') + fmt(Math.abs(estimate), 3)}</td>
+            <td>{fmt(mean.averageInventory)}</td><td>{fmt(mean.serviceLevel * 100, 1)}%</td>
+            <td>{fmt(mean.orderedUnits)}</td><td>{fmt(mean.confirmedUnits)}</td><td>{fmt(mean.endingStock)}</td></tr>;
+        })}</tbody>
+      </table>
+    </div>
+    <p>Đối chiếu lượng thiếu với lượng tồn phải giữ và lượng đặt. Quy đổi 1:1 giữa tồn và bán là giả định.</p>
+    <details><summary>Độ nhạy và sai số lấy mẫu</summary>
+      <p>Khoảng phân vị 95% cho biết mức biến động của số đơn vị thiếu trong mô phỏng.
+        Từ 30 mẫu, khoảng 95% của chênh lệch trung bình chỉ đo sai số lấy mẫu.</p>
+      {run.scenarios.map(({ id, distribution: d }, i) => <div className="iv-anomaly" key={id}>
+        <b>{'ABC'[i]} · Lượng thiếu trong khoảng {d.range95?.map(v => fmt(v)).join(' – ')}</b>
+        {i > 0 && <p>Chênh lệch trung bình so với A {fmt(d.pairedLoss.estimate, 3)} đơn vị
+          {d.pairedLoss.mc95 && ' · Khoảng 95% từ ' + d.pairedLoss.mc95.map(x => fmt(x, 3)).join(' đến ')}</p>}
+        <p>Chênh lệch tuyệt đối với trung bình của nửa số mẫu đầu {fmt(d.halfRunMeanDifference, 3)} đơn vị.</p>
+      </div>)}
+    </details>
+  </section>;
+}
+
 function Comparison({ run }: { run: Result }) {
   const [view, setView] = useState('0');
   const runs = run.scenarios, multiple = run.configuration.samples > 1;
@@ -59,7 +96,9 @@ function Comparison({ run }: { run: Result }) {
     }
   }
   return <>
+    {multiple && <Sensitivity run={run}/>}
     <section className="iv-panel"><h2>So sánh tồn cuối ngày</h2>
+      {multiple && <p>Biểu đồ, bảng chi tiết và nhật ký dưới đây minh họa <b>lần lấy mẫu đầu tiên</b>.</p>}
       <p>Tồn đầu {run.initial} · Nhu cầu {fmt(run.configuration.dailyDemand)} đơn vị/ngày
         {run.forecastReference ? ' từ dự báo LightGBM 7 ngày' : run.origins.dailyDemand === 'ESTIMATED' ? ' ước tính từ ' + run.eligibleHistory + '/' + run.totalHistory + ' ngày có bán ghi nhận và tồn dương' : ' theo giả định'}.</p>
       {run.forecastReference && <p className="iv-note">
@@ -87,18 +126,8 @@ function Comparison({ run }: { run: Result }) {
           })}
         </tbody>
       </table></div>
-      <p className="iv-note">{multiple ? 'Biểu đồ và bảng trên dùng lần lấy mẫu đầu tiên. ' : ''}A là phương án mô phỏng tham chiếu. Ngày thiếu có nhu cầu chưa đáp ứng.</p>
+      <p className="iv-note">A là phương án mô phỏng tham chiếu. Ngày thiếu có nhu cầu chưa đáp ứng.</p>
     </section>
-    {multiple && <section className="iv-panel"><h2>Độ nhạy qua {run.configuration.samples} lần lấy mẫu</h2>
-      <p>Nhu cầu chưa đáp ứng theo đơn vị bán. Khoảng 95% là khoảng phân vị mô phỏng.</p>
-      <p>Chênh lệch âm nghĩa là thiếu ít hơn phương án A. Khoảng 95% của chênh lệch trung bình chỉ đo sai số mô phỏng.</p>
-      {runs.map((s, i) => <div className="iv-anomaly" key={s.id}>
-        <b>{letters[i]} · Trung bình {fmt(s.distribution.mean.lostDemandUnits)}</b>
-        {i > 0 && <p>So với A {fmt(s.distribution.pairedLoss.estimate)} đơn vị
-          {s.distribution.pairedLoss.mc95 && ' · Khoảng 95% của trung bình ' + s.distribution.pairedLoss.mc95.map(x => fmt(x)).join(' đến ')}</p>}
-        <p>Khoảng 95% {s.distribution.range95?.map(v => fmt(v)).join(' – ')} · Chênh trung bình so với nửa số lần chạy đầu {fmt(s.distribution.halfRunMeanDifference)}</p>
-      </div>)}
-    </section>}
     <section className="iv-panel"><div className="iv-bar"><h2>Nhật ký mô phỏng</h2>
       <Filter label="Phương án" value={view} values={Object.fromEntries(runs.map((s, i) => [i, letters[i] + ' · ' + s.title]))} onChange={setView}/></div>
       <div className="iv-scroll"><table><thead><tr><th>Ngày</th><th>Nhận</th><th>Cầu</th><th>Thiếu</th><th>Tồn cuối</th><th>Đặt thêm</th><th>Xác nhận</th><th>Đang chuyển</th></tr></thead>
@@ -134,11 +163,11 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const { state: s, dailyPlanning } = data;
   const manualOnly = !useForecast && !dailyPlanning?.canEstimate;
   useEffect(() => () => controller.current?.abort(), []);
-  function clear() {
+  function clear(keepPlan = false) {
     controller.current?.abort();
     setRunning(false);
     setOutcome(undefined);
-    setPending(undefined);
+    if (!keepPlan) setPending(undefined);
     setError('');
   }
   function reset() {
@@ -168,8 +197,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    clear();
-    setPending(pending);
+    clear(true);
     if (b === c && (b !== 'custom' || (choices.B.policy === choices.C.policy && choices.B.leadTime === choices.C.leadTime))) { setError('Hãy chọn hai thay đổi khác nhau để so sánh.'); return; }
     if (Number(values.minimum) > Number(values.quantity)) { setError('Lượng tối thiểu vượt lượng đặt.'); return; }
     if (values.capacity && Number(values.capacity) < (s.onHand ?? 0)) { setError('Sức chứa thấp hơn số tồn đầu kỳ.'); return; }

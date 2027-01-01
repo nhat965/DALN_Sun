@@ -17,7 +17,6 @@ export const fields = {
 } as const;
 export const defaults = () => Object.fromEntries(Object.entries(fields).map(([name, rules]) => [name, rules[3] as string]));
 
-
 export const variantsFor = (policy: string) => Object.fromEntries(Object.entries(options).filter(([key]) =>
   (key !== 'S2' || ['fixed', 'safety', 'reorder'].includes(policy)) &&
   (policy !== 'none' || !['S3', 'S6', 'S9'].includes(key))));

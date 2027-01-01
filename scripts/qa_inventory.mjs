@@ -645,6 +645,13 @@ try {
   await shot('simulation');
   const leads = iv.locator('tr').filter({ hasText: 'Thời gian giao cơ sở' });
   assert.deepEqual(await leads.locator('td').allTextContents(), ['3 ngày', '1 ngày', '7 ngày']);
+  const averages = iv.getByRole('region', { name: 'So sánh trung bình', exact: true });
+  await reveal(averages);
+  await averages.getByRole('heading', { name: 'Trung bình qua 100 lần lấy mẫu' }).waitFor();
+  assert.equal(await averages.locator('tbody tr').count(), 3);
+  await averages.getByText('Độ nhạy và sai số lấy mẫu').click();
+  await averages.getByText(/Khoảng 95% từ/).first().waitFor();
+  await shot('simulation-means');
   await fit('simulation');
   const getPlan = async () => {
     const downloaded = page.waitForEvent('download');
