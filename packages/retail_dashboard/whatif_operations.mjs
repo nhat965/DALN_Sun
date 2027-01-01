@@ -69,12 +69,13 @@ export function simulateQueue({ arrivals, horizonSeconds, counters, serviceSecon
 
 /** Due receipts, lost-sales demand, then optional fixed-size ordering at or below the reorder point. */
 export function simulateInventory({ horizonDays, initialStock, demand, incomingUnits, shipmentDelayDays,
-  reorderPoint, orderQuantity, leadTimeDays, reorderEnabled = true } = {}) {
+  reorderPoint, orderQuantity, leadTimeDays, reorderEnabled = true } = {}, review = null, initialShipments = []) {
   requireRange(integer(horizonDays, 1, MAX_INVENTORY_DAYS) && integer(leadTimeDays, 1, MAX_INVENTORY_DAYS) &&
     integer(shipmentDelayDays, 0, MAX_INVENTORY_DAYS), 'Invalid inventory horizon or lead time');
   requireRange([initialStock, incomingUnits, reorderPoint].every(value => integer(value, 0, MAX_UNITS)) &&
     integer(orderQuantity, 1, MAX_UNITS), 'Invalid inventory policy quantities');
   requireRange(typeof reorderEnabled === 'boolean', 'Invalid inventory reordering flag');
+  requireRange(review === null || typeof review === 'function', 'Invalid inventory review');
   requireRange(Array.isArray(demand) && demand.length === horizonDays, 'Demand must cover every inventory day');
   for (const units of demand) requireRange(integer(units, 0, MAX_UNITS), 'Invalid daily demand');
 
@@ -83,11 +84,20 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
   const events = [];
   let onHand = initialStock;
   let pending = incomingUnits;
+  // Extra confirmed shipments present at the start of a scenario. The caller supplies
+  // period indices so a replay can also advance one business week per simulation step.
+  requireRange(Array.isArray(initialShipments) && initialShipments.length <= MAX_INVENTORY_DAYS, 'Invalid starting schedule');
+  for (const entry of initialShipments) {
+    requireRange(integer(entry?.dueDay, 0, MAX_INVENTORY_DAYS) && integer(entry.units, 0, MAX_UNITS), 'Invalid starting shipment');
+    if (entry.units) due.set(entry.dueDay, (due.get(entry.dueDay) ?? 0) + entry.units);
+    pending += entry.units;
+  }
   let demandUnits = 0;
   let fulfilledUnits = 0;
   let lostDemandUnits = 0;
   let receivedUnits = 0;
   let ordersPlaced = 0;
+  let totalOrdered = 0;
   let stockoutDays = 0;
   let sumClosingStock = 0;
   for (const [day, requested] of demand.entries()) {
@@ -100,10 +110,15 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
     const lost = requested - fulfilled;
     onHand -= fulfilled;
     const inventoryPosition = onHand + pending;
-    const orderDueDay = reorderEnabled && inventoryPosition <= reorderPoint ? day + leadTimeDays : null;
+    // The optional policy callback sees only the closing position, never future demand.
+    const plan = review ? review(day, inventoryPosition, { onHand, pending, next: due.get(day + 1) ?? 0 }) :
+      { units: reorderEnabled && inventoryPosition <= reorderPoint ? orderQuantity : 0, lead: leadTimeDays };
+    requireRange(integer(plan.units, 0, MAX_UNITS) && integer(plan.lead, 1, MAX_INVENTORY_DAYS), 'Invalid planned receipt');
+    const orderDueDay = plan.units ? day + plan.lead : null;
     if (orderDueDay !== null) {
-      due.set(orderDueDay, (due.get(orderDueDay) ?? 0) + orderQuantity);
-      pending += orderQuantity;
+      due.set(orderDueDay, (due.get(orderDueDay) ?? 0) + plan.units);
+      pending += plan.units;
+      totalOrdered += plan.units;
       ordersPlaced += 1;
     }
     demandUnits += requested;
@@ -114,13 +129,13 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
     sumClosingStock += onHand;
     events.push({ day, openingStock, receivedUnits: received, demandUnits: requested, fulfilledUnits: fulfilled,
       lostDemandUnits: lost, closingStock: onHand, inventoryPositionBeforeOrder: inventoryPosition,
-      pendingUnits: pending, orderedUnits: orderDueDay === null ? 0 : orderQuantity, orderDueDay });
+      pendingUnits: pending, orderedUnits: plan.units, orderDueDay });
   }
 
   return {
     metrics: { demandUnits, fulfilledUnits, lostDemandUnits, fillRate: demandUnits ? fulfilledUnits / demandUnits : null,
       stockoutDays, endingStock: onHand, endingPendingUnits: pending, receivedUnits,
-      ordersPlaced, orderedUnits: ordersPlaced * orderQuantity, averageInventory: sumClosingStock / horizonDays },
+      ordersPlaced, orderedUnits: totalOrdered, averageInventory: sumClosingStock / horizonDays },
     events,
     pendingShipments: [...due].sort(([a], [b]) => a - b).map(([dueDay, units]) => ({ dueDay, units })),
   };

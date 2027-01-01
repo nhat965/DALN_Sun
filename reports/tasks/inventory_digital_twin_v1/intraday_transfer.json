@@ -1,0 +1,3285 @@
+{
+  "schema": "inventory.nhi.transfer.report.1",
+  "status": "RETROSPECTIVE_ONLY",
+  "release": "RESEARCH_ONLY",
+  "revision": "nhi-116285-transfer-20200330-0425-v1",
+  "manifest": "54fda055cb30043f1fdef1ab95015e05c6981b041b1a91ef7607d7bffd6a8b8a",
+  "protocol": "51f56dca7e5ae35c086b26183e2c800ca0a1d6c7c422ceac15992c5fe99056aa",
+  "model": {
+    "dataset": "tw-nhi",
+    "horizon": 5,
+    "objective": "binary",
+    "cutoff": "2020-03-23T03:00:07Z",
+    "sha256": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+    "features": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+    "bytes": 108899
+  },
+  "method": "For each morning calculate AP, Brier score, calibration error and reliability bins. Contrast LightGBM with frozen prevalence and bin smoothers. Primary comparison is difference in AP vs bins per morning. Report any reversals, no single combined score. Breakdowns reproduce cohort-local ranking. Reminder workload uses a single combined top 1 percent per publication with original tie order. Freeze all displayed ranks before joining outcomes.",
+  "reminderStudy": "Use the rules and both transition definitions of inventory-nhi-reminders-v1.json with no decision changes. Keep the same input and output schema with registered date and revision added to the allowlist. Compare republish to all as primary reminder rule, others for sensitivity. Retain the whole facility morning when resampling, never pool repeat visits across dates as independent experiments. Report each day, uncertainty and lead changes. A retained fifth-publication outcome and a covered episode are different metrics.",
+  "gate": "A model is not promoted by this analysis. Report failures even when AP increases. A reminder rule that loses any event or shortens any lead does not replace the default. Six mornings are insufficient evidence of generalizability to other businesses or seasons.",
+  "uniqueFacilities": 6715,
+  "validation": {
+    "files": 245,
+    "reused": 245,
+    "transferred": 0,
+    "seconds": 0.1061719,
+    "preflight": {"charged": 4647778451, "remaining": 3223614937, "free": 87468609536, "prior": 42128606612, "accounted": 46776385063, "supplementalRemaining": 5352221549}
+  },
+  "days": {
+    "2020-03-30": {
+      "build": {
+        "source": "08a8597bc85ac64da77a3d6eeeadb41a48b32a3c7776e2bdd25b5642eb7602c6",
+        "indexBytes": 8855552,
+        "summary": {
+          "files": 61,
+          "frames": 41,
+          "stores": 6118,
+          "products": 2,
+          "publicationRows": 360906,
+          "sourceRows": 242593,
+          "observations": 485186,
+          "facilityDays": 6118,
+          "first": "2020-03-30T01:00:07Z",
+          "last": "2020-03-30T03:00:05Z"
+        },
+        "scores": "e08d2b53dc6728ef24f7c11a81df70d90bdf62387e0e10a54d63333661cc843d",
+        "scoreBytes": 38420480,
+        "predictions": 596693,
+        "explanations": 5998,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.4871714, "readPanel": 0.2491567, "features": 0.1234963, "prefixChecks": 0.6569992, "inferenceAndRanking": 0.2261688, "explanations": 0.3213039, "writeScores": 1.3082153},
+        "wallSeconds": 4.3744163
+      },
+      "forecasts": {
+        "all": {
+          "origins": 596693,
+          "evaluated": 547978,
+          "positives": 4949,
+          "missing": 1072,
+          "rightCensored": 47643,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.354577208,
+              "brier": 0.006913768,
+              "ece": 0.001265629,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 410612, "predicted": 0.000384122, "observed": 9.7416e-05},
+                {"low": 0.001, "high": 0.005, "n": 45018, "predicted": 0.002037862, "observed": 0.001288374},
+                {"low": 0.005, "high": 0.01, "n": 29042, "predicted": 0.006580778, "observed": 0.005233799},
+                {"low": 0.01, "high": 0.05, "n": 40684, "predicted": 0.021855496, "observed": 0.017746534},
+                {"low": 0.05, "high": 0.1, "n": 9842, "predicted": 0.073830745, "observed": 0.067262751},
+                {"low": 0.1, "high": 0.25, "n": 7448, "predicted": 0.150915361, "observed": 0.165547798},
+                {"low": 0.25, "high": 0.5, "n": 3832, "predicted": 0.355359947, "observed": 0.325156576},
+                {"low": 0.5, "high": 1.0, "n": 1500, "predicted": 0.577418448, "observed": 0.557333333}
+              ],
+              "topOnePercent": {
+                "n": 547978,
+                "positives": 4949,
+                "alerts": 5229,
+                "tp": 2011,
+                "fp": 3218,
+                "fn": 2938,
+                "tn": 539811,
+                "precision": 0.384585963,
+                "recall": 0.406344716,
+                "f1": 0.395166044,
+                "fpr": 0.005926019,
+                "fnr": 0.593655284,
+                "issued": 5998,
+                "unresolved": 769
+              }
+            },
+            "bins": {
+              "prAuc": 0.07271254,
+              "brier": 0.008521447,
+              "ece": 0.00162134,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 437428, "predicted": 0.000264241, "observed": 0.000203462},
+                {"low": 0.005, "high": 0.01, "n": 13174, "predicted": 0.006103659, "observed": 0.007362988},
+                {"low": 0.01, "high": 0.05, "n": 42739, "predicted": 0.027215807, "observed": 0.021783383},
+                {"low": 0.05, "high": 0.1, "n": 41357, "predicted": 0.072197021, "observed": 0.062673792},
+                {"low": 0.1, "high": 0.25, "n": 13280, "predicted": 0.112382104, "observed": 0.093373494}
+              ],
+              "topOnePercent": {
+                "n": 547978,
+                "positives": 4949,
+                "alerts": 5448,
+                "tp": 526,
+                "fp": 4922,
+                "fn": 4423,
+                "tn": 538107,
+                "precision": 0.096549192,
+                "recall": 0.106284098,
+                "f1": 0.101183034,
+                "fpr": 0.009063973,
+                "fnr": 0.893715902,
+                "issued": 5998,
+                "unresolved": 550
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.009031384,
+              "brier": 0.008949973,
+              "ece": 0.000393044,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 547978, "predicted": 0.009424429, "observed": 0.009031384}],
+              "topOnePercent": {
+                "n": 547978,
+                "positives": 4949,
+                "alerts": 5515,
+                "tp": 47,
+                "fp": 5468,
+                "fn": 4902,
+                "tn": 537561,
+                "precision": 0.008522212,
+                "recall": 0.009496868,
+                "f1": 0.00898318,
+                "fpr": 0.010069444,
+                "fnr": 0.990503132,
+                "issued": 5998,
+                "unresolved": 483
+              }
+            }
+          },
+          "facilities": 6118
+        },
+        "heldFacilities": {
+          "origins": 118358,
+          "evaluated": 108750,
+          "positives": 972,
+          "missing": 199,
+          "rightCensored": 9409,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.361639631,
+              "brier": 0.006815007,
+              "ece": 0.001250227,
+              "topOnePercent": {"issued": 1209, "unresolved": 159, "tp": 397, "fp": 653, "precision": 0.378095238, "recall": 0.408436214, "f1": 0.392680514}
+            },
+            "bins": {
+              "prAuc": 0.079907465,
+              "brier": 0.008382633,
+              "ece": 0.001592477,
+              "topOnePercent": {"issued": 1209, "unresolved": 118, "tp": 148, "fp": 943, "precision": 0.135655362, "recall": 0.152263374, "f1": 0.143480368}
+            },
+            "prevalence": {
+              "prAuc": 0.008937931,
+              "brier": 0.008858281,
+              "ece": 0.000486498,
+              "topOnePercent": {"issued": 1209, "unresolved": 95, "tp": 10, "fp": 1104, "precision": 0.008976661, "recall": 0.010288066, "f1": 0.009587728}
+            }
+          },
+          "facilities": 1203
+        },
+        "remainingFacilities": {
+          "origins": 478335,
+          "evaluated": 439228,
+          "positives": 3977,
+          "missing": 873,
+          "rightCensored": 38234,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.353054161,
+              "brier": 0.00693822,
+              "ece": 0.001295021,
+              "topOnePercent": {"issued": 4817, "unresolved": 614, "tp": 1602, "fp": 2601, "precision": 0.381156317, "recall": 0.402816193, "f1": 0.391687042}
+            },
+            "bins": {
+              "prAuc": 0.07114368,
+              "brier": 0.008555816,
+              "ece": 0.001628486,
+              "topOnePercent": {"issued": 4817, "unresolved": 431, "tp": 399, "fp": 3987, "precision": 0.090971272, "recall": 0.10032688, "f1": 0.095420304}
+            },
+            "prevalence": {
+              "prAuc": 0.009054523,
+              "brier": 0.008972675,
+              "ece": 0.000369906,
+              "topOnePercent": {"issued": 4817, "unresolved": 393, "tp": 36, "fp": 4388, "precision": 0.008137432, "recall": 0.009052049, "f1": 0.008570408}
+            }
+          },
+          "facilities": 4915
+        },
+        "MASK-A": {
+          "origins": 260725,
+          "evaluated": 239883,
+          "positives": 4089,
+          "missing": 662,
+          "rightCensored": 20180,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.389535543,
+              "brier": 0.012577679,
+              "ece": 0.002433239,
+              "topOnePercent": {"issued": 2635, "unresolved": 348, "tp": 1142, "fp": 1145, "precision": 0.499344119, "recall": 0.279285889, "f1": 0.358218319}
+            },
+            "bins": {
+              "prAuc": 0.076327757,
+              "brier": 0.015978374,
+              "ece": 0.004137506,
+              "topOnePercent": {"issued": 2635, "unresolved": 235, "tp": 254, "fp": 2146, "precision": 0.105833333, "recall": 0.062117877, "f1": 0.078286331}
+            },
+            "prevalence": {
+              "prAuc": 0.01704581,
+              "brier": 0.016813336,
+              "ece": 0.007621381,
+              "topOnePercent": {"issued": 2635, "unresolved": 207, "tp": 37, "fp": 2391, "precision": 0.01523888, "recall": 0.009048667, "f1": 0.011354918}
+            }
+          },
+          "facilities": 4987
+        },
+        "MASK-C": {
+          "origins": 335968,
+          "evaluated": 308095,
+          "positives": 860,
+          "missing": 410,
+          "rightCensored": 27463,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.16841378,
+              "brier": 0.002503842,
+              "ece": 0.000408333,
+              "topOnePercent": {"issued": 3396, "unresolved": 467, "tp": 420, "fp": 2509, "precision": 0.14339365, "recall": 0.488372093, "f1": 0.221694378}
+            },
+            "bins": {
+              "prAuc": 0.029252051,
+              "brier": 0.002715478,
+              "ece": 0.000337748,
+              "topOnePercent": {"issued": 3396, "unresolved": 304, "tp": 96, "fp": 2996, "precision": 0.031047865, "recall": 0.111627907, "f1": 0.048582996}
+            },
+            "prevalence": {
+              "prAuc": 0.002791347,
+              "brier": 0.002827553,
+              "ece": 0.006633082,
+              "topOnePercent": {"issued": 3396, "unresolved": 276, "tp": 10, "fp": 3110, "precision": 0.003205128, "recall": 0.011627907, "f1": 0.005025126}
+            }
+          },
+          "facilities": 5749
+        }
+      },
+      "sourceAgeSeconds": [14, 139],
+      "apDifference": 0.281864669,
+      "work": {
+        "orderedDecisionsSha256": "e629bd3d17f637b7eb36eeb76434010e5bc26ae932f4cfdcb9a83ff5a7b3f558",
+        "distinctCases": 1656,
+        "proposals": 5998,
+        "postReviewIdentical": 5998,
+        "guardedEveryFifth": {"current": 5998, "stillPositive": 2846, "falseZero": 6, "tooOld": 3146, "missing": 0, "staleQuantity": 1034},
+        "performance": {"asOfSeconds": 13.1164983, "postReviewSeconds": 19.0279813, "cpuSeconds": 27.531, "peakRss": 217128960},
+        "cohorts": {
+          "all": {"issued": 5998, "verified": 5229, "zero": 2011, "positive": 3218, "missing": 289, "outside": 480},
+          "MASK-A": {"issued": 5711, "verified": 5015, "zero": 1934, "positive": 3081, "missing": 241, "outside": 455},
+          "notInLastFive": {"issued": 1826, "verified": 1594, "zero": 455, "positive": 1139, "missing": 78, "outside": 154},
+          "newSourceTime": {"issued": 4031, "verified": 3461, "zero": 1288, "positive": 2173, "missing": 186, "outside": 384},
+          "MASK-A-new": {"issued": 1682, "verified": 1483, "zero": 413, "positive": 1070, "missing": 56, "outside": 143},
+          "seenInLastFive": {"issued": 4172, "verified": 3635, "zero": 1556, "positive": 2079, "missing": 211, "outside": 326},
+          "repeatedSourceTime": {"issued": 1967, "verified": 1768, "zero": 723, "positive": 1045, "missing": 103, "outside": 96},
+          "MASK-A-repeat": {"issued": 4029, "verified": 3532, "zero": 1521, "positive": 2011, "missing": 185, "outside": 312},
+          "MASK-C": {"issued": 287, "verified": 214, "zero": 77, "positive": 137, "missing": 48, "outside": 25},
+          "MASK-C-new": {"issued": 144, "verified": 111, "zero": 42, "positive": 69, "missing": 22, "outside": 11},
+          "MASK-C-repeat": {"issued": 143, "verified": 103, "zero": 35, "positive": 68, "missing": 26, "outside": 14}
+        }
+      },
+      "workVerification": {"paired": 5998, "sessions": 1656},
+      "precisionBounds": {
+        "all": {"inside": 5518, "zero": 2011, "missing": 289, "outside": 480, "predictedMean": 0.411387152, "bounds": [0.364443639, 0.416817688]},
+        "MASK-A": {"inside": 5256, "zero": 1934, "missing": 241, "outside": 455, "predictedMean": 0.415877086, "bounds": [0.367960426, 0.413812785]},
+        "MASK-C": {"inside": 262, "zero": 77, "missing": 48, "outside": 25, "predictedMean": 0.321314286, "bounds": [0.29389313, 0.477099237]}
+      },
+      "scheduleSha256": "248decd8f595058bfe869e895cf748a55008d4fd7423a8b03f226fa4cdb8621c",
+      "reminderRules": {
+        "all": {
+          "issued": 5998,
+          "skipped": 0,
+          "changedKept": 1533,
+          "changedSkipped": 0,
+          "unique": 1656,
+          "load": {"min": 96, "p50": 99, "p95": 100, "max": 100},
+          "point": {"zero": 2011, "positive": 3218, "missing": 289, "outside": 480, "precision": 0.384585963},
+          "publications": {
+            "eligible": 1022,
+            "hits": 714,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 714,
+            "leadSeconds": {"min": 118, "p50": 479, "p95": 601, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.698630137
+          },
+          "distinctReadings": {
+            "eligible": 980,
+            "hits": 730,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 730,
+            "leadSeconds": {"min": 118, "p50": 483, "p95": 961, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.744897959
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1826,
+          "skipped": 4172,
+          "changedKept": 0,
+          "changedSkipped": 1533,
+          "unique": 1656,
+          "load": {"min": 2, "p50": 33, "p95": 46, "max": 97},
+          "point": {"zero": 455, "positive": 1139, "missing": 78, "outside": 154, "precision": 0.28544542},
+          "publications": {
+            "eligible": 1022,
+            "hits": 468,
+            "lost": 246,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 468,
+            "leadSeconds": {"min": 118, "p50": 360, "p95": 600, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.457925636
+          },
+          "distinctReadings": {
+            "eligible": 980,
+            "hits": 627,
+            "lost": 103,
+            "shortened": 2,
+            "hitsBeforeSourceTime": 627,
+            "leadSeconds": {"min": 118, "p50": 479, "p95": 960, "max": 961},
+            "shorterBySeconds": {"min": 718, "p50": 718, "p95": 721, "max": 721},
+            "recall": 0.639795918
+          },
+          "skippedShare": 0.695565188
+        },
+        "republish": {
+          "issued": 4387,
+          "skipped": 1611,
+          "changedKept": 1533,
+          "changedSkipped": 0,
+          "unique": 1656,
+          "load": {"min": 7, "p50": 97, "p95": 100, "max": 100},
+          "point": {"zero": 1352, "positive": 2442, "missing": 194, "outside": 399, "precision": 0.356352135},
+          "publications": {
+            "eligible": 1022,
+            "hits": 701,
+            "lost": 13,
+            "shortened": 76,
+            "hitsBeforeSourceTime": 701,
+            "leadSeconds": {"min": 118, "p50": 361, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+            "recall": 0.68590998
+          },
+          "distinctReadings": {
+            "eligible": 980,
+            "hits": 730,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 730,
+            "leadSeconds": {"min": 118, "p50": 483, "p95": 961, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.744897959
+          },
+          "skippedShare": 0.26858953
+        },
+        "block": {
+          "issued": 4297,
+          "skipped": 1701,
+          "changedKept": 1533,
+          "changedSkipped": 0,
+          "unique": 1656,
+          "load": {"min": 7, "p50": 85, "p95": 99, "max": 100},
+          "point": {"zero": 1382, "positive": 2364, "missing": 199, "outside": 352, "precision": 0.368926855},
+          "publications": {
+            "eligible": 1022,
+            "hits": 693,
+            "lost": 21,
+            "shortened": 67,
+            "hitsBeforeSourceTime": 693,
+            "leadSeconds": {"min": 118, "p50": 361, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 120, "p50": 121, "p95": 480, "max": 481},
+            "recall": 0.678082192
+          },
+          "distinctReadings": {
+            "eligible": 980,
+            "hits": 723,
+            "lost": 7,
+            "shortened": 4,
+            "hitsBeforeSourceTime": 723,
+            "leadSeconds": {"min": 118, "p50": 481, "p95": 961, "max": 961},
+            "shorterBySeconds": {"min": 120, "p50": 120, "p95": 600, "max": 600},
+            "recall": 0.737755102
+          },
+          "skippedShare": 0.283594532
+        },
+        "rising": {
+          "issued": 5528,
+          "skipped": 470,
+          "changedKept": 1533,
+          "changedSkipped": 0,
+          "unique": 1656,
+          "load": {"min": 72, "p50": 92, "p95": 99, "max": 100},
+          "point": {"zero": 1874, "positive": 2953, "missing": 272, "outside": 429, "precision": 0.388232857},
+          "publications": {
+            "eligible": 1022,
+            "hits": 707,
+            "lost": 7,
+            "shortened": 14,
+            "hitsBeforeSourceTime": 707,
+            "leadSeconds": {"min": 118, "p50": 478, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 120, "p50": 120, "p95": 480, "max": 480},
+            "recall": 0.691780822
+          },
+          "distinctReadings": {
+            "eligible": 980,
+            "hits": 726,
+            "lost": 4,
+            "shortened": 7,
+            "hitsBeforeSourceTime": 726,
+            "leadSeconds": {"min": 118, "p50": 483, "p95": 961, "max": 961},
+            "shorterBySeconds": {"min": 120, "p50": 121, "p95": 121, "max": 121},
+            "recall": 0.740816327
+          },
+          "skippedShare": 0.078359453
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.687315121, 0.7041155], "lossPerEvent": [0.212389381, 0.266221374]},
+          "republish": {"skippedShare": [0.263140105, 0.274544292], "lossPerEvent": [0.006451613, 0.020100503]},
+          "block": {"skippedShare": [0.274486705, 0.291846205], "lossPerEvent": [0.011684518, 0.029217719]},
+          "rising": {"skippedShare": [0.071676501, 0.08479629], "lossPerEvent": [0.001904762, 0.012732615]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 4167,
+          "skipped": 1544,
+          "changedKept": 1523,
+          "changedSkipped": 0,
+          "unique": 1514,
+          "load": {"min": 7, "p50": 92, "p95": 96, "max": 98},
+          "point": {"zero": 1292, "positive": 2336, "missing": 161, "outside": 378, "precision": 0.356119074},
+          "publications": {
+            "eligible": 848,
+            "hits": 651,
+            "lost": 13,
+            "shortened": 75,
+            "hitsBeforeSourceTime": 651,
+            "leadSeconds": {"min": 118, "p50": 363, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+            "recall": 0.767688679
+          },
+          "distinctReadings": {
+            "eligible": 820,
+            "hits": 676,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 676,
+            "leadSeconds": {"min": 118, "p50": 599, "p95": 961, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.824390244
+          },
+          "skippedShare": 0.270355454
+        },
+        "MASK-C": {
+          "issued": 220,
+          "skipped": 67,
+          "changedKept": 10,
+          "changedSkipped": 0,
+          "unique": 142,
+          "load": {"min": 0, "p50": 4, "p95": 8, "max": 10},
+          "point": {"zero": 60, "positive": 106, "missing": 33, "outside": 21, "precision": 0.361445783},
+          "publications": {
+            "eligible": 174,
+            "hits": 50,
+            "lost": 0,
+            "shortened": 1,
+            "hitsBeforeSourceTime": 50,
+            "leadSeconds": {"min": 118, "p50": 242, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 480, "p50": 480, "p95": 480, "max": 480},
+            "recall": 0.287356322
+          },
+          "distinctReadings": {"eligible": 160, "hits": 54, "lost": 0, "shortened": 0, "hitsBeforeSourceTime": 54, "leadSeconds": {"min": 118, "p50": 360, "p95": 957, "max": 961}, "shorterBySeconds": null, "recall": 0.3375},
+          "skippedShare": 0.233449477
+        }
+      },
+      "examples": {
+        "firstShorter": {
+          "store": "TW-008A2141ED8DBC",
+          "sku": "MASK-A",
+          "start": 16,
+          "zeroStep": 21,
+          "ref": {"step": 16, "seconds": 599, "beforeSource": true},
+          "kept": {"step": 17, "seconds": 479, "beforeSource": true},
+          "prompt": {
+            "store": "TW-008A2141ED8DBC",
+            "sku": "MASK-A",
+            "position": 76,
+            "remaining": 18,
+            "risk": 0.357452583,
+            "previous": 15,
+            "priorRemaining": 18,
+            "priorRisk": 0.384369821,
+            "changed": false,
+            "boundary": false,
+            "rising": false,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+          },
+          "outputChecksum": "16d69fc7409cb64d8376228835a50fd6c61ee3a646a463fe3f338105c8320392"
+        },
+        "firstLost": {
+          "store": "TW-0092DD3179BA63",
+          "sku": "MASK-A",
+          "start": 37,
+          "zeroStep": 42,
+          "ref": {"step": 37, "seconds": 601, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-0092DD3179BA63",
+            "sku": "MASK-A",
+            "position": 2,
+            "remaining": 9,
+            "risk": 0.660027358,
+            "previous": 36,
+            "priorRemaining": 9,
+            "priorRisk": 0.535682268,
+            "changed": false,
+            "boundary": false,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+          },
+          "outputChecksum": "6870f75699351573be63035d1f629bccdaa1d3797abdbd5b5f37d34987721b7b"
+        }
+      }
+    },
+    "2020-04-04": {
+      "build": {
+        "source": "39af7317a12b775445e44483dcc9f890c042f989b6f2d2b18454f720cae9d32d",
+        "indexBytes": 9371648,
+        "summary": {
+          "files": 61,
+          "frames": 41,
+          "stores": 6307,
+          "products": 2,
+          "publicationRows": 380153,
+          "sourceRows": 255523,
+          "observations": 511046,
+          "facilityDays": 6307,
+          "first": "2020-04-04T01:00:05Z",
+          "last": "2020-04-04T03:00:05Z"
+        },
+        "scores": "50468f9a0fce9a7d29e4f81d2ac566b8577cf6267645d229f75bb47107ae008c",
+        "scoreBytes": 42627072,
+        "predictions": 662066,
+        "explanations": 6656,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.5358987, "readPanel": 0.2603088, "features": 0.1412099, "prefixChecks": 0.7531185, "inferenceAndRanking": 0.2515702, "explanations": 0.3877438, "writeScores": 1.4992493},
+        "wallSeconds": 4.8310627
+      },
+      "forecasts": {
+        "all": {
+          "origins": 662066,
+          "evaluated": 607881,
+          "positives": 2572,
+          "missing": 417,
+          "rightCensored": 53768,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.326522949,
+              "brier": 0.003323995,
+              "ece": 0.001460922,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 480463, "predicted": 0.0003899, "observed": 4.3708e-05},
+                {"low": 0.001, "high": 0.005, "n": 51092, "predicted": 0.001960558, "observed": 0.000274016},
+                {"low": 0.005, "high": 0.01, "n": 25570, "predicted": 0.00662207, "observed": 0.003441533},
+                {"low": 0.01, "high": 0.05, "n": 36894, "predicted": 0.020658698, "observed": 0.011709221},
+                {"low": 0.05, "high": 0.1, "n": 7407, "predicted": 0.073794014, "observed": 0.059133252},
+                {"low": 0.1, "high": 0.25, "n": 4384, "predicted": 0.143680701, "observed": 0.159671533},
+                {"low": 0.25, "high": 0.5, "n": 1514, "predicted": 0.350202919, "observed": 0.371862616},
+                {"low": 0.5, "high": 1.0, "n": 557, "predicted": 0.576683711, "observed": 0.567324955}
+              ],
+              "topOnePercent": {
+                "n": 607881,
+                "positives": 2572,
+                "alerts": 5944,
+                "tp": 1559,
+                "fp": 4385,
+                "fn": 1013,
+                "tn": 600924,
+                "precision": 0.262281292,
+                "recall": 0.606143079,
+                "f1": 0.366134335,
+                "fpr": 0.007244234,
+                "fnr": 0.393856921,
+                "issued": 6656,
+                "unresolved": 712
+              }
+            },
+            "bins": {
+              "prAuc": 0.047005403,
+              "brier": 0.004219644,
+              "ece": 0.004079836,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 505282, "predicted": 0.000274786, "observed": 4.9477e-05},
+                {"low": 0.005, "high": 0.01, "n": 15204, "predicted": 0.006103659, "observed": 0.002367798},
+                {"low": 0.01, "high": 0.05, "n": 44886, "predicted": 0.02709896, "observed": 0.012698837},
+                {"low": 0.05, "high": 0.1, "n": 31265, "predicted": 0.074857582, "observed": 0.039980809},
+                {"low": 0.1, "high": 0.25, "n": 11244, "predicted": 0.112382104, "observed": 0.061454998}
+              ],
+              "topOnePercent": {
+                "n": 607881,
+                "positives": 2572,
+                "alerts": 6069,
+                "tp": 362,
+                "fp": 5707,
+                "fn": 2210,
+                "tn": 599602,
+                "precision": 0.059647388,
+                "recall": 0.140746501,
+                "f1": 0.083786599,
+                "fpr": 0.009428242,
+                "fnr": 0.859253499,
+                "issued": 6656,
+                "unresolved": 587
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.004231091,
+              "brier": 0.00424016,
+              "ece": 0.005193337,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 607881, "predicted": 0.009424429, "observed": 0.004231091}],
+              "topOnePercent": {
+                "n": 607881,
+                "positives": 2572,
+                "alerts": 6116,
+                "tp": 20,
+                "fp": 6096,
+                "fn": 2552,
+                "tn": 599213,
+                "precision": 0.003270111,
+                "recall": 0.00777605,
+                "f1": 0.004604052,
+                "fpr": 0.010070889,
+                "fnr": 0.99222395,
+                "issued": 6656,
+                "unresolved": 540
+              }
+            }
+          },
+          "facilities": 6307
+        },
+        "heldFacilities": {
+          "origins": 132376,
+          "evaluated": 121528,
+          "positives": 452,
+          "missing": 82,
+          "rightCensored": 10766,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.386784996,
+              "brier": 0.002766078,
+              "ece": 0.002189214,
+              "topOnePercent": {"issued": 1342, "unresolved": 142, "tp": 293, "fp": 907, "precision": 0.244166667, "recall": 0.648230088, "f1": 0.35472155}
+            },
+            "bins": {
+              "prAuc": 0.038971463,
+              "brier": 0.003786921,
+              "ece": 0.004488721,
+              "topOnePercent": {"issued": 1342, "unresolved": 114, "tp": 57, "fp": 1171, "precision": 0.046416938, "recall": 0.126106195, "f1": 0.067857143}
+            },
+            "prevalence": {"prAuc": 0.003719307, "brier": 0.003738023, "ece": 0.005705121, "topOnePercent": {"issued": 1342, "unresolved": 110, "tp": 0, "fp": 1232, "precision": 0.0, "recall": 0.0, "f1": 0.0}}
+          },
+          "facilities": 1260
+        },
+        "remainingFacilities": {
+          "origins": 529690,
+          "evaluated": 486353,
+          "positives": 2120,
+          "missing": 335,
+          "rightCensored": 43002,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.314699479,
+              "brier": 0.003463405,
+              "ece": 0.001392536,
+              "topOnePercent": {"issued": 5333, "unresolved": 572, "tp": 1260, "fp": 3501, "precision": 0.264650284, "recall": 0.594339623, "f1": 0.366225839}
+            },
+            "bins": {
+              "prAuc": 0.049076879,
+              "brier": 0.004327771,
+              "ece": 0.003977666,
+              "topOnePercent": {"issued": 5333, "unresolved": 476, "tp": 293, "fp": 4564, "precision": 0.060325304, "recall": 0.138207547, "f1": 0.083990254}
+            },
+            "prevalence": {
+              "prAuc": 0.004358974,
+              "brier": 0.004365632,
+              "ece": 0.005065455,
+              "topOnePercent": {"issued": 5333, "unresolved": 433, "tp": 19, "fp": 4881, "precision": 0.003877551, "recall": 0.008962264, "f1": 0.005413105}
+            }
+          },
+          "facilities": 5047
+        },
+        "MASK-A": {
+          "origins": 313244,
+          "evaluated": 287824,
+          "positives": 2024,
+          "missing": 248,
+          "rightCensored": 25172,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.364749037,
+              "brier": 0.00531524,
+              "ece": 0.002332066,
+              "topOnePercent": {"issued": 3156, "unresolved": 342, "tp": 1021, "fp": 1793, "precision": 0.362828714, "recall": 0.50444664, "f1": 0.422075238}
+            },
+            "bins": {
+              "prAuc": 0.049344792,
+              "brier": 0.007045922,
+              "ece": 0.007897896,
+              "topOnePercent": {"issued": 3156, "unresolved": 273, "tp": 129, "fp": 2754, "precision": 0.044745057, "recall": 0.063735178, "f1": 0.05257795}
+            },
+            "prevalence": {
+              "prAuc": 0.007032075,
+              "brier": 0.006988348,
+              "ece": 0.002392354,
+              "topOnePercent": {"issued": 3156, "unresolved": 255, "tp": 5, "fp": 2896, "precision": 0.001723544, "recall": 0.002470356, "f1": 0.002030457}
+            }
+          },
+          "facilities": 5467
+        },
+        "MASK-C": {
+          "origins": 348822,
+          "evaluated": 320057,
+          "positives": 548,
+          "missing": 169,
+          "rightCensored": 28596,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.183609497,
+              "brier": 0.001533289,
+              "ece": 0.00082028,
+              "topOnePercent": {"issued": 3526, "unresolved": 364, "tp": 275, "fp": 2887, "precision": 0.086970272, "recall": 0.501824818, "f1": 0.148247978}
+            },
+            "bins": {
+              "prAuc": 0.024899243,
+              "brier": 0.001678001,
+              "ece": 0.000646294,
+              "topOnePercent": {"issued": 3526, "unresolved": 331, "tp": 101, "fp": 3094, "precision": 0.031611894, "recall": 0.184306569, "f1": 0.053967406}
+            },
+            "prevalence": {
+              "prAuc": 0.001712195,
+              "brier": 0.001768742,
+              "ece": 0.007712234,
+              "topOnePercent": {"issued": 3526, "unresolved": 290, "tp": 15, "fp": 3221, "precision": 0.004635352, "recall": 0.027372263, "f1": 0.007928118}
+            }
+          },
+          "facilities": 5857
+        }
+      },
+      "sourceAgeSeconds": [19, 148],
+      "apDifference": 0.279517546,
+      "work": {
+        "orderedDecisionsSha256": "5b97077d6cf4951903ec02bb650fd4bf86c90c52bc24f8e6db8be94034e66324",
+        "distinctCases": 1134,
+        "proposals": 6656,
+        "postReviewIdentical": 6656,
+        "guardedEveryFifth": {"current": 6656, "stillPositive": 3160, "falseZero": 4, "tooOld": 3492, "missing": 0, "staleQuantity": 861},
+        "performance": {"asOfSeconds": 14.2980969, "postReviewSeconds": 17.7454592, "cpuSeconds": 27.249, "peakRss": 217149440},
+        "cohorts": {
+          "all": {"issued": 6656, "verified": 5944, "zero": 1559, "positive": 4385, "missing": 172, "outside": 540},
+          "MASK-A": {"issued": 5818, "verified": 5218, "zero": 1381, "positive": 3837, "missing": 128, "outside": 472},
+          "notInLastFive": {"issued": 1451, "verified": 1297, "zero": 171, "positive": 1126, "missing": 30, "outside": 124},
+          "newSourceTime": {"issued": 4474, "verified": 3932, "zero": 963, "positive": 2969, "missing": 110, "outside": 432},
+          "MASK-A-new": {"issued": 1210, "verified": 1089, "zero": 139, "positive": 950, "missing": 20, "outside": 101},
+          "seenInLastFive": {"issued": 5205, "verified": 4647, "zero": 1388, "positive": 3259, "missing": 142, "outside": 416},
+          "repeatedSourceTime": {"issued": 2182, "verified": 2012, "zero": 596, "positive": 1416, "missing": 62, "outside": 108},
+          "MASK-A-repeat": {"issued": 4608, "verified": 4129, "zero": 1242, "positive": 2887, "missing": 108, "outside": 371},
+          "MASK-C": {"issued": 838, "verified": 726, "zero": 178, "positive": 548, "missing": 44, "outside": 68},
+          "MASK-C-new": {"issued": 241, "verified": 208, "zero": 32, "positive": 176, "missing": 10, "outside": 23},
+          "MASK-C-repeat": {"issued": 597, "verified": 518, "zero": 146, "positive": 372, "missing": 34, "outside": 45}
+        }
+      },
+      "workVerification": {"paired": 6656, "sessions": 1134},
+      "precisionBounds": {
+        "all": {"inside": 6116, "zero": 1559, "missing": 172, "outside": 540, "predictedMean": 0.238058924, "bounds": [0.254905167, 0.283028123]},
+        "MASK-A": {"inside": 5346, "zero": 1381, "missing": 128, "outside": 472, "predictedMean": 0.248596134, "bounds": [0.258323981, 0.282267116]},
+        "MASK-C": {"inside": 770, "zero": 178, "missing": 44, "outside": 68, "predictedMean": 0.164900582, "bounds": [0.231168831, 0.288311688]}
+      },
+      "scheduleSha256": "4b33ac3d107bea7d4996b5d52d62c820b3e881b1dfddac8e64c392f1db996db6",
+      "reminderRules": {
+        "all": {
+          "issued": 6656,
+          "skipped": 0,
+          "changedKept": 1529,
+          "changedSkipped": 0,
+          "unique": 1134,
+          "load": {"min": 107, "p50": 109, "p95": 110, "max": 110},
+          "point": {"zero": 1559, "positive": 4385, "missing": 172, "outside": 540, "precision": 0.262281292},
+          "publications": {
+            "eligible": 540,
+            "hits": 436,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 436,
+            "leadSeconds": {"min": 118, "p50": 599, "p95": 602, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.807407407
+          },
+          "distinctReadings": {
+            "eligible": 518,
+            "hits": 435,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 435,
+            "leadSeconds": {"min": 119, "p50": 720, "p95": 960, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.83976834
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1451,
+          "skipped": 5205,
+          "changedKept": 0,
+          "changedSkipped": 1529,
+          "unique": 1134,
+          "load": {"min": 2, "p50": 23, "p95": 35, "max": 107},
+          "point": {"zero": 171, "positive": 1126, "missing": 30, "outside": 124, "precision": 0.131842714},
+          "publications": {
+            "eligible": 540,
+            "hits": 175,
+            "lost": 261,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 175,
+            "leadSeconds": {"min": 118, "p50": 479, "p95": 602, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.324074074
+          },
+          "distinctReadings": {
+            "eligible": 518,
+            "hits": 275,
+            "lost": 160,
+            "shortened": 6,
+            "hitsBeforeSourceTime": 275,
+            "leadSeconds": {"min": 119, "p50": 600, "p95": 960, "max": 962},
+            "shorterBySeconds": {"min": 719, "p50": 719, "p95": 720, "max": 720},
+            "recall": 0.530888031
+          },
+          "skippedShare": 0.782001202
+        },
+        "republish": {
+          "issued": 4850,
+          "skipped": 1806,
+          "changedKept": 1529,
+          "changedSkipped": 0,
+          "unique": 1134,
+          "load": {"min": 9, "p50": 109, "p95": 110, "max": 110},
+          "point": {"zero": 997, "positive": 3294, "missing": 114, "outside": 445, "precision": 0.232346772},
+          "publications": {
+            "eligible": 540,
+            "hits": 433,
+            "lost": 3,
+            "shortened": 101,
+            "hitsBeforeSourceTime": 433,
+            "leadSeconds": {"min": 118, "p50": 481, "p95": 602, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 240, "max": 482},
+            "recall": 0.801851852
+          },
+          "distinctReadings": {
+            "eligible": 518,
+            "hits": 435,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 435,
+            "leadSeconds": {"min": 119, "p50": 720, "p95": 960, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.83976834
+          },
+          "skippedShare": 0.271334135
+        },
+        "block": {
+          "issued": 4170,
+          "skipped": 2486,
+          "changedKept": 1529,
+          "changedSkipped": 0,
+          "unique": 1134,
+          "load": {"min": 9, "p50": 76, "p95": 110, "max": 110},
+          "point": {"zero": 917, "positive": 2801, "missing": 109, "outside": 343, "precision": 0.246637977},
+          "publications": {
+            "eligible": 540,
+            "hits": 413,
+            "lost": 23,
+            "shortened": 97,
+            "hitsBeforeSourceTime": 413,
+            "leadSeconds": {"min": 118, "p50": 480, "p95": 602, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 121, "p95": 481, "max": 482},
+            "recall": 0.764814815
+          },
+          "distinctReadings": {
+            "eligible": 518,
+            "hits": 427,
+            "lost": 8,
+            "shortened": 26,
+            "hitsBeforeSourceTime": 427,
+            "leadSeconds": {"min": 119, "p50": 719, "p95": 960, "max": 962},
+            "shorterBySeconds": {"min": 119, "p50": 241, "p95": 720, "max": 720},
+            "recall": 0.824324324
+          },
+          "skippedShare": 0.373497596
+        },
+        "rising": {
+          "issued": 5454,
+          "skipped": 1202,
+          "changedKept": 1529,
+          "changedSkipped": 0,
+          "unique": 1134,
+          "load": {"min": 58, "p50": 88, "p95": 110, "max": 110},
+          "point": {"zero": 1308, "positive": 3569, "missing": 150, "outside": 427, "precision": 0.268197662},
+          "publications": {
+            "eligible": 540,
+            "hits": 430,
+            "lost": 6,
+            "shortened": 40,
+            "hitsBeforeSourceTime": 430,
+            "leadSeconds": {"min": 118, "p50": 598, "p95": 602, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+            "recall": 0.796296296
+          },
+          "distinctReadings": {
+            "eligible": 518,
+            "hits": 430,
+            "lost": 5,
+            "shortened": 29,
+            "hitsBeforeSourceTime": 430,
+            "leadSeconds": {"min": 119, "p50": 719, "p95": 960, "max": 962},
+            "shorterBySeconds": {"min": 118, "p50": 240, "p95": 719, "max": 720},
+            "recall": 0.83011583
+          },
+          "skippedShare": 0.180588942
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.772485114, 0.791087613], "lossPerEvent": [0.440900563, 0.525547445]},
+          "republish": {"skippedShare": [0.265873629, 0.276583211], "lossPerEvent": [0, 0.013307985]},
+          "block": {"skippedShare": [0.361658031, 0.384385729], "lossPerEvent": [0.026365348, 0.059479554]},
+          "rising": {"skippedShare": [0.169249106, 0.19136164], "lossPerEvent": [0.003663004, 0.019685039]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 4227,
+          "skipped": 1591,
+          "changedKept": 1461,
+          "changedSkipped": 0,
+          "unique": 932,
+          "load": {"min": 9, "p50": 91, "p95": 98, "max": 107},
+          "point": {"zero": 879, "positive": 2876, "missing": 84, "outside": 388, "precision": 0.234087883},
+          "publications": {
+            "eligible": 425,
+            "hits": 370,
+            "lost": 2,
+            "shortened": 90,
+            "hitsBeforeSourceTime": 370,
+            "leadSeconds": {"min": 118, "p50": 481, "p95": 602, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 240, "max": 482},
+            "recall": 0.870588235
+          },
+          "distinctReadings": {"eligible": 410, "hits": 369, "lost": 0, "shortened": 0, "hitsBeforeSourceTime": 369, "leadSeconds": {"min": 119, "p50": 720, "p95": 960, "max": 962}, "shorterBySeconds": null, "recall": 0.9},
+          "skippedShare": 0.273461671
+        },
+        "MASK-C": {
+          "issued": 623,
+          "skipped": 215,
+          "changedKept": 68,
+          "changedSkipped": 0,
+          "unique": 202,
+          "load": {"min": 0, "p50": 12, "p95": 23, "max": 28},
+          "point": {"zero": 118, "positive": 418, "missing": 30, "outside": 57, "precision": 0.220149254},
+          "publications": {
+            "eligible": 115,
+            "hits": 63,
+            "lost": 1,
+            "shortened": 11,
+            "hitsBeforeSourceTime": 63,
+            "leadSeconds": {"min": 118, "p50": 480, "p95": 602, "max": 602},
+            "shorterBySeconds": {"min": 119, "p50": 121, "p95": 240, "max": 240},
+            "recall": 0.547826087
+          },
+          "distinctReadings": {
+            "eligible": 108,
+            "hits": 66,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 66,
+            "leadSeconds": {"min": 119, "p50": 720, "p95": 961, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.611111111
+          },
+          "skippedShare": 0.256563246
+        }
+      },
+      "examples": {
+        "firstShorter": {
+          "store": "TW-012A78D2DB0E21",
+          "sku": "MASK-C",
+          "start": 22,
+          "zeroStep": 27,
+          "ref": {"step": 22, "seconds": 601, "beforeSource": true},
+          "kept": {"step": 23, "seconds": 479, "beforeSource": true},
+          "prompt": {
+            "store": "TW-012A78D2DB0E21",
+            "sku": "MASK-C",
+            "position": 75,
+            "remaining": 10,
+            "risk": 0.181996399,
+            "previous": 21,
+            "priorRemaining": 10,
+            "priorRisk": 0.155876682,
+            "changed": false,
+            "boundary": false,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+          },
+          "outputChecksum": "bbdd2cf0a9639ce36640549f173bb5b15a7d7d8d54c01af00ad5cb0c539faf51"
+        },
+        "firstLost": {
+          "store": "TW-3BDA0B14DB2230",
+          "sku": "MASK-A",
+          "start": 34,
+          "zeroStep": 39,
+          "ref": {"step": 34, "seconds": 601, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-3BDA0B14DB2230",
+            "sku": "MASK-A",
+            "position": 78,
+            "remaining": 9,
+            "risk": 0.145982416,
+            "previous": 33,
+            "priorRemaining": 9,
+            "priorRisk": 0.095583413,
+            "changed": false,
+            "boundary": false,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+          },
+          "outputChecksum": "9c820264a380e30df063de2c3f78b0a4557fbe8d348f16e5d78c4e3f71cb6e91"
+        }
+      }
+    },
+    "2020-04-06": {
+      "build": {
+        "source": "d6ce18f9f121f89e2608dfcb4380cb6002ddc19595465b6504d601eeca346ae4",
+        "indexBytes": 9412608,
+        "summary": {
+          "files": 61,
+          "frames": 41,
+          "stores": 6338,
+          "products": 2,
+          "publicationRows": 380080,
+          "sourceRows": 255495,
+          "observations": 510990,
+          "facilityDays": 6338,
+          "first": "2020-04-06T01:00:05Z",
+          "last": "2020-04-06T03:00:06Z"
+        },
+        "scores": "5c69f56153a96c7012e40fc360af594aea0c6e0cdd06ca0d8573a7e07ac98cea",
+        "scoreBytes": 43356160,
+        "predictions": 673440,
+        "explanations": 6762,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.5800231, "readPanel": 0.261783, "features": 0.1445306, "prefixChecks": 0.8141306, "inferenceAndRanking": 0.2749412, "explanations": 0.3481615, "writeScores": 1.4632725},
+        "wallSeconds": 4.8886876
+      },
+      "forecasts": {
+        "all": {
+          "origins": 673440,
+          "evaluated": 617505,
+          "positives": 1629,
+          "missing": 373,
+          "rightCensored": 55562,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.188071797,
+              "brier": 0.002363819,
+              "ece": 0.000988275,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 515054, "predicted": 0.00037691, "observed": 8.3486e-05},
+                {"low": 0.001, "high": 0.005, "n": 42498, "predicted": 0.001960824, "observed": 0.001082404},
+                {"low": 0.005, "high": 0.01, "n": 18900, "predicted": 0.006724634, "observed": 0.004497354},
+                {"low": 0.01, "high": 0.05, "n": 32009, "predicted": 0.019680516, "observed": 0.017120185},
+                {"low": 0.05, "high": 0.1, "n": 5078, "predicted": 0.074166932, "observed": 0.047853486},
+                {"low": 0.1, "high": 0.25, "n": 2878, "predicted": 0.139145084, "observed": 0.114315497},
+                {"low": 0.25, "high": 0.5, "n": 878, "predicted": 0.342706381, "observed": 0.266514806},
+                {"low": 0.5, "high": 1.0, "n": 210, "predicted": 0.578411701, "observed": 0.480952381}
+              ],
+              "topOnePercent": {
+                "n": 617505,
+                "positives": 1629,
+                "alerts": 6034,
+                "tp": 702,
+                "fp": 5332,
+                "fn": 927,
+                "tn": 610544,
+                "precision": 0.116340736,
+                "recall": 0.430939227,
+                "f1": 0.183218061,
+                "fpr": 0.008657587,
+                "fnr": 0.569060773,
+                "issued": 6762,
+                "unresolved": 728
+              }
+            },
+            "bins": {
+              "prAuc": 0.025901358,
+              "brier": 0.002764286,
+              "ece": 0.003395997,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 536301, "predicted": 0.000245941, "observed": 0.00014917},
+                {"low": 0.005, "high": 0.01, "n": 11182, "predicted": 0.006103659, "observed": 0.008138079},
+                {"low": 0.01, "high": 0.05, "n": 41642, "predicted": 0.027261631, "observed": 0.018274819},
+                {"low": 0.05, "high": 0.1, "n": 21050, "predicted": 0.07443733, "observed": 0.020665083},
+                {"low": 0.1, "high": 0.25, "n": 7330, "predicted": 0.112382104, "observed": 0.03574352}
+              ],
+              "topOnePercent": {
+                "n": 617505,
+                "positives": 1629,
+                "alerts": 6135,
+                "tp": 212,
+                "fp": 5923,
+                "fn": 1417,
+                "tn": 609953,
+                "precision": 0.034555827,
+                "recall": 0.130141191,
+                "f1": 0.054611025,
+                "fpr": 0.009617196,
+                "fnr": 0.869858809,
+                "issued": 6762,
+                "unresolved": 627
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.002638035,
+              "brier": 0.002677131,
+              "ece": 0.006786393,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 617505, "predicted": 0.009424429, "observed": 0.002638035}],
+              "topOnePercent": {
+                "n": 617505,
+                "positives": 1629,
+                "alerts": 6202,
+                "tp": 15,
+                "fp": 6187,
+                "fn": 1614,
+                "tn": 609689,
+                "precision": 0.002418575,
+                "recall": 0.009208103,
+                "f1": 0.003830928,
+                "fpr": 0.010045853,
+                "fnr": 0.990791897,
+                "issued": 6762,
+                "unresolved": 560
+              }
+            }
+          },
+          "facilities": 6338
+        },
+        "heldFacilities": {
+          "origins": 134559,
+          "evaluated": 123396,
+          "positives": 342,
+          "missing": 78,
+          "rightCensored": 11085,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.220491221,
+              "brier": 0.002412497,
+              "ece": 0.000645467,
+              "topOnePercent": {"issued": 1385, "unresolved": 157, "tp": 141, "fp": 1087, "precision": 0.114820847, "recall": 0.412280702, "f1": 0.179617834}
+            },
+            "bins": {
+              "prAuc": 0.027719237,
+              "brier": 0.002868397,
+              "ece": 0.00298948,
+              "topOnePercent": {"issued": 1385, "unresolved": 131, "tp": 48, "fp": 1206, "precision": 0.038277512, "recall": 0.140350877, "f1": 0.060150376}
+            },
+            "prevalence": {
+              "prAuc": 0.002771565,
+              "brier": 0.002808144,
+              "ece": 0.006652864,
+              "topOnePercent": {"issued": 1385, "unresolved": 115, "tp": 10, "fp": 1260, "precision": 0.007874016, "recall": 0.029239766, "f1": 0.012406948}
+            }
+          },
+          "facilities": 1263
+        },
+        "remainingFacilities": {
+          "origins": 538881,
+          "evaluated": 494109,
+          "positives": 1287,
+          "missing": 295,
+          "rightCensored": 44477,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.181805542,
+              "brier": 0.002351662,
+              "ece": 0.001098051,
+              "topOnePercent": {"issued": 5418, "unresolved": 575, "tp": 562, "fp": 4281, "precision": 0.116043775, "recall": 0.436674437, "f1": 0.183360522}
+            },
+            "bins": {
+              "prAuc": 0.025555095,
+              "brier": 0.002738286,
+              "ece": 0.003497518,
+              "topOnePercent": {"issued": 5418, "unresolved": 501, "tp": 165, "fp": 4752, "precision": 0.033557047, "recall": 0.128205128, "f1": 0.053191489}
+            },
+            "prevalence": {
+              "prAuc": 0.002604688,
+              "brier": 0.002644413,
+              "ece": 0.00681974,
+              "topOnePercent": {"issued": 5418, "unresolved": 447, "tp": 5, "fp": 4966, "precision": 0.001005834, "recall": 0.003885004, "f1": 0.001597955}
+            }
+          },
+          "facilities": 5075
+        },
+        "MASK-A": {
+          "origins": 332159,
+          "evaluated": 304290,
+          "positives": 800,
+          "missing": 199,
+          "rightCensored": 27670,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.239249543,
+              "brier": 0.00234583,
+              "ece": 0.002302036,
+              "topOnePercent": {"issued": 3351, "unresolved": 385, "tp": 400, "fp": 2566, "precision": 0.134861767, "recall": 0.5, "f1": 0.212426978}
+            },
+            "bins": {
+              "prAuc": 0.026666773,
+              "brier": 0.002957596,
+              "ece": 0.007133161,
+              "topOnePercent": {"issued": 3351, "unresolved": 326, "tp": 113, "fp": 2912, "precision": 0.037355372, "recall": 0.14125, "f1": 0.059084967}
+            },
+            "prevalence": {
+              "prAuc": 0.002629071,
+              "brier": 0.002668336,
+              "ece": 0.006795358,
+              "topOnePercent": {"issued": 3351, "unresolved": 280, "tp": 15, "fp": 3056, "precision": 0.004884402, "recall": 0.01875, "f1": 0.007749935}
+            }
+          },
+          "facilities": 5731
+        },
+        "MASK-C": {
+          "origins": 341281,
+          "evaluated": 313215,
+          "positives": 829,
+          "missing": 174,
+          "rightCensored": 27892,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.172973846,
+              "brier": 0.002381295,
+              "ece": 0.000290709,
+              "topOnePercent": {"issued": 3448, "unresolved": 353, "tp": 355, "fp": 2740, "precision": 0.114701131, "recall": 0.428226779, "f1": 0.180937819}
+            },
+            "bins": {
+              "prAuc": 0.027760245,
+              "brier": 0.002576484,
+              "ece": 0.000234678,
+              "topOnePercent": {"issued": 3448, "unresolved": 302, "tp": 106, "fp": 3040, "precision": 0.033693579, "recall": 0.127864897, "f1": 0.053333333}
+            },
+            "prevalence": {"prAuc": 0.002646744, "brier": 0.002685676, "ece": 0.006777684, "topOnePercent": {"issued": 3448, "unresolved": 280, "tp": 0, "fp": 3168, "precision": 0.0, "recall": 0.0, "f1": 0.0}}
+          },
+          "facilities": 5783
+        }
+      },
+      "sourceAgeSeconds": [21, 152],
+      "apDifference": 0.16217044,
+      "work": {
+        "orderedDecisionsSha256": "fa4f9cb00214e186709a16b8518c92ba7515b85c230a65afbcee919cf1882d7a",
+        "distinctCases": 894,
+        "proposals": 6762,
+        "postReviewIdentical": 6762,
+        "guardedEveryFifth": {"current": 6762, "stillPositive": 3207, "falseZero": 3, "tooOld": 3547, "missing": 5, "staleQuantity": 429},
+        "performance": {"asOfSeconds": 14.5359247, "postReviewSeconds": 18.9249695, "cpuSeconds": 26.453, "peakRss": 222310400},
+        "cohorts": {
+          "all": {"issued": 6762, "verified": 6034, "zero": 702, "positive": 5332, "missing": 168, "outside": 560},
+          "MASK-A": {"issued": 5578, "verified": 5022, "zero": 461, "positive": 4561, "missing": 118, "outside": 438},
+          "notInLastFive": {"issued": 1117, "verified": 1030, "zero": 145, "positive": 885, "missing": 26, "outside": 61},
+          "newSourceTime": {"issued": 4546, "verified": 3992, "zero": 451, "positive": 3541, "missing": 106, "outside": 448},
+          "MASK-A-new": {"issued": 798, "verified": 755, "zero": 83, "positive": 672, "missing": 16, "outside": 27},
+          "seenInLastFive": {"issued": 5645, "verified": 5004, "zero": 557, "positive": 4447, "missing": 142, "outside": 499},
+          "repeatedSourceTime": {"issued": 2216, "verified": 2042, "zero": 251, "positive": 1791, "missing": 62, "outside": 112},
+          "MASK-A-repeat": {"issued": 4780, "verified": 4267, "zero": 378, "positive": 3889, "missing": 102, "outside": 411},
+          "MASK-C": {"issued": 1184, "verified": 1012, "zero": 241, "positive": 771, "missing": 50, "outside": 122},
+          "MASK-C-new": {"issued": 319, "verified": 275, "zero": 62, "positive": 213, "missing": 10, "outside": 34},
+          "MASK-C-repeat": {"issued": 865, "verified": 737, "zero": 179, "positive": 558, "missing": 40, "outside": 88}
+        }
+      },
+      "workVerification": {"paired": 6762, "sessions": 894},
+      "precisionBounds": {
+        "all": {"inside": 6202, "zero": 702, "missing": 168, "outside": 560, "predictedMean": 0.151293017, "bounds": [0.113189294, 0.14027733]},
+        "MASK-A": {"inside": 5140, "zero": 461, "missing": 118, "outside": 438, "predictedMean": 0.149006362, "bounds": [0.089688716, 0.112645914]},
+        "MASK-C": {"inside": 1062, "zero": 241, "missing": 50, "outside": 122, "predictedMean": 0.162360251, "bounds": [0.22693032, 0.274011299]}
+      },
+      "scheduleSha256": "d592548dd4b8ff0bd53ec3ada6e7dc77abf572d2fdbf3212d8377eca17b6b46c",
+      "reminderRules": {
+        "all": {
+          "issued": 6762,
+          "skipped": 0,
+          "changedKept": 601,
+          "changedSkipped": 0,
+          "unique": 894,
+          "load": {"min": 107, "p50": 111, "p95": 112, "max": 112},
+          "point": {"zero": 702, "positive": 5332, "missing": 168, "outside": 560, "precision": 0.116340736},
+          "publications": {
+            "eligible": 345,
+            "hits": 241,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 241,
+            "leadSeconds": {"min": 120, "p50": 480, "p95": 601, "max": 601},
+            "shorterBySeconds": null,
+            "recall": 0.698550725
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 234,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 234,
+            "leadSeconds": {"min": 120, "p50": 599, "p95": 960, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.713414634
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1117,
+          "skipped": 5645,
+          "changedKept": 0,
+          "changedSkipped": 601,
+          "unique": 894,
+          "load": {"min": 0, "p50": 15, "p95": 53, "max": 107},
+          "point": {"zero": 145, "positive": 885, "missing": 26, "outside": 61, "precision": 0.140776699},
+          "publications": {
+            "eligible": 345,
+            "hits": 145,
+            "lost": 96,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 145,
+            "leadSeconds": {"min": 120, "p50": 361, "p95": 600, "max": 601},
+            "shorterBySeconds": null,
+            "recall": 0.420289855
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 175,
+            "lost": 59,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 175,
+            "leadSeconds": {"min": 120, "p50": 361, "p95": 841, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.533536585
+          },
+          "skippedShare": 0.834812186
+        },
+        "republish": {
+          "issued": 4871,
+          "skipped": 1891,
+          "changedKept": 601,
+          "changedSkipped": 0,
+          "unique": 894,
+          "load": {"min": 0, "p50": 111, "p95": 112, "max": 112},
+          "point": {"zero": 469, "positive": 3823, "missing": 112, "outside": 467, "precision": 0.109273066},
+          "publications": {
+            "eligible": 345,
+            "hits": 240,
+            "lost": 1,
+            "shortened": 28,
+            "hitsBeforeSourceTime": 240,
+            "leadSeconds": {"min": 120, "p50": 479, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 120, "p95": 479, "max": 479},
+            "recall": 0.695652174
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 234,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 234,
+            "leadSeconds": {"min": 120, "p50": 599, "p95": 960, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.713414634
+          },
+          "skippedShare": 0.279650991
+        },
+        "block": {
+          "issued": 2947,
+          "skipped": 3815,
+          "changedKept": 601,
+          "changedSkipped": 0,
+          "unique": 894,
+          "load": {"min": 0, "p50": 43, "p95": 112, "max": 112},
+          "point": {"zero": 392, "positive": 2199, "missing": 89, "outside": 267, "precision": 0.151292937},
+          "publications": {
+            "eligible": 345,
+            "hits": 235,
+            "lost": 6,
+            "shortened": 35,
+            "hitsBeforeSourceTime": 235,
+            "leadSeconds": {"min": 119, "p50": 361, "p95": 601, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 240, "p95": 480, "max": 480},
+            "recall": 0.68115942
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 229,
+            "lost": 5,
+            "shortened": 18,
+            "hitsBeforeSourceTime": 229,
+            "leadSeconds": {"min": 120, "p50": 598, "p95": 958, "max": 960},
+            "shorterBySeconds": {"min": 120, "p50": 241, "p95": 598, "max": 598},
+            "recall": 0.698170732
+          },
+          "skippedShare": 0.564182195
+        },
+        "rising": {
+          "issued": 4452,
+          "skipped": 2310,
+          "changedKept": 601,
+          "changedSkipped": 0,
+          "unique": 894,
+          "load": {"min": 0, "p50": 86, "p95": 112, "max": 112},
+          "point": {"zero": 570, "positive": 3386, "missing": 133, "outside": 363, "precision": 0.144084934},
+          "publications": {
+            "eligible": 345,
+            "hits": 236,
+            "lost": 5,
+            "shortened": 18,
+            "hitsBeforeSourceTime": 236,
+            "leadSeconds": {"min": 120, "p50": 479, "p95": 601, "max": 601},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 359, "max": 359},
+            "recall": 0.684057971
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 232,
+            "lost": 2,
+            "shortened": 21,
+            "hitsBeforeSourceTime": 232,
+            "leadSeconds": {"min": 120, "p50": 599, "p95": 958, "max": 960},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 241, "max": 481},
+            "recall": 0.707317073
+          },
+          "skippedShare": 0.341614907
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.821417069, 0.847060579], "lossPerEvent": [0.23180593, 0.324561404]},
+          "republish": {"skippedShare": [0.274464957, 0.284121383], "lossPerEvent": [0, 0.009259259]},
+          "block": {"skippedShare": [0.542885638, 0.58156228], "lossPerEvent": [0.005681818, 0.031518625]},
+          "rising": {"skippedShare": [0.324205544, 0.356557377], "lossPerEvent": [0.00297619, 0.027355623]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 3992,
+          "skipped": 1586,
+          "changedKept": 523,
+          "changedSkipped": 0,
+          "unique": 622,
+          "load": {"min": 0, "p50": 80, "p95": 111, "max": 111},
+          "point": {"zero": 303, "positive": 3251, "missing": 76, "outside": 362, "precision": 0.08525605},
+          "publications": {
+            "eligible": 172,
+            "hits": 144,
+            "lost": 0,
+            "shortened": 18,
+            "hitsBeforeSourceTime": 144,
+            "leadSeconds": {"min": 120, "p50": 480, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 120, "p95": 479, "max": 479},
+            "recall": 0.837209302
+          },
+          "distinctReadings": {
+            "eligible": 160,
+            "hits": 137,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 137,
+            "leadSeconds": {"min": 120, "p50": 719, "p95": 960, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.85625
+          },
+          "skippedShare": 0.284331302
+        },
+        "MASK-C": {
+          "issued": 879,
+          "skipped": 305,
+          "changedKept": 78,
+          "changedSkipped": 0,
+          "unique": 272,
+          "load": {"min": 0, "p50": 8, "p95": 38, "max": 43},
+          "point": {"zero": 166, "positive": 572, "missing": 36, "outside": 105, "precision": 0.224932249},
+          "publications": {
+            "eligible": 173,
+            "hits": 96,
+            "lost": 1,
+            "shortened": 10,
+            "hitsBeforeSourceTime": 96,
+            "leadSeconds": {"min": 120, "p50": 361, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 120, "p95": 241, "max": 241},
+            "recall": 0.554913295
+          },
+          "distinctReadings": {
+            "eligible": 168,
+            "hits": 97,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 97,
+            "leadSeconds": {"min": 120, "p50": 480, "p95": 958, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.577380952
+          },
+          "skippedShare": 0.257601351
+        }
+      },
+      "examples": {
+        "firstShorter": {
+          "store": "TW-0E0245A319D311",
+          "sku": "MASK-A",
+          "start": 10,
+          "zeroStep": 15,
+          "ref": {"step": 10, "seconds": 600, "beforeSource": true},
+          "kept": {"step": 11, "seconds": 481, "beforeSource": true},
+          "prompt": {
+            "store": "TW-0E0245A319D311",
+            "sku": "MASK-A",
+            "position": 15,
+            "remaining": 9,
+            "risk": 0.297721073,
+            "previous": 9,
+            "priorRemaining": 9,
+            "priorRisk": 0.242361325,
+            "changed": false,
+            "boundary": true,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": true, "rising": true}
+          },
+          "outputChecksum": "4b202cb4269afe7369f72b5c06ebb04d5dda33937f1ffc3914c8fefbba34de5e"
+        },
+        "firstLost": {
+          "store": "TW-16360B00D34CC9",
+          "sku": "MASK-C",
+          "start": 13,
+          "zeroStep": 18,
+          "ref": {"step": 13, "seconds": 599, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-16360B00D34CC9",
+            "sku": "MASK-C",
+            "position": 36,
+            "remaining": 5,
+            "risk": 0.148844518,
+            "previous": 12,
+            "priorRemaining": 5,
+            "priorRisk": 0.320969724,
+            "changed": false,
+            "boundary": false,
+            "rising": false,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+          },
+          "outputChecksum": "e8fd2e77f1083e3f8cf53ebe8060f84cc38ebfc82201c548878d695eebc01786"
+        }
+      }
+    },
+    "2020-04-11": {
+      "build": {
+        "source": "e1ac402a06327b861eb88a4c8906ac18f4a9db34679e96546cf5b26c7795825c",
+        "indexBytes": 7036928,
+        "summary": {
+          "files": 61,
+          "frames": 41,
+          "stores": 5092,
+          "products": 2,
+          "publicationRows": 288913,
+          "sourceRows": 194159,
+          "observations": 388318,
+          "facilityDays": 5092,
+          "first": "2020-04-11T01:00:05Z",
+          "last": "2020-04-11T03:00:06Z"
+        },
+        "scores": "c84561e17ebdcb3723f3d164bbd8c955bf2badff2dd952e761a12ec79db007f1",
+        "scoreBytes": 30380032,
+        "predictions": 471662,
+        "explanations": 4748,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.2543204, "readPanel": 0.2067243, "features": 0.1123452, "prefixChecks": 0.5498494, "inferenceAndRanking": 0.1991292, "explanations": 0.246978, "writeScores": 1.0612574},
+        "wallSeconds": 3.6318941
+      },
+      "forecasts": {
+        "all": {
+          "origins": 471662,
+          "evaluated": 431949,
+          "positives": 3312,
+          "missing": 2187,
+          "rightCensored": 37526,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.099472586,
+              "brier": 0.007405932,
+              "ece": 0.002733176,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 275134, "predicted": 0.00040246, "observed": 0.000236249},
+                {"low": 0.001, "high": 0.005, "n": 32598, "predicted": 0.002108572, "observed": 0.005828578},
+                {"low": 0.005, "high": 0.01, "n": 23024, "predicted": 0.006796215, "observed": 0.01211779},
+                {"low": 0.01, "high": 0.05, "n": 81777, "predicted": 0.021736185, "observed": 0.016373797},
+                {"low": 0.05, "high": 0.1, "n": 13179, "predicted": 0.077640783, "observed": 0.037711511},
+                {"low": 0.1, "high": 0.25, "n": 4270, "predicted": 0.1392911, "observed": 0.116861827},
+                {"low": 0.25, "high": 0.5, "n": 1613, "predicted": 0.346707286, "observed": 0.215127092},
+                {"low": 0.5, "high": 1.0, "n": 354, "predicted": 0.570314641, "observed": 0.271186441}
+              ],
+              "topOnePercent": {
+                "n": 431949,
+                "positives": 3312,
+                "alerts": 3583,
+                "tp": 691,
+                "fp": 2892,
+                "fn": 2621,
+                "tn": 425745,
+                "precision": 0.192855149,
+                "recall": 0.208635266,
+                "f1": 0.200435098,
+                "fpr": 0.006746968,
+                "fnr": 0.791364734,
+                "issued": 4748,
+                "unresolved": 1165
+              }
+            },
+            "bins": {
+              "prAuc": 0.021936144,
+              "brier": 0.007968882,
+              "ece": 0.006347122,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 297131, "predicted": 0.000235967, "observed": 0.000740414},
+                {"low": 0.005, "high": 0.01, "n": 15883, "predicted": 0.006103659, "observed": 0.031983882},
+                {"low": 0.01, "high": 0.05, "n": 63874, "predicted": 0.028157229, "observed": 0.029323355},
+                {"low": 0.05, "high": 0.1, "n": 46977, "predicted": 0.067683413, "observed": 0.008940545},
+                {"low": 0.1, "high": 0.25, "n": 8084, "predicted": 0.112382104, "observed": 0.035997031}
+              ],
+              "topOnePercent": {
+                "n": 431949,
+                "positives": 3312,
+                "alerts": 4180,
+                "tp": 137,
+                "fp": 4043,
+                "fn": 3175,
+                "tn": 424594,
+                "precision": 0.03277512,
+                "recall": 0.041364734,
+                "f1": 0.036572344,
+                "fpr": 0.009432224,
+                "fnr": 0.958635266,
+                "issued": 4748,
+                "unresolved": 568
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.007667572,
+              "brier": 0.007611867,
+              "ece": 0.001756857,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 431949, "predicted": 0.009424429, "observed": 0.007667572}],
+              "topOnePercent": {
+                "n": 431949,
+                "positives": 3312,
+                "alerts": 4355,
+                "tp": 41,
+                "fp": 4314,
+                "fn": 3271,
+                "tn": 424323,
+                "precision": 0.009414466,
+                "recall": 0.012379227,
+                "f1": 0.010695187,
+                "fpr": 0.01006446,
+                "fnr": 0.987620773,
+                "issued": 4748,
+                "unresolved": 393
+              }
+            }
+          },
+          "facilities": 5092
+        },
+        "heldFacilities": {
+          "origins": 93084,
+          "evaluated": 85151,
+          "positives": 570,
+          "missing": 393,
+          "rightCensored": 7540,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.094607648,
+              "brier": 0.006515729,
+              "ece": 0.002986773,
+              "topOnePercent": {"issued": 970, "unresolved": 262, "tp": 127, "fp": 581, "precision": 0.179378531, "recall": 0.222807018, "f1": 0.198748044}
+            },
+            "bins": {
+              "prAuc": 0.019080826,
+              "brier": 0.007014923,
+              "ece": 0.006424051,
+              "topOnePercent": {"issued": 970, "unresolved": 129, "tp": 22, "fp": 819, "precision": 0.026159334, "recall": 0.038596491, "f1": 0.031183558}
+            },
+            "prevalence": {
+              "prAuc": 0.006693991,
+              "brier": 0.006656636,
+              "ece": 0.002730438,
+              "topOnePercent": {"issued": 970, "unresolved": 86, "tp": 5, "fp": 879, "precision": 0.005656109, "recall": 0.00877193, "f1": 0.006877579}
+            }
+          },
+          "facilities": 1000
+        },
+        "remainingFacilities": {
+          "origins": 378578,
+          "evaluated": 346798,
+          "positives": 2742,
+          "missing": 1794,
+          "rightCensored": 29986,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.100654268,
+              "brier": 0.007624508,
+              "ece": 0.002670909,
+              "topOnePercent": {"issued": 3815, "unresolved": 907, "tp": 560, "fp": 2348, "precision": 0.192572215, "recall": 0.204230489, "f1": 0.198230088}
+            },
+            "bins": {
+              "prAuc": 0.022657794,
+              "brier": 0.008203113,
+              "ece": 0.006328233,
+              "topOnePercent": {"issued": 3815, "unresolved": 450, "tp": 109, "fp": 3256, "precision": 0.032392273, "recall": 0.039752006, "f1": 0.035696741}
+            },
+            "prevalence": {
+              "prAuc": 0.00790662,
+              "brier": 0.007846409,
+              "ece": 0.001517809,
+              "topOnePercent": {"issued": 3815, "unresolved": 308, "tp": 31, "fp": 3476, "precision": 0.008839464, "recall": 0.011305616, "f1": 0.009921587}
+            }
+          },
+          "facilities": 4092
+        },
+        "MASK-A": {
+          "origins": 251604,
+          "evaluated": 229817,
+          "positives": 1001,
+          "missing": 1582,
+          "rightCensored": 20205,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.144958659,
+              "brier": 0.004564756,
+              "ece": 0.008623782,
+              "topOnePercent": {"issued": 2541, "unresolved": 766, "tp": 364, "fp": 1411, "precision": 0.205070423, "recall": 0.363636364, "f1": 0.262247839}
+            },
+            "bins": {
+              "prAuc": 0.024938445,
+              "brier": 0.005156288,
+              "ece": 0.014313612,
+              "topOnePercent": {"issued": 2541, "unresolved": 316, "tp": 94, "fp": 2131, "precision": 0.042247191, "recall": 0.093906094, "f1": 0.058276503}
+            },
+            "prevalence": {
+              "prAuc": 0.004355639,
+              "brier": 0.004362361,
+              "ece": 0.005068789,
+              "topOnePercent": {"issued": 2541, "unresolved": 220, "tp": 5, "fp": 2316, "precision": 0.002154244, "recall": 0.004995005, "f1": 0.003010235}
+            }
+          },
+          "facilities": 4570
+        },
+        "MASK-C": {
+          "origins": 220058,
+          "evaluated": 202132,
+          "positives": 2311,
+          "missing": 605,
+          "rightCensored": 17321,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.12735602,
+              "brier": 0.01063625,
+              "ece": 0.004231226,
+              "topOnePercent": {"issued": 2225, "unresolved": 250, "tp": 472, "fp": 1503, "precision": 0.238987342, "recall": 0.204240588, "f1": 0.220251983}
+            },
+            "bins": {
+              "prAuc": 0.025592004,
+              "brier": 0.011166704,
+              "ece": 0.002710498,
+              "topOnePercent": {"issued": 2225, "unresolved": 185, "tp": 3, "fp": 2037, "precision": 0.001470588, "recall": 0.001298139, "f1": 0.001378993}
+            },
+            "prevalence": {
+              "prAuc": 0.011433123,
+              "brier": 0.011306441,
+              "ece": 0.002008694,
+              "topOnePercent": {"issued": 2225, "unresolved": 175, "tp": 36, "fp": 2014, "precision": 0.017560976, "recall": 0.015577672, "f1": 0.016509975}
+            }
+          },
+          "facilities": 4064
+        }
+      },
+      "sourceAgeSeconds": [2, 187],
+      "apDifference": 0.077536442,
+      "work": {
+        "orderedDecisionsSha256": "99fe9e2603cebd8b0a5b4a6231730f566e1cc6bc8bfeee675ca00b5a0a432bf6",
+        "distinctCases": 1451,
+        "proposals": 4748,
+        "postReviewIdentical": 4748,
+        "guardedEveryFifth": {"current": 4748, "stillPositive": 2255, "falseZero": 1, "tooOld": 2491, "missing": 1, "staleQuantity": 589},
+        "performance": {"asOfSeconds": 9.9889301, "postReviewSeconds": 13.8595813, "cpuSeconds": 17.171, "peakRss": 220618752},
+        "cohorts": {
+          "all": {"issued": 4748, "verified": 3583, "zero": 691, "positive": 2892, "missing": 787, "outside": 378},
+          "MASK-A": {"issued": 3716, "verified": 2654, "zero": 458, "positive": 2196, "missing": 741, "outside": 321},
+          "notInLastFive": {"issued": 1564, "verified": 1210, "zero": 232, "positive": 978, "missing": 207, "outside": 147},
+          "newSourceTime": {"issued": 3190, "verified": 2390, "zero": 466, "positive": 1924, "missing": 498, "outside": 302},
+          "MASK-A-new": {"issued": 1097, "verified": 798, "zero": 115, "positive": 683, "missing": 184, "outside": 115},
+          "seenInLastFive": {"issued": 3184, "verified": 2373, "zero": 459, "positive": 1914, "missing": 580, "outside": 231},
+          "repeatedSourceTime": {"issued": 1558, "verified": 1193, "zero": 225, "positive": 968, "missing": 289, "outside": 76},
+          "MASK-A-repeat": {"issued": 2619, "verified": 1856, "zero": 343, "positive": 1513, "missing": 557, "outside": 206},
+          "MASK-C": {"issued": 1032, "verified": 929, "zero": 233, "positive": 696, "missing": 46, "outside": 57},
+          "MASK-C-new": {"issued": 467, "verified": 412, "zero": 117, "positive": 295, "missing": 23, "outside": 32},
+          "MASK-C-repeat": {"issued": 565, "verified": 517, "zero": 116, "positive": 401, "missing": 23, "outside": 25}
+        }
+      },
+      "workVerification": {"paired": 4748, "sessions": 1451},
+      "precisionBounds": {
+        "all": {"inside": 4370, "zero": 691, "missing": 787, "outside": 378, "predictedMean": 0.297995105, "bounds": [0.15812357, 0.338215103]},
+        "MASK-A": {"inside": 3395, "zero": 458, "missing": 741, "outside": 321, "predictedMean": 0.318790009, "bounds": [0.134904271, 0.353166421]},
+        "MASK-C": {"inside": 975, "zero": 233, "missing": 46, "outside": 57, "predictedMean": 0.225586181, "bounds": [0.238974359, 0.286153846]}
+      },
+      "scheduleSha256": "eee5539dde6a8b751fdbd95700f24a390ebfee391ec34a8e01b146cb923af6a9",
+      "reminderRules": {
+        "all": {
+          "issued": 4748,
+          "skipped": 0,
+          "changedKept": 947,
+          "changedSkipped": 0,
+          "unique": 1451,
+          "load": {"min": 75, "p50": 78, "p95": 79, "max": 79},
+          "point": {"zero": 691, "positive": 2892, "missing": 787, "outside": 378, "precision": 0.192855149},
+          "publications": {
+            "eligible": 713,
+            "hits": 313,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 313,
+            "leadSeconds": {"min": 118, "p50": 360, "p95": 601, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.438990182
+          },
+          "distinctReadings": {
+            "eligible": 665,
+            "hits": 319,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 319,
+            "leadSeconds": {"min": 118, "p50": 362, "p95": 959, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.479699248
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1564,
+          "skipped": 3184,
+          "changedKept": 0,
+          "changedSkipped": 947,
+          "unique": 1451,
+          "load": {"min": 1, "p50": 26, "p95": 51, "max": 75},
+          "point": {"zero": 232, "positive": 978, "missing": 207, "outside": 147, "precision": 0.191735537},
+          "publications": {
+            "eligible": 713,
+            "hits": 246,
+            "lost": 67,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 246,
+            "leadSeconds": {"min": 118, "p50": 359, "p95": 600, "max": 602},
+            "shorterBySeconds": null,
+            "recall": 0.345021038
+          },
+          "distinctReadings": {
+            "eligible": 665,
+            "hits": 298,
+            "lost": 21,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 298,
+            "leadSeconds": {"min": 118, "p50": 361, "p95": 840, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.448120301
+          },
+          "skippedShare": 0.670598147
+        },
+        "republish": {
+          "issued": 3475,
+          "skipped": 1273,
+          "changedKept": 947,
+          "changedSkipped": 0,
+          "unique": 1451,
+          "load": {"min": 4, "p50": 77, "p95": 79, "max": 79},
+          "point": {"zero": 487, "positive": 2153, "missing": 521, "outside": 314, "precision": 0.184469697},
+          "publications": {
+            "eligible": 713,
+            "hits": 307,
+            "lost": 6,
+            "shortened": 19,
+            "hitsBeforeSourceTime": 307,
+            "leadSeconds": {"min": 118, "p50": 360, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 121, "p95": 480, "max": 480},
+            "recall": 0.430575035
+          },
+          "distinctReadings": {
+            "eligible": 665,
+            "hits": 319,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 319,
+            "leadSeconds": {"min": 118, "p50": 362, "p95": 959, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.479699248
+          },
+          "skippedShare": 0.26811289
+        },
+        "block": {
+          "issued": 3113,
+          "skipped": 1635,
+          "changedKept": 947,
+          "changedSkipped": 0,
+          "unique": 1451,
+          "load": {"min": 4, "p50": 61, "p95": 79, "max": 79},
+          "point": {"zero": 456, "positive": 1868, "missing": 512, "outside": 277, "precision": 0.196213425},
+          "publications": {
+            "eligible": 713,
+            "hits": 300,
+            "lost": 13,
+            "shortened": 13,
+            "hitsBeforeSourceTime": 300,
+            "leadSeconds": {"min": 118, "p50": 360, "p95": 600, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 238, "p95": 480, "max": 480},
+            "recall": 0.420757363
+          },
+          "distinctReadings": {
+            "eligible": 665,
+            "hits": 316,
+            "lost": 3,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 316,
+            "leadSeconds": {"min": 118, "p50": 362, "p95": 842, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.47518797
+          },
+          "skippedShare": 0.344355518
+        },
+        "rising": {
+          "issued": 3978,
+          "skipped": 770,
+          "changedKept": 947,
+          "changedSkipped": 0,
+          "unique": 1451,
+          "load": {"min": 33, "p50": 65, "p95": 79, "max": 79},
+          "point": {"zero": 583, "positive": 2383, "missing": 688, "outside": 324, "precision": 0.196561025},
+          "publications": {
+            "eligible": 713,
+            "hits": 307,
+            "lost": 6,
+            "shortened": 7,
+            "hitsBeforeSourceTime": 307,
+            "leadSeconds": {"min": 118, "p50": 360, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 120, "p50": 120, "p95": 360, "max": 360},
+            "recall": 0.430575035
+          },
+          "distinctReadings": {
+            "eligible": 665,
+            "hits": 316,
+            "lost": 3,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 316,
+            "leadSeconds": {"min": 118, "p50": 362, "p95": 842, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.47518797
+          },
+          "skippedShare": 0.162173547
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.658860617, 0.680782416], "lossPerEvent": [0.073611111, 0.115117892]},
+          "republish": {"skippedShare": [0.260608754, 0.274902042], "lossPerEvent": [0.00155521, 0.015714286]},
+          "block": {"skippedShare": [0.333546054, 0.354945968], "lossPerEvent": [0.008888889, 0.029069767]},
+          "rising": {"skippedShare": [0.151825753, 0.173085061], "lossPerEvent": [0.002739726, 0.016034985]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 2679,
+          "skipped": 1037,
+          "changedKept": 897,
+          "changedSkipped": 0,
+          "unique": 1000,
+          "load": {"min": 3, "p50": 56, "p95": 66, "max": 75},
+          "point": {"zero": 308, "positive": 1619, "missing": 486, "outside": 266, "precision": 0.159833939},
+          "publications": {
+            "eligible": 222,
+            "hits": 171,
+            "lost": 4,
+            "shortened": 13,
+            "hitsBeforeSourceTime": 171,
+            "leadSeconds": {"min": 118, "p50": 361, "p95": 601, "max": 602},
+            "shorterBySeconds": {"min": 118, "p50": 122, "p95": 480, "max": 480},
+            "recall": 0.77027027
+          },
+          "distinctReadings": {
+            "eligible": 205,
+            "hits": 172,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 172,
+            "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+            "shorterBySeconds": null,
+            "recall": 0.83902439
+          },
+          "skippedShare": 0.279063509
+        },
+        "MASK-C": {
+          "issued": 796,
+          "skipped": 236,
+          "changedKept": 50,
+          "changedSkipped": 0,
+          "unique": 451,
+          "load": {"min": 0, "p50": 15, "p95": 27, "max": 29},
+          "point": {"zero": 179, "positive": 534, "missing": 35, "outside": 48, "precision": 0.251051893},
+          "publications": {
+            "eligible": 491,
+            "hits": 136,
+            "lost": 2,
+            "shortened": 6,
+            "hitsBeforeSourceTime": 136,
+            "leadSeconds": {"min": 118, "p50": 241, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 120, "p95": 122, "max": 122},
+            "recall": 0.276985743
+          },
+          "distinctReadings": {
+            "eligible": 460,
+            "hits": 147,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 147,
+            "leadSeconds": {"min": 118, "p50": 359, "p95": 840, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.319565217
+          },
+          "skippedShare": 0.228682171
+        }
+      },
+      "examples": {
+        "firstLost": {
+          "store": "TW-13B83AD0D145EC",
+          "sku": "MASK-C",
+          "start": 39,
+          "zeroStep": 44,
+          "ref": {"step": 39, "seconds": 601, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-13B83AD0D145EC",
+            "sku": "MASK-C",
+            "position": 39,
+            "remaining": 10,
+            "risk": 0.301617209,
+            "previous": 38,
+            "priorRemaining": 10,
+            "priorRisk": 0.286367197,
+            "changed": false,
+            "boundary": false,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+          },
+          "outputChecksum": "e5529a63c99c79bde9423519ce4284d8e357f37fd6aa96ee8b7ca3f8eb215741"
+        },
+        "firstShorter": {
+          "store": "TW-31C6A6CBFB353E",
+          "sku": "MASK-A",
+          "start": 49,
+          "zeroStep": 54,
+          "ref": {"step": 49, "seconds": 602, "beforeSource": true},
+          "kept": {"step": 50, "seconds": 481, "beforeSource": true},
+          "prompt": {
+            "store": "TW-31C6A6CBFB353E",
+            "sku": "MASK-A",
+            "position": 68,
+            "remaining": 18,
+            "risk": 0.219165505,
+            "previous": 48,
+            "priorRemaining": 18,
+            "priorRisk": 0.37320553,
+            "changed": false,
+            "boundary": false,
+            "rising": false,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+          },
+          "outputChecksum": "966d8c6622c2f2d87376c7c49a90f80b34ed956bb224503e1d3b36d954c30c71"
+        }
+      }
+    },
+    "2020-04-20": {
+      "build": {
+        "source": "e31895da2fc613e2668f98960882c98891127fc8f8052a3e8c815e1a62c5fbf4",
+        "indexBytes": 9101312,
+        "summary": {
+          "files": 61,
+          "frames": 40,
+          "stores": 6254,
+          "products": 2,
+          "publicationRows": 377414,
+          "sourceRows": 247489,
+          "observations": 494978,
+          "facilityDays": 6254,
+          "first": "2020-04-20T01:00:09Z",
+          "last": "2020-04-20T03:00:05Z"
+        },
+        "scores": "72d01a066549ac1e2fc5c705906ec25f109e900a7f3f9292bef8ce226534e2be",
+        "scoreBytes": 40964096,
+        "predictions": 636247,
+        "explanations": 6392,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.4999659, "readPanel": 0.2461285, "features": 0.1409392, "prefixChecks": 0.6809493, "inferenceAndRanking": 0.2304537, "explanations": 0.3406799, "writeScores": 1.3730056},
+        "wallSeconds": 4.5137533
+      },
+      "forecasts": {
+        "all": {
+          "origins": 636247,
+          "evaluated": 583560,
+          "positives": 1870,
+          "missing": 521,
+          "rightCensored": 52166,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.098384462,
+              "brier": 0.003017855,
+              "ece": 0.000755996,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 495469, "predicted": 0.000384488, "observed": 4.6421e-05},
+                {"low": 0.001, "high": 0.005, "n": 30885, "predicted": 0.00192228, "observed": 0.00372349},
+                {"low": 0.005, "high": 0.01, "n": 14704, "predicted": 0.006584306, "observed": 0.012513602},
+                {"low": 0.01, "high": 0.05, "n": 38476, "predicted": 0.017414464, "observed": 0.025912257},
+                {"low": 0.05, "high": 0.1, "n": 2767, "predicted": 0.077366575, "observed": 0.102999639},
+                {"low": 0.1, "high": 0.25, "n": 1031, "predicted": 0.136703795, "observed": 0.193986421},
+                {"low": 0.25, "high": 0.5, "n": 222, "predicted": 0.300542577, "observed": 0.288288288},
+                {"low": 0.5, "high": 1.0, "n": 6, "predicted": 0.595521146, "observed": 0.333333333}
+              ],
+              "topOnePercent": {
+                "n": 583560,
+                "positives": 1870,
+                "alerts": 5829,
+                "tp": 636,
+                "fp": 5193,
+                "fn": 1234,
+                "tn": 576497,
+                "precision": 0.109109624,
+                "recall": 0.340106952,
+                "f1": 0.165216262,
+                "fpr": 0.008927436,
+                "fnr": 0.659893048,
+                "issued": 6392,
+                "unresolved": 563
+              }
+            },
+            "bins": {
+              "prAuc": 0.026147065,
+              "brier": 0.003172695,
+              "ece": 0.000536531,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 520512, "predicted": 0.000158231, "observed": 0.000238227},
+                {"low": 0.005, "high": 0.01, "n": 18546, "predicted": 0.006103659, "observed": 0.020920953},
+                {"low": 0.01, "high": 0.05, "n": 38767, "predicted": 0.028326791, "observed": 0.034746047},
+                {"low": 0.05, "high": 0.1, "n": 5023, "predicted": 0.06793028, "observed": 0.001990842},
+                {"low": 0.1, "high": 0.25, "n": 712, "predicted": 0.112382104, "observed": 0.001404494}
+              ],
+              "topOnePercent": {
+                "n": 583560,
+                "positives": 1870,
+                "alerts": 5821,
+                "tp": 11,
+                "fp": 5810,
+                "fn": 1859,
+                "tn": 575880,
+                "precision": 0.00188971,
+                "recall": 0.005882353,
+                "f1": 0.002860486,
+                "fpr": 0.009988138,
+                "fnr": 0.994117647,
+                "issued": 6392,
+                "unresolved": 571
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.003204469,
+              "brier": 0.003232888,
+              "ece": 0.00621996,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 583560, "predicted": 0.009424429, "observed": 0.003204469}],
+              "topOnePercent": {
+                "n": 583560,
+                "positives": 1870,
+                "alerts": 5867,
+                "tp": 7,
+                "fp": 5860,
+                "fn": 1863,
+                "tn": 575830,
+                "precision": 0.001193114,
+                "recall": 0.003743316,
+                "f1": 0.001809487,
+                "fpr": 0.010074094,
+                "fnr": 0.996256684,
+                "issued": 6392,
+                "unresolved": 525
+              }
+            }
+          },
+          "facilities": 6254
+        },
+        "heldFacilities": {
+          "origins": 126485,
+          "evaluated": 116046,
+          "positives": 391,
+          "missing": 117,
+          "rightCensored": 10322,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.085031819,
+              "brier": 0.003208015,
+              "ece": 0.000914194,
+              "topOnePercent": {"issued": 1281, "unresolved": 118, "tp": 113, "fp": 1050, "precision": 0.097162511, "recall": 0.289002558, "f1": 0.145431145}
+            },
+            "bins": {"prAuc": 0.02575436, "brier": 0.003341335, "ece": 0.000519764, "topOnePercent": {"issued": 1281, "unresolved": 125, "tp": 0, "fp": 1156, "precision": 0.0, "recall": 0.0, "f1": 0.0}},
+            "prevalence": {"prAuc": 0.003369354, "brier": 0.003394665, "ece": 0.006055075, "topOnePercent": {"issued": 1281, "unresolved": 105, "tp": 0, "fp": 1176, "precision": 0.0, "recall": 0.0, "f1": 0.0}}
+          },
+          "facilities": 1248
+        },
+        "remainingFacilities": {
+          "origins": 509762,
+          "evaluated": 467514,
+          "positives": 1479,
+          "missing": 404,
+          "rightCensored": 41844,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.103136757,
+              "brier": 0.002970654,
+              "ece": 0.000740579,
+              "topOnePercent": {"issued": 5118, "unresolved": 442, "tp": 516, "fp": 4160, "precision": 0.110350727, "recall": 0.348884381, "f1": 0.167668562}
+            },
+            "bins": {
+              "prAuc": 0.026282121,
+              "brier": 0.003130836,
+              "ece": 0.000540693,
+              "topOnePercent": {"issued": 5118, "unresolved": 446, "tp": 11, "fp": 4661, "precision": 0.002354452, "recall": 0.007437458, "f1": 0.003576654}
+            },
+            "prevalence": {
+              "prAuc": 0.003163542,
+              "brier": 0.003192732,
+              "ece": 0.006260887,
+              "topOnePercent": {"issued": 5118, "unresolved": 420, "tp": 7, "fp": 4691, "precision": 0.001489996, "recall": 0.004732928, "f1": 0.002266472}
+            }
+          },
+          "facilities": 5006
+        },
+        "MASK-A": {
+          "origins": 373946,
+          "evaluated": 342964,
+          "positives": 13,
+          "missing": 319,
+          "rightCensored": 30663,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.250367991,
+              "brier": 7.3028e-05,
+              "ece": 0.000966498,
+              "topOnePercent": {"issued": 3782, "unresolved": 346, "tp": 11, "fp": 3425, "precision": 0.003201397, "recall": 0.846153846, "f1": 0.00637866}
+            },
+            "bins": {
+              "prAuc": 0.002796441,
+              "brier": 0.000129232,
+              "ece": 0.001292416,
+              "topOnePercent": {"issued": 3782, "unresolved": 342, "tp": 6, "fp": 3434, "precision": 0.001744186, "recall": 0.461538462, "f1": 0.003475239}
+            },
+            "prevalence": {"prAuc": 3.7905e-05, "brier": 0.00012601, "ece": 0.009386524, "topOnePercent": {"issued": 3782, "unresolved": 310, "tp": 0, "fp": 3472, "precision": 0.0, "recall": 0.0, "f1": 0.0}}
+          },
+          "facilities": 6198
+        },
+        "MASK-C": {
+          "origins": 262301,
+          "evaluated": 240596,
+          "positives": 1857,
+          "missing": 202,
+          "rightCensored": 21503,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.122667894,
+              "brier": 0.007215638,
+              "ece": 0.003198007,
+              "topOnePercent": {"issued": 2658, "unresolved": 223, "tp": 526, "fp": 1909, "precision": 0.216016427, "recall": 0.283252558, "f1": 0.245107176}
+            },
+            "bins": {
+              "prAuc": 0.029893074,
+              "brier": 0.007511081,
+              "ece": 0.002486815,
+              "topOnePercent": {"issued": 2658, "unresolved": 218, "tp": 23, "fp": 2417, "precision": 0.00942623, "recall": 0.012385568, "f1": 0.010705143}
+            },
+            "prevalence": {
+              "prAuc": 0.007718333,
+              "brier": 0.007661671,
+              "ece": 0.001706096,
+              "topOnePercent": {"issued": 2658, "unresolved": 218, "tp": 7, "fp": 2433, "precision": 0.002868852, "recall": 0.003769521, "f1": 0.003258087}
+            }
+          },
+          "facilities": 4719
+        }
+      },
+      "sourceAgeSeconds": [1, 179],
+      "apDifference": 0.072237396,
+      "work": {
+        "orderedDecisionsSha256": "619311c2f2cb11dd245358d8e7d2bc42c4a4f66ae8487be8cc9f35c5d68692c0",
+        "distinctCases": 807,
+        "proposals": 6392,
+        "postReviewIdentical": 6392,
+        "guardedEveryFifth": {"current": 6392, "stillPositive": 3011, "falseZero": 25, "tooOld": 3354, "missing": 2, "staleQuantity": 362},
+        "performance": {"asOfSeconds": 13.412561, "postReviewSeconds": 15.8015713, "cpuSeconds": 24.359, "peakRss": 214265856},
+        "cohorts": {
+          "all": {"issued": 6392, "verified": 5829, "zero": 636, "positive": 5193, "missing": 38, "outside": 525},
+          "MASK-A": {"issued": 3002, "verified": 2713, "zero": 12, "positive": 2701, "missing": 33, "outside": 256},
+          "notInLastFive": {"issued": 1029, "verified": 963, "zero": 117, "positive": 846, "missing": 3, "outside": 63},
+          "newSourceTime": {"issued": 4192, "verified": 3854, "zero": 400, "positive": 3454, "missing": 23, "outside": 315},
+          "MASK-A-new": {"issued": 180, "verified": 175, "zero": 2, "positive": 173, "missing": 2, "outside": 3},
+          "MASK-C": {"issued": 3390, "verified": 3116, "zero": 624, "positive": 2492, "missing": 5, "outside": 269},
+          "MASK-C-new": {"issued": 849, "verified": 788, "zero": 115, "positive": 673, "missing": 1, "outside": 60},
+          "seenInLastFive": {"issued": 5363, "verified": 4866, "zero": 519, "positive": 4347, "missing": 35, "outside": 462},
+          "repeatedSourceTime": {"issued": 2200, "verified": 1975, "zero": 236, "positive": 1739, "missing": 15, "outside": 210},
+          "MASK-A-repeat": {"issued": 2822, "verified": 2538, "zero": 10, "positive": 2528, "missing": 31, "outside": 253},
+          "MASK-C-repeat": {"issued": 2541, "verified": 2328, "zero": 509, "positive": 1819, "missing": 4, "outside": 209}
+        }
+      },
+      "workVerification": {"paired": 6392, "sessions": 807},
+      "precisionBounds": {
+        "all": {"inside": 5867, "zero": 636, "missing": 38, "outside": 525, "predictedMean": 0.086536142, "bounds": [0.108402932, 0.114879836]},
+        "MASK-A": {"inside": 2746, "zero": 12, "missing": 33, "outside": 256, "predictedMean": 0.070604227, "bounds": [0.004369993, 0.016387473]},
+        "MASK-C": {"inside": 3121, "zero": 624, "missing": 5, "outside": 269, "predictedMean": 0.100553777, "bounds": [0.199935918, 0.201537969]}
+      },
+      "scheduleSha256": "19fa2d85b41a4846d4d6c608da7b070c256ebcd3ac42cd53fb99c5bf5ffef69b",
+      "reminderRules": {
+        "all": {
+          "issued": 6392,
+          "skipped": 0,
+          "changedKept": 254,
+          "changedSkipped": 0,
+          "unique": 807,
+          "load": {"min": 102, "p50": 105, "p95": 106, "max": 106},
+          "point": {"zero": 636, "positive": 5193, "missing": 38, "outside": 525, "precision": 0.109109624},
+          "publications": {
+            "eligible": 376,
+            "hits": 225,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 225,
+            "leadSeconds": {"min": 117, "p50": 481, "p95": 601, "max": 603},
+            "shorterBySeconds": null,
+            "recall": 0.598404255
+          },
+          "distinctReadings": {
+            "eligible": 359,
+            "hits": 229,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 229,
+            "leadSeconds": {"min": 120, "p50": 719, "p95": 960, "max": 963},
+            "shorterBySeconds": null,
+            "recall": 0.637883008
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1029,
+          "skipped": 5363,
+          "changedKept": 0,
+          "changedSkipped": 254,
+          "unique": 807,
+          "load": {"min": 0, "p50": 17, "p95": 30, "max": 102},
+          "point": {"zero": 117, "positive": 846, "missing": 3, "outside": 63, "precision": 0.121495327},
+          "publications": {
+            "eligible": 376,
+            "hits": 116,
+            "lost": 109,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 116,
+            "leadSeconds": {"min": 117, "p50": 360, "p95": 600, "max": 601},
+            "shorterBySeconds": null,
+            "recall": 0.308510638
+          },
+          "distinctReadings": {
+            "eligible": 359,
+            "hits": 169,
+            "lost": 60,
+            "shortened": 2,
+            "hitsBeforeSourceTime": 169,
+            "leadSeconds": {"min": 117, "p50": 480, "p95": 959, "max": 963},
+            "shorterBySeconds": {"min": 720, "p50": 720, "p95": 722, "max": 722},
+            "recall": 0.470752089
+          },
+          "skippedShare": 0.839017522
+        },
+        "republish": {
+          "issued": 4411,
+          "skipped": 1981,
+          "changedKept": 254,
+          "changedSkipped": 0,
+          "unique": 807,
+          "load": {"min": 3, "p50": 105, "p95": 106, "max": 106},
+          "point": {"zero": 409, "positive": 3648, "missing": 25, "outside": 329, "precision": 0.100813409},
+          "publications": {
+            "eligible": 376,
+            "hits": 219,
+            "lost": 6,
+            "shortened": 36,
+            "hitsBeforeSourceTime": 219,
+            "leadSeconds": {"min": 117, "p50": 479, "p95": 601, "max": 603},
+            "shorterBySeconds": {"min": 117, "p50": 121, "p95": 480, "max": 480},
+            "recall": 0.582446809
+          },
+          "distinctReadings": {
+            "eligible": 359,
+            "hits": 229,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 229,
+            "leadSeconds": {"min": 120, "p50": 719, "p95": 960, "max": 963},
+            "shorterBySeconds": null,
+            "recall": 0.637883008
+          },
+          "skippedShare": 0.309918648
+        },
+        "block": {
+          "issued": 2515,
+          "skipped": 3877,
+          "changedKept": 254,
+          "changedSkipped": 0,
+          "unique": 807,
+          "load": {"min": 3, "p50": 30, "p95": 105, "max": 106},
+          "point": {"zero": 288, "positive": 2021, "missing": 17, "outside": 189, "precision": 0.12472932},
+          "publications": {
+            "eligible": 376,
+            "hits": 196,
+            "lost": 29,
+            "shortened": 31,
+            "hitsBeforeSourceTime": 196,
+            "leadSeconds": {"min": 117, "p50": 360, "p95": 601, "max": 603},
+            "shorterBySeconds": {"min": 120, "p50": 239, "p95": 479, "max": 480},
+            "recall": 0.521276596
+          },
+          "distinctReadings": {
+            "eligible": 359,
+            "hits": 217,
+            "lost": 12,
+            "shortened": 21,
+            "hitsBeforeSourceTime": 217,
+            "leadSeconds": {"min": 119, "p50": 600, "p95": 960, "max": 963},
+            "shorterBySeconds": {"min": 118, "p50": 121, "p95": 720, "max": 720},
+            "recall": 0.604456825
+          },
+          "skippedShare": 0.606539424
+        },
+        "rising": {
+          "issued": 3950,
+          "skipped": 2442,
+          "changedKept": 254,
+          "changedSkipped": 0,
+          "unique": 807,
+          "load": {"min": 20, "p50": 60, "p95": 105, "max": 106},
+          "point": {"zero": 427, "positive": 3212, "missing": 26, "outside": 285, "precision": 0.117339929},
+          "publications": {
+            "eligible": 376,
+            "hits": 214,
+            "lost": 11,
+            "shortened": 21,
+            "hitsBeforeSourceTime": 214,
+            "leadSeconds": {"min": 117, "p50": 478, "p95": 601, "max": 603},
+            "shorterBySeconds": {"min": 118, "p50": 122, "p95": 478, "max": 479},
+            "recall": 0.569148936
+          },
+          "distinctReadings": {
+            "eligible": 359,
+            "hits": 222,
+            "lost": 7,
+            "shortened": 26,
+            "hitsBeforeSourceTime": 222,
+            "leadSeconds": {"min": 119, "p50": 601, "p95": 960, "max": 963},
+            "shorterBySeconds": {"min": 116, "p50": 120, "p95": 361, "max": 720},
+            "recall": 0.618384401
+          },
+          "skippedShare": 0.38204005
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.820850202, 0.854746137], "lossPerEvent": [0.244623656, 0.335106383]},
+          "republish": {"skippedShare": [0.30408886, 0.315814099], "lossPerEvent": [0.005181347, 0.028328612]},
+          "block": {"skippedShare": [0.585816062, 0.625504905], "lossPerEvent": [0.051630435, 0.105527638]},
+          "rising": {"skippedShare": [0.366621984, 0.395775042], "lossPerEvent": [0.01305483, 0.047619048]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 2040,
+          "skipped": 962,
+          "changedKept": 21,
+          "changedSkipped": 0,
+          "unique": 117,
+          "load": {"min": 1, "p50": 41, "p95": 56, "max": 96},
+          "point": {"zero": 8, "positive": 1852, "missing": 22, "outside": 158, "precision": 0.004301075},
+          "publications": {"eligible": 2, "hits": 2, "lost": 0, "shortened": 0, "hitsBeforeSourceTime": 2, "leadSeconds": {"min": 480, "p50": 480, "p95": 596, "max": 596}, "shorterBySeconds": null, "recall": 1},
+          "distinctReadings": {"eligible": 1, "hits": 1, "lost": 0, "shortened": 0, "hitsBeforeSourceTime": 1, "leadSeconds": {"min": 958, "p50": 958, "p95": 958, "max": 958}, "shorterBySeconds": null, "recall": 1},
+          "skippedShare": 0.320453031
+        },
+        "MASK-C": {
+          "issued": 2371,
+          "skipped": 1019,
+          "changedKept": 233,
+          "changedSkipped": 0,
+          "unique": 690,
+          "load": {"min": 0, "p50": 55, "p95": 69, "max": 81},
+          "point": {"zero": 401, "positive": 1796, "missing": 3, "outside": 171, "precision": 0.18252162},
+          "publications": {
+            "eligible": 374,
+            "hits": 217,
+            "lost": 6,
+            "shortened": 36,
+            "hitsBeforeSourceTime": 217,
+            "leadSeconds": {"min": 117, "p50": 479, "p95": 601, "max": 603},
+            "shorterBySeconds": {"min": 117, "p50": 121, "p95": 480, "max": 480},
+            "recall": 0.580213904
+          },
+          "distinctReadings": {
+            "eligible": 358,
+            "hits": 228,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 228,
+            "leadSeconds": {"min": 120, "p50": 719, "p95": 960, "max": 963},
+            "shorterBySeconds": null,
+            "recall": 0.636871508
+          },
+          "skippedShare": 0.300589971
+        }
+      },
+      "examples": {
+        "firstShorter": {
+          "store": "TW-033947C36E3CEA",
+          "sku": "MASK-C",
+          "start": 13,
+          "zeroStep": 18,
+          "ref": {"step": 13, "seconds": 598, "beforeSource": true},
+          "kept": {"step": 14, "seconds": 481, "beforeSource": true},
+          "prompt": {
+            "store": "TW-033947C36E3CEA",
+            "sku": "MASK-C",
+            "position": 19,
+            "remaining": 30,
+            "risk": 0.1439352,
+            "previous": 12,
+            "priorRemaining": 30,
+            "priorRisk": 0.191409368,
+            "changed": false,
+            "boundary": false,
+            "rising": false,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+          },
+          "outputChecksum": "3125d018a5e5ef2c037aa7d89ead321b9f848bed88d2699a8ca685ff38171cea"
+        },
+        "firstLost": {
+          "store": "TW-342251EBE3822C",
+          "sku": "MASK-C",
+          "start": 42,
+          "zeroStep": 47,
+          "ref": {"step": 42, "seconds": 600, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-342251EBE3822C",
+            "sku": "MASK-C",
+            "position": 55,
+            "remaining": 10,
+            "risk": 0.090743908,
+            "previous": 41,
+            "priorRemaining": 10,
+            "priorRisk": 0.080868841,
+            "changed": false,
+            "boundary": false,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+          },
+          "outputChecksum": "f19d1745c12b2c8e9fbaf2e580637a7b246c72b429cb87b1c9da4b071c7c8cdb"
+        }
+      }
+    },
+    "2020-04-25": {
+      "build": {
+        "source": "fadee0a39699850f67fd2ef41139a2d6ff38ae4c2c18ac735b2d984c81d15861",
+        "indexBytes": 9486336,
+        "summary": {
+          "files": 61,
+          "frames": 41,
+          "stores": 6296,
+          "products": 2,
+          "publicationRows": 379861,
+          "sourceRows": 255286,
+          "observations": 510572,
+          "facilityDays": 6296,
+          "first": "2020-04-25T01:00:06Z",
+          "last": "2020-04-25T03:00:06Z"
+        },
+        "scores": "0fbd55373b5c0dfd682cebf8912798a9518c902f68b5e9df60b3caa5b3b04bc2",
+        "scoreBytes": 45998080,
+        "predictions": 714524,
+        "explanations": 7181,
+        "maxReconstructionError": 0.0,
+        "featurePrefixChecks": 61,
+        "reused": false,
+        "scoreReused": false,
+        "timing": {"observations": 1.5386399, "readPanel": 0.2608572, "features": 0.1700744, "prefixChecks": 0.7949184, "inferenceAndRanking": 0.2438986, "explanations": 0.3779156, "writeScores": 1.5026713},
+        "wallSeconds": 4.8911747
+      },
+      "forecasts": {
+        "all": {
+          "origins": 714524,
+          "evaluated": 655931,
+          "positives": 1696,
+          "missing": 927,
+          "rightCensored": 57666,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.141962575,
+              "brier": 0.002384751,
+              "ece": 0.000840574,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 600441, "predicted": 0.000358197, "observed": 5.1629e-05},
+                {"low": 0.001, "high": 0.005, "n": 23213, "predicted": 0.002033172, "observed": 0.002929393},
+                {"low": 0.005, "high": 0.01, "n": 9547, "predicted": 0.006475008, "observed": 0.015711742},
+                {"low": 0.01, "high": 0.05, "n": 18343, "predicted": 0.018748838, "observed": 0.045575969},
+                {"low": 0.05, "high": 0.1, "n": 2652, "predicted": 0.07457812, "observed": 0.092006033},
+                {"low": 0.1, "high": 0.25, "n": 1344, "predicted": 0.131486662, "observed": 0.176339286},
+                {"low": 0.25, "high": 0.5, "n": 314, "predicted": 0.336208957, "observed": 0.308917197},
+                {"low": 0.5, "high": 1.0, "n": 77, "predicted": 0.571486353, "observed": 0.428571429}
+              ],
+              "topOnePercent": {
+                "n": 655931,
+                "positives": 1696,
+                "alerts": 6433,
+                "tp": 707,
+                "fp": 5726,
+                "fn": 989,
+                "tn": 648509,
+                "precision": 0.109902067,
+                "recall": 0.416863208,
+                "f1": 0.173945135,
+                "fpr": 0.008752207,
+                "fnr": 0.583136792,
+                "issued": 7181,
+                "unresolved": 748
+              }
+            },
+            "bins": {
+              "prAuc": 0.060395687,
+              "brier": 0.002487144,
+              "ece": 0.000907264,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 618158, "predicted": 0.000108102, "observed": 0.000105151},
+                {"low": 0.005, "high": 0.01, "n": 13635, "predicted": 0.006103659, "observed": 0.017821782},
+                {"low": 0.01, "high": 0.05, "n": 18083, "predicted": 0.028156342, "observed": 0.062600232},
+                {"low": 0.05, "high": 0.1, "n": 5443, "predicted": 0.068513886, "observed": 0.028109498},
+                {"low": 0.1, "high": 0.25, "n": 612, "predicted": 0.112382104, "observed": 0.168300654}
+              ],
+              "topOnePercent": {
+                "n": 655931,
+                "positives": 1696,
+                "alerts": 6460,
+                "tp": 274,
+                "fp": 6186,
+                "fn": 1422,
+                "tn": 648049,
+                "precision": 0.042414861,
+                "recall": 0.161556604,
+                "f1": 0.067189799,
+                "fpr": 0.009455318,
+                "fnr": 0.838443396,
+                "issued": 7181,
+                "unresolved": 721
+              }
+            },
+            "prevalence": {
+              "prAuc": 0.002585638,
+              "brier": 0.002625721,
+              "ece": 0.006838791,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 655931, "predicted": 0.009424429, "observed": 0.002585638}],
+              "topOnePercent": {
+                "n": 655931,
+                "positives": 1696,
+                "alerts": 6596,
+                "tp": 22,
+                "fp": 6574,
+                "fn": 1674,
+                "tn": 647661,
+                "precision": 0.003335355,
+                "recall": 0.012971698,
+                "f1": 0.005306319,
+                "fpr": 0.010048377,
+                "fnr": 0.987028302,
+                "issued": 7181,
+                "unresolved": 585
+              }
+            }
+          },
+          "facilities": 6296
+        },
+        "heldFacilities": {
+          "origins": 144488,
+          "evaluated": 132674,
+          "positives": 405,
+          "missing": 152,
+          "rightCensored": 11662,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.16598658,
+              "brier": 0.002778641,
+              "ece": 0.001158875,
+              "topOnePercent": {"issued": 1464, "unresolved": 145, "tp": 169, "fp": 1150, "precision": 0.128127369, "recall": 0.417283951, "f1": 0.196055684}
+            },
+            "bins": {
+              "prAuc": 0.065393546,
+              "brier": 0.002928393,
+              "ece": 0.001123451,
+              "topOnePercent": {"issued": 1464, "unresolved": 140, "tp": 69, "fp": 1255, "precision": 0.052114804, "recall": 0.17037037, "f1": 0.079814922}
+            },
+            "prevalence": {
+              "prAuc": 0.003052595,
+              "brier": 0.003083877,
+              "ece": 0.006371834,
+              "topOnePercent": {"issued": 1464, "unresolved": 120, "tp": 7, "fp": 1337, "precision": 0.005208333, "recall": 0.017283951, "f1": 0.008004574}
+            }
+          },
+          "facilities": 1266
+        },
+        "remainingFacilities": {
+          "origins": 570036,
+          "evaluated": 523257,
+          "positives": 1291,
+          "missing": 775,
+          "rightCensored": 46004,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.136277949,
+              "brier": 0.002284878,
+              "ece": 0.000774563,
+              "topOnePercent": {"issued": 5734, "unresolved": 606, "tp": 539, "fp": 4589, "precision": 0.105109204, "recall": 0.417505809, "f1": 0.167938931}
+            },
+            "bins": {
+              "prAuc": 0.059655804,
+              "brier": 0.002375263,
+              "ece": 0.000852448,
+              "topOnePercent": {"issued": 5734, "unresolved": 584, "tp": 206, "fp": 4944, "precision": 0.04, "recall": 0.159566228, "f1": 0.063965223}
+            },
+            "prevalence": {
+              "prAuc": 0.002467239,
+              "brier": 0.002509554,
+              "ece": 0.00695719,
+              "topOnePercent": {"issued": 5734, "unresolved": 468, "tp": 15, "fp": 5251, "precision": 0.002848462, "recall": 0.0116189, "f1": 0.004575263}
+            }
+          },
+          "facilities": 5030
+        },
+        "MASK-A": {
+          "origins": 373001,
+          "evaluated": 342228,
+          "positives": 353,
+          "missing": 525,
+          "rightCensored": 30248,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.200640732,
+              "brier": 0.000915746,
+              "ece": 0.00047416,
+              "topOnePercent": {"issued": 3756, "unresolved": 433, "tp": 214, "fp": 3109, "precision": 0.064399639, "recall": 0.606232295, "f1": 0.116430903}
+            },
+            "bins": {
+              "prAuc": 0.093073457,
+              "brier": 0.000987256,
+              "ece": 0.00059225,
+              "topOnePercent": {"issued": 3756, "unresolved": 429, "tp": 206, "fp": 3121, "precision": 0.061917644, "recall": 0.583569405, "f1": 0.111956522}
+            },
+            "prevalence": {"prAuc": 0.001031476, "brier": 0.001100854, "ece": 0.008392953, "topOnePercent": {"issued": 3756, "unresolved": 310, "tp": 0, "fp": 3446, "precision": 0.0, "recall": 0.0, "f1": 0.0}}
+          },
+          "facilities": 6220
+        },
+        "MASK-C": {
+          "origins": 341523,
+          "evaluated": 313703,
+          "positives": 1343,
+          "missing": 402,
+          "rightCensored": 27418,
+          "models": {
+            "lightgbm": {
+              "prAuc": 0.142982953,
+              "brier": 0.003987333,
+              "ece": 0.002154973,
+              "topOnePercent": {"issued": 3442, "unresolved": 311, "tp": 499, "fp": 2632, "precision": 0.159374002, "recall": 0.371556217, "f1": 0.223066607}
+            },
+            "bins": {
+              "prAuc": 0.0537021,
+              "brier": 0.004123415,
+              "ece": 0.002324946,
+              "topOnePercent": {"issued": 3442, "unresolved": 283, "tp": 102, "fp": 3057, "precision": 0.032288699, "recall": 0.075949367, "f1": 0.045313194}
+            },
+            "prevalence": {
+              "prAuc": 0.004281119,
+              "brier": 0.004289245,
+              "ece": 0.005143309,
+              "topOnePercent": {"issued": 3442, "unresolved": 275, "tp": 22, "fp": 3145, "precision": 0.006946637, "recall": 0.016381236, "f1": 0.009756098}
+            }
+          },
+          "facilities": 5829
+        }
+      },
+      "sourceAgeSeconds": [13, 137],
+      "apDifference": 0.081566887,
+      "work": {
+        "orderedDecisionsSha256": "b35252ecee7502a0c71f053e3e7a10a5cb08f8067bca6a7b2e9318d66bffabff",
+        "distinctCases": 804,
+        "proposals": 7181,
+        "postReviewIdentical": 7181,
+        "guardedEveryFifth": {"current": 7181, "stillPositive": 3408, "falseZero": 7, "tooOld": 3766, "missing": 0, "staleQuantity": 453},
+        "performance": {"asOfSeconds": 15.9311733, "postReviewSeconds": 18.1832693, "cpuSeconds": 28.5, "peakRss": 214863872},
+        "cohorts": {
+          "all": {"issued": 7181, "verified": 6433, "zero": 707, "positive": 5726, "missing": 168, "outside": 580},
+          "MASK-A": {"issued": 4201, "verified": 3663, "zero": 233, "positive": 3430, "missing": 138, "outside": 400},
+          "notInLastFive": {"issued": 1059, "verified": 955, "zero": 129, "positive": 826, "missing": 34, "outside": 70},
+          "newSourceTime": {"issued": 4825, "verified": 4258, "zero": 447, "positive": 3811, "missing": 103, "outside": 464},
+          "MASK-A-new": {"issued": 331, "verified": 283, "zero": 33, "positive": 250, "missing": 24, "outside": 24},
+          "MASK-C": {"issued": 2980, "verified": 2770, "zero": 474, "positive": 2296, "missing": 30, "outside": 180},
+          "MASK-C-new": {"issued": 728, "verified": 672, "zero": 96, "positive": 576, "missing": 10, "outside": 46},
+          "seenInLastFive": {"issued": 6122, "verified": 5478, "zero": 578, "positive": 4900, "missing": 134, "outside": 510},
+          "repeatedSourceTime": {"issued": 2356, "verified": 2175, "zero": 260, "positive": 1915, "missing": 65, "outside": 116},
+          "MASK-A-repeat": {"issued": 3870, "verified": 3380, "zero": 200, "positive": 3180, "missing": 114, "outside": 376},
+          "MASK-C-repeat": {"issued": 2252, "verified": 2098, "zero": 378, "positive": 1720, "missing": 20, "outside": 134}
+        }
+      },
+      "workVerification": {"paired": 7181, "sessions": 804},
+      "precisionBounds": {
+        "all": {"inside": 6601, "zero": 707, "missing": 168, "outside": 580, "predictedMean": 0.09749014, "bounds": [0.107104984, 0.132555673]},
+        "MASK-A": {"inside": 3801, "zero": 233, "missing": 138, "outside": 400, "predictedMean": 0.104310795, "bounds": [0.061299658, 0.097605893]},
+        "MASK-C": {"inside": 2800, "zero": 474, "missing": 30, "outside": 180, "predictedMean": 0.0882311, "bounds": [0.169285714, 0.18]}
+      },
+      "scheduleSha256": "79c15731057e8e84ee3c7d5a4ba68449a8be98b68ad0511d925300fbf111b9f5",
+      "reminderRules": {
+        "all": {
+          "issued": 7181,
+          "skipped": 0,
+          "changedKept": 434,
+          "changedSkipped": 0,
+          "unique": 804,
+          "load": {"min": 116, "p50": 118, "p95": 119, "max": 119},
+          "point": {"zero": 707, "positive": 5726, "missing": 168, "outside": 580, "precision": 0.109902067},
+          "publications": {
+            "eligible": 345,
+            "hits": 242,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 242,
+            "leadSeconds": {"min": 119, "p50": 480, "p95": 601, "max": 603},
+            "shorterBySeconds": null,
+            "recall": 0.701449275
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 248,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 248,
+            "leadSeconds": {"min": 119, "p50": 720, "p95": 960, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.756097561
+          },
+          "skippedShare": 0
+        },
+        "first": {
+          "issued": 1059,
+          "skipped": 6122,
+          "changedKept": 0,
+          "changedSkipped": 434,
+          "unique": 804,
+          "load": {"min": 0, "p50": 17, "p95": 30, "max": 119},
+          "point": {"zero": 129, "positive": 826, "missing": 34, "outside": 70, "precision": 0.135078534},
+          "publications": {
+            "eligible": 345,
+            "hits": 122,
+            "lost": 120,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 122,
+            "leadSeconds": {"min": 119, "p50": 360, "p95": 599, "max": 601},
+            "shorterBySeconds": null,
+            "recall": 0.353623188
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 156,
+            "lost": 92,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 156,
+            "leadSeconds": {"min": 119, "p50": 361, "p95": 959, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.475609756
+          },
+          "skippedShare": 0.852527503
+        },
+        "republish": {
+          "issued": 5049,
+          "skipped": 2132,
+          "changedKept": 434,
+          "changedSkipped": 0,
+          "unique": 804,
+          "load": {"min": 2, "p50": 117, "p95": 119, "max": 119},
+          "point": {"zero": 461, "positive": 4009, "missing": 106, "outside": 473, "precision": 0.103131991},
+          "publications": {
+            "eligible": 345,
+            "hits": 232,
+            "lost": 10,
+            "shortened": 43,
+            "hitsBeforeSourceTime": 232,
+            "leadSeconds": {"min": 119, "p50": 480, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 240, "max": 360},
+            "recall": 0.672463768
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 248,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 248,
+            "leadSeconds": {"min": 119, "p50": 720, "p95": 960, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.756097561
+          },
+          "skippedShare": 0.296894583
+        },
+        "block": {
+          "issued": 2927,
+          "skipped": 4254,
+          "changedKept": 434,
+          "changedSkipped": 0,
+          "unique": 804,
+          "load": {"min": 2, "p50": 35, "p95": 119, "max": 119},
+          "point": {"zero": 364, "positive": 2255, "missing": 95, "outside": 213, "precision": 0.138984345},
+          "publications": {
+            "eligible": 345,
+            "hits": 215,
+            "lost": 27,
+            "shortened": 37,
+            "hitsBeforeSourceTime": 215,
+            "leadSeconds": {"min": 119, "p50": 360, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 119, "p50": 240, "p95": 362, "max": 480},
+            "recall": 0.623188406
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 234,
+            "lost": 14,
+            "shortened": 33,
+            "hitsBeforeSourceTime": 234,
+            "leadSeconds": {"min": 119, "p50": 598, "p95": 960, "max": 960},
+            "shorterBySeconds": {"min": 120, "p50": 121, "p95": 721, "max": 721},
+            "recall": 0.713414634
+          },
+          "skippedShare": 0.592396602
+        },
+        "rising": {
+          "issued": 4556,
+          "skipped": 2625,
+          "changedKept": 434,
+          "changedSkipped": 0,
+          "unique": 804,
+          "load": {"min": 24, "p50": 58, "p95": 119, "max": 119},
+          "point": {"zero": 532, "positive": 3568, "missing": 140, "outside": 316, "precision": 0.129756098},
+          "publications": {
+            "eligible": 345,
+            "hits": 231,
+            "lost": 11,
+            "shortened": 17,
+            "hitsBeforeSourceTime": 231,
+            "leadSeconds": {"min": 119, "p50": 479, "p95": 601, "max": 603},
+            "shorterBySeconds": {"min": 119, "p50": 120, "p95": 360, "max": 360},
+            "recall": 0.669565217
+          },
+          "distinctReadings": {
+            "eligible": 328,
+            "hits": 243,
+            "lost": 5,
+            "shortened": 41,
+            "hitsBeforeSourceTime": 243,
+            "leadSeconds": {"min": 119, "p50": 600, "p95": 960, "max": 960},
+            "shorterBySeconds": {"min": 119, "p50": 121, "p95": 600, "max": 721},
+            "recall": 0.740853659
+          },
+          "skippedShare": 0.365547974
+        }
+      },
+      "uncertainty": {
+        "seed": 2601,
+        "resamples": 1000,
+        "method": "PERCENTILE_FACILITY_PAIRED",
+        "intervals95": {
+          "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+          "first": {"skippedShare": [0.836332609, 0.867122964], "lossPerEvent": [0.301169591, 0.397590361]},
+          "republish": {"skippedShare": [0.291195419, 0.302046577], "lossPerEvent": [0.011594203, 0.047619048]},
+          "block": {"skippedShare": [0.570348658, 0.612895164], "lossPerEvent": [0.051351351, 0.106508876]},
+          "rising": {"skippedShare": [0.348087667, 0.381968996], "lossPerEvent": [0.014245014, 0.051136364]}
+        }
+      },
+      "byProduct": {
+        "MASK-A": {
+          "issued": 2936,
+          "skipped": 1265,
+          "changedKept": 260,
+          "changedSkipped": 0,
+          "unique": 253,
+          "load": {"min": 2, "p50": 61, "p95": 81, "max": 92},
+          "point": {"zero": 151, "positive": 2374, "missing": 87, "outside": 324, "precision": 0.05980198},
+          "publications": {
+            "eligible": 72,
+            "hits": 64,
+            "lost": 2,
+            "shortened": 15,
+            "hitsBeforeSourceTime": 64,
+            "leadSeconds": {"min": 120, "p50": 480, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 120, "p50": 120, "p95": 360, "max": 360},
+            "recall": 0.888888889
+          },
+          "distinctReadings": {
+            "eligible": 68,
+            "hits": 62,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 62,
+            "leadSeconds": {"min": 120, "p50": 720, "p95": 960, "max": 960},
+            "shorterBySeconds": null,
+            "recall": 0.911764706
+          },
+          "skippedShare": 0.301118781
+        },
+        "MASK-C": {
+          "issued": 2113,
+          "skipped": 867,
+          "changedKept": 174,
+          "changedSkipped": 0,
+          "unique": 551,
+          "load": {"min": 0, "p50": 46, "p95": 63, "max": 67},
+          "point": {"zero": 310, "positive": 1635, "missing": 19, "outside": 149, "precision": 0.159383033},
+          "publications": {
+            "eligible": 273,
+            "hits": 168,
+            "lost": 8,
+            "shortened": 28,
+            "hitsBeforeSourceTime": 168,
+            "leadSeconds": {"min": 119, "p50": 363, "p95": 600, "max": 601},
+            "shorterBySeconds": {"min": 118, "p50": 120, "p95": 121, "max": 121},
+            "recall": 0.615384615
+          },
+          "distinctReadings": {
+            "eligible": 260,
+            "hits": 186,
+            "lost": 0,
+            "shortened": 0,
+            "hitsBeforeSourceTime": 186,
+            "leadSeconds": {"min": 119, "p50": 719, "p95": 960, "max": 961},
+            "shorterBySeconds": null,
+            "recall": 0.715384615
+          },
+          "skippedShare": 0.290939597
+        }
+      },
+      "examples": {
+        "firstShorter": {
+          "store": "TW-01EC313F273BD3",
+          "sku": "MASK-C",
+          "start": 40,
+          "zeroStep": 45,
+          "ref": {"step": 40, "seconds": 600, "beforeSource": true},
+          "kept": {"step": 41, "seconds": 482, "beforeSource": true},
+          "prompt": {
+            "store": "TW-01EC313F273BD3",
+            "sku": "MASK-C",
+            "position": 8,
+            "remaining": 84,
+            "risk": 0.247156344,
+            "previous": 39,
+            "priorRemaining": 84,
+            "priorRisk": 0.167969797,
+            "changed": false,
+            "boundary": true,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": true, "rising": true}
+          },
+          "outputChecksum": "8b9e6a6d30bf4e3d3eccc0c6280fefda2460571b30d310f32bf3156d6f989e8f"
+        },
+        "firstLost": {
+          "store": "TW-24F48F0D58430B",
+          "sku": "MASK-C",
+          "start": 40,
+          "zeroStep": 45,
+          "ref": {"step": 40, "seconds": 600, "beforeSource": true},
+          "kept": null,
+          "prompt": {
+            "store": "TW-24F48F0D58430B",
+            "sku": "MASK-C",
+            "position": 68,
+            "remaining": 2,
+            "risk": 0.074090533,
+            "previous": 39,
+            "priorRemaining": 2,
+            "priorRisk": 0.063307821,
+            "changed": false,
+            "boundary": true,
+            "rising": true,
+            "keep": {"all": true, "first": false, "republish": false, "block": true, "rising": true}
+          },
+          "outputChecksum": "8b9e6a6d30bf4e3d3eccc0c6280fefda2460571b30d310f32bf3156d6f989e8f"
+        }
+      }
+    }
+  },
+  "reminderCode": {
+    "configs/research/inventory-nhi-reminders-v1.json": "c614f6271650f82b0a37f9933a3c4998a5f1854e7daca49e0a2ec566bdd1b968",
+    "configs/research/inventory-nhi-v1.json": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
+    "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
+    "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
+    "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+    "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+    "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df",
+    "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
+    "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111",
+    "configs/research/inventory-nhi-transfer-protocol-v1.json": "51f56dca7e5ae35c086b26183e2c800ca0a1d6c7c422ceac15992c5fe99056aa",
+    "configs/research/inventory-nhi-transfer-v1.json": "54fda055cb30043f1fdef1ab95015e05c6981b041b1a91ef7607d7bffd6a8b8a"
+  },
+  "workCode": {
+    "scripts/measure_inventory_intraday.mjs": "262f751e3cd99c5b97ca5a91858500ca7e5206b9f93d7fea4afa3f804f098460",
+    "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+    "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
+    "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+    "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df",
+    "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+    "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
+    "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
+    "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
+    "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
+    "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586"
+  },
+  "externalSha256": {
+    "nhi-transfer-build": "549a71d15cca5011454482005105ee128c748f90294ebfc8c664900b7a46dfef",
+    "nhi-transfer-evaluation": "4f972e548b45dedd5d254ad1fce70d40a7ded41cc0f8daa86d5cccadd3a43a20",
+    "nhi-reminders-transfer": "6623eb87af057a5903c2dd436ddcb4b2e2a76fee3434b3376b1dffbda350f25e",
+    "nhi-work-2020-03-30": "63a559a621ffc600c5ac34d52c458d92e8ed96e983e742651f03c7bb0d315a9d",
+    "nhi-work-2020-04-04": "8a042605d5ab0686dd0f5533d3cdef566d383b61b65708d4f45746b883423ced",
+    "nhi-work-2020-04-06": "1155fc2907f385708778dba2e6bfe825d5e8b1c3d1e4f9da171c706f988e2c44",
+    "nhi-work-2020-04-11": "f99c015564ac3e8167a31def5f1eae53aafb03c74ebe30bb1a0e123863f79ba4",
+    "nhi-work-2020-04-20": "b6efd224a7ef84e73f96bc6128d03db26884d65bc4b3460aacd99670dc206a50",
+    "nhi-work-2020-04-25": "f240d903292b29be30cedb73f7b627d358d38f7962ebf5dd5d6fcbc85cfe7039"
+  },
+  "verifier": "e41b79794df0c1b7eda6270d16a22e5a14db72874b864732b061dbc0311d3dc2",
+  "verification": "Independent SQL ranking, AP with tied thresholds, Brier, ten-bin ECE, resolved and missing counts, selected pairs and single-label checks against post-review. Recreated all five schedules with NumPy masks. Checked issuance, eligibility, hits, losses and shorter leads by source clock, publication clock, item and pooled. All as-of comparisons match the work replay.",
+  "interpretation": "Precision bounds use selected origins with a fifth publication in this morning. Treat each missing facility row as positive balance for the lower bound and zero for the upper. No imputation in the evaluation or decision path. Bounds describe missingness, not sampling uncertainty. Reliability tables use narrower intervals at low scores than the ten equal-width ECE bins.",
+  "performance": {
+    "build": {"wallSeconds": 27.4516626, "cpuSeconds": 27.953125, "peakWorkingSet": 322564096},
+    "forecastReview": {"wallSeconds": 12.5433191, "cpuSeconds": 11.21875, "peakWorkingSet": 225898496},
+    "reminderReview": {"asOfSeconds": 4.7646994, "reviewSeconds": 82.2693746, "cpuSeconds": 71.39, "peakRss": 423063552},
+    "verificationSeconds": 7.7397272
+  },
+  "qualification": {
+    "protocol": "configs/research/inventory-nhi-transfer-protocol-v1.json",
+    "manifest": "configs/research/inventory-nhi-transfer-v1.json",
+    "preregisteredCommit": "19c4e08f78c458a7277b9317f60dfedd4334e7d8",
+    "forecastAndScheduleCommit": "fecc1fb24a90cb814fb4922e632952208b4b134c",
+    "workReplayCommit": "4321ee327c9c57721ea3c413dff86b863dc0d1da",
+    "limits": {
+      "dates": 6,
+      "steps": 61,
+      "rawPerFile": 950000,
+      "projectionPerFile": 350000,
+      "rawTransferUpperBound": 347700000,
+      "projectionUpperBound": 128100000,
+      "extractionBytes": 0,
+      "buildPeakPerSession": 340000000
+    },
+    "days": {
+      "2020-03-30": {"archive": 61, "unique": 41, "downloadBytes": 40959245, "retained": 7238991, "cumulativeFetchSeconds": 74.978, "cumulativeProjectionSeconds": 1.9826, "ageMax": 139},
+      "2020-04-04": {"archive": 61, "unique": 41, "downloadBytes": 43270312, "retained": 7692120, "cumulativeFetchSeconds": 73.5025, "cumulativeProjectionSeconds": 2.0498, "ageMax": 148},
+      "2020-04-06": {"archive": 61, "unique": 41, "downloadBytes": 43304269, "retained": 7732349, "cumulativeFetchSeconds": 75.4418, "cumulativeProjectionSeconds": 2.1089, "ageMax": 152},
+      "2020-04-11": {"archive": 61, "unique": 41, "downloadBytes": 32689374, "retained": 5726993, "cumulativeFetchSeconds": 63.168, "cumulativeProjectionSeconds": 1.5607, "ageMax": 187},
+      "2020-04-20": {"archive": 61, "unique": 40, "downloadBytes": 43191082, "retained": 7606659, "cumulativeFetchSeconds": 74.6636, "cumulativeProjectionSeconds": 2.0254, "ageMax": 179},
+      "2020-04-25": {"archive": 61, "unique": 41, "downloadBytes": 43703426, "retained": 7990516, "cumulativeFetchSeconds": 79.5138, "cumulativeProjectionSeconds": 2.2518, "ageMax": 137}
+    },
+    "publications": 366,
+    "retainedDistinct": 245,
+    "rawTransferBytes": 247117708,
+    "retainedProjectionBytes": 43987628,
+    "notes": "Qualified each publication against the registered chain. Repeated times had identical source and projection hashes. Three concurrent in-memory reads at most. Per-file duration totals can exceed wall time. Validation preflight in the build is for reuse after acquisition, not the initial reading.",
+    "summarySha256": "72ff638948baf989e90778d18c763799598c857176f7ee705b624ee2af2c4f98"
+  },
+  "totals": {
+    "meaning": "Counts only. Each morning is a separate retrospective comparison on the same feed. No combined significance claim.",
+    "data": {"observations": 2901090, "sourceRows": 1450545, "facilityDays": 36405, "publicationRows": 2167327},
+    "evaluation": {"origins": 3754632, "evaluated": 3444804, "positives": 16028, "missing": 5497, "rightCensored": 304331},
+    "work": {"issued": 37737, "verified": 33052, "zero": 6306, "positive": 26746, "missing": 1622, "outside": 3063},
+    "sessions": 6746,
+    "prefixChecks": 366,
+    "indexBytes": 53264384,
+    "scoreBytes": 241745920,
+    "reminders": {
+      "all": {"issued": 37737, "publications": {"eligible": 3341, "hits": 2171, "lost": 0, "shortened": 0}, "distinctReadings": {"eligible": 3178, "hits": 2195, "lost": 0, "shortened": 0}},
+      "first": {"issued": 8046, "publications": {"eligible": 3341, "hits": 1272, "lost": 899, "shortened": 0}, "distinctReadings": {"eligible": 3178, "hits": 1700, "lost": 495, "shortened": 10}},
+      "republish": {"issued": 27043, "publications": {"eligible": 3341, "hits": 2132, "lost": 39, "shortened": 303}, "distinctReadings": {"eligible": 3178, "hits": 2195, "lost": 0, "shortened": 0}},
+      "block": {"issued": 19969, "publications": {"eligible": 3341, "hits": 2052, "lost": 119, "shortened": 280}, "distinctReadings": {"eligible": 3178, "hits": 2146, "lost": 49, "shortened": 102}},
+      "rising": {"issued": 27918, "publications": {"eligible": 3341, "hits": 2125, "lost": 46, "shortened": 117}, "distinctReadings": {"eligible": 3178, "hits": 2169, "lost": 26, "shortened": 124}}
+    }
+  },
+  "findings": [
+    "LightGBM exceeds the frozen bin baseline on average precision and has lower Brier loss in each session. AP decreases substantially on later sessions. Ten-bin calibration error is higher than bins on 20 April and on five of six child-mask subsets.",
+    "On 11 April, 787 of the 4370 selected forecasts within the observation window have missing outcomes. The fraction at zero can lie between 15.81% and 33.82%. Do not silently drop or count those as successful.",
+    "Suppressing republished prompts loses 39 covered transitions and shortens 303 leads using five publications. The alternative five-source-instant window counts different events. No change to real operations or to P0 for FreshRetailNet."
+  ]
+}

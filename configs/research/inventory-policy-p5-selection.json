@@ -1,0 +1,39 @@
+{
+  "protocol": "b4cdfe62d0cb19b662c40eb159f527235f401e68b87184bb62f6871f1a6549d9",
+  "code": "30337e112458f1e1f88aa27d93014f5ed6b922923516fa65f55755fe7444496d",
+  "files": {
+    "scripts/dispatch_inventory_policy.mjs": "e6ed563ebe58b3cb9571fb639d7d6ff0b850e456cbeaa9b3afe1b070c0dd411c",
+    "packages/retail_dashboard/inventory_policy.mjs": "42eb6a56f4c2c06c6bebfaa3923b5e43bd0e6c1fd29ef3d8f1e2233a00778d07",
+    "packages/dataset_validation/inventory_attribution.py": "6e38ffcf8f76be92c4820b16f5ba1947b25c2af9b5e571213ad7311d4464aca6",
+    "packages/dataset_validation/inventory_hourly.py": "200f969731d1f5bc52e208cfd9cf3baa33c1fa72552411e691eb8c317206da41",
+    "packages/dataset_validation/inventory_policy.py": "5b59030b75deecb2e3b664079bf0128d32b8092aaf6c2b15149037561bd10a39",
+    "requirements/retail-intelligence.lock.txt": "538f4d69cb1932c36dea292edf9dfa11b97897883395165abb2f26cbcd3cf127",
+    "packages/dataset_manifest/freshretail.py": "38e3e662be37e38d6025b54dfb3fb4cbb663e0c4805d9e97c9e75ccc6c92546b",
+    "packages/dataset_manifest/retail_transfer.py": "847c3df40592d3e34f06f3e830e0d81968fb65aaaa9bba6239838d3e9b6d86f2",
+    "packages/dataset_manifest/retail_study.py": "a692264210846b40f24e386c2aefeba43d78682be3c62aaeddcd32a6b70a86b9",
+    "packages/retail_dashboard/allocation.mjs": "f43aa1d11d25ea9e61e314cd123ef09fcec39922ac5fd1393fb175c6042f61b5",
+    "packages/retail_dashboard/retail_policy.mjs": "3a047313b60db99f32e7011131c79e21dd54371373ea137a8de2c229d72299a1",
+    "packages/retail_dashboard/morning_policy.mjs": "dde88965ba662bde58b9a26447b38e44536717076d82eb57f801772a73eaae06",
+    "packages/retail_dashboard/retail_features.py": "a0a92f5ca8af6338e97b11b38f1e539a0b32f197ca98202e0992cb72377dafd0",
+    "packages/retail_dashboard/retail_models.py": "ee20bc8bbcff88d2ac9393f39dfa2fd7251ef4dca2bf25494df759a5fb77a775",
+    "packages/retail_dashboard/retail_metrics.py": "5ff194c28853d96db009f6a825033364935190f8bd85ad83e1b7c857a44fc128",
+    "packages/retail_dashboard/allocation_forecast.py": "5f8c01879b6a88e395004a7b0b432542c25d5fb06e7789bc61017b6f06b7ee75",
+    "packages/dataset_validation/allocation_check.py": "15a02bb025a139426b1563878d3d531dc79e5a3d61333b83c0629b844aa0a104",
+    "packages/dataset_validation/allocation_events.py": "9b67f05447fe212d24333ccd9f4a69d2ba9d551fcda2b9301e8f9ffb4960420a",
+    "packages/dataset_validation/morning_study.py": "186fe124c58d0a6bdaff3f7fbf00218c2d91194d90766b6889a5d30cfd211432"
+  },
+  "development": [
+    "2024-08-12",
+    "2024-09-08"
+  ],
+  "eligible": [
+    "P5D",
+    "P5C",
+    "P5B",
+    "P5A"
+  ],
+  "selected": "P5D",
+  "fallback": false,
+  "decision": "EXPLORATORY",
+  "selectionMetrics": "b8fe46d6b89f1d024f12559d32a71bdc9cafbeeeef0839825e1ef16e92dfec57"
+}

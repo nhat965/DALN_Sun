@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "id": "LemeBase/hackathon-retail-sets",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "source": "https://huggingface.co/datasets/LemeBase/hackathon-retail-sets",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "LemeBase, test shop history, Hackathon retail sets. Aggregated, re-keyed, week-shifted and de-identified by LemeBase. SmartStore indexes the public weekly history and separates nulls, carried ledger levels, negative balances and recorded net units.",
+  "descriptionSha256": "e3cb3da54089dc1ac59dcf9b4ea0ab1524714ffd17ed6f9035f185f85f6ce459",
+  "scope": "One real shop as described by the publisher. SHOP is a source-local surrogate. Weekly closing ledger levels can be carried across weeks and are noisy. No physical counts or movement records. Hidden competition weeks excluded. No upload, challenge submission, calendar synchronization or identifier join.",
+  "files": [
+    {
+      "name": "test-shop/history.parquet",
+      "rows": 415272,
+      "bytes": 506204,
+      "sha256": "f509a1985f7a7d754325ad82efa579cb7dd2cd250b3ec15cb12ed2ce99145ee7"
+    }
+  ]
+}

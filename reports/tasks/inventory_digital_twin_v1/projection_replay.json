@@ -1,0 +1,108 @@
+{
+  "schema": "inventory.projection-compatibility.1",
+  "commit": "ace5ca067d3941fe3f8a95b76319f155dc3ae88f",
+  "comparison": "Read-only SQLite quick_check, SHA-256 verification and byte equality of every ordered key and compressed payload between the two partitions. Digest of concatenated store, space, day, space, payload length, LF, payload. Only builder identity changed in the partition metadata.",
+  "rotation": "Compared public orderedInput, all budgets, decisions, groups, diagnostic counts and proposal totals to the rerun. Only new builder and view addresses and performance differ.",
+  "rotationReportSha256": "e928e8000773ec648e845ecb917c8dcbfd5a4a28ca7b52ac4aeb0c30e3c0b7a2",
+  "rotationMeasurementSha256": "5d2798d5d841aaa11d80d007b7d4d3a2dd685f45048384b74a004a10903f3922",
+  "results": {
+    "queue-set-c": {
+      "reference": "0046141e223a776ede3668499a0d5f1242cf355640b9deabdc884abc22501747",
+      "current": "c5f51e1550115865c699dca3b2a091d80ec2f7106ed6d3ce3f9329c41ea181b5",
+      "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+      "priorBuilder": "bb316a44b5746c64cb3404e215825c338d4aab7a10d7c7009be3ff50a8150605",
+      "builder": "0a37251bad3f4b200f17c90e8e3b60cc6bb77c16bea80c21853f9e8af1dbc5df",
+      "comparisonSeconds": 0.7677,
+      "days": 23961,
+      "stores": 29,
+      "matchedPayloadBytes": 10580197,
+      "commonDigest": "faaef8d63832f6a003bf158ed0d901986ec2e3649eb582b97e7582b02bafcf37",
+      "due": 259126,
+      "rotation": {
+        "view": "c5f51e1550115865c699dca3b2a091d80ec2f7106ed6d3ce3f9329c41ea181b5",
+        "builder": "0a37251bad3f4b200f17c90e8e3b60cc6bb77c16bea80c21853f9e8af1dbc5df",
+        "wallSeconds": 7.8935049,
+        "cpuSeconds": 6.501,
+        "peakRSS": 169123840,
+        "meanStoreEndRSS": 146297538
+      },
+      "rebuilt": {
+        "sha256": "c5f51e1550115865c699dca3b2a091d80ec2f7106ed6d3ce3f9329c41ea181b5",
+        "node": {"days": 23961, "tasks": 259126, "workers": 3, "offset": 0, "seconds": 25.0551692, "cpuSeconds": 16.281, "peakRSS": 313958400, "meanRSS": 275588771, "resumedDays": 0, "resumedTasks": 0},
+        "wallSeconds": 26.120917099993676
+      },
+      "reused": {
+        "dataset": "set-c",
+        "reused": true,
+        "bytes": 27258880,
+        "sha256": "c5f51e1550115865c699dca3b2a091d80ec2f7106ed6d3ce3f9329c41ea181b5",
+        "days": 23961,
+        "due": 259126,
+        "productDays": 692978,
+        "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+        "wallSeconds": 0.3232982000336051
+      }
+    },
+    "queue-set-d": {
+      "reference": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62",
+      "current": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+      "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+      "priorBuilder": "bb316a44b5746c64cb3404e215825c338d4aab7a10d7c7009be3ff50a8150605",
+      "builder": "0a37251bad3f4b200f17c90e8e3b60cc6bb77c16bea80c21853f9e8af1dbc5df",
+      "comparisonSeconds": 1.576,
+      "days": 13120,
+      "stores": 40,
+      "matchedPayloadBytes": 11396746,
+      "commonDigest": "232458295a8b7d605f5e0b1c5f9642c6b7f45f64f61868bba6619b7e982d2ccd",
+      "due": 884177,
+      "rotation": {
+        "view": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+        "builder": "0a37251bad3f4b200f17c90e8e3b60cc6bb77c16bea80c21853f9e8af1dbc5df",
+        "wallSeconds": 13.8321109,
+        "cpuSeconds": 11.656,
+        "peakRSS": 288952320,
+        "meanStoreEndRSS": 245962138
+      },
+      "rebuilt": {
+        "sha256": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+        "node": {"days": 13120, "tasks": 884177, "workers": 3, "offset": 0, "seconds": 116.06155150000001, "cpuSeconds": 88.702, "peakRSS": 330858496, "meanRSS": 302860248, "resumedDays": 0, "resumedTasks": 0},
+        "wallSeconds": 117.14090870006476
+      },
+      "reused": {
+        "dataset": "set-d",
+        "reused": true,
+        "bytes": 36384768,
+        "sha256": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+        "days": 13120,
+        "due": 884177,
+        "productDays": 14635042,
+        "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "wallSeconds": 0.3480515999253839
+      }
+    },
+    "view-test-shop": {
+      "reference": "528b54d8d3ed9c45d4a7cf61f9707ef87b527537aaa840306ae4a8babbffae62",
+      "current": "839ca76796b6d1c520ffdba93d0edb16e56350e24bf17e599f7b2b814d2dd88c",
+      "source": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+      "priorBuilder": "56097ac63cb4bcfc18b5f06b21b2905af5e5b9dd9b063ee8fad2195b412dd901",
+      "builder": "c1f81f6c1dd09b182816691d121aa283179bb2275bdeb78c9ab0dd00e1335ce8",
+      "comparisonSeconds": 0.0588,
+      "days": 143,
+      "stores": 1,
+      "matchedPayloadBytes": 9398385,
+      "commonDigest": "5accaad179b1eda2b9fcdbe7faf8617336ca2ee1683a06cf2d79021a917fb0c0"
+    }
+  },
+  "originalReports": {
+    "intraday_transfer.json": "03b8beb63374be9fa22b257536716c9736e973549a3d9238c3c6c3fd51b4ae08",
+    "inventory_reconstruction_metrics.json": "84546a9cca0a66a48c16d9ed6fe5001d561110095675229203a9a2dc39d67176",
+    "replenishment_simulation_results.json": "c2a1776605c0b5ec978a9f2a63304d0173de4233118105f23944397661b8954d",
+    "stage_timings.json": "2de69bc32e8fa1d2766c048740d791261a53345dde3899cb702b674fb8136321",
+    "study_inputs.json": "0124cec8d15cf29f537c3bf22e4e6502f95344986495be95b6734019b00245fb",
+    "decision_sensitivity.json": "f4bea11f2b5d1d3f8513c6117a3d573a14c59d5c7ad427ecc7bf8936f17b7d49",
+    "apparel_study.json": "081036ea05168a8de6a793e0ae9e909ce98aee27a3989e8a3d738dbd03492940",
+    "intraday_results.json": "10dffee72074c93be75c0d3866aec93ada4a14db44366847e216a42eae02af22",
+    "intraday_reminders.json": "42c5cb2845d496dc985d8f2ddfb720767aac25ce1c6c048bee725780e1980ed8"
+  },
+  "scope": "Compared published JSON before replacement. Unchanged C/D reconstruction quantities and flags, simulations, decision contrasts, NHI work and five reminder scenarios, including all six later dates. Updated timing, code and source file signatures, immutable partition addresses and derived references. Preserved original NHI qualification, methods and independent verification notes. Original report SHA-256 values refer to the named parent commit above."
+}

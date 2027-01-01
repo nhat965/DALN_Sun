@@ -30,6 +30,31 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn Recovery](docs/SMARTSTORE_DT02_RECOVERY.md) mô tả đối chiếu góc nhìn camera, chiếu ngược hình học và suy luận liên tục từ tệp Site03.
 
+## Quản lý tồn kho thông minh
+
+Trong [Inventory Digital Twin v1](reports/tasks/inventory_digital_twin_v1/overall_report.md), chọn cửa hàng và mã hàng, xem lại số dư tại ngày chốt, kiểm tra dòng bán và bằng chứng của cảnh báo. Có thể so sánh ba phương án nhập hàng rồi mở lại kịch bản đã lưu. Giao diện tiếng Việt chạy trong SmartStore, chỉ đọc dữ liệu công khai đã lập chỉ mục.
+
+```powershell
+npm run retail:inventory:doctor
+npm run retail:inventory:dev -- --open
+```
+
+Máy mới cần [chuẩn bị môi trường, dữ liệu và chỉ mục](reports/tasks/inventory_digital_twin_v1/demo_guide.md) trước. Trên máy Windows đã chuẩn bị có thể mở `D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd`. Trình mở không tải dữ liệu hay huấn luyện lại. Cổng mặc định là 18809, khi bận sẽ in địa chỉ mới.
+
+Dùng `npm run retail:inventory:dev -- --open missing` để xem một giao dịch thiếu số dư, thay `missing` bằng `negative`, `risk`, `simulate`, `lastslot` hoặc `intraday` để mở ca khác. Với `intraday-transfer`, có thể so sánh các cách nhắc và bật hậu kiểm 61 bản tin của một cơ sở. P0 vẫn là mặc định. Dữ liệu công khai chưa gắn với kệ thật. Mọi phương án bổ sung đều là mô phỏng.
+
+Mở `npm run retail:inventory:dev -- --open priority` để xem mã nào được đề xuất thêm và mã nào mất lượt khi ưu tiên hàng đã bán. Cần chỉ mục tùy chọn `npm run retail:inventory:queue`. Để xem lại công việc ở các ngày 1, 3 và 7, mở `followup` rồi chọn **Hậu kiểm 7 ngày**. Dữ liệu sau mốc chỉ xuất hiện khi bật hậu kiểm.
+
+Mở `npm run retail:inventory:dev -- --open delivery` để thử giao sau 1, 3 và 7 ngày. Chọn mẫu, so sánh ba phương án rồi mở **Hậu kiểm lịch giao** để xem lịch nào đáp ứng được lượng bán ghi nhận. Khi ngày bán bị thiếu, màn hình giữ trống cả ba kết quả. [Hướng dẫn từng bước](reports/tasks/inventory_digital_twin_v1/demo_guide.md#so-lich-giao).
+
+Với sổ tuần, mở `npm run retail:inventory:dev -- --open book`. Chọn phần số dư giả định có thể dùng, cỡ lô và dự trữ để so sánh cách nhập trước hoặc sau tuần bán. Mở **Hậu kiểm với số bán tuần kế tiếp** để thấy lượng thiếu và tồn cuối. Thử `book-extra` để xem trường hợp bổ sung nhiều hơn mà không giảm lượng thiếu.
+
+Mở `npm run retail:inventory:dev -- --open capacity` để [chia hàng theo hạn mức tuần](reports/tasks/inventory_digital_twin_v1/demo_guide.md#chia-hang-theo-han-muc). Xác nhận giả định, chọn **So sánh cách cấp hàng** rồi mở hậu kiểm cả cửa hàng. Thử `capacity-cost` để xem một mã bị thiếu thêm dù tổng lượng thiếu giảm. Mô phỏng Test-shop cần chỉ mục `npm run retail:inventory:capacity:build` sau khi có dự báo. Không tạo đơn hàng.
+
+Để xem tác động của một phiếu nhập hoặc xuất bị thiếu, mở `npm run retail:inventory:dev -- --open flows` rồi chọn **Mở hậu kiểm nhập xuất**. Ví dụ này dùng [khối lượng ngũ cốc công bố theo tỉnh](reports/tasks/inventory_digital_twin_v1/commercial_flows.json) của Canada. Chỉ dùng cho nghiên cứu phi thương mại. Dữ liệu này không có cửa hàng, SKU hay lượng bán lẻ.
+
+[Hướng dẫn demo](reports/tasks/inventory_digital_twin_v1/demo_guide.md) · [Thiết kế và API](reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Nguồn và giấy phép](reports/tasks/inventory_digital_twin_v1/dataset_inventory.json) · [Ngân sách](reports/tasks/inventory_digital_twin_v1/storage.md)
+
 ## Dự báo hết hàng trên dữ liệu công khai
 
 Sau khi [chuẩn bị FreshRetailNet-50K và mô hình](reports/tasks/real_retail_intelligence_v1/overall_report.md#chay-lai), chạy `npm run retail:dev` và mở [Rủi ro hết hàng](http://127.0.0.1:18769/app/?source=RESEARCH#intelligence). Chọn cửa hàng 0, SKU 6, ngày 26/06/2024, ô 08–09h để xem dự báo. Chuyển sang **Hậu kiểm** để đối chiếu từng giờ, mở bằng chứng và xem số lần cảnh báo sai theo hạn mức công việc.

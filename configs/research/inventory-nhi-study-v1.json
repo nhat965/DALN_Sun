@@ -1,0 +1,63 @@
+{
+  "schema": "inventory.nhi.study.1",
+  "status": "EXPLORATORY",
+  "release": "RESEARCH_ONLY",
+  "purpose": "When a published balance changes within an hour, how often would a less frequent read still show the old sign? Can a manager distinguish an observed zero from an aging or missing update?",
+  "dataset": "tw-nhi",
+  "source": "https://data.gov.tw/dataset/116285",
+  "agency": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan",
+  "license": "Open Government Data License 1.0",
+  "licenseUrl": "https://data.gov.tw/license",
+  "attribution": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan [2020] 健保特約機構口罩剩餘數量明細清單 [116285, A21030000I-D50001-001, March 2020 snapshots]. The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms. Open Government Data License: https://data.gov.tw/license",
+  "archive": "https://github.com/kiang/pharmacies",
+  "archivedPath": "raw/maskdata.csv",
+  "discovery": "One later snapshot from 23 March 17:57 Taipei, 5815 unique facilities, two nonnegative stock columns and one common timestamp. Excluded from both windows. The source feed is retired. Mirror requested the historical public endpoint over HTTP. No signed publisher checksum or proof of physical counts.",
+  "metadata": {
+    "catalog": "28e79ab4facf0c3b68b7add22d59e3e92fdb46e1aae9e355cf5036aee8cfbbff",
+    "licenseEnglish": "e33aaf05ed79208c971f1ca51b0a13c4fefacb3b93fb1db46478a8f7fa8c4833",
+    "mirrorReadme": "6310301351c83a183d1911c9645acfda3f2221cb7b0680fc9a7e09e077c16383",
+    "commitWindows": [
+      "0070766a1085bb81dd0b9b241648b84b793e0814d40779367cea18907852edb4",
+      "a54b3cdeb1c592fb17b08de0797ba7013eff7732369bdbdd0ad90556193de0d1"
+    ]
+  },
+  "calendar": {
+    "zone": "Asia/Taipei",
+    "offset": "+08:00",
+    "dates": [
+      "2020-03-23",
+      "2020-03-28"
+    ],
+    "local": "09:00:00 through 11:00:59 inclusive by mirror commit timestamp. Both contiguous chains of 61 commits verified before retrieving the panels.",
+    "sourceTime": "Assume the local time of the source is Taipei. Interpret the commit time as a proxy for availability and ingest, not guaranteed delivery. At a cutoff require both source and publication timestamps. Reject clock reversal. Repeated identical readings at a single source instant cannot be counted as fresh updates."
+  },
+  "projection": "Read the original CSV in memory. Keep only a deterministic 14-hex-digit facility alias, row ordinal, remaining adult and child mask counts and source timestamp. No personal or transaction information. Do not retain or serve names, addresses, contact fields, coordinates, service notes, or the original files.",
+  "limits": {
+    "commitsPerDay": 61,
+    "rawPerFile": 950000,
+    "projectionPerFile": 350000,
+    "indexPeak": 420000000,
+    "minimumFreeAfter": 1500000000
+  },
+  "panels": "Use every distinct valid facility-product balance within each window. Include both types separately. Never link the archive to another dataset. Do not assume a missing row is a zero. Separate structural rejects and duplicates. Preserve all source-zero reports, including those already zero at opening. Changes with unknown movements are balance differences only.",
+  "polling": {
+    "strides": [
+      1,
+      5,
+      15,
+      30
+    ],
+    "origin": "Start at the first publication within each window and read every kth publication. Stride 1 is a consistency control. These are approximate 2, 10, 30, 60 minute schedules.",
+    "truth": "Reference is only what the full mirror reported at each observed publication. Compare each schedule's latest read with that balance on the same facility and product. A missing reading abstains. Reset at each window.",
+    "variants": "Unlimited sign carry compared with abstention after 300s from source time (two nominal intervals plus 60s publication allowance). Durations are diagnostic assumptions. Do not change the reference snapshots.",
+    "report": "Coverage, unavailable decisions, false indications of positive stock or zero, same-sign but different quantity, strong and weak strata, first documented positive-to-zero transitions, right censoring and first scheduled zero observation. No claims for time between reports."
+  },
+  "forecast": {
+    "target": "Zero on the fifth subsequent publication given observed positive inventory now. Separate the two archive windows. Exclude missing outcomes and count them. No latent demand ground truth.",
+    "split": "Fit only 23 March on facilities whose alias modulo 5 is not zero. Evaluate 28 March by alias remainder zero (held-out facilities) and remaining. No cross-window or post-origin feature. Retain one later evaluation even if negative.",
+    "reference": "Unconditional training frequency and smoothed training frequencies by mask type and current balance bin. Bins 1-9,10-29,30-59,60-119,120-299,300-599,600+ with 20 prior observations.",
+    "candidate": "One pooled LightGBM binary model, no tuning, 60 trees, 15 leaves, learning rate 0.06, min child 200, single deterministic fit. Features: item type, elapsed minutes, balance, signed changes from 1, 3 and 5 publications earlier, prior nonzero drops, last 5 observed rows, zero history and report age. No facility identifier, contact, location, patient, sales or replenishment features.",
+    "metrics": "Average precision, Brier score, calibration bins, recall and precision on top 1 percent of positive candidates per publication by score then facility and product. Use the same eligible origins as baselines. No production ranking change."
+  },
+  "gate": "This is time-stamped stock in a rationed system. No hourly POS or comparable FreshRetailNet episodes. Never use it as a P5 confirmation, a sales proxy, a verified receipt, evidence of a shelf condition or a justification for ordering."
+}

@@ -1,0 +1,85 @@
+{
+  "schema": "inventory.apparel.1",
+  "id": "apparel",
+  "title": "Men's Formal Coat Store Sales & Purchases Dataset",
+  "publisher": "Tayyab.1805 via Kaggle",
+  "source": "https://www.kaggle.com/datasets/tayyab1805/mens-formal-coat-store-sales-and-purchases-dataset/versions/2",
+  "revision": "kaggle-11707071-v2",
+  "published": "2026-08-19",
+  "metadata": {
+    "utc": "2027-01-01T08:13:09.519788+00:00",
+    "source": "https://www.kaggle.com/api/v1/datasets/view/tayyab1805/mens-formal-coat-store-sales-and-purchases-dataset",
+    "http": 200,
+    "bytes": 19785,
+    "sha256": "d235f4f6e929e57881f409a17f9978cf863359a77cff34765d04710f48584237"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "attribution": "Tayyab.1805 (2026), Men's Formal Coat Store Sales & Purchases Dataset, Kaggle v2. SmartStore retains only masked garment codes, day, source line and signed size counts. Local adapted data under CC BY-NC-SA 4.0. No endorsement.",
+  "evidence": "PUBLIC_RESEARCH_DATA",
+  "provenance": "Retail and manufacturing business in Pakistan reported by the depositor. Actual event clock, purchase fulfillment, identity of branch and completeness are unverified. The single store key denotes this source, not a verified physical store.",
+  "optional": true,
+  "release": "NONCOMMERCIAL_RESEARCH_ONLY",
+  "files": [
+    {
+      "name": "purchases.csv",
+      "bytes": 112473,
+      "sha256": "17742cb7feb5223fef54ab3cf76e574bb3a555cbd1230e4e6620a800b372294b",
+      "rows": 1120,
+      "url": "https://api.kaggle.com/v1/datasets/download/tayyab1805/mens-formal-coat-store-sales-and-purchases-dataset/purchases.csv?datasetVersionNumber=2",
+      "projection": {
+        "name": "apparel-v2-purchases.json",
+        "bytes": 60558,
+        "sha256": "57cb43c3aa8a216d1651f6c929763023b2897a368f56e04e1efe60910e433711"
+      }
+    },
+    {
+      "name": "sales.csv",
+      "bytes": 163710,
+      "sha256": "f21d34589934a2e76e231af0f57fdc4facb1a88a3071c70ee0e8f811f6153472",
+      "rows": 1457,
+      "url": "https://api.kaggle.com/v1/datasets/download/tayyab1805/mens-formal-coat-store-sales-and-purchases-dataset/sales.csv?datasetVersionNumber=2",
+      "projection": {
+        "name": "apparel-v2-sales.json",
+        "bytes": 79221,
+        "sha256": "31505e1029c273e6e6f65c06e15c28fe9a0c8144d4d7d2b716eeba4fe939405f"
+      }
+    }
+  ],
+  "contract": {
+    "adapter": "apparel.1",
+    "scope": "APPAREL",
+    "precision": "DAY",
+    "timezone": null,
+    "availableAt": "ASSUMED_PERIOD_CLOSE",
+    "rowReference": "one-based CSV including header",
+    "unit": "garment",
+    "sizes": [
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46
+    ],
+    "first": "2022-09-01",
+    "last": "2026-08-18",
+    "balance": "UNOBSERVED",
+    "physicalReceipt": "UNOBSERVED",
+    "order": "PUBLISHED_PURCHASE",
+    "negativeSales": "UNVERIFIED_SIGNED_MOVEMENT",
+    "key": "A- plus first 14 uppercase SHA-256 hex characters of revision, slash and exact source article",
+    "privacy": "No raw CSV at rest. Ignore all buyer, customer, supplier, manufacture-tracing and reservation fields before projection. Quarantine suspect remote payloads by digest only. Never return original article text or identifiers of people.",
+    "duplicate": "Retain line provenance. Treat identical same-day purchase vectors for an article as ambiguous, even if the excluded fields differed. Show both sensitivities independently."
+  },
+  "protocol": {
+    "classification": "SIMULATION_ONLY",
+    "mode": "AS_OF",
+    "baseline": "Count each distinct purchase vector once as arriving on its reported date, before same-day gross sales. No inventory is observed. Negative net sale lines are not verified returns. No cross-size substitution.",
+    "sensitivity": "Repeat with all lines, credits for all negative quantities or receipt delayed by 1, 3 or 7 calendar days. Preserve sales and event order in each alternative.",
+    "metric": "For each size, take the largest positive cumulative gross sales minus assumed usable additions across all visible dates. Sum those maxima for the minimum starting quantities sufficient with no other flows. Compare with the lower bound from pooling all sizes. This is conditional feasibility, never an estimate of on-hand, actual shortage, waste, lost demand or real lead time.",
+    "study": "Full public prefix at the last source date. Post-inspection descriptive exercise. Display only observed source movements through the selected cutoff. No orders or notifications."
+  }
+}

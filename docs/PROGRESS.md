@@ -1,5 +1,23 @@
 # Progress
 
+## 2027-01-01 · Inventory Digital Twin v1
+
+Use `npm run retail:inventory:dev -- --open capacity` or `capacity-cost` for the [weekly allocation comparison](../reports/tasks/inventory_digital_twin_v1/weekly_capacity.json). Independent verification covered 5,276,026 allocations. With 3,000 units and 125 receiving SKUs per week, splitting the same Q90 requests by historical coverage reduced simulated shortages in 34 weeks and increased them in five. The LT store selector now uses the selected day's opening eligibility. The [daily audit](../reports/tasks/inventory_digital_twin_v1/policy_calls.json) preserved all nine policy comparisons. Local browser checks covered 52 interaction groups and 67 CLI replays matched.
+
+Use `npm run retail:inventory:dev -- --open book` and `book-extra` for the [Test-shop weekly comparison](../reports/tasks/inventory_digital_twin_v1/weekly_ledger.json). Of 113,256 known article-weeks, 107,674 had an eligible book balance. Separate checks against Parquet and the pinned one-week predictions matched 3,230,220 on-time or delayed scenarios. The 90th percentile required 174,248 more units than the Poisson mean to cover 37,994 additional recorded units. These independent scenarios do not establish physical availability, actual receipts or the value of a real intervention.
+
+Review a frozen shipment schedule with `npm run retail:inventory:dev -- --open delivery`. The [paired study](../reports/tasks/inventory_digital_twin_v1/simulation_review.json) used 10,354 complete weeks from 20,391 known store–item origins. Missing sales, returns and end-of-source days withhold the comparison. Shortages are hypothetical. At a lead time of three days, point estimates gave two additional units of simulated shortage and 348 fewer inventory unit-days than the historical rate. Most openings already covered recorded sales. The result cannot justify a policy change.
+
+The [stacked draft](https://github.com/nhat965/DALN_Sun/pull/19) extends the retail morning branch. The SmartStore research workspace now reads indexed daily, interval, weekly and intraday sources. It can explain review work, replay the selected cutoff, compare isolated replenishment scenarios and open a synthetic R12 shelf exercise. Run `npm run retail:inventory:doctor` and `npm run retail:inventory:dev -- --open` after [preparation](../reports/tasks/inventory_digital_twin_v1/demo_guide.md).
+
+All 902,363 projected Set C and D source records matched the original publications. An unresolved calendar pattern in C and 32,866 uncovered keys in D limit interpretation. At ten inspections per day, the selected P5 variant preserved more morning opportunities than P3 but generated more false alerts. P0 remains the default pending independent confirmation. Real-store geometry and replenishment effects remain unverified.
+
+In six later [NHI archive sessions](../reports/tasks/inventory_digital_twin_v1/intraday_transfer.json), 37,737 proposals matched the work API before and after review. Excluding repeated publications lost 39 alerts for transitions with five preceding positive publications and shortened 303 leads. Keep the original ranking. The post-review timeline is available through `--open intraday-transfer` after the optional setup.
+
+The [regional stock-flow study](../reports/tasks/inventory_digital_twin_v1/commercial_flows.json) reconciles 9,360 reported quantities with Canadian Grain Commission weekly tables. Independent integer calculations checked 3,120 weekly states and 60 separate eleven-day comparisons. [Projection replay](../reports/tasks/inventory_digital_twin_v1/projection_replay.json) verified identical contents for all 37,081 retail work lists and 143 weekly store views after rebuilding the shared reducer.
+
+[Results and limitations](../reports/tasks/inventory_digital_twin_v1/overall_report.md) · [Performance](../reports/tasks/inventory_digital_twin_v1/performance_metrics.json) · [Validation scope](../reports/tasks/inventory_digital_twin_v1/test_evidence.json)
+
 ## 2026-12-06 — RA-01 RetailAction research foundation, conditional GO
 
 - Active new research scope is RetailAction only, revision `49cb590723db921a4bd5a38adea92f6abd3f7a00`; historical sources/baselines remain preserved. Three working-tree TAR archives total 31,858,078,208 bytes and match full pinned LFS SHA-256/size. TAR safety/readability and LFS fsck passed; no dataset redownload or full extraction.

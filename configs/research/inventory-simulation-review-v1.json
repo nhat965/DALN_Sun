@@ -1,0 +1,32 @@
+{
+  "schema": "inventory.simulation-review.1",
+  "stage": "EXPLORATORY",
+  "classification": ["RETROSPECTIVE_ONLY", "SIMULATION_ONLY"],
+  "purpose": "Does the frozen receipt schedule from a reviewed plan cover the sequence of sales actually recorded after its origin? Do daily peaks matter in addition to the total? Which forecasts lead to more planned deliveries or less simulated shortage?",
+  "priorAccess": "Set C, D and all three forecast folds were studied before specifying this additional analysis. No new independent evaluation. Never use these results for release or as physical outcomes.",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "primaryDataset": "set-c",
+  "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+  "forecastIndex": "bfb26f5517840fb00c7aa4f0df2f05aac4f7b29efa0e3105160178aaf701034d",
+  "forecast": "inventory.forecast.1",
+  "engine": "inventory.replenishment.1.4",
+  "foldStart": ["2025-01-06", "2025-07-07", "2026-01-05"],
+  "step": 7,
+  "originsPerFold": 8,
+  "horizon": 7,
+  "panel": "All known store-SKU pairs on the eight Monday closes per frozen Set C fold, including unavailable origins. Tuesday through Monday sales paths do not overlap. Report eligibility and loss of support at each step. Set D only for demonstrating missing-day behavior. Do not assume no sale on an unreported day.",
+  "eligibility": "Require current verified nonnegative on-hand with no hold, the existing historical demand eligibility rule and a seven-day forecast at the same origin. No selection based on outcomes, store size, sales or risk score. Generate all three schedules before accessing review days.",
+  "origins": ["history", "point", "q90"],
+  "plan": {
+    "days": 7, "policy": "forecast", "leadTime": 3, "safety": 1, "period": 4, "minimum": 1,
+    "samples": 1, "seed": 2601, "variability": 0, "scenarios": ["S0", "B", "C"],
+    "alternatives": { "B": { "policy": "forecast", "leadTime": 1 }, "C": { "policy": "forecast", "leadTime": 7 } }
+  },
+  "treatment": "Freeze the deliveries in the first draw of each scenario including their actual simulated dates. Do not reschedule orders, use recorded receipt estimates or update simulated inventory with later balances. Use the original opening stock. Compare all schedules to the same recorded sales sequence and to the same total spread uniformly over the week with cumulative rounding. Also show shortage without any receipts. Lead time changes both delivery timing and policy targets. A deterministic one-draw experiment is not a service guarantee.",
+  "support": "Compute only on complete paths with reported nonnegative integer sales throughout, no return or unresolved transaction and no unavailable day. Missing sales, returns and right censoring are separate. Include observed zero-balance closes with a possible-censoring flag, also show strictly positive balance paths separately. Never infer the quantity of unmet latent demand. If the original capacity would be breached, show the conflict and withhold outcomes for the infeasible path.",
+  "primary": "At three days compare LightGBM Poisson mean versus the mean of sales observed at positive closes. Report paired shortage units on recorded sales and holding exposure in unit-days separately. Display trades by store, not a weighted score.",
+  "secondary": "Also compare the 90th percentile decision, one and seven-day leads. Report predicted versus recorded total sales, daily timing difference, unmet proxy units, percentage of proxy units filled, received quantity, days with a shortfall, end inventory and number of cases with a shortfall. Show by fold and opening balance (zero, 1-3, 4+), strictly positive closes and possible censoring.",
+  "uncertainty": "Paired differences per eligible complete origin. Resample stores with replacement keeping all their origins, 2000 draws, fixed seed 37429. Nearest rank 2.5 and 97.5 percentiles. Report wins, ties and losses on summed shortfall by store. No causal inference or adjustment for repeated exploration.",
+  "validation": "Preserve baseline outputs. Verify all original snapshot and scenario digests. Verify stock and unit conservation. For each fold and rate source compare at least one served scenario with the batch calculation. Include incomplete sales, a right boundary, an invalid binding and a first-day peak in focused tests.",
+  "boundary": "The equality of selling and stock units in Set C is unverified and calendar effects can dominate. Recorded sales are not uncensored demand. Neither source includes actual execution of simulated orders. No assignments, physical availability claim, revenue or cost saving."
+}

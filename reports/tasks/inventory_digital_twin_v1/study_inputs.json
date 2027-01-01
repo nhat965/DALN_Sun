@@ -1,0 +1,255 @@
+{
+  "externalStudySHA256": {
+    "source-audit": "40653ea7330eede30f4ae923f7fca2700e5ed995cf4b85f3ed0a236b421984de",
+    "set-c": "3fe5f1a69498fc9b024e5424e7dc6353e2f4f0d56f7788b567fc0b6975569d65",
+    "metrics-set-c": "a028895d9e67f103ef0aa25057e6c19aeba09b745000a59f254c78a842f9790b",
+    "set-d": "9c3d4fd55510722cbf442cf7d91a7c1e730e0d1fbb7e6fc01f24e7e9f4edc363",
+    "metrics-set-d": "d894944c105ebaadddc67471ddbd5c4fa5146db15bd34a65ad5b30d19ddac8d1",
+    "set-a": "0a0b4b3d45b5d1cfa06cc1d943e71c2347513dab5e4df077c3e52f76fb3a3bf1",
+    "metrics-set-a": "3c1ddce74f985977393a8220e162bfeb0c45232f04d5ca761a9226aefb99438a",
+    "test-shop": "7b695ef9cabbcae9df68020dfd089a261b3bdb487c2bc551d8de1632b0193bbf",
+    "metrics-test-shop": "5304b2b0284fbffb1f717c1a27640998afb882bb8429e3b22224cde087857360",
+    "pickup-study": "77c5679b173e772389bf8fcd1e4d8f3e2262eb80fbbf139248b4a5950249ffdf",
+    "restockcheck": "de66bba0bf81717b28000704c2c08c12d2b235091ff79a96e2bdba319e0fd81d",
+    "bhagwati": "33a1e7229f1c6cc06d041bc05ef70e9c9884cb4c8587cbc133b2be54d345a53c",
+    "bhagwati-build": "f1de94de2ec8ec6fd9e2f297f880cb3485897ae5a65b8f480fba47a03b4674b0",
+    "metrics-bhagwati": "fbd83aaf16a41fb58d5f27ac6643202ede3b5b0bcb177b93c1ec5c3656b6a285",
+    "projection": "5fa3ed78da959c5e9758c7530c9defaca15e31bf770ee87c945838c826c8acd2",
+    "view-test-shop": "27453755eb43d46d8317757542b0c1cd735f761fe69f89d35f851dff6750446e",
+    "recovery": "b4441c0a447512e40d74c30e023170ad5e2008a6c6864ac77decfbddeab47245",
+    "simulation-study": "7b09c5816c23c843b6a275ccf59d8040854d2450b387f097b8623f3a11d66988",
+    "vn2-study": "e3ba40e1225e5e1b842c5f45ef1408479970bcdbb255544699a72be0d36f569b",
+    "vn2": "0d05af766b502625a0336b0818f5f23ba5e5e6ed75b59dc8acfc924ee83efa9c",
+    "vn2-service": "c50708086435eb9ce2f3d065f408346b162b0eb82a993e3d0c63e8eb572c3211",
+    "cycle-study": "6b722805ed9274c072f3d370838cda8f823561286a23487ed60ec5436a85373f",
+    "forecast-set-c-results": "8fa058d6825b4f28efb1ead1d2bc894ddbceb5dd9799d8ee62d9c71567a789ca",
+    "forecast-set-c": "57444f54bfb00dad9f4308723cb2c332befb87b57de4883e40eace274052fdc4",
+    "forecast-set-a-results": "7ef0e4500584f1d24ddc17d812ab957cbc691c7a26b75b7fe9ca8a62770523ce",
+    "forecast-set-a": "cc6c5fe35dbe3cb9a8ba40b6c693c46a186cdc134be916f1cc6e580a3d615703",
+    "forecast-test-shop-results": "266a8e044aad34f64f99dcffb4e70fc75fc3342ea68bb3a36e0af0965f22e31e",
+    "forecast-test-shop": "4ae5664446b764b6645bf61e916ee75f49200c6bdde69e272dd390a7f8be811e",
+    "weekly-transfer": "444914eae4559ad98617973bd6cbbb70f9c64566ee40a4d0ff54ea1b5a445189",
+    "balance-features": "22c64e811ffeea5ad2bd9a933730bb273c6dbf7f3db2f13e5ef3f41e50cf07ed",
+    "balance-set-d": "10fa025b748645152744f70ab52dbbb1dee45506637ed4b3239e2af28f47be03",
+    "balance-set-d-results": "d1978d2ebfa9cb2ae36280bec8b42f83285ce7889d0dde8c2a2208ecbe7c4bdb",
+    "balance-extraction": "bb5953ba83956a375b68f8a47255d372fd5e93a36c0dfcef34902358e22ec3dd",
+    "p5-selection": "fc73e00061c9da9d7b9fabaf3f492c7d3ba6e25467b61680ddfc2963ae90ce23",
+    "development-diagnostics": "f42c25641bf84ad62da9a04616ce7597b5f37cfb6f8c42dde9b3b1932c4e71f3",
+    "p5-development": "362c1ce4af07db5c183b07f76b39efe1c7e20ae7aa2bbc9751211ba2cf3929af",
+    "p5-validation": "fcfbd40acbbc840af45789b1b4fce05445de1ace307e0aa083dfba63ea32f689",
+    "policy-validation": "8f8eb2d155a5b0f6322dcd3f1d18bc79eaa27f83cb6487f4e4831f83d0b7de4d",
+    "p5-retrospective": "37328ab895428706dcc220aac08f0f0e45677776efe70f5aea52901b1df971c9",
+    "policy-retrospective": "c74b3479aa994d78e3bf07a89f593c0321cb0ba37afc6c2996e1840df6007c3a",
+    "p5-replication": "eed54766e4086c993c09011140ccae41e777ca1c25ddccf0716889838a1e25c3",
+    "policy-replication": "c86ddfd60971a7a8cf4a2988a877fce5d52132ee8e918217338bfccd902c9d06"
+  },
+  "outputs": {
+    "inventory_reconstruction_metrics.json": "d6e9f1982bad8e48152edd9437f28a88952b309832123fef234243c3619a8abe",
+    "reconciliation_metrics.json": "3dba44c07de6e27a563e78e5560c51b448ab4e8657599b11cd8140fb9c014721",
+    "anomaly_analysis.json": "f4d3b18702386c357fa1e7892676b94815c0285cb759705fd59f1f1740f0cba9",
+    "recovery.json": "a88dae4a5d237f28e1368ae1c77bd5dcf2222f6b69d26ae03ebd31c1240aa508",
+    "replenishment_simulation_results.json": "75bea8aa1461002b6299ab90e0e60332f90098c530587aa286e9bdfd2c054487",
+    "forecasting_results.json": "168c7b65e17295170230599867bcff1e744d1f77350b2d1d38b27681d7ea17a3",
+    "policy_p5_results.json": "bec735f0f45d26d0b8e983cd69aef522fdfd8eba7da6b0fd6f720a81b9b65c8c",
+    "stage_timings.json": "2d1d43315f51a796f4e8e6e282537ca0fc15cc580d106a154dfaf3624f1edcf2"
+  },
+  "indexes": {
+    "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+    "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+    "set-a": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+    "test-shop": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+    "restockcheck": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
+    "bhagwati": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
+    "view-test-shop": "839ca76796b6d1c520ffdba93d0edb16e56350e24bf17e599f7b2b814d2dd88c",
+    "vn2": "129d3f4e6dc6b1498cb5676cbd380d3912d90885e077dddab036afb9c753d38a",
+    "forecast-set-c": "bfb26f5517840fb00c7aa4f0df2f05aac4f7b29efa0e3105160178aaf701034d",
+    "forecast-set-a": "c9b9c0c3ca440eebff218ea6b69ffa15c13d9e582c784c41518e175aeb768ead",
+    "forecast-test-shop": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+    "balance-features": "dfe86e9377c4816d15cd9ef9a04d8ff79473a057389e09c5fc4127c3f66b8c60",
+    "balance-set-d": "4599dc6a9b501101737a99206dbbdb678569661dae7ff46c858df932e8bbfe17",
+    "policy-validation": "fc152fe5da5b23e0d06d59b74babd693de7dc9664dbf9659a612f689e331b1dc",
+    "policy-retrospective": "44c536c38268c651e3e8c9d1953b3189ed37ca50dca69270038326c25e57c018",
+    "policy-replication": "c677b7eb6cac9a98ecfc1e5507d10a8f0dc1de2e28f2f762ea43b1c8c43b04f1"
+  },
+  "intervalReplay": {
+    "schema": "inventory.balance-replay.1",
+    "classification": "RETROSPECTIVE_ONLY",
+    "frozen": {
+      "audit": "c31c7551570a4781348b46d7a731a5d2ba0211cdd6eb1c7dc14ddf8ba57c4331",
+      "index": "3ce8c12fcef1cd263ecd220b9f94da3dc34dd3e8aed5b27c3cf0d587ce858ec7",
+      "features": "e6f377c8ce8624002b5b6f96ff3ebe91e482583287757cad1f47541435596e7e",
+      "forecast": "168c7b65e17295170230599867bcff1e744d1f77350b2d1d38b27681d7ea17a3",
+      "protocol": "925b849639de0674c5c3f100996996b82fda27c9d4d9a6c9f27443979b14d394"
+    },
+    "current": {
+      "contract": {
+        "schema": "inventory.balance-risk.1",
+        "inputs": {
+          "schema": "inventory.balance-features.1",
+          "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+          "protocol": "41f3b1c6908e87a6dba86d440f8095ae2b3505b215c003b030a1a1862c6dcc82",
+          "builders": {
+            "scripts/stream_inventory_balance.mjs": "6aceb55b692e34fd21d820d8f6d55efdf029060fc060b0956d50e8cdcc5d5c8d",
+            "packages/dataset_validation/inventory_balance_features.py": "f6d7125d02e978501f3fb120dec9dff3919b4a981eb79297928ce9ff4b61ea8c",
+            "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
+            "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
+            "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
+            "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
+            "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+            "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+            "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211"
+          },
+          "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee"
+        },
+        "origins": "dfe86e9377c4816d15cd9ef9a04d8ff79473a057389e09c5fc4127c3f66b8c60",
+        "builders": {
+          "packages/dataset_validation/inventory_balance.py": "95005824b0aa6eb4cd2f37765275d27713d52da57c6683c1f48be72ceffefc42",
+          "packages/dataset_validation/inventory_forecast.py": "afafc3610d9bf22de59f6e05da7e63fcc3ed7306f058010bd7a81a5c7dc57769",
+          "packages/retail_dashboard/inventory_features.py": "d81a7961e443c6fd7a92e585c7ea257b3897dd28133f140734720bc46e6993db",
+          "packages/retail_dashboard/retail_metrics.py": "5ff194c28853d96db009f6a825033364935190f8bd85ad83e1b7c857a44fc128",
+          "configs/research/inventory-forecast-v1.json": "bc8de1b802761d1e9f05f7bced2df3372f2706b0951498e131fbe8cb959b6d37"
+        },
+        "engine": "4.6.0",
+        "numpy": "2.2.6",
+        "seed": 23017
+      },
+      "rows": 13398,
+      "models": [
+        "105131c539604b9f854254b20df3914c6dff39c8f5900dbfb05a1776265f30f7",
+        "c5eaa93fe754e563e43bb3ae6ab253618564ddeba9c47c149078e1814cb55b27",
+        "8c5d6fd22fa8c710bfb2fa7fc6163b869231224e7fec0c911986c1cb4793d83c"
+      ],
+      "sha256": "4599dc6a9b501101737a99206dbbdb678569661dae7ff46c858df932e8bbfe17"
+    },
+    "tables": {
+      "origins": {"rows": 72630, "columns": ["store", "sku", "channel", "day", "category", "snapshot", "vector"], "sha256": "31f037902df57af02239138aac4fe02f855412aba50c761952c2beb421a01ca2"},
+      "models": {"rows": 3, "columns": ["id", "fit"], "sha256": "29bc9490557a062ce2c12f61f31e5f525e9027511a0172c49c72b321d4b6d753"},
+      "scores": {
+        "rows": 13398,
+        "columns": ["store", "sku", "channel", "day", "snapshot", "model", "risk", "baseline", "explanation"],
+        "sha256": "39bd1f1fe4b16ff5f5b68541df46fd8986e29aa620922469454e667a41480fc3"
+      }
+    },
+    "evaluatedFolds": 3,
+    "pooled": {
+      "origins": 13398,
+      "evaluated": 13231,
+      "missing": 166,
+      "negative": 1,
+      "observedZero": 63,
+      "brierDifference": {
+        "observed": 1.2814e-05,
+        "denominator": 13397,
+        "bounds": [-0.000410529, 0.000132802],
+        "firstPossibleReversal": 2,
+        "fixedCount": [
+          {"hypotheticalZeroBalances": 0, "bounds": [4.4886e-05, 4.4886e-05]},
+          {"hypotheticalZeroBalances": 41, "bounds": [-0.000377266, 0.000102703]},
+          {"hypotheticalZeroBalances": 83, "bounds": [-0.000409894, 0.000132167]},
+          {"hypotheticalZeroBalances": 124, "bounds": [-0.000381397, 0.000101595]},
+          {"hypotheticalZeroBalances": 166, "bounds": [-0.000322613, -0.000322613]}
+        ]
+      },
+      "workloads": [
+        {
+          "budget": 10,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 3014,
+              "selected": 361,
+              "deferred": 0,
+              "hit": 18,
+              "false": 320,
+              "unknown": 23,
+              "negative": 0,
+              "missing": 23,
+              "otherMissing": 143,
+              "precision": [0.049861496, 0.113573407],
+              "recall": [0.087378641, 0.476744186]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 3014,
+              "selected": 6295,
+              "deferred": 28,
+              "hit": 61,
+              "false": 6089,
+              "unknown": 145,
+              "negative": 1,
+              "missing": 144,
+              "otherMissing": 22,
+              "precision": [0.00969177, 0.032570702],
+              "recall": [0.717647059, 0.990338164]
+            }
+          },
+          "pairedHitDifference": {"observed": -43, "bounds": [-164, -43], "firstOnly": 0, "secondOnly": 121, "both": 23, "neither": 22}
+        },
+        {
+          "budget": 5,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 3014,
+              "selected": 361,
+              "deferred": 0,
+              "hit": 18,
+              "false": 320,
+              "unknown": 23,
+              "negative": 0,
+              "missing": 23,
+              "otherMissing": 143,
+              "precision": [0.049861496, 0.113573407],
+              "recall": [0.087378641, 0.476744186]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 3014,
+              "selected": 5938,
+              "deferred": 385,
+              "hit": 58,
+              "false": 5743,
+              "unknown": 137,
+              "negative": 1,
+              "missing": 136,
+              "otherMissing": 30,
+              "precision": [0.009769244, 0.032676436],
+              "recall": [0.623655914, 0.974874372]
+            }
+          },
+          "pairedHitDifference": {"observed": -40, "bounds": [-153, -40], "firstOnly": 0, "secondOnly": 113, "both": 23, "neither": 30}
+        },
+        {
+          "budget": 20,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 3014,
+              "selected": 361,
+              "deferred": 0,
+              "hit": 18,
+              "false": 320,
+              "unknown": 23,
+              "negative": 0,
+              "missing": 23,
+              "otherMissing": 143,
+              "precision": [0.049861496, 0.113573407],
+              "recall": [0.087378641, 0.476744186]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 3014,
+              "selected": 6323,
+              "deferred": 0,
+              "hit": 61,
+              "false": 6116,
+              "unknown": 146,
+              "negative": 1,
+              "missing": 145,
+              "otherMissing": 21,
+              "precision": [0.009648845, 0.032584625],
+              "recall": [0.726190476, 0.990384615]
+            }
+          },
+          "pairedHitDifference": {"observed": -43, "bounds": [-165, -43], "firstOnly": 0, "secondOnly": 122, "both": 23, "neither": 21}
+        }
+      ]
+    },
+    "comparison": "All key-ordered columns including snapshot, vector, model text, scores and explanation. Exact row digests. Same registered outcomes, choices and bounds at published precision.",
+    "verifier": "a1d4ceed77121161542977c6592b9b5c4afcbb888e3021318ce20763e45f8c34"
+  }
+}

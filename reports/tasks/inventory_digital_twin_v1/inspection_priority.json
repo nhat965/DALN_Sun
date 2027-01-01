@@ -1,0 +1,4610 @@
+{
+  "schema": "inventory.inspection-priority.1",
+  "classification": "SIMULATION_ONLY",
+  "study": "EXPLORATORY",
+  "protocol": "configs/research/inventory-inspection-priority-v1.json",
+  "dataset": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "index": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+  "queue": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+  "first": "2025-06-01",
+  "last": "2026-04-24",
+  "primary": 10,
+  "hashes": {
+    "configs/research/inventory-inspection-priority-v1.json": "b9e332518e0e2e3718b93bf9f2d67a34087d5827cbcfcd2e2404f3b68ca6452a",
+    "reports/tasks/inventory_digital_twin_v1/queue_rotation.json": "e928e8000773ec648e845ecb917c8dcbfd5a4a28ca7b52ac4aeb0c30e3c0b7a2",
+    "reports/tasks/inventory_digital_twin_v1/projection_replay.json": "036c11fb0c31beb5f24603854448ae85d66391ae7d3f4b252a876c2105ad1793",
+    "packages/retail_dashboard/inventory_inspection_plan.mjs": "0f72868bba51f8396fa6e33bd61e7d7099680cddeddbedcae5c451c1471be444",
+    "packages/retail_dashboard/inventory_rotation.mjs": "338fc3866b29a905112cc78d5b7f3f1226c8be16c65b3f2e0e248765f78e3660",
+    "packages/retail_dashboard/inventory_inspection_access.mjs": "b60412dee3bb656de199267e261211b3897c95e4e819f23a9d3ba594e932863d",
+    "scripts/measure_inventory_priority.mjs": "8139b8e00c3d4375a54662ad00b16b67026cef5dcb66ba30d4c15e41a72af2ad"
+  },
+  "orderedInput": "98cff3b3acda65ff05593654fb7731a89f2fdbfdb15743df8f64f1a276b26ac7",
+  "unit": "Daily due slots and sum of distinct cases and pairs per store-week. A sale means a positive observed amount. Missing coverage is a data check only.",
+  "displaced": "Relative to the guarded alternative. earlier, later only and absent partition the week. First later lags also include previously reached work. Week-end censoring is not resolution.",
+  "repeatDiagnostic": "Post hoc. Current sale review omitted after the same case appeared this week, including when no further slot is possible. Compare amounts at last proposal. Not causal evidence for suppressing or adding a reminder.",
+  "storesScope": "Complete weeks, primary budget only. Per store counts are missing-coverage proposal days except as labelled.",
+  "comparisons": "Keep separate objectives. Sale checks, distinct cases, and delayed zero reviews may disagree. No staff effectiveness, shortage prevention, confirmation or revenue estimate.",
+  "summary": {
+    "5": {
+      "complete": {
+        "weeks": 1840,
+        "days": 12880,
+        "emptyDays": 42,
+        "due": {
+          "slots": 868387,
+          "cases": 174601,
+          "pairs": 164948,
+          "byReason": {
+            "OUT_OF_STOCK_OBSERVED": 767230,
+            "NEGATIVE_INVENTORY": 51566,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "REPEATED_STOCKOUT": 3839,
+            "INVENTORY_DROP_UNEXPLAINED": 176
+          },
+          "withSales": {
+            "NEGATIVE_INVENTORY": 848,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "INVENTORY_DROP_UNEXPLAINED": 176,
+            "REPEATED_STOCKOUT": 12
+          },
+          "distinctByReason": {
+            "OUT_OF_STOCK_OBSERVED": 120055,
+            "NEGATIVE_INVENTORY": 8160,
+            "ZERO_ON_HAND_WITH_SALES": 10317,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32356,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2656,
+            "REPEATED_STOCKOUT": 882,
+            "INVENTORY_DROP_UNEXPLAINED": 175
+          },
+          "byReasonRank": {
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 54530,
+              "6-10": 51438,
+              "11-20": 93067,
+              "21-50": 220190,
+              "51+": 348005
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 3014,
+              "6-10": 2445,
+              "11-20": 4763,
+              "21-50": 13251,
+              "51+": 28093
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 1270,
+              "21-50": 1146,
+              "1-5": 680,
+              "11-20": 416,
+              "6-10": 327
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            }
+          },
+          "withSalesRank": {
+            "NEGATIVE_INVENTORY": {
+              "1-5": 82,
+              "11-20": 101,
+              "21-50": 217,
+              "6-10": 61,
+              "51+": 387
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 9,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 62659,
+            "cases": 15122,
+            "pairs": 13781,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 54530,
+              "NEGATIVE_INVENTORY": 3014,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2811,
+              "REPEATED_STOCKOUT": 680,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 82,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2811,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 9940,
+              "NEGATIVE_INVENTORY": 560,
+              "ZERO_ON_HAND_WITH_SALES": 1535,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2804,
+              "REPEATED_STOCKOUT": 199,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 54530
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 3014
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 680
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            }
+          },
+          "guarded": {
+            "slots": 62659,
+            "cases": 36074,
+            "pairs": 34660,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 54530,
+              "NEGATIVE_INVENTORY": 3014,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2811,
+              "REPEATED_STOCKOUT": 680,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 112,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2811,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 30133,
+              "NEGATIVE_INVENTORY": 1288,
+              "ZERO_ON_HAND_WITH_SALES": 1535,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2804,
+              "REPEATED_STOCKOUT": 230,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 33976,
+                "6-10": 8169,
+                "11-20": 11162,
+                "21-50": 1223
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2282,
+                "6-10": 125,
+                "21-50": 212,
+                "11-20": 172,
+                "51+": 223
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 647,
+                "51+": 12,
+                "21-50": 11,
+                "6-10": 6,
+                "11-20": 4
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 8,
+                "6-10": 8,
+                "21-50": 9,
+                "51+": 5
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            }
+          },
+          "spread": {
+            "slots": 62659,
+            "cases": 57417,
+            "pairs": 54126,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 47558,
+              "NEGATIVE_INVENTORY": 2613,
+              "ZERO_ON_HAND_WITH_SALES": 3905,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7973,
+              "REPEATED_STOCKOUT": 524,
+              "INVENTORY_INCREASE_UNEXPLAINED": 75,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 189,
+              "ZERO_ON_HAND_WITH_SALES": 3905,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7973,
+              "INVENTORY_INCREASE_UNEXPLAINED": 75,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 42902,
+              "NEGATIVE_INVENTORY": 2186,
+              "ZERO_ON_HAND_WITH_SALES": 3902,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7966,
+              "REPEATED_STOCKOUT": 375,
+              "INVENTORY_INCREASE_UNEXPLAINED": 75,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 14213,
+                "6-10": 8249,
+                "11-20": 13694,
+                "21-50": 11402
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 973,
+                "11-20": 674,
+                "21-50": 566,
+                "6-10": 400
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1538,
+                "6-10": 912,
+                "11-20": 1065,
+                "21-50": 390
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 1962,
+                "11-20": 2368,
+                "21-50": 832
+              },
+              "REPEATED_STOCKOUT": {
+                "21-50": 54,
+                "1-5": 345,
+                "11-20": 65,
+                "6-10": 60
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 2
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 78,
+                "6-10": 41,
+                "11-20": 52,
+                "21-50": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1538,
+                "6-10": 912,
+                "11-20": 1065,
+                "21-50": 390
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 1962,
+                "11-20": 2368,
+                "21-50": 832
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 2
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            }
+          },
+          "sale": {
+            "slots": 62659,
+            "cases": 36208,
+            "pairs": 34434,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 49872,
+              "NEGATIVE_INVENTORY": 3095,
+              "ZERO_ON_HAND_WITH_SALES": 3142,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5786,
+              "REPEATED_STOCKOUT": 680,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 193,
+              "ZERO_ON_HAND_WITH_SALES": 3142,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5786,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 25613,
+              "NEGATIVE_INVENTORY": 1365,
+              "ZERO_ON_HAND_WITH_SALES": 3137,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5779,
+              "REPEATED_STOCKOUT": 230,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 33976,
+                "6-10": 6294,
+                "11-20": 8551,
+                "21-50": 1051
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2282,
+                "21-50": 236,
+                "6-10": 136,
+                "11-20": 192,
+                "51+": 249
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 395,
+                "11-20": 476,
+                "21-50": 481,
+                "51+": 250
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 466,
+                "11-20": 697,
+                "21-50": 1010,
+                "51+": 802
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 647,
+                "51+": 12,
+                "21-50": 11,
+                "6-10": 6,
+                "11-20": 4
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "21-50": 33,
+                "11-20": 28,
+                "6-10": 19,
+                "51+": 31
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 395,
+                "11-20": 476,
+                "21-50": 481,
+                "51+": 250
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 466,
+                "11-20": 697,
+                "21-50": 1010,
+                "51+": 802
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            }
+          },
+          "gap": {
+            "slots": 62659,
+            "cases": 36200,
+            "pairs": 34794,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 50184,
+              "NEGATIVE_INVENTORY": 3014,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7157,
+              "REPEATED_STOCKOUT": 680,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 112,
+              "ZERO_ON_HAND_WITH_SALES": 1540,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7157,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 25913,
+              "NEGATIVE_INVENTORY": 1288,
+              "ZERO_ON_HAND_WITH_SALES": 1535,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7150,
+              "REPEATED_STOCKOUT": 230,
+              "INVENTORY_INCREASE_UNEXPLAINED": 73,
+              "INVENTORY_DROP_UNEXPLAINED": 11
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 33976,
+                "6-10": 6446,
+                "11-20": 8705,
+                "21-50": 1057
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2282,
+                "6-10": 125,
+                "21-50": 212,
+                "11-20": 172,
+                "51+": 223
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 498,
+                "11-20": 887,
+                "21-50": 1530,
+                "51+": 1431
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 647,
+                "51+": 12,
+                "21-50": 11,
+                "6-10": 6,
+                "11-20": 4
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 8,
+                "6-10": 8,
+                "21-50": 9,
+                "51+": 5
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 498,
+                "11-20": 887,
+                "21-50": 1530,
+                "51+": 1431
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "1-5": 11
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 4658,
+            "days": 4658,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 2975,
+              "ZERO_ON_HAND_WITH_SALES": 1602,
+              "NEGATIVE_INVENTORY": 81
+            },
+            "targetRank": {
+              "to20": 2065,
+              "21to50": 1515,
+              "over50": 1078
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 4,
+            "neverReachedByGuarded": 4654,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 138,
+              "absentThisWeek": 4520,
+              "lastDay": 299,
+              "noLaterProposalBeforeEnd": 4221,
+              "firstLaterLag": {
+                "1": 67,
+                "2": 24,
+                "3": 25,
+                "4": 11,
+                "5": 11
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 40,
+              "differentNumbers": 16,
+              "moreNegative": 13
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1440,
+                "ties": 400,
+                "losses": 0,
+                "difference": 2975
+              },
+              "casesByWeek": {
+                "wins": 134,
+                "ties": 1702,
+                "losses": 4,
+                "difference": 134
+              },
+              "pairsByWeek": {
+                "wins": 110,
+                "ties": 1435,
+                "losses": 295,
+                "difference": -226
+              }
+            }
+          },
+          "gap": {
+            "redirected": 4346,
+            "days": 4346,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 4346
+            },
+            "targetRank": {
+              "to20": 1385,
+              "21to50": 1530,
+              "over50": 1431
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 4346,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 126,
+              "absentThisWeek": 4220,
+              "lastDay": 276,
+              "noLaterProposalBeforeEnd": 3944,
+              "firstLaterLag": {
+                "1": 61,
+                "2": 20,
+                "3": 25,
+                "4": 11,
+                "5": 9
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 19,
+              "differentNumbers": 1,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1544,
+                "ties": 296,
+                "losses": 0,
+                "difference": 4346
+              },
+              "casesByWeek": {
+                "wins": 122,
+                "ties": 1718,
+                "losses": 0,
+                "difference": 126
+              },
+              "pairsByWeek": {
+                "wins": 130,
+                "ties": 1710,
+                "losses": 0,
+                "difference": 134
+              }
+            }
+          }
+        }
+      },
+      "partial": {
+        "weeks": 80,
+        "days": 240,
+        "emptyDays": 9,
+        "due": {
+          "slots": 15790,
+          "cases": 3573,
+          "pairs": 3491,
+          "byReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 1600,
+            "OUT_OF_STOCK_OBSERVED": 13729,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 30
+          },
+          "withSales": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 11,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14
+          },
+          "distinctByReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 302,
+            "ZERO_ON_HAND_WITH_SALES": 113,
+            "NEGATIVE_INVENTORY": 327,
+            "OUT_OF_STOCK_OBSERVED": 2808,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 9
+          },
+          "byReasonRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 40,
+              "21-50": 612,
+              "51+": 794,
+              "6-10": 60,
+              "11-20": 94
+            },
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 961,
+              "6-10": 920,
+              "11-20": 1857,
+              "21-50": 4983,
+              "51+": 5008
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            },
+            "REPEATED_STOCKOUT": {
+              "21-50": 8,
+              "11-20": 10,
+              "51+": 7,
+              "6-10": 5
+            }
+          },
+          "withSalesRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 4,
+              "51+": 4,
+              "6-10": 1,
+              "21-50": 2
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 1078,
+            "cases": 288,
+            "pairs": 285,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 40,
+              "OUT_OF_STOCK_OBSERVED": 961
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 4
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 12,
+              "OUT_OF_STOCK_OBSERVED": 199
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 40
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 961
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4
+              }
+            }
+          },
+          "guarded": {
+            "slots": 1078,
+            "cases": 682,
+            "pairs": 679,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 40,
+              "OUT_OF_STOCK_OBSERVED": 961
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 4
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 61,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 24,
+              "OUT_OF_STOCK_OBSERVED": 581
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 28,
+                "21-50": 3,
+                "11-20": 7,
+                "6-10": 2
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 188,
+                "11-20": 196
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4
+              }
+            }
+          },
+          "spread": {
+            "slots": 1078,
+            "cases": 1076,
+            "pairs": 1061,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 73,
+              "ZERO_ON_HAND_WITH_SALES": 35,
+              "NEGATIVE_INVENTORY": 51,
+              "OUT_OF_STOCK_OBSERVED": 916,
+              "REPEATED_STOCKOUT": 3
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 73,
+              "ZERO_ON_HAND_WITH_SALES": 35,
+              "NEGATIVE_INVENTORY": 4
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 73,
+              "ZERO_ON_HAND_WITH_SALES": 35,
+              "NEGATIVE_INVENTORY": 51,
+              "OUT_OF_STOCK_OBSERVED": 914,
+              "REPEATED_STOCKOUT": 3
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "11-20": 8,
+                "6-10": 4
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 11,
+                "6-10": 8
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 12,
+                "6-10": 12,
+                "11-20": 20,
+                "21-50": 7
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 199,
+                "6-10": 191,
+                "11-20": 391,
+                "21-50": 135
+              },
+              "REPEATED_STOCKOUT": {
+                "11-20": 2,
+                "6-10": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "11-20": 8,
+                "6-10": 4
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 11,
+                "6-10": 8
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4
+              }
+            }
+          },
+          "sale": {
+            "slots": 1078,
+            "cases": 682,
+            "pairs": 677,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 104,
+              "ZERO_ON_HAND_WITH_SALES": 34,
+              "NEGATIVE_INVENTORY": 43,
+              "OUT_OF_STOCK_OBSERVED": 897
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 104,
+              "ZERO_ON_HAND_WITH_SALES": 34,
+              "NEGATIVE_INVENTORY": 7
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 104,
+              "ZERO_ON_HAND_WITH_SALES": 34,
+              "NEGATIVE_INVENTORY": 27,
+              "OUT_OF_STOCK_OBSERVED": 517
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "51+": 13,
+                "21-50": 23,
+                "6-10": 3,
+                "11-20": 4
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 5,
+                "21-50": 8,
+                "51+": 1,
+                "6-10": 4
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 28,
+                "51+": 1,
+                "6-10": 3,
+                "21-50": 4,
+                "11-20": 7
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 152,
+                "11-20": 168
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "51+": 13,
+                "21-50": 23,
+                "6-10": 3,
+                "11-20": 4
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 5,
+                "21-50": 8,
+                "51+": 1,
+                "6-10": 4
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "51+": 1,
+                "6-10": 1,
+                "21-50": 1
+              }
+            }
+          },
+          "gap": {
+            "slots": 1078,
+            "cases": 682,
+            "pairs": 679,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 115,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 40,
+              "OUT_OF_STOCK_OBSERVED": 907
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 115,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 4
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 115,
+              "ZERO_ON_HAND_WITH_SALES": 16,
+              "NEGATIVE_INVENTORY": 24,
+              "OUT_OF_STOCK_OBSERVED": 527
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "51+": 20,
+                "21-50": 26,
+                "11-20": 5,
+                "6-10": 3
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 28,
+                "21-50": 3,
+                "11-20": 7,
+                "6-10": 2
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 156,
+                "11-20": 174
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "51+": 20,
+                "21-50": 26,
+                "11-20": 5,
+                "6-10": 3
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 64,
+            "days": 64,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 43,
+              "ZERO_ON_HAND_WITH_SALES": 18,
+              "NEGATIVE_INVENTORY": 3
+            },
+            "targetRank": {
+              "over50": 15,
+              "to20": 17,
+              "21to50": 32
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 64,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 0,
+              "absentThisWeek": 64,
+              "lastDay": 0,
+              "noLaterProposalBeforeEnd": 64,
+              "firstLaterLag": {}
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 32,
+                "ties": 48,
+                "losses": 0,
+                "difference": 43
+              },
+              "casesByWeek": {
+                "wins": 0,
+                "ties": 80,
+                "losses": 0,
+                "difference": 0
+              },
+              "pairsByWeek": {
+                "wins": 0,
+                "ties": 78,
+                "losses": 2,
+                "difference": -2
+              }
+            }
+          },
+          "gap": {
+            "redirected": 54,
+            "days": 54,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 54
+            },
+            "targetRank": {
+              "over50": 20,
+              "21to50": 26,
+              "to20": 8
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 54,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 0,
+              "absentThisWeek": 54,
+              "lastDay": 0,
+              "noLaterProposalBeforeEnd": 54,
+              "firstLaterLag": {}
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 36,
+                "ties": 44,
+                "losses": 0,
+                "difference": 54
+              },
+              "casesByWeek": {
+                "wins": 0,
+                "ties": 80,
+                "losses": 0,
+                "difference": 0
+              },
+              "pairsByWeek": {
+                "wins": 0,
+                "ties": 80,
+                "losses": 0,
+                "difference": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "complete": {
+        "weeks": 1840,
+        "days": 12880,
+        "emptyDays": 42,
+        "due": {
+          "slots": 868387,
+          "cases": 174601,
+          "pairs": 164948,
+          "byReason": {
+            "OUT_OF_STOCK_OBSERVED": 767230,
+            "NEGATIVE_INVENTORY": 51566,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "REPEATED_STOCKOUT": 3839,
+            "INVENTORY_DROP_UNEXPLAINED": 176
+          },
+          "withSales": {
+            "NEGATIVE_INVENTORY": 848,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "INVENTORY_DROP_UNEXPLAINED": 176,
+            "REPEATED_STOCKOUT": 12
+          },
+          "distinctByReason": {
+            "OUT_OF_STOCK_OBSERVED": 120055,
+            "NEGATIVE_INVENTORY": 8160,
+            "ZERO_ON_HAND_WITH_SALES": 10317,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32356,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2656,
+            "REPEATED_STOCKOUT": 882,
+            "INVENTORY_DROP_UNEXPLAINED": 175
+          },
+          "byReasonRank": {
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 54530,
+              "6-10": 51438,
+              "11-20": 93067,
+              "21-50": 220190,
+              "51+": 348005
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 3014,
+              "6-10": 2445,
+              "11-20": 4763,
+              "21-50": 13251,
+              "51+": 28093
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 1270,
+              "21-50": 1146,
+              "1-5": 680,
+              "11-20": 416,
+              "6-10": 327
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            }
+          },
+          "withSalesRank": {
+            "NEGATIVE_INVENTORY": {
+              "1-5": 82,
+              "11-20": 101,
+              "21-50": 217,
+              "6-10": 61,
+              "51+": 387
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 9,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 120476,
+            "cases": 27982,
+            "pairs": 25668,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 105968,
+              "NEGATIVE_INVENTORY": 5459,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5237,
+              "REPEATED_STOCKOUT": 1007,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 143,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5237,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 18722,
+              "NEGATIVE_INVENTORY": 979,
+              "ZERO_ON_HAND_WITH_SALES": 2579,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5221,
+              "REPEATED_STOCKOUT": 272,
+              "INVENTORY_INCREASE_UNEXPLAINED": 192,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 54530,
+                "6-10": 51438
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 3014,
+                "6-10": 2445
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 680,
+                "6-10": 327
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "6-10": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            }
+          },
+          "guarded": {
+            "slots": 120476,
+            "cases": 64465,
+            "pairs": 62073,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 105968,
+              "NEGATIVE_INVENTORY": 5459,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5237,
+              "REPEATED_STOCKOUT": 1007,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 202,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5237,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 54008,
+              "NEGATIVE_INVENTORY": 2131,
+              "ZERO_ON_HAND_WITH_SALES": 2579,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 5224,
+              "REPEATED_STOCKOUT": 314,
+              "INVENTORY_INCREASE_UNEXPLAINED": 192,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 35905,
+                "6-10": 34195,
+                "11-20": 14381,
+                "21-50": 21418,
+                "51+": 69
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2386,
+                "6-10": 1912,
+                "21-50": 443,
+                "11-20": 309,
+                "51+": 409
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 3
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 653,
+                "51+": 16,
+                "21-50": 17,
+                "6-10": 312,
+                "11-20": 9
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "6-10": 61,
+                "11-20": 17,
+                "21-50": 28,
+                "51+": 14
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 3
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            }
+          },
+          "spread": {
+            "slots": 120476,
+            "cases": 99950,
+            "pairs": 94667,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 93053,
+              "NEGATIVE_INVENTORY": 5636,
+              "ZERO_ON_HAND_WITH_SALES": 6060,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 14631,
+              "REPEATED_STOCKOUT": 884,
+              "INVENTORY_INCREASE_UNEXPLAINED": 195,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 353,
+              "ZERO_ON_HAND_WITH_SALES": 6060,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 14631,
+              "INVENTORY_INCREASE_UNEXPLAINED": 195,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 74306,
+              "NEGATIVE_INVENTORY": 4204,
+              "ZERO_ON_HAND_WITH_SALES": 6049,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 14614,
+              "REPEATED_STOCKOUT": 567,
+              "INVENTORY_INCREASE_UNEXPLAINED": 193,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 17219,
+                "6-10": 19659,
+                "11-20": 14537,
+                "21-50": 31353,
+                "51+": 10285
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 1167,
+                "6-10": 1220,
+                "11-20": 775,
+                "21-50": 1885,
+                "51+": 589
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1538,
+                "11-20": 1486,
+                "6-10": 1052,
+                "21-50": 1877,
+                "51+": 107
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "11-20": 3572,
+                "6-10": 2426,
+                "21-50": 5475,
+                "51+": 347
+              },
+              "REPEATED_STOCKOUT": {
+                "21-50": 181,
+                "51+": 30,
+                "1-5": 376,
+                "11-20": 84,
+                "6-10": 213
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 1
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 79,
+                "21-50": 116,
+                "6-10": 59,
+                "11-20": 86,
+                "51+": 13
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1538,
+                "11-20": 1486,
+                "6-10": 1052,
+                "21-50": 1877,
+                "51+": 107
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "11-20": 3572,
+                "6-10": 2426,
+                "21-50": 5475,
+                "51+": 347
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 1
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            }
+          },
+          "sale": {
+            "slots": 120476,
+            "cases": 64692,
+            "pairs": 61618,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 98795,
+              "NEGATIVE_INVENTORY": 5598,
+              "ZERO_ON_HAND_WITH_SALES": 4738,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 10127,
+              "REPEATED_STOCKOUT": 1007,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 341,
+              "ZERO_ON_HAND_WITH_SALES": 4738,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 10127,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 47069,
+              "NEGATIVE_INVENTORY": 2263,
+              "ZERO_ON_HAND_WITH_SALES": 4723,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 10114,
+              "REPEATED_STOCKOUT": 314,
+              "INVENTORY_INCREASE_UNEXPLAINED": 192,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 35905,
+                "6-10": 34195,
+                "11-20": 11611,
+                "21-50": 17020,
+                "51+": 64
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2386,
+                "6-10": 1912,
+                "21-50": 491,
+                "51+": 478,
+                "11-20": 331
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 658,
+                "21-50": 907,
+                "51+": 579
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 855,
+                "21-50": 2033,
+                "51+": 2005
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 653,
+                "51+": 16,
+                "21-50": 17,
+                "6-10": 312,
+                "11-20": 9
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "6-10": 61,
+                "51+": 83,
+                "21-50": 76,
+                "11-20": 39
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 658,
+                "21-50": 907,
+                "51+": 579
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 855,
+                "21-50": 2033,
+                "51+": 2005
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            }
+          },
+          "gap": {
+            "slots": 120476,
+            "cases": 64667,
+            "pairs": 62282,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 99495,
+              "NEGATIVE_INVENTORY": 5459,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 11710,
+              "REPEATED_STOCKOUT": 1007,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 202,
+              "ZERO_ON_HAND_WITH_SALES": 2594,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 11710,
+              "INVENTORY_INCREASE_UNEXPLAINED": 194,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 47737,
+              "NEGATIVE_INVENTORY": 2131,
+              "ZERO_ON_HAND_WITH_SALES": 2579,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 11697,
+              "REPEATED_STOCKOUT": 314,
+              "INVENTORY_INCREASE_UNEXPLAINED": 192,
+              "INVENTORY_DROP_UNEXPLAINED": 17
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 35905,
+                "6-10": 34195,
+                "11-20": 11919,
+                "21-50": 17412,
+                "51+": 64
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2386,
+                "6-10": 1912,
+                "21-50": 443,
+                "11-20": 309,
+                "51+": 409
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 905,
+                "21-50": 2550,
+                "51+": 3021
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 653,
+                "51+": 16,
+                "21-50": 17,
+                "6-10": 312,
+                "11-20": 9
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "6-10": 61,
+                "11-20": 17,
+                "21-50": 28,
+                "51+": 14
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2423,
+                "11-20": 905,
+                "21-50": 2550,
+                "51+": 3021
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 7173,
+            "days": 4263,
+            "newTargets": {
+              "ZERO_ON_HAND_WITH_SALES": 2144,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 4890,
+              "NEGATIVE_INVENTORY": 139
+            },
+            "targetRank": {
+              "to20": 1532,
+              "21to50": 2988,
+              "over50": 2653
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 7,
+            "neverReachedByGuarded": 7166,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 234,
+              "absentThisWeek": 6939,
+              "lastDay": 416,
+              "noLaterProposalBeforeEnd": 6523,
+              "firstLaterLag": {
+                "1": 92,
+                "2": 78,
+                "3": 21,
+                "4": 18,
+                "5": 25
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 50,
+              "differentNumbers": 11,
+              "moreNegative": 9
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1389,
+                "ties": 451,
+                "losses": 0,
+                "difference": 4890
+              },
+              "casesByWeek": {
+                "wins": 183,
+                "ties": 1652,
+                "losses": 5,
+                "difference": 227
+              },
+              "pairsByWeek": {
+                "wins": 124,
+                "ties": 1266,
+                "losses": 450,
+                "difference": -455
+              }
+            }
+          },
+          "gap": {
+            "redirected": 6473,
+            "days": 3991,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 6473
+            },
+            "targetRank": {
+              "to20": 902,
+              "21to50": 2550,
+              "over50": 3021
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 6473,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 202,
+              "absentThisWeek": 6271,
+              "lastDay": 369,
+              "noLaterProposalBeforeEnd": 5902,
+              "firstLaterLag": {
+                "1": 80,
+                "2": 67,
+                "3": 19,
+                "4": 16,
+                "5": 20
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 34,
+              "differentNumbers": 3,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1406,
+                "ties": 434,
+                "losses": 0,
+                "difference": 6473
+              },
+              "casesByWeek": {
+                "wins": 166,
+                "ties": 1674,
+                "losses": 0,
+                "difference": 202
+              },
+              "pairsByWeek": {
+                "wins": 173,
+                "ties": 1666,
+                "losses": 1,
+                "difference": 209
+              }
+            }
+          }
+        }
+      },
+      "partial": {
+        "weeks": 80,
+        "days": 240,
+        "emptyDays": 9,
+        "due": {
+          "slots": 15790,
+          "cases": 3573,
+          "pairs": 3491,
+          "byReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 1600,
+            "OUT_OF_STOCK_OBSERVED": 13729,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 30
+          },
+          "withSales": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 11,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14
+          },
+          "distinctByReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 302,
+            "ZERO_ON_HAND_WITH_SALES": 113,
+            "NEGATIVE_INVENTORY": 327,
+            "OUT_OF_STOCK_OBSERVED": 2808,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 9
+          },
+          "byReasonRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 40,
+              "21-50": 612,
+              "51+": 794,
+              "6-10": 60,
+              "11-20": 94
+            },
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 961,
+              "6-10": 920,
+              "11-20": 1857,
+              "21-50": 4983,
+              "51+": 5008
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            },
+            "REPEATED_STOCKOUT": {
+              "21-50": 8,
+              "11-20": 10,
+              "51+": 7,
+              "6-10": 5
+            }
+          },
+          "withSalesRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 4,
+              "51+": 4,
+              "6-10": 1,
+              "21-50": 2
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 2079,
+            "cases": 515,
+            "pairs": 506,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 100,
+              "OUT_OF_STOCK_OBSERVED": 1881,
+              "REPEATED_STOCKOUT": 5
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 24,
+              "OUT_OF_STOCK_OBSERVED": 397,
+              "REPEATED_STOCKOUT": 1
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 40,
+                "6-10": 60
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 961,
+                "6-10": 920
+              },
+              "REPEATED_STOCKOUT": {
+                "6-10": 5
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          },
+          "guarded": {
+            "slots": 2079,
+            "cases": 1287,
+            "pairs": 1278,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 100,
+              "OUT_OF_STOCK_OBSERVED": 1881,
+              "REPEATED_STOCKOUT": 5
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 68,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 56,
+              "OUT_OF_STOCK_OBSERVED": 1136,
+              "REPEATED_STOCKOUT": 2
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "6-10": 39,
+                "51+": 3,
+                "21-50": 19,
+                "11-20": 10
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 559,
+                "11-20": 377,
+                "21-50": 368
+              },
+              "REPEATED_STOCKOUT": {
+                "6-10": 4,
+                "11-20": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          },
+          "spread": {
+            "slots": 2079,
+            "cases": 2030,
+            "pairs": 2002,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 114,
+              "ZERO_ON_HAND_WITH_SALES": 56,
+              "NEGATIVE_INVENTORY": 153,
+              "OUT_OF_STOCK_OBSERVED": 1752,
+              "REPEATED_STOCKOUT": 4
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 114,
+              "ZERO_ON_HAND_WITH_SALES": 56,
+              "NEGATIVE_INVENTORY": 4
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 114,
+              "ZERO_ON_HAND_WITH_SALES": 56,
+              "NEGATIVE_INVENTORY": 153,
+              "OUT_OF_STOCK_OBSERVED": 1703,
+              "REPEATED_STOCKOUT": 4
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "21-50": 33,
+                "11-20": 13
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 16,
+                "6-10": 9,
+                "21-50": 15
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 12,
+                "21-50": 110,
+                "6-10": 12,
+                "11-20": 19
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 211,
+                "6-10": 229,
+                "11-20": 386,
+                "21-50": 926
+              },
+              "REPEATED_STOCKOUT": {
+                "21-50": 1,
+                "11-20": 2,
+                "6-10": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "21-50": 33,
+                "11-20": 13
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 16,
+                "6-10": 9,
+                "21-50": 15
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4
+              }
+            }
+          },
+          "sale": {
+            "slots": 2079,
+            "cases": 1291,
+            "pairs": 1280,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 141,
+              "ZERO_ON_HAND_WITH_SALES": 54,
+              "NEGATIVE_INVENTORY": 103,
+              "OUT_OF_STOCK_OBSERVED": 1776,
+              "REPEATED_STOCKOUT": 5
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 141,
+              "ZERO_ON_HAND_WITH_SALES": 54,
+              "NEGATIVE_INVENTORY": 8
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 141,
+              "ZERO_ON_HAND_WITH_SALES": 54,
+              "NEGATIVE_INVENTORY": 59,
+              "OUT_OF_STOCK_OBSERVED": 1035,
+              "REPEATED_STOCKOUT": 2
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 32,
+                "21-50": 35,
+                "11-20": 6
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 10,
+                "6-10": 9,
+                "21-50": 13,
+                "51+": 6
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "6-10": 39,
+                "51+": 5,
+                "21-50": 20,
+                "11-20": 10
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 559,
+                "11-20": 317,
+                "21-50": 323
+              },
+              "REPEATED_STOCKOUT": {
+                "6-10": 4,
+                "11-20": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 32,
+                "21-50": 35,
+                "11-20": 6
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 10,
+                "6-10": 9,
+                "21-50": 13,
+                "51+": 6
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "51+": 2,
+                "6-10": 1,
+                "21-50": 1
+              }
+            }
+          },
+          "gap": {
+            "slots": 2079,
+            "cases": 1289,
+            "pairs": 1280,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 153,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 100,
+              "OUT_OF_STOCK_OBSERVED": 1796,
+              "REPEATED_STOCKOUT": 5
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 153,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 153,
+              "ZERO_ON_HAND_WITH_SALES": 25,
+              "NEGATIVE_INVENTORY": 56,
+              "OUT_OF_STOCK_OBSERVED": 1053,
+              "REPEATED_STOCKOUT": 2
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 40,
+                "21-50": 39,
+                "11-20": 6
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "6-10": 39,
+                "51+": 3,
+                "21-50": 19,
+                "11-20": 10
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 577,
+                "6-10": 559,
+                "11-20": 326,
+                "21-50": 334
+              },
+              "REPEATED_STOCKOUT": {
+                "6-10": 4,
+                "11-20": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 40,
+                "21-50": 39,
+                "11-20": 6
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 105,
+            "days": 70,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 73,
+              "ZERO_ON_HAND_WITH_SALES": 29,
+              "NEGATIVE_INVENTORY": 3
+            },
+            "targetRank": {
+              "over50": 40,
+              "to20": 16,
+              "21to50": 49
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 105,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 4,
+              "absentThisWeek": 101,
+              "lastDay": 5,
+              "noLaterProposalBeforeEnd": 96,
+              "firstLaterLag": {
+                "3": 4
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 36,
+                "ties": 44,
+                "losses": 0,
+                "difference": 73
+              },
+              "casesByWeek": {
+                "wins": 3,
+                "ties": 77,
+                "losses": 0,
+                "difference": 4
+              },
+              "pairsByWeek": {
+                "wins": 3,
+                "ties": 75,
+                "losses": 2,
+                "difference": 2
+              }
+            }
+          },
+          "gap": {
+            "redirected": 85,
+            "days": 60,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 85
+            },
+            "targetRank": {
+              "over50": 40,
+              "21to50": 39,
+              "to20": 6
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 85,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 2,
+              "absentThisWeek": 83,
+              "lastDay": 5,
+              "noLaterProposalBeforeEnd": 78,
+              "firstLaterLag": {
+                "3": 2
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 36,
+                "ties": 44,
+                "losses": 0,
+                "difference": 85
+              },
+              "casesByWeek": {
+                "wins": 2,
+                "ties": 78,
+                "losses": 0,
+                "difference": 2
+              },
+              "pairsByWeek": {
+                "wins": 2,
+                "ties": 78,
+                "losses": 0,
+                "difference": 2
+              }
+            }
+          }
+        }
+      }
+    },
+    "20": {
+      "complete": {
+        "weeks": 1840,
+        "days": 12880,
+        "emptyDays": 42,
+        "due": {
+          "slots": 868387,
+          "cases": 174601,
+          "pairs": 164948,
+          "byReason": {
+            "OUT_OF_STOCK_OBSERVED": 767230,
+            "NEGATIVE_INVENTORY": 51566,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "REPEATED_STOCKOUT": 3839,
+            "INVENTORY_DROP_UNEXPLAINED": 176
+          },
+          "withSales": {
+            "NEGATIVE_INVENTORY": 848,
+            "ZERO_ON_HAND_WITH_SALES": 10391,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32493,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2692,
+            "INVENTORY_DROP_UNEXPLAINED": 176,
+            "REPEATED_STOCKOUT": 12
+          },
+          "distinctByReason": {
+            "OUT_OF_STOCK_OBSERVED": 120055,
+            "NEGATIVE_INVENTORY": 8160,
+            "ZERO_ON_HAND_WITH_SALES": 10317,
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 32356,
+            "INVENTORY_INCREASE_UNEXPLAINED": 2656,
+            "REPEATED_STOCKOUT": 882,
+            "INVENTORY_DROP_UNEXPLAINED": 175
+          },
+          "byReasonRank": {
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 54530,
+              "6-10": 51438,
+              "11-20": 93067,
+              "21-50": 220190,
+              "51+": 348005
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 3014,
+              "6-10": 2445,
+              "11-20": 4763,
+              "21-50": 13251,
+              "51+": 28093
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 1270,
+              "21-50": 1146,
+              "1-5": 680,
+              "11-20": 416,
+              "6-10": 327
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            }
+          },
+          "withSalesRank": {
+            "NEGATIVE_INVENTORY": {
+              "1-5": 82,
+              "11-20": 101,
+              "21-50": 217,
+              "6-10": 61,
+              "51+": 387
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 1540,
+              "6-10": 1054,
+              "11-20": 1712,
+              "21-50": 3054,
+              "51+": 3031
+            },
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 2811,
+              "6-10": 2426,
+              "11-20": 4026,
+              "21-50": 9019,
+              "51+": 14211
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "21-50": 556,
+              "51+": 1749,
+              "1-5": 73,
+              "6-10": 121,
+              "11-20": 193
+            },
+            "INVENTORY_DROP_UNEXPLAINED": {
+              "51+": 120,
+              "21-50": 34,
+              "6-10": 6,
+              "1-5": 11,
+              "11-20": 5
+            },
+            "REPEATED_STOCKOUT": {
+              "51+": 9,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 224658,
+            "cases": 49912,
+            "pairs": 46088,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 199035,
+              "NEGATIVE_INVENTORY": 10222,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9263,
+              "REPEATED_STOCKOUT": 1423,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 244,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9263,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 33836,
+              "NEGATIVE_INVENTORY": 1787,
+              "ZERO_ON_HAND_WITH_SALES": 4280,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9233,
+              "REPEATED_STOCKOUT": 369,
+              "INVENTORY_INCREASE_UNEXPLAINED": 385,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 54530,
+                "6-10": 51438,
+                "11-20": 93067
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 3014,
+                "6-10": 2445,
+                "11-20": 4763
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1712
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426,
+                "11-20": 4026
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 680,
+                "11-20": 416,
+                "6-10": 327
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 101,
+                "6-10": 61
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1712
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426,
+                "11-20": 4026
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            }
+          },
+          "guarded": {
+            "slots": 224658,
+            "cases": 106546,
+            "pairs": 102596,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 199035,
+              "NEGATIVE_INVENTORY": 10222,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9263,
+              "REPEATED_STOCKOUT": 1423,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 320,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9263,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 88686,
+              "NEGATIVE_INVENTORY": 3507,
+              "ZERO_ON_HAND_WITH_SALES": 4281,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 9235,
+              "REPEATED_STOCKOUT": 430,
+              "INVENTORY_INCREASE_UNEXPLAINED": 385,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 39086,
+                "6-10": 37275,
+                "11-20": 67182,
+                "21-50": 32731,
+                "51+": 22761
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2507,
+                "6-10": 2041,
+                "11-20": 3938,
+                "21-50": 999,
+                "51+": 737
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 657,
+                "51+": 35,
+                "21-50": 26,
+                "11-20": 388,
+                "6-10": 317
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 101,
+                "6-10": 61,
+                "21-50": 55,
+                "51+": 21
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            }
+          },
+          "spread": {
+            "slots": 224658,
+            "cases": 147844,
+            "pairs": 140624,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 180568,
+              "NEGATIVE_INVENTORY": 12111,
+              "ZERO_ON_HAND_WITH_SALES": 8171,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 22115,
+              "REPEATED_STOCKOUT": 1284,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 555,
+              "ZERO_ON_HAND_WITH_SALES": 8171,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 22115,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 109349,
+              "NEGATIVE_INVENTORY": 7154,
+              "ZERO_ON_HAND_WITH_SALES": 8147,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 22085,
+              "REPEATED_STOCKOUT": 702,
+              "INVENTORY_INCREASE_UNEXPLAINED": 385,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 23937,
+                "6-10": 27237,
+                "11-20": 53230,
+                "21-50": 33121,
+                "51+": 43043
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 1525,
+                "6-10": 1653,
+                "11-20": 3543,
+                "21-50": 2034,
+                "51+": 3356
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1539,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 2604,
+                "51+": 1263
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426,
+                "11-20": 4026,
+                "21-50": 7821,
+                "51+": 5031
+              },
+              "REPEATED_STOCKOUT": {
+                "51+": 123,
+                "21-50": 213,
+                "1-5": 424,
+                "11-20": 281,
+                "6-10": 243
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 80,
+                "11-20": 100,
+                "21-50": 170,
+                "6-10": 59,
+                "51+": 146
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1539,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 2604,
+                "51+": 1263
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2426,
+                "11-20": 4026,
+                "21-50": 7821,
+                "51+": 5031
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            }
+          },
+          "sale": {
+            "slots": 224658,
+            "cases": 106788,
+            "pairs": 101874,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 190574,
+              "NEGATIVE_INVENTORY": 10391,
+              "ZERO_ON_HAND_WITH_SALES": 6384,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 15477,
+              "REPEATED_STOCKOUT": 1423,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 489,
+              "ZERO_ON_HAND_WITH_SALES": 6384,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 15477,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 80480,
+              "NEGATIVE_INVENTORY": 3663,
+              "ZERO_ON_HAND_WITH_SALES": 6359,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 15449,
+              "REPEATED_STOCKOUT": 430,
+              "INVENTORY_INCREASE_UNEXPLAINED": 385,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 39086,
+                "6-10": 37275,
+                "11-20": 67182,
+                "21-50": 27837,
+                "51+": 19194
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2507,
+                "6-10": 2041,
+                "11-20": 3938,
+                "21-50": 1050,
+                "51+": 855
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1039,
+                "51+": 1040
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2186,
+                "51+": 4030
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 657,
+                "51+": 35,
+                "21-50": 26,
+                "11-20": 388,
+                "6-10": 317
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 101,
+                "6-10": 61,
+                "51+": 139,
+                "21-50": 106
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1039,
+                "51+": 1040
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2186,
+                "51+": 4030
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            }
+          },
+          "gap": {
+            "slots": 224658,
+            "cases": 106752,
+            "pairs": 102806,
+            "byReason": {
+              "OUT_OF_STOCK_OBSERVED": 191815,
+              "NEGATIVE_INVENTORY": 10222,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 16483,
+              "REPEATED_STOCKOUT": 1423,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "withSales": {
+              "NEGATIVE_INVENTORY": 320,
+              "ZERO_ON_HAND_WITH_SALES": 4306,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 16483,
+              "INVENTORY_INCREASE_UNEXPLAINED": 387,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "distinctByReason": {
+              "OUT_OF_STOCK_OBSERVED": 81672,
+              "NEGATIVE_INVENTORY": 3507,
+              "ZERO_ON_HAND_WITH_SALES": 4281,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 16455,
+              "REPEATED_STOCKOUT": 430,
+              "INVENTORY_INCREASE_UNEXPLAINED": 385,
+              "INVENTORY_DROP_UNEXPLAINED": 22
+            },
+            "byReasonRank": {
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 39086,
+                "6-10": 37275,
+                "11-20": 67182,
+                "21-50": 28674,
+                "51+": 19598
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 2507,
+                "6-10": 2041,
+                "11-20": 3938,
+                "21-50": 999,
+                "51+": 737
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2277,
+                "51+": 4945
+              },
+              "REPEATED_STOCKOUT": {
+                "1-5": 657,
+                "51+": 35,
+                "21-50": 26,
+                "11-20": 388,
+                "6-10": 317
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            },
+            "withSalesRank": {
+              "NEGATIVE_INVENTORY": {
+                "1-5": 82,
+                "11-20": 101,
+                "6-10": 61,
+                "21-50": 55,
+                "51+": 21
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 1540,
+                "6-10": 1054,
+                "11-20": 1711,
+                "21-50": 1
+              },
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 2811,
+                "6-10": 2425,
+                "11-20": 4025,
+                "21-50": 2277,
+                "51+": 4945
+              },
+              "INVENTORY_INCREASE_UNEXPLAINED": {
+                "1-5": 73,
+                "6-10": 121,
+                "11-20": 193
+              },
+              "INVENTORY_DROP_UNEXPLAINED": {
+                "6-10": 6,
+                "1-5": 11,
+                "11-20": 5
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 8461,
+            "days": 3467,
+            "newTargets": {
+              "ZERO_ON_HAND_WITH_SALES": 2078,
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 6214,
+              "NEGATIVE_INVENTORY": 169
+            },
+            "targetRank": {
+              "21to50": 3273,
+              "over50": 5188
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 13,
+            "neverReachedByGuarded": 8448,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 255,
+              "absentThisWeek": 8206,
+              "lastDay": 404,
+              "noLaterProposalBeforeEnd": 7802,
+              "firstLaterLag": {
+                "1": 106,
+                "2": 84,
+                "3": 33,
+                "4": 16,
+                "5": 16
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 71,
+              "differentNumbers": 15,
+              "moreNegative": 11
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1175,
+                "ties": 665,
+                "losses": 0,
+                "difference": 6214
+              },
+              "casesByWeek": {
+                "wins": 193,
+                "ties": 1636,
+                "losses": 11,
+                "difference": 242
+              },
+              "pairsByWeek": {
+                "wins": 105,
+                "ties": 1225,
+                "losses": 510,
+                "difference": -722
+              }
+            }
+          },
+          "gap": {
+            "redirected": 7220,
+            "days": 3255,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 7220
+            },
+            "targetRank": {
+              "21to50": 2275,
+              "over50": 4945
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 7220,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 206,
+              "absentThisWeek": 7014,
+              "lastDay": 350,
+              "noLaterProposalBeforeEnd": 6664,
+              "firstLaterLag": {
+                "1": 84,
+                "2": 69,
+                "3": 27,
+                "4": 14,
+                "5": 12
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 45,
+              "differentNumbers": 4,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 1178,
+                "ties": 662,
+                "losses": 0,
+                "difference": 7220
+              },
+              "casesByWeek": {
+                "wins": 164,
+                "ties": 1676,
+                "losses": 0,
+                "difference": 206
+              },
+              "pairsByWeek": {
+                "wins": 168,
+                "ties": 1671,
+                "losses": 1,
+                "difference": 210
+              }
+            }
+          }
+        }
+      },
+      "partial": {
+        "weeks": 80,
+        "days": 240,
+        "emptyDays": 9,
+        "due": {
+          "slots": 15790,
+          "cases": 3573,
+          "pairs": 3491,
+          "byReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 1600,
+            "OUT_OF_STOCK_OBSERVED": 13729,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 30
+          },
+          "withSales": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 303,
+            "ZERO_ON_HAND_WITH_SALES": 114,
+            "NEGATIVE_INVENTORY": 11,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14
+          },
+          "distinctByReason": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": 302,
+            "ZERO_ON_HAND_WITH_SALES": 113,
+            "NEGATIVE_INVENTORY": 327,
+            "OUT_OF_STOCK_OBSERVED": 2808,
+            "INVENTORY_INCREASE_UNEXPLAINED": 14,
+            "REPEATED_STOCKOUT": 9
+          },
+          "byReasonRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 40,
+              "21-50": 612,
+              "51+": 794,
+              "6-10": 60,
+              "11-20": 94
+            },
+            "OUT_OF_STOCK_OBSERVED": {
+              "1-5": 961,
+              "6-10": 920,
+              "11-20": 1857,
+              "21-50": 4983,
+              "51+": 5008
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            },
+            "REPEATED_STOCKOUT": {
+              "21-50": 8,
+              "11-20": 10,
+              "51+": 7,
+              "6-10": 5
+            }
+          },
+          "withSalesRank": {
+            "SALES_WITHOUT_INVENTORY_COVERAGE": {
+              "1-5": 61,
+              "6-10": 7,
+              "51+": 127,
+              "21-50": 90,
+              "11-20": 18
+            },
+            "ZERO_ON_HAND_WITH_SALES": {
+              "1-5": 16,
+              "51+": 36,
+              "11-20": 21,
+              "6-10": 9,
+              "21-50": 32
+            },
+            "NEGATIVE_INVENTORY": {
+              "1-5": 4,
+              "51+": 4,
+              "6-10": 1,
+              "21-50": 2
+            },
+            "INVENTORY_INCREASE_UNEXPLAINED": {
+              "51+": 11,
+              "21-50": 3
+            }
+          }
+        },
+        "arms": {
+          "default": {
+            "slots": 4079,
+            "cases": 981,
+            "pairs": 955,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 194,
+              "OUT_OF_STOCK_OBSERVED": 3738,
+              "REPEATED_STOCKOUT": 15
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 44,
+              "OUT_OF_STOCK_OBSERVED": 802,
+              "REPEATED_STOCKOUT": 3
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 40,
+                "6-10": 60,
+                "11-20": 94
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 961,
+                "6-10": 920,
+                "11-20": 1857
+              },
+              "REPEATED_STOCKOUT": {
+                "11-20": 10,
+                "6-10": 5
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          },
+          "guarded": {
+            "slots": 4079,
+            "cases": 2362,
+            "pairs": 2336,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 194,
+              "OUT_OF_STOCK_OBSERVED": 3738,
+              "REPEATED_STOCKOUT": 15
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 86,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 105,
+              "OUT_OF_STOCK_OBSERVED": 2122,
+              "REPEATED_STOCKOUT": 3
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "6-10": 40,
+                "51+": 11,
+                "21-50": 50,
+                "11-20": 64
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 589,
+                "6-10": 582,
+                "11-20": 1228,
+                "21-50": 985,
+                "51+": 354
+              },
+              "REPEATED_STOCKOUT": {
+                "11-20": 10,
+                "6-10": 5
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          },
+          "spread": {
+            "slots": 4079,
+            "cases": 3205,
+            "pairs": 3151,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 200,
+              "ZERO_ON_HAND_WITH_SALES": 85,
+              "NEGATIVE_INVENTORY": 322,
+              "OUT_OF_STOCK_OBSERVED": 3462,
+              "REPEATED_STOCKOUT": 10
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 200,
+              "ZERO_ON_HAND_WITH_SALES": 85,
+              "NEGATIVE_INVENTORY": 8
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 200,
+              "ZERO_ON_HAND_WITH_SALES": 85,
+              "NEGATIVE_INVENTORY": 282,
+              "OUT_OF_STOCK_OBSERVED": 2631,
+              "REPEATED_STOCKOUT": 7
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 45,
+                "21-50": 69,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9,
+                "21-50": 27,
+                "51+": 12
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 14,
+                "21-50": 121,
+                "51+": 118,
+                "6-10": 23,
+                "11-20": 46
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 319,
+                "6-10": 387,
+                "11-20": 908,
+                "21-50": 1009,
+                "51+": 839
+              },
+              "REPEATED_STOCKOUT": {
+                "21-50": 2,
+                "11-20": 5,
+                "51+": 2,
+                "6-10": 1
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 45,
+                "21-50": 69,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9,
+                "21-50": 27,
+                "51+": 12
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1,
+                "21-50": 1,
+                "51+": 2
+              }
+            }
+          },
+          "sale": {
+            "slots": 4079,
+            "cases": 2367,
+            "pairs": 2332,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 180,
+              "ZERO_ON_HAND_WITH_SALES": 75,
+              "NEGATIVE_INVENTORY": 198,
+              "OUT_OF_STOCK_OBSERVED": 3611,
+              "REPEATED_STOCKOUT": 15
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 180,
+              "ZERO_ON_HAND_WITH_SALES": 75,
+              "NEGATIVE_INVENTORY": 9
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 180,
+              "ZERO_ON_HAND_WITH_SALES": 75,
+              "NEGATIVE_INVENTORY": 108,
+              "OUT_OF_STOCK_OBSERVED": 2001,
+              "REPEATED_STOCKOUT": 3
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 52,
+                "21-50": 42,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "51+": 14,
+                "11-20": 21,
+                "6-10": 9,
+                "21-50": 15
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "51+": 14,
+                "6-10": 40,
+                "21-50": 51,
+                "11-20": 64
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 589,
+                "6-10": 582,
+                "11-20": 1228,
+                "21-50": 877,
+                "51+": 335
+              },
+              "REPEATED_STOCKOUT": {
+                "11-20": 10,
+                "6-10": 5
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 52,
+                "21-50": 42,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "51+": 14,
+                "11-20": 21,
+                "6-10": 9,
+                "21-50": 15
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "51+": 3,
+                "6-10": 1,
+                "21-50": 1
+              }
+            }
+          },
+          "gap": {
+            "slots": 4079,
+            "cases": 2366,
+            "pairs": 2340,
+            "byReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 183,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 194,
+              "OUT_OF_STOCK_OBSERVED": 3641,
+              "REPEATED_STOCKOUT": 15
+            },
+            "withSales": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 183,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 5
+            },
+            "distinctByReason": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 183,
+              "ZERO_ON_HAND_WITH_SALES": 46,
+              "NEGATIVE_INVENTORY": 105,
+              "OUT_OF_STOCK_OBSERVED": 2029,
+              "REPEATED_STOCKOUT": 3
+            },
+            "byReasonRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 55,
+                "21-50": 42,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 29,
+                "6-10": 40,
+                "51+": 11,
+                "21-50": 50,
+                "11-20": 64
+              },
+              "OUT_OF_STOCK_OBSERVED": {
+                "1-5": 589,
+                "6-10": 582,
+                "11-20": 1228,
+                "21-50": 904,
+                "51+": 338
+              },
+              "REPEATED_STOCKOUT": {
+                "11-20": 10,
+                "6-10": 5
+              }
+            },
+            "withSalesRank": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": {
+                "1-5": 61,
+                "6-10": 7,
+                "51+": 55,
+                "21-50": 42,
+                "11-20": 18
+              },
+              "ZERO_ON_HAND_WITH_SALES": {
+                "1-5": 16,
+                "11-20": 21,
+                "6-10": 9
+              },
+              "NEGATIVE_INVENTORY": {
+                "1-5": 4,
+                "6-10": 1
+              }
+            }
+          }
+        },
+        "changes": {
+          "sale": {
+            "redirected": 127,
+            "days": 73,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 94,
+              "NEGATIVE_INVENTORY": 4,
+              "ZERO_ON_HAND_WITH_SALES": 29
+            },
+            "targetRank": {
+              "over50": 69,
+              "21to50": 58
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 1,
+            "neverReachedByGuarded": 126,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 6,
+              "absentThisWeek": 121,
+              "lastDay": 8,
+              "noLaterProposalBeforeEnd": 113,
+              "firstLaterLag": {
+                "3": 6
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 34,
+                "ties": 46,
+                "losses": 0,
+                "difference": 94
+              },
+              "casesByWeek": {
+                "wins": 5,
+                "ties": 74,
+                "losses": 1,
+                "difference": 5
+              },
+              "pairsByWeek": {
+                "wins": 5,
+                "ties": 67,
+                "losses": 8,
+                "difference": -4
+              }
+            }
+          },
+          "gap": {
+            "redirected": 97,
+            "days": 61,
+            "newTargets": {
+              "SALES_WITHOUT_INVENTORY_COVERAGE": 97
+            },
+            "targetRank": {
+              "over50": 55,
+              "21to50": 42
+            },
+            "reachedByGuardedEarlier": 0,
+            "reachedByGuardedLater": 0,
+            "neverReachedByGuarded": 97,
+            "displaced": {
+              "seenEarlier": 0,
+              "laterOnly": 4,
+              "absentThisWeek": 93,
+              "lastDay": 8,
+              "noLaterProposalBeforeEnd": 85,
+              "firstLaterLag": {
+                "3": 4
+              }
+            },
+            "repeatDiagnostic": {
+              "previouslyProposedSalesNotSelected": 0,
+              "differentNumbers": 0,
+              "moreNegative": 0
+            },
+            "vsGuarded": {
+              "gapByWeek": {
+                "wins": 34,
+                "ties": 46,
+                "losses": 0,
+                "difference": 97
+              },
+              "casesByWeek": {
+                "wins": 4,
+                "ties": 76,
+                "losses": 0,
+                "difference": 4
+              },
+              "pairsByWeek": {
+                "wins": 4,
+                "ties": 76,
+                "losses": 0,
+                "difference": 4
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "byStore": {
+    "sale": {
+      "missingReviews": {
+        "wins": 40,
+        "ties": 0,
+        "losses": 0,
+        "difference": 4890
+      },
+      "distinctCases": {
+        "wins": 38,
+        "ties": 2,
+        "losses": 0,
+        "difference": 227
+      },
+      "distinctPairs": {
+        "wins": 0,
+        "ties": 0,
+        "losses": 40,
+        "difference": -455
+      }
+    },
+    "gap": {
+      "missingReviews": {
+        "wins": 40,
+        "ties": 0,
+        "losses": 0,
+        "difference": 6473
+      },
+      "distinctCases": {
+        "wins": 38,
+        "ties": 2,
+        "losses": 0,
+        "difference": 202
+      },
+      "distinctPairs": {
+        "wins": 40,
+        "ties": 0,
+        "losses": 0,
+        "difference": 209
+      }
+    }
+  },
+  "stores": {
+    "STR-1006": {
+      "weeks": 46,
+      "due": 1287,
+      "saleMinusGuardedCases": 14,
+      "saleMinusGuardedPairs": -25,
+      "gapMinusGuardedCases": 13,
+      "gapMinusGuardedPairs": 13,
+      "default": 126,
+      "guarded": 126,
+      "spread": 412,
+      "sale": 292,
+      "gap": 381
+    },
+    "STR-1010": {
+      "weeks": 46,
+      "due": 1175,
+      "saleMinusGuardedCases": 7,
+      "saleMinusGuardedPairs": -19,
+      "gapMinusGuardedCases": 7,
+      "gapMinusGuardedPairs": 7,
+      "default": 121,
+      "guarded": 121,
+      "spread": 352,
+      "sale": 290,
+      "gap": 352
+    },
+    "STR-1026": {
+      "weeks": 46,
+      "due": 753,
+      "saleMinusGuardedCases": 9,
+      "saleMinusGuardedPairs": -15,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 106,
+      "guarded": 106,
+      "spread": 374,
+      "sale": 232,
+      "gap": 274
+    },
+    "STR-1038": {
+      "weeks": 46,
+      "due": 720,
+      "saleMinusGuardedCases": 8,
+      "saleMinusGuardedPairs": -3,
+      "gapMinusGuardedCases": 7,
+      "gapMinusGuardedPairs": 7,
+      "default": 114,
+      "guarded": 114,
+      "spread": 360,
+      "sale": 250,
+      "gap": 284
+    },
+    "STR-1044": {
+      "weeks": 46,
+      "due": 1026,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -17,
+      "gapMinusGuardedCases": 5,
+      "gapMinusGuardedPairs": 6,
+      "default": 144,
+      "guarded": 144,
+      "spread": 423,
+      "sale": 284,
+      "gap": 332
+    },
+    "STR-1074": {
+      "weeks": 46,
+      "due": 682,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -8,
+      "gapMinusGuardedCases": 1,
+      "gapMinusGuardedPairs": 1,
+      "default": 103,
+      "guarded": 103,
+      "spread": 347,
+      "sale": 251,
+      "gap": 280
+    },
+    "STR-1075": {
+      "weeks": 46,
+      "due": 962,
+      "saleMinusGuardedCases": 8,
+      "saleMinusGuardedPairs": -21,
+      "gapMinusGuardedCases": 8,
+      "gapMinusGuardedPairs": 8,
+      "default": 111,
+      "guarded": 111,
+      "spread": 340,
+      "sale": 256,
+      "gap": 316
+    },
+    "STR-1080": {
+      "weeks": 46,
+      "due": 819,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -26,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 9,
+      "default": 125,
+      "guarded": 125,
+      "spread": 372,
+      "sale": 252,
+      "gap": 323
+    },
+    "STR-1082": {
+      "weeks": 46,
+      "due": 667,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -8,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 134,
+      "guarded": 134,
+      "spread": 358,
+      "sale": 242,
+      "gap": 268
+    },
+    "STR-1085": {
+      "weeks": 46,
+      "due": 658,
+      "saleMinusGuardedCases": 3,
+      "saleMinusGuardedPairs": -10,
+      "gapMinusGuardedCases": 4,
+      "gapMinusGuardedPairs": 5,
+      "default": 122,
+      "guarded": 122,
+      "spread": 354,
+      "sale": 229,
+      "gap": 265
+    },
+    "STR-1094": {
+      "weeks": 46,
+      "due": 1133,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -11,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 220,
+      "guarded": 220,
+      "spread": 631,
+      "sale": 325,
+      "gap": 369
+    },
+    "STR-1105": {
+      "weeks": 46,
+      "due": 488,
+      "saleMinusGuardedCases": 2,
+      "saleMinusGuardedPairs": -11,
+      "gapMinusGuardedCases": 2,
+      "gapMinusGuardedPairs": 2,
+      "default": 99,
+      "guarded": 99,
+      "spread": 232,
+      "sale": 205,
+      "gap": 220
+    },
+    "STR-1107": {
+      "weeks": 46,
+      "due": 993,
+      "saleMinusGuardedCases": 11,
+      "saleMinusGuardedPairs": -8,
+      "gapMinusGuardedCases": 9,
+      "gapMinusGuardedPairs": 9,
+      "default": 125,
+      "guarded": 125,
+      "spread": 328,
+      "sale": 281,
+      "gap": 340
+    },
+    "STR-1109": {
+      "weeks": 46,
+      "due": 1068,
+      "saleMinusGuardedCases": 3,
+      "saleMinusGuardedPairs": -2,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 260,
+      "guarded": 260,
+      "spread": 624,
+      "sale": 348,
+      "gap": 376
+    },
+    "STR-1114": {
+      "weeks": 46,
+      "due": 1026,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -7,
+      "gapMinusGuardedCases": 5,
+      "gapMinusGuardedPairs": 5,
+      "default": 184,
+      "guarded": 184,
+      "spread": 429,
+      "sale": 333,
+      "gap": 372
+    },
+    "STR-1145": {
+      "weeks": 46,
+      "due": 1016,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -16,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 110,
+      "guarded": 110,
+      "spread": 365,
+      "sale": 263,
+      "gap": 325
+    },
+    "STR-1148": {
+      "weeks": 46,
+      "due": 1242,
+      "saleMinusGuardedCases": 10,
+      "saleMinusGuardedPairs": -7,
+      "gapMinusGuardedCases": 9,
+      "gapMinusGuardedPairs": 9,
+      "default": 140,
+      "guarded": 140,
+      "spread": 379,
+      "sale": 302,
+      "gap": 367
+    },
+    "STR-1149": {
+      "weeks": 46,
+      "due": 619,
+      "saleMinusGuardedCases": 8,
+      "saleMinusGuardedPairs": -11,
+      "gapMinusGuardedCases": 7,
+      "gapMinusGuardedPairs": 7,
+      "default": 105,
+      "guarded": 105,
+      "spread": 318,
+      "sale": 209,
+      "gap": 237
+    },
+    "STR-1157": {
+      "weeks": 46,
+      "due": 1058,
+      "saleMinusGuardedCases": 11,
+      "saleMinusGuardedPairs": -5,
+      "gapMinusGuardedCases": 10,
+      "gapMinusGuardedPairs": 10,
+      "default": 140,
+      "guarded": 140,
+      "spread": 420,
+      "sale": 288,
+      "gap": 341
+    },
+    "STR-1163": {
+      "weeks": 46,
+      "due": 687,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -18,
+      "gapMinusGuardedCases": 4,
+      "gapMinusGuardedPairs": 4,
+      "default": 103,
+      "guarded": 103,
+      "spread": 299,
+      "sale": 239,
+      "gap": 286
+    },
+    "STR-1194": {
+      "weeks": 46,
+      "due": 1133,
+      "saleMinusGuardedCases": 7,
+      "saleMinusGuardedPairs": -18,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 130,
+      "guarded": 130,
+      "spread": 398,
+      "sale": 270,
+      "gap": 331
+    },
+    "STR-1198": {
+      "weeks": 46,
+      "due": 1195,
+      "saleMinusGuardedCases": 11,
+      "saleMinusGuardedPairs": -11,
+      "gapMinusGuardedCases": 9,
+      "gapMinusGuardedPairs": 9,
+      "default": 147,
+      "guarded": 147,
+      "spread": 408,
+      "sale": 314,
+      "gap": 375
+    },
+    "STR-1203": {
+      "weeks": 46,
+      "due": 712,
+      "saleMinusGuardedCases": 5,
+      "saleMinusGuardedPairs": -16,
+      "gapMinusGuardedCases": 4,
+      "gapMinusGuardedPairs": 3,
+      "default": 85,
+      "guarded": 85,
+      "spread": 272,
+      "sale": 212,
+      "gap": 258
+    },
+    "STR-1219": {
+      "weeks": 46,
+      "due": 673,
+      "saleMinusGuardedCases": 6,
+      "saleMinusGuardedPairs": -13,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 75,
+      "guarded": 75,
+      "spread": 297,
+      "sale": 206,
+      "gap": 238
+    },
+    "STR-1222": {
+      "weeks": 46,
+      "due": 829,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -13,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 91,
+      "guarded": 91,
+      "spread": 298,
+      "sale": 212,
+      "gap": 270
+    },
+    "STR-1229": {
+      "weeks": 46,
+      "due": 872,
+      "saleMinusGuardedCases": 11,
+      "saleMinusGuardedPairs": -9,
+      "gapMinusGuardedCases": 7,
+      "gapMinusGuardedPairs": 7,
+      "default": 118,
+      "guarded": 118,
+      "spread": 308,
+      "sale": 224,
+      "gap": 279
+    },
+    "STR-1234": {
+      "weeks": 46,
+      "due": 424,
+      "saleMinusGuardedCases": 1,
+      "saleMinusGuardedPairs": -6,
+      "gapMinusGuardedCases": 1,
+      "gapMinusGuardedPairs": 1,
+      "default": 80,
+      "guarded": 80,
+      "spread": 278,
+      "sale": 165,
+      "gap": 176
+    },
+    "STR-1235": {
+      "weeks": 46,
+      "due": 795,
+      "saleMinusGuardedCases": 8,
+      "saleMinusGuardedPairs": -14,
+      "gapMinusGuardedCases": 6,
+      "gapMinusGuardedPairs": 6,
+      "default": 86,
+      "guarded": 86,
+      "spread": 335,
+      "sale": 219,
+      "gap": 262
+    },
+    "STR-1237": {
+      "weeks": 46,
+      "due": 769,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -3,
+      "gapMinusGuardedCases": 4,
+      "gapMinusGuardedPairs": 4,
+      "default": 171,
+      "guarded": 171,
+      "spread": 404,
+      "sale": 270,
+      "gap": 286
+    },
+    "STR-1253": {
+      "weeks": 46,
+      "due": 899,
+      "saleMinusGuardedCases": 2,
+      "saleMinusGuardedPairs": -9,
+      "gapMinusGuardedCases": 2,
+      "gapMinusGuardedPairs": 2,
+      "default": 138,
+      "guarded": 138,
+      "spread": 460,
+      "sale": 280,
+      "gap": 314
+    },
+    "STR-1255": {
+      "weeks": 46,
+      "due": 772,
+      "saleMinusGuardedCases": 0,
+      "saleMinusGuardedPairs": -8,
+      "gapMinusGuardedCases": 0,
+      "gapMinusGuardedPairs": 2,
+      "default": 159,
+      "guarded": 159,
+      "spread": 416,
+      "sale": 282,
+      "gap": 303
+    },
+    "STR-1305": {
+      "weeks": 46,
+      "due": 664,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -13,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 150,
+      "guarded": 150,
+      "spread": 350,
+      "sale": 272,
+      "gap": 301
+    },
+    "STR-1308": {
+      "weeks": 46,
+      "due": 602,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -4,
+      "gapMinusGuardedCases": 4,
+      "gapMinusGuardedPairs": 4,
+      "default": 218,
+      "guarded": 218,
+      "spread": 483,
+      "sale": 281,
+      "gap": 289
+    },
+    "STR-1335": {
+      "weeks": 46,
+      "due": 576,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -7,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 94,
+      "guarded": 94,
+      "spread": 273,
+      "sale": 206,
+      "gap": 235
+    },
+    "STR-1338": {
+      "weeks": 46,
+      "due": 609,
+      "saleMinusGuardedCases": 4,
+      "saleMinusGuardedPairs": -16,
+      "gapMinusGuardedCases": 2,
+      "gapMinusGuardedPairs": 2,
+      "default": 111,
+      "guarded": 111,
+      "spread": 293,
+      "sale": 223,
+      "gap": 248
+    },
+    "STR-1344": {
+      "weeks": 46,
+      "due": 484,
+      "saleMinusGuardedCases": 3,
+      "saleMinusGuardedPairs": -10,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 127,
+      "guarded": 127,
+      "spread": 274,
+      "sale": 187,
+      "gap": 212
+    },
+    "STR-1348": {
+      "weeks": 46,
+      "due": 754,
+      "saleMinusGuardedCases": 7,
+      "saleMinusGuardedPairs": -5,
+      "gapMinusGuardedCases": 7,
+      "gapMinusGuardedPairs": 7,
+      "default": 201,
+      "guarded": 201,
+      "spread": 492,
+      "sale": 282,
+      "gap": 303
+    },
+    "STR-1350": {
+      "weeks": 46,
+      "due": 686,
+      "saleMinusGuardedCases": 3,
+      "saleMinusGuardedPairs": -13,
+      "gapMinusGuardedCases": 5,
+      "gapMinusGuardedPairs": 5,
+      "default": 108,
+      "guarded": 108,
+      "spread": 300,
+      "sale": 225,
+      "gap": 268
+    },
+    "STR-1353": {
+      "weeks": 46,
+      "due": 479,
+      "saleMinusGuardedCases": 0,
+      "saleMinusGuardedPairs": -9,
+      "gapMinusGuardedCases": 0,
+      "gapMinusGuardedPairs": 1,
+      "default": 139,
+      "guarded": 139,
+      "spread": 293,
+      "sale": 223,
+      "gap": 236
+    },
+    "STR-1369": {
+      "weeks": 46,
+      "due": 487,
+      "saleMinusGuardedCases": 3,
+      "saleMinusGuardedPairs": -10,
+      "gapMinusGuardedCases": 3,
+      "gapMinusGuardedPairs": 3,
+      "default": 117,
+      "guarded": 117,
+      "spread": 282,
+      "sale": 203,
+      "gap": 218
+    }
+  },
+  "examples": {
+    "STR-1006": [
+      {
+        "date": "2026-03-16",
+        "sale": [],
+        "gap": []
+      },
+      {
+        "date": "2026-03-17",
+        "sale": [
+          {
+            "slot": 1,
+            "default": "PROD-100357",
+            "guarded": "PROD-116358",
+            "sku": "PROD-121529",
+            "channel": "CH-1",
+            "rank": 16,
+            "sales": 1,
+            "onHand": 0,
+            "reason": "ZERO_ON_HAND_WITH_SALES"
+          },
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-116359",
+            "sku": "PROD-143378",
+            "channel": "CH-1",
+            "rank": 32,
+            "sales": 1,
+            "onHand": 0,
+            "reason": "ZERO_ON_HAND_WITH_SALES"
+          }
+        ],
+        "gap": [
+          {
+            "slot": 1,
+            "default": "PROD-100357",
+            "guarded": "PROD-116358",
+            "sku": "PROD-167638",
+            "channel": "CH-1",
+            "rank": 47,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          },
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-116359",
+            "sku": "PROD-172022",
+            "channel": "CH-1",
+            "rank": 60,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-18",
+        "sale": [],
+        "gap": []
+      },
+      {
+        "date": "2026-03-19",
+        "sale": [
+          {
+            "slot": 1,
+            "default": "PROD-100357",
+            "guarded": "PROD-121529",
+            "sku": "PROD-138995",
+            "channel": "CH-1",
+            "rank": 29,
+            "sales": 1,
+            "onHand": -1,
+            "reason": "NEGATIVE_INVENTORY"
+          },
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-123534",
+            "sku": "PROD-141953",
+            "channel": "CH-1",
+            "rank": 33,
+            "sales": 1,
+            "onHand": 0,
+            "reason": "ZERO_ON_HAND_WITH_SALES"
+          }
+        ],
+        "gap": [
+          {
+            "slot": 1,
+            "default": "PROD-100357",
+            "guarded": "PROD-121529",
+            "sku": "PROD-165556",
+            "channel": "CH-1",
+            "rank": 45,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          },
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-123534",
+            "sku": "PROD-168854",
+            "channel": "CH-1",
+            "rank": 61,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-20",
+        "sale": [],
+        "gap": []
+      },
+      {
+        "date": "2026-03-21",
+        "sale": [
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-141953",
+            "sku": "PROD-165956",
+            "channel": "CH-1",
+            "rank": 46,
+            "sales": 1,
+            "onHand": -1,
+            "reason": "NEGATIVE_INVENTORY"
+          },
+          {
+            "slot": 3,
+            "default": "PROD-100433",
+            "guarded": "PROD-143377",
+            "sku": "PROD-166362",
+            "channel": "CH-1",
+            "rank": 52,
+            "sales": 1,
+            "onHand": 0,
+            "reason": "ZERO_ON_HAND_WITH_SALES"
+          }
+        ],
+        "gap": [
+          {
+            "slot": 2,
+            "default": "PROD-100364",
+            "guarded": "PROD-141953",
+            "sku": "PROD-168855",
+            "channel": "CH-1",
+            "rank": 63,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          },
+          {
+            "slot": 3,
+            "default": "PROD-100433",
+            "guarded": "PROD-143377",
+            "sku": "PROD-175923",
+            "channel": "CH-1",
+            "rank": 70,
+            "sales": 1,
+            "onHand": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE"
+          }
+        ]
+      },
+      {
+        "date": "2026-03-22",
+        "sale": [],
+        "gap": []
+      }
+    ]
+  },
+  "audit": {
+    "prefixes": 33600,
+    "sourcePairs": 35256,
+    "responseChecks": 41,
+    "reviewedLinks": 918,
+    "maxBytes": 17950,
+    "reminderLinks": 6,
+    "samples": "Saturday of the middle week of each store, plus STR-1006 2026-03-21",
+    "orderedResponses": "3e26fa980c7b273d2fed481eed2dd8fc8cb516dbad296bdf78245941d30f8c47"
+  },
+  "timing": {
+    "wallSeconds": 55.804603799999995,
+    "cpuSeconds": 45.921,
+    "peakRSS": 482959360,
+    "meanStoreEndRSS": 411523686,
+    "inProcessPlanMs": {
+      "n": 41,
+      "p50": 6.41820000000007,
+      "p95": 8.67500000000291,
+      "max": 37.43290000000002
+    }
+  }
+}

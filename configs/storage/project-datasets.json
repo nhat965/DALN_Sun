@@ -4,6 +4,8 @@
   "priorAllocation": 40000000000,
   "additionalAllocation": 10000000000,
   "projectCap": 50000000000,
-  "scope": "Reserve the existing 40 GB in full. Only new local research artifacts under SMARTSTORE_V3_ROOT use the supplementary allocation. The 12 GB PhysicalAI and 2 GB staging limits remain independent.",
+  "inventoryPriorLogicalFloor": 42128606612,
+  "inventoryPriorBasis": "Public roots inventoried at 2027-01-01T03:38:15Z (41,942,691,879 excluding Inventory v1), plus 185,914,733 bytes in the separately designated legacy artifact store measured on 2027-01-01. Reserve at least 40 GB. SMARTSTORE_INVENTORY_PRIOR_BYTES can raise this floor.",
+  "scope": "Reserve all prior 40 GB. The supplementary 10 GB is shared by SMARTSTORE_V3_ROOT (including weekly data) and the Inventory v1 run directory including indexes, checkpoints, temporary files and captures. The 12 GB PhysicalAI and 2 GB staging limits remain independent.",
   "freeReserve": 1500000000
 }

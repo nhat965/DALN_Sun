@@ -10,11 +10,11 @@ import type { SceneQuality } from './sceneMaterials';
 import type { StoreCommand, StoreContext, StoreGeometry, StoreSpatial } from '../types';
 import { PlanView } from './PlanView';
 import { actorPose, defaultLayers, scopedGeometry, scopedSpatial, flowSegments, world } from './spatialModel';
-import type { Heatmap, Layers, Point, Selection } from './spatialModel';
+import type { ShelfMarkers, Heatmap, Layers, Point, Selection } from './spatialModel';
 export type { Selection } from './spatialModel';
 
 export type StoreSceneProps = {
-  context: StoreContext; geometry?: StoreGeometry; spatial?: StoreSpatial; command?: StoreCommand;
+  context: StoreContext; geometry?: StoreGeometry; shelfMarkers?: ShelfMarkers; spatial?: StoreSpatial; command?: StoreCommand;
   selected?: Selection | null; onSelect?: (selection: Selection | null) => void; time?: number;
   view?: '3d'|'2d'; projection?: 'orthographic'|'perspective'|'top'; compact?: boolean; layers?: Layers; heatmap?: Heatmap; heatOpacity?: number; quality?: SceneQuality;
   playback?: {subscribe:(listener:(time:number)=>void)=>()=>void;getTime:()=>number};
@@ -41,7 +41,7 @@ function storeMesh(width:number,height:number,depth:number,material:T.Material,x
   return mesh;
 }
 
-export function StoreScene({context,geometry,spatial,selected,onSelect,time=0,view='3d',projection='orthographic',compact=false,layers=defaultLayers,heatmap:heat,heatOpacity=.65,quality='balanced',playback}: StoreSceneProps) {
+export function StoreScene({context,geometry,shelfMarkers,spatial,selected,onSelect,time=0,view='3d',projection='orthographic',compact=false,layers=defaultLayers,heatmap:heat,heatOpacity=.65,quality='balanced',playback}: StoreSceneProps) {
   const [expanded,setExpanded]=useState(false);
   const [unavailable,setUnavailable] = useState(false);
   const host=useRef<HTMLDivElement>(null);
@@ -136,7 +136,8 @@ export function StoreScene({context,geometry,spatial,selected,onSelect,time=0,vi
     }
     for(const fixture of display?.furnishings??[]){
       const [a,b,c,e]=fixture.bounds;
-      const fixtureGroup=merchandise(fixture,quality);
+      const fixtureGroup=merchandise(fixture,quality,!shelfMarkers);
+      if(shelfMarkers?.[fixture.id])labelData.push({id:fixture.id,point:vector((a+c)/2,(b+e)/2,fixture.heightMetres+.52)});
       pickables.push(...fixtureGroup.children);
       scene.add(fixtureGroup,contact((c-a)*1.17,(e-b)*2.25,(a+c)/2,(b+e)/2,shadowMap,.64));
       const ring=strip([vector(a,b,.054),vector(c,b,.054),vector(c,e,.054),vector(a,e,.054),vector(a,b,.054)],visualPalette.inventory);
@@ -461,7 +462,7 @@ export function StoreScene({context,geometry,spatial,selected,onSelect,time=0,vi
       renderer.domElement.remove();
       live.current=null;
     };
-  },[context,display,paths,projection,quality,view,unavailable]);
+  },[context,display,shelfMarkers,paths,projection,quality,view,unavailable]);
 
   useEffect(()=>{
     const runtime=live.current;
@@ -488,13 +489,20 @@ export function StoreScene({context,geometry,spatial,selected,onSelect,time=0,vi
     return()=>window.removeEventListener('keydown',close);
   },[expanded]);
   if(view==='2d'||unavailable) return <div className="sc-store-fallback">
-    <PlanView context={context} geometry={geometry} paths={paths} heatmap={heat} heatOpacity={heatOpacity} layers={layers} time={time} selected={contextualSelection} onSelect={onSelect} compact={compact}/>
+    <PlanView context={context} geometry={geometry} shelfMarkers={shelfMarkers} paths={paths} heatmap={heat} heatOpacity={heatOpacity} layers={layers} time={time} selected={contextualSelection} onSelect={onSelect} compact={compact}/>
     {unavailable&&view==='3d'&&<div className="sc-fallback-status" role="status">WebGL chưa khả dụng · Đang dùng mặt bằng 2D</div>}
   </div>;
   return <div className={'sc-store3d'+(compact?' sc-store3d-compact':'')+(expanded?' sc-store3d-expanded':'')} ref={host} data-visual-revision={visualRevision}>
     <div className="sc-scene-overlay" ref={overlay}>{context.layout.zones.map(zone=><button key={zone.id} type="button" data-marker={zone.id}
       className="sc-plot-label" aria-label={zone.label} aria-pressed={contextualSelection?.id===zone.id}
       onClick={()=>onSelect?.({kind:'zone',id:zone.id,source:'synthetic'})}>{labelLookup[zone.id]??zone.label}</button>)}
+      {shelfMarkers && display?.furnishings.map(f => {
+        const signal = shelfMarkers[f.id];
+        return signal && <button key={f.id} type="button" data-marker={f.id} style={{ background: signal.color }}
+          className="sc-plot-label sc-inventory-marker" aria-label={f.label + ' · ' + signal.label}
+          aria-pressed={contextualSelection?.id===f.id} onClick={() => onSelect?.({kind:'fixture',id:f.id,source:'synthetic'})}>
+          {signal.symbol}</button>;
+      })}
       {context.geometry.cameras.map((cam,index)=><button type="button" key={cam.id} data-marker={cam.id} className="sc-plot-label sc-plot-camera"
         aria-label={'CAM '+(index+1)+' · '+cam.label} aria-pressed={contextualSelection?.id===cam.id} onClick={()=>{const next:Selection={kind:'camera',id:cam.id,source:'synthetic'};onSelect?.(next);live.current?.center(next);}}><CameraIcon size={13}/>CAM {index+1}</button>)}</div>
     <div className="sc-scene-hint"><Box size={14}/> {projection==='top'?'3D nhìn từ trên':projection==='orthographic'?'3D trực giao':'3D phối cảnh'} <span>·</span> {context.layout.bounds[2]-context.layout.bounds[0]} × {context.layout.bounds[3]-context.layout.bounds[1]} m</div>

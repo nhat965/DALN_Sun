@@ -1,0 +1,23 @@
+{
+  "dataset": "set-a",
+  "evidence": "PUBLIC_RESEARCH_DATA",
+  "fault": "SYNTHETIC",
+  "live": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+  "repaired": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31",
+  "logicalTableParity": {
+    "catalog": {"rows": 599, "sha256": "c17cc88f3bb810f545d4a8650377cdd6816ed7b83601519c2954c830bc06d5a4"},
+    "activity": {"rows": 98835, "sha256": "fb36ffb3ee94a7aa725d725d58a8ed81c83c009e8308302889447d0783edf2e6"}
+  },
+  "interruptionVisible": false,
+  "retainedPartialFiles": 1,
+  "damagedDigestPreserved": "2a030cd30447e2d02efd9d697922c0e92dbde486280343ee51991e51469a2baa",
+  "liveUnchanged": true,
+  "runs": [
+    {"action": "repair-without-overwrite", "wallSeconds": 1.9962609, "reused": false, "sha256": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31"},
+    {"action": "verify-repair", "wallSeconds": 0.0115767, "reused": true, "sha256": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31"},
+    {"action": "incorrect-summary", "wallSeconds": 1.5371238, "reused": false, "sha256": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31"},
+    {"action": "stale-adapter", "wallSeconds": 1.3274814, "reused": false, "sha256": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31"},
+    {"action": "bad-digest", "wallSeconds": 1.2885848, "reused": false, "sha256": "37645288e508f1e47a9b38baec0ff809d27c1368d7dc57be4ee5582fd255bb31"}
+  ],
+  "retainedBytes": 7226663
+}

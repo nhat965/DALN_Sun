@@ -1,0 +1,3723 @@
+{
+  "schema": "inventory.inspection-review.1",
+  "protocol": "configs/research/inventory-work-review-v1.json",
+  "classification": "RETROSPECTIVE_ONLY",
+  "primary": 10,
+  "implementations": {
+    "configs/research/inventory-work-review-v1.json": "e02c7c4959a81428b89c5effcce0f332d1c764733f5edc9c883e9da37830f564",
+    "reports/tasks/inventory_digital_twin_v1/queue_rotation.json": "e928e8000773ec648e845ecb917c8dcbfd5a4a28ca7b52ac4aeb0c30e3c0b7a2",
+    "scripts/measure_inventory_followup.mjs": "a07960f36bc6c421db5881c95faed8cf204bb3d43efd4031d98ddbd1f80a3394",
+    "packages/retail_dashboard/inventory_api.mjs": "f2765948c082bf578dc653bdfb9abd0341754a9624d60fc26d7e85b3c9e4fad0",
+    "packages/retail_dashboard/inventory_work_review.mjs": "0cf260ce7851006470fc060149b0e9ef67efe20705f1d3e6425f1cb06de214f5"
+  },
+  "unit": "Due jobs by store, product, channel and day. Repeated origins and overlapping follow-up remain separate.",
+  "exact": "Day n after an origin. observedWindow counts in-panel dates including missing balances. sameDue requires the original action and reason to be due again.",
+  "throughSeven": "Complete seven-day windows only. A different source row or first row after a gap counts as new even if the number is unchanged. noBalance means no number all seven days.",
+  "examples": "Per subsequent date in order: [stock, record comparison, primary reason or null, due]. The rank is null for monitored work.",
+  "timing": "One Windows process across both datasets. Reported queue latencies exclude HTTP, auxiliary reading, verification calls and browser time.",
+  "limits": "No physical inspection, confirmation, causal outcome, independence assumption, closure, ordering or ranking change.",
+  "results": {
+    "set-c": {
+      "first": "2023-12-31",
+      "last": "2026-04-20",
+      "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+      "queue": "c5f51e1550115865c699dca3b2a091d80ec2f7106ed6d3ce3f9329c41ea181b5",
+      "orderedInput": "715cc99f522dd86846491ed5277f730dc895eaa4d6be5ba4e253435d24b2d8fb",
+      "days": 23961,
+      "empty": 1420,
+      "stockRecords": 491857,
+      "all": {
+        "origins": 259126,
+        "missingOrigin": 30458,
+        "throughSeven": {
+          "complete": 257616,
+          "anyNewRecord": 228627,
+          "anySameDue": 216196,
+          "sameDueWithoutNewRecord": 28325,
+          "noBalance": 28989,
+          "sameDueNoBalance": 28325,
+          "sameDueOnlyOriginal": 0,
+          "anyValueChange": 109653
+        },
+        "exact": {
+          "1": {
+            "observedWindow": 258934,
+            "censored": 192,
+            "missing": 30905,
+            "firstAfterGap": 294,
+            "sameRecord": 0,
+            "otherRecord": 227735,
+            "otherRecordSameValue": 203162,
+            "negative": 0,
+            "zero": 16728,
+            "positive": 211301,
+            "sameDue": 122048,
+            "sameDueSameRecord": 0,
+            "sameDueMissing": 261
+          },
+          "3": {
+            "observedWindow": 258496,
+            "censored": 630,
+            "missing": 31791,
+            "firstAfterGap": 832,
+            "sameRecord": 0,
+            "otherRecord": 225873,
+            "otherRecordSameValue": 164191,
+            "negative": 0,
+            "zero": 14769,
+            "positive": 211936,
+            "sameDue": 93905,
+            "sameDueSameRecord": 0,
+            "sameDueMissing": 234
+          },
+          "7": {
+            "observedWindow": 257616,
+            "censored": 1510,
+            "missing": 33619,
+            "firstAfterGap": 1638,
+            "sameRecord": 0,
+            "otherRecord": 222359,
+            "otherRecordSameValue": 113560,
+            "negative": 0,
+            "zero": 12585,
+            "positive": 211412,
+            "sameDue": 112944,
+            "sameDueSameRecord": 0,
+            "sameDueMissing": 26884
+          }
+        }
+      },
+      "budgets": {
+        "5": {
+          "origins": 91704,
+          "missingOrigin": 17036,
+          "throughSeven": {
+            "complete": 91011,
+            "anyNewRecord": 74568,
+            "anySameDue": 73783,
+            "sameDueWithoutNewRecord": 16101,
+            "noBalance": 16443,
+            "sameDueNoBalance": 16101,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 31831
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 91611,
+              "censored": 93,
+              "missing": 17304,
+              "firstAfterGap": 104,
+              "sameRecord": 0,
+              "otherRecord": 74203,
+              "otherRecordSameValue": 66962,
+              "negative": 0,
+              "zero": 13433,
+              "positive": 60874,
+              "sameDue": 36141,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 18
+            },
+            "3": {
+              "observedWindow": 91406,
+              "censored": 298,
+              "missing": 17798,
+              "firstAfterGap": 330,
+              "sameRecord": 0,
+              "otherRecord": 73278,
+              "otherRecordSameValue": 55407,
+              "negative": 0,
+              "zero": 11545,
+              "positive": 62063,
+              "sameDue": 29064,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 14
+            },
+            "7": {
+              "observedWindow": 91011,
+              "censored": 693,
+              "missing": 18860,
+              "firstAfterGap": 660,
+              "sameRecord": 0,
+              "otherRecord": 71491,
+              "otherRecordSameValue": 40037,
+              "negative": 0,
+              "zero": 9566,
+              "positive": 62585,
+              "sameDue": 44080,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 15989
+            }
+          }
+        },
+        "10": {
+          "origins": 139701,
+          "missingOrigin": 22438,
+          "throughSeven": {
+            "complete": 138730,
+            "anyNewRecord": 117211,
+            "anySameDue": 113464,
+            "sameDueWithoutNewRecord": 21070,
+            "noBalance": 21519,
+            "sameDueNoBalance": 21070,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 51876
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 139570,
+              "censored": 131,
+              "missing": 22770,
+              "firstAfterGap": 165,
+              "sameRecord": 0,
+              "otherRecord": 116635,
+              "otherRecordSameValue": 104866,
+              "negative": 0,
+              "zero": 15947,
+              "positive": 100853,
+              "sameDue": 57966,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 62
+            },
+            "3": {
+              "observedWindow": 139287,
+              "censored": 414,
+              "missing": 23382,
+              "firstAfterGap": 495,
+              "sameRecord": 0,
+              "otherRecord": 115410,
+              "otherRecordSameValue": 86256,
+              "negative": 0,
+              "zero": 13835,
+              "positive": 102070,
+              "sameDue": 45802,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 59
+            },
+            "7": {
+              "observedWindow": 138730,
+              "censored": 971,
+              "missing": 24661,
+              "firstAfterGap": 1010,
+              "sameRecord": 0,
+              "otherRecord": 113059,
+              "otherRecordSameValue": 61727,
+              "negative": 0,
+              "zero": 11455,
+              "positive": 102614,
+              "sameDue": 64129,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 20757
+            }
+          }
+        },
+        "20": {
+          "origins": 190134,
+          "missingOrigin": 27671,
+          "throughSeven": {
+            "complete": 188853,
+            "anyNewRecord": 162435,
+            "anySameDue": 156104,
+            "sameDueWithoutNewRecord": 25865,
+            "noBalance": 26418,
+            "sameDueNoBalance": 25865,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 74937
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 189965,
+              "censored": 169,
+              "missing": 28061,
+              "firstAfterGap": 219,
+              "sameRecord": 0,
+              "otherRecord": 161685,
+              "otherRecordSameValue": 144684,
+              "negative": 0,
+              "zero": 16631,
+              "positive": 145273,
+              "sameDue": 82488,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 115
+            },
+            "3": {
+              "observedWindow": 189592,
+              "censored": 542,
+              "missing": 28783,
+              "firstAfterGap": 659,
+              "sameRecord": 0,
+              "otherRecord": 160150,
+              "otherRecordSameValue": 118000,
+              "negative": 0,
+              "zero": 14559,
+              "positive": 146250,
+              "sameDue": 64354,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 102
+            },
+            "7": {
+              "observedWindow": 188853,
+              "censored": 1281,
+              "missing": 30226,
+              "firstAfterGap": 1337,
+              "sameRecord": 0,
+              "otherRecord": 157290,
+              "otherRecordSameValue": 83048,
+              "negative": 0,
+              "zero": 12217,
+              "positive": 146410,
+              "sameDue": 85323,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 25276
+            }
+          }
+        }
+      },
+      "ranks": {
+        "1-5": {
+          "origins": 91704,
+          "missingOrigin": 17036,
+          "throughSeven": {
+            "complete": 91011,
+            "anyNewRecord": 74568,
+            "anySameDue": 73783,
+            "sameDueWithoutNewRecord": 16101,
+            "noBalance": 16443,
+            "sameDueNoBalance": 16101,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 31831
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 91611,
+              "censored": 93,
+              "missing": 17304,
+              "firstAfterGap": 104,
+              "sameRecord": 0,
+              "otherRecord": 74203,
+              "otherRecordSameValue": 66962,
+              "negative": 0,
+              "zero": 13433,
+              "positive": 60874,
+              "sameDue": 36141,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 18
+            },
+            "3": {
+              "observedWindow": 91406,
+              "censored": 298,
+              "missing": 17798,
+              "firstAfterGap": 330,
+              "sameRecord": 0,
+              "otherRecord": 73278,
+              "otherRecordSameValue": 55407,
+              "negative": 0,
+              "zero": 11545,
+              "positive": 62063,
+              "sameDue": 29064,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 14
+            },
+            "7": {
+              "observedWindow": 91011,
+              "censored": 693,
+              "missing": 18860,
+              "firstAfterGap": 660,
+              "sameRecord": 0,
+              "otherRecord": 71491,
+              "otherRecordSameValue": 40037,
+              "negative": 0,
+              "zero": 9566,
+              "positive": 62585,
+              "sameDue": 44080,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 15989
+            }
+          }
+        },
+        "6-10": {
+          "origins": 47997,
+          "missingOrigin": 5402,
+          "throughSeven": {
+            "complete": 47719,
+            "anyNewRecord": 42643,
+            "anySameDue": 39681,
+            "sameDueWithoutNewRecord": 4969,
+            "noBalance": 5076,
+            "sameDueNoBalance": 4969,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 20045
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 47959,
+              "censored": 38,
+              "missing": 5466,
+              "firstAfterGap": 61,
+              "sameRecord": 0,
+              "otherRecord": 42432,
+              "otherRecordSameValue": 37904,
+              "negative": 0,
+              "zero": 2514,
+              "positive": 39979,
+              "sameDue": 21825,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 44
+            },
+            "3": {
+              "observedWindow": 47881,
+              "censored": 116,
+              "missing": 5584,
+              "firstAfterGap": 165,
+              "sameRecord": 0,
+              "otherRecord": 42132,
+              "otherRecordSameValue": 30849,
+              "negative": 0,
+              "zero": 2290,
+              "positive": 40007,
+              "sameDue": 16738,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 45
+            },
+            "7": {
+              "observedWindow": 47719,
+              "censored": 278,
+              "missing": 5801,
+              "firstAfterGap": 350,
+              "sameRecord": 0,
+              "otherRecord": 41568,
+              "otherRecordSameValue": 21690,
+              "negative": 0,
+              "zero": 1889,
+              "positive": 40029,
+              "sameDue": 20049,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 4768
+            }
+          }
+        },
+        "11-20": {
+          "origins": 50433,
+          "missingOrigin": 5233,
+          "throughSeven": {
+            "complete": 50123,
+            "anyNewRecord": 45224,
+            "anySameDue": 42640,
+            "sameDueWithoutNewRecord": 4795,
+            "noBalance": 4899,
+            "sameDueNoBalance": 4795,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 23061
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 50395,
+              "censored": 38,
+              "missing": 5291,
+              "firstAfterGap": 54,
+              "sameRecord": 0,
+              "otherRecord": 45050,
+              "otherRecordSameValue": 39818,
+              "negative": 0,
+              "zero": 684,
+              "positive": 44420,
+              "sameDue": 24522,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 53
+            },
+            "3": {
+              "observedWindow": 50305,
+              "censored": 128,
+              "missing": 5401,
+              "firstAfterGap": 164,
+              "sameRecord": 0,
+              "otherRecord": 44740,
+              "otherRecordSameValue": 31744,
+              "negative": 0,
+              "zero": 724,
+              "positive": 44180,
+              "sameDue": 18552,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 43
+            },
+            "7": {
+              "observedWindow": 50123,
+              "censored": 310,
+              "missing": 5565,
+              "firstAfterGap": 327,
+              "sameRecord": 0,
+              "otherRecord": 44231,
+              "otherRecordSameValue": 21321,
+              "negative": 0,
+              "zero": 762,
+              "positive": 43796,
+              "sameDue": 21194,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 4519
+            }
+          }
+        },
+        ">20": {
+          "origins": 68992,
+          "missingOrigin": 2787,
+          "throughSeven": {
+            "complete": 68763,
+            "anyNewRecord": 66192,
+            "anySameDue": 60092,
+            "sameDueWithoutNewRecord": 2460,
+            "noBalance": 2571,
+            "sameDueNoBalance": 2460,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 34716
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 68969,
+              "censored": 23,
+              "missing": 2844,
+              "firstAfterGap": 75,
+              "sameRecord": 0,
+              "otherRecord": 66050,
+              "otherRecordSameValue": 58478,
+              "negative": 0,
+              "zero": 97,
+              "positive": 66028,
+              "sameDue": 39560,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 146
+            },
+            "3": {
+              "observedWindow": 68904,
+              "censored": 88,
+              "missing": 3008,
+              "firstAfterGap": 173,
+              "sameRecord": 0,
+              "otherRecord": 65723,
+              "otherRecordSameValue": 46191,
+              "negative": 0,
+              "zero": 210,
+              "positive": 65686,
+              "sameDue": 29551,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 132
+            },
+            "7": {
+              "observedWindow": 68763,
+              "censored": 229,
+              "missing": 3393,
+              "firstAfterGap": 301,
+              "sameRecord": 0,
+              "otherRecord": 65069,
+              "otherRecordSameValue": 30512,
+              "negative": 0,
+              "zero": 368,
+              "positive": 65002,
+              "sameDue": 27621,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 1608
+            }
+          }
+        }
+      },
+      "reasons": {
+        "SLOW_MOVING_PRODUCT_CANDIDATE": {
+          "origins": 38356,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 38218,
+            "anyNewRecord": 38097,
+            "anySameDue": 35742,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 121,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 12621
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 38330,
+              "censored": 26,
+              "missing": 142,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 38188,
+              "otherRecordSameValue": 35853,
+              "negative": 0,
+              "zero": 9,
+              "positive": 38179,
+              "sameDue": 19534,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 38286,
+              "censored": 70,
+              "missing": 386,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 37900,
+              "otherRecordSameValue": 31769,
+              "negative": 0,
+              "zero": 36,
+              "positive": 37864,
+              "sameDue": 13685,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 38218,
+              "censored": 138,
+              "missing": 826,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 37392,
+              "otherRecordSameValue": 24893,
+              "negative": 0,
+              "zero": 61,
+              "positive": 37331,
+              "sameDue": 17675,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "INVENTORY_INCREASE_UNEXPLAINED": {
+          "origins": 7107,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 7071,
+            "anyNewRecord": 7066,
+            "anySameDue": 1832,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 5,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 4018
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 7105,
+              "censored": 2,
+              "missing": 5,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 7100,
+              "otherRecordSameValue": 6054,
+              "negative": 0,
+              "zero": 5,
+              "positive": 7095,
+              "sameDue": 174,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 7097,
+              "censored": 10,
+              "missing": 34,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 7063,
+              "otherRecordSameValue": 4589,
+              "negative": 0,
+              "zero": 14,
+              "positive": 7049,
+              "sameDue": 324,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 7071,
+              "censored": 36,
+              "missing": 72,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 6999,
+              "otherRecordSameValue": 3019,
+              "negative": 0,
+              "zero": 29,
+              "positive": 6970,
+              "sameDue": 403,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "INVENTORY_DROP_UNEXPLAINED": {
+          "origins": 23533,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 23456,
+            "anyNewRecord": 23453,
+            "anySameDue": 11245,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 3,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 13112
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 23529,
+              "censored": 4,
+              "missing": 5,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 23524,
+              "otherRecordSameValue": 20720,
+              "negative": 0,
+              "zero": 167,
+              "positive": 23357,
+              "sameDue": 2313,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 23500,
+              "censored": 33,
+              "missing": 143,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 23357,
+              "otherRecordSameValue": 15851,
+              "negative": 0,
+              "zero": 165,
+              "positive": 23192,
+              "sameDue": 2458,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 23456,
+              "censored": 77,
+              "missing": 434,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 23022,
+              "otherRecordSameValue": 10042,
+              "negative": 0,
+              "zero": 225,
+              "positive": 22797,
+              "sameDue": 2429,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "STALE_INVENTORY": {
+          "origins": 22438,
+          "missingOrigin": 22438,
+          "throughSeven": {
+            "complete": 22088,
+            "anyNewRecord": 1018,
+            "anySameDue": 21096,
+            "sameDueWithoutNewRecord": 21070,
+            "noBalance": 21070,
+            "sameDueNoBalance": 21070,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 0
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 22398,
+              "censored": 40,
+              "missing": 22233,
+              "firstAfterGap": 165,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 0,
+              "zero": 143,
+              "positive": 22,
+              "sameDue": 62,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 62
+            },
+            "3": {
+              "observedWindow": 22298,
+              "censored": 140,
+              "missing": 21803,
+              "firstAfterGap": 495,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 0,
+              "zero": 346,
+              "positive": 149,
+              "sameDue": 59,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 59
+            },
+            "7": {
+              "observedWindow": 22088,
+              "censored": 350,
+              "missing": 21078,
+              "firstAfterGap": 1010,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 0,
+              "zero": 478,
+              "positive": 532,
+              "sameDue": 20757,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 20757
+            }
+          }
+        },
+        "EXCESS_INVENTORY_CANDIDATE": {
+          "origins": 29465,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 29324,
+            "anyNewRecord": 29171,
+            "anySameDue": 27297,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 153,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 16162
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 29437,
+              "censored": 28,
+              "missing": 188,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 29249,
+              "otherRecordSameValue": 25240,
+              "negative": 0,
+              "zero": 34,
+              "positive": 29215,
+              "sameDue": 20075,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 29396,
+              "censored": 69,
+              "missing": 443,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 28953,
+              "otherRecordSameValue": 19638,
+              "negative": 0,
+              "zero": 94,
+              "positive": 28859,
+              "sameDue": 16070,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 29324,
+              "censored": 141,
+              "missing": 957,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 28367,
+              "otherRecordSameValue": 12364,
+              "negative": 0,
+              "zero": 181,
+              "positive": 28186,
+              "sameDue": 12607,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "OUT_OF_STOCK_OBSERVED": {
+          "origins": 16291,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 16102,
+            "anyNewRecord": 15952,
+            "anySameDue": 14494,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 150,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 5370
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 16265,
+              "censored": 26,
+              "missing": 178,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 16087,
+              "otherRecordSameValue": 14658,
+              "negative": 0,
+              "zero": 14658,
+              "positive": 1429,
+              "sameDue": 14275,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 16215,
+              "censored": 76,
+              "missing": 515,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 15700,
+              "otherRecordSameValue": 12309,
+              "negative": 0,
+              "zero": 12309,
+              "positive": 3391,
+              "sameDue": 11954,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 16102,
+              "censored": 189,
+              "missing": 1131,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 14971,
+              "otherRecordSameValue": 9672,
+              "negative": 0,
+              "zero": 9672,
+              "positive": 5299,
+              "sameDue": 9384,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "ZERO_ON_HAND_WITH_SALES": {
+          "origins": 857,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 854,
+            "anyNewRecord": 853,
+            "anySameDue": 408,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 1,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 192
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 857,
+              "censored": 0,
+              "missing": 1,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 856,
+              "otherRecordSameValue": 801,
+              "negative": 0,
+              "zero": 801,
+              "positive": 55,
+              "sameDue": 185,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 856,
+              "censored": 1,
+              "missing": 8,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 848,
+              "otherRecordSameValue": 726,
+              "negative": 0,
+              "zero": 726,
+              "positive": 122,
+              "sameDue": 149,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 854,
+              "censored": 3,
+              "missing": 28,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 826,
+              "otherRecordSameValue": 645,
+              "negative": 0,
+              "zero": 645,
+              "positive": 181,
+              "sameDue": 148,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "RETURN_NET_AMBIGUOUS": {
+          "origins": 138,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 138,
+            "anyNewRecord": 137,
+            "anySameDue": 4,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 1,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 93
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 138,
+              "censored": 0,
+              "missing": 2,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 136,
+              "otherRecordSameValue": 108,
+              "negative": 0,
+              "zero": 2,
+              "positive": 134,
+              "sameDue": 2,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 138,
+              "censored": 0,
+              "missing": 3,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 135,
+              "otherRecordSameValue": 78,
+              "negative": 0,
+              "zero": 2,
+              "positive": 133,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 138,
+              "censored": 0,
+              "missing": 4,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 134,
+              "otherRecordSameValue": 43,
+              "negative": 0,
+              "zero": 2,
+              "positive": 132,
+              "sameDue": 1,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "LOW_STOCK_CANDIDATE": {
+          "origins": 1382,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 1345,
+            "anyNewRecord": 1333,
+            "anySameDue": 1224,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 12,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 275
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 1377,
+              "censored": 5,
+              "missing": 13,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 1364,
+              "otherRecordSameValue": 1316,
+              "negative": 0,
+              "zero": 18,
+              "positive": 1346,
+              "sameDue": 1245,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 1367,
+              "censored": 15,
+              "missing": 39,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 1328,
+              "otherRecordSameValue": 1197,
+              "negative": 0,
+              "zero": 40,
+              "positive": 1288,
+              "sameDue": 1018,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 1345,
+              "censored": 37,
+              "missing": 114,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 1231,
+              "otherRecordSameValue": 961,
+              "negative": 0,
+              "zero": 73,
+              "positive": 1158,
+              "sameDue": 671,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "REPEATED_STOCKOUT": {
+          "origins": 134,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 134,
+            "anyNewRecord": 131,
+            "anySameDue": 122,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 3,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 33
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 134,
+              "censored": 0,
+              "missing": 3,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 131,
+              "otherRecordSameValue": 116,
+              "negative": 0,
+              "zero": 110,
+              "positive": 21,
+              "sameDue": 101,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 134,
+              "censored": 0,
+              "missing": 8,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 126,
+              "otherRecordSameValue": 99,
+              "negative": 0,
+              "zero": 103,
+              "positive": 23,
+              "sameDue": 85,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 134,
+              "censored": 0,
+              "missing": 17,
+              "firstAfterGap": 0,
+              "sameRecord": 0,
+              "otherRecord": 117,
+              "otherRecordSameValue": 88,
+              "negative": 0,
+              "zero": 89,
+              "positive": 28,
+              "sameDue": 54,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        }
+      },
+      "stores": {
+        "STR-001": {
+          "origins": 2204,
+          "missingOrigin": 352,
+          "throughSeven": {
+            "complete": 2194,
+            "anyNewRecord": 1854,
+            "anySameDue": 1919,
+            "sameDueWithoutNewRecord": 336,
+            "noBalance": 340,
+            "sameDueNoBalance": 336,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 457
+          },
+          "days": 842,
+          "empty": 84
+        },
+        "STR-002": {
+          "origins": 4741,
+          "missingOrigin": 787,
+          "throughSeven": {
+            "complete": 4716,
+            "anyNewRecord": 3943,
+            "anySameDue": 4020,
+            "sameDueWithoutNewRecord": 758,
+            "noBalance": 773,
+            "sameDueNoBalance": 758,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1344
+          },
+          "days": 842,
+          "empty": 11
+        },
+        "STR-003": {
+          "origins": 3336,
+          "missingOrigin": 598,
+          "throughSeven": {
+            "complete": 3318,
+            "anyNewRecord": 2744,
+            "anySameDue": 2819,
+            "sameDueWithoutNewRecord": 559,
+            "noBalance": 574,
+            "sameDueNoBalance": 559,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1509
+          },
+          "days": 842,
+          "empty": 19
+        },
+        "STR-004": {
+          "origins": 8122,
+          "missingOrigin": 1808,
+          "throughSeven": {
+            "complete": 8053,
+            "anyNewRecord": 6312,
+            "anySameDue": 6453,
+            "sameDueWithoutNewRecord": 1718,
+            "noBalance": 1741,
+            "sameDueNoBalance": 1718,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3288
+          },
+          "days": 842,
+          "empty": 2
+        },
+        "STR-005": {
+          "origins": 3399,
+          "missingOrigin": 251,
+          "throughSeven": {
+            "complete": 3385,
+            "anyNewRecord": 3145,
+            "anySameDue": 2821,
+            "sameDueWithoutNewRecord": 232,
+            "noBalance": 240,
+            "sameDueNoBalance": 232,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1559
+          },
+          "days": 842,
+          "empty": 10
+        },
+        "STR-006": {
+          "origins": 7473,
+          "missingOrigin": 1021,
+          "throughSeven": {
+            "complete": 7412,
+            "anyNewRecord": 6432,
+            "anySameDue": 6060,
+            "sameDueWithoutNewRecord": 947,
+            "noBalance": 980,
+            "sameDueNoBalance": 947,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3506
+          },
+          "days": 842,
+          "empty": 0
+        },
+        "STR-007": {
+          "origins": 2042,
+          "missingOrigin": 618,
+          "throughSeven": {
+            "complete": 2025,
+            "anyNewRecord": 1420,
+            "anySameDue": 1754,
+            "sameDueWithoutNewRecord": 601,
+            "noBalance": 605,
+            "sameDueNoBalance": 601,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 533
+          },
+          "days": 842,
+          "empty": 88
+        },
+        "STR-008": {
+          "origins": 8205,
+          "missingOrigin": 1293,
+          "throughSeven": {
+            "complete": 8135,
+            "anyNewRecord": 6923,
+            "anySameDue": 6369,
+            "sameDueWithoutNewRecord": 1190,
+            "noBalance": 1212,
+            "sameDueNoBalance": 1190,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3650
+          },
+          "days": 842,
+          "empty": 3
+        },
+        "STR-009": {
+          "origins": 7316,
+          "missingOrigin": 865,
+          "throughSeven": {
+            "complete": 7266,
+            "anyNewRecord": 6437,
+            "anySameDue": 6039,
+            "sameDueWithoutNewRecord": 808,
+            "noBalance": 829,
+            "sameDueNoBalance": 808,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3536
+          },
+          "days": 842,
+          "empty": 5
+        },
+        "STR-010": {
+          "origins": 8330,
+          "missingOrigin": 1079,
+          "throughSeven": {
+            "complete": 8260,
+            "anyNewRecord": 7259,
+            "anySameDue": 5356,
+            "sameDueWithoutNewRecord": 966,
+            "noBalance": 1001,
+            "sameDueNoBalance": 966,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 4080
+          },
+          "days": 842,
+          "empty": 0
+        },
+        "STR-011": {
+          "origins": 4556,
+          "missingOrigin": 580,
+          "throughSeven": {
+            "complete": 4522,
+            "anyNewRecord": 3971,
+            "anySameDue": 3818,
+            "sameDueWithoutNewRecord": 535,
+            "noBalance": 551,
+            "sameDueNoBalance": 535,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1378
+          },
+          "days": 842,
+          "empty": 23
+        },
+        "STR-012": {
+          "origins": 4438,
+          "missingOrigin": 614,
+          "throughSeven": {
+            "complete": 4417,
+            "anyNewRecord": 3825,
+            "anySameDue": 3772,
+            "sameDueWithoutNewRecord": 571,
+            "noBalance": 592,
+            "sameDueNoBalance": 571,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1204
+          },
+          "days": 842,
+          "empty": 24
+        },
+        "STR-013": {
+          "origins": 4904,
+          "missingOrigin": 845,
+          "throughSeven": {
+            "complete": 4886,
+            "anyNewRecord": 4066,
+            "anySameDue": 4184,
+            "sameDueWithoutNewRecord": 806,
+            "noBalance": 820,
+            "sameDueNoBalance": 806,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1560
+          },
+          "days": 842,
+          "empty": 14
+        },
+        "STR-014": {
+          "origins": 3965,
+          "missingOrigin": 653,
+          "throughSeven": {
+            "complete": 3943,
+            "anyNewRecord": 3322,
+            "anySameDue": 3322,
+            "sameDueWithoutNewRecord": 608,
+            "noBalance": 621,
+            "sameDueNoBalance": 608,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1185
+          },
+          "days": 842,
+          "empty": 3
+        },
+        "STR-015": {
+          "origins": 3279,
+          "missingOrigin": 555,
+          "throughSeven": {
+            "complete": 3266,
+            "anyNewRecord": 2730,
+            "anySameDue": 2829,
+            "sameDueWithoutNewRecord": 521,
+            "noBalance": 536,
+            "sameDueNoBalance": 521,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 843
+          },
+          "days": 842,
+          "empty": 47
+        },
+        "STR-016": {
+          "origins": 8303,
+          "missingOrigin": 594,
+          "throughSeven": {
+            "complete": 8233,
+            "anyNewRecord": 7641,
+            "anySameDue": 6798,
+            "sameDueWithoutNewRecord": 572,
+            "noBalance": 592,
+            "sameDueNoBalance": 572,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 2795
+          },
+          "days": 842,
+          "empty": 1
+        },
+        "STR-017": {
+          "origins": 4545,
+          "missingOrigin": 965,
+          "throughSeven": {
+            "complete": 4516,
+            "anyNewRecord": 3575,
+            "anySameDue": 3917,
+            "sameDueWithoutNewRecord": 931,
+            "noBalance": 941,
+            "sameDueNoBalance": 931,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1089
+          },
+          "days": 842,
+          "empty": 19
+        },
+        "STR-018": {
+          "origins": 8245,
+          "missingOrigin": 1867,
+          "throughSeven": {
+            "complete": 8175,
+            "anyNewRecord": 6423,
+            "anySameDue": 5868,
+            "sameDueWithoutNewRecord": 1710,
+            "noBalance": 1752,
+            "sameDueNoBalance": 1710,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3689
+          },
+          "days": 842,
+          "empty": 4
+        },
+        "STR-019": {
+          "origins": 2705,
+          "missingOrigin": 297,
+          "throughSeven": {
+            "complete": 2689,
+            "anyNewRecord": 2405,
+            "anySameDue": 2301,
+            "sameDueWithoutNewRecord": 279,
+            "noBalance": 284,
+            "sameDueNoBalance": 279,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 611
+          },
+          "days": 842,
+          "empty": 27
+        },
+        "STR-020": {
+          "origins": 3159,
+          "missingOrigin": 461,
+          "throughSeven": {
+            "complete": 3134,
+            "anyNewRecord": 2688,
+            "anySameDue": 2651,
+            "sameDueWithoutNewRecord": 436,
+            "noBalance": 446,
+            "sameDueNoBalance": 436,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 840
+          },
+          "days": 842,
+          "empty": 25
+        },
+        "STR-021": {
+          "origins": 6512,
+          "missingOrigin": 1380,
+          "throughSeven": {
+            "complete": 6477,
+            "anyNewRecord": 5151,
+            "anySameDue": 5472,
+            "sameDueWithoutNewRecord": 1304,
+            "noBalance": 1326,
+            "sameDueNoBalance": 1304,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1955
+          },
+          "days": 842,
+          "empty": 18
+        },
+        "STR-022": {
+          "origins": 81,
+          "missingOrigin": 49,
+          "throughSeven": {
+            "complete": 80,
+            "anyNewRecord": 31,
+            "anySameDue": 73,
+            "sameDueWithoutNewRecord": 47,
+            "noBalance": 49,
+            "sameDueNoBalance": 47,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 4
+          },
+          "days": 385,
+          "empty": 304
+        },
+        "STR-023": {
+          "origins": 4505,
+          "missingOrigin": 621,
+          "throughSeven": {
+            "complete": 4472,
+            "anyNewRecord": 3883,
+            "anySameDue": 3756,
+            "sameDueWithoutNewRecord": 579,
+            "noBalance": 589,
+            "sameDueNoBalance": 579,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 2128
+          },
+          "days": 842,
+          "empty": 8
+        },
+        "STR-024": {
+          "origins": 3969,
+          "missingOrigin": 1054,
+          "throughSeven": {
+            "complete": 3944,
+            "anyNewRecord": 2909,
+            "anySameDue": 3504,
+            "sameDueWithoutNewRecord": 1029,
+            "noBalance": 1035,
+            "sameDueNoBalance": 1029,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1047
+          },
+          "days": 842,
+          "empty": 23
+        },
+        "STR-025": {
+          "origins": 4916,
+          "missingOrigin": 752,
+          "throughSeven": {
+            "complete": 4882,
+            "anyNewRecord": 4165,
+            "anySameDue": 4084,
+            "sameDueWithoutNewRecord": 701,
+            "noBalance": 717,
+            "sameDueNoBalance": 701,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 1378
+          },
+          "days": 842,
+          "empty": 25
+        },
+        "STR-026": {
+          "origins": 8323,
+          "missingOrigin": 1397,
+          "throughSeven": {
+            "complete": 8253,
+            "anyNewRecord": 6920,
+            "anySameDue": 6737,
+            "sameDueWithoutNewRecord": 1306,
+            "noBalance": 1333,
+            "sameDueNoBalance": 1306,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 3448
+          },
+          "days": 842,
+          "empty": 0
+        },
+        "STR-027": {
+          "origins": 562,
+          "missingOrigin": 240,
+          "throughSeven": {
+            "complete": 559,
+            "anyNewRecord": 322,
+            "anySameDue": 501,
+            "sameDueWithoutNewRecord": 237,
+            "noBalance": 237,
+            "sameDueNoBalance": 237,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 104
+          },
+          "days": 842,
+          "empty": 484
+        },
+        "STR-028": {
+          "origins": 6232,
+          "missingOrigin": 569,
+          "throughSeven": {
+            "complete": 6192,
+            "anyNewRecord": 5657,
+            "anySameDue": 5094,
+            "sameDueWithoutNewRecord": 517,
+            "noBalance": 535,
+            "sameDueNoBalance": 517,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 2765
+          },
+          "days": 842,
+          "empty": 9
+        },
+        "STR-029": {
+          "origins": 1334,
+          "missingOrigin": 273,
+          "throughSeven": {
+            "complete": 1326,
+            "anyNewRecord": 1058,
+            "anySameDue": 1173,
+            "sameDueWithoutNewRecord": 266,
+            "noBalance": 268,
+            "sameDueNoBalance": 266,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 391
+          },
+          "days": 842,
+          "empty": 140
+        }
+      },
+      "checks": {
+        "queues": 63,
+        "marked": 6,
+        "rows": 412,
+        "points": 2368,
+        "demosWithoutWork": [],
+        "examples": [
+          {
+            "store": "STR-001",
+            "date": "2025-02-05",
+            "sku": "PROD-0000126",
+            "channel": "-",
+            "stock": 0,
+            "reason": "ZERO_ON_HAND_WITH_SALES",
+            "rank": 1,
+            "after": [
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ]
+            ],
+            "outputChecksum": "a0785bc5e082f1eae5e7e41b66c4749e78ff0246b97d8c48cdfbed93754944a5"
+          },
+          {
+            "store": "STR-006",
+            "date": "2025-01-26",
+            "sku": "PROD-0000202",
+            "channel": "-",
+            "stock": 28,
+            "reason": "INVENTORY_DROP_UNEXPLAINED",
+            "rank": 1,
+            "after": [
+              [
+                28,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                28,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                28,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                28,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "ZERO_ON_HAND_WITH_SALES",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ],
+              [
+                0,
+                "OTHER_RECORD",
+                "OUT_OF_STOCK_OBSERVED",
+                true
+              ]
+            ],
+            "outputChecksum": "f918633e3e7958dd832319f9d1265b44ff01d3ee2641c2df37b5a7c0afbf020b"
+          },
+          {
+            "store": "STR-006",
+            "date": "2025-02-04",
+            "sku": "PROD-0000202",
+            "channel": "-",
+            "stock": 2,
+            "reason": "LOW_STOCK_CANDIDATE",
+            "rank": 1,
+            "after": [
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ]
+            ],
+            "outputChecksum": "9770a61afd53607d8f4765981230f2dea9cfb3b9177c4a977051ea10f90443f3"
+          },
+          {
+            "store": "STR-010",
+            "date": "2025-07-26",
+            "sku": "PROD-0000148",
+            "channel": "-",
+            "stock": 16,
+            "reason": "EXCESS_INVENTORY_CANDIDATE",
+            "rank": null,
+            "after": [
+              [
+                0,
+                "OTHER_RECORD",
+                "INVENTORY_DROP_UNEXPLAINED",
+                true
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                "INVENTORY_INCREASE_UNEXPLAINED",
+                true
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                54,
+                "OTHER_RECORD",
+                null,
+                false
+              ]
+            ],
+            "outputChecksum": "8d7b516f194a5a6fcad5f057ae283564872dfcabb9120555e77ede65f6b7c9de"
+          },
+          {
+            "store": "STR-016",
+            "date": "2026-04-20",
+            "sku": "PROD-0000310",
+            "channel": "-",
+            "stock": null,
+            "reason": "STALE_INVENTORY",
+            "rank": 19,
+            "after": [],
+            "outputChecksum": "6a04bf84206054353bc4af93759dad28ad2781fd756fbc1b9499bf8ebad7495d"
+          },
+          {
+            "store": "STR-026",
+            "date": "2024-10-28",
+            "sku": "PROD-0000116",
+            "channel": "-",
+            "stock": 1,
+            "reason": "INVENTORY_DROP_UNEXPLAINED",
+            "rank": 2,
+            "after": [
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                "LOW_STOCK_CANDIDATE",
+                true
+              ]
+            ],
+            "outputChecksum": "ccab58787c7b6354c25b5634f3ee0e630e997f855646a8a298d2f5277ac2af68"
+          }
+        ],
+        "orderedQueues": "a793a0b840c76ce1fa2c13637da5180dddbf5d51cda0532ce3a22098cb75cfa9"
+      },
+      "timing": {
+        "totalSeconds": 26.096540400000002,
+        "includingVerificationSeconds": 20.350969000000003,
+        "cpuSeconds": 22.078,
+        "processPeakRSS": 752570368,
+        "meanStoreEndRSS": 496441556,
+        "inProcessPrimaryQueueMs": {
+          "n": 63,
+          "p50": 29.313599999999497,
+          "p95": 71.9220000000023,
+          "max": 85.07770000000073
+        }
+      }
+    },
+    "set-d": {
+      "first": "2025-06-01",
+      "last": "2026-04-24",
+      "index": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+      "queue": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+      "orderedInput": "98cff3b3acda65ff05593654fb7731a89f2fdbfdb15743df8f64f1a276b26ac7",
+      "days": 13120,
+      "empty": 51,
+      "stockRecords": 284755,
+      "all": {
+        "origins": 884177,
+        "missingOrigin": 33084,
+        "throughSeven": {
+          "complete": 862230,
+          "anyNewRecord": 34182,
+          "anySameDue": 806661,
+          "sameDueWithoutNewRecord": 780436,
+          "noBalance": 37454,
+          "sameDueNoBalance": 456,
+          "sameDueOnlyOriginal": 779980,
+          "anyValueChange": 24167
+        },
+        "exact": {
+          "1": {
+            "observedWindow": 881004,
+            "censored": 3173,
+            "missing": 39722,
+            "firstAfterGap": 451,
+            "sameRecord": 835198,
+            "otherRecord": 5633,
+            "otherRecordSameValue": 1433,
+            "negative": 52359,
+            "zero": 781962,
+            "positive": 6961,
+            "sameDue": 823831,
+            "sameDueSameRecord": 822281,
+            "sameDueMissing": 302
+          },
+          "3": {
+            "observedWindow": 874700,
+            "censored": 9477,
+            "missing": 52872,
+            "firstAfterGap": 1040,
+            "sameRecord": 805292,
+            "otherRecord": 15496,
+            "otherRecordSameValue": 4061,
+            "negative": 50735,
+            "zero": 757700,
+            "positive": 13393,
+            "sameDue": 797176,
+            "sameDueSameRecord": 793090,
+            "sameDueMissing": 242
+          },
+          "7": {
+            "observedWindow": 862230,
+            "censored": 21947,
+            "missing": 78061,
+            "firstAfterGap": 2091,
+            "sameRecord": 750453,
+            "otherRecord": 31625,
+            "otherRecordSameValue": 8586,
+            "negative": 47539,
+            "zero": 712468,
+            "positive": 24162,
+            "sameDue": 747416,
+            "sameDueSameRecord": 739022,
+            "sameDueMissing": 130
+          }
+        }
+      },
+      "budgets": {
+        "5": {
+          "origins": 63737,
+          "missingOrigin": 3035,
+          "throughSeven": {
+            "complete": 62337,
+            "anyNewRecord": 5434,
+            "anySameDue": 56886,
+            "sameDueWithoutNewRecord": 52653,
+            "noBalance": 3062,
+            "sameDueNoBalance": 159,
+            "sameDueOnlyOriginal": 52494,
+            "anyValueChange": 4826
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 63537,
+              "censored": 200,
+              "missing": 3222,
+              "firstAfterGap": 42,
+              "sameRecord": 59382,
+              "otherRecord": 891,
+              "otherRecordSameValue": 91,
+              "negative": 3030,
+              "zero": 56434,
+              "positive": 851,
+              "sameDue": 58001,
+              "sameDueSameRecord": 57766,
+              "sameDueMissing": 148
+            },
+            "3": {
+              "observedWindow": 63137,
+              "censored": 600,
+              "missing": 3596,
+              "firstAfterGap": 101,
+              "sameRecord": 56938,
+              "otherRecord": 2502,
+              "otherRecordSameValue": 256,
+              "negative": 2974,
+              "zero": 54341,
+              "positive": 2226,
+              "sameDue": 55733,
+              "sameDueSameRecord": 55351,
+              "sameDueMissing": 118
+            },
+            "7": {
+              "observedWindow": 62337,
+              "censored": 1400,
+              "missing": 4323,
+              "firstAfterGap": 183,
+              "sameRecord": 52588,
+              "otherRecord": 5243,
+              "otherRecordSameValue": 531,
+              "negative": 2858,
+              "zero": 50595,
+              "positive": 4561,
+              "sameDue": 51641,
+              "sameDueSameRecord": 51064,
+              "sameDueMissing": 61
+            }
+          }
+        },
+        "10": {
+          "origins": 122555,
+          "missingOrigin": 5573,
+          "throughSeven": {
+            "complete": 119755,
+            "anyNewRecord": 9259,
+            "anySameDue": 110007,
+            "sameDueWithoutNewRecord": 102823,
+            "noBalance": 5621,
+            "sameDueNoBalance": 257,
+            "sameDueOnlyOriginal": 102566,
+            "anyValueChange": 8104
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 122155,
+              "censored": 400,
+              "missing": 5945,
+              "firstAfterGap": 92,
+              "sameRecord": 114611,
+              "otherRecord": 1507,
+              "otherRecordSameValue": 156,
+              "negative": 5504,
+              "zero": 109166,
+              "positive": 1540,
+              "sameDue": 112217,
+              "sameDueSameRecord": 111826,
+              "sameDueMissing": 242
+            },
+            "3": {
+              "observedWindow": 121355,
+              "censored": 1200,
+              "missing": 6698,
+              "firstAfterGap": 193,
+              "sameRecord": 110222,
+              "otherRecord": 4242,
+              "otherRecordSameValue": 448,
+              "negative": 5385,
+              "zero": 105396,
+              "positive": 3876,
+              "sameDue": 108172,
+              "sameDueSameRecord": 107535,
+              "sameDueMissing": 188
+            },
+            "7": {
+              "observedWindow": 119755,
+              "censored": 2800,
+              "missing": 8124,
+              "firstAfterGap": 356,
+              "sameRecord": 102404,
+              "otherRecord": 8871,
+              "otherRecordSameValue": 975,
+              "negative": 5137,
+              "zero": 98665,
+              "positive": 7829,
+              "sameDue": 100864,
+              "sameDueSameRecord": 99870,
+              "sameDueMissing": 99
+            }
+          }
+        },
+        "20": {
+          "origins": 228737,
+          "missingOrigin": 9637,
+          "throughSeven": {
+            "complete": 223137,
+            "anyNewRecord": 13779,
+            "anySameDue": 206595,
+            "sameDueWithoutNewRecord": 195895,
+            "noBalance": 9805,
+            "sameDueNoBalance": 299,
+            "sameDueOnlyOriginal": 195596,
+            "anyValueChange": 11413
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 227937,
+              "censored": 800,
+              "missing": 10409,
+              "firstAfterGap": 168,
+              "sameRecord": 215132,
+              "otherRecord": 2228,
+              "otherRecordSameValue": 310,
+              "negative": 10297,
+              "zero": 204899,
+              "positive": 2332,
+              "sameDue": 210974,
+              "sameDueSameRecord": 210456,
+              "sameDueMissing": 268
+            },
+            "3": {
+              "observedWindow": 226337,
+              "censored": 2400,
+              "missing": 12004,
+              "firstAfterGap": 342,
+              "sameRecord": 207724,
+              "otherRecord": 6267,
+              "otherRecordSameValue": 906,
+              "negative": 10046,
+              "zero": 198678,
+              "positive": 5609,
+              "sameDue": 204262,
+              "sameDueSameRecord": 203219,
+              "sameDueMissing": 204
+            },
+            "7": {
+              "observedWindow": 223137,
+              "censored": 5600,
+              "missing": 15068,
+              "firstAfterGap": 632,
+              "sameRecord": 194370,
+              "otherRecord": 13067,
+              "otherRecordSameValue": 1980,
+              "negative": 9519,
+              "zero": 187414,
+              "positive": 11136,
+              "sameDue": 191991,
+              "sameDueSameRecord": 190083,
+              "sameDueMissing": 103
+            }
+          }
+        }
+      },
+      "ranks": {
+        "1-5": {
+          "origins": 63737,
+          "missingOrigin": 3035,
+          "throughSeven": {
+            "complete": 62337,
+            "anyNewRecord": 5434,
+            "anySameDue": 56886,
+            "sameDueWithoutNewRecord": 52653,
+            "noBalance": 3062,
+            "sameDueNoBalance": 159,
+            "sameDueOnlyOriginal": 52494,
+            "anyValueChange": 4826
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 63537,
+              "censored": 200,
+              "missing": 3222,
+              "firstAfterGap": 42,
+              "sameRecord": 59382,
+              "otherRecord": 891,
+              "otherRecordSameValue": 91,
+              "negative": 3030,
+              "zero": 56434,
+              "positive": 851,
+              "sameDue": 58001,
+              "sameDueSameRecord": 57766,
+              "sameDueMissing": 148
+            },
+            "3": {
+              "observedWindow": 63137,
+              "censored": 600,
+              "missing": 3596,
+              "firstAfterGap": 101,
+              "sameRecord": 56938,
+              "otherRecord": 2502,
+              "otherRecordSameValue": 256,
+              "negative": 2974,
+              "zero": 54341,
+              "positive": 2226,
+              "sameDue": 55733,
+              "sameDueSameRecord": 55351,
+              "sameDueMissing": 118
+            },
+            "7": {
+              "observedWindow": 62337,
+              "censored": 1400,
+              "missing": 4323,
+              "firstAfterGap": 183,
+              "sameRecord": 52588,
+              "otherRecord": 5243,
+              "otherRecordSameValue": 531,
+              "negative": 2858,
+              "zero": 50595,
+              "positive": 4561,
+              "sameDue": 51641,
+              "sameDueSameRecord": 51064,
+              "sameDueMissing": 61
+            }
+          }
+        },
+        "6-10": {
+          "origins": 58818,
+          "missingOrigin": 2538,
+          "throughSeven": {
+            "complete": 57418,
+            "anyNewRecord": 3825,
+            "anySameDue": 53121,
+            "sameDueWithoutNewRecord": 50170,
+            "noBalance": 2559,
+            "sameDueNoBalance": 98,
+            "sameDueOnlyOriginal": 50072,
+            "anyValueChange": 3278
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 58618,
+              "censored": 200,
+              "missing": 2723,
+              "firstAfterGap": 50,
+              "sameRecord": 55229,
+              "otherRecord": 616,
+              "otherRecordSameValue": 65,
+              "negative": 2474,
+              "zero": 52732,
+              "positive": 689,
+              "sameDue": 54216,
+              "sameDueSameRecord": 54060,
+              "sameDueMissing": 94
+            },
+            "3": {
+              "observedWindow": 58218,
+              "censored": 600,
+              "missing": 3102,
+              "firstAfterGap": 92,
+              "sameRecord": 53284,
+              "otherRecord": 1740,
+              "otherRecordSameValue": 192,
+              "negative": 2411,
+              "zero": 51055,
+              "positive": 1650,
+              "sameDue": 52439,
+              "sameDueSameRecord": 52184,
+              "sameDueMissing": 70
+            },
+            "7": {
+              "observedWindow": 57418,
+              "censored": 1400,
+              "missing": 3801,
+              "firstAfterGap": 173,
+              "sameRecord": 49816,
+              "otherRecord": 3628,
+              "otherRecordSameValue": 444,
+              "negative": 2279,
+              "zero": 48070,
+              "positive": 3268,
+              "sameDue": 49223,
+              "sameDueSameRecord": 48806,
+              "sameDueMissing": 38
+            }
+          }
+        },
+        "11-20": {
+          "origins": 106182,
+          "missingOrigin": 4064,
+          "throughSeven": {
+            "complete": 103382,
+            "anyNewRecord": 4520,
+            "anySameDue": 96588,
+            "sameDueWithoutNewRecord": 93072,
+            "noBalance": 4184,
+            "sameDueNoBalance": 42,
+            "sameDueOnlyOriginal": 93030,
+            "anyValueChange": 3309
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 105782,
+              "censored": 400,
+              "missing": 4464,
+              "firstAfterGap": 76,
+              "sameRecord": 100521,
+              "otherRecord": 721,
+              "otherRecordSameValue": 154,
+              "negative": 4793,
+              "zero": 95733,
+              "positive": 792,
+              "sameDue": 98757,
+              "sameDueSameRecord": 98630,
+              "sameDueMissing": 26
+            },
+            "3": {
+              "observedWindow": 104982,
+              "censored": 1200,
+              "missing": 5306,
+              "firstAfterGap": 149,
+              "sameRecord": 97502,
+              "otherRecord": 2025,
+              "otherRecordSameValue": 458,
+              "negative": 4661,
+              "zero": 93282,
+              "positive": 1733,
+              "sameDue": 96090,
+              "sameDueSameRecord": 95684,
+              "sameDueMissing": 16
+            },
+            "7": {
+              "observedWindow": 103382,
+              "censored": 2800,
+              "missing": 6944,
+              "firstAfterGap": 276,
+              "sameRecord": 91966,
+              "otherRecord": 4196,
+              "otherRecordSameValue": 1005,
+              "negative": 4382,
+              "zero": 88749,
+              "positive": 3307,
+              "sameDue": 91127,
+              "sameDueSameRecord": 90213,
+              "sameDueMissing": 4
+            }
+          }
+        },
+        ">20": {
+          "origins": 655440,
+          "missingOrigin": 23447,
+          "throughSeven": {
+            "complete": 639093,
+            "anyNewRecord": 20403,
+            "anySameDue": 600066,
+            "sameDueWithoutNewRecord": 584541,
+            "noBalance": 27649,
+            "sameDueNoBalance": 157,
+            "sameDueOnlyOriginal": 584384,
+            "anyValueChange": 12754
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 653067,
+              "censored": 2373,
+              "missing": 29313,
+              "firstAfterGap": 283,
+              "sameRecord": 620066,
+              "otherRecord": 3405,
+              "otherRecordSameValue": 1123,
+              "negative": 42062,
+              "zero": 577063,
+              "positive": 4629,
+              "sameDue": 612857,
+              "sameDueSameRecord": 611825,
+              "sameDueMissing": 34
+            },
+            "3": {
+              "observedWindow": 648363,
+              "censored": 7077,
+              "missing": 40868,
+              "firstAfterGap": 698,
+              "sameRecord": 597568,
+              "otherRecord": 9229,
+              "otherRecordSameValue": 3155,
+              "negative": 40689,
+              "zero": 559022,
+              "positive": 7784,
+              "sameDue": 592914,
+              "sameDueSameRecord": 589871,
+              "sameDueMissing": 38
+            },
+            "7": {
+              "observedWindow": 639093,
+              "censored": 16347,
+              "missing": 62993,
+              "firstAfterGap": 1459,
+              "sameRecord": 556083,
+              "otherRecord": 18558,
+              "otherRecordSameValue": 6606,
+              "negative": 38020,
+              "zero": 525054,
+              "positive": 13026,
+              "sameDue": 555425,
+              "sameDueSameRecord": 548939,
+              "sameDueMissing": 27
+            }
+          }
+        }
+      },
+      "reasons": {
+        "SALES_WITHOUT_INVENTORY_COVERAGE": {
+          "origins": 5305,
+          "missingOrigin": 5305,
+          "throughSeven": {
+            "complete": 5294,
+            "anyNewRecord": 351,
+            "anySameDue": 43,
+            "sameDueWithoutNewRecord": 34,
+            "noBalance": 4943,
+            "sameDueNoBalance": 34,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 0
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 5305,
+              "censored": 0,
+              "missing": 5216,
+              "firstAfterGap": 89,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 1,
+              "zero": 2,
+              "positive": 86,
+              "sameDue": 7,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 7
+            },
+            "3": {
+              "observedWindow": 5301,
+              "censored": 4,
+              "missing": 5114,
+              "firstAfterGap": 187,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 4,
+              "zero": 3,
+              "positive": 180,
+              "sameDue": 8,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 8
+            },
+            "7": {
+              "observedWindow": 5294,
+              "censored": 11,
+              "missing": 4954,
+              "firstAfterGap": 340,
+              "sameRecord": 0,
+              "otherRecord": 0,
+              "otherRecordSameValue": 0,
+              "negative": 6,
+              "zero": 9,
+              "positive": 325,
+              "sameDue": 5,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 5
+            }
+          }
+        },
+        "ZERO_ON_HAND_WITH_SALES": {
+          "origins": 2619,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 2596,
+            "anyNewRecord": 439,
+            "anySameDue": 34,
+            "sameDueWithoutNewRecord": 3,
+            "noBalance": 5,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 3,
+            "anyValueChange": 391
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 2614,
+              "censored": 5,
+              "missing": 7,
+              "firstAfterGap": 0,
+              "sameRecord": 2533,
+              "otherRecord": 74,
+              "otherRecordSameValue": 9,
+              "negative": 5,
+              "zero": 2542,
+              "positive": 60,
+              "sameDue": 5,
+              "sameDueSameRecord": 2,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 2608,
+              "censored": 11,
+              "missing": 24,
+              "firstAfterGap": 0,
+              "sameRecord": 2369,
+              "otherRecord": 215,
+              "otherRecordSameValue": 34,
+              "negative": 10,
+              "zero": 2403,
+              "positive": 171,
+              "sameDue": 5,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 2596,
+              "censored": 23,
+              "missing": 38,
+              "firstAfterGap": 0,
+              "sameRecord": 2119,
+              "otherRecord": 439,
+              "otherRecordSameValue": 66,
+              "negative": 19,
+              "zero": 2185,
+              "positive": 354,
+              "sameDue": 8,
+              "sameDueSameRecord": 2,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "NEGATIVE_INVENTORY": {
+          "origins": 5559,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 5429,
+            "anyNewRecord": 609,
+            "anySameDue": 5343,
+            "sameDueWithoutNewRecord": 4796,
+            "noBalance": 24,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 4796,
+            "anyValueChange": 498
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 5540,
+              "censored": 19,
+              "missing": 26,
+              "firstAfterGap": 0,
+              "sameRecord": 5402,
+              "otherRecord": 112,
+              "otherRecordSameValue": 23,
+              "negative": 5452,
+              "zero": 38,
+              "positive": 24,
+              "sameDue": 5452,
+              "sameDueSameRecord": 5402,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 5502,
+              "censored": 57,
+              "missing": 73,
+              "firstAfterGap": 0,
+              "sameRecord": 5128,
+              "otherRecord": 301,
+              "otherRecordSameValue": 64,
+              "negative": 5251,
+              "zero": 100,
+              "positive": 78,
+              "sameDue": 5251,
+              "sameDueSameRecord": 5128,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 5429,
+              "censored": 130,
+              "missing": 166,
+              "firstAfterGap": 0,
+              "sameRecord": 4662,
+              "otherRecord": 601,
+              "otherRecordSameValue": 117,
+              "negative": 4887,
+              "zero": 198,
+              "positive": 178,
+              "sameDue": 4887,
+              "sameDueSameRecord": 4662,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "OUT_OF_STOCK_OBSERVED": {
+          "origins": 107849,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 105220,
+            "anyNewRecord": 7588,
+            "anySameDue": 103682,
+            "sameDueWithoutNewRecord": 97248,
+            "noBalance": 384,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 97248,
+            "anyValueChange": 7042
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 107474,
+              "censored": 375,
+              "missing": 417,
+              "firstAfterGap": 0,
+              "sameRecord": 105800,
+              "otherRecord": 1257,
+              "otherRecordSameValue": 104,
+              "negative": 45,
+              "zero": 105904,
+              "positive": 1108,
+              "sameDue": 105850,
+              "sameDueSameRecord": 105786,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 106724,
+              "censored": 1125,
+              "missing": 1193,
+              "firstAfterGap": 0,
+              "sameRecord": 101957,
+              "otherRecord": 3574,
+              "otherRecordSameValue": 299,
+              "negative": 117,
+              "zero": 102256,
+              "positive": 3158,
+              "sameDue": 102191,
+              "sameDueSameRecord": 101943,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 105220,
+              "censored": 2629,
+              "missing": 2664,
+              "firstAfterGap": 0,
+              "sameRecord": 94978,
+              "otherRecord": 7578,
+              "otherRecordSameValue": 701,
+              "negative": 222,
+              "zero": 95679,
+              "positive": 6655,
+              "sameDue": 95539,
+              "sameDueSameRecord": 94966,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "REPEATED_STOCKOUT": {
+          "origins": 1012,
+          "missingOrigin": 268,
+          "throughSeven": {
+            "complete": 1005,
+            "anyNewRecord": 170,
+            "anySameDue": 901,
+            "sameDueWithoutNewRecord": 742,
+            "noBalance": 257,
+            "sameDueNoBalance": 223,
+            "sameDueOnlyOriginal": 519,
+            "anyValueChange": 101
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 1011,
+              "censored": 1,
+              "missing": 270,
+              "firstAfterGap": 3,
+              "sameRecord": 700,
+              "otherRecord": 38,
+              "otherRecordSameValue": 12,
+              "negative": 1,
+              "zero": 679,
+              "positive": 61,
+              "sameDue": 903,
+              "sameDueSameRecord": 636,
+              "sameDueMissing": 235
+            },
+            "3": {
+              "observedWindow": 1009,
+              "censored": 3,
+              "missing": 280,
+              "firstAfterGap": 6,
+              "sameRecord": 629,
+              "otherRecord": 94,
+              "otherRecordSameValue": 33,
+              "negative": 3,
+              "zero": 633,
+              "positive": 93,
+              "sameDue": 717,
+              "sameDueSameRecord": 464,
+              "sameDueMissing": 180
+            },
+            "7": {
+              "observedWindow": 1005,
+              "censored": 7,
+              "missing": 285,
+              "firstAfterGap": 16,
+              "sameRecord": 550,
+              "otherRecord": 154,
+              "otherRecordSameValue": 58,
+              "negative": 3,
+              "zero": 591,
+              "positive": 126,
+              "sameDue": 424,
+              "sameDueSameRecord": 240,
+              "sameDueMissing": 94
+            }
+          }
+        },
+        "INVENTORY_INCREASE_UNEXPLAINED": {
+          "origins": 194,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 194,
+            "anyNewRecord": 96,
+            "anySameDue": 4,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 7,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 67
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 194,
+              "censored": 0,
+              "missing": 8,
+              "firstAfterGap": 0,
+              "sameRecord": 163,
+              "otherRecord": 23,
+              "otherRecordSameValue": 6,
+              "negative": 0,
+              "zero": 0,
+              "positive": 186,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 194,
+              "censored": 0,
+              "missing": 13,
+              "firstAfterGap": 0,
+              "sameRecord": 127,
+              "otherRecord": 54,
+              "otherRecordSameValue": 16,
+              "negative": 0,
+              "zero": 0,
+              "positive": 181,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 194,
+              "censored": 0,
+              "missing": 16,
+              "firstAfterGap": 0,
+              "sameRecord": 85,
+              "otherRecord": 93,
+              "otherRecordSameValue": 32,
+              "negative": 0,
+              "zero": 2,
+              "positive": 176,
+              "sameDue": 1,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        },
+        "INVENTORY_DROP_UNEXPLAINED": {
+          "origins": 17,
+          "missingOrigin": 0,
+          "throughSeven": {
+            "complete": 17,
+            "anyNewRecord": 6,
+            "anySameDue": 0,
+            "sameDueWithoutNewRecord": 0,
+            "noBalance": 1,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 0,
+            "anyValueChange": 5
+          },
+          "exact": {
+            "1": {
+              "observedWindow": 17,
+              "censored": 0,
+              "missing": 1,
+              "firstAfterGap": 0,
+              "sameRecord": 13,
+              "otherRecord": 3,
+              "otherRecordSameValue": 2,
+              "negative": 0,
+              "zero": 1,
+              "positive": 15,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "3": {
+              "observedWindow": 17,
+              "censored": 0,
+              "missing": 1,
+              "firstAfterGap": 0,
+              "sameRecord": 12,
+              "otherRecord": 4,
+              "otherRecordSameValue": 2,
+              "negative": 0,
+              "zero": 1,
+              "positive": 15,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            },
+            "7": {
+              "observedWindow": 17,
+              "censored": 0,
+              "missing": 1,
+              "firstAfterGap": 0,
+              "sameRecord": 10,
+              "otherRecord": 6,
+              "otherRecordSameValue": 1,
+              "negative": 0,
+              "zero": 1,
+              "positive": 15,
+              "sameDue": 0,
+              "sameDueSameRecord": 0,
+              "sameDueMissing": 0
+            }
+          }
+        }
+      },
+      "stores": {
+        "STR-1006": {
+          "origins": 3243,
+          "missingOrigin": 144,
+          "throughSeven": {
+            "complete": 3173,
+            "anyNewRecord": 381,
+            "anySameDue": 2883,
+            "sameDueWithoutNewRecord": 2575,
+            "noBalance": 147,
+            "sameDueNoBalance": 16,
+            "sameDueOnlyOriginal": 2559,
+            "anyValueChange": 356
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1010": {
+          "origins": 3201,
+          "missingOrigin": 122,
+          "throughSeven": {
+            "complete": 3131,
+            "anyNewRecord": 199,
+            "anySameDue": 2896,
+            "sameDueWithoutNewRecord": 2735,
+            "noBalance": 128,
+            "sameDueNoBalance": 1,
+            "sameDueOnlyOriginal": 2734,
+            "anyValueChange": 192
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1026": {
+          "origins": 3107,
+          "missingOrigin": 126,
+          "throughSeven": {
+            "complete": 3037,
+            "anyNewRecord": 292,
+            "anySameDue": 2816,
+            "sameDueWithoutNewRecord": 2576,
+            "noBalance": 128,
+            "sameDueNoBalance": 16,
+            "sameDueOnlyOriginal": 2560,
+            "anyValueChange": 232
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1038": {
+          "origins": 3079,
+          "missingOrigin": 119,
+          "throughSeven": {
+            "complete": 3009,
+            "anyNewRecord": 209,
+            "anySameDue": 2788,
+            "sameDueWithoutNewRecord": 2635,
+            "noBalance": 115,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2632,
+            "anyValueChange": 190
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1044": {
+          "origins": 3210,
+          "missingOrigin": 162,
+          "throughSeven": {
+            "complete": 3140,
+            "anyNewRecord": 282,
+            "anySameDue": 2884,
+            "sameDueWithoutNewRecord": 2671,
+            "noBalance": 155,
+            "sameDueNoBalance": 15,
+            "sameDueOnlyOriginal": 2656,
+            "anyValueChange": 234
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1074": {
+          "origins": 3171,
+          "missingOrigin": 103,
+          "throughSeven": {
+            "complete": 3101,
+            "anyNewRecord": 251,
+            "anySameDue": 2893,
+            "sameDueWithoutNewRecord": 2691,
+            "noBalance": 108,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2688,
+            "anyValueChange": 221
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1075": {
+          "origins": 3168,
+          "missingOrigin": 120,
+          "throughSeven": {
+            "complete": 3098,
+            "anyNewRecord": 232,
+            "anySameDue": 2863,
+            "sameDueWithoutNewRecord": 2687,
+            "noBalance": 121,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2684,
+            "anyValueChange": 216
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1080": {
+          "origins": 3025,
+          "missingOrigin": 128,
+          "throughSeven": {
+            "complete": 2955,
+            "anyNewRecord": 331,
+            "anySameDue": 2691,
+            "sameDueWithoutNewRecord": 2421,
+            "noBalance": 128,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2418,
+            "anyValueChange": 293
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1082": {
+          "origins": 3051,
+          "missingOrigin": 139,
+          "throughSeven": {
+            "complete": 2981,
+            "anyNewRecord": 159,
+            "anySameDue": 2748,
+            "sameDueWithoutNewRecord": 2625,
+            "noBalance": 142,
+            "sameDueNoBalance": 1,
+            "sameDueOnlyOriginal": 2624,
+            "anyValueChange": 131
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1085": {
+          "origins": 3065,
+          "missingOrigin": 126,
+          "throughSeven": {
+            "complete": 2995,
+            "anyNewRecord": 273,
+            "anySameDue": 2753,
+            "sameDueWithoutNewRecord": 2535,
+            "noBalance": 131,
+            "sameDueNoBalance": 1,
+            "sameDueOnlyOriginal": 2534,
+            "anyValueChange": 251
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1094": {
+          "origins": 3083,
+          "missingOrigin": 243,
+          "throughSeven": {
+            "complete": 3013,
+            "anyNewRecord": 226,
+            "anySameDue": 2648,
+            "sameDueWithoutNewRecord": 2493,
+            "noBalance": 243,
+            "sameDueNoBalance": 21,
+            "sameDueOnlyOriginal": 2472,
+            "anyValueChange": 189
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1105": {
+          "origins": 2976,
+          "missingOrigin": 100,
+          "throughSeven": {
+            "complete": 2906,
+            "anyNewRecord": 170,
+            "anySameDue": 2724,
+            "sameDueWithoutNewRecord": 2592,
+            "noBalance": 99,
+            "sameDueNoBalance": 1,
+            "sameDueOnlyOriginal": 2591,
+            "anyValueChange": 140
+          },
+          "days": 328,
+          "empty": 2
+        },
+        "STR-1107": {
+          "origins": 3098,
+          "missingOrigin": 136,
+          "throughSeven": {
+            "complete": 3028,
+            "anyNewRecord": 264,
+            "anySameDue": 2779,
+            "sameDueWithoutNewRecord": 2577,
+            "noBalance": 133,
+            "sameDueNoBalance": 10,
+            "sameDueOnlyOriginal": 2567,
+            "anyValueChange": 226
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1109": {
+          "origins": 2999,
+          "missingOrigin": 264,
+          "throughSeven": {
+            "complete": 2929,
+            "anyNewRecord": 156,
+            "anySameDue": 2556,
+            "sameDueWithoutNewRecord": 2447,
+            "noBalance": 269,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2444,
+            "anyValueChange": 133
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1114": {
+          "origins": 3072,
+          "missingOrigin": 202,
+          "throughSeven": {
+            "complete": 3002,
+            "anyNewRecord": 181,
+            "anySameDue": 2706,
+            "sameDueWithoutNewRecord": 2577,
+            "noBalance": 197,
+            "sameDueNoBalance": 13,
+            "sameDueOnlyOriginal": 2564,
+            "anyValueChange": 152
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1145": {
+          "origins": 3175,
+          "missingOrigin": 134,
+          "throughSeven": {
+            "complete": 3105,
+            "anyNewRecord": 405,
+            "anySameDue": 2832,
+            "sameDueWithoutNewRecord": 2521,
+            "noBalance": 129,
+            "sameDueNoBalance": 16,
+            "sameDueOnlyOriginal": 2505,
+            "anyValueChange": 368
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1148": {
+          "origins": 3185,
+          "missingOrigin": 157,
+          "throughSeven": {
+            "complete": 3115,
+            "anyNewRecord": 413,
+            "anySameDue": 2817,
+            "sameDueWithoutNewRecord": 2479,
+            "noBalance": 157,
+            "sameDueNoBalance": 13,
+            "sameDueOnlyOriginal": 2466,
+            "anyValueChange": 349
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1149": {
+          "origins": 2970,
+          "missingOrigin": 105,
+          "throughSeven": {
+            "complete": 2900,
+            "anyNewRecord": 198,
+            "anySameDue": 2698,
+            "sameDueWithoutNewRecord": 2539,
+            "noBalance": 110,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2539,
+            "anyValueChange": 180
+          },
+          "days": 328,
+          "empty": 10
+        },
+        "STR-1157": {
+          "origins": 3222,
+          "missingOrigin": 141,
+          "throughSeven": {
+            "complete": 3152,
+            "anyNewRecord": 261,
+            "anySameDue": 2883,
+            "sameDueWithoutNewRecord": 2686,
+            "noBalance": 140,
+            "sameDueNoBalance": 3,
+            "sameDueOnlyOriginal": 2683,
+            "anyValueChange": 243
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1163": {
+          "origins": 3078,
+          "missingOrigin": 105,
+          "throughSeven": {
+            "complete": 3008,
+            "anyNewRecord": 322,
+            "anySameDue": 2785,
+            "sameDueWithoutNewRecord": 2524,
+            "noBalance": 107,
+            "sameDueNoBalance": 1,
+            "sameDueOnlyOriginal": 2523,
+            "anyValueChange": 281
+          },
+          "days": 328,
+          "empty": 2
+        },
+        "STR-1194": {
+          "origins": 3118,
+          "missingOrigin": 132,
+          "throughSeven": {
+            "complete": 3048,
+            "anyNewRecord": 193,
+            "anySameDue": 2819,
+            "sameDueWithoutNewRecord": 2667,
+            "noBalance": 133,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2667,
+            "anyValueChange": 179
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1198": {
+          "origins": 3188,
+          "missingOrigin": 148,
+          "throughSeven": {
+            "complete": 3118,
+            "anyNewRecord": 258,
+            "anySameDue": 2861,
+            "sameDueWithoutNewRecord": 2650,
+            "noBalance": 152,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2650,
+            "anyValueChange": 218
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1203": {
+          "origins": 3146,
+          "missingOrigin": 85,
+          "throughSeven": {
+            "complete": 3076,
+            "anyNewRecord": 164,
+            "anySameDue": 2892,
+            "sameDueWithoutNewRecord": 2762,
+            "noBalance": 92,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2762,
+            "anyValueChange": 149
+          },
+          "days": 328,
+          "empty": 2
+        },
+        "STR-1219": {
+          "origins": 3189,
+          "missingOrigin": 85,
+          "throughSeven": {
+            "complete": 3119,
+            "anyNewRecord": 190,
+            "anySameDue": 2948,
+            "sameDueWithoutNewRecord": 2797,
+            "noBalance": 91,
+            "sameDueNoBalance": 7,
+            "sameDueOnlyOriginal": 2790,
+            "anyValueChange": 174
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1222": {
+          "origins": 3154,
+          "missingOrigin": 103,
+          "throughSeven": {
+            "complete": 3084,
+            "anyNewRecord": 254,
+            "anySameDue": 2878,
+            "sameDueWithoutNewRecord": 2672,
+            "noBalance": 108,
+            "sameDueNoBalance": 10,
+            "sameDueOnlyOriginal": 2662,
+            "anyValueChange": 208
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1229": {
+          "origins": 3097,
+          "missingOrigin": 144,
+          "throughSeven": {
+            "complete": 3027,
+            "anyNewRecord": 350,
+            "anySameDue": 2758,
+            "sameDueWithoutNewRecord": 2494,
+            "noBalance": 129,
+            "sameDueNoBalance": 18,
+            "sameDueOnlyOriginal": 2476,
+            "anyValueChange": 312
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1234": {
+          "origins": 2895,
+          "missingOrigin": 80,
+          "throughSeven": {
+            "complete": 2825,
+            "anyNewRecord": 104,
+            "anySameDue": 2675,
+            "sameDueWithoutNewRecord": 2596,
+            "noBalance": 87,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2596,
+            "anyValueChange": 100
+          },
+          "days": 328,
+          "empty": 4
+        },
+        "STR-1235": {
+          "origins": 3144,
+          "missingOrigin": 88,
+          "throughSeven": {
+            "complete": 3074,
+            "anyNewRecord": 308,
+            "anySameDue": 2865,
+            "sameDueWithoutNewRecord": 2628,
+            "noBalance": 76,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2628,
+            "anyValueChange": 278
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1237": {
+          "origins": 2907,
+          "missingOrigin": 178,
+          "throughSeven": {
+            "complete": 2837,
+            "anyNewRecord": 130,
+            "anySameDue": 2568,
+            "sameDueWithoutNewRecord": 2481,
+            "noBalance": 192,
+            "sameDueNoBalance": 7,
+            "sameDueOnlyOriginal": 2474,
+            "anyValueChange": 123
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1253": {
+          "origins": 3066,
+          "missingOrigin": 144,
+          "throughSeven": {
+            "complete": 2996,
+            "anyNewRecord": 185,
+            "anySameDue": 2768,
+            "sameDueWithoutNewRecord": 2624,
+            "noBalance": 142,
+            "sameDueNoBalance": 5,
+            "sameDueOnlyOriginal": 2619,
+            "anyValueChange": 138
+          },
+          "days": 328,
+          "empty": 4
+        },
+        "STR-1255": {
+          "origins": 3000,
+          "missingOrigin": 160,
+          "throughSeven": {
+            "complete": 2930,
+            "anyNewRecord": 174,
+            "anySameDue": 2688,
+            "sameDueWithoutNewRecord": 2547,
+            "noBalance": 162,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2547,
+            "anyValueChange": 124
+          },
+          "days": 328,
+          "empty": 2
+        },
+        "STR-1305": {
+          "origins": 3009,
+          "missingOrigin": 163,
+          "throughSeven": {
+            "complete": 2939,
+            "anyNewRecord": 243,
+            "anySameDue": 2658,
+            "sameDueWithoutNewRecord": 2482,
+            "noBalance": 155,
+            "sameDueNoBalance": 5,
+            "sameDueOnlyOriginal": 2477,
+            "anyValueChange": 205
+          },
+          "days": 328,
+          "empty": 1
+        },
+        "STR-1308": {
+          "origins": 2595,
+          "missingOrigin": 219,
+          "throughSeven": {
+            "complete": 2525,
+            "anyNewRecord": 106,
+            "anySameDue": 2219,
+            "sameDueWithoutNewRecord": 2149,
+            "noBalance": 226,
+            "sameDueNoBalance": 6,
+            "sameDueOnlyOriginal": 2143,
+            "anyValueChange": 79
+          },
+          "days": 328,
+          "empty": 3
+        },
+        "STR-1335": {
+          "origins": 3103,
+          "missingOrigin": 109,
+          "throughSeven": {
+            "complete": 3033,
+            "anyNewRecord": 200,
+            "anySameDue": 2837,
+            "sameDueWithoutNewRecord": 2680,
+            "noBalance": 112,
+            "sameDueNoBalance": 13,
+            "sameDueOnlyOriginal": 2667,
+            "anyValueChange": 180
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1338": {
+          "origins": 3019,
+          "missingOrigin": 114,
+          "throughSeven": {
+            "complete": 2949,
+            "anyNewRecord": 208,
+            "anySameDue": 2726,
+            "sameDueWithoutNewRecord": 2560,
+            "noBalance": 116,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2560,
+            "anyValueChange": 203
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1344": {
+          "origins": 2852,
+          "missingOrigin": 127,
+          "throughSeven": {
+            "complete": 2782,
+            "anyNewRecord": 144,
+            "anySameDue": 2583,
+            "sameDueWithoutNewRecord": 2466,
+            "noBalance": 131,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2466,
+            "anyValueChange": 119
+          },
+          "days": 328,
+          "empty": 7
+        },
+        "STR-1348": {
+          "origins": 3002,
+          "missingOrigin": 215,
+          "throughSeven": {
+            "complete": 2932,
+            "anyNewRecord": 202,
+            "anySameDue": 2603,
+            "sameDueWithoutNewRecord": 2462,
+            "noBalance": 219,
+            "sameDueNoBalance": 10,
+            "sameDueOnlyOriginal": 2452,
+            "anyValueChange": 164
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1350": {
+          "origins": 3136,
+          "missingOrigin": 132,
+          "throughSeven": {
+            "complete": 3066,
+            "anyNewRecord": 318,
+            "anySameDue": 2835,
+            "sameDueWithoutNewRecord": 2578,
+            "noBalance": 136,
+            "sameDueNoBalance": 22,
+            "sameDueOnlyOriginal": 2556,
+            "anyValueChange": 288
+          },
+          "days": 328,
+          "empty": 0
+        },
+        "STR-1353": {
+          "origins": 2841,
+          "missingOrigin": 140,
+          "throughSeven": {
+            "complete": 2771,
+            "anyNewRecord": 161,
+            "anySameDue": 2545,
+            "sameDueWithoutNewRecord": 2421,
+            "noBalance": 144,
+            "sameDueNoBalance": 0,
+            "sameDueOnlyOriginal": 2421,
+            "anyValueChange": 141
+          },
+          "days": 328,
+          "empty": 4
+        },
+        "STR-1369": {
+          "origins": 2916,
+          "missingOrigin": 131,
+          "throughSeven": {
+            "complete": 2846,
+            "anyNewRecord": 162,
+            "anySameDue": 2638,
+            "sameDueWithoutNewRecord": 2521,
+            "noBalance": 131,
+            "sameDueNoBalance": 11,
+            "sameDueOnlyOriginal": 2510,
+            "anyValueChange": 145
+          },
+          "days": 328,
+          "empty": 0
+        }
+      },
+      "checks": {
+        "queues": 85,
+        "marked": 4,
+        "rows": 849,
+        "points": 3992,
+        "demosWithoutWork": [
+          {
+            "store": "STR-1222",
+            "date": "2026-04-02",
+            "sku": "PROD-100805"
+          }
+        ],
+        "examples": [
+          {
+            "store": "STR-1006",
+            "date": "2026-03-21",
+            "sku": "PROD-138995",
+            "channel": "CH-1",
+            "stock": -2,
+            "reason": "NEGATIVE_INVENTORY",
+            "rank": 30,
+            "after": [
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ],
+              [
+                -2,
+                "SAME_RECORD",
+                "NEGATIVE_INVENTORY",
+                true
+              ]
+            ],
+            "outputChecksum": "95fe3c685c210b83b0c9a30df7a9eb204ccf59c63ba9075b9692f8159e1053f4"
+          },
+          {
+            "store": "STR-1006",
+            "date": "2026-01-19",
+            "sku": "PROD-100353",
+            "channel": "CH-1",
+            "stock": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE",
+            "rank": 1,
+            "after": [
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ]
+            ],
+            "outputChecksum": "7575a657ec7e41b7a64600de1bf901af890497b22254aaf12a0781d70949e629"
+          },
+          {
+            "store": "STR-1006",
+            "date": "2026-01-16",
+            "sku": "PROD-100435",
+            "channel": "CH-1",
+            "stock": null,
+            "reason": "SALES_WITHOUT_INVENTORY_COVERAGE",
+            "rank": 1,
+            "after": [
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                null,
+                "MISSING",
+                null,
+                false
+              ],
+              [
+                1,
+                "FIRST_AFTER_GAP",
+                null,
+                false
+              ]
+            ],
+            "outputChecksum": "142f563b0dc89f10f3bc6563194ab97aecaddf4928766e93ff10722a3e37ee2d"
+          },
+          {
+            "store": "STR-1198",
+            "date": "2026-04-03",
+            "sku": "PROD-159674",
+            "channel": "CH-1",
+            "stock": 1,
+            "reason": "INVENTORY_DROP_UNEXPLAINED",
+            "rank": 121,
+            "after": [
+              [
+                1,
+                "SAME_RECORD",
+                null,
+                false
+              ],
+              [
+                1,
+                "SAME_RECORD",
+                null,
+                false
+              ],
+              [
+                1,
+                "SAME_RECORD",
+                null,
+                false
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                1,
+                "OTHER_RECORD",
+                null,
+                false
+              ],
+              [
+                2,
+                "OTHER_RECORD",
+                null,
+                false
+              ]
+            ],
+            "outputChecksum": "646ed6d0de493d24f8c67b147a243bf1098bd7fd6b3aed3af80c0bd2c80d43c8"
+          }
+        ],
+        "orderedQueues": "2c2bf90001c419919e7c142afa88204a989a73fd1d610e49ca86c1fa8943bf03"
+      },
+      "timing": {
+        "totalSeconds": 33.0438257,
+        "includingVerificationSeconds": 27.069374399999976,
+        "cpuSeconds": 28.141,
+        "processPeakRSS": 778686464,
+        "meanStoreEndRSS": 741517517,
+        "inProcessPrimaryQueueMs": {
+          "n": 85,
+          "p50": 71.07960000000458,
+          "p95": 106.25530000000072,
+          "max": 157.98820000000342
+        }
+      }
+    }
+  }
+}

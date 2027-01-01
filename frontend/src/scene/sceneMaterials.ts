@@ -34,7 +34,7 @@ export function contact(w:number,d:number,x:number,y:number,texture:T.Texture,op
 }
 
 // Render-only fixture trim and merchandise inside the source bounds and height.
-export function merchandise(fixture:{id:string;bounds:[number,number,number,number];heightMetres:number;kind:string},quality:SceneQuality){
+export function merchandise(fixture:{id:string;bounds:[number,number,number,number];heightMetres:number;kind:string},quality:SceneQuality,decorate=true){
   const [left,bottom,right,top]=fixture.bounds;
   const height=fixture.heightMetres,width=right-left,depth=top-bottom,x=(left+right)/2,y=(bottom+top)/2;
   const mesh=new T.Group();
@@ -56,6 +56,7 @@ export function merchandise(fixture:{id:string;bounds:[number,number,number,numb
     for(const level of [.10,.38,.66,.94]){
       add(width*.91,height*.055,depth,x,y,height*level,wood);
       add(width*.91,height*.039,depth*.065,x,bottom+depth*.034,height*(level+.008),pale);
+      if(!decorate)continue;
       const boxes=quality==='detail'?8:6;
       for(let i=0;i<boxes;i++){
         const px=left+width*(.12+i*.76/(boxes-1));
@@ -76,7 +77,7 @@ export function merchandise(fixture:{id:string;bounds:[number,number,number,numb
     if(checkout){
       add(width*.20,height*.085,depth*.42,x-width*.23,y,height*.951,frame);
       add(width*.13,height*.042,depth*.22,x-width*.23,y,height*.979,accent);
-    }else for(let i=0;i<6;i++){
+    }else if(decorate)for(let i=0;i<6;i++){
       const stockH=height*(.177+.026*(i%2));
       add(width*.095,stockH,depth*.61,left+width*(.11+i*.149),y,height*.73+stockH/2,packaging[i]);
     }

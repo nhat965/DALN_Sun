@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { Activity, Box, Camera, ChartNoAxesCombined, ChevronDown, FlaskConical, Lightbulb, Package,
+import { Activity, Box, Boxes, Camera, ChartNoAxesCombined, ChevronDown, FlaskConical, Lightbulb, Package,
   Search, Settings2, ShieldCheck, ShoppingBag, SlidersHorizontal, Store, Users, X } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarProvider, SidebarRail, SidebarTrigger, useSidebar } from './components/ui/sidebar';
@@ -17,6 +17,7 @@ const quality = ['quality', 'Chất lượng dữ liệu', ShieldCheck] as const
 const research = ['research', 'Nghiên cứu', FlaskConical] as const;
 const interaction = ['retailaction', 'Hành vi tương tác', Activity] as const;
 const intelligence = ['intelligence', 'Rủi ro hết hàng', Package] as const;
+const inventoryTwin = ['inventory-twin', 'Tồn kho thông minh', Boxes] as const;
 
 const groupsByMode = {
   SIMULATION: [
@@ -26,7 +27,7 @@ const groupsByMode = {
     { label: 'Thiết lập', items: [settings, quality] },
   ],
   RESEARCH: [
-    { label: 'Nguồn nghiên cứu', items: [overview, intelligence, twin, camera, customers, research, interaction] },
+    { label: 'Nguồn nghiên cứu', items: [overview, inventoryTwin, intelligence, twin, camera, customers, research, interaction] },
     { label: 'Thiết lập', items: [quality, settings] },
   ],
   RETAIL_PILOT: [

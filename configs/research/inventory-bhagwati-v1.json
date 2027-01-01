@@ -1,0 +1,68 @@
+{
+  "schema": "inventory.supply-cycle.1",
+  "id": "bhagwati",
+  "revision": "zenodo-15206458",
+  "publisher": "Zenodo",
+  "title": "From Shelf to Sale: Grocery Store Operations Data (Fall 2022)",
+  "citation": "Puneet (2025). From Shelf to Sale: Grocery Store Operations Data (Fall 2022). Zenodo. https://doi.org/10.5281/zenodo.15206458",
+  "source": "https://zenodo.org/records/15206458",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "published": "2025-04-13",
+  "file": {
+    "name": "bhagwati-15206458.xlsx",
+    "url": "https://zenodo.org/api/records/15206458/files/Dataset-Bhagwati%20Store.xlsx/content",
+    "fileId": "b81a4bad-ed9c-4abf-8e56-f6667c1c2a41",
+    "bytes": 52081,
+    "archiveLimit": 512000,
+    "md5": "cb0ce32681058ac22961c49fb54a93f4",
+    "sha256": "6514a734b824014edea0fa35da83297cb695f4f8b705127050056dd726ef0556",
+    "rows": 2184
+  },
+  "coverage": {
+    "first": "2022-09-01",
+    "last": "2022-11-30",
+    "days": 91,
+    "stores": 1,
+    "products": 24,
+    "masterRows": 24,
+    "profileRows": 24
+  },
+  "configuration": {
+    "store": "BHAGWATI",
+    "precision": "DAY",
+    "clock": "unknown",
+    "availableAt": "business-period-close-assumed",
+    "quantity": "publisher-selling-unit",
+    "rowReference": "worksheet row including header",
+    "balance": "not-collected",
+    "cycle": "undated scenario context only",
+    "prices": "excluded"
+  },
+  "evidence": "PUBLIC_RESEARCH_DATA",
+  "provenance": "Single neighbourhood grocery store reported by the depositor. Sheet names, column headers, date coverage, identifiers, marginal frequency counts and file digest inspected. Measurement process not independently verified.",
+  "exclusions": [
+    "Opening Stock contains units per delivery and an interval. It contains no monthly opening balances despite the description.",
+    "No observed on-hand, inventory movements, stockouts, order dates, receipt dates, lead times, waste, shelf state or demand labels.",
+    "Unknown historical availability of the static batch and interval. Use only as explicit scenario parameters, never as an observation at a historical close or as an input to an operational decision.",
+    "Daily volume may be constrained by supply. Keep zero sales. Never turn a volume into a stockout or infer a missing shipment."
+  ],
+  "study": {
+    "mode": "SIMULATION_ONLY",
+    "registration": "Exploratory design after schema and sales distribution inspection, before strategy scoring. No confirmation or policy release.",
+    "origins": [
+      "2022-09-28",
+      "2022-10-31"
+    ],
+    "historyDays": 28,
+    "horizon": 28,
+    "population": "All 24 published SKUs at both dates. Require a complete sales history and following window for offline comparison. No SKU selection on outcomes.",
+    "reference": "A repeats the reported batch at the reported interval. First arrival is an explicit scenario input. It is not a supplier lead time.",
+    "delay": "B repeats the same batch but shifts all arrivals two days later.",
+    "adjusted": "C keeps the same receipt calendar as A. Batch = nearest-rank 90th percentile of rolling cycle totals in the preceding 28 sales days including the origin. A zero quantile yields zero units. Fit once at the origin.",
+    "demand": "Before review, repeat the 28 observed sales days in order as a scenario. In explicit retrospective review, use the following 28 days of sales as a constrained demand proxy. Never as observed unmet demand.",
+    "sensitivity": "At each origin use hypothetical initial units of 0, half a reported batch rounded up, or one batch. For each, evaluate every possible first delivery offset from 1 to the interval in days. Aggregate first over phases for each SKU, then over SKUs with equal weight. No pooling different SKU units into a cost.",
+    "metrics": "Within each SKU report fraction of the 28 days fully covered, fraction of units met for positive total sales only, and mean closing units divided by reported batch. Compare scenarios to A. Report both directions, ties and range over phases. No confidence claim for actual stockouts.",
+    "isolation": "Use the same daily lost-sales simulator, no initial pending units, receipts before sales and no unobserved receipts. No extra training. Keep policy P0 and retail release gates unchanged."
+  }
+}

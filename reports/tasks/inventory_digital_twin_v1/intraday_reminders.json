@@ -1,0 +1,742 @@
+{
+  "schema": "inventory.nhi.reminders.1",
+  "status": "RETROSPECTIVE_ONLY",
+  "scenario": "SIMULATION_ONLY",
+  "release": "RESEARCH_ONLY",
+  "dataset": "tw-nhi",
+  "date": "2020-03-28",
+  "revision": "nhi-116285-20200323-28-v1",
+  "reference": {
+    "index": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+    "scores": "e443fdb0c866b7a0f3617aa01654d7f5ec4a42f463f0293e29525372d4fb84ca",
+    "model": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+    "proposals": 6009,
+    "pairs": 1665
+  },
+  "implementations": {
+    "configs/research/inventory-nhi-reminders-v1.json": "c614f6271650f82b0a37f9933a3c4998a5f1854e7daca49e0a2ec566bdd1b968",
+    "configs/research/inventory-nhi-v1.json": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
+    "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
+    "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
+    "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+    "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+    "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df",
+    "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
+    "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111"
+  },
+  "scheduleSha256": "6bb59c4063ba23378a43c4b2baac15b41ba8e0c5a115164ec91948ec7254aea0",
+  "publicationOutputChecksums": [
+    "5be6aad178e27b01f6ef0737d029a0f4cbe32a1725171338f7503ca02def9fef",
+    "7b92de151842a664f010fb72be4a3c35911099ccee8a33e15bc1d7f4688b430b",
+    "ef4bd307deeaf12555b9310d5140711f1db4e0918bbcaa550901c1070abff147",
+    "71867c5fc6e4ecf45e81beb0d5ce08cc2babceb4dba04dce6506ce27a83b96a7",
+    "c982ff4a4c0eef7d17e7615f0b1fb0f8b23b86b834b73548c0acd342b50fcf8d",
+    "6665999c5d21a6e1fb579600e213109f0734f41cba197fbe0a2439e813af5587",
+    "e61c1b27c3af3c426dc5bfc3ab11e885724919ba2a13b77208bd736d28fd6d18",
+    "dd8e8cb599cab32167ce889c12b92be70e6a78cceae157d6a1b9ad53ccae76bd",
+    "ada2fba2a80010456c054fc3efb2c8c745d643815d6a80f7b3cc9a3a135c2a18",
+    "4032a2673d2394058279f073af44620fd1fde244562337a31e366a1d209adb8c",
+    "4d4092c99adc24d0b1a1af07be80043e2302a595c752c43002bf43f5c43a4124",
+    "b7b2e69330b8c1d21e23319986a3cdb4d00fdfb9822c6df11e44976b15702ee2",
+    "3e09fe5157a234e1d6107453b54a1f0fccc9ae6e000e8b7c69d071f3b303ccc8",
+    "28e43e2d8d7c03b08d748237993a8447e32b79a84763ea37fbcea9e24f187273",
+    "091ae047d353e97a693246e04da91a78fa03ebae18b3af43cb66b0dc3376910a",
+    "23f862bbbd8efaad9ff63081e81938dac6efad2ab44c37cae9ccb89a6854c697",
+    "7fffb5f7a510014c10e06bde82722b5359982bc9413239120ef6256a9a9e6e3e",
+    "911adaa825d459e87f9892ea73b85d5b72d63aa7fb8eaa136bfef5967db9e8d8",
+    "608ba94a39be971e56d67dfaccfa8365ec5a1ed4005bfbc6f2c6dec6b2032bc3",
+    "47bc33d841eb07b1672d03c85d33ab6eaacf6ac0b042f79a93f232db23d6d98d",
+    "883ab512bbb4be1251d7b9b2c25cc987b46810833d40b47038adb368f3c1acea",
+    "6c31aae73184aa314e4d9625010292c83ad2cfa376e979a071c15e551f0fe35f",
+    "c9efa6bcf10a0996c09ed97af56e198c9689decb927ae8829f0072008e4034f4",
+    "1d2b7be04869d8519fa33f893874ded5bddd97dbf9d430d4f7ee02edafe1189b",
+    "00c169196511d132b0bb735fcff639ad6b6c6c530b35ec2288e268d5216cf584",
+    "23156f5022d1562b47154902bc715d4f42506aca79fbcb1ed6019b7e5342a52b",
+    "e625882bac28fdfa6a1ee2b08bfd0068f332a8f437353e0d2b5071fa59e9c41b",
+    "d7ef4148a5ec5ab3d04075d1d6ac84670ff376417660677dbb9bbb7dcdbecb98",
+    "b4a042004d25db97b51b38aea7cd6950af15af6646198e08eeb4fff863caea3f",
+    "3c5545f0f4d6765c85a9e52740d4e0c7ab8b4f728a695d06f82aa6a46fe71f99",
+    "5c62505fcf3593d131751026d48ec715c3df385cb10f294ecd4a0bd727341c65",
+    "ecc9116f5d9229155a26858494686460ca7488dd6f9c0be6fe73f196549888c4",
+    "9ddca6c8c63ba147cafa88401d6906597ac0fec80629ef9d24532dfbb6468ebf",
+    "f019baff4dbbadf8ef22fc414d7f043ce2d311333ad90d11e9dedd6776be6f4d",
+    "50aeac8888dbacb31ccd475847566d50b4cb16e71d3a1dea2d34a6f84d75413f",
+    "b22c513a78af204bc07e71a067815cd55c8181bbd0855a1fcf2336ba5add517e",
+    "e62405ecf8dc849fe3d93d8a8efa91f45ef2e253a7f868670f80adb7c2caed69",
+    "2db24ac7d092c2de74742bfd788bde4f03c611b4fd6a299ea8e625b307043dce",
+    "cae25996d86183eb75fc3d7367deeb0333d67b6b21ef10c620b747c1bd0786b0",
+    "520942a7dc27b210533da739bff534fc805d4f45219df9f61eb31204aa9032b7",
+    "a2ea3ef9a22f81f5c154fc614731d9e5d335c0c2f4d19a097d34ac3c3b279bc9",
+    "e49fd18f015aee08b020ab94f714f0858d17a2e581057356fc697448f17eb253",
+    "4209f37a9f2a5800b93835c6258a7e461f75d9a9fde97d1e27bc495165f3896a",
+    "85078c2dd7679edcbe12408954fccb628388e9f16d791208bd95b95656f4e40a",
+    "f8546d81955676df7db9d8a69718394234596c59e81a57178fac979ca43d9cfb",
+    "536f538efd1e7d4f206ab7af85b210aebce81484ca7bba96826a36fd7c8d7924",
+    "f1fa1790afcbf5a155666516127d85cedc4140bb5c20a332c018bd6b75c3087a",
+    "56ef0a1f04983f1e6c440de300574c26af3e0334243dd49c2586f572d2e8b8ee",
+    "e4b01d7489b7d63be94506e0bb257750bfc7d28a709fe6f4fdb26f85cb45c209",
+    "ba6eaeecf4e9d32e810fa9056b6f228a44d92ad0eb13c68a58b89a7bfdea3b0d",
+    "37f42cb79234db709e689f4b5129adea71a46dfb0b2c33d9af5b3dc27ad292bf",
+    "e1c2a075f616f0ff278f803608a8601d5d5f7c639f9aee2ae1c5dd99bb2dc502",
+    "fcc241e31da79982da63e9a7759cd2b75275e79ba098860588991bc54696ecb4",
+    "6cdaa8e1826cf4ecba609b41c203df0673ca644fd73550bffe2e6a1372a45210",
+    "b7583aa36368355b7335b430546551c791f6456e38622feacbfd559b8baf3644",
+    "03e965ceef3d8205fbbccf7924d6c319fc6f8f0cf89d685549ef033dcce74f22",
+    "785bfdcf92694cbe49f6cefccf5c67a1fbfec66957fa6b6cabc0fbac6342a7f7",
+    "42eabe7cd24b2450671eba3d8d0dcbd16f0333cf720d2682f3466d7bb4fb6701",
+    "22922e02c80cf6cad6748097ccd9b5d1c6ac45e080a83bdbb73b9d891c8e8fd3",
+    "c395e4f4c4160493f0218c9a2ef873fb8d2d39c09db9d2221f9263e2d1b2290a",
+    "361ed1dd373c927a37473e29c2c669bfbca436330c19a592c575dd865095619c"
+  ],
+  "facilities": 6132,
+  "reviewed": 6009,
+  "cohorts": {
+    "pooled": {
+      "all": {
+        "issued": 6009,
+        "skipped": 0,
+        "changedKept": 1551,
+        "changedSkipped": 0,
+        "unique": 1665,
+        "load": {"min": 96, "p50": 99, "p95": 100, "max": 100},
+        "point": {"zero": 2193, "positive": 3099, "missing": 237, "outside": 480, "precision": 0.4143990929705215},
+        "publications": {
+          "eligible": 1046,
+          "hits": 778,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 778,
+          "leadSeconds": {"min": 118, "p50": 478, "p95": 601, "max": 602},
+          "shorterBySeconds": null,
+          "recall": 0.7437858508604207
+        },
+        "distinctReadings": {
+          "eligible": 996,
+          "hits": 774,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 774,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": null,
+          "recall": 0.7771084337349398
+        },
+        "skippedShare": 0
+      },
+      "first": {
+        "issued": 1864,
+        "skipped": 4145,
+        "changedKept": 0,
+        "changedSkipped": 1551,
+        "unique": 1665,
+        "load": {"min": 2, "p50": 33, "p95": 49, "max": 96},
+        "point": {"zero": 512, "positive": 1126, "missing": 66, "outside": 160, "precision": 0.3125763125763126},
+        "publications": {
+          "eligible": 1046,
+          "hits": 528,
+          "lost": 250,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 528,
+          "leadSeconds": {"min": 118, "p50": 360, "p95": 601, "max": 602},
+          "shorterBySeconds": null,
+          "recall": 0.5047801147227533
+        },
+        "distinctReadings": {
+          "eligible": 996,
+          "hits": 654,
+          "lost": 120,
+          "shortened": 1,
+          "hitsBeforeSourceTime": 654,
+          "leadSeconds": {"min": 118, "p50": 479, "p95": 843, "max": 962},
+          "shorterBySeconds": {"min": 720, "p50": 720, "p95": 720, "max": 720},
+          "recall": 0.6566265060240963
+        },
+        "skippedShare": 0.689798635380263
+      },
+      "republish": {
+        "issued": 4400,
+        "skipped": 1609,
+        "changedKept": 1551,
+        "changedSkipped": 0,
+        "unique": 1665,
+        "load": {"min": 4, "p50": 98, "p95": 100, "max": 100},
+        "point": {"zero": 1499, "positive": 2346, "missing": 157, "outside": 398, "precision": 0.38985695708712614},
+        "publications": {
+          "eligible": 1046,
+          "hits": 770,
+          "lost": 8,
+          "shortened": 73,
+          "hitsBeforeSourceTime": 770,
+          "leadSeconds": {"min": 118, "p50": 362, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+          "recall": 0.7361376673040153
+        },
+        "distinctReadings": {
+          "eligible": 996,
+          "hits": 774,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 774,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": null,
+          "recall": 0.7771084337349398
+        },
+        "skippedShare": 0.26776501913795975
+      },
+      "block": {
+        "issued": 4331,
+        "skipped": 1678,
+        "changedKept": 1551,
+        "changedSkipped": 0,
+        "unique": 1665,
+        "load": {"min": 4, "p50": 84, "p95": 100, "max": 100},
+        "point": {"zero": 1537, "positive": 2281, "missing": 158, "outside": 355, "precision": 0.40256678889470926},
+        "publications": {
+          "eligible": 1046,
+          "hits": 759,
+          "lost": 19,
+          "shortened": 59,
+          "hitsBeforeSourceTime": 759,
+          "leadSeconds": {"min": 118, "p50": 362, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+          "recall": 0.7256214149139579
+        },
+        "distinctReadings": {
+          "eligible": 996,
+          "hits": 770,
+          "lost": 4,
+          "shortened": 5,
+          "hitsBeforeSourceTime": 770,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": {"min": 122, "p50": 123, "p95": 361, "max": 361},
+          "recall": 0.7730923694779116
+        },
+        "skippedShare": 0.2792477949742054
+      },
+      "rising": {
+        "issued": 5557,
+        "skipped": 452,
+        "changedKept": 1551,
+        "changedSkipped": 0,
+        "unique": 1665,
+        "load": {"min": 75, "p50": 93, "p95": 100, "max": 100},
+        "point": {"zero": 2048, "positive": 2855, "missing": 221, "outside": 433, "precision": 0.4177034468692637},
+        "publications": {
+          "eligible": 1046,
+          "hits": 772,
+          "lost": 6,
+          "shortened": 20,
+          "hitsBeforeSourceTime": 772,
+          "leadSeconds": {"min": 118, "p50": 362, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 480},
+          "recall": 0.7380497131931166
+        },
+        "distinctReadings": {
+          "eligible": 996,
+          "hits": 772,
+          "lost": 2,
+          "shortened": 7,
+          "hitsBeforeSourceTime": 772,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 123, "max": 123},
+          "recall": 0.7751004016064257
+        },
+        "skippedShare": 0.07522050257946414
+      }
+    },
+    "MASK-A": {
+      "all": {
+        "issued": 5689,
+        "skipped": 0,
+        "changedKept": 1531,
+        "changedSkipped": 0,
+        "unique": 1525,
+        "load": {"min": 87, "p50": 93, "p95": 97, "max": 98},
+        "point": {"zero": 2098, "positive": 2944, "missing": 187, "outside": 460, "precision": 0.4161047203490678},
+        "publications": {
+          "eligible": 906,
+          "hits": 724,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 724,
+          "leadSeconds": {"min": 118, "p50": 479, "p95": 601, "max": 602},
+          "shorterBySeconds": null,
+          "recall": 0.7991169977924945
+        },
+        "distinctReadings": {
+          "eligible": 867,
+          "hits": 720,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 720,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": null,
+          "recall": 0.8304498269896193
+        },
+        "skippedShare": 0
+      },
+      "first": {
+        "issued": 1723,
+        "skipped": 3966,
+        "changedKept": 0,
+        "changedSkipped": 1531,
+        "unique": 1525,
+        "load": {"min": 2, "p50": 31, "p95": 45, "max": 96},
+        "point": {"zero": 470, "positive": 1059, "missing": 46, "outside": 148, "precision": 0.30739045127534337},
+        "publications": {
+          "eligible": 906,
+          "hits": 482,
+          "lost": 242,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 482,
+          "leadSeconds": {"min": 118, "p50": 361, "p95": 601, "max": 602},
+          "shorterBySeconds": null,
+          "recall": 0.5320088300220751
+        },
+        "distinctReadings": {
+          "eligible": 867,
+          "hits": 602,
+          "lost": 118,
+          "shortened": 1,
+          "hitsBeforeSourceTime": 602,
+          "leadSeconds": {"min": 118, "p50": 480, "p95": 842, "max": 962},
+          "shorterBySeconds": {"min": 720, "p50": 720, "p95": 720, "max": 720},
+          "recall": 0.6943483275663207
+        },
+        "skippedShare": 0.6971348215855159
+      },
+      "republish": {
+        "issued": 4170,
+        "skipped": 1519,
+        "changedKept": 1531,
+        "changedSkipped": 0,
+        "unique": 1525,
+        "load": {"min": 4, "p50": 91, "p95": 96, "max": 98},
+        "point": {"zero": 1434, "positive": 2234, "missing": 122, "outside": 380, "precision": 0.390948745910578},
+        "publications": {
+          "eligible": 906,
+          "hits": 718,
+          "lost": 6,
+          "shortened": 71,
+          "hitsBeforeSourceTime": 718,
+          "leadSeconds": {"min": 118, "p50": 362, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+          "recall": 0.7924944812362031
+        },
+        "distinctReadings": {
+          "eligible": 867,
+          "hits": 720,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 720,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": null,
+          "recall": 0.8304498269896193
+        },
+        "skippedShare": 0.2670065037792231
+      },
+      "block": {
+        "issued": 4129,
+        "skipped": 1560,
+        "changedKept": 1531,
+        "changedSkipped": 0,
+        "unique": 1525,
+        "load": {"min": 4, "p50": 80, "p95": 95, "max": 98},
+        "point": {"zero": 1478, "positive": 2180, "missing": 130, "outside": 341, "precision": 0.40404592673592127},
+        "publications": {
+          "eligible": 906,
+          "hits": 708,
+          "lost": 16,
+          "shortened": 57,
+          "hitsBeforeSourceTime": 708,
+          "leadSeconds": {"min": 118, "p50": 362, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 481},
+          "recall": 0.7814569536423841
+        },
+        "distinctReadings": {
+          "eligible": 867,
+          "hits": 717,
+          "lost": 3,
+          "shortened": 5,
+          "hitsBeforeSourceTime": 717,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": {"min": 122, "p50": 123, "p95": 361, "max": 361},
+          "recall": 0.8269896193771626
+        },
+        "skippedShare": 0.2742133942696432
+      },
+      "rising": {
+        "issued": 5291,
+        "skipped": 398,
+        "changedKept": 1531,
+        "changedSkipped": 0,
+        "unique": 1525,
+        "load": {"min": 70, "p50": 89, "p95": 96, "max": 98},
+        "point": {"zero": 1971, "positive": 2723, "missing": 181, "outside": 416, "precision": 0.41989774179804007},
+        "publications": {
+          "eligible": 906,
+          "hits": 719,
+          "lost": 5,
+          "shortened": 19,
+          "hitsBeforeSourceTime": 719,
+          "leadSeconds": {"min": 118, "p50": 478, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 480, "max": 480},
+          "recall": 0.7935982339955849
+        },
+        "distinctReadings": {
+          "eligible": 867,
+          "hits": 719,
+          "lost": 1,
+          "shortened": 7,
+          "hitsBeforeSourceTime": 719,
+          "leadSeconds": {"min": 118, "p50": 481, "p95": 959, "max": 962},
+          "shorterBySeconds": {"min": 118, "p50": 120, "p95": 123, "max": 123},
+          "recall": 0.8292964244521338
+        },
+        "skippedShare": 0.06995957110212692
+      }
+    },
+    "MASK-C": {
+      "all": {
+        "issued": 320,
+        "skipped": 0,
+        "changedKept": 20,
+        "changedSkipped": 0,
+        "unique": 140,
+        "load": {"min": 0, "p50": 5, "p95": 9, "max": 10},
+        "point": {"zero": 95, "positive": 155, "missing": 50, "outside": 20, "precision": 0.38},
+        "publications": {
+          "eligible": 140,
+          "hits": 54,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 54,
+          "leadSeconds": {"min": 119, "p50": 241, "p95": 601, "max": 602},
+          "shorterBySeconds": null,
+          "recall": 0.38571428571428573
+        },
+        "distinctReadings": {
+          "eligible": 129,
+          "hits": 54,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 54,
+          "leadSeconds": {"min": 119, "p50": 358, "p95": 959, "max": 960},
+          "shorterBySeconds": null,
+          "recall": 0.4186046511627907
+        },
+        "skippedShare": 0
+      },
+      "first": {
+        "issued": 141,
+        "skipped": 179,
+        "changedKept": 0,
+        "changedSkipped": 20,
+        "unique": 140,
+        "load": {"min": 0, "p50": 2, "p95": 6, "max": 7},
+        "point": {"zero": 42, "positive": 67, "missing": 20, "outside": 12, "precision": 0.3853211009174312},
+        "publications": {
+          "eligible": 140,
+          "hits": 46,
+          "lost": 8,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 46,
+          "leadSeconds": {"min": 119, "p50": 240, "p95": 601, "max": 601},
+          "shorterBySeconds": null,
+          "recall": 0.32857142857142857
+        },
+        "distinctReadings": {
+          "eligible": 129,
+          "hits": 52,
+          "lost": 2,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 52,
+          "leadSeconds": {"min": 119, "p50": 357, "p95": 959, "max": 960},
+          "shorterBySeconds": null,
+          "recall": 0.40310077519379844
+        },
+        "skippedShare": 0.559375
+      },
+      "republish": {
+        "issued": 230,
+        "skipped": 90,
+        "changedKept": 20,
+        "changedSkipped": 0,
+        "unique": 140,
+        "load": {"min": 0, "p50": 4, "p95": 9, "max": 10},
+        "point": {"zero": 65, "positive": 112, "missing": 35, "outside": 18, "precision": 0.3672316384180791},
+        "publications": {
+          "eligible": 140,
+          "hits": 52,
+          "lost": 2,
+          "shortened": 2,
+          "hitsBeforeSourceTime": 52,
+          "leadSeconds": {"min": 119, "p50": 241, "p95": 601, "max": 601},
+          "shorterBySeconds": {"min": 119, "p50": 119, "p95": 122, "max": 122},
+          "recall": 0.37142857142857144
+        },
+        "distinctReadings": {
+          "eligible": 129,
+          "hits": 54,
+          "lost": 0,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 54,
+          "leadSeconds": {"min": 119, "p50": 358, "p95": 959, "max": 960},
+          "shorterBySeconds": null,
+          "recall": 0.4186046511627907
+        },
+        "skippedShare": 0.28125
+      },
+      "block": {
+        "issued": 202,
+        "skipped": 118,
+        "changedKept": 20,
+        "changedSkipped": 0,
+        "unique": 140,
+        "load": {"min": 0, "p50": 4, "p95": 8, "max": 10},
+        "point": {"zero": 59, "positive": 101, "missing": 28, "outside": 14, "precision": 0.36875},
+        "publications": {
+          "eligible": 140,
+          "hits": 51,
+          "lost": 3,
+          "shortened": 2,
+          "hitsBeforeSourceTime": 51,
+          "leadSeconds": {"min": 119, "p50": 241, "p95": 601, "max": 601},
+          "shorterBySeconds": {"min": 122, "p50": 122, "p95": 241, "max": 241},
+          "recall": 0.36428571428571427
+        },
+        "distinctReadings": {
+          "eligible": 129,
+          "hits": 53,
+          "lost": 1,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 53,
+          "leadSeconds": {"min": 119, "p50": 358, "p95": 959, "max": 960},
+          "shorterBySeconds": null,
+          "recall": 0.4108527131782946
+        },
+        "skippedShare": 0.36875
+      },
+      "rising": {
+        "issued": 266,
+        "skipped": 54,
+        "changedKept": 20,
+        "changedSkipped": 0,
+        "unique": 140,
+        "load": {"min": 0, "p50": 4, "p95": 9, "max": 10},
+        "point": {"zero": 77, "positive": 132, "missing": 40, "outside": 17, "precision": 0.3684210526315789},
+        "publications": {
+          "eligible": 140,
+          "hits": 53,
+          "lost": 1,
+          "shortened": 1,
+          "hitsBeforeSourceTime": 53,
+          "leadSeconds": {"min": 119, "p50": 241, "p95": 601, "max": 602},
+          "shorterBySeconds": {"min": 122, "p50": 122, "p95": 122, "max": 122},
+          "recall": 0.37857142857142856
+        },
+        "distinctReadings": {
+          "eligible": 129,
+          "hits": 53,
+          "lost": 1,
+          "shortened": 0,
+          "hitsBeforeSourceTime": 53,
+          "leadSeconds": {"min": 119, "p50": 358, "p95": 959, "max": 960},
+          "shorterBySeconds": null,
+          "recall": 0.4108527131782946
+        },
+        "skippedShare": 0.16875
+      }
+    }
+  },
+  "examples": {
+    "all": {},
+    "first": {
+      "firstLost": {
+        "store": "TW-01838DDC95F139",
+        "sku": "MASK-A",
+        "start": 27,
+        "zeroStep": 32,
+        "ref": {"step": 27, "seconds": 601, "beforeSource": true},
+        "kept": null,
+        "prompt": {
+          "store": "TW-01838DDC95F139",
+          "sku": "MASK-A",
+          "position": 99,
+          "remaining": 12,
+          "risk": 0.2269141234160909,
+          "previous": 26,
+          "priorRemaining": 15,
+          "priorRisk": 0.26948108111568303,
+          "changed": true,
+          "boundary": false,
+          "rising": false,
+          "keep": {"all": true, "first": false, "republish": true, "block": true, "rising": true}
+        },
+        "outputChecksum": "d7ef4148a5ec5ab3d04075d1d6ac84670ff376417660677dbb9bbb7dcdbecb98"
+      }
+    },
+    "republish": {
+      "firstLost": {
+        "store": "TW-03B0BE582CB56E",
+        "sku": "MASK-A",
+        "start": 52,
+        "zeroStep": 57,
+        "ref": {"step": 52, "seconds": 601, "beforeSource": true},
+        "kept": null,
+        "prompt": {
+          "store": "TW-03B0BE582CB56E",
+          "sku": "MASK-A",
+          "position": 61,
+          "remaining": 21,
+          "risk": 0.3429106883892373,
+          "previous": 51,
+          "priorRemaining": 21,
+          "priorRisk": 0.3549288027864918,
+          "changed": false,
+          "boundary": false,
+          "rising": false,
+          "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+        },
+        "outputChecksum": "fcc241e31da79982da63e9a7759cd2b75275e79ba098860588991bc54696ecb4"
+      },
+      "firstShorter": {
+        "store": "TW-06868B6A1A7E9E",
+        "sku": "MASK-A",
+        "start": 28,
+        "zeroStep": 33,
+        "ref": {"step": 28, "seconds": 601, "beforeSource": true},
+        "kept": {"step": 29, "seconds": 480, "beforeSource": true},
+        "prompt": {
+          "store": "TW-06868B6A1A7E9E",
+          "sku": "MASK-A",
+          "position": 40,
+          "remaining": 36,
+          "risk": 0.49857555311540136,
+          "previous": 27,
+          "priorRemaining": 36,
+          "priorRisk": 0.3869218531354232,
+          "changed": false,
+          "boundary": false,
+          "rising": true,
+          "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+        },
+        "outputChecksum": "b4a042004d25db97b51b38aea7cd6950af15af6646198e08eeb4fff863caea3f"
+      }
+    },
+    "block": {
+      "firstLost": {
+        "store": "TW-03B0BE582CB56E",
+        "sku": "MASK-A",
+        "start": 52,
+        "zeroStep": 57,
+        "ref": {"step": 52, "seconds": 601, "beforeSource": true},
+        "kept": null,
+        "prompt": {
+          "store": "TW-03B0BE582CB56E",
+          "sku": "MASK-A",
+          "position": 61,
+          "remaining": 21,
+          "risk": 0.3429106883892373,
+          "previous": 51,
+          "priorRemaining": 21,
+          "priorRisk": 0.3549288027864918,
+          "changed": false,
+          "boundary": false,
+          "rising": false,
+          "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+        },
+        "outputChecksum": "fcc241e31da79982da63e9a7759cd2b75275e79ba098860588991bc54696ecb4"
+      },
+      "firstShorter": {
+        "store": "TW-06868B6A1A7E9E",
+        "sku": "MASK-A",
+        "start": 28,
+        "zeroStep": 33,
+        "ref": {"step": 28, "seconds": 601, "beforeSource": true},
+        "kept": {"step": 29, "seconds": 480, "beforeSource": true},
+        "prompt": {
+          "store": "TW-06868B6A1A7E9E",
+          "sku": "MASK-A",
+          "position": 40,
+          "remaining": 36,
+          "risk": 0.49857555311540136,
+          "previous": 27,
+          "priorRemaining": 36,
+          "priorRisk": 0.3869218531354232,
+          "changed": false,
+          "boundary": false,
+          "rising": true,
+          "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": true}
+        },
+        "outputChecksum": "b4a042004d25db97b51b38aea7cd6950af15af6646198e08eeb4fff863caea3f"
+      }
+    },
+    "rising": {
+      "firstLost": {
+        "store": "TW-03B0BE582CB56E",
+        "sku": "MASK-A",
+        "start": 52,
+        "zeroStep": 57,
+        "ref": {"step": 52, "seconds": 601, "beforeSource": true},
+        "kept": null,
+        "prompt": {
+          "store": "TW-03B0BE582CB56E",
+          "sku": "MASK-A",
+          "position": 61,
+          "remaining": 21,
+          "risk": 0.3429106883892373,
+          "previous": 51,
+          "priorRemaining": 21,
+          "priorRisk": 0.3549288027864918,
+          "changed": false,
+          "boundary": false,
+          "rising": false,
+          "keep": {"all": true, "first": false, "republish": false, "block": false, "rising": false}
+        },
+        "outputChecksum": "fcc241e31da79982da63e9a7759cd2b75275e79ba098860588991bc54696ecb4"
+      },
+      "firstShorter": {
+        "store": "TW-1581754D4C3023",
+        "sku": "MASK-A",
+        "start": 54,
+        "zeroStep": 59,
+        "ref": {"step": 54, "seconds": 598, "beforeSource": true},
+        "kept": {"step": 55, "seconds": 479, "beforeSource": true},
+        "prompt": {
+          "store": "TW-1581754D4C3023",
+          "sku": "MASK-A",
+          "position": 53,
+          "remaining": 6,
+          "risk": 0.35143298412059853,
+          "previous": 53,
+          "priorRemaining": 6,
+          "priorRisk": 0.4992355863312899,
+          "changed": false,
+          "boundary": false,
+          "rising": false,
+          "keep": {"all": true, "first": false, "republish": true, "block": false, "rising": false}
+        },
+        "outputChecksum": "b7583aa36368355b7335b430546551c791f6456e38622feacbfd559b8baf3644"
+      }
+    }
+  },
+  "uncertainty": {
+    "seed": 2601,
+    "resamples": 1000,
+    "method": "PERCENTILE_FACILITY_PAIRED",
+    "intervals95": {
+      "all": {"skippedShare": [0, 0], "lossPerEvent": [0, 0]},
+      "first": {"skippedShare": [0.6807409879839786, 0.6982514571190674], "lossPerEvent": [0.21506442021803765, 0.2655310621242485]},
+      "republish": {"skippedShare": [0.2621068397403894, 0.2731333758774729], "lossPerEvent": [0.002824858757062147, 0.013245033112582781]},
+      "block": {"skippedShare": [0.27061595422416695, 0.2878276250200997], "lossPerEvent": [0.010338345864661654, 0.026851851851851852]},
+      "rising": {"skippedShare": [0.0687167153410067, 0.08168599901976802], "lossPerEvent": [0.0018501387604070306, 0.01085883514313919]}
+    }
+  },
+  "performance": {"asOfSeconds": 0.8361117999999998, "reviewSeconds": 15.050203300000002, "cpuSeconds": 12.843, "peakRss": 272760832},
+  "gate": "No deployment, real reminder, altered decision, P5 confirmation or promotion. A published zero is not a confirmed physical stockout. No observation of sales, receipts, staff actions or treatment effects. Results describe only this archived window.",
+  "protocolCommit": "1e17a9c5043592f121b60366e48ce769a0b1c895",
+  "implementationCommit": "af98e1a33f40a63bb04130e57b9f29762408f02d",
+  "protocolPath": "configs/research/inventory-nhi-reminders-v1.json",
+  "localReportSha256": "f2ab3524321ad96dbc17242f7d308d67841f7712672d966da1faf6768f6fcdc5",
+  "verification": "Independent check against both read-only SQLite files. NumPy six-column sliding windows and cumulative count differences matched the issued totals and eligible and covered transitions for each method, both clocks and each product group, including pooled. No tuning or substitutions."
+}

@@ -76,7 +76,6 @@ const windowText = (start: number, end: number) => `[${start}, ${end}) giây`;
 const formatDelta = (value?: number) => value === undefined ? '—' : (value > 0 ? '+' : '') + number(value);
 const mark = { UNCHANGED: 'Mục tiêu giữ nguyên', CANDIDATE_IMPROVES_OBJECTIVE: 'Phương án thử cải thiện mục tiêu',
   BASELINE_BETTER_ON_OBJECTIVE: 'Phương án gốc đạt mục tiêu tốt hơn' };
-const kindRoute = (type: DecisionKind) => 'what-if-' + type;
 
 async function fetchDecision(kind: DecisionKind, options: Options, signal: AbortSignal): Promise<Decision | { status: string; message: string }> {
   const query = new URLSearchParams({ ...options, kind, mode: 'SIMULATION' });
@@ -326,4 +325,4 @@ function LayoutMap({ label, arm }: { label: string; arm: Arm }) {
   </div>;
 }
 
-export const decisionRoute = kindRoute;
+export { decisionRoute } from '../workspaceContext';

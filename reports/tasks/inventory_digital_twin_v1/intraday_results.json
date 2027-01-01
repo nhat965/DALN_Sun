@@ -1,0 +1,1286 @@
+{
+  "qualification": {
+    "protocol": "configs/research/inventory-nhi-study-v1.json",
+    "manifest": "configs/research/inventory-nhi-v1.json",
+    "preregisteredCommit": "656161eec818bb8e7af368f0c4cbd9854dcbe1e4",
+    "analysis": "Two historical windows. Episode credit and TreeSHAP added after the fixed five-publication analysis. Both use the original global 1% calls.",
+    "rawTransferBytes": 83727731,
+    "retainedProjectionBytes": 22092249,
+    "perFileCumulativeSeconds": 99.44315540022217,
+    "perFileCumulativeProjectionSeconds": 16.365662299562246,
+    "retainedDistinct": {"pinnedBytes": 56978122, "retainedBytes": 15033390},
+    "repeats": 39,
+    "publicationSpanSeconds": [7200, 7198],
+    "evidence": "Sum of measured per-file timings, may include concurrent calls. The 39 duplicate projections remain charged but do not add observations. Pilot metadata and research outputs are separate."
+  },
+  "build": {
+    "sha256": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+    "bytes": 18300928,
+    "summary": {
+      "files": 122,
+      "frames": 83,
+      "stores": 6444,
+      "products": 2,
+      "publicationRows": 736741,
+      "sourceRows": 501372,
+      "observations": 1002744,
+      "facilityDays": 12417,
+      "first": "2020-03-23T01:00:07Z",
+      "last": "2020-03-28T03:00:05Z"
+    },
+    "validation": {"reused": 83, "downloadBytes": 0, "seconds": 0.1233496000058949, "files": 83},
+    "wallSeconds": 2.5745645000133663,
+    "cpuSeconds": 2.171875
+  },
+  "research": {
+    "protocol": "aa60035ae44a29219b4d76cf5991875c7b203734606096b99931109b9ade05b2",
+    "source": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+    "classification": "EXPLORATORY",
+    "summary": {
+      "files": 122,
+      "frames": 83,
+      "stores": 6444,
+      "products": 2,
+      "publicationRows": 736741,
+      "sourceRows": 501372,
+      "observations": 1002744,
+      "facilityDays": 12417,
+      "first": "2020-03-23T01:00:07Z",
+      "last": "2020-03-28T03:00:05Z"
+    },
+    "polling": {
+      "2020-03-23": {
+        "stores": 6285,
+        "publications": 61,
+        "uniqueTimes": 42,
+        "sourceAgeSeconds": [13, 148],
+        "items": {
+          "MASK-A": {
+            "publicationBalances": 373993,
+            "publicationZeros": 132821,
+            "sourceBalances": 257526,
+            "sourceZeros": 91604,
+            "repeated": 19,
+            "gapAfterSeen": 172,
+            "falls": 80139,
+            "rises": 1003,
+            "zeroToPositive": 707,
+            "strides": {
+              "1": {
+                "publications": 61,
+                "ageSecondsP50P95": [77.0, 145.0],
+                "carry": {"n": 373993, "compared": 373993, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "max300": {"n": 373993, "compared": 373993, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "episodes": {"onsets": 1032, "observed": 1032, "endedBeforeRead": 0, "gap": 0, "truncated": 0, "delaySecondsP50P95": [0.0, 0.0]}
+              },
+              "5": {
+                "publications": 13,
+                "ageSecondsP50P95": [315.0, 565.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 373522,
+                  "coverage": 0.9987406181399117,
+                  "noReading": 471,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 1925,
+                  "falseZero": 1419,
+                  "differentPositive": 95453,
+                  "wrongSignRate": 0.008952618587392443
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 177649,
+                  "coverage": 0.47500621669389537,
+                  "noReading": 471,
+                  "tooOld": 195873,
+                  "falsePositiveBalance": 277,
+                  "falseZero": 253,
+                  "differentPositive": 23138,
+                  "wrongSignRate": 0.0029834111084216628
+                },
+                "episodes": {"onsets": 1032, "observed": 1026, "endedBeforeRead": 1, "gap": 5, "truncated": 0, "delaySecondsP50P95": [240.0, 481.0]}
+              },
+              "15": {
+                "publications": 5,
+                "ageSecondsP50P95": [859.0, 1694.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 372254,
+                  "coverage": 0.9953501803509691,
+                  "noReading": 1739,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 6480,
+                  "falseZero": 5325,
+                  "differentPositive": 128327,
+                  "wrongSignRate": 0.03171221800168702
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 79547,
+                  "coverage": 0.2126964943194124,
+                  "noReading": 1739,
+                  "tooOld": 292707,
+                  "falsePositiveBalance": 97,
+                  "falseZero": 161,
+                  "differentPositive": 7693,
+                  "wrongSignRate": 0.003243365557469169
+                },
+                "episodes": {"onsets": 1032, "observed": 1009, "endedBeforeRead": 7, "gap": 16, "truncated": 0, "delaySecondsP50P95": [722.0, 1560.0]}
+              },
+              "30": {
+                "publications": 3,
+                "ageSecondsP50P95": [1701.0, 3379.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 369931,
+                  "coverage": 0.9891388341493023,
+                  "noReading": 4062,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 13353,
+                  "falseZero": 11738,
+                  "differentPositive": 142854,
+                  "wrongSignRate": 0.06782616217618961
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 42722,
+                  "coverage": 0.11423208455773236,
+                  "noReading": 4062,
+                  "tooOld": 327209,
+                  "falsePositiveBalance": 36,
+                  "falseZero": 113,
+                  "differentPositive": 3821,
+                  "wrongSignRate": 0.0034876644351856186
+                },
+                "episodes": {"onsets": 1032, "observed": 994, "endedBeforeRead": 13, "gap": 25, "truncated": 0, "delaySecondsP50P95": [1560.0, 3243.0]}
+              }
+            }
+          },
+          "MASK-C": {
+            "publicationBalances": 373993,
+            "publicationZeros": 9462,
+            "sourceBalances": 257526,
+            "sourceZeros": 6525,
+            "repeated": 19,
+            "gapAfterSeen": 172,
+            "falls": 30303,
+            "rises": 499,
+            "zeroToPositive": 34,
+            "strides": {
+              "1": {
+                "publications": 61,
+                "ageSecondsP50P95": [77.0, 145.0],
+                "carry": {"n": 373993, "compared": 373993, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "max300": {"n": 373993, "compared": 373993, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "episodes": {"onsets": 110, "observed": 110, "endedBeforeRead": 0, "gap": 0, "truncated": 0, "delaySecondsP50P95": [0.0, 0.0]}
+              },
+              "5": {
+                "publications": 13,
+                "ageSecondsP50P95": [315.0, 565.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 373522,
+                  "coverage": 0.9987406181399117,
+                  "noReading": 471,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 203,
+                  "falseZero": 78,
+                  "differentPositive": 50253,
+                  "wrongSignRate": 0.0007522983920625827
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 177649,
+                  "coverage": 0.47500621669389537,
+                  "noReading": 471,
+                  "tooOld": 195873,
+                  "falsePositiveBalance": 29,
+                  "falseZero": 9,
+                  "differentPositive": 8641,
+                  "wrongSignRate": 0.00021390494739627016
+                },
+                "episodes": {"onsets": 110, "observed": 103, "endedBeforeRead": 1, "gap": 6, "truncated": 0, "delaySecondsP50P95": [240.0, 481.0]}
+              },
+              "15": {
+                "publications": 5,
+                "ageSecondsP50P95": [859.0, 1694.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 372254,
+                  "coverage": 0.9953501803509691,
+                  "noReading": 1739,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 601,
+                  "falseZero": 191,
+                  "differentPositive": 106924,
+                  "wrongSignRate": 0.002127579555894631
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 79547,
+                  "coverage": 0.2126964943194124,
+                  "noReading": 1739,
+                  "tooOld": 292707,
+                  "falsePositiveBalance": 12,
+                  "falseZero": 2,
+                  "differentPositive": 2769,
+                  "wrongSignRate": 0.0001759965806378619
+                },
+                "episodes": {"onsets": 110, "observed": 92, "endedBeforeRead": 2, "gap": 16, "truncated": 0, "delaySecondsP50P95": [720.0, 1560.45]}
+              },
+              "30": {
+                "publications": 3,
+                "ageSecondsP50P95": [1701.0, 3379.0],
+                "carry": {
+                  "n": 373993,
+                  "compared": 369931,
+                  "coverage": 0.9891388341493023,
+                  "noReading": 4062,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 1162,
+                  "falseZero": 514,
+                  "differentPositive": 152157,
+                  "wrongSignRate": 0.004530574620672504
+                },
+                "max300": {
+                  "n": 373993,
+                  "compared": 42722,
+                  "coverage": 0.11423208455773236,
+                  "noReading": 4062,
+                  "tooOld": 327209,
+                  "falsePositiveBalance": 3,
+                  "falseZero": 2,
+                  "differentPositive": 1212,
+                  "wrongSignRate": 0.00011703571930153082
+                },
+                "episodes": {"onsets": 110, "observed": 80, "endedBeforeRead": 2, "gap": 28, "truncated": 0, "delaySecondsP50P95": [1560.0, 3243.0]}
+              }
+            }
+          }
+        }
+      },
+      "2020-03-28": {
+        "stores": 6132,
+        "publications": 61,
+        "uniqueTimes": 41,
+        "sourceAgeSeconds": [17, 142],
+        "items": {
+          "MASK-A": {
+            "publicationBalances": 362748,
+            "publicationZeros": 108984,
+            "sourceBalances": 243846,
+            "sourceZeros": 73391,
+            "repeated": 20,
+            "gapAfterSeen": 198,
+            "falls": 86864,
+            "rises": 989,
+            "zeroToPositive": 562,
+            "strides": {
+              "1": {
+                "publications": 61,
+                "ageSecondsP50P95": [79.0, 141.0],
+                "carry": {"n": 362748, "compared": 362748, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "max300": {"n": 362748, "compared": 362748, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "episodes": {"onsets": 941, "observed": 941, "endedBeforeRead": 0, "gap": 0, "truncated": 0, "delaySecondsP50P95": [0.0, 0.0]}
+              },
+              "5": {
+                "publications": 13,
+                "ageSecondsP50P95": [319.0, 619.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 362135,
+                  "coverage": 0.9983101216271351,
+                  "noReading": 613,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 1785,
+                  "falseZero": 1135,
+                  "differentPositive": 107051,
+                  "wrongSignRate": 0.00806329131401273
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 172248,
+                  "coverage": 0.474842039101525,
+                  "noReading": 613,
+                  "tooOld": 189887,
+                  "falsePositiveBalance": 269,
+                  "falseZero": 184,
+                  "differentPositive": 26412,
+                  "wrongSignRate": 0.0026299289396683853
+                },
+                "episodes": {"onsets": 941, "observed": 932, "endedBeforeRead": 5, "gap": 4, "truncated": 0, "delaySecondsP50P95": [240.0, 481.0]}
+              },
+              "15": {
+                "publications": 5,
+                "ageSecondsP50P95": [859.0, 1698.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 360479,
+                  "coverage": 0.9937449689591672,
+                  "noReading": 2269,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 5749,
+                  "falseZero": 3989,
+                  "differentPositive": 142820,
+                  "wrongSignRate": 0.027014056297315518
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 77083,
+                  "coverage": 0.21249738110203226,
+                  "noReading": 2269,
+                  "tooOld": 283396,
+                  "falsePositiveBalance": 95,
+                  "falseZero": 95,
+                  "differentPositive": 8964,
+                  "wrongSignRate": 0.002464875523786049
+                },
+                "episodes": {"onsets": 941, "observed": 908, "endedBeforeRead": 15, "gap": 18, "truncated": 0, "delaySecondsP50P95": [723.0, 1561.0]}
+              },
+              "30": {
+                "publications": 3,
+                "ageSecondsP50P95": [1701.0, 3379.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 357673,
+                  "coverage": 0.9860095713828884,
+                  "noReading": 5075,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 12029,
+                  "falseZero": 8970,
+                  "differentPositive": 158616,
+                  "wrongSignRate": 0.0587100508005916
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 41369,
+                  "coverage": 0.11404335792340688,
+                  "noReading": 5075,
+                  "tooOld": 316304,
+                  "falsePositiveBalance": 41,
+                  "falseZero": 75,
+                  "differentPositive": 4540,
+                  "wrongSignRate": 0.0028040320046411565
+                },
+                "episodes": {"onsets": 941, "observed": 888, "endedBeforeRead": 23, "gap": 30, "truncated": 0, "delaySecondsP50P95": [1560.0, 3243.0]}
+              }
+            }
+          },
+          "MASK-C": {
+            "publicationBalances": 362748,
+            "publicationZeros": 18742,
+            "sourceBalances": 243846,
+            "sourceZeros": 12608,
+            "repeated": 20,
+            "gapAfterSeen": 198,
+            "falls": 28810,
+            "rises": 560,
+            "zeroToPositive": 88,
+            "strides": {
+              "1": {
+                "publications": 61,
+                "ageSecondsP50P95": [79.0, 141.0],
+                "carry": {"n": 362748, "compared": 362748, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "max300": {"n": 362748, "compared": 362748, "coverage": 1.0, "noReading": 0, "tooOld": 0, "falsePositiveBalance": 0, "falseZero": 0, "differentPositive": 0, "wrongSignRate": 0.0},
+                "episodes": {"onsets": 158, "observed": 158, "endedBeforeRead": 0, "gap": 0, "truncated": 0, "delaySecondsP50P95": [0.0, 0.0]}
+              },
+              "5": {
+                "publications": 13,
+                "ageSecondsP50P95": [319.0, 619.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 362135,
+                  "coverage": 0.9983101216271351,
+                  "noReading": 613,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 317,
+                  "falseZero": 166,
+                  "differentPositive": 49163,
+                  "wrongSignRate": 0.0013337567481740236
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 172248,
+                  "coverage": 0.474842039101525,
+                  "noReading": 613,
+                  "tooOld": 189887,
+                  "falsePositiveBalance": 60,
+                  "falseZero": 27,
+                  "differentPositive": 8742,
+                  "wrongSignRate": 0.0005050856903998886
+                },
+                "episodes": {"onsets": 158, "observed": 151, "endedBeforeRead": 3, "gap": 4, "truncated": 0, "delaySecondsP50P95": [241.0, 481.5]}
+              },
+              "15": {
+                "publications": 5,
+                "ageSecondsP50P95": [859.0, 1698.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 360479,
+                  "coverage": 0.9937449689591672,
+                  "noReading": 2269,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 1028,
+                  "falseZero": 562,
+                  "differentPositive": 105110,
+                  "wrongSignRate": 0.004410797855076163
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 77083,
+                  "coverage": 0.21249738110203226,
+                  "noReading": 2269,
+                  "tooOld": 283396,
+                  "falsePositiveBalance": 26,
+                  "falseZero": 13,
+                  "differentPositive": 2890,
+                  "wrongSignRate": 0.0005059481338297679
+                },
+                "episodes": {"onsets": 158, "observed": 137, "endedBeforeRead": 6, "gap": 15, "truncated": 0, "delaySecondsP50P95": [843.0, 1561.0]}
+              },
+              "30": {
+                "publications": 3,
+                "ageSecondsP50P95": [1701.0, 3379.0],
+                "carry": {
+                  "n": 362748,
+                  "compared": 357673,
+                  "coverage": 0.9860095713828884,
+                  "noReading": 5075,
+                  "tooOld": 0,
+                  "falsePositiveBalance": 1936,
+                  "falseZero": 1311,
+                  "differentPositive": 148717,
+                  "wrongSignRate": 0.009078124432093002
+                },
+                "max300": {
+                  "n": 362748,
+                  "compared": 41369,
+                  "coverage": 0.11404335792340688,
+                  "noReading": 5075,
+                  "tooOld": 316304,
+                  "falsePositiveBalance": 11,
+                  "falseZero": 12,
+                  "differentPositive": 1403,
+                  "wrongSignRate": 0.0005559718629891948
+                },
+                "episodes": {"onsets": 158, "observed": 118, "endedBeforeRead": 10, "gap": 30, "truncated": 0, "delaySecondsP50P95": [1561.0, 3359.0]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "forecast": {
+      "fit": {
+        "trainingOrigins": 446287,
+        "trainingPositives": 4206,
+        "frequency": 0.009424428674821359,
+        "bins": [
+          0.06489240924601088,
+          0.11238210399649781,
+          0.08726663773182367,
+          0.025983959525124334,
+          0.0009753861333538008,
+          0.00016745814689682171,
+          6.5388390167358345e-06,
+          0.02849224225504464,
+          0.028234409962965928,
+          0.006103658647785942,
+          0.0008857840288111142,
+          0.0002957325449254737,
+          4.984887694288246e-06,
+          3.4450971571305244e-05
+        ],
+        "trainingStores": 5014,
+        "model": {
+          "dataset": "tw-nhi",
+          "horizon": 5,
+          "objective": "binary",
+          "cutoff": "2020-03-23T03:00:07Z",
+          "sha256": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+          "features": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+          "bytes": 108899
+        },
+        "parameters": {"objective": "binary", "seed": 2601, "verbosity": -1, "num_threads": 3, "num_leaves": 15, "min_data_in_leaf": 200, "learning_rate": 0.06, "force_col_wise": true, "deterministic": true}
+      },
+      "cohorts": {
+        "all": {
+          "origins": 597770,
+          "evaluated": 549034,
+          "positives": 5061,
+          "missing": 984,
+          "rightCensored": 47752,
+          "models": {
+            "prevalence": {
+              "prAuc": 0.009218008356495225,
+              "brier": 0.009133079287782623,
+              "ece": 0.00020642031824675856,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 549034, "predicted": 0.009424428674821364, "observed": 0.009218008356495225}],
+              "topOnePercent": {
+                "n": 549034,
+                "positives": 5061,
+                "alerts": 5516,
+                "tp": 25,
+                "fp": 5491,
+                "fn": 5036,
+                "tn": 538482,
+                "precision": 0.0045322697606961565,
+                "recall": 0.0049397352301916615,
+                "f1": 0.0047272383473574734,
+                "fpr": 0.01009425100142838,
+                "fnr": 0.9950602647698084,
+                "issued": 6009,
+                "unresolved": 493
+              }
+            },
+            "bins": {
+              "prAuc": 0.07958420649591433,
+              "brier": 0.008631652100873232,
+              "ece": 0.0011656074698724464,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 443355, "predicted": 0.00026082721523768693, "observed": 0.0001962310112663667},
+                {"low": 0.005, "high": 0.01, "n": 11536, "predicted": 0.0061036586477859435, "observed": 0.00424757281553398},
+                {"low": 0.01, "high": 0.05, "n": 39563, "predicted": 0.02714612343863207, "observed": 0.021611101281500393},
+                {"low": 0.05, "high": 0.1, "n": 41745, "predicted": 0.0718289828491583, "observed": 0.06542100850401246},
+                {"low": 0.1, "high": 0.25, "n": 12835, "predicted": 0.11238210399649781, "observed": 0.10432411375146085}
+              ],
+              "topOnePercent": {
+                "n": 549034,
+                "positives": 5061,
+                "alerts": 5451,
+                "tp": 571,
+                "fp": 4880,
+                "fn": 4490,
+                "tn": 539093,
+                "precision": 0.10475142175747569,
+                "recall": 0.11282355265757756,
+                "f1": 0.10863774733637747,
+                "fpr": 0.00897103348879448,
+                "fnr": 0.8871764473424224,
+                "issued": 6009,
+                "unresolved": 558
+              }
+            },
+            "lightgbm": {
+              "prAuc": 0.3808340429651649,
+              "brier": 0.00682213276998893,
+              "ece": 0.0013118220747771205,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 416543, "predicted": 0.00038605941287969323, "observed": 0.00012003562657396715},
+                {"low": 0.001, "high": 0.005, "n": 43272, "predicted": 0.0020482810444454333, "observed": 0.001294139397300795},
+                {"low": 0.005, "high": 0.01, "n": 27783, "predicted": 0.006581576169681009, "observed": 0.004175215059568801},
+                {"low": 0.01, "high": 0.05, "n": 38135, "predicted": 0.02223205633857762, "observed": 0.015550019666972597},
+                {"low": 0.05, "high": 0.1, "n": 10292, "predicted": 0.07367881350731796, "observed": 0.06995724834823164},
+                {"low": 0.1, "high": 0.25, "n": 7597, "predicted": 0.1498963677376251, "observed": 0.16598657364749242},
+                {"low": 0.25, "high": 0.5, "n": 3891, "predicted": 0.3526228955068996, "observed": 0.3541506039578515},
+                {"low": 0.5, "high": 1.0, "n": 1521, "predicted": 0.5830112319045319, "observed": 0.5831689677843525}
+              ],
+              "topOnePercent": {
+                "n": 549034,
+                "positives": 5061,
+                "alerts": 5292,
+                "tp": 2193,
+                "fp": 3099,
+                "fn": 2868,
+                "tn": 540874,
+                "precision": 0.4143990929705215,
+                "recall": 0.4333135743924126,
+                "f1": 0.4236453201970443,
+                "fpr": 0.005696973930691413,
+                "fnr": 0.5666864256075874,
+                "issued": 6009,
+                "unresolved": 717
+              }
+            }
+          },
+          "stores": 6132
+        },
+        "heldFacilities": {
+          "origins": 119950,
+          "evaluated": 110177,
+          "positives": 946,
+          "missing": 182,
+          "rightCensored": 9591,
+          "models": {
+            "prevalence": {
+              "prAuc": 0.008586184049302486,
+              "brier": 0.008513164146826195,
+              "ece": 0.00083824462552778,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 110177, "predicted": 0.00942442867482136, "observed": 0.008586184049302486}],
+              "topOnePercent": {
+                "n": 110177,
+                "positives": 946,
+                "alerts": 1124,
+                "tp": 10,
+                "fp": 1114,
+                "fn": 936,
+                "tn": 108117,
+                "precision": 0.008896797153024912,
+                "recall": 0.010570824524312896,
+                "f1": 0.00966183574879227,
+                "fpr": 0.01019857000302112,
+                "fnr": 0.9894291754756871,
+                "issued": 1224,
+                "unresolved": 100
+              }
+            },
+            "bins": {
+              "prAuc": 0.0756939312799664,
+              "brier": 0.008060201143617971,
+              "ece": 0.0012667916989765728,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 89787, "predicted": 0.00025804953565079357, "observed": 0.00030071168431955626},
+                {"low": 0.005, "high": 0.01, "n": 2444, "predicted": 0.006103658647785942, "observed": 0.004091653027823241},
+                {"low": 0.01, "high": 0.05, "n": 7812, "predicted": 0.027180023364517875, "observed": 0.017409114183307733},
+                {"low": 0.05, "high": 0.1, "n": 7475, "predicted": 0.0717498483712279, "observed": 0.07076923076923076},
+                {"low": 0.1, "high": 0.25, "n": 2659, "predicted": 0.11238210399649783, "observed": 0.09176382098533283}
+              ],
+              "topOnePercent": {
+                "n": 110177,
+                "positives": 946,
+                "alerts": 1113,
+                "tp": 99,
+                "fp": 1014,
+                "fn": 847,
+                "tn": 108217,
+                "precision": 0.0889487870619946,
+                "recall": 0.10465116279069768,
+                "f1": 0.0961631860126275,
+                "fpr": 0.009283078979410607,
+                "fnr": 0.8953488372093024,
+                "issued": 1224,
+                "unresolved": 111
+              }
+            },
+            "lightgbm": {
+              "prAuc": 0.40836835499658053,
+              "brier": 0.006252915155844731,
+              "ece": 0.0014202420925693523,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 84505, "predicted": 0.0003852535005316623, "observed": 0.00014200343174960062},
+                {"low": 0.001, "high": 0.005, "n": 8594, "predicted": 0.0020890914279676704, "observed": 0.0015126832673958575},
+                {"low": 0.005, "high": 0.01, "n": 5228, "predicted": 0.0066246228621688495, "observed": 0.002869166029074216},
+                {"low": 0.01, "high": 0.05, "n": 7753, "predicted": 0.022168321169131408, "observed": 0.013156197600928673},
+                {"low": 0.05, "high": 0.1, "n": 1725, "predicted": 0.07254788054054323, "observed": 0.07884057971014492},
+                {"low": 0.1, "high": 0.25, "n": 1341, "predicted": 0.15465603126066377, "observed": 0.17375093214019388},
+                {"low": 0.25, "high": 0.5, "n": 751, "predicted": 0.34795518809728315, "observed": 0.35153129161118507},
+                {"low": 0.5, "high": 1.0, "n": 280, "predicted": 0.5864367934059528, "observed": 0.6107142857142858}
+              ],
+              "topOnePercent": {
+                "n": 110177,
+                "positives": 946,
+                "alerts": 1073,
+                "tp": 428,
+                "fp": 645,
+                "fn": 518,
+                "tn": 108586,
+                "precision": 0.39888164026095063,
+                "recall": 0.452431289640592,
+                "f1": 0.4239722634967806,
+                "fpr": 0.005904917102287812,
+                "fnr": 0.547568710359408,
+                "issued": 1224,
+                "unresolved": 151
+              }
+            }
+          },
+          "stores": 1218
+        },
+        "remainingFacilities": {
+          "origins": 477820,
+          "evaluated": 438857,
+          "positives": 4115,
+          "missing": 802,
+          "rightCensored": 38161,
+          "models": {
+            "prevalence": {
+              "prAuc": 0.009376630656455292,
+              "brier": 0.009288711738638267,
+              "ece": 4.779801829225739e-05,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 438857, "predicted": 0.009424428674821354, "observed": 0.009376630656455292}],
+              "topOnePercent": {
+                "n": 438857,
+                "positives": 4115,
+                "alerts": 4412,
+                "tp": 10,
+                "fp": 4402,
+                "fn": 4105,
+                "tn": 430340,
+                "precision": 0.0022665457842248413,
+                "recall": 0.002430133657351154,
+                "f1": 0.002345490793948634,
+                "fpr": 0.010125545725970806,
+                "fnr": 0.9975698663426489,
+                "issued": 4810,
+                "unresolved": 398
+              }
+            },
+            "bins": {
+              "prAuc": 0.08063479359463474,
+              "brier": 0.00877511740305028,
+              "ece": 0.0011402047195183,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 353568, "predicted": 0.00026153259444923455, "observed": 0.00016969861525929948},
+                {"low": 0.005, "high": 0.01, "n": 9092, "predicted": 0.0061036586477859435, "observed": 0.004289485261768588},
+                {"low": 0.01, "high": 0.05, "n": 31751, "predicted": 0.02713778271799272, "observed": 0.022644956064375926},
+                {"low": 0.05, "high": 0.1, "n": 34270, "predicted": 0.07184624372521695, "observed": 0.06425444995622993},
+                {"low": 0.1, "high": 0.25, "n": 10176, "predicted": 0.11238210399649784, "observed": 0.10760613207547169}
+              ],
+              "topOnePercent": {
+                "n": 438857,
+                "positives": 4115,
+                "alerts": 4363,
+                "tp": 474,
+                "fp": 3889,
+                "fn": 3641,
+                "tn": 430853,
+                "precision": 0.10864084345633739,
+                "recall": 0.11518833535844472,
+                "f1": 0.11181882519462137,
+                "fpr": 0.008945535513016916,
+                "fnr": 0.8848116646415553,
+                "issued": 4810,
+                "unresolved": 447
+              }
+            },
+            "lightgbm": {
+              "prAuc": 0.3748290830801291,
+              "brier": 0.006965037381453635,
+              "ece": 0.001345021463992188,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 332038, "predicted": 0.0003862645207979748, "observed": 0.00011444473222944361},
+                {"low": 0.001, "high": 0.005, "n": 34678, "predicted": 0.002038167299823768, "observed": 0.0012399792375569526},
+                {"low": 0.005, "high": 0.01, "n": 22555, "predicted": 0.006571598421584071, "observed": 0.004477942806473066},
+                {"low": 0.01, "high": 0.05, "n": 30382, "predicted": 0.022248320533453422, "observed": 0.0161608847343822},
+                {"low": 0.05, "high": 0.1, "n": 8567, "predicted": 0.07390653142113683, "observed": 0.06816855375277227},
+                {"low": 0.1, "high": 0.25, "n": 6256, "predicted": 0.1488761137759252, "observed": 0.16432225063938619},
+                {"low": 0.25, "high": 0.5, "n": 3140, "predicted": 0.35373928030454993, "observed": 0.35477707006369424},
+                {"low": 0.5, "high": 1.0, "n": 1241, "predicted": 0.5822383413159761, "observed": 0.5769540692989524}
+              ],
+              "topOnePercent": {
+                "n": 438857,
+                "positives": 4115,
+                "alerts": 4241,
+                "tp": 1742,
+                "fp": 2499,
+                "fn": 2373,
+                "tn": 432243,
+                "precision": 0.41075218108936573,
+                "recall": 0.4233292831105711,
+                "f1": 0.4169459071325993,
+                "fpr": 0.00574823688532509,
+                "fnr": 0.576670716889429,
+                "issued": 4810,
+                "unresolved": 569
+              }
+            }
+          },
+          "stores": 4914
+        },
+        "MASK-A": {
+          "origins": 253764,
+          "evaluated": 233669,
+          "positives": 4374,
+          "missing": 511,
+          "rightCensored": 19584,
+          "models": {
+            "prevalence": {
+              "prAuc": 0.01871878597503306,
+              "brier": 0.018454778104277956,
+              "ece": 0.009294357300261163,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 233669, "predicted": 0.009424428674821357, "observed": 0.01871878597503306}],
+              "topOnePercent": {
+                "n": 233669,
+                "positives": 4374,
+                "alerts": 2362,
+                "tp": 20,
+                "fp": 2342,
+                "fn": 4354,
+                "tn": 226953,
+                "precision": 0.00846740050804403,
+                "recall": 0.004572473708276178,
+                "f1": 0.0059382422802850355,
+                "fpr": 0.010213916570356963,
+                "fnr": 0.9954275262917238,
+                "issued": 2566,
+                "unresolved": 204
+              }
+            },
+            "bins": {
+              "prAuc": 0.082669608994026,
+              "brier": 0.017423022557617556,
+              "ece": 0.0028235030209003936,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 158676, "predicted": 0.0003934392584672128, "observed": 0.0003466182661524112},
+                {"low": 0.01, "high": 0.05, "n": 20413, "predicted": 0.025983959525124334, "observed": 0.012198109048155588},
+                {"low": 0.05, "high": 0.1, "n": 41745, "predicted": 0.0718289828491583, "observed": 0.06542100850401246},
+                {"low": 0.1, "high": 0.25, "n": 12835, "predicted": 0.11238210399649781, "observed": 0.10432411375146085}
+              ],
+              "topOnePercent": {
+                "n": 233669,
+                "positives": 4374,
+                "alerts": 2352,
+                "tp": 238,
+                "fp": 2114,
+                "fn": 4136,
+                "tn": 227181,
+                "precision": 0.10119047619047619,
+                "recall": 0.054412437128486514,
+                "f1": 0.07077014570324115,
+                "fpr": 0.009219564316709915,
+                "fnr": 0.9455875628715135,
+                "issued": 2566,
+                "unresolved": 214
+              }
+            },
+            "lightgbm": {
+              "prAuc": 0.40542079964375655,
+              "brier": 0.013460018353395916,
+              "ece": 0.0023691575663571086,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 146632, "predicted": 0.0003635290543418071, "observed": 0.0002864313383163293},
+                {"low": 0.001, "high": 0.005, "n": 22863, "predicted": 0.002103238284883709, "observed": 0.0010934697983641692},
+                {"low": 0.005, "high": 0.01, "n": 21302, "predicted": 0.0065929387155598835, "observed": 0.0039902356586236035},
+                {"low": 0.01, "high": 0.05, "n": 21569, "predicted": 0.026315926335263015, "observed": 0.016226992442857805},
+                {"low": 0.05, "high": 0.1, "n": 9382, "predicted": 0.07378002941235201, "observed": 0.06651033894691963},
+                {"low": 0.1, "high": 0.25, "n": 6771, "predicted": 0.15099335668567748, "observed": 0.15965145473342196},
+                {"low": 0.25, "high": 0.5, "n": 3630, "predicted": 0.3546187563025778, "observed": 0.3526170798898072},
+                {"low": 0.5, "high": 1.0, "n": 1520, "predicted": 0.5830110346731784, "observed": 0.5835526315789473}
+              ],
+              "topOnePercent": {
+                "n": 233669,
+                "positives": 4374,
+                "alerts": 2247,
+                "tp": 1192,
+                "fp": 1055,
+                "fn": 3182,
+                "tn": 228240,
+                "precision": 0.5304850912327548,
+                "recall": 0.27251943301326015,
+                "f1": 0.360066455218245,
+                "fpr": 0.004601059770165071,
+                "fnr": 0.7274805669867398,
+                "issued": 2566,
+                "unresolved": 319
+              }
+            }
+          },
+          "stores": 4897
+        },
+        "MASK-C": {
+          "origins": 344006,
+          "evaluated": 315365,
+          "positives": 687,
+          "missing": 473,
+          "rightCensored": 28168,
+          "models": {
+            "prevalence": {
+              "prAuc": 0.0021784281705325573,
+              "brier": 0.0022261871445465394,
+              "ece": 0.007246000504225848,
+              "reliability": [{"low": 0.005, "high": 0.01, "n": 315365, "predicted": 0.009424428674821355, "observed": 0.0021784281705325573}],
+              "topOnePercent": {
+                "n": 315365,
+                "positives": 687,
+                "alerts": 3176,
+                "tp": 5,
+                "fp": 3171,
+                "fn": 682,
+                "tn": 311507,
+                "precision": 0.0015743073047858943,
+                "recall": 0.00727802037845706,
+                "f1": 0.0025886616619207868,
+                "fpr": 0.01007696756684611,
+                "fnr": 0.992721979621543,
+                "issued": 3469,
+                "unresolved": 293
+              }
+            },
+            "bins": {
+              "prAuc": 0.0292650454015611,
+              "brier": 0.0021177055841164884,
+              "ece": 6.280657582892524e-05,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 284679, "predicted": 0.0001869111604128203, "observed": 0.00011240730788010356},
+                {"low": 0.005, "high": 0.01, "n": 11536, "predicted": 0.0061036586477859435, "observed": 0.00424757281553398},
+                {"low": 0.01, "high": 0.05, "n": 19150, "predicted": 0.028384935551761754, "observed": 0.03164490861618799}
+              ],
+              "topOnePercent": {
+                "n": 315365,
+                "positives": 687,
+                "alerts": 3127,
+                "tp": 88,
+                "fp": 3039,
+                "fn": 599,
+                "tn": 311639,
+                "precision": 0.028141989126958745,
+                "recall": 0.12809315866084425,
+                "f1": 0.04614577871001573,
+                "fpr": 0.009657491149683168,
+                "fnr": 0.8719068413391557,
+                "issued": 3469,
+                "unresolved": 342
+              }
+            },
+            "lightgbm": {
+              "prAuc": 0.20978683931836611,
+              "brier": 0.0019038061123410367,
+              "ece": 0.0006532982988124843,
+              "reliability": [
+                {"low": 0, "high": 0.001, "n": 269911, "predicted": 0.0003982992679916646, "observed": 2.963939965396001e-05},
+                {"low": 0.001, "high": 0.005, "n": 20409, "predicted": 0.0019867156866062298, "observed": 0.0015189377235533344},
+                {"low": 0.005, "high": 0.01, "n": 6481, "predicted": 0.006544229316986708, "observed": 0.00478321246721185},
+                {"low": 0.01, "high": 0.05, "n": 16566, "predicted": 0.01691484083945247, "observed": 0.01466859833393698},
+                {"low": 0.05, "high": 0.1, "n": 910, "predicted": 0.07263528864904367, "observed": 0.1054945054945055},
+                {"low": 0.1, "high": 0.25, "n": 826, "predicted": 0.14090398012592698, "observed": 0.2179176755447942},
+                {"low": 0.25, "high": 0.5, "n": 261, "predicted": 0.3248643717968934, "observed": 0.37547892720306514},
+                {"low": 0.5, "high": 1.0, "n": 1, "predicted": 0.5833110235618572, "observed": 0.0}
+              ],
+              "topOnePercent": {
+                "n": 315365,
+                "positives": 687,
+                "alerts": 2963,
+                "tp": 411,
+                "fp": 2552,
+                "fn": 276,
+                "tn": 312126,
+                "precision": 0.13871076611542354,
+                "recall": 0.5982532751091703,
+                "f1": 0.2252054794520548,
+                "fpr": 0.008109877398483529,
+                "fnr": 0.4017467248908297,
+                "issued": 3469,
+                "unresolved": 506
+              }
+            }
+          },
+          "stores": 5874
+        }
+      },
+      "timings": {
+        "trainingFeaturesSeconds": 0.21008959994651377,
+        "trainSeconds": 0.5967300999909639,
+        "scoringFeaturesSeconds": 0.35953749995678663,
+        "inferenceAndReloadSeconds": 0.3516143000451848,
+        "explanationSeconds": 0.3172454999294132
+      },
+      "prefixChecks": 3,
+      "reloadEqual": true,
+      "explanations": {"n": 6009, "maxAbsoluteError": 4.107825191113079e-15, "unit": "LOG_ODDS"},
+      "supplementary": {
+        "classification": "POST_HOC",
+        "results": {
+          "prevalence": {
+            "issued": 6009,
+            "onRepeatedSource": 1971,
+            "onsets": 1099,
+            "covered": 5,
+            "untouched": 1094,
+            "repeatedCredits": 20,
+            "noZeroObserved": 5491,
+            "unknownGap": 13,
+            "rightCensored": 480,
+            "recall": 0.004549590536851683,
+            "firstLeadSecondsP10P50P90": [598.4, 601.0, 601.6],
+            "items": {
+              "MASK-A": {
+                "issued": 2600,
+                "onRepeatedSource": 852,
+                "onsets": 941,
+                "covered": 4,
+                "untouched": 937,
+                "repeatedCredits": 16,
+                "noZeroObserved": 2365,
+                "unknownGap": 5,
+                "rightCensored": 210,
+                "recall": 0.004250797024442083,
+                "firstLeadSecondsP10P50P90": [599.6, 601.0, 601.7]
+              },
+              "MASK-C": {
+                "issued": 3409,
+                "onRepeatedSource": 1119,
+                "onsets": 158,
+                "covered": 1,
+                "untouched": 157,
+                "repeatedCredits": 4,
+                "noZeroObserved": 3126,
+                "unknownGap": 8,
+                "rightCensored": 270,
+                "recall": 0.006329113924050633,
+                "firstLeadSecondsP10P50P90": [598.0, 598.0, 598.0]
+              }
+            }
+          },
+          "bins": {
+            "issued": 6009,
+            "onRepeatedSource": 1971,
+            "onsets": 1099,
+            "covered": 265,
+            "untouched": 834,
+            "repeatedCredits": 327,
+            "noZeroObserved": 4876,
+            "unknownGap": 76,
+            "rightCensored": 465,
+            "recall": 0.2411282984531392,
+            "firstLeadSecondsP10P50P90": [239.0, 480.0, 601.0],
+            "items": {
+              "MASK-A": {
+                "issued": 6009,
+                "onRepeatedSource": 1971,
+                "onsets": 941,
+                "covered": 265,
+                "untouched": 676,
+                "repeatedCredits": 327,
+                "noZeroObserved": 4876,
+                "unknownGap": 76,
+                "rightCensored": 465,
+                "recall": 0.281615302869288,
+                "firstLeadSecondsP10P50P90": [239.0, 480.0, 601.0]
+              },
+              "MASK-C": {
+                "issued": 0,
+                "onRepeatedSource": 0,
+                "onsets": 158,
+                "covered": 0,
+                "untouched": 158,
+                "repeatedCredits": 0,
+                "noZeroObserved": 0,
+                "unknownGap": 0,
+                "rightCensored": 0,
+                "recall": 0.0,
+                "firstLeadSecondsP10P50P90": null
+              }
+            }
+          },
+          "lightgbm": {
+            "issued": 6009,
+            "onRepeatedSource": 1971,
+            "onsets": 1099,
+            "covered": 799,
+            "untouched": 300,
+            "repeatedCredits": 1558,
+            "noZeroObserved": 3081,
+            "unknownGap": 224,
+            "rightCensored": 347,
+            "recall": 0.727024567788899,
+            "firstLeadSecondsP10P50P90": [123.0, 362.0, 601.0],
+            "items": {
+              "MASK-A": {
+                "issued": 5689,
+                "onRepeatedSource": 1881,
+                "onsets": 941,
+                "covered": 745,
+                "untouched": 196,
+                "repeatedCredits": 1506,
+                "noZeroObserved": 2931,
+                "unknownGap": 176,
+                "rightCensored": 331,
+                "recall": 0.7917109458023379,
+                "firstLeadSecondsP10P50P90": [238.0, 478.0, 601.0]
+              },
+              "MASK-C": {
+                "issued": 320,
+                "onRepeatedSource": 90,
+                "onsets": 158,
+                "covered": 54,
+                "untouched": 104,
+                "repeatedCredits": 52,
+                "noZeroObserved": 150,
+                "unknownGap": 48,
+                "rightCensored": 16,
+                "recall": 0.34177215189873417,
+                "firstLeadSecondsP10P50P90": [120.0, 241.0, 601.0]
+              }
+            }
+          }
+        },
+        "target": "First contiguous positive-to-zero transition within next five publications. One credit per onset, earliest ranked origin in the previous positive run. No bridge over a missing reading. Repeated publications keep their original slots. Product split uses the global 1% ranking. Does not replace the fixed-time endpoint."
+      }
+    },
+    "risk": {
+      "contract": {
+        "schema": "inventory.nhi.risk.1",
+        "source": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+        "manifest": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
+        "protocol": "aa60035ae44a29219b4d76cf5991875c7b203734606096b99931109b9ade05b2",
+        "builder": "52219b1e59e1239b364c0ef9002efca8d3550ec509f8f7970bff329e51fe8065",
+        "engine": "afafc3610d9bf22de59f6e05da7e63fcc3ed7306f058010bd7a81a5c7dc57769",
+        "features": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+        "seed": 2601
+      },
+      "model": {
+        "dataset": "tw-nhi",
+        "horizon": 5,
+        "objective": "binary",
+        "cutoff": "2020-03-23T03:00:07Z",
+        "sha256": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+        "features": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+        "bytes": 108899
+      },
+      "rows": 597770,
+      "explanations": 6009,
+      "sha256": "e443fdb0c866b7a0f3617aa01654d7f5ec4a42f463f0293e29525372d4fb84ca"
+    },
+    "riskBytes": 38486016,
+    "timing": {"wallSeconds": 5.183581200079061, "cpuSeconds": 6.328125, "pollingAndLoadSeconds": 0.7502840000670403, "sampledRss": [125911040, 133603328, 135696384, 159588352], "peakWorkingSet": 312172544},
+    "evidence": "An archive timestamp is a proxy. Errors compare publications only. Unknown movements, no POS, no shelf labels. Conditional hypotheses. No changes to P0 or work ranks.",
+    "denominator": "One item and one facility per observed publication. Distinct source totals separate. Rank the highest ceil(1%) within each publication and cohort before excluding missed follow-ups."
+  },
+  "historyProfile": {
+    "description": "Direct Node reads for TW-DB85B762D3F7DA on March 28, both types, step 0 to 60. Milliseconds, process-local. History used a frame range then primary-key seeks, no extra index. Measured on the original score index before adding TreeSHAP, not the HTTP benchmark.",
+    "before": {
+      "source": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+      "predictions": "3f07b07a805b6a62f3ddfd1cb577c3613bddfb9ce6d93bda9cd7deb6f827472f",
+      "history": {"n": 122, "p50": 4.562400000000025, "p95": 8.891999999999996, "max": 11.662199999999984, "values": "c1e671aff167d9147eada80f7435c626c159e872bc2fda155417beb6b588ca45"},
+      "catalogue": {"n": 122, "p50": 6.990399999999909, "p95": 8.948599999999942, "max": 11.038000000000011, "values": "128684d96baa2c5263b73baf220b4834f738a68a4ff1768940cde51dec93f98e"},
+      "prediction": {"n": 103, "p50": 1.2723000000000866, "p95": 1.5096000000000913, "max": 1.5978000000000065, "values": "876be8e007b892a0040fcc79d689bd2b53a8fea5e3fa61b621ec4388a71b21d6"}
+    },
+    "after": {
+      "source": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+      "predictions": "3f07b07a805b6a62f3ddfd1cb577c3613bddfb9ce6d93bda9cd7deb6f827472f",
+      "history": {"n": 122, "p50": 0.39509999999998513, "p95": 0.7149000000000001, "max": 1.261600000000044, "values": "c1e671aff167d9147eada80f7435c626c159e872bc2fda155417beb6b588ca45"},
+      "catalogue": {"n": 122, "p50": 7.080699999999979, "p95": 8.796800000000019, "max": 9.833000000000027, "values": "128684d96baa2c5263b73baf220b4834f738a68a4ff1768940cde51dec93f98e"},
+      "prediction": {"n": 103, "p50": 1.2305999999998676, "p95": 1.4641999999998916, "max": 3.248800000000074, "values": "876be8e007b892a0040fcc79d689bd2b53a8fea5e3fa61b621ec4388a71b21d6"}
+    }
+  },
+  "externalSha256": {
+    "nhi-qualification": "3d10e05fb12fce2188b5b248887b1135da91dd173d1dd810ed65bb67781a430c",
+    "nhi-study": "a8928df1b0eb6207743c752a036b4d1da54da3ba54d808b82781ea12538155fa",
+    "tw-nhi": "736e849dfab60cd6b31bfdb6ed14a6db4db29c41dd265a7c8f5d5911488c87e5",
+    "tw-nhi-build": "99cf483701ee6d2565dc18260d4b2305f9e8365c605ff6690042db8efcadcbb1",
+    "risk-tw-nhi": "f8395b4830cc014e8c26738d9e9757b91390dbf7fdbf9ae5fb884a141f39dfc7",
+    "nhi-work": "cdf72a8262ae5f2442ea4bccabf19c516f76d9751d4ac1665aeec402d4b68b93"
+  },
+  "work": {
+    "schema": "inventory.nhi.work.1",
+    "dataset": "tw-nhi",
+    "date": "2020-03-28",
+    "source": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+    "protocol": "aa60035ae44a29219b4d76cf5991875c7b203734606096b99931109b9ade05b2",
+    "scores": "e443fdb0c866b7a0f3617aa01654d7f5ec4a42f463f0293e29525372d4fb84ca",
+    "model": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+    "implementations": {
+      "scripts/measure_inventory_intraday.mjs": "262f751e3cd99c5b97ca5a91858500ca7e5206b9f93d7fea4afa3f804f098460",
+      "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+      "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
+      "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+      "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df",
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+      "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
+      "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
+      "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
+      "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
+      "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586"
+    },
+    "status": "RETROSPECTIVE_ONLY",
+    "scope": "All global top 1% selections. One case per facility and item this morning. Last five refers to previous publications on the same pair, not staff actions. No suppression or reranking.",
+    "observations": 61,
+    "orderedDecisionsSha256": "b40221b1c353f7d5175928003775887ecd91efb4aefc063efeaf8f4a87e4bcf9",
+    "distinctCases": 1665,
+    "proposals": 6009,
+    "postReviewIdentical": 6009,
+    "cohorts": {
+      "all": {"issued": 6009, "verified": 5292, "zero": 2193, "positive": 3099, "missing": 237, "outside": 480},
+      "MASK-A": {"issued": 5689, "verified": 5042, "zero": 2098, "positive": 2944, "missing": 187, "outside": 460},
+      "notInLastFive": {"issued": 1864, "verified": 1638, "zero": 512, "positive": 1126, "missing": 66, "outside": 160},
+      "newSourceTime": {"issued": 4038, "verified": 3502, "zero": 1413, "positive": 2089, "missing": 152, "outside": 384},
+      "MASK-A-new": {"issued": 1723, "verified": 1529, "zero": 470, "positive": 1059, "missing": 46, "outside": 148},
+      "seenInLastFive": {"issued": 4145, "verified": 3654, "zero": 1681, "positive": 1973, "missing": 171, "outside": 320},
+      "repeatedSourceTime": {"issued": 1971, "verified": 1790, "zero": 780, "positive": 1010, "missing": 85, "outside": 96},
+      "MASK-A-repeat": {"issued": 3966, "verified": 3513, "zero": 1628, "positive": 1885, "missing": 141, "outside": 312},
+      "MASK-C": {"issued": 320, "verified": 250, "zero": 95, "positive": 155, "missing": 50, "outside": 20},
+      "MASK-C-new": {"issued": 141, "verified": 109, "zero": 42, "positive": 67, "missing": 20, "outside": 12},
+      "MASK-C-repeat": {"issued": 179, "verified": 141, "zero": 53, "positive": 88, "missing": 30, "outside": 8}
+    },
+    "hourly": {
+      "01 UTC": {"issued": 2972, "verified": 2848, "zero": 1148, "positive": 1700, "missing": 124, "outside": 0},
+      "02 UTC": {"issued": 2941, "verified": 2444, "zero": 1045, "positive": 1399, "missing": 113, "outside": 384},
+      "03 UTC": {"issued": 96, "verified": 0, "zero": 0, "positive": 0, "missing": 0, "outside": 96}
+    },
+    "guardedEveryFifth": {"current": 6009, "stillPositive": 2852, "falseZero": 4, "tooOld": 3153, "missing": 0, "staleQuantity": 1049},
+    "performance": {"asOfSeconds": 12.8132837, "postReviewSeconds": 19.2540292, "cpuSeconds": 27.501, "peakRss": 223825920},
+    "sessionVerification": {
+      "publicationOutputChecksums": [
+        "5be6aad178e27b01f6ef0737d029a0f4cbe32a1725171338f7503ca02def9fef",
+        "7b92de151842a664f010fb72be4a3c35911099ccee8a33e15bc1d7f4688b430b",
+        "ef4bd307deeaf12555b9310d5140711f1db4e0918bbcaa550901c1070abff147",
+        "71867c5fc6e4ecf45e81beb0d5ce08cc2babceb4dba04dce6506ce27a83b96a7",
+        "c982ff4a4c0eef7d17e7615f0b1fb0f8b23b86b834b73548c0acd342b50fcf8d",
+        "6665999c5d21a6e1fb579600e213109f0734f41cba197fbe0a2439e813af5587",
+        "e61c1b27c3af3c426dc5bfc3ab11e885724919ba2a13b77208bd736d28fd6d18",
+        "dd8e8cb599cab32167ce889c12b92be70e6a78cceae157d6a1b9ad53ccae76bd",
+        "ada2fba2a80010456c054fc3efb2c8c745d643815d6a80f7b3cc9a3a135c2a18",
+        "4032a2673d2394058279f073af44620fd1fde244562337a31e366a1d209adb8c",
+        "4d4092c99adc24d0b1a1af07be80043e2302a595c752c43002bf43f5c43a4124",
+        "b7b2e69330b8c1d21e23319986a3cdb4d00fdfb9822c6df11e44976b15702ee2",
+        "3e09fe5157a234e1d6107453b54a1f0fccc9ae6e000e8b7c69d071f3b303ccc8",
+        "28e43e2d8d7c03b08d748237993a8447e32b79a84763ea37fbcea9e24f187273",
+        "091ae047d353e97a693246e04da91a78fa03ebae18b3af43cb66b0dc3376910a",
+        "23f862bbbd8efaad9ff63081e81938dac6efad2ab44c37cae9ccb89a6854c697",
+        "7fffb5f7a510014c10e06bde82722b5359982bc9413239120ef6256a9a9e6e3e",
+        "911adaa825d459e87f9892ea73b85d5b72d63aa7fb8eaa136bfef5967db9e8d8",
+        "608ba94a39be971e56d67dfaccfa8365ec5a1ed4005bfbc6f2c6dec6b2032bc3",
+        "47bc33d841eb07b1672d03c85d33ab6eaacf6ac0b042f79a93f232db23d6d98d",
+        "883ab512bbb4be1251d7b9b2c25cc987b46810833d40b47038adb368f3c1acea",
+        "6c31aae73184aa314e4d9625010292c83ad2cfa376e979a071c15e551f0fe35f",
+        "c9efa6bcf10a0996c09ed97af56e198c9689decb927ae8829f0072008e4034f4",
+        "1d2b7be04869d8519fa33f893874ded5bddd97dbf9d430d4f7ee02edafe1189b",
+        "00c169196511d132b0bb735fcff639ad6b6c6c530b35ec2288e268d5216cf584",
+        "23156f5022d1562b47154902bc715d4f42506aca79fbcb1ed6019b7e5342a52b",
+        "e625882bac28fdfa6a1ee2b08bfd0068f332a8f437353e0d2b5071fa59e9c41b",
+        "d7ef4148a5ec5ab3d04075d1d6ac84670ff376417660677dbb9bbb7dcdbecb98",
+        "b4a042004d25db97b51b38aea7cd6950af15af6646198e08eeb4fff863caea3f",
+        "3c5545f0f4d6765c85a9e52740d4e0c7ab8b4f728a695d06f82aa6a46fe71f99",
+        "5c62505fcf3593d131751026d48ec715c3df385cb10f294ecd4a0bd727341c65",
+        "ecc9116f5d9229155a26858494686460ca7488dd6f9c0be6fe73f196549888c4",
+        "9ddca6c8c63ba147cafa88401d6906597ac0fec80629ef9d24532dfbb6468ebf",
+        "f019baff4dbbadf8ef22fc414d7f043ce2d311333ad90d11e9dedd6776be6f4d",
+        "50aeac8888dbacb31ccd475847566d50b4cb16e71d3a1dea2d34a6f84d75413f",
+        "b22c513a78af204bc07e71a067815cd55c8181bbd0855a1fcf2336ba5add517e",
+        "e62405ecf8dc849fe3d93d8a8efa91f45ef2e253a7f868670f80adb7c2caed69",
+        "2db24ac7d092c2de74742bfd788bde4f03c611b4fd6a299ea8e625b307043dce",
+        "cae25996d86183eb75fc3d7367deeb0333d67b6b21ef10c620b747c1bd0786b0",
+        "520942a7dc27b210533da739bff534fc805d4f45219df9f61eb31204aa9032b7",
+        "a2ea3ef9a22f81f5c154fc614731d9e5d335c0c2f4d19a097d34ac3c3b279bc9",
+        "e49fd18f015aee08b020ab94f714f0858d17a2e581057356fc697448f17eb253",
+        "4209f37a9f2a5800b93835c6258a7e461f75d9a9fde97d1e27bc495165f3896a",
+        "85078c2dd7679edcbe12408954fccb628388e9f16d791208bd95b95656f4e40a",
+        "f8546d81955676df7db9d8a69718394234596c59e81a57178fac979ca43d9cfb",
+        "536f538efd1e7d4f206ab7af85b210aebce81484ca7bba96826a36fd7c8d7924",
+        "f1fa1790afcbf5a155666516127d85cedc4140bb5c20a332c018bd6b75c3087a",
+        "56ef0a1f04983f1e6c440de300574c26af3e0334243dd49c2586f572d2e8b8ee",
+        "e4b01d7489b7d63be94506e0bb257750bfc7d28a709fe6f4fdb26f85cb45c209",
+        "ba6eaeecf4e9d32e810fa9056b6f228a44d92ad0eb13c68a58b89a7bfdea3b0d",
+        "37f42cb79234db709e689f4b5129adea71a46dfb0b2c33d9af5b3dc27ad292bf",
+        "e1c2a075f616f0ff278f803608a8601d5d5f7c639f9aee2ae1c5dd99bb2dc502",
+        "fcc241e31da79982da63e9a7759cd2b75275e79ba098860588991bc54696ecb4",
+        "6cdaa8e1826cf4ecba609b41c203df0673ca644fd73550bffe2e6a1372a45210",
+        "b7583aa36368355b7335b430546551c791f6456e38622feacbfd559b8baf3644",
+        "03e965ceef3d8205fbbccf7924d6c319fc6f8f0cf89d685549ef033dcce74f22",
+        "785bfdcf92694cbe49f6cefccf5c67a1fbfec66957fa6b6cabc0fbac6342a7f7",
+        "42eabe7cd24b2450671eba3d8d0dcbd16f0333cf720d2682f3466d7bb4fb6701",
+        "22922e02c80cf6cad6748097ccd9b5d1c6ac45e080a83bdbb73b9d891c8e8fd3",
+        "c395e4f4c4160493f0218c9a2ef873fb8d2d39c09db9d2221f9263e2d1b2290a",
+        "361ed1dd373c927a37473e29c2c669bfbca436330c19a592c575dd865095619c"
+      ],
+      "paired": 6009,
+      "sessions": 1665
+    }
+  },
+  "beforeSessionVerification": {
+    "implementations": {
+      "scripts/measure_inventory_intraday.mjs": "1f7367579f074d66795d1bc60d4dc88410e8788303186c54aab39d731c1b938f",
+      "packages/dataset_manifest/inventory_nhi.mjs": "8bfe33657492396e7b8bc0489ce89451949a28f84e238a0d073b360d50c67b91",
+      "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+      "packages/retail_dashboard/inventory_intraday_api.mjs": "1f5526ecb0bdc68573cbee79dd7bf556d53cbb00e4e1218eb2ad26bd5aae3655",
+      "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
+      "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
+      "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
+      "packages/retail_dashboard/evidence_state_engine.mjs": "a49a55f4c4008a3e67448040b8a5867f2db9005919bf334223aaf94999b6e826",
+      "packages/retail_dashboard/inventory_decision.mjs": "465a0460c921c728c339335afeb574d007304b4d491c0085cb3a333a06d502f7"
+    },
+    "performance": {"asOfSeconds": 12.9958633, "postReviewSeconds": 12.244850399999999, "cpuSeconds": 20.234, "peakRss": 204382208},
+    "orderedDecisionsSha256": "b40221b1c353f7d5175928003775887ecd91efb4aefc063efeaf8f4a87e4bcf9",
+    "localSha256": "fe213d70e59fbd42c4b146d9de2225c16235dd71085cbfe222badb71f69da1cc"
+  }
+}

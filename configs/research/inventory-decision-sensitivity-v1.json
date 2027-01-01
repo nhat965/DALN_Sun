@@ -1,0 +1,27 @@
+{
+  "schema": "inventory.decision-sensitivity.1",
+  "classification": "SIMULATION_ONLY",
+  "input": "PUBLIC_RESEARCH_DATA",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "datasets": [
+    "set-c",
+    "set-d"
+  ],
+  "purpose": "Measure how manager checks, reconciliation and planning eligibility change under missing feeds. No measured outage durations, accuracy, efficacy or intervention outcomes.",
+  "unit": "One previously visible store, SKU, channel and business date with a cleanly recorded sale quantity and a unique observed balance. Include negative balances as a separate quality signal. No return or ambiguous lines. Do not pool strata.",
+  "sampling": "First 32 SHA-256 bits big endian of namespace + '/' + date, modulo divisor equals zero. Sample before reading the period balance. Include every line of the selected key. Full range of indexed partitions. First observed date excluded because a checkpoint and an already-known SKU are required.",
+  "divisors": {
+    "positive": 16,
+    "explicitZero": 128
+  },
+  "prefix": "At most 27 previous calendar days and the previous balance date, if any. Period-close availability assumed. Compare against the full observed input, including earlier records. No outcomes after the cutoff.",
+  "perturbations": {
+    "inventoryUnavailable": "Withhold the balance at this query only, preserving all recorded sales and promotion flags. A sensitivity to unavailable coverage, not a measurement of actual delay. Applies even to ongoing spans.",
+    "salesUnavailable": "Withhold today's whole sales stream. A missing component of a daily publisher record is a hypothetical source failure. An unavailable quantity never counts as zero.",
+    "oneBatchLate": "Withhold every sales or daily row effective today and each interval beginning today. Keep ongoing spans begun earlier, assuming their historical coverage is known. No continuous carry-forward.",
+    "duplicateDelivery": "Deliver every current claim twice, with reversed enumeration. Require exact baseline state and linked decision identity.",
+    "restore": "Attempt to append the missing batch at the closed date. Require replay, restore the preceding checkpoint, add all current observations, compare to a separate uninterrupted projection. This is corrected historical reconstruction, never proof of knowledge in real time."
+  },
+  "outcomes": "Action transitions including no work, lost and new high-priority reviews, unexplained flow computability, known observed balance, threshold availability and modeled daily planning eligibility. Preserve checksums and never place orders. No population rates across strata.",
+  "limits": "Exploratory after source profiling. Only conditional contrasts on eligible keys, not store-wide workload or behavior of the retailer. Missing interval keys counted as unscored and never treated as zero."
+}

@@ -82,6 +82,7 @@ tests/ra08_frontend_lifecycle.test.mjs text eol=lf
 scripts/verify_ss01_preservation.py text eol=lf
 
 # Public benchmark. Keep source and protocol digests portable.
+configs/sources/citic-capture3-1.0.0.json text eol=lf
 datasets/manifests/freshretailnet-50k.json text eol=lf
 configs/research/freshretailnet-risk-1.json text eol=lf
 configs/research/site03-replay-continuity-1.json text eol=lf
@@ -97,3 +98,11 @@ configs/research/retail-morning-v3.json text eol=lf
 configs/research/retail-stock-daily-v1.json text eol=lf
 configs/storage/project-datasets.json text eol=lf
 reports/tasks/retail_morning_v3/*.json text eol=lf
+configs/research/inventory-*.json text eol=lf
+reports/tasks/inventory_digital_twin_v1/* text eol=lf
+packages/dataset_validation/inventory*.py text eol=lf
+packages/dataset_manifest/inventory*.py text eol=lf
+packages/contracts/inventory*.mjs text eol=lf
+packages/retail_dashboard/inventory*.mjs text eol=lf
+packages/retail_dashboard/inventory*.py text eol=lf
+scripts/Mo_SmartStore_Inventory_v1.cmd text eol=crlf

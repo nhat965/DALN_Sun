@@ -1,0 +1,2125 @@
+{
+  "daily": {
+    "mode": "SIMULATION_ONLY",
+    "source": "set-c",
+    "version": "inventory.replenishment.1.4",
+    "implementations": {
+      "scripts/inventory_sensitivity.mjs": "ea8cc894598681f6e6a66c4b81ceb3009e7ebf9b729bd54db9574cc97f469dfb",
+      "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146",
+      "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989"
+    },
+    "indexSha256": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+    "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
+    "selection": "Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.",
+    "interpretation": "Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.",
+    "examples": [
+      {
+        "store": "STR-018",
+        "sku": "PROD-0000071",
+        "date": "2024-10-01",
+        "stock": 3,
+        "velocity": 0.642857143,
+        "seed": 2601,
+        "checksum": "33998127dc4ca0c821c7a83d28911f5be0ec5bcabe4a926eca24c2185dc49c05",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "5bfba0e9aad1306c9c3ef6ab977f2c45df0d5ab9e58e9ca3706da1e26eee6dbb",
+            "output": "b9536abcdab2527171be003424fcd3015af357a9c7572737ddeea1379630e812",
+            "lostMean": 0.005,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "d19a6fe04d10d390020ef44a5b8e787068cc0f1b993e029c97306d74a37c5c6a",
+            "output": "5c3aa947f3e1538c920182d289788b0b0d4e1e5eeed19c561b81cffb211f2378",
+            "lostMean": 0.265,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 7,
+            "input": "aee6ac16ea8aaa3e2e6eaa4765bb184f3edd643c14a5e2103a59e60afc952ae1",
+            "output": "e788b0f0462750bcd0bf885d1c50fa870a509b4dff8196ba1c1c7f2e5f5a8d8d",
+            "lostMean": 2.415,
+            "lostPI95": [0, 7]
+          }
+        ]
+      },
+      {
+        "store": "STR-026",
+        "sku": "PROD-0000116",
+        "date": "2024-10-28",
+        "stock": 1,
+        "velocity": 0.678571429,
+        "seed": 2602,
+        "checksum": "5af85c8bbd286a280e9bde9b8555ef431f696abc36184ce7be0b7dc71ddf198f",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "0f15a8082a594b3d51eb03570c0198b7bf6eda26266ec374396f3c0777cb6090",
+            "output": "7d119c49376a0b787a71f6611e72f03ff9acedf2070de2b33a575153bd8edb3c",
+            "lostMean": 0.22,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 3,
+            "input": "343006b1e6689673e8c938dbcb21cdef6db3fc9a4801e11317c9e010c5f62c12",
+            "output": "4b781b80e0998659165fb7b932e70c4c5a31139531f6695d8d7f9fd3843a346c",
+            "lostMean": 1.235,
+            "lostPI95": [0, 4]
+          },
+          {
+            "leadTime": 7,
+            "input": "9d7752c818f948b0a7d462c35c04c810436e5795d9ec7f71dcba316aa0bee14a",
+            "output": "75c2dc37e30593fabdded92bf8b8f672be5b423e3cfe1f4f7a45c44d9b97db7c",
+            "lostMean": 4.48,
+            "lostPI95": [1, 10]
+          }
+        ]
+      },
+      {
+        "store": "STR-006",
+        "sku": "PROD-0000122",
+        "date": "2024-03-02",
+        "stock": 6,
+        "velocity": 0.428571429,
+        "seed": 2603,
+        "checksum": "ebaa7a37b3715a874e51948180e53380641eedb345c1f1943e82a1900f3d951b",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "844aa4cba2458e77fe26c48f83b6ba393de9b2f60fc772aa07f6f21ad4cfe870",
+            "output": "a0c7eb9361ddde9300ad4e17c17d0d8dd7c8638a37a784c1010d768b0ca46dee",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "de089a2a2b7ee51f205aa0102facae216925e39461b1ade59b89c08776615d41",
+            "output": "4dac7c6881b8a65013c08b8cd6f7d484fdca0821c5c08d5530aded07a33827b1",
+            "lostMean": 0.01,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "eab4bdff3722049d64c139ab5b7d7e60044d6fba772122b7ac548377605da9f1",
+            "output": "9e01355524e9ad5fd239721d05546d29d057eb4e8324b35b1f459725214cfb5b",
+            "lostMean": 0.28,
+            "lostPI95": [0, 3]
+          }
+        ]
+      },
+      {
+        "store": "STR-018",
+        "sku": "PROD-0000227",
+        "date": "2024-07-08",
+        "stock": 8,
+        "velocity": 0.5,
+        "seed": 2604,
+        "checksum": "0e44ba1e374eac3f98d08dfe944bc4bcfbeaddb963cf18869e20a77396c576cb",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "70dfa2e8e43e8a21ee225dd1561dc2254e19c2a57c2cb1c4d66ff06b34023265",
+            "output": "1d781310649a4abe19aa9a7706b25b59c30548c8aef9a9c87f81a416ff3c8d79",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "e0715bd4e524d3c00b6722e98c5ebde0ec91009b42288559da13f2fb42ce6b5f",
+            "output": "2f59bfbde4e7e7f659953edfd265b4dc54a2227cebaff67e2203b1f2f0e860a3",
+            "lostMean": 0.075,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 7,
+            "input": "9f24548fd701ed2185b079513137ee2eb4bfa13f37429ed9307828b57ffe0ddf",
+            "output": "81b7323ed098f8589c2faa66c46c9b51eadb3d2ab3d2e35b066d79d395b94ae6",
+            "lostMean": 0.705,
+            "lostPI95": [0, 4]
+          }
+        ]
+      },
+      {
+        "store": "STR-008",
+        "sku": "PROD-0000203",
+        "date": "2024-06-06",
+        "stock": 10,
+        "velocity": 0.607142857,
+        "seed": 2605,
+        "checksum": "1819b7b15bf98217aac4e063d6478df1e36de7c6f7280b767892294c9d2b5f8c",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "18723f0493d04a0904e822b52f0e42a9169014fe1a5227a83c6f4bc2fbcd2ce3",
+            "output": "78dc128bff315ff05615092d7c6f4075fcadc34f83dd817d0593fdf9bf890bd0",
+            "lostMean": 0.065,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 3,
+            "input": "00a2d3fd837a5db9c05e580872eacf59b959593c49e33a6fdaa4d02a415112f1",
+            "output": "858aac4fcd8e06b1e555381be382f2fe91483b1195c66d86aacbcc89540dfd92",
+            "lostMean": 0.345,
+            "lostPI95": [0, 3]
+          },
+          {
+            "leadTime": 7,
+            "input": "89b0cd77ac24e0c3ac15939beb66e0299f6e413ac2375a39af4dca1366a7865a",
+            "output": "5ca5ebcea540c4132a9cc733f134758d9d618314bdd34d4873d58ac24db60c61",
+            "lostMean": 1.265,
+            "lostPI95": [0, 6]
+          }
+        ]
+      },
+      {
+        "store": "STR-016",
+        "sku": "PROD-0000033",
+        "date": "2025-02-26",
+        "stock": 3,
+        "velocity": 0.571428571,
+        "seed": 2606,
+        "checksum": "bcb8ce865b9b29c199535077b6fd97d1e471ff594de667246d44284ac7d18d06",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "d1600cb890a0da109cfe9e2c700ac7de8018b814ec94f75c5dc86d295482fec2",
+            "output": "03241a7811a4523ea9a4571b4f4515c3d1d09b752233258304ae0d0b75b06cbd",
+            "lostMean": 0.035,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "0181f1b7321cc159145c935f785d5dc3b476e48902b3ac6237e887ba1302f52b",
+            "output": "041512ce8d491207d5a7ceeea4656dcb87aa3003489ba24524786b7c450e02f2",
+            "lostMean": 0.325,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 7,
+            "input": "ca3847f6b9271548a5ac96ec42b99aa2b81a5b85453fd87347c344b7809181f5",
+            "output": "75f40e1f7717533894824cfd5034f8191af85912745dac872a934a30f94b2b70",
+            "lostMean": 1.69,
+            "lostPI95": [0, 7]
+          }
+        ]
+      },
+      {
+        "store": "STR-016",
+        "sku": "PROD-0000284",
+        "date": "2024-05-27",
+        "stock": 1,
+        "velocity": 0.428571429,
+        "seed": 2607,
+        "checksum": "edbbf4cf32224ef828976d0c43a72c17fd11725d3a42dbf1bb2e06a0e29a51df",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "8242f753af64e8188ec4990393ba8f15702773f23291cd8de5f3c8bb4afa6b38",
+            "output": "535d229980669fe7097602c64e68a2288d25ce01552c95f0451fe6a4cb2264bb",
+            "lostMean": 0.14,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 3,
+            "input": "a91c6f6c84f7ae45a16043f58823a4abd264b86848c62cd8d9b79bb4ed20fa07",
+            "output": "e6853b9038a2995efbd60783034271c330293dff3f82ec9a237232f2be54be6d",
+            "lostMean": 0.65,
+            "lostPI95": [0, 4]
+          },
+          {
+            "leadTime": 7,
+            "input": "5095b233ad391f8f49bfb9ade192ed428f0488a5a3319d6e8f02bda4abf779e4",
+            "output": "9305e7d831f6ec25d9255d2ea1a8148a22385881c5f13ceaf2c1bc31afd627b7",
+            "lostMean": 2.085,
+            "lostPI95": [0, 6]
+          }
+        ]
+      },
+      {
+        "store": "STR-012",
+        "sku": "PROD-0000091",
+        "date": "2025-07-03",
+        "stock": 7,
+        "velocity": 0.428571429,
+        "seed": 2608,
+        "checksum": "73427c3a86e3fed6e68326fe6a45cea47f53c3a787144653ae7ac1115d9802c4",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "8a04b355df62721a434d35d8cd824d874a7542f00dbac0d7400b3ede1f746cf1",
+            "output": "cc35f43721cf58fadc9ee5102e5d6423b88810a7cf9bcca5d6b67eabb232693c",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "06d749ecd35f318ff53fde9362a95228b5ac01a02dbde0e41307e73d82b24333",
+            "output": "7621b8a81bd4be7e5d77719045720039c981b1c3453f53c1ca8572166bdb947c",
+            "lostMean": 0.065,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 7,
+            "input": "c80719abce35ca23e3a48f0645ae174c04ca914324df85724fc1a6911d9133a1",
+            "output": "5c96c91b976bfa22884aee642efa029e42a373f251bd85b1238a3bdb3759894f",
+            "lostMean": 0.595,
+            "lostPI95": [0, 4]
+          }
+        ]
+      },
+      {
+        "store": "STR-003",
+        "sku": "PROD-0000120",
+        "date": "2024-05-01",
+        "stock": 3,
+        "velocity": 0.321428571,
+        "seed": 2609,
+        "checksum": "ab8f306bb59802ad1c78b49257af3ebe47e2cf0fface09213bddf51c33172f5a",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "155ba7584373c548a6b66fb7bee0034ea6cf79da1d3f0a8a16470205a2264b7e",
+            "output": "697346310530773be4330dff7b2ddd3fef52cb8ca2d6e4ffacfd6f2961f30dab",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "e409e1295216207094a22a9c2b3d862d2a1c4812b4a3ef0e61e50d27f99d3926",
+            "output": "82dc61e66fa4a9146ac5e38e26cb96360fb710443e548940ac0e3dc9b7ff6fb4",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "44708fef3d11d86d0a7e2a7810d0c8cad4fc4213c805a31eaba3830a61424399",
+            "output": "a217954a2f3b674dae8128c91bc721f328d35cf9f6a2ccdfcd7857496cb21e65",
+            "lostMean": 0.225,
+            "lostPI95": [0, 2]
+          }
+        ]
+      },
+      {
+        "store": "STR-006",
+        "sku": "PROD-0000124",
+        "date": "2024-07-04",
+        "stock": 4,
+        "velocity": 0.285714286,
+        "seed": 2610,
+        "checksum": "29fa2bce0cf451a1ca9f9431bb78feb14b421a2a0d617489d1d16ac33c1a2501",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "0b4b6c2ef414a1e5ddfd457d36698f819bf351061bb6d88f74029dec9a566098",
+            "output": "3a966cac92922d9fb71e3f2332566c8a36ba0df6503cd441bbdb36c0ce8f649b",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "6141ebd9fc975a2c7bb900b6221f238041bd979cc13742a144850b1c4ecf94a2",
+            "output": "6e5d28798d6f2be3bb28af48f4060f3d86cd5ea69f85160fac5e28e3b8cc6736",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "1a700fc132965e72838cb73e886b18278ce1b05b2fb51440cc5407bfea5a805c",
+            "output": "453396a5923a92aff70623df74c1b76e980891abc2087ebaf0c4de3be84daec8",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          }
+        ]
+      },
+      {
+        "store": "STR-008",
+        "sku": "PROD-0000043",
+        "date": "2025-05-07",
+        "stock": 10,
+        "velocity": 0.285714286,
+        "seed": 2611,
+        "checksum": "e22540e258c2a6da7010903ebdb2047b4ddeed8f0c5b909a43b5a94cd1f57822",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "1ff2d4e9f25d784df2d0f8bba8add096fe8a344af5d5b46bcfdd0c7b6f796c0e",
+            "output": "934c36f66fbbb585d6760f6f71a647c467767de297e18791cad615e098e37eb5",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "ccd4a7b28c054bf1dc39d32efaa6c714c53ebede9fa9b3706d1af072d55d5ef4",
+            "output": "bcdea29ddeee1fa6e14fde6226bb898859713437a3a874714489d44e2f89e91b",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "9682b7b6d7a82638c3cf57b377d92b915eae8f2fec6aabbeb8067f9f76e6e840",
+            "output": "e1148f5a537a670910748d284dc90a8fd793d9afbe5577534340bb48d2ac52a5",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          }
+        ]
+      },
+      {
+        "store": "STR-010",
+        "sku": "PROD-0000014",
+        "date": "2024-04-07",
+        "stock": 7,
+        "velocity": 0.285714286,
+        "seed": 2612,
+        "checksum": "41d608b42894c57dfc89e4f4012feee8a57cc4ecbfbe7c621d3e81d967d525df",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "ab261f928bee9eff68c4aae3bb11daa89115ecd4e7f1c7815aefc5c4583a9bbc",
+            "output": "737d48c36ecc896a78579e4277290681c15b524d872854fbe274733968b90986",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "acabaf8b078be2fd150a897d690f4082f619edd77ff4b7334ee1e0b53ee752ea",
+            "output": "25dededb30be94c96cdc1ab61da36c0525aec553de85238058466dba1cc84087",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "af63bbc6fdad574ce61858d6102404c250f4e3cf09a3be2168491cb938672e0f",
+            "output": "ea80920beb700f3f2186005be2a50dbbe2260bd50c70f9924d501beea2240a41",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          }
+        ]
+      }
+    ],
+    "scenarios": {
+      "S0": "Phương án tham chiếu",
+      "S1": "Nâng điểm đặt lại",
+      "S2": "Tăng lượng đặt 50%",
+      "S3": "Giao trễ 2 ngày",
+      "S4": "Nhu cầu tăng 20%",
+      "S5": "Khuyến mại 3 ngày",
+      "S6": "Nguồn cung giảm 30%",
+      "S7": "Tăng dự trữ an toàn",
+      "S8": "Đặt theo dự báo",
+      "S9": "Nhu cầu tăng và giao trễ"
+    },
+    "leadSensitivity": {
+      "1": {
+        "S0": {
+          "lostDemandUnits": 0.03875,
+          "serviceLevel": 0.998650794,
+          "endingStock": 8.64,
+          "averageInventory": 8.490873016,
+          "orderedUnits": 13.725,
+          "confirmedUnits": 13.725,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.031666667,
+          "serviceLevel": 0.998888889,
+          "endingStock": 9.870416667,
+          "averageInventory": 9.631765873,
+          "orderedUnits": 15.0375,
+          "confirmedUnits": 15.0375,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.0075,
+          "pairedLossDelta": -0.007083333,
+          "pairedMonteCarlo95": [-0.011438333, -0.002728334],
+          "fewerLost": 3,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 0.036666667,
+          "serviceLevel": 0.998690476,
+          "endingStock": 11.485833333,
+          "averageInventory": 11.306428571,
+          "orderedUnits": 16.575,
+          "confirmedUnits": 16.575,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.0075,
+          "pairedLossDelta": -0.002083333,
+          "pairedMonteCarlo95": [-0.00524521, 0.001078543],
+          "fewerLost": 2,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 0.24875,
+          "serviceLevel": 0.990853175,
+          "endingStock": 7.754166667,
+          "averageInventory": 7.326706349,
+          "orderedUnits": 13.5,
+          "confirmedUnits": 13.5,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.025416667,
+          "pairedLossDelta": 0.21,
+          "pairedMonteCarlo95": [0.187283323, 0.232716677],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S4": {
+          "lostDemandUnits": 0.078333333,
+          "serviceLevel": 0.997460317,
+          "endingStock": 8.336666667,
+          "averageInventory": 8.223154762,
+          "orderedUnits": 15.5125,
+          "confirmedUnits": 15.5125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.020833333,
+          "pairedLossDelta": 0.039583333,
+          "pairedMonteCarlo95": [0.029266699, 0.049899967],
+          "fewerLost": 0,
+          "moreLost": 8
+        },
+        "S5": {
+          "lostDemandUnits": 0.13625,
+          "serviceLevel": 0.995555556,
+          "endingStock": 8.580416667,
+          "averageInventory": 8.444563492,
+          "orderedUnits": 14.520833333,
+          "confirmedUnits": 14.520833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.029583333,
+          "pairedLossDelta": 0.0975,
+          "pairedMonteCarlo95": [0.083725118, 0.111274882],
+          "fewerLost": 1,
+          "moreLost": 6
+        },
+        "S6": {
+          "lostDemandUnits": 0.040416667,
+          "serviceLevel": 0.998531746,
+          "endingStock": 7.057083333,
+          "averageInventory": 7.00359127,
+          "orderedUnits": 17.433333333,
+          "confirmedUnits": 12.203333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0.001666667,
+          "pairedMonteCarlo95": [-0.000643215, 0.003976549],
+          "fewerLost": 1,
+          "moreLost": 4
+        },
+        "S7": {
+          "lostDemandUnits": 0.03875,
+          "serviceLevel": 0.998650794,
+          "endingStock": 8.64,
+          "averageInventory": 8.490873016,
+          "orderedUnits": 13.725,
+          "confirmedUnits": 13.725,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 0.19875,
+          "serviceLevel": 0.99281746,
+          "endingStock": 3.42,
+          "averageInventory": 4.079920635,
+          "orderedUnits": 8.300416667,
+          "confirmedUnits": 8.300416667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.01375,
+          "pairedLossDelta": 0.16,
+          "pairedMonteCarlo95": [0.138051691, 0.181948309],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S9": {
+          "lostDemandUnits": 0.453333333,
+          "serviceLevel": 0.986130952,
+          "endingStock": 7.299166667,
+          "averageInventory": 6.993412698,
+          "orderedUnits": 15.15,
+          "confirmedUnits": 15.15,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.058333333,
+          "pairedLossDelta": 0.414583333,
+          "pairedMonteCarlo95": [0.377588556, 0.451578111],
+          "fewerLost": 0,
+          "moreLost": 9
+        }
+      },
+      "3": {
+        "S0": {
+          "lostDemandUnits": 0.24875,
+          "serviceLevel": 0.990853175,
+          "endingStock": 7.754166667,
+          "averageInventory": 7.326706349,
+          "orderedUnits": 13.5,
+          "confirmedUnits": 13.5,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.025416667,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.189583333,
+          "serviceLevel": 0.993075397,
+          "endingStock": 8.986666667,
+          "averageInventory": 8.32343254,
+          "orderedUnits": 14.875,
+          "confirmedUnits": 14.875,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.022916667,
+          "pairedLossDelta": -0.059166667,
+          "pairedMonteCarlo95": [-0.072606583, -0.045726751],
+          "fewerLost": 8,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 0.2275,
+          "serviceLevel": 0.991686508,
+          "endingStock": 10.689166667,
+          "averageInventory": 9.938730159,
+          "orderedUnits": 16.30625,
+          "confirmedUnits": 16.30625,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.02,
+          "pairedLossDelta": -0.02125,
+          "pairedMonteCarlo95": [-0.031756554, -0.010743446],
+          "fewerLost": 5,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 0.644583333,
+          "serviceLevel": 0.976527778,
+          "endingStock": 6.908333333,
+          "averageInventory": 6.351547619,
+          "orderedUnits": 13.095833333,
+          "confirmedUnits": 13.095833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.037916667,
+          "pairedLossDelta": 0.395833333,
+          "pairedMonteCarlo95": [0.365489769, 0.426176898],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S4": {
+          "lostDemandUnits": 0.453333333,
+          "serviceLevel": 0.986130952,
+          "endingStock": 7.299166667,
+          "averageInventory": 6.993412698,
+          "orderedUnits": 15.15,
+          "confirmedUnits": 15.15,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.058333333,
+          "pairedLossDelta": 0.204583333,
+          "pairedMonteCarlo95": [0.179419101, 0.229747566],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S5": {
+          "lostDemandUnits": 0.523333333,
+          "serviceLevel": 0.983571429,
+          "endingStock": 7.655,
+          "averageInventory": 7.242321429,
+          "orderedUnits": 14.158333333,
+          "confirmedUnits": 14.158333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.051666667,
+          "pairedLossDelta": 0.274583333,
+          "pairedMonteCarlo95": [0.251972315, 0.297194352],
+          "fewerLost": 1,
+          "moreLost": 9
+        },
+        "S6": {
+          "lostDemandUnits": 0.274166667,
+          "serviceLevel": 0.989980159,
+          "endingStock": 6.115416667,
+          "averageInventory": 5.987738095,
+          "orderedUnits": 17.0875,
+          "confirmedUnits": 11.96125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.033333333,
+          "pairedLossDelta": 0.025416667,
+          "pairedMonteCarlo95": [0.011882446, 0.038950887],
+          "fewerLost": 0,
+          "moreLost": 7
+        },
+        "S7": {
+          "lostDemandUnits": 0.20375,
+          "serviceLevel": 0.992599206,
+          "endingStock": 8.434166667,
+          "averageInventory": 7.933849206,
+          "orderedUnits": 14.245833333,
+          "confirmedUnits": 14.245833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.02625,
+          "pairedLossDelta": -0.045,
+          "pairedMonteCarlo95": [-0.056784961, -0.033215039],
+          "fewerLost": 8,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 0.474583333,
+          "serviceLevel": 0.982380952,
+          "endingStock": 3.31,
+          "averageInventory": 3.981686508,
+          "orderedUnits": 8.795416667,
+          "confirmedUnits": 8.795416667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.03625,
+          "pairedLossDelta": 0.225833333,
+          "pairedMonteCarlo95": [0.198042054, 0.253624612],
+          "fewerLost": 0,
+          "moreLost": 11
+        },
+        "S9": {
+          "lostDemandUnits": 1.099166667,
+          "serviceLevel": 0.965575397,
+          "endingStock": 6.490833333,
+          "averageInventory": 5.995436508,
+          "orderedUnits": 14.533333333,
+          "confirmedUnits": 14.533333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.0625,
+          "pairedLossDelta": 0.850416667,
+          "pairedMonteCarlo95": [0.800681201, 0.900152132],
+          "fewerLost": 0,
+          "moreLost": 12
+        }
+      },
+      "7": {
+        "S0": {
+          "lostDemandUnits": 1.1475,
+          "serviceLevel": 0.959047619,
+          "endingStock": 6.052916667,
+          "averageInventory": 5.578035714,
+          "orderedUnits": 12.645833333,
+          "confirmedUnits": 12.645833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.041666667,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.94375,
+          "serviceLevel": 0.965515873,
+          "endingStock": 7.3575,
+          "averageInventory": 6.157996032,
+          "orderedUnits": 14.0375,
+          "confirmedUnits": 14.0375,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.040416667,
+          "pairedLossDelta": -0.20375,
+          "pairedMonteCarlo95": [-0.233457379, -0.174042621],
+          "fewerLost": 10,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 1.0075,
+          "serviceLevel": 0.963710317,
+          "endingStock": 9.669166667,
+          "averageInventory": 7.757361111,
+          "orderedUnits": 15.425,
+          "confirmedUnits": 15.425,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.035833333,
+          "pairedLossDelta": -0.14,
+          "pairedMonteCarlo95": [-0.164119213, -0.115880787],
+          "fewerLost": 6,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 1.63625,
+          "serviceLevel": 0.940853175,
+          "endingStock": 5.55,
+          "averageInventory": 4.993412698,
+          "orderedUnits": 12.091666667,
+          "confirmedUnits": 12.091666667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.057083333,
+          "pairedLossDelta": 0.48875,
+          "pairedMonteCarlo95": [0.455457892, 0.522042108],
+          "fewerLost": 0,
+          "moreLost": 12
+        },
+        "S4": {
+          "lostDemandUnits": 1.849166667,
+          "serviceLevel": 0.942083333,
+          "endingStock": 5.599166667,
+          "averageInventory": 5.201190476,
+          "orderedUnits": 13.870833333,
+          "confirmedUnits": 13.870833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.065,
+          "pairedLossDelta": 0.701666667,
+          "pairedMonteCarlo95": [0.662266686, 0.741066647],
+          "fewerLost": 0,
+          "moreLost": 12
+        },
+        "S5": {
+          "lostDemandUnits": 1.576666667,
+          "serviceLevel": 0.94656746,
+          "endingStock": 5.9,
+          "averageInventory": 5.46031746,
+          "orderedUnits": 13.095833333,
+          "confirmedUnits": 13.095833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.059166667,
+          "pairedLossDelta": 0.429166667,
+          "pairedMonteCarlo95": [0.39931686, 0.459016473],
+          "fewerLost": 0,
+          "moreLost": 11
+        },
+        "S6": {
+          "lostDemandUnits": 1.305416667,
+          "serviceLevel": 0.952896825,
+          "endingStock": 4.682083333,
+          "averageInventory": 4.45577381,
+          "orderedUnits": 15.491666667,
+          "confirmedUnits": 10.844166667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.042916667,
+          "pairedLossDelta": 0.157916667,
+          "pairedMonteCarlo95": [0.13148564, 0.184347693],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S7": {
+          "lostDemandUnits": 0.83375,
+          "serviceLevel": 0.969285714,
+          "endingStock": 8.330833333,
+          "averageInventory": 6.817599206,
+          "orderedUnits": 15.3125,
+          "confirmedUnits": 15.3125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.032083333,
+          "pairedLossDelta": -0.31375,
+          "pairedMonteCarlo95": [-0.349464275, -0.278035725],
+          "fewerLost": 10,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 1.177916667,
+          "serviceLevel": 0.956388889,
+          "endingStock": 3.369583333,
+          "averageInventory": 3.810793651,
+          "orderedUnits": 9.644583333,
+          "confirmedUnits": 9.644583333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.052083333,
+          "pairedLossDelta": 0.030416667,
+          "pairedMonteCarlo95": [-0.000993179, 0.061826512],
+          "fewerLost": 4,
+          "moreLost": 8
+        },
+        "S9": {
+          "lostDemandUnits": 2.535,
+          "serviceLevel": 0.920912698,
+          "endingStock": 4.9725,
+          "averageInventory": 4.629424603,
+          "orderedUnits": 13.279166667,
+          "confirmedUnits": 13.279166667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
+          "meanHalfRunChange": 0.103333333,
+          "pairedLossDelta": 1.3875,
+          "pairedMonteCarlo95": [1.332175814, 1.442824186],
+          "fewerLost": 0,
+          "moreLost": 12
+        }
+      }
+    },
+    "policiesAtThreeDays": {
+      "none": {
+        "lostDemandUnits": 4.87625,
+        "serviceLevel": 0.819087302,
+        "endingStock": 0.631666667,
+        "averageInventory": 2.235376984,
+        "orderedUnits": 0,
+        "confirmedUnits": 0,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.11875
+      },
+      "fixed": {
+        "lostDemandUnits": 0.6525,
+        "serviceLevel": 0.976865079,
+        "endingStock": 6.407916667,
+        "averageInventory": 9.11640873,
+        "orderedUnits": 10,
+        "confirmedUnits": 10,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.043333333
+      },
+      "reorder": {
+        "lostDemandUnits": 0.24875,
+        "serviceLevel": 0.990853175,
+        "endingStock": 7.754166667,
+        "averageInventory": 7.326706349,
+        "orderedUnits": 13.5,
+        "confirmedUnits": 13.5,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.025416667
+      },
+      "minmax": {
+        "lostDemandUnits": 0.262083333,
+        "serviceLevel": 0.990634921,
+        "endingStock": 11.47625,
+        "averageInventory": 10.392619048,
+        "orderedUnits": 16.928333333,
+        "confirmedUnits": 16.928333333,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.024583333
+      },
+      "periodic": {
+        "lostDemandUnits": 0.175416667,
+        "serviceLevel": 0.993571429,
+        "endingStock": 16.7975,
+        "averageInventory": 15.250218254,
+        "orderedUnits": 24.069166667,
+        "confirmedUnits": 24.069166667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.01875
+      },
+      "safety": {
+        "lostDemandUnits": 0.317916667,
+        "serviceLevel": 0.98843254,
+        "endingStock": 6.565,
+        "averageInventory": 6.230277778,
+        "orderedUnits": 12.191666667,
+        "confirmedUnits": 12.191666667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.02125
+      },
+      "forecast": {
+        "lostDemandUnits": 0.474583333,
+        "serviceLevel": 0.982380952,
+        "endingStock": 3.31,
+        "averageInventory": 3.981686508,
+        "orderedUnits": 8.795416667,
+        "confirmedUnits": 8.795416667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.03625
+      },
+      "quantile": {
+        "lostDemandUnits": 0.181666667,
+        "serviceLevel": 0.993392857,
+        "endingStock": 11.132916667,
+        "averageInventory": 10.392956349,
+        "orderedUnits": 18.39625,
+        "confirmedUnits": 18.39625,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.0225
+      }
+    },
+    "digest": "3172be25e9b741472bddf15162cf0d4aea1d02a81ce745b660ae00233e3468f8",
+    "trajectories": 91200,
+    "unchanged": 12
+  },
+  "weekly": {
+    "version": "inventory.vn2.1",
+    "status": "SIMULATION_ONLY",
+    "scope": "RETROSPECTIVE_ONLY",
+    "citation": "Vandeput, N. (2025). VN2 Inventory Planning Challenge. Organized by Nicolas Vandeput (SupChains). https://supchains.com/vn2-inventory-competition/ doi:10.5281/zenodo.23265416. SmartStore checks the LemeBase conversion, replays published orders and compares simulated policies. Independent implementation.",
+    "revision": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
+    "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+    "reference": "129d3f4e6dc6b1498cb5676cbd380d3912d90885e077dddab036afb9c753d38a",
+    "protocol": "629a78e2bc6f961c581bb66131ea87d9635718d11046c41da175d7a4c75f3f92",
+    "observationEnd": "2024-04-14",
+    "seed": 23017,
+    "bootstrapDraws": 2000,
+    "coverage": {"pairs": 599, "comparedWeeklyCells": 98835, "comparedStartRows": 599, "challengeOrderRows": 3594, "observedReceipts": 0, "discrepancies": 0},
+    "training": {
+      "regular": {"blocks": 1314, "costs": [3373260, 3026660, 2792300, 2643720, 2619400, 2643200, 2700740, 2967180], "quantile": 0.75},
+      "intermittent": {"blocks": 4258, "costs": [3004740, 2600920, 2272120, 2104420, 2055920, 2058200, 2096380, 2347900], "quantile": 0.75},
+      "sparse": {"blocks": 418, "costs": [363640, 355040, 337160, 308560, 295940, 285600, 277160, 270200], "quantile": 0.9}
+    },
+    "trainingQuantiles": [0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.833333333, 0.9],
+    "prefixChecks": 10782,
+    "stores": 67,
+    "scenarios": 2396,
+    "weeks": [
+      {"holding": 15860, "missed": 22200},
+      {"holding": 20420, "missed": 32900},
+      {"holding": 63780, "missed": 14700},
+      {"holding": 57340, "missed": 34200},
+      {"holding": 47820, "missed": 25500},
+      {"holding": 48720, "missed": 11600},
+      {"holding": 48700, "missed": 11700},
+      {"holding": 59240, "missed": 10100}
+    ],
+    "replay": "301e62d1389e5dda795de0542d4344c4f70877fe619921a8ff937dd24d5b417c",
+    "totals": {
+      "published": {
+        "pairs": 599,
+        "scoreCents": 433400,
+        "setupCents": 91380,
+        "holdingCents": 325600,
+        "missedCents": 107800,
+        "ordered": 11379,
+        "demand": 10516,
+        "unitsMissed": 1078,
+        "closing": 16280,
+        "fallbacks": 0,
+        "improvedPairs": 0,
+        "worsePairs": 0,
+        "tiedPairs": 599
+      },
+      "mean13": {
+        "pairs": 599,
+        "scoreCents": 417320,
+        "setupCents": 91380,
+        "holdingCents": 142520,
+        "missedCents": 274800,
+        "ordered": 8224,
+        "demand": 10516,
+        "unitsMissed": 2748,
+        "closing": 7126,
+        "fallbacks": 0,
+        "improvedPairs": 264,
+        "worsePairs": 285,
+        "tiedPairs": 50
+      },
+      "critical": {
+        "pairs": 599,
+        "scoreCents": 444540,
+        "setupCents": 91380,
+        "holdingCents": 313940,
+        "missedCents": 130600,
+        "ordered": 11503,
+        "demand": 10516,
+        "unitsMissed": 1306,
+        "closing": 15697,
+        "fallbacks": 0,
+        "improvedPairs": 308,
+        "worsePairs": 269,
+        "tiedPairs": 22
+      },
+      "historical": {
+        "pairs": 599,
+        "scoreCents": 409400,
+        "setupCents": 91380,
+        "holdingCents": 224300,
+        "missedCents": 185100,
+        "ordered": 9986,
+        "demand": 10516,
+        "unitsMissed": 1851,
+        "closing": 11215,
+        "fallbacks": 0,
+        "improvedPairs": 320,
+        "worsePairs": 233,
+        "tiedPairs": 46
+      }
+    },
+    "intervals": {
+      "mean13": {"betterStores": 41, "worseStores": 22, "pairedDifferenceCentsPerPair95": [-187.5, 11.028037383]},
+      "critical": {"betterStores": 33, "worseStores": 33, "pairedDifferenceCentsPerPair95": [-24.025157233, 81.92893401]},
+      "historical": {"betterStores": 38, "worseStores": 29, "pairedDifferenceCentsPerPair95": [-95.028901734, 13.728813559]}
+    },
+    "cohorts": {
+      "intermittent": {
+        "published": {
+          "pairs": 459,
+          "scoreCents": 177560,
+          "setupCents": 41820,
+          "holdingCents": 118160,
+          "missedCents": 59400,
+          "ordered": 2424,
+          "demand": 2522,
+          "unitsMissed": 594,
+          "closing": 5908,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 459
+        },
+        "mean13": {
+          "pairs": 459,
+          "scoreCents": 168700,
+          "setupCents": 41820,
+          "holdingCents": 70400,
+          "missedCents": 98300,
+          "ordered": 1665,
+          "demand": 2522,
+          "unitsMissed": 983,
+          "closing": 3520,
+          "fallbacks": 0,
+          "improvedPairs": 197,
+          "worsePairs": 216,
+          "tiedPairs": 46
+        },
+        "critical": {
+          "pairs": 459,
+          "scoreCents": 199660,
+          "setupCents": 41820,
+          "holdingCents": 156060,
+          "missedCents": 43600,
+          "ordered": 3049,
+          "demand": 2522,
+          "unitsMissed": 436,
+          "closing": 7803,
+          "fallbacks": 0,
+          "improvedPairs": 227,
+          "worsePairs": 215,
+          "tiedPairs": 17
+        },
+        "historical": {
+          "pairs": 459,
+          "scoreCents": 178560,
+          "setupCents": 41820,
+          "holdingCents": 111860,
+          "missedCents": 66700,
+          "ordered": 2376,
+          "demand": 2522,
+          "unitsMissed": 667,
+          "closing": 5593,
+          "fallbacks": 0,
+          "improvedPairs": 237,
+          "worsePairs": 179,
+          "tiedPairs": 43
+        }
+      },
+      "regular": {
+        "published": {
+          "pairs": 138,
+          "scoreCents": 255300,
+          "setupCents": 49340,
+          "holdingCents": 206900,
+          "missedCents": 48400,
+          "ordered": 8945,
+          "demand": 7989,
+          "unitsMissed": 484,
+          "closing": 10345,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 138
+        },
+        "mean13": {
+          "pairs": 138,
+          "scoreCents": 248360,
+          "setupCents": 49340,
+          "holdingCents": 71860,
+          "missedCents": 176500,
+          "ordered": 6551,
+          "demand": 7989,
+          "unitsMissed": 1765,
+          "closing": 3593,
+          "fallbacks": 0,
+          "improvedPairs": 65,
+          "worsePairs": 69,
+          "tiedPairs": 4
+        },
+        "critical": {
+          "pairs": 138,
+          "scoreCents": 244440,
+          "setupCents": 49340,
+          "holdingCents": 157640,
+          "missedCents": 86800,
+          "ordered": 8449,
+          "demand": 7989,
+          "unitsMissed": 868,
+          "closing": 7882,
+          "fallbacks": 0,
+          "improvedPairs": 80,
+          "worsePairs": 54,
+          "tiedPairs": 4
+        },
+        "historical": {
+          "pairs": 138,
+          "scoreCents": 230340,
+          "setupCents": 49340,
+          "holdingCents": 111940,
+          "missedCents": 118400,
+          "ordered": 7600,
+          "demand": 7989,
+          "unitsMissed": 1184,
+          "closing": 5597,
+          "fallbacks": 0,
+          "improvedPairs": 82,
+          "worsePairs": 53,
+          "tiedPairs": 3
+        }
+      },
+      "sparse": {
+        "published": {
+          "pairs": 2,
+          "scoreCents": 540,
+          "setupCents": 220,
+          "holdingCents": 540,
+          "missedCents": 0,
+          "ordered": 10,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 27,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 2
+        },
+        "mean13": {
+          "pairs": 2,
+          "scoreCents": 260,
+          "setupCents": 220,
+          "holdingCents": 260,
+          "missedCents": 0,
+          "ordered": 8,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 13,
+          "fallbacks": 0,
+          "improvedPairs": 2,
+          "worsePairs": 0,
+          "tiedPairs": 0
+        },
+        "critical": {
+          "pairs": 2,
+          "scoreCents": 440,
+          "setupCents": 220,
+          "holdingCents": 240,
+          "missedCents": 200,
+          "ordered": 5,
+          "demand": 5,
+          "unitsMissed": 2,
+          "closing": 12,
+          "fallbacks": 0,
+          "improvedPairs": 1,
+          "worsePairs": 0,
+          "tiedPairs": 1
+        },
+        "historical": {
+          "pairs": 2,
+          "scoreCents": 500,
+          "setupCents": 220,
+          "holdingCents": 500,
+          "missedCents": 0,
+          "ordered": 10,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 25,
+          "fallbacks": 0,
+          "improvedPairs": 1,
+          "worsePairs": 1,
+          "tiedPairs": 0
+        }
+      }
+    },
+    "examples": {
+      "largestLoss": {
+        "store": "60",
+        "sku": "126",
+        "diff": 4200,
+        "group": "regular",
+        "published": {"holdingCents": 1780, "missedCents": 0, "setupCents": 560, "scoreCents": 1780, "unitsMissed": 0, "ordered": 9, "demand": 17, "closing": 89},
+        "historical": {"holdingCents": 5980, "missedCents": 0, "setupCents": 560, "scoreCents": 5980, "unitsMissed": 0, "ordered": 50, "demand": 17, "closing": 299}
+      },
+      "largestGain": {
+        "store": "61",
+        "sku": "23",
+        "diff": -15060,
+        "group": "regular",
+        "published": {"holdingCents": 23520, "missedCents": 0, "setupCents": 1620, "scoreCents": 23520, "unitsMissed": 0, "ordered": 610, "demand": 448, "closing": 1176},
+        "historical": {"holdingCents": 8360, "missedCents": 100, "setupCents": 1620, "scoreCents": 8460, "unitsMissed": 1, "ordered": 548, "demand": 448, "closing": 418}
+      }
+    },
+    "closedWithoutStockFlag": 0,
+    "costs": "All amounts are in integer EUR cents using challenge coefficients. No store profit or actual cost. Score weeks 3-8 only. Ordered covers all six rounds. Closing sums ending levels in scored weeks.",
+    "limits": "Reported sales used as contest demand. Censoring possible. Initial stocks, order files, full delivery and two-week lead are challenge inputs, not actual store receipts. Study conditional on one public scenario.",
+    "summaryChecksum": "264bb12aa18d2cb908026dcbe6627453b35f63cf6db3926a15cf21d74cdf9056"
+  },
+  "serviceSensitivity": {
+    "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+    "reference": "129d3f4e6dc6b1498cb5676cbd380d3912d90885e077dddab036afb9c753d38a",
+    "protocol": "5258384b4477c1d488e216fd874972b8648a8466b017bb35aaf0514df054b2ea",
+    "implementations": {
+      "scripts/inventory_service.mjs": "5cecde11353c3475bd098e50e84718104711e182f80ed746ffdf13eafe12f74e",
+      "packages/retail_dashboard/inventory_service.mjs": "f8bb75349e09b667dac4b023dee048de50c9fa3291379a72efed082677007e91"
+    },
+    "mode": "SIMULATION_ONLY",
+    "status": "EXPLORATORY",
+    "seed": 31017,
+    "resamples": 2000,
+    "cutoff": "2024-04-14",
+    "stores": 67,
+    "inputChecksum": "0df453018901514b2065194f047bab76ae691c8699e0aafbfb40185c55a76866",
+    "trace": "bce974812785f1bede8d0b135cd3955dfc4255cfbef563243f33a566cec311c0",
+    "checks": 8562,
+    "totals": {
+      "published": {"scoreCents": 433400, "holdingCents": 325600, "missedCents": 107800, "demand": 10516, "ordered": 11379, "unitsMissed": 1078, "pairs": 599, "fill": 0.89748954},
+      "historical": {"scoreCents": 409400, "holdingCents": 224300, "missedCents": 185100, "demand": 10516, "ordered": 9986, "unitsMissed": 1851, "pairs": 599, "fill": 0.823982503},
+      "target80": {"scoreCents": 509380, "holdingCents": 374880, "missedCents": 134500, "demand": 10516, "ordered": 12036, "unitsMissed": 1345, "pairs": 599, "fill": 0.872099658},
+      "target85": {"scoreCents": 579300, "holdingCents": 451900, "missedCents": 127400, "demand": 10516, "ordered": 12859, "unitsMissed": 1274, "pairs": 599, "fill": 0.878851274},
+      "target90": {"scoreCents": 474400, "holdingCents": 346900, "missedCents": 127500, "demand": 10516, "ordered": 11881, "unitsMissed": 1275, "pairs": 599, "fill": 0.878756181},
+      "target95": {"scoreCents": 455340, "holdingCents": 305340, "missedCents": 150000, "demand": 10516, "ordered": 11242, "unitsMissed": 1500, "pairs": 599, "fill": 0.857360213}
+    },
+    "conditions": {
+      "80": {
+        "offers": 525,
+        "insufficient": 0,
+        "infeasible": 74,
+        "offersWithDemand": 501,
+        "reached": 407,
+        "percentiles": {"50": 1, "60": 8, "70": 26, "75": 44, "80": 78, "85": 118, "90": 127, "95": 123},
+        "rolling": {"tests": 2995, "proposed": 2239, "withDemand": 2204, "reached": 1800, "units": 54209, "missed": 9986, "scoreCents": 2555640, "fill": 0.815787046},
+        "proposedOnly": {
+          "published": {"scoreCents": 385700, "holdingCents": 294900, "missedCents": 90800, "demand": 9657, "ordered": 10466, "unitsMissed": 908, "pairs": 525, "fill": 0.90597494},
+          "historical": {"scoreCents": 363860, "holdingCents": 201760, "missedCents": 162100, "demand": 9657, "ordered": 9194, "unitsMissed": 1621, "pairs": 525, "fill": 0.832142487},
+          "candidate": {"scoreCents": 463840, "holdingCents": 352340, "missedCents": 111500, "demand": 9657, "ordered": 11244, "unitsMissed": 1115, "pairs": 525, "fill": 0.884539712}
+        },
+        "vsHistorical": {"lowerCost": 146, "higherCost": 291, "lessMissed": 209, "moreMissed": 16, "cheaperButMoreMissed": 1, "dearerButLessMissed": 63, "dominated": 228, "dominates": 156, "identical": 77}
+      },
+      "85": {
+        "offers": 450,
+        "insufficient": 0,
+        "infeasible": 149,
+        "offersWithDemand": 430,
+        "reached": 336,
+        "percentiles": {"60": 1, "70": 14, "75": 34, "80": 34, "85": 89, "90": 114, "95": 164},
+        "rolling": {"tests": 2995, "proposed": 1882, "withDemand": 1851, "reached": 1480, "units": 49407, "missed": 8733, "scoreCents": 2317040, "fill": 0.82324367},
+        "proposedOnly": {
+          "published": {"scoreCents": 349120, "holdingCents": 268920, "missedCents": 80200, "demand": 9133, "ordered": 9897, "unitsMissed": 802, "pairs": 450, "fill": 0.912186576},
+          "historical": {"scoreCents": 327560, "holdingCents": 178960, "missedCents": 148600, "demand": 9133, "ordered": 8665, "unitsMissed": 1486, "pairs": 450, "fill": 0.837293332},
+          "candidate": {"scoreCents": 497460, "holdingCents": 406560, "missedCents": 90900, "demand": 9133, "ordered": 11538, "unitsMissed": 909, "pairs": 450, "fill": 0.90047082}
+        },
+        "vsHistorical": {"lowerCost": 123, "higherCost": 271, "lessMissed": 195, "moreMissed": 4, "cheaperButMoreMissed": 1, "dearerButLessMissed": 73, "dominated": 198, "dominates": 127, "identical": 51}
+      },
+      "90": {
+        "offers": 306,
+        "insufficient": 0,
+        "infeasible": 293,
+        "offersWithDemand": 295,
+        "reached": 235,
+        "percentiles": {"60": 1, "70": 6, "75": 8, "80": 16, "85": 42, "90": 76, "95": 157},
+        "rolling": {"tests": 2995, "proposed": 1362, "withDemand": 1342, "reached": 1053, "units": 41224, "missed": 6511, "scoreCents": 1866820, "fill": 0.842058024},
+        "proposedOnly": {
+          "published": {"scoreCents": 229540, "holdingCents": 171540, "missedCents": 58000, "demand": 6172, "ordered": 6598, "unitsMissed": 580, "pairs": 306, "fill": 0.90602722},
+          "historical": {"scoreCents": 233280, "holdingCents": 121680, "missedCents": 111600, "demand": 6172, "ordered": 5645, "unitsMissed": 1116, "pairs": 306, "fill": 0.819183409},
+          "candidate": {"scoreCents": 298280, "holdingCents": 244280, "missedCents": 54000, "demand": 6172, "ordered": 7540, "unitsMissed": 540, "pairs": 306, "fill": 0.912508101}
+        },
+        "vsHistorical": {"lowerCost": 88, "higherCost": 201, "lessMissed": 147, "moreMissed": 2, "cheaperButMoreMissed": 1, "dearerButLessMissed": 60, "dominated": 141, "dominates": 90, "identical": 14}
+      },
+      "95": {
+        "offers": 146,
+        "insufficient": 0,
+        "infeasible": 453,
+        "offersWithDemand": 139,
+        "reached": 108,
+        "percentiles": {"75": 1, "80": 5, "85": 16, "90": 27, "95": 97},
+        "rolling": {"tests": 2995, "proposed": 689, "withDemand": 674, "reached": 509, "units": 22439, "missed": 3146, "scoreCents": 987440, "fill": 0.859797674},
+        "proposedOnly": {
+          "published": {"scoreCents": 124400, "holdingCents": 92000, "missedCents": 32400, "demand": 3487, "ordered": 3717, "unitsMissed": 324, "pairs": 146, "fill": 0.907083453},
+          "historical": {"scoreCents": 119540, "holdingCents": 60340, "missedCents": 59200, "demand": 3487, "ordered": 3184, "unitsMissed": 592, "pairs": 146, "fill": 0.830226556},
+          "candidate": {"scoreCents": 165480, "holdingCents": 141380, "missedCents": 24100, "demand": 3487, "ordered": 4440, "unitsMissed": 241, "pairs": 146, "fill": 0.930886149}
+        },
+        "vsHistorical": {"lowerCost": 43, "higherCost": 99, "lessMissed": 71, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 28, "dominated": 71, "dominates": 44, "identical": 3}
+      }
+    },
+    "cohorts": {
+      "intermittent": {
+        "totals": {
+          "published": {"scoreCents": 177560, "holdingCents": 118160, "missedCents": 59400, "demand": 2522, "ordered": 2424, "unitsMissed": 594, "pairs": 459, "fill": 0.764472641},
+          "historical": {"scoreCents": 178560, "holdingCents": 111860, "missedCents": 66700, "demand": 2522, "ordered": 2376, "unitsMissed": 667, "pairs": 459, "fill": 0.735527359},
+          "target80": {"scoreCents": 234580, "holdingCents": 193680, "missedCents": 40900, "demand": 2522, "ordered": 3469, "unitsMissed": 409, "pairs": 459, "fill": 0.837827121},
+          "target85": {"scoreCents": 233900, "holdingCents": 193100, "missedCents": 40800, "demand": 2522, "ordered": 3417, "unitsMissed": 408, "pairs": 459, "fill": 0.838223632},
+          "target90": {"scoreCents": 222640, "holdingCents": 176740, "missedCents": 45900, "demand": 2522, "ordered": 3221, "unitsMissed": 459, "pairs": 459, "fill": 0.818001586},
+          "target95": {"scoreCents": 202520, "holdingCents": 145720, "missedCents": 56800, "demand": 2522, "ordered": 2812, "unitsMissed": 568, "pairs": 459, "fill": 0.774781919}
+        },
+        "targets": {
+          "80": {
+            "offers": 394,
+            "insufficient": 0,
+            "infeasible": 65,
+            "offersWithDemand": 372,
+            "reached": 303,
+            "percentiles": {"60": 6, "70": 15, "75": 23, "80": 48, "85": 86, "90": 103, "95": 113},
+            "rolling": {"tests": 2295, "proposed": 1599, "withDemand": 1566, "reached": 1289, "units": 11546, "missed": 1836, "scoreCents": 935920, "fill": 0.840983891},
+            "proposedOnly": {
+              "published": {"scoreCents": 147980, "holdingCents": 102180, "missedCents": 45800, "demand": 2107, "ordered": 2053, "unitsMissed": 458, "pairs": 394, "fill": 0.782629331},
+              "historical": {"scoreCents": 150640, "holdingCents": 97340, "missedCents": 53300, "demand": 2107, "ordered": 2013, "unitsMissed": 533, "pairs": 394, "fill": 0.747033697},
+              "candidate": {"scoreCents": 206660, "holdingCents": 179160, "missedCents": 27500, "demand": 2107, "ordered": 3106, "unitsMissed": 275, "pairs": 394, "fill": 0.869482677}
+            },
+            "vsHistorical": {"lowerCost": 104, "higherCost": 225, "lessMissed": 157, "moreMissed": 7, "cheaperButMoreMissed": 0, "dearerButLessMissed": 49, "dominated": 176, "dominates": 114, "identical": 55}
+          },
+          "85": {
+            "offers": 329,
+            "insufficient": 0,
+            "infeasible": 130,
+            "offersWithDemand": 310,
+            "reached": 246,
+            "percentiles": {"70": 9, "75": 14, "80": 20, "85": 62, "90": 88, "95": 136},
+            "rolling": {"tests": 2295, "proposed": 1302, "withDemand": 1273, "reached": 1029, "units": 9638, "missed": 1362, "scoreCents": 793840, "fill": 0.858684374},
+            "proposedOnly": {
+              "published": {"scoreCents": 122000, "holdingCents": 83900, "missedCents": 38100, "demand": 1762, "ordered": 1682, "unitsMissed": 381, "pairs": 329, "fill": 0.783768445},
+              "historical": {"scoreCents": 124280, "holdingCents": 80080, "missedCents": 44200, "demand": 1762, "ordered": 1649, "unitsMissed": 442, "pairs": 329, "fill": 0.749148695},
+              "candidate": {"scoreCents": 179620, "holdingCents": 161320, "missedCents": 18300, "demand": 1762, "ordered": 2690, "unitsMissed": 183, "pairs": 329, "fill": 0.896140749}
+            },
+            "vsHistorical": {"lowerCost": 84, "higherCost": 209, "lessMissed": 141, "moreMissed": 1, "cheaperButMoreMissed": 0, "dearerButLessMissed": 54, "dominated": 155, "dominates": 89, "identical": 31}
+          },
+          "90": {
+            "offers": 220,
+            "insufficient": 0,
+            "infeasible": 239,
+            "offersWithDemand": 210,
+            "reached": 172,
+            "percentiles": {"70": 5, "75": 2, "80": 8, "85": 26, "90": 56, "95": 123},
+            "rolling": {"tests": 2295, "proposed": 927, "withDemand": 908, "reached": 735, "units": 7009, "missed": 852, "scoreCents": 614160, "fill": 0.878442003},
+            "proposedOnly": {
+              "published": {"scoreCents": 87020, "holdingCents": 59820, "missedCents": 27200, "demand": 1225, "ordered": 1182, "unitsMissed": 272, "pairs": 220, "fill": 0.777959184},
+              "historical": {"scoreCents": 90080, "holdingCents": 58680, "missedCents": 31400, "demand": 1225, "ordered": 1158, "unitsMissed": 314, "pairs": 220, "fill": 0.743673469},
+              "candidate": {"scoreCents": 134160, "holdingCents": 123560, "missedCents": 10600, "demand": 1225, "ordered": 2003, "unitsMissed": 106, "pairs": 220, "fill": 0.913469388}
+            },
+            "vsHistorical": {"lowerCost": 58, "higherCost": 150, "lessMissed": 102, "moreMissed": 1, "cheaperButMoreMissed": 0, "dearerButLessMissed": 42, "dominated": 108, "dominates": 61, "identical": 9}
+          },
+          "95": {
+            "offers": 104,
+            "insufficient": 0,
+            "infeasible": 355,
+            "offersWithDemand": 98,
+            "reached": 80,
+            "percentiles": {"75": 1, "80": 3, "85": 9, "90": 19, "95": 72},
+            "rolling": {"tests": 2295, "proposed": 465, "withDemand": 451, "reached": 356, "units": 3568, "missed": 392, "scoreCents": 322920, "fill": 0.890134529},
+            "proposedOnly": {
+              "published": {"scoreCents": 41160, "holdingCents": 27860, "missedCents": 13300, "demand": 547, "ordered": 521, "unitsMissed": 133, "pairs": 104, "fill": 0.756855576},
+              "historical": {"scoreCents": 41940, "holdingCents": 27440, "missedCents": 14500, "demand": 547, "ordered": 514, "unitsMissed": 145, "pairs": 104, "fill": 0.734917733},
+              "candidate": {"scoreCents": 65900, "holdingCents": 61300, "missedCents": 4600, "demand": 547, "ordered": 950, "unitsMissed": 46, "pairs": 104, "fill": 0.915904936}
+            },
+            "vsHistorical": {"lowerCost": 27, "higherCost": 73, "lessMissed": 45, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 17, "dominated": 56, "dominates": 28, "identical": 3}
+          }
+        }
+      },
+      "regular": {
+        "totals": {
+          "published": {"scoreCents": 255300, "holdingCents": 206900, "missedCents": 48400, "demand": 7989, "ordered": 8945, "unitsMissed": 484, "pairs": 138, "fill": 0.939416698},
+          "historical": {"scoreCents": 230340, "holdingCents": 111940, "missedCents": 118400, "demand": 7989, "ordered": 7600, "unitsMissed": 1184, "pairs": 138, "fill": 0.85179622},
+          "target80": {"scoreCents": 274420, "holdingCents": 180820, "missedCents": 93600, "demand": 7989, "ordered": 8558, "unitsMissed": 936, "pairs": 138, "fill": 0.882838903},
+          "target85": {"scoreCents": 345140, "holdingCents": 258540, "missedCents": 86600, "demand": 7989, "ordered": 9434, "unitsMissed": 866, "pairs": 138, "fill": 0.891600951},
+          "target90": {"scoreCents": 251500, "holdingCents": 169900, "missedCents": 81600, "demand": 7989, "ordered": 8652, "unitsMissed": 816, "pairs": 138, "fill": 0.897859557},
+          "target95": {"scoreCents": 252360, "holdingCents": 159160, "missedCents": 93200, "demand": 7989, "ordered": 8420, "unitsMissed": 932, "pairs": 138, "fill": 0.883339592}
+        },
+        "targets": {
+          "80": {
+            "offers": 129,
+            "insufficient": 0,
+            "infeasible": 9,
+            "offersWithDemand": 128,
+            "reached": 103,
+            "percentiles": {"50": 1, "60": 2, "70": 10, "75": 21, "80": 30, "85": 32, "90": 24, "95": 9},
+            "rolling": {"tests": 690, "proposed": 630, "withDemand": 629, "reached": 504, "units": 42629, "missed": 8142, "scoreCents": 1613740, "fill": 0.809003261},
+            "proposedOnly": {
+              "published": {"scoreCents": 237180, "holdingCents": 192180, "missedCents": 45000, "demand": 7545, "ordered": 8403, "unitsMissed": 450, "pairs": 129, "fill": 0.940357853},
+              "historical": {"scoreCents": 212720, "holdingCents": 103920, "missedCents": 108800, "demand": 7545, "ordered": 7171, "unitsMissed": 1088, "pairs": 129, "fill": 0.855798542},
+              "candidate": {"scoreCents": 256800, "holdingCents": 172800, "missedCents": 84000, "demand": 7545, "ordered": 8129, "unitsMissed": 840, "pairs": 129, "fill": 0.888667992}
+            },
+            "vsHistorical": {"lowerCost": 41, "higherCost": 65, "lessMissed": 52, "moreMissed": 9, "cheaperButMoreMissed": 1, "dearerButLessMissed": 14, "dominated": 51, "dominates": 41, "identical": 22}
+          },
+          "85": {
+            "offers": 120,
+            "insufficient": 0,
+            "infeasible": 18,
+            "offersWithDemand": 120,
+            "reached": 90,
+            "percentiles": {"60": 1, "70": 4, "75": 20, "80": 14, "85": 27, "90": 26, "95": 28},
+            "rolling": {"tests": 690, "proposed": 570, "withDemand": 569, "reached": 444, "units": 39735, "missed": 7364, "scoreCents": 1517120, "fill": 0.814672203},
+            "proposedOnly": {
+              "published": {"scoreCents": 226800, "holdingCents": 184700, "missedCents": 42100, "demand": 7371, "ordered": 8212, "unitsMissed": 421, "pairs": 120, "fill": 0.942884276},
+              "historical": {"scoreCents": 202940, "holdingCents": 98540, "missedCents": 104400, "demand": 7371, "ordered": 7013, "unitsMissed": 1044, "pairs": 120, "fill": 0.858363858},
+              "candidate": {"scoreCents": 317740, "holdingCents": 245140, "missedCents": 72600, "demand": 7371, "ordered": 8847, "unitsMissed": 726, "pairs": 120, "fill": 0.901505902}
+            },
+            "vsHistorical": {"lowerCost": 38, "higherCost": 62, "lessMissed": 54, "moreMissed": 3, "cheaperButMoreMissed": 1, "dearerButLessMissed": 19, "dominated": 43, "dominates": 37, "identical": 20}
+          },
+          "90": {
+            "offers": 85,
+            "insufficient": 0,
+            "infeasible": 53,
+            "offersWithDemand": 85,
+            "reached": 63,
+            "percentiles": {"60": 1, "70": 1, "75": 5, "80": 8, "85": 16, "90": 20, "95": 34},
+            "rolling": {"tests": 690, "proposed": 429, "withDemand": 428, "reached": 313, "units": 34195, "missed": 5653, "scoreCents": 1249720, "fill": 0.834683433},
+            "proposedOnly": {
+              "published": {"scoreCents": 142200, "holdingCents": 111400, "missedCents": 30800, "demand": 4947, "ordered": 5413, "unitsMissed": 308, "pairs": 85, "fill": 0.937740044},
+              "historical": {"scoreCents": 142860, "holdingCents": 62660, "missedCents": 80200, "demand": 4947, "ordered": 4484, "unitsMissed": 802, "pairs": 85, "fill": 0.837881544},
+              "candidate": {"scoreCents": 164020, "holdingCents": 120620, "missedCents": 43400, "demand": 4947, "ordered": 5536, "unitsMissed": 434, "pairs": 85, "fill": 0.912270063}
+            },
+            "vsHistorical": {"lowerCost": 29, "higherCost": 51, "lessMissed": 45, "moreMissed": 1, "cheaperButMoreMissed": 1, "dearerButLessMissed": 18, "dominated": 33, "dominates": 28, "identical": 5}
+          },
+          "95": {
+            "offers": 41,
+            "insufficient": 0,
+            "infeasible": 97,
+            "offersWithDemand": 41,
+            "reached": 28,
+            "percentiles": {"80": 2, "85": 6, "90": 8, "95": 25},
+            "rolling": {"tests": 690, "proposed": 219, "withDemand": 218, "reached": 148, "units": 18861, "missed": 2754, "scoreCents": 662000, "fill": 0.853984412},
+            "proposedOnly": {
+              "published": {"scoreCents": 82920, "holdingCents": 63820, "missedCents": 19100, "demand": 2940, "ordered": 3193, "unitsMissed": 191, "pairs": 41, "fill": 0.935034014},
+              "historical": {"scoreCents": 77260, "holdingCents": 32560, "missedCents": 44700, "demand": 2940, "ordered": 2667, "unitsMissed": 447, "pairs": 41, "fill": 0.847959184},
+              "candidate": {"scoreCents": 99280, "holdingCents": 79780, "missedCents": 19500, "demand": 2940, "ordered": 3487, "unitsMissed": 195, "pairs": 41, "fill": 0.933673469}
+            },
+            "vsHistorical": {"lowerCost": 15, "higherCost": 26, "lessMissed": 26, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 11, "dominated": 15, "dominates": 15, "identical": 0}
+          }
+        }
+      },
+      "sparse": {
+        "totals": {
+          "published": {"scoreCents": 540, "holdingCents": 540, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "historical": {"scoreCents": 500, "holdingCents": 500, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target80": {"scoreCents": 380, "holdingCents": 380, "missedCents": 0, "demand": 5, "ordered": 9, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target85": {"scoreCents": 260, "holdingCents": 260, "missedCents": 0, "demand": 5, "ordered": 8, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target90": {"scoreCents": 260, "holdingCents": 260, "missedCents": 0, "demand": 5, "ordered": 8, "unitsMissed": 0, "pairs": 2, "fill": 1},
+          "target95": {"scoreCents": 460, "holdingCents": 460, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1}
+        },
+        "targets": {
+          "80": {
+            "offers": 2,
+            "insufficient": 0,
+            "infeasible": 0,
+            "offersWithDemand": 1,
+            "reached": 1,
+            "percentiles": {"70": 1, "95": 1},
+            "rolling": {"tests": 10, "proposed": 10, "withDemand": 9, "reached": 7, "units": 34, "missed": 8, "scoreCents": 5980, "fill": 0.764705882},
+            "proposedOnly": {
+              "published": {"scoreCents": 540, "holdingCents": 540, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+              "historical": {"scoreCents": 500, "holdingCents": 500, "missedCents": 0, "demand": 5, "ordered": 10, "unitsMissed": 0, "pairs": 2, "fill": 1},
+              "candidate": {"scoreCents": 380, "holdingCents": 380, "missedCents": 0, "demand": 5, "ordered": 9, "unitsMissed": 0, "pairs": 2, "fill": 1}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 1, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 1, "dominates": 1, "identical": 0}
+          },
+          "85": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"70": 1},
+            "rolling": {"tests": 10, "proposed": 10, "withDemand": 9, "reached": 7, "units": 34, "missed": 7, "scoreCents": 6080, "fill": 0.794117647},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 100, "holdingCents": 100, "missedCents": 0, "demand": 0, "ordered": 1, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          },
+          "90": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"75": 1},
+            "rolling": {"tests": 10, "proposed": 6, "withDemand": 6, "reached": 5, "units": 20, "missed": 6, "scoreCents": 2940, "fill": 0.7},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 100, "holdingCents": 100, "missedCents": 0, "demand": 0, "ordered": 1, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          },
+          "95": {
+            "offers": 1,
+            "insufficient": 0,
+            "infeasible": 1,
+            "offersWithDemand": 0,
+            "reached": 0,
+            "percentiles": {"85": 1},
+            "rolling": {"tests": 10, "proposed": 5, "withDemand": 5, "reached": 5, "units": 10, "missed": 0, "scoreCents": 2520, "fill": 1},
+            "proposedOnly": {
+              "published": {"scoreCents": 320, "holdingCents": 320, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "historical": {"scoreCents": 340, "holdingCents": 340, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null},
+              "candidate": {"scoreCents": 300, "holdingCents": 300, "missedCents": 0, "demand": 0, "ordered": 3, "unitsMissed": 0, "pairs": 1, "fill": null}
+            },
+            "vsHistorical": {"lowerCost": 1, "higherCost": 0, "lessMissed": 0, "moreMissed": 0, "cheaperButMoreMissed": 0, "dearerButLessMissed": 0, "dominated": 0, "dominates": 1, "identical": 0}
+          }
+        }
+      }
+    },
+    "paired": {
+      "80": {
+        "historical": {"centsPerPair95": [104.341463415, 223.667621777], "fillPoints95": [3.020496224, 5.920023829]},
+        "published": {"centsPerPair95": [67.431693989, 180.481927711], "fillPoints95": [-6.693160427, 0.378931413]}
+      },
+      "85": {
+        "historical": {"centsPerPair95": [131.520467836, 354.653784219], "fillPoints95": [3.804203246, 6.415454329]},
+        "published": {"centsPerPair95": [114.835443038, 308.515021459], "fillPoints95": [-5.891404704, 1.093281608]}
+      },
+      "90": {
+        "historical": {"centsPerPair95": [66.228926353, 212.537313433], "fillPoints95": [4.100437687, 6.912763364]},
+        "published": {"centsPerPair95": [22.148337596, 172.65060241], "fillPoints95": [-4.81215028, 0.502478441]}
+      },
+      "95": {
+        "historical": {"centsPerPair95": [45.82619339, 196.62835249], "fillPoints95": [1.70212766, 4.67861451]},
+        "published": {"centsPerPair95": [-10.586011342, 152.202380952], "fillPoints95": [-7.242447715, -1.32780083]}
+      }
+    },
+    "examples": {
+      "largestCostIncrease": {
+        "store": "60",
+        "sku": "125",
+        "group": "regular",
+        "percentile": 95,
+        "delta": -43,
+        "cents": 7560,
+        "historical": {"holdingCents": 2400, "missedCents": 4300, "setupCents": 120, "scoreCents": 6700, "unitsMissed": 43, "ordered": 444, "demand": 434, "closing": 120},
+        "candidate": {"holdingCents": 14260, "missedCents": 0, "setupCents": 120, "scoreCents": 14260, "unitsMissed": 0, "ordered": 629, "demand": 434, "closing": 713}
+      },
+      "mostUnitsRecovered": {
+        "store": "63",
+        "sku": "124",
+        "group": "regular",
+        "percentile": 95,
+        "delta": -101,
+        "cents": -6680,
+        "historical": {"holdingCents": 820, "missedCents": 10200, "setupCents": 2500, "scoreCents": 11020, "unitsMissed": 102, "ordered": 479, "demand": 552, "closing": 41},
+        "candidate": {"holdingCents": 4240, "missedCents": 100, "setupCents": 2500, "scoreCents": 4340, "unitsMissed": 1, "ordered": 653, "demand": 552, "closing": 212}
+      },
+      "mostAdditionalShortage": {
+        "store": "19",
+        "sku": "17",
+        "group": "regular",
+        "percentile": 60,
+        "delta": 4,
+        "cents": -20,
+        "historical": {"holdingCents": 900, "missedCents": 600, "setupCents": 140, "scoreCents": 1500, "unitsMissed": 6, "ordered": 104, "demand": 108, "closing": 45},
+        "candidate": {"holdingCents": 480, "missedCents": 1000, "setupCents": 140, "scoreCents": 1480, "unitsMissed": 10, "ordered": 95, "demand": 108, "closing": 24}
+      }
+    },
+    "limits": [
+      "The historical controller scored a lower cost than the published orders but missed 773 more units. The full game has already been inspected. This is a post hoc trade-off analysis and cannot be an independent confirmation.",
+      "Unit fill = fulfilled units / total assumed demand in scored weeks. Exclude zero denominators from rates. No claims about probability of a stockout or physical availability.",
+      "Score all 599 pairs in the challenge with the exact registered start/transit and six orders. Report published and historical plus each target, with historical fallback on unsupported or infeasible pairs only in this offline comparison. Report conditional results on proposed pairs and by original demand group as well as the all-pair result."
+    ],
+    "outputChecksum": "64586e009985053cdd38a66eabb944dfc28fe994377ee2abb01fe49ac89ce311"
+  },
+  "supplyCycle": {
+    "dataset": "bhagwati",
+    "source": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
+    "version": "inventory.supply-cycle.1",
+    "status": "SIMULATION_ONLY",
+    "protocol": "0c46f0964114bbfb0cf16e3b8d13d836a3af3842373f6403bf6f4dfb88540f32",
+    "implementations": {
+      "scripts/inventory_cycle.mjs": "a208f78a57f8a1aceb62d19325970fa73464e5cdd32c417474cba6ca82ed590b",
+      "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018",
+      "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+      "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
+      "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
+      "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+      "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1"
+    },
+    "release": "RESEARCH_ONLY",
+    "unit": "Average over possible phases for each SKU, then unweighted across all SKUs.",
+    "limits": [
+      "Opening Stock contains units per delivery and an interval. It contains no monthly opening balances despite the description.",
+      "No observed on-hand, inventory movements, stockouts, order dates, receipt dates, lead times, waste, shelf state or demand labels.",
+      "Unknown historical availability of the static batch and interval. Use only as explicit scenario parameters, never as an observation at a historical close or as an input to an operational decision.",
+      "Daily volume may be constrained by supply. Keep zero sales. Never turn a volume into a stockout or infer a missing shipment."
+    ],
+    "design": {
+      "mode": "SIMULATION_ONLY",
+      "registration": "Exploratory design after schema and sales distribution inspection, before strategy scoring. No confirmation or policy release.",
+      "origins": ["2022-09-28", "2022-10-31"],
+      "historyDays": 28,
+      "horizon": 28,
+      "population": "All 24 published SKUs at both dates. Require a complete sales history and following window for offline comparison. No SKU selection on outcomes.",
+      "reference": "A repeats the reported batch at the reported interval. First arrival is an explicit scenario input. It is not a supplier lead time.",
+      "delay": "B repeats the same batch but shifts all arrivals two days later.",
+      "adjusted": "C keeps the same receipt calendar as A. Batch = nearest-rank 90th percentile of rolling cycle totals in the preceding 28 sales days including the origin. A zero quantile yields zero units. Fit once at the origin.",
+      "demand": "Before review, repeat the 28 observed sales days in order as a scenario. In explicit retrospective review, use the following 28 days of sales as a constrained demand proxy. Never as observed unmet demand.",
+      "sensitivity": "At each origin use hypothetical initial units of 0, half a reported batch rounded up, or one batch. For each, evaluate every possible first delivery offset from 1 to the interval in days. Aggregate first over phases for each SKU, then over SKUs with equal weight. No pooling different SKU units into a cost.",
+      "metrics": "Within each SKU report fraction of the 28 days fully covered, fraction of units met for positive total sales only, and mean closing units divided by reported batch. Compare scenarios to A. Report both directions, ties and range over phases. No confidence claim for actual stockouts.",
+      "isolation": "Use the same daily lost-sales simulator, no initial pending units, receipts before sales and no unobserved receipts. No extra training. Keep policy P0 and retail release gates unchanged."
+    },
+    "blocks": {
+      "2022-09-28": {
+        "empty/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.919515306,
+            "meanSKUWorstPhase": 0.84672619,
+            "meanSKUBestPhase": 0.991071429,
+            "averageFillRate": 0.857600998,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.506082058,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.860948129,
+            "meanSKUWorstPhase": 0.788690476,
+            "meanSKUBestPhase": 0.933035714,
+            "averageFillRate": 0.780534429,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.290800595,
+            "dayServiceVsA": {"greater": 0, "lower": 24, "ties": 0, "range": [-0.071428571, -0.014285714]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.919260204,
+            "meanSKUWorstPhase": 0.84672619,
+            "meanSKUBestPhase": 0.988095238,
+            "averageFillRate": 0.856034986,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.181781463,
+            "dayServiceVsA": {"greater": 1, "lower": 6, "ties": 17, "range": [-0.010714286, 0.035714286]}
+          }
+        },
+        "empty/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.939370748,
+            "meanSKUWorstPhase": 0.892857143,
+            "meanSKUBestPhase": 0.99702381,
+            "averageFillRate": 0.904923044,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.20021301,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.893792517,
+            "meanSKUWorstPhase": 0.849702381,
+            "meanSKUBestPhase": 0.94047619,
+            "averageFillRate": 0.846712377,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.049950255,
+            "dayServiceVsA": {"greater": 0, "lower": 23, "ties": 1, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.933609694,
+            "meanSKUWorstPhase": 0.889880952,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.896400207,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 0.88292602,
+            "dayServiceVsA": {"greater": 0, "lower": 3, "ties": 21, "range": [-0.056122449, 0]}
+          }
+        },
+        "half/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.984119898,
+            "meanSKUWorstPhase": 0.956845238,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.971742826,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.816107568,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.956058673,
+            "meanSKUWorstPhase": 0.915178571,
+            "meanSKUBestPhase": 0.982142857,
+            "averageFillRate": 0.940107864,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.431676871,
+            "dayServiceVsA": {"greater": 0, "lower": 19, "ties": 5, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.984332483,
+            "meanSKUWorstPhase": 0.956845238,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.971771215,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.490338435,
+            "dayServiceVsA": {"greater": 1, "lower": 1, "ties": 22, "range": [-0.010204082, 0.015306122]}
+          }
+        },
+        "half/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.997406463,
+            "meanSKUWorstPhase": 0.994047619,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.993720096,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.598854167,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.97997449,
+            "meanSKUWorstPhase": 0.97172619,
+            "meanSKUBestPhase": 0.983630952,
+            "averageFillRate": 0.977744854,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.296719813,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.995918367,
+            "meanSKUWorstPhase": 0.992559524,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.990048767,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.277300595,
+            "dayServiceVsA": {"greater": 0, "lower": 2, "ties": 22, "range": [-0.028571429, 0]}
+          }
+        },
+        "full/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996917517,
+            "meanSKUWorstPhase": 0.991071429,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995283164,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.257329932,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.986840986,
+            "meanSKUWorstPhase": 0.976190476,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.987363948,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.740665391,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.045918367, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.996917517,
+            "meanSKUWorstPhase": 0.991071429,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995283164,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.931252551,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "full/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.99985119,
+            "meanSKUWorstPhase": 0.998511905,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.999621212,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.081220238,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.991666667,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.989981225,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.671130952,
+            "dayServiceVsA": {"greater": 0, "lower": 6, "ties": 18, "range": [-0.035714286, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.998958333,
+            "meanSKUWorstPhase": 0.998511905,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.997348485,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.758,
+            "dayServiceVsA": {"greater": 0, "lower": 1, "ties": 23, "range": [-0.021428571, 0]}
+          }
+        }
+      },
+      "2022-10-31": {
+        "empty/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.954570578,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.995535714,
+            "averageFillRate": 0.932523079,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.194493622,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.911968537,
+            "meanSKUWorstPhase": 0.861607143,
+            "meanSKUBestPhase": 0.958333333,
+            "averageFillRate": 0.884958782,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.032659439,
+            "dayServiceVsA": {"greater": 0, "lower": 18, "ties": 6, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.955314626,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.934837894,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 0.806654337,
+            "dayServiceVsA": {"greater": 1, "lower": 0, "ties": 23, "range": [0, 0.017857143]}
+          }
+        },
+        "empty/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.917835884,
+            "meanSKUWorstPhase": 0.842261905,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.895351738,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.371290391,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.85795068,
+            "meanSKUWorstPhase": 0.77827381,
+            "meanSKUBestPhase": 0.93452381,
+            "averageFillRate": 0.829790581,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.157669643,
+            "dayServiceVsA": {"greater": 0, "lower": 24, "ties": 0, "range": [-0.071428571, -0.014285714]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.869494048,
+            "meanSKUWorstPhase": 0.793154762,
+            "meanSKUBestPhase": 0.943452381,
+            "averageFillRate": 0.83635702,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.048955357,
+            "dayServiceVsA": {"greater": 1, "lower": 12, "ties": 11, "range": [-0.244897959, 0.025]}
+          }
+        },
+        "half/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996130952,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.989270153,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.620044643,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.978210034,
+            "meanSKUWorstPhase": 0.96875,
+            "meanSKUBestPhase": 0.985119048,
+            "averageFillRate": 0.970757212,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.320907738,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.996130952,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.989270153,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.235449405,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "half/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.983439626,
+            "meanSKUWorstPhase": 0.955357143,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.97817051,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.679951105,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.953911565,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.983630952,
+            "averageFillRate": 0.94918085,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.296938776,
+            "dayServiceVsA": {"greater": 0, "lower": 19, "ties": 5, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.954336735,
+            "meanSKUWorstPhase": 0.915178571,
+            "meanSKUBestPhase": 0.982142857,
+            "averageFillRate": 0.945470879,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.32766369,
+            "dayServiceVsA": {"greater": 1, "lower": 9, "ties": 14, "range": [-0.25, 0.017857143]}
+          }
+        },
+        "full/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.998660714,
+            "meanSKUWorstPhase": 0.995535714,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995833333,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.1009375,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.990327381,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.985309508,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.691919643,
+            "dayServiceVsA": {"greater": 0, "lower": 6, "ties": 18, "range": [-0.035714286, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.998660714,
+            "meanSKUWorstPhase": 0.995535714,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995833333,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.716342262,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "full/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996173469,
+            "meanSKUWorstPhase": 0.989583333,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995631433,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.121660289,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.98565051,
+            "meanSKUWorstPhase": 0.974702381,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.987908983,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.605140306,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.045918367, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.986947279,
+            "meanSKUWorstPhase": 0.976190476,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.986809256,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.747819728,
+            "dayServiceVsA": {"greater": 1, "lower": 4, "ties": 19, "range": [-0.173469388, 0.017857143]}
+          }
+        }
+      }
+    },
+    "pairedChecks": 918,
+    "trajectories": 5508,
+    "unchanged": 48,
+    "digest": "7a2bf4399d4fe79389cfb9f5380a8a7d55d2404c9d0587e292852b1e5a1fd9c4"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."
+}

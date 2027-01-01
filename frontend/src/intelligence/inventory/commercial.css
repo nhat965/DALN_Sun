@@ -1,0 +1,30 @@
+.iv-flow-intro button { margin-top: 16px; }
+.iv-flow-controls .iv-replay { margin-top: 16px; }
+.iv-flow-controls .iv-check { min-height: 44px; }
+.iv .iv-flow-mass {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--iv-radius);
+  border: var(--iv-line);
+  background: var(--color-rule);
+}
+.iv-flow-mass > div { background: var(--color-surface); padding: var(--iv-pad); }
+.iv-flow-mass > div:last-child { grid-column: 1/-1; }
+.iv-flow-mass span { display: block; font-size: 13px; color: var(--iv-note); }
+.iv-flow-mass strong { display: block; font-size: clamp(17px, 2vw, 26px); letter-spacing: -.025em; }
+.iv-flow-mass [data-issue=true], .iv-flow-action .iv-warning { background: var(--color-warn-bg); }
+.iv-flow-action .iv-warning { padding: 8px 10px; border-radius: var(--radius-sm); color: var(--color-ink); }
+.iv-flow-action b { color: var(--color-ink); }
+.iv-flows-evidence { overflow-wrap: anywhere; }
+.iv-flows-evidence footer { margin-top: 10px; padding-top: 12px; border-top: var(--iv-line); }
+.iv-flows-evidence a { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: .22em; }
+.iv-flows-evidence a:hover { text-decoration-thickness: 2px; }
+.iv :is(.iv-flows-evidence, .iv-flow-mask) > summary { padding-block: 4px; min-height: 32px; }
+.iv-flow-mask > .iv-scroll { margin-top: 12px; }
+.iv-flow-mask p { margin-top: 8px; }
+@media (min-width: 860px) {
+  .iv .iv-flow-mass { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .iv-flow-mass > div:last-child { grid-column: auto; }
+}

@@ -1,5 +1,11 @@
 # Architecture Alignment — Research-Integrated Hybrid Architecture v2.0
 
+## 2027-01-01 · Inventory Digital Twin v1 alignment
+
+Inventory extends the existing evidence, research and simulation paths. It adds a typed observation family, bounded SQLite readers, a ledger projection, inspection decisions and a versioned API to the existing SmartStore server. The research workspace uses the existing application shell. The ShopMap adapter checks site, mapping validity, geometry, calibration, session and evidence. Only the synthetic exercise can bind. Public shelf images remain pixel annotations. This scope leaves the earlier spatial and tracking gates unchanged.
+
+[Implementation map](../reports/tasks/inventory_digital_twin_v1/implementation_manifest.json) · [Evidence boundaries](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md)
+
 > SS-01 current baseline (2026-12-07): [SMARTSTORE_SYSTEM_BASELINE.md](SMARTSTORE_SYSTEM_BASELINE.md). The earlier architecture below is retained as milestone history; later product/commerce/fusion implementation is reconciled in SS-01.
 
 Status date: 2026-12-02. Architecture revision label: `Smart Store AI — Research-Integrated Hybrid Architecture v2.0`. ARCH-01 remains the original checkpoint; post-P1-09 executable evidence is reconciled in `POST_P1_09_ARCHITECTURE_AUDIT.md`.

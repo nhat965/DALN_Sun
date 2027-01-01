@@ -12,23 +12,40 @@ import { usePlayback } from './playback/usePlayback';
 import { researchFrameTimes } from './playback/research';
 import type { ResearchDataset } from './citic';
 import type { Evidence, Selection, SourceMode, WorkspaceProps } from './types-ui';
-import { SpatialWorkspace } from './scene/SpatialWorkspace';
-import { CameraWorkspace } from './scene/CameraWorkspace';
-import { BusinessWorkspace } from './business/Business';
-import { BehaviorWorkspace } from './business/BehaviorWorkspace';
-import { RetailWorkspace } from './business/RetailWorkspace';
 import { ConfiguredTwin } from './business/StoreSetup';
-import { ScenarioWorkspace } from './Scenario';
-import { DecisionWorkspace, decisionRoute } from './business/DecisionWorkspace';
 import { Button, Empty, ErrorState, Loading, Status } from './ui/primitives';
-import { initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWorkspace, researchDatasetFor,
+import { decisionRoute, initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWorkspace, researchDatasetFor,
   type Camera, type DecisionKind, type WorkspaceContext } from './workspaceContext';
 import './workspace.css';
-import { ReconstructedTwin } from './scene/ReconstructedTwin';
-import { SemanticTwin } from './scene/SemanticTwin';
-import { Studio } from './scene/Studio';
+
+// These routes also import Three.js via floor plans and heatmaps. Leave the
+// renderer out of a plain inventory launch until a map or related view opens.
+const SpatialWorkspace = lazy(() => import('./scene/SpatialWorkspace').then(m => ({ default: m.SpatialWorkspace })));
+const CameraWorkspace = lazy(() => import('./scene/CameraWorkspace').then(m => ({ default: m.CameraWorkspace })));
+const BusinessWorkspace = lazy(() => import('./business/Business').then(m => ({ default: m.BusinessWorkspace })));
+const BehaviorWorkspace = lazy(() => import('./business/BehaviorWorkspace').then(m => ({ default: m.BehaviorWorkspace })));
+const RetailWorkspace = lazy(() => import('./business/RetailWorkspace').then(m => ({ default: m.RetailWorkspace })));
+const ScenarioWorkspace = lazy(() => import('./Scenario').then(m => ({ default: m.ScenarioWorkspace })));
+const DecisionWorkspace = lazy(() => import('./business/DecisionWorkspace').then(m => ({ default: m.DecisionWorkspace })));
+const ReconstructedTwin = lazy(() => import('./scene/ReconstructedTwin').then(m => ({ default: m.ReconstructedTwin })));
+const SemanticTwin = lazy(() => import('./scene/SemanticTwin').then(m => ({ default: m.SemanticTwin })));
+const Studio = lazy(() => import('./scene/Studio').then(m => ({ default: m.Studio })));
 
 const RetailIntelligence = lazy(() => import('./intelligence/RetailIntelligence'));
+
+function InventoryEntry({ onTabChange }: { onTabChange: (tab: string) => void }) {
+  // Mount the ledger as soon as the module resolves. Its data queries should
+  // not wait for a Suspense fallback to finish showing on a direct launch.
+  const module = useQuery({
+    queryKey: ['inventory-workspace'], queryFn: () => import('./intelligence/inventory/InventoryTwin'),
+    staleTime: Infinity, retry: false,
+  });
+  if (module.isError) return <Empty title="Chưa mở được màn hình tồn kho"
+    description="Kiểm tra máy chủ SmartStore và bản dựng giao diện."
+    action={<Button onClick={() => window.location.reload()}>Tải lại ứng dụng</Button>}/>;
+  const InventoryTwin = module.data?.default;
+  return InventoryTwin ? <InventoryTwin onTabChange={onTabChange}/> : <Loading label="Đang mở sổ tồn kho…"/>;
+}
 
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
@@ -38,11 +55,12 @@ const titles: Record<string, string> = {
   behavior: 'Phân tích hiện diện', sales: 'Bán hàng', retail: 'Phân tích kinh doanh', inventory: 'Tồn kho',
   operations: 'Vận hành', recommendations: 'Đề xuất', whatif: 'Thử phương án', setup: 'Cấu hình cửa hàng',
   intelligence: 'Rủi ro hết hàng',
+  'inventory-twin': 'Quản lý tồn kho thông minh',
   quality: 'Chất lượng dữ liệu', research: 'Nghiên cứu', retailaction: 'Hành vi tương tác',
 };
 const businessRoutes = ['sales', 'retail', 'inventory', 'operations'];
 const researchPanels = ['twin', 'camera', 'research', 'retailaction'];
-const isSourceRoute = (route: string) => ['research', 'retailaction', 'intelligence', 'twin-reconstructed', 'twin-semantic'].includes(route);
+const isSourceRoute = (route: string) => ['research', 'retailaction', 'intelligence', 'inventory-twin', 'twin-reconstructed', 'twin-semantic'].includes(route);
 const pageKey = (route: string) => route.startsWith('what-if-') ? 'whatif' : route === 'twin-config' ? 'twin' : route;
 
 function withSelection(view: WorkspaceContext, selection: Selection): WorkspaceContext {
@@ -81,7 +99,17 @@ export function App() {
   const normal = mode === 'SIMULATION';
   const retailAction = route === 'retailaction';
   const intelligence = route === 'intelligence';
+  const inventoryTwin = route === 'inventory-twin';
   const queryParams = new URLSearchParams(location.search);
+  const [inventoryTab, setInventoryTab] = useState(() => queryParams.get('iv.tab') ?? 'overview');
+  const photoReview = inventoryTwin && inventoryTab === 'shelf';
+  const exercise = inventoryTwin && inventoryTab === 'exercise';
+  const apparel = inventoryTwin && inventoryTab === 'apparel';
+  const pickup = inventoryTwin && inventoryTab === 'pickup';
+  const intraday = inventoryTwin && inventoryTab === 'intraday';
+  const commercial = inventoryTwin && inventoryTab === 'commercial';
+  const hourly = inventoryTwin && inventoryTab === 'policy';
+  const planning = inventoryTwin && inventoryTab === 'simulation';
   const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
   const researchDataset = view.dataset ?? 'site03';
   const legacyResearch = mode === 'RESEARCH' && view.dataset !== undefined;
@@ -200,7 +228,7 @@ export function App() {
   const spatial = useQuery({ queryKey: ['store', 'spatial'], queryFn: ({ signal }) => api.spatial(signal), enabled: normal });
   const site03 = useQuery({ queryKey: ['research-site03'], queryFn: ({ signal }) => api.site03(signal), enabled: legacyResearch && view.dataset === 'site03' });
   const citic = useQuery({ queryKey: ['research-citic'], queryFn: ({ signal }) => api.citic(signal), enabled: legacyResearch && view.dataset === 'citic' });
-  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && !intelligence && (retailAction || !legacyResearch) });
+  const retailOverview = useQuery({ ...retailOverviewQuery, enabled: mode === 'RESEARCH' && !intelligence && !inventoryTwin && (retailAction || !legacyResearch) });
   const context = normal ? store.data : undefined;
   const cmd = normal ? command.data : undefined;
   const geo = normal ? geometry.data : undefined;
@@ -260,6 +288,42 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : photoReview ? {
+    title: 'Chú thích trên ảnh kệ', classification: 'real', source: 'AgriShelf v4 · Jano, Kharbeche, Hamila · CC BY 4.0',
+    summary: 'Vị trí do tác giả đánh dấu trong ảnh công khai. Chưa có liên kết đến cửa hàng, mặt bằng hoặc SKU.',
+    facts: [{ label: 'Phạm vi', value: 'Kiểm tra chú thích. Không dùng làm số tồn hoặc tín hiệu kệ trống.' }],
+  } : exercise ? {
+    title: 'Cửa hàng tổng hợp R12', classification: 'synthetic', source: 'R11/R12 · Hình học hiển thị R14',
+    summary: 'Chỉ dùng hóa đơn, vị trí và tín hiệu mô phỏng từ cùng một phiên 240 giây. Số lượng ở cấp cửa hàng. Không có chứng cứ đồng bộ hoặc độ chính xác vật lý.',
+    facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không liên kết cửa hàng công khai.' }],
+  } : apparel ? {
+    title: 'Mua bán theo cỡ', classification: 'real', source: 'Tayyab.1805 · Kaggle v2 · CC BY-NC-SA 4.0',
+    summary: 'Chỉ nghiên cứu phi thương mại. Mã áo đã ẩn, không lưu thông tin các bên. Số mua ghi sổ chưa xác nhận hàng về hoặc tồn kho.',
+    facts: [{ label: 'Phạm vi', value: 'Mức cần đầu kỳ theo cỡ chỉ áp dụng trong từng kịch bản giả định.' }],
+  } : commercial ? {
+    title: 'Đối chiếu nhập xuất', classification: 'real', source: 'Canadian Grain Commission · Grain Statistics Weekly 2024–2025',
+    summary: 'Tệp năm theo giấy phép Open Government Licence – Canada. Bảng tuần phục vụ đối chiếu phi thương mại. Không phân phối lại tệp bảng tuần.',
+    facts: [{ label: 'Phạm vi', value: 'Khối lượng ở kho cấp tỉnh. Chỉ hậu kiểm, không gắn với cửa hàng hoặc SKU bán lẻ.' }],
+  } : intraday ? {
+    title: 'Số dư theo phút', classification: 'real', source: 'NHI Đài Loan · Open Government Data License 1.0',
+    summary: 'Hai buổi tháng 3/2020 và sáu buổi tiếp theo đến 25/04/2020. Dùng mốc lưu bản tin làm thời điểm biết gần đúng. Chỉ ước lượng khả năng bản tin sau báo 0.',
+    facts: [{ label: 'Phạm vi', value: 'Phân phối theo hạn mức. Chưa có bằng chứng về giao dịch, bổ sung hoặc số lượng trên kệ.' }],
+  } : pickup ? {
+    title: 'Tín hiệu nhận hàng', classification: 'real', source: 'RestockCheck Open Telemetry Project · CC BY 4.0',
+    summary: 'Nguồn lịch sử ghi nhận kênh nhận hàng theo giây. Kết quả mô phỏng nhịp cập nhật chỉ có trong hậu kiểm.',
+    facts: [{ label: 'Phạm vi', value: 'Không có số lượng, giao dịch, dữ liệu kệ hoặc nhãn xác nhận P5.' }],
+  } : hourly ? {
+    title: 'Phân bổ theo giờ', classification: 'real', source: 'FreshRetailNet-LT · Dingdong-Inc · CC BY 4.0',
+    summary: 'Hồi cứu trên các tuần tách theo thời gian trong tập train. Mức bán đã chuẩn hóa. Kết quả tương lai chỉ xuất hiện khi bật hậu kiểm.',
+    facts: [{ label: 'Mặc định', value: 'P0 · Chưa có xác nhận độc lập cho P5D.' }],
+  } : planning ? {
+    title: 'Mô phỏng nhập hàng', source: 'Trạng thái chốt kỳ công khai và giả định kịch bản',
+    summary: 'Set C và D dùng số tồn tại mốc chốt. Với Bhagwati, người dùng nhập tồn giả định. VN2 theo tuần dùng số dư và hàng đang chuyển do cuộc thi cung cấp. Lịch giao, nhu cầu và chi phí là giả định mô phỏng.',
+    facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không tạo đơn.' }],
+  } : inventoryTwin ? {
+    title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · Puneet (Zenodo) · CC BY 4.0',
+    summary: 'Set C theo ngày, Set D theo khoảng hiệu lực, VN2 và sổ tuần của LemeBase. Bhagwati chỉ ghi lượng bán và thông số lô. Mỗi nguồn có mã cửa hàng riêng. Giả định có dữ liệu khi chốt kỳ, chưa xác minh giờ hay múi giờ thực.',
+    facts: [{ label: 'Phạm vi', value: 'Nghiên cứu hồi cứu. Không tạo đơn, phân công hay liên kết với Site03.' }],
   } : morning ? {
     title: 'Phân bổ buổi sáng', classification: 'real', source: 'Dingdong-Inc · Jimmy Smith · LemeBase · CC BY 4.0',
     summary: 'Hồi cứu trên tập train FreshRetailNet-LT. Bảng tồn kho C và D được tổng hợp riêng. Chưa có xác nhận tại cửa hàng thực địa.',
@@ -319,6 +383,8 @@ export function App() {
       <Button className="configured-twin-link" onClick={() => openResearch('site03', 'twin-semantic')}>Mở showroom Site03</Button>
       <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
     </>;
+  } else if (inventoryTwin && mode === 'RESEARCH') {
+    content = <InventoryEntry onTabChange={setInventoryTab}/>;
   } else if (intelligence && mode === 'RESEARCH') {
     content = <Suspense fallback={<Loading label="Đang mở lịch sử hàng hóa…"/>}>
       <RetailIntelligence onEvidence={setEvidence}/>
@@ -362,12 +428,14 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
+  const scopedWindow = photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+    commercial ? 'CGC · Phi thương mại' :
+    apparel ? 'CC BY-NC-SA 4.0' : intraday ? 'NHI · OGDL 1.0' : pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
   const searchable = Object.entries(titles).filter(([id]) => mode === 'RETAIL_PILOT' ? ['overview', 'setup', 'quality', 'twin-studio'].includes(id)
-    : mode === 'RESEARCH' ? ['overview', 'intelligence', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
+    : mode === 'RESEARCH' ? ['overview', 'inventory-twin', 'intelligence', 'twin', 'twin-reconstructed', 'twin-semantic', 'twin-studio', 'camera', 'customers', 'behavior', 'research', 'retailaction', 'setup', 'quality'].includes(id)
       : !isSourceRoute(id));
 
   return <AppShell route={behavior ? 'customers' : key === 'retail' ? 'sales' : (['twin-reconstructed', 'twin-semantic'].includes(route) || (route === 'twin-studio' && mode !== 'RETAIL_PILOT')) ? 'twin' : key} mode={mode} onNavigate={navigate}
@@ -398,7 +466,7 @@ export function App() {
         <motion.div className="workspace-motion" key={mode + '/' + (view.dataset ?? '') + '/' + route + '/' + historyVersion}
           initial={{ opacity: reduced ? 1 : .8 }} animate={{ opacity: 1 }} exit={{ opacity: reduced ? 1 : .8 }}
           transition={{ duration: reduced ? 0 : .12 }}>
-          {content}
+          <Suspense fallback={<Loading label="Đang mở không gian làm việc…"/>}>{content}</Suspense>
         </motion.div>
       </AnimatePresence>
       <footer className="app-footer"><span><ShieldCheck size={14}/>{route === 'twin-studio' ? 'Cấu hình cục bộ theo từng cửa hàng' : normal ? 'Dữ liệu mô phỏng' : mode === 'RESEARCH' ? 'Nguồn nghiên cứu offline' : 'Pilot chưa kết nối'}</span>

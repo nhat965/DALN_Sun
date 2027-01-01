@@ -1,0 +1,22 @@
+{
+  "schema": "inventory.stock-comparison.1",
+  "version": 1,
+  "mode": "EXPLORATORY",
+  "evidence": "DIAGNOSTIC",
+  "registeredAfter": "Exploratory inspection of one-for-one alignment, quantity distributions and the Set C same-day mode including focal rows. January 2025 and selected histories inspected. This specification fixes the exclusion and comparison rules before the leave-out run. It is not a confirmatory study.",
+  "sources": [
+    "set-c",
+    "set-d"
+  ],
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "partition": "Separate source, day and channel. Period-close availability is assumed, clocks and historical publication not verified. Daily records only. No linking of retail sites across sources.",
+  "question": "When a net decrease differs from posted sales, does that discrepancy also occur at many other stores for different products that day? Use only to guide verification of the reporting convention.",
+  "eligible": "Exactly the positive, clean sales population in the sales-only diagnostic. Aggregate each store, SKU, channel and day once. Exclude mixed/ambiguous returns. Require exactly one known opening (previous close) and one known closing balance, including negatives. Report a nonnegative sensitivity as well.",
+  "peers": "For each comparison remove its entire store and entire product. Count one vote per remaining eligible key in that date and channel. Keep non-integer, nonpositive and other ratios in the denominator without treating them as votes for positive k.",
+  "minPeers": 5,
+  "minSupportingStores": 3,
+  "rule": "Report k only if one positive integer drop/sales has a strict majority among peers, the denominator reaches minPeers and at least minSupportingStores other stores support the value. A tie or sparse group abstains. An exact match requires a drop equal to k times the focal sale.",
+  "controls": "Measure one-for-one on all eligible rows, and both rules on the same supported rows. Compare the previous calendar day excluding the focal store and SKU both unchanged and decremented by one with floor 1, on common support. Report frequency of consecutive decreasing daily panel majorities. These panel summaries are for offline diagnostics only.",
+  "subgroups": "Separate sources, months, single versus multiple units and nonnegative balances. Record both newly explained numerical matches and lost one-for-one matches. No inference about the cause.",
+  "limits": "Not a unit conversion, forecast, adjusted balance, proof of fraud, availability label, receipt, verified physical decrement or basis for a purchase. Never change the ledger, estimates, allocation, thresholds or simulator. No post-close data in an online comparison."
+}

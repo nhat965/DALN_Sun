@@ -1,0 +1,120 @@
+{
+  "schema": "inventory.weekly-capacity-study.1",
+  "status": "EXPLORATORY",
+  "scope": [
+    "PUBLIC_RESEARCH_DATA",
+    "RETROSPECTIVE_ONLY",
+    "SIMULATION_ONLY"
+  ],
+  "question": "With the same weekly limits on replenished units and distinct SKUs, does Q90 still leave fewer recorded sales uncovered than the Poisson point forecast? Does changing the allocation rule while holding Q90 requests fixed matter more?",
+  "priorAccess": "All sales periods were used for the weekly ledger study at 77bd212. Q90 covered 37,994 more units than Poisson there, with 174,248 additional units supplied. Caps below are hypothetical operating constraints motivated by those totals. No capacity allocation results were examined before this protocol. There is no independent test period.",
+  "sourceProtocol": "inventory-weekly-ledger-v1.json",
+  "sourceProtocolSha256": "4e106521ffb46444751a98a1885134661e22cced60519eda257c9f208c595445",
+  "sourceEngine": "inventory.weekly-ledger.1",
+  "engine": "inventory.weekly-capacity.1",
+  "dataset": "test-shop",
+  "store": "SHOP",
+  "channel": "-",
+  "foldStart": [
+    "2022-03-06",
+    "2022-07-31",
+    "2022-12-25"
+  ],
+  "weeksPerFold": 13,
+  "historyWeeks": 13,
+  "horizonWeeks": 1,
+  "population": "Use all original Sunday closes, the pinned forecasts and eligibility in the source protocol. Use only evidence available through that close. Count every known SKU and every exclusion. Score every eligible SKU including zero requests, partial allocations and deferrals. Check the outcome only after sealing all plans for the close. Do not infer zero sales from missing records. Incomplete outcomes invalidate the whole weekly contrast, not the plan.",
+  "expected": {
+    "catalogOrigins": 113256,
+    "eligible": 107674,
+    "openingDigest": "58c7f6555dfee3d61532498f2d32ae9116ff98e051e69899bd29b3661b831d29",
+    "eligibilityDigest": "a283b3c9a3b8ebc723367158ad8825450fcd4ab74c715223e254b0372fd7ff66"
+  },
+  "settings": [
+    {
+      "name": "reference",
+      "units": 3000,
+      "slots": 125,
+      "pack": 1,
+      "usablePercent": 100
+    },
+    {
+      "name": "tight",
+      "units": 1200,
+      "slots": 50,
+      "pack": 1,
+      "usablePercent": 100
+    },
+    {
+      "name": "broad",
+      "units": 6000,
+      "slots": 250,
+      "pack": 1,
+      "usablePercent": 100
+    },
+    {
+      "name": "moreUnits",
+      "units": 6000,
+      "slots": 125,
+      "pack": 1,
+      "usablePercent": 100
+    },
+    {
+      "name": "moreSlots",
+      "units": 3000,
+      "slots": 250,
+      "pack": 1,
+      "usablePercent": 100
+    },
+    {
+      "name": "six",
+      "units": 3000,
+      "slots": 125,
+      "pack": 6,
+      "usablePercent": 100
+    },
+    {
+      "name": "half",
+      "units": 3000,
+      "slots": 125,
+      "pack": 1,
+      "usablePercent": 50
+    }
+  ],
+  "constraints": "A slot is one SKU receiving at least one pack. A pack is a positive integer number of assumed units. A unit budget cannot be exceeded even if it leaves a partial pack unused. Enforce both limits from scratch each week. No carry-over across origins. No cross-store pooling. Same opening fraction and no extra safety stock in every comparison within a setting. Receipt before the next recorded sales. A full-week delay is equivalent to NONE for coverage.",
+  "policies": [
+    "NONE",
+    "MEAN_13",
+    "POISSON",
+    "Q50",
+    "Q90",
+    "MARGINAL_Q90",
+    "MARGINAL_13"
+  ],
+  "requests": "First five rules use exactly the earlier order quantities. Sort positive requests descending by the positive shortfall of the target in tenths, rounded up before subtraction, then ascending SKU in binary order. Mean uses the exact sum in tenths divided by 13, rounded up. Give the largest feasible number of packs up to the requested quantity before moving to the next SKU. MARGINAL_Q90 has exactly Q90 requests. MARGINAL_13 requests up to the maximum of 13 trailing weekly sales net of the assumed opening, rounded up to whole packs.",
+  "allocation": "For each marginal rule, rank positive requests by the sum over the last 13 weeks of min(request, max(0, sales - opening)), descending then ascending SKU. Take the first B with strictly positive sum. Across this shortlist give one pack at a time up to request. Rank by the sum of newly covered units over the same 13 observations, then by shortlist order, stop on zero gain. All sums use exact tenths. This is a historical heuristic. No fit or tuning and no claim of optimality for future demand.",
+  "primary": "Q90 minus POISSON at reference caps. Co-report uncovered recorded units, allocated units, lots, receiving SKUs and leftover stock. No composite metric. Compare to uncapped matched requests. Keep NONE as a no-delivery reference.",
+  "secondary": "MARGINAL_Q90 minus Q90 isolates allocation. MARGINAL_13 minus MARGINAL_Q90 changes the request rule and the shortlist. Also report Q90 minus MEAN_13. Show per fold, counts of wins and losses by week and SKU, initial zero and positive, trailing total below 13 and at least 13, and four unchanged positive balances with sales among the last three weeks. Report unused resources and request, partial, deferred and short counts. Separate the two single-cap changes.",
+  "pairs": [
+    [
+      "Q90",
+      "POISSON"
+    ],
+    [
+      "MARGINAL_Q90",
+      "Q90"
+    ],
+    [
+      "MARGINAL_13",
+      "MARGINAL_Q90"
+    ],
+    [
+      "Q90",
+      "MEAN_13"
+    ]
+  ],
+  "uncertainty": "Paired differences per week, using all SKUs as one cluster. Within each of the three 13-week folds draw 13 weeks with replacement. Also use circular blocks of 4 adjacent weeks, trimming the final draw to length 13. For each scheme restart seed 41827 with the 32-bit LCG (1664525, 1013904223), 2000 replicates, nearest rank 2.5 and 97.5 percentiles. Report intervals for reference settings only. Serial dependence and a single store limit interpretation.",
+  "diagnostic": "Post-review only. Split shortage into a lower bound with identical caps, extra shortage when SKU quantities are also capped at their requests, and a remainder attributable to allocation relative to those ceilings. For each bound take the B largest nonnegative observed deficits, clipped at requests for the second bound. One common pack size implies that larger deficits dominate smaller ones for any fixed pack count. Serve whole packs then the largest residuals until the unit budget runs out. Use no future data or ex post allocation in the planning path.",
+  "verification": "Reproduce each SKU decision, weekly budget, balance and loss calculation separately from the original Parquet and frozen forecasts. Compare ordered digests for all settings, the uncapped records and a brute-force bound on small examples. Compare projected openings to the earlier ledger hash. Check API and dashboard examples for both gains and losses, stale requests and review isolation. No change to forecasts, default ordering, gates or prior evaluations.",
+  "boundary": "The calendar has been shifted. Book balances may have been carried forward. No verified availability, supplier lead times, costs or lost demand. Selling and stock units treated as commensurate only for the scenario. Actual recorded sales may be censored. These are simulated independent one-week comparisons with equal ceilings, not necessarily equal usage. No real orders, recommendations to purchase or financial effects."
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "inventory.vn2.1",
+  "id": "vn2",
+  "title": "VN2 Inventory Planning Challenge",
+  "publisher": "Nicolas Vandeput (SupChains)",
+  "source": "https://github.com/SupChains/VN2",
+  "archive": "https://zenodo.org/records/23265416",
+  "release": "v1.0.1",
+  "revision": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Vandeput, N. (2025). VN2 Inventory Planning Challenge. Organized by Nicolas Vandeput (SupChains). https://supchains.com/vn2-inventory-competition/ doi:10.5281/zenodo.23265416. SmartStore checks the LemeBase conversion, replays published orders and compares simulated policies. Independent implementation.",
+  "reference": "Week 0 close is 2024-04-14. Monday dates converted to Sunday closes. A match requires equal master keys, quantities, every weekly sales value and in-stock flag before any scenario. No identity join to another site.",
+  "scope": "Historical sales are public research data. Starting stock, transit and published orders are challenge inputs. No observed balance, receipt, actual costs or unobserved demand labels.",
+  "files": [
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 1 - 2024-04-15 - Order.csv",
+      "bytes": 5856,
+      "gitBlob": "88d583907ecdf9104b84fee638b64b73cc9131bf",
+      "rows": 599,
+      "sha256": "0ce0cd1545b04f91d8fc569cbc95c50444d72fd07c66b85b28d4a740cc32cdc3",
+      "local": "vn2-1.csv"
+    },
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 2 - 2024-04-22 - Order.csv",
+      "bytes": 5814,
+      "gitBlob": "aa9c32ec45efa684f37a6b1701b00baead7e49ba",
+      "rows": 599,
+      "sha256": "08c26c6142148310a595a0e10036ef1ee7ab0a09ef8c9ccfbaa6ef19300320fa",
+      "local": "vn2-2.csv"
+    },
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 3 - 2024-04-29 - Order.csv",
+      "bytes": 5789,
+      "gitBlob": "f277ed0ca47dd2a77549b90189f707df65e5a7e1",
+      "rows": 599,
+      "sha256": "72ee01ba067897f7f8afe87541104643534ac7a71677afa9a59c1e13f2663a0d",
+      "local": "vn2-3.csv"
+    },
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 4 - 2024-05-06 - Order.csv",
+      "bytes": 5803,
+      "gitBlob": "3b40ceda863499f5ded8cc348b0f2905390c0a7f",
+      "rows": 599,
+      "sha256": "3863dc0a27fd720e481a2b11d7ed5d67835b50cbee86fe5b067785abef76f117",
+      "local": "vn2-4.csv"
+    },
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 5 - 2024-05-13 - Order.csv",
+      "bytes": 5810,
+      "gitBlob": "caeb7ccbc07833099ff5497d7b99147a1b14f6b1",
+      "rows": 599,
+      "sha256": "b6fa29d24aef012dea436dd3b97c81cf5c1504d8d77679b5c94d0f5081737fc1",
+      "local": "vn2-5.csv"
+    },
+    {
+      "name": "Benchmark/Orders - vn2_benchmark/Week 6 - 2024-05-20 - Order.csv",
+      "bytes": 5824,
+      "gitBlob": "c3adce7717b20cbf08b75ace3b7c3c44300b4d25",
+      "rows": 599,
+      "sha256": "c5f37126195f23bc48ba84734601a788cf78742a3e38d7b34dd77fddf52eff8d",
+      "local": "vn2-6.csv"
+    },
+    {
+      "name": "Data/Week 0 - 2024-04-08 - Initial State.csv",
+      "bytes": 16775,
+      "gitBlob": "5f1a1bce026839c684616e05edc282991df1511d",
+      "rows": 599,
+      "sha256": "e8a8367d198dc993e0ba878cc0ed24ab400b14d9e8b3e940d6b0a92a48724e96",
+      "local": "vn2-7.csv"
+    },
+    {
+      "name": "Data/Week 0 - In Stock.csv",
+      "bytes": 511077,
+      "gitBlob": "ab5213c14f16bc7c67e34d2dfa11db68a2f3602d",
+      "rows": 599,
+      "sha256": "d936be3cdc3114912c0621941c5af4cf79d3aff40bf7a29e9085d66c15d8d2aa",
+      "local": "vn2-8.csv"
+    },
+    {
+      "name": "Data/Week 8 - 2024-06-03 - Sales.csv",
+      "bytes": 407733,
+      "gitBlob": "812aed7704f4d09446f3412f84db3e109475c10a",
+      "rows": 599,
+      "sha256": "d991624e74091de36a594dc00faead9543d50d3652f0248154df09a4def79789",
+      "local": "vn2-9.csv"
+    }
+  ],
+  "protocol": {
+    "classification": "PREREGISTERED_COMPARISON_RETROSPECTIVE_ONLY",
+    "exposure": "The author's reference scores are public. The complete Set A release was used earlier for forecast analysis. No independent test or private demand labels. Rules fixed before scoring additional policies.",
+    "reference": "SupChains v1.0.1 six published order files. Require exact weekly cost components for 599 store-product pairs and cumulative score. No fitting to those files. Published orders are available only during explicit post-review.",
+    "knownThrough": "2024-04-14",
+    "weeklyHistory": 157,
+    "scoredFrom": 3,
+    "weeks": 8,
+    "orderRounds": 6,
+    "leadWeeks": 2,
+    "scenario": "SIMULATION_ONLY",
+    "rules": "Order before week k, delivered to the shelf before demand in week k+2. Weeks 1 and 2 use given start and transit. Whole units. Weekly reported sales are the competition's demand proxy. No backlog, no spoilage, supply in full. Prices are competition assumptions only.",
+    "holdingCents": 20,
+    "missedCents": 100,
+    "referenceHoldingCents": [
+      15860,
+      20420,
+      63780,
+      57340,
+      47820,
+      48720,
+      48700,
+      59240
+    ],
+    "referenceMissedCents": [
+      22200,
+      32900,
+      14700,
+      34200,
+      25500,
+      11600,
+      11700,
+      10100
+    ],
+    "referenceScoreCents": 433400,
+    "comparators": [
+      "published",
+      "mean13",
+      "critical",
+      "historical"
+    ],
+    "mean13": "Order to 3 weeks of average sales from the previous 13 weeks ending with stock remaining. Use all 13 if none have stock. Round to nearest whole unit.",
+    "empirical": "For the last 52 weeks form consecutive three-week sales paths with all flags positive. Fewer than 12 such paths reverts to all paths with explicit censoring risk. Project remaining stock under the next two scheduled receipts, discarding missed sales. Order the nearest-rank quantile of nonnegative week-three uncovered demand.",
+    "critical": "5/6 from the single-period competition costs. No claim of optimality for eight weeks.",
+    "historical": "Pick one quantile per intermittency group on ten disjoint eight-week pseudo seasons immediately before week 1. Begin each with a hypothetical empty position and zero transit, score periods 3 to 8 with the same competition costs. Choose lowest sum, ties favor lower quantile. Never use the challenge start to initialize earlier windows. Group by fraction of zero-sale weeks in the last 52 before each start. Do not tune after final scoring.",
+    "thresholds": [
+      0.25,
+      0.65
+    ],
+    "quantiles": [
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.8333333333333334,
+      0.9
+    ],
+    "developmentBlocks": 10,
+    "primary": "historical minus published total simulated cost in cents for weeks 3 to 8. Negative favors the challenger. Secondary comparisons exploratory. Paired percentile intervals of cost difference per pair, cluster bootstrap of all stores with every pair retained, conditional on fixed inputs and fitted policies. Report both losses and gains. Never change operational default based on this exercise.",
+    "seed": 23017,
+    "resamples": 2000
+  }
+}

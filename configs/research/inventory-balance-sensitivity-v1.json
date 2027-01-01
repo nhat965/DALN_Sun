@@ -1,0 +1,24 @@
+{
+  "schema": "inventory.balance-sensitivity.1",
+  "status": "EXPLORATORY",
+  "release": "RESEARCH_ONLY",
+  "previousKnowledge": "After the original interval forecast and gap audit. The three retrospective windows have 13,398 scored origins, 13,231 binary outcomes, 166 missing and one negative. The numerical equality between previous inventory and later sales is already known to be frequent in gaps. No new blind validation.",
+  "source": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "baselinePlan": "configs/research/inventory-balance-risk-v1.json",
+  "forecastIndex": "3ce8c12fcef1cd263ecd220b9f94da3dc34dd3e8aed5b27c3cf0d587ce858ec7",
+  "question": "How sensitive is a next-day zero balance comparison to unobserved follow-up? Never change the immutable scores, the original known-outcome metrics, work priorities or evidence gates.",
+  "design": "Rejoin the frozen risk, baseline and model thresholds by the complete source key and snapshot. Reconcile against the published counts and budgets. Per original fold and pooled, keep negative outcomes as audit exceptions outside the binary task. Missing outcomes range independently over both possible binary values. These are hypothetical completions of the target, never imputed inventory, observed zeros, shelf stockouts, probabilities of missingness, or sampling intervals.",
+  "rankings": [
+    "lightgbm",
+    "balanceOnly"
+  ],
+  "budgets": [
+    10,
+    5,
+    20
+  ],
+  "precisionRecall": "Apply each historical cutoff and store-day cap before looking up outcomes. Report selected, unassessable, known hits and false signals. Given b observed hits, P observed positives, u selected missing, v unselected missing and n selected nonnegative-or-missing origins, the precision range is b/n to (b+u)/n and recall ranges from b/(P+v) to (b+u)/(P+u). Report undefined endpoints as null. Calculate the paired difference of selected hits by partitioning missing outcomes into both, neither and unique selections. Never subtract two unpaired bounds.",
+  "brier": "Primary sensitivity measure is Brier(lightgbm) minus Brier(balanceOnly), smaller favors the learned model. Use the same outcome in both losses per origin. Sum the smaller and larger difference per unknown outcome separately. Report sharp unrestricted endpoints and paired endpoints for exactly 0, floor(m/4), floor(m/2), floor(3m/4), m hypothetical zeros out of m missing. Sort marginal changes, no random sampling. Record the smallest hypothetical count that can reverse a strict observed ordering.",
+  "limits": "No fit or retuning. No release criterion. No use of these diagnostics in the decision path. Do not extrapolate to observations outside the original positive sales and recorded positive inventory origins, across channels, or to FreshRetailNet."
+}

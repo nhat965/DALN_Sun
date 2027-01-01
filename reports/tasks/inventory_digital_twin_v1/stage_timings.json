@@ -1,0 +1,170 @@
+{
+  "set-c": {"wallSeconds": 46.2862065, "cpuSeconds": 39.484, "processPeakRSS": 306724864, "averageSampledRSS": 264523583, "rssSamples": 851, "rowsPerSecond": 10626.427119276},
+  "set-d": {"wallSeconds": 16.371863, "cpuSeconds": 14.953, "processPeakRSS": 401485824, "averageSampledRSS": 366919680, "rssSamples": 40, "rowsPerSecond": 25073.872167144},
+  "set-a": {"wallSeconds": 7.8413636, "cpuSeconds": 6.937, "processPeakRSS": 401485824, "averageSampledRSS": 390882155, "rssSamples": 599, "rowsPerSecond": 12604.312851913},
+  "test-shop": {"wallSeconds": 34.2504389, "cpuSeconds": 30.063, "processPeakRSS": 402817024, "averageSampledRSS": 397001217, "rssSamples": 2904, "rowsPerSecond": 12124.574555452},
+  "bhagwati": {"wallSeconds": 0.1629336, "cpuSeconds": 0.172, "processPeakRSS": 402817024, "averageSampledRSS": 393515349, "rssSamples": 24, "rowsPerSecond": 13404.23338096},
+  "bhagwatiBuild": {"remeasured": false, "validationSeconds": 0.1874641, "decodeSeconds": 0.0385503, "normalizeSeconds": 0.0068162, "indexSeconds": 0.0299879, "cpuSeconds": 0.15625, "wallSeconds": 0.2628215},
+  "sourceAuditSeconds": 5.4656368,
+  "projection": [
+    {
+      "dataset": "set-c",
+      "day": "2026-04-20",
+      "store": "STR-016",
+      "n": 133,
+      "indexSha256": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+      "baselineMs": 305.0402,
+      "firstCompactMs": 17.219,
+      "warmN": 20,
+      "p50Ms": 15.6128,
+      "p95Ms": 18.8453,
+      "listingSha256": "dfe223feb2322819674d555ce449bb357865417ce3f972a6a850cb3223ed0ca4"
+    },
+    {
+      "dataset": "set-d",
+      "day": "2026-04-24",
+      "store": "STR-1010",
+      "n": 2085,
+      "indexSha256": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+      "baselineMs": 2970.898,
+      "firstCompactMs": 60.5045,
+      "warmN": 20,
+      "p50Ms": 27.6535,
+      "p95Ms": 31.4656,
+      "listingSha256": "c7c583ed5893fd7c7197fc33e298683200062f99a1dcbb3793c5c9b3d7df4631"
+    },
+    {
+      "dataset": "set-a",
+      "day": "2024-06-09",
+      "store": "61",
+      "n": 224,
+      "indexSha256": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+      "baselineMs": 533.1124,
+      "firstCompactMs": 38.0375,
+      "warmN": 20,
+      "p50Ms": 35.3964,
+      "p95Ms": 42.5841,
+      "listingSha256": "9a2e413980e5ca5d23d8cad6f9e0a26be14c9ab259b492f9c1e44807a6c461cc"
+    },
+    {
+      "dataset": "test-shop",
+      "day": "2023-04-23",
+      "store": "SHOP",
+      "n": 2904,
+      "indexSha256": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+      "baselineMs": 6143.2588,
+      "firstCompactMs": 585.6027,
+      "warmN": 20,
+      "p50Ms": 570.7556,
+      "p95Ms": 632.9311,
+      "listingSha256": "7daac6c22629e84dcb0e90c5681b8473f445ea7c8f0cd24622ec5bd1920570da",
+      "view": {"sha256": "839ca76796b6d1c520ffdba93d0edb16e56350e24bf17e599f7b2b814d2dd88c", "firstMs": 9.1612, "warmN": 20, "p50Ms": 4.3248, "p95Ms": 4.5944, "sameProducts": true}
+    }
+  ],
+  "vn2Service": {"wallSeconds": 2.6782859, "cpuSeconds": 1.999, "processPeakRSS": 290660352},
+  "dailySimulation": {"wallSeconds": 1.0703087, "cpuSeconds": 0.157, "processPeakRSS": 144805888},
+  "vn2": {"wallSeconds": 1.552836, "cpuSeconds": 1.234, "primarySimulationMs": 264.8366, "processPeakRSS": 280899584},
+  "supplyCycle": {"wallSeconds": 9.3531675, "cpuSeconds": 6.875, "meanPerSkuRss": 137031424, "peakRss": 168022016},
+  "forecast": {
+    "set-c": {
+      "trainSeconds": 54.9676364,
+      "inferenceSeconds": 1.1350744,
+      "explanationSeconds": 7.7489042,
+      "loadSeconds": 1.1888132,
+      "featureSeconds": 4.229293,
+      "peakRSS": 531730432,
+      "meanFoldEndRSS": 415112533,
+      "wallSeconds": 74.1334834,
+      "cpuSeconds": 141.25,
+      "databaseBytes": 47140864
+    },
+    "set-a": {
+      "trainSeconds": 4.6868228,
+      "inferenceSeconds": 0.1410154,
+      "explanationSeconds": 2.1745716,
+      "loadSeconds": 0.3646449,
+      "featureSeconds": 0.1218486,
+      "peakRSS": 531730432,
+      "meanFoldEndRSS": 209779371,
+      "wallSeconds": 8.5321195,
+      "cpuSeconds": 15.546875,
+      "databaseBytes": 8892416
+    },
+    "test-shop": {
+      "trainSeconds": 20.4222352,
+      "inferenceSeconds": 0.5668269,
+      "explanationSeconds": 6.741477,
+      "loadSeconds": 1.0063428,
+      "featureSeconds": 0.5023851,
+      "peakRSS": 531730432,
+      "meanFoldEndRSS": 359313408,
+      "wallSeconds": 31.8576589,
+      "cpuSeconds": 59.25,
+      "databaseBytes": 39690240
+    }
+  },
+  "balanceOrigins": {
+    "keys": 123928,
+    "accepted": 72630,
+    "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+    "wallSeconds": 90.312258,
+    "cpuSeconds": 79.594,
+    "peakRss": 406073344,
+    "index": "dfe86e9377c4816d15cd9ef9a04d8ff79473a057389e09c5fc4127c3f66b8c60",
+    "bytes": 11849728,
+    "remeasured": false,
+    "extractionSeconds": 90.8611765
+  },
+  "balanceForecast": {
+    "trainingSeconds": 0.5961374,
+    "inferenceSeconds": 0.0493117,
+    "explanationSeconds": 1.5378586,
+    "insertSeconds": 0.1072928,
+    "loadSeconds": 1.4252636,
+    "wallSeconds": 4.2461434,
+    "cpuSeconds": 5.828125,
+    "peakRss": 207360000,
+    "meanFoldEndRss": 197719381,
+    "bytes": 6045696
+  },
+  "policy-development": {
+    "dispatchSeconds": 7.5145585,
+    "scoreSeconds": 13.8836202,
+    "parentCpuSeconds": 13.46875,
+    "wallSeconds": 22.3246194,
+    "meanWeekEndRss": 204481536,
+    "peakRss": 254218240,
+    "prepareSeconds": 5.023948,
+    "forecastSeconds": 19.5346329
+  },
+  "policy-validation": {
+    "dispatchSeconds": 10.8549952,
+    "scoreSeconds": 28.2202538,
+    "parentCpuSeconds": 26.75,
+    "wallSeconds": 40.6360853,
+    "meanWeekEndRss": 220404736,
+    "peakRss": 289021952,
+    "prepareSeconds": 5.157854,
+    "forecastSeconds": 20.2615369
+  },
+  "policy-retrospective": {
+    "dispatchSeconds": 22.6103035,
+    "scoreSeconds": 58.789228,
+    "parentCpuSeconds": 53.375,
+    "wallSeconds": 83.4562841,
+    "meanWeekEndRss": 265972736,
+    "peakRss": 338665472,
+    "prepareSeconds": 5.259432,
+    "forecastSeconds": 35.9334448
+  },
+  "policy-replication": {
+    "dispatchSeconds": 23.2355689,
+    "scoreSeconds": 61.22091,
+    "parentCpuSeconds": 55.71875,
+    "wallSeconds": 86.7255899,
+    "meanWeekEndRss": 277213184,
+    "peakRss": 356618240,
+    "prepareSeconds": 5.6155787,
+    "forecastSeconds": 36.9584458
+  }
+}
