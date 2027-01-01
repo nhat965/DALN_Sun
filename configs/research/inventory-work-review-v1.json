@@ -1,0 +1,25 @@
+{
+  "version": "inventory.inspection-review.1",
+  "status": "RETROSPECTIVE_ONLY",
+  "design": "Exploratory. The queue and the sales gap, negative balance and repeat workload diagnostics were previously examined. Freeze this descriptive analysis before linking later stock records to each due task.",
+  "question": "How often do subsequent checks of a SKU use a different stock record? How often is the same verification due again? Separate a repeated effective interval from a fresh row, even if the reported number is identical.",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "datasets": ["set-c", "set-d"],
+  "reference": "inventory.review.1.3",
+  "population": "Every due job from each store's first available day through the source panel close, in the verified priority order. One origin per store, SKU, channel and business day. Overlapping follow-up windows and repeated proposals remain distinct. Days with no due work remain in the denominator of store-days.",
+  "clock": "Assume availability at business close. Never use a later row, interval end or outcome to choose the origin or rank. Restrict later observations to the last date of the dataset, even if an interval is open-ended.",
+  "budgets": [5, 10, 20],
+  "primaryBudget": 10,
+  "strata": "Separate ranks 1 to 5, 6 to 10, 11 to 20 and above 20. Report by primary reason and store at K=10 for proposed work. Rank is the unfiltered store-day queue. A slot is a proposal only.",
+  "horizons": [1, 3, 7],
+  "comparison": {
+    "basis": "The stock key is a file plus 1-based source row in the same revision, store, SKU and channel. Set C daily observations and Set D inclusive intervals use separate units. No physical inspection or intervention timestamp is known.",
+    "states": ["MISSING", "FIRST_AFTER_GAP", "SAME_RECORD", "OTHER_RECORD"],
+    "atHorizon": "Use the exact day. Count no balance, balance after missing origin, same source record and other record separately. Zero and negative are reported numbers. A different row is not proof of a changed count or a new physical measurement.",
+    "rightCensoring": "Count origins whose horizon falls after the panel endpoint as censored. Exclude these origins from that horizon's balance and due-job comparisons. Do not impute a missing or censored balance.",
+    "sameDue": "Same SKU, channel, action and primary reason due on the exact later day. A different task, a monitored task and a cleared signal are not the same due job. None confirms completion.",
+    "throughSevenDays": "Within complete windows, quantify any different balance record, any return of the same due job, and same due with no different recorded balance through day seven. A missing origin gains evidence when a first balance is present. Count origins with no reported balance in all seven days separately."
+  },
+  "checks": "Require exact parity with the archived ordered due job input and verify the reported balance at each origin from the source index. Compare the full API output on the first non-empty date on or after the midpoint per store, the last non-empty date, and all demo dates. Reconstruct later KPIs using dated receipts from the source indexes and due frames independently from the reducer. Check that no future label is returned without review.",
+  "limits": "Counts only. No causal comparisons by rank, financial impact, completed work, physical availability, inventory rules or P0-P5 changes. No automatic actions."
+}
