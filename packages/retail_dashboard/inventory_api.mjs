@@ -18,7 +18,7 @@ import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '..
 export const inventoryBase = '/retail/inventory/v1/';
 const version = 'inventory.api.1';
 const product = ['store', 'date', 'sku', 'channel'];
-const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation', 'flow'];
+const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation', 'flow', 'gap'];
 const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
@@ -55,6 +55,7 @@ function parse(route, raw) {
   if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY', 'AVAILABILITY_ONLY', 'SALES_ONLY']);
   if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review', 'unassessed']);
   if (q.flow && (q.dataset !== 'set-c' || q.flow !== 'changed-without-sales')) bad();
+  if (q.gap && (q.dataset !== 'set-d' || !['no-prior', 'interrupted'].includes(q.gap))) bad();
   if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
@@ -146,6 +147,11 @@ function inspection(data, detail, budget) {
   } };
 }
 
+function gapType(row) {
+  return !row.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE') ? null :
+    row.ageDays === null ? 'no-prior' : 'interrupted';
+}
+
 function listing(data, q, route) {
   const budget = Number(q.budget ?? 10);
   const { counts, trend, categories, issues } = data;
@@ -154,6 +160,7 @@ function listing(data, q, route) {
   const groups = new Map();
   // Only Set C has one daily closing row and explicit zero sales in this diagnostic.
   // This grouping does not affect the unfiltered rank or close any work.
+  const salesGaps = q.dataset === 'set-d' ? { 'no-prior': 0, interrupted: 0 } : null;
   const noSaleChanges = q.dataset === 'set-c' ? { increases: 0, decreases: 0, proposed: 0 } : null;
   const items = data.products.filter(r => {
     const position = allocation(r, budget);
@@ -163,6 +170,11 @@ function listing(data, q, route) {
       const group = groups.get(key);
       group[position]++;
       group.total++;
+    }
+    if (salesGaps) {
+      const gap = gapType(r);
+      if (gap) salesGaps[gap]++;
+      if (q.gap && gap !== q.gap) return false;
     }
     if (noSaleChanges) {
       const up = r.issues.includes('INVENTORY_INCREASE_UNEXPLAINED');
@@ -191,7 +203,7 @@ function listing(data, q, route) {
   const page = Number(q.page ?? 1), size = Number(q.size ?? (route === 'overview' ? 6 : 15));
   const start = (page - 1) * size;
   const workGroups = [...groups.values()];
-  return { store: q.store, date: q.date, counts, trend, categories, issues, workGroups, noSaleChanges, ...capped, page, size, total: items.length,
+  return { store: q.store, date: q.date, counts, trend, categories, issues, workGroups, noSaleChanges, salesGaps, ...capped, page, size, total: items.length,
     items: items.slice(start, start + size) };
 }
 
@@ -237,6 +249,30 @@ function inventoryEvidence(reader, q) {
     mode: 'AS_OF', windowDigest: state.windowDigest, periods, clock: 'PERIOD_CLOSE_ASSUMED',
     actualAvailabilityTimes: null, timezone: null,
     files: Object.fromEntries(rows.flatMap(r => r.rows.map(item => [item.sourceId, item.lineage.fileSha256]))) };
+}
+
+// The earlier observation is a link to its own dated evidence, never a fill value.
+function gapEvidence(reader, { state, observations }) {
+  if (state.datasetId !== 'set-d') return;
+  const kind = gapType(state);
+  if (!kind) return;
+  const day = state.lastObservation;
+  let prior = null;
+  if (day) {
+    const record = reader.product(state.storeId, state.productId, state.channelId, day);
+    const point = replayProduct(reader, record, day, day).next().value;
+    const source = point.rows.find(r => r.kind === 'InventorySnapshot');
+    if (day >= state.businessDate || point.state.onHand === null || point.state.namespace !== state.namespace ||
+        !source || state.ageDays !== dayDistance(day, state.businessDate)) throw new Error('Unverified last balance');
+    prior = { day, stock: point.state.onHand, snapshot: point.state.checksum,
+      sourceRecordReference: source.sourceRecordReference };
+  }
+  // Same strict support as inventory-gap-balance-v1. Mixed sales/returns are not comparable.
+  const clean = state.knownSales > 0 && observations.every(r =>
+    r.kind === 'Promotion' || r.kind === 'Sales' && r.quantity > 0 && r.valueStatus === 'OBSERVED');
+  const equal = clean && state.ageDays === 1 && prior?.stock > 0 ? prior.stock === state.knownSales : null;
+  return { version: 'inventory.gap-review.1', kind, prior, equal, snapshot: state.checksum,
+    status: 'DIAGNOSTIC', imputed: false };
 }
 
 export function inventoryHistory(reader, q) {
@@ -357,6 +393,18 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       if (route === 'evidence') return ok(inventoryEvidence(reader, q));
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
+      if (['replay', 'history', 'reconciliation'].includes(route)) {
+        const gap = gapEvidence(reader, detail);
+        if (gap) {
+          detail.gap = gap;
+          if (detail.review) {
+            const { outcomes, horizon } = detail.review;
+            const next = outcomes.find(r => r.stock !== null);
+            detail.review.coverage = { horizon, observedDays: outcomes.length,
+              truncated: outcomes.length < horizon, first: next ? { day: next.day, stock: next.stock } : null };
+          }
+        }
+      }
       if (detail.alignment && ['history', 'replay', 'reconciliation'].includes(route)) {
         const comparison = alignment.read(reader, detail);
         if (comparison) detail.alignment.comparison = comparison;
@@ -377,7 +425,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       }
       if (route === 'spatial-binding') return ok(spatialInventoryBinding(state));
       if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger,
-        ...(route === 'reconciliation' && { alignment: detail.alignment }) });
+        ...(route === 'reconciliation' && { alignment: detail.alignment, ...(detail.gap && { gap: detail.gap }) }) });
       if (route === 'snapshot') return ok(state);
       if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });
       if (['forecast', 'replay', 'history'].includes(route)) {

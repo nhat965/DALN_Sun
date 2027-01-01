@@ -16,6 +16,7 @@ const modes = {
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
+  gap: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'replay'],
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
   transition: ['set-d', 'STR-1222', 'PROD-100805', '2026-04-02', 'replay'],
   closing: ['set-c', 'STR-006', 'PROD-0000202', '2025-01-26', 'product'],
@@ -32,7 +33,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|apparel|cycle|risk|closing|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|gap|interval|transition|apparel|cycle|risk|closing|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -176,7 +177,7 @@ async function inspect() {
       status: result.body.data.status, demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : result.body.data.origins.dailyDemand,
       dailyDemand: result.body.data.configuration.dailyDemand, observedSnapshot: result.body.data.observedSnapshotChecksum,
       simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
-      { state, decision, workItem, mode: result.body.data.mode, balanceRisk: result.body.data.balanceRisk,
+      { state, decision, workItem, mode: result.body.data.mode, gap: result.body.data.gap, balanceRisk: result.body.data.balanceRisk,
         review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);
   } finally { api.close(); }

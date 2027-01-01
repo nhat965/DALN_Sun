@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
-import { Filter, StockLabel } from './Catalog';
+import { Filter, StockLabel, resetFilters } from './Catalog';
 import { actionLabels, asDate, detail, fmt, isWeekly, issueLabels, offset, priorities, qualityLabels, statusLabels, span, useInventory,
   type Detail, type Navigate, type Query, type Selection } from './contract';
 
@@ -53,10 +53,38 @@ function HistoryControls({ first, date, last, cadence, navigate, review, ready }
   </section>;
 }
 
+function GapReview({ data, navigate }: { data: Detail; navigate: Navigate }) {
+  const gap = data.gap;
+  if (!gap) return null;
+  const { prior, equal } = gap;
+  return <section className="iv-panel" aria-label="Vì sao thiếu số tồn">
+    <h3>{prior ? 'Sổ tồn bị gián đoạn' : 'Chưa có số tồn nào đến ngày đang xem'}</h3>
+    {prior ? <>
+      <p>Lần gần nhất ngày {asDate(prior.day)} ghi nhận <strong>{fmt(prior.stock)}</strong>.
+        {' '}Đã {fmt(data.state.ageDays)} ngày không có số dư mới cho mã và kênh này.</p>
+      {equal && <p>Lượng bán bằng số tồn hôm trước. Kiểm tra xem nguồn có ghi riêng số dư bằng 0 và còn phiếu kho nào chưa đối chiếu.
+        Phép tính này chưa chứng minh đã hết hàng.</p>}
+    </> : <p>Kiểm tra ngày bắt đầu ghi sổ, mã hàng và kênh bán trong cả hai nguồn.</p>}
+    <p>Giữ tồn ở trạng thái chưa biết cho đến khi có số liệu đúng ngày. Chưa đủ căn cứ để đề nghị nhập hàng.</p>
+    <div className="iv-actions">
+      {prior && <Button onClick={() => navigate({ tab: 'replay', date: prior.day, review: undefined }, true)}>
+        Mở số dư ngày {asDate(prior.day)}</Button>}
+      <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'anomalies', gap: gap.kind,
+        sku: undefined, channel: undefined, origin: undefined, review: undefined }, true)}>Xem các mã thiếu tồn cùng nhóm</button>
+    </div>
+  </section>;
+}
 function ReviewOutcome({ data }: { data: Detail }) {
   const review = data.review;
   if (!review || data.mode !== 'POST_REVIEW') return null;
+  const follow = review.coverage;
   return <section className="iv-panel iv-warning"><h2>Hậu kiểm · Sau {asDate(data.asOf)}</h2>
+    {follow && <div role="status">
+      <p>{follow.first ? 'Có số tồn trở lại ngày ' + asDate(follow.first.day) + ' · ' + fmt(follow.first.stock) + ' đơn vị.' :
+        follow.observedDays ? 'Không tìm thấy số tồn trong ' + follow.observedDays + ' ngày tiếp theo.' : 'Đã đến cuối dữ liệu.'}
+        {follow.truncated && ' Nguồn kết thúc trước khi đủ 7 ngày.'}</p>
+      <p>Số liệu sau mốc không xác nhận đã nhập hàng và không được dùng để điền vào ngày thiếu.</p>
+    </div>}
     <p>Dự báo bán {review.horizon} kỳ tới <b>{fmt(data.state.forecast.salesEstimate)}</b> · Đã bán quan sát được <b>{review.complete ? fmt(review.realizedSales) : 'Thiếu kỳ'}</b></p>
     {review.auditFlag !== null && <p>Cờ kiểm tra của nguồn tại mốc đã chọn <b>{review.auditFlag ? 'Có' : 'Không'}</b>. Chưa xác định lúc cờ được công bố.</p>}
     <p>{review.outcomes.map(r => asDate(r.day) + ' bán ' + fmt(r.sales) + ', tồn ' + fmt(r.stock)).join(' · ') || 'Nguồn chưa có kỳ tiếp theo.'}</p>
@@ -105,6 +133,7 @@ function Analysis({ data, navigate, selection, params }: {
         </div>
       </section>
     </div>
+    <GapReview data={data} navigate={navigate}/>
     {decision && workItem && params.tab === 'product' && <Inspection key={s.checksum} state={s} decision={decision}
       workItem={workItem} selection={selection} budget={params.budget ?? '10'} navigate={navigate}/>}
     <div className="iv-grid">

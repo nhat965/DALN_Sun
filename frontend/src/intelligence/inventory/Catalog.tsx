@@ -13,7 +13,7 @@ export function StockLabel({ status, threshold }: { status: keyof typeof statusL
   return <Status tone={tone}>{statusLabels[status]}</Status>;
 }
 
-export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation', 'flow'].map(k => [k, undefined]));
+export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation', 'flow', 'gap'].map(k => [k, undefined]));
 const clear = Object.keys(resetFilters);
 export function Filter({ label, value, values, onChange, empty }: {
   label: string; value?: string; values: Record<string, string>; onChange: (s: string) => void; empty?: string;
@@ -164,6 +164,25 @@ function InventoryRows({ data, navigate, queue, anomalies, scope }: {
   </div>;
 }
 
+function CoverageReview({ data, params, navigate }: { data: Listing; params: Query; navigate: Navigate }) {
+  const gaps = data.salesGaps;
+  if (!gaps) return null;
+  const total = gaps['no-prior'] + gaps.interrupted;
+  if (!total && !params.gap) return null;
+  const items = [['interrupted', 'Gián đoạn'], ['no-prior', 'Chưa từng có số tồn']] as const;
+  return <section className="iv-panel" aria-label="Bán hàng khi thiếu số tồn">
+    <h3>{fmt(total)} mã và kênh có bán nhưng thiếu số tồn</h3>
+    <p>Toàn cửa hàng ngày {asDate(data.date)}. Đối chiếu khoảng hiệu lực nếu từng có số tồn. Nếu chưa có số tồn trước đó, kiểm tra mã và kênh ở cả hai nguồn.</p>
+    <div className="iv-actions">
+      {items.map(([key, label]) => <Button key={key} aria-pressed={params.gap === key}
+        variant={params.gap === key ? 'primary' : undefined} disabled={!gaps[key] && params.gap !== key}
+        onClick={() => navigate({ ...resetFilters, tab: params.tab === 'queue' ? 'queue' : 'anomalies',
+          gap: params.gap === key ? undefined : key }, true)}>
+        {params.gap === key ? 'Bỏ lọc · ' : ''}{label} ({fmt(gaps[key])})</Button>)}
+    </div>
+  </section>;
+}
+
 function CloseReview({ data, params, navigate }: { data: Listing; params: Query; navigate: Navigate }) {
   const changes = data.noSaleChanges;
   if (!changes) return null;
@@ -191,6 +210,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
     {!overview && <Filters key={params.q} params={params} navigate={navigate} data={data}/>}
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ? <Loading label="Đang đối chiếu sổ kho…"/> : <>
       {overview && <Overview data={data} navigate={navigate} dataset={scope.dataset}/>}
+      {(overview || anomalies || queue || params.gap) && <CoverageReview data={data} params={params} navigate={navigate}/>}
       {(overview || anomalies || queue || params.flow) && <CloseReview data={data} params={params} navigate={navigate}/>}
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>

@@ -24,6 +24,7 @@ const navigation = [
 const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
   { title: 'Thiếu khoảng tồn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100353', date: '2026-01-19' },
+  { title: 'Kiểm tra gián đoạn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100435', date: '2026-01-16', tab: 'replay' },
   { title: 'Tồn giảm chưa rõ', dataset: 'set-d', store: 'STR-1198', sku: 'PROD-159674', date: '2026-04-03' },
   { title: 'Điểm rủi ro Set D', dataset: 'set-d', store: 'STR-1222', sku: 'PROD-100805', date: '2026-04-02', tab: 'replay' },
   { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },

@@ -51,6 +51,7 @@ export type Product = z.infer<typeof product>;
 export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
+  salesGaps: z.object({ 'no-prior': number.int().nonnegative(), interrupted: number.int().nonnegative() }).nullable(),
   noSaleChanges: z.object({ increases: number.int().nonnegative(), decreases: number.int().nonnegative(),
     proposed: number.int().nonnegative() }).nullable(),
   workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
@@ -171,13 +172,23 @@ const units = z.object({
   stockUnit: z.literal('reported-stock-unit'), salesUnit: z.literal('selling-unit'),
   conversion: z.null(), unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'),
 });
+const gap = z.object({
+  version: z.literal('inventory.gap-review.1'), kind: z.enum(['no-prior', 'interrupted']),
+  prior: z.object({ day, stock: number.int(), snapshot: digest, sourceRecordReference: z.string().regex(/^set-d\/stock\.parquet#[1-9]\d*$/) }).nullable(),
+  equal: z.boolean().nullable(), status: z.literal('DIAGNOSTIC'), imputed: z.literal(false), snapshot: digest,
+}).refine(g => (g.kind === 'no-prior') === (g.prior === null));
+const followup = z.object({
+  horizon: z.literal(7), observedDays: number.int().min(0).max(7), truncated: z.boolean(),
+  first: z.object({ day, stock: number.int() }).nullable(),
+}).refine(r => r.truncated === (r.observedDays < r.horizon));
 export const detail = z.object({
+  gap: gap.optional(),
   dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
     .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
   alignment: alignment.nullable(),
   predictions: predicted, balanceRisk: balanceRisk.optional(),
   mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
-  review: z.object({ complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
+  review: z.object({ coverage: followup.optional(), complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
     outcomes: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, availability: optionalNumber })), horizon: number }).optional(),
   state: z.object({
     datasetId: Dataset, storeId: id, productId: id, channelId: id, categoryId: id, businessDate: day, timePrecision: z.enum(['DAY', 'WEEK']),
@@ -244,9 +255,28 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         (source.dataset === 'set-c') !== (data.noSaleChanges !== null) ||
+        (source.dataset === 'set-d') !== (data.salesGaps !== null) ||
+        q.gap && data.items.some((r: Product) => !r.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE') ||
+          (q.gap === 'no-prior') !== (r.ageDays === null)) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision } = payload.data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision, gap } = payload.data as Detail;
+    if ((state.datasetId === 'set-d' && state.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE')) !== !!gap ||
+        gap && (gap.snapshot !== state.checksum || state.onHand !== null ||
+          (gap.prior?.day ?? null) !== state.lastObservation ||
+          (gap.prior ? gap.prior.day >= asOf || span(gap.prior.day, asOf) !== state.ageDays : state.ageDays !== null) ||
+          gap.equal !== null && (state.ageDays !== 1 || !gap.prior || gap.prior.stock <= 0 ||
+            !state.knownSales || state.knownReturns !== null || gap.equal !== (state.knownSales === gap.prior.stock)))) mismatch();
+    if (review) {
+      const first = review.outcomes.find(r => r.stock !== null);
+      const follow = review.coverage;
+      const step = state.timePrecision === 'WEEK' ? 7 : 1;
+      if (review.horizon !== state.forecast.policy.horizon || review.outcomes.length > review.horizon ||
+          review.outcomes.some((r, i) => r.day !== offset(asOf, (i + 1) * step)) ||
+          Boolean(gap) !== Boolean(follow) || follow && (follow.observedDays !== review.outcomes.length ||
+            follow.horizon !== review.horizon || follow.first?.day !== first?.day ||
+            follow.first?.stock !== first?.stock)) mismatch();
+    }
     const diagnostic = alignment?.calendar;
     if ((state.datasetId === 'set-c') !== !!diagnostic || diagnostic?.status === 'EXPLORATORY' &&
       (diagnostic.snapshot !== state.checksum || diagnostic.source !== source.index ||

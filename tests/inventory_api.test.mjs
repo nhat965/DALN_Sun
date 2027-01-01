@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_policy_api.mjs';
@@ -102,6 +102,55 @@ test('closing-date review excludes the focal store, preserves ranks, and never c
   assert.equal(smaller.noSaleChanges.proposed, 5);
   assert.equal(api.query(route('anomalies'), 'dataset=set-d&store=STR-1006&date=2026-01-19&flow=changed-without-sales').status, 400);
   assert.equal(api.query(route('anomalies'), store + '&flow=other').status, 400);
+});
+
+test('Set D coverage diagnostics preserve unknown balances, bounded hindsight and store-wide rank', {
+  skip: present('set-d') ? false : 'External Set D partition required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const read = (name, query) => {
+    const result = api.query(route(name), query);
+    assert.equal(result.status, 200, query);
+    return result.body.data;
+  };
+  const report = new URL('../reports/tasks/inventory_digital_twin_v1/reconciliation_metrics.json', import.meta.url);
+  const checks = JSON.parse(readFileSync(report)).independentSQL.gapReview;
+  for (const [label, c] of Object.entries(checks.examples)) {
+    const q = new URLSearchParams({ dataset: 'set-d', store: c.store, sku: c.sku, date: c.day, channel: c.channel }).toString();
+    const before = read('replay', q);
+    assert.equal(before.state.onHand, null);
+    assert.equal(before.state.inventoryStatus, 'UNKNOWN_INVENTORY');
+    assert.equal(before.decision.action, 'REVIEW_MISSING_COVERAGE');
+    assert.equal(before.dailyPlanning.allowed, false);
+    assert.equal(before.gap.imputed, false);
+    assert.equal(before.gap.kind, c.prior ? 'interrupted' : 'no-prior');
+    assert.equal(before.gap.prior?.day ?? null, c.prior);
+    assert.equal(before.gap.prior?.stock ?? null, c.previous);
+    assert.ok(!('review' in before));
+    if (c.postReview.first) assert.ok(!JSON.stringify(before).includes(c.postReview.first));
+    const after = read('replay', q + '&review=1');
+    for (const field of ['gap', 'state', 'decision', 'workItem']) assert.deepEqual(after[field], before[field]);
+    assert.equal(after.review.coverage.truncated, label.includes('truncated'));
+    assert.deepEqual(after.review.coverage.first, c.postReview.first ?
+      { day: c.postReview.first, stock: c.postReview.stock } : null);
+  }
+  const q = 'dataset=set-d&store=STR-1006&date=2026-01-16';
+  const interrupted = read('work-queue', q + '&gap=interrupted');
+  const other = read('anomalies', q + '&gap=no-prior');
+  assert.deepEqual(interrupted.salesGaps, { 'no-prior': 1, interrupted: 8 });
+  assert.equal(other.total, 1);
+  assert.equal(interrupted.total, 8);
+  const first = read('work-queue', q + '&issue=SALES_WITHOUT_INVENTORY_COVERAGE');
+  assert.deepEqual(first.items.filter(r => r.ageDays !== null), interrupted.items);
+  assert.deepEqual(first.items.filter(r => r.ageDays === null), other.items);
+  const older = read('replay', 'dataset=set-d&store=STR-1006&date=2026-01-14&sku=PROD-110206&from=2026-01-14');
+  assert.equal(older.gap.prior.day, '2025-10-29');
+  assert.equal(older.gap.equal, null);
+  assert.equal(older.gap.prior.snapshot, read('snapshot',
+    'dataset=set-d&store=STR-1006&date=2025-10-29&sku=PROD-110206').checksum);
+  assert.equal(api.query(route('products'), q + '&gap=other').status, 400);
+  assert.equal(api.query(route('products'), 'dataset=set-c&store=STR-006&date=2025-02-04&gap=interrupted').status, 400);
 });
 
 test('a changed legacy runtime input cannot silently alter LT replay on an old study', () => {
