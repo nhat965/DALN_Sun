@@ -11,6 +11,7 @@ import './inventory.css';
 const ShelfReview = lazy(() => import('./ShelfReview'));
 const SpatialInventory = lazy(() => import('./SpatialInventory'));
 const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m.Exercise })));
+const ApparelReplay = lazy(() => import('./ApparelReplay'));
 const PickupReplay = lazy(() => import('./PickupReplay'));
 const PolicyAllocation = lazy(() => import('./PolicyAllocation'));
 const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
@@ -50,7 +51,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     return () => window.removeEventListener('popstate', restore);
   }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores, !['shelf', 'exercise', 'policy', 'pickup'].includes(params.tab ?? ''));
+  const q = useInventory('stores', { dataset }, stores, !['shelf', 'exercise', 'policy', 'pickup', 'apparel'].includes(params.tab ?? ''));
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
@@ -78,6 +79,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         {tab === 'product' && <option value="product">Chi tiết sản phẩm</option>}
         {tab === 'shelf' && <option value="shelf">Ảnh kệ</option>}
         {tab === 'exercise' && <option value="exercise">Bản đồ tổng hợp</option>}
+        {tab === 'apparel' && <option value="apparel">Mua bán theo cỡ</option>}
         {tab === 'pickup' && <option value="pickup">Nhận tại cửa hàng</option>}
         {navigation.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
@@ -87,6 +89,11 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   </nav>;
   if (tab === 'shelf') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở ảnh kệ…"/>}><ShelfReview params={params} navigate={navigate}/></Suspense>
+  </div>;
+  if (tab === 'apparel') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở sổ mua bán…"/>}>
+      <ApparelReplay params={params} navigate={navigate}/>
+    </Suspense>
   </div>;
   if (tab === 'pickup') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở kênh nhận hàng…"/>}>
@@ -105,8 +112,10 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     <div className="iv-context">
       <Filter label="Bộ dữ liệu" value={dataset} values={compact ?
         { 'set-c': 'Set C · Ngày', 'set-d': 'Set D · Khoảng', 'set-a': 'VN2 · Tuần', 'test-shop': 'SHOP · Tuần',
-          bhagwati: 'Bhagwati', pickup: 'RestockCheck' } : { ...sourceNames, pickup: 'RestockCheck · Theo giây' }} onChange={dataset =>
-        dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
+          bhagwati: 'Bhagwati', pickup: 'RestockCheck', apparel: 'Theo cỡ · NC' } :
+        { ...sourceNames, pickup: 'RestockCheck · Theo giây', apparel: 'Mua bán theo cỡ · Phi thương mại' }} onChange={dataset =>
+        dataset === 'apparel' ? navigate({ tab: 'apparel', apDate: undefined, apPage: undefined, apQ: undefined,
+          apSku: undefined, apRule: undefined }, true) : dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
           rcStore: undefined, rcSku: undefined }, true) : navigate({ ...clear, dataset, store: undefined })}/>
       {data && <>
         <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
@@ -129,6 +138,10 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
           e.currentTarget.closest('details')?.removeAttribute('open');
           navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);
         }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}
+          <button onClick={() => navigate({ tab: 'apparel', apSku: 'A-69734DB71B9115', apDate: '2026-08-18',
+            apQ: undefined, apPage: undefined, apRule: undefined }, true)}>
+            Mua bán theo cỡ<small>Áo khoác · Phi thương mại</small>
+          </button>
           <button onClick={() => navigate({ tab: 'shelf', photo: 'tray-apple' }, true)}>
             Ảnh kệ công khai<small>AgriShelf · Chưa gắn vị trí</small>
           </button>
