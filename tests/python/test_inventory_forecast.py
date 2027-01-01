@@ -4,8 +4,8 @@ from dataclasses import replace
 
 import numpy as np
 
-from packages.retail_dashboard.inventory_features import History, features, future
-from packages.dataset_validation.inventory_forecast import metrics, risk_scores
+from packages.retail_dashboard.inventory_features import History, features, future, retail_context, transfer_design
+from packages.dataset_validation.inventory_forecast import metrics, risk_scores, platt_audit
 
 
 def panel():
@@ -44,6 +44,33 @@ class TestInventoryForecast(unittest.TestCase):
         for key, values in old.items():
             np.testing.assert_array_equal(values[0, :5], new[key][0, :5], err_msg=key)
         self.assertNotEqual(old["mean7"][0, -1], new["mean7"][0, -1])
+
+    def test_price_age_and_scale_free_transfer_use_only_the_prefix(self):
+        prices = np.array([[0., 10., 12., 3., 0.]], dtype="f4")
+        age = np.array([[0., 1., np.nan, 3., 4.]], dtype="f4")
+        old = retail_context(prices, age)
+        self.assertTrue(np.isnan(old["priceChange"][0, 2]))
+        self.assertAlmostEqual(old["priceChange"][0, 3], .2)
+        self.assertTrue(np.isnan(old["priorReceiptAge"][0, 3]))
+        prices[:, 3:] = 500
+        age[:, 3:] = 100
+        new = retail_context(prices, age)
+        for k in old:
+            np.testing.assert_array_equal(old[k][:, :4], new[k][:, :4])
+        h = panel()
+        cols, _, supported = transfer_design(features(h, 7))
+        self.assertFalse(supported.any())
+        self.assertFalse({"onHand", "positiveStock", "nextCalendar", "storeMean"}.intersection(cols))
+
+    def test_monotone_platt_fit_is_separate_from_evaluation(self):
+        y = np.array([0, 1, 0, 1], dtype=bool)
+        scores = np.array([.05, .15, .08, .9])
+        a, b = (platt_audit(y, scores, labels, scores) for labels in (y, ~y))
+        self.assertEqual((a["slope"], a["intercept"]), (b["slope"], b["intercept"]))
+        self.assertGreater(a["slope"], 0)
+        self.assertEqual(a["metrics"]["threshold"], b["metrics"]["threshold"])
+        self.assertNotEqual(a["metrics"]["brier"], b["metrics"]["brier"])
+        self.assertEqual(platt_audit(y & False, scores, y, scores)["status"], "ONE_CLASS")
 
     def test_metrics_without_positives_have_no_artificial_skill(self):
         y = np.array([False, False])

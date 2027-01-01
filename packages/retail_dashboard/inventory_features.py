@@ -7,8 +7,9 @@ import sqlite3
 from contextlib import closing
 
 import numpy as np
+import pyarrow.parquet as pq
 
-from packages.dataset_manifest.inventory import require, study_root
+from packages.dataset_manifest.inventory import inputs, require, study_root
 from packages.dataset_validation.inventory_index import checked_artifact, contract
 
 
@@ -26,7 +27,7 @@ class History:
 
 
 def verified_partition(dataset):
-    require(dataset in ("set-a", "set-c"), "Expected qualified partition")
+    require(dataset in ("set-a", "set-c", "test-shop"), "Expected qualified partition")
     return checked_artifact(study_root(), dataset, {"contract": contract(dataset)})
 
 
@@ -52,7 +53,8 @@ def load_history(dataset, step):
             if flag != 1 and units >= 0 and (flag != -1 or units == 0):
                 sales[i, d] = units
             stock[i, d] = value
-            avail[i, d] = available if dataset == "set-a" else (float(value > 0) if value >= 0 else np.nan)
+            avail[i, d] = available if dataset == "set-a" else (
+                float(value > 0) if value is not None and value >= 0 else np.nan)
             promo[i, d] = promotion
             count += 1
     require(len(keys) == len(pairs) and count == present.sum(), "Catalog mismatch")
@@ -128,7 +130,7 @@ def features(history, season, mask=None, peer_population=None):
         return values if mask is None else np.where(mask, np.nan, values)
     y, stock, flag, promo = map(seen, (history.sales, history.stock, history.available, history.promotion))
     weekday = ((history.days.astype(int) + 3 + 1) % 7).astype("f4")
-    if history.dataset == "set-a":
+    if history.dataset in ("set-a", "test-shop"):
         weekday = ((history.days.astype(int) + 3) // 7 % 52).astype("f4")
     columns = {"now": y, "prior1": lag(y, 1), "prior6": lag(y, 6), "season": lag(y, season-1),
                "nextCalendar": np.broadcast_to(weekday, y.shape), "ageSale": age(y > 0),
@@ -159,6 +161,46 @@ def features(history, season, mask=None, peer_population=None):
     same = np.stack([lag(y, k*7-1) for k in range(1, 5)])
     columns["weekdayMean"] = divide(np.nansum(same, axis=0), np.isfinite(same).sum(axis=0))
     return columns
+
+
+def retail_context(price, receipt_age):
+    """Use only previous complete observations. Zero price has no relative change denominator."""
+    p = lag(np.where(price > 0, price, np.nan), 1)
+    previous = lag(p, 1)
+    return dict(priorPrice=p, priceChange=divide(p-previous, previous),
+                priorReceiptAge=lag(receipt_age, 1))
+
+
+def commercial(history):
+    """Offline C ablation. Read the pinned narrow columns once, never the latest balance or audit label."""
+    require(history.dataset == "set-c", "Expected daily source")
+    price, receipt = [np.full_like(history.sales, np.nan) for _ in range(2)]
+    pairs = {(s, p): i for i, (s, p, _) in enumerate(history.pairs)}
+    first = history.days[0].item()
+    selected = ["store_id", "article_id", "date", "unit_price", "last_receipt_date", "days_since_receipt"]
+    seen = np.zeros_like(history.present)
+    table = pq.ParquetFile(inputs()["set-c/daily.parquet"])
+    for batch in table.iter_batches(columns=selected, batch_size=8192, use_threads=False):
+        for s, p, day, value, stamp, age_days in zip(*(c.to_pylist() for c in batch.columns), strict=True):
+            i, t = pairs[s, p], (day-first).days
+            require(0 <= t < len(history.days) and not seen[i, t] and history.present[i, t], "Daily context drift")
+            seen[i, t] = True
+            if value is not None and value > 0:
+                price[i, t] = float(value)
+            if stamp is not None and stamp <= day and (day-stamp).days == age_days:
+                receipt[i, t] = int(age_days)
+    require(np.array_equal(seen, history.present), "Context cardinality mismatch")
+    return retail_context(price, receipt)
+
+
+def transfer_design(values):
+    """Ratio features for a weekly sales-only transfer, no time, identity or availability labels."""
+    scale = values["mean28"]
+    supported = (values["count28"] == 28) & (scale > 0)
+    cols = {key: divide(values[key], scale) for key in ("now", "prior1", "prior6", "mean7", "ses", "sba")}
+    cols.update(intermittency=values["intermittency"], ageSale=values["ageSale"],
+                variation=divide(np.sqrt(values["variance28"]), scale))
+    return cols, scale, supported
 
 
 def future(values, h):

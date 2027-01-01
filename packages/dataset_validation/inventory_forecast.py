@@ -15,6 +15,7 @@ import time
 import lightgbm as lgb
 import numpy as np
 import psutil
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, mean_pinball_loss
 
 from packages.dataset_manifest.freshretail import REPO, digest, require, sha
@@ -43,7 +44,7 @@ def metrics(y, pred, scale):
     return {"n": len(y), "mae": float(error.mean()), "rmse": float(np.mean(error**2)**.5),
             "wape": float(error.sum()/y.sum()) if y.sum() else None,
             "masePooled": float(error.mean()/scale) if scale else None, "meanBias": float((pred-y).mean()),
-            "totalObserved": int(y.sum(dtype="f8")), "totalPredicted": float(pred.sum(dtype="f8")),
+            "totalObserved": round(float(y.sum(dtype="f8")), 4), "totalPredicted": float(pred.sum(dtype="f8")),
             "zeroPredictionShare": float(np.mean(pred < 1e-6))}
 
 
@@ -91,6 +92,8 @@ def options(history, cols, h):
     names = list(cols)
     if history.dataset == "set-a":
         names = [k for k in names if k not in ("onHand", "stockDelta", "cover", "promotionShare", "weekdayMean")]
+    elif history.dataset == "test-shop":
+        names = [k for k in names if k not in ("promotionShare", "weekdayMean", "articleMean", "categoryMean")]
     elif h == 7:
         names += ["priorWeekSum"]
         counts, sums = features.roll(history.sales, 7)
@@ -98,7 +101,7 @@ def options(history, cols, h):
     return names
 
 
-def predictions(history, columns, stress, spec, h, start, folder, db, stats):
+def predictions(history, columns, stress, spec, h, start, folder, db, stats, context):
     guard()
     columns, stress = dict(columns), dict(stress)
     end = start+spec["length"]
@@ -130,10 +133,14 @@ def predictions(history, columns, stress, spec, h, start, folder, db, stats):
     scale_ref = np.abs(target[ti, td] - lag(target, spec["season"])[ti, td])
     scale = float(np.nanmean(scale_ref)) if np.isfinite(scale_ref).any() else None
     models = []
-    def train_predict(key, objective, keep=None, alpha=None, target_mode=None):
+    def train_predict(key, objective, keep=None, alpha=None, target_mode=None, include=()):
         x_fit = Xtrain if keep is None else Xtrain[:, keep]
         x_eval = X if keep is None else X[:, keep]
         cols = names if keep is None else [names[k] for k in keep]
+        if include:
+            x_fit = np.column_stack((x_fit, design(context, ti, td, include)))
+            x_eval = np.column_stack((x_eval, design(context, i, t, include)))
+            cols = [*cols, *include]
         now = time.perf_counter()
         y_fit = ytrain
         if target_mode == "nonzero":
@@ -166,6 +173,11 @@ def predictions(history, columns, stress, spec, h, start, folder, db, stats):
     base["hurdle"] = probability_nonzero * conditional_mean
     for key, omit in (("withoutStock", STOCK), ("withoutPeers", PEERS)):
         _, base[key] = train_predict(key, "poisson", [j for j, name in enumerate(names) if name not in omit])
+    if history.dataset == "set-c":
+        for name, include in (("withPrice", ["priorPrice", "priceChange"]),
+                              ("withReceiptAge", ["priorReceiptAge"]),
+                              ("withBoth", ["priorPrice", "priceChange", "priorReceiptAge"])):
+            _, base[name] = train_predict(name, "poisson", include=include)
     raw_q = np.column_stack([train_predict("q"+str(int(q*100)), "quantile", alpha=q)[1] for q in Q])
     quantiles = np.sort(raw_q, axis=1)
     base["q50"] = quantiles[:, 1]
@@ -226,6 +238,22 @@ def predictions(history, columns, stress, spec, h, start, folder, db, stats):
                 topGain={names[j]: float(gain[j]/gain.sum()) for j in np.argsort(-gain)[:8]})
 
 
+def platt_audit(y_calibration, past_scores, labels, scores):
+    """Secondary assessment only. No reversal of score order or fit to test labels."""
+    if np.unique(y_calibration).size != 2:
+        return {"status": "ONE_CLASS"}
+    def log_odds(p):
+        bounded = np.clip(p, 1e-7, 1-1e-7)
+        return np.log(bounded/(1-bounded)).reshape(-1, 1)
+    model = LogisticRegression(C=1., solver="lbfgs").fit(log_odds(past_scores), y_calibration)
+    slope, bias = float(model.coef_[0, 0]), float(model.intercept_[0])
+    if slope <= 0:
+        return dict(status="UNSTABLE", slope=slope, intercept=bias)
+    cutoff = choose_threshold(y_calibration, model.predict_proba(log_odds(past_scores))[:, 1])
+    prob = model.predict_proba(log_odds(scores))[:, 1]
+    return dict(status="EXPLORATORY", slope=slope, intercept=bias, metrics=risk_scores(labels, prob, cutoff))
+
+
 def risk_fold(history, names, trainable, columns, start, i, t, x, folder, stats, cohort):
     next_absence = future(1-history.available, 1)
     eligible = (history.available == 1) & np.isfinite(next_absence)
@@ -264,9 +292,11 @@ def risk_fold(history, names, trainable, columns, start, i, t, x, folder, stats,
     select = eligible[i, t]
     labels = next_absence[i, t][select].astype(bool)
     ref = np.nan_to_num(columns["zeroRate"][i, t][select], nan=float(next_absence[ti, td].mean()))
-    return (dict(target="nextZeroOnHand" if history.dataset == "set-c" else "nextUnavailableWeek",
+    name = {"set-c": "nextZeroOnHand", "test-shop": "nextZeroLedgerWeek", "set-a": "nextUnavailableWeek"}
+    return (dict(target=name[history.dataset],
                  fit=len(td), calibration=len(cd), firstCalibration=str(history.days[boundary]),
                  model=risk_scores(labels, p[select], threshold),
+                 platt=platt_audit(next_absence[ci, cd], val, labels, p[select]),
                  cohorts={name: risk_scores(labels[mask[select]], p[select][mask[select]], threshold)
                           for name, mask in cohort.items() if not name.startswith("category/")},
                  priorRate=risk_scores(labels, ref, choose_threshold(next_absence[ci, cd], columns["zeroRate"][ci, cd]))),
@@ -289,6 +319,7 @@ def experiment(dataset):
     columns = features.features(history, spec["season"], peer_population=peers)
     rng = np.random.default_rng(PLAN["seed"])
     stress = features.features(history, spec["season"], rng.random(history.present.shape) < .2, peers)
+    context = features.commercial(history) if dataset == "set-c" else None
     stats["featureSeconds"] = time.perf_counter()-start
     with tempfile.NamedTemporaryFile(dir=root, delete=False, suffix=".part") as handle:
         temp = Path(handle.name)
@@ -305,7 +336,7 @@ def experiment(dataset):
         first = int(np.searchsorted(history.days, np.datetime64(spec["first"])))
         for fold in range(spec["folds"]):
             for horizon in spec["horizons"]:
-                part = predictions(history, columns, stress, spec, horizon, first+spec["stride"]*fold, folder, db, stats)
+                part = predictions(history, columns, stress, spec, horizon, first+spec["stride"]*fold, folder, db, stats, context)
                 partitions.append(part)
                 print(dataset, part["firstOrigin"], horizon, part["commonN"], "WAPE", {
                     k: round(v["wape"], 4) if v["wape"] is not None else None for k, v in part["onCommonSupport"].items()},
@@ -325,6 +356,63 @@ def experiment(dataset):
     publish(root/(name+".json"), marker)
 
 
+def transfer():
+    start = time.perf_counter()
+    folder = study_root() / "forecast-models"
+    reserve(50_000_000)
+    require(folder.is_dir() and not folder.is_symlink() and not folder.is_junction(), "Unsafe model root")
+
+    def prepare(dataset):
+        source = load_history(dataset, 7)
+        matrix, scale, valid = features.transfer_design(features.features(source, 52))
+        allowed = np.array([not (held(dataset, s, "store") or held(dataset, p, "product"))
+                            for s, p, _ in source.pairs])
+        return source, matrix, scale, valid, allowed[:, None], future(source.sales, 1)
+
+    def fit(data, cutoff):
+        h, matrix, scale, valid, eligible, outcome = data
+        observed = (h.days < cutoff)[None, :] & eligible & valid & np.isfinite(outcome)
+        i, t = np.nonzero(observed)
+        require(np.max(h.days[t+1]) <= cutoff, "Training after cutoff")
+        model = lgb_model(design(matrix, i, t, list(matrix)), outcome[i, t]/scale[i, t], "poisson")
+        meta = serialized(model, folder, list(matrix), "normalizedWeekly", str(cutoff), h.dataset, 1)
+        return model, dict(meta, examples=len(i), lastTrainingOutcome=str(np.max(h.days[t+1])), source=h.index)
+
+    source = prepare("test-shop")
+    cut = source[0].days[-1]
+    fixed, source_meta = fit(source, cut)
+    del source
+    target = prepare("set-a")
+    h, matrix, scale, valid, eligible, outcome = target
+    spec = PLAN["windows"]["set-a"]
+    first = int(np.searchsorted(h.days, np.datetime64(spec["first"])))
+    results = []
+    for fold in (1, 2):
+        origin = first + fold*spec["stride"]
+        require(cut < h.days[origin] and list(matrix) == source_meta["features"], "Transfer protocol")
+        local, meta = fit(target, h.days[origin])
+        at = np.arange(len(h.days))[None, :]
+        i, t = np.nonzero(valid & (at >= origin) & (at < origin+spec["length"]))
+        x = design(matrix, i, t, list(matrix))
+        baseline = scale[i, t]
+        pred = {"level28": baseline, "testShop": fixed.predict(x, num_threads=3)*baseline,
+                "vn2Local": local.predict(x, num_threads=3)*baseline}
+        y = outcome[i, t]
+        result = dict(firstOrigin=str(h.days[origin]), lastOrigin=str(h.days[origin+spec["length"]-1]),
+                      local=meta, availableOrigins=len(i))
+        for cohort, members in (("all", np.isfinite(y)), ("heldStoreOrSKU", np.isfinite(y) & ~eligible[i, 0])):
+            result[cohort] = {k: metrics(y[members], p[members], None) for k, p in pred.items()}
+        results.append(result)
+    report = dict(status="EXPLORATORY", scope=PLAN["transfer"], signature=signature(), source=source_meta,
+                  target=h.index, folds=results, seconds=time.perf_counter()-start)
+    publish(study_root() / "weekly-transfer.json", report)
+    print("test-shop to VN2", [r["all"]["testShop"]["wape"] for r in results])
+
+
 if __name__ == "__main__":
-    for source in sys.argv[1:] or ("set-c", "set-a"):
-        experiment(source)
+    for source in sys.argv[1:] or ("set-c", "set-a", "test-shop", "transfer"):
+        if source == "transfer":
+            transfer()
+        else:
+            require(source in PLAN["windows"], "Unknown forecast source")
+            experiment(source)
