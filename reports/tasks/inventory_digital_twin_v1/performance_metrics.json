@@ -3023,5 +3023,286 @@
       "requestResponseSha256": "8fb2b245f850967dfccd562dc4d019facb68a6942f7f854b2ab6ccf8627bae96",
       "serverCounters": {"local": 408, "offloaded": 56, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false}
     }
+  },
+  "inspectionHTTP": {
+    "classification": "MEASURED",
+    "command": "npm run retail:inventory:benchmark -- --inspections",
+    "reference": "3898fc2",
+    "comparison": "Same 482 ordered requests and response bodies. Baseline opened the immutable queue on each plan and rebuilt unfiltered store lists on a cold review. Changed version reuses one verified handle per source per inspection reader, rechecks index markers and replays selected SKUs from the source. No cached later outcomes. One run each on the same Windows host with OS caches intact. First calls excluded from quantiles.",
+    "diagnostic": {
+      "scope": "In-process timings in ms on 2026-03-22 at K=10 per store. Full listing inventoryViews.read plus decorate, inspectionReview, openQueueView.at on already verified handle, then independent openQueueView plus close for Set D. Every review reconstructed using only the ordered prefix and primary reader matches the full listing. SHA-256 over the concatenated outputChecksum strings in store order.",
+      "stores": [
+        {
+          "dataset": "set-c",
+          "date": "2026-03-22",
+          "stores": 29,
+          "orderedSHA": "8cad87ed2709bcd2898964c1647975db5404ab6b562f6f25ca4774c2e561dd2a",
+          "measurements": {
+            "currentStoreBuild": {
+              "p50": 2.446600000000103,
+              "p95": 13.981600000000071
+            },
+            "replay": {
+              "p50": 21.079299999999876,
+              "p95": 63.74219999999997
+            },
+            "readOneFrame": {
+              "p50": 0.19669999999996435,
+              "p95": 0.37009999999997945
+            }
+          }
+        },
+        {
+          "dataset": "set-d",
+          "date": "2026-03-22",
+          "stores": 40,
+          "orderedSHA": "5b123d3c239f8a23541e3a5eb3cf5c581a7ed1a56e3a4b1fbe02d00cd5b7c2b5",
+          "measurements": {
+            "currentStoreBuild": {
+              "p50": 39.52549999999974,
+              "p95": 73.57700000000023
+            },
+            "replay": {
+              "p50": 39.753999999999905,
+              "p95": 49.54370000000017
+            },
+            "readOneFrame": {
+              "p50": 0.24790000000029977,
+              "p95": 0.3692000000000917
+            },
+            "openAndVerify": {
+              "p50": 22.677299999999832,
+              "p95": 25.599299999999857
+            }
+          }
+        }
+      ]
+    },
+    "before": {
+      "version": "inventory.inspections.http.1",
+      "host": {
+        "os": "win32",
+        "node": "v24.16.0",
+        "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+        "logicalProcessors": 12,
+        "ram": 16312721408
+      },
+      "mode": "real",
+      "dispatch": "SERIAL",
+      "bootMs": 76.73940000000005,
+      "scope": "Serial loopback through JSON parse. Separate first call per group, OS caches intact. Cycle each store once per step. All Set D stores on three Sundays with K=5,10,20. All Set C stores on four Sundays with K=10,5,20,10. The first Sunday is repeated once for warm-up. No SKU, review label or result is an input to a plan. Verify all checksums after stopping the request timer.",
+      "routes": {
+        "D_rotation": {
+          "firstMs": 33.03269999999998,
+          "ms": {
+            "n": 120,
+            "p50": 3.478900000000067,
+            "p95": 5.2637999999999465,
+            "p99": 7.450199999999995,
+            "max": 10.222099999999955
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 9963,
+            "p95": 18124,
+            "p99": 25947,
+            "max": 27567
+          },
+          "elapsedMs": 498.90459999999996,
+          "processCpuMs": 203
+        },
+        "D_priority": {
+          "firstMs": 31.65319999999997,
+          "ms": {
+            "n": 120,
+            "p50": 29.19939999999997,
+            "p95": 32.585299999999734,
+            "p99": 33.27320000000009,
+            "max": 35.39400000000023
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 11825,
+            "p95": 21852,
+            "p99": 29935,
+            "max": 35966
+          },
+          "elapsedMs": 3585.3048999999996,
+          "processCpuMs": 3141
+        },
+        "D_followup": {
+          "firstMs": 116.6301999999996,
+          "ms": {
+            "n": 120,
+            "p50": 88.13720000000012,
+            "p95": 135.67749999999978,
+            "p99": 153.77930000000015,
+            "max": 161.60649999999987
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 45323,
+            "p95": 89233,
+            "p99": 89273,
+            "max": 89300
+          },
+          "elapsedMs": 11381.6178,
+          "processCpuMs": 9421
+        },
+        "C_followup": {
+          "firstMs": 13.646099999999933,
+          "ms": {
+            "n": 116,
+            "p50": 22.308600000000297,
+            "p95": 78.4471999999987,
+            "p99": 101.39440000000104,
+            "max": 103.806700000001
+          },
+          "wireBytes": {
+            "n": 116,
+            "p50": 18777,
+            "p95": 45624,
+            "p99": 81776,
+            "max": 86793
+          },
+          "elapsedMs": 3346.746000000001,
+          "processCpuMs": 3031
+        }
+      },
+      "indexes": {
+        "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "queue-set-d": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+        "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d"
+      },
+      "requests": 482,
+      "bytes": 11849382,
+      "skipped": [],
+      "process": {
+        "seconds": 18.987914500000002,
+        "cpuSeconds": 15.812,
+        "meanSampledRss": 301226171,
+        "rssSamples": 482,
+        "peakRss": 479195136
+      },
+      "requestResponseSha256": "253840d6fcc44f0ab03fc929a4c95e11e83e064795fbbf2843b6ebe4b7d9377b",
+      "serverCounters": {
+        "hits": 2,
+        "misses": 236,
+        "cacheEntries": 6
+      }
+    },
+    "after": {
+      "version": "inventory.inspections.http.1",
+      "host": {
+        "os": "win32",
+        "node": "v24.16.0",
+        "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+        "logicalProcessors": 12,
+        "ram": 16312721408
+      },
+      "mode": "real",
+      "dispatch": "SERIAL",
+      "bootMs": 71.0009,
+      "scope": "Serial loopback through JSON parse. Separate first call per group, OS caches intact. Cycle each store once per step. All Set D stores on three Sundays with K=5,10,20. All Set C stores on four Sundays with K=10,5,20,10. The first Sunday is repeated once for warm-up. No SKU, review label or result is an input to a plan. Verify all checksums after stopping the request timer.",
+      "routes": {
+        "D_rotation": {
+          "firstMs": 33.39499999999998,
+          "ms": {
+            "n": 120,
+            "p50": 3.286299999999983,
+            "p95": 4.915100000000052,
+            "p99": 6.407699999999977,
+            "max": 6.6983000000000175
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 9963,
+            "p95": 18124,
+            "p99": 25947,
+            "max": 27567
+          },
+          "elapsedMs": 479.746,
+          "processCpuMs": 141
+        },
+        "D_priority": {
+          "firstMs": 32.65460000000007,
+          "ms": {
+            "n": 120,
+            "p50": 5.720699999999852,
+            "p95": 8.291099999999915,
+            "p99": 11.293800000000147,
+            "max": 12.687900000000127
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 11825,
+            "p95": 21852,
+            "p99": 29935,
+            "max": 35966
+          },
+          "elapsedMs": 776.0139000000001,
+          "processCpuMs": 719
+        },
+        "D_followup": {
+          "firstMs": 41.56580000000031,
+          "ms": {
+            "n": 120,
+            "p50": 45.414999999999964,
+            "p95": 87.24189999999999,
+            "p99": 90.58489999999983,
+            "max": 104.89069999999992
+          },
+          "wireBytes": {
+            "n": 120,
+            "p50": 45323,
+            "p95": 89233,
+            "p99": 89273,
+            "max": 89300
+          },
+          "elapsedMs": 6244.829599999999,
+          "processCpuMs": 5046
+        },
+        "C_followup": {
+          "firstMs": 28.36700000000019,
+          "ms": {
+            "n": 116,
+            "p50": 19.59269999999924,
+            "p95": 66.70290000000023,
+            "p99": 85.32129999999961,
+            "max": 90.32519999999931
+          },
+          "wireBytes": {
+            "n": 116,
+            "p50": 18777,
+            "p95": 45624,
+            "p99": 81776,
+            "max": 86793
+          },
+          "elapsedMs": 2943.3835,
+          "processCpuMs": 2641
+        }
+      },
+      "indexes": {
+        "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "queue-set-d": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+        "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d"
+      },
+      "requests": 482,
+      "bytes": 11849382,
+      "skipped": [],
+      "process": {
+        "seconds": 10.6112803,
+        "cpuSeconds": 8.61,
+        "meanSampledRss": 205111007,
+        "rssSamples": 482,
+        "peakRss": 287436800
+      },
+      "requestResponseSha256": "253840d6fcc44f0ab03fc929a4c95e11e83e064795fbbf2843b6ebe4b7d9377b",
+      "serverCounters": {
+        "hits": 0,
+        "misses": 238,
+        "cacheEntries": 0
+      }
+    }
   }
 }

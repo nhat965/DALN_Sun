@@ -7,6 +7,7 @@ import { inventoryRevision } from '../packages/contracts/inventory_source.mjs';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
 import { recordChange } from '../packages/retail_dashboard/inventory_work_review.mjs';
+import { inspectionAccess } from '../packages/retail_dashboard/inventory_inspection_access.mjs';
 
 function client(t) {
   const api = createInventoryQuery();
@@ -21,6 +22,38 @@ const present = dataset => existsSync(join(defaultStudy(), dataset + '.json'));
 const base = { dataset: 'set-d', store: 'STR-1006', date: '2026-03-21', budget: '10',
   revision: inventoryRevision, index: 'a'.repeat(64), review: '1' };
 const route = 'inspection-review';
+
+test('reuse verified inspection handles, revalidate markers and fall back to the full listing on damage', () => {
+  const reader = { dataset:base.dataset, sha256:base.index, stores:[{store:base.store,first:base.date}],
+    cadence:1, summary:{last:base.date}, unchanged:()=>true };
+  let generation = 1, closed = 0, opened = 0;
+  const projections = inspectionAccess('synthetic', (_,source) => {
+    opened++;
+    const stamp = generation;
+    return { source:source.sha256, close:()=>{closed++;}, unchanged:()=>stamp === generation,
+      at() {
+        if (stamp === 3) throw Error('bad frame');
+        return { jobs:[] };
+      } };
+  });
+  const prior = projections.proposed(reader, base);
+  assert.equal(prior.available,0);
+  assert.deepEqual(projections.proposed(reader,base),prior);
+  assert.equal(opened,1);
+  generation++;
+  assert.deepEqual(projections.proposed(reader,base),prior);
+  assert.equal(closed,1);
+  const index = 'b'.repeat(64);
+  assert.notEqual(projections.proposed({...reader,sha256:index},{...base,index}).outputChecksum,prior.outputChecksum);
+  assert.equal(opened,3);
+  generation++;
+  assert.equal(projections.proposed(reader,base),null);
+  assert.equal(closed,4);
+  assert.equal(projections.proposed(reader,{...base,sku:'SKU'}),null);
+  assert.throws(()=>projections.plan(reader,{...base,store:'invalid'}),{code:'STORE_NOT_FOUND'});
+  assert.equal(opened,4);
+  projections.close();
+});
 
 test('require explicit retrospective scope, pinned study and a complete work reference before index access', t => {
   const call = client(t);
@@ -47,8 +80,10 @@ test('the review follows the unfiltered budget prefix and distinguishes a new da
   const call = client(t);
   const { index } = call('stores', { dataset: 'set-d' });
   const { review, ...scope } = { ...base, index };
+  const fromFrame = call(route, { ...scope, review });
   const before = call('work-queue', { ...scope, size: '20' });
   const result = call(route, { ...scope, review });
+  assert.deepEqual(fromFrame,result);
   const { outputChecksum, ...payload } = result;
   assert.equal(outputChecksum, evidenceChecksum(payload));
   assert.equal(result.rows.length, 10);

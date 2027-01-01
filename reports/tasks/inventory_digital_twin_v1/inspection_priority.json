@@ -14,9 +14,10 @@
     "configs/research/inventory-inspection-priority-v1.json": "b9e332518e0e2e3718b93bf9f2d67a34087d5827cbcfcd2e2404f3b68ca6452a",
     "reports/tasks/inventory_digital_twin_v1/queue_rotation.json": "e928e8000773ec648e845ecb917c8dcbfd5a4a28ca7b52ac4aeb0c30e3c0b7a2",
     "reports/tasks/inventory_digital_twin_v1/projection_replay.json": "036c11fb0c31beb5f24603854448ae85d66391ae7d3f4b252a876c2105ad1793",
-    "packages/retail_dashboard/inventory_inspection_plan.mjs": "eeb4ea15b3d33d4b2e13ede3771a8b2366cde19b934348316a2987e3d38ae988",
+    "packages/retail_dashboard/inventory_inspection_plan.mjs": "0f72868bba51f8396fa6e33bd61e7d7099680cddeddbedcae5c451c1471be444",
     "packages/retail_dashboard/inventory_rotation.mjs": "338fc3866b29a905112cc78d5b7f3f1226c8be16c65b3f2e0e248765f78e3660",
-    "scripts/measure_inventory_priority.mjs": "c1a053adcde6d3c7d4018bbc15a8fe757323fe35060aea3eb15fbe7a64edd13a"
+    "packages/retail_dashboard/inventory_inspection_access.mjs": "b60412dee3bb656de199267e261211b3897c95e4e819f23a9d3ba594e932863d",
+    "scripts/measure_inventory_priority.mjs": "8139b8e00c3d4375a54662ad00b16b67026cef5dcb66ba30d4c15e41a72af2ad"
   },
   "orderedInput": "98cff3b3acda65ff05593654fb7731a89f2fdbfdb15743df8f64f1a276b26ac7",
   "unit": "Daily due slots and sum of distinct cases and pairs per store-week. A sale means a positive observed amount. Missing coverage is a data check only.",
@@ -4595,15 +4596,15 @@
     "orderedResponses": "3e26fa980c7b273d2fed481eed2dd8fc8cb516dbad296bdf78245941d30f8c47"
   },
   "timing": {
-    "wallSeconds": 56.0027917,
-    "cpuSeconds": 46.734,
-    "peakRSS": 454410240,
-    "meanStoreEndRSS": 387075686,
+    "wallSeconds": 55.804603799999995,
+    "cpuSeconds": 45.921,
+    "peakRSS": 482959360,
+    "meanStoreEndRSS": 411523686,
     "inProcessPlanMs": {
       "n": 41,
-      "p50": 29.14969999999812,
-      "p95": 33.577299999997194,
-      "max": 42.429400000000896
+      "p50": 6.41820000000007,
+      "p95": 8.67500000000291,
+      "max": 37.43290000000002
     }
   }
 }

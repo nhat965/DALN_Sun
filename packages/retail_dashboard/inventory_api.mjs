@@ -14,7 +14,7 @@ import { bySKU, decorate, member, priority, shortage } from './inventory_queue.m
 import { queueViews } from './inventory_queue_view.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
 import { inspectionReview } from './inventory_work_review.mjs';
-import { inspectionPlan } from './inventory_inspection_plan.mjs';
+import { inspectionAccess } from './inventory_inspection_access.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
 import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
@@ -320,6 +320,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const balance = balancePredictions(root);
   const views = inventoryViews(root);
   const queues = queueViews(root);
+  const inspections = inspectionAccess(root);
   const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
@@ -386,7 +387,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
       if (route === 'queue-comparison') return ok(queues.compare(reader, q));
-      if (route === 'inspection-plan') return ok(inspectionPlan(root, reader, q));
+      if (route === 'inspection-plan') return ok(inspections.plan(reader, q));
       if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });
       if (rules[route].includes('page') || route === 'overview' || route === 'inspection' || route === 'inspection-review') {
         const review = route === 'inspection' && inventoryHistory(reader, q);
@@ -395,6 +396,10 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
         if (data) hits++;
         else {
           misses++;
+          if (route === 'inspection-review') {
+            const result = inspections.proposed(reader, q);
+            if (result) return ok(result);
+          }
           data = decorate(views.read(reader, q.store, q.date));
           if (cache.size >= 6 / listingReaders) cache.delete(cache.keys().next().value);
           cache.set(key, data);
@@ -464,7 +469,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
     close() {
-      queues.close(); alignment.close(); intraday?.close(); commercial?.close(); apparel?.close(); shelf?.close(); policy?.close();
+      inspections.close(); queues.close(); alignment.close(); intraday?.close(); commercial?.close(); apparel?.close(); shelf?.close(); policy?.close();
       pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close();
       for (const r of readers.values()) r.close();
       readers.clear(); cache.clear();

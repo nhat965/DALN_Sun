@@ -2,7 +2,6 @@
 // due state and presumed completion never change. No post-review input is accepted.
 import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, inventoryRevision, isDay, shiftDay } from '../contracts/inventory_source.mjs';
-import { openQueueView } from './inventory_queue_view.mjs';
 import { caseKey, compareQueue, monday, pairKey, rotateWeek, rotationVersion } from './inventory_rotation.mjs';
 import { inventoryReviewVersion } from './inventory_decision.mjs';
 
@@ -143,9 +142,9 @@ export function inspectionSchedule(frames, budget, lookup) {
 }
 
 // The compressed index is an optional acceleration of the existing queue.
-// Open only during a preview. Bind the result to the exact guarded comparison
-// on the screen. An absent optional projection leaves the ordinary queue usable.
-export function inspectionPlan(root, reader, q) {
+// Bind the result to the comparison on the screen. Open the optional
+// projection only after validating the selected store and the date range.
+export function inspectionPlan(access, reader, q) {
   const { store, date, dataset } = q;
   const budget = Number(q.budget);
   check(dataset === 'set-d' && reader.dataset === dataset && q.index === reader.sha256 &&
@@ -154,27 +153,26 @@ export function inspectionPlan(root, reader, q) {
   check(first, 'STORE_NOT_FOUND');
   check(date >= first && date <= reader.summary.last, 'DATE_OUT_OF_RANGE');
   const from = monday(date) < first ? first : monday(date);
-  const view = openQueueView(root, reader);
-  try {
-    const frames = [];
-    for (let at = from; at <= date; at = shiftDay(at, 1)) frames.push(view.at(store, at));
-    const reference = compareQueue(reader, store, frames, budget);
-    check(q.comparison === reference.outputChecksum, 'STALE_SELECTION');
-    const schedule = inspectionSchedule(frames, budget, zeroHistory(reader, store));
-    const days = schedule.map(day => {
-      const { date, slots, due, pending, original, guarded, sale, gap } = day;
-      const variant = ({ counts, redirects, reminders }) => ({ counts, redirects, reminders });
-      return { date, slots, due, pending, original: original.counts, guarded: guarded.counts,
-        sale: variant(sale), gap: variant(gap) };
-    });
-    check(view.unchanged() && reader.unchanged(), 'STALE_SELECTION');
-    const setup = { version: planVersion, reference: inventoryReviewVersion, rotation: rotationVersion,
-      dataset, revision: inventoryRevision, index: reader.sha256, queue: view.sha256, store, from, date, budget,
-      comparison: reference.outputChecksum, dailyLimit: budget/5 };
-    const result = { ...setup, status: 'SIMULATION_ONLY', inputChecksum: evidenceChecksum(setup),
-      changesPriority: false, allowsReasonChange: true, assigned: false, seed: null, deterministic: true, days,
-      assumptions: ['PERIOD_CLOSE_ASSUMED','MONDAY_RESET','TIED_SLOTS_ONLY','UNCHANGED_ZERO_INTERVAL','NO_CONFIRMATION'],
-      replayReference: [dataset, reader.sha256, store, date, budget, planVersion].join('/') };
-    return freezeEvidence({ ...result, outputChecksum: evidenceChecksum(result) });
-  } finally { view.close(); }
+  const view = access(reader);
+  check(view.source === reader.sha256 && view.unchanged(), 'STALE_SELECTION');
+  const frames = [];
+  for (let at = from; at <= date; at = shiftDay(at, 1)) frames.push(view.at(store, at));
+  const reference = compareQueue(reader, store, frames, budget);
+  check(q.comparison === reference.outputChecksum, 'STALE_SELECTION');
+  const schedule = inspectionSchedule(frames, budget, zeroHistory(reader, store));
+  const days = schedule.map(day => {
+    const { date, slots, due, pending, original, guarded, sale, gap } = day;
+    const variant = ({ counts, redirects, reminders }) => ({ counts, redirects, reminders });
+    return { date, slots, due, pending, original: original.counts, guarded: guarded.counts,
+      sale: variant(sale), gap: variant(gap) };
+  });
+  check(view.unchanged() && reader.unchanged(), 'STALE_SELECTION');
+  const setup = { version: planVersion, reference: inventoryReviewVersion, rotation: rotationVersion,
+    dataset, revision: inventoryRevision, index: reader.sha256, queue: view.sha256, store, from, date, budget,
+    comparison: reference.outputChecksum, dailyLimit: budget/5 };
+  const result = { ...setup, status: 'SIMULATION_ONLY', inputChecksum: evidenceChecksum(setup),
+    changesPriority: false, allowsReasonChange: true, assigned: false, seed: null, deterministic: true, days,
+    assumptions: ['PERIOD_CLOSE_ASSUMED','MONDAY_RESET','TIED_SLOTS_ONLY','UNCHANGED_ZERO_INTERVAL','NO_CONFIRMATION'],
+    replayReference: [dataset, reader.sha256, store, date, budget, planVersion].join('/') };
+  return freezeEvidence({ ...result, outputChecksum: evidenceChecksum(result) });
 }

@@ -30,7 +30,8 @@ assert.deepEqual([plan.revision, plan.schema, plan.rotation, plan.reference], [
 ]);
 assert.deepEqual(budgets.map(k => k/5), plan.limits);
 const inputs = [path, previous, projection, 'packages/retail_dashboard/inventory_inspection_plan.mjs',
-  'packages/retail_dashboard/inventory_rotation.mjs', 'scripts/measure_inventory_priority.mjs'];
+  'packages/retail_dashboard/inventory_rotation.mjs','packages/retail_dashboard/inventory_inspection_access.mjs',
+  'scripts/measure_inventory_priority.mjs'];
 const hashes = Object.fromEntries(inputs.map(file => [file, createHash('sha256').update(read(file)).digest('hex')]));
 const arms = plan.comparisons;
 const variants = ['sale','gap'];
