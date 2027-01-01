@@ -164,11 +164,12 @@ def digest_rows(digest, rows):
     digest.update("".join("|".join(map(str, row))+"\n" for row in rows).encode("ascii"))
 
 
-def compute(p, raw, db):
+def compute(p, raw, db, sensitivity):
     require(p["policies"] == NAMES and [p[x] for x in ("stepDays", "historyWeeks", "forecastHorizonWeeks")]
             == [7, 13, 1] and p["settings"][0]["name"] == "reference", "Unexpected weekly design")
     dates, ids, sales, book = panel(raw)
     article = np.zeros((len(ids), 1+len(PAIRS)*4), dtype=np.int64)
+    first_seen = []
     periods = []
     support, folds = Counter(), {}
     outcomes, eligibility = sha256(), sha256()
@@ -209,6 +210,9 @@ def compute(p, raw, db):
                     for group, mask in zip(groups.values(), masks):
                         group.update(opening[mask], realized[mask], values[mask])
                     delta = np.column_stack((np.ones(len(level), dtype=np.int64), vectors(values)))
+                    # The generator registers a cluster on its first eligible
+                    # close, breaking ties by SKU. A fixed seed indexes that list.
+                    first_seen.extend(np.flatnonzero(use & (article[:, 0] == 0)))
                     article[use] += delta
                     blocks.append(delta.sum(axis=0))
             observed = np.column_stack((level*10, last, realized))
@@ -218,9 +222,16 @@ def compute(p, raw, db):
         periods.append(np.array(blocks))
         support.update(counts)
         folds[first] = dict(support=dict(counts), scenarios={k: v.view() for k, v in rules.items()})
+    active = np.flatnonzero(article[:, 0] > 0)
+    require(np.array_equal(np.sort(first_seen), active), "Wrong cluster membership")
+    # Retain the first independent run's alphabetical draw order as a second
+    # finite-sample sensitivity. The endpoints do not tune or replace the study.
+    alt = draw_intervals([article[active]])
+    sensitivity.update({NAMES[a]+"-"+NAMES[b]: dict(zip(METRICS[:4], alt[i*4:i*4+4]))
+                        for i, (a, b) in enumerate(PAIRS)})
     return dict(support=dict(support), uniqueArticles=int((article[:, 0] > 0).sum()), weeks=sum(map(len, periods)),
                 total={k: v.view() for k, v in total.items()}, strata={k: v.view() for k, v in groups.items()},
-                folds=folds, contrasts=bootstrap(article, periods),
+                folds=folds, contrasts=bootstrap(article[first_seen], periods),
                 panelDigest=outcomes.hexdigest(), eligibilityDigest=eligibility.hexdigest())
 
 
@@ -242,9 +253,10 @@ def verify_study():
     before = time.perf_counter()
     p = json.loads((REPO/PROTOCOL).read_bytes())
     raw, db_path = pinned_inputs(p)
+    sensitivity = {}
     with closing(sqlite3.connect(db_path.as_uri()+"?mode=ro&immutable=1", uri=True)) as db:
         db.execute("PRAGMA trusted_schema=OFF")
-        independent = compute(p, raw, db)
+        independent = compute(p, raw, db, sensitivity)
     target = study_root()/"weekly-ledger.json"
     require(not target.is_symlink() and not target.is_junction() and target.is_file() and
             target.stat().st_size < 1_000_000, "Missing or invalid weekly study")
@@ -258,6 +270,8 @@ def verify_study():
                  forecastIndex=p["forecastIndex"], status="VERIFIED", scope=p["scope"],
                  verified=list(independent), support=independent["support"], panelDigest=independent["panelDigest"],
                  eligibilityDigest=independent["eligibilityDigest"], calculated=report["audit"]["calculated"],
+                 clusterOrder="First eligible close, then SKU. Same membership, seed and method under both orders.",
+                 alphabeticalArticle95=sensitivity,
                  limits="Pinned estimates reused. This checks sales, decisions, balances, aggregates and paired intervals. "
                         "It cannot establish physical availability or the effect of a real order.",
                  wallSeconds=time.perf_counter()-before)
