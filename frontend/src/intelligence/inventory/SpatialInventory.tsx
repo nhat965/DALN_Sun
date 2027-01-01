@@ -40,8 +40,8 @@ const example = z.object({
       r.geometryVersion === context.scope.layoutVersion && r.productId === p.sku && r.zoneId === p.zoneId &&
       geometry.furnishings.some(f => f.id === r.shelfId && f.zoneId === r.zoneId))));
 type Data = z.infer<typeof example>;
-const empty = { symbol: '!', label: 'Tín hiệu trống', color: '#b42318' } as const;
-const unknown = { symbol: '?', label: 'Chưa rõ tình trạng kệ', color: '#475569' } as const;
+const empty = { symbol: '!', label: 'Tín hiệu trống', color: visualPalette.critical } as const;
+const unknown = { symbol: '?', label: 'Chưa rõ tình trạng kệ', color: visualPalette.baseline } as const;
 const layers = { coverage: false, routes: false, people: false, heat: false };
 
 function ProductCard({ product: p, shelf }: { product: Data['products'][number]; shelf: string }) {

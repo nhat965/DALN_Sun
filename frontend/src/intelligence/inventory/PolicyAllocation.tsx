@@ -180,7 +180,7 @@ export default function PolicyAllocation({ params, navigate }: { params: Query; 
       <Status tone="neutral">P0 mặc định · P5D hồi cứu</Status>
       <Button onClick={() => select(demo)}>Mở ca tranh lượt</Button>
     </div>
-    <div className="iv-filters">
+    <div className="iv-lt-filters">
       <Filter label="Đợt nghiên cứu" values={periods} value={window} onChange={window => select({ ...reset, window, week: undefined })}/>
       {data && week && <>
         <Filter label="Tuần từ" values={Object.fromEntries(data.weeks.map(w => [w, asDate(w)]))} value={week}

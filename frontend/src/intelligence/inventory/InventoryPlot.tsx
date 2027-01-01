@@ -26,6 +26,9 @@ export function InventoryPlot({ days, series, unit, label, separate = false }: {
   const split = separate && series.length === 2;
   const signature = JSON.stringify([days, series, label, split]);
   useEffect(() => {
+    const tokens = getComputedStyle(ref.current!);
+    const line = tokens.getPropertyValue('--color-rule').trim();
+    const labelColor = tokens.getPropertyValue('--color-secondary').trim();
     const grid = { left: 4, right: 15, top: 12, bottom: 0, containLabel: true };
     const panels = split ? [0, 1] : [0];
     const decimals = series.some(s => s.values.some(v => v !== null && !Number.isInteger(v)));
@@ -37,14 +40,14 @@ export function InventoryPlot({ days, series, unit, label, separate = false }: {
       axisPointer: { link: [{ xAxisIndex: 'all' }] },
       tooltip: { trigger: 'axis', confine: true, renderMode: 'richText', valueFormatter: (v: number | null) => v == null ? 'Chưa rõ' : fmt(v) },
       xAxis: panels.map(gridIndex => ({ gridIndex, type: 'category', data: days.map(asDate), boundaryGap: true,
-        axisLine: { onZero: false, lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false },
-        axisLabel: { show: !split || gridIndex === 1, color: '#526079', hideOverlap: true, formatter: (d: string) => d.slice(0, 5) } })),
+        axisLine: { onZero: false, lineStyle: { color: line } }, axisTick: { show: false },
+        axisLabel: { show: !split || gridIndex === 1, color: labelColor, hideOverlap: true, formatter: (d: string) => d.slice(0, 5) } })),
       // Independent panels keep a few sales readable beside balances in the thousands.
       yAxis: panels.map(gridIndex => ({ gridIndex, type: 'value', splitNumber: split ? 3 : 5, minInterval: decimals ? undefined : 1,
         name: split ? series[gridIndex].name : '', nameLocation: 'end', nameGap: 9,
-        nameTextStyle: { align: 'left', color: '#526079', fontWeight: 600 },
-        axisLabel: { color: '#526079', hideOverlap: true, formatter: (v: number) => fmt(v) },
-        splitLine: { lineStyle: { color: '#e4eaf2', type: 'dashed' } } })),
+        nameTextStyle: { align: 'left', color: labelColor, fontWeight: 600 },
+        axisLabel: { color: labelColor, hideOverlap: true, formatter: (v: number) => fmt(v) },
+        splitLine: { lineStyle: { color: line, type: 'dashed' } } })),
       series: series.map((s, index) => ({ name: s.name, type: s.bar ? 'bar' : 'line', data: s.values, connectNulls: false,
         xAxisIndex: split ? index : 0, yAxisIndex: split ? index : 0,
         barMaxWidth: 16, color: visualPalette[s.color], symbolSize: days.length < 45 ? 5 : 3,

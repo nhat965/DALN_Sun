@@ -67,8 +67,16 @@ try {
       await draw();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.equal(overflow, 0, panel + ' @ ' + width + ' overflow');
+      // The shared shell clips page overflow. Check controls themselves as well.
+      const clipped = await iv.evaluate(root => Array.from(root.querySelectorAll('button,input,summary,select,a'))
+        .filter(el => !el.closest('.iv-scroll') && el.checkVisibility() && !el.classList.contains('iv-picker'))
+        .filter(el => {
+          const box = el.getBoundingClientRect();
+          return box.width && (box.left < -1 || box.right > innerWidth + 1);
+        }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
+      assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map'].includes(panel)) await shot(panel + '-320');
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel'].includes(panel)) await shot(panel + '-320');
     }
     if (widths.at(-1) !== 1440) await page.setViewportSize(viewport(1440));
   };
@@ -497,11 +505,29 @@ try {
   await heading('Độ phủ tồn kho');
   mark('Public pickup UTC transitions, separate review of 27s window, cadence and reset');
   if (existsSync(join(defaultStudy(), 'apparel.json'))) {
+    const broken = new URL(app.url);
+    broken.searchParams.set('iv.tab', 'apparel');
+    broken.searchParams.set('iv.apDate', '2022-09-31');
+    const arm = page.url();
+    const unexpected = [];
+    const watchRequests = r => { if (r.url().includes('/inventory/v1/apparel-')) unexpected.push('purchase-data'); };
+    page.on('request', watchRequests);
+    await page.goto(broken.href);
+    await heading('Ngày chốt trong liên kết không hợp lệ');
+    await draw();
+    assert.deepEqual(unexpected, []);
+    page.off('request', watchRequests);
+    await date.fill('01/09/2022');
+    await date.press('Enter');
+    await heading('Tối thiểu cần có đầu kỳ');
+    assert.equal(await date.inputValue(), '01/09/2022');
+    await page.goto(arm);
+    await heading('Độ phủ tồn kho');
     await example('Mua bán theo cỡ');
     await heading('Đối chiếu mua bán · A-69734DB71B9115');
     assert.equal(await field('Cửa hàng').count(), 0);
     await page.getByRole('button', { name: 'Bằng chứng nguồn' }).click();
-    await page.getByRole('dialog').getByText(/Tayyab.1805 .* CC BY-NC-SA 4.0/).waitFor();
+    await page.getByRole('dialog').getByText('Tayyab.1805 · Kaggle v2 · CC BY-NC-SA 4.0', { exact: true }).waitFor();
     await page.keyboard.press('Escape');
     await heading('Trong ngày · 2 áo theo từng cỡ');
     await iv.getByText('Chưa rõ tồn', { exact: true }).waitFor();
@@ -571,11 +597,18 @@ try {
   await field('Phạm vi so sánh').selectOption('week');
   await field('Phạm vi so sánh').selectOption('network');
   await fit('policy');
+  await page.setViewportSize(viewport(320));
+  await top();
+  for (const name of ['Đợt nghiên cứu', 'Tuần từ', 'Cửa hàng LT', 'Ngày', 'Hạn mức mỗi ngày']) {
+    assert.ok(await field(name).isVisible(), 'LT control missing on mobile ' + name);
+  }
+  await shot('policy-controls-320');
   for (const k of ['5','20','10']) {
     await field('Hạn mức mỗi ngày').selectOption(k);
     await heading('Phân bổ ' + k + ' lượt kiểm tra');
     assert.equal(await results.count(), 0);
   }
+  await page.setViewportSize(viewport(1440));
   await link('Tiến một giờ').click();
   await heading('Quyết định lúc 12h');
   mark('LT contention across K, P0/P3/P5 choices and review boundaries');
