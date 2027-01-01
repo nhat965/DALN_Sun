@@ -43,12 +43,18 @@ def main():
     load.add_argument("--group", choices=["development", "retrospective"], required=True)
     prefix = commands.add_parser("prefix", help="perturb future train data in memory and compare all replay pages")
     prefix.add_argument("--fold", type=int, choices=FOLDS, required=True)
+    explain = commands.add_parser("explain", help="build a resumable index of train TreeSHAP terms for one week")
+    explain.add_argument("--fold", type=int, choices=FOLDS, required=True)
+    explain.add_argument("--batch-limit", type=int, help="stop after verifying this many blocks, including resumed ones")
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
     elif args.command in {"transfer-lock", "transfer"}:
         result = transfer_command(study_root(), freeze=args.command == "transfer-lock")
         print(json.dumps(result, allow_nan=False))
+    elif args.command == "explain":
+        from packages.retail_dashboard.allocation_explanation import explain_fold
+        print(json.dumps(explain_fold(study_root(), args.fold, args.batch_limit), allow_nan=False))
     elif args.command == "prefix":
         from packages.dataset_validation.allocation_prefix import check_prefix
         print(json.dumps(check_prefix(study_root(), args.fold), allow_nan=False))
