@@ -157,6 +157,7 @@ export default function SpatialInventory({ selection, navigate }: { selection: S
     <p>Chưa có bằng chứng xác định kệ, ngăn và thời gian trưng bày. Số tồn cấp cửa hàng không thể chia cho các kệ.</p>
     <div className="iv-bar iv-map-actions">
       <Button onClick={() => navigate({ tab: 'products' }, true)}>Chọn sản phẩm</Button>
+      <Button onClick={() => navigate({ tab: 'shelf' }, true)}>Xem ảnh kệ công khai</Button>
       <Button variant="primary" onClick={() => navigate({ tab: 'exercise' }, true)}>Xem cửa hàng tổng hợp 2D/3D</Button>
     </div>
   </section>;

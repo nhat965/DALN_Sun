@@ -86,6 +86,7 @@ export function App() {
   const inventoryTwin = route === 'inventory-twin';
   const queryParams = new URLSearchParams(location.search);
   const [inventoryTab, setInventoryTab] = useState(() => queryParams.get('iv.tab') ?? 'overview');
+  const photoReview = inventoryTwin && inventoryTab === 'shelf';
   const exercise = inventoryTwin && inventoryTab === 'exercise';
   const pickup = inventoryTwin && inventoryTab === 'pickup';
   const hourly = inventoryTwin && inventoryTab === 'policy';
@@ -268,6 +269,10 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : photoReview ? {
+    title: 'Chú thích trên ảnh kệ', classification: 'real', source: 'AgriShelf v4 · Jano, Kharbeche, Hamila · CC BY 4.0',
+    summary: 'Vị trí do tác giả đánh dấu trong ảnh công khai. Chưa có liên kết đến cửa hàng, mặt bằng hoặc SKU.',
+    facts: [{ label: 'Phạm vi', value: 'Kiểm tra chú thích. Không dùng làm số tồn hoặc tín hiệu kệ trống.' }],
   } : exercise ? {
     title: 'Cửa hàng tổng hợp R12', classification: 'synthetic', source: 'R11/R12 · Hình học hiển thị R14',
     summary: 'Chỉ dùng hóa đơn, vị trí và tín hiệu mô phỏng từ cùng một phiên 240 giây. Số lượng ở cấp cửa hàng. Không có chứng cứ đồng bộ hoặc độ chính xác vật lý.',
@@ -392,7 +397,7 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+  const scopedWindow = photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
     pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'

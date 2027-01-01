@@ -16,6 +16,7 @@ const modes = {
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
   spatial: ['exercise'],
+  shelf: ['shelf', 'tray-apple'],
   pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
   orders: ['set-a', '61', '23', '2024-04-14', 'simulation'],
@@ -25,7 +26,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup|orders|orders60]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -61,7 +62,7 @@ async function dev() {
   }
   const url = new URL(app.url);
   if (selected) {
-    const params = selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
+    const params = selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
@@ -84,7 +85,7 @@ async function inspect() {
   const review = args.includes('--review');
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
-    (review && (name === 'spatial' || (task === 'simulate' && !['orders', 'orders60'].includes(name))))) throw Error(help);
+    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60'].includes(name))))) throw Error(help);
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
@@ -97,6 +98,13 @@ async function inspect() {
       if (r.status !== 200) throw Error(r.body.code);
       const { state, mode, decision, review: result } = r.body.data;
       console.log(JSON.stringify({ mode, state, decision, review: result }, null, 2));
+      return;
+    }
+    if (name === 'shelf') {
+      const result = api.query(inventoryBase + 'shelf-annotation.json', 'dataset=agrishelf&sample=tray-apple');
+      if (result.status !== 200) throw Error('Chỉ mục ảnh chưa có. Chuẩn bị và lập chỉ mục bằng retail:inventory:shelf.');
+      const { rgb, ...annotation } = result.body.data;
+      console.log(JSON.stringify({ binding: result.body.binding, annotation }, null, 2));
       return;
     }
     if (name === 'spatial') {

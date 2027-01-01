@@ -6,6 +6,7 @@ import { ProductHistory } from './ProductHistory';
 import { Dataset, asDate, isWeekly, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
 
+const ShelfReview = lazy(() => import('./ShelfReview'));
 const SpatialInventory = lazy(() => import('./SpatialInventory'));
 const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m.Exercise })));
 const PickupReplay = lazy(() => import('./PickupReplay'));
@@ -42,7 +43,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     return () => window.removeEventListener('popstate', restore);
   }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores, !['exercise', 'policy', 'pickup'].includes(params.tab ?? ''));
+  const q = useInventory('stores', { dataset }, stores, !['shelf', 'exercise', 'policy', 'pickup'].includes(params.tab ?? ''));
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
@@ -65,9 +66,12 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   const reset = () => navigate({ ...clear, store: undefined });
   const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined }, true);
   const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
-    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && tab === 'exercise') || (id === 'products' && tab === 'product') ? 'page' : undefined}
+    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && ['exercise', 'shelf'].includes(tab)) || (id === 'products' && tab === 'product') ? 'page' : undefined}
       onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
   </nav>;
+  if (tab === 'shelf') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở ảnh kệ…"/>}><ShelfReview params={params} navigate={navigate}/></Suspense>
+  </div>;
   if (tab === 'pickup') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở kênh nhận hàng…"/>}>
       <PickupReplay params={params} navigate={navigate}/>
@@ -102,6 +106,9 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
           e.currentTarget.closest('details')?.removeAttribute('open');
           navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);
         }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}
+          <button onClick={() => navigate({ tab: 'shelf', photo: 'tray-apple' }, true)}>
+            Ảnh kệ công khai<small>AgriShelf · Chưa gắn vị trí</small>
+          </button>
           <button onClick={() => navigate({ tab: 'pickup', rcStore: 'R032', rcSku: 'MK1E4LL/A',
             rcAt: '2026-11-17T13:45:22Z', rcStep: undefined, rcReview: undefined }, true)}>
             Nhận hàng theo giây<small>R032 · 17/11/2026</small>

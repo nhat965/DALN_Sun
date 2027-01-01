@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { captureLease } from './inventory_output.mjs';
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
@@ -169,7 +169,7 @@ try {
   await iv.getByText(/Chưa đủ số tồn/).waitFor();
   assert.equal(await link('So sánh 3 phương án').count(), 0);
   await tab('Bản sao số');
-  await iv.getByText('Chưa gắn vị trí').waitFor();
+  await iv.getByText('Chưa gắn vị trí', { exact: true }).waitFor();
   assert.equal(await iv.locator('.sc-plan').count(), 0);
   mark('Set D negative, uncovered sale, no order, no shelf mapping');
   await example('Nguy cơ thiếu');
@@ -354,8 +354,42 @@ try {
   await draw();
   await shot('spatial3d');
   await link('Trở về dữ liệu công khai').click();
-  await iv.getByText('Chưa gắn vị trí').waitFor();
+  await iv.getByText('Chưa gắn vị trí', { exact: true }).waitFor();
   mark('R12 only, unknown and empty shelf markers, held check, 2D and 3D');
+
+  const photoPage = '**/inventory/v1/shelf-catalog.json?**';
+  await page.route(photoPage, route => route.fulfill({ status: 503, json: {
+    code: 'INDEX_NOT_READY', status: 'UNAVAILABLE', version: 'inventory.api.1',
+  } }), { times: 1 });
+  await link('Xem ảnh kệ công khai').click();
+  await heading('Ảnh kệ AgriShelf');
+  await iv.getByText(/Chưa có chỉ mục AgriShelf/).waitFor();
+  await fit('noPhoto');
+  if (existsSync(join(defaultStudy(), 'agrishelf.json'))) {
+    await link('Thử tải lại').click();
+    await heading('Táo · 4 điểm chú thích');
+    const graph = iv.locator('.iv-photo');
+    await graph.locator('canvas').waitFor();
+    assert.equal(await graph.locator('svg circle').count(), 6);
+    await field('Hiện nhãn').uncheck();
+    assert.equal(await graph.locator('svg').count(), 0);
+    await field('Hiện nhãn').check();
+    await field('Chọn điểm chú thích').press('ArrowRight');
+    await iv.getByText('Điểm 2/4 · x = 57 · y = 97 pixel').waitFor();
+    await field('Thiết bị').selectOption('Smartphone');
+    await heading('Táo · 35 điểm chú thích');
+    await field('Nhóm hàng').selectOption('Tomato');
+    await heading('Cà chua · 54 điểm chú thích');
+    await draw();
+    assert(await graph.locator('canvas').evaluate(e => e.getContext('2d').getImageData(12,12,1,1).data[3] === 255));
+    await top();
+    await shot('shelf-photo');
+    await fit('shelf-photo');
+    assert.equal(await field('Cửa hàng').count(), 0);
+    mark('Reviewed public frames, label toggles, keyboard coordinates, device changes and missing index recovery');
+  } else log.checks.push('SKIPPED optional AgriShelf index');
+  await link('Trở về bản đồ').click();
+  await iv.getByText('Chưa gắn vị trí', { exact: true }).waitFor();
 
   // Delay one legitimate store response while a different store is selected. Do not
   // substitute a different payload. Check again after the slow response has finished.
