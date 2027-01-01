@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ArrowLeft, Play, RotateCcw } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
+import { WeeklyPlanning } from './WeeklyPlanning';
 import { InventoryPlot } from './InventoryPlot';
 import { Filter, StockLabel } from './Catalog';
 import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
@@ -246,10 +247,12 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
 }
 
 export function Replenishment({ selection, navigate }: { selection: Selection; navigate: Navigate }) {
-  const q = useInventory('replay', selection, detail);
+  const weekly = selection.dataset === 'set-a';
+  const q = useInventory('replay', selection, detail, !weekly);
   return <>
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
-    {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
+    {weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
+      q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
       <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;
 }

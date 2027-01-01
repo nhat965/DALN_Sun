@@ -282,7 +282,7 @@ export function App() {
     facts: [{ label: 'Mặc định', value: 'P0 · Chưa có xác nhận độc lập cho P5D.' }],
   } : planning ? {
     title: 'Mô phỏng nhập hàng', source: 'Trạng thái chốt kỳ công khai và giả định kịch bản',
-    summary: 'Số tồn khởi điểm lấy từ nguồn công khai. Thời gian giao, nhu cầu và chi phí là đầu vào mô phỏng. Kết quả không phản ánh giao dịch thực.',
+    summary: 'Theo ngày, dùng số tồn tại mốc chốt. VN2 theo tuần dùng số dư và hàng đang chuyển do cuộc thi cung cấp. Lịch giao, nhu cầu và chi phí là giả định mô phỏng.',
     facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không tạo đơn.' }],
   } : inventoryTwin ? {
     title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · CC BY 4.0',

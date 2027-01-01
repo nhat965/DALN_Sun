@@ -69,7 +69,7 @@ export function simulateQueue({ arrivals, horizonSeconds, counters, serviceSecon
 
 /** Due receipts, lost-sales demand, then optional fixed-size ordering at or below the reorder point. */
 export function simulateInventory({ horizonDays, initialStock, demand, incomingUnits, shipmentDelayDays,
-  reorderPoint, orderQuantity, leadTimeDays, reorderEnabled = true } = {}, review = null) {
+  reorderPoint, orderQuantity, leadTimeDays, reorderEnabled = true } = {}, review = null, initialShipments = []) {
   requireRange(integer(horizonDays, 1, MAX_INVENTORY_DAYS) && integer(leadTimeDays, 1, MAX_INVENTORY_DAYS) &&
     integer(shipmentDelayDays, 0, MAX_INVENTORY_DAYS), 'Invalid inventory horizon or lead time');
   requireRange([initialStock, incomingUnits, reorderPoint].every(value => integer(value, 0, MAX_UNITS)) &&
@@ -84,6 +84,14 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
   const events = [];
   let onHand = initialStock;
   let pending = incomingUnits;
+  // Extra confirmed shipments present at the start of a scenario. The caller supplies
+  // period indices so a replay can also advance one business week per simulation step.
+  requireRange(Array.isArray(initialShipments) && initialShipments.length <= MAX_INVENTORY_DAYS, 'Invalid starting schedule');
+  for (const entry of initialShipments) {
+    requireRange(integer(entry?.dueDay, 0, MAX_INVENTORY_DAYS) && integer(entry.units, 0, MAX_UNITS), 'Invalid starting shipment');
+    if (entry.units) due.set(entry.dueDay, (due.get(entry.dueDay) ?? 0) + entry.units);
+    pending += entry.units;
+  }
   let demandUnits = 0;
   let fulfilledUnits = 0;
   let lostDemandUnits = 0;
@@ -103,7 +111,7 @@ export function simulateInventory({ horizonDays, initialStock, demand, incomingU
     onHand -= fulfilled;
     const inventoryPosition = onHand + pending;
     // The optional policy callback sees only the closing position, never future demand.
-    const plan = review ? review(day, inventoryPosition) :
+    const plan = review ? review(day, inventoryPosition, { onHand, pending, next: due.get(day + 1) ?? 0 }) :
       { units: reorderEnabled && inventoryPosition <= reorderPoint ? orderQuantity : 0, lead: leadTimeDays };
     requireRange(integer(plan.units, 0, MAX_UNITS) && integer(plan.lead, 1, MAX_INVENTORY_DAYS), 'Invalid planned receipt');
     const orderDueDay = plan.units ? day + plan.lead : null;

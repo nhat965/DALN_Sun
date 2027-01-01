@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
+const studies = { vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
@@ -17,12 +17,14 @@ const modes = {
   spatial: ['exercise'],
   pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
+  orders: ['set-a', '61', '23', '2024-04-14', 'simulation'],
+  surplus: ['set-a', '60', '126', '2024-04-14', 'simulation'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup|orders|surplus]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -110,6 +112,19 @@ async function inspect() {
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
+    if (['orders', 'surplus'].includes(name)) {
+      const state = api.query(inventoryBase + 'snapshot.json', params);
+      if (state.status !== 200) throw Error(state.body.code);
+      for (const review of [false, true]) {
+        const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: 80 };
+        const result = api.query(inventoryBase + 'simulation.json', params, scenario);
+        if (result.status !== 200) throw Error(result.body.code);
+        const { mode, status, initial, trials, inputChecksum, outputChecksum } = result.body.data;
+        console.log(JSON.stringify({ mode, status, initial, inputChecksum, outputChecksum,
+          plans: trials.map(t => [t.method, review ? t.total : t.next]) }, null, 2));
+      }
+      return;
+    }
     const simulation = task === 'simulate';
     const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json', params, simulation ? {} : null);
     if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
@@ -126,13 +141,16 @@ try {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
     if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
-    if (task === 'prepare' || task === 'build') run(python, ['-B', '-m', studies.pickup, task]);
+    if (task === 'prepare' || task === 'build') {
+      for (const step of [studies.pickup, studies.vn2]) run(python, ['-B', '-m', step, task]);
+    }
   } else if (task === 'dev') await dev();
   else if (task === 'case' || task === 'simulate') await inspect();
   else if (task === 'experiment') {
     run(python, ['-B', '-m', 'packages.dataset_validation.inventory_source_audit']);
     run(process.execPath, ['scripts/inventory_experiment.mjs']);
     run(process.execPath, ['scripts/inventory_sensitivity.mjs']);
+    run(process.execPath, ['scripts/inventory_vn2.mjs', 'score']);
     run(process.execPath, ['scripts/measure_inventory_projection.mjs']);
   } else throw Error(help);
 } catch (error) {

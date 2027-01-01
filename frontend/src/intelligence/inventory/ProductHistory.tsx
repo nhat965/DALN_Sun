@@ -89,6 +89,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           <details><summary>Cách kiểm tra khác</summary>{decision.alternatives.map(a => <p key={a}>{a}</p>)}</details>
         </> : <p><CircleCheck size={16}/> Chưa có đề xuất kiểm tra tại mốc này.</p>}
         <div className="iv-actions">
+          {s.datasetId === 'set-a' && <Button variant="primary"
+            onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Thử nhập theo tuần</Button>}
           {s.timePrecision === 'DAY' && s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED' && <Button variant="primary"
             onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Mô phỏng nhập hàng</Button>}
           <Button onClick={() => navigate({ tab: 'replay', review: undefined }, true)}>Xem lại diễn biến</Button>

@@ -2,6 +2,7 @@ import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { buildSpatialExercise } from './inventory_spatial.mjs';
 import { inventorySources, defaultStudy, openInventory, replayProduct } from './inventory_store.mjs';
 import { createRequire } from 'node:module';
+import { weeklyReader } from './inventory_weekly_api.mjs';
 import { pickupReader } from './inventory_pickup_api.mjs';
 import { inventoryViews } from './inventory_views.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
@@ -167,6 +168,7 @@ export function createInventoryQuery(root = defaultStudy()) {
   const predictions = inventoryPredictions(root);
   const views = inventoryViews(root);
   const pickup = pickupReader(root);
+  const weekly = weeklyReader(root);
   let policy;
   let hits = 0, misses = 0;
   function source(dataset) {
@@ -227,6 +229,7 @@ export function createInventoryQuery(root = defaultStudy()) {
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
       if (route === 'simulation') {
+        if (body?.mode === 'VN2') return ok(weekly.simulate(reader, state, body));
         if (body?.forecastInput) detail.predictions = predictions.read(reader, q, q.date);
         return ok(simulateReplenishment(detail, body));
       }
@@ -249,7 +252,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { policy?.close(); pickup.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { policy?.close(); pickup.close(); weekly.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {
