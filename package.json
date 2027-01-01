@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "retail:inventory:prepare": "node scripts/inventory.mjs prepare",
+    "retail:inventory:forecast": "node scripts/inventory.mjs forecast",
     "retail:inventory:build": "node scripts/inventory.mjs build",
     "retail:inventory:dev": "node scripts/inventory.mjs dev",
     "retail:inventory:experiment": "node scripts/inventory.mjs experiment",

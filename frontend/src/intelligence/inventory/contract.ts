@@ -53,10 +53,23 @@ export const listing = z.object({
 export type Listing = z.infer<typeof listing>;
 const period = z.object({ day, stock: optionalNumber, sales: optionalNumber, status, delta: optionalNumber, residual: optionalNumber,
   returns: optionalNumber, availability: optionalNumber, issues: z.array(id), forecast: optionalNumber, action: id.nullable(), threshold: optionalNumber });
+const predicted = z.object({
+  status: z.enum(['AVAILABLE', 'OUTSIDE_STUDY', 'UNSUPPORTED', 'INDEX_NOT_READY']),
+  target: z.enum(['NEXT_UNAVAILABLE_WEEK', 'NEXT_ZERO_BALANCE']).optional(), checksum: digest.optional(),
+  current: z.array(z.object({
+    day, horizon: z.union([z.literal(1), z.literal(7)]), cutoff: day, model: digest, digests: z.record(id, digest),
+    point: number, hurdle: number, q10: number, q50: number, q90: number, risk: number.min(0).max(1).nullable(),
+    explanation: z.object({ base: number, remainder: number, drivers: z.array(z.object({
+      feature: id, value: optionalNumber, logOdds: number,
+    })).length(2) }).nullable(),
+  })).max(2),
+  timeline: z.array(z.object({ day, mean: number, median: number, risk: optionalNumber })).max(180),
+});
 export const detail = z.object({
+  predictions: predicted,
   mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
   review: z.object({ complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
-    outcomes: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber })), horizon: number }).optional(),
+    outcomes: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, availability: optionalNumber })), horizon: number }).optional(),
   state: z.object({
     datasetId: Dataset, storeId: id, productId: id, channelId: id, categoryId: id, businessDate: day, timePrecision: z.enum(['DAY', 'WEEK']),
     checksum: digest, sourceRevision: z.string(), sourceQuality: quality, inventoryStatus: status, knownSales: optionalNumber,

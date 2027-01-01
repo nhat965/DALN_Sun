@@ -103,3 +103,4 @@ packages/dataset_validation/inventory*.py text eol=lf
 packages/dataset_manifest/inventory*.py text eol=lf
 packages/contracts/inventory*.mjs text eol=lf
 packages/retail_dashboard/inventory*.mjs text eol=lf
+packages/retail_dashboard/inventory*.py text eol=lf

@@ -33,32 +33,47 @@ function sha(p) {
     return hash.digest('hex');
   } finally { closeSync(handle); }
 }
-export function openInventory(dataset, root = defaultStudy()) {
-  check(inventorySources.includes(dataset), 'SOURCE_UNAVAILABLE');
+export function openInventoryArtifact(root, name, verify, build, maxBytes = 400_000_000) {
+  check(/^[a-z0-9-]{1,48}$/.test(name), 'INVALID_INDEX');
   const folder = resolve(root);
   check(basename(folder) === 'study' && realpathSync.native(folder) === folder, 'INVALID_INDEX');
-  const marker = join(folder, dataset + '.json');
+  const marker = join(folder, name + '.json');
   const stamp = checked(marker, 16384);
-  const { contract, summary, sha256 } = JSON.parse(readFileSync(marker, 'utf8'));
-  check(same(contract, contractFor(dataset)) && /^[a-f0-9]{64}$/.test(sha256), 'INCOMPATIBLE_INDEX');
-  const path = join(folder, dataset + '-' + sha256 + '.sqlite');
-  const meta = checked(path, 400_000_000);
+  const { sha256, ...metadata } = JSON.parse(readFileSync(marker, 'utf8'));
+  check(/^[a-f0-9]{64}$/.test(sha256) && verify(metadata), 'INCOMPATIBLE_INDEX');
+  const path = join(folder, name + '-' + sha256 + '.sqlite');
+  const meta = checked(path, maxBytes);
   check(sha(path) === sha256, 'INVALID_INDEX');
   // Lazy so the pre-existing Node 20 application remains usable outside inventory mode.
   const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
   const db = new DatabaseSync(path, { readOnly: true, allowExtension: false });
+  const unchanged = () => {
+    try {
+      return [marker, path].every((p, i) => {
+        const before = i ? meta : stamp;
+        const after = statSync(p);
+        return before.ino === after.ino && before.ctimeMs === after.ctimeMs &&
+          before.mtimeMs === after.mtimeMs && before.size === after.size;
+      });
+    } catch { return false; }
+  };
   try {
     db.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON; PRAGMA cache_size=-16384;');
-    check(same(JSON.parse(db.prepare('SELECT doc FROM metadata').get().doc), { contract, summary }), 'INVALID_INDEX');
-    return inventoryReader(db, dataset, summary, sha256, () =>
-      statSync(marker).mtimeMs === stamp.mtimeMs && statSync(path).mtimeMs === meta.mtimeMs &&
-      statSync(path).size === meta.size);
+    const result = db.prepare('SELECT doc FROM metadata LIMIT 2').all();
+    check(result.length === 1 && same(JSON.parse(result[0].doc), metadata) && unchanged(), 'INVALID_INDEX');
+    return { ...build(db, metadata), sha256, unchanged, close: () => db.close() };
   } catch (e) { db.close(); throw e; }
+}
+
+export function openInventory(dataset, root = defaultStudy()) {
+  check(inventorySources.includes(dataset), 'SOURCE_UNAVAILABLE');
+  return openInventoryArtifact(root, dataset, meta => same(meta.contract, contractFor(dataset)),
+    (db, meta) => inventoryReader(db, dataset, meta.summary));
 }
 
 const origin = new WeakMap();
 export const isSourceRow = (row, dataset) => origin.get(row) === dataset;
-function inventoryReader(db, dataset, summary, sha256, unchanged) {
+function inventoryReader(db, dataset, summary) {
   function pin(row) {
     origin.set(row, dataset);
     return Object.freeze(row);
@@ -109,6 +124,6 @@ function inventoryReader(db, dataset, summary, sha256, unchanged) {
     }
     return groups.values();
   }
-  return { dataset, sha256, stores, summary, cadence, product, series, storeSeries, unchanged,
-    close: () => db.close(), catalog: (store, day) => { selected(store, day); return catalog.all(store, day); } };
+  return { dataset, stores, summary, cadence, product, series, storeSeries,
+    catalog: (store, day) => { selected(store, day); return catalog.all(store, day); } };
 }

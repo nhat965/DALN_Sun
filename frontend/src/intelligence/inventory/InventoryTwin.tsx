@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
@@ -17,6 +17,8 @@ const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
   { title: 'Thiếu khoảng tồn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100353', date: '2026-01-19' },
   { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },
+  { title: 'Số dư biến động', dataset: 'set-c', store: 'STR-010', sku: 'PROD-0000148', date: '2025-07-26', tab: 'replay' },
+  { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
   { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
 ];
@@ -27,6 +29,11 @@ function readLink(): Query {
 
 export default function InventoryTwin() {
   const [params, setParams] = useState<Query>(readLink);
+  useEffect(() => {
+    const restore = () => setParams(readLink());
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
   const q = useInventory('stores', { dataset }, stores);
   const data = q.data;

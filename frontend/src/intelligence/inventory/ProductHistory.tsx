@@ -1,3 +1,4 @@
+import { ForecastPanel } from './ForecastPanel';
 import { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, FileSearch, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
@@ -112,6 +113,7 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
         <p className="iv-note">Chưa có xác suất hết hàng đã hiệu chỉnh. Thời gian giao thực chưa được cung cấp.</p>
       </section>
     </div>
+    <ForecastPanel data={data}/>
     {data.anomalies.length > 0 && <section className="iv-panel">
       <h2>Bất thường tại {asDate(end)}</h2>
       {data.anomalies.map(a => <div className="iv-anomaly" key={a.anomalyId}>

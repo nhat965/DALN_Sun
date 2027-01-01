@@ -1,0 +1,53 @@
+{
+  "schema": "inventory.forecast.1",
+  "scope": "RESEARCH_ONLY",
+  "seed": 23017,
+  "windows": {
+    "set-c": {
+      "first": "2025-01-06",
+      "stride": 182,
+      "length": 56,
+      "folds": 3,
+      "stepDays": 1,
+      "season": 7,
+      "horizons": [
+        1,
+        7
+      ]
+    },
+    "set-a": {
+      "first": "2023-01-08",
+      "stride": 26,
+      "length": 13,
+      "folds": 3,
+      "stepDays": 7,
+      "season": 52,
+      "horizons": [
+        1
+      ]
+    }
+  },
+  "target": "Total recorded non-return sales in the next h complete business periods. Set C positive-to-zero next balance and VN2 next absence flag among currently available pairs form separate risk tasks. No latent-demand labels.",
+  "train": "Expanding origins. Origin is a completed business period. Features end at origin inclusive. Train labels must end on or before the first test origin. Hold out by SHA256 of dataset and local store or product, mod 7 = 0. Neither held store nor held product contributes to training aggregates. At scoring, local history up to origin is allowed. No ID feature or target encoding.",
+  "coldStart": "Fewer than 7 observed sales periods among the last 28. Full history is never used to define volume cohorts.",
+  "models": [
+    "alwaysZero",
+    "last",
+    "seasonal",
+    "sameWeekday",
+    "rolling",
+    "smoothing",
+    "crostonSBA",
+    "lightgbmPoisson",
+    "hurdle",
+    "withoutStock",
+    "withoutPeers",
+    "q10",
+    "q50",
+    "q90"
+  ],
+  "gaps": "Missing outcomes excluded from scoring only. Matched comparisons use all methods on their common support. No zero imputation. Missing stress masks about 20% of prior activity dates per pair, keeps the origin label. Sales lag normalization is causal.",
+  "hurdle": "Two-stage LightGBM estimates positive-sale probability then nonzero mean, multiplied to get the unconditional observed-sales estimate. Zero is also scored as a naive forecast to expose intermittent-series artifacts.",
+  "risk": "Binary LightGBM. One-period labels on currently available records. Choose F1 cutoff on immediately preceding 21 days (Set C) or eight weeks (VN2). Explanations on log odds, never causal. No use in operational ranking.",
+  "inference": "External indexed replay of all scored origins, including records without known future labels. Store only predictions with training cut, model digest and support fields. No future outcomes or audit flags in the replay index."
+}

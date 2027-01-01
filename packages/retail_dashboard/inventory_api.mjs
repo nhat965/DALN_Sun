@@ -1,4 +1,5 @@
 import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
+import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
@@ -123,7 +124,7 @@ export function inventoryHistory(reader, q) {
     const next = shiftDay(q.date, width), end = shiftDay(q.date, horizon * width);
     const last = end > reader.summary.last ? reader.summary.last : end;
     const outcomes = next > last ? [] : [...replayProduct(reader, record, next, last)].map(({ state: s }) =>
-      ({ day: s.businessDate, stock: s.onHand, sales: s.knownSales }));
+      ({ day: s.businessDate, stock: s.onHand, sales: s.knownSales, availability: s.availabilityFlag }));
     const complete = outcomes.length === horizon && outcomes.every(r => r.sales !== null);
     result.mode = 'POST_REVIEW';
     result.review = { outcomes, realizedSales: complete ? outcomes.reduce((v, r) => v + r.sales, 0) : null,
@@ -137,6 +138,7 @@ const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code }
 
 export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
   const readers = new Map(), cache = new Map();
+  const predictions = inventoryPredictions(root);
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -195,6 +197,9 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
       if (route === 'snapshot') return ok(state);
       if (route === 'evidence') return ok({ observations: detail.observations, checksum: state.checksum });
       if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });
+      if (['forecast', 'replay', 'history'].includes(route)) {
+        detail.predictions = predictions.read(reader, q, detail.history[0].day);
+      }
       return ok(detail);
     } catch (error) {
       const { code } = error;
@@ -205,7 +210,7 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {
