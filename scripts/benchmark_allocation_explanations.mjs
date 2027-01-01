@@ -1,5 +1,5 @@
-// Measure the artifact-backed explanation as the UI requests it, after
-// opening the corresponding replay position. No model load or recomputation.
+// Measure on-demand detail after opening the corresponding position.
+// The two workloads stay separate. Neither retrains or scores a model.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
@@ -7,7 +7,9 @@ import { startModernFrontend, stopModernFrontendServer } from '../frontend/start
 import { openPublishedAllocation } from '../packages/retail_dashboard/allocation_api.mjs';
 import { allocationRoot, protocolSha256, selectorSha256, studyFolds } from '../packages/retail_dashboard/allocation_index.mjs';
 
-const { values } = parseArgs({ options: { samples: { type: 'string', default: '32' }, fold: { type: 'string' } } });
+const { values } = parseArgs({ options: { samples: { type: 'string', default: '32' }, fold: { type: 'string' },
+  order: { type: 'boolean', default: false } } });
+const route = values.order ? 'allocation-order' : 'allocation-explanation';
 const samples = Number(values.samples);
 const folds = values.fold ? [Number(values.fold)] : studyFolds;
 assert.ok(Number.isInteger(samples) && samples >= 1 && samples <= 160 && folds.every(d => studyFolds.includes(d)),
@@ -72,22 +74,31 @@ try {
     const { points, foldSha256, primary } = positions(fold);
     const week = { fold, foldSha256, primary };
     for (const [i, point] of points.entries()) {
-      const { data: frame } = await get('allocation', { ...point, view: 'replay' });
-      assert.equal(frame.review, null);
+      const { data: frame } = await get('allocation', { ...point, view: values.order ? 'review' : 'replay' });
+      assert.equal(Boolean(frame.review), values.order);
       const q = { ...point, model: frame.scope.modelVersion, protocol: protocolSha256,
         revision: frame.revision, selector: selectorSha256 };
-      const a = await get('allocation-explanation', q);
-      assert.equal(a.data.status, 'AVAILABLE');
-      assert.equal(a.data.explanation.modelSha256, primary);
-      assert.equal(a.data.explanation.sourceReference, frame.timeline.at(-1).reference);
-      assert.equal(a.data.score, frame.timeline.at(-1).score);
-      assert.equal(a.data.explanation.score, a.data.score);
-      assert.equal(a.data.explanation.terms.length, 3);
+      if (values.order) q.view = 'review';
+      const a = await get(route, q);
+      if (values.order) {
+        assert.equal(a.data.focus.score, frame.timeline[point.hour-6].score);
+        assert.equal(a.data.foldSha256, foldSha256);
+        assert.equal(a.data.modelSha256, frame.scope.modelSha256);
+        assert.equal(a.data.checks.filter(c => c.decisions[0].reason === 'ISSUED').length, frame.review.totals[1].used);
+        assert.equal(a.data.variant, 'P2_EARLY');
+      } else {
+        assert.equal(a.data.status, 'AVAILABLE');
+        assert.equal(a.data.explanation.modelSha256, primary);
+        assert.equal(a.data.explanation.sourceReference, frame.timeline.at(-1).reference);
+        assert.equal(a.data.score, frame.timeline.at(-1).score);
+        assert.equal(a.data.explanation.score, a.data.score);
+        assert.equal(a.data.explanation.terms.length, 3);
+      }
       maxBytes = Math.max(maxBytes, Buffer.byteLength(a.text));
       digest.update(frame.positionChecksum).update(a.text);
-      if (!i) week.firstExplanationMs = ms(a.elapsed);
+      if (!i) week[values.order ? 'firstOrderMs' : 'firstExplanationMs'] = ms(a.elapsed);
       else {
-        const b = await get('allocation-explanation', q);
+        const b = await get(route, q);
         assert.equal(a.text, b.text);
         unique.push(a.elapsed);
         cached.push(b.elapsed);
@@ -95,7 +106,8 @@ try {
     }
     weeks.push(week);
   }
-  console.log(JSON.stringify({ schemaVersion: 'retail.allocation.explanation-http.v1', node: process.version,
+  const schemaVersion = values.order ? 'retail.allocation.order-http.v1' : 'retail.allocation.explanation-http.v1';
+  console.log(JSON.stringify({ schemaVersion, node: process.version,
     protocolSha256, selectorSha256, weeks, samplesPerWeek: samples, uniqueMs: summary(unique),
     cacheHitMs: summary(cached), maxBytes, trace: digest.digest('hex'),
     peakProcessBytes: process.resourceUsage().maxRSS * 1024 }, null, 2));
