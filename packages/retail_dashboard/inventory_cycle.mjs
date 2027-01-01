@@ -37,7 +37,7 @@ export function deliveryProfile(reader, state) {
   return freezeEvidence({ status: 'SIMULATION_ONLY', version, snapshot: state.checksum, observedInitial: null,
     origin: state.businessDate, sku: state.productId, reportedBatch: batch, reportedIntervalDays: period,
     reportedAt: null, supplierLeadTime: null, firstReceipt: null, sourceRevision: source.revision,
-    reference: source.file.name + '/OpeningStock#' + line, fileSha256: source.file.sha256,
+    reference: source.file.name + '/Opening Stock#' + line, fileSha256: source.file.sha256,
     historyDays, horizon, historyReady: state.forecast.observations === historyDays,
     reviewWindowAvailable: shiftDay(state.businessDate, horizon) <= reader.summary.last });
 }

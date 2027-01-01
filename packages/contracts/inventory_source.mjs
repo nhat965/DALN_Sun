@@ -46,6 +46,11 @@ export function inventoryScope(input) {
   const namespace = [datasetId, sourceRevision, storeId, productId, channelId, locationId].join(':');
   const scope = Object.freeze({ datasetId, sourceRevision, storeId, productId, channelId, locationId, categoryId,
     namespace, timePrecision, cadenceDays: timePrecision === 'WEEK' ? 7 : 1 });
+  // An explicit revision or clock on a restored key must describe this exact partition.
+  // Silently replacing it would make an old source appear to be the pinned revision.
+  for (const key of ['sourceRevision', 'namespace', 'cadenceDays', 'timePrecision']) {
+    if (Object.hasOwn(input, key)) checkInventory(input[key] === scope[key], 'SCOPE_MISMATCH');
+  }
   scopes.add(scope);
   return scope;
 }

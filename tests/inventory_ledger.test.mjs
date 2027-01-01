@@ -126,6 +126,11 @@ test('late observation, calendar holes, future mutation and trusted local checkp
 
 test('scope, bad clock, missing, simulated and incompatible quantities cannot create observed zero', () => {
   assert.throws(() => stock(1, '2025-02-29'));
+  const key = { ...inventoryScope({ ...scope, datasetId: 'set-c' }) };
+  assert.deepEqual(inventoryScope(key), key);
+  for (const invalid of [{ sourceRevision: 'obsolete' }, { datasetId: 'set-d' }, { timePrecision: 'WEEK' }, { cadenceDays: 7 }]) {
+    assert.throws(() => createInventorySession({ ...key, ...invalid }), { code: 'SCOPE_MISMATCH' });
+  }
   assert.throws(() => fixtureInventoryObservation({ ...scope, datasetId: 'set-c' }, {}));
   assert.throws(() => createInventorySession({ ...scope, productId: '3' }).step(b, [stock(1)]));
   for (const r of [stock(null), stock(0, b, { status: 'SIMULATED' }), stock(0, b, { status: 'INFERRED' })]) {

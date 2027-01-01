@@ -10,8 +10,8 @@
     "packages/dataset_manifest/inventory_apparel.mjs": "849cfa21c9d010fa49e485dfba69fe204b18d3f8e3fbde00163d905c21a943c4",
     "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
     "packages/dataset_validation/inventory_apparel.py": "815048c2ebd6152b5f5b08c7bac8a1530f84205ae726c427b99770d5a275c9fd",
-    "packages/contracts/inventory_source.mjs": "8217046f97302a21f692527dbe81ec2911f8cd5dcc0d65148dec2bb41e39cb78",
-    "packages/contracts/inventory_observation.mjs": "44e60a1b9fde04737694aa0040688a1caa92ed5ebcf07a0b79f3b61c2a67fc7d",
+    "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
+    "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
     "packages/retail_dashboard/inventory_apparel.mjs": "f3a7af14836f24e330aa677e8436ac9780d30b45e596462690e0018d1686960b",
     "packages/retail_dashboard/inventory_decision.mjs": "8a7f37b2985be97a7f23d0eb0824539b6eda0a02c65d9792cce8be728b948f50",
     "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
@@ -128,5 +128,5 @@
   "index": "b70cac33bbd5836754210236b9e787d17bfb16f3a461f0ace347c2593198866e",
   "coverage": {"first": "2022-09-01", "last": "2026-08-18", "products": 819, "rows": 2577, "maxRows": 34, "repeatedRows": 2, "observedBalances": 0, "confirmedReceipts": 0},
   "outputChecksum": "6b05c57b735263f61356a537502f170b336bf1317ef2c91ccf61b33f3a8b9077",
-  "performance": {"seconds": 3.0463993, "cpuSeconds": 1.11, "peakRss": 111943680, "meanPageRss": 97950057.41176471}
+  "performance": {"seconds": 3.3011483, "cpuSeconds": 1.063, "peakRss": 112246784, "meanPageRss": 97572984.47058824}
 }

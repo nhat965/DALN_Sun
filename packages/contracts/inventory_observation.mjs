@@ -115,7 +115,7 @@ export function adaptPeriod(scope, day, lines, spans = []) {
   const grocery = id === groceryInventory.id;
   function emit(record, kind, quantity, extra = {}) {
     checkInventory(id === 'synthetic' || isSourceRow(record, id), 'UNVERIFIED_RECORD');
-    const sourceId = grocery ? groceryInventory.file.name + '/SalesData' : id === 'set-d' ? (kind === 'InventorySnapshot' ? 'set-d/stock.parquet' : 'set-d/sales.parquet') :
+    const sourceId = grocery ? groceryInventory.file.name + '/Sales Data' : id === 'set-d' ? (kind === 'InventorySnapshot' ? 'set-d/stock.parquet' : 'set-d/sales.parquet') :
       id === 'set-a' ? 'set-a/weekly.parquet' : id === 'test-shop' ? 'test-shop/history.parquet' : 'set-c/daily.parquet';
     checkInventory(record.store === scope.storeId && record.sku === scope.productId &&
       record.channel === scope.channelId && record.category === scope.categoryId, 'SCOPE_MISMATCH');

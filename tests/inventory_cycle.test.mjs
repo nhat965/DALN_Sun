@@ -52,6 +52,10 @@ test('an undated delivery profile cannot supply an observed balance, receipt, or
   assert.equal(before.decision, null);
   assert.equal(before.dailyPlanning.allowed, false);
   assert.equal(profile.supplierLeadTime, null);
+  // Match the physical, header-inclusive worksheet references in the verified workbook.
+  assert.equal(profile.reference, 'bhagwati-15206458.xlsx/Opening Stock#2');
+  assert.equal(before.observations[0].sourceRecordReference, 'bhagwati-15206458.xlsx/Sales Data#1442');
+  assert.equal(query('evidence').body.data.files['bhagwati-15206458.xlsx/Sales Data'], profile.fileSha256);
   assert.deepEqual(before.observations.map(x => x.kind), ['Sales']);
   assert.equal(query('simulation', { dailyDemand: 5 }).status, 422);
   assert.equal(query('replay',null,params+'&revision='+ 'f'.repeat(40)).status,409);

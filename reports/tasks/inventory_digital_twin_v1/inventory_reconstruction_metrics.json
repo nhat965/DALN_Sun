@@ -150,7 +150,7 @@
       "note": "Daily volume only. No inventory series. Static lot profiles stay outside this ledger.",
       "ledgerCoverage": 0,
       "timelineCoverage": 1,
-      "orderedStatesSha256": "5d2c682b1c99b21fce51888909b8d4b8385546e61a959dc1d2bfe41cad9ccf5b",
+      "orderedStatesSha256": "102fc8ad998062682da5b2045398bde3296fa36a420eccf5d1797e0b5f9209d6",
       "workbook": {
         "reused": false,
         "sha256": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
@@ -172,8 +172,8 @@
   },
   "implementations": {
     "scripts/inventory_experiment.mjs": "fdaf3b6bc433b373296312082fae6e5b040fb5dcece30371bfce96ae91780180",
-    "packages/contracts/inventory_observation.mjs": "44e60a1b9fde04737694aa0040688a1caa92ed5ebcf07a0b79f3b61c2a67fc7d",
-    "packages/contracts/inventory_source.mjs": "8217046f97302a21f692527dbe81ec2911f8cd5dcc0d65148dec2bb41e39cb78",
+    "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
+    "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
     "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
     "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
@@ -302,7 +302,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1932713,
+    "wallSeconds": 0.1853727,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",
