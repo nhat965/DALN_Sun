@@ -40,6 +40,17 @@
     "ordering": "Published crop week number. Preserve the CSV date, archive calendar and the weekly heading independently. Do not sort or repair a conflict by choosing the more plausible date.",
     "availability": "Final vintage retrospective audit. Never claim these values were known at period close. A period filter truncates this vintage by week, without establishing historical arrival time."
   },
+  "calendarSensitivity": {
+    "status": "EXPLORATORY",
+    "reason": "The week 51 primary sheet explicitly defers the update to week 52. A sample of its cells and the week 52 headings was inspected before this addendum.",
+    "deferred": 51,
+    "combined": 52,
+    "start": "2025-07-21",
+    "end": "2025-07-31",
+    "openingWeek": 50,
+    "contrast": "Keep both weeks out of the regular adjacent-pair population. For a separate combined-period comparison use week 50 closing, week 52 reported 11-day deliveries and shipments, week 52 closing. No division or interpolation of the 11 days. No overwrite of the archived week 51 zeroes.",
+    "conditions": "Require the dated deferral note, adjacent opening date, matching period titles for inbound and outbound, matching masses and an unambiguous final stock. Never use this rule to supply a missing report elsewhere."
+  },
   "method": {
     "unit": "tonne",
     "primary": "Prior closing stock plus reported producer deliveries minus reported shipments. Subtract this projection from current closing stock. No available first opening. No imputations.",
