@@ -20,6 +20,7 @@
     "retail:inventory:pickup": "node scripts/inventory.mjs pickup",
     "retail:inventory:prepare": "node scripts/inventory.mjs prepare",
     "retail:inventory:policy": "node scripts/inventory.mjs policy",
+    "retail:inventory:policy:review": "node scripts/review_inventory_calls.mjs",
     "retail:inventory:forecast": "node scripts/inventory.mjs forecast",
     "retail:inventory:build": "node scripts/inventory.mjs build",
     "retail:inventory:resilience": "node scripts/measure_inventory_decisions.mjs",

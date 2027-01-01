@@ -194,6 +194,35 @@ class ResearchIntegrity(unittest.TestCase):
         self.assertEqual(bundle["weekly"]["reference"], report("study_inputs")["indexes"]["vn2"])
         self.assertEqual(bundle["weekly"]["protocol"], sha(REPO/"configs/research/inventory-vn2-v1.json"))
 
+    def test_post_review_calls_match_the_sealed_arm_totals_and_net_losses(self):
+        evidence = report("policy_calls")
+        self.assertEqual(evidence["protocol"], policy.LOCK)
+        self.assertEqual(evidence["classification"], "RETROSPECTIVE_ONLY")
+        self.assertEqual(evidence["default"], "P0")
+        for name, signature in evidence["implementations"].items():
+            self.assertEqual(hashlib.sha256((REPO/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), signature)
+        windows = report("policy_p5_results")["windows"]
+        self.assertEqual(set(evidence["results"]), set(windows)-{"development"})
+        indexes = report("study_inputs")["indexes"]
+        for name, window in evidence["results"].items():
+            self.assertEqual(window["index"], indexes["policy-"+name])
+            expected = windows[name]["budgets"]
+            self.assertEqual(set(window["budgets"]), set(expected))
+            for k, measurements in window["budgets"].items():
+                self.assertLessEqual(measurements["maxRows"], int(k)*6)
+                totals = measurements["totals"]
+                self.assertEqual(set(totals), set(expected[k]["total"]))
+                for arm, row in totals.items():
+                    locked = expected[k]["total"][arm]
+                    self.assertEqual(measurements["storeDays"], locked["storeDays"])
+                    self.assertEqual(row, {key: locked[key] for key in evidence["fieldsChecked"]})
+                for ref in ("P0", "P3"):
+                    paired = measurements["byReference"][ref]
+                    self.assertEqual(paired["lost"], paired["lostToNear"] + paired["lostWithNoHit"])
+                    self.assertEqual(paired["morningLost"], sum(paired["sameSlot"].values()))
+                    self.assertEqual(paired["gained"] - paired["lost"], totals["P5"]["early"] - totals[ref]["early"])
+                self.assertEqual(measurements["byReference"]["P0"]["morningLost"], totals["P5"]["morningLost"])
+
     def test_selection_and_evaluator_match_all_reported_windows(self):
         result = report("policy_p5_results")
         seal = json.loads(policy.FROZEN.read_bytes())

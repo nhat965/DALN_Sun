@@ -227,6 +227,8 @@ test('invalid and mismatched filters fail before data access, broken metadata is
   }
   assert.equal(get('allocation', lt + date + '&hour=21').status, 400);
   assert.equal(get('policy-comparison', lt + '&week=2024-10-14').status, 400);
+  assert.equal(get('policy-comparison', lt + '&week=2024-10-14&date=2024-10-17&review=0').status, 400);
+  assert.equal(get('policy-comparison', lt + '&week=2024-10-14&date=2024-10-21&review=1').status, 400);
   assert.equal(get('policy-catalog', 'dataset=set-c&window=validation').status, 400);
   assert.equal(get('products', 'dataset=set-c&store=S&date=2025-01-01&size=200').status, 400);
   for (const rejected of ['&page=1', '&budget=9', '&review=1', '&issue=STALE_INVENTORY']) {
@@ -513,6 +515,10 @@ test('LT prefix agrees with sealed daily totals at every K, no outcomes outside 
   for (const k of [5, 10, 20]) {
     const base = lt.replace('budget=10', 'budget=' + k);
     const totals = get('policy-comparison', base + '&week=2024-10-14&review=1');
+    assert.equal(totals.audit, undefined);
+    const detailed = get('policy-comparison', base + '&week=2024-10-14' + date + '&review=1');
+    assert.deepEqual(detailed.days, totals.days);
+    assert.ok(detailed.audit.rows.length <= k * 6);
     const final = get('allocation', base + date + '&hour=18');
     assert.equal(final.mode, 'AS_OF');
     for (const [arm, n] of Object.entries(final.spend)) {
@@ -531,6 +537,19 @@ test('LT prefix agrees with sealed daily totals at every K, no outcomes outside 
   const reviewed = get('allocation', q + '&review=1');
   assert.deepEqual(reviewed.spend, at11.spend);
   assert.equal(reviewed.items[0].postReview.lead, 2);
+  const failed = lt.replace('store=16', 'store=358') + '&date=2024-10-19';
+  const calls = get('policy-comparison', failed + '&week=2024-10-14&review=1').audit.rows;
+  const morning = calls.find(r => r.sku === 376 && r.onset === 14);
+  assert.deepEqual(morning.calls, { P0: { hour: 11, lead: 3, slot: 10, page: 1 } });
+  assert.equal(calls.filter(r => r.sku === 241 && r.onset === null).length, 4);
+  const last = calls.find(r => r.calls.P5?.slot === 10);
+  assert.deepEqual([last.sku, last.onset, last.calls.P5.hour], [241, null, 15]);
+  const prefix = get('allocation', failed + '&hour=11&page=' + morning.calls.P0.page);
+  assert.equal(prefix.audit, undefined);
+  const choice = prefix.items.find(r => r.sku === 376);
+  assert.equal(choice.postReview, undefined);
+  assert.equal(choice.arms.P5.reason, 'DEFERRED');
+  assert.ok(choice.arms.P5.floor > choice.score && choice.score > prefix.threshold);
 });
 
 test('weekly materialization matches a full SKU replay, excludes later periods and reports open capacity', {

@@ -16,7 +16,7 @@ const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
-const report = { version: 'inventory.http.5', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.6', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
@@ -86,6 +86,13 @@ async function measure(label, route, params, n = 100, payload) {
       }
     }
     if (route === 'allocation') assert.equal(r.data.curve.length, Number(params(i).hour)-5);
+    if (route === 'policy-comparison') {
+      assert.equal(r.data.mode, 'POST_REVIEW');
+      assert.equal(r.data.date, params(i).date);
+      assert.ok(r.data.audit.rows.length <= 6 * r.data.budget);
+      const credit = r.data.audit.rows.find(x => x.sku === 376 && x.onset === 14);
+      if (r.data.budget === 10) assert.deepEqual(Object.keys(credit.calls), ['P0']);
+    }
     if (label === 'C_stale_prior') {
       assert.equal(r.data.stale.prior.day, '2025-12-27');
       assert.equal(r.data.stale.snapshot, r.data.state.checksum);
@@ -195,6 +202,8 @@ try {
   const stale = { dataset: 'set-c', store: 'STR-016', date: '2026-04-20' };
   await measure('C_stale_prior', 'replay', i => ({ ...stale, sku: 'PROD-0000310', date: shiftDay(stale.date,-i) }));
   await measure('C_stale_group', 'anomalies', i => ({ ...stale, lastSeen: '2025-12-27', page: 1+i%2 }));
+  await measure('LT_paired_review', 'policy-comparison', i => ({ ...hourly, store: '358', week: '2024-10-14',
+    date: '2024-10-19', budget: [5,10,20][i%3], review: '1' }));
   const phases = [];
   for (let phase = 0; phase < 8; phase++) {
     for (let i = 0; i < 125; i++) {

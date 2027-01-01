@@ -9,7 +9,7 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const costs = z.record(policy, n);
 const hour = n.min(6).max(18);
 const budget = z.union([z.literal(5), z.literal(10), z.literal(20)]);
-const envelope = z.object({ version: z.literal('inventory.api.1'), dataset: z.literal('freshretailnet-lt'),
+const envelope = z.object({ version: z.literal('inventory.api.1'), dataset: z.literal('freshretailnet-lt'), revision: z.string().regex(/^[0-9a-f]{40}$/),
   index: digest, default: z.literal('P0'), model: digest, policy: digest, variant: z.literal('P5D'),
   evidence: z.literal('PUBLIC_RESEARCH_DATA'), release: z.literal('RETROSPECTIVE_ONLY') });
 export const catalog = z.object({ week: day, window: z.string(), weeks: z.array(day).min(1).max(8), stores: z.array(n).min(1).max(2000) });
@@ -33,9 +33,22 @@ const counts = z.record(policy, z.object({
   issued: n, early: n, near: n, false: n, episodes: n, morningLost: n, morningGained: n, earlyToNear: n,
   lostEarly: n, gainedEarly: n, modelBelow: n, exhausted: n, deferred: n, heldPastClose: n,
 }).refine(r => r.issued === r.early + r.near + r.false));
-export const assessment = z.object({ mode: z.literal('POST_REVIEW'), store: n, week: day, budget, activeDays: n, storeDays: n,
+const call = z.object({ hour, lead: n.max(3), slot: n.min(1).max(20), page: n.min(1).max(205) });
+const paired = z.object({ sku: n, onset: n.min(7).max(21).nullable(), calls: z.partialRecord(policy, call) })
+  .refine(row => Object.keys(row.calls).length > 0 &&
+    Object.values(row.calls).every(c => c.lead ? c.hour + c.lead === row.onset : row.onset === null));
+export const assessment = z.object({ mode: z.literal('POST_REVIEW'), store: n, week: day, date: day, budget, activeDays: n, storeDays: n,
   days: z.array(z.object({ date: day, active: z.boolean(), results: counts })).length(7),
-  storeTotals: counts, weekTotals: counts });
+  storeTotals: counts, weekTotals: counts, audit: z.object({ version: z.literal('inventory.calls.1'), rows: z.array(paired).max(120) }),
+}).refine(data => {
+  const summary = data.days.find(d => d.date === data.date)?.results;
+  return summary && arms.every(arm => {
+    const events = data.audit.rows.flatMap(r => r.calls[arm] ? [r.calls[arm]] : []);
+    return events.length === summary[arm].issued && events.length <= data.budget &&
+      events.every(c => c.slot <= data.budget) && new Set(events.map(c => c.slot)).size === events.length;
+  });
+});
+export type ReviewedCalls = z.infer<typeof assessment>['audit']['rows'];
 export type Frame = z.infer<typeof frame>;
 
 export function usePolicy<T>(route: string, params: Query, schema: z.ZodType<T>, enabled = true) {

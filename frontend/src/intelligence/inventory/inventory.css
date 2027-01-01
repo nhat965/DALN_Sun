@@ -164,6 +164,10 @@
 .iv-recommend strong { display: block; margin-top: 12px; font-size: var(--text-body); }
 .iv-recommend > div { margin-top: 16px; }
 .iv .iv-warning { background: var(--color-warn-bg); border-color: var(--color-warn); }
+.iv-calls { border-top: var(--iv-line); }
+.iv-calls .iv-bar { justify-content: flex-start; }
+.iv-calls p { margin-block: 8px; }
+.iv-calls table .iv-link { white-space: nowrap; }
 .iv-anomaly { padding: 11px 0; margin-top: 12px; border-top: var(--iv-line); }
 .iv-scroll { max-width: 100%; overflow: auto; max-height: 390px; }
 .iv table { width: 100%; border-collapse: collapse; font-size: 13px; }

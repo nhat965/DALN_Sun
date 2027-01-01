@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Clock3, Pause, Play } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
 import { Filter } from './Catalog';
 import { asDate, fmt, offset, type Navigate, type Query } from './contract';
-import { arms, assessment, catalog, frame, reasons, usePolicy, type Frame } from './policy';
+import { arms, assessment, catalog, frame, reasons, usePolicy, type Frame, type ReviewedCalls } from './policy';
 
 const periods = { validation: 'Kiểm định · 10–11/2024', retrospective: 'Hồi cứu · 12/2024–02/2025', replication: 'Đối chiếu v3 · 04–06/2025' };
 const rules = {
@@ -12,15 +12,18 @@ const rules = {
 };
 const hLabel = (h: number) => String(h).padStart(2, '0') + 'h';
 const percent = (n: number | null) => n === null ? '—' : fmt(n * 100, 1) + '%';
-const demo = { window: 'validation', week: '2024-10-14', ltStore: '16', ltDate: '2024-10-17', hour: '11', k: '10' };
+const demo = { window: 'validation', week: '2024-10-14', ltStore: '16', ltDate: '2024-10-17', hour: '11', k: '10', ltSku: '156' };
+const lastSlot = { ...demo, ltStore: '358', ltDate: '2024-10-19', ltSku: '376' };
 
-function DecisionTable({ data, navigate }: { data: Frame; navigate: Navigate }) {
-  const [sku, select] = useState<number | undefined>(() => data.store === 16 && data.date === demo.ltDate &&
-    data.hour === Number(demo.hour) && data.budget === 10 ? 156 : undefined);
-  const selected = data.items.find(r => r.sku === sku) ??
+function DecisionTable({ data, navigate, sku }: { data: Frame; navigate: Navigate; sku?: string }) {
+  const selected = sku !== undefined ? data.items.find(r => String(r.sku) === sku) :
     data.items.find(r => r.arms.P0.reason !== r.arms.P3.reason && r.arms.P5.reason === 'ISSUED') ?? data.items[0];
   const after = data.mode === 'POST_REVIEW';
   const pages = Math.ceil(data.total / 20);
+  if (!selected && (sku !== undefined || data.page > 1)) return <div className="iv-panel">
+    <p>Mã hoặc trang không thuộc danh sách ở giờ đã chọn.</p>
+    <Button onClick={() => navigate({ ltSku: undefined, ltPage: undefined, review: undefined })}>Về trang SKU đầu tiên</Button>
+  </div>;
   if (!selected) return <Empty title="Không có SKU đủ lịch sử ở mốc này" description="Hãy chọn ngày, cửa hàng hoặc trang khác."/>;
   return <div className="iv-duo">
     <section className="iv-panel">
@@ -29,7 +32,7 @@ function DecisionTable({ data, navigate }: { data: Frame; navigate: Navigate }) 
         <table>
           <thead><tr><th>SKU</th><th>Rủi ro</th><th>P0</th><th>P3</th><th>P5</th>{after && <th>Hậu kiểm</th>}</tr></thead>
           <tbody>{data.items.map(r => <tr key={r.sku} data-focus={r.sku === selected.sku}>
-            <td><button aria-pressed={r.sku === selected.sku} className="iv-link" onClick={() => select(r.sku)}>{r.sku}</button></td>
+            <td><button aria-pressed={r.sku === selected.sku} className="iv-link" onClick={() => navigate({ ltSku: String(r.sku) })}>{r.sku}</button></td>
             <td>{percent(r.score)}</td>
             {(['P0', 'P3', 'P5'] as const).map(a => <td key={a}>{reasons[r.arms[a].reason]}</td>)}
             {after && <td>{!r.postReview ? '—' : r.postReview.lead ? 'Thiếu sau ' + r.postReview.lead + ' ô' : 'Chưa thiếu trong 3 ô'}</td>}
@@ -37,13 +40,13 @@ function DecisionTable({ data, navigate }: { data: Frame; navigate: Navigate }) 
         </table>
       </div>
       {pages > 1 && <div className="iv-pagination">
-        <Button aria-label="Trang SKU trước" disabled={data.page <= 1} onClick={() => navigate({ ltPage: String(data.page-1) })}><ChevronLeft size={16}/></Button>
+        <Button aria-label="Trang SKU trước" disabled={data.page <= 1} onClick={() => navigate({ ltPage: String(data.page-1), ltSku: undefined })}><ChevronLeft size={16}/></Button>
         <span>{data.page} / {pages}</span>
-        <Button aria-label="Trang SKU tiếp" disabled={data.page >= pages} onClick={() => navigate({ ltPage: String(data.page+1) })}><ChevronRight size={16}/></Button>
+        <Button aria-label="Trang SKU tiếp" disabled={data.page >= pages} onClick={() => navigate({ ltPage: String(data.page+1), ltSku: undefined })}><ChevronRight size={16}/></Button>
       </div>}
     </section>
     <section className="iv-panel">
-      <h2>Vì sao SKU {selected.sku}?</h2>
+      <h2 tabIndex={-1} id="iv-lt-decision">Vì sao SKU {selected.sku}?</h2>
       <p>Điểm {percent(selected.score)} · Ngưỡng chung {percent(data.threshold)}</p>
       {arms.map(a => {
         const row = selected.arms[a];
@@ -61,9 +64,51 @@ function DecisionTable({ data, navigate }: { data: Frame; navigate: Navigate }) 
   </div>;
 }
 
-function Review({ params, date }: { params: Query; date: string }) {
+function ReviewedAlerts({ rows, reopen }: { rows: ReviewedCalls; reopen: Navigate }) {
+  const [reference, compare] = useState<'P0' | 'P3'>('P0');
+  const [filter, choose] = useState('changes');
+  const matched = rows.filter(({ calls }) => calls[reference] || calls.P5).map(row => {
+    const ref = row.calls[reference], candidate = row.calls.P5;
+    const difference = Number((candidate?.lead ?? 0) >= 2) - Number((ref?.lead ?? 0) >= 2);
+    return { ...row, difference };
+  });
+  const visible = matched.filter(row => filter === 'all' || (filter === 'changes' && row.difference !== 0) ||
+    (filter === 'false' && row.onset === null));
+  const summary = matched.reduce((v, row) => {
+    if (row.difference > 0) v.gained++;
+    if (row.difference < 0) v.lost++;
+    return v;
+  }, { lost: 0, gained: 0 });
+  return <details className="iv-calls">
+    <summary>Đối chiếu từng lượt · P5 so với {reference} mất {summary.lost} và thêm {summary.gained} lần báo sớm</summary>
+    <div className="iv-bar">
+      <Filter label="So P5 với" value={reference} values={{ P0: 'P0', P3: 'P3' }} onChange={v => compare(v === 'P3' ? 'P3' : 'P0')}/>
+      <Filter label="Hiển thị lượt" value={filter} onChange={choose}
+        values={{ changes: 'Khác nhau về báo sớm', false: 'Cảnh báo sai', all: 'Tất cả lượt đã cấp' }}/>
+    </div>
+    <p>Mỗi dòng ghép theo mã và lúc bắt đầu thiếu hàng. Cảnh báo sai chỉ ghép nếu cùng mã và giờ cấp.
+      Chọn một lượt để tắt hậu kiểm và xem quyết định lúc đó.</p>
+    {!visible.length ? <p>Không có lượt phù hợp.</p> : <div className="iv-scroll" role="region" aria-label="Lượt đã cấp theo đợt" tabIndex={0}>
+      <table><thead><tr><th>SKU</th><th>Thiếu từ</th><th>{reference}</th><th>P5</th><th>So với {reference}</th></tr></thead>
+        <tbody>{visible.map(({ sku, onset, calls, difference }) => <tr key={[sku, onset, calls.P5?.hour, calls[reference]?.hour].join('/')}>
+          <th>{sku}</th><td>{onset === null ? 'Không trong 3 ô' : hLabel(onset)}</td>
+          {([reference, 'P5'] as const).map(arm => {
+            const c = calls[arm];
+            return <td key={arm}>{!c ? 'Không cấp' : <button className="iv-link"
+              aria-label={'Xem ' + arm + ' · SKU ' + sku + ' · ' + hLabel(c.hour) + ' · lượt ' + c.slot}
+              onClick={() => reopen({ hour: String(c.hour), ltSku: String(sku), ltPage: String(c.page) })}>
+              {hLabel(c.hour)} · lượt {c.slot} · {c.lead >= 2 ? 'Sớm' : c.lead ? 'Sát' : 'Sai'}</button>}</td>;
+          })}
+          <td>{difference > 0 ? 'Thêm báo sớm' : difference < 0 ? 'Mất báo sớm' : 'Không đổi số báo sớm'}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+  </details>;
+}
+
+function Review({ params, date, reopen }: { params: Query; date: string; reopen: Navigate }) {
   const [scope, setScope] = useState('day');
-  const q = usePolicy('policy-comparison', { ...params, review: '1' }, assessment);
+  const q = usePolicy('policy-comparison', { ...params, date, review: '1' }, assessment);
   const data = q.data?.data;
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()}/>;
   if (!data) return <Loading label="Đang đối chiếu các đợt thiếu hàng…"/>;
@@ -94,6 +139,7 @@ function Review({ params, date }: { params: Query; date: string }) {
         P5 bỏ lỡ {fmt(results.P5.exhausted)} đợt vì hết lượt và {fmt(results.P5.deferred)} đợt sau khi giữ lượt.</p>
       <p>Báo sớm trước 2–3 ô giờ, báo sát trước 1 ô. Một đợt chỉ được tính một lần. Mất sớm buổi sáng là đợt P0
         đã báo sớm từ 06–11h mà chính sách so sánh không báo sớm được trong cả ngày.</p>
+      {scope === 'day' && <ReviewedAlerts rows={data.audit.rows} reopen={reopen}/>}
     </>}
   </section>;
 }
@@ -107,7 +153,16 @@ function Hourly({ base, params, navigate }: { base: Query; params: Query; naviga
   const q = usePolicy('allocation', { ...base, week: undefined, date, hour: String(hour), page: params.ltPage,
     review: review ? '1' : '0' }, frame);
   const data = q.data?.data;
-  const seek = (h: number) => navigate({ hour: String(h), ltPage: undefined, review: undefined });
+  const seek = (h: number) => navigate({ hour: String(h), ltPage: undefined, ltSku: undefined, review: undefined });
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current && data && !review) {
+      opened.current = false;
+      const heading = document.getElementById('iv-lt-decision');
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: 'center' });
+    }
+  }, [data, review]);
   useEffect(() => {
     if (!playing || !data || review) return;
     if (hour === 18) { play(false); return; }
@@ -150,8 +205,12 @@ function Hourly({ base, params, navigate }: { base: Query; params: Query; naviga
                 {arms.map(a => <td key={a}>{v.used[a]}</td>)}</tr>)}</tbody></table></div>
           </details>
         </section>
-        {review && <Review params={base} date={date}/>}
-        <DecisionTable key={data.hour + '/' + data.page} data={data} navigate={navigate}/>
+        {review && <Review params={base} date={date} reopen={change => {
+          opened.current = true;
+          play(false);
+          navigate({ ...change, review: undefined }, true);
+        }}/>}
+        <DecisionTable data={data} navigate={navigate} sku={params.ltSku}/>
         <details className="iv-panel"><summary>Bằng chứng phân bổ</summary>
           <p>LightGBM d77 · Mô hình <code>{q.data?.model}</code></p>
           <p>Giao thức <code>{q.data?.policy}</code></p>
@@ -171,14 +230,17 @@ export default function PolicyAllocation({ params, navigate }: { params: Query; 
   const store = params.ltStore ?? String(data?.stores[0] ?? '');
   const budget = params.k ?? '10';
   const date = params.ltDate ?? week;
-  const select = (v: Query) => navigate({ review: undefined, ltPage: undefined, ...v });
+  const select = (v: Query) => navigate({ review: undefined, ltPage: undefined, ltSku: undefined, ...v });
   const reset = { ltStore: undefined, ltDate: undefined, hour: undefined };
   return <>
     <div className="iv-bar">
       <div><h2>Rủi ro theo giờ · FreshRetailNet-LT</h2>
         <p>Nguồn riêng của Dingdong-Inc · CC BY 4.0 · Cửa hàng và SKU chỉ có nghĩa trong LT.</p></div>
       <Status tone="neutral">P0 mặc định · P5D hồi cứu</Status>
-      <Button onClick={() => select(demo)}>Mở ca tranh lượt</Button>
+      <div className="iv-key">
+        <Button onClick={() => select(demo)}>Mở ca tranh lượt</Button>
+        <Button onClick={() => select(lastSlot)}>Mở ca lượt cuối</Button>
+      </div>
     </div>
     <div className="iv-lt-filters">
       <Filter label="Đợt nghiên cứu" values={periods} value={window} onChange={window => select({ ...reset, window, week: undefined })}/>

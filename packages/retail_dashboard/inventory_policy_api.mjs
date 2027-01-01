@@ -16,7 +16,7 @@ const metrics = ['issued', 'early', 'near', 'false', 'episodes', 'morningLost', 
   'lostEarly', 'gainedEarly', 'modelBelow', 'exhausted', 'deferred', 'heldPastClose'];
 const args = {
   'policy-catalog': ['week'],
-  'policy-comparison': ['store', 'week', 'budget', 'review'],
+  'policy-comparison': ['store', 'week', 'budget', 'review', 'date'],
   allocation: ['store', 'date', 'budget', 'hour', 'review', 'sku', 'page'],
 };
 const integer = (v, max = 32767) => typeof v === 'string' && /^(0|[1-9][0-9]{0,4})$/.test(v) && Number(v) <= max;
@@ -34,7 +34,10 @@ function parse(route, raw) {
   if (q.index !== undefined) valid(/^[a-f0-9]{64}$/.test(q.index));
   if (q.week !== undefined) valid(isDay(q.week));
   if (q.review !== undefined) valid(['0', '1'].includes(q.review));
-  if (route === 'policy-comparison') valid(q.review === '1' && isDay(q.week));
+  if (route === 'policy-comparison') {
+    valid(q.review === '1' && isDay(q.week));
+    if (q.date !== undefined) valid(isDay(q.date) && q.date >= q.week && q.date <= shiftDay(q.week, 6));
+  }
   if (route !== 'policy-catalog') {
     valid(integer(q.store) && ['5', '10', '20'].includes(q.budget));
     q.store = Number(q.store);
@@ -66,7 +69,65 @@ function verifySeal() {
     hash('../../' + name) === expected), 'INCOMPATIBLE_INDEX');
 }
 
-function replay(q, prior, keys, scores, labels, factors, threshold) {
+function firstOnset(labels, hour, size, column) {
+  for (let lead = 1; lead <= 3; lead++) {
+    const status = labels[(hour - 6 + lead) * size + column];
+    check(status === 0 || status === 1);
+    if (status === 1) return lead;
+  }
+  return 0;
+}
+
+// Independently verify the indexed evaluator counts before displaying their
+// individual alerts. This runs only after a complete replay, never as a selector.
+function reviewedCalls(issues, scores, labels, keys, expected) {
+  const groups = new Map(), positions = new Map();
+  for (const { sku, arm, hour, slot } of issues) {
+    const column = keys.indexOf(sku), size = keys.length;
+    check(column >= 0);
+    const lead = firstOnset(labels, hour, size, column);
+    const onset = lead ? hour + lead : null;
+    // False alerts have no common onset. Pair them only at the same SKU and hour.
+    const key = sku + (onset ? '/onset/' + onset : '/issued/' + hour);
+    if (!groups.has(key)) groups.set(key, { sku, onset, calls: {} });
+    const group = groups.get(key);
+    check(!group.calls[arm], 'DUPLICATE_CREDIT');
+    if (!positions.has(hour)) {
+      const first = (hour - 6) * size;
+      const indices = Array.from(keys.keys()).filter(i => scores[first+i] !== -2)
+        .sort((a, b) => scores[first+b] - scores[first+a] || keys[a] - keys[b]);
+      positions.set(hour, new Map(indices.map((i, rank) => [i, 1 + Math.floor(rank / 20)])));
+    }
+    const page = positions.get(hour).get(column);
+    check(page && scores[(hour-6)*size+column] >= 0);
+    group.calls[arm] = { hour, lead, slot, page };
+  }
+  const rows = [...groups.values()];
+  for (const arm of arms) {
+    const totals = { issued: 0, early: 0, near: 0, false: 0, lostEarly: 0, gainedEarly: 0,
+      morningLost: 0, morningGained: 0, earlyToNear: 0 };
+    for (const { calls } of rows) {
+      const a = calls[arm], p = calls.P0;
+      if (a) {
+        totals.issued++;
+        totals[a.lead >= 2 ? 'early' : a.lead ? 'near' : 'false']++;
+      }
+      if (p?.lead >= 2 && !(a?.lead >= 2)) {
+        totals.lostEarly++;
+        if (p.hour < 12) totals.morningLost++;
+        if (a?.lead === 1) totals.earlyToNear++;
+      }
+      if (a?.lead >= 2 && !(p?.lead >= 2)) {
+        totals.gainedEarly++;
+        if (a.hour < 12) totals.morningGained++;
+      }
+    }
+    check(Object.entries(totals).every(([k, n]) => n === expected[arm][k]), 'POLICY_COUNT_MISMATCH');
+  }
+  return { version: 'inventory.calls.1', rows };
+}
+
+function replay(q, prior, keys, scores, labels, factors, threshold, issues) {
   const size = keys.length, { store, hour, date, budget } = q;
   const options = adaptivePlan(prior, threshold, budget, factors, [selection.selected]);
   const step = startAdaptive(options, store, date);
@@ -84,6 +145,7 @@ function replay(q, prior, keys, scores, labels, factors, threshold) {
       if (event.reason === 'ISSUED') {
         tally.issued[arm]++;
         spend[arm]++;
+        issues?.push({ arm, hour: h, sku: event.product, slot: event.before + 1 });
       }
       if (h === hour && seen.has(event.product)) {
         const { before, reason, floor, cap } = event;
@@ -96,13 +158,7 @@ function replay(q, prior, keys, scores, labels, factors, threshold) {
       const item = seen.get(product);
       if (!item) continue;
       if (labels) {
-        let lead = 0;
-        for (let t = 1; t <= 3; t++) {
-          const status = labels[(h - 6 + t) * size + i];
-          check(status === 0 || status === 1);
-          if (status === 1) { lead = t; break; }
-        }
-        item.postReview = item.score === null ? null : { lead };
+        item.postReview = item.score === null ? null : { lead: firstOnset(labels, h, size, i) };
       }
       traces.set(product, item);
     }
@@ -173,7 +229,8 @@ function studyReader(db, meta) {
       check(stores.length > 0 && stores.length < 2000 && stores.every(integerKey));
       return { week, stores, weeks, window: meta.window };
     }
-    if (route === 'policy-comparison') return compare(q, week);
+    const comparison = route === 'policy-comparison' && compare(q, week);
+    if (comparison && !q.date) return comparison;
     const source = header.get(week, q.store);
     check(source, 'STORE_NOT_FOUND');
     const keys = JSON.parse(source.keys);
@@ -183,11 +240,18 @@ function studyReader(db, meta) {
     const block = decodeScores(Buffer.from(source.prior), 91 * n);
     const prior = Array.from({ length: n }, (_, i) => block.subarray(i * 91, (i + 1) * 91));
     const day = dayDistance(week, q.date);
-    const length = (q.hour - 5) * size;
+    const length = (comparison ? 13 : q.hour - 5) * size;
     const part = observations.get(1 + day * 13 * size * 4, length * 4, week, q.store).part;
     const scores = decodeScores(Buffer.from(part), length);
-    const labels = q.review === '1' ? answers.get(1 + day * 16 * size, 16 * size, week, q.store).part : null;
     const { factors, threshold } = calendar.get(week);
+    const outcomes = () => answers.get(1 + day * 16 * size, 16 * size, week, q.store).part;
+    if (comparison) {
+      const issues = [];
+      replay({ ...q, hour: 18, page: 1 }, prior, keys, scores, null, JSON.parse(factors), threshold, issues);
+      const audit = reviewedCalls(issues, scores, outcomes(), keys, comparison.days[day].results);
+      return { ...comparison, date: q.date, audit };
+    }
+    const labels = q.review === '1' ? outcomes() : null;
     return replay(q, prior, keys, scores, labels, JSON.parse(factors), threshold);
   } };
 }

@@ -1,0 +1,361 @@
+{
+  "version": "inventory.calls.1",
+  "classification": "RETROSPECTIVE_ONLY",
+  "protocol": "b4cdfe62d0cb19b662c40eb159f527235f401e68b87184bb62f6871f1a6549d9",
+  "implementations": {
+    "scripts/review_inventory_calls.mjs": "6cf5f6052b74565966ddb2422f57dc99c75f3c088f638160dd7eed23ad8522be",
+    "packages/retail_dashboard/inventory_policy_api.mjs": "0778990f918a1419ef3e5a17a268d9f46bad82e3ae7bc4b9769a4ef197377cc8",
+    "packages/retail_dashboard/inventory_policy.mjs": "42eb6a56f4c2c06c6bebfaa3923b5e43bd0e6c1fd29ef3d8f1e2233a00778d07",
+    "configs/research/inventory-policy-p5-selection.json": "e852077049f9b822b8da4516f5868d424310d6c4989b5e297de2d7e2a1fea3ba"
+  },
+  "default": "P0",
+  "variant": "P5D",
+  "fieldsChecked": ["issued", "early", "near", "false", "lostEarly", "gainedEarly", "morningLost", "morningGained", "earlyToNear"],
+  "method": "API reconstruction of daily calls verified against stored counts for all sealed weeks. Each SKU-onset gets at most one credit per arm. False calls pair only at the same SKU and hour. Ordered digest over store, date and calls for all store-weeks, including inactive days.",
+  "interpretation": "P5 versus each reference. A morning loss is an early alert issued by the reference at 06–11 without early P5 credit at any hour. sameSlot describes how P5 used the same ordinal inspection slot on that day. It is not a causal replacement, a lost sale or an estimate of operational impact.",
+  "results": {
+    "validation": {
+      "index": "fc152fe5da5b23e0d06d59b74babd693de7dc9664dbf9659a612f689e331b1dc",
+      "budgets": {
+        "5": {
+          "storeDays": 25726,
+          "inactiveDays": 27,
+          "totals": {
+            "P0": {"issued": 97992, "early": 20843, "near": 11158, "false": 65991, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 97803, "early": 21032, "near": 13883, "false": 62888, "lostEarly": 3601, "gainedEarly": 3790, "morningLost": 1668, "morningGained": 533, "earlyToNear": 1089},
+            "P2": {"issued": 97268, "early": 22364, "near": 14952, "false": 59952, "lostEarly": 5673, "gainedEarly": 7194, "morningLost": 2752, "morningGained": 432, "earlyToNear": 2152},
+            "P3": {"issued": 95194, "early": 23020, "near": 16100, "false": 56074, "lostEarly": 6601, "gainedEarly": 8778, "morningLost": 3003, "morningGained": 613, "earlyToNear": 3076},
+            "P4": {"issued": 97785, "early": 22091, "near": 14186, "false": 61508, "lostEarly": 4202, "gainedEarly": 5450, "morningLost": 1866, "morningGained": 152, "earlyToNear": 1258},
+            "P5": {"issued": 97152, "early": 22238, "near": 12987, "false": 61927, "lostEarly": 2801, "gainedEarly": 4196, "morningLost": 146, "morningGained": 133, "earlyToNear": 1464}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 2801,
+              "gained": 4196,
+              "lostToNear": 1464,
+              "lostWithNoHit": 1337,
+              "morningLost": 146,
+              "morningGained": 133,
+              "morningToNear": 27,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 69, "near": 49, "early": 28}
+            },
+            "P3": {
+              "lost": 5840,
+              "gained": 5058,
+              "lostToNear": 1023,
+              "lostWithNoHit": 4817,
+              "morningLost": 590,
+              "morningGained": 2946,
+              "morningToNear": 288,
+              "sameSlot": {"unused": 0, "earlierFalse": 501, "simultaneousFalse": 4, "laterFalse": 0, "near": 31, "early": 54}
+            }
+          },
+          "maxRows": 17,
+          "auditSha256": "62fe6d483a4de4d2c075309664eefacb25073f6ecd1ac6fdb7e327e253082624"
+        },
+        "10": {
+          "storeDays": 25726,
+          "inactiveDays": 27,
+          "totals": {
+            "P0": {"issued": 150336, "early": 31614, "near": 19060, "false": 99662, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 149670, "early": 31393, "near": 21273, "false": 97004, "lostEarly": 3151, "gainedEarly": 2930, "morningLost": 1072, "morningGained": 182, "earlyToNear": 1117},
+            "P2": {"issued": 148106, "early": 31945, "near": 21732, "false": 94429, "lostEarly": 5042, "gainedEarly": 5373, "morningLost": 2315, "morningGained": 399, "earlyToNear": 2535},
+            "P3": {"issued": 147882, "early": 32074, "near": 21909, "false": 93899, "lostEarly": 3999, "gainedEarly": 4459, "morningLost": 1198, "morningGained": 222, "earlyToNear": 1994},
+            "P4": {"issued": 150161, "early": 31855, "near": 20119, "false": 98187, "lostEarly": 1498, "gainedEarly": 1739, "morningLost": 593, "morningGained": 13, "earlyToNear": 513},
+            "P5": {"issued": 149560, "early": 32114, "near": 20484, "false": 96962, "lostEarly": 1925, "gainedEarly": 2425, "morningLost": 50, "morningGained": 20, "earlyToNear": 1032}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 1925,
+              "gained": 2425,
+              "lostToNear": 1032,
+              "lostWithNoHit": 893,
+              "morningLost": 50,
+              "morningGained": 20,
+              "morningToNear": 7,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 18, "near": 22, "early": 10}
+            },
+            "P3": {
+              "lost": 2781,
+              "gained": 2821,
+              "lostToNear": 691,
+              "lostWithNoHit": 2090,
+              "morningLost": 216,
+              "morningGained": 1158,
+              "morningToNear": 118,
+              "sameSlot": {"unused": 0, "earlierFalse": 159, "simultaneousFalse": 7, "laterFalse": 0, "near": 14, "early": 36}
+            }
+          },
+          "maxRows": 29,
+          "auditSha256": "78e6fa8dab47b71e016de20bda5bffc97b59fbaad8308c56d4ece02da5bb3742"
+        },
+        "20": {
+          "storeDays": 25726,
+          "inactiveDays": 27,
+          "totals": {
+            "P0": {"issued": 184690, "early": 37912, "near": 24938, "false": 121840, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 183865, "early": 37612, "near": 25407, "false": 120846, "lostEarly": 1016, "gainedEarly": 716, "morningLost": 265, "morningGained": 35, "earlyToNear": 456},
+            "P2": {"issued": 181468, "early": 37500, "near": 25301, "false": 118667, "lostEarly": 2125, "gainedEarly": 1713, "morningLost": 1089, "morningGained": 291, "earlyToNear": 1366},
+            "P3": {"issued": 184068, "early": 37843, "near": 25424, "false": 120801, "lostEarly": 755, "gainedEarly": 686, "morningLost": 120, "morningGained": 11, "earlyToNear": 391},
+            "P4": {"issued": 184687, "early": 37927, "near": 24975, "false": 121785, "lostEarly": 66, "gainedEarly": 81, "morningLost": 29, "morningGained": 0, "earlyToNear": 27},
+            "P5": {"issued": 184489, "early": 37936, "near": 25231, "false": 121322, "lostEarly": 410, "gainedEarly": 434, "morningLost": 2, "morningGained": 0, "earlyToNear": 208}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 410,
+              "gained": 434,
+              "lostToNear": 208,
+              "lostWithNoHit": 202,
+              "morningLost": 2,
+              "morningGained": 0,
+              "morningToNear": 0,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 0, "near": 2, "early": 0}
+            },
+            "P3": {
+              "lost": 367,
+              "gained": 460,
+              "lostToNear": 100,
+              "lostWithNoHit": 267,
+              "morningLost": 11,
+              "morningGained": 118,
+              "morningToNear": 6,
+              "sameSlot": {"unused": 0, "earlierFalse": 8, "simultaneousFalse": 0, "laterFalse": 0, "near": 0, "early": 3}
+            }
+          },
+          "maxRows": 49,
+          "auditSha256": "da94fb7049dbe618287f724c9f59b34e49fe637a2fd791e5a143ddf556170579"
+        }
+      },
+      "seconds": 81.7153559
+    },
+    "retrospective": {
+      "index": "44c536c38268c651e3e8c9d1953b3189ed37ca50dca69270038326c25e57c018",
+      "budgets": {
+        "5": {
+          "storeDays": 53285,
+          "inactiveDays": 104,
+          "totals": {
+            "P0": {"issued": 203971, "early": 40829, "near": 27359, "false": 135783, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 203470, "early": 41320, "near": 33251, "false": 128899, "lostEarly": 8205, "gainedEarly": 8696, "morningLost": 4788, "morningGained": 1389, "earlyToNear": 2494},
+            "P2": {"issued": 201700, "early": 43006, "near": 35495, "false": 123199, "lostEarly": 13371, "gainedEarly": 15548, "morningLost": 7602, "morningGained": 1110, "earlyToNear": 4643},
+            "P3": {"issued": 198045, "early": 43530, "near": 37561, "false": 116954, "lostEarly": 13932, "gainedEarly": 16633, "morningLost": 7136, "morningGained": 1679, "earlyToNear": 6661},
+            "P4": {"issued": 203262, "early": 42449, "near": 33564, "false": 127249, "lostEarly": 9689, "gainedEarly": 11309, "morningLost": 5115, "morningGained": 387, "earlyToNear": 2603},
+            "P5": {"issued": 202399, "early": 42399, "near": 31147, "false": 128853, "lostEarly": 5583, "gainedEarly": 7153, "morningLost": 384, "morningGained": 291, "earlyToNear": 3165}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 5583,
+              "gained": 7153,
+              "lostToNear": 3165,
+              "lostWithNoHit": 2418,
+              "morningLost": 384,
+              "morningGained": 291,
+              "morningToNear": 85,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 151, "near": 155, "early": 78}
+            },
+            "P3": {
+              "lost": 11565,
+              "gained": 10434,
+              "lostToNear": 1660,
+              "lostWithNoHit": 9905,
+              "morningLost": 1584,
+              "morningGained": 6927,
+              "morningToNear": 494,
+              "sameSlot": {"unused": 0, "earlierFalse": 1348, "simultaneousFalse": 4, "laterFalse": 0, "near": 87, "early": 145}
+            }
+          },
+          "maxRows": 17,
+          "auditSha256": "7ad9933f266dac573ef2f22c7d751112c371d3fa5c8846d6f145e5b40c87dca1"
+        },
+        "10": {
+          "storeDays": 53285,
+          "inactiveDays": 104,
+          "totals": {
+            "P0": {"issued": 321123, "early": 63066, "near": 44203, "false": 213854, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 319993, "early": 63391, "near": 50014, "false": 206588, "lostEarly": 7367, "gainedEarly": 7692, "morningLost": 2912, "morningGained": 504, "earlyToNear": 2889},
+            "P2": {"issued": 315318, "early": 63763, "near": 51203, "false": 200352, "lostEarly": 12902, "gainedEarly": 13599, "morningLost": 6292, "morningGained": 1028, "earlyToNear": 6619},
+            "P3": {"issued": 315911, "early": 64168, "near": 50968, "false": 200775, "lostEarly": 8863, "gainedEarly": 9965, "morningLost": 2977, "morningGained": 666, "earlyToNear": 4969},
+            "P4": {"issued": 320595, "early": 63195, "near": 46928, "false": 210472, "lostEarly": 4040, "gainedEarly": 4169, "morningLost": 1546, "morningGained": 29, "earlyToNear": 1381},
+            "P5": {"issued": 319665, "early": 63958, "near": 47447, "false": 208260, "lostEarly": 4241, "gainedEarly": 5133, "morningLost": 102, "morningGained": 78, "earlyToNear": 2491}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 4241,
+              "gained": 5133,
+              "lostToNear": 2491,
+              "lostWithNoHit": 1750,
+              "morningLost": 102,
+              "morningGained": 78,
+              "morningToNear": 18,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 50, "near": 35, "early": 17}
+            },
+            "P3": {
+              "lost": 6368,
+              "gained": 6158,
+              "lostToNear": 1439,
+              "lostWithNoHit": 4929,
+              "morningLost": 638,
+              "morningGained": 2911,
+              "morningToNear": 319,
+              "sameSlot": {"unused": 0, "earlierFalse": 502, "simultaneousFalse": 21, "laterFalse": 0, "near": 34, "early": 81}
+            }
+          },
+          "maxRows": 32,
+          "auditSha256": "7bae6c9dbcfa6b9ffbb98f2f5ee75b4e3927883df7330bd1dd59d6496461b6eb"
+        },
+        "20": {
+          "storeDays": 53285,
+          "inactiveDays": 104,
+          "totals": {
+            "P0": {"issued": 416287, "early": 79005, "near": 57928, "false": 279354, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 415023, "early": 78977, "near": 60133, "false": 275913, "lostEarly": 3046, "gainedEarly": 3018, "morningLost": 693, "morningGained": 147, "earlyToNear": 1515},
+            "P2": {"issued": 408339, "early": 78729, "near": 59820, "false": 269790, "lostEarly": 6406, "gainedEarly": 6130, "morningLost": 2936, "morningGained": 707, "earlyToNear": 4249},
+            "P3": {"issued": 414980, "early": 79200, "near": 59636, "false": 276144, "lostEarly": 1944, "gainedEarly": 2139, "morningLost": 212, "morningGained": 43, "earlyToNear": 1075},
+            "P4": {"issued": 416277, "early": 79001, "near": 58008, "false": 279268, "lostEarly": 89, "gainedEarly": 85, "morningLost": 27, "morningGained": 1, "earlyToNear": 36},
+            "P5": {"issued": 415913, "early": 79205, "near": 58873, "false": 277835, "lostEarly": 1027, "gainedEarly": 1227, "morningLost": 0, "morningGained": 3, "earlyToNear": 508}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 1027,
+              "gained": 1227,
+              "lostToNear": 508,
+              "lostWithNoHit": 519,
+              "morningLost": 0,
+              "morningGained": 3,
+              "morningToNear": 0,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 0, "near": 0, "early": 0}
+            },
+            "P3": {
+              "lost": 1182,
+              "gained": 1187,
+              "lostToNear": 238,
+              "lostWithNoHit": 944,
+              "morningLost": 43,
+              "morningGained": 214,
+              "morningToNear": 24,
+              "sameSlot": {"unused": 0, "earlierFalse": 30, "simultaneousFalse": 3, "laterFalse": 0, "near": 4, "early": 6}
+            }
+          },
+          "maxRows": 53,
+          "auditSha256": "eee8f3c4e8b47edfa241607e71754c4aea7f31b09de91291608750ec144b84b4"
+        }
+      },
+      "seconds": 182.6440744
+    },
+    "replication": {
+      "index": "c677b7eb6cac9a98ecfc1e5507d10a8f0dc1de2e28f2f762ea43b1c8c43b04f1",
+      "budgets": {
+        "5": {
+          "storeDays": 54498,
+          "inactiveDays": 53,
+          "totals": {
+            "P0": {"issued": 221241, "early": 49152, "near": 24102, "false": 147987, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 220693, "early": 49668, "near": 32288, "false": 138737, "lostEarly": 11566, "gainedEarly": 12082, "morningLost": 7116, "morningGained": 2085, "earlyToNear": 2908},
+            "P2": {"issued": 219072, "early": 51668, "near": 35923, "false": 131481, "lostEarly": 18426, "gainedEarly": 20942, "morningLost": 11128, "morningGained": 1645, "earlyToNear": 5664},
+            "P3": {"issued": 215395, "early": 54246, "near": 38473, "false": 122676, "lostEarly": 19440, "gainedEarly": 24534, "morningLost": 11013, "morningGained": 2739, "earlyToNear": 7992},
+            "P4": {"issued": 220561, "early": 51482, "near": 33371, "false": 135708, "lostEarly": 14108, "gainedEarly": 16438, "morningLost": 8154, "morningGained": 768, "earlyToNear": 3383},
+            "P5": {"issued": 219504, "early": 51562, "near": 29082, "false": 138860, "lostEarly": 7498, "gainedEarly": 9908, "morningLost": 632, "morningGained": 517, "earlyToNear": 3762}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 7498,
+              "gained": 9908,
+              "lostToNear": 3762,
+              "lostWithNoHit": 3736,
+              "morningLost": 632,
+              "morningGained": 517,
+              "morningToNear": 103,
+              "sameSlot": {"unused": 7, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 237, "near": 226, "early": 162}
+            },
+            "P3": {
+              "lost": 17223,
+              "gained": 14539,
+              "lostToNear": 2573,
+              "lostWithNoHit": 14650,
+              "morningLost": 2604,
+              "morningGained": 10732,
+              "morningToNear": 946,
+              "sameSlot": {"unused": 0, "earlierFalse": 2188, "simultaneousFalse": 15, "laterFalse": 0, "near": 114, "early": 287}
+            }
+          },
+          "maxRows": 18,
+          "auditSha256": "c9904544575018c5eb1ea8838838ece2c89c9c09731996cffe2860a9b1dbd89f"
+        },
+        "10": {
+          "storeDays": 54498,
+          "inactiveDays": 53,
+          "totals": {
+            "P0": {"issued": 361194, "early": 80464, "near": 43888, "false": 236842, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 359554, "early": 79888, "near": 52074, "false": 227592, "lostEarly": 12247, "gainedEarly": 11671, "morningLost": 5537, "morningGained": 928, "earlyToNear": 3897},
+            "P2": {"issued": 354014, "early": 80593, "near": 54385, "false": 219036, "lostEarly": 20398, "gainedEarly": 20527, "morningLost": 10626, "morningGained": 1813, "earlyToNear": 8999},
+            "P3": {"issued": 354635, "early": 82247, "near": 53984, "false": 218404, "lostEarly": 15160, "gainedEarly": 16943, "morningLost": 6129, "morningGained": 1543, "earlyToNear": 7275},
+            "P4": {"issued": 360569, "early": 80837, "near": 48497, "false": 231235, "lostEarly": 7663, "gainedEarly": 8036, "morningLost": 3528, "morningGained": 92, "earlyToNear": 2175},
+            "P5": {"issued": 358829, "early": 81576, "near": 48839, "false": 228414, "lostEarly": 7136, "gainedEarly": 8248, "morningLost": 258, "morningGained": 188, "earlyToNear": 3641}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 7136,
+              "gained": 8248,
+              "lostToNear": 3641,
+              "lostWithNoHit": 3495,
+              "morningLost": 258,
+              "morningGained": 188,
+              "morningToNear": 37,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 100, "near": 82, "early": 76}
+            },
+            "P3": {
+              "lost": 10753,
+              "gained": 10082,
+              "lostToNear": 2582,
+              "lostWithNoHit": 8171,
+              "morningLost": 1482,
+              "morningGained": 5978,
+              "morningToNear": 668,
+              "sameSlot": {"unused": 0, "earlierFalse": 1108, "simultaneousFalse": 39, "laterFalse": 0, "near": 84, "early": 251}
+            }
+          },
+          "maxRows": 32,
+          "auditSha256": "dac7a9c5d39c02da4a4a061e182b58b662c47520a603252acbc1ae6ab5ed8ff3"
+        },
+        "20": {
+          "storeDays": 54498,
+          "inactiveDays": 53,
+          "totals": {
+            "P0": {"issued": 482208, "early": 105374, "near": 63291, "false": 313543, "lostEarly": 0, "gainedEarly": 0, "morningLost": 0, "morningGained": 0, "earlyToNear": 0},
+            "P1": {"issued": 479731, "early": 104419, "near": 66281, "false": 309031, "lostEarly": 6015, "gainedEarly": 5060, "morningLost": 2474, "morningGained": 439, "earlyToNear": 2368},
+            "P2": {"issued": 470471, "early": 103251, "near": 66534, "false": 300686, "lostEarly": 12153, "gainedEarly": 10030, "morningLost": 6581, "morningGained": 1412, "earlyToNear": 6823},
+            "P3": {"issued": 479593, "early": 105322, "near": 66198, "false": 308073, "lostEarly": 4657, "gainedEarly": 4605, "morningLost": 1304, "morningGained": 224, "earlyToNear": 2220},
+            "P4": {"issued": 482150, "early": 105315, "near": 63789, "false": 313046, "lostEarly": 871, "gainedEarly": 812, "morningLost": 409, "morningGained": 1, "earlyToNear": 267},
+            "P5": {"issued": 481150, "early": 105541, "near": 64887, "false": 310722, "lostEarly": 2347, "gainedEarly": 2514, "morningLost": 35, "morningGained": 21, "earlyToNear": 1110}
+          },
+          "byReference": {
+            "P0": {
+              "lost": 2347,
+              "gained": 2514,
+              "lostToNear": 1110,
+              "lostWithNoHit": 1237,
+              "morningLost": 35,
+              "morningGained": 21,
+              "morningToNear": 7,
+              "sameSlot": {"unused": 0, "earlierFalse": 0, "simultaneousFalse": 0, "laterFalse": 15, "near": 6, "early": 14}
+            },
+            "P3": {
+              "lost": 2714,
+              "gained": 2933,
+              "lostToNear": 736,
+              "lostWithNoHit": 1978,
+              "morningLost": 219,
+              "morningGained": 1283,
+              "morningToNear": 101,
+              "sameSlot": {"unused": 0, "earlierFalse": 137, "simultaneousFalse": 10, "laterFalse": 0, "near": 27, "early": 45}
+            }
+          },
+          "maxRows": 49,
+          "auditSha256": "8e7c6982d0b0a87fbe40078b41e30853f2d94753cfc789739c8f21ff2df9711f"
+        }
+      },
+      "seconds": 187.7670225
+    }
+  },
+  "performance": {"workers": 3, "seconds": 187.9947207, "cpuSeconds": 345.906, "peakRssBytes": 720412672}
+}

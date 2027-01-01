@@ -29,7 +29,8 @@ const modes = {
   spatial: ['exercise'],
   shelf: ['shelf', 'tray-apple'],
   pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
-  allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
+  allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy', '156'],
+  lastslot: ['validation', '2024-10-14', '358', '2024-10-19', '11', '10', 'policy', '376'],
   service: ['set-a', '63', '124', '2024-04-14', 'simulation'],
   orders: ['set-a', '61', '23', '2024-04-14', 'simulation'],
   orders60: ['set-a', '60', '126', '2024-04-14', 'simulation'],
@@ -75,7 +76,7 @@ async function dev() {
   const url = new URL(app.url);
   if (selected) {
     const params = selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
-      selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
+      selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
   }
@@ -155,13 +156,22 @@ async function inspect() {
       console.log(JSON.stringify(result.body.products, null, 2));
       return;
     }
-    if (name === 'allocation') {
-      const [window, , store, date, hour, budget] = modes.allocation;
+    if (modes[name][6] === 'policy') {
+      const [window, week, store, date, hour, budget, , sku] = modes[name];
+      const common = { dataset: 'freshretailnet-lt', window, store, date, budget };
       const result = api.query(inventoryBase + 'allocation.json', new URLSearchParams({
-        dataset: 'freshretailnet-lt', window, store, date, hour, budget, sku: '156', review: review ? '1' : '0',
+        ...common, hour, sku, review: review ? '1' : '0',
       }).toString());
       if (result.status !== 200) throw Error('Chưa có nghiên cứu LT. Chạy npm run retail:inventory:policy.');
-      console.log(JSON.stringify(result.body.data, null, 2));
+      const summary = { ...result.body.data };
+      if (review) {
+        const r = api.query(inventoryBase + 'policy-comparison.json',
+          new URLSearchParams({ ...common, week, index: result.body.index, review: '1' }).toString());
+        if (r.status !== 200) throw Error(r.body.code);
+        summary.credit = r.body.data.audit.rows.filter(v => String(v.sku) === sku ||
+          Object.values(v.calls).some(call => call.slot === Number(budget)));
+      }
+      console.log(JSON.stringify(summary, null, 2));
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
