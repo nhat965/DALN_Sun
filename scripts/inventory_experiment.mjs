@@ -34,7 +34,7 @@ function example(s) {
 function reconstruct(reader) {
   const weekly = reader.cadence === 7;
   const out = { ...base(reader), rows: 0, states: 0, balances: 0, internalGaps: 0, missingTailExcluded: true,
-    status: {}, issues: {}, raw: {}, flows: {}, audit: { flagged: 0, byIssue: {}, withAny: 0 },
+    status: {}, issues: {}, issuesOnSourceRows: {}, raw: {}, flows: {}, audit: { flagged: 0, byIssue: {}, withAny: 0 },
     note: 'Coverage between first and last source row of each series. Audit flags are retrospective only.' };
   const clock = timing();
   const hash = createHash('sha256');
@@ -58,6 +58,7 @@ function reconstruct(reader) {
         hash.update(s.checksum);
         inc(out.status, s.inventoryStatus);
         if (s.onHand !== null) out.balances++;
+        for (const issue of s.issues) inc(out.issues, issue);
         if (!rows.length) continue;
         const { observedDelta, unexplainedNetFlow: residual, status } = s.ledger;
         inc(out.flows, status);
@@ -71,7 +72,7 @@ function reconstruct(reader) {
           if (s.issues.length) out.audit.withAny++;
         }
         for (const issue of s.issues) {
-          inc(out.issues, issue);
+          inc(out.issuesOnSourceRows, issue);
           if (audit) inc(out.audit.byIssue, issue);
           if (!out.examples[issue] && s.forecast.periods >= 14) out.examples[issue] = example(s);
         }

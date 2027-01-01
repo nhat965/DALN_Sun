@@ -50,10 +50,8 @@ export function inventoryAnomalies(state) {
   });
 }
 
-export function inventoryDecision(state) {
-  checkInventory(verifiedInventory(state));
-  const { inventoryStatus, forecast, issues, conflictStatus, snapshotId, checksum, businessDate } = state;
-  const hold = conflictStatus === 'HOLD_FOR_REVIEW';
+export function reviewSummary({ inventoryStatus, issues }) {
+  const hold = inventoryStatus === 'CONFLICTED_INVENTORY';
   const missing = ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(inventoryStatus);
   const risky = inventoryStatus === low;
   const zero = inventoryStatus === 'OUT_OF_STOCK_OBSERVED';
@@ -69,6 +67,15 @@ export function inventoryDecision(state) {
     'Xác minh tồn thực tế, hàng đang chuyển và thời điểm chốt.');
   const priority = hold ? 'REVIEW' : dataIssue ? rule[1] : zero || risky ? 'HIGH' : rule?.[1] ?? 'MEDIUM';
   const eligibility = hold ? 'HOLD_FOR_REVIEW' : missing || dataIssue ? 'DIAGNOSTIC' : 'CANDIDATE';
+  return { action, priority, recommendation, reasonCode, eligibility };
+}
+
+export function inventoryDecision(state) {
+  checkInventory(verifiedInventory(state));
+  const { forecast, snapshotId, checksum, businessDate } = state;
+  const summary = reviewSummary(state);
+  if (!summary) return null;
+  const { action, priority, recommendation, reasonCode, eligibility } = summary;
   const version = 'inventory.review.1';
   const decisionId = evidenceId('decision', [version, checksum, action, eligibility]);
   return freezeEvidence({

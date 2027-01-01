@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { assertEvidenceData, freezeEvidence, requireEvidence } from './evidence_state.mjs';
+
+const manifest = name => freezeEvidence(JSON.parse(readFileSync(new URL('../../configs/research/' + name, import.meta.url))));
+export const dailyInventory = manifest('retail-stock-daily-v1.json');
+export const weeklyInventory = manifest('inventory-weekly-v1.json');
+export const inventoryRevision = dailyInventory.revision;
+export const inventoryFiles = Object.freeze(Object.fromEntries(
+  [...dailyInventory.files, ...weeklyInventory.files].map(f => [f.name, f])));
+export const checkInventory = (ok, code = 'INVALID_INVENTORY') =>
+  requireEvidence(ok, code, 'Invalid inventory evidence or incompatible scope.');
+const code = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,48}$/.test(s);
+export const isDay = s => typeof s === 'string' && /^(?:19|20)\d\d-\d\d-\d\d$/.test(s) &&
+  Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+// UTC arithmetic is a date index. No offset, real arrival instant or store clock is inferred.
+export const shiftDay = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
+export const dayDistance = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
+
+export function inventoryScope(input) {
+  assertEvidenceData(input);
+  const { datasetId, storeId, productId, channelId = '-', locationId = 'STORE', categoryId = '-' } = input;
+  checkInventory(['set-c', 'set-d', 'set-a', 'synthetic'].includes(datasetId) &&
+    [storeId, productId, channelId, locationId, categoryId].every(code));
+  const synthetic = datasetId === 'synthetic';
+  const sourceRevision = synthetic ? 'fixture-1' : inventoryRevision;
+  const timePrecision = datasetId === 'set-a' ? 'WEEK' : 'DAY';
+  const namespace = [datasetId, sourceRevision, storeId, productId, channelId, locationId].join(':');
+  return Object.freeze({ datasetId, sourceRevision, storeId, productId, channelId, locationId, categoryId,
+    namespace, timePrecision, cadenceDays: timePrecision === 'WEEK' ? 7 : 1 });
+}

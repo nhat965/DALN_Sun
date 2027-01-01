@@ -40,6 +40,10 @@ test('late observation, calendar holes, future mutation and trusted local checkp
   const late = session().batch(input, b, c).at(-1);
   assert.equal(late.inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
   assert.equal(late.ledger.unexplainedNetFlow, 0);
+  const revised = session();
+  revised.step(a, [stock(5, a, { availableAt: c })], c);
+  assert.throws(() => revised.step(b, []), { code: 'LATE_REPLAY_REQUIRED' });
+  assert.throws(() => createInventorySession(scope, revised.checkpoint()).batch([], b), { code: 'LATE_REPLAY_REQUIRED' });
   const x = session();
   x.step(a, [input[0]]);
   const saved = JSON.parse(JSON.stringify(x.checkpoint()));
@@ -72,6 +76,9 @@ test('conflicts held in shared engine and linked once without assignments', () =
   assert.equal(held.onHand, null);
   assert.deepEqual(held, session().step(b, claims.toReversed()));
   assert.equal(session().step(b, [stock(1), stock(9)]).inventoryStatus, 'CONFLICTED_INVENTORY');
+  const disputed = session().step(b, [row('Sales', 2, 3), row('Sales', 4, 3)]);
+  assert.equal(disputed.ledger.flows.Sales, null);
+  assert.equal(disputed.conflicts[0].checksums.length, 2);
   const { alert, workItem, decision } = buildInventoryBundle(held);
   assert.equal(decision.state, 'HOLD_FOR_REVIEW');
   assert.equal(workItem.ownerGroup, null);
@@ -81,10 +88,12 @@ test('conflicts held in shared engine and linked once without assignments', () =
 });
 
 test('inclusive point lookup, overlap quarantine, no future endpoint, no expansion or duplicated sales', () => {
-  const d = inventoryScope({ ...scope, datasetId: 'set-d', channelId: 'CH-1' });
+  const d = inventoryScope({ ...scope, channelId: 'CH-1' });
   const record = { store: '1', sku: '2', channel: 'CH-1', category: '-', line: 1 };
   const lines = [{ ...record, day: b, units: 2, returnFlag: 0 }, { ...record, day: b, line: 2, units: -1, returnFlag: 1 }];
   const first = { ...record, start: a, end: b, stock: 1 };
+  const forged = inventoryScope({ ...scope, datasetId: 'set-d', channelId: 'CH-1' });
+  assert.throws(() => [...indexedPeriods(forged, { lines, intervals: [first] }, a, c)], { code: 'UNVERIFIED_RECORD' });
   const open = { ...record, line: 2, start: b, end: '9999-12-31', stock: 1 };
   function run(intervals) {
     const x = createInventorySession(d);

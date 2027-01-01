@@ -50,7 +50,7 @@ function estimate(points, policy, onHand) {
 
 function readClaims(scope, day, supplied, rules, knownAt) {
   check(isDay(day) && isDay(knownAt) && Array.isArray(supplied) && supplied.length <= rules.limit);
-  const byId = new Map(), reasons = [];
+  const byId = new Map(), revisions = new Map(), reasons = [];
   for (const row of supplied) {
     check(isInventoryObservation(row) && row.namespace === scope.namespace &&
       row.categoryId === scope.categoryId && row.businessDate === day, 'SCOPE_MISMATCH');
@@ -58,6 +58,8 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     const prior = byId.get(row.observationId);
     if (prior && prior.checksum !== row.checksum) {
       reasons.push('OBSERVATION_ID_COLLISION');
+      if (!revisions.has(row.observationId)) revisions.set(row.observationId, new Set([prior.checksum]));
+      revisions.get(row.observationId).add(row.checksum);
       if (prior.checksum < row.checksum) continue;
     }
     byId.set(row.observationId, row);
@@ -74,13 +76,18 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     if (!byKind.has(r.kind)) byKind.set(r.kind, []);
     byKind.get(r.kind).push(r);
   }
-  const conflicts = [];
+  const conflicts = [...revisions.keys()].sort().map(id => ({
+    reasonCode: 'OBSERVATION_ID_COLLISION', observationId: id, checksums: [...revisions.get(id)].sort(),
+    reviewReference: 'review:' + id, resolutionState: 'HOLD_FOR_REVIEW',
+  }));
   const observed = kind => {
     const group = byKind.get(kind) ?? [];
     if (group.length < 2) return group[0]?.quantity ?? null;
     const gates = new Map(group.map(r => [r.observationId, { freshness: r.freshness.status }]));
     const issues = rules.compareClaims(group, gates, new Set());
-    if (scope.datasetId === 'set-d' && kind === 'InventorySnapshot') issues.push('OVERLAPPING_STOCK_INTERVAL');
+    if (kind === 'InventorySnapshot' && group.some(r => r.qualityFlags.includes('INTERVAL_INCLUSIVE'))) {
+      issues.push('OVERLAPPING_STOCK_INTERVAL');
+    }
     for (const issue of issues) {
       reasons.push(issue);
       conflicts.push(rules.conflictRecord(group[0].payload.statePath, group, issue,
@@ -103,6 +110,7 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     if (new Set(byKind.get(kind)?.map(r => r.sourceId)).size > 1) reasons.push('AMBIGUOUS_FLOW_SOURCES');
   }
   const flags = unique(rows.flatMap(row => row.qualityFlags));
+  if (reasons.length) for (const name of components) flows[name] = null;
   return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability,
     returns: aggregate('Return'), flows, flags };
 }
@@ -144,6 +152,10 @@ function anomalies(onHand, claims, ledger, points, forecast, stale) {
   return issues;
 }
 
+function pointDigest(day, claims) {
+  return evidenceChecksum([day, claims.rows.map(r => r.checksum), claims.reasons, claims.conflicts]);
+}
+
 function project(scope, policy, claims, day, recent, knownAt, seed, compact = false) {
   const previous = recent.at(-1);
   const adjacent = Boolean(previous && dayDistance(previous.day, day) === scope.cadenceDays);
@@ -153,7 +165,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const refs = claims.rows.map(r => r.observationId);
   const point = {
     day, onHand, sales, out: onHand === 0 || (!held && claims.availability === 0), positive: onHand > 0,
-    digest: evidenceChecksum([day, claims.rows.map(r => r.checksum), claims.reasons]),
+    digest: pointDigest(day, claims),
     lastStockDay: onHand !== null ? day : previous?.lastStockDay ?? seed ?? null,
   };
   const points = [...recent.filter(p => dayDistance(p.day, day) < scope.cadenceDays * inventoryWindow), point];
@@ -231,10 +243,10 @@ export function inventoryProjection(input, rules, saved, parameters = {}) {
 
   function step(day, rows, knownAt = day) {
     check(isDay(day) && isDay(knownAt) && knownAt >= day && (!seed || day > seed));
-    if (current && day < current.businessDate) check(false, 'LATE_REPLAY_REQUIRED');
+    if (current && (day < current.businessDate || knownAt < current.knownAt)) check(false, 'LATE_REPLAY_REQUIRED');
     const claims = readClaims(scope, day, rows, rules, knownAt);
     if (current && day === current.businessDate) {
-      check(recent.at(-1).digest === evidenceChecksum([day, claims.rows.map(r => r.checksum), claims.reasons]) &&
+      check(recent.at(-1).digest === pointDigest(day, claims) &&
         knownAt === current.knownAt, 'LATE_REPLAY_REQUIRED');
       return current;
     }
