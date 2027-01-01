@@ -20,6 +20,9 @@ const studies = { queue: 'packages.dataset_validation.inventory_queue', original
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
 const modes = {
+  flows: ['commercial', 'CA-MB', 'WHEAT', '20', '0'],
+  'flows-dates': ['commercial', 'CA-MB', 'WHEAT', '48', '0'],
+  'flows-combined': ['commercial', 'CA-MB', 'WHEAT', '52', '1'],
   intraday: ['intraday', 'TW-DB85B762D3F7DA', 'MASK-A', '2020-03-28', '41'],
   'intraday-miss': ['intraday', 'TW-C338900CB09965', 'MASK-A', '2020-03-28', '17'],
   'intraday-gap': ['intraday', 'TW-977084CDE4167C', 'MASK-A', '2020-03-28', '48'],
@@ -85,7 +88,8 @@ async function dev() {
   const app = await launch(startModernFrontend);
   const url = new URL(app.url);
   if (selected) {
-    const params = modes[selected][0] === 'intraday' ? ['tab', 'twStore', 'twSku', 'twDate', 'twStep'] :
+    const params = modes[selected][0] === 'commercial' ? ['tab', 'cgRegion', 'cgCommodity', 'cgWeek', 'cgCombined'] :
+      modes[selected][0] === 'intraday' ? ['tab', 'twStore', 'twSku', 'twDate', 'twStep'] :
       selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       selected === 'rotation' ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
       selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
@@ -138,6 +142,21 @@ async function inspect() {
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (dataset === 'commercial') {
+      if (!review) throw Error('Tệp tổng hợp cuối vụ chỉ dùng cho hậu kiểm. Thêm --review để mở.');
+      const key = { dataset: 'cgc-primary', region: store, week: date, combined: modes[name][4], review: '1' };
+      const read = (route, query) => api.query(inventoryBase + route + '.json', new URLSearchParams(query).toString());
+      const list = read('commercial-catalog', key);
+      if (list.status !== 200) throw Error('Chạy retail:inventory:flows lần lượt với prepare và build. Chỉ dùng cho nghiên cứu phi thương mại.');
+      const { index, revision, data } = list.body;
+      const snapshot = data.items.find(r => r.commodity === sku)?.snapshot;
+      const result = read('commercial-replay', { ...key, index, revision, snapshot, commodity: sku });
+      if (result.status !== 200) throw Error(result.body.code);
+      const { mode, state, scenario, decision, workItem, anomalies, alert } = result.body.data;
+      console.log(JSON.stringify({ mode, revision, index, state, decision, workItem, anomalies, alert, scenario,
+        citation: result.body.citation, terms: result.body.licenceScope }, null, 2));
+      return;
+    }
     if (dataset === 'intraday') {
       const base = { dataset: 'tw-nhi', store, sku, date, step: modes[name][4] };
       const read = extra => api.query(inventoryBase + 'intraday-replay.json', new URLSearchParams({ ...base, ...extra }).toString());
@@ -279,7 +298,9 @@ async function inspect() {
 }
 
 try {
-  if (task === 'intraday' && args.length === 1 && args[0] === 'replay') {
+  if (task === 'flows' && args.length === 1 && args[0] === 'study') {
+    run(python, ['-B', '-m', 'packages.dataset_validation.inventory_commercial_study']);
+  } else if (task === 'intraday' && args.length === 1 && args[0] === 'replay') {
     run(process.execPath, ['scripts/measure_inventory_intraday.mjs']);
   } else if (task === 'transfer' && args.length === 1 && args[0] === 'verify') {
     run(python, ['-B', '-m', 'packages.dataset_validation.inventory_nhi_report']);

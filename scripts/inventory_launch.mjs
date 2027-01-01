@@ -105,6 +105,9 @@ export function probeStudies(read, modes, transferDates = []) {
   }
   check('agrishelf', probe('shelf-catalog', { dataset: 'agrishelf' }), 'shelf -- prepare rồi npm run retail:inventory:shelf -- build');
   check('restockcheck', probe('pickup-catalog', { dataset: 'restockcheck' }), 'build');
+  check('cgc-primary · hậu kiểm phi thương mại', probe('commercial-catalog',
+    { dataset: 'cgc-primary', region: 'CA-MB', week: 20, review: 1 })?.items?.length === 15,
+    'flows -- prepare rồi npm run retail:inventory:flows -- build');
   const [, store, sku, date, step] = modes.intraday;
   const intraday = probe('intraday-replay', { dataset: 'tw-nhi', store, sku, date, step });
   check('tw-nhi', intraday?.state, 'intraday -- prepare rồi npm run retail:inventory:intraday -- build');

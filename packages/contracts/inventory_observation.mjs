@@ -73,7 +73,8 @@ function envelope(scope, input, file) {
     evidenceStatus: 'DIAGNOSTIC', qualityFlags: Object.freeze(qualityFlags), lineage, checksum,
     clockQuality: Object.freeze({ status: 'UNVERIFIED', clockId: scope.datasetId }),
     mode: 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
-    payload: Object.freeze({ statePath, sku: scope.productId, value: quantity }),
+    payload: Object.freeze({ statePath, ...(regional ? { sku: null, commodity: scope.productId } :
+      { sku: scope.productId }), value: quantity }),
   });
   valid.add(row);
   return row;

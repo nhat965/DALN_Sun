@@ -28,7 +28,7 @@ export function planReplays(cases, flags) {
     return { name: match[2] === '--compare-leads' ? 'simulate' : match[2], args, review: Boolean(match[3]), sha256 };
   });
   const requested = names.length ? names : ['negative', 'missing', 'risk', 'simulate'];
-  if (!all && requested.some(name => !runs.some(r => r.name === name && !r.review))) throw Error(usage);
+  if (!all && requested.some(name => !runs.some(r => r.name === name && (review || !r.review)))) throw Error(usage);
   const chosen = runs.filter(r => (all || requested.includes(r.name)) && (!r.review || review));
   if (review && !chosen.some(r => r.review)) throw Error('Nhóm đã chọn chưa có hậu kiểm được lưu.');
   return chosen;

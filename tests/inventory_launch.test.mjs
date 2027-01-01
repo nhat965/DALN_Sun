@@ -20,6 +20,9 @@ test('published replay commands need explicit outcome access and only dispatch l
   assert.equal(planReplays(cases, ['--all', '--review']).length, cases.commands);
   assert.throws(() => planReplays(cases, ['--review']), /npm run/);
   assert.throws(() => planReplays(cases, ['unknown-case']), /npm run/);
+  const gated = { commands: 1, runs: [{ ...cases.runs[0], command: 'node scripts/inventory.mjs case flows --review' }] };
+  assert.throws(() => planReplays(gated, ['flows']), /npm run/);
+  assert.deepEqual(planReplays(gated, ['flows', '--review'])[0].args, ['case', 'flows', '--review']);
   const bad = { ...cases.runs[0], command: 'node scripts/inventory.mjs prepare' };
   assert.throws(() => planReplays({ commands: 1, runs: [bad] }, ['--all']), /không hợp lệ/);
   const review = 'HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.\n';

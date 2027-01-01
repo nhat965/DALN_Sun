@@ -76,6 +76,7 @@ export function commercialReader(root) {
       return { dataset: commercialId, revision, index: reader.sha256, model: 'inventory.commercial.1',
         release: 'RESEARCH_ONLY', evidence: 'PUBLIC_RESEARCH_DATA', precision: 'WEEK', protocol,
         source, citation, license, licenseUrl, termsUrl, archive: archiveCalendar.url,
+        licenceScope: reader.doc.licenceScope, usageRestriction: reader.doc.configuration.release,
         data: { mode: 'POST_REVIEW', vintage: 'FINAL_ONLY', knownAt: verifiedOn, unit: 'tonne',
           region: q.region, week: q.week, combined: q.combined, ...data } };
     },

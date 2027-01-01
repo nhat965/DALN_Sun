@@ -41,6 +41,7 @@ test('four observations settle two actual flows once, with null adjustments, no 
   t.after(() => reader.close());
   const [s] = reader.select('CA-MB', 'WHEAT', 20);
   const rows = s.cells.map(commercialObservation);
+  assert.ok(rows.length === 4 && rows.every(r => r.payload.sku === null && r.payload.commodity === 'WHEAT'));
   const reduce = r => reduceCommercialInventory(r, s.knownAt, s);
   const state = reduce(rows);
   assert.deepEqual(state, reduce([...rows, ...rows].reverse()));
@@ -77,12 +78,17 @@ test('dates, untrusted openings, deferred figures and the 11-day contrast have s
   const read = request(t);
   const get = (week, combined = 0, commodity = 'WHEAT') => {
     const q = { ...basis, week, combined };
-    const { index, revision, data } = read(catalog, q).body;
+    const list = read(catalog, q).body;
+    const { index, revision, data } = list;
     assert.equal(data.items.length, 15);
     const snapshot = data.items.find(x => x.commodity === commodity).snapshot;
     const sel = { ...q, index, revision, commodity, snapshot };
     const result = read(replay, sel);
     assert.equal(result.status, 200);
+    for (const body of [list, result.body]) {
+      assert.equal(body.usageRestriction, 'NONCOMMERCIAL_RESEARCH_ONLY');
+      assert.match(body.licenceScope, /No workbook redistribution/);
+    }
     assert.ok(Buffer.byteLength(JSON.stringify(result.body)) < 512*1024);
     const detail = result.body.data;
     assert.equal(detail.mode, 'POST_REVIEW');
