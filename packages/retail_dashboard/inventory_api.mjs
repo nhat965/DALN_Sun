@@ -16,6 +16,7 @@ import { reviewSummary } from './inventory_decision.mjs';
 import { inspectionReview } from './inventory_work_review.mjs';
 import { inspectionAccess } from './inventory_inspection_access.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
+import { reviewSimulation } from './inventory_simulation_review.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
 import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
 
@@ -31,6 +32,7 @@ const rules = {
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
   inspection: [...product, 'budget'], reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
   replay: [...product, 'from', 'review'], simulation: product, 'delivery-profile': product, 'spatial-binding': product,
+  'simulation-review': [...product,'review'],
 };
 const allowedStatus = ['IN_STOCK', 'NEGATIVE_INVENTORY', 'UNKNOWN_INVENTORY', 'STALE_INVENTORY',
   'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED', 'OUT_OF_STOCK_CANDIDATE', 'LOW_STOCK_CANDIDATE'];
@@ -74,6 +76,8 @@ function parse(route, raw) {
   if (q.budget) one(q.budget, ['5', '10', '20']);
   if (route === 'queue-comparison') one(q.dataset, ['set-c', 'set-d']);
   if (route === 'inspection-plan' && (q.dataset !== 'set-d' || !q.index || !q.revision || !q.comparison || !q.budget)) bad();
+  if (route === 'simulation-review' && (!['set-c','set-d'].includes(q.dataset) || !q.index ||
+    !q.revision || !q.channel || q.review !== '1')) bad();
   if (q.size) number(q.size, 50);
   if (q.page) number(q.page, 10000);
   return q;
@@ -409,6 +413,11 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
         return ok(listing(data, q, route));
       }
       if (route === 'evidence') return ok(inventoryEvidence(reader, q));
+      if (route === 'simulation-review') {
+        const origin = inventoryHistory(reader, { ...q, review:'0' });
+        if (body?.scenario?.forecastInput) origin.predictions = predictions.read(reader, q, q.date);
+        return ok(reviewSimulation(reader,origin,body));
+      }
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
       if (['replay', 'history', 'reconciliation', 'decisions'].includes(route)) {
@@ -484,7 +493,7 @@ export async function serveInventory(api, request, response, path, raw) {
     response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(text);
   };
   if (!api) return send(failure(503, 'INVENTORY_DISABLED'));
-  const simulation = path === inventoryBase + 'simulation.json';
+  const simulation = path === inventoryBase + 'simulation.json' || path === inventoryBase + 'simulation-review.json';
   if (request.method !== (simulation ? 'POST' : 'GET')) return send(failure(405, 'METHOD_NOT_ALLOWED'));
   let input = null;
   if (simulation) {
