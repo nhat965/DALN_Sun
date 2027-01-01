@@ -1,0 +1,4614 @@
+{
+  "artifact": {
+    "bytes": 299884,
+    "file": "site03-rig-study.json",
+    "sha256": "f74bb10657e775353261faa65c935a798a11a45a2678f0f42a4f4040b2795d4f"
+  },
+  "binding": "UNBOUND",
+  "code": {
+    "configs/research/spatial-site03-rig-study-v1.json": "eb13fe7c349c882adcc091ffa533ae9110a5f8d264c12c88955a3ae467fc0ea5",
+    "configs/research/spatial-site03-v1.json": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
+    "packages/dataset_manifest/spatial_site.py": "f351d4b14687e6ee337ac25c63e343fd7d7fed14205ece84bcf87c9b733bbf7a",
+    "packages/shopmap/capture.py": "18bd9ec59aa16e6fe50915cd0db831fde0c6bdac320b465910e64280aaf06701",
+    "packages/shopmap/multiview.py": "c30d87fad0cd8c9efd1ccce10d1af08ae42ded4c76c2ca10d0ddf6ff03920927",
+    "packages/shopmap/repeatability.py": "f3ed04b0aab4150ada0095a6039cc9bc30986232fbc7193b7b5e5550edb1c6af",
+    "packages/shopmap/review_export.py": "52356ccdf5500ad2a41d8c274670058e8132d43007161767f7cd7231ab29bfd0",
+    "packages/shopmap/rig_evaluation.py": "db6a70e4f1b102412a7ac5ca18667d338d4c2c38b4376deceabb807b8b4d2b8e",
+    "packages/shopmap/rig_matching.py": "ea54a92c06dd4dda5180d025775518a8664289407b7ef82bcb57a972e917070f",
+    "packages/shopmap/rig_pose.py": "20fec36303a059d51372b69d4e43a145e96dbc2c68cf118184e2731a8cdebd40",
+    "packages/shopmap/sparse_sfm.py": "43b5c6478072587af3921fa378d6a41635dbe7cac1bd13d10320ca7565c04ce8",
+    "packages/shopmap/stereo_depth.py": "95547780c642228c34ef8f58da23c29c3f1c8c09cf4dc1ba7a176a9e67cd79a1",
+    "scripts/spatial_rig_study.py": "000c6a2c2ae3630246c5d486a8692d337582b49a677c6595c6a61e0f2c6a39a9"
+  },
+  "evidenceStatus": "MAP_ONLY",
+  "inputImages": 36,
+  "interpretation": "A camera in a separate component has no relation to another component. Only compare the same held-out correspondences. Separated excludes all incident fit inputs, including rejected outliers. Repeated textures, orientation priors and camera drift limit transfer.",
+  "methods": [
+    {
+      "comparison": {
+        "all": {
+          "candidate": 276,
+          "matches": 392,
+          "reference": 52
+        },
+        "allMatches": 438,
+        "allPairs": 15,
+        "comparablePairs": 10,
+        "separated": {
+          "candidate": 57,
+          "matches": 93,
+          "reference": 15
+        }
+      },
+      "components": [
+        {
+          "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+          "cameraIds": [
+            "C0001053_v5",
+            "C0001025_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "cameraPoses": [
+            {
+              "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "cameraId": "C0001053_v5",
+              "cameraToWorld": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C4_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "translation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "worldToCamera": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "cameraId": "C0001025_v1",
+              "cameraToWorld": [
+                [
+                  0.9878576946782718,
+                  0.05419893305848119,
+                  -0.14560099834909465,
+                  0.966894391734407
+                ],
+                [
+                  -0.08422771468998437,
+                  0.9743306541418799,
+                  -0.20877133059296898,
+                  0.0025435636903907276
+                ],
+                [
+                  0.13054833259384574,
+                  0.2185000047020106,
+                  0.967065086125121,
+                  0.12232830233838848
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C2_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9878576946782714,
+                  -0.08422771468998441,
+                  0.13054833259384585
+                ],
+                [
+                  0.054198933058481225,
+                  0.9743306541418799,
+                  0.21850000470201014
+                ],
+                [
+                  -0.14560099834909465,
+                  -0.20877133059296954,
+                  0.9670650861251214
+                ]
+              ],
+              "translation": [
+                -0.9709095821586033,
+                -0.08161165112267078,
+                0.02301238167434755
+              ],
+              "worldToCamera": [
+                [
+                  0.9878576946782714,
+                  -0.08422771468998441,
+                  0.13054833259384585,
+                  -0.9709095821586033
+                ],
+                [
+                  0.054198933058481225,
+                  0.9743306541418799,
+                  0.21850000470201014,
+                  -0.08161165112267078
+                ],
+                [
+                  -0.14560099834909465,
+                  -0.20877133059296954,
+                  0.9670650861251214,
+                  0.02301238167434755
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "cameraId": "C0001029_v2",
+              "cameraToWorld": [
+                [
+                  0.7730467811035266,
+                  0.536234158245348,
+                  -0.33889762725103173,
+                  -1.133785142263227
+                ],
+                [
+                  -0.5764350866361228,
+                  0.8168354685888224,
+                  -0.02241446296668484,
+                  -0.010611249426320005
+                ],
+                [
+                  0.2648042014777747,
+                  0.2126799115717848,
+                  0.9405562131491852,
+                  -0.01338385764066476
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C3_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.7730467811035266,
+                  -0.5764350866361226,
+                  0.2648042014777748
+                ],
+                [
+                  0.536234158245348,
+                  0.8168354685888221,
+                  0.2126799115717848
+                ],
+                [
+                  -0.33889762725103173,
+                  -0.02241446296668479,
+                  0.9405562131491855
+                ]
+              ],
+              "translation": [
+                0.873896359942442,
+                0.6194884439495707,
+                -0.3718866695229462
+              ],
+              "worldToCamera": [
+                [
+                  0.7730467811035266,
+                  -0.5764350866361226,
+                  0.2648042014777748,
+                  0.873896359942442
+                ],
+                [
+                  0.536234158245348,
+                  0.8168354685888221,
+                  0.2126799115717848,
+                  0.6194884439495707
+                ],
+                [
+                  -0.33889762725103173,
+                  -0.02241446296668479,
+                  0.9405562131491855,
+                  -0.3718866695229462
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "cameraId": "C0001055_v4",
+              "cameraToWorld": [
+                [
+                  0.9929380108682316,
+                  -0.06442929566057809,
+                  -0.09961411764263381,
+                  -0.5104594578952373
+                ],
+                [
+                  0.045070250595640134,
+                  0.9815863342397719,
+                  -0.18562580894092517,
+                  3.248766755993216
+                ],
+                [
+                  0.10973959670185049,
+                  0.17982528825059144,
+                  0.977558226716602,
+                  -2.5545180564534182
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C5_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9929380108682324,
+                  0.04507025059563945,
+                  0.10973959670185118
+                ],
+                [
+                  -0.06442929566057874,
+                  0.9815863342397723,
+                  0.17982528825059163
+                ],
+                [
+                  -0.09961411764263302,
+                  -0.18562580894092484,
+                  0.9775582267166013
+                ]
+              ],
+              "translation": [
+                0.6407636482147712,
+                -2.7624666483078113,
+                3.0493961300331964
+              ],
+              "worldToCamera": [
+                [
+                  0.9929380108682324,
+                  0.04507025059563945,
+                  0.10973959670185118,
+                  0.6407636482147712
+                ],
+                [
+                  -0.06442929566057874,
+                  0.9815863342397723,
+                  0.17982528825059163,
+                  -2.7624666483078113
+                ],
+                [
+                  -0.09961411764263302,
+                  -0.18562580894092484,
+                  0.9775582267166013,
+                  3.0493961300331964
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "cameraId": "C0001056_v2",
+              "cameraToWorld": [
+                [
+                  0.9916433966058658,
+                  -0.017145627675391635,
+                  -0.12786477786942715,
+                  -4.572089982131127
+                ],
+                [
+                  -0.00906518911642704,
+                  0.9794185146002219,
+                  -0.20163629535522098,
+                  2.806200655202383
+                ],
+                [
+                  0.12869031165656702,
+                  0.20111041919779082,
+                  0.9710784741594393,
+                  -2.5742274597413504
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C6_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9916433966058663,
+                  -0.009065189116427742,
+                  0.12869031165656764
+                ],
+                [
+                  -0.01714562767539227,
+                  0.9794185146002223,
+                  0.20111041919779127
+                ],
+                [
+                  -0.12786477786942646,
+                  -0.2016362953552205,
+                  0.9710784741594387
+                ]
+              ],
+              "translation": [
+                4.890599713175227,
+                -2.309132266381452,
+                2.480999507919133
+              ],
+              "worldToCamera": [
+                [
+                  0.9916433966058663,
+                  -0.009065189116427742,
+                  0.12869031165656764,
+                  4.890599713175227
+                ],
+                [
+                  -0.01714562767539227,
+                  0.9794185146002223,
+                  0.20111041919779127,
+                  -2.309132266381452
+                ],
+                [
+                  -0.12786477786942646,
+                  -0.2016362953552205,
+                  0.9710784741594387,
+                  2.480999507919133
+                ]
+              ]
+            }
+          ],
+          "coordinateFrame": "rig-study:b2a66c2420cde2d0e9b4caf4acbba667642b528572ca4c0eadaffbc38c772d2e",
+          "loops": [
+            {
+              "directionDeg": 18.50331431047546,
+              "pair": [
+                "C0001025_v1",
+                "C0001029_v2"
+              ],
+              "rotationDeg": 11.125358801355535,
+              "scaleRatio": 1.6037657429643226,
+              "status": "DIAGNOSTIC"
+            },
+            {
+              "directionDeg": 5.023065790281475,
+              "pair": [
+                "C0001029_v2",
+                "C0001055_v4"
+              ],
+              "rotationDeg": 13.90381478780598,
+              "scaleRatio": 0.9082405069226513,
+              "status": "DIAGNOSTIC"
+            },
+            {
+              "directionDeg": 0.991545428672821,
+              "pair": [
+                "C0001025_v1",
+                "C0001055_v4"
+              ],
+              "rotationDeg": 4.2898866191020675,
+              "scaleRatio": 1.0368502495039653,
+              "status": "DIAGNOSTIC"
+            }
+          ],
+          "points": 800,
+          "reference": "root_optical",
+          "root": "C0001053_v5",
+          "scaleSource": "STEREO_DEPTH",
+          "scaleStatus": "ASSUMED_SCALE",
+          "scaleVerified": false,
+          "status": "MAP_ONLY",
+          "tree": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ],
+            [
+              "C0001053_v5",
+              "C0001055_v4"
+            ],
+            [
+              "C0001055_v4",
+              "C0001056_v2"
+            ]
+          ]
+        },
+        {
+          "cameraIds": [
+            "C0001020_v1"
+          ],
+          "status": "UNREGISTERED"
+        }
+      ],
+      "edges": 7,
+      "largestComponent": 5,
+      "method": "affine",
+      "pairs": [
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001025_v1"
+          ],
+          "depthAvailable": [
+            75,
+            65
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 122,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001029_v2"
+          ],
+          "depthAvailable": [
+            86,
+            56
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 135,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            74,
+            52
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 123,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            74,
+            39
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 100,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            90,
+            50
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 141,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001029_v2"
+          ],
+          "depthAvailable": [
+            73,
+            106
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 41,
+            "p50": 1.3125980842620404,
+            "p90": 1.4931573166491108,
+            "p95": 1.5322665918674288,
+            "p99": 1.644404805935498
+          },
+          "matches": 172,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 37,
+              "hull": 0.09770724345718491,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 44,
+                "p50": 0.998539359410274,
+                "p90": 1.1237316573820173,
+                "p95": 1.163405841241334,
+                "p99": 1.2506652011169153
+              },
+              "positive": 83,
+              "reprojectionPx": {
+                "n": 44,
+                "p50": 0.37433132822474646,
+                "p90": 0.8484671510997421,
+                "p95": 1.483056281517613,
+                "p99": 2.014343496597985
+              },
+              "usable": 44
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 21,
+              "hull": 0.05421436086286595,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 25,
+                "p50": 0.9463552811387659,
+                "p90": 1.063810874183543,
+                "p95": 1.0894147211096539,
+                "p99": 1.130446929371026
+              },
+              "positive": 96,
+              "reprojectionPx": {
+                "n": 26,
+                "p50": 0.8272819184681821,
+                "p90": 1.7972849777654847,
+                "p95": 2.41426738319285,
+                "p99": 2.6592694662138587
+              },
+              "usable": 26
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            389,
+            357
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 378,
+            "p50": 0.9746052780673251,
+            "p90": 1.0273123728953653,
+            "p95": 1.045431354319464,
+            "p99": 1.0984201056356173
+          },
+          "matches": 566,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 389,
+              "hull": 0.37669064956254344,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 394,
+                "p50": 1.0002002024952568,
+                "p90": 1.0570636139468368,
+                "p95": 1.0732128143086863,
+                "p99": 1.1260959738808998
+              },
+              "positive": 514,
+              "reprojectionPx": {
+                "n": 448,
+                "p50": 0.20751330157124315,
+                "p90": 0.6272501163319992,
+                "p95": 0.9934926274292972,
+                "p99": 2.5036642087283756
+              },
+              "usable": 448
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 361,
+              "hull": 0.45004909764610723,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 398,
+                "p50": 1.0620649306164518,
+                "p90": 1.1454967361463724,
+                "p95": 1.166699372787847,
+                "p99": 1.2118690241521695
+              },
+              "positive": 515,
+              "reprojectionPx": {
+                "n": 453,
+                "p50": 0.21266158929751006,
+                "p90": 0.6732420866078817,
+                "p95": 1.0778174204441962,
+                "p99": 2.311014473772202
+              },
+              "usable": 453
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 313,
+              "hull": 0.3379820133851922,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 396,
+                "p50": 0.9082948505983566,
+                "p90": 1.1008392270814595,
+                "p95": 1.122814007460771,
+                "p99": 1.2145387190616714
+              },
+              "positive": 519,
+              "reprojectionPx": {
+                "n": 452,
+                "p50": 0.3747513922237372,
+                "p90": 1.316209085009363,
+                "p95": 1.6645740195879335,
+                "p99": 2.4697458571059525
+              },
+              "usable": 452
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            76,
+            81
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 28,
+            "p50": 4.300888479282989,
+            "p90": 4.9922396736683,
+            "p95": 5.0836448145166075,
+            "p99": 5.955650389173097
+          },
+          "matches": 143,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 29,
+              "hull": 0.09100541117399681,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 33,
+                "p50": 0.9990613644114988,
+                "p90": 1.1400093009286036,
+                "p95": 1.1759884680940216,
+                "p99": 1.371437681596308
+              },
+              "positive": 77,
+              "reprojectionPx": {
+                "n": 35,
+                "p50": 0.830959500062676,
+                "p90": 2.105288678037613,
+                "p95": 2.2561839601840674,
+                "p99": 2.6565146489801252
+              },
+              "usable": 35
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 28,
+              "hull": 0.03184799228288493,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 30,
+                "p50": 1.0635214122166496,
+                "p90": 1.1089802636206272,
+                "p95": 1.1524403451094933,
+                "p99": 1.1799717864402348
+              },
+              "positive": 65,
+              "reprojectionPx": {
+                "n": 30,
+                "p50": 0.9812006978969817,
+                "p90": 1.973273987731017,
+                "p95": 2.5382473051174266,
+                "p99": 2.924903707977679
+              },
+              "usable": 30
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 23,
+              "hull": 0.027859847438711918,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 26,
+                "p50": 0.9498835169192026,
+                "p90": 1.0178280937095647,
+                "p95": 1.062665152975049,
+                "p99": 1.1254243519319407
+              },
+              "positive": 51,
+              "reprojectionPx": {
+                "n": 26,
+                "p50": 0.7950065046458199,
+                "p90": 2.5317014323930103,
+                "p95": 2.804584392256525,
+                "p99": 2.8933774889629253
+              },
+              "usable": 26
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            58,
+            44
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 127,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            187,
+            123
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 148,
+            "p50": 1.1339137864390658,
+            "p90": 1.3989774531769128,
+            "p95": 1.4286356022851314,
+            "p99": 1.4506356196355477
+          },
+          "matches": 269,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 116,
+              "hull": 0.13076649604087098,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 156,
+                "p50": 0.9999994537378376,
+                "p90": 1.2398109429714221,
+                "p95": 1.2666945551330846,
+                "p99": 1.2933707121808513
+              },
+              "positive": 204,
+              "reprojectionPx": {
+                "n": 160,
+                "p50": 0.3286822458562332,
+                "p90": 0.9306406482887829,
+                "p95": 1.1505014576896246,
+                "p99": 2.383080461858253
+              },
+              "usable": 160
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 94,
+              "hull": 0.13076649604087098,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 154,
+                "p50": 1.1198634812156145,
+                "p90": 1.3618532002563615,
+                "p95": 1.4329911079427815,
+                "p99": 1.4805847735980697
+              },
+              "positive": 197,
+              "reprojectionPx": {
+                "n": 158,
+                "p50": 0.23577217244801285,
+                "p90": 0.6846677131739034,
+                "p95": 0.8356461032897616,
+                "p99": 1.1194004158868074
+              },
+              "usable": 158
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 33,
+              "hull": 0.13076649604087098,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 154,
+                "p50": 0.7553633389258583,
+                "p90": 0.9883178403358709,
+                "p95": 1.0021261216287964,
+                "p99": 1.0325803388594772
+              },
+              "positive": 199,
+              "reprojectionPx": {
+                "n": 158,
+                "p50": 0.34495601770101386,
+                "p90": 1.2035740381977413,
+                "p95": 1.7095024976418869,
+                "p99": 2.165960155259523
+              },
+              "usable": 158
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            86,
+            62
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 32,
+            "p50": 4.601915719418277,
+            "p90": 5.148107657189981,
+            "p95": 5.261013628166947,
+            "p99": 5.478515466556123
+          },
+          "matches": 148,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 32,
+              "hull": 0.19208495926985028,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 35,
+                "p50": 1.0006000497323466,
+                "p90": 1.112865923971201,
+                "p95": 1.137810325129201,
+                "p99": 1.189234127688693
+              },
+              "positive": 94,
+              "reprojectionPx": {
+                "n": 43,
+                "p50": 0.5154967894475448,
+                "p90": 1.5604849059228567,
+                "p95": 1.806775391272753,
+                "p99": 2.4731666488010706
+              },
+              "usable": 43
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 7,
+              "hull": 0.15778958154539982,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 31,
+                "p50": 1.248187171248484,
+                "p90": 1.4074623229374588,
+                "p95": 1.462898452650222,
+                "p99": 1.4947164228638035
+              },
+              "positive": 76,
+              "reprojectionPx": {
+                "n": 34,
+                "p50": 1.2379833545789716,
+                "p90": 2.30426485333432,
+                "p95": 2.5057288416282844,
+                "p99": 2.780063741424664
+              },
+              "usable": 34
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            80,
+            62
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 151,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            67,
+            83
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 44,
+            "p50": 4.1642066223649294,
+            "p90": 4.441342432461174,
+            "p95": 4.557912062911857,
+            "p99": 5.333911032902689
+          },
+          "matches": 165,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 46,
+              "hull": 0.08287855434301235,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 49,
+                "p50": 0.9998106440975323,
+                "p90": 1.0708273457753064,
+                "p95": 1.1252555431743974,
+                "p99": 1.2777961756231506
+              },
+              "positive": 112,
+              "reprojectionPx": {
+                "n": 56,
+                "p50": 0.8067661801411192,
+                "p90": 2.045275433570632,
+                "p95": 2.3582927391880872,
+                "p99": 2.5786585184795956
+              },
+              "usable": 56
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 41,
+              "hull": 0.03615801476029399,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 47,
+                "p50": 0.9421809842778066,
+                "p90": 1.0243315721563515,
+                "p95": 1.0314359725568827,
+                "p99": 1.0798213174700424
+              },
+              "positive": 93,
+              "reprojectionPx": {
+                "n": 49,
+                "p50": 0.6940398607346967,
+                "p90": 2.5015286639689527,
+                "p95": 2.777174716521831,
+                "p99": 2.8308261027450166
+              },
+              "usable": 49
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 36,
+              "hull": 0.048000843930695966,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 38,
+                "p50": 0.9668974686741395,
+                "p90": 1.0340118359618928,
+                "p95": 1.0383771601219798,
+                "p99": 1.046919618740537
+              },
+              "positive": 102,
+              "reprojectionPx": {
+                "n": 39,
+                "p50": 1.0845147721327533,
+                "p90": 2.0519324299800967,
+                "p95": 2.5863297908509875,
+                "p99": 2.723092984932359
+              },
+              "usable": 39
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            45,
+            48
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 126,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            94,
+            110
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 95,
+            "p50": 4.0857185083595615,
+            "p90": 4.769772088475458,
+            "p95": 4.945465991382018,
+            "p99": 5.482764986101177
+          },
+          "matches": 263,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 82,
+              "hull": 0.17452397174272744,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 98,
+                "p50": 0.9952109066883231,
+                "p90": 1.1668315203079056,
+                "p95": 1.2068991799843234,
+                "p99": 1.3395707830054213
+              },
+              "positive": 186,
+              "reprojectionPx": {
+                "n": 136,
+                "p50": 0.33590186568490465,
+                "p90": 0.8306069201329267,
+                "p95": 1.0976130387620024,
+                "p99": 1.4594493052273838
+              },
+              "usable": 136
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 15,
+              "hull": 0.09926060271000618,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 32,
+                "p50": 1.1863410440525968,
+                "p90": 1.763316173126951,
+                "p95": 1.936935960310095,
+                "p99": 6.706797616008536
+              },
+              "positive": 210,
+              "reprojectionPx": {
+                "n": 33,
+                "p50": 0.24880269854414858,
+                "p90": 1.9513180681686717,
+                "p95": 2.4166367355976397,
+                "p99": 2.663236259904676
+              },
+              "usable": 33
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 31,
+              "hull": 0.06665222632743503,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 38,
+                "p50": 0.9588716252132115,
+                "p90": 1.046273726708891,
+                "p95": 1.0710829796321377,
+                "p99": 1.346747871158463
+              },
+              "positive": 156,
+              "reprojectionPx": {
+                "n": 57,
+                "p50": 0.528179734213967,
+                "p90": 1.270594063749815,
+                "p95": 1.6873308166739467,
+                "p99": 1.8713440907089096
+              },
+              "usable": 57
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        }
+      ],
+      "registered": 5,
+      "scores": [
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001025_v1"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 6,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 2,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 142.26073687238645,
+                "p90": 344.38389959855635,
+                "p95": 356.3732790840739,
+                "p99": 365.9647826724879
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 231.05197608560337,
+                "p90": 358.086047582005,
+                "p95": 363.2243530757982,
+                "p99": 367.3349974708328
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001029_v2"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 4,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 2
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 6,
+              "symmetricEpipolarPx": {
+                "n": 12,
+                "p50": 129.20109647680437,
+                "p90": 281.3771984135367,
+                "p95": 283.2744086747007,
+                "p99": 283.4046031657557
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 206.32825965978904,
+                "p90": 268.0153733627734,
+                "p95": 275.72626257564644,
+                "p99": 281.89497394594486
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001053_v5"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 2,
+              "separated": 1
+            },
+            {
+              "frame": 363,
+              "matches": 2,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 29.295517849874297,
+                "p90": 195.19696422825507,
+                "p95": 228.4056134668195,
+                "p99": 254.97253285767115
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 11.836122176989845,
+                "p90": 17.061438769900537,
+                "p95": 17.71460334401437,
+                "p99": 18.23713500330544
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001055_v4"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 9,
+              "separated": 2
+            },
+            {
+              "frame": 363,
+              "matches": 3,
+              "separated": 2
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 4,
+              "symmetricEpipolarPx": {
+                "n": 12,
+                "p50": 330.2386870084815,
+                "p90": 598.7028725827001,
+                "p95": 623.604321928846,
+                "p99": 640.3705645032317
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 376.72615510164303,
+                "p90": 633.130596118838,
+                "p95": 638.846360632833,
+                "p99": 643.4189722440291
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001056_v2"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 5,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 5,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 9,
+              "symmetricEpipolarPx": {
+                "n": 10,
+                "p50": 98.81104064469159,
+                "p90": 223.15211552326596,
+                "p95": 339.99473493526386,
+                "p99": 433.46883046486266
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 4,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 34.247687582611874,
+                "p90": 135.45446629475015,
+                "p95": 151.98643136816543,
+                "p99": 165.21200342689772
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001029_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 19,
+              "positive": 25,
+              "symmetricEpipolarPx": {
+                "n": 31,
+                "p50": 1.0527609947832999,
+                "p90": 217.21706806919735,
+                "p95": 280.94951466107227,
+                "p99": 337.2849341104034
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 213.32368393710215,
+                "p90": 315.5157091111554,
+                "p95": 334.56378098549743,
+                "p99": 349.80223848497104
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 13,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 18,
+              "separated": 5
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 5.8713507977494865,
+            "rotationDeg": 19.52717192668529
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 23,
+              "symmetricEpipolarPx": {
+                "n": 31,
+                "p50": 140.25803911660142,
+                "p90": 253.6812830501421,
+                "p95": 308.0770629296387,
+                "p99": 358.9287249965617
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 149.95137538159491,
+                "p90": 285.35020233520646,
+                "p95": 322.2972748344482,
+                "p99": 351.85493283384164
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001053_v5"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 157,
+              "positive": 167,
+              "symmetricEpipolarPx": {
+                "n": 169,
+                "p50": 0.5618017562070142,
+                "p90": 3.415457599989078,
+                "p95": 18.927265508384757,
+                "p99": 109.52551272091603
+              }
+            },
+            "separated": {
+              "accepted": 37,
+              "positive": 39,
+              "symmetricEpipolarPx": {
+                "n": 40,
+                "p50": 2.6303064198599166,
+                "p90": 3.3958122996618694,
+                "p95": 25.75027585850749,
+                "p99": 51.721983189426716
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 68,
+              "separated": 13
+            },
+            {
+              "frame": 363,
+              "matches": 101,
+              "separated": 27
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 5.860408722904398,
+            "rotationDeg": 18.489966914850715
+          },
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 167,
+              "symmetricEpipolarPx": {
+                "n": 169,
+                "p50": 126.76033702392408,
+                "p90": 131.32231355418477,
+                "p95": 134.90298786057554,
+                "p99": 140.38313791999113
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 39,
+              "symmetricEpipolarPx": {
+                "n": 40,
+                "p50": 127.37548346428574,
+                "p90": 130.45683484403062,
+                "p95": 131.00890940911808,
+                "p99": 136.68352768489558
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 2,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 13,
+                "p50": 52.8260141934286,
+                "p90": 371.6849683043811,
+                "p95": 388.64234344983765,
+                "p99": 390.3033539269642
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 228.66665160806258,
+                "p90": 358.30821555860916,
+                "p95": 374.5134110524275,
+                "p99": 387.47756744748216
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 6,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 7,
+              "separated": 2
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 1.8367108315283664,
+            "rotationDeg": 27.051825989045255
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 10,
+              "symmetricEpipolarPx": {
+                "n": 13,
+                "p50": 74.87743048047693,
+                "p90": 337.93313183995036,
+                "p95": 382.0402004878846,
+                "p99": 409.64246844038934
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 246.1204052499879,
+                "p90": 336.45472947196885,
+                "p95": 347.74651999971644,
+                "p99": 356.7799524219146
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 9,
+              "symmetricEpipolarPx": {
+                "n": 18,
+                "p50": 166.9832077319655,
+                "p90": 334.51193898595574,
+                "p95": 342.57022859276617,
+                "p99": 374.31810561137553
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 5,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 159.0891606771555,
+                "p90": 348.5183553176952,
+                "p95": 365.38671509186156,
+                "p99": 378.88140291119464
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 10,
+              "separated": 5
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 3
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 5.845676089106344,
+            "rotationDeg": 26.464108774226148
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 18,
+                "p50": 167.88170774227302,
+                "p90": 372.8136992696208,
+                "p95": 440.5911100715608,
+                "p99": 573.0022099090256
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 6,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 186.4827837022807,
+                "p90": 469.79944091806067,
+                "p95": 537.9522128932264,
+                "p99": 592.474430473359
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001053_v5"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 57,
+              "positive": 58,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 0.6972793526442023,
+                "p90": 15.118662605231163,
+                "p95": 125.58128016794227,
+                "p99": 365.7096605688632
+              }
+            },
+            "separated": {
+              "accepted": 5,
+              "positive": 5,
+              "symmetricEpipolarPx": {
+                "n": 7,
+                "p50": 0.6068707771249672,
+                "p90": 108.0393342639936,
+                "p95": 137.4675138547276,
+                "p99": 161.01005752731493
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 32,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 35,
+              "separated": 4
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 2.786646696413706,
+            "rotationDeg": 4.1934311324836075
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 58,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 8.154892362398364,
+                "p90": 16.396252488870005,
+                "p95": 131.3695668132592,
+                "p99": 375.67468459150086
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 5,
+              "symmetricEpipolarPx": {
+                "n": 7,
+                "p50": 7.859931158651174,
+                "p90": 91.57922119334211,
+                "p95": 124.7031482759645,
+                "p99": 151.20228994206252
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 15,
+              "symmetricEpipolarPx": {
+                "n": 20,
+                "p50": 23.094353381956658,
+                "p90": 294.99930520934987,
+                "p95": 326.04796969552086,
+                "p99": 399.8626228472
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 102.09068821662032,
+                "p90": 246.2468756091813,
+                "p95": 269.1679550034244,
+                "p99": 287.504818518819
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 10,
+              "separated": 2
+            },
+            {
+              "frame": 363,
+              "matches": 10,
+              "separated": 2
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 3.583936498269414,
+            "rotationDeg": 9.481964676511701
+          },
+          "reference": {
+            "all": {
+              "accepted": 10,
+              "positive": 15,
+              "symmetricEpipolarPx": {
+                "n": 20,
+                "p50": 2.917439847708282,
+                "p90": 281.8936459308487,
+                "p95": 350.698205459809,
+                "p99": 441.5548033017403
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 160.79518523259958,
+                "p90": 246.91155233681567,
+                "p95": 260.912201812932,
+                "p99": 272.11272139382515
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 1,
+              "positive": 11,
+              "symmetricEpipolarPx": {
+                "n": 15,
+                "p50": 70.11868276563345,
+                "p90": 168.12366159741657,
+                "p95": 194.12530162840372,
+                "p99": 207.61355418317595
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 3,
+                "p50": 61.56762212509055,
+                "p90": 124.28150516526321,
+                "p95": 132.12074054528478,
+                "p99": 138.39212884930205
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 7,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 0
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 10.427824107916884,
+            "rotationDeg": 8.56428187731835
+          },
+          "reference": {
+            "all": {
+              "accepted": 4,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 15,
+                "p50": 77.9311960571352,
+                "p90": 169.22846502479163,
+                "p95": 196.1475619524066,
+                "p99": 232.3841516000346
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 3,
+                "p50": 63.196240342238895,
+                "p90": 120.34769195220777,
+                "p95": 127.49162340345387,
+                "p99": 133.20676856445075
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 7,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 9,
+                "p50": 2.932502179929603,
+                "p90": 189.15373743301814,
+                "p95": 299.1994040110681,
+                "p99": 387.2359372735083
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 0,
+              "symmetricEpipolarPx": {
+                "n": 1,
+                "p50": 409.2450705891183,
+                "p90": 409.2450705891183,
+                "p95": 409.2450705891183,
+                "p99": 409.2450705891183
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 2,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 7,
+              "separated": 1
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 2.6195407853014516,
+            "rotationDeg": 9.444586815124415
+          },
+          "reference": {
+            "all": {
+              "accepted": 3,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 9,
+                "p50": 5.7066963100902415,
+                "p90": 240.65063357157754,
+                "p95": 321.5162894022159,
+                "p99": 386.2088140667267
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 0,
+              "symmetricEpipolarPx": {
+                "n": 1,
+                "p50": 402.3819452328544,
+                "p90": 402.3819452328544,
+                "p95": 402.3819452328544,
+                "p99": 402.3819452328544
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 11,
+                "p50": 114.43633729682443,
+                "p90": 478.1392276823525,
+                "p95": 478.16416016864594,
+                "p99": 478.1841061576807
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 6,
+                "p50": 209.246611224733,
+                "p90": 478.16416016864594,
+                "p95": 478.17662641179265,
+                "p99": 478.18659940631005
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 5,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 6,
+              "separated": 3
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 8.553549156610464,
+            "rotationDeg": 8.365404645107573
+          },
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 11,
+                "p50": 150.21946881741883,
+                "p90": 528.3383403925225,
+                "p95": 528.3633167867861,
+                "p99": 528.383297902197
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 6,
+                "p50": 218.75523558603768,
+                "p90": 528.3633167867861,
+                "p95": 528.3758049839179,
+                "p99": 528.3857955416233
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 33,
+              "positive": 36,
+              "symmetricEpipolarPx": {
+                "n": 39,
+                "p50": 0.43301761251368875,
+                "p90": 25.861282754955365,
+                "p95": 73.28323020015115,
+                "p99": 279.08035362476824
+              }
+            },
+            "separated": {
+              "accepted": 13,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 14,
+                "p50": 0.5065474734677654,
+                "p90": 1.1797661086008366,
+                "p95": 13.582131836779537,
+                "p99": 31.85256153270459
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 22,
+              "separated": 6
+            },
+            {
+              "frame": 363,
+              "matches": 17,
+              "separated": 8
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 0.44684729574904947,
+            "rotationDeg": 1.810505786406034
+          },
+          "reference": {
+            "all": {
+              "accepted": 33,
+              "positive": 36,
+              "symmetricEpipolarPx": {
+                "n": 39,
+                "p50": 3.595312876469272,
+                "p90": 24.456289768959305,
+                "p95": 77.42057727623602,
+                "p99": 277.8539238937389
+              }
+            },
+            "separated": {
+              "accepted": 13,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 14,
+                "p50": 3.554049328792429,
+                "p90": 4.356941613675069,
+                "p95": 13.131805209567567,
+                "p99": 26.071735541643008
+              }
+            }
+          }
+        }
+      ],
+      "total": 6
+    },
+    {
+      "comparison": {
+        "all": {
+          "candidate": 266,
+          "matches": 392,
+          "reference": 52
+        },
+        "allMatches": 438,
+        "allPairs": 15,
+        "comparablePairs": 10,
+        "separated": {
+          "candidate": 54,
+          "matches": 93,
+          "reference": 15
+        }
+      },
+      "components": [
+        {
+          "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+          "cameraIds": [
+            "C0001053_v5",
+            "C0001025_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "cameraPoses": [
+            {
+              "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "cameraId": "C0001053_v5",
+              "cameraToWorld": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C4_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "translation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "worldToCamera": [
+                [
+                  1.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  1.0,
+                  0.0,
+                  0.0
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0,
+                  0.0
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "cameraId": "C0001025_v1",
+              "cameraToWorld": [
+                [
+                  0.9870668194007974,
+                  0.056309112137440435,
+                  -0.15009456328690332,
+                  0.9795676183018639
+                ],
+                [
+                  -0.08514038316240174,
+                  0.9774567190393183,
+                  -0.19320837859640128,
+                  -0.04455573266685102
+                ],
+                [
+                  0.13583154711977805,
+                  0.20348868837157522,
+                  0.9696092741469955,
+                  0.13614705965844962
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C2_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9870668194007979,
+                  -0.08514038316240176,
+                  0.1358315471197781
+                ],
+                [
+                  0.05630911213744045,
+                  0.9774567190393185,
+                  0.2034886883715753
+                ],
+                [
+                  -0.15009456328690335,
+                  -0.19320837859640125,
+                  0.9696092741469955
+                ]
+              ],
+              "translation": [
+                -0.9891852512857888,
+                -0.039311669193776454,
+                0.006409781320596316
+              ],
+              "worldToCamera": [
+                [
+                  0.9870668194007979,
+                  -0.08514038316240176,
+                  0.1358315471197781,
+                  -0.9891852512857888
+                ],
+                [
+                  0.05630911213744045,
+                  0.9774567190393185,
+                  0.2034886883715753,
+                  -0.039311669193776454
+                ],
+                [
+                  -0.15009456328690335,
+                  -0.19320837859640125,
+                  0.9696092741469955,
+                  0.006409781320596316
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "cameraId": "C0001029_v2",
+              "cameraToWorld": [
+                [
+                  0.7777228277212606,
+                  0.5447038471375799,
+                  -0.31375933795628563,
+                  -1.2183095664211494
+                ],
+                [
+                  -0.5691134536602592,
+                  0.8220929525787196,
+                  0.01652435122161657,
+                  -0.1259999654581143
+                ],
+                [
+                  0.2669402182214929,
+                  0.16571329528412346,
+                  0.94935874339574,
+                  0.05151328730564543
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C3_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.7777228277212606,
+                  -0.5691134536602591,
+                  0.2669402182214942
+                ],
+                [
+                  0.5447038471375802,
+                  0.8220929525787195,
+                  0.1657132952841232
+                ],
+                [
+                  -0.31375933795628463,
+                  0.016524351221615618,
+                  0.9493587433957398
+                ]
+              ],
+              "translation": [
+                0.8620479173793029,
+                0.7586651548720589,
+                -0.42907852500763793
+              ],
+              "worldToCamera": [
+                [
+                  0.7777228277212606,
+                  -0.5691134536602591,
+                  0.2669402182214942,
+                  0.8620479173793029
+                ],
+                [
+                  0.5447038471375802,
+                  0.8220929525787195,
+                  0.1657132952841232,
+                  0.7586651548720589
+                ],
+                [
+                  -0.31375933795628463,
+                  0.016524351221615618,
+                  0.9493587433957398,
+                  -0.42907852500763793
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "cameraId": "C0001055_v4",
+              "cameraToWorld": [
+                [
+                  0.9930002778296583,
+                  0.010954105059799999,
+                  -0.11760295834952587,
+                  -0.19945926537113617
+                ],
+                [
+                  -0.008440302328482405,
+                  0.9997255849441302,
+                  0.021852141879465128,
+                  2.2151558922609715
+                ],
+                [
+                  0.11781005698506929,
+                  -0.02070657843428806,
+                  0.9928202395613818,
+                  -3.361147038528788
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C5_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9930002778296583,
+                  -0.00844030232848241,
+                  0.11781005698506926
+                ],
+                [
+                  0.010954105059799995,
+                  0.9997255849441303,
+                  -0.020706578434288064
+                ],
+                [
+                  -0.11760295834952587,
+                  0.021852141879465128,
+                  0.9928202395613818
+                ]
+              ],
+              "translation": [
+                0.6127366155089129,
+                -2.281960977167482,
+                3.2651519074724913
+              ],
+              "worldToCamera": [
+                [
+                  0.9930002778296583,
+                  -0.00844030232848241,
+                  0.11781005698506926,
+                  0.6127366155089129
+                ],
+                [
+                  0.010954105059799995,
+                  0.9997255849441303,
+                  -0.020706578434288064,
+                  -2.281960977167482
+                ],
+                [
+                  -0.11760295834952587,
+                  0.021852141879465128,
+                  0.9928202395613818,
+                  3.2651519074724913
+                ]
+              ]
+            },
+            {
+              "calibrationVersion": "57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "cameraId": "C0001056_v2",
+              "cameraToWorld": [
+                [
+                  0.9941538719720385,
+                  0.03559649013542685,
+                  -0.1019361012254306,
+                  -4.66165165951856
+                ],
+                [
+                  -0.03533047322306263,
+                  0.9993659340817329,
+                  0.004414460191240285,
+                  2.0545996634805928
+                ],
+                [
+                  0.1020286063064533,
+                  -0.0007872019969795386,
+                  0.9947811537258728,
+                  -3.307813572123522
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "convention": "world_to_optical_X_right_Y_down_Z_forward",
+              "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+              "distortionModel": "RECTIFIED_PINHOLE",
+              "distortionParameters": null,
+              "evidenceStatus": "LOCAL_STEREO_CANDIDATE",
+              "imageId": "C6_f0045",
+              "intrinsicMatrix": [
+                [
+                  360.0,
+                  0.0,
+                  319.5
+                ],
+                [
+                  0.0,
+                  360.0,
+                  239.5
+                ],
+                [
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "intrinsicSource": "PUBLISHER_RECTIFIED",
+              "poseConfidence": null,
+              "reprojectionStatistics": {
+                "n": 0,
+                "p50": null,
+                "p90": null,
+                "p95": null,
+                "p99": null
+              },
+              "resolution": [
+                640,
+                480
+              ],
+              "rotation": [
+                [
+                  0.9941538719720392,
+                  -0.035330473223062625,
+                  0.10202860630645327
+                ],
+                [
+                  0.03559649013542688,
+                  0.9993659340817329,
+                  -0.0007872019969794778
+                ],
+                [
+                  -0.10193610122543068,
+                  0.004414460191240346,
+                  0.994781153725873
+                ]
+              ],
+              "translation": [
+                5.044480634175307,
+                -1.889962391995059,
+                2.806290057721386
+              ],
+              "worldToCamera": [
+                [
+                  0.9941538719720392,
+                  -0.035330473223062625,
+                  0.10202860630645327,
+                  5.044480634175307
+                ],
+                [
+                  0.03559649013542688,
+                  0.9993659340817329,
+                  -0.0007872019969794778,
+                  -1.889962391995059
+                ],
+                [
+                  -0.10193610122543068,
+                  0.004414460191240346,
+                  0.994781153725873,
+                  2.806290057721386
+                ]
+              ]
+            }
+          ],
+          "coordinateFrame": "rig-study:57b6368a1a71c96a16b7868f0a713749f51f6fc8529401cf0cde62d0e782fd45",
+          "loops": [
+            {
+              "directionDeg": 18.79585331148697,
+              "pair": [
+                "C0001025_v1",
+                "C0001029_v2"
+              ],
+              "rotationDeg": 13.135792312015518,
+              "scaleRatio": 1.703293750248736,
+              "status": "DIAGNOSTIC"
+            },
+            {
+              "directionDeg": 10.307623242164386,
+              "pair": [
+                "C0001029_v2",
+                "C0001055_v4"
+              ],
+              "rotationDeg": 22.097693567669033,
+              "scaleRatio": 0.9566024882542099,
+              "status": "DIAGNOSTIC"
+            },
+            {
+              "directionDeg": 14.23579238098337,
+              "pair": [
+                "C0001025_v1",
+                "C0001055_v4"
+              ],
+              "rotationDeg": 36.923093118367234,
+              "scaleRatio": 0.82935410096538,
+              "status": "DIAGNOSTIC"
+            }
+          ],
+          "points": 813,
+          "reference": "root_optical",
+          "root": "C0001053_v5",
+          "scaleSource": "STEREO_DEPTH",
+          "scaleStatus": "ASSUMED_SCALE",
+          "scaleVerified": false,
+          "status": "MAP_ONLY",
+          "tree": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ],
+            [
+              "C0001053_v5",
+              "C0001055_v4"
+            ],
+            [
+              "C0001055_v4",
+              "C0001056_v2"
+            ]
+          ]
+        },
+        {
+          "cameraIds": [
+            "C0001020_v1"
+          ],
+          "status": "UNREGISTERED"
+        }
+      ],
+      "edges": 7,
+      "largestComponent": 5,
+      "method": "planeAndAffine",
+      "pairs": [
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001025_v1"
+          ],
+          "depthAvailable": [
+            78,
+            66
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 126,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001029_v2"
+          ],
+          "depthAvailable": [
+            88,
+            58
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 138,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            74,
+            52
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 124,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            76,
+            42
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 104,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            91,
+            50
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 143,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001029_v2"
+          ],
+          "depthAvailable": [
+            75,
+            108
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 39,
+            "p50": 1.292210130189765,
+            "p90": 1.4359844694869053,
+            "p95": 1.4892179624209965,
+            "p99": 1.6210168882658031
+          },
+          "matches": 176,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 37,
+              "hull": 0.09770724345718491,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 44,
+                "p50": 1.0015632465501096,
+                "p90": 1.132015255370218,
+                "p95": 1.1748497993531277,
+                "p99": 1.2671167777390084
+              },
+              "positive": 83,
+              "reprojectionPx": {
+                "n": 44,
+                "p50": 0.3227725663648747,
+                "p90": 1.1756842278228898,
+                "p95": 1.2893224457001835,
+                "p99": 1.9153778878891774
+              },
+              "usable": 44
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 33,
+              "hull": 0.08102177456881388,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 42,
+                "p50": 0.9928390480695836,
+                "p90": 1.1736560157938352,
+                "p95": 1.2014586507630611,
+                "p99": 1.3121726696837392
+              },
+              "positive": 82,
+              "reprojectionPx": {
+                "n": 42,
+                "p50": 0.4537985374955885,
+                "p90": 1.3560421460836753,
+                "p95": 2.0813343063556413,
+                "p99": 2.410930481729607
+              },
+              "usable": 42
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            394,
+            361
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 383,
+            "p50": 0.9899868453634662,
+            "p90": 1.0435165978764747,
+            "p95": 1.0603048798032058,
+            "p99": 1.1157730141960054
+          },
+          "matches": 574,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 395,
+              "hull": 0.3774400043560993,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 400,
+                "p50": 1.000338618361756,
+                "p90": 1.0535675925120358,
+                "p95": 1.069908636455425,
+                "p99": 1.1266064799762108
+              },
+              "positive": 522,
+              "reprojectionPx": {
+                "n": 454,
+                "p50": 0.2990595520035555,
+                "p90": 0.9213138335669672,
+                "p95": 1.0802610813635176,
+                "p99": 2.5678672823034363
+              },
+              "usable": 454
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 371,
+              "hull": 0.45004909764610723,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 403,
+                "p50": 1.0593498954070175,
+                "p90": 1.1392553175122149,
+                "p95": 1.1607713818461378,
+                "p99": 1.2058752435506432
+              },
+              "positive": 521,
+              "reprojectionPx": {
+                "n": 459,
+                "p50": 0.22224630693873293,
+                "p90": 0.674496272804598,
+                "p95": 1.0873428303368171,
+                "p99": 2.273202970196025
+              },
+              "usable": 459
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 330,
+              "hull": 0.336480887519693,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 402,
+                "p50": 0.9071508302017396,
+                "p90": 1.0634311412678146,
+                "p95": 1.0803973771726334,
+                "p99": 1.160246590513628
+              },
+              "positive": 526,
+              "reprojectionPx": {
+                "n": 457,
+                "p50": 0.32583989629911203,
+                "p90": 0.9600379732279509,
+                "p95": 1.2797514313970502,
+                "p99": 1.9369514828958485
+              },
+              "usable": 457
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            79,
+            83
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 29,
+            "p50": 5.217945324423104,
+            "p90": 5.430340886476793,
+            "p95": 5.503410373903641,
+            "p99": 5.8162211387615415
+          },
+          "matches": 146,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 31,
+              "hull": 0.20701787037410724,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 34,
+                "p50": 1.0002218104289013,
+                "p90": 1.0487101229669016,
+                "p95": 1.0842525901647349,
+                "p99": 1.3497702336124955
+              },
+              "positive": 116,
+              "reprojectionPx": {
+                "n": 37,
+                "p50": 0.5919097504687415,
+                "p90": 2.0041384150935873,
+                "p95": 2.5807240826618894,
+                "p99": 2.8831692726192832
+              },
+              "usable": 37
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 28,
+              "hull": 0.0406413866047285,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 32,
+                "p50": 1.0681015290895546,
+                "p90": 1.1810081941267025,
+                "p95": 1.2049127984563965,
+                "p99": 1.403257488541877
+              },
+              "positive": 67,
+              "reprojectionPx": {
+                "n": 33,
+                "p50": 0.8456857023499551,
+                "p90": 2.1900633475422837,
+                "p95": 2.467452863190296,
+                "p99": 2.7575498815594055
+              },
+              "usable": 33
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 19,
+              "hull": 0.006887002977590176,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 20,
+                "p50": 0.9743799541595497,
+                "p90": 1.100760448895592,
+                "p95": 1.139488308789784,
+                "p99": 1.3100903392655852
+              },
+              "positive": 62,
+              "reprojectionPx": {
+                "n": 20,
+                "p50": 0.8840757791938663,
+                "p90": 2.3576748823380704,
+                "p95": 2.9448148649026886,
+                "p99": 2.980069438491283
+              },
+              "usable": 20
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            59,
+            44
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 130,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001053_v5"
+          ],
+          "depthAvailable": [
+            198,
+            125
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 155,
+            "p50": 1.225890618977798,
+            "p90": 1.4509275818661482,
+            "p95": 1.5041059459438217,
+            "p99": 1.537474799759887
+          },
+          "matches": 281,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 130,
+              "hull": 0.13086834775020192,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 165,
+                "p50": 1.0019193221818514,
+                "p90": 1.1904371366726074,
+                "p95": 1.2372681458147423,
+                "p99": 1.262689225148478
+              },
+              "positive": 213,
+              "reprojectionPx": {
+                "n": 169,
+                "p50": 0.34144818352129774,
+                "p90": 0.8862635874976786,
+                "p95": 1.1320998185401454,
+                "p99": 1.4665488136654388
+              },
+              "usable": 169
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 93,
+              "hull": 0.13086834775020192,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 163,
+                "p50": 1.1084369603111615,
+                "p90": 1.3520272137730502,
+                "p95": 1.462820682598441,
+                "p99": 1.5199623173834202
+              },
+              "positive": 204,
+              "reprojectionPx": {
+                "n": 167,
+                "p50": 0.3623441805913416,
+                "p90": 1.1876894302433894,
+                "p95": 2.000954942856177,
+                "p99": 2.672440435056234
+              },
+              "usable": 167
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 41,
+              "hull": 0.13086834775020192,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 163,
+                "p50": 0.759133475188946,
+                "p90": 0.9976493731464481,
+                "p95": 1.005560655543254,
+                "p99": 1.036464707827369
+              },
+              "positive": 209,
+              "reprojectionPx": {
+                "n": 167,
+                "p50": 0.40088435945519735,
+                "p90": 1.0168137891684976,
+                "p95": 1.0991960549516755,
+                "p99": 1.8799636582644172
+              },
+              "usable": 167
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            86,
+            62
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 32,
+            "p50": 4.455433711409287,
+            "p90": 5.034633854237172,
+            "p95": 5.141612083482599,
+            "p99": 5.287939200669897
+          },
+          "matches": 149,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 32,
+              "hull": 0.21839280285157814,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 35,
+                "p50": 1.0011835481430458,
+                "p90": 1.1200045496923356,
+                "p95": 1.1497101517649475,
+                "p99": 1.1860644584342517
+              },
+              "positive": 92,
+              "reprojectionPx": {
+                "n": 44,
+                "p50": 0.519848402031811,
+                "p90": 1.7060427508546578,
+                "p95": 2.1157893816735838,
+                "p99": 2.542963156621963
+              },
+              "usable": 44
+            },
+            {
+              "accepted": false,
+              "depthAgreement": 7,
+              "hull": 0.15778958154539982,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 31,
+                "p50": 1.248187171248484,
+                "p90": 1.4074623229374588,
+                "p95": 1.462898452650222,
+                "p99": 1.4947164228638035
+              },
+              "positive": 76,
+              "reprojectionPx": {
+                "n": 34,
+                "p50": 1.2379833545789716,
+                "p90": 2.30426485333432,
+                "p95": 2.5057288416282844,
+                "p99": 2.780063741424664
+              },
+              "usable": 34
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            81,
+            62
+          ],
+          "essential": "CHEIRALITY_OR_PARALLAX",
+          "matches": 153,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001055_v4"
+          ],
+          "depthAvailable": [
+            68,
+            82
+          ],
+          "essential": "PLANAR_OR_ROTATION",
+          "matches": 167,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 42,
+              "hull": 0.036784781111107445,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 48,
+                "p50": 0.9434048864266487,
+                "p90": 1.0272347140551956,
+                "p95": 1.0483962714359818,
+                "p99": 1.1061778646539953
+              },
+              "positive": 93,
+              "reprojectionPx": {
+                "n": 50,
+                "p50": 0.69205763080024,
+                "p90": 2.48544326965504,
+                "p95": 2.7759658794978064,
+                "p99": 2.8302863769151827
+              },
+              "usable": 50
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 39,
+              "hull": 0.04972615926232417,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 43,
+                "p50": 0.954688393748794,
+                "p90": 1.026263976485122,
+                "p95": 1.028271003492593,
+                "p99": 1.0627941012931834
+              },
+              "positive": 110,
+              "reprojectionPx": {
+                "n": 44,
+                "p50": 0.7974631902808154,
+                "p90": 2.3044839286077843,
+                "p95": 2.532615567152579,
+                "p99": 2.6953963047661063
+              },
+              "usable": 44
+            }
+          ],
+          "selected": "PNP_FORWARD",
+          "status": "STEREO_CANDIDATE"
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            45,
+            48
+          ],
+          "essential": "WEAK_GEOMETRY",
+          "matches": 126,
+          "options": [],
+          "status": "INSUFFICIENT_SUPPORT"
+        },
+        {
+          "cameras": [
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "depthAvailable": [
+            100,
+            113
+          ],
+          "essential": "CANDIDATE",
+          "essentialDepthScales": {
+            "n": 101,
+            "p50": 4.465398495501393,
+            "p90": 5.279333508419986,
+            "p95": 5.4844592062337245,
+            "p99": 6.015760999351776
+          },
+          "matches": 271,
+          "options": [
+            {
+              "accepted": true,
+              "depthAgreement": 79,
+              "hull": 0.17377417727141214,
+              "method": "ESSENTIAL_STEREO",
+              "observedToPredictedDepthRatio": {
+                "n": 103,
+                "p50": 0.9898049337760507,
+                "p90": 1.181824389052834,
+                "p95": 1.2270433935245377,
+                "p99": 1.3454642874946172
+              },
+              "positive": 200,
+              "reprojectionPx": {
+                "n": 140,
+                "p50": 0.24389979351889776,
+                "p90": 0.7851470262639302,
+                "p95": 0.9763257273927215,
+                "p99": 1.6166280103753234
+              },
+              "usable": 140
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 16,
+              "hull": 0.025630099579835055,
+              "method": "PNP_FORWARD",
+              "observedToPredictedDepthRatio": {
+                "n": 32,
+                "p50": 1.0948766021689709,
+                "p90": 3.3510757568468903,
+                "p95": 4.746583313975502,
+                "p99": 5.506207927805457
+              },
+              "positive": 119,
+              "reprojectionPx": {
+                "n": 33,
+                "p50": 0.5838681767709655,
+                "p90": 1.9487035735102065,
+                "p95": 2.553348796169325,
+                "p99": 2.6642135569785688
+              },
+              "usable": 33
+            },
+            {
+              "accepted": true,
+              "depthAgreement": 30,
+              "hull": 0.2393900399607829,
+              "method": "PNP_REVERSE",
+              "observedToPredictedDepthRatio": {
+                "n": 52,
+                "p50": 0.894811524218688,
+                "p90": 1.0682392468131043,
+                "p95": 1.0950110895180325,
+                "p99": 1.1247730340347306
+              },
+              "positive": 181,
+              "reprojectionPx": {
+                "n": 82,
+                "p50": 0.4294822531295984,
+                "p90": 1.5802437650350551,
+                "p95": 1.9817747162946693,
+                "p99": 2.78603978206769
+              },
+              "usable": 82
+            }
+          ],
+          "selected": "ESSENTIAL_STEREO",
+          "status": "STEREO_CANDIDATE"
+        }
+      ],
+      "registered": 5,
+      "scores": [
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001025_v1"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 6,
+              "separated": 2
+            },
+            {
+              "frame": 363,
+              "matches": 2,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 142.26073687238645,
+                "p90": 344.38389959855635,
+                "p95": 356.3732790840739,
+                "p99": 365.9647826724879
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 3,
+                "p50": 334.10728861096993,
+                "p90": 361.5115845778671,
+                "p95": 364.93712157372926,
+                "p99": 367.677551170419
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001029_v2"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 4,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 2
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 6,
+              "symmetricEpipolarPx": {
+                "n": 12,
+                "p50": 129.20109647680437,
+                "p90": 281.3771984135367,
+                "p95": 283.2744086747007,
+                "p99": 283.4046031657557
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 206.32825965978904,
+                "p90": 268.0153733627734,
+                "p95": 275.72626257564644,
+                "p99": 281.89497394594486
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001053_v5"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 2,
+              "separated": 1
+            },
+            {
+              "frame": 363,
+              "matches": 2,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 29.295517849874297,
+                "p90": 195.19696422825507,
+                "p95": 228.4056134668195,
+                "p99": 254.97253285767115
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 11.836122176989845,
+                "p90": 17.061438769900537,
+                "p95": 17.71460334401437,
+                "p99": 18.23713500330544
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001055_v4"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 9,
+              "separated": 2
+            },
+            {
+              "frame": 363,
+              "matches": 3,
+              "separated": 2
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 4,
+              "symmetricEpipolarPx": {
+                "n": 12,
+                "p50": 330.2386870084815,
+                "p90": 598.7028725827001,
+                "p95": 623.604321928846,
+                "p99": 640.3705645032317
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 376.72615510164303,
+                "p90": 633.130596118838,
+                "p95": 638.846360632833,
+                "p99": 643.4189722440291
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001020_v1",
+            "C0001056_v2"
+          ],
+          "candidate": null,
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 5,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 5,
+              "separated": 1
+            }
+          ],
+          "poseDifference": null,
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 9,
+              "symmetricEpipolarPx": {
+                "n": 10,
+                "p50": 98.81104064469159,
+                "p90": 223.15211552326596,
+                "p95": 339.99473493526386,
+                "p99": 433.46883046486266
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 4,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 34.247687582611874,
+                "p90": 135.45446629475015,
+                "p95": 151.98643136816543,
+                "p99": 165.21200342689772
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001029_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 19,
+              "positive": 25,
+              "symmetricEpipolarPx": {
+                "n": 31,
+                "p50": 1.5379187007593158,
+                "p90": 230.04331646708334,
+                "p95": 302.53937115195026,
+                "p99": 359.95761080556946
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 217.73907853498594,
+                "p90": 331.81982406595705,
+                "p95": 356.44038746311793,
+                "p99": 376.1368381808466
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 13,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 18,
+              "separated": 5
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 4.952307449867268,
+            "rotationDeg": 21.2927762809049
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 23,
+              "symmetricEpipolarPx": {
+                "n": 31,
+                "p50": 140.25803911660142,
+                "p90": 253.6812830501421,
+                "p95": 308.0770629296387,
+                "p99": 358.9287249965617
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 149.95137538159491,
+                "p90": 285.35020233520646,
+                "p95": 322.2972748344482,
+                "p99": 351.85493283384164
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001053_v5"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 150,
+              "positive": 167,
+              "symmetricEpipolarPx": {
+                "n": 169,
+                "p50": 1.1039926602085877,
+                "p90": 5.752503736283326,
+                "p95": 14.1504219255498,
+                "p99": 110.82469971462567
+              }
+            },
+            "separated": {
+              "accepted": 35,
+              "positive": 39,
+              "symmetricEpipolarPx": {
+                "n": 40,
+                "p50": 4.6812871179153905,
+                "p90": 5.787702553910794,
+                "p95": 16.22236446947074,
+                "p99": 44.428841955807165
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 68,
+              "separated": 13
+            },
+            {
+              "frame": 363,
+              "matches": 101,
+              "separated": 27
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 8.55119495882613,
+            "rotationDeg": 17.586419109265485
+          },
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 167,
+              "symmetricEpipolarPx": {
+                "n": 169,
+                "p50": 126.76033702392408,
+                "p90": 131.32231355418477,
+                "p95": 134.90298786057554,
+                "p99": 140.38313791999113
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 39,
+              "symmetricEpipolarPx": {
+                "n": 40,
+                "p50": 127.37548346428574,
+                "p90": 130.45683484403062,
+                "p95": 131.00890940911808,
+                "p99": 136.68352768489558
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 6,
+              "symmetricEpipolarPx": {
+                "n": 13,
+                "p50": 53.167117983706646,
+                "p90": 325.61030352369073,
+                "p95": 356.6645078915575,
+                "p99": 378.471100461791
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 217.0656800436216,
+                "p90": 350.55133489220384,
+                "p95": 367.2370417482766,
+                "p99": 380.58560723313485
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 6,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 7,
+              "separated": 2
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 8.436327517988657,
+            "rotationDeg": 37.65922244483802
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 10,
+              "symmetricEpipolarPx": {
+                "n": 13,
+                "p50": 74.87743048047693,
+                "p90": 337.93313183995036,
+                "p95": 382.0402004878846,
+                "p99": 409.64246844038934
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 2,
+                "p50": 246.1204052499879,
+                "p90": 336.45472947196885,
+                "p95": 347.74651999971644,
+                "p99": 356.7799524219146
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001025_v1",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 18,
+                "p50": 196.56208809374658,
+                "p90": 398.46714965840573,
+                "p95": 409.1859314059638,
+                "p99": 414.49577190354427
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 4,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 181.58508923273246,
+                "p90": 327.02350207779807,
+                "p95": 367.5190725693536,
+                "p99": 399.91552896259816
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 10,
+              "separated": 5
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 3
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 8.838235471984085,
+            "rotationDeg": 37.29929729333562
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 18,
+                "p50": 167.88170774227302,
+                "p90": 372.8136992696208,
+                "p95": 440.5911100715608,
+                "p99": 573.0022099090256
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 6,
+              "symmetricEpipolarPx": {
+                "n": 8,
+                "p50": 186.4827837022807,
+                "p90": 469.79944091806067,
+                "p95": 537.9522128932264,
+                "p99": 592.474430473359
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001053_v5"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 57,
+              "positive": 58,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 0.43780071079671484,
+                "p90": 44.13642722759303,
+                "p95": 136.95109561450698,
+                "p99": 402.66855438637964
+              }
+            },
+            "separated": {
+              "accepted": 5,
+              "positive": 5,
+              "symmetricEpipolarPx": {
+                "n": 7,
+                "p50": 0.7648383995579523,
+                "p90": 56.26414512442088,
+                "p95": 93.1773840968112,
+                "p99": 122.7079752747236
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 32,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 35,
+              "separated": 4
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 6.612525471558324,
+            "rotationDeg": 6.337489945015823
+          },
+          "reference": {
+            "all": {
+              "accepted": 0,
+              "positive": 58,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 8.154892362398364,
+                "p90": 16.396252488870005,
+                "p95": 131.3695668132592,
+                "p99": 375.67468459150086
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 5,
+              "symmetricEpipolarPx": {
+                "n": 7,
+                "p50": 7.859931158651174,
+                "p90": 91.57922119334211,
+                "p95": 124.7031482759645,
+                "p99": 151.20228994206252
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 1,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 20,
+                "p50": 30.145418344124934,
+                "p90": 238.398417563064,
+                "p95": 295.84713457348147,
+                "p99": 355.69382127600824
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 1,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 78.0212220781274,
+                "p90": 245.81525197881075,
+                "p95": 268.8625522661945,
+                "p99": 287.30039249610155
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 10,
+              "separated": 2
+            },
+            {
+              "frame": 363,
+              "matches": 10,
+              "separated": 2
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 9.254501774278665,
+            "rotationDeg": 18.08170809257528
+          },
+          "reference": {
+            "all": {
+              "accepted": 10,
+              "positive": 15,
+              "symmetricEpipolarPx": {
+                "n": 20,
+                "p50": 2.917439847708282,
+                "p90": 281.8936459308487,
+                "p95": 350.698205459809,
+                "p99": 441.5548033017403
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 2,
+              "symmetricEpipolarPx": {
+                "n": 4,
+                "p50": 160.79518523259958,
+                "p90": 246.91155233681567,
+                "p95": 260.912201812932,
+                "p99": 272.11272139382515
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001029_v2",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 11,
+              "symmetricEpipolarPx": {
+                "n": 15,
+                "p50": 65.774904408028,
+                "p90": 137.2782559893172,
+                "p95": 173.31335454944926,
+                "p99": 232.9436964619813
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 3,
+                "p50": 40.064259415376014,
+                "p90": 74.15424908494033,
+                "p95": 78.41549779363586,
+                "p99": 81.8244967605923
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 7,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 8,
+              "separated": 0
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 12.44327228547983,
+            "rotationDeg": 17.081051958850836
+          },
+          "reference": {
+            "all": {
+              "accepted": 4,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 15,
+                "p50": 77.9311960571352,
+                "p90": 169.22846502479163,
+                "p95": 196.1475619524066,
+                "p99": 232.3841516000346
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 3,
+                "p50": 63.196240342238895,
+                "p90": 120.34769195220777,
+                "p95": 127.49162340345387,
+                "p99": 133.20676856445075
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001055_v4"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 6,
+              "positive": 7,
+              "symmetricEpipolarPx": {
+                "n": 9,
+                "p50": 2.118428953998489,
+                "p90": 97.5368783485054,
+                "p95": 227.6029725119927,
+                "p99": 331.6558478427828
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 0,
+              "symmetricEpipolarPx": {
+                "n": 1,
+                "p50": 357.66906667548034,
+                "p90": 357.66906667548034,
+                "p95": 357.66906667548034,
+                "p99": 357.66906667548034
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 2,
+              "separated": 0
+            },
+            {
+              "frame": 363,
+              "matches": 7,
+              "separated": 1
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 9.473093985299721,
+            "rotationDeg": 20.09671424025037
+          },
+          "reference": {
+            "all": {
+              "accepted": 3,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 9,
+                "p50": 5.7066963100902415,
+                "p90": 240.65063357157754,
+                "p95": 321.5162894022159,
+                "p99": 386.2088140667267
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 0,
+              "symmetricEpipolarPx": {
+                "n": 1,
+                "p50": 402.3819452328544,
+                "p90": 402.3819452328544,
+                "p95": 402.3819452328544,
+                "p99": 402.3819452328544
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001053_v5",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 0,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 11,
+                "p50": 150.2304348539477,
+                "p90": 369.75463728867715,
+                "p95": 392.96960894837486,
+                "p99": 411.54158627613305
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 6,
+                "p50": 200.61295735931293,
+                "p90": 369.7282478037306,
+                "p95": 369.74144254620387,
+                "p99": 369.75199834018247
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 5,
+              "separated": 3
+            },
+            {
+              "frame": 363,
+              "matches": 6,
+              "separated": 3
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 11.834923722696976,
+            "rotationDeg": 19.776946533698
+          },
+          "reference": {
+            "all": {
+              "accepted": 1,
+              "positive": 8,
+              "symmetricEpipolarPx": {
+                "n": 11,
+                "p50": 150.21946881741883,
+                "p90": 528.3383403925225,
+                "p95": 528.3633167867861,
+                "p99": 528.383297902197
+              }
+            },
+            "separated": {
+              "accepted": 1,
+              "positive": 3,
+              "symmetricEpipolarPx": {
+                "n": 6,
+                "p50": 218.75523558603768,
+                "p90": 528.3633167867861,
+                "p95": 528.3758049839179,
+                "p99": 528.3857955416233
+              }
+            }
+          }
+        },
+        {
+          "cameras": [
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "candidate": {
+            "all": {
+              "accepted": 33,
+              "positive": 36,
+              "symmetricEpipolarPx": {
+                "n": 39,
+                "p50": 0.24754416525041867,
+                "p90": 26.649038017483157,
+                "p95": 71.20559569517805,
+                "p99": 271.6055403402154
+              }
+            },
+            "separated": {
+              "accepted": 13,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 14,
+                "p50": 0.2699076978156588,
+                "p90": 0.6056233565226851,
+                "p95": 14.823115633807335,
+                "p99": 35.90245981116409
+              }
+            }
+          },
+          "frames": [
+            {
+              "frame": 137,
+              "matches": 22,
+              "separated": 6
+            },
+            {
+              "frame": 363,
+              "matches": 17,
+              "separated": 8
+            }
+          ],
+          "poseDifference": {
+            "directionDeg": 2.375995307804543,
+            "rotationDeg": 2.2720725123372882
+          },
+          "reference": {
+            "all": {
+              "accepted": 33,
+              "positive": 36,
+              "symmetricEpipolarPx": {
+                "n": 39,
+                "p50": 3.595312876469272,
+                "p90": 24.456289768959305,
+                "p95": 77.42057727623602,
+                "p99": 277.8539238937389
+              }
+            },
+            "separated": {
+              "accepted": 13,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 14,
+                "p50": 3.554049328792429,
+                "p90": 4.356941613675069,
+                "p95": 13.131805209567567,
+                "p99": 26.071735541643008
+              }
+            }
+          }
+        }
+      ],
+      "total": 6
+    }
+  ],
+  "origin": "Fixed poses, privacy-processed stereo. No published translations used to fit inter-rig poses. The plane variant uses source rotation priors. Absolute scale and physical synchronization unverified.",
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 90.515625,
+    "numpy": "2.4.4",
+    "opencv": "4.13.0",
+    "peakRSS": 438505472,
+    "python": "3.12.10",
+    "scipy": "1.15.3",
+    "threads": 2,
+    "wallSeconds": 108.21422309998889
+  },
+  "scaleVerified": false,
+  "schemaVersion": "spatial.rig.study.v1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "seconds": {
+    "depth": 2.779604799929075,
+    "evaluation": 2.1263312000082806,
+    "load": 31.497932699974626,
+    "matching": 45.9184694000287,
+    "pose": 25.88947199995164
+  },
+  "sensor1Frames": 36,
+  "sensor1HeldOutDecodedOnly": 12,
+  "sourceChecksums": {
+    "C1_f0045": "8f197e9ebcc474f68c23925c847e758bd40c8376b83c87327ee88fc9d04be444",
+    "C1_f0089": "a83b69d70acf04509ce1411062b50174cccfe24f0285c5f14327259e7b9ebcd5",
+    "C1_f0137": "64729fb159910453cd0107065fa15db7d3e8c4ea2294dc8b98a2eb4dd76e9532",
+    "C1_f0255": "a0f915a80736c98961776a6303391e786c5e78dc58f307a67281759bbd2bf3cf",
+    "C1_f0363": "6af437fb11e6b672d6cf310b659d1f80ffaa2c642869baf11f2c4f57d8508bac",
+    "C1_f0400": "a30a8460b67bd57edb0de327cec18b96322be815a0566be86e9372669264b5d2",
+    "C2_f0045": "1702dabd549377d376ab6f2a336895236e2220053c8cf0825c0f4d7078899aed",
+    "C2_f0089": "bfdca1749dfb7e75ef7e91f5ce2cfc21b44362d73ee48b4870a1ab1e9ac29e61",
+    "C2_f0137": "af129e3533b2295cfc996158e4dd0a813156ee9989e4c00f31c12f61b8570744",
+    "C2_f0255": "b50e0ed6f1e04ff4399b7c36da410683be1ae2ff98c2a4a2e9208c5a0db430db",
+    "C2_f0363": "046a7ae059db7eb81d3a4aa8cd51c7fdeddd1008cf68d9ce1723aaba7cc32f1c",
+    "C2_f0400": "b460f306f7a2f51689ed6e4d1b666570985f25a1b78e8405eac8f1a8cf8323a6",
+    "C3_f0045": "d442278ec9df5097f020915e1b5ebd9705640f577fa6d3e17917262b9273aa0d",
+    "C3_f0089": "864fc036ae0a000d40460087ffcf920289f3b85af516e03a2fc76cc43eb4d8f5",
+    "C3_f0137": "a036d088edbb53d6201099f9320d5d87f0a301bd2b926f3b78318543b859dbb3",
+    "C3_f0255": "dd9f299ef60a7fec647d83194b495c89300604b89e2b013aa84e98a35fcc58c0",
+    "C3_f0363": "7459d931a0b9751d1ab4ee9b1b9bcd89b29c16508dc1dce528ebe6ec3f1e6bb2",
+    "C3_f0400": "a06eb5dc57aafe962674961c7f9477cf85fd504372603c1efc70c25e93f17f62",
+    "C4_f0045": "22657c71d54c8c1db59b1a69e22d5ce39d2f3f452dce7cec3106a78541b03373",
+    "C4_f0089": "ba3149695be9fa21c5e5fc27c67a9cefa36f85d94063798f524f6a1d216ef552",
+    "C4_f0137": "c7bbbe36f42237dc4a77ba7313822be5edbe605eccd453f3f8b8ae34b78322f6",
+    "C4_f0255": "43d516cd8eb7ec71c74b632cd15eb3c756974ad6eea0bbab21c5da4875f0cc26",
+    "C4_f0363": "12cfaf746c5df8a71d350451ee3a291e3fe01860583325f72e9e01cb53a22bad",
+    "C4_f0400": "0b10cdd67f1c12b260a462f40882938af97c802545309a828f61513b52abd567",
+    "C5_f0045": "4c7c9f586d99c37691dad1f3fe33d9ef66eb1cbd123d9387c7e83e112a2528d3",
+    "C5_f0089": "9b7019a0fdb2a9be09af32460fb4293de5c4a2ab0bb66fb64b9d5273bc32e4a8",
+    "C5_f0137": "94de207de89f6ed05229e1a04ee725711ebebf5201f20f638dc7fd77d99a3383",
+    "C5_f0255": "4aa36d8513e59acb4cc55dae1950ff1a994971de3b286651e2f3234936c7b236",
+    "C5_f0363": "5d0776601dfa590e53187444dcbf616df5877d60bfabfc54a564885409445d7e",
+    "C5_f0400": "36ee620d711d09744cf28bb3b4a23e28b5949bae28b0d0ebd22f03d58285808e",
+    "C6_f0045": "956e7b972421e150942bb9c14f27db32ccbb9fc66fc20bf2eb886fd374b65a97",
+    "C6_f0089": "e2bbe9face79862df3e5cdb02f2cad7e705f3a754af652bf80733ec8580505f8",
+    "C6_f0137": "43ebe5fd64670bc186b7c8a31546419fe0a3c8218d2b0149aad8575d7b609b36",
+    "C6_f0255": "35a5482f7ccd778ee221fb4fb7d72b7b00cd20f3c9f766404a7484588c179b35",
+    "C6_f0363": "03486559cd2a2a8327f983f63825d8035deeae9c3601ab68f833d76acb899d20",
+    "C6_f0400": "e4f3ced36a827d3369338f78e40f0c2c03f542d591ebe1455e3d52940ef52d35"
+  },
+  "sourceMode": "real",
+  "split": {
+    "evaluationOnly": [
+      137,
+      363
+    ],
+    "fitFrames": [
+      45,
+      89,
+      255,
+      400
+    ],
+    "frameOrder": [
+      45,
+      89,
+      255,
+      400,
+      137,
+      363
+    ],
+    "rule": "Four previously analyzed times for model building only. Two additional frame numbers at all six rigs for scoring only. Repeated texture at other times is not independent physical truth. No synchronization assumption or integration with inventory."
+  },
+  "status": "EXPLORATORY",
+  "stereoFits": 24,
+  "surveyError": null,
+  "videoChecksums": {
+    "C0001020_v1": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa",
+    "C0001025_v1": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df",
+    "C0001029_v2": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68",
+    "C0001053_v5": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6",
+    "C0001055_v4": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28",
+    "C0001056_v2": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048"
+  }
+}
