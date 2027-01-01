@@ -1,0 +1,18 @@
+{
+  "id": "inventory.gap-balance.1",
+  "status": "EXPLORATORY",
+  "source": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "priorAnalysis": "eb4861c0f0e346d7a9bc332934e9885e5b341cc12026a4a2173a7bf61808c76b",
+  "observedBefore": "28,076 of 32,796 uncovered positive-sale keys have a recorded balance one day earlier. Spot checks include STR-1006 / PROD-100353, with previous balance 2 and sales 2. Both aggregate gap and reconciliation studies are already known.",
+  "question": "For clean positive sales with known positive balance yesterday, how often does yesterday's balance numerically equal today's sales? Does this also occur for explicit zero, positive and negative closing records? This is a diagnostic of missingness, not an imputation rule.",
+  "support": "Exactly one previous positive published balance. No overlaps anywhere. Group verified positive sales across all rows by store, product, channel and day. Exclude an entire key if any return, ambiguous or non-positive line is present. Include each group exactly once, without calendar expansion.",
+  "comparisons": [
+    "missing",
+    "zero",
+    "positive",
+    "negative"
+  ],
+  "metrics": "Compare sales < previous, sales = previous and sales > previous under each outcome. Separate stores, quarters, one-unit versus multi-unit sales, and yesterday's balances of 1 versus 2 or more to expose mix. Give count and denominator. Describe both directions of conditioning without significance or operational extrapolation.",
+  "use": "As-of detail may compare yesterday to verified same-day sales without any future data. Show an explicit prompt to check closing conventions where counts agree. No automatic change to unknown status, balance, anomaly, ranking, thresholds, forecasting labels or order eligibility. Never infer physical availability, lost sales, depletion, deliveries or causal effects."
+}
