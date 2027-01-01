@@ -1,0 +1,271 @@
+{
+  "schemaVersion": "retail.allocation.capacity-summary.v1",
+  "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+  "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "sourceCommit": "d0cee2dbc0c418d32c891f84850c2a30aba2dd10",
+  "columnsCompared": "13 counts by latest qualifying early origin and 3 fixed-calendar ceilings",
+  "groups": {
+    "development": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.capacity.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 35,
+          "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+          "traceSha256": "18607d5d0f8d62b56b1b578857e673b5c50c68f6dbfe8d819780ebfbc1843bf6",
+          "timingChecksum": "1becc68528ea5919784f6a76f4d9a8ee01c2cac72bd9c77d0c7ede1aed3d4bfe",
+          "modelSha256": "9b8c0da37659ba5614b6611d9a29c3cb32695ae37c4f98011eed5fe2a9baef32",
+          "codeSha256": "b5fff62c3860af679db83312fb48e259ee6e4a9700229f71c9f0e908efc4755a",
+          "inputSha256": "64c83889726bdac4b488dab0d76d6d432c41a0d3a69c2ef624ce68158583202f",
+          "compared": 100576,
+          "mismatches": 0,
+          "totals": {
+            "days": 6286,
+            "qualified": 74264,
+            "noSignalDays": 127,
+            "competingDays": 2692,
+            "budgetBound": 45682,
+            "budgetLoss": 28582,
+            "P1": {
+              "ceiling": 45167,
+              "additionalLoss": 515,
+              "affectedDays": 445
+            },
+            "P2": {
+              "ceiling": 44098,
+              "additionalLoss": 1584,
+              "affectedDays": 1079
+            }
+          },
+          "dailySha256": "9eb834195dd7a301e7344324b8e5287d690b76ab5a4e6c11906573522a742dfe",
+          "summarySha256": "faa58b9174ac928b93379779cb5603688ee83ee6d69e3c4974d162662c0f8ae8"
+        },
+        {
+          "schemaVersion": "retail.allocation.capacity.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 42,
+          "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+          "traceSha256": "c346def9f2a4a9da20eef02bbafafd83ac9bc62196ba29fcd5f75cc8c38118fe",
+          "timingChecksum": "8ed6948f2515f071be38a87fc6bb62b1db16682970339c397cd87c35f80492d3",
+          "modelSha256": "8d0dfc3c084eea83a167430ff774459bfa7cad657d8239f0c0c85d1196d7879d",
+          "codeSha256": "b5fff62c3860af679db83312fb48e259ee6e4a9700229f71c9f0e908efc4755a",
+          "inputSha256": "14ed26221f89ea6d9d640973247b55ccd2763d8b0a20a027258002f271d49772",
+          "compared": 100576,
+          "mismatches": 0,
+          "totals": {
+            "days": 6286,
+            "qualified": 65059,
+            "noSignalDays": 97,
+            "competingDays": 2453,
+            "budgetBound": 44878,
+            "budgetLoss": 20181,
+            "P1": {
+              "ceiling": 44559,
+              "additionalLoss": 319,
+              "affectedDays": 273
+            },
+            "P2": {
+              "ceiling": 43921,
+              "additionalLoss": 957,
+              "affectedDays": 682
+            }
+          },
+          "dailySha256": "1e81ce4e4e9e9c04b2ffaf429e20dbe2aaf434eb83cb0d0e921a63b54753f705",
+          "summarySha256": "4c04adaafba73dc10d7823af1d158b9f0ffb182290ff64f3ffd8e6765b08a356"
+        },
+        {
+          "schemaVersion": "retail.allocation.capacity.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 49,
+          "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+          "traceSha256": "0a80ef4fb753f1e81be26ae9d4b5ab7202ccc0de2d8a6b9ac1c38d7fa87354df",
+          "timingChecksum": "50cdbbd43f5bc12a0bb358ac0c9160ace3785e0c45dc7533a7f2a291b1177882",
+          "modelSha256": "bba8ed2244532d070d36a407d17ea7d1c426d69efba162ac175d311a6ae053d2",
+          "codeSha256": "b5fff62c3860af679db83312fb48e259ee6e4a9700229f71c9f0e908efc4755a",
+          "inputSha256": "d63a161204529ccb46bc6498382561a5b0bc3285f38a1c7a60febf11926dce8e",
+          "compared": 100576,
+          "mismatches": 0,
+          "totals": {
+            "days": 6286,
+            "qualified": 65247,
+            "noSignalDays": 121,
+            "competingDays": 2531,
+            "budgetBound": 45991,
+            "budgetLoss": 19256,
+            "P1": {
+              "ceiling": 45560,
+              "additionalLoss": 431,
+              "affectedDays": 368
+            },
+            "P2": {
+              "ceiling": 44558,
+              "additionalLoss": 1433,
+              "affectedDays": 1015
+            }
+          },
+          "dailySha256": "7c30b816018ca93936a26cde30a86dc1820673f0f268263ebfa2fbb39d697d38",
+          "summarySha256": "7a97267e498d605849ffe03bd4139f1f3564bc57ed3821575e8dcd27d137cfea"
+        }
+      ],
+      "combined": {
+        "days": 18858,
+        "qualified": 204570,
+        "noSignalDays": 345,
+        "competingDays": 7676,
+        "budgetBound": 136551,
+        "budgetLoss": 68019,
+        "P1": {
+          "ceiling": 135286,
+          "additionalLoss": 1265,
+          "affectedDays": 1086
+        },
+        "P2": {
+          "ceiling": 132577,
+          "additionalLoss": 3974,
+          "affectedDays": 2776
+        },
+        "observedEarly": {
+          "P0": 31307,
+          "P1": 34873,
+          "P2": 37803,
+          "P3": 39067
+        }
+      }
+    },
+    "retrospective": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.capacity.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 70,
+          "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+          "traceSha256": "9fc1e09960a42b38476bb8c95eb0e0f8c7c4459badb55d3726f3d379f98bc094",
+          "timingChecksum": "2d117b154d0cea4fadf660ecdeb202010234d201249c1a868a4a0c2ef446b238",
+          "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+          "codeSha256": "b5fff62c3860af679db83312fb48e259ee6e4a9700229f71c9f0e908efc4755a",
+          "inputSha256": "8fb33cbdf097ed31afd4312d88bd5aba802ff196029a3cf1a7851c871754c778",
+          "compared": 100576,
+          "mismatches": 0,
+          "totals": {
+            "days": 6286,
+            "qualified": 60074,
+            "noSignalDays": 219,
+            "competingDays": 2311,
+            "budgetBound": 42789,
+            "budgetLoss": 17285,
+            "P1": {
+              "ceiling": 42295,
+              "additionalLoss": 494,
+              "affectedDays": 412
+            },
+            "P2": {
+              "ceiling": 40637,
+              "additionalLoss": 2152,
+              "affectedDays": 1336
+            }
+          },
+          "dailySha256": "e1f948df86a8e1629813f6ae2e9f2186b2b0ae01dd3929fc95d01e375b85ddaa",
+          "summarySha256": "9686c2907fd4dbeeb2111c25bcb2fdea30fd5408d3aea53e88613e2370442a99"
+        },
+        {
+          "schemaVersion": "retail.allocation.capacity.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "analysisSha256": "1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 77,
+          "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+          "traceSha256": "2bb1aeba6201a682ba8fb4ab03e20fe9055fbe0d3e46f743c314ef1f2f87a75f",
+          "timingChecksum": "cda9728a6ab6feb93fb2620d746a48415312b62ee1fff98c6c3be13377a49769",
+          "modelSha256": "879885ad4040db723d0db77c0010bf60b5e427f81b2cc06480434629aef95c69",
+          "codeSha256": "b5fff62c3860af679db83312fb48e259ee6e4a9700229f71c9f0e908efc4755a",
+          "inputSha256": "174fccf71d50cd6fcbade0706ee83de681173adb758ad298343cb1a20ff1919c",
+          "compared": 100576,
+          "mismatches": 0,
+          "totals": {
+            "days": 6286,
+            "qualified": 75784,
+            "noSignalDays": 143,
+            "competingDays": 2811,
+            "budgetBound": 46690,
+            "budgetLoss": 29094,
+            "P1": {
+              "ceiling": 46238,
+              "additionalLoss": 452,
+              "affectedDays": 394
+            },
+            "P2": {
+              "ceiling": 45349,
+              "additionalLoss": 1341,
+              "affectedDays": 935
+            }
+          },
+          "dailySha256": "79ecd26215148f695065149bf8bda4de2f355433e2cf5289510a82467803520b",
+          "summarySha256": "2fe120c9f11f66067e61aba72faf4234e9b7328364ee34fb6d16b4bf544b7154"
+        }
+      ],
+      "combined": {
+        "days": 12572,
+        "qualified": 135858,
+        "noSignalDays": 362,
+        "competingDays": 5122,
+        "budgetBound": 89479,
+        "budgetLoss": 46379,
+        "P1": {
+          "ceiling": 88533,
+          "additionalLoss": 946,
+          "affectedDays": 806
+        },
+        "P2": {
+          "ceiling": 85986,
+          "additionalLoss": 3493,
+          "affectedDays": 2271
+        },
+        "observedEarly": {
+          "P0": 21431,
+          "P1": 22807,
+          "P2": 24443,
+          "P3": 25929
+        }
+      }
+    }
+  }
+}

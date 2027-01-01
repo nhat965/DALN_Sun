@@ -1,0 +1,1204 @@
+{
+  "schemaVersion": "retail.allocation.performance.v2",
+  "fold": 35,
+  "stores": 898,
+  "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+  "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "dataSha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+  "modelSha256": "9b8c0da37659ba5614b6611d9a29c3cb32695ae37c4f98011eed5fe2a9baef32",
+  "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+  "blocksSha256": "552adccb6da52a3d609080d0f2de2aeb7a444682d71787388655ea2ab54c7c80",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+  "logicalCpus": 12,
+  "totalMemory": 16312721408,
+  "node": "v24.16.0",
+  "sqlite": "3.53.0",
+  "layout": {
+    "rounds": 4,
+    "vectors": "77d9b341c985e79a4bedb253cf131ed00548c655feed0e0ea12c8f557f35024d",
+    "readers": [
+      {
+        "bytes": 132169728,
+        "indexSha256": "90784d44e68e30415cc79be43341adfb73531dc78052069b59b71bf80f4ea371",
+        "verification": {
+          "wallMs": 108.0956,
+          "cpuMs": 109,
+          "cpuCores": 1.00837,
+          "peakProcessBytes": 127090688
+        },
+        "pageBytes": 16384,
+        "readStoreMs": {
+          "n": 3592,
+          "p50": 0.1848,
+          "p95": 0.407,
+          "p99": 0.5647,
+          "mean": 0.20781
+        }
+      },
+      {
+        "bytes": 259833856,
+        "indexSha256": "607ae4c0f8133934c7fd098950ad08bab71471717de1ca2128929edc5ccddf3b",
+        "verification": {
+          "wallMs": 212.1383,
+          "cpuMs": 140,
+          "cpuCores": 0.65995,
+          "peakProcessBytes": 135196672
+        },
+        "pageBytes": 4096,
+        "readStoreMs": {
+          "n": 3592,
+          "p50": 0.3875,
+          "p95": 0.8221,
+          "p99": 1.1093,
+          "mean": 0.43467
+        }
+      }
+    ]
+  },
+  "hourly": {
+    "policy": "P2",
+    "days": 6286,
+    "issued": 61177,
+    "trace": "d5cb557eb165ade76a5e4f5e7fb99eca6a786de42099e2be6aa4ac3cd27758ec",
+    "checkpoints": [
+      {
+        "stores": 1,
+        "cells": 6734,
+        "wallMs": 10.8779,
+        "cpuMs": 0,
+        "cpuCores": 0,
+        "peakProcessBytes": 206057472,
+        "cellsPerSec": 619053
+      },
+      {
+        "stores": 10,
+        "cells": 63336,
+        "wallMs": 74.0373,
+        "cpuMs": 47,
+        "cpuCores": 0.63482,
+        "peakProcessBytes": 209616896,
+        "cellsPerSec": 855461
+      },
+      {
+        "stores": 100,
+        "cells": 502047,
+        "wallMs": 371.3827,
+        "cpuMs": 63,
+        "cpuCores": 0.16964,
+        "peakProcessBytes": 209616896,
+        "cellsPerSec": 1351832
+      },
+      {
+        "stores": 898,
+        "cells": 4550000,
+        "wallMs": 3077.6625,
+        "cpuMs": 922,
+        "cpuCores": 0.29958,
+        "peakProcessBytes": 332832768,
+        "cellsPerSec": 1478395
+      }
+    ],
+    "storeAndPlanMs": {
+      "n": 898,
+      "p50": 0.747,
+      "p95": 1.6769,
+      "p99": 2.2484,
+      "mean": 0.84302
+    },
+    "storeHourMs": {
+      "n": 81718,
+      "p50": 0.0086,
+      "p95": 0.0233,
+      "p99": 0.0336,
+      "mean": 0.01096
+    },
+    "checkpointMs": {
+      "n": 6286,
+      "p50": 0.0251,
+      "p95": 0.039,
+      "p99": 0.054,
+      "mean": 0.02847
+    },
+    "restoreMs": {
+      "n": 6286,
+      "p50": 0.1269,
+      "p95": 0.2431,
+      "p99": 0.3617,
+      "mean": 0.14558
+    }
+  },
+  "ledger": {
+    "wallMs": 4738.6759,
+    "cpuMs": 1640,
+    "cpuCores": 0.34609,
+    "peakProcessBytes": 332832768,
+    "trace": "d38933791aabb74f693695d3d6c41ca76e08382efe8c3d7aa7d17fac18d55743",
+    "writeTo12Ms": {
+      "n": 160,
+      "p50": 14.6599,
+      "p95": 17.1351,
+      "p99": 20.2249,
+      "mean": 14.92609
+    },
+    "resumeTo18Ms": {
+      "n": 160,
+      "p50": 14.5669,
+      "p95": 17.2172,
+      "p99": 18.631,
+      "mean": 14.6709
+    }
+  },
+  "http": {
+    "appStart": {
+      "wallMs": 51.5642,
+      "cpuMs": 32,
+      "cpuCores": 0.62059,
+      "peakProcessBytes": 332832768
+    },
+    "coldOpenMs": 131.4787,
+    "wallMs": 1150.7418,
+    "cpuMs": 1125,
+    "cpuCores": 0.97763,
+    "peakProcessBytes": 337547264,
+    "uniqueReplayMs": {
+      "n": 160,
+      "p50": 2.6892,
+      "p95": 4.8774,
+      "p99": 6.4116,
+      "mean": 2.82609
+    },
+    "cacheHitMs": {
+      "n": 160,
+      "p50": 0.6187,
+      "p95": 0.8744,
+      "p99": 1.7271,
+      "mean": 0.65874
+    },
+    "reviewMs": {
+      "n": 160,
+      "p50": 2.576,
+      "p95": 5.3929,
+      "p99": 6.3643,
+      "mean": 2.74186
+    },
+    "maxResponseBytes": 36731,
+    "positions": "54788039e8043087a22c146052fdfbe1f790e523ec14ebeab7bf98b746be9860"
+  },
+  "total": {
+    "wallMs": 13214.116,
+    "cpuMs": 7421,
+    "cpuCores": 0.5616,
+    "peakProcessBytes": 337547264
+  },
+  "scope": "One d35 sweep per build. Inputs are indexed binary32 predictions. No LightGBM fit, inference, Parquet decoding or physical operations in this timed sweep. Times in milliseconds. RSS is per process unless noted.",
+  "command": "node scripts/benchmark_allocation.mjs --previous --fold 35 --stores 898 --rounds 4 --samples 160",
+  "windowsSource": "ab6dcf5ee701c93f9e9ad2419804174e511018c4",
+  "sha256": {
+    "performance-baseline.json": "8d1137890f5f0468781b5119e53e7af3b2a4e56032d619466a5c2702a68d3d33",
+    "performance-durable.json": "67f56b5917a559f24b45e8048bd0165f464ee3e2e59bd5877b7f50bd8c547289",
+    "performance-release.json": "c15d7cca86929f349ba2b96c588697c0fafc80c7d49ba6e2cb9abfe15f553c79",
+    "chrome-benchmark.json": "57280d8e87e522787756ac3366460df0b8bf57ff631f7ffb4edf3fd2d14a23c7",
+    "performance-timingRelease.json": "ef1b456761ac0f70491d7cc06b314415d3c4242d848b5dba851c451c95b7be93",
+    "performance-reasons.json": "0b81cfae53d4630ceebe53c163495757e286d8b1e7e55556e74dcac5e36c72ba"
+  },
+  "comparison": {
+    "before": {
+      "sourceCommit": "80b491ccd0c0f5150af834c152896505decb1797",
+      "fullStoreSweep": {
+        "stores": 898,
+        "cells": 4550000,
+        "wallMs": 2590.4638,
+        "cpuMs": 1140,
+        "cpuCores": 0.44008,
+        "peakProcessBytes": 293928960,
+        "cellsPerSec": 1756442
+      },
+      "restoreMs": {
+        "n": 6286,
+        "p50": 0.0577,
+        "p95": 0.0786,
+        "p99": 0.1124,
+        "mean": 0.06128
+      },
+      "ledger": {
+        "wallMs": 9798.3312,
+        "cpuMs": 3016,
+        "cpuCores": 0.30781,
+        "peakProcessBytes": 327827456,
+        "trace": "d38933791aabb74f693695d3d6c41ca76e08382efe8c3d7aa7d17fac18d55743",
+        "writeTo12Ms": {
+          "n": 160,
+          "p50": 29.4937,
+          "p95": 34.1665,
+          "p99": 39.6372,
+          "mean": 31.65396
+        },
+        "resumeTo18Ms": {
+          "n": 160,
+          "p50": 29.1526,
+          "p95": 34.7041,
+          "p99": 36.3785,
+          "mean": 29.56635
+        }
+      }
+    },
+    "wal": {
+      "sourceCommit": "88ea575a72b237f51eb3b0b4272347715c44c02e",
+      "fullStoreSweep": {
+        "stores": 898,
+        "cells": 4550000,
+        "wallMs": 2539.7209,
+        "cpuMs": 1000,
+        "cpuCores": 0.39374,
+        "peakProcessBytes": 323620864,
+        "cellsPerSec": 1791535
+      },
+      "restoreMs": {
+        "n": 6286,
+        "p50": 0.0574,
+        "p95": 0.079,
+        "p99": 0.1102,
+        "mean": 0.06157
+      },
+      "ledger": {
+        "wallMs": 4939.7943,
+        "cpuMs": 1719,
+        "cpuCores": 0.34799,
+        "peakProcessBytes": 323620864,
+        "trace": "d38933791aabb74f693695d3d6c41ca76e08382efe8c3d7aa7d17fac18d55743",
+        "writeTo12Ms": {
+          "n": 160,
+          "p50": 15.0566,
+          "p95": 17.6636,
+          "p99": 20.7848,
+          "mean": 15.24734
+        },
+        "resumeTo18Ms": {
+          "n": 160,
+          "p50": 14.6641,
+          "p95": 17.1605,
+          "p99": 17.8038,
+          "mean": 15.60865
+        }
+      }
+    },
+    "verifiedPrefix": {
+      "sourceCommit": "ab6dcf5ee701c93f9e9ad2419804174e511018c4",
+      "fullStoreSweep": {
+        "stores": 898,
+        "cells": 4550000,
+        "wallMs": 3077.6625,
+        "cpuMs": 922,
+        "cpuCores": 0.29958,
+        "peakProcessBytes": 332832768,
+        "cellsPerSec": 1478395
+      },
+      "restoreMs": {
+        "n": 6286,
+        "p50": 0.1269,
+        "p95": 0.2431,
+        "p99": 0.3617,
+        "mean": 0.14558
+      },
+      "ledger": {
+        "wallMs": 4738.6759,
+        "cpuMs": 1640,
+        "cpuCores": 0.34609,
+        "peakProcessBytes": 332832768,
+        "trace": "d38933791aabb74f693695d3d6c41ca76e08382efe8c3d7aa7d17fac18d55743",
+        "writeTo12Ms": {
+          "n": 160,
+          "p50": 14.6599,
+          "p95": 17.1351,
+          "p99": 20.2249,
+          "mean": 14.92609
+        },
+        "resumeTo18Ms": {
+          "n": 160,
+          "p50": 14.5669,
+          "p95": 17.2172,
+          "p99": 18.631,
+          "mean": 14.6709
+        }
+      }
+    }
+  },
+  "chrome": {
+    "schemaVersion": "retail.allocation.chrome.v2",
+    "browser": "126.0.6478.127",
+    "date": "2024-06-06",
+    "source": "train",
+    "measuredAtCommit": "666a4cb44664a1ade57428ba128166adca9cff6a",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+    "scenario": "CH0, 13h, P0 vs P2 in replay. Same local Windows PC, loopback server warm. Fresh contexts use navigation start to chart and decision plus two animation frames. Subsequent samples use the select change event until matching scope, verified position and charts plus two animation frames. Timings do not include human time or input device latency. Width 390 is an emulated viewport.",
+    "sample": "6 new contexts. In the last context, choose 36 different stores at sorted zero-based index floor(j * 898 / 37), j=1..36. After j=12,24,36, visit slots 6..12,14..18,13, then revisit in that order. Percentiles linearly interpolated. All times in ms.",
+    "modes": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 980
+        },
+        "errors": 0,
+        "freshContext": {
+          "n": 6,
+          "p50": 507.8,
+          "p95": 514.25
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 38.3,
+          "p95": 49.85
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 37.9,
+          "p95": 40.04
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 24.1,
+          "p95": 25.41
+        }
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "errors": 0,
+        "freshContext": {
+          "n": 6,
+          "p50": 508.65,
+          "p95": 520.75
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 38.35,
+          "p95": 40.475
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 24.4,
+          "p95": 39.84
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 24.1,
+          "p95": 25.55
+        }
+      }
+    ]
+  },
+  "stagingBytesAtMeasurement": 977213603,
+  "previousStudyBytes": 260194089,
+  "ltParquetBytes": 317408002,
+  "peakJobRSSBytesSampled": {
+    "score35": 680095744,
+    "score42": 657514496,
+    "score49": 646275072,
+    "development": 497516544,
+    "score70": 674902016,
+    "score77": 708304896,
+    "retrospective": 455589888,
+    "LTfreeze": 624504832,
+    "LTonePass": 470224896,
+    "clockCopy": 1226072064,
+    "displayretrospective": 301248512,
+    "missdevelopment": 315031552,
+    "pressureRefretrospective": 274391040,
+    "prefix77": 524615680,
+    "readWhy77": 261750784,
+    "timing77": 584794112,
+    "buildReviewTiming": 1097891840,
+    "policyAndV1Checks": 644530176,
+    "measureTiming": 339681280,
+    "benchmarkReasons": 193916928
+  },
+  "stagingBytesNow": 1141070102,
+  "timingRelease": {
+    "sourceCommit": "0ea457f97467146836bb81771816c777e6358be7",
+    "schemaVersion": "retail.allocation.performance.v2",
+    "fold": 35,
+    "stores": 898,
+    "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "dataSha256": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "modelSha256": "9b8c0da37659ba5614b6611d9a29c3cb32695ae37c4f98011eed5fe2a9baef32",
+    "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+    "blocksSha256": "552adccb6da52a3d609080d0f2de2aeb7a444682d71787388655ea2ab54c7c80",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "AMD Ryzen 5 6600H with Radeon Graphics",
+    "logicalCpus": 12,
+    "totalMemory": 16312721408,
+    "node": "v24.16.0",
+    "sqlite": "3.53.0",
+    "layout": {
+      "rounds": 4,
+      "vectors": "77d9b341c985e79a4bedb253cf131ed00548c655feed0e0ea12c8f557f35024d",
+      "readers": [
+        {
+          "bytes": 132169728,
+          "indexSha256": "90784d44e68e30415cc79be43341adfb73531dc78052069b59b71bf80f4ea371",
+          "verification": {
+            "wallMs": 110.9313,
+            "cpuMs": 110,
+            "cpuCores": 0.9916,
+            "peakProcessBytes": 131112960
+          },
+          "pageBytes": 16384,
+          "readStoreMs": {
+            "n": 3592,
+            "p50": 0.1843,
+            "p95": 0.4092,
+            "p99": 0.5974,
+            "mean": 0.21081
+          }
+        },
+        {
+          "bytes": 259833856,
+          "indexSha256": "607ae4c0f8133934c7fd098950ad08bab71471717de1ca2128929edc5ccddf3b",
+          "verification": {
+            "wallMs": 178.8014,
+            "cpuMs": 156,
+            "cpuCores": 0.87248,
+            "peakProcessBytes": 139038720
+          },
+          "pageBytes": 4096,
+          "readStoreMs": {
+            "n": 3592,
+            "p50": 0.3968,
+            "p95": 0.8481,
+            "p99": 1.1411,
+            "mean": 0.44879
+          }
+        }
+      ]
+    },
+    "hourly": {
+      "policy": "P2",
+      "days": 6286,
+      "issued": 61177,
+      "trace": "d5cb557eb165ade76a5e4f5e7fb99eca6a786de42099e2be6aa4ac3cd27758ec",
+      "checkpoints": [
+        {
+          "stores": 1,
+          "cells": 6734,
+          "wallMs": 11.0854,
+          "cpuMs": 0,
+          "cpuCores": 0,
+          "peakProcessBytes": 208039936,
+          "cellsPerSec": 607466
+        },
+        {
+          "stores": 10,
+          "cells": 63336,
+          "wallMs": 59.0089,
+          "cpuMs": 47,
+          "cpuCores": 0.79649,
+          "peakProcessBytes": 214806528,
+          "cellsPerSec": 1073330
+        },
+        {
+          "stores": 100,
+          "cells": 502047,
+          "wallMs": 365.7684,
+          "cpuMs": 313,
+          "cpuCores": 0.85573,
+          "peakProcessBytes": 214806528,
+          "cellsPerSec": 1372582
+        },
+        {
+          "stores": 898,
+          "cells": 4550000,
+          "wallMs": 3051.8124,
+          "cpuMs": 2704,
+          "cpuCores": 0.88603,
+          "peakProcessBytes": 312102912,
+          "cellsPerSec": 1490917
+        }
+      ],
+      "storeAndPlanMs": {
+        "n": 898,
+        "p50": 0.7461,
+        "p95": 1.6844,
+        "p99": 2.2029,
+        "mean": 0.84742
+      },
+      "storeHourMs": {
+        "n": 81718,
+        "p50": 0.0085,
+        "p95": 0.0225,
+        "p99": 0.0334,
+        "mean": 0.0109
+      },
+      "checkpointMs": {
+        "n": 6286,
+        "p50": 0.0251,
+        "p95": 0.0365,
+        "p99": 0.0537,
+        "mean": 0.02694
+      },
+      "restoreMs": {
+        "n": 6286,
+        "p50": 0.1262,
+        "p95": 0.2368,
+        "p99": 0.3656,
+        "mean": 0.14432
+      }
+    },
+    "ledger": {
+      "wallMs": 4882.2227,
+      "cpuMs": 1734,
+      "cpuCores": 0.35517,
+      "peakProcessBytes": 327516160,
+      "trace": "d38933791aabb74f693695d3d6c41ca76e08382efe8c3d7aa7d17fac18d55743",
+      "writeTo12Ms": {
+        "n": 160,
+        "p50": 14.4471,
+        "p95": 18.0765,
+        "p99": 28.7841,
+        "mean": 16.02065
+      },
+      "resumeTo18Ms": {
+        "n": 160,
+        "p50": 14.2484,
+        "p95": 16.9321,
+        "p99": 18.3128,
+        "mean": 14.47528
+      }
+    },
+    "http": {
+      "appStart": {
+        "wallMs": 48.4003,
+        "cpuMs": 47,
+        "cpuCores": 0.97107,
+        "peakProcessBytes": 327516160
+      },
+      "coldOpenMs": 143.2797,
+      "wallMs": 1257.2524,
+      "cpuMs": 1109,
+      "cpuCores": 0.88208,
+      "peakProcessBytes": 327516160,
+      "uniqueReplayMs": {
+        "n": 160,
+        "p50": 3.0249,
+        "p95": 5.2355,
+        "p99": 10.2114,
+        "mean": 3.15235
+      },
+      "cacheHitMs": {
+        "n": 160,
+        "p50": 0.6779,
+        "p95": 1.097,
+        "p99": 1.7766,
+        "mean": 0.73797
+      },
+      "reviewMs": {
+        "n": 160,
+        "p50": 2.7846,
+        "p95": 5.2348,
+        "p99": 6.9259,
+        "mean": 2.96498
+      },
+      "maxResponseBytes": 37186,
+      "positions": "54788039e8043087a22c146052fdfbe1f790e523ec14ebeab7bf98b746be9860"
+    },
+    "total": {
+      "wallMs": 13545.2163,
+      "cpuMs": 9516,
+      "cpuCores": 0.70254,
+      "peakProcessBytes": 327516160
+    }
+  },
+  "explanationHTTP": {
+    "sourceCommit": "38287c2c97fa4abe5c3a0220e38acbf134e4b66b",
+    "command": "node scripts/benchmark_allocation_explanations.mjs --samples 32",
+    "scope": "After opening each replay frame over HTTP. One cold explanation per train week then 32 more stores per week, first qualifying date/hour/SKU and one identical repeat per store. Includes loopback and parsing. No OS cache purge.",
+    "schemaVersion": "retail.allocation.explanation-http.v1",
+    "node": "v24.16.0",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+    "weeks": [
+      {
+        "fold": 35,
+        "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+        "primary": "902eb800179ddc03360c2e46cb166d1b83a234357aef7037f340e7785f681ff6",
+        "firstExplanationMs": 39.1156
+      },
+      {
+        "fold": 42,
+        "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+        "primary": "dac23762bfcd4aa11bb2192a06d839c7cc25bf1fe0b941f6bcff225e92d81906",
+        "firstExplanationMs": 35.9588
+      },
+      {
+        "fold": 49,
+        "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+        "primary": "de8eeb9e62e2154d5839ed4a7acb3ba20a0931091408b73ce57e95bec7a0c299",
+        "firstExplanationMs": 33.0318
+      },
+      {
+        "fold": 70,
+        "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+        "primary": "852c9adb99f5a13325e58b294cbd0419798c734fb6b3eafa898cd38cca77120c",
+        "firstExplanationMs": 31.062
+      },
+      {
+        "fold": 77,
+        "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+        "primary": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+        "firstExplanationMs": 34.24
+      }
+    ],
+    "samplesPerWeek": 32,
+    "uniqueMs": {
+      "n": 160,
+      "p50": 0.5737,
+      "p95": 0.9533,
+      "p99": 1.4998
+    },
+    "cacheHitMs": {
+      "n": 160,
+      "p50": 0.4259,
+      "p95": 0.7002,
+      "p99": 1.5564
+    },
+    "maxBytes": 1419,
+    "trace": "e1d52a5ee45078e733e162e5c437ae9ad9357d432b0ea83196ef908c3dcc75e8",
+    "peakProcessBytes": 241401856
+  },
+  "stagingCommit": "fe049a0641133a2da80eb412f063e8a58571aac1",
+  "reviewHTTP": {
+    "head": "fe049a0641133a2da80eb412f063e8a58571aac1",
+    "node": "v24.16.0",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+    "scope": "50K train, loopback fetch through JSON.parse, cold first date per week excluded, 32 different stores with exact repeats per week. One server, episodes before findings. Percentiles use nearest rank.",
+    "routes": {
+      "episodes": {
+        "first": [
+          136.8626,
+          110.8843,
+          114.8027,
+          112.3064,
+          112.8718
+        ],
+        "uniqueMs": {
+          "n": 160,
+          "p50": 2.183,
+          "p95": 4.3888,
+          "p99": 6.4463
+        },
+        "cacheMs": {
+          "n": 160,
+          "p50": 0.5006,
+          "p95": 0.9984,
+          "p99": 1.594
+        },
+        "maxBytes": 3519
+      },
+      "findings": {
+        "first": [
+          7.502,
+          4.434,
+          3.8418,
+          4.0193,
+          3.6259
+        ],
+        "uniqueMs": {
+          "n": 160,
+          "p50": 3.9783,
+          "p95": 5.412,
+          "p99": 7.5294
+        },
+        "cacheMs": {
+          "n": 160,
+          "p50": 0.5359,
+          "p95": 0.7835,
+          "p99": 2.935
+        },
+        "maxBytes": 16349
+      }
+    },
+    "trace": "325a8601ba60ebcac4e6c1f608a42a43026e1ae5e5955b0429297d1f4d290fb9",
+    "peakProcessBytes": 212230144,
+    "cpuMs": 1515,
+    "sample": "One probe for i=0 and simultaneous scope held fixed for each request and its immediate repeat. For i=1 through 32 use floor(i * 898 / 33) as store ID and day offset i mod 7 in each fold, d=35,42,49,70,77. Methods GET, view review, store and date, all other parameters default. Serial local requests.",
+    "scriptSha256": "93f798eee371c005497e09c8b30f0d5839b0b88c0487dd121c63016021fe6bc2"
+  },
+  "chromeCapacity": {
+    "schemaVersion": "retail.allocation.chrome.v2",
+    "browser": "126.0.6478.127",
+    "date": "2024-06-06",
+    "source": "train",
+    "measuredAtCommit": "fe049a0641133a2da80eb412f063e8a58571aac1",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+    "scenario": "CH0, 13h, P0 vs P2 in replay. Same local Windows PC, loopback server warm. Fresh contexts use navigation start to chart and decision plus two animation frames. Subsequent samples use the select change event until matching scope, verified position and charts plus two animation frames. Timings do not include human time or input device latency. Width 390 is an emulated viewport.",
+    "sample": "6 new contexts. In the last context, choose 36 different stores at sorted zero-based index floor(j * 898 / 37), j=1..36. After j=12,24,36, visit slots 6..12,14..18,13, then revisit in that order. Percentiles linearly interpolated. All times in ms.",
+    "modes": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 980
+        },
+        "freshContext": {
+          "n": 6,
+          "p50": 516.35,
+          "p95": 521.275
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 38.5,
+          "p95": 50.025
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 37.8,
+          "p95": 39.51
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 24.5,
+          "p95": 25.41
+        },
+        "errors": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "freshContext": {
+          "n": 6,
+          "p50": 506.1,
+          "p95": 511.8
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 38.6,
+          "p95": 44.125
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 36.9,
+          "p95": 40.72
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 23.7,
+          "p95": 26.4
+        },
+        "errors": 0
+      }
+    ],
+    "measurementScriptSha256": "ff64c69395286d3cfea8816893bbfdd2389617975faf3c692ccabccd3ed34eb4",
+    "recordSha256": "19f27c504cb59465a1c1a90f6e95d1af94a0bc804444c0ee7d097aad5e444df3"
+  },
+  "orderHTTP": {
+    "sourceCommit": "a5c0fc588f0b51d95686b6126da41d701624ccc3",
+    "command": "node scripts/benchmark_allocation_explanations.mjs --samples 32 --order",
+    "outputSha256": "db24df6e53a5721da1a4022a451c1cf03dea177b1a8af15ab35c909994b7d1a4",
+    "schemaVersion": "retail.allocation.order-http.v1",
+    "node": "v24.16.0",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+    "weeks": [
+      {
+        "fold": 35,
+        "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+        "primary": "902eb800179ddc03360c2e46cb166d1b83a234357aef7037f340e7785f681ff6",
+        "firstOrderMs": 4.7018
+      },
+      {
+        "fold": 42,
+        "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+        "primary": "dac23762bfcd4aa11bb2192a06d839c7cc25bf1fe0b941f6bcff225e92d81906",
+        "firstOrderMs": 1.5274
+      },
+      {
+        "fold": 49,
+        "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+        "primary": "de8eeb9e62e2154d5839ed4a7acb3ba20a0931091408b73ce57e95bec7a0c299",
+        "firstOrderMs": 1.0856
+      },
+      {
+        "fold": 70,
+        "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+        "primary": "852c9adb99f5a13325e58b294cbd0419798c734fb6b3eafa898cd38cca77120c",
+        "firstOrderMs": 1.6541
+      },
+      {
+        "fold": 77,
+        "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+        "primary": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+        "firstOrderMs": 2.2738
+      }
+    ],
+    "samplesPerWeek": 32,
+    "uniqueMs": {
+      "n": 160,
+      "p50": 0.9282,
+      "p95": 2.1568,
+      "p99": 3.0354
+    },
+    "cacheHitMs": {
+      "n": 160,
+      "p50": 0.481,
+      "p95": 0.7144,
+      "p99": 1.283
+    },
+    "maxBytes": 5781,
+    "trace": "2d564be8d58a8e1b7f57dda2e076028f6ecd5bbb85788701a126af60f54ecf25",
+    "peakProcessBytes": 239935488
+  },
+  "chromeOrder": {
+    "schemaVersion": "retail.allocation.chrome.v2",
+    "browser": "126.0.6478.127",
+    "date": "2024-06-06",
+    "source": "train",
+    "measuredAtCommit": "fae584b58003075515f495a417a7042757949adc",
+    "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+    "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+    "scenario": "CH0, 13h, P0 vs P2 in replay. Same local Windows PC, loopback server warm. Fresh contexts use navigation start to chart and decision plus two animation frames. Subsequent samples use the select change event until matching scope, verified position and charts plus two animation frames. Timings do not include human time or input device latency. Width 390 is an emulated viewport.",
+    "sample": "6 new contexts. In the last context, choose 36 different stores at sorted zero-based index floor(j * 898 / 37), j=1..36. After j=12,24,36, visit slots 6..12,14..18,13, then revisit in that order. Percentiles linearly interpolated. All times in ms.",
+    "modes": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 980
+        },
+        "freshContext": {
+          "n": 6,
+          "p50": 516.5,
+          "p95": 528.15,
+          "samples": [
+            526.5,
+            515.7,
+            517.3,
+            503.7,
+            528.7,
+            507.7
+          ]
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 38.4,
+          "p95": 50.025,
+          "samples": [
+            60.3,
+            40.7,
+            37.9,
+            46.4,
+            37.7,
+            50,
+            40.8,
+            50.1,
+            38,
+            38.3,
+            35.9,
+            37.4,
+            37.9,
+            38.7,
+            40,
+            44.9,
+            38.5,
+            38.6,
+            35.9,
+            37.5,
+            33.2,
+            46.4,
+            40.2,
+            32.4,
+            39,
+            36.1,
+            42.2,
+            48.9,
+            39.6,
+            29.1,
+            35,
+            37.7,
+            38.2,
+            37,
+            36.3,
+            39
+          ]
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 37.8,
+          "p95": 39.52,
+          "samples": [
+            34.7,
+            39.1,
+            38.4,
+            37.9,
+            38.2,
+            38.6,
+            37,
+            37.8,
+            37,
+            35.1,
+            37.8,
+            39.1,
+            38.3,
+            37.2,
+            23.9,
+            22.8,
+            39,
+            37.6,
+            37.5,
+            22.6,
+            39.7,
+            38.6,
+            36.7,
+            38.7,
+            38.1,
+            37.4,
+            22.8,
+            39.8,
+            25.8,
+            24.1,
+            22.2,
+            24.7,
+            22.1,
+            38.9,
+            37.4,
+            38.4,
+            38.2,
+            39.5,
+            37.8
+          ]
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 23.6,
+          "p95": 25.4,
+          "samples": [
+            22.9,
+            23.2,
+            22.7,
+            23.8,
+            23.6,
+            24.3,
+            23.4,
+            23.6,
+            22.5,
+            23.9,
+            23.6,
+            25.2,
+            23.1,
+            23.1,
+            22.9,
+            24.8,
+            24,
+            25.2,
+            22.8,
+            23.9,
+            20.5,
+            22.1,
+            24.7,
+            23.7,
+            24.9,
+            23.2,
+            18.9,
+            23.3,
+            25.8,
+            23.1,
+            25.4,
+            25.4,
+            24.7,
+            24.5,
+            25,
+            22.2,
+            22,
+            22.5,
+            22.8
+          ]
+        },
+        "errors": 0
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "freshContext": {
+          "n": 6,
+          "p50": 509.2,
+          "p95": 519.125,
+          "samples": [
+            514.4,
+            508.8,
+            507.3,
+            505.3,
+            520.7,
+            509.6
+          ]
+        },
+        "differentStore": {
+          "n": 36,
+          "p50": 37.25,
+          "p95": 51.875,
+          "samples": [
+            51.2,
+            48.5,
+            35,
+            35.7,
+            37.2,
+            37.9,
+            35.7,
+            37.7,
+            32.7,
+            48.8,
+            36,
+            37.1,
+            39,
+            34.9,
+            36.8,
+            53.9,
+            37.5,
+            39.5,
+            36.8,
+            55.3,
+            37.4,
+            37.8,
+            38.3,
+            37.2,
+            37.3,
+            37,
+            39,
+            36.5,
+            34.3,
+            36.6,
+            36.6,
+            50.3,
+            39,
+            36,
+            38.3,
+            35.8
+          ]
+        },
+        "differentHour": {
+          "n": 39,
+          "p50": 37.3,
+          "p95": 39.53,
+          "samples": [
+            23.9,
+            36,
+            38.9,
+            38.3,
+            37.8,
+            38.4,
+            37.7,
+            37.8,
+            38.7,
+            36,
+            36.9,
+            37.3,
+            36.6,
+            21.6,
+            22.4,
+            22.3,
+            22.8,
+            37,
+            22.6,
+            22.5,
+            39.2,
+            37.6,
+            38.7,
+            38.1,
+            42.5,
+            38.5,
+            21.8,
+            22.8,
+            22.9,
+            37.9,
+            23.3,
+            21.5,
+            38.1,
+            37.4,
+            38.5,
+            37.9,
+            36.9,
+            45,
+            36.2
+          ]
+        },
+        "revisitHour": {
+          "n": 39,
+          "p50": 23.9,
+          "p95": 25.46,
+          "samples": [
+            19.4,
+            24.6,
+            22.5,
+            25.2,
+            22.1,
+            23.8,
+            23.2,
+            23.6,
+            22.6,
+            24.1,
+            24.6,
+            23.6,
+            23.7,
+            20.8,
+            24.8,
+            24.1,
+            21.4,
+            26.1,
+            24.9,
+            23.9,
+            23.5,
+            22.2,
+            23.6,
+            24.8,
+            23.7,
+            25.4,
+            22.6,
+            24.4,
+            24.5,
+            24,
+            24.7,
+            24.9,
+            24.5,
+            26,
+            22.1,
+            21.7,
+            23.7,
+            24.3,
+            24.5
+          ]
+        },
+        "errors": 0
+      }
+    ],
+    "measurementScriptSha256": "ff64c69395286d3cfea8816893bbfdd2389617975faf3c692ccabccd3ed34eb4"
+  },
+  "handoffBytes": {
+    "study": 1141093300,
+    "sqlite": 850358272,
+    "folds": [
+      35,
+      42,
+      49,
+      70,
+      77,
+      "lt"
+    ],
+    "files": 176,
+    "sourceCommit": "a5c0fc588f0b51d95686b6126da41d701624ccc3"
+  },
+  "orderPeakJobRSSBytesSampled": [
+    474165248,
+    479346688,
+    518053888,
+    515444736,
+    493080576
+  ]
+}

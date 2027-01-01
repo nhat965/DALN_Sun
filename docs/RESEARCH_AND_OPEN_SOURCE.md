@@ -57,3 +57,9 @@ Dataset links: [NVIDIA PhysicalAI-SmartSpaces](https://huggingface.co/datasets/n
 ## Scientific use
 
 The project contribution is not a claim that the listed algorithms are novel. The candidate research question is whether calibrated geometry, time, topology, motion, observation quality, and optional appearance improve anonymous session-scoped MTMC association under fisheye/privacy-processed retail video. The required ablation and limits are defined in `EXPERIMENT_PLAN.md`.
+
+## 2027-01-01 — Public retail research and camera coverage
+
+- **BENCHMARK** · Dingdong-Inc [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/tree/c374e85975c82816c495acfa904cc55ab14a47d3), CC BY 4.0. Train only for v2 rolling forecasts and simulated inspections. [Pinned source](../datasets/manifests/freshretailnet-50k.json) and [registered comparison](../configs/research/retail-alert-policy-v2.json).
+- **BENCHMARK** · Dingdong-Inc [FreshRetailNet-LT](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT/blob/dcf724623c45d4b0029521297618eff1a95668ec/README.md), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Used June and July 2025 for one later-period evaluation of the frozen d77 model. Derived normalized sales features, forecasts and inspection summaries. The two releases keep independent key spaces. [Source digests](../configs/research/retail-alert-policy-v2-lt.json) and [pre-score lock](../reports/tasks/retail_alert_policy_v2/lt_lock.json).
+- **BENCHMARK** · PRCV Labs, Perceive / Aaron Michaux [multiview-retail-tracking](https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking/tree/6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5), CC BY-NC 4.0, non-commercial research only. Checked camera omissions in separate Site03 presentations 006 and 007. [Image support and DT-02 summary](../reports/tasks/retail_alert_policy_v2/site03_mask.json). No footage or model weights distributed.

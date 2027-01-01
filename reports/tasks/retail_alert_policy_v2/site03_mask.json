@@ -1,0 +1,565 @@
+{
+  "schemaVersion": "site03.mask.v1",
+  "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+  "source": "https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking",
+  "credit": "PRCV Labs, Perceive / Aaron Michaux",
+  "license": "CC-BY-NC-4.0",
+  "use": "NON_COMMERCIAL_RESEARCH_ONLY",
+  "evidence": "REAL_PRIVACY_PROCESSED_VIDEO",
+  "mode": "RESEARCH_ONLY",
+  "physicalSynchronization": "UNVERIFIED",
+  "geometry": "RECONSTRUCTED",
+  "physicalAccuracy": "NOT_EVALUATED",
+  "signal": [
+    {
+      "session": "007_site03_sparse_tracks",
+      "manifestSha256": "19a8103ec2e615350b98002ef3f37cc3c4fd6aee9a32fd69a2fa5e86eb831784",
+      "rule": {
+        "cellSide": 0.5,
+        "anchor": "CENTER",
+        "z": 0,
+        "sensor": 0,
+        "stride": 15,
+        "patchSide": 9,
+        "changeThreshold": 8,
+        "grayLevels": 256
+      },
+      "samples": 34,
+      "slots": 500,
+      "grid": 468,
+      "outsideDomain": 61,
+      "cameras": [
+        {
+          "camera": "C0001020_v1",
+          "videoSha256": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa",
+          "projectable": 160,
+          "patches": 160,
+          "rejected": {
+            "RAY_OUTSIDE_MODEL_DOMAIN": 99,
+            "PROJECTION_DID_NOT_CONVERGE": 159,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 50
+          },
+          "maxNumericRoundTrip": 3.0447560707355214e-12,
+          "changes": 248,
+          "patchSha256": "2d901c7e39f04c2eb4ba8c9fe2c8a9c5c6afc1b84bff803093e99fac22be5095"
+        },
+        {
+          "camera": "C0001025_v1",
+          "videoSha256": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df",
+          "projectable": 100,
+          "patches": 100,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 232,
+            "PROJECTION_DID_NOT_CONVERGE": 136
+          },
+          "maxNumericRoundTrip": 4.858696247320339e-12,
+          "changes": 213,
+          "patchSha256": "c51ca849db366e9eb2ecd4dd9ed13c227af32ad6258c7cf73d02130f96f49ed3"
+        },
+        {
+          "camera": "C0001029_v2",
+          "videoSha256": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68",
+          "projectable": 139,
+          "patches": 139,
+          "rejected": {
+            "RAY_OUTSIDE_MODEL_DOMAIN": 4,
+            "PROJECTION_DID_NOT_CONVERGE": 125,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 200
+          },
+          "maxNumericRoundTrip": 5.122026378757077e-12,
+          "changes": 562,
+          "patchSha256": "fb66417262779ab2a4c9575eebdbfcaee7edddeda1b3e13a340172bdb84977c1"
+        },
+        {
+          "camera": "C0001053_v5",
+          "videoSha256": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6",
+          "projectable": 92,
+          "patches": 92,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 202,
+            "PROJECTION_DID_NOT_CONVERGE": 174
+          },
+          "maxNumericRoundTrip": 3.8336629614942956e-13,
+          "changes": 365,
+          "patchSha256": "44e889492d8b4fc6044899c05ef1933dbe472d5ca1b56e1e374fb469d7d3185d"
+        },
+        {
+          "camera": "C0001055_v4",
+          "videoSha256": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28",
+          "projectable": 267,
+          "patches": 267,
+          "rejected": {
+            "PROJECTION_DID_NOT_CONVERGE": 64,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 137
+          },
+          "maxNumericRoundTrip": 7.203909107800923e-12,
+          "changes": 887,
+          "patchSha256": "923905b07367a4e7ba90f33e2e52a462da909d5e1294c90e0d1c426915bb1696"
+        },
+        {
+          "camera": "C0001056_v2",
+          "videoSha256": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048",
+          "projectable": 288,
+          "patches": 288,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 127,
+            "PROJECTION_DID_NOT_CONVERGE": 53
+          },
+          "maxNumericRoundTrip": 7.386122123777065e-12,
+          "changes": 1708,
+          "patchSha256": "35bbfb53cd22c3bb6717613bd57823969cd35be5164016697336f5afbba3e05e"
+        }
+      ],
+      "masks": [
+        {
+          "excluded": null,
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 3076,
+          "withSignalNoChange": 10355,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 0
+        },
+        {
+          "excluded": "C0001020_v1",
+          "withSignal": 366,
+          "twoOrMore": 237,
+          "lostSignal": 41,
+          "changedCellIntervals": 2912,
+          "withSignalNoChange": 9166,
+          "lostChangeNoSignal": 14,
+          "lostChangeWithOtherSignal": 150
+        },
+        {
+          "excluded": "C0001025_v1",
+          "withSignal": 407,
+          "twoOrMore": 299,
+          "lostSignal": 0,
+          "changedCellIntervals": 2910,
+          "withSignalNoChange": 10521,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 166
+        },
+        {
+          "excluded": "C0001029_v2",
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 2800,
+          "withSignalNoChange": 10631,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 276
+        },
+        {
+          "excluded": "C0001053_v5",
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 2901,
+          "withSignalNoChange": 10530,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 175
+        },
+        {
+          "excluded": "C0001055_v4",
+          "withSignal": 362,
+          "twoOrMore": 266,
+          "lostSignal": 45,
+          "changedCellIntervals": 2668,
+          "withSignalNoChange": 9278,
+          "lostChangeNoSignal": 37,
+          "lostChangeWithOtherSignal": 371
+        },
+        {
+          "excluded": "C0001056_v2",
+          "withSignal": 392,
+          "twoOrMore": 204,
+          "lostSignal": 15,
+          "changedCellIntervals": 1879,
+          "withSignalNoChange": 11057,
+          "lostChangeNoSignal": 33,
+          "lostChangeWithOtherSignal": 1164
+        }
+      ],
+      "projectionSha256": "68264385b238cb5f66c15591e026925369fc1be7fa9a232430fa23fba00bcb63"
+    },
+    {
+      "session": "006_site03_tracks",
+      "manifestSha256": "6bbcc0ecbe3cec741f96c5b02338c5f94c9a9c5f7a6af2d70dd7c1b09a005b12",
+      "rule": {
+        "cellSide": 0.5,
+        "anchor": "CENTER",
+        "z": 0,
+        "sensor": 0,
+        "stride": 15,
+        "patchSide": 9,
+        "changeThreshold": 8,
+        "grayLevels": 256
+      },
+      "samples": 27,
+      "slots": 400,
+      "grid": 468,
+      "outsideDomain": 61,
+      "cameras": [
+        {
+          "camera": "C0001020_v1",
+          "videoSha256": "3dd39a41b536df3f1e2eb46b1f32869ad57a05e594104bfc64b154c8bd7eca2c",
+          "projectable": 160,
+          "patches": 160,
+          "rejected": {
+            "RAY_OUTSIDE_MODEL_DOMAIN": 99,
+            "PROJECTION_DID_NOT_CONVERGE": 159,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 50
+          },
+          "maxNumericRoundTrip": 3.0447560707355214e-12,
+          "changes": 237,
+          "patchSha256": "35b7b7fd031ddeba43dd155846f6f2a09e906f28028f011824563a524006bd3b"
+        },
+        {
+          "camera": "C0001025_v1",
+          "videoSha256": "d772051ec5fa35aa9498f8c29156ad7d206e87911639b5a229875144eb105042",
+          "projectable": 100,
+          "patches": 100,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 232,
+            "PROJECTION_DID_NOT_CONVERGE": 136
+          },
+          "maxNumericRoundTrip": 4.858696247320339e-12,
+          "changes": 35,
+          "patchSha256": "beb08276c438da02267620ee06ab4539b2fc5ae4663d1b80a0bb55ccd2278d14"
+        },
+        {
+          "camera": "C0001029_v2",
+          "videoSha256": "1011dd58199550a726292289dfadecac6fb83863177fcad238d061b2fceb6ab4",
+          "projectable": 139,
+          "patches": 139,
+          "rejected": {
+            "RAY_OUTSIDE_MODEL_DOMAIN": 4,
+            "PROJECTION_DID_NOT_CONVERGE": 125,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 200
+          },
+          "maxNumericRoundTrip": 5.122026378757077e-12,
+          "changes": 167,
+          "patchSha256": "6dfa8d34cef0c95106959d9619c494c82d63f50c69f3e4fd3b9ce6ad72653247"
+        },
+        {
+          "camera": "C0001053_v5",
+          "videoSha256": "f8223fd6c25ec3cd02388917395e09d9c0c3acaa14940c57070ef35a5e264cb1",
+          "projectable": 92,
+          "patches": 92,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 202,
+            "PROJECTION_DID_NOT_CONVERGE": 174
+          },
+          "maxNumericRoundTrip": 3.8336629614942956e-13,
+          "changes": 27,
+          "patchSha256": "7de86771341791bf2960781a152b73a7fa2873d9f35c173883805598517852ff"
+        },
+        {
+          "camera": "C0001055_v4",
+          "videoSha256": "25201b10b0d8eae6944187c0e6a8829155882f252402e4c0476276c6dd99ccfb",
+          "projectable": 267,
+          "patches": 267,
+          "rejected": {
+            "PROJECTION_DID_NOT_CONVERGE": 64,
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 137
+          },
+          "maxNumericRoundTrip": 7.203909107800923e-12,
+          "changes": 366,
+          "patchSha256": "eae295b99c8555ec3a24c3c57358176367678428b965be046b0c1e86df3364d9"
+        },
+        {
+          "camera": "C0001056_v2",
+          "videoSha256": "2a9f1a109f8a8d37d624d4d8d650d8c15ae3b71b49901c6660e0b07f33a6c90e",
+          "projectable": 288,
+          "patches": 288,
+          "rejected": {
+            "RAY_OUTSIDE_CALIBRATED_DOMAIN": 127,
+            "PROJECTION_DID_NOT_CONVERGE": 53
+          },
+          "maxNumericRoundTrip": 7.386122123777065e-12,
+          "changes": 1175,
+          "patchSha256": "2f06d1c658d6e49c1b84c8b7c980093320c757dc25890d5705bc8518b1ed6257"
+        }
+      ],
+      "masks": [
+        {
+          "excluded": null,
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 1813,
+          "withSignalNoChange": 8769,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 0
+        },
+        {
+          "excluded": "C0001020_v1",
+          "withSignal": 366,
+          "twoOrMore": 237,
+          "lostSignal": 41,
+          "changedCellIntervals": 1634,
+          "withSignalNoChange": 7882,
+          "lostChangeNoSignal": 25,
+          "lostChangeWithOtherSignal": 154
+        },
+        {
+          "excluded": "C0001025_v1",
+          "withSignal": 407,
+          "twoOrMore": 299,
+          "lostSignal": 0,
+          "changedCellIntervals": 1778,
+          "withSignalNoChange": 8804,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 35
+        },
+        {
+          "excluded": "C0001029_v2",
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 1707,
+          "withSignalNoChange": 8875,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 106
+        },
+        {
+          "excluded": "C0001053_v5",
+          "withSignal": 407,
+          "twoOrMore": 306,
+          "lostSignal": 0,
+          "changedCellIntervals": 1796,
+          "withSignalNoChange": 8786,
+          "lostChangeNoSignal": 0,
+          "lostChangeWithOtherSignal": 17
+        },
+        {
+          "excluded": "C0001055_v4",
+          "withSignal": 362,
+          "twoOrMore": 266,
+          "lostSignal": 45,
+          "changedCellIntervals": 1541,
+          "withSignalNoChange": 7871,
+          "lostChangeNoSignal": 20,
+          "lostChangeWithOtherSignal": 252
+        },
+        {
+          "excluded": "C0001056_v2",
+          "withSignal": 392,
+          "twoOrMore": 204,
+          "lostSignal": 15,
+          "changedCellIntervals": 791,
+          "withSignalNoChange": 9401,
+          "lostChangeNoSignal": 72,
+          "lostChangeWithOtherSignal": 950
+        }
+      ],
+      "projectionSha256": "68264385b238cb5f66c15591e026925369fc1be7fa9a232430fa23fba00bcb63"
+    }
+  ],
+  "dt02": {
+    "session": "007_site03_sparse_tracks",
+    "sealSha256": "a973db9e992f085b2c4eb6efdb980c42e3a21256b5493aa13faf20eb983b1f61",
+    "geometryRevision": "site03-semantic-v1",
+    "reconstructedFloorRegions": [
+      "floor-central",
+      "floor-west",
+      "floor-south",
+      "floor-east",
+      "floor-service-left"
+    ],
+    "cameras": [
+      {
+        "camera": "C0001020_v1",
+        "points": 24,
+        "validFrames": 500,
+        "withoutPoint": 479,
+        "withoutSignal": 0,
+        "outsideCenterSupport": 0
+      },
+      {
+        "camera": "C0001025_v1",
+        "points": 153,
+        "validFrames": 500,
+        "withoutPoint": 347,
+        "withoutSignal": 0,
+        "outsideCenterSupport": 7
+      },
+      {
+        "camera": "C0001029_v2",
+        "points": 46,
+        "validFrames": 499,
+        "withoutPoint": 453,
+        "withoutSignal": 1,
+        "outsideCenterSupport": 5
+      },
+      {
+        "camera": "C0001053_v5",
+        "points": 53,
+        "validFrames": 499,
+        "withoutPoint": 446,
+        "withoutSignal": 1,
+        "outsideCenterSupport": 0
+      },
+      {
+        "camera": "C0001055_v4",
+        "points": 337,
+        "validFrames": 500,
+        "withoutPoint": 172,
+        "withoutSignal": 0,
+        "outsideCenterSupport": 0
+      },
+      {
+        "camera": "C0001056_v2",
+        "points": 254,
+        "validFrames": 500,
+        "withoutPoint": 263,
+        "withoutSignal": 0,
+        "outsideCenterSupport": 3
+      }
+    ],
+    "masks": [
+      {
+        "excluded": null,
+        "projectedBoxes": 867,
+        "projectableCenters": 407,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 795,
+        "cellFramesNoSignal": 0,
+        "cellFramesSignalNoPoint": 202705,
+        "cellFramesTwoOrMoreSignals": 153000,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 0,
+        "regionsWithPointByFrame": 106,
+        "framesWithPointByRegion": {
+          "floor-central": 102,
+          "floor-west": 0,
+          "floor-south": 4,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001020_v1",
+        "projectedBoxes": 843,
+        "projectableCenters": 366,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 771,
+        "cellFramesNoSignal": 20500,
+        "cellFramesSignalNoPoint": 182229,
+        "cellFramesTwoOrMoreSignals": 118485,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 24,
+        "regionsWithPointByFrame": 100,
+        "framesWithPointByRegion": {
+          "floor-central": 96,
+          "floor-west": 0,
+          "floor-south": 4,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001025_v1",
+        "projectedBoxes": 714,
+        "projectableCenters": 407,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 649,
+        "cellFramesNoSignal": 0,
+        "cellFramesSignalNoPoint": 202851,
+        "cellFramesTwoOrMoreSignals": 149474,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 146,
+        "regionsWithPointByFrame": 105,
+        "framesWithPointByRegion": {
+          "floor-central": 101,
+          "floor-west": 0,
+          "floor-south": 4,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001029_v2",
+        "projectedBoxes": 821,
+        "projectableCenters": 407,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 779,
+        "cellFramesNoSignal": 0,
+        "cellFramesSignalNoPoint": 202721,
+        "cellFramesTwoOrMoreSignals": 153000,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 16,
+        "regionsWithPointByFrame": 100,
+        "framesWithPointByRegion": {
+          "floor-central": 96,
+          "floor-west": 0,
+          "floor-south": 4,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001053_v5",
+        "projectedBoxes": 814,
+        "projectableCenters": 407,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 755,
+        "cellFramesNoSignal": 0,
+        "cellFramesSignalNoPoint": 202745,
+        "cellFramesTwoOrMoreSignals": 153000,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 40,
+        "regionsWithPointByFrame": 100,
+        "framesWithPointByRegion": {
+          "floor-central": 96,
+          "floor-west": 0,
+          "floor-south": 4,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001055_v4",
+        "projectedBoxes": 530,
+        "projectableCenters": 362,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 497,
+        "cellFramesNoSignal": 22500,
+        "cellFramesSignalNoPoint": 180503,
+        "cellFramesTwoOrMoreSignals": 132920,
+        "lostPointNoSignal": 0,
+        "lostPointWithOtherSignal": 298,
+        "regionsWithPointByFrame": 100,
+        "framesWithPointByRegion": {
+          "floor-central": 97,
+          "floor-west": 0,
+          "floor-south": 3,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      },
+      {
+        "excluded": "C0001056_v2",
+        "projectedBoxes": 613,
+        "projectableCenters": 392,
+        "cellFrames": 203500,
+        "cellFramesWithPoint": 572,
+        "cellFramesNoSignal": 7500,
+        "cellFramesSignalNoPoint": 195428,
+        "cellFramesTwoOrMoreSignals": 101931,
+        "lostPointNoSignal": 19,
+        "lostPointWithOtherSignal": 204,
+        "regionsWithPointByFrame": 74,
+        "framesWithPointByRegion": {
+          "floor-central": 73,
+          "floor-west": 0,
+          "floor-south": 1,
+          "floor-east": 0,
+          "floor-service-left": 0
+        }
+      }
+    ]
+  }
+}

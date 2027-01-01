@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "retail.allocation.contention.v1",
+  "purpose": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "base": "fe049a0641133a2da80eb412f063e8a58571aac1",
+  "parent": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "timing": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+  "question": "At the P2 early origin already attributed to deferral, did any other product receive a slot that hour? How often did one such check turn out false?",
+  "hypothesis": "When P2 has no open slots left at the start of a forecast hour, reranking inside that hour alone cannot promote a deferred SKU without changing earlier decisions or release times. Measure that portion separately from competition at the origin.",
+  "source": "Registered after the main results, early counts, calendar ceilings and review of the SKU 19 example. All 898 full stores on train 50K. Separate weeks d35/42/49 from d70/77. Do not score LT or v1 eval. No fitting, policy change, threshold search or new promotion criterion.",
+  "population": "P2 only. Each reachable episode credited NEAR or classified MISSED and attributed to DEFERRED at an early origin using the existing timing protocol. Keep one origin per episode, the last deferred score pointing to this first onset at +2 or +3. A later near hit is not a missed episode.",
+  "classification": "In the same store, date and origin hour count issued P2 checks, then false checks under the original 3-slot target. Split deferred episodes into no issue in the same hour, issues in that hour and none false, issues in that hour and at least one false. Report near and missed separately. Reject incomplete days, missing labels, violated limits or inconsistent reasons.",
+  "matching": "Across the union of those near and missed episodes, sum min(deferred episodes attributed here, false checks issued here) in each store-date-hour. Each check and each episode may occur once. Also count distinct store-date-hours containing at least one deferred episode, with and without contemporaneous checks, and with false checks.",
+  "limitations": "Descriptive coincidence at the attributed origin, not an estimate of saved alerts, the result of re-ranking, or a counterfactual simulation. No credit for the outcome of a different SKU. Changing one check could change future suppression or duplicate a later alert. No alternative origin search, significance test, or aggregate effect on the locked comparison.",
+  "verification": "Read the frozen per-cell trace and publisher labels in Python. Separately count via existing Node day review and episode attribution. Compare every store-day, tie to each weekly timing receipt and primary publication. Fail on any mismatch."
+}

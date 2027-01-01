@@ -1,3 +1,29 @@
+.ri-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--color-rule);
+}
+.ri-pages a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 0 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-secondary);
+  border-bottom: 2px solid transparent;
+}
+.ri-pages a[aria-current], .ri-pages a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent-hover);
+  text-decoration: none;
+}
+@media (max-width: 480px) {
+  .ri-pages { gap: 12px; }
+  .ri-pages a { font-size: 12px; }
+}
 .ri {
   --gap: 16px;
   --panel-pad: 20px;

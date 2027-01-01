@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "retail.allocation.capacity.v1",
+  "purpose": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "base": "38287c2c97fa4abe5c3a0220e38acbf134e4b66b",
+  "parent": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "timing": "After primary and timing results, before calculating ceilings. Descriptive limits only, no new policy, tuning, evaluation claim or model promotion.",
+  "question": "Among distinct stockouts with a qualifying early forecast, how many cannot simultaneously be covered under ten checks per day, and how much tighter is the bound under P1 or P2 release times?",
+  "population": "All stores and days on the 50K train replays d35,42,49 and d70,77, summarized separately. No v1 eval or LT. One day at a time with original eligibility, binary32 threshold, complete stock labels and published schedules. Abort on a missing or changed record.",
+  "deadlines": "For each distinct episode with a qualifying score at t=6..18 while in stock and its first subsequent outage at t+2 or t+3, count it once at the latest such t. Do not use the last-minute t+1, an intervening outage, overnight data or below-threshold scores. Denote cumulative counts by D_h and total by N.",
+  "ceiling": "Daily budget alone B = min(N,10). For each fixed cumulative calendar C, U = N - max(0, max_h(D_h-C_h)). Equivalent to incrementing matched count by the number of deadlines at h up to C_h. All checks carry to later hours. This bound relaxes ranking, automatic admission, suppression and uncertainty, and assumes perfect outcome knowledge. Never select an SKU with this calculation. P0 has U=B. P3 has no fixed calendar so only B applies to it.",
+  "outputs": "Per fold and pooled, count eligible early episodes, days with over ten or zero, sum of B, loss N-B from the budget, sum of U for P1 and P2, extra loss B-U, number of days B>U, and observed early hits. Keep idle days. Do not interpret unused headroom as recoverable alerts or as an expected business gain.",
+  "verification": "Python computes prefix deficits with forward labels and the verified calendar. Node examines onsets backwards and counts deadlines greedily. Compare every deadline histogram and all three ceilings by store-day. Check observed counts against the published totals and the prior timing diagnostics. Validate small cases by enumeration. Review only. Never expose to replay, training, ranking or the work queue."
+}

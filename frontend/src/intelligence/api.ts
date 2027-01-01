@@ -41,7 +41,7 @@ const ranked = z.object({ product: count, category: count, sale: num.nullable(),
   reference: z.string(), history: behavior, outcome: outcome.nullable() });
 const queueLinks = z.object({ decisionReference: z.string(), snapshotReference: z.string(), storeId: count,
   queue: z.literal('RESEARCH_ONLY'), executable: z.literal(false), sku: z.string() });
-const explanation = z.object({
+export const explanation = z.object({
   method: z.literal('TreeSHAP'), units: z.literal('log_odds'), modelSha256: digest,
   base: num, remaining: num, score: num.min(0).max(1), sourceReference: z.string(),
   terms: z.array(z.object({ feature: z.string().regex(/^[a-zA-Z0-9]{1,32}$/), value: num, contribution: num })).length(3),

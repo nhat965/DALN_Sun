@@ -1,0 +1,823 @@
+{
+  "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+  "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "groups": {
+    "development": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.timing.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "fold": 35,
+          "group": "development",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+          "traceSha256": "18607d5d0f8d62b56b1b578857e673b5c50c68f6dbfe8d819780ebfbc1843bf6",
+          "modelSha256": "9b8c0da37659ba5614b6611d9a29c3cb32695ae37c4f98011eed5fe2a9baef32",
+          "codeSha256": "0862a49c358a02b5cd2c7a4d00f5d02927e6449ef5cdd98102212ad5754c70b4",
+          "inputSha256": "e7b9b666d2103b7dc9263c19810dc98dfa2e59b5790f577a1f870ceab292df62",
+          "measuredDays": 6286,
+          "compared": 402304,
+          "mismatches": 0,
+          "dailySha256": "2b2813360a48f97672ff0577b0878f256d5a09efad24a665680693a8495edcb0",
+          "policies": {
+            "P0": {
+              "early": 11237,
+              "near": {
+                "NO_WINDOW": 364,
+                "BELOW_THRESHOLD": 6975,
+                "COOLDOWN": 876,
+                "EXHAUSTED": 0,
+                "DEFERRED": 0
+              },
+              "missed": {
+                "NO_WINDOW": 2775,
+                "BELOW_THRESHOLD": 70024,
+                "COOLDOWN": 3445,
+                "EXHAUSTED": 58706,
+                "DEFERRED": 0
+              },
+              "false": {
+                "NEXT_SLOT": 4559,
+                "LATER": 19157,
+                "TO_CLOSE": 18127,
+                "CLOSED": 172,
+                "UNKNOWN": 0
+              }
+            },
+            "P1": {
+              "early": 11948,
+              "near": {
+                "NO_WINDOW": 519,
+                "BELOW_THRESHOLD": 5076,
+                "COOLDOWN": 1445,
+                "EXHAUSTED": 0,
+                "DEFERRED": 6372
+              },
+              "missed": {
+                "NO_WINDOW": 2620,
+                "BELOW_THRESHOLD": 71923,
+                "COOLDOWN": 2805,
+                "EXHAUSTED": 6941,
+                "DEFERRED": 44753
+              },
+              "false": {
+                "NEXT_SLOT": 4391,
+                "LATER": 12977,
+                "TO_CLOSE": 18466,
+                "CLOSED": 226,
+                "UNKNOWN": 0
+              }
+            },
+            "P2": {
+              "early": 12731,
+              "near": {
+                "NO_WINDOW": 632,
+                "BELOW_THRESHOLD": 4144,
+                "COOLDOWN": 1592,
+                "EXHAUSTED": 0,
+                "DEFERRED": 8393
+              },
+              "missed": {
+                "NO_WINDOW": 2507,
+                "BELOW_THRESHOLD": 72855,
+                "COOLDOWN": 2473,
+                "EXHAUSTED": 6472,
+                "DEFERRED": 42603
+              },
+              "false": {
+                "NEXT_SLOT": 4092,
+                "LATER": 9428,
+                "TO_CLOSE": 19668,
+                "CLOSED": 497,
+                "UNKNOWN": 0
+              }
+            },
+            "P3": {
+              "early": 12852,
+              "near": {
+                "NO_WINDOW": 529,
+                "BELOW_THRESHOLD": 4366,
+                "COOLDOWN": 1793,
+                "EXHAUSTED": 0,
+                "DEFERRED": 8713
+              },
+              "missed": {
+                "NO_WINDOW": 2610,
+                "BELOW_THRESHOLD": 72633,
+                "COOLDOWN": 2090,
+                "EXHAUSTED": 8482,
+                "DEFERRED": 40334
+              },
+              "false": {
+                "NEXT_SLOT": 3853,
+                "LATER": 7879,
+                "TO_CLOSE": 17008,
+                "CLOSED": 2977,
+                "UNKNOWN": 0
+              }
+            }
+          },
+          "summarySha256": "015cbba8383c015479a36a5cb1d53099d07628b3560bcf0bf298ff5ee91e86dd"
+        },
+        {
+          "schemaVersion": "retail.allocation.timing.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "fold": 42,
+          "group": "development",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+          "traceSha256": "c346def9f2a4a9da20eef02bbafafd83ac9bc62196ba29fcd5f75cc8c38118fe",
+          "modelSha256": "8d0dfc3c084eea83a167430ff774459bfa7cad657d8239f0c0c85d1196d7879d",
+          "codeSha256": "0862a49c358a02b5cd2c7a4d00f5d02927e6449ef5cdd98102212ad5754c70b4",
+          "inputSha256": "5e4c0a3d165f41ed78bc4505ce6b10bf7ebf1815b5b22d9d5bd567a2b56b8910",
+          "measuredDays": 6286,
+          "compared": 402304,
+          "mismatches": 0,
+          "dailySha256": "a81c6556d2e10c8c0f62dcf5de985f6b72923c4a89220af91f98887a8d90ba20",
+          "policies": {
+            "P0": {
+              "early": 10041,
+              "near": {
+                "NO_WINDOW": 277,
+                "BELOW_THRESHOLD": 5944,
+                "COOLDOWN": 964,
+                "EXHAUSTED": 0,
+                "DEFERRED": 0
+              },
+              "missed": {
+                "NO_WINDOW": 2207,
+                "BELOW_THRESHOLD": 64464,
+                "COOLDOWN": 3422,
+                "EXHAUSTED": 50632,
+                "DEFERRED": 0
+              },
+              "false": {
+                "NEXT_SLOT": 4657,
+                "LATER": 19392,
+                "TO_CLOSE": 20007,
+                "CLOSED": 235,
+                "UNKNOWN": 0
+              }
+            },
+            "P1": {
+              "early": 11280,
+              "near": {
+                "NO_WINDOW": 366,
+                "BELOW_THRESHOLD": 4662,
+                "COOLDOWN": 1613,
+                "EXHAUSTED": 0,
+                "DEFERRED": 5858
+              },
+              "missed": {
+                "NO_WINDOW": 2118,
+                "BELOW_THRESHOLD": 65746,
+                "COOLDOWN": 2874,
+                "EXHAUSTED": 7267,
+                "DEFERRED": 36167
+              },
+              "false": {
+                "NEXT_SLOT": 4605,
+                "LATER": 13566,
+                "TO_CLOSE": 19263,
+                "CLOSED": 269,
+                "UNKNOWN": 0
+              }
+            },
+            "P2": {
+              "early": 12411,
+              "near": {
+                "NO_WINDOW": 439,
+                "BELOW_THRESHOLD": 4061,
+                "COOLDOWN": 1740,
+                "EXHAUSTED": 0,
+                "DEFERRED": 7495
+              },
+              "missed": {
+                "NO_WINDOW": 2045,
+                "BELOW_THRESHOLD": 66347,
+                "COOLDOWN": 2622,
+                "EXHAUSTED": 6837,
+                "DEFERRED": 33954
+              },
+              "false": {
+                "NEXT_SLOT": 4384,
+                "LATER": 10107,
+                "TO_CLOSE": 20237,
+                "CLOSED": 483,
+                "UNKNOWN": 0
+              }
+            },
+            "P3": {
+              "early": 12804,
+              "near": {
+                "NO_WINDOW": 455,
+                "BELOW_THRESHOLD": 3949,
+                "COOLDOWN": 1968,
+                "EXHAUSTED": 0,
+                "DEFERRED": 9203
+              },
+              "missed": {
+                "NO_WINDOW": 2029,
+                "BELOW_THRESHOLD": 66459,
+                "COOLDOWN": 1866,
+                "EXHAUSTED": 4295,
+                "DEFERRED": 34923
+              },
+              "false": {
+                "NEXT_SLOT": 3778,
+                "LATER": 6401,
+                "TO_CLOSE": 17732,
+                "CLOSED": 3979,
+                "UNKNOWN": 0
+              }
+            }
+          },
+          "summarySha256": "2fc40f9fe69406661e2ff37ac43722470fddd5dfe54b4b024acdebaa618e7970"
+        },
+        {
+          "schemaVersion": "retail.allocation.timing.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "fold": 49,
+          "group": "development",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+          "traceSha256": "0a80ef4fb753f1e81be26ae9d4b5ab7202ccc0de2d8a6b9ac1c38d7fa87354df",
+          "modelSha256": "bba8ed2244532d070d36a407d17ea7d1c426d69efba162ac175d311a6ae053d2",
+          "codeSha256": "0862a49c358a02b5cd2c7a4d00f5d02927e6449ef5cdd98102212ad5754c70b4",
+          "inputSha256": "a18059f19bde8b8b6e373af639af33daefdb3f5f82afcd0d6c9349cf197e15ba",
+          "measuredDays": 6286,
+          "compared": 402304,
+          "mismatches": 0,
+          "dailySha256": "6c2baf41aa68698f8468986407c076caf901af3c3495a5069af1083bb91f771b",
+          "policies": {
+            "P0": {
+              "early": 10029,
+              "near": {
+                "NO_WINDOW": 339,
+                "BELOW_THRESHOLD": 5164,
+                "COOLDOWN": 986,
+                "EXHAUSTED": 0,
+                "DEFERRED": 0
+              },
+              "missed": {
+                "NO_WINDOW": 1898,
+                "BELOW_THRESHOLD": 55214,
+                "COOLDOWN": 3498,
+                "EXHAUSTED": 50734,
+                "DEFERRED": 0
+              },
+              "false": {
+                "NEXT_SLOT": 4701,
+                "LATER": 19840,
+                "TO_CLOSE": 20086,
+                "CLOSED": 211,
+                "UNKNOWN": 0
+              }
+            },
+            "P1": {
+              "early": 11645,
+              "near": {
+                "NO_WINDOW": 427,
+                "BELOW_THRESHOLD": 3949,
+                "COOLDOWN": 1633,
+                "EXHAUSTED": 0,
+                "DEFERRED": 6397
+              },
+              "missed": {
+                "NO_WINDOW": 1810,
+                "BELOW_THRESHOLD": 56429,
+                "COOLDOWN": 2895,
+                "EXHAUSTED": 6599,
+                "DEFERRED": 36078
+              },
+              "false": {
+                "NEXT_SLOT": 4598,
+                "LATER": 13337,
+                "TO_CLOSE": 19103,
+                "CLOSED": 249,
+                "UNKNOWN": 0
+              }
+            },
+            "P2": {
+              "early": 12661,
+              "near": {
+                "NO_WINDOW": 485,
+                "BELOW_THRESHOLD": 3306,
+                "COOLDOWN": 1750,
+                "EXHAUSTED": 0,
+                "DEFERRED": 8493
+              },
+              "missed": {
+                "NO_WINDOW": 1752,
+                "BELOW_THRESHOLD": 57072,
+                "COOLDOWN": 2538,
+                "EXHAUSTED": 5894,
+                "DEFERRED": 33911
+              },
+              "false": {
+                "NEXT_SLOT": 4234,
+                "LATER": 9494,
+                "TO_CLOSE": 20220,
+                "CLOSED": 565,
+                "UNKNOWN": 0
+              }
+            },
+            "P3": {
+              "early": 13411,
+              "near": {
+                "NO_WINDOW": 436,
+                "BELOW_THRESHOLD": 3468,
+                "COOLDOWN": 1990,
+                "EXHAUSTED": 0,
+                "DEFERRED": 9625
+              },
+              "missed": {
+                "NO_WINDOW": 1801,
+                "BELOW_THRESHOLD": 56910,
+                "COOLDOWN": 1908,
+                "EXHAUSTED": 4488,
+                "DEFERRED": 33825
+              },
+              "false": {
+                "NEXT_SLOT": 3744,
+                "LATER": 6839,
+                "TO_CLOSE": 17136,
+                "CLOSED": 3810,
+                "UNKNOWN": 0
+              }
+            }
+          },
+          "summarySha256": "818aee1bde95160dc9e22ce939839a45347471b74553495794567fed9a787e7f"
+        }
+      ],
+      "combined": {
+        "P0": {
+          "early": 31307,
+          "near": {
+            "NO_WINDOW": 980,
+            "BELOW_THRESHOLD": 18083,
+            "COOLDOWN": 2826,
+            "EXHAUSTED": 0,
+            "DEFERRED": 0
+          },
+          "missed": {
+            "NO_WINDOW": 6880,
+            "BELOW_THRESHOLD": 189702,
+            "COOLDOWN": 10365,
+            "EXHAUSTED": 160072,
+            "DEFERRED": 0
+          },
+          "false": {
+            "NEXT_SLOT": 13917,
+            "LATER": 58389,
+            "TO_CLOSE": 58220,
+            "CLOSED": 618,
+            "UNKNOWN": 0
+          }
+        },
+        "P1": {
+          "early": 34873,
+          "near": {
+            "NO_WINDOW": 1312,
+            "BELOW_THRESHOLD": 13687,
+            "COOLDOWN": 4691,
+            "EXHAUSTED": 0,
+            "DEFERRED": 18627
+          },
+          "missed": {
+            "NO_WINDOW": 6548,
+            "BELOW_THRESHOLD": 194098,
+            "COOLDOWN": 8574,
+            "EXHAUSTED": 20807,
+            "DEFERRED": 116998
+          },
+          "false": {
+            "NEXT_SLOT": 13594,
+            "LATER": 39880,
+            "TO_CLOSE": 56832,
+            "CLOSED": 744,
+            "UNKNOWN": 0
+          }
+        },
+        "P2": {
+          "early": 37803,
+          "near": {
+            "NO_WINDOW": 1556,
+            "BELOW_THRESHOLD": 11511,
+            "COOLDOWN": 5082,
+            "EXHAUSTED": 0,
+            "DEFERRED": 24381
+          },
+          "missed": {
+            "NO_WINDOW": 6304,
+            "BELOW_THRESHOLD": 196274,
+            "COOLDOWN": 7633,
+            "EXHAUSTED": 19203,
+            "DEFERRED": 110468
+          },
+          "false": {
+            "NEXT_SLOT": 12710,
+            "LATER": 29029,
+            "TO_CLOSE": 60125,
+            "CLOSED": 1545,
+            "UNKNOWN": 0
+          }
+        },
+        "P3": {
+          "early": 39067,
+          "near": {
+            "NO_WINDOW": 1420,
+            "BELOW_THRESHOLD": 11783,
+            "COOLDOWN": 5751,
+            "EXHAUSTED": 0,
+            "DEFERRED": 27541
+          },
+          "missed": {
+            "NO_WINDOW": 6440,
+            "BELOW_THRESHOLD": 196002,
+            "COOLDOWN": 5864,
+            "EXHAUSTED": 17265,
+            "DEFERRED": 109082
+          },
+          "false": {
+            "NEXT_SLOT": 11375,
+            "LATER": 21119,
+            "TO_CLOSE": 51876,
+            "CLOSED": 10766,
+            "UNKNOWN": 0
+          }
+        }
+      }
+    },
+    "retrospective": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.timing.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "fold": 70,
+          "group": "retrospective",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+          "traceSha256": "9fc1e09960a42b38476bb8c95eb0e0f8c7c4459badb55d3726f3d379f98bc094",
+          "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+          "codeSha256": "0862a49c358a02b5cd2c7a4d00f5d02927e6449ef5cdd98102212ad5754c70b4",
+          "inputSha256": "b8f40ec5e2f624bf446c3ee313868034072dab654901f67aadb7c10792de98d2",
+          "measuredDays": 6286,
+          "compared": 402304,
+          "mismatches": 0,
+          "dailySha256": "3d5235f227ffab01348d38113307a476324f43d763797d1d36b8d1cb6b28385e",
+          "policies": {
+            "P0": {
+              "early": 10200,
+              "near": {
+                "NO_WINDOW": 248,
+                "BELOW_THRESHOLD": 5893,
+                "COOLDOWN": 956,
+                "EXHAUSTED": 0,
+                "DEFERRED": 0
+              },
+              "missed": {
+                "NO_WINDOW": 1954,
+                "BELOW_THRESHOLD": 58383,
+                "COOLDOWN": 3410,
+                "EXHAUSTED": 45508,
+                "DEFERRED": 0
+              },
+              "false": {
+                "NEXT_SLOT": 4630,
+                "LATER": 17103,
+                "TO_CLOSE": 21304,
+                "CLOSED": 315,
+                "UNKNOWN": 0
+              }
+            },
+            "P1": {
+              "early": 10712,
+              "near": {
+                "NO_WINDOW": 373,
+                "BELOW_THRESHOLD": 4644,
+                "COOLDOWN": 1441,
+                "EXHAUSTED": 0,
+                "DEFERRED": 5665
+              },
+              "missed": {
+                "NO_WINDOW": 1829,
+                "BELOW_THRESHOLD": 59632,
+                "COOLDOWN": 2788,
+                "EXHAUSTED": 6078,
+                "DEFERRED": 33390
+              },
+              "false": {
+                "NEXT_SLOT": 4379,
+                "LATER": 11790,
+                "TO_CLOSE": 21263,
+                "CLOSED": 350,
+                "UNKNOWN": 0
+              }
+            },
+            "P2": {
+              "early": 11267,
+              "near": {
+                "NO_WINDOW": 451,
+                "BELOW_THRESHOLD": 4036,
+                "COOLDOWN": 1441,
+                "EXHAUSTED": 0,
+                "DEFERRED": 7876
+              },
+              "missed": {
+                "NO_WINDOW": 1751,
+                "BELOW_THRESHOLD": 60240,
+                "COOLDOWN": 2313,
+                "EXHAUSTED": 5123,
+                "DEFERRED": 32054
+              },
+              "false": {
+                "NEXT_SLOT": 3810,
+                "LATER": 8024,
+                "TO_CLOSE": 22511,
+                "CLOSED": 971,
+                "UNKNOWN": 0
+              }
+            },
+            "P3": {
+              "early": 11989,
+              "near": {
+                "NO_WINDOW": 422,
+                "BELOW_THRESHOLD": 4196,
+                "COOLDOWN": 1706,
+                "EXHAUSTED": 0,
+                "DEFERRED": 8417
+              },
+              "missed": {
+                "NO_WINDOW": 1780,
+                "BELOW_THRESHOLD": 60080,
+                "COOLDOWN": 1775,
+                "EXHAUSTED": 5946,
+                "DEFERRED": 30241
+              },
+              "false": {
+                "NEXT_SLOT": 3423,
+                "LATER": 6606,
+                "TO_CLOSE": 19610,
+                "CLOSED": 3287,
+                "UNKNOWN": 0
+              }
+            }
+          },
+          "summarySha256": "f6ea4840d24512a619c231ae67da8ee4bba3505c0e3ce021cfd6a68397cbfabd"
+        },
+        {
+          "schemaVersion": "retail.allocation.timing.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "fold": 77,
+          "group": "retrospective",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "analysisSha256": "67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+          "traceSha256": "2bb1aeba6201a682ba8fb4ab03e20fe9055fbe0d3e46f743c314ef1f2f87a75f",
+          "modelSha256": "879885ad4040db723d0db77c0010bf60b5e427f81b2cc06480434629aef95c69",
+          "codeSha256": "0862a49c358a02b5cd2c7a4d00f5d02927e6449ef5cdd98102212ad5754c70b4",
+          "inputSha256": "036a78f338d2711f7763cc778ec66629b95b448da8996faa259314caec562764",
+          "measuredDays": 6286,
+          "compared": 402304,
+          "mismatches": 0,
+          "dailySha256": "7a18b8c74676b3482cf60729537769e18f68d1d8f14c9b694dd8bd22ff097b88",
+          "policies": {
+            "P0": {
+              "early": 11231,
+              "near": {
+                "NO_WINDOW": 358,
+                "BELOW_THRESHOLD": 6344,
+                "COOLDOWN": 1043,
+                "EXHAUSTED": 0,
+                "DEFERRED": 0
+              },
+              "missed": {
+                "NO_WINDOW": 2688,
+                "BELOW_THRESHOLD": 65811,
+                "COOLDOWN": 3729,
+                "EXHAUSTED": 59781,
+                "DEFERRED": 0
+              },
+              "false": {
+                "NEXT_SLOT": 5061,
+                "LATER": 19340,
+                "TO_CLOSE": 17476,
+                "CLOSED": 255,
+                "UNKNOWN": 0
+              }
+            },
+            "P1": {
+              "early": 12095,
+              "near": {
+                "NO_WINDOW": 535,
+                "BELOW_THRESHOLD": 4869,
+                "COOLDOWN": 1586,
+                "EXHAUSTED": 0,
+                "DEFERRED": 7015
+              },
+              "missed": {
+                "NO_WINDOW": 2511,
+                "BELOW_THRESHOLD": 67286,
+                "COOLDOWN": 3025,
+                "EXHAUSTED": 7565,
+                "DEFERRED": 44498
+              },
+              "false": {
+                "NEXT_SLOT": 4740,
+                "LATER": 12702,
+                "TO_CLOSE": 17251,
+                "CLOSED": 291,
+                "UNKNOWN": 0
+              }
+            },
+            "P2": {
+              "early": 13176,
+              "near": {
+                "NO_WINDOW": 623,
+                "BELOW_THRESHOLD": 4137,
+                "COOLDOWN": 1607,
+                "EXHAUSTED": 0,
+                "DEFERRED": 9540
+              },
+              "missed": {
+                "NO_WINDOW": 2423,
+                "BELOW_THRESHOLD": 68018,
+                "COOLDOWN": 2549,
+                "EXHAUSTED": 6748,
+                "DEFERRED": 42164
+              },
+              "false": {
+                "NEXT_SLOT": 4175,
+                "LATER": 8907,
+                "TO_CLOSE": 18112,
+                "CLOSED": 638,
+                "UNKNOWN": 0
+              }
+            },
+            "P3": {
+              "early": 13940,
+              "near": {
+                "NO_WINDOW": 591,
+                "BELOW_THRESHOLD": 4199,
+                "COOLDOWN": 1802,
+                "EXHAUSTED": 0,
+                "DEFERRED": 10348
+              },
+              "missed": {
+                "NO_WINDOW": 2455,
+                "BELOW_THRESHOLD": 67956,
+                "COOLDOWN": 2009,
+                "EXHAUSTED": 7532,
+                "DEFERRED": 40153
+              },
+              "false": {
+                "NEXT_SLOT": 3720,
+                "LATER": 6464,
+                "TO_CLOSE": 15713,
+                "CLOSED": 3379,
+                "UNKNOWN": 0
+              }
+            }
+          },
+          "summarySha256": "0a0336df6e30fb7438eb29b4fa0ca5c329e86b53695014a96faa847e290ed46c"
+        }
+      ],
+      "combined": {
+        "P0": {
+          "early": 21431,
+          "near": {
+            "NO_WINDOW": 606,
+            "BELOW_THRESHOLD": 12237,
+            "COOLDOWN": 1999,
+            "EXHAUSTED": 0,
+            "DEFERRED": 0
+          },
+          "missed": {
+            "NO_WINDOW": 4642,
+            "BELOW_THRESHOLD": 124194,
+            "COOLDOWN": 7139,
+            "EXHAUSTED": 105289,
+            "DEFERRED": 0
+          },
+          "false": {
+            "NEXT_SLOT": 9691,
+            "LATER": 36443,
+            "TO_CLOSE": 38780,
+            "CLOSED": 570,
+            "UNKNOWN": 0
+          }
+        },
+        "P1": {
+          "early": 22807,
+          "near": {
+            "NO_WINDOW": 908,
+            "BELOW_THRESHOLD": 9513,
+            "COOLDOWN": 3027,
+            "EXHAUSTED": 0,
+            "DEFERRED": 12680
+          },
+          "missed": {
+            "NO_WINDOW": 4340,
+            "BELOW_THRESHOLD": 126918,
+            "COOLDOWN": 5813,
+            "EXHAUSTED": 13643,
+            "DEFERRED": 77888
+          },
+          "false": {
+            "NEXT_SLOT": 9119,
+            "LATER": 24492,
+            "TO_CLOSE": 38514,
+            "CLOSED": 641,
+            "UNKNOWN": 0
+          }
+        },
+        "P2": {
+          "early": 24443,
+          "near": {
+            "NO_WINDOW": 1074,
+            "BELOW_THRESHOLD": 8173,
+            "COOLDOWN": 3048,
+            "EXHAUSTED": 0,
+            "DEFERRED": 17416
+          },
+          "missed": {
+            "NO_WINDOW": 4174,
+            "BELOW_THRESHOLD": 128258,
+            "COOLDOWN": 4862,
+            "EXHAUSTED": 11871,
+            "DEFERRED": 74218
+          },
+          "false": {
+            "NEXT_SLOT": 7985,
+            "LATER": 16931,
+            "TO_CLOSE": 40623,
+            "CLOSED": 1609,
+            "UNKNOWN": 0
+          }
+        },
+        "P3": {
+          "early": 25929,
+          "near": {
+            "NO_WINDOW": 1013,
+            "BELOW_THRESHOLD": 8395,
+            "COOLDOWN": 3508,
+            "EXHAUSTED": 0,
+            "DEFERRED": 18765
+          },
+          "missed": {
+            "NO_WINDOW": 4235,
+            "BELOW_THRESHOLD": 128036,
+            "COOLDOWN": 3784,
+            "EXHAUSTED": 13478,
+            "DEFERRED": 70394
+          },
+          "false": {
+            "NEXT_SLOT": 7143,
+            "LATER": 13070,
+            "TO_CLOSE": 35323,
+            "CLOSED": 6666,
+            "UNKNOWN": 0
+          }
+        }
+      }
+    }
+  },
+  "schemaVersion": "retail.allocation.timing-summary.v1",
+  "sourceCommit": "0ea457f97467146836bb81771816c777e6358be7"
+}

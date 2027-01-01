@@ -3,9 +3,11 @@ import { publicRetailRoot, readPublicJson } from './retail_history.mjs';
 import { capacities, holdoutDay, horizons, openRiskStudy, primary } from './retail_policy.mjs';
 import { intelligenceReplay, reviewStockouts } from './intelligence_replay.mjs';
 import { openExplanations } from './retail_explanation.mjs';
+import { allocationRoutes, createAllocationQuery } from './allocation_api.mjs';
 
 export const intelligenceBase = '/retail/intelligence/';
 const allowed = {
+  ...allocationRoutes,
   overview: [], catalog: ['store'], evaluation: ['view', 'horizon'],
   stockouts: ['store', 'product', 'date', 'from', 'hour', 'view', 'capacity'],
   replay: ['store', 'product', 'date', 'from', 'hour', 'horizon', 'view', 'capacity', 'category',
@@ -111,7 +113,8 @@ function dispatch(route, q, study, policies) {
   return intelligenceReplay(study, replayOptions(q, scope));
 }
 
-export function createIntelligenceQuery(retailRoot) {
+export function createIntelligenceQuery(retailRoot, policyRoot = process.env.SMARTSTORE_POLICY_ROOT) {
+  const allocation = createAllocationQuery(policyRoot);
   let study, policies, closed = false;
   function open() {
     if (study) return;
@@ -149,6 +152,7 @@ export function createIntelligenceQuery(retailRoot) {
       try {
         const q = parameters(route, query);
         if (!retailRoot || closed) return unavailable();
+        if (Object.hasOwn(allocationRoutes, route)) return allocation.query(route, q);
         open();
         if ((q.revision !== undefined && q.revision !== publicRetail.revision) ||
           (q.model !== undefined && q.model !== study.modelVersion)) {
@@ -166,6 +170,6 @@ export function createIntelligenceQuery(retailRoot) {
         return unavailable();
       }
     },
-    close() { closed = true; study?.close(); study = null; },
+    close() { closed = true; allocation.close(); study?.close(); study = null; },
   };
 }

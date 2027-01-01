@@ -1,0 +1,263 @@
+{
+  "schemaVersion": "retail.allocation.contention.v1",
+  "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+  "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "sourceCommit": "0f07cc3ab0d740d0096f54f4d877b7d86da882d0",
+  "groups": {
+    "development": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.contention.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "policy": "P2",
+          "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 35,
+          "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+          "traceSha256": "18607d5d0f8d62b56b1b578857e673b5c50c68f6dbfe8d819780ebfbc1843bf6",
+          "timingChecksum": "1becc68528ea5919784f6a76f4d9a8ee01c2cac72bd9c77d0c7ede1aed3d4bfe",
+          "modelSha256": "9b8c0da37659ba5614b6611d9a29c3cb32695ae37c4f98011eed5fe2a9baef32",
+          "codeSha256": "96ed0924f318ae5b85d3864924cf4977f79e21a0c7174859fc1b28f29936e11d",
+          "inputSha256": "3fd87d878e9f0864d0f5f0f5a7324a310c4ce0d54b6c5a8b578e98972e2e697e",
+          "compared": 62860,
+          "mismatches": 0,
+          "dailySha256": "2f50a93ebc4dd912e410ef846713b4bbbc7db73b0e03a00cc3326a941a153c8a",
+          "totals": {
+            "near": {
+              "noneIssued": 1764,
+              "issuedAllHit": 3123,
+              "issuedAnyFalse": 3506
+            },
+            "missed": {
+              "noneIssued": 6968,
+              "issuedAllHit": 16568,
+              "issuedAnyFalse": 19067
+            },
+            "hours": {
+              "noneIssued": 5387,
+              "issuedAllHit": 8354,
+              "issuedAnyFalse": 10227
+            },
+            "pairs": 10963
+          },
+          "checksum": "90aae3b5f34bd2c30b9b4c0860594ebab8c7ee24adefab1678dbb388990e9c12"
+        },
+        {
+          "schemaVersion": "retail.allocation.contention.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "policy": "P2",
+          "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 42,
+          "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+          "traceSha256": "c346def9f2a4a9da20eef02bbafafd83ac9bc62196ba29fcd5f75cc8c38118fe",
+          "timingChecksum": "8ed6948f2515f071be38a87fc6bb62b1db16682970339c397cd87c35f80492d3",
+          "modelSha256": "8d0dfc3c084eea83a167430ff774459bfa7cad657d8239f0c0c85d1196d7879d",
+          "codeSha256": "96ed0924f318ae5b85d3864924cf4977f79e21a0c7174859fc1b28f29936e11d",
+          "inputSha256": "39a3d6ae777ee608e404e1f38c119e9cf4ebd74ad7d7fcaa5f732762ebe0bb7d",
+          "compared": 62860,
+          "mismatches": 0,
+          "dailySha256": "cc2071212394dd05b25b92496fe3151b2125b63f3e1a7ca6db31ffbe6ba2ddbe",
+          "totals": {
+            "near": {
+              "noneIssued": 1493,
+              "issuedAllHit": 2773,
+              "issuedAnyFalse": 3229
+            },
+            "missed": {
+              "noneIssued": 5227,
+              "issuedAllHit": 12903,
+              "issuedAnyFalse": 15824
+            },
+            "hours": {
+              "noneIssued": 4448,
+              "issuedAllHit": 7424,
+              "issuedAnyFalse": 9793
+            },
+            "pairs": 10413
+          },
+          "checksum": "0802c4c942bd4dc43fbc136d68bd13f98e5f18a8468b8d9c78e74b99fbde8b44"
+        },
+        {
+          "schemaVersion": "retail.allocation.contention.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "development-results.json",
+            "bytes": 94709,
+            "sha256": "5721297a2f648b1417155434c62125a8e1e9c9ed122575f19334ff9b4e20128b"
+          },
+          "policy": "P2",
+          "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 49,
+          "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+          "traceSha256": "0a80ef4fb753f1e81be26ae9d4b5ab7202ccc0de2d8a6b9ac1c38d7fa87354df",
+          "timingChecksum": "50cdbbd43f5bc12a0bb358ac0c9160ace3785e0c45dc7533a7f2a291b1177882",
+          "modelSha256": "bba8ed2244532d070d36a407d17ea7d1c426d69efba162ac175d311a6ae053d2",
+          "codeSha256": "96ed0924f318ae5b85d3864924cf4977f79e21a0c7174859fc1b28f29936e11d",
+          "inputSha256": "22031b45a901186901347e52f9f76c727b5cdd1f10cf8d011c86b0c9ab367e71",
+          "compared": 62860,
+          "mismatches": 0,
+          "dailySha256": "aad0aa42a5c47c865399e4433115e93bbcadcf49329312291854d6e25bb95bd2",
+          "totals": {
+            "near": {
+              "noneIssued": 1788,
+              "issuedAllHit": 3242,
+              "issuedAnyFalse": 3463
+            },
+            "missed": {
+              "noneIssued": 5268,
+              "issuedAllHit": 13534,
+              "issuedAnyFalse": 15109
+            },
+            "hours": {
+              "noneIssued": 4861,
+              "issuedAllHit": 8083,
+              "issuedAnyFalse": 9759
+            },
+            "pairs": 10307
+          },
+          "checksum": "b04b727242ed7a0be929d05dafd378b8c7606e944aeecaa650e5479e4ed3e312"
+        }
+      ],
+      "combined": {
+        "near": {
+          "noneIssued": 5045,
+          "issuedAllHit": 9138,
+          "issuedAnyFalse": 10198
+        },
+        "missed": {
+          "noneIssued": 17463,
+          "issuedAllHit": 43005,
+          "issuedAnyFalse": 50000
+        },
+        "hours": {
+          "noneIssued": 14696,
+          "issuedAllHit": 23861,
+          "issuedAnyFalse": 29779
+        },
+        "pairs": 31683
+      }
+    },
+    "retrospective": {
+      "weeks": [
+        {
+          "schemaVersion": "retail.allocation.contention.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "policy": "P2",
+          "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 70,
+          "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+          "traceSha256": "9fc1e09960a42b38476bb8c95eb0e0f8c7c4459badb55d3726f3d379f98bc094",
+          "timingChecksum": "2d117b154d0cea4fadf660ecdeb202010234d201249c1a868a4a0c2ef446b238",
+          "modelSha256": "23177fea5968597bca2ceddc3d38c9c2a4f92aa02a53c31c5ecc19cadff80a81",
+          "codeSha256": "96ed0924f318ae5b85d3864924cf4977f79e21a0c7174859fc1b28f29936e11d",
+          "inputSha256": "2859dde2d1976bdb40e41c1ba36778288d39fd847e2ea458091924b5fba7a4ac",
+          "compared": 62860,
+          "mismatches": 0,
+          "dailySha256": "d27a2fe577b3035c5bccfd0d8e4462795e4369b14b1c5001d4e888240aacc231",
+          "totals": {
+            "near": {
+              "noneIssued": 1822,
+              "issuedAllHit": 2608,
+              "issuedAnyFalse": 3446
+            },
+            "missed": {
+              "noneIssued": 6258,
+              "issuedAllHit": 10961,
+              "issuedAnyFalse": 14835
+            },
+            "hours": {
+              "noneIssued": 5229,
+              "issuedAllHit": 6724,
+              "issuedAnyFalse": 9595
+            },
+            "pairs": 10240
+          },
+          "checksum": "cb5a2c608cd2b7cfcdf65288c1c00eded2577edceba9b4ad1878321e0325f77a"
+        },
+        {
+          "schemaVersion": "retail.allocation.contention.v1",
+          "scope": "EXPLORATORY_RETROSPECTIVE_ONLY",
+          "source": {
+            "name": "retrospective-results.json",
+            "bytes": 76751,
+            "sha256": "6ea47e95e881dccfc9782b205865ba0beea6dbcda2b22a1c406c981af58ecb86"
+          },
+          "policy": "P2",
+          "analysisSha256": "04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43",
+          "protocolSha256": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+          "selectorSha256": "7e463af28532d151ebb59bf2257a6c7f18f6d7f412c34f3677c51aa4ed5540c8",
+          "fold": 77,
+          "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+          "traceSha256": "2bb1aeba6201a682ba8fb4ab03e20fe9055fbe0d3e46f743c314ef1f2f87a75f",
+          "timingChecksum": "cda9728a6ab6feb93fb2620d746a48415312b62ee1fff98c6c3be13377a49769",
+          "modelSha256": "879885ad4040db723d0db77c0010bf60b5e427f81b2cc06480434629aef95c69",
+          "codeSha256": "96ed0924f318ae5b85d3864924cf4977f79e21a0c7174859fc1b28f29936e11d",
+          "inputSha256": "66e368fabaad39099a5468f18c6997421ee3cf5dd4c483547fb86e225a83a2f6",
+          "compared": 62860,
+          "mismatches": 0,
+          "dailySha256": "fccb27c1a435e8eca378564d83557b9def4b3a085d4002c12606a803aee08050",
+          "totals": {
+            "near": {
+              "noneIssued": 1878,
+              "issuedAllHit": 4052,
+              "issuedAnyFalse": 3610
+            },
+            "missed": {
+              "noneIssued": 6755,
+              "issuedAllHit": 18741,
+              "issuedAnyFalse": 16668
+            },
+            "hours": {
+              "noneIssued": 5291,
+              "issuedAllHit": 9587,
+              "issuedAnyFalse": 9540
+            },
+            "pairs": 10076
+          },
+          "checksum": "5ecea91b9dd51e117eec6755c8a2ee11e16a5825dce4cc0b2b1c967625accc07"
+        }
+      ],
+      "combined": {
+        "near": {
+          "noneIssued": 3700,
+          "issuedAllHit": 6660,
+          "issuedAnyFalse": 7056
+        },
+        "missed": {
+          "noneIssued": 13013,
+          "issuedAllHit": 29702,
+          "issuedAnyFalse": 31503
+        },
+        "hours": {
+          "noneIssued": 10520,
+          "issuedAllHit": 16311,
+          "issuedAnyFalse": 19135
+        },
+        "pairs": 20316
+      }
+    }
+  }
+}

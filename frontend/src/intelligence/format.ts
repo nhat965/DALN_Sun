@@ -50,9 +50,9 @@ export const method = (name: string) => ({
   pair: 'Theo cửa hàng và SKU', trend: 'Xu hướng bán', logistic: 'Hồi quy logistic',
   boost: 'LightGBM ngắn hạn', boost_history: 'LightGBM có lịch sử',
 } as Record<string, string>)[name] ?? name;
-export function describeSlot(t: Slot) {
+export function describeSlot(t: Slot, riskText = pct(t.score)) {
   const messages = [pad(t.hour) + 'h', availability(t.status), 'Mức bán ' + amount(t.sale)];
-  if (t.score !== null) messages.push('Rủi ro ' + pct(t.score));
+  if (t.score !== null) messages.push('Rủi ro ' + riskText);
   if (t.alert) messages.push('Cảnh báo 3 giờ');
   if (t.events.includes('AVAILABILITY_RECOVERED')) messages.push('Có hàng trở lại');
   if (t.outcome) messages.push(resultLabel(t.outcome));

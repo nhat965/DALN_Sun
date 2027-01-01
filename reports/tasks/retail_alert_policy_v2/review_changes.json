@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "retail.allocation.changes.v2",
+  "group": "retrospective",
+  "comparison": "P2-P0",
+  "protocol": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "storeTable": "08ad87f6698d805316943aff172bf874c3d14d4f923d48ede55a4169e0793c53",
+  "stores": 898,
+  "pages": 8329,
+  "storeDays": 12572,
+  "mismatches": 0,
+  "groups": {
+    "earlyGain": {
+      "total": 16496,
+      "otherNear": 345,
+      "otherAtOrigin": {
+        "EXHAUSTED": 14136,
+        "DEFERRED": 0,
+        "COOLDOWN": 2360
+      }
+    },
+    "earlyLoss": {
+      "total": 13484,
+      "otherNear": 3577,
+      "otherAtOrigin": {
+        "EXHAUSTED": 0,
+        "DEFERRED": 13205,
+        "COOLDOWN": 279
+      }
+    },
+    "falseSaved": {
+      "total": 59559,
+      "otherNear": 0,
+      "otherAtOrigin": {
+        "EXHAUSTED": 0,
+        "DEFERRED": 58408,
+        "COOLDOWN": 1151
+      }
+    },
+    "falseAdded": {
+      "total": 41223,
+      "otherNear": 0,
+      "otherAtOrigin": {
+        "EXHAUSTED": 33117,
+        "DEFERRED": 0,
+        "COOLDOWN": 8106
+      }
+    }
+  },
+  "sharedFalse": 25925,
+  "trace": "108606d3aff7fc342031cb5fa79dcf05c9147236ff01134eaef9dc1381c7d3ae",
+  "largestPageBytes": 4359,
+  "coldMs": 251.0963,
+  "warmStoreMs": {
+    "n": 897,
+    "p50": 7.8609,
+    "p95": 15.768,
+    "p99": 20.8839
+  },
+  "additionalPageMs": {
+    "n": 7431,
+    "p50": 0.0316,
+    "p95": 0.0571,
+    "p99": 0.075
+  },
+  "elapsedMs": 8592.99,
+  "peakProcessBytes": 320360448
+}

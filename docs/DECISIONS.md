@@ -373,3 +373,11 @@ Lưu các đa giác sàn, phép thử thảm sáng và độ cao mốc stereo �
 ## 2026-12-08 — Studio dùng cấu hình theo nguồn và revision
 
 Sử dụng hệ XY mét và z=0 cho mặt bằng đo. Hai chế độ hiển thị dùng cùng đỉnh và ID. Studio lưu ứng viên Site03 trong cấu hình riêng, còn SS-08 và replay nghiên cứu dùng tuyến hiện có. Homography dùng ít nhất sáu mốc dựng và hai mốc đối chiếu, vùng hỗ trợ theo bao mốc dựng. Gắn phép chiếu vào đúng cặp media cùng lưới pixel. Frame giữ PTS và ID cục bộ theo lần chạy. Giới hạn xử lý tối đa 150 khung đầu mỗi lần. Kết quả kỹ thuật từ fixture chưa xác nhận độ chính xác vật lý. [Mẫu nghiệm thu](SMARTSTORE_STUDIO_MEASURED_ROOM.md)
+
+## 2027-01-01 — Giữ P0 trong nghiên cứu phân bổ 10 lượt
+
+So sánh chính là P2 theo lịch sử trừ P0 cấp đủ từ đầu, cùng dự báo ba ô và ngưỡng từng tuần. Chỉ tính báo sớm khi có ít nhất một ô trọn vẹn ở giữa. Hai tuần train đạt `CANDIDATE_RETROSPECTIVE`. Ở kỳ mới LT, khoảng 95% của thay đổi báo sớm mỗi ngày-cửa hàng là [−0,01586 đến 0,01833]. Giữ P0 và mô hình chính. P3 và mô hình xếp thứ tự báo sớm vẫn là nghiên cứu bổ sung.
+
+Phân tách chỉ mục từng tuần với eval v1. Máy chủ chỉ đưa nhãn tương lai vào Hậu kiểm. Quyết định dùng lịch sử đã kết thúc và phần đã quan sát của ngày hiện tại. Không tạo việc nghiệp vụ hoặc ghép với camera. [Quy tắc đã đăng ký](../reports/tasks/retail_alert_policy_v2/protocol.md) · [Số liệu ghép cặp](../reports/tasks/retail_alert_policy_v2/metrics.json)
+
+Giữ cách xếp theo điểm sớm trong Hậu kiểm. Cùng lịch và điều kiện được xét, P2_EARLY thêm 926 báo sớm nhưng thêm 569 báo sai và bỏ thêm 591 đợt so với P2 trong hai tuần hồi cứu. Khi đổi thứ tự, tính lại cả ngày vì lượt đã dùng và chặn trùng thay đổi ở những giờ sau. Không áp dụng kết quả này để chọn lại tham số trên LT. [Đối chiếu theo đợt và theo ngày](../reports/tasks/retail_alert_policy_v2/order.json)

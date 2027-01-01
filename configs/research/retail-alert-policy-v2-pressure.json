@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "retail.allocation.prior-load.v1",
+  "purpose": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "timing": "Specified after the main comparisons were known, before inspecting outcomes in these load strata. No additional arm, fitting, policy selection or release decision.",
+  "base": "c1162f39f70bf2e7adfb0e09c8272e9e21bcd724",
+  "parent": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "source": "FreshRetailNet-50K train. No v1 eval or LT. Published prior scores, Node prior counts and independently verified store-day counts only.",
+  "population": "All 898 stores including idle days. Report d35,42,49 separately from d70,77 and by fold. Never assign a store using the observed number of checks or future stock.",
+  "hypothesis": "A store with more distinct eligible SKU-days per day than checks in the prior week is likelier to exhaust P0 in the replay week. P2 should gain more early warnings in high-load store-weeks than when that average does not exceed K.",
+  "definition": "For [d-7,d) count each SKU at most once per day if at least one of the thirteen scored origins meets the float32 cutoff for fold d. Compare the count, without rounding, with 7K and 14K. Count resets each fold and is already available in the decision prefix. Prior evidence does not determine actual future volume.",
+  "bins": [
+    "0..7K",
+    "(7K,14K]",
+    ">14K"
+  ],
+  "budget": 10,
+  "policies": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "metrics": "P0 fraction of days using all 10 slots. Paired early and false differences per store-day against P0 for P1, P2 and P3. Show differences between the high and low P2 contrasts, and P0 full-day rate. Keep all days in the denominator. Count stores crossing bins separately.",
+  "uncertainty": "2,000 shared cluster samples of the 898 store IDs with replacement, seed 23017. Keep every member week and day and use sampled store-days in each bin. Percentile 95% intervals for pooled groups only. No intervals for fewer than 30 distinct stores or a zero resampled denominator. No multiplicity adjustments. Descriptive, no promotion.",
+  "missing": "Reject missing, changed or incomplete inputs, including mismatched prior counts or totals. Adjacent weekly observations from the same store stay together."
+}
