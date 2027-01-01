@@ -1,17 +1,18 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
+import { AlarmClock, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
 import { ProductHistory } from './ProductHistory';
 import { Dataset, asDate, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
 
+const PolicyAllocation = lazy(() => import('./PolicyAllocation'));
 const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
 
 const navigation = [
   ['overview', 'Tổng quan', ChartNoAxesCombined], ['products', 'Sản phẩm', Boxes],
   ['anomalies', 'Bất thường', CircleAlert], ['queue', 'Công việc', ClipboardList],
-  ['simulation', 'Mô phỏng nhập hàng', Truck], ['replay', 'Phát lại', FileClock],
+  ['policy', 'Phân bổ kiểm tra', AlarmClock], ['simulation', 'Mô phỏng nhập hàng', Truck], ['replay', 'Phát lại', FileClock],
 ] as const;
 const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
@@ -35,7 +36,7 @@ export default function InventoryTwin() {
     return () => window.removeEventListener('popstate', restore);
   }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores);
+  const q = useInventory('stores', { dataset }, stores, params.tab !== 'policy');
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
@@ -56,6 +57,15 @@ export default function InventoryTwin() {
   const clear = { ...resetFilters, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
   const reset = () => navigate({ ...clear, store: undefined });
   const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined }, true);
+  const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
+    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'products' && tab === 'product') ? 'page' : undefined}
+      onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
+  </nav>;
+  if (tab === 'policy') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở phân bổ…"/>}>
+      <PolicyAllocation params={params} navigate={navigate}/>
+    </Suspense>
+  </div>;
   return <div className="iv">
     <div className="iv-context">
       <Filter label="Bộ dữ liệu" value={dataset} values={sourceNames} onChange={dataset => navigate({ ...clear, dataset, store: undefined })}/>
@@ -79,10 +89,7 @@ export default function InventoryTwin() {
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ?
       <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
-          <nav className="iv-nav" aria-label="Quản lý tồn kho">
-            {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'products' && tab === 'product') ? 'page' : undefined}
-              onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
-          </nav>
+          {nav}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
           {tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
             <Replenishment selection={selection} navigate={navigate}/>

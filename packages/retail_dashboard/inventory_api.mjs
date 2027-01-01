@@ -1,4 +1,5 @@
 import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
+import { createPolicyReader } from './inventory_policy_api.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
@@ -139,6 +140,7 @@ const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code }
 export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
+  const policy = createPolicyReader(root);
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -155,8 +157,9 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
   function query(path, raw = '', body = null) {
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
-    if (!Object.hasOwn(rules, route)) return failure(404, 'NOT_FOUND');
     try {
+      if (policy.has(route)) return output(200, policy.query(route, raw));
+      if (!Object.hasOwn(rules, route)) return failure(404, 'NOT_FOUND');
       const q = parse(route, raw);
       if (route === 'readiness') {
         const sources = inventorySources.map(dataset => {
@@ -203,6 +206,7 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
       return ok(detail);
     } catch (error) {
       const { code } = error;
+      if (code === 'STALE_SELECTION') return failure(409, code);
       if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO'].includes(code)) return failure(400, code);
       if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND'].includes(code)) return failure(404, code);
       if (['BLOCKED_EVIDENCE', 'NO_SALES_HISTORY'].includes(code)) return failure(422, code);
@@ -210,7 +214,7 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { policy.close(); predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

@@ -177,3 +177,12 @@
 @media (prefers-reduced-motion:reduce) {
   .iv :is(button, summary) { transition: none; }
 }
+
+.iv-budget { display: grid; gap: 16px 24px; grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); margin-top: 15px; }
+.iv-budget span { font-size: 13px; }
+.iv-budget span b { color: var(--color-accent-hover); padding-right: 6px; }
+.iv-budget progress { display: block; width: 100%; height: 12px; margin: 5px 0; }
+.iv tr[data-focus=true] { background: var(--color-tint); }
+.iv .iv-scroll:focus-visible { outline: 2px solid var(--color-accent); }
+.iv .iv-examples > div { max-height: min(60vh,450px); overflow-y: auto; }
+.iv summary { overflow-wrap: anywhere; }

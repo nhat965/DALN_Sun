@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { inventoryBase, createInventoryQuery } from '../packages/retail_dashboard/inventory_api.mjs';
+import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
+
+const route = name => inventoryBase + name + '.json';
+const selected = 'dataset=set-c&store=STR-010&sku=PROD-0000148&date=2025-07-26';
+const lt = 'dataset=freshretailnet-lt&window=validation&store=16&budget=10';
+const date = '&date=2024-10-17';
+const present = name => existsSync(join(defaultStudy(), name + '.json'));
+
+test('invalid and mismatched filters fail before data access, broken metadata is unavailable', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'inventory-reader-'));
+  const folder = join(directory, 'study');
+  mkdirSync(folder);
+  const api = createInventoryQuery(folder);
+  t.after(() => { api.close(); rmSync(directory, { recursive: true }); });
+  const get = (k, q) => api.query(route(k), q);
+  for (const q of [selected + '&path=/tmp/data', selected + '&date=2025-02-29', selected + '&review=true',
+    selected.replace('2025-07-26', '2025-02-31'), selected.replace('set-c', 'freshretailnet-lt')]) {
+    assert.equal(get('replay', q).status, 400);
+  }
+  assert.equal(get('allocation', lt + date + '&hour=21').status, 400);
+  assert.equal(get('policy-comparison', lt + '&week=2024-10-14').status, 400);
+  assert.equal(get('policy-catalog', 'dataset=set-c&window=validation').status, 400);
+  assert.equal(get('products', 'dataset=set-c&store=S&date=2025-01-01&size=200').status, 400);
+  assert.equal(get('toString', '').status, 404);
+  assert.equal(get('replay', selected).status, 503);
+  writeFileSync(join(folder, 'set-c.json'), '{"sha256":"../other"}');
+  assert.equal(get('replay', selected).body.code, 'INDEX_NOT_READY');
+  assert.equal(JSON.stringify(get('readiness', '')).includes(directory), false);
+});
+
+test('indexed historical replay separates observed, predicted and post-review data', {
+  skip: !present('forecast-set-c') || !present('set-d') ? 'External public index required' : false,
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const get = (k, q) => api.query(route(k), q);
+  const replay = get('replay', selected).body.data;
+  assert.equal(replay.state.onHand, 16);
+  assert.equal(replay.mode, 'AS_OF');
+  assert.equal(replay.review, undefined);
+  assert.equal(replay.predictions.status, 'AVAILABLE');
+  assert.equal(replay.predictions.current[0].explanation.drivers.length, 2);
+  assert.ok(replay.predictions.timeline.every(r => r.day <= replay.asOf));
+  assert.ok(replay.predictions.current.every(r => r.cutoff <= replay.asOf && r.q10 <= r.q50 && r.q50 <= r.q90));
+  const after = get('replay', selected + '&review=1').body.data;
+  assert.deepEqual(after.review.outcomes.slice(0, 2).map(x => x.stock), [0, 54]);
+  assert.deepEqual(after.state, replay.state);
+  assert.deepEqual(after.predictions, replay.predictions);
+  const missing = 'dataset=set-d&store=STR-1006&sku=PROD-100353&date=2026-01-19';
+  const row = get('history', missing).body.data;
+  assert.equal(row.state.onHand, null);
+  assert.equal(row.predictions.status, 'UNSUPPORTED');
+  assert.equal(row.decision.action, 'REVIEW_MISSING_COVERAGE');
+  assert.equal(api.query(route('simulation'), missing, {}).status, 422);
+  assert.equal(get('ledger', selected + '&index=' + '0'.repeat(64)).status, 409);
+  assert.equal(get('replay', selected + '&from=2023-10-01').status, 400);
+  assert.equal(get('replay', selected.replace('STR-010', 'invalid')).status, 404);
+  assert.equal(get('replay', selected.replace('PROD-0000148', 'invalid')).status, 404);
+  assert.equal(get('spatial-binding', selected).body.data.status, 'UNBOUND');
+});
+
+test('LT prefix agrees with sealed daily totals at every K, no outcomes outside explicit review', {
+  skip: present('policy-validation') ? false : 'External LT validation study required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const get = (name, q) => {
+    const result = api.query(route(name), q);
+    assert.equal(result.status, 200);
+    assert.equal(result.body.default, 'P0');
+    return result.body.data;
+  };
+  for (const k of [5, 10, 20]) {
+    const base = lt.replace('budget=10', 'budget=' + k);
+    const totals = get('policy-comparison', base + '&week=2024-10-14&review=1');
+    const final = get('allocation', base + date + '&hour=18');
+    assert.equal(final.mode, 'AS_OF');
+    for (const [arm, n] of Object.entries(final.spend)) {
+      assert.equal(n, totals.days[3].results[arm].issued);
+      assert.ok(n <= k);
+      assert.equal(totals.days.reduce((v, d) => v+d.results[arm].early, 0), totals.storeTotals[arm].early);
+    }
+  }
+  const q = lt + date + '&hour=11&sku=156';
+  const at11 = get('allocation', q);
+  const item = at11.items[0];
+  assert.equal(item.arms.P3.reason, 'DEFERRED');
+  assert.equal(item.arms.P5.reason, 'ISSUED');
+  assert.equal(at11.curve.at(-1).hour, 11);
+  assert.equal(item.postReview, undefined);
+  const reviewed = get('allocation', q + '&review=1');
+  assert.deepEqual(reviewed.spend, at11.spend);
+  assert.equal(reviewed.items[0].postReview.lead, 2);
+});

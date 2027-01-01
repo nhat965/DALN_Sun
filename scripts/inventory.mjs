@@ -13,9 +13,12 @@ const modes = {
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
+  allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
+  weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
+  volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|simulate]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|allocation|simulate]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -51,7 +54,8 @@ async function dev() {
   }
   const url = new URL(app.url);
   if (selected) {
-    const params = ['dataset', 'store', 'sku', 'date', 'tab'];
+    const params = selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
+      ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
   }
   const shutdown = () => stopModernFrontendServer(app.server).catch(() => { process.exitCode = 1; });
@@ -74,6 +78,15 @@ async function inspect() {
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (name === 'allocation') {
+      const [window, , store, date, hour, budget] = modes.allocation;
+      const result = api.query(inventoryBase + 'allocation.json', new URLSearchParams({
+        dataset: 'freshretailnet-lt', window, store, date, hour, budget, sku: '156',
+      }).toString());
+      if (result.status !== 200) throw Error('Chưa có nghiên cứu LT. Chạy npm run retail:inventory:policy.');
+      console.log(JSON.stringify(result.body.data, null, 2));
+      return;
+    }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
     const simulation = task === 'simulate';
     const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json', params, simulation ? {} : null);
