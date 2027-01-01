@@ -1,0 +1,27 @@
+{
+  "schema": "inventory.rotation.1",
+  "status": "SIMULATION_ONLY",
+  "question": "How much of a limited daily verification list repeats the same tied work? Can a different tie break expose more distinct signals without removing a first proposal?",
+  "motivation": "Exploratory. At K=10 the default queue at Set D STR-1006 proposed only ten product-channel pairs over 15-21 March 2026. STR-1198 in D and STR-016 in C also had repeats. Those examples are included.",
+  "datasets": ["set-c", "set-d"],
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "panel": "From each store's first available day through the source panel close inclusive. The roster at a given date contains only products already observed by then. Include days with no work. Keep partial weeks separate.",
+  "clock": "Assumed source day close. New independent comparison every Monday. Carry no proposals or labels across weeks.",
+  "budgets": [5, 10, 20],
+  "primaryBudget": 10,
+  "reference": "inventory.review.1.3",
+  "identity": "Within a store-week, a case is a SKU, channel, action and primary reason. It may occur more than once. Pair coverage counts only SKU and channel. Neither count is a number of completed inspections.",
+  "arms": {
+    "default": "Existing order of the unfiltered due queue. Take the first K.",
+    "spread": "Replace a current default slot proposed by the default yesterday with the first currently deferred case of exactly equal priority and shortfall share that this alternative has not proposed this week.",
+    "guarded": "Same as spread. Also require equal action and primary reason on both sides. A replaced case must have been in both lists yesterday, with unchanged priority, shortfall share, inventory status, balance, sales, threshold and issue list since yesterday."
+  },
+  "order": "Consider slots and eligible substitutes in ascending default rank. Distinguish absent share from zero. Keep a slot with no candidate. No replacement when proposed work fits the budget. No human outcome assumed. The actual queue and all alerts are immutable.",
+  "invariants": [
+    "Same workload each day. No duplicate selection or change in slot priority or shortfall share.",
+    "Every first default proposal of a case this week is preserved on that day. Default prefix coverage is a subset of each alternative's prefix coverage.",
+    "Guarded keeps each day's action and reason mix, never replaces a slot with changed listed evidence, and never displaces the same case on consecutive days."
+  ],
+  "measures": "Paired store-week counts, no causal inference. Distinct due cases, distinct proposed cases, distinct product-channel pairs, repeat proposals, replaced slots by reason, first-time reach and cases displaced from a repeated slot. Report complete and partial weeks separately, stores with gain or no gain, and trade-offs against spread.",
+  "deployment": "Read-only comparison of guarded versus default, independent of FreshRetailNet hourly P0-P5. Do not change the actual priority or close work. No claims about labor, completion, stockouts avoided or business impact."
+}
