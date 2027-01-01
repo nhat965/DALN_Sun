@@ -7,41 +7,44 @@
     "baseSha": "6c84985cfd29af35e787baecee9758976231ba45",
     "pr": "https://github.com/nhat965/DALN_Sun/pull/19",
     "kind": "STACKED_DRAFT",
-    "verifiedParent": "619f00bdbe852fe1b0ce467607e640fcc426de5c",
+    "verifiedParent": "a060c7fc40f3d0e495bbfd1f458a15e87bc3b517",
     "ci": "https://github.com/nhat965/DALN_Sun/pull/19/checks",
     "workflow": ".github/workflows/inventory-digital-twin-v1-ci.yml",
     "ciScope": "Read the run associated with the PR head. Offline CI excludes external data, browser studies and field validation."
   },
   "integrity": {
     "scope": "Changed tracked files against baseSha at verifiedParent, excluding this manifest. SHA-256 of exact Git blobs before checkout filters. Aggregate hashes use sorted UTF-8 lines of lower-case blob SHA-256, two spaces, repository-relative path and LF.",
-    "all": {"count": 227, "sha256": "225bf07d41145e248a23461a0622f4228a62e0fc71dcfa7d10a0f172895f5648"},
+    "all": {"count": 247, "sha256": "c4e51ea2eb3d4ec759fe1f461c07452310775edde5ec5c4ddafa6cf88e24c8aa"},
     "byRole": {
-      "cliAndRoot": {"count": 27, "sha256": "6c5c116f969c8934f8e251842242b01e17a6d3dc3da55730c706ea93d0df54b2"},
-      "docs": {"count": 6, "sha256": "4bec2e5544dccd86d8396388dfd08738e94f621fa0c66b018bbc2f3073125840"},
-      "frontend": {"count": 36, "sha256": "eb1296bf476e8025745094b0c85f193df657e1d5cf91729850aa141656462e11"},
-      "packages": {"count": 67, "sha256": "d0befdb43e7c4840d265841ce45d10837d340777c8848343d0a78dc9a4ba1e6d"},
-      "reports": {"count": 29, "sha256": "9d4a560437527fa995d2aff47b864103e5f5d519bb48016e574a2009fcd462d9"},
-      "sourcesProtocolsAndDependencies": {"count": 28, "sha256": "190fa246325f9164eed0b8e3c8a23fb96f374049da129bbf3a5f47ea0273eab5"},
-      "verification": {"count": 34, "sha256": "2309928a9e3b6daa246b95d71196fcfe7414dc8ffcba51edf871356bf13233b7"}
+      "cliAndRoot": {"count": 29, "sha256": "e87467a2beb229678af88489ae07f72e439f883826f12ee07e72aea1012e9028"},
+      "docs": {"count": 6, "sha256": "b018f0be3e25c6f2beffe1f87cfc7298c8f6f0094974242807044f625dc5b96c"},
+      "frontend": {"count": 42, "sha256": "3d6945e91bd9b9fd491d5d93daa3b54b066490365d837ddc90ee83c5748e898b"},
+      "packages": {"count": 70, "sha256": "a903c0cd0c7d5fbc3324036874b92b75c1cd561b1b84704351ba0ab5a8cca738"},
+      "reports": {"count": 32, "sha256": "4367d62b255bf825f46ccdc53a7a224d8921ec309132763a5572f0b043dceda9"},
+      "sourcesProtocolsAndDependencies": {"count": 31, "sha256": "e4d22c5d1ee329fa91f9394b202374c16ef2d05d646938c077519f2c3b066147"},
+      "verification": {"count": 37, "sha256": "728707af11bcf18cdb47ad6fb516e8f98b44bd7047294fdb6fd97c400056299d"}
     },
     "reportSha256": {
       "anomaly_analysis.json": "f4d3b18702386c357fa1e7892676b94815c0285cb759705fd59f1f1740f0cba9",
       "apparel_study.json": "081036ea05168a8de6a793e0ae9e909ce98aee27a3989e8a3d738dbd03492940",
-      "architecture_decisions.md": "511dd00548a56a5368dd175696259f0f96f32e7a04ff713509b5120655cedec5",
+      "architecture_decisions.md": "d3e1b890723366d9e0f518caba5724445e2ff66ce341b7eeb35456e436c3e0f7",
       "balance_sensitivity.json": "c31c7551570a4781348b46d7a731a5d2ba0211cdd6eb1c7dc14ddf8ba57c4331",
       "calendar_check.json": "0be2eebe4269ed6c6dd88d8fd0690c06eb8965ac822ceacc1b1e4c36363f0709",
-      "dataset_discovery.json": "be2af09541498da688039949cb690b485cd0478b0b12aa348ef761df075ed9fd",
-      "dataset_inventory.json": "b44503126b4b8e127235c86701d1715f6ee9408e0b91ec295f10d83239e761c0",
+      "dataset_discovery.json": "d0ed57df850aafa6915b5daaad0d775a12553517f510c3e4b2cf839ab27e18ad",
+      "dataset_inventory.json": "7d40a4e64f9a2ece4fb3a0ae1f11d7e827eb2d0d7dc2c6ed220560e3c0ae6498",
       "decision_sensitivity.json": "f4bea11f2b5d1d3f8513c6117a3d573a14c59d5c7ad427ecc7bf8936f17b7d49",
-      "demo_guide.md": "f90600764c00adfda97dfc76efb574906e98567d08bf2cf165ed574faa9d8f75",
+      "demo_guide.md": "1e77d9bffa42936f265a3d5cb43e82eed506fa03365ed6257b8605ecf98f28e2",
       "forecasting_results.json": "168c7b65e17295170230599867bcff1e744d1f77350b2d1d38b27681d7ea17a3",
-      "intraday_results.json": "3e209a79bdde1949cbf0bd9e144578b6590c6cc6ae98ef88af05deee5f7d6bba",
+      "intraday_reminders.json": "42c5cb2845d496dc985d8f2ddfb720767aac25ce1c6c048bee725780e1980ed8",
+      "intraday_results.json": "10dffee72074c93be75c0d3866aec93ada4a14db44366847e216a42eae02af22",
+      "intraday_transfer.json": "03b8beb63374be9fa22b257536716c9736e973549a3d9238c3c6c3fd51b4ae08",
       "inventory_reconstruction_metrics.json": "84546a9cca0a66a48c16d9ed6fe5001d561110095675229203a9a2dc39d67176",
-      "overall_report.md": "00486e8531f9b905e9675754de4f0073870e5446a246a04f1d7ed999686f05b6",
-      "performance_metrics.json": "f48d92f05c0a7a1ede8586e40bc572b32eef8cd0f20af6cd0fd99b402cad96b9",
+      "overall_report.md": "ef0a91535d8307b74ad1be2b6a3c9647e1326fe13745032d8b849ccc989c7265",
+      "performance_metrics.json": "7f30f9f35b172d38b4b788b0659d5b1a202d0e5d7b85531f7c7ac190d21a3251",
       "policy_calls.json": "eca7152aa6079a9b2bc9b023475d644dcede48b39bcfc0a118c6c5ac7137b377",
       "policy_p5_results.json": "bec735f0f45d26d0b8e983cd69aef522fdfd8eba7da6b0fd6f720a81b9b65c8c",
-      "queue_rotation.json": "8ef95c9d31d554176758a1c052f62d79818ec6f8179d94ea4bc1619605cbdc02",
+      "queue_build.json": "840f91b6f6ae8457800fcbcf22584359b41c682b0f06e6fa6f6531125f0722fc",
+      "queue_rotation.json": "e928e8000773ec648e845ecb917c8dcbfd5a4a28ca7b52ac4aeb0c30e3c0b7a2",
       "reconciliation_metrics.json": "3dba44c07de6e27a563e78e5560c51b448ab4e8657599b11cd8140fb9c014721",
       "recovery.json": "a88dae4a5d237f28e1368ae1c77bd5dcf2222f6b69d26ae03ebd31c1240aa508",
       "replenishment_simulation_results.json": "c2a1776605c0b5ec978a9f2a63304d0173de4233118105f23944397661b8954d",
@@ -50,10 +53,10 @@
       "spatial_binding_status.json": "123394193a208a46c85fb455e6c49714fe89a07137853a16a62ffcae402da431",
       "stage_timings.json": "2de69bc32e8fa1d2766c048740d791261a53345dde3899cb702b674fb8136321",
       "staleness.json": "0a65932a46aca8fe42f62d85e9bcd1d234cc2e4c111dfa48e10ea596b0bdf5d3",
-      "storage.md": "b0b12d329262c02a2e08443c65104ac6889d20631e2e7b288b511209ee95c52f",
-      "storage_usage.json": "8ef4347bc80a26c8a85ac2f8c857da65ba416313f4468b7635dbeedd9cb68215",
+      "storage.md": "e1c9ef74ff736777c2302231189e95d4fdc7f899892624e0fbeb13bd97eabc06",
+      "storage_usage.json": "432ba4f15007f67ef5e9845742b3cfe49e0f0bc876569b40e8e7f2bfc599211d",
       "study_inputs.json": "0124cec8d15cf29f537c3bf22e4e6502f95344986495be95b6734019b00245fb",
-      "test_evidence.json": "84c5563953a0cf00c55aeb415b744c28f28614b724605cab0681ec3353239ce1"
+      "test_evidence.json": "9dbc4d79257a10fce0aedce7fc6de76004639db476a9f6a19baca20752f2690f"
     }
   },
   "api": "/retail/inventory/v1/",
@@ -91,11 +94,19 @@
     },
     {
       "capability": "Inspection, alerts and work",
-      "entry": ["packages/retail_dashboard/inventory_decision.mjs", "packages/retail_dashboard/inventory_queue.mjs", "packages/retail_dashboard/inventory_rotation.mjs"],
+      "entry": [
+        "packages/retail_dashboard/inventory_decision.mjs",
+        "packages/retail_dashboard/inventory_queue.mjs",
+        "packages/retail_dashboard/inventory_rotation.mjs",
+        "scripts/build_inventory_queue.mjs",
+        "packages/dataset_validation/inventory_queue.py",
+        "frontend/src/intelligence/inventory/InspectionSheet.tsx",
+        "frontend/src/intelligence/inventory/inspectionNotes.ts"
+      ],
       "commands": ["retail:inventory:queue", "retail:inventory:rotation", "retail:inventory:resilience"],
-      "evidence": ["queue_rotation.json", "decision_sensitivity.json"],
+      "evidence": ["queue_rotation.json", "decision_sensitivity.json", "queue_build.json"],
       "status": ["IMPLEMENTED", "EXECUTED", "SIMULATION_ONLY"],
-      "boundary": "Read-only review candidates. Queue rescheduling has no field outcomes."
+      "boundary": "Read-only review candidates. Store prefixes can be resumed after validation. Inspection notes stay local and do not change work status or verify store outcomes."
     },
     {
       "capability": "Forecasting",
@@ -120,11 +131,20 @@
     },
     {
       "capability": "Short-interval source replay",
-      "entry": ["packages/dataset_validation/inventory_intraday.py", "packages/retail_dashboard/inventory_intraday_api.mjs", "packages/retail_dashboard/inventory_pickup_api.mjs"],
-      "commands": ["retail:inventory:intraday", "retail:inventory:pickup"],
-      "evidence": ["intraday_results.json", "inventory_reconstruction_metrics.json"],
+      "entry": [
+        "packages/dataset_validation/inventory_intraday.py",
+        "packages/retail_dashboard/inventory_intraday_api.mjs",
+        "packages/retail_dashboard/inventory_pickup_api.mjs",
+        "packages/dataset_manifest/inventory_nhi_transfer.py",
+        "packages/dataset_validation/inventory_nhi_transfer.py",
+        "packages/dataset_validation/inventory_nhi_report.py",
+        "frontend/src/intelligence/inventory/MorningReview.tsx",
+        "frontend/src/intelligence/inventory/reminders.ts"
+      ],
+      "commands": ["retail:inventory:intraday", "retail:inventory:pickup", "retail:inventory:reminders", "retail:inventory:transfer"],
+      "evidence": ["intraday_results.json", "inventory_reconstruction_metrics.json", "intraday_reminders.json", "intraday_transfer.json"],
       "status": ["EXECUTED", "MEASURED", "EXPLORATORY"],
-      "boundary": "A published zero and a pickup availability window are separate from physical shelf availability."
+      "boundary": "The five NHI reminder schedules use archived balances only. Six later mornings test time transfer. Session outcomes are post-review only. No physical shelf label or P5 confirmation."
     },
     {
       "capability": "Replenishment comparison",
@@ -184,7 +204,7 @@
     "start": "npm run retail:inventory:dev -- --open",
     "check": "npm run retail:inventory:doctor",
     "replay": "npm run retail:inventory:replay -- --all --review",
-    "commandsChecked": 47,
+    "commandsChecked": 49,
     "replayMatch": "VERIFIED",
     "blocked": {
       "BLOCKED_DATA": ["independent post-LT confirmation", "complete inventory movements", "uncensored demand"],
@@ -194,5 +214,6 @@
     },
     "defaults": {"alertPolicy": "P0", "forecastBaseline": "d77", "publicBinding": "UNBOUND", "realOrders": false, "stageChanged": false},
     "rollback": "Stop only the launched process. Use a separate clean checkout at baseSha. Retain study data. Revert dependent changes newest first on a repair branch if integrated."
-  }
+  },
+  "extensions": {"DS-39": "nhi-116285-transfer-20200330-0425-v1"}
 }
