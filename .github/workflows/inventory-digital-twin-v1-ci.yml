@@ -34,6 +34,9 @@ jobs:
           test "$(git rev-parse HEAD^1)" = "$BASE_COMMIT"
           test "$(git rev-parse HEAD^2)" = "$HEAD_COMMIT"
           git diff --check HEAD^1 HEAD
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD -- '*.mjs' | xargs -0 -n 1 -r node --check
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD -- '*.py' | xargs -0 -r python -B -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]'
+          printf 'Checked base %s and inventory head %s on %s\n' "$BASE_COMMIT" "$HEAD_COMMIT" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           npm ci
           npm --prefix frontend ci
           python -m pip install --only-binary=:all: -r requirements/retail-intelligence.lock.txt
@@ -52,5 +55,8 @@ jobs:
           npm run test:retail-allocation
           npm run test:retail-intelligence
           npm run test:contracts
+          npm run test:evidence-state-engine
+          npm --prefix frontend test
           npm run validate:manifests
+          git diff --exit-code
           echo "Offline checks only. External research indexes and browser studies run separately. No release decision." >> "$GITHUB_STEP_SUMMARY"
