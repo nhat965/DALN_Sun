@@ -122,8 +122,9 @@ function Balance({ data, region }: { data: Report; region: string }) {
   </>;
 }
 
-function GroupList({ data, chosen, navigate }: { data: FlowCatalog['data']; chosen: string; navigate: Navigate }) {
-  const [onlyReview, filter] = useState(false);
+function GroupList({ data, chosen, navigate, onlyReview, filter }: {
+  data: FlowCatalog['data']; chosen: string; navigate: Navigate; onlyReview: boolean; filter: (v: boolean) => void
+}) {
   const count = data.items.filter(r => r.action).length;
   const items = onlyReview ? data.items.filter(r => r.action) : data.items;
   return <section className="iv-panel">
@@ -147,10 +148,11 @@ function GroupList({ data, chosen, navigate }: { data: FlowCatalog['data']; chos
 
 function Review({ navigate, input }: Pick<Props, 'navigate'> & { input: ReturnType<typeof commercialRequest.parse> }) {
   const { region, commodity, week, combined } = input;
-  const { list, item, detail } = useCommercial(input);
+  const { list, item, detail, mismatch } = useCommercial(input);
+  const [onlyReview, filter] = useState(false);
   const data = list.data?.data;
   const move = (cgWeek: string) => navigate({ cgWeek, cgCombined: '0' });
-  const reset = () => navigate(start);
+  const reset = () => { filter(false); navigate(start); };
   return <>
     <section className="iv-panel iv-flow-controls">
       <div className="iv-fields">
@@ -180,12 +182,12 @@ function Review({ navigate, input }: Pick<Props, 'navigate'> & { input: ReturnTy
     {list.isError ? <ErrorState error={list.error} onRetry={() => void list.refetch()}/> :
     !data ? <Loading label="Đang đọc kỳ công bố…"/> :
     !item ? <Empty title="Nhóm hàng chưa có trong danh mục" action={<Button onClick={reset}>Mở ví dụ ban đầu</Button>}/> :
-    detail.isError ? <ErrorState error={detail.error} onRetry={() => {
+    detail.isError || mismatch ? <ErrorState error={detail.error ?? new Error('Sổ chi tiết không khớp danh mục cùng kỳ.')} onRetry={() => {
       void list.refetch().then(fresh => { if (fresh.data?.index === list.data?.index) void detail.refetch(); });
     }}/> : !detail.data ? <Loading label="Đang dựng lại sổ nhập xuất…"/> :
     <><p className="iv-note">Đã xác minh bản cuối vụ ngày {asDate(data.knownAt)} · Chỉ nghiên cứu phi thương mại.</p>
       <Balance data={detail.data.data} region={data.regions[data.region]}/>
-      <GroupList data={data} chosen={commodity} navigate={navigate}/>
+      <GroupList data={data} chosen={commodity} navigate={navigate} onlyReview={onlyReview} filter={filter}/>
       <Evidence report={detail.data}/></>}
   </>;
 }

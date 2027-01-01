@@ -985,10 +985,37 @@ try {
     assert.equal(await groups.locator('tbody tr').count(), 1);
     await field('Nhóm hàng').selectOption('BARLEY');
     await heading('Đại mạch · Manitoba');
+    assert.ok(await iv.getByRole('checkbox', { name: /Chỉ xem nhóm cần kiểm tra/ }).isChecked());
+    assert.equal(await groups.locator('tbody tr').count(), 1);
     await iv.getByText('Trong biên làm tròn', { exact: true }).first().waitFor();
     await link('Mở ví dụ tuần 20').click();
     await heading('Lúa mì · Manitoba');
     mark('Commodity post-review gate, original lines, signed mass, conditional rounding, missing feeds and group filter');
+    // Response corruption is local to these two synthetic fault tests.
+    for (const [routeName, target, message] of [
+      ['catalog', '21', /Sổ chi tiết không khớp danh mục/],
+      ['replay', '22', /Số liệu trả về không khớp/],
+    ]) {
+      const pattern = '**/retail/inventory/v1/commercial-' + routeName + '.json?*';
+      const damaged = async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        if (routeName === 'catalog') {
+          const row = json.data.items.find(r => r.commodity === 'WHEAT');
+          for (const key of ['closing', 'delta', 'residual']) row[key] += 100;
+        } else json.data.scenario.withoutReceipt.unexplainedNetFlow += 100;
+        await route.fulfill({ response, json });
+      };
+      await page.route(pattern, damaged);
+      await field('Tuần công bố').selectOption(target);
+      await iv.getByText(message).waitFor();
+      assert.equal(await mass.count(), 0);
+      assert.equal(await groups.count(), 0);
+      await page.unroute(pattern, damaged);
+      await link('Thử tải lại').click();
+      await heading('Lúa mì · Manitoba');
+    }
+    mark('Hidden conflicting catalogue and masked movement values with unchanged checksums, retry recovered both');
     await link('Lệch ngày chốt').click();
     await iv.locator('.iv-flow-action').getByText(/07\/06\/2025.*06\/07\/2025/).waitFor();
     assert.equal(await iv.locator('.iv-flow-mask').count(), 0);

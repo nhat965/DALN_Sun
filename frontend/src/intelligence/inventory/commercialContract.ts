@@ -30,11 +30,23 @@ const comparison = z.enum(['NO_OPENING', 'OPENING_UNVERIFIED', 'HOLD_FOR_REVIEW'
 const action = z.enum(['CHECK_INVENTORY_RECORD', 'INSPECT_DATA_CONFLICT']);
 const point = z.object({ week, day, combined: z.boolean(), opening: mass, closing: mass, receipts: mass, dispatch: mass,
   delta: mass, net: mass, residual: mass, comparison, action: action.nullable(), snapshot: digest });
+type Point = z.infer<typeof point>;
+const pointFields = point.keyof().options;
+// Verify the returned identities only. Never fill in a missing flow on the client.
+function consistent(p: Point) {
+  if (p.comparison === 'HOLD_FOR_REVIEW') {
+    return p.action === 'INSPECT_DATA_CONFLICT' &&
+      [p.closing, p.receipts, p.dispatch, p.delta, p.net, p.residual].every(x => x === null);
+  }
+  if (p.receipts !== null && p.dispatch !== null && p.net !== p.receipts - p.dispatch) return false;
+  if (p.delta !== (p.closing === null || p.opening === null ? null : p.closing - p.opening)) return false;
+  return p.residual === (p.delta === null || p.net === null ? null : p.delta - p.net);
+}
 export const flowCatalog = root.extend({ data: chosen.extend({
   regions: z.record(region, z.string()), period,
   items: z.array(point.extend({ commodity, name: z.string().min(1) })).length(15),
 }) }).refine(({ data: d }) => d.period.week === d.week && new Set(d.items.map(i => i.commodity)).size === d.items.length &&
-  d.items.every(p => p.week === d.week && p.combined === d.combined && p.day === d.period.day));
+  d.items.every(p => p.week === d.week && p.combined === d.combined && p.day === d.period.day && consistent(p)));
 
 const measurement = z.object({ quantity: mass, quantityUnit: z.literal('tonne'), valueStatus: z.enum(['OBSERVED','UNVERIFIED','MISSING']),
   kind: z.enum(['InventorySnapshot','StockReceipt','Dispatch']), businessDate: day, availableAt: day,
@@ -72,7 +84,7 @@ export const flowDetail = root.extend({ data: chosen.extend({
   return s.sourceRevision === revision && s.protocol === protocol && s.knownAt === d.knownAt &&
     s.productId === d.commodity && s.locationId === d.region && s.combined === d.combined && s.period.week === d.week &&
     s.businessDate === last.day && s.period.day === last.day && s.combined === !!s.deferral &&
-    history.length === d.week && history.every((r, i) => r.week === i+1 && r.combined === (d.combined && r.week === d.week) &&
+    history.length === d.week && history.every((r, i) => consistent(r) && r.week === i+1 && r.combined === (d.combined && r.week === d.week) &&
       r.day <= last.day && (!i || r.day > history[i-1].day)) &&
     last.snapshot === s.checksum && last.closing === s.onHand && last.opening === s.ledger.previousOnHand &&
     last.receipts === s.knownReceipts && last.dispatch === s.knownDispatch && last.comparison === s.comparison &&
@@ -81,7 +93,12 @@ export const flowDetail = root.extend({ data: chosen.extend({
     observations.length === s.evidenceReferences.length && observations.every(o => o.productId === d.commodity &&
       o.locationId === d.region && o.payload.commodity === d.commodity && o.availableAt === d.knownAt &&
       o.period.week <= d.week && o.businessDate <= last.day && s.evidenceReferences.includes(o.observationId)) &&
-    (last.residual === null ? !scenario : scenario?.observedSnapshotChecksum === s.checksum) &&
+    (last.residual === null ? !scenario : scenario?.observedSnapshotChecksum === s.checksum &&
+      scenario.deltaOnly === last.delta && last.receipts !== null && last.dispatch !== null &&
+      scenario.withoutReceipt.knownNetFlow === -last.dispatch &&
+      scenario.withoutReceipt.unexplainedNetFlow === scenario.deltaOnly + last.dispatch &&
+      scenario.withoutDispatch.knownNetFlow === last.receipts &&
+      scenario.withoutDispatch.unexplainedNetFlow === scenario.deltaOnly - last.receipts) &&
     (last.action === null ? !decision && !alert && !workItem : decision?.action === last.action && matches(decision) &&
       decision.snapshotChecksum === s.checksum && alert?.decisionReference === decision.decisionId && matches(alert) &&
       alert.snapshotReference === s.snapshotId && workItem?.alertReference === alert.alertId && matches(workItem) &&
@@ -115,5 +132,9 @@ export function useCommercial({ commodity, ...scope }: z.infer<typeof commercial
     result => result.index === index && result.revision === revision && result.protocol === list.data?.protocol &&
       result.data.commodity === commodity && result.data.state.checksum === item?.snapshot &&
       result.data.knownAt === list.data?.data.knownAt, !!item && !list.isError);
-  return { list, item, detail };
+  // Compare even on a cache hit when only the catalogue has just been revalidated.
+  const last = detail.data?.data.history.at(-1);
+  const mismatch = !!item && !!last && (detail.data?.protocol !== list.data?.protocol ||
+    detail.data?.data.knownAt !== list.data?.data.knownAt || pointFields.some(key => last[key] !== item[key]));
+  return { list, item, detail, mismatch };
 }
