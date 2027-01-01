@@ -1,0 +1,281 @@
+import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
+import { checkInventory as check, dayDistance, directions, inventoryScope, isDay, movementKind,
+  isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
+
+export const ledgerVersion = 'inventory.ledger.1';
+const verified = new WeakSet();
+const components = Object.keys(directions);
+const sum = values => values.reduce((a, b) => a + b, 0);
+const mean = values => sum(values) / values.length;
+const unique = values => [...new Set(values)].sort();
+const clauses = entries => entries.map(([name, value]) => name + '=' + value).join('|');
+export const verifiedInventory = state => verified.has(state);
+export const inventoryWindow = 28;
+
+function policyFor(scope, parameters) {
+  assertEvidenceData(parameters);
+  const { horizon = scope.cadenceDays === 7 ? 1 : 7, serviceLevel = 0.9, categoryId = scope.categoryId } = parameters;
+  check(Object.keys(parameters).every(key => ['horizon', 'serviceLevel', 'categoryId'].includes(key)) &&
+    categoryId === scope.categoryId && Number.isInteger(horizon) && horizon >= 1 && horizon <= 14 &&
+    Number.isFinite(serviceLevel) && serviceLevel >= 0.5 && serviceLevel <= 0.99, 'INVENTORY_POLICY');
+  return Object.freeze({ horizon, serviceLevel, categoryId, version: 'coverage-1',
+    assumptions: 'REVIEW_HORIZON_AND_SERVICE_TARGET', unit: scope.timePrecision });
+}
+
+// Rolling realized sales are a comparator for inspection. They are censored by availability.
+// Consecutive complete blocks only. Overlapping samples do not imply a calibrated probability.
+function estimate(points, policy, onHand) {
+  const sales = points.map(p => p.sales);
+  const usable = sales.filter(n => n !== null);
+  const velocity = usable.length ? mean(usable) : null;
+  const blocks = [];
+  for (let i = policy.horizon; i <= sales.length; i++) {
+    const block = sales.slice(i - policy.horizon, i);
+    if (!block.includes(null)) blocks.push(sum(block));
+  }
+  const supported = usable.length >= 14 && usable.length >= Math.ceil(points.length * 0.8) &&
+    sales.at(-1) !== null && blocks.length >= 5;
+  const threshold = supported ? blocks.toSorted((a, b) => a - b)[Math.ceil(blocks.length * policy.serviceLevel) - 1] : null;
+  const eligible = supported && onHand !== null && onHand >= 0;
+  return {
+    modelVersion: 'observed-sales-window.1', target: 'OBSERVED_SALES', policy, periods: points.length,
+    observations: usable.length, blocks: blocks.length, velocity, censoredPeriods: points.filter(p => p.out).length,
+    salesEstimate: supported ? velocity * policy.horizon : null, threshold, riskProbability: null,
+    historicalExceedance: eligible ? blocks.filter(n => n > onHand).length / blocks.length : null,
+    expectedShortfall: eligible ? mean(blocks.map(n => Math.max(0, n - onHand))) : null,
+    coveragePeriods: eligible && velocity > 0 ? onHand / velocity : null,
+    status: supported ? 'ESTIMATED' : 'UNAVAILABLE',
+  };
+}
+
+function readClaims(scope, day, supplied, rules, knownAt) {
+  check(isDay(day) && isDay(knownAt) && Array.isArray(supplied) && supplied.length <= rules.limit);
+  const byId = new Map(), reasons = [];
+  for (const row of supplied) {
+    check(isInventoryObservation(row) && row.namespace === scope.namespace &&
+      row.categoryId === scope.categoryId && row.businessDate === day, 'SCOPE_MISMATCH');
+    if (row.availableAt > knownAt || row.ingestTime > knownAt) continue;
+    const prior = byId.get(row.observationId);
+    if (prior && prior.checksum !== row.checksum) {
+      reasons.push('OBSERVATION_ID_COLLISION');
+      if (prior.checksum < row.checksum) continue;
+    }
+    byId.set(row.observationId, row);
+  }
+  const rows = [...byId.values()].sort(rules.order);
+  const byKind = new Map();
+  for (const r of rows) {
+    if (r.valueStatus !== 'OBSERVED') continue;
+    const flag = ['Availability', 'Promotion', 'ShelfAvailability'].includes(r.kind);
+    if (r.quantityUnit !== (flag ? 'flag' : 'selling-unit')) {
+      reasons.push('UNIT_MISMATCH');
+      continue;
+    }
+    if (!byKind.has(r.kind)) byKind.set(r.kind, []);
+    byKind.get(r.kind).push(r);
+  }
+  const conflicts = [];
+  const observed = kind => {
+    const group = byKind.get(kind) ?? [];
+    if (group.length < 2) return group[0]?.quantity ?? null;
+    const gates = new Map(group.map(r => [r.observationId, { freshness: r.freshness.status }]));
+    const issues = rules.compareClaims(group, gates, new Set());
+    if (scope.datasetId === 'set-d' && kind === 'InventorySnapshot') issues.push('OVERLAPPING_STOCK_INTERVAL');
+    for (const issue of issues) {
+      reasons.push(issue);
+      conflicts.push(rules.conflictRecord(group[0].payload.statePath, group, issue,
+        group.map(r => r.freshness.status), null, knownAt));
+    }
+    return issues.length ? null : group[0].quantity;
+  };
+  const aggregate = kind => {
+    const group = byKind.get(kind);
+    if (!group) return null;
+    const value = sum(group.map(r => r.quantity));
+    check(Number.isSafeInteger(value), 'QUANTITY_OVERFLOW');
+    return value;
+  };
+  const stock = observed('InventorySnapshot'), available = observed('AvailableToSell');
+  const reserved = observed('Reserved'), inTransit = observed('InTransit'), availability = observed('Availability');
+  const flows = Object.fromEntries(components.map(k => [k, aggregate(k)]));
+  // Two publishers claiming the same sales stream are not additive without an explicit disjointness rule.
+  for (const kind of [...components, 'Return']) {
+    if (new Set(byKind.get(kind)?.map(r => r.sourceId)).size > 1) reasons.push('AMBIGUOUS_FLOW_SOURCES');
+  }
+  const flags = unique(rows.flatMap(row => row.qualityFlags));
+  return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability,
+    returns: aggregate('Return'), flows, flags };
+}
+
+function reconcile(previous, claims, adjacent, onHand) {
+  const { flows } = claims;
+  const prior = previous?.onHand ?? null;
+  const delta = onHand !== null && prior !== null && adjacent ? onHand - prior : null;
+  const missingFlows = components.filter(k => flows[k] === null);
+  const entries = components.filter(k => flows[k] !== null);
+  const net = entries.length && !claims.reasons.length ? sum(entries.map(k => flows[k] * directions[k])) : null;
+  const residual = net !== null && delta !== null ? delta - net : null;
+  check([delta, net, residual].every(n => n === null || Number.isSafeInteger(n)), 'QUANTITY_OVERFLOW');
+  const status = claims.reasons.length ? 'HOLD_FOR_REVIEW' :
+    delta === null ? 'NO_ADJACENT_BALANCE' : residual === null ? 'NO_KNOWN_FLOW' :
+    missingFlows.length ? 'PARTIAL' : residual === 0 ? 'BALANCED' : 'MISMATCH';
+  return { flows, missingFlows, knownNetFlow: net, observedDelta: delta, unexplainedNetFlow: residual,
+    status, previousOnHand: prior, adjacent, returnsToStockVerified: flows.ReturnToStock !== null };
+}
+
+function anomalies(onHand, claims, ledger, points, forecast, stale) {
+  const issues = [];
+  if (claims.reasons.length) issues.push('CONFLICTING_INVENTORY_SOURCES');
+  if (claims.reasons.includes('OVERLAPPING_STOCK_INTERVAL')) issues.push('OVERLAPPING_STOCK_INTERVAL');
+  if (claims.flags.includes('RETURN_NET_AMBIGUOUS')) issues.push('RETURN_NET_AMBIGUOUS');
+  if (stale) issues.push('STALE_INVENTORY');
+  if (onHand !== null && onHand < 0) issues.push('NEGATIVE_INVENTORY');
+  if (claims.flows.Sales > 0 && onHand === 0) issues.push('ZERO_ON_HAND_WITH_SALES');
+  if (claims.flows.Sales > 0 && onHand === null && claims.availability === null && !claims.reasons.length) {
+    issues.push('SALES_WITHOUT_INVENTORY_COVERAGE');
+  }
+  if (ledger.unexplainedNetFlow < 0) issues.push('INVENTORY_DROP_UNEXPLAINED');
+  if (ledger.unexplainedNetFlow > 0) issues.push('INVENTORY_INCREASE_UNEXPLAINED');
+  if (points.filter((p, i) => p.out && i && points[i - 1].positive).length >= 2) issues.push('REPEATED_STOCKOUT');
+  if (onHand > 0 && forecast.observations === inventoryWindow && points.every(p => p.positive)) {
+    if (forecast.velocity * inventoryWindow <= 1) issues.push('SLOW_MOVING_PRODUCT_CANDIDATE');
+    if (forecast.velocity > 0 && forecast.coveragePeriods > 2 * inventoryWindow) issues.push('EXCESS_INVENTORY_CANDIDATE');
+  }
+  return issues;
+}
+
+function project(scope, policy, claims, day, recent, knownAt, seed, compact = false) {
+  const previous = recent.at(-1);
+  const adjacent = Boolean(previous && dayDistance(previous.day, day) === scope.cadenceDays);
+  const held = claims.reasons.length > 0;
+  const onHand = held ? null : claims.stock;
+  const sales = held ? null : claims.flows.Sales;
+  const refs = claims.rows.map(r => r.observationId);
+  const point = {
+    day, onHand, sales, out: onHand === 0 || (!held && claims.availability === 0), positive: onHand > 0,
+    digest: evidenceChecksum([day, claims.rows.map(r => r.checksum), claims.reasons]),
+    lastStockDay: onHand !== null ? day : previous?.lastStockDay ?? seed ?? null,
+  };
+  const points = [...recent.filter(p => dayDistance(p.day, day) < scope.cadenceDays * inventoryWindow), point];
+  const ageDays = point.lastStockDay ? dayDistance(point.lastStockDay, day) : null;
+  const stale = !held && ageDays !== null && ageDays >= scope.cadenceDays && scope.datasetId !== 'set-d';
+  const ledger = reconcile(previous, claims, adjacent, onHand);
+  const forecast = estimate(points, policy, onHand);
+  const issues = anomalies(onHand, claims, ledger, points, forecast, stale);
+  const inventoryStatus = held ? 'CONFLICTED_INVENTORY' : stale ? 'STALE_INVENTORY' :
+    onHand === null ? (claims.availability === 0 ? 'OUT_OF_STOCK_CANDIDATE' : 'UNKNOWN_INVENTORY') :
+    onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
+    forecast.threshold !== null && onHand <= forecast.threshold ? 'LOW_STOCK_CANDIDATE' : 'IN_STOCK';
+  const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : onHand === null ? 'MISSING' :
+    claims.flags.includes('RETURN_NET_AMBIGUOUS') ? 'UNVERIFIED_FLOW' : 'OBSERVED';
+  if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
+    inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
+    expectedShortfall: forecast.expectedShortfall, coveragePeriods: forecast.coveragePeriods, ageDays };
+  const snapshot = {
+    ...scope, stateVersion: ledgerVersion, businessDate: day, knownAt, onHand,
+    availableToSell: held ? null : claims.available, reserved: held ? null : claims.reserved,
+    inTransit: held ? null : claims.inTransit, availabilityFlag: held ? null : claims.availability,
+    knownSales: sales, knownReturns: held ? null : claims.returns, knownReceipts: held ? null : claims.flows.StockReceipt,
+    knownAdjustments: held ? null : claims.flows.StockAdjustment, ledger, lastObservation: point.lastStockDay, ageDays,
+    sourceCoverage: { balances: points.filter(p => p.onHand !== null).length, periods: points.length,
+      sales: forecast.observations, completeFlows: components.length - ledger.missingFlows.length },
+    sourceQuality, qualityFlags: claims.flags, inventoryStatus, forecast, issues,
+    conflicts: claims.conflicts, conflictReasons: claims.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
+    evidenceReferences: refs, evidenceStatus: 'DIAGNOSTIC', mode: 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
+    evidenceClass: scope.datasetId === 'synthetic' ? 'SYNTHETIC' : 'PUBLIC_RESEARCH_DATA',
+    windowDigest: evidenceChecksum(points.map(p => p.digest)), windowStart: points[0].day,
+    replayReference: [scope.namespace, day, knownAt, clauses(Object.entries(policy))].join('/'),
+  };
+  const checksum = evidenceChecksum(snapshot);
+  const state = freezeEvidence({ ...snapshot, checksum, snapshotId: 'snapshot:' + checksum.slice(0, 32) });
+  verified.add(state);
+  return { state, points };
+}
+
+// The historical part of a listing needs only the sufficient statistics used by the shared
+// projection. No identity, claim or decision can be created from a compact listing.
+export function catalogProjection(scope, rules, day, rows, history, seed) {
+  const recent = [];
+  for (const period of history) {
+    const { lines, spans } = period;
+    const sales = lines.filter(r => movementKind(r) === 'Sales');
+    const onHand = spans.length === 1 ? spans[0].stock : lines[0]?.stock ?? null;
+    if (onHand !== null) seed = period.day;
+    recent.push({ day: period.day, onHand, sales: spans.length <= 1 && sales.length ?
+      sum(sales.map(r => r.units)) : null, positive: onHand > 0, lastStockDay: seed,
+      out: onHand === 0 || lines[0]?.available === 0 });
+  }
+  return project(scope, policyFor(scope, {}), readClaims(scope, day, rows, rules, day), day, recent, day, seed, true);
+}
+
+// Called by the shared evidence reducer. A checkpoint is an integrity check on a trusted local prefix,
+// not authentication of an external input. Older late data require replay from an earlier prefix.
+export function inventoryProjection(input, rules, saved, parameters = {}) {
+  const scope = inventoryScope(input);
+  const policy = policyFor(scope, parameters);
+  let current = null, recent = [], seed = null;
+  if (saved !== null) {
+    assertEvidenceData(saved);
+    const { checksum, ...doc } = saved;
+    check(doc.version === ledgerVersion && evidenceChecksum(doc) === checksum &&
+      evidenceChecksum(doc.policy) === evidenceChecksum(policy) && evidenceChecksum(doc.scope) === evidenceChecksum(scope) &&
+      Array.isArray(doc.recent) && doc.recent.length <= inventoryWindow, 'CHECKPOINT_MISMATCH');
+    const { checksum: stateHash, snapshotId, ...body } = doc.current;
+    check(stateHash === evidenceChecksum(body) && snapshotId === 'snapshot:' + stateHash.slice(0, 32) &&
+      body.namespace === scope.namespace && body.businessDate === doc.recent.at(-1)?.day &&
+      body.windowDigest === evidenceChecksum(doc.recent.map(p => p.digest)), 'CHECKPOINT_MISMATCH');
+    current = freezeEvidence(structuredClone(doc.current));
+    recent = freezeEvidence(structuredClone(doc.recent));
+    verified.add(current);
+  }
+
+  function step(day, rows, knownAt = day) {
+    check(isDay(day) && isDay(knownAt) && knownAt >= day && (!seed || day > seed));
+    if (current && day < current.businessDate) check(false, 'LATE_REPLAY_REQUIRED');
+    const claims = readClaims(scope, day, rows, rules, knownAt);
+    if (current && day === current.businessDate) {
+      check(recent.at(-1).digest === evidenceChecksum([day, claims.rows.map(r => r.checksum), claims.reasons]) &&
+        knownAt === current.knownAt, 'LATE_REPLAY_REQUIRED');
+      return current;
+    }
+    if (current) {
+      const gap = dayDistance(current.businessDate, day) / scope.cadenceDays;
+      check(Number.isInteger(gap), 'CLOCK_MISMATCH');
+      // Emit bounded missing periods, never expand open-ended stock spans.
+      for (let offset = Math.min(inventoryWindow, gap - 1); offset >= 1; offset--) {
+        const missing = shiftDay(day, -offset * scope.cadenceDays);
+        const row = project(scope, policy, readClaims(scope, missing, [], rules, missing), missing, recent, missing);
+        recent = row.points;
+      }
+    }
+    const result = project(scope, policy, claims, day, recent, knownAt, seed);
+    current = result.state;
+    recent = result.points;
+    return current;
+  }
+  return Object.freeze({
+    step,
+    seedBalanceDate(day) {
+      check(current === null && seed === null && isDay(day));
+      seed = day;
+    },
+    batch(rows, asOf, knownAt = asOf) {
+      check(Array.isArray(rows) && rows.length <= rules.limit && isDay(asOf) && isDay(knownAt) && asOf <= knownAt);
+      const groups = new Map();
+      for (const row of rows) {
+        check(isInventoryObservation(row) && row.namespace === scope.namespace, 'SCOPE_MISMATCH');
+        if (row.businessDate > asOf || row.ingestTime > knownAt || row.availableAt > knownAt) continue;
+        if (!groups.has(row.businessDate)) groups.set(row.businessDate, []);
+        groups.get(row.businessDate).push(row);
+      }
+      if (!groups.has(asOf)) groups.set(asOf, []);
+      return [...groups.keys()].sort().map(day => step(day, groups.get(day), knownAt));
+    },
+    asOf: day => current?.businessDate === day ? current : null,
+    checkpoint() {
+      check(current !== null, 'MISSING_SNAPSHOT');
+      const doc = { version: ledgerVersion, scope, policy, current, recent };
+      return freezeEvidence({ ...doc, checksum: evidenceChecksum(doc) });
+    },
+  });
+}

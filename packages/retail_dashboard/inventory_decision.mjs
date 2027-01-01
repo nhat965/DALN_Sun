@@ -1,0 +1,87 @@
+import { evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
+import { checkInventory } from '../contracts/inventory_observation.mjs';
+import { verifiedInventory } from './inventory_ledger.mjs';
+
+// Severity orders types of verification. It is not a fraud score or an estimate of lost sales.
+const rules = {
+  CONFLICTING_INVENTORY_SOURCES: ['DATA', 'HIGH', 'INSPECT_DATA_CONFLICT',
+    'Các nguồn hoặc đơn vị đo không thống nhất.', 'Đối chiếu phiên bản nguồn, đơn vị và chứng từ cùng kỳ.'],
+  OVERLAPPING_STOCK_INTERVAL: ['DATA', 'HIGH', 'INSPECT_DATA_CONFLICT',
+    'Nhiều khoảng tồn cùng hiệu lực.', 'Xác minh biên ngày và phiên bản bản ghi.'],
+  NEGATIVE_INVENTORY: ['DATA', 'HIGH', 'REVIEW_NEGATIVE_INVENTORY',
+    'Thời điểm ghi xuất và nhận hàng có thể lệch nhau.', 'Kiểm đếm và đối chiếu phiếu xuất, nhập, hoàn hàng.'],
+  SALES_WITHOUT_INVENTORY_COVERAGE: ['DATA', 'HIGH', 'REVIEW_MISSING_COVERAGE',
+    'Kênh có bán nhưng chuỗi tồn thiếu khoảng tương ứng.', 'Kiểm tra nguồn tồn đúng cửa hàng, mã hàng, kênh và ngày.'],
+  RETURN_NET_AMBIGUOUS: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Cờ trả hàng đi kèm lượng ròng không âm.', 'Tách dòng bán, trả và số lượng được nhập lại.'],
+  STALE_INVENTORY: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Chưa có bản ghi trong kỳ cần xem.', 'Kiểm tra thời điểm đồng bộ gần nhất.'],
+  ZERO_ON_HAND_WITH_SALES: ['OPERATIONAL_REVIEW', 'MEDIUM', 'VERIFY_STOCK_LEVEL',
+    'Hàng có thể đã bán hết trước khi chốt số tồn.', 'Xác minh thứ tự bán và kiểm đếm trong ngày.'],
+  INVENTORY_DROP_UNEXPLAINED: ['RECONCILIATION', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Thiếu số liệu chuyển đi, huỷ hoặc điều chỉnh.', 'Đối chiếu biến động âm với sổ kho và ngày chốt.'],
+  INVENTORY_INCREASE_UNEXPLAINED: ['RECONCILIATION', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Có thể có dòng nhận, hoàn hoặc điều chỉnh chưa ghi nhận.', 'Đối chiếu phiếu nhập, hàng trả và chuyển kho.'],
+  REPEATED_STOCKOUT: ['OPERATIONAL_REVIEW', 'MEDIUM', 'REVIEW_REPLENISHMENT',
+    'Tồn ghi nhận trở về 0 nhiều lần sau các kỳ có hàng.', 'Kiểm tra nhịp bổ sung và thời gian giao hàng.'],
+  SLOW_MOVING_PRODUCT_CANDIDATE: ['OPERATIONAL_REVIEW', 'LOW', 'REVIEW_EXCESS_INVENTORY',
+    'Bán tối đa một đơn vị trong 28 kỳ có dữ liệu liên tục.', 'Kiểm tra mùa vụ và hàng ngừng bán.'],
+  EXCESS_INVENTORY_CANDIDATE: ['OPERATIONAL_REVIEW', 'LOW', 'REVIEW_EXCESS_INVENTORY',
+    'Tồn vượt 56 kỳ theo tốc độ quan sát trong 28 kỳ.', 'Xem mùa vụ, hạn dùng và nhu cầu dự kiến.'],
+  SHELF_STOCK_CONFLICT: ['OPERATIONAL_REVIEW', 'HIGH', 'CHECK_SHELF_AVAILABILITY',
+    'Kho cửa hàng có hàng nhưng vị trí đã xác minh báo trống.', 'Kiểm tra kệ, kho sau và vị trí trưng bày khác.'],
+};
+const low = 'LOW_STOCK_CANDIDATE';
+
+export function inventoryAnomalies(state) {
+  checkInventory(verifiedInventory(state));
+  return state.issues.map(type => {
+    const [group, severity, , explanation, check] = rules[type];
+    const window = type.includes('UNEXPLAINED') || type.includes('REPEATED') || type.endsWith('_CANDIDATE');
+    return {
+      anomalyId: evidenceId('anomaly', [state.checksum, type]), anomalyType: type, group, severity,
+      storeId: state.storeId, productId: state.productId, channelId: state.channelId,
+      timeWindow: [window ? state.windowStart : state.businessDate, state.businessDate], affectedState: state.snapshotId,
+      observedValue: type.includes('UNEXPLAINED') ? state.ledger.unexplainedNetFlow : state.onHand,
+      expectedRange: null, uncertainty: 'BUSINESS_PERIOD_ONLY', evidenceReferences: state.evidenceReferences,
+      reasonCodes: [type, ...state.conflictReasons], possibleExplanations: [explanation], recommendedVerification: check,
+      dataQuality: state.sourceQuality, status: 'OPEN', evidenceStatus: 'DIAGNOSTIC',
+    };
+  });
+}
+
+export function inventoryDecision(state) {
+  checkInventory(verifiedInventory(state));
+  const { inventoryStatus, forecast, issues, conflictStatus, snapshotId, checksum, businessDate } = state;
+  const hold = conflictStatus === 'HOLD_FOR_REVIEW';
+  const missing = ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(inventoryStatus);
+  const risky = inventoryStatus === low;
+  const zero = inventoryStatus === 'OUT_OF_STOCK_OBSERVED';
+  const dataIssue = issues.find(type => rules[type][0] === 'DATA');
+  const primary = dataIssue ?? issues.find(type => rules[type][1] === 'HIGH') ?? issues[0];
+  if (!primary && !risky && !zero && inventoryStatus !== 'OUT_OF_STOCK_CANDIDATE') return null;
+  const rule = rules[primary];
+  const reasonCode = primary ?? inventoryStatus;
+  const action = hold ? 'INSPECT_DATA_CONFLICT' : rule?.[2] ??
+    (risky ? 'MONITOR_STOCKOUT_RISK' : 'VERIFY_STOCK_LEVEL');
+  const recommendation = rule?.[4] ?? (risky ?
+    'Kiểm đếm và đối chiếu lịch giao trước khi xem xét bổ sung.' :
+    'Xác minh tồn thực tế, hàng đang chuyển và thời điểm chốt.');
+  const priority = hold ? 'REVIEW' : dataIssue ? rule[1] : zero || risky ? 'HIGH' : rule?.[1] ?? 'MEDIUM';
+  const eligibility = hold ? 'HOLD_FOR_REVIEW' : missing || dataIssue ? 'DIAGNOSTIC' : 'CANDIDATE';
+  const version = 'inventory.review.1';
+  const decisionId = evidenceId('decision', [version, checksum, action, eligibility]);
+  return freezeEvidence({
+    decisionId, version, reasonCode, action, priority, state: eligibility, recommendation,
+    alternatives: ['Đối chiếu chứng từ cùng kỳ', 'Đếm lại trước khi thay đổi kế hoạch'],
+    ranking: { rule: 'REVIEW_THEN_SEVERITY_THEN_SHORTFALL_THEN_SKU', expectedShortfall: forecast.expectedShortfall,
+      threshold: forecast.threshold, velocity: forecast.velocity, version },
+    observed: state.onHand, missingFlows: state.ledger.missingFlows, sourceQuality: state.sourceQuality,
+    blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_PURCHASE_AUTHORITY', 'UNKNOWN_RECEIPT_COVERAGE'],
+    confidence: null, objectReference: state.namespace, stateReference: snapshotId, snapshotChecksum: checksum,
+    evidenceReferences: state.evidenceReferences, sourceManifestReferences: [state.datasetId],
+    reviewReferences: state.conflicts.map(c => c.reviewReference),
+    createdEventTime: businessDate, mode: 'RESEARCH', evidenceStatus: 'DIAGNOSTIC',
+    releaseState: state.releaseState, storeId: state.storeId, sku: state.productId, zoneId: null, floorId: null,
+  });
+}

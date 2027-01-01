@@ -1,5 +1,6 @@
 import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence, requireEvidence } from '../contracts/evidence_state.mjs';
 import { buildDecisionReplenishment } from './decision_replenishment.mjs';
+import { inventoryDecision, inventoryAnomalies } from './inventory_decision.mjs';
 import { buildUnifiedStoreFixture } from './store_fixture.mjs';
 import { makeTimeline, seek } from '../replay2d/core.mjs';
 import { buildEvidenceStore, buildSyntheticObservations, syntheticSource } from './evidence_state_simulation.mjs';
@@ -9,7 +10,7 @@ export {
   EVIDENCE_STATE_VERSION, EvidenceStateError, MODES, RELEASE_STATES,
   createObservationEnvelope, evaluateEvidence,
 } from '../contracts/evidence_state.mjs';
-export { reduceObservations, rollbackSnapshot, verifySnapshot, createRetailSession } from './evidence_state_reducer.mjs';
+export { reduceObservations, rollbackSnapshot, verifySnapshot, createRetailSession, createInventorySession } from './evidence_state_reducer.mjs';
 
 export { buildSyntheticObservations } from './evidence_state_simulation.mjs';
 
@@ -94,6 +95,14 @@ function linkedWork(decision, location, replayReference) {
 
 export function buildResearchBundle(frame, candidate) {
   return researchBundle(frame, candidate, null);
+}
+
+export function buildInventoryBundle(state) {
+  const decision = inventoryDecision(state);
+  const anomalies = inventoryAnomalies(state);
+  const work = decision ? linkedWork(decision, { floorId: null, zoneId: null, sku: state.productId },
+    state.replayReference) : { decision: null, alert: null, workItem: null };
+  return freezeEvidence({ ...work, anomalies });
 }
 
 // Train-origin work is a separate replay projection. Keep the original

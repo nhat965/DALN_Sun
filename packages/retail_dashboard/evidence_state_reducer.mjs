@@ -1,5 +1,6 @@
 import { isProxy } from 'node:util/types';
 import { temporalProjection } from './temporal_availability.mjs';
+import { inventoryProjection, catalogProjection } from './inventory_ledger.mjs';
 import {
   EVIDENCE_STATE_VERSION, assertSnapshotShape, createObservationEnvelope, evaluateEvidence, prepareEvidenceEvaluation,
   evidenceChecksum, evidenceId, immutableSnapshotCopy, isUnresolvedIdentifier, requireEvidence,
@@ -11,6 +12,14 @@ const MAX_OBSERVATIONS = 1000;
 // resolution but scopes claims to a single finalized product interval.
 export function createRetailSession(scope, checkpoint = null) {
   return temporalProjection(scope, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS }, checkpoint);
+}
+
+export function createInventorySession(scope, checkpoint = null, parameters = {}) {
+  return inventoryProjection(scope, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS }, checkpoint, parameters);
+}
+
+export function inventoryListing(scope, day, rows, history, seed) {
+  return catalogProjection(scope, { compareClaims, conflictRecord, order, limit: MAX_OBSERVATIONS }, day, rows, history, seed);
 }
 
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;

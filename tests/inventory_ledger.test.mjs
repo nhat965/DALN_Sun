@@ -1,0 +1,116 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import { fixtureInventoryObservation, inventoryScope, shiftDay } from '../packages/contracts/inventory_observation.mjs';
+import { indexedPeriods } from '../packages/retail_dashboard/inventory_store.mjs';
+
+const scope = { datasetId: 'synthetic', storeId: '1', productId: '2' };
+const a = '2024-02-28', b = '2024-02-29', c = '2024-03-01';
+const row = (kind, quantity, line, businessDate = b, extra = {}) =>
+  fixtureInventoryObservation(scope, { kind, quantity, line, businessDate, ...extra });
+const stock = (n, day = b, extra) => row('InventorySnapshot', n, 1, day, extra);
+const session = () => createInventorySession(scope);
+
+test('explicit stock balance, return-to-stock distinct from returns, idempotence, chronological replay', () => {
+  const inputs = [stock(10, a), stock(12), row('Sales', 3, 2), row('StockReceipt', 5, 3),
+    row('Return', 7, 4), row('ReturnToStock', 1, 5), row('TransferIn', 5, 6), row('TransferOut', 2, 7),
+    row('Waste', 1, 8), row('WriteOff', 1, 9), row('StockAdjustment', -2, 10)];
+  const reference = session().batch(inputs, b).at(-1);
+  assert.equal(reference.ledger.status, 'BALANCED');
+  assert.equal(reference.knownReturns, 7);
+  assert.equal(reference.ledger.knownNetFlow, 2);
+  assert.deepEqual(reference, session().batch([...inputs.toReversed(), inputs[2]], b).at(-1));
+  const partial = session().batch(inputs.slice(0, 3), b).at(-1);
+  assert.equal(partial.ledger.unexplainedNetFlow, 5);
+  assert.equal(partial.knownReceipts, null);
+  assert.equal(partial.ledger.status, 'PARTIAL');
+  const noSales = session().batch([stock(10, a), stock(11)], b).at(-1);
+  assert.equal(noSales.ledger.observedDelta, 1);
+  assert.equal(noSales.ledger.unexplainedNetFlow, null);
+  assert.equal(noSales.knownSales, null);
+});
+
+test('late observation, calendar holes, future mutation and trusted local checkpoint restore', () => {
+  const input = [stock(3, a), stock(0, b, { availableAt: c }), stock(-8, c), row('Sales', 3, 2)];
+  const known = session().batch(input, b).at(-1);
+  assert.equal(known.onHand, null);
+  assert.equal(known.inventoryStatus, 'STALE_INVENTORY');
+  assert.equal(known.ledger.observedDelta, null);
+  assert.deepEqual(known, session().batch([input[0], input[3], stock(100, c)], b).at(-1));
+  const late = session().batch(input, b, c).at(-1);
+  assert.equal(late.inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
+  assert.equal(late.ledger.unexplainedNetFlow, 0);
+  const x = session();
+  x.step(a, [input[0]]);
+  const saved = JSON.parse(JSON.stringify(x.checkpoint()));
+  const y = createInventorySession(scope, saved);
+  assert.deepEqual(y.asOf(a), x.asOf(a));
+  assert.deepEqual(y.step(c, [stock(6, c)]), x.step(c, [stock(6, c)]));
+  assert.equal(y.asOf(c).ledger.observedDelta, null);
+  assert.throws(() => y.step(a, [input[0]]), { code: 'LATE_REPLAY_REQUIRED' });
+  saved.current.onHand = 0;
+  assert.throws(() => createInventorySession(scope, saved), { code: 'CHECKPOINT_MISMATCH' });
+});
+
+test('scope, bad clock, missing, simulated and incompatible quantities cannot create observed zero', () => {
+  assert.throws(() => stock(1, '2025-02-29'));
+  assert.throws(() => fixtureInventoryObservation({ ...scope, datasetId: 'set-c' }, {}));
+  assert.throws(() => createInventorySession({ ...scope, productId: '3' }).step(b, [stock(1)]));
+  for (const r of [stock(null), stock(0, b, { status: 'SIMULATED' }), stock(0, b, { status: 'INFERRED' })]) {
+    assert.equal(session().step(b, [r]).inventoryStatus, 'UNKNOWN_INVENTORY');
+  }
+  const bad = session().step(b, [stock(1), row('Sales', 2, 2, b, { quantityUnit: 'kg' })]);
+  assert.equal(buildInventoryBundle(bad).decision.state, 'HOLD_FOR_REVIEW');
+  assert.equal(bad.ledger.unexplainedNetFlow, null);
+  assert.equal(session().step(b, [stock(0)]).inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
+});
+
+test('conflicts held in shared engine and linked once without assignments', () => {
+  const claims = [stock(4), stock(5, b, { sourceId: 'stocktake' })];
+  const held = session().step(b, claims);
+  assert.equal(held.conflicts[0].reasonCode, 'SOURCE_VALUE_CONFLICT');
+  assert.equal(held.onHand, null);
+  assert.deepEqual(held, session().step(b, claims.toReversed()));
+  assert.equal(session().step(b, [stock(1), stock(9)]).inventoryStatus, 'CONFLICTED_INVENTORY');
+  const { alert, workItem, decision } = buildInventoryBundle(held);
+  assert.equal(decision.state, 'HOLD_FOR_REVIEW');
+  assert.equal(workItem.ownerGroup, null);
+  assert.equal(workItem.alertReference, alert.alertId);
+  assert.equal(alert.decisionReference, decision.decisionId);
+  assert.throws(() => buildInventoryBundle({ ...held }));
+});
+
+test('inclusive point lookup, overlap quarantine, no future endpoint, no expansion or duplicated sales', () => {
+  const d = inventoryScope({ ...scope, datasetId: 'set-d', channelId: 'CH-1' });
+  const record = { store: '1', sku: '2', channel: 'CH-1', category: '-', line: 1 };
+  const lines = [{ ...record, day: b, units: 2, returnFlag: 0 }, { ...record, day: b, line: 2, units: -1, returnFlag: 1 }];
+  const first = { ...record, start: a, end: b, stock: 1 };
+  const open = { ...record, line: 2, start: b, end: '9999-12-31', stock: 1 };
+  function run(intervals) {
+    const x = createInventorySession(d);
+    return Array.from(indexedPeriods(d, { lines, intervals }, a, c), p => x.step(p.day, p.rows));
+  }
+  const overlap = run([first, open]);
+  assert.equal(overlap.length, 3);
+  assert.equal(overlap[0].onHand, 1);
+  assert(overlap[1].issues.includes('OVERLAPPING_STOCK_INTERVAL'));
+  assert.equal(overlap[2].onHand, 1);
+  const valid = run([first]);
+  assert.equal(valid[1].knownSales, 2);
+  assert.equal(valid[1].knownReturns, 1);
+  assert.deepEqual(valid[1], run([{ ...first, end: c }])[1]);
+  assert.equal(valid[2].onHand, null);
+  assert.equal(run([])[1].inventoryStatus, 'UNKNOWN_INVENTORY');
+});
+
+test('review threshold uses observed history and does not promote sparse evidence', () => {
+  const fast = session(), slow = session();
+  for (let i = 0; i < 28; i++) {
+    const day = shiftDay(a, i);
+    fast.step(day, [stock(4, day), row('Sales', 2, 2, day)]);
+    slow.step(day, [stock(4, day), row('Sales', 0, 2, day)]);
+  }
+  assert.equal(fast.asOf(shiftDay(a, 27)).inventoryStatus, 'LOW_STOCK_CANDIDATE');
+  assert.equal(slow.asOf(shiftDay(a, 27)).inventoryStatus, 'IN_STOCK');
+  assert.equal(session().step(b, [stock(1), row('Sales', 3, 2)]).forecast.threshold, null);
+});
