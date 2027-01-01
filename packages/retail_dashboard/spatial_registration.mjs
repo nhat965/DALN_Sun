@@ -94,7 +94,8 @@ async function loadRegistry(){
       controls:[...fit,...held],targets};
   });
   return freezeEvidence({authority,sourceReferences:[pin,...Object.values(pins)],transformChain,controlSource,
-    mapScope,map,geometry:{bounds:config.floor.bounds,zones:config.zones,walls:display.walls,
+    scene:{schemaVersion:context.schemaVersion,scope:context.scope,layout:context.layout,geometry:context.geometry},
+    display,mapScope,map,geometry:{bounds:config.floor.bounds,zones:config.zones,walls:display.walls,
       furnishings:display.furnishings,shelves,cameras:cameraRows,entrances:config.zones.filter(z=>z.kind==='entrance'),
       exits:config.zones.filter(z=>z.kind==='exit'),floorId:scope.floorId,geometryVersion:scope.geometryVersion,
       reconstructionVersion:map.map_version,measurementUnit:'model_unit',scaleVerified:false,
