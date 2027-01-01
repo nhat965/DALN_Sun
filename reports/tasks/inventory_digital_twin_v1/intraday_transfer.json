@@ -266,7 +266,7 @@
         "proposals": 5998,
         "postReviewIdentical": 5998,
         "guardedEveryFifth": {"current": 5998, "stillPositive": 2846, "falseZero": 6, "tooOld": 3146, "missing": 0, "staleQuantity": 1034},
-        "performance": {"asOfSeconds": 12.1717158, "postReviewSeconds": 17.9907157, "cpuSeconds": 25.39, "peakRss": 222822400},
+        "performance": {"asOfSeconds": 12.7516483, "postReviewSeconds": 18.9603391, "cpuSeconds": 23.39, "peakRss": 222511104},
         "cohorts": {
           "all": {"issued": 5998, "verified": 5229, "zero": 2011, "positive": 3218, "missing": 289, "outside": 480},
           "MASK-A": {"issued": 5711, "verified": 5015, "zero": 1934, "positive": 3081, "missing": 241, "outside": 455},
@@ -789,7 +789,7 @@
         "proposals": 6656,
         "postReviewIdentical": 6656,
         "guardedEveryFifth": {"current": 6656, "stillPositive": 3160, "falseZero": 4, "tooOld": 3492, "missing": 0, "staleQuantity": 861},
-        "performance": {"asOfSeconds": 14.2661874, "postReviewSeconds": 18.0065918, "cpuSeconds": 27.125, "peakRss": 222547968},
+        "performance": {"asOfSeconds": 14.9362672, "postReviewSeconds": 19.0189675, "cpuSeconds": 25.624, "peakRss": 218165248},
         "cohorts": {
           "all": {"issued": 6656, "verified": 5944, "zero": 1559, "positive": 4385, "missing": 172, "outside": 540},
           "MASK-A": {"issued": 5818, "verified": 5218, "zero": 1381, "positive": 3837, "missing": 128, "outside": 472},
@@ -1312,7 +1312,7 @@
         "proposals": 6762,
         "postReviewIdentical": 6762,
         "guardedEveryFifth": {"current": 6762, "stillPositive": 3207, "falseZero": 3, "tooOld": 3547, "missing": 5, "staleQuantity": 429},
-        "performance": {"asOfSeconds": 14.9035573, "postReviewSeconds": 18.4390066, "cpuSeconds": 27.079, "peakRss": 220053504},
+        "performance": {"asOfSeconds": 15.2960326, "postReviewSeconds": 18.4086406, "cpuSeconds": 26.375, "peakRss": 214306816},
         "cohorts": {
           "all": {"issued": 6762, "verified": 6034, "zero": 702, "positive": 5332, "missing": 168, "outside": 560},
           "MASK-A": {"issued": 5578, "verified": 5022, "zero": 461, "positive": 4561, "missing": 118, "outside": 438},
@@ -1849,7 +1849,7 @@
         "proposals": 4748,
         "postReviewIdentical": 4748,
         "guardedEveryFifth": {"current": 4748, "stillPositive": 2255, "falseZero": 1, "tooOld": 2491, "missing": 1, "staleQuantity": 589},
-        "performance": {"asOfSeconds": 9.6488124, "postReviewSeconds": 14.8517171, "cpuSeconds": 20.469, "peakRss": 212811776},
+        "performance": {"asOfSeconds": 9.795385, "postReviewSeconds": 15.8574991, "cpuSeconds": 19.186, "peakRss": 212992000},
         "cohorts": {
           "all": {"issued": 4748, "verified": 3583, "zero": 691, "positive": 2892, "missing": 787, "outside": 378},
           "MASK-A": {"issued": 3716, "verified": 2654, "zero": 458, "positive": 2196, "missing": 741, "outside": 321},
@@ -2371,7 +2371,7 @@
         "proposals": 6392,
         "postReviewIdentical": 6392,
         "guardedEveryFifth": {"current": 6392, "stillPositive": 3011, "falseZero": 25, "tooOld": 3354, "missing": 2, "staleQuantity": 362},
-        "performance": {"asOfSeconds": 14.2631093, "postReviewSeconds": 16.3553862, "cpuSeconds": 24.812, "peakRss": 216936448},
+        "performance": {"asOfSeconds": 14.9996312, "postReviewSeconds": 18.1193006, "cpuSeconds": 24.921, "peakRss": 216465408},
         "cohorts": {
           "all": {"issued": 6392, "verified": 5829, "zero": 636, "positive": 5193, "missing": 38, "outside": 525},
           "MASK-A": {"issued": 3002, "verified": 2713, "zero": 12, "positive": 2701, "missing": 33, "outside": 256},
@@ -2885,7 +2885,7 @@
         "proposals": 7181,
         "postReviewIdentical": 7181,
         "guardedEveryFifth": {"current": 7181, "stillPositive": 3408, "falseZero": 7, "tooOld": 3766, "missing": 0, "staleQuantity": 453},
-        "performance": {"asOfSeconds": 16.1313692, "postReviewSeconds": 18.2005499, "cpuSeconds": 28.75, "peakRss": 213770240},
+        "performance": {"asOfSeconds": 16.8914749, "postReviewSeconds": 19.4283828, "cpuSeconds": 27.39, "peakRss": 214642688},
         "cohorts": {
           "all": {"issued": 7181, "verified": 6433, "zero": 707, "positive": 5726, "missing": 168, "outside": 580},
           "MASK-A": {"issued": 4201, "verified": 3663, "zero": 233, "positive": 3430, "missing": 138, "outside": 400},
@@ -3190,7 +3190,7 @@
     "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
     "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
     "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
     "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
     "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111",
     "configs/research/inventory-nhi-transfer-protocol-v1.json": "51f56dca7e5ae35c086b26183e2c800ca0a1d6c7c422ceac15992c5fe99056aa",
@@ -3201,7 +3201,7 @@
     "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
     "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
     "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
     "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
     "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
     "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
@@ -3212,13 +3212,13 @@
   "externalSha256": {
     "nhi-transfer-build": "549a71d15cca5011454482005105ee128c748f90294ebfc8c664900b7a46dfef",
     "nhi-transfer-evaluation": "4f972e548b45dedd5d254ad1fce70d40a7ded41cc0f8daa86d5cccadd3a43a20",
-    "nhi-reminders-transfer": "28515a65162e90d0519f9061c085a6e5dc066b84e9bed195d24fd1b4b022f481",
-    "nhi-work-2020-03-30": "35cc07ded0e9b318fa8fae6eb61bd214f4b4a96a5f9ac2d76cd55db124bb9b9d",
-    "nhi-work-2020-04-04": "47a8bdb25bd8d6314a81eaf91c831ba13236363a9e5379eff2cf5ae72ebab927",
-    "nhi-work-2020-04-06": "befccf785ae2f4214986c12261cf244e226f820faea2a36987d25140c9b5b23b",
-    "nhi-work-2020-04-11": "6794c2c0ab5a63d63dae0699c66c16e036c5cecf2b718693e01e74566362b461",
-    "nhi-work-2020-04-20": "80906cc71e608c79c184e3664e96c96b35a64088525940b78487e781fbde7cb1",
-    "nhi-work-2020-04-25": "63e0c7baca7909fd8fb430b2ca38de1df248703f34a191499c7159423c57367d"
+    "nhi-reminders-transfer": "c1303af41d72a6929ee276f1e38cb408c4ba3949c97c38b98c7b344c101b1c6b",
+    "nhi-work-2020-03-30": "8dbad9bda395274d0ef37a8e0d686393b36c371e3db17c5c0848d1bd48c22d87",
+    "nhi-work-2020-04-04": "3f2c0f73a90e66944966b47a1308390b194001aac5062fa2e041aaf5659d6e24",
+    "nhi-work-2020-04-06": "907861f32ff13c13501e45a0f4bca0614bb0f93dd8719a9a8ff8abfa848e4e31",
+    "nhi-work-2020-04-11": "0c4909203c66baf9cd46419d44c10e3d0a3987cdf85cb0aa7c0165aecf48e66a",
+    "nhi-work-2020-04-20": "f0a65d7be21f2ee56a3d7c507c7d9868eaec345a6e78f1c68eaeedf245718490",
+    "nhi-work-2020-04-25": "cdbb7e0ade7452d7fcd2de4d647bc7b3208c05be28354919bbeb0e03a99e4089"
   },
   "verifier": "e41b79794df0c1b7eda6270d16a22e5a14db72874b864732b061dbc0311d3dc2",
   "verification": "Independent SQL ranking, AP with tied thresholds, Brier, ten-bin ECE, resolved and missing counts, selected pairs and single-label checks against post-review. Recreated all five schedules with NumPy masks. Checked issuance, eligibility, hits, losses and shorter leads by source clock, publication clock, item and pooled. All as-of comparisons match the work replay.",
@@ -3226,8 +3226,8 @@
   "performance": {
     "build": {"wallSeconds": 27.4516626, "cpuSeconds": 27.953125, "peakWorkingSet": 322564096},
     "forecastReview": {"wallSeconds": 12.5433191, "cpuSeconds": 11.21875, "peakWorkingSet": 225898496},
-    "reminderReview": {"asOfSeconds": 4.7495138, "reviewSeconds": 83.8916199, "cpuSeconds": 73.016, "peakRss": 430137344},
-    "verificationSeconds": 7.5057004
+    "reminderReview": {"asOfSeconds": 5.0182085, "reviewSeconds": 90.331792, "cpuSeconds": 74.782, "peakRss": 416407552},
+    "verificationSeconds": 7.9515105
   },
   "qualification": {
     "protocol": "configs/research/inventory-nhi-transfer-protocol-v1.json",

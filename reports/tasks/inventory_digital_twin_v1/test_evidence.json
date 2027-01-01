@@ -1086,5 +1086,84 @@
     "checks": "Recomputed snapshot, signature, scenario, plan and review digests. Reconfirmed all three forecast arm results for the July case via CLI. All 32,610 plan and review outputs in order matched the first study run. The subsequent CLI compatibility change permits the default three scenarios when omitted, preserving origin metadata.",
     "findings": "An initial browser run detected two review panels after changing the horizon. One keyed fragment now owns the result and its review together. QA asserts removal before resubmitting. The latest layout puts simulated shortages and ending stock first at 320 px.",
     "boundary": "Post-review only. Actual sales, not actual execution of the schedule. No realized demand or receipt inference."
+  },
+  "sharedApiReplay": {
+    "context": "The shared inventory API added new inspection and simulation routes. Replayed on the unchanged public partitions, model and score files. Preserve the old timings and local result hashes. Every field except implementations and performance must match in the nine original JSON aggregates. Timing under concurrent weekly study load is descriptive only.",
+    "archivedAt": "415e178",
+    "sharedRuntime": "5b554dab21b85480500952ca32ad3912a6f979c6",
+    "source": "packages/retail_dashboard/inventory_api.mjs",
+    "oldCode": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "currentCode": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
+    "commands": [
+      {"step": "work", "command": "npm run retail:inventory:intraday -- replay", "started": "2027-01-01T17:17:08.9920411Z", "duration": 36.0340606, "exit": 0},
+      {"step": "reminders", "command": "npm run retail:inventory:reminders", "started": "2027-01-01T17:17:45.0445072Z", "duration": 18.0949599, "exit": 0},
+      {"step": "reminder-transfer", "command": "npm run retail:inventory:reminders -- --transfer", "started": "2027-01-01T17:18:03.1410240Z", "duration": 96.5863437, "exit": 0},
+      {"step": "work-transfer", "command": "npm run retail:inventory:transfer -- replay", "started": "2027-01-01T17:19:39.7286978Z", "duration": 200.432351, "exit": 0},
+      {"step": "verify", "command": "npm run retail:inventory:transfer -- verify", "started": "2027-01-01T17:23:00.1626668Z", "duration": 14.3489661, "exit": 0}
+    ],
+    "hashRule": "SHA-256 on JSON sorted by key, Python UTF-8 separators comma and colon, omit only two indicated top-level fields.",
+    "matched": {
+      "nhi-reminders-transfer.json": {
+        "beforeFile": "28515a65162e90d0519f9061c085a6e5dc066b84e9bed195d24fd1b4b022f481",
+        "currentFile": "c1303af41d72a6929ee276f1e38cb408c4ba3949c97c38b98c7b344c101b1c6b",
+        "matchedSemantics": "a6e73e372f677b2d3cacdb8c2419583ea701fd82a55fdd087846990f5dc262ca",
+        "priorPerformance": {"asOfSeconds": 4.7495138, "reviewSeconds": 83.89161990000001, "cpuSeconds": 73.016, "peakRss": 430137344}
+      },
+      "nhi-reminders.json": {
+        "beforeFile": "d1428fe5657186c7fb49a12fa3f7ccb36f84a5db232c9bbeb00838bbecf40a12",
+        "currentFile": "571ae7b4ba2a12a17d2aabf1fda85a9c6d50803997e290a3f8d890639cf2beb4",
+        "matchedSemantics": "ffddf8cdb98a22eb1100bbe053c14a0cc155d7ae51a341af2df0966fc9e7db0d",
+        "priorPerformance": {"asOfSeconds": 0.8176140000000001, "reviewSeconds": 14.8866444, "cpuSeconds": 13.249, "peakRss": 269139968}
+      },
+      "nhi-work-2020-03-30.json": {
+        "beforeFile": "35cc07ded0e9b318fa8fae6eb61bd214f4b4a96a5f9ac2d76cd55db124bb9b9d",
+        "currentFile": "8dbad9bda395274d0ef37a8e0d686393b36c371e3db17c5c0848d1bd48c22d87",
+        "matchedSemantics": "e9d9850d28e2296c3f932e7c092a4239c724a50753b5fdaf32e6d6b40c724987",
+        "priorPerformance": {"asOfSeconds": 12.1717158, "postReviewSeconds": 17.9907157, "cpuSeconds": 25.39, "peakRss": 222822400}
+      },
+      "nhi-work-2020-04-04.json": {
+        "beforeFile": "47a8bdb25bd8d6314a81eaf91c831ba13236363a9e5379eff2cf5ae72ebab927",
+        "currentFile": "3f2c0f73a90e66944966b47a1308390b194001aac5062fa2e041aaf5659d6e24",
+        "matchedSemantics": "2ddcc6164dff370c5c5c66b8e08dd3a438949f7ffabc5bd8a75aaaf0a0a265ba",
+        "priorPerformance": {"asOfSeconds": 14.2661874, "postReviewSeconds": 18.006591800000002, "cpuSeconds": 27.125, "peakRss": 222547968}
+      },
+      "nhi-work-2020-04-06.json": {
+        "beforeFile": "befccf785ae2f4214986c12261cf244e226f820faea2a36987d25140c9b5b23b",
+        "currentFile": "907861f32ff13c13501e45a0f4bca0614bb0f93dd8719a9a8ff8abfa848e4e31",
+        "matchedSemantics": "3155682015e7fde68597e994cb5732867349726f9eec12e43cdeb060c8db1192",
+        "priorPerformance": {"asOfSeconds": 14.903557300000001, "postReviewSeconds": 18.4390066, "cpuSeconds": 27.079, "peakRss": 220053504}
+      },
+      "nhi-work-2020-04-11.json": {
+        "beforeFile": "6794c2c0ab5a63d63dae0699c66c16e036c5cecf2b718693e01e74566362b461",
+        "currentFile": "0c4909203c66baf9cd46419d44c10e3d0a3987cdf85cb0aa7c0165aecf48e66a",
+        "matchedSemantics": "4456a918a90351469b666718f473eac263a8373afaa78b667ab414863eeb96b9",
+        "priorPerformance": {"asOfSeconds": 9.648812399999999, "postReviewSeconds": 14.8517171, "cpuSeconds": 20.469, "peakRss": 212811776}
+      },
+      "nhi-work-2020-04-20.json": {
+        "beforeFile": "80906cc71e608c79c184e3664e96c96b35a64088525940b78487e781fbde7cb1",
+        "currentFile": "f0a65d7be21f2ee56a3d7c507c7d9868eaec345a6e78f1c68eaeedf245718490",
+        "matchedSemantics": "4206c33545e8537149b54d529594f99ecfe4bb3a0b3361ea3b27627e5766bee9",
+        "priorPerformance": {"asOfSeconds": 14.2631093, "postReviewSeconds": 16.3553862, "cpuSeconds": 24.812, "peakRss": 216936448}
+      },
+      "nhi-work-2020-04-25.json": {
+        "beforeFile": "63e0c7baca7909fd8fb430b2ca38de1df248703f34a191499c7159423c57367d",
+        "currentFile": "cdbb7e0ade7452d7fcd2de4d647bc7b3208c05be28354919bbeb0e03a99e4089",
+        "matchedSemantics": "5b2cf76a0a460d23fdc4726951e040b83a3edc43948134422a32c176bcb2b919",
+        "priorPerformance": {"asOfSeconds": 16.131369199999998, "postReviewSeconds": 18.200549900000002, "cpuSeconds": 28.75, "peakRss": 213770240}
+      },
+      "nhi-work.json": {
+        "beforeFile": "7c82987edef26a95f584a279ea7e932c2b77234cd6ef88305f88cec78766af70",
+        "currentFile": "6ee5da08be37e5a466381142defa9786dd56325342386a2a426010332e7040de",
+        "matchedSemantics": "56a5376cd047d06cce187b8d2913bb51c1e36b3516226fe82c61503704e5b056",
+        "priorPerformance": {"asOfSeconds": 12.8573261, "postReviewSeconds": 19.125286399999997, "cpuSeconds": 26.171, "peakRss": 220123136}
+      }
+    },
+    "transfer": {
+      "beforeFile": "7125e38cb89b5ef5332f31f73125c696fcbc4b2b71a6bc7a3fb1e77b0033571a",
+      "currentFile": "beffe4933ee8a02c202f780e768cc53c02096813c2e9d9ac7207fb70d7426cdb",
+      "verifiedDays": ["2020-03-30", "2020-04-04", "2020-04-06", "2020-04-11", "2020-04-20", "2020-04-25"],
+      "priorVerifySeconds": 7.5057004,
+      "compared": "All fields including pooled and product schedules, paired counts and diagnostics. Report source hashes, code pins and timing are separate."
+    }
   }
 }

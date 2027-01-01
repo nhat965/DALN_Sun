@@ -20,7 +20,7 @@
     "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
     "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
     "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
     "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
     "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111"
   },
@@ -732,11 +732,11 @@
       "rising": {"skippedShare": [0.0687167153410067, 0.08168599901976802], "lossPerEvent": [0.0018501387604070306, 0.01085883514313919]}
     }
   },
-  "performance": {"asOfSeconds": 0.8176140000000001, "reviewSeconds": 14.8866444, "cpuSeconds": 13.249, "peakRss": 269139968},
+  "performance": {"asOfSeconds": 0.8711608999999999, "reviewSeconds": 15.978721399999998, "cpuSeconds": 13.563, "peakRss": 268738560},
   "gate": "No deployment, real reminder, altered decision, P5 confirmation or promotion. A published zero is not a confirmed physical stockout. No observation of sales, receipts, staff actions or treatment effects. Results describe only this archived window.",
   "protocolCommit": "1e17a9c5043592f121b60366e48ce769a0b1c895",
   "implementationCommit": "af98e1a33f40a63bb04130e57b9f29762408f02d",
   "protocolPath": "configs/research/inventory-nhi-reminders-v1.json",
-  "localReportSha256": "d1428fe5657186c7fb49a12fa3f7ccb36f84a5db232c9bbeb00838bbecf40a12",
+  "localReportSha256": "571ae7b4ba2a12a17d2aabf1fda85a9c6d50803997e290a3f8d890639cf2beb4",
   "verification": "Independent check against both read-only SQLite files. NumPy six-column sliding windows and cumulative count differences matched the issued totals and eligible and covered transitions for each method, both clocks and each product group, including pooled. No tuning or substitutions."
 }
