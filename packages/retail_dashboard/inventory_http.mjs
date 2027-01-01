@@ -76,7 +76,6 @@ function secondReader(root, counts, cancelledResult) {
       counts.offloaded++;
       thread.postMessage(item.request);
     }
-    watch();
   }
   thread.on('error', () => stop(true));
   thread.on('exit', () => stop(true));
@@ -93,6 +92,7 @@ function secondReader(root, counts, cancelledResult) {
       item.resolve(result === 'cancelled' ? cancelledResult() : result);
     }
     dispatch();
+    watch();
   });
   watch();
   return {
@@ -100,8 +100,11 @@ function secondReader(root, counts, cancelledResult) {
     stop, get stopped() { return stopped; }, get ready() { return ready && !stopped; },
     get load() { return waiting.length + sent.length; },
     submit(request, resolve, cancelled, subscribeClose) {
+      const idle = !sent.length;
       waiting.push({ request, resolve, cancelled, subscribeClose });
       dispatch();
+      // An arrival behind an active read must never extend its deadline.
+      if (idle && sent.length) watch();
     },
   };
 }

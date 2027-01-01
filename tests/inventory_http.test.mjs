@@ -116,3 +116,24 @@ test('concurrent listings keep the requested source, date and page, including st
   assert.equal(subscriptions, 2);
   assert.equal(detached, subscriptions);
 });
+
+test('a later arrival cannot restart the eight-second deadline on a pending worker read', {
+  skip: hasWorkers && existsSync(join(defaultStudy(), 'set-d.json')) ? false : 'External inventory and multiple cores required',
+}, async t => {
+  const api = inventoryHttpQuery(defaultStudy());
+  t.after(() => api.close());
+  assert.equal((await api.query(overview, selection)).status, 200);
+  assert.ok(await api.whenReady());
+  // Keep this turn synchronous so no worker result is delivered in between.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const firstLocal = api.query(overview, selection);
+  const firstWorker = api.query(overview, selection);
+  t.mock.timers.tick(7000);
+  const secondLocal = api.query(overview, selection);
+  const secondWorker = api.query(overview, selection, null, () => false, () => () => {});
+  t.mock.timers.tick(1001);
+  assert.equal(await api.whenReady(), false);
+  api.close();
+  const responses = await Promise.all([firstWorker, secondWorker, firstLocal, secondLocal]);
+  assert.deepEqual(responses.map(r => r.body.code), ['INDEX_NOT_READY', 'INDEX_NOT_READY', 'CANCELLED', 'CANCELLED']);
+});
