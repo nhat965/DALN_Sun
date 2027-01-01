@@ -405,7 +405,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           P2 phân bổ theo tổng điểm từng ô giờ. Một SKU có thể được xét lại sau khi hết thời gian chặn.</p>
       </details>
       <div className="al-analysis">
-        <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select}
+        <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} pause={() => play(false)}
           toggleView={() => { focus.current = 'sku'; update({ review: !review }); }}
           returnToChanges={review && panel === 'changes' ? () => showDaily('changes') : undefined}
           evidence={value => { play(false); onEvidence(value); }}/></div>

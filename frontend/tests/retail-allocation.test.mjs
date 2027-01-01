@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { allocationRates, historicalShare } from '../src/intelligence/allocationRates.ts';
-import { describeSlot, pct } from '../src/intelligence/format.ts';
+import { describeSlot, factors, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationExplanation, matchAllocationExplanation, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
   const cutoff = Math.fround(.20);
@@ -24,6 +24,33 @@ test('percentage labels preserve float32 equality and distinguish history and ad
   assert.equal(ordinary.expanded, false);
   assert.equal(ordinary.score, pct(.31));
 });
+
+test('model explanations match the exact train frame, term sum, feature and origin',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs d35 train scores' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const get = (name, params) => api.query(intelligenceBase + name + '.json', new URLSearchParams(params).toString()).body;
+    const q = { store: 0, date: '2024-05-02', product: 379, hour: 7 };
+    const frame = allocationResult.parse(get('allocation', q));
+    const original = get('allocation-explanation', { ...q, model: frame.scope.modelVersion });
+    const parsed = allocationExplanation.parse(original);
+    assert.equal(matchAllocationExplanation(frame, parsed), parsed);
+    assert.equal(allocationExplanation.safeParse({ ...original, status: 'NOT_ELIGIBLE' }).success, false);
+    for (const change of [{ store: 1 }, { product: 2 }, { date: '2024-05-03' }, { hour: 8 }, { score: 0 },
+      { modelSha256: 'a'.repeat(64) }, { selectorSha256: 'b'.repeat(64) }, { threshold: .5 }]) {
+      assert.throws(() => matchAllocationExplanation(frame, { ...parsed, ...change }), /REVISION_CHANGED/);
+    }
+    if (parsed.status === 'NOT_RUN' && process.env.SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS !== '1') return;
+    assert.equal(parsed.status, 'AVAILABLE');
+    const x = parsed.explanation;
+    assert.equal(factors(x).length, 3);
+    for (const change of [{ remaining: x.remaining + .5 }, { terms: [x.terms[0], x.terms[0], x.terms[2]] },
+      { modelSha256: '0'.repeat(64) }, { sourceReference: 'eval:42:7' }, { sourceReference: 'train:42:8' }]) {
+      assert.equal(allocationExplanation.safeParse({ ...parsed, explanation: { ...x, ...change } }).success, false);
+    }
+    const wrongSource = { ...x, sourceReference: 'train:1:7' };
+    assert.throws(() => matchAllocationExplanation(frame, { ...parsed, explanation: wrongSource }), /REVISION_CHANGED/);
+  });
 
 test('P2 cumulative shares identify the correct side of each release boundary', () => {
   const share = (first, released) => historicalShare([first, 100 - first, ...Array(11).fill(0)], 6, released);

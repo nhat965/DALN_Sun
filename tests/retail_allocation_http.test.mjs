@@ -91,6 +91,18 @@ test('case CLI replays real, read-only HTTP positions without a v1 study', real,
   const body = await r.json();
   assert.deepEqual(body.timeline.at(-1), a.atCursor);
   assert.equal(body.positionChecksum, b.positionChecksum);
+  const ex = new URLSearchParams({ store: String(a.scope.store), product: String(a.scope.product),
+    date: a.scope.date, hour: String(a.scope.hour), model: a.scope.modelVersion });
+  const why = base+'allocation-explanation.json?'+ex;
+  const whyResponse = await fetch(why);
+  assert.equal(whyResponse.status, 200);
+  assert.equal(whyResponse.headers.get('cache-control'), 'no-store');
+  const reasons = await whyResponse.json();
+  assert.equal(reasons.score, a.atCursor.score);
+  assert.ok(['AVAILABLE', 'NOT_RUN'].includes(reasons.status));
+  if (reasons.explanation) assert.equal(reasons.explanation.sourceReference, a.atCursor.reference);
+  assert.equal((await fetch(why+'&view=review')).status, 400);
+  assert.equal((await fetch(why, { headers: { origin: 'https://other.invalid' } })).status, 403);
   const review = await (await fetch(route+'&view=review')).json();
   assert.deepEqual(review.review, b.review);
   for (const item of a.policies) {

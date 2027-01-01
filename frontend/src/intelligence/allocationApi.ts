@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { explanation } from './api.ts';
 
 const count = z.int().nonnegative();
 const hour = count.min(6).max(21);
@@ -33,6 +34,28 @@ const base = z.object({
   release: z.object({ realDataReplay: z.literal('NOT_RUN'), groundTruthRelease: z.literal('BLOCKED'),
     businessImpactRelease: z.literal('CANDIDATE_OR_BLOCKED'), geometry: z.null(), independentEvidence: z.literal(false) }),
 });
+export const allocationExplanation = base.extend({
+  store: count, product: count, date, hour: hour.max(18), modelVersion: model, modelSha256: hash,
+  threshold: probability, score: probability.nullable(), status: z.enum(['AVAILABLE','NOT_RUN','NOT_ELIGIBLE']), explanation,
+}).refine(r => {
+  const x = r.explanation;
+  const eligible = r.score !== null && r.score >= Math.fround(r.threshold);
+  if (!eligible) return r.status === 'NOT_ELIGIBLE' && x === null;
+  if (r.status === 'NOT_RUN') return x === null;
+  return r.status === 'AVAILABLE' && x !== null && x.score === r.score &&
+    r.modelVersion.endsWith('-'+x.modelSha256.slice(0,16)) && /^train:\d+:\d+$/.test(x.sourceReference) &&
+    x.sourceReference.endsWith(':'+r.hour);
+});
+export function matchAllocationExplanation(frame: AllocationResult, result: z.infer<typeof allocationExplanation>) {
+  const s = frame.scope;
+  const row = frame.timeline[s.hour - 6];
+  if (result.store !== s.store || result.product !== s.product || result.date !== s.date || result.hour !== s.hour ||
+      result.selectorSha256 !== frame.selectorSha256 || result.modelVersion !== s.modelVersion ||
+      result.modelSha256 !== s.modelSha256 || result.threshold !== s.threshold || result.score !== row.score ||
+      result.explanation && result.explanation.sourceReference !== row.reference) throw Error('REVISION_CHANGED');
+  return result;
+}
+
 export const allocationCatalog = base.extend({
   store: count, stores: z.array(count).length(898), products: z.array(z.object({ product: count, category: count })).min(1).max(256),
   dates: z.array(date).min(7).max(35), initialDate: date,
@@ -337,7 +360,7 @@ export function readAllocationPosition(search: string): (AllocationPosition & { 
     review: mode === 'review', checksum };
 }
 
-export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-findings'|'allocation-episodes'|'allocation-stores'|'allocation-changes',
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-explanation'|'allocation-findings'|'allocation-episodes'|'allocation-stores'|'allocation-changes',
   schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { cache: 'no-store', credentials: 'omit', signal });

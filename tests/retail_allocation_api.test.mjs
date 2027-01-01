@@ -6,6 +6,7 @@ import test from 'node:test';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
+import { openTrainReasons } from '../packages/retail_dashboard/allocation_explanation.mjs';
 import { priorLoadReview } from '../packages/retail_dashboard/allocation_findings.mjs';
 import { readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
@@ -27,6 +28,68 @@ test('read only, unavailable, strict query allowlist and explicit review gate', 
     assert.equal(ask(api, 'allocation', { revision: 'v1' }).status, 409);
     assert.equal(ask(createIntelligenceQuery(undefined), 'allocation-catalog', {}).status, 503);
   } finally { api.close(); rmdirSync(tmp); }
+});
+
+test('train factors are optional, bound to one scored SKU and never include outcomes', real, t => {
+  const api = realQuery();
+  t.after(() => api.close());
+  const date = '2024-05-02';
+  const point = { store: 0, product: 379, hour: 7, date };
+  const frame = ask(api, 'allocation', point);
+  assert.equal(frame.status, 200);
+  const row = frame.body.timeline.at(-1);
+  const q = { ...point, model: frame.body.scope.modelVersion };
+  const explain = extra => ask(api, 'allocation-explanation', { ...q, ...extra });
+  assert.equal(ask(api, 'allocation-explanation', point).status, 400);
+  for (const extra of [{ path: 'index' }, { view: 'review' }, { policy: 'P2' }, { hour: 19 }, { hour: 5 },
+    { product: 'focus' }, { date: '2024-06-26' }, { date: '2025-07-14' }]) assert.equal(explain(extra).status, 400);
+  for (const name of ['model','protocol','selector','revision']) assert.equal(explain({ [name]: 'wrong' }).status, 409);
+  assert.equal(explain({ date: '2024-05-09' }).status, 409);
+  const unavailable = explain({ product: 635, date: '2024-05-08', hour: 11 });
+  assert.equal(unavailable.body.status, 'NOT_ELIGIBLE');
+  assert.equal(unavailable.body.explanation, null);
+  const { status, body } = explain({});
+  assert.equal(status, 200);
+  assert.equal(body.score, row.score);
+  assert.equal(body.threshold, frame.body.scope.threshold);
+  assert.equal(body.modelSha256, frame.body.scope.modelSha256);
+  assert.ok(body.score >= Math.fround(body.threshold));
+  assert.ok(Buffer.byteLength(JSON.stringify(body)) < 2300);
+  assert.doesNotMatch(JSON.stringify(body), /outcome|review|episodes|\.sqlite|observed|lead|activity|eval:/i);
+  const root = allocationRoot();
+  const meta = readPublicJson(root, 'd35.json');
+  const temp = mkdtempSync(path.join(tmpdir(), 'why-'));
+  try { assert.equal(openTrainReasons(temp, meta), null); }
+  finally { rmdirSync(temp); }
+  assert.throws(() => openTrainReasons(root, { ...meta, split: 'eval' }));
+  if (process.env.SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS !== '1' && !existsSync(path.join(root, 'd35-reasons.json'))) {
+    assert.equal(body.status, 'NOT_RUN');
+    assert.equal(body.explanation, null);
+    return;
+  }
+  assert.equal(body.status, 'AVAILABLE');
+  const x = body.explanation;
+  assert.equal(x.modelSha256, meta.primarySha256);
+  assert.equal(x.sourceReference, row.reference);
+  assert.equal(x.terms.length, 3);
+  const raw = x.terms.reduce((a,r) => a + r.contribution, x.base + x.remaining);
+  assert.ok(Math.abs(1/(1+Math.exp(-raw)) - row.score) < 1e-6);
+  for (const field of ['dataSha256','foldSha256','modelSha256','primarySha256','revision'])
+    assert.throws(() => openTrainReasons(root, { ...meta, [field]: 'f'.repeat(64) }));
+  const index = openAllocationIndex(root, 35);
+  t.after(() => index.close());
+  const reader = openTrainReasons(root, meta);
+  t.after(() => reader.close());
+  const series = index.read(0).series.find(s => s.productId === point.product);
+  assert.throws(() => reader.get(series, 7, 7));
+  assert.throws(() => reader.get(series, 0, 19));
+  const observed = [];
+  const protectedSeries = { ...series, origin(d,h) { observed.push([d,h]); return series.origin(d,h); },
+    hour(d,h) { observed.push([d,h]); return series.hour(d,h); } };
+  assert.deepEqual(reader.get(protectedSeries, 0, 7), x);
+  assert.deepEqual(observed, [[0,7],[0,7]]);
+  assert.throws(() => reader.get({ ...series, origin: () => ({ score: 1 }) }, 0, 7));
+  assert.equal(ask(api, 'allocation', { ...point, view: 'review' }).body.positionChecksum, frame.body.positionChecksum);
 });
 
 test('load analysis is optional and bound to the exact reviewed weeks and common days', real, () => {

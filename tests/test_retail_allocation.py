@@ -150,7 +150,9 @@ class PublicPrefixTests(unittest.TestCase):
 
     def test_future_interventions_leave_feature_and_score_prefix_identical(self):
         root = study_root()
-        read_fold(root, 35)
+        from packages.retail_dashboard.retail_explanation import pack
+
+        meta = read_fold(root, 35)
         model = read_locked(root / "d35-model.json")
         predictor = RollingPredictor(model["parameters"])
         off, keys, (values,), _ = next(batches(public_root(), include_eval=False, size=128))
@@ -172,6 +174,21 @@ class PublicPrefixTests(unittest.TestCase):
             self.assertTrue(np.any(a["lead"] != b["lead"]))
             for field in ["ordinal", "day", "slot", "x"]:
                 np.testing.assert_array_equal(a[field], b[field])
+            # Attribute only on the original above-threshold origins. Changing
+            # tomorrow's sales and stock must not change any published term.
+            scores = baseline[0][a["ordinal"]-off, 0, a["slot"]]
+            eligible = scores >= np.float32(meta["threshold"])
+            if end == 18:
+                self.assertTrue(eligible.any())
+            if eligible.any():
+                tree = predictor.main.trees["boost_history"]
+
+                def terms(rows):
+                    features = rows["x"][eligible]
+                    raw = tree.predict(features, pred_contrib=True, num_threads=2)
+                    return pack(features, raw, scores[eligible])[0]
+
+                np.testing.assert_array_equal(terms(a), terms(b))
             np.testing.assert_array_equal(priors, predictor.predict(changed, 28, history=True)[0])
             for p, q in zip(baseline, predictor.predict(changed, 35, history=False), strict=True):
                 np.testing.assert_array_equal(p[:, 0, :end-5], q[:, 0, :end-5])

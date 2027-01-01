@@ -5,12 +5,14 @@ import { dates, publicRetail } from '../contracts/retail_observation.mjs';
 import { allocationVersion, checkAllocation as check, policies } from './allocation.mjs';
 import { allocationRoot, allocationScope, allocationTag, openAllocationIndex, protocolSha256,
   selectorSha256, study, verifyDescriptor } from './allocation_index.mjs';
+import { explainAllocation, openTrainReasons } from './allocation_explanation.mjs';
 import { allocationFindings, compareStores, storeCohorts } from './allocation_findings.mjs';
 import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
 import { changeKinds, storeChanges } from './allocation_changes.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
 export const allocationRoutes = {
+  'allocation-explanation': ['store', 'product', 'date', 'hour', 'protocol', 'selector'],
   'allocation-catalog': ['store', 'protocol', 'selector'],
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
     'category', 'filter', 'protocol', 'position', 'selector'],
@@ -72,7 +74,15 @@ export function openPublishedAllocation(root, fold) {
 
 export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
   let root, folds;
-  const indexes = new Map(), cache = new Map(), changes = new Map();
+  const indexes = new Map(), cache = new Map(), changes = new Map(), reasons = new Map();
+  function getReasons(fold) {
+    if (!reasons.has(fold)) {
+      const reader = openTrainReasons(root, get(fold).meta);
+      if (reader) reasons.set(fold, reader);
+      return reader;
+    }
+    return reasons.get(fold);
+  }
   function get(fold) {
     if (!indexes.has(fold)) {
       const index = open(root, fold);
@@ -80,6 +90,8 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       // Hold at most one complete comparison period (three development weeks).
       if (indexes.size >= study.folds.development.length) {
         const first = indexes.keys().next().value;
+        reasons.get(first)?.close();
+        reasons.delete(first);
         indexes.get(first).close();
         indexes.delete(first);
       }
@@ -105,7 +117,15 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       const key = evidenceChecksum([selectorSha256, route, q]);
       if (cache.has(key)) return cache.get(key);
       let body;
-      if (route === 'allocation-findings') {
+      if (route === 'allocation-explanation') {
+        const day = dates.indexOf(q.date);
+        const fold = [...folds.keys()].find(d => day >= d && day < d+7);
+        validate(fold !== undefined && q.model !== undefined);
+        const store = number(q.store, 897), product = number(q.product, 864), hour = number(q.hour, 18, 6);
+        if (allocationScope(folds.get(fold).meta, store, q.date).modelVersion !== q.model) return conflict();
+        body = explainAllocation(get(fold), () => getReasons(fold), store, product, q.date, hour);
+        if (!body) return reply(404, 'UNKNOWN_SCOPE');
+      } else if (route === 'allocation-findings') {
         const day = q.date === undefined ? (folds.has(70) ? 70 : 35) : dates.indexOf(q.date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
         validate(fold !== undefined);
@@ -175,6 +195,7 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       }
       const response = freezeEvidence({ status: 200, body: { ...common, ...body } });
       check(Buffer.byteLength(JSON.stringify(response.body)) <= 131072);
+      if (body.status === 'NOT_RUN') return response;
       if (cache.size === 48) cache.delete(cache.keys().next().value);
       cache.set(key, response);
       return response;
@@ -184,5 +205,9 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
     }
   }
 
-  return { query, close() { for (const i of indexes.values()) i.close(); indexes.clear(); cache.clear(); changes.clear(); } };
+  return { query, close() {
+    for (const reader of reasons.values()) reader.close();
+    for (const i of indexes.values()) i.close();
+    reasons.clear(); indexes.clear(); cache.clear(); changes.clear();
+  } };
 }

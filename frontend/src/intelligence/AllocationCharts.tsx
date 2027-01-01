@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Bell, CheckCircle2, CircleAlert, Clock3, FileSearch, Info } from 'lucide-react';
 import { Button, Status } from '../ui/primitives';
 import type { Evidence } from '../types-ui';
+import { AllocationFactors } from './AllocationFactors';
 import { Timeline } from './InventoryTimeline';
 import type { Slot } from './api';
 import { nextPlannedRelease, policyLabel, qualifiedOrigins, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
@@ -220,8 +221,8 @@ function ResultAtOrigin({ data, select }: {
   </div>;
 }
 
-export function ProductPanel({ data, select, evidence, toggleView, returnToChanges }: {
-  toggleView: () => void; returnToChanges?: () => void;
+export function ProductPanel({ data, select, evidence, toggleView, returnToChanges, pause }: {
+  pause: () => void; toggleView: () => void; returnToChanges?: () => void;
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
   const { scope: s, timeline, review, allocations } = data;
@@ -262,6 +263,8 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       </button>{' · '}{preceding.reasons.map((reason,i) => allocations[i].policy+' '+reasons[reason].toLowerCase()).join(' · ')}.
     </p>}
     <ResultAtOrigin data={data} select={select}/>
+    {current.score !== null && current.score >= Math.fround(s.threshold) &&
+      <AllocationFactors key={s.modelVersion + current.reference} frame={data} score={display.score} pause={pause}/>}
     <OriginTrace data={data} select={select}/>
     <div className="ri-row al-navigate">
       <button type="button" className="ri-link" onClick={toggleView}>

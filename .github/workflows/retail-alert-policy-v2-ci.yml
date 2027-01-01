@@ -66,9 +66,13 @@ jobs:
           npm run retail:allocation -- pressure --group development
           node scripts/check_allocation_display.mjs --group development
           npm run retail:allocation -- prefix --fold 35
+          npm run retail:allocation -- explain --fold 35 --batch-limit 2
+          npm run retail:allocation -- explain --fold 35
+          node scripts/check_allocation_explanations.mjs --fold 35
       - name: Check temporal isolation, replay, UI, HTTP and durable cursors
         env:
           SMARTSTORE_TEST_ALLOCATION: '1'
+          SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS: '1'
         run: |
           .venv/bin/python -m unittest discover -s tests -p test_retail_allocation.py
           npm run test:retail-allocation
