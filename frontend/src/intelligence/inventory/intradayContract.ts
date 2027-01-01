@@ -29,6 +29,7 @@ const catalog = header.extend({ data: scope.extend({ q: z.string(), filter, tota
   scoreStatus: z.enum(['TRAINING_WINDOW','EXPLORATORY','UNAVAILABLE']), scoreIndex: checksum.optional(), watch: watch.nullable(),
   counts: z.object({ positive: n, zero: n, missing: n }), fresh: z.boolean(),
   items: z.array(z.object({ store: facility, remaining: n.nullable() })).max(12) }) });
+export type MinuteCatalog = z.infer<typeof catalog>;
 export const drivers = {
   small: 'Loại khẩu trang trẻ em (1 nếu có)', elapsedMinutes: 'Phút từ bản tin đầu', remaining: 'Số dư hiện tại',
   change1: 'Thay đổi sau 1 bản tin', change3: 'Thay đổi sau 3 bản tin', change5: 'Thay đổi sau 5 bản tin',
@@ -87,6 +88,15 @@ function useArchive<T>(route: string, args: Query, shape: z.ZodType<T>, match: (
       if (!result.success || !match(result.data)) throw Error('Bản tin trả về không khớp lựa chọn hoặc thời điểm phát lại.');
       return result.data;
     } });
+}
+
+export function usePriorRanking(now: MinuteCatalog) {
+  const { date, sku, step } = now.data;
+  return useArchive('intraday-catalog', { index: now.index, date, sku, step: String(step-1) }, catalog,
+    ({ index, revision, data }) => index === now.index && revision === now.revision &&
+      data.date === date && data.sku === sku && data.step === step-1 && data.scoreStatus === 'EXPLORATORY' &&
+      data.asOf < now.data.asOf && data.scoreIndex === now.data.scoreIndex && data.watch?.model === now.data.watch?.model,
+    step > 0);
 }
 
 export function useMinutes(q: z.infer<typeof request>) {

@@ -5,7 +5,8 @@ import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives'
 import { Filter } from './Catalog';
 import { InventoryPlot } from './InventoryPlot';
 import { actionLabels, asDate, fmt, statusLabels, type Navigate, type Query } from './contract';
-import { drivers, request, useMinutes, type MinuteFrame, type WatchList } from './intradayContract';
+import { drivers, request, useMinutes, type MinuteCatalog, type MinuteFrame } from './intradayContract';
+import { ReminderComparison } from './ReminderComparison';
 
 type Props = { params: Query; navigate: Navigate };
 type Lookup = z.infer<typeof request>;
@@ -99,14 +100,24 @@ function Evidence({ frame }: { frame: MinuteFrame }) {
   </details>;
 }
 
-function Watch({ watch, store, sku, pick, pause }: { watch: WatchList; store?: string; sku: string;
+function Watch({ now, store, sku, pick, pause }: { now: MinuteCatalog; store?: string; sku: string;
   pick: (twStore: string, twSku: string) => void; pause: () => void }) {
   const [recent, setRecent] = useState(false);
   const [page, setPage] = useState(0);
+  const [compare, setCompare] = useState(false);
+  const watch = now.data.watch;
+  if (!watch) return null;
   const rows = watch.items.filter(r => !recent || r.previous === null);
   const start = page*6;
-  return <details className="iv-minute-watch" onToggle={event => { if (event.currentTarget.open) pause(); }}>
+  return <details className="iv-minute-watch" onToggle={event => {
+    if (event.currentTarget.open) pause();
+    else setCompare(false);
+  }}>
     <summary>Danh sách kiểm tra · {watch.budget} lượt, {watch.repeats} lượt đã từng xuất hiện trong 5 bản trước</summary>
+    <button className="iv-link" aria-expanded={compare} onClick={() => setCompare(!compare)}>
+      {compare ? 'Trở lại danh sách gốc' : 'So sánh cách nhắc lại'}
+    </button>
+    {compare ? <ReminderComparison now={now} sku={sku} store={store} pick={pick}/> : <>
     <p>Xếp theo điểm cho cả hai loại hàng trong {fmt(watch.total)} cặp có số dư dương tại mốc chọn.
       Lọc danh sách chỉ thay đổi cách xem. Các lượt chưa xác nhận thực hiện.</p>
     <label className="iv-check"><input type="checkbox" checked={recent}
@@ -124,6 +135,7 @@ function Watch({ watch, store, sku, pick, pause }: { watch: WatchList; store?: s
       <span role="status">{rows.length ? (start+1) + '–' + Math.min(rows.length,start+6) + ' / ' + rows.length : 'Không còn lượt sau lọc'}</span>
       <Button aria-label="Trang xếp hạng tiếp" disabled={start+6 >= rows.length} onClick={() => setPage(page+1)}><ChevronRight size={16}/></Button>
     </div>
+    </>}
   </details>;
 }
 
@@ -215,7 +227,7 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
       {list.isError || detail.isError ? null : frame?.scoreChanged ? <div className="iv-warning" role="status">
         <p>Bảng điểm đã thay đổi. Vẫn xem được số dư, tạm ẩn xếp hạng và cảnh báo dự báo.</p>
         <Button onClick={() => { setRunning(false); void list.refetch(); }}>Đọc lại bảng điểm</Button>
-      </div> : catalog?.watch && <Watch key={catalog.asOf + catalog.scoreIndex} watch={catalog.watch} store={store} sku={q.sku} pause={() => setRunning(false)}
+      </div> : catalog?.watch && list.data && <Watch key={catalog.asOf + catalog.scoreIndex} now={list.data} store={store} sku={q.sku} pause={() => setRunning(false)}
         pick={(twStore, twSku) => move({ ...reset, twStore, twSku })}/>}
       <details onToggle={event => { if (event.currentTarget.open) setRunning(false); }}>
         <summary>Chọn cơ sở khác hoặc mở tình huống</summary>
@@ -223,6 +235,8 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
           <button className="iv-link" onClick={() => example('TW-DB85B762D3F7DA', '41')}>Bản 42 · Cơ sở DB85</button>
           <button className="iv-link" onClick={() => example('TW-C338900CB09965', '17')}>Bản 18 · Cơ sở C338</button>
           <button className="iv-link" onClick={() => example('TW-977084CDE4167C', '48')}>Bản 49 · Cơ sở 9770</button>
+          <button className="iv-link" onClick={() => example('TW-01838DDC95F139', '27')}>Bản 28 · Số dư vừa đổi</button>
+          <button className="iv-link" onClick={() => example('TW-03B0BE582CB56E', '52')}>Bản 53 · Nhắc lại</button>
         </div>
         <div className="iv-grid iv-anomaly">
           <form onSubmit={e => {

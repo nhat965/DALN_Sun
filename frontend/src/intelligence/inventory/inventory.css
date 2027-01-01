@@ -339,6 +339,13 @@
 .iv-minute-controls .iv-check { display: flex; align-items: center; gap: 8px; }
 .iv-minute-watch { border-top: var(--iv-line); }
 .iv-minute-watch .iv-check { margin-top: 10px; }
+.iv-reminders { display: grid; gap: 9px; padding: 10px 0; }
+.iv-reminder-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 7px; }
+.iv-reminder-options button { display: grid; gap: 3px; text-align: left; align-content: start; padding: 10px 12px; border: var(--iv-line); border-radius: 8px; }
+.iv-reminder-options button b { font-size: 20px; }
+.iv-reminder-options :is(button:hover,[aria-pressed=true]) { border-color: var(--color-accent); background: var(--color-tint); }
+.iv-reminder-options [aria-pressed=true] { box-shadow: inset 0 -3px var(--color-accent); }
+.iv-reminders :is(.iv-minute-picks,.iv-actions) { margin: 0; }
 .iv-minute-watch .iv-minute-picks { grid-template-columns: repeat(3,minmax(0,1fr)); }
 @media(max-width:900px) { .iv-minute-watch .iv-minute-picks { grid-template-columns: repeat(auto-fit,minmax(min(185px,100%),1fr)); } }
 .iv-minute-controls :is(summary,.iv-actions) { overflow-wrap: anywhere; }
