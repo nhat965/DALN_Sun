@@ -6,8 +6,8 @@
     "configs/research/inventory-weekly-ledger-v1.json": "4e106521ffb46444751a98a1885134661e22cced60519eda257c9f208c595445",
     "scripts/measure_inventory_capacity.mjs": "5849cfad48b6296bd97fbb1e9206cb036f4b413986d85a6bfbb7868055789836",
     "packages/dataset_manifest/inventory_capacity.mjs": "dcd68bbbae2976dfb389145c9c382d0616836e9643deaab1dfa2f2f57ad23536",
-    "scripts/build_inventory_capacity.mjs": "f4488aa9a509147d04f43c65cf73b324adfd754fa3f981fd0edc1aa6a32cd1b3",
-    "packages/dataset_validation/inventory_capacity_index.py": "82551b58017e77568a68ec3287c04ba108d9e85de222c4ce6ea36f97d00747fb",
+    "scripts/build_inventory_capacity.mjs": "299cf2445c14a924de06be62f7fd16005f897fb19be6f845e295f0efa3ef96db",
+    "packages/dataset_validation/inventory_capacity_index.py": "e80f82231e37ca074d7812b19fe4e28d7c6f5c21590aa9d104b629bd55d43d29",
     "packages/retail_dashboard/inventory_weekly_ledger.mjs": "2e9fb4fbd9a3b3f50f54760e0bea07ff335dfbd1d5e544a55ee9fb877803bfd9",
     "packages/retail_dashboard/inventory_capacity.mjs": "56eee8e1c83c5d4b0397968a9e5a6bee22563ffd767052e1c63b64a8dc2d021e",
     "packages/retail_dashboard/inventory_capacity_simulation.mjs": "6e337b04e0dc02a50ffbf8312e5721fdb851210222addeef2e68a88b9272c92e",
@@ -20,7 +20,7 @@
   "scope": ["PUBLIC_RESEARCH_DATA", "RETROSPECTIVE_ONLY", "SIMULATION_ONLY"],
   "boundary": "The calendar has been shifted. Book balances may have been carried forward. No verified availability, supplier lead times, costs or lost demand. Selling and stock units treated as commensurate only for the scenario. Actual recorded sales may be censored. These are simulated independent one-week comparisons with equal ceilings, not necessarily equal usage. No real orders, recommendations to purchase or financial effects.",
   "source": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
-  "projection": "537d14db698c606754a14d256af5e2dcc44465db46d497c7b619943752c25301",
+  "projection": "e4faf2489b167f7db0f582ad24caeb33db7553f740321e04b6b8f6c4d1c00218",
   "forecast": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
   "support": {"origins": 113256, "missing": 5581, "negative": 1, "planned": 107674, "complete": 107674},
   "uniqueArticles": 2875,
@@ -9391,8 +9391,8 @@
         {"id": "MARGINAL_Q90", "sku": "A101554", "opening": 65, "requested": 281, "score": 24380, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0},
         {"id": "MARGINAL_13", "sku": "A101554", "opening": 65, "requested": 345, "score": 25020, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0}
       ],
-      "apiPlan": "e6f3cbbb443c52bb6c040b7d77e72819525029ffc50eb95b43ea90864582f174",
-      "apiReview": "45b1cfc6a4632ebb99bb3cf035d649ac1b5aedab7c699e7145c99ef464f6bb01"
+      "apiPlan": "ea0fe8fda315ac98b37e0b7882386cd7cf097d059621059a7e3ea338de5b2c0d",
+      "apiReview": "c97d0a64db157a6a8f8b03b6591d7f379f1cce443eccddd6b40b5c63f9eef5cd"
     },
     "improves": {
       "date": "2022-03-06",
@@ -9411,8 +9411,8 @@
         {"id": "MARGINAL_Q90", "sku": "A101554", "opening": 65, "requested": 281, "score": 24380, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0},
         {"id": "MARGINAL_13", "sku": "A101554", "opening": 65, "requested": 345, "score": 25020, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0}
       ],
-      "apiPlan": "e6f3cbbb443c52bb6c040b7d77e72819525029ffc50eb95b43ea90864582f174",
-      "apiReview": "45b1cfc6a4632ebb99bb3cf035d649ac1b5aedab7c699e7145c99ef464f6bb01"
+      "apiPlan": "ea0fe8fda315ac98b37e0b7882386cd7cf097d059621059a7e3ea338de5b2c0d",
+      "apiReview": "c97d0a64db157a6a8f8b03b6591d7f379f1cce443eccddd6b40b5c63f9eef5cd"
     },
     "partial": {
       "date": "2022-03-06",
@@ -9431,8 +9431,8 @@
         {"id": "MARGINAL_Q90", "sku": "A101554", "opening": 65, "requested": 281, "score": 24380, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0},
         {"id": "MARGINAL_13", "sku": "A101554", "opening": 65, "requested": 345, "score": 25020, "rank": 5, "allocated": 157, "reason": "UNIT_LIMIT", "short": 57, "ending": 0, "uncappedShort": 0}
       ],
-      "apiPlan": "e6f3cbbb443c52bb6c040b7d77e72819525029ffc50eb95b43ea90864582f174",
-      "apiReview": "45b1cfc6a4632ebb99bb3cf035d649ac1b5aedab7c699e7145c99ef464f6bb01"
+      "apiPlan": "ea0fe8fda315ac98b37e0b7882386cd7cf097d059621059a7e3ea338de5b2c0d",
+      "apiReview": "c97d0a64db157a6a8f8b03b6591d7f379f1cce443eccddd6b40b5c63f9eef5cd"
     },
     "concentration": {
       "date": "2022-03-06",
@@ -9451,8 +9451,8 @@
         {"id": "MARGINAL_Q90", "sku": "A109483", "opening": 9, "requested": 11, "score": 490, "rank": 90, "allocated": 1, "reason": "UNIT_LIMIT", "short": 1, "ending": 0, "uncappedShort": 0},
         {"id": "MARGINAL_13", "sku": "A109483", "opening": 9, "requested": 11, "score": 490, "rank": 127, "allocated": 0, "reason": "OUTSIDE_SHORTLIST", "short": 2, "ending": 0, "uncappedShort": 0}
       ],
-      "apiPlan": "7b8cf601e8420f34ae8678d27143e598b483b2d46e4ba0c86a027e8a4d1621ef",
-      "apiReview": "ba49cfa2bdedac58fdaf906f17f98c46149f6239a8335fa5fe7852881aeb8513"
+      "apiPlan": "9a44a1f4278018b173fd89dbf83177751c23086e35ce0ac9899e7a8f06d05019",
+      "apiReview": "831eaa5a88bace3027cb06d3e20ca17e6727a542f7716f17c06c7a2f2f275e4e"
     },
     "scarce": {
       "date": "2022-03-06",
@@ -9471,8 +9471,8 @@
         {"id": "MARGINAL_Q90", "sku": "A118582", "opening": 20, "requested": 157, "score": 12470, "rank": 16, "allocated": 80, "reason": "UNIT_LIMIT", "short": 60, "ending": 0, "uncappedShort": 0},
         {"id": "MARGINAL_13", "sku": "A118582", "opening": 20, "requested": 230, "score": 13200, "rank": 15, "allocated": 80, "reason": "UNIT_LIMIT", "short": 60, "ending": 0, "uncappedShort": 0}
       ],
-      "apiPlan": "ba5af6954fe16972a51b6e509914e495337b6a35ed815263d92d908ee45ab975",
-      "apiReview": "14fce96d23d067c445ad883355606ebae78e96a034e9edff984a1269c7357ec7"
+      "apiPlan": "6ccc9b41d166482dfcc692ece1f5c06e7bff466e1bea9711100ed9deaaf3cd74",
+      "apiReview": "054e48516afa5cc4b9bca9791ffcdb02e430d57190f0deff4b2e4365d9e7ff62"
     },
     "noHistory": {
       "date": "2022-03-13",
@@ -9491,8 +9491,8 @@
         {"id": "MARGINAL_Q90", "sku": "A365748", "opening": 0, "requested": 1, "score": 0, "rank": null, "allocated": 0, "reason": "NO_SUPPORT", "short": 2, "ending": 0, "uncappedShort": 1},
         {"id": "MARGINAL_13", "sku": "A365748", "opening": 0, "requested": 0, "score": 0, "rank": null, "allocated": 0, "reason": "NO_REQUEST", "short": 2, "ending": 0, "uncappedShort": 2}
       ],
-      "apiPlan": "c1132e1ad7ea8c8db6b2d2161112790e4acb66fd6a9eb4bf629869e7e39cc5b3",
-      "apiReview": "f07d3c718aeb8cd81e0dd6e1857c7ff1c5eb8b84036ab37a8ef9da7afe18c954"
+      "apiPlan": "96e6861f6fa139f263392daecd01a4893808147273e2d442e420c3abe212eb41",
+      "apiReview": "a8dccd3ae8f2fd79012e4f52a570216225e9e8b59340a57ff997b7addc936ea7"
     }
   },
   "audit": {
@@ -9507,17 +9507,17 @@
     "reviewsDigest": "aa051f7633676699c1a8f00c5a1f76c07eaf6f5037ea96fc7fd6471eae19f67e"
   },
   "timing": {
-    "wallSeconds": 14.1667254,
-    "cpuSeconds": 9.453,
-    "meanWeeklyRSS": 421674903,
-    "peakRSS": 468914176,
-    "stageMilliseconds": {"read": 266.4919999999988, "planning": 4442.348200000001, "lookAhead": 3388.8946999999935, "settlement": 2607.7348000000065, "reduce": 2586.7203000000018}
+    "wallSeconds": 12.7139967,
+    "cpuSeconds": 10.015,
+    "meanWeeklyRSS": 425355422,
+    "peakRSS": 468504576,
+    "stageMilliseconds": {"read": 243.45549999999326, "planning": 4011.8598999999986, "lookAhead": 3065.504600000002, "settlement": 2331.22980000001, "reduce": 2251.1023000000023}
   },
   "verification": {
     "schema": "inventory.weekly-capacity-check.1",
     "status": "VERIFIED",
     "scope": ["PUBLIC_RESEARCH_DATA", "RETROSPECTIVE_ONLY", "SIMULATION_ONLY"],
-    "report": "4aef5c7b5a3b52d364cbfa9f970fe247e864453fa4cd02ae4e58a990448d2479",
+    "report": "7549ca591e2a41e58c5756ead86ea7e7aafbf1fd52e223e23b8bfd44f1e9dcb6",
     "verifier": "d6fe4f48bb6bbfcdb33aab3a734989baa24c5a890557c9f5c0fd6f5655a03dd9",
     "protocol": "7e87bc5004adc8005341473b2ab3177aab7d719621f56574ec5ac9349508681d",
     "raw": "f509a1985f7a7d754325ad82efa579cb7dd2cd250b3ec15cb12ed2ce99145ee7",
@@ -9527,7 +9527,7 @@
     "skuAllocations": 5276026,
     "verified": ["support", "uniqueArticles", "weekCount", "totals", "folds", "strata", "contrasts", "weekly", "panelDigest", "eligibilityDigest"],
     "limits": "The optimizer, arithmetic and resampling are checked against raw history and frozen estimates. Does not verify physical stock, demand, lead time, economic impact or generalization.",
-    "wallSeconds": 13.564744299976155
+    "wallSeconds": 14.460752699989825
   },
   "provenance": {
     "protocol": "e9b39d1a734d151600344f0ecbfa1c77914bc468",
@@ -9540,19 +9540,20 @@
     "build": {
       "reused": false,
       "bytes": 6832128,
-      "sha256": "537d14db698c606754a14d256af5e2dcc44465db46d497c7b619943752c25301",
-      "builder": "fbd763683708f577e540d2bf89d7d2bd2ead9242b2cc601276589102da800b17",
-      "wallSeconds": 279.38467259996105,
+      "sha256": "e4faf2489b167f7db0f582ad24caeb33db7553f740321e04b6b8f6c4d1c00218",
+      "builder": "8149e56f2b9011ba27ce04c9496b4c4ceb387b471bfbf3fe3c4915ffd2ffb8d3",
+      "wallSeconds": 67.83564750000369,
       "catalogOrigins": 113256,
       "eligible": 107674,
       "openingDigest": "58c7f6555dfee3d61532498f2d32ae9116ff98e051e69899bd29b3661b831d29"
     },
-    "reuseSeconds": 0.32799090002663434,
+    "reuseSeconds": 0.3385788999730721,
     "weeklyStudy": "77bd2122cbcc320376a73f6003c4db872ae88d91",
     "priorStudySha256": "77b943916acbc56f5b553903d6b0a380ca126c78f5761461209980dcd2203ae3",
     "method": "Pinned as-of projections. Prior ledger opening digests and uncapped totals reproduced. Python used original publisher history, the frozen forecast table and a separate heap with one entry per eligible SKU in the shortlist. Weekly draws and four-week circular block draws verified. After the first run the API key for the selected close changed from date to start to match the React contract. All allocation, plan, outcome and verification digests match the first run, excluding page checksums which include the changed key.",
     "examples": "First matching case in date and SKU order, post-selected. Six tags, four distinct SKU-week pairs. noHistory denotes a positive request with zero marginal support rather than missing observations.",
     "units": "Sum over independent one-week scenarios. receivedSkus counts receiving SKU-weeks. lots counts whole packs. spareUnits and spareSlots are unused weekly capacity summed over weeks. All shortage figures refer to recorded sales, not latent demand. Each shortfall decomposition is a hindsight bound, not an attainable recommendation.",
-    "timing": "One Windows run with an independent weekly replay active. Excludes building the projection and the independent Python calculation."
+    "timing": "One Windows run after building and reusing the new projection. Wall time is for the JS study. The build and independent Python verification are timed separately.",
+    "projectionUpdate": "195f7d9b5c9222ec2ec5f9b39028708ae387097a"
   }
 }

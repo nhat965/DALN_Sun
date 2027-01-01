@@ -23,6 +23,24 @@ test('the archived cases remain reproducible after adding inspection planning, f
   const extensions = [...cases.appended];
   const capacity = extensions.pop();
   assert.equal(capacity.tag,'weekly-capacity-v1');
+  const beforeOptimization = cases.capacityProjection;
+  const profile = report('performance_metrics').capacityBuild;
+  assert.equal(beforeOptimization.oldProjection,profile.before.build.sha256);
+  assert.equal(beforeOptimization.newProjection,report('weekly_capacity').projection);
+  assert.equal(beforeOptimization.changes.length,capacity.added);
+  assert.equal(profile.proof.frames,39);
+  assert.equal(profile.profile.byDate.signature,profile.profile.bySku.signature);
+  const priorRuns = cases.runs.slice(0,-capacity.added);
+  for (const [i,change] of beforeOptimization.changes.entries()) {
+    const current = cases.runs.at(i-capacity.added);
+    assert.equal(change.previous.command,current.command);
+    assert.notEqual(change.previous.sha256,current.sha256);
+    assert.deepEqual(change.fields,['.plan.inputChecksum','.plan.outputChecksum','.plan.projection',
+      ...(current.command.endsWith('--review') ? ['.review.inputChecksum','.review.outputChecksum','.review.pageChecksum'] : [])]);
+    priorRuns.push(change.previous);
+  }
+  assert.equal(digest(priorRuns),beforeOptimization.previousDigest);
+  assert.equal(beforeOptimization.previousDigest,'103d0969ee71c1c6a005ff01be1a1c4c54aeb1ea0c1a2d35716d7a3848da64fa');
   assert.deepEqual(cases.runs.slice(-capacity.added).map(r=>r.command),
     ['capacity','capacity --review','capacity-cost','capacity-cost --review'].map(k=>'node scripts/inventory.mjs simulate '+k));
   const afterWeekly = cases.runs.slice(0,-capacity.added);
