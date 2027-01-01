@@ -1,0 +1,1181 @@
+{
+  "artifacts": {
+    "affine-review.json": {
+      "bytes": 44565,
+      "sha256": "e1873fb893e92f4774d7ba16e43c2b7f6f4faf34ef30af8065b9b6951e6cfe4d"
+    },
+    "affine.gltf": {
+      "bytes": 12470,
+      "sha256": "bfc6b22e860ed83088e57f2b481da55a5308730ef439684390564f377e104f0a"
+    },
+    "affine.svg": {
+      "bytes": 36815,
+      "sha256": "5289e93fb6af610a245a24bae8fcfdfdce5b8be3cf266a2fa791f4f7861405da"
+    }
+  },
+  "binding": "UNBOUND",
+  "calibrationVersion": "2d275e13a1ca8fdb46e2ff1f02d94ce987875a9d9d007aed45aa8de5d589d55b",
+  "cameraInputs": 6,
+  "cameras": [
+    "C0001053_v5",
+    "C0001025_v1",
+    "C0001029_v2",
+    "C0001055_v4",
+    "C0001056_v2"
+  ],
+  "checks": [
+    {
+      "id": "J1",
+      "label": "Nối thanh ngang bên trái",
+      "projected": {
+        "appearance": {
+          "errorPx": 5.498229952152271,
+          "targetPx": [
+            93.45245570170918,
+            173.29200322907278
+          ]
+        },
+        "plane": {
+          "errorPx": 6.0871422138956,
+          "targetPx": [
+            94.08709361995342,
+            173.9756772922523
+          ]
+        }
+      },
+      "sourcePx": [
+        60,
+        233
+      ],
+      "targetPx": [
+        88,
+        174
+      ]
+    },
+    {
+      "id": "J2",
+      "label": "Trụ trái trên thanh ngang",
+      "projected": {
+        "appearance": {
+          "errorPx": 2.2516935658897164,
+          "targetPx": [
+            184.41215086912635,
+            183.82639531791077
+          ]
+        },
+        "plane": {
+          "errorPx": 1.897359447984803,
+          "targetPx": [
+            184.030607461743,
+            184.36897241542982
+          ]
+        }
+      },
+      "sourcePx": [
+        134,
+        247
+      ],
+      "targetPx": [
+        185,
+        186
+      ]
+    },
+    {
+      "id": "J3",
+      "label": "Trụ giữa trái trên thanh ngang",
+      "projected": {
+        "appearance": {
+          "errorPx": 7.654146470679991,
+          "targetPx": [
+            268.3704993352589,
+            191.61374082586875
+          ]
+        },
+        "plane": {
+          "errorPx": 9.249818354026676,
+          "targetPx": [
+            266.80691749035213,
+            192.022924021272
+          ]
+        }
+      },
+      "sourcePx": [
+        207,
+        259
+      ],
+      "targetPx": [
+        276,
+        191
+      ]
+    },
+    {
+      "id": "J4",
+      "label": "Trụ phải trên thanh ngang",
+      "projected": {
+        "appearance": {
+          "errorPx": 5.385577000096847,
+          "targetPx": [
+            457.0613573898211,
+            203.15959216572108
+          ]
+        },
+        "plane": {
+          "errorPx": 1.8125823064628388,
+          "targetPx": [
+            452.7398761018652,
+            203.34529822276312
+          ]
+        }
+      },
+      "sourcePx": [
+        390,
+        283
+      ],
+      "targetPx": [
+        452,
+        205
+      ]
+    },
+    {
+      "id": "J5",
+      "label": "Đầu thanh ngang bên phải",
+      "projected": {
+        "appearance": {
+          "errorPx": 3.26152758162423,
+          "targetPx": [
+            540.9506399636625,
+            211.84286321703806
+          ]
+        },
+        "plane": {
+          "errorPx": 9.298509835547296,
+          "targetPx": [
+            534.77561047437,
+            211.82828201293293
+          ]
+        }
+      },
+      "sourcePx": [
+        483,
+        299
+      ],
+      "targetPx": [
+        544,
+        213
+      ]
+    },
+    {
+      "id": "J6",
+      "label": "Chân ngoài bên trái",
+      "projected": {
+        "appearance": {
+          "errorPx": 3.3285670610527607,
+          "targetPx": [
+            121.23521463854874,
+            222.82221390187433
+          ]
+        },
+        "plane": {
+          "errorPx": 2.7104126446974375,
+          "targetPx": [
+            121.4975825744056,
+            222.25589862001954
+          ]
+        }
+      },
+      "sourcePx": [
+        91,
+        280
+      ],
+      "targetPx": [
+        123,
+        220
+      ]
+    },
+    {
+      "id": "J7",
+      "label": "Chân ngoài bên phải",
+      "projected": {
+        "appearance": {
+          "errorPx": 4.015983589094705,
+          "targetPx": [
+            503.5808189329295,
+            247.18179760272636
+          ]
+        },
+        "plane": {
+          "errorPx": 7.627989344665891,
+          "targetPx": [
+            493.10557676786834,
+            245.73608368082458
+          ]
+        }
+      },
+      "sourcePx": [
+        453,
+        335
+      ],
+      "targetPx": [
+        500,
+        249
+      ]
+    },
+    {
+      "id": "D1",
+      "label": "Ô vuông trên hộp sáng",
+      "projected": {
+        "appearance": {
+          "errorPx": 1.7981323251510837,
+          "targetPx": [
+            326.21653042238864,
+            183.22916396856402
+          ]
+        },
+        "plane": {
+          "errorPx": 3.3719596439413544,
+          "targetPx": [
+            324.7148353025478,
+            183.76013469265834
+          ]
+        }
+      },
+      "sourcePx": [
+        257,
+        254
+      ],
+      "targetPx": [
+        328,
+        183
+      ]
+    },
+    {
+      "id": "D2",
+      "label": "Nhãn sáng trên vật tối",
+      "projected": {
+        "appearance": {
+          "errorPx": 2.3485569367989423,
+          "targetPx": [
+            448.3419358405659,
+            185.82377229485877
+          ]
+        },
+        "plane": {
+          "errorPx": 0.323679658457402,
+          "targetPx": [
+            446.09316678557605,
+            186.30998140486895
+          ]
+        }
+      },
+      "sourcePx": [
+        376,
+        264
+      ],
+      "targetPx": [
+        446,
+        186
+      ]
+    },
+    {
+      "id": "D3",
+      "label": "Góc trên trái tấm tựa dưới kệ",
+      "projected": {
+        "appearance": {
+          "errorPx": 4.326498487863465,
+          "targetPx": [
+            343.73446590272965,
+            221.6471973824435
+          ]
+        },
+        "plane": {
+          "errorPx": 4.206861808671782,
+          "targetPx": [
+            339.12455816160355,
+            221.23431225563598
+          ]
+        }
+      },
+      "sourcePx": [
+        283,
+        294
+      ],
+      "targetPx": [
+        341,
+        225
+      ]
+    }
+  ],
+  "code": {
+    "configs/research/spatial-site03-rig-study-v1.json": "eb13fe7c349c882adcc091ffa533ae9110a5f8d264c12c88955a3ae467fc0ea5",
+    "configs/research/spatial-site03-shelf-v1.json": "a09d4206a7e61a1aec063a139639cfcdb070deb0d09a236903bb543372094f5a",
+    "configs/research/spatial-site03-v1.json": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
+    "packages/dataset_manifest/spatial_site.py": "f351d4b14687e6ee337ac25c63e343fd7d7fed14205ece84bcf87c9b733bbf7a",
+    "packages/shopmap/capture.py": "18bd9ec59aa16e6fe50915cd0db831fde0c6bdac320b465910e64280aaf06701",
+    "packages/shopmap/multiview.py": "c30d87fad0cd8c9efd1ccce10d1af08ae42ded4c76c2ca10d0ddf6ff03920927",
+    "packages/shopmap/review_export.py": "52356ccdf5500ad2a41d8c274670058e8132d43007161767f7cd7231ab29bfd0",
+    "packages/shopmap/rig_consensus.py": "c643b22f035362670f95480066c37f901e930a977735e5f83b3c8e38ea5a60f1",
+    "packages/shopmap/rig_evaluation.py": "db6a70e4f1b102412a7ac5ca18667d338d4c2c38b4376deceabb807b8b4d2b8e",
+    "packages/shopmap/rig_matching.py": "ea54a92c06dd4dda5180d025775518a8664289407b7ef82bcb57a972e917070f",
+    "packages/shopmap/rig_pose.py": "53f5eae706189b660ac22ee5a2e56dc994a372f5f570a0e75e76714471499ba0",
+    "packages/shopmap/rig_refinement.py": "9399ad3b3994131bfc39ee1cd16ff80b4737869acb2ca0898fed824fd02fde66",
+    "packages/shopmap/shelf_plane.py": "51b565349aec617bf47315d996ccf9ba5087ca0fb7e6c8d73c64f4cb9321f0b5",
+    "packages/shopmap/sparse_sfm.py": "43b5c6478072587af3921fa378d6a41635dbe7cac1bd13d10320ca7565c04ce8",
+    "packages/shopmap/stereo_depth.py": "95547780c642228c34ef8f58da23c29c3f1c8c09cf4dc1ba7a176a9e67cd79a1",
+    "scripts/spatial_refine.py": "66a9eeb3d05117906e5bde29ad0af9dbad6617e8c792bdf40424262d50ae3f1c",
+    "scripts/spatial_surface.py": "94c01b4aee9cb8c82bc821cf80795ee78e1b1da02458ff6e2c968e2c23584c54"
+  },
+  "coordinateFrame": "rig-study:2d275e13a1ca8fdb46e2ff1f02d94ce987875a9d9d007aed45aa8de5d589d55b",
+  "evaluationImages": {
+    "C2_f0101": "d26b3e0711d171bee4da1f248e0c19ecd87c4e9b50d07b85ae2b903d54f61957",
+    "C2_f0212": "e3a60327c202913d516f62c439332fdb416b0223cd9b230d72b2d51d5d01b49e",
+    "C2_f0308": "8ad2b0ae21f036e1076d467c30cd7332888c8e95565297989c1af92bed2ce2d7",
+    "C2_f0454": "cbb9121c149877c408008177858be5eea32bc6909bca845882c0a4f1c1e3164c",
+    "C4_f0101": "8787c0093d1c9a322567944bc7becb31403ce67f58d2202b530cb4089f552900",
+    "C4_f0212": "5789168261e72d3411b1f6bddc11456fdb417a9bdf1c380c2bd94ea15498ea39",
+    "C4_f0308": "743e77c14536bfdde420ae4b051c0ce55bee613a35554765c5471eb7fe0899e7",
+    "C4_f0454": "1daaab5bba6bb4acb15133ceeaca36b331c82dffbb184a7df10cab70f1799cb5"
+  },
+  "evidenceStatus": "MAP_ONLY",
+  "excludedNearManual": 11,
+  "geometryVersion": "35945eb89bd5cd515347b6b4217375c055bb8feb6f3402e63e6ba37e5acbf219",
+  "inRegion": 441,
+  "matches": 566,
+  "metrics": {
+    "appearance": {
+      "all": {
+        "invalid": 0,
+        "matches": 247,
+        "supported": 111,
+        "supportedPx": {
+          "n": 111,
+          "p50": 1.2896325823458878,
+          "p90": 2.512498487996731,
+          "p95": 2.7456850871945915,
+          "p99": 2.8426223485197353
+        },
+        "transferPx": {
+          "n": 247,
+          "p50": 3.411916729481298,
+          "p90": 9.459159678975654,
+          "p95": 14.388032731596981,
+          "p99": 141.76194841682894
+        }
+      },
+      "byFrame": [
+        {
+          "allMatches": 102,
+          "frame": 101,
+          "roi": {
+            "invalid": 0,
+            "matches": 61,
+            "supported": 28,
+            "supportedPx": {
+              "n": 28,
+              "p50": 2.0302469472216065,
+              "p90": 2.7503642462438656,
+              "p95": 2.783584517489202,
+              "p99": 2.831063423296563
+            },
+            "transferPx": {
+              "n": 61,
+              "p50": 4.023500105858109,
+              "p90": 8.04536909744801,
+              "p95": 14.342109504006977,
+              "p99": 111.6884682639748
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 1,
+            "supported": 1,
+            "supportedPx": {
+              "n": 1,
+              "p50": 2.179103570774861,
+              "p90": 2.179103570774861,
+              "p95": 2.179103570774861,
+              "p99": 2.179103570774861
+            },
+            "transferPx": {
+              "n": 1,
+              "p50": 2.179103570774861,
+              "p90": 2.179103570774861,
+              "p95": 2.179103570774861,
+              "p99": 2.179103570774861
+            }
+          }
+        },
+        {
+          "allMatches": 76,
+          "frame": 212,
+          "roi": {
+            "invalid": 0,
+            "matches": 57,
+            "supported": 23,
+            "supportedPx": {
+              "n": 23,
+              "p50": 1.45048671416507,
+              "p90": 2.279438424838279,
+              "p95": 2.3018479566672108,
+              "p99": 2.6457842057129786
+            },
+            "transferPx": {
+              "n": 57,
+              "p50": 4.044338070727237,
+              "p90": 11.63447162483033,
+              "p95": 13.941159227822608,
+              "p99": 77.48462027349808
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 7,
+            "supported": 3,
+            "supportedPx": {
+              "n": 3,
+              "p50": 2.15667957016048,
+              "p90": 2.15667957016048,
+              "p95": 2.15667957016048,
+              "p99": 2.15667957016048
+            },
+            "transferPx": {
+              "n": 7,
+              "p50": 3.6624831773089395,
+              "p90": 72.01688207176942,
+              "p95": 113.02491858473687,
+              "p99": 145.83134779511096
+            }
+          }
+        },
+        {
+          "allMatches": 74,
+          "frame": 308,
+          "roi": {
+            "invalid": 0,
+            "matches": 60,
+            "supported": 30,
+            "supportedPx": {
+              "n": 30,
+              "p50": 1.105642173732365,
+              "p90": 2.086767665903606,
+              "p95": 2.313048740469932,
+              "p99": 2.6907021052826883
+            },
+            "transferPx": {
+              "n": 60,
+              "p50": 2.917954511786499,
+              "p90": 8.170442046292056,
+              "p95": 16.618402893509142,
+              "p99": 268.5625624682276
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 5,
+            "supported": 2,
+            "supportedPx": {
+              "n": 2,
+              "p50": 1.9717873854617487,
+              "p90": 2.048012882071375,
+              "p95": 2.0575410691475784,
+              "p99": 2.065163618808541
+            },
+            "transferPx": {
+              "n": 5,
+              "p50": 14.40771411484984,
+              "p90": 333.99935437464535,
+              "p95": 402.88018796034675,
+              "p99": 457.98485482890806
+            }
+          }
+        },
+        {
+          "allMatches": 90,
+          "frame": 454,
+          "roi": {
+            "invalid": 0,
+            "matches": 69,
+            "supported": 30,
+            "supportedPx": {
+              "n": 30,
+              "p50": 1.2763328603277935,
+              "p90": 2.3902293490357076,
+              "p95": 2.6561435509024727,
+              "p99": 2.8021246929120083
+            },
+            "transferPx": {
+              "n": 69,
+              "p50": 3.272787420865563,
+              "p90": 10.736093091578272,
+              "p95": 12.964533441526289,
+              "p99": 128.8535330890121
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 1,
+            "supported": 0,
+            "supportedPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "transferPx": {
+              "n": 1,
+              "p50": 51.45067883851224,
+              "p90": 51.45067883851224,
+              "p95": 51.45067883851224,
+              "p99": 51.45067883851224
+            }
+          }
+        }
+      ],
+      "manualPx": {
+        "n": 10,
+        "p50": 3.6722753250737328,
+        "p90": 5.713821604005043,
+        "p95": 6.683984037342515,
+        "p99": 7.460113984012496
+      },
+      "objectDetailPx": {
+        "n": 3,
+        "p50": 2.3485569367989423,
+        "p90": 3.930910177650561,
+        "p95": 4.128704332757013,
+        "p99": 4.286939656842175
+      },
+      "separated": {
+        "invalid": 0,
+        "matches": 14,
+        "supported": 6,
+        "supportedPx": {
+          "n": 6,
+          "p50": 2.111874413192131,
+          "p90": 2.167891570467663,
+          "p95": 2.1734975706212545,
+          "p99": 2.1779823707441275
+        },
+        "transferPx": {
+          "n": 14,
+          "p50": 9.03509864607939,
+          "p90": 146.0301246536554,
+          "p95": 265.23777835462477,
+          "p99": 430.4563729077634
+        }
+      },
+      "structuralPx": {
+        "n": 7,
+        "p50": 4.015983589094705,
+        "p90": 6.36059655956336,
+        "p95": 7.007371515121673,
+        "p99": 7.524791479568327
+      }
+    },
+    "plane": {
+      "all": {
+        "invalid": 0,
+        "matches": 247,
+        "supported": 112,
+        "supportedPx": {
+          "n": 112,
+          "p50": 1.302524565921237,
+          "p90": 2.4560495130432316,
+          "p95": 2.636287659010237,
+          "p99": 2.8420492351049282
+        },
+        "transferPx": {
+          "n": 247,
+          "p50": 3.249605789251669,
+          "p90": 10.524532839419306,
+          "p95": 12.74340380002716,
+          "p99": 145.23688718916847
+        }
+      },
+      "byFrame": [
+        {
+          "allMatches": 102,
+          "frame": 101,
+          "roi": {
+            "invalid": 0,
+            "matches": 61,
+            "supported": 28,
+            "supportedPx": {
+              "n": 28,
+              "p50": 1.471508958685577,
+              "p90": 2.598540751843403,
+              "p95": 2.6145270340585323,
+              "p99": 2.783148986515836
+            },
+            "transferPx": {
+              "n": 61,
+              "p50": 3.0930828478232373,
+              "p90": 10.448040470690502,
+              "p95": 14.535326554358639,
+              "p99": 117.15884637780198
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 1,
+            "supported": 1,
+            "supportedPx": {
+              "n": 1,
+              "p50": 1.1978690193907344,
+              "p90": 1.1978690193907344,
+              "p95": 1.1978690193907344,
+              "p99": 1.1978690193907344
+            },
+            "transferPx": {
+              "n": 1,
+              "p50": 1.1978690193907344,
+              "p90": 1.1978690193907344,
+              "p95": 1.1978690193907344,
+              "p99": 1.1978690193907344
+            }
+          }
+        },
+        {
+          "allMatches": 76,
+          "frame": 212,
+          "roi": {
+            "invalid": 0,
+            "matches": 57,
+            "supported": 21,
+            "supportedPx": {
+              "n": 21,
+              "p50": 1.024469120906095,
+              "p90": 2.21870557395004,
+              "p95": 2.65525769352407,
+              "p99": 2.7402324080099314
+            },
+            "transferPx": {
+              "n": 57,
+              "p50": 3.5574674274284765,
+              "p90": 10.715385823150493,
+              "p95": 12.74340380002716,
+              "p99": 74.4573849193791
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 7,
+            "supported": 4,
+            "supportedPx": {
+              "n": 4,
+              "p50": 1.4642859371071477,
+              "p90": 2.4385997920684637,
+              "p95": 2.6000379393499298,
+              "p99": 2.7291884571751033
+            },
+            "transferPx": {
+              "n": 7,
+              "p50": 2.7614760866313968,
+              "p90": 64.66424947245532,
+              "p95": 108.53515644873866,
+              "p99": 143.6318820297655
+            }
+          }
+        },
+        {
+          "allMatches": 74,
+          "frame": 308,
+          "roi": {
+            "invalid": 0,
+            "matches": 60,
+            "supported": 30,
+            "supportedPx": {
+              "n": 30,
+              "p50": 1.0019689803047624,
+              "p90": 2.2196439940449166,
+              "p95": 2.4247913679400046,
+              "p99": 2.7899123122359812
+            },
+            "transferPx": {
+              "n": 60,
+              "p50": 2.983160107614351,
+              "p90": 9.167581809909553,
+              "p95": 13.773197151207127,
+              "p99": 281.61035123930765
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 5,
+            "supported": 2,
+            "supportedPx": {
+              "n": 2,
+              "p50": 1.0865002304781957,
+              "p90": 1.1446536891176176,
+              "p95": 1.1519228714475451,
+              "p99": 1.1577382173114874
+            },
+            "transferPx": {
+              "n": 5,
+              "p50": 4.45905396515058,
+              "p90": 348.7079028818372,
+              "p95": 419.3369046108143,
+              "p99": 475.84010599399613
+            }
+          }
+        },
+        {
+          "allMatches": 90,
+          "frame": 454,
+          "roi": {
+            "invalid": 0,
+            "matches": 69,
+            "supported": 33,
+            "supportedPx": {
+              "n": 33,
+              "p50": 1.5669693572639765,
+              "p90": 2.4560495130432316,
+              "p95": 2.674894632961976,
+              "p99": 2.8042232158454428
+            },
+            "transferPx": {
+              "n": 69,
+              "p50": 3.1698554347770433,
+              "p90": 10.589443323392048,
+              "p95": 12.536267308318996,
+              "p99": 140.5122915319345
+            }
+          },
+          "separated": {
+            "invalid": 0,
+            "matches": 1,
+            "supported": 0,
+            "supportedPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "transferPx": {
+              "n": 1,
+              "p50": 48.956125037314656,
+              "p90": 48.956125037314656,
+              "p95": 48.956125037314656,
+              "p99": 48.956125037314656
+            }
+          }
+        }
+      ],
+      "manualPx": {
+        "n": 10,
+        "p50": 3.789410726306568,
+        "p90": 9.254687502178738,
+        "p95": 9.276598668863016,
+        "p99": 9.294127602210441
+      },
+      "objectDetailPx": {
+        "n": 3,
+        "p50": 3.3719596439413544,
+        "p90": 4.039881375725696,
+        "p95": 4.1233715921987395,
+        "p99": 4.190163765377173
+      },
+      "separated": {
+        "invalid": 0,
+        "matches": 14,
+        "supported": 7,
+        "supportedPx": {
+          "n": 7,
+          "p50": 1.243350102792676,
+          "p90": 2.1157234975055306,
+          "p95": 2.438599792068463,
+          "p99": 2.69690082771881
+        },
+        "transferPx": {
+          "n": 14,
+          "p50": 3.610265025890988,
+          "p90": 147.73051370598728,
+          "p95": 270.5520084451914,
+          "p99": 446.08312676087127
+        }
+      },
+      "structuralPx": {
+        "n": 7,
+        "p50": 6.0871422138956,
+        "p90": 9.269294946634924,
+        "p95": 9.283902391091111,
+        "p99": 9.295588346656059
+      }
+    }
+  },
+  "parent": "c98bba2e1556af671bbcf3d0cb6b8a9386f64356a2f7d70f16ff95e0f7a90473",
+  "physicalAccuracy": null,
+  "points": 529,
+  "protocol": {
+    "diagnostic": "All hand marks from frame 45 are rough visual checks, not surveyed ground truth. Some are at different depths. Report each discrepancy, including failed transfers. No threshold selected from these checks.",
+    "evaluation": "All unwarped mutual SIFT correspondences beginning in the same source region. Score unmodified transforms on all four additional nominal times. Report all observations, also those more than four pixels from all original matching inputs in both cameras. Not independent of scene or textures. Do not use check marks or additional frames to adjust ROI or fit.",
+    "evaluationFrames": [
+      101,
+      212,
+      308,
+      454
+    ],
+    "fitTolerancePx": 3,
+    "hypotheses": 1200,
+    "limits": [
+      "MANUAL_SOURCE_REGIONS",
+      "SHELF_PLANE_CANDIDATE",
+      "NO_SKU",
+      "NO_COUNT",
+      "NO_METRIC_SCALE",
+      "NO_PHYSICAL_SYNC",
+      "NO_PRODUCT_AVAILABILITY"
+    ],
+    "marksExclusion": "Do not use any source or destination feature within 4 px of the ten manual marks when fitting either shelf transfer. They were not excluded from the previous camera study.",
+    "minHullFraction": 0.025,
+    "minimumSupports": 12,
+    "privacy": "No person annotations. The manually indicated shelf patches are illustrative regions on this frame only. No object identity or business mapping.",
+    "seed": 37,
+    "train": "Use the corrected affine tree (no weighted refinement) unchanged. Triangulate unique mutual RootSIFT votes on rectified frame 45 in the annotated C2 region. Require the established cheirality, parallax and reprojection gates. Fit two alternative maps to C4, appearance homography RANSAC and a 3D plane fit using symmetric transfer residuals. No floor extrapolation. Compute a separate display cloud from the original tree, verified by both available stereo depths."
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 81.796875,
+    "peakRSS": 411254784,
+    "reproduceSeconds": 89.40282350010239,
+    "surfaceSeconds": 0.28050409990828484,
+    "wallSeconds": 95.92208830011077
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.shelf.surface.1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "sourceMode": "reconstructed",
+  "stereo": [
+    {
+      "accepted": false,
+      "cameras": [
+        "C0001025_v1",
+        "C0001029_v2"
+      ],
+      "depthAgreement": 14,
+      "depthChecks": {
+        "dualAgreement": 1,
+        "eligible": 42,
+        "incompatible": 4,
+        "invalid": 0,
+        "missing": 0,
+        "outsideTolerance": 24,
+        "singleAgreement": 13
+      },
+      "hull": 0.04255029840965591,
+      "observedToPredictedDepthRatio": {
+        "n": 38,
+        "p50": 0.8483625089950878,
+        "p90": 0.913977438239741,
+        "p95": 0.9538496849912754,
+        "p99": 0.9980034946248612
+      },
+      "positive": 44,
+      "reprojectionPx": {
+        "n": 42,
+        "p50": 0.3753674140518599,
+        "p90": 1.1190511944308936,
+        "p95": 1.2454667060862905,
+        "p99": 1.5962355522696479
+      },
+      "scaleRatio": 1.5406154580587217,
+      "spanning": false,
+      "usable": 42
+    },
+    {
+      "accepted": true,
+      "cameras": [
+        "C0001025_v1",
+        "C0001053_v5"
+      ],
+      "depthAgreement": 344,
+      "depthChecks": {
+        "dualAgreement": 209,
+        "eligible": 394,
+        "incompatible": 1,
+        "invalid": 0,
+        "missing": 54,
+        "outsideTolerance": 49,
+        "singleAgreement": 135
+      },
+      "hull": 0.37669064956254344,
+      "observedToPredictedDepthRatio": {
+        "n": 393,
+        "p50": 1.0001363135438495,
+        "p90": 1.0569606715961397,
+        "p95": 1.0732070040825987,
+        "p99": 1.1260069860159545
+      },
+      "positive": 448,
+      "reprojectionPx": {
+        "n": 448,
+        "p50": 0.20751330170271803,
+        "p90": 0.6272501217496734,
+        "p95": 0.9934926203670258,
+        "p99": 2.503664279475267
+      },
+      "scaleRatio": 0.9999999999999999,
+      "spanning": true,
+      "usable": 448
+    },
+    {
+      "accepted": false,
+      "cameras": [
+        "C0001025_v1",
+        "C0001055_v4"
+      ],
+      "depthAgreement": 4,
+      "depthChecks": {
+        "dualAgreement": 1,
+        "eligible": 5,
+        "incompatible": 0,
+        "invalid": 0,
+        "missing": 0,
+        "outsideTolerance": 1,
+        "singleAgreement": 3
+      },
+      "hull": 0.0017211807621568672,
+      "observedToPredictedDepthRatio": {
+        "n": 5,
+        "p50": 1.121855120540942,
+        "p90": 1.2973765073543748,
+        "p95": 1.3480186798858989,
+        "p99": 1.388532417911118
+      },
+      "positive": 35,
+      "reprojectionPx": {
+        "n": 5,
+        "p50": 0.7482971157662921,
+        "p90": 1.7634153489408078,
+        "p95": 2.003627608269682,
+        "p99": 2.1957974157327818
+      },
+      "scaleRatio": 1.036862230992473,
+      "spanning": false,
+      "usable": 5
+    },
+    {
+      "accepted": true,
+      "cameras": [
+        "C0001029_v2",
+        "C0001053_v5"
+      ],
+      "depthAgreement": 73,
+      "depthChecks": {
+        "dualAgreement": 0,
+        "eligible": 156,
+        "incompatible": 48,
+        "invalid": 0,
+        "missing": 4,
+        "outsideTolerance": 35,
+        "singleAgreement": 73
+      },
+      "hull": 0.13076649604087098,
+      "observedToPredictedDepthRatio": {
+        "n": 108,
+        "p50": 1.0069415262268835,
+        "p90": 1.3550148479218682,
+        "p95": 1.3754850510159966,
+        "p99": 1.4072382762969031
+      },
+      "positive": 160,
+      "reprojectionPx": {
+        "n": 160,
+        "p50": 0.3286835025586947,
+        "p90": 0.9306315341161829,
+        "p95": 1.1504910376079203,
+        "p99": 2.3832242741616496
+      },
+      "scaleRatio": 1.0,
+      "spanning": true,
+      "usable": 160
+    },
+    {
+      "accepted": false,
+      "cameras": [
+        "C0001029_v2",
+        "C0001055_v4"
+      ],
+      "depthAgreement": 0,
+      "depthChecks": {
+        "dualAgreement": 0,
+        "eligible": 0,
+        "incompatible": 0,
+        "invalid": 0,
+        "missing": 0,
+        "outsideTolerance": 0,
+        "singleAgreement": 0
+      },
+      "hull": 0.0,
+      "observedToPredictedDepthRatio": {
+        "n": 0,
+        "p50": null,
+        "p90": null,
+        "p95": null,
+        "p99": null
+      },
+      "positive": 43,
+      "reprojectionPx": {
+        "n": 0,
+        "p50": null,
+        "p90": null,
+        "p95": null,
+        "p99": null
+      },
+      "scaleRatio": 0.9172607186723505,
+      "spanning": false,
+      "usable": 0
+    },
+    {
+      "accepted": true,
+      "cameras": [
+        "C0001053_v5",
+        "C0001055_v4"
+      ],
+      "depthAgreement": 45,
+      "depthChecks": {
+        "dualAgreement": 26,
+        "eligible": 49,
+        "incompatible": 1,
+        "invalid": 0,
+        "missing": 7,
+        "outsideTolerance": 3,
+        "singleAgreement": 19
+      },
+      "hull": 0.08287855434301235,
+      "observedToPredictedDepthRatio": {
+        "n": 48,
+        "p50": 0.9961946342600158,
+        "p90": 1.0616094282462893,
+        "p95": 1.0894093131364138,
+        "p99": 1.2712339601934282
+      },
+      "positive": 56,
+      "reprojectionPx": {
+        "n": 56,
+        "p50": 0.8067661801411192,
+        "p90": 2.045275433570632,
+        "p95": 2.3582927391880872,
+        "p99": 2.5786585184795956
+      },
+      "scaleRatio": 1.0,
+      "spanning": true,
+      "usable": 56
+    },
+    {
+      "accepted": true,
+      "cameras": [
+        "C0001055_v4",
+        "C0001056_v2"
+      ],
+      "depthAgreement": 67,
+      "depthChecks": {
+        "dualAgreement": 0,
+        "eligible": 98,
+        "incompatible": 15,
+        "invalid": 0,
+        "missing": 38,
+        "outsideTolerance": 16,
+        "singleAgreement": 67
+      },
+      "hull": 0.17452397174272744,
+      "observedToPredictedDepthRatio": {
+        "n": 83,
+        "p50": 0.9923677049954617,
+        "p90": 1.1755403533415572,
+        "p95": 1.2441512585400023,
+        "p99": 1.3749341234847643
+      },
+      "positive": 136,
+      "reprojectionPx": {
+        "n": 136,
+        "p50": 0.33590187224486945,
+        "p90": 0.8306069281260453,
+        "p95": 1.0976129088038846,
+        "p99": 1.4594495516280037
+      },
+      "scaleRatio": 1.0000000000000002,
+      "spanning": true,
+      "usable": 136
+    }
+  ],
+  "support": {
+    "candidates": 430,
+    "evidenceStatus": "MAP_ONLY",
+    "hull": 0.16879969503704728,
+    "inlierParallaxDeg": {
+      "n": 196,
+      "p50": 16.905264367701697,
+      "p90": 20.367470347000115,
+      "p95": 21.067155699926214,
+      "p99": 22.822300872726274
+    },
+    "inlierReprojectionPx": {
+      "n": 196,
+      "p50": 0.15442551656406722,
+      "p90": 0.4265027313010562,
+      "p95": 0.5763126974771297,
+      "p99": 1.02747762632935
+    },
+    "planeEquation": "q dot source_optical_X = 1",
+    "planeInliers": 196,
+    "q": [
+      0.1152637017428307,
+      -0.4095649412293216,
+      0.3770710536241133
+    ],
+    "scaleVerified": false,
+    "triangulated": 380
+  },
+  "trainingImages": {
+    "C2_f0045": "1702dabd549377d376ab6f2a336895236e2220053c8cf0825c0f4d7078899aed",
+    "C4_f0045": "22657c71d54c8c1db59b1a69e22d5ce39d2f3f452dce7cec3106a78541b03373"
+  },
+  "transforms": {
+    "appearance": [
+      [
+        1.4562255131992377,
+        -0.2764809638521795,
+        76.18780744463957
+      ],
+      [
+        0.022070669591917433,
+        1.2080096120350705,
+        -98.94951181310756
+      ],
+      [
+        0.0005175505635177472,
+        0.00012798666563223712,
+        1.0
+      ]
+    ],
+    "plane": [
+      [
+        1.2276972272817293,
+        -0.19241125127878364,
+        56.40240550207477
+      ],
+      [
+        0.012298067701076967,
+        1.0853162402572145,
+        -96.01399996235611
+      ],
+      [
+        0.000401806109709876,
+        0.00046775564761688084,
+        0.772793083277043
+      ]
+    ]
+  }
+}
