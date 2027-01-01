@@ -80,3 +80,30 @@ test('custom alternative lead times compare the same draws and reject unknown or
       { code: 'INVALID_SCENARIO' });
   }
 });
+
+test('supplier short fill preserves the request, minimum, cost and dispatch balance', () => {
+  for (const quantity of [1, 10, 90]) {
+    const [a, b] = simulateReplenishment(snapshot(), { policy: 'fixed', days: 4, dailyDemand: 1,
+      orderCost: 5, quantity, minimum: quantity, scenarios: ['S0', 'S6'] }).scenarios;
+    assert.equal(a.firstSample.confirmedUnits, quantity);
+    assert.equal(b.firstSample.orderedUnits, quantity);
+    assert.equal(b.firstSample.ordersPlaced, 1);
+    assert.equal(b.firstSample.orderingCost, 5);
+    assert.equal(b.firstSample.receivedUnits, Math.floor(7 * quantity / 10));
+    assert.equal(b.firstSample.confirmedUnits + b.firstSample.unconfirmedUnits, quantity);
+  }
+  const repeated = simulateReplenishment(snapshot(0), { days: 3, quantity: 1, minimum: 1, orderCost: 5,
+    dailyDemand: 1, scenarios: ['S0', 'S6'] }).scenarios[1];
+  assert.equal(repeated.firstSample.ordersPlaced, 4);
+  assert.equal(repeated.firstSample.confirmedUnits, 0);
+  assert.equal(repeated.firstSample.orderingCost, 20);
+  assert.equal(repeated.daily[0].orderedUnits, 1);
+  assert.equal(repeated.daily[0].confirmedUnits, 0);
+});
+
+test('late corrections cannot initiate a simulation from a date before they were known', () => {
+  const scope = { datasetId: 'synthetic', storeId: 's', productId: 'p' };
+  const state = createInventorySession(scope).step('2024-02-28', [fixtureInventoryObservation(scope,
+    { kind: 'InventorySnapshot', quantity: 3, businessDate: '2024-02-28', availableAt: '2024-03-01', line: 1 })], '2024-03-01');
+  assert.throws(() => simulateReplenishment({ state, history: [] }, { dailyDemand: 1 }), { code: 'BLOCKED_EVIDENCE' });
+});

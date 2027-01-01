@@ -12,7 +12,7 @@ const options = { custom: 'Tự chọn chính sách và ngày giao', S1: 'Dùng 
   S5: 'Khuyến mại 3 ngày', S6: 'Nguồn cung giảm 30%', S7: 'Dùng chính sách dự trữ an toàn cao hơn', S8: 'Đặt theo dự báo', S9: 'Tăng cầu và trễ giao' };
 const n = z.number().finite();
 const metrics = z.object({
-  orderedUnits: n, averageInventory: n, endingStock: n, serviceLevel: n, lostDemandUnits: n, ordersPlaced: n,
+  orderedUnits: n, confirmedUnits: n, unconfirmedUnits: n, averageInventory: n, endingStock: n, serviceLevel: n, lostDemandUnits: n, ordersPlaced: n,
   fillRate: n.nullable(), stockoutDays: n, stockoutEpisodes: n, maximumInventory: n,
   coverageDays: n.nullable(), turnover: n.nullable(), holdingCost: n.nullable(), orderingCost: n.nullable(), shortageCost: n.nullable(),
 });
@@ -26,9 +26,9 @@ const result = z.object({ status: z.literal('SIMULATION_ONLY'), realOrders: z.li
     distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n }), range95: z.array(n).nullable(),
       pairedLoss: z.object({ estimate: n, mc95: z.tuple([n, n]).nullable() }),
       halfRunMeanDifference: n.nullable() }),
-    openingOrder: z.object({ units: n, lead: n }),
+    openingOrder: z.object({ orderedUnits: n, confirmedUnits: n, lead: n }),
     daily: z.array(z.object({ date: z.iso.date(), closingStock: n, demandUnits: n, receivedUnits: n, lostDemandUnits: n,
-      orderedUnits: n, pendingUnits: n })),
+      orderedUnits: n, confirmedUnits: n, pendingUnits: n })),
   })).length(3) });
 type Result = z.infer<typeof result>;
 const fields = {
@@ -45,7 +45,8 @@ const metricNames = {
   lostDemandUnits: 'Nhu cầu chưa đáp ứng', stockoutDays: 'Ngày thiếu', stockoutEpisodes: 'Đợt thiếu',
   fillRate: 'Tỷ lệ đáp ứng số lượng', serviceLevel: 'Tỷ lệ ngày đủ hàng', averageInventory: 'Tồn trung bình',
   maximumInventory: 'Tồn lớn nhất', endingStock: 'Tồn cuối', coverageDays: 'Số ngày đủ dùng cuối kỳ', turnover: 'Vòng quay theo lượng',
-  ordersPlaced: 'Số đơn mô phỏng', orderedUnits: 'Lượng đã đặt', holdingCost: 'Chi phí lưu kho', orderingCost: 'Chi phí đặt',
+  ordersPlaced: 'Số đơn mô phỏng', orderedUnits: 'Lượng đã đặt', confirmedUnits: 'Lượng được xác nhận',
+  unconfirmedUnits: 'Lượng chưa được cấp', holdingCost: 'Chi phí lưu kho', orderingCost: 'Chi phí đặt',
   shortageCost: 'Chi phí thiếu hàng',
 } as const;
 function Comparison({ run }: { run: Result }) {
@@ -74,7 +75,8 @@ function Comparison({ run }: { run: Result }) {
       <div className="iv-scroll"><table><thead><tr><th>Chỉ số</th>{runs.map((s, i) =>
         <th key={s.id}>{letters[i]} · {s.title}</th>)}</tr></thead>
         <tbody><tr><th>Quy tắc áp dụng</th>{runs.map(s => <td key={s.id}>{rule(s.policy)}</td>)}</tr>
-          <tr><th>Đặt ngay lúc chốt</th>{runs.map(s => <td key={s.id}>{fmt(s.openingOrder.units)}</td>)}</tr>
+          <tr><th>Đặt ngay lúc chốt</th>{runs.map(s => <td key={s.id}>{fmt(s.openingOrder.orderedUnits)}</td>)}</tr>
+          <tr><th>Xác nhận lúc chốt</th>{runs.map(s => <td key={s.id}>{fmt(s.openingOrder.confirmedUnits)}</td>)}</tr>
           <tr><th>Thời gian giao cơ sở</th>{runs.map(s => <td key={s.id}>{fmt(s.policy.leadTime + s.policy.delay)} ngày</td>)}</tr>
           {Object.entries(metricNames).map(([key, name]) => {
             const k = key as keyof typeof metricNames;
@@ -101,9 +103,9 @@ function Comparison({ run }: { run: Result }) {
     </section>}
     <section className="iv-panel"><div className="iv-bar"><h2>Nhật ký mô phỏng</h2>
       <Filter label="Phương án" value={view} values={Object.fromEntries(runs.map((s, i) => [i, letters[i] + ' · ' + s.title]))} onChange={setView}/></div>
-      <div className="iv-scroll"><table><thead><tr><th>Ngày</th><th>Nhận</th><th>Cầu</th><th>Thiếu</th><th>Tồn cuối</th><th>Đặt thêm</th><th>Đang chuyển</th></tr></thead>
+      <div className="iv-scroll"><table><thead><tr><th>Ngày</th><th>Nhận</th><th>Cầu</th><th>Thiếu</th><th>Tồn cuối</th><th>Đặt thêm</th><th>Xác nhận</th><th>Đang chuyển</th></tr></thead>
         <tbody>{selected.daily.map(d => <tr key={d.date}><td>{asDate(d.date)}</td><td>{d.receivedUnits}</td><td>{d.demandUnits}</td>
-          <td>{d.lostDemandUnits}</td><td>{d.closingStock}</td><td>{d.orderedUnits}</td><td>{d.pendingUnits}</td></tr>)}</tbody>
+          <td>{d.lostDemandUnits}</td><td>{d.closingStock}</td><td>{d.orderedUnits}</td><td>{d.confirmedUnits}</td><td>{d.pendingUnits}</td></tr>)}</tbody>
       </table></div>
       <details><summary>Giả định và bằng chứng để phát lại</summary>
         {run.assumptions.map(a => <p key={a}>{a}</p>)}
