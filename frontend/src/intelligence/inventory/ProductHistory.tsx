@@ -117,7 +117,7 @@ function Analysis({ data, navigate, selection, params }: {
           {' '}Chưa có tổng đầy đủ để dự báo.</p>}
         <p>{l.unexplainedNetFlow === null ? 'Thiếu số dư liền kỳ hoặc dòng đã xác minh để tính chênh lệch.' :
           'Phần còn lại bằng thay đổi tồn trừ dòng ròng đã biết. Cần chứng từ để xác định nguyên nhân.'}</p>
-        <SalesAlignment data={data}/>
+        <SalesAlignment data={data} navigate={navigate}/>
         <details><summary>Những dòng còn thiếu</summary><p>{l.missingFlows.map(k => flows[k]).join(', ') || 'Đủ các thành phần.'}</p>
           <p>Hàng khách trả chỉ cộng lại khi xác nhận đã nhập kho.</p></details>
       </section>

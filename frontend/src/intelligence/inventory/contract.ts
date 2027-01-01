@@ -51,6 +51,8 @@ export type Product = z.infer<typeof product>;
 export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
+  noSaleChanges: z.object({ increases: number.int().nonnegative(), decreases: number.int().nonnegative(),
+    proposed: number.int().nonnegative() }).nullable(),
   workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
   counts: z.object({ recordedSales: number, positiveSales: number, availabilityOnly: number, products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, unassessed: number, negative: number,
     missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
@@ -130,8 +132,19 @@ const comparison = z.discriminatedUnion('status', [
     scope: z.literal('SAME_DAY_OTHER_STORES_AND_PRODUCTS'), conversion: z.null(), protocol: digest,
     source: digest, index: digest, snapshot: digest, examples: z.array(comparisonRow).max(180) }),
 ]);
+const calendarCount = number.int().nonnegative();
+const calendar = z.discriminatedUnion('status', [
+  z.object({ version: z.literal('inventory.calendar-check.1'), status: z.literal('INDEX_NOT_READY') }),
+  z.object({ version: z.literal('inventory.calendar-check.1'), status: z.literal('EXPLORATORY'),
+    scope: z.literal('SAME_DATE_OTHER_STORES'), conversion: z.null(), protocol: digest,
+    source: digest, index: digest, snapshot: digest, examples: z.array(z.object({
+      day, boundary: z.boolean(), daysUntil: number.int().min(1).max(35), sales: calendarCount, delta: number.int(),
+      changed: z.boolean(), matches: z.boolean().nullable(), stores: calendarCount, peers: calendarCount, count: calendarCount,
+    }).refine(r => r.count <= r.peers && r.stores <= r.peers &&
+      r.changed === (r.delta !== 0) && r.matches === (r.sales > 0 ? -r.delta === r.sales * r.daysUntil : null))).max(180) }),
+]);
 const alignment = z.object({
-  comparison: comparison.optional(),
+  calendar: calendar.optional(), comparison: comparison.optional(),
   version: z.literal('inventory.sales-identity.1'), evidence: z.literal('DIAGNOSTIC'), assumption: z.literal('ONE_FOR_ONE'),
   from: day, through: day, eligible: count, exact: count, larger: count, smaller: count,
   latest: z.object({ day, opening: number, closing: number, sales: number.positive(), delta: number, snapshot: z.string() }).nullable(),
@@ -230,9 +243,18 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   if (route === 'stores' && (data.index !== source.index || data.revision !== source.revision)) mismatch();
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
+        (source.dataset === 'set-c') !== (data.noSaleChanges !== null) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
     const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision } = payload.data as Detail;
+    const diagnostic = alignment?.calendar;
+    if ((state.datasetId === 'set-c') !== !!diagnostic || diagnostic?.status === 'EXPLORATORY' &&
+      (diagnostic.snapshot !== state.checksum || diagnostic.source !== source.index ||
+      diagnostic.examples.some((row, i) => {
+        const actual = history.find(h => h.day === row.day);
+        return (i > 0 && diagnostic.examples[i-1].day >= row.day) || !actual || actual.sales !== row.sales ||
+          actual.returns !== null || actual.delta !== row.delta;
+      }))) mismatch();
     const peers = alignment?.comparison;
     if (peers?.status === 'DIAGNOSTIC' && (
       !['set-c', 'set-d'].includes(state.datasetId) || peers.snapshot !== state.checksum || peers.source !== source.index ||

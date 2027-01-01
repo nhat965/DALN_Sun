@@ -60,6 +60,50 @@ test('daily peer evidence stops at the selected close and never changes the ledg
   assert.notEqual(other.alignment.comparison.source, comparison.source);
 });
 
+test('closing-date review excludes the focal store, preserves ranks, and never changes the historical cutoff', {
+  skip: ['calendar-set-c', 'set-c'].every(present) ? false : 'External calendar index required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const store = 'dataset=set-c&store=STR-006&date=2025-01-26';
+  const sku = store + '&sku=PROD-0000202';
+  const get = (routeName, query) => {
+    const r = api.query(route(routeName), query);
+    assert.equal(r.status, 200);
+    return r.body.data;
+  };
+  const before = get('replay', sku);
+  const point = before.alignment.calendar.examples.at(-1);
+  assert.deepEqual(point, { day: '2025-01-26', boundary: true, daysUntil: 28, sales: 0,
+    delta: -1670, changed: true, matches: null, stores: 26, peers: 500, count: 320 });
+  const weekday = get('replay', 'dataset=set-c&store=STR-006&sku=PROD-0000016&date=2024-06-04');
+  const noSale = weekday.alignment.calendar.examples.at(-1);
+  assert.equal(noSale.day, '2024-06-04');
+  assert.equal(noSale.boundary, false);
+  assert.equal(noSale.sales, 0);
+  assert.equal(noSale.delta, 52);
+  assert.equal(noSale.changed, true);
+  assert.equal(noSale.matches, null);
+  const sale = before.alignment.calendar.examples.find(r => r.day === '2025-01-24');
+  assert.equal(sale.sales, 62);
+  assert.equal(sale.matches, true);
+  assert.ok(before.alignment.calendar.examples.every(r => r.day <= before.asOf));
+  const after = get('replay', sku.replace('01-26', '02-04') + '&review=1');
+  assert.deepEqual(after.alignment.calendar.examples.find(r => r.day === before.asOf), point);
+  assert.deepEqual(get('replay', sku+'&review=1').state, before.state);
+  const group = get('anomalies', store + '&flow=changed-without-sales&size=50');
+  assert.deepEqual(group.noSaleChanges, { increases: 0, decreases: 14, proposed: 7 });
+  assert.equal(group.items.length, 14);
+  assert.ok(group.items.every(row => row.sales === 0 && row.issues.includes('INVENTORY_DROP_UNEXPLAINED')));
+  const full = get('work-queue', store + '&size=50');
+  assert.deepEqual(full.items.filter(item => group.items.some(r => r.productId === item.productId)), group.items);
+  const smaller = get('work-queue', store + '&flow=changed-without-sales&budget=5');
+  assert.deepEqual(smaller.items, group.items);
+  assert.equal(smaller.noSaleChanges.proposed, 5);
+  assert.equal(api.query(route('anomalies'), 'dataset=set-d&store=STR-1006&date=2026-01-19&flow=changed-without-sales').status, 400);
+  assert.equal(api.query(route('anomalies'), store + '&flow=other').status, 400);
+});
+
 test('a changed legacy runtime input cannot silently alter LT replay on an old study', () => {
   verifyPolicyRuntime();
   assert.throws(() => verifyPolicyRuntime(() => '0'.repeat(64)), { code: 'INCOMPATIBLE_INDEX' });

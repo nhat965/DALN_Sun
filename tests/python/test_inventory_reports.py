@@ -68,6 +68,34 @@ class ResearchIntegrity(unittest.TestCase):
             self.assertEqual(combined["sameDay"] - combined["oneSupported"], combined["gained"] - combined["lost"])
             self.assertEqual(sum(r["eligible"] for k, r in totals.items() if k[0].isdigit()), combined["eligible"])
 
+    def test_calendar_review_separates_zero_sales_from_signed_matches(self):
+        from packages.dataset_validation.inventory_calendar import PIN, PROTOCOL
+        calendar = report("calendar_check")
+        peers = report("sales_alignment")
+        self.assertEqual(calendar["protocol"], sha(PROTOCOL))
+        self.assertEqual(calendar["protocol"], PIN)
+        self.assertEqual(calendar["mode"], "EXPLORATORY")
+        for name, sig in calendar["implementations"].items():
+            self.assertEqual(sha(REPO/name), sig)
+        for name, row in calendar["sources"].items():
+            self.assertEqual(row["source"], report("study_inputs")["indexes"][name])
+            sales = row["sales"]["all"]
+            ref = peers["sources"][name]["totals"]["total"]
+            self.assertEqual((sales["eligible"], sales["common"], sales["peers"]),
+                             (ref["eligible"], ref["supported"], ref["sameDay"]))
+            self.assertEqual(sales["sunday"] - sales["oneToOne"], sales["gained"] - sales["lost"])
+            self.assertEqual(sum(store["eligible"] for store in row["byStore"].values()), sales["eligible"])
+            if name == "set-d":
+                self.assertIsNone(row["noSales"])
+                self.assertIsNone(row["profile"])
+                continue
+            self.assertEqual(row["profile"]["contract"]["source"], row["source"])
+            zero = row["noSales"]
+            for key in ("changed", "eligible", "increased", "decreased", "toZero"):
+                self.assertEqual(zero["all"][key], sum(zero[group][key]
+                                 for group in ("lastSunday", "otherSunday", "otherDay")))
+            self.assertEqual(zero["all"]["changed"], zero["all"]["increased"] + zero["all"]["decreased"])
+
     def test_size_bounds_are_conditional_and_every_published_movement_is_counted(self):
         result = report("apparel_study")
         manifest = REPO/"configs/research/inventory-apparel-v1.json"

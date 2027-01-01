@@ -13,7 +13,7 @@ export function StockLabel({ status, threshold }: { status: keyof typeof statusL
   return <Status tone={tone}>{statusLabels[status]}</Status>;
 }
 
-export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation'].map(k => [k, undefined]));
+export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation', 'flow'].map(k => [k, undefined]));
 const clear = Object.keys(resetFilters);
 export function Filter({ label, value, values, onChange, empty }: {
   label: string; value?: string; values: Record<string, string>; onChange: (s: string) => void; empty?: string;
@@ -164,6 +164,22 @@ function InventoryRows({ data, navigate, queue, anomalies, scope }: {
   </div>;
 }
 
+function CloseReview({ data, params, navigate }: { data: Listing; params: Query; navigate: Navigate }) {
+  const changes = data.noSaleChanges;
+  if (!changes) return null;
+  const total = changes.increases + changes.decreases;
+  if (!total && !params.flow) return null;
+  return <section className="iv-panel" aria-label="Biến động khi lượng bán bằng 0">
+    <h3>{fmt(total)} mã thay đổi số tồn khi lượng bán bằng 0</h3>
+    <p>Toàn cửa hàng ngày {asDate(data.date)} · {fmt(changes.increases)} mã tăng, {fmt(changes.decreases)} mã giảm.
+      {' '}{fmt(changes.proposed)} việc trong hạn mức {data.budget} lượt.</p>
+    <p>Kiểm tra cách chốt sổ và các dòng kho chưa có trong nguồn. Biến động này chưa chứng minh có sai lệch thực tế.</p>
+    <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: params.tab === 'queue' ? 'queue' : 'anomalies',
+      flow: params.flow ? undefined : 'changed-without-sales' }, true)}>
+      {params.flow ? 'Bỏ lọc biến động' : 'Xem các mã cùng biến động'}<ArrowRight size={16}/></button>
+  </section>;
+}
+
 export function Catalog({ scope, params, navigate }: { scope: Selection; params: Query; navigate: Navigate }) {
   const overview = params.tab === 'overview', queue = params.tab === 'queue', anomalies = params.tab === 'anomalies';
   const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
@@ -175,6 +191,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
     {!overview && <Filters key={params.q} params={params} navigate={navigate} data={data}/>}
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ? <Loading label="Đang đối chiếu sổ kho…"/> : <>
       {overview && <Overview data={data} navigate={navigate} dataset={scope.dataset}/>}
+      {(overview || anomalies || queue || params.flow) && <CloseReview data={data} params={params} navigate={navigate}/>}
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>
           <h2>{overview ? salesOnly ? 'Mã hàng theo ngày' : 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>

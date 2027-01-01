@@ -27,6 +27,7 @@ const cases = [
   { title: 'Tồn giảm chưa rõ', dataset: 'set-d', store: 'STR-1198', sku: 'PROD-159674', date: '2026-04-03' },
   { title: 'Điểm rủi ro Set D', dataset: 'set-d', store: 'STR-1222', sku: 'PROD-100805', date: '2026-04-02', tab: 'replay' },
   { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },
+  { title: 'Ngày chốt sổ', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-01-26' },
   { title: 'Số dư biến động', dataset: 'set-c', store: 'STR-010', sku: 'PROD-0000148', date: '2025-07-26', tab: 'replay' },
   { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
@@ -155,7 +156,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
       <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
           {nav}
-          {dataset === 'set-c' && <p className="iv-note">
+          {dataset === 'set-c' && tab !== 'overview' && <p className="iv-note">
             Set C giữ nguyên số tồn nguồn báo. Chênh lệch, ngưỡng và thứ tự kiểm tra dựa trên giả định 1:1 giữa tồn và bán. Cần xác minh đơn vị.</p>}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
           {dataset === 'bhagwati' && <p className="iv-note">Nguồn chỉ có lượng bán. Lượng mỗi lô và chu kỳ không có ngày hiệu lực, chỉ dùng để thử lịch giao. Không ghi nhận số tồn hay lần giao thực tế.</p>}

@@ -301,6 +301,29 @@ try {
     await fit('interval-risk');
     mark('Dated Set D scores, a false signal and a zero transition with outcomes only on review');
   }
+  if (existsSync(join(defaultStudy(), 'calendar-set-c.json'))) {
+    await example('Ngày chốt sổ');
+    await heading('PROD-0000202');
+    const ledger = iv.getByRole('complementary', { name: 'Đơn vị bán và tồn' });
+    await ledger.getByText('Kiểm tra ảnh hưởng của ngày chốt sổ').click();
+    assert.equal(await field('Ngày kiểm tra sổ').inputValue(), '2025-01-26');
+    await ledger.getByText('320/500', { exact: true }).waitFor();
+    await reveal(ledger);
+    await shot('ledger-close');
+    await fit('ledger-close', [320, 768, 1440]);
+    await link('Xem các mã tại cửa hàng cùng biến động ngày 26/01/2025').click();
+    await heading('14 mã thay đổi số tồn khi lượng bán bằng 0');
+    assert.equal(await iv.locator('.iv-expand').isVisible(), false);
+    assert.equal(await field('Sắp xếp').isVisible(), true);
+    assert.equal(await date.inputValue(), '26/01/2025');
+    assert.equal(await iv.locator('button.iv-row').count(), 14);
+    await top();
+    await shot('shared-review');
+    await fit('shared-review', [320, 768, 1440]);
+    await link('Bỏ lọc biến động').click();
+    await link('Xem các mã cùng biến động').waitFor();
+    mark('Closing review uses same-day external stores, then filters local zero-sale changes without modifying ranks');
+  }
   await example('Nguy cơ thiếu');
   await heading('PROD-0000202');
   await heading('Dự báo tại');
@@ -309,6 +332,7 @@ try {
   await shot('forecast');
   await iv.getByText('Bằng chứng và nguồn gốc').click();
   await iv.getByText(/set-c\/daily.parquet#129416/).first().waitFor();
+  await iv.getByText(/Đơn vị tồn theo nguồn, chưa xác nhận/).first().waitFor();
   const period = field('Kỳ cần đối chiếu');
   await period.selectOption('2025-01-31');
   await iv.getByText(/set-c\/daily.parquet#161417/).first().waitFor();

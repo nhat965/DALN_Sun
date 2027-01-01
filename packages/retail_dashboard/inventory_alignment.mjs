@@ -22,7 +22,58 @@ function open(root, dataset, source) {
     }, 32_000_000);
 }
 
+const timingProtocol = '178301e9104b46c64dcf5e77de6beee3985a1deafb3ef8755eb4222b455c2377';
+const timingVersion = 'inventory.calendar-check.1';
+function openCalendar(root, source) {
+  check(hash('../../configs/research/inventory-calendar-check-v1.json') === timingProtocol);
+  const contract = { schema: timingVersion, protocol: timingProtocol, source, revision: inventoryRevision,
+    transform: hash('../dataset_validation/inventory_calendar.py') };
+  return openInventoryArtifact(root, 'calendar-set-c',
+    meta => evidenceChecksum(meta.contract) === evidenceChecksum(contract), db => {
+      // The unit of comparison is a date, not a physical inventory conversion. Exclude
+      // the store under review, and keep zero-sale and positive-sale denominators separate.
+      const lookup = db.prepare(`SELECT day,min(boundary) AS boundary,min(daysUntil) AS daysUntil,
+        sum(sold) AS sold,sum(matches) AS matches,sum(noSale) AS noSale,sum(changes) AS changes,
+        sum(sold>0) AS sellingStores,sum(noSale>0) AS otherStores
+        FROM days WHERE day BETWEEN ? AND ? AND store<>? GROUP BY day
+        HAVING min(boundary)=max(boundary) AND min(daysUntil)=max(daysUntil) ORDER BY day LIMIT 181`);
+      return { source, lookup };
+    }, 10_000_000);
+}
+
 export function alignmentReader(root) {
+  let profile;
+  function calendar(reader, { state, alignment, history }) {
+    if (state.datasetId !== 'set-c') return;
+    try {
+      if (profile && (!profile.unchanged() || profile.source !== reader.sha256)) {
+        profile.close();
+        profile = null;
+      }
+      profile ??= openCalendar(root, reader.sha256);
+      const byDate = new Map(profile.lookup.all(alignment.from, state.businessDate, state.storeId).map(r => [r.day, r]));
+      const examples = [];
+      for (const { day, sales, returns, delta } of history) {
+        const r = byDate.get(day);
+        if (!r || sales === null || returns !== null || delta === null ||
+            (sales === 0 && delta === 0 && !r.boundary)) continue;
+        const peers = sales ? r.sold : r.noSale;
+        const count = sales ? r.matches : r.changes;
+        const stores = sales ? r.sellingStores : r.otherStores;
+        check([peers, count, stores, r.daysUntil].every(Number.isSafeInteger) &&
+          count >= 0 && peers >= count && stores >= 0 && peers >= stores &&
+          [0, 1].includes(r.boundary) && r.daysUntil > 0 && r.daysUntil <= 35);
+        examples.push({ day, boundary: Boolean(r.boundary), daysUntil: r.daysUntil, sales, delta,
+          changed: delta !== 0, matches: sales > 0 ? -delta === sales * r.daysUntil : null, stores, peers, count });
+      }
+      check(profile.unchanged() && reader.unchanged());
+      return { version: timingVersion, status: 'EXPLORATORY', scope: 'SAME_DATE_OTHER_STORES',
+        protocol: timingProtocol, index: profile.sha256, source: reader.sha256,
+        snapshot: state.checksum, conversion: null, examples };
+    } catch {
+      return { version: timingVersion, status: 'INDEX_NOT_READY' };
+    }
+  }
   const indexes = new Map();
   function read(reader, detail) {
     const { state, history, alignment } = detail;
@@ -59,5 +110,5 @@ export function alignmentReader(root) {
       return { version, status: 'INDEX_NOT_READY' };
     }
   }
-  return { read, close() { for (const view of indexes.values()) view.close(); indexes.clear(); } };
+  return { read, calendar, close() { profile?.close(); profile = null; for (const view of indexes.values()) view.close(); indexes.clear(); } };
 }

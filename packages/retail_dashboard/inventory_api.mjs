@@ -18,7 +18,7 @@ import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '..
 export const inventoryBase = '/retail/inventory/v1/';
 const version = 'inventory.api.1';
 const product = ['store', 'date', 'sku', 'channel'];
-const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation'];
+const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation', 'flow'];
 const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
@@ -54,6 +54,7 @@ function parse(route, raw) {
   if (q.status) one(q.status, allowedStatus);
   if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY', 'AVAILABILITY_ONLY', 'SALES_ONLY']);
   if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review', 'unassessed']);
+  if (q.flow && (q.dataset !== 'set-c' || q.flow !== 'changed-without-sales')) bad();
   if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
@@ -151,6 +152,9 @@ function listing(data, q, route) {
   const capped = { budget, urgentAboveCapacity: Math.max(0, counts.urgent - budget), proposed: Math.min(budget, counts.due), deferred: Math.max(0, counts.due - budget) };
   // Work is ranked across the entire store-day. Filters can never promote a deferred item.
   const groups = new Map();
+  // Only Set C has one daily closing row and explicit zero sales in this diagnostic.
+  // This grouping does not affect the unfiltered rank or close any work.
+  const noSaleChanges = q.dataset === 'set-c' ? { increases: 0, decreases: 0, proposed: 0 } : null;
   const items = data.products.filter(r => {
     const position = allocation(r, budget);
     if (position) {
@@ -159,6 +163,15 @@ function listing(data, q, route) {
       const group = groups.get(key);
       group[position]++;
       group.total++;
+    }
+    if (noSaleChanges) {
+      const up = r.issues.includes('INVENTORY_INCREASE_UNEXPLAINED');
+      const changed = r.sales === 0 && (up || r.issues.includes('INVENTORY_DROP_UNEXPLAINED'));
+      if (changed) {
+        noSaleChanges[up ? 'increases' : 'decreases']++;
+        if (position === 'proposed') noSaleChanges.proposed++;
+      }
+      if (q.flow && !changed) return false;
     }
     if (q.action && r.review?.action !== q.action || q.allocation && position !== q.allocation) return false;
     if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
@@ -178,7 +191,7 @@ function listing(data, q, route) {
   const page = Number(q.page ?? 1), size = Number(q.size ?? (route === 'overview' ? 6 : 15));
   const start = (page - 1) * size;
   const workGroups = [...groups.values()];
-  return { store: q.store, date: q.date, counts, trend, categories, issues, workGroups, ...capped, page, size, total: items.length,
+  return { store: q.store, date: q.date, counts, trend, categories, issues, workGroups, noSaleChanges, ...capped, page, size, total: items.length,
     items: items.slice(start, start + size) };
 }
 
@@ -347,6 +360,8 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       if (detail.alignment && ['history', 'replay', 'reconciliation'].includes(route)) {
         const comparison = alignment.read(reader, detail);
         if (comparison) detail.alignment.comparison = comparison;
+        const calendar = alignment.calendar(reader, detail);
+        if (calendar) detail.alignment.calendar = calendar;
       }
       if (route === 'replay') {
         const fullHistory = detail.history.length >= state.forecast.periods ? detail :

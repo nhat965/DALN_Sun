@@ -126,7 +126,7 @@
 .iv .iv-pagination { padding: 12px var(--iv-pad); justify-content: flex-end; border-top: var(--iv-line); }
 .iv-filter-box { display: grid; grid-template-columns: repeat(auto-fit,minmax(142px,1fr)); gap: 12px; align-items: end; }
 .iv-filter-box:has(.iv-filters label:nth-of-type(7)) { grid-template-columns: repeat(auto-fit,minmax(min(215px,100%),1fr)); }
-.iv-filter-box .iv-expand { display: none; }
+.iv .iv-filter-box .iv-expand { display: none; }
 .iv-filters { display: contents; }
 .iv-panel.iv-inspection { padding-block: 4px; }
 .iv-comparison {
@@ -199,7 +199,7 @@
   .iv-nav .iv-choose { display: flex; align-items: center; width: 100%; gap: 14px; white-space: nowrap; }
   .iv-nav .iv-choose select { min-width: 0; width: auto; flex: 1; color: var(--color-accent-hover); }
   .iv-filter-box, .iv-filter-box:has(.iv-filters label:nth-of-type(7)) { grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
-  .iv-filter-box .iv-expand { display: flex; padding-inline: 5px; }
+  .iv .iv-filter-box .iv-expand { display: flex; padding-inline: 5px; }
   .iv-filters { display: none; }
   .iv-filters[data-expanded=true] { display: grid; grid-column: 1/-1; gap: 10px; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
   .iv-stats, .iv-detail-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }

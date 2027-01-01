@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { asDate, fmt, type Detail } from './contract';
+import { asDate, fmt, type Detail, type Navigate } from './contract';
+import { resetFilters } from './Catalog';
 
 type Comparison = NonNullable<NonNullable<Detail['alignment']>['comparison']>;
 function ComparisonByDate({ data }: { data: Extract<Comparison, { status: 'DIAGNOSTIC' }> }) {
@@ -38,7 +39,39 @@ function ComparisonByDate({ data }: { data: Extract<Comparison, { status: 'DIAGN
   </>;
 }
 
-export function SalesAlignment({ data, planning = false }: { data: Detail; planning?: boolean }) {
+type Calendar = NonNullable<NonNullable<Detail['alignment']>['calendar']>;
+function CalendarCheck({ data, navigate }: { data: Extract<Calendar, { status: 'EXPLORATORY' }>; navigate?: Navigate }) {
+  const rows = data.examples;
+  const [day, choose] = useState([...rows].reverse().find(r => r.boundary && r.changed)?.day ?? rows.at(-1)?.day);
+  const row = rows.find(r => r.day === day);
+  if (!row) return null;
+  return <details className="iv-compare-day">
+    <summary>Kiểm tra ảnh hưởng của ngày chốt sổ</summary>
+    <p>Giả thuyết nghiên cứu · Một số biến động có thể liên quan đến chu kỳ kết sổ vào Chủ nhật cuối tháng.</p>
+    <label>Ngày kiểm tra sổ
+      <select value={row.day} onChange={e => choose(e.target.value)}>
+        {rows.map(r => <option key={r.day} value={r.day}>{asDate(r.day)}</option>)}
+      </select>
+    </label>
+    <div role="status">
+      <p>{row.boundary ? 'Chủ nhật cuối tháng. ' : ''}Mã đang xem bán {fmt(row.sales)}, tồn {row.delta === 0 ?
+        'không đổi' : (row.delta < 0 ? 'giảm ' : 'tăng ') + fmt(Math.abs(row.delta))}.</p>
+      {row.matches !== null && <p>Còn {row.daysUntil} ngày đến mốc chốt giả định tiếp theo.
+        {' '}Mức giảm {row.matches ? 'khớp' : 'không khớp'} với lượng bán nhân số ngày đó.</p>}
+      {row.peers ? <p>Ở {fmt(row.stores)} cửa hàng khác cùng ngày, <strong>{fmt(row.count)}/{fmt(row.peers)}</strong>
+        {row.sales ? ' trường hợp có bán khớp giả thuyết trên.' : ' trường hợp bán 0 vẫn thay đổi số tồn.'}</p> :
+        <p>Không có trường hợp tương ứng ở cửa hàng khác.</p>}
+    </div>
+    <p>Chỉ tính các mã có đủ hai số tồn liền ngày và số bán, không có cờ trả hàng.
+      Nếu nhiều mã cùng thay đổi, kiểm tra cách lập sổ trước khi tìm phiếu kho. Không dùng số ngày để quy đổi tồn.</p>
+    {navigate && row.sales === 0 && row.changed && <button className="iv-link" onClick={() =>
+      navigate({ ...resetFilters, tab: 'anomalies', date: row.day, sku: undefined, channel: undefined, origin: undefined,
+        review: undefined, flow: 'changed-without-sales' }, true)}>
+      Xem các mã tại cửa hàng cùng biến động ngày {asDate(row.day)}</button>}
+  </details>;
+}
+
+export function SalesAlignment({ data, planning = false, navigate }: { data: Detail; planning?: boolean; navigate?: Navigate }) {
   const a = data.alignment;
   if (!a) return null;
   const last = a.latest;
@@ -50,6 +83,8 @@ export function SalesAlignment({ data, planning = false }: { data: Detail; plann
       Cần kiểm tra quy cách đóng gói, thời điểm chốt và các dòng kho khác.</p>}
     {a.comparison?.status === 'DIAGNOSTIC' && <ComparisonByDate key={data.state.checksum + a.from} data={a.comparison}/>}
     {a.comparison?.status === 'INDEX_NOT_READY' && <p>Chưa có chỉ mục so sánh giữa các cửa hàng. Chạy <code>npm run retail:inventory:alignment</code>.</p>}
+    {a.calendar?.status === 'EXPLORATORY' && <CalendarCheck key={data.state.checksum + '/calendar/' + a.from} data={a.calendar} navigate={navigate}/>}
+    {a.calendar?.status === 'INDEX_NOT_READY' && <p>Thiếu chỉ mục theo ngày chốt. Chạy <code>npm run retail:inventory:calendar</code> để bổ sung.</p>}
     <details><summary>Cách đọc đối chiếu</summary>
       <p>{asDate(a.from)} – {asDate(a.through)} · Giảm nhiều hơn lượng bán ở {a.larger} kỳ, ít hơn ở {a.smaller} kỳ.</p>
       <p>Chưa xác minh hệ số quy đổi. Việc khớp số không chứng minh sổ đầy đủ. Chênh lệch cũng có thể đến từ phiếu nhập,
