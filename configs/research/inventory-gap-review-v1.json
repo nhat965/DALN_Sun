@@ -1,0 +1,18 @@
+{
+  "id": "inventory.gap-review.1",
+  "classification": "EXPLORATORY",
+  "dataset": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "manifest": "configs/research/retail-stock-daily-v1.json",
+  "observedBefore": "The full coverage audit, baseline 123928 keys, 32866 missing and 32796 missing with a verified positive sale, a few examples, and the former two-day reconciliation are known. No independent or causal claim.",
+  "population": "Group lines by store, product, channel and day. Count a positive sale if any line is verified sold. Keep other uncovered keys as a separate denominator. No expansion of periods, no imputed daily zeros.",
+  "prefix": "At the selected close classify an uncovered positive sale by the most recent strictly earlier covered day if any. Preserve signed balances. Count all distinct sale days with that issue since the last covered day as one gap for verification, never as a count of stockouts. Repeated sales stay visible. Do not change state, ranking or budget.",
+  "stratify": [
+    "no-prior",
+    "interrupted"
+  ],
+  "horizonDays": 7,
+  "followup": "Only post-review. First strictly later covered day within 7 days, same key. A later coverage record is not a receipt. Keep the last 7 incomplete windows separate from fixed-support estimates even when they have early follow-up. Never use a later observation to fill a gap.",
+  "checks": "Compare against independent grouped SQL, verify exact eligibility with full reconciliation, preserve all overlaps as conflicts and refuse this offline analysis if any are found. Compare selected cases through the indexed API before and after review. Report repeated keys, previous balance sign and age, follow-up status and bounds. The period close is assumed, not a verified publication time.",
+  "decisions": "New coverage verification versus a break in coverage. Review the source and confirm the physical count. No ordering, stockout label, receipt inference or adjudication."
+}
