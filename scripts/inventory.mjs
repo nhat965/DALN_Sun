@@ -6,12 +6,13 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
+const studies = { apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
 const modes = {
+  apparel: ['apparel', 'A-69734DB71B9115', '2026-08-18'],
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
@@ -30,7 +31,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|cycle|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|apparel|cycle|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -66,7 +67,7 @@ async function dev() {
   }
   const url = new URL(app.url);
   if (selected) {
-    const params = selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
+    const params = selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
@@ -89,15 +90,27 @@ async function inspect() {
   const review = args.includes('--review');
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
-    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
-  if (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
-    throw Error('Chọn simulate, interval, risk, volatile, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+    (review && (['apparel', 'shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
+  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
+    throw Error('Chọn simulate, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (name === 'apparel') {
+      const [, article, cutoff] = modes.apparel;
+      const result = api.query(inventoryBase + 'apparel-replay.json', new URLSearchParams({
+        dataset: 'apparel', sku: article, date: cutoff,
+      }).toString());
+      if (result.status !== 200) throw Error('Nguồn tùy chọn. Dùng npm run retail:inventory:apparel -- --fetch cho nghiên cứu phi thương mại.');
+      const { state, timeline, simulation } = result.body.data;
+      console.log(JSON.stringify({ sku: article, cutoff, state: state.inventoryStatus, onHand: state.onHand,
+        receipts: state.knownReceipts, reviews: timeline.filter(r => r.review).map(r => r.review),
+        license: 'CC BY-NC-SA 4.0', source: 'Tayyab.1805, Kaggle 11707071 v2', simulation }, null, 2));
+      return;
+    }
     if (name === 'pickup') {
       const [, store, sku, at] = modes.pickup;
       const base = { dataset: 'restockcheck', store, sku, at, review: review ? '1' : '0' };
@@ -172,6 +185,7 @@ try {
   if (Object.hasOwn(studies, task)) {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
+    if (task === 'apparel') run(process.execPath, ['scripts/measure_inventory_apparel.mjs']);
     if (task === 'forecast' && !args.length) run(python, ['-B', '-m', studies.balance]);
     if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
     if (task === 'prepare' || task === 'build') {

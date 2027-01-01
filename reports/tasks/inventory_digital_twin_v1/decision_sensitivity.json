@@ -4,16 +4,16 @@
   "input": "PUBLIC_RESEARCH_DATA",
   "implementations": {
     "configs/research/inventory-decision-sensitivity-v1.json": "1a25a95201695fd620c8cf1f451881f0a1596480e27fcd5f4bc3211e09a11b93",
-    "scripts/measure_inventory_decisions.mjs": "3ef6e45015375fda6a7d02f0b23e70e503de40cd8d27fa38963fe7e28af3d46d",
+    "scripts/measure_inventory_decisions.mjs": "6140d695e6a588d1ca53234db2f99e0aa120ff4662729804dccc9e0dfe86ce35",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
-    "packages/contracts/inventory_source.mjs": "41511a57f37d458809483fe87f01e42754bde3e6a6705bc77d7212d60182bbee",
-    "packages/contracts/inventory_observation.mjs": "4a1aa0015b1adfd6ccbe6697273f04d804bea71abdc1cf72479096f23f9a6720",
+    "packages/contracts/inventory_source.mjs": "8217046f97302a21f692527dbe81ec2911f8cd5dcc0d65148dec2bb41e39cb78",
+    "packages/contracts/inventory_observation.mjs": "44e60a1b9fde04737694aa0040688a1caa92ed5ebcf07a0b79f3b61c2a67fc7d",
     "packages/dataset_manifest/inventory_reader.mjs": "de6ebb015a107a83d5d86971d8269c725a049b570dcff98162c13b392ed50202",
     "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
     "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-    "packages/retail_dashboard/inventory_ledger.mjs": "97bdd4ae5166ce61b0cfccac9cacae418569bc166363a606e4c9d7f7e714a3b6",
-    "packages/retail_dashboard/inventory_decision.mjs": "566eb85df43c7656f2695d18fdd1928c2f2756fac7e704bad88b25bd9c47c9b5",
+    "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
+    "packages/retail_dashboard/inventory_decision.mjs": "8a7f37b2985be97a7f23d0eb0824539b6eda0a02c65d9792cce8be728b948f50",
     "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4"
   },
   "studies": [
@@ -406,7 +406,7 @@
         }
       },
       "orderedStateDigest": "3c054f9561a4c20f2dd4491a978d12efccc6f04d783150ac7b8df525819d05d2",
-      "performance": {"seconds": 24.5826714, "cpuSeconds": 21.36, "storeEndSamples": 29, "meanRss": 430291156, "processPeakRss": 622702592}
+      "performance": {"seconds": 24.8404447, "cpuSeconds": 21, "storeEndSamples": 29, "meanRss": 438689651, "processPeakRss": 673280000}
     },
     {
       "id": "set-d",
@@ -679,7 +679,7 @@
         }
       },
       "orderedStateDigest": "ce0e108cdc058e8f9a46812b3d6f3e9d202fc228bd75d8925c1b13bdb848eee8",
-      "performance": {"seconds": 19.2705901, "cpuSeconds": 16.937, "storeEndSamples": 40, "meanRss": 616645734, "processPeakRss": 622702592}
+      "performance": {"seconds": 19.3116765, "cpuSeconds": 16.953, "storeEndSamples": 40, "meanRss": 658323456, "processPeakRss": 673280000}
     }
   ]
 }

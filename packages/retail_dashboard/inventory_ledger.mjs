@@ -140,7 +140,7 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     if (group && new Set(group.map(r => r.sourceId)).size > 1) hold(group, 'AMBIGUOUS_FLOW_SOURCES');
   }
   const flags = unique(rows.flatMap(row => row.qualityFlags));
-  if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS')) flags.push('INCOMPLETE_FLOW');
+  if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS') && !flags.includes('NEGATIVE_NET_SALE')) flags.push('INCOMPLETE_FLOW');
   if (reasons.length) for (const name of components) flows[name] = null;
   const channelFlag = scope.timePrecision === 'SECOND' ? observed('ChannelAvailability') : null;
   const claims = { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability, channelFlag,
@@ -208,6 +208,9 @@ function anomalies(onHand, claims, ledger, points, forecast, stale, tracksInvent
   if (claims.reasons.length) issues.push('CONFLICTING_INVENTORY_SOURCES');
   if (claims.reasons.includes('OVERLAPPING_STOCK_INTERVAL')) issues.push('OVERLAPPING_STOCK_INTERVAL');
   if (claims.flags.includes('RETURN_NET_AMBIGUOUS')) issues.push('RETURN_NET_AMBIGUOUS');
+  for (const flag of ['NEGATIVE_NET_SALE', 'REPEATED_MOVEMENT_CANDIDATE']) {
+    if (claims.flags.includes(flag)) issues.push(flag);
+  }
   if (claims.flags.includes('INCOMPLETE_FLOW')) issues.push('INCOMPLETE_FLOW');
   if (stale) issues.push('STALE_INVENTORY');
   if (onHand !== null && onHand < 0) issues.push('NEGATIVE_INVENTORY');
@@ -251,14 +254,15 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const stale = !held && ageDays !== null && ageDays >= scope.cadenceDays && scope.datasetId !== 'set-d';
   const ledger = reconcile(previous, claims, adjacent, onHand);
   const forecast = estimate(points, policy, onHand);
-  const issues = anomalies(onHand, claims, ledger, points, forecast, stale, scope.datasetId !== 'bhagwati');
+  const apparel = scope.datasetId === 'apparel';
+  const issues = anomalies(onHand, claims, ledger, points, forecast, stale, scope.datasetId !== 'bhagwati' && !apparel);
   const stablePeriods = points.length >= 7 && onHand > 0 &&
     points.slice(-7).every(p => p.onHand === onHand && p.sales === 0);
   const inventoryStatus = held ? 'CONFLICTED_INVENTORY' : stale ? 'STALE_INVENTORY' :
     onHand === null ? (claims.availability === 0 ? 'OUT_OF_STOCK_CANDIDATE' : 'UNKNOWN_INVENTORY') :
     onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
     forecast.threshold !== null && onHand <= forecast.threshold ? 'LOW_STOCK_CANDIDATE' : 'IN_STOCK';
-  const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : scope.datasetId === 'bhagwati' ? 'SALES_ONLY' :
+  const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : scope.datasetId === 'bhagwati' ? 'SALES_ONLY' : apparel ? 'MOVEMENTS_ONLY' :
     onHand === null ? (claims.availability !== null ? 'AVAILABILITY_ONLY' : 'MISSING') :
     claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' :
       scope.datasetId === 'test-shop' ? 'LEDGER_ONLY' : 'OBSERVED';
@@ -268,7 +272,10 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     coveragePeriods: forecast.coveragePeriods, ageDays, stablePeriods, businessDate: day, cadenceDays: scope.cadenceDays };
   const refs = claims.rows.map(r => r.observationId);
   const shelfSignals = claims.rows.filter(r => r.kind === 'ShelfAvailability').map(r => r.checksum);
+  const orders = apparel && claims.rows.filter(r => r.kind === 'ReplenishmentOrder');
   const snapshot = {
+    ...(apparel ? { reportedPurchases: !held && orders.length && orders.every(r => r.valueStatus === 'OBSERVED') ?
+      sum(orders.map(r => r.quantity)) : null, physicalReceiptConfirmed: false } : {}),
     ...(shelfSignals.length ? { shelfSignals } : {}),
     ...scope, stateVersion: ledgerVersion, businessDate: day, knownAt, onHand,
     availableToSell: held ? null : claims.available, reserved: held ? null : claims.reserved,

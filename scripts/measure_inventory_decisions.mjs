@@ -75,7 +75,7 @@ function sample(reader, record, scope, day, group, digest) {
   const balances = current.filter(r => r.kind === 'InventorySnapshot');
   if (!balances.length) { group.missingBalance++; return; }
   assert.equal(balances.length, 1);
-  const prior = uninterrupted.checkpoint();
+  const prior = JSON.parse(JSON.stringify(uninterrupted.checkpoint()));
   const restored = () => createInventorySession(scope, prior);
   const actual = uninterrupted.step(day, current);
   assert.ok(actual.onHand !== null && actual.knownSales !== null);

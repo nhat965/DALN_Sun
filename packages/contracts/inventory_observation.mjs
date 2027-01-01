@@ -1,5 +1,6 @@
 import { assertEvidenceData, evidenceChecksum, evidenceId } from './evidence_state.mjs';
-import { checkInventory, groceryInventory, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
+import { isApparelRow } from '../dataset_manifest/inventory_apparel.mjs';
+import { apparelSource, checkInventory, groceryInventory, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
 import { isPickupSignal, pickupSource, pickupInstant } from '../dataset_manifest/inventory_pickup.mjs';
 import { isSourceRow } from '../dataset_manifest/inventory_reader.mjs';
 export * from './inventory_source.mjs';
@@ -17,6 +18,7 @@ function envelope(scope, input, file) {
     availableAt = businessDate, ingestTime = availableAt, quantityUnit = 'selling-unit', shelfId = null,
     flags = [], status = quantity === null ? 'MISSING' : 'OBSERVED' } = input;
   const timed = scope.timePrecision === 'SECOND';
+  const apparel = scope.datasetId === apparelSource.id;
   const eventTime = timed ? input.eventTime : businessDate;
   const scale = scope.datasetId === 'test-shop' && kind === 'Sales' ? 10 : 1;
   checkInventory(kinds.has(kind) && isDay(businessDate) && isDay(effectiveFrom) && effectiveFrom <= businessDate &&
@@ -30,20 +32,21 @@ function envelope(scope, input, file) {
     (!['Promotion', 'ShelfAvailability', 'Availability', 'ChannelAvailability'].includes(kind) || [0, 1, null].includes(quantity)) &&
     Number.isSafeInteger(line) && line > 0 && code(quantityUnit) && (shelfId === null || code(shelfId)) &&
     (kind !== 'ShelfAvailability' || shelfId !== null) &&
-    Array.isArray(flags) && flags.every(code) && (file ? (scope.datasetId === groceryInventory.id ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
+    Array.isArray(flags) && flags.every(code) && (file ? (scope.datasetId === groceryInventory.id || apparel ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
   const qualityFlags = timed ? ['CHANNEL_ONLY', 'DISCRETE_POLLING', 'EVENT_AVAILABILITY_ASSUMED', 'UTC_CALENDAR'] :
     [...new Set(['CLOCK_UNKNOWN', 'PERIOD_CLOSE_ASSUMED', ...flags])].sort();
   const sourceRecordReference = sourceId + '#' + line;
   const statePath = scope.namespace + ':' + kind + (shelfId ? ':' + shelfId : '');
   const evidenceClass = file ? 'PUBLIC_RESEARCH_DATA' : 'SYNTHETIC';
   const lineage = Object.freeze({ manifestId: scope.datasetId, evidenceClass, fileSha256: file?.sha256 ?? null,
-    row: line, adapter: timed ? pickupSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : 'lemebase.1', provenance: file ? 'real' : 'synthetic' });
+    row: line, adapter: timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : 'lemebase.1', provenance: file ? 'real' : 'synthetic' });
   // Identity excludes the value so contradictory reuse of one record cannot become a second movement.
   const observationId = evidenceId('obs', [observationVersion, statePath, sourceRecordReference, eventTime]);
   const checksum = evidenceChecksum([observationId, lineage.fileSha256, scope.categoryId, effectiveFrom,
-    availableAt, ingestTime, quantity, quantityUnit, status, qualityFlags]);
+    availableAt, ingestTime, quantity, quantityUnit, status, qualityFlags, ...(apparel ? [input.sizes] : [])]);
   const row = Object.freeze({
     ...scope, schemaVersion: observationVersion, observationId, kind, sourceId, sourceRecordReference,
+    ...(apparel ? { sizes: input.sizes } : {}),
     sourceVersion: scope.sourceRevision, businessDate, eventTime, availableAt, ingestTime,
     effectiveFrom: timed ? eventTime : effectiveFrom, effectiveTo: null, timezone: timed ? 'UTC' : null, shelfId, zoneId: null, quantity, quantityUnit,
     inventoryType: kind === 'InventorySnapshot' ?
@@ -56,6 +59,22 @@ function envelope(scope, input, file) {
   });
   valid.add(row);
   return row;
+}
+
+// A published purchase is evidence of an order/entry only. There is no confirmed delivery timestamp.
+export function apparelObservation(row) {
+  checkInventory(isApparelRow(row), 'UNVERIFIED_RECORD');
+  const scope = inventoryScope({ datasetId: apparelSource.id, storeId: apparelSource.contract.scope, productId: row.sku });
+  const file = apparelSource.files[row.source];
+  const quantity = row.sizes.reduce((n, v) => n + v, 0);
+  const order = row.source === 0;
+  const kind = order ? 'ReplenishmentOrder' : quantity < 0 ? 'NetUnits' : 'Sales';
+  const flags = ['NO_BALANCE_SERIES'];
+  if (order) flags.push('RECEIPT_UNCONFIRMED');
+  if (quantity < 0) flags.push('NEGATIVE_NET_SALE');
+  if (row.copies > 1) flags.push('REPEATED_MOVEMENT_CANDIDATE');
+  return envelope(scope, { kind, quantity, line: row.line, sourceId: file.name, businessDate: row.day,
+    sizes: row.sizes, flags, status: quantity < 0 || row.copies > 1 ? 'UNVERIFIED' : 'OBSERVED' }, file);
 }
 
 // A channel edge conveys a flag at one UTC instant, never a product quantity or a shelf reading.
@@ -90,6 +109,7 @@ export function movementKind({ units, returnFlag }) {
 export function adaptPeriod(scope, day, lines, spans = []) {
   checkInventory(isInventoryScope(scope) && scope.locationId === 'STORE', 'SCOPE_MISMATCH');
   const id = scope.datasetId;
+  checkInventory(id !== apparelSource.id, 'SCOPE_MISMATCH');
   checkInventory(isDay(day) && lines.length + spans.length <= 300);
   const rows = [];
   const grocery = id === groceryInventory.id;

@@ -50,6 +50,33 @@ class ResearchIntegrity(unittest.TestCase):
                     self.assertEqual(delta["highPriority"]-row["baseline"]["highPriority"],
                                      delta["addedUrgent"]-delta["lostUrgent"])
 
+    def test_size_bounds_are_conditional_and_every_published_movement_is_counted(self):
+        result = report("apparel_study")
+        manifest = REPO/"configs/research/inventory-apparel-v1.json"
+        source = json.loads(manifest.read_bytes())
+        self.assertEqual(result["mode"], "SIMULATION_ONLY")
+        self.assertEqual(result["release"], "NONCOMMERCIAL_RESEARCH_ONLY")
+        self.assertEqual(result["license"], source["license"])
+        self.assertEqual(result["revision"], source["revision"])
+        self.assertIn("configs/research/inventory-apparel-v1.json", result["implementations"])
+        for name, sig in result["implementations"].items():
+            self.assertEqual(hashlib.sha256((REPO/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), sig)
+        self.assertEqual(result["evaluated"], result["coverage"]["products"])
+        self.assertEqual(sum(result["observations"].values()), sum(f["rows"] for f in source["files"]))
+        self.assertEqual(result["knownBalances"] + result["verifiedReceipts"], 0)
+        self.assertGreater(result["prefixChecks"], 0)
+        cases = result["scenarios"]
+        for case in cases.values():
+            self.assertEqual(case["hiddenByPooling"], case["bySize"] - case["pooled"])
+            self.assertGreaterEqual(case["hiddenByPooling"], 0)
+            self.assertEqual(case["sales"], result["signedAmounts"]["Sales"])
+            self.assertEqual(case["assumedArrivals"] + case["pending"] + case["excludedRepeated"],
+                             result["signedAmounts"]["ReplenishmentOrder"])
+        self.assertEqual(cases["credit"]["assumedCredits"], -result["signedAmounts"]["NetUnits"])
+        self.assertEqual(cases["all"]["excludedRepeated"], 0)
+        for name in ("day1", "day3", "day7"):
+            self.assertEqual(cases[name]["lower"], 0)
+
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature
         result = report("forecasting_results")["intervalRisk"]

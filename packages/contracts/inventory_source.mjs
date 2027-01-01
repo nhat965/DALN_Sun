@@ -6,8 +6,10 @@ export const dailyInventory = manifest('retail-stock-daily-v1.json');
 export const weeklyInventory = manifest('inventory-weekly-v1.json');
 export const shopInventory = manifest('inventory-test-shop-v1.json');
 export const inventoryRevision = dailyInventory.revision;
+export const apparelSource = manifest('inventory-apparel-v1.json');
 export const groceryInventory = manifest('inventory-bhagwati-v1.json');
-export const revisionFor = dataset => dataset === groceryInventory.id ? groceryInventory.revision : inventoryRevision;
+export const revisionFor = dataset => dataset === groceryInventory.id ? groceryInventory.revision :
+  dataset === apparelSource.id ? apparelSource.revision : inventoryRevision;
 export const inventoryFiles = Object.freeze(Object.fromEntries(
   [...dailyInventory.files, ...weeklyInventory.files, ...shopInventory.files].map(f => [f.name, f])));
 export const checkInventory = (ok, code = 'INVALID_INVENTORY') =>
@@ -36,7 +38,7 @@ export function inventoryScope(input) {
   if (isInventoryScope(input)) return input;
   assertEvidenceData(input);
   const { datasetId, storeId, productId, channelId = '-', locationId = 'STORE', categoryId = '-' } = input;
-  checkInventory(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati', 'synthetic'].includes(datasetId) &&
+  checkInventory(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati', 'apparel', 'synthetic'].includes(datasetId) &&
     [storeId, productId, channelId, locationId, categoryId].every(code));
   const synthetic = datasetId === 'synthetic';
   const sourceRevision = synthetic ? 'fixture-1' : revisionFor(datasetId);
