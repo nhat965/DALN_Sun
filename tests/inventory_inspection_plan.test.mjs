@@ -50,6 +50,20 @@ test('compare within the same slot, preserve the first reminder and an exact pri
   assert.equal(inspectionSchedule(frames,5,()=>null)[1].sale.redirects.length,0);
 });
 
+test('never displace a zero flagged yesterday even if its balance, interval and activity are unchanged', () => {
+  const frames = [0,1].map(frame);
+  const row = { start:frames[0].date, end:'9999-12-31', stock:0, line:7 };
+  const lookup = zeroHistory({ dataset:'set-d', cadence:1, product:()=>({first:row.start}),
+    series:()=>({ lines:[], intervals:[row] }) },'S');
+  assert.equal(inspectionSchedule(frames,5,lookup)[1].sale.redirects[0].displaced.rank,6);
+  Object.assign(frames[0].jobs[5],{ reason:'REPEATED_STOCKOUT', issues:['REPEATED_STOCKOUT'] });
+  const result = inspectionSchedule(frames,5,lookup)[1];
+  for (const arm of ['sale','gap']) {
+    assert.equal(result[arm].assigned[0],frames[1].jobs[5]);
+    assert.equal(result[arm].redirects[0].displaced.rank,7);
+  }
+});
+
 test('a new interval with identical balance, an activity row, or a gap prevents both types of substitution', () => {
   const job = frame(0).jobs[0];
   const previous = '2026-03-16', day = '2026-03-17';

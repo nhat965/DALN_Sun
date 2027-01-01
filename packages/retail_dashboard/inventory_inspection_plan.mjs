@@ -104,8 +104,11 @@ export function inspectionSchedule(frames, budget, lookup) {
     const reserved = new Set([...original, ...planned].map(pairKey));
     const eligible = jobs.filter(r => !reserved.has(pairKey(r)) && saleReason(r));
     const proofs = new Map();
+    // Even on a single zero interval, a rolling flag can expire overnight.
+    // Check both job histories independently of the interval/activity proof.
+    const previousZeros = new Set(i ? frames[i-1].jobs.filter(plainZero).map(pairKey) : []);
     function evidence(row) {
-      if (!proofs.has(row)) proofs.set(row, plainZero(row) ? lookup(row, date) : null);
+      if (!proofs.has(row)) proofs.set(row, plainZero(row) && previousZeros.has(pairKey(row)) ? lookup(row, date) : null);
       return proofs.get(row);
     }
     function evaluate(name) {

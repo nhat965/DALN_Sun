@@ -40,7 +40,13 @@ const negative = 'NEGATIVE_INVENTORY';
 
 const by = (items, create) => Object.fromEntries(items.map(k => [k, create(k)]));
 const bump = (object, key, inc = 1) => { object[key] = (object[key] ?? 0) + inc; };
-const metrics = () => ({ slots: 0, cases: 0, pairs: 0, byReason: {}, withSales: {}, distinctByReason: {} });
+const metrics = () => ({ slots: 0, cases: 0, pairs: 0, byReason: {}, withSales: {}, distinctByReason: {},
+  byReasonRank: {}, withSalesRank: {} });
+function recordRank(groups, row) {
+  const rank = row.rank;
+  const band = rank <= 5 ? '1-5' : rank <= 10 ? '6-10' : rank <= 20 ? '11-20' : rank <= 50 ? '21-50' : '51+';
+  bump(groups[row.reason] ??= {},band);
+}
 const paired = () => ({ wins: 0, ties: 0, losses: 0, difference: 0 });
 const addPair = (group, delta) => {
   group[delta > 0 ? 'wins' : delta === 0 ? 'ties' : 'losses']++;
@@ -72,7 +78,11 @@ function summarize(totals, days) {
     for (const j of list) {
       totals.slots++;
       bump(totals.byReason, j.reason);
-      if (j.sales > 0) bump(totals.withSales, j.reason);
+      recordRank(totals.byReasonRank,j);
+      if (j.sales > 0) {
+        bump(totals.withSales, j.reason);
+        recordRank(totals.withSalesRank,j);
+      }
       if (!cases.has(caseKey(j))) bump(totals.distinctByReason, j.reason);
       cases.add(caseKey(j));
       pairs.add(pairKey(j));
@@ -161,6 +171,11 @@ function compareWeekly(store, frames, k, data, proof) {
         assert.equal(slots[repeated.rank-1], target);
         assert.equal(lists.guarded[i][repeated.rank-1], displaced);
         assert.ok(sets.default[i-1].has(caseKey(repeated)) && sets[name][i-1].has(caseKey(repeated)));
+        for (const job of [repeated,displaced]) {
+          const y = frames[i-1].jobs.find(y => pairKey(y) === pairKey(job));
+          assert.ok(y && y.reason === 'OUT_OF_STOCK_OBSERVED' && !y.issues.length && y.onHand === 0 &&
+            y.action === 'VERIFY_STOCK_LEVEL' && y.sales === null && y.inventoryStatus === 'OUT_OF_STOCK_OBSERVED');
+        }
         bump(c.newTargets,target.reason);
         bump(c.targetRank,target.rank <= 20 ? 'to20' : target.rank <= 50 ? '21to50' : 'over50');
         if (sets.guarded.slice(0,i).some(s => s.has(t))) c.reachedByGuardedEarlier++;
@@ -322,6 +337,16 @@ function verify() {
     for (const name of ['complete','partial']) {
       const block = summary[k][name];
       const { due, weeks, days, arms: counts, changes } = block;
+      for (const data of [due,...Object.values(counts)]) {
+        assert.equal(data.slots,sum(data.byReason));
+        for (const field of ['byReason','withSales']) {
+          const bands = data[field+'Rank'];
+          assert.deepEqual(Object.fromEntries(Object.entries(bands).map(([reason,hist])=>[reason,sum(hist)])),data[field]);
+          if (data === counts.default) for (const hist of Object.values(bands)) {
+            assert.ok(Object.keys(hist).every(key=>parseInt(key,10) <= k));
+          }
+        }
+      }
       for (const arm of ['guarded','spread']) {
         const comparison = baseline.budgets[k][arm][name];
         assert.deepEqual([weeks,days,due.slots,due.cases,due.pairs], [comparison.weeks,comparison.storeDays,
