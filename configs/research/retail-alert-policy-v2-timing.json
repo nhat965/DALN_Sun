@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "retail.allocation.timing.v1",
+  "purpose": "EXPLORATORY_RETROSPECTIVE_ONLY",
+  "base": "d4e11762bab6a25ffa86286668c740d70e8b5a20",
+  "parent": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+  "timing": "After the primary and transfer results, prior-load analysis and individual examples, before computing this breakdown. No parameter, model or policy selection, new test claim or change in credited hits.",
+  "population": "Only the published FreshRetailNet-50K train weeks d35/42/49 and d70/77, separately. All 898 complete stores, full catalogs, original model, score, float32 threshold and P0/P1/P2/P3 decisions. No 50K eval or LT. Count every store-day including those with no alerts.",
+  "question": "When an episode received a near warning or none, was a qualifying signal observable early enough? How often was the first later stockout just one slot outside the locked window of an incorrect alert?",
+  "unit": "Count reachable first stockout episodes once per policy. Partition each policy into EARLY, NEAR and MISSED with the original rules. This breakdown cannot say an earlier intervention was feasible or free of competing demands.",
+  "earlyOrigins": "For an onset at slot s, retain only available scored origins s-3 and s-2 in [6,18] with that onset as the first one in their next three slots. Do not bridge gaps, a prior outage or a day boundary. Exclude unreachable onsets. An actual early hit takes precedence.",
+  "unwarnedEarly": "Within NEAR and MISSED separately assign exactly one code across retained early origins: DEFERRED if ever held, else EXHAUSTED if ever out of checks, else COOLDOWN if ever suppressed, else BELOW_THRESHOLD if any valid score, else NO_WINDOW. For a tie within a code point to the latest such origin. The last three slots and the full-day miss attribution stay unchanged.",
+  "false": "Count each issued false alert once. Separate first outage at +4, later +5 through close, no outage through close with at least one extra observed slot, and window ending at close (hour 18, no additional observation). No new horizon or extension of credit. Report the +4 rate over false alerts at 06..17 with observed fourth label. Keep missing follow-up separate and never fill unknown values.",
+  "verification": "Independent Python read of the sealed per-cell trace plus stock labels vs Node review over the same replay. Compare all timing counts by policy, store and day and reconcile main totals. Fail on checksum or coverage differences. Publish only descriptive counts and actual examples. No inference over policy gain, no new significance claim."
+}
