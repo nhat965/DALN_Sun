@@ -10,7 +10,7 @@ export {
   EVIDENCE_STATE_VERSION, EvidenceStateError, MODES, RELEASE_STATES,
   createObservationEnvelope, evaluateEvidence,
 } from '../contracts/evidence_state.mjs';
-export { reduceObservations, rollbackSnapshot, verifySnapshot, createRetailSession, createInventorySession, reduceInventorySignals } from './evidence_state_reducer.mjs';
+export { reduceObservations, rollbackSnapshot, verifySnapshot, createRetailSession, createInventorySession, reduceInventorySignals, reduceCommercialInventory } from './evidence_state_reducer.mjs';
 
 export { buildSyntheticObservations } from './evidence_state_simulation.mjs';
 
@@ -100,7 +100,8 @@ export function buildResearchBundle(frame, candidate) {
 export function buildInventoryBundle(state, binding, intradayScore) {
   const decision = inventoryDecision(state, binding, intradayScore);
   const anomalies = inventoryAnomalies(state, binding);
-  const work = decision ? linkedWork(decision, { floorId: decision.floorId, zoneId: decision.zoneId, sku: state.productId,
+  const work = decision ? linkedWork(decision, { floorId: decision.floorId, zoneId: decision.zoneId, sku: decision.sku,
+    ...(decision.commodity && { locationId: decision.locationId, commodity: decision.commodity }),
     caseReference: decision.caseReference, due: decision.due, nextReview: decision.nextReview,
     ...(binding ? { bindingId: binding.bindingId, shelfId: decision.shelfId } : {}) },
     state.replayReference) : { decision: null, alert: null, workItem: null };

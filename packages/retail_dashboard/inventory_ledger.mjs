@@ -1,8 +1,9 @@
 import { pickupInstant, pickupSource } from '../dataset_manifest/inventory_pickup.mjs';
 import { intradayName, isIntradaySelection } from '../dataset_manifest/inventory_nhi.mjs';
+import { commercialId, isCommercialSelection } from '../dataset_manifest/inventory_commercial.mjs';
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, dayDistance, directions, inventoryScope, isDay, movementKind,
-  isInventoryObservation, reportedStock, shiftDay } from '../contracts/inventory_observation.mjs';
+  commercialDirections, isInventoryObservation, reportedStock, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const ledgerVersion = 'inventory.ledger.1.1';
 // A numerical residual is useful for reviewing the source. This assumption is never
@@ -14,6 +15,7 @@ const checkpointVersion = 'inventory.checkpoint.5';
 const hypothetical = row => row.valueStatus === 'SIMULATED' || row.valueStatus === 'INFERRED';
 const verified = new WeakSet();
 const components = Object.keys(directions);
+const commercialComponents = Object.keys(commercialDirections);
 const sum = values => values.reduce((a, b) => a + b, 0);
 const mean = values => sum(values) / values.length;
 const unique = values => [...new Set(values)].sort();
@@ -82,6 +84,8 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     byId.set(row.observationId, row);
   }
   const rows = [...byId.values()].sort(rules.order);
+  const regional = scope.datasetId === commercialId;
+  const fields = regional ? commercialComponents : components;
   const byKind = new Map(), incomplete = new Set(), badUnits = [];
   for (const r of rows) {
     // A missing transaction fragment invalidates the total, not separately observed movements.
@@ -89,14 +93,14 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     if (r.valueStatus !== 'OBSERVED') {
       if (['MISSING', 'UNVERIFIED'].includes(r.valueStatus)) {
         if (r.kind === 'NetUnits') { incomplete.add('Sales'); incomplete.add('Return'); }
-        else if (components.includes(r.kind) || r.kind === 'Return') incomplete.add(r.kind);
+        else if (fields.includes(r.kind) || r.kind === 'Return') incomplete.add(r.kind);
       }
       continue;
     }
     const flag = ['Availability', 'Promotion', 'ShelfAvailability', 'ChannelAvailability'].includes(r.kind);
     const reported = scope.datasetId === 'set-c' && r.kind === 'InventorySnapshot';
     if (r.quantityUnit !== (flag ? 'flag' : reported ? reportedStock.stockUnit :
-      scope.datasetId === intradayName ? 'mask' : 'selling-unit')) {
+      regional ? 'tonne' : scope.datasetId === intradayName ? 'mask' : 'selling-unit')) {
       badUnits.push(r);
       continue;
     }
@@ -140,15 +144,15 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   };
   const stock = observed('InventorySnapshot'), available = observed('AvailableToSell');
   const reserved = observed('Reserved'), inTransit = observed('InTransit'), availability = observed('Availability');
-  const flows = Object.fromEntries(components.map(k => [k, aggregate(k)]));
+  const flows = Object.fromEntries(fields.map(k => [k, aggregate(k)]));
   // Two publishers claiming the same sales stream are not additive without an explicit disjointness rule.
-  for (const kind of [...components, 'Return']) {
+  for (const kind of [...fields, 'Return']) {
     const group = byKind.get(kind);
     if (group && new Set(group.map(r => r.sourceId)).size > 1) hold(group, 'AMBIGUOUS_FLOW_SOURCES');
   }
   const flags = unique(rows.flatMap(row => row.qualityFlags));
   if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS') && !flags.includes('NEGATIVE_NET_SALE')) flags.push('INCOMPLETE_FLOW');
-  if (reasons.length) for (const name of components) flows[name] = null;
+  if (reasons.length) for (const name of fields) flows[name] = null;
   const channelFlag = scope.timePrecision === 'SECOND' ? observed('ChannelAvailability') : null;
   const claims = { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability, channelFlag,
     returns: aggregate('Return'), flows, unitScale, partialAmounts: reasons.length ? {} : partialAmounts, flags };
@@ -239,15 +243,16 @@ function sealInventory(snapshot) {
   return state;
 }
 
-function reconcile(previous, claims, adjacent, onHand) {
+function reconcile(previous, claims, adjacent, onHand, signs = directions) {
   const { flows } = claims;
+  const fields = signs === commercialDirections ? commercialComponents : components;
   const prior = previous?.onHand ?? null;
   const delta = onHand !== null && prior !== null && adjacent ? onHand - prior : null;
-  const missingFlows = components.filter(k => flows[k] === null);
+  const missingFlows = fields.filter(k => flows[k] === null);
   const { partialAmounts, unitScale } = claims;
-  const entries = components.filter(k => flows[k] !== null || Object.hasOwn(partialAmounts, k));
+  const entries = fields.filter(k => flows[k] !== null || Object.hasOwn(partialAmounts, k));
   const scaledNet = entries.length && !claims.reasons.length ?
-    sum(entries.map(k => (flows[k] ?? partialAmounts[k]) * unitScale * directions[k])) : null;
+    sum(entries.map(k => (flows[k] ?? partialAmounts[k]) * unitScale * signs[k])) : null;
   const scaledResidual = scaledNet !== null && delta !== null ? delta * unitScale - scaledNet : null;
   check([delta, scaledNet, scaledResidual].every(n => n === null || Number.isSafeInteger(n)), 'QUANTITY_OVERFLOW');
   const net = scaledNet === null ? null : scaledNet / unitScale;
@@ -257,7 +262,92 @@ function reconcile(previous, claims, adjacent, onHand) {
     missingFlows.length ? 'PARTIAL' : residual === 0 ? 'BALANCED' : 'MISMATCH';
   return { flows, missingFlows, ...(Object.keys(partialAmounts).length ? { partialAmounts } : {}),
     knownNetFlow: net, observedDelta: delta, unexplainedNetFlow: residual,
-    status, previousOnHand: prior, adjacent, returnsToStockVerified: flows.ReturnToStock !== null };
+    status, previousOnHand: prior, adjacent, returnsToStockVerified: flows.ReturnToStock != null };
+}
+
+// A regional close and two measured movements exercise the same partial ledger.
+// Unknown movements stay null even when the residual falls within the display precision.
+export function commercialProjection(rows, at, rules, selection) {
+  check(isCommercialSelection(selection) && at === selection.knownAt &&
+    Array.isArray(rows) && rows.length <= rules.limit, 'SCOPE_MISMATCH');
+  const { scope, period, cells, prior, combined, stepTonnes } = selection;
+  const current = [], opening = [], covered = new Set();
+  for (const row of rows) {
+    check(isInventoryObservation(row) && row.namespace === scope.namespace && row.availableAt === at &&
+      row.ingestTime === at && !hypothetical(row), 'SCOPE_MISMATCH');
+    const sample = cells.find(c => c.line === row.lineage.row);
+    check(sample && row.sourceId === sample.file.name && row.lineage.fileSha256 === sample.file.sha256 &&
+      row.businessDate === sample.period.day && row.period.week === sample.period.week &&
+      row.kind === sample.kind && row.quantity === sample.quantity &&
+      row.corroboration.sha256 === sample.corroboration.sha256 && row.corroboration.cell === sample.corroboration.cell,
+    'SCOPE_MISMATCH');
+    covered.add(sample);
+    (row.businessDate === period.day ? current : opening).push(row);
+  }
+  check(covered.size === cells.length, 'INCOMPLETE_EVIDENCE');
+  const claims = readClaims(scope, period.day, current, rules, at);
+  const prev = prior ? readClaims(scope, prior.day, opening, rules, at) : null;
+  const reference = [...(prev?.rows ?? []), ...claims.rows];
+  const reasons = combined ? [] : [...period.issues];
+  const disagrees = group => group.flags.some(f => f === 'ARCHIVE_VALUE_CONFLICT' || f === 'ARCHIVE_CELL_MISSING');
+  if (disagrees(claims) || claims.reasons.length) reasons.push('ARCHIVE_VALUE_CONFLICT');
+  const held = reasons.length > 0;
+  const openingUsable = !!prior && !prior.issues.length && !prev.reasons.length && !disagrees(prev) &&
+    prev.stock !== null && shiftDay(prior.day,1) === period.start;
+  const priorBalance = openingUsable ? prev.stock : null;
+  const onHand = held ? null : claims.stock;
+  const adjacent = !held && openingUsable && onHand !== null;
+  const accepted = held ? { ...claims, reasons, flows: Object.fromEntries(commercialComponents.map(k => [k, null])) } : claims;
+  const previous = { onHand: priorBalance };
+  const ledger = reconcile(previous, accepted, adjacent, onHand, commercialDirections);
+  const residual = ledger.unexplainedNetFlow;
+  const bound = stepTonnes * 4 / 2; // two closes, one receipt, one dispatch
+  const comparison = held ? 'HOLD_FOR_REVIEW' : !prior ? 'NO_OPENING' :
+    !openingUsable ? 'OPENING_UNVERIFIED' : residual === null ? 'INSUFFICIENT' :
+      residual === 0 ? 'EXACT' : Math.abs(residual) <= bound ? 'WITHIN_ROUNDING' : 'OUTSIDE_ROUNDING';
+  const issues = held ? ['CONFLICTING_INVENTORY_SOURCES'] :
+    comparison === 'OPENING_UNVERIFIED' || comparison === 'INSUFFICIENT' ? ['INCOMPLETE_FLOW'] :
+      comparison !== 'OUTSIDE_ROUNDING' ? [] :
+        [residual > 0 ? 'INVENTORY_INCREASE_UNEXPLAINED' : 'INVENTORY_DROP_UNEXPLAINED'];
+  const conflicts = reasons.map(reasonCode => ({
+    reasonCode, resolutionState: 'HOLD_FOR_REVIEW',
+    reviewReference: 'review:' + evidenceChecksum([scope.namespace, period.week, reasonCode]),
+  }));
+  return sealInventory({ ...scope, stateVersion: ledgerVersion, businessDate: period.day, knownAt: at,
+    period, openingPeriod: prior, combined, onHand, quantityUnit: 'tonne',
+    calendarSha256: selection.calendarSha256, protocol: selection.protocol,
+    ...(combined && { deferral: selection.deferral }),
+    knownReceipts: ledger.flows.StockReceipt, knownDispatch: ledger.flows.Dispatch, knownSales: null,
+    lastObservation: onHand === null ? null : period.day, ledger, comparison, stepTonnes, roundingBound: bound,
+    sourceQuality: held ? 'CONFLICT' : 'PUBLISHED_AGGREGATE',
+    inventoryStatus: held ? 'CONFLICTED_INVENTORY' : onHand === null ? 'UNKNOWN_INVENTORY' :
+      onHand === 0 ? 'REPORTED_ROUNDED_ZERO' : 'REPORTED_AGGREGATE',
+    issues, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE', conflictReasons: reasons, conflicts,
+    sourceCoverage: { current: claims.rows.length, opening: openingUsable, quantities: reference.length },
+    qualityFlags: unique([...reference.flatMap(r => r.qualityFlags), ...(combined ? ['COMBINED_WINDOW'] : [])]),
+    evidenceReferences: reference.map(r => r.observationId), windowDigest: evidenceChecksum(reference.map(r => r.checksum)),
+    evidenceStatus: 'DIAGNOSTIC', evidenceClass: 'PUBLIC_RESEARCH_DATA', releaseState: 'BLOCKED_PREFLIGHT',
+    mode: 'RESEARCH', replayReference: [scope.namespace, period.week, combined ? 'combined' : 'weekly', at].join('|') });
+}
+
+// Simulate loss of a feed on a verified snapshot, without minting a substitute observation.
+export function commercialSensitivity(state) {
+  check(verifiedInventory(state) && state.datasetId === commercialId && state.ledger.adjacent &&
+    state.ledger.status === 'PARTIAL' && state.conflictStatus === 'NONE' &&
+    [state.knownReceipts, state.knownDispatch, state.ledger.unexplainedNetFlow].every(Number.isSafeInteger),
+  'BLOCKED_EVIDENCE');
+  const { flows, previousOnHand, observedDelta } = state.ledger;
+  const masked = kind => reconcile({ onHand: previousOnHand }, {
+    flows: { ...flows, [kind]: null }, reasons: [], unitScale: 1, partialAmounts: {},
+  }, true, state.onHand, commercialDirections);
+  const inputs = { version: 'inventory.commercial.mask.1', observedSnapshotChecksum: state.checksum,
+    replayReference: state.replayReference, mode: 'SIMULATION', seed: null, model: ledgerVersion, stochastic: false,
+    status: 'SIMULATION_ONLY', realOrders: false, quantityUnit: 'tonne', evidence: 'REPORTED_AGGREGATE_ONLY',
+    configuration: { omit: ['StockReceipt','Dispatch'], oneAtATime: true },
+    comparisonReference: state.snapshotId, assumptions: ['REMOVE_ONE_OBSERVED_FLOW', 'KEEP_BOTH_BALANCES'] };
+  const output = { deltaOnly: observedDelta, withoutReceipt: masked('StockReceipt'), withoutDispatch: masked('Dispatch') };
+  const inputChecksum = evidenceChecksum(inputs);
+  return freezeEvidence({ ...inputs, inputChecksum, ...output, outputChecksum: evidenceChecksum([inputChecksum,output]) });
 }
 
 function anomalies(onHand, claims, ledger, points, forecast, stale, tracksInventory) {

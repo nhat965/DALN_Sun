@@ -3,6 +3,7 @@ import { isApparelRow } from '../dataset_manifest/inventory_apparel.mjs';
 import { apparelSource, checkInventory, groceryInventory, reportedStock, sourceAdapter, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
 import { isPickupSignal, pickupSource, pickupInstant } from '../dataset_manifest/inventory_pickup.mjs';
 import { intradayName, isIntradayBalance } from '../dataset_manifest/inventory_nhi.mjs';
+import { commercialId, isCommercialCell } from '../dataset_manifest/inventory_commercial.mjs';
 import { isSourceRow } from '../dataset_manifest/inventory_reader.mjs';
 export * from './inventory_source.mjs';
 const code = s => typeof s === 'string' && /^[A-Za-z0-9_-]{1,48}$/.test(s);
@@ -10,6 +11,10 @@ export const observationVersion = 'inventory.observation.1';
 export const directions = Object.freeze({
   Sales: -1, StockReceipt: 1, ReturnToStock: 1, TransferIn: 1, TransferOut: -1, Waste: -1, WriteOff: -1,
   StockAdjustment: 1,
+});
+// Reported shipments may include sales or transfers. There is no destination-level split.
+export const commercialDirections = Object.freeze({
+  StockReceipt: 1, Dispatch: -1, OtherInbound: 1, OtherOutbound: -1, StockAdjustment: 1,
 });
 const kinds = new Set([...Object.keys(directions), 'InventorySnapshot', 'AvailableToSell', 'Reserved', 'InTransit',
   'Return', 'ReplenishmentOrder', 'ShelfAvailability', 'Availability', 'Promotion', 'InventoryAudit', 'NetUnits', 'ChannelAvailability']);
@@ -20,10 +25,12 @@ function envelope(scope, input, file) {
     flags = [], status = quantity === null ? 'MISSING' : 'OBSERVED' } = input;
   const timed = scope.timePrecision === 'SECOND';
   const count = scope.datasetId === intradayName;
+  const regional = scope.datasetId === commercialId;
   const apparel = scope.datasetId === apparelSource.id;
   const eventTime = timed ? input.eventTime : businessDate;
   const scale = scope.datasetId === 'test-shop' && kind === 'Sales' ? 10 : 1;
-  checkInventory(kinds.has(kind) && isDay(businessDate) && isDay(effectiveFrom) && effectiveFrom <= businessDate &&
+  checkInventory((kinds.has(kind) || (regional && kind === 'Dispatch')) &&
+    isDay(businessDate) && isDay(effectiveFrom) && effectiveFrom <= businessDate &&
     (count ? timed && kind === 'InventorySnapshot' && pickupInstant(eventTime) &&
       pickupInstant(availableAt) && availableAt >= eventTime && ingestTime === availableAt &&
       businessDate === new Date(Date.parse(eventTime)+8*3600000).toISOString().slice(0, 10) :
@@ -33,31 +40,36 @@ function envelope(scope, input, file) {
     ['OBSERVED', 'UNVERIFIED', 'MISSING', 'NOT_APPLICABLE', 'INFERRED', 'SIMULATED'].includes(status) &&
     (quantity === null ? ['MISSING', 'NOT_APPLICABLE'].includes(status) :
       typeof quantity === 'number' && Number.isSafeInteger(quantity * scale) && !['MISSING', 'NOT_APPLICABLE'].includes(status)) &&
-    (!Object.hasOwn(directions, kind) || kind === 'StockAdjustment' || quantity === null || quantity >= 0) &&
+    (!Object.hasOwn(regional ? commercialDirections : directions, kind) || kind === 'StockAdjustment' || quantity === null || quantity >= 0) &&
     (!['Promotion', 'ShelfAvailability', 'Availability', 'ChannelAvailability'].includes(kind) || [0, 1, null].includes(quantity)) &&
     Number.isSafeInteger(line) && line > 0 && code(quantityUnit) && (shelfId === null || code(shelfId)) &&
     (kind !== 'ShelfAvailability' || shelfId !== null) &&
-    Array.isArray(flags) && flags.every(code) && (file ? (scope.datasetId === groceryInventory.id || apparel ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
-  const qualityFlags = count ? ['ARCHIVE_TIME_PROXY', 'DISCRETE_POLLING', 'TAIPEI_CALENDAR_ASSUMED', 'REPORTED_REMAINING'] :
+    Array.isArray(flags) && flags.every(code) && (file ? (regional ? line >= 2 && line <= file.rows + file.blankRows + 1 :
+      scope.datasetId === groceryInventory.id || apparel ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
+  const qualityFlags = regional ? ['FINAL_VINTAGE', 'KNOWLEDGE_DATE_OF_VERIFICATION', 'AGGREGATE_MASS', ...flags] :
+    count ? ['ARCHIVE_TIME_PROXY', 'DISCRETE_POLLING', 'TAIPEI_CALENDAR_ASSUMED', 'REPORTED_REMAINING'] :
     timed ? ['CHANNEL_ONLY', 'DISCRETE_POLLING', 'EVENT_AVAILABILITY_ASSUMED', 'UTC_CALENDAR'] :
     [...new Set(['CLOCK_UNKNOWN', 'PERIOD_CLOSE_ASSUMED', ...flags])].sort();
   const sourceRecordReference = sourceId + '#' + line;
   const statePath = scope.namespace + ':' + kind + (shelfId ? ':' + shelfId : '');
   const evidenceClass = file ? 'PUBLIC_RESEARCH_DATA' : 'SYNTHETIC';
   const lineage = Object.freeze({ manifestId: scope.datasetId, evidenceClass, fileSha256: file?.sha256 ?? null,
-    row: line, adapter: count ? 'tw-nhi.1' : timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : sourceAdapter(scope.datasetId), provenance: file ? 'real' : 'synthetic' });
+    row: line, adapter: regional ? 'cgc-primary.1' : count ? 'tw-nhi.1' : timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : sourceAdapter(scope.datasetId), provenance: file ? 'real' : 'synthetic' });
   // Identity excludes the value so contradictory reuse of one record cannot become a second movement.
   const observationId = evidenceId('obs', [observationVersion, statePath, sourceRecordReference, eventTime]);
   const checksum = evidenceChecksum([observationId, lineage.fileSha256, scope.categoryId, effectiveFrom,
-    availableAt, ingestTime, quantity, quantityUnit, status, qualityFlags, ...(apparel ? [input.sizes] : [])]);
+    availableAt, ingestTime, quantity, quantityUnit, status, qualityFlags, ...(apparel ? [input.sizes] : []),
+    ...(regional ? [input.period, input.corroboration] : [])]);
   const row = Object.freeze({
     ...scope, schemaVersion: observationVersion, observationId, kind, sourceId, sourceRecordReference,
     ...(apparel ? { sizes: input.sizes } : {}),
+    ...(regional ? { period: input.period, corroboration: input.corroboration } : {}),
     sourceVersion: scope.sourceRevision, businessDate, eventTime, availableAt, ingestTime,
     effectiveFrom: timed ? eventTime : effectiveFrom, effectiveTo: null, timezone: timed ? 'UTC' : null, shelfId, zoneId: null, quantity, quantityUnit,
     inventoryType: kind === 'InventorySnapshot' ?
-      (count ? 'REPORTED_REMAINING' : scope.datasetId === 'test-shop' ? 'STORE_LEDGER_BALANCE' : 'STORE_ON_HAND') : null, confidence: null,
-    valueStatus: status, freshness: Object.freeze({ status: 'FRESH', basis: timed ? 'OBSERVATION_INSTANT' : 'BUSINESS_PERIOD' }),
+      (regional ? 'REGIONAL_REPORTED_MASS' : count ? 'REPORTED_REMAINING' : scope.datasetId === 'test-shop' ? 'STORE_LEDGER_BALANCE' : 'STORE_ON_HAND') : null, confidence: null,
+    valueStatus: status, freshness: Object.freeze(regional ? { status: 'UNVERIFIED', basis: 'ARCHIVE_ONLY' } :
+      { status: 'FRESH', basis: timed ? 'OBSERVATION_INSTANT' : 'BUSINESS_PERIOD' }),
     evidenceStatus: 'DIAGNOSTIC', qualityFlags: Object.freeze(qualityFlags), lineage, checksum,
     clockQuality: Object.freeze({ status: 'UNVERIFIED', clockId: scope.datasetId }),
     mode: 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
@@ -113,6 +125,20 @@ export function fixtureInventoryObservation(scope, input) {
 }
 
 export function isInventoryObservation(row) { return valid.has(row); }
+
+// The weekly workbook checks the annual export. It never adds a second receipt.
+export function commercialObservation(sample) {
+  checkInventory(isCommercialCell(sample), 'UNVERIFIED_RECORD');
+  const { scope, kind, line, file, period, quantity, knownAt, corroboration } = sample;
+  const flags = [...period.issues];
+  if (quantity !== corroboration.quantity) flags.push('ARCHIVE_VALUE_CONFLICT');
+  if (corroboration.quantity === null) flags.push('ARCHIVE_CELL_MISSING');
+  return envelope(scope, { kind, line, quantity, period, corroboration, sourceId: file.name,
+    businessDate: period.day, effectiveFrom: kind === 'InventorySnapshot' ? period.day : period.start,
+    availableAt: knownAt, ingestTime: knownAt, flags, quantityUnit: 'tonne',
+    status: quantity === null ? 'MISSING' : period.deferred || period.csvDay !== period.day ||
+      period.stop !== period.day || quantity !== corroboration.quantity ? 'UNVERIFIED' : 'OBSERVED' }, file);
+}
 
 export function movementKind({ units, returnFlag }) {
   if (returnFlag === 1 && units < 0) return 'Return';

@@ -3,6 +3,7 @@ import { checkInventory, shiftDay } from '../contracts/inventory_observation.mjs
 import { shelfConflict } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 import { intradayName, isIntradayScore } from '../dataset_manifest/inventory_nhi.mjs';
+import { commercialId } from '../dataset_manifest/inventory_commercial.mjs';
 
 // Severity orders types of verification. It is not a fraud score or an estimate of lost sales.
 const rules = {
@@ -66,6 +67,10 @@ const missingNow = row => ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(row.
 
 export function inventoryAnomalies(state, binding) {
   checkInventory(verifiedInventory(state));
+  if (state.datasetId === commercialId) {
+    checkInventory(binding == null, 'SCOPE_MISMATCH');
+    return state.issues.length ? [commercialAnomaly(state)] : [];
+  }
   const conflict = shelfConflict(state, binding);
   const issues = conflict ? ['SHELF_STOCK_CONFLICT', ...state.issues] : state.issues;
   return issues.map(type => {
@@ -90,6 +95,64 @@ export function inventoryAnomalies(state, binding) {
       recommendedVerification: units ? verifyUnits : type === 'REPEATED_STOCKOUT' && missingNow(state) ? verifyCoverage : check,
       dataQuality: state.sourceQuality, status: 'OPEN', evidenceStatus: 'DIAGNOSTIC',
     };
+  });
+}
+
+const reportingNotes = {
+  REPORT_DATE_CONFLICT: ['Ngày chốt trong tệp năm khác lịch và bảng tuần.',
+    'Đối chiếu hai ngày chốt với lịch công bố trước khi dùng số dư.'],
+  REPORT_DEFERRED: ['Đơn vị công bố đã hoãn cập nhật. Các ô số 0 không xác nhận khối lượng bằng 0.',
+    'Xem ghi chú hoãn ở ô A1 của bảng Primary. Giữ trống luồng và tồn kỳ này.'],
+  REPORT_WINDOW_CONFLICT: ['Khoảng nhập xuất công bố chồng lên kỳ trước.',
+    'Xem riêng kỳ gộp 11 ngày và số chốt tuần 50. Không phân bổ theo ngày.'],
+  ARCHIVE_VALUE_CONFLICT: ['Thiếu ô xác minh hoặc hai bản công bố khác số lượng.',
+    'Đối chiếu dòng trong tệp năm với ô của bảng tuần.'],
+  OPENING_UNVERIFIED: ['Kỳ trước chưa có ngày chốt hoặc số dư đáng tin cậy.',
+    'Xác minh lại số chốt kỳ trước. Không dùng số dư của kỳ xa hơn.'],
+  INSUFFICIENT: ['Chưa có đủ số liệu cho phép so sánh.', 'Kiểm tra hai số chốt và hai luồng hàng.'],
+};
+function commercialAnomaly(s) {
+  const type = s.issues[0], [group, severity] = rules[type];
+  const code = s.conflictReasons[0] ?? s.comparison;
+  const residual = s.ledger.unexplainedNetFlow;
+  const [explanation, recommendation] = reportingNotes[code] ?? [
+    'Chênh lệch vượt biên làm tròn giả định. Có thể khác phạm vi báo cáo, thời điểm ghi sổ hoặc thiếu điều chỉnh.',
+    'Đối chiếu các luồng khác, điều chỉnh và phạm vi kho của kỳ. Chưa xác định nguyên nhân.',
+  ];
+  return {
+    anomalyId: evidenceId('anomaly', [s.checksum, type]), anomalyType: type, group, severity,
+    locationId: s.locationId, storeId: null, productId: s.productId, channelId: s.channelId,
+    timeWindow: [s.period.start, s.period.stop], affectedState: s.snapshotId,
+    knowledgeCutoff: s.knownAt, windowDigest: s.windowDigest, quantityUnit: s.quantityUnit,
+    observedValue: residual, expectedRange: residual === null ? null : [-s.roundingBound, s.roundingBound],
+    uncertainty: residual === null ? 'UNVERIFIED_PERIOD' : 'CONDITIONAL_ROUNDING_ONLY',
+    evidenceReferences: s.evidenceReferences, reasonCodes: [type, s.comparison, ...s.conflictReasons],
+    possibleExplanations: [explanation], recommendedVerification: recommendation,
+    dataQuality: s.sourceQuality, status: 'OPEN', evidenceStatus: 'DIAGNOSTIC',
+  };
+}
+
+function commercialReview(s) {
+  if (!s.issues.length) return null;
+  const anomaly = commercialAnomaly(s);
+  const held = s.conflictStatus === 'HOLD_FOR_REVIEW';
+  const version = 'inventory.commercial.review.1';
+  const action = held ? 'INSPECT_DATA_CONFLICT' : 'CHECK_INVENTORY_RECORD';
+  const caseReference = evidenceId('review', [version, s.replayReference, action]);
+  return freezeEvidence({
+    version, action, caseReference, decisionId: evidenceId('decision', [caseReference, s.checksum]),
+    priority: held ? 'REVIEW' : anomaly.severity, reasonCode: anomaly.anomalyType,
+    explanation: anomaly.possibleExplanations[0], recommendation: anomaly.recommendedVerification,
+    alternatives: ['So sánh bảng tuần và tệp năm', 'Giữ lại kỳ chưa thể xác minh'],
+    state: held ? 'HOLD_FOR_REVIEW' : 'DIAGNOSTIC', due: true, nextReview: s.knownAt,
+    observed: s.onHand, missingFlows: s.ledger.missingFlows, confidence: null, sourceQuality: s.sourceQuality,
+    blockedBy: ['REGIONAL_AGGREGATE', 'FINAL_VINTAGE_ONLY', 'UNKNOWN_ADJUSTMENTS', 'NO_PURCHASE_AUTHORITY'],
+    timeWindow: anomaly.timeWindow, businessDate: s.businessDate, retrospective: true,
+    createdEventTime: s.knownAt, knowledgeCutoff: s.knownAt, objectReference: s.namespace,
+    stateReference: s.snapshotId, snapshotChecksum: s.checksum, evidenceReferences: s.evidenceReferences,
+    sourceManifestReferences: [s.datasetId], reviewReferences: s.conflicts.map(c => c.reviewReference),
+    mode: s.mode, evidenceStatus: s.evidenceStatus, releaseState: s.releaseState,
+    locationId: s.locationId, commodity: s.productId, storeId: null, sku: null, zoneId: null, floorId: null,
   });
 }
 
@@ -164,6 +227,10 @@ export function inventoryDecision(state, binding, intradayScore) {
     return timedBalanceReview(state, intradayScore);
   }
   checkInventory(intradayScore == null, 'SCOPE_MISMATCH');
+  if (state.datasetId === commercialId) {
+    checkInventory(binding == null, 'SCOPE_MISMATCH');
+    return commercialReview(state);
+  }
   const { forecast, snapshotId, checksum, businessDate } = state;
   if (state.timePrecision === 'SECOND') {
     checkInventory(binding == null && state.channelId === 'PICKUP');

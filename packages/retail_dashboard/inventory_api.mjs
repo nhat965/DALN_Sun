@@ -312,7 +312,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
-  let policy, shelf, apparel, intraday;
+  let policy, shelf, apparel, intraday, commercial;
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -330,6 +330,10 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
     try {
+      if (route === 'commercial-catalog' || route === 'commercial-replay') {
+        commercial ??= createRequire(import.meta.url)('./inventory_commercial_api.mjs').commercialReader(root);
+        return output(200, commercial.query(route, raw));
+      }
       if (route === 'intraday-catalog' || route === 'intraday-replay') {
         intraday ??= createRequire(import.meta.url)('./inventory_intraday_api.mjs').intradayReader(root);
         return output(200, intraday.query(route, raw));
@@ -438,7 +442,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       const { code } = error;
       if (code === 'STALE_SELECTION') return failure(409, code);
       if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO', 'CHANNEL_REQUIRED'].includes(code)) return failure(400, code);
-      if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND'].includes(code)) return failure(404, code);
+      if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND', 'REGION_NOT_FOUND'].includes(code)) return failure(404, code);
       if (['BLOCKED_EVIDENCE', 'NO_SALES_HISTORY'].includes(code)) return failure(422, code);
       // Optional local diagnostic for offline drivers. Error details never enter the HTTP response.
       diagnostics?.(route, error);
@@ -447,7 +451,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
     close() {
-      queues.close(); alignment.close(); intraday?.close(); apparel?.close(); shelf?.close(); policy?.close();
+      queues.close(); alignment.close(); intraday?.close(); commercial?.close(); apparel?.close(); shelf?.close(); policy?.close();
       pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close();
       for (const r of readers.values()) r.close();
       readers.clear(); cache.clear();
