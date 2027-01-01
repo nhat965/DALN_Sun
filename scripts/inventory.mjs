@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
+const studies = { balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
@@ -15,6 +15,7 @@ const modes = {
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
+  transition: ['set-d', 'STR-1222', 'PROD-100805', '2026-04-02', 'replay'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
   spatial: ['exercise'],
   shelf: ['shelf', 'tray-apple'],
@@ -28,7 +29,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -150,7 +151,8 @@ async function inspect() {
       status: result.body.data.status, demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : result.body.data.origins.dailyDemand,
       dailyDemand: result.body.data.configuration.dailyDemand, observedSnapshot: result.body.data.observedSnapshotChecksum,
       simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
-      { state, decision, workItem, mode: result.body.data.mode, review: result.body.data.review }, null, 2));
+      { state, decision, workItem, mode: result.body.data.mode, balanceRisk: result.body.data.balanceRisk,
+        review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);
   } finally { api.close(); }
 }
@@ -159,6 +161,7 @@ try {
   if (Object.hasOwn(studies, task)) {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
+    if (task === 'forecast' && !args.length) run(python, ['-B', '-m', studies.balance]);
     if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
     if (task === 'prepare' || task === 'build') {
       for (const step of [studies.pickup, studies.vn2]) run(python, ['-B', '-m', step, task]);

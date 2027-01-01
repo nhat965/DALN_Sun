@@ -58,6 +58,23 @@ export const listing = z.object({
 export type Listing = z.infer<typeof listing>;
 const period = z.object({ day, stock: optionalNumber, sales: optionalNumber, status, delta: optionalNumber, residual: optionalNumber,
   returns: optionalNumber, availability: optionalNumber, issues: z.array(id), forecast: optionalNumber, action: id.nullable(), threshold: optionalNumber });
+const explanation = z.object({ base: number, remainder: number, drivers: z.array(z.object({
+      feature: id, value: optionalNumber, logOdds: number,
+    })).length(2) });
+const probability = number.min(0).max(1);
+const balanceRisk = z.union([
+  z.object({ status: z.enum(['OUTSIDE_STUDY', 'INELIGIBLE', 'INDEX_NOT_READY']) }),
+  z.object({ status: z.literal('AVAILABLE'), version: z.literal('inventory.balance-risk.1'), snapshot: digest,
+    origin: day, target: z.literal('NEXT_ZERO_BALANCE'), mode: z.literal('EXPLORATORY'), changesPriority: z.literal(false),
+    checksum: digest, model: digest, modelSha256: digest, trainingCutoff: day, calibrationCutoff: day,
+    risk: probability, baseline: probability, support: number.int().nonnegative(), threshold: probability,
+    historical: z.object({ first: day, last: day, evaluated: number.int().positive(), hits: number.int().nonnegative(),
+      crossed: number.int().nonnegative() }), crossed: z.boolean(), explanation,
+  }).refine(v => v.trainingCutoff <= v.calibrationCutoff && v.calibrationCutoff <= v.origin &&
+    v.historical.first <= v.historical.last && v.historical.last < v.origin &&
+    v.historical.hits <= v.historical.crossed && v.historical.crossed <= v.historical.evaluated &&
+    v.crossed === (v.risk >= v.threshold)),
+]);
 const predicted = z.object({
   status: z.enum(['AVAILABLE', 'OUTSIDE_STUDY', 'UNSUPPORTED', 'INDEX_NOT_READY']),
   target: z.enum(['NEXT_UNAVAILABLE_WEEK', 'NEXT_ZERO_BALANCE', 'NEXT_ZERO_LEDGER_WEEK']).optional(), checksum: digest.optional(),
@@ -66,9 +83,7 @@ const predicted = z.object({
     point: number, hurdle: number, q10: number, q50: number, q90: number, risk: number.min(0).max(1).nullable(),
     sensitivity: z.object({ observed: number.nonnegative(), priorCount: number.int().min(0).max(28),
       matched: number.int().min(0).max(28), scenario: optionalNumber, upperBound: z.null(), evidence: z.literal('EXPLORATORY') }).nullable(),
-    explanation: z.object({ base: number, remainder: number, drivers: z.array(z.object({
-      feature: id, value: optionalNumber, logOdds: number,
-    })).length(2) }).nullable(),
+    explanation: explanation.nullable(),
   })).max(2),
   timeline: z.array(z.object({ day, mean: number, median: number, risk: optionalNumber })).max(180),
 });
@@ -83,7 +98,7 @@ export const detail = z.object({
   dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
     .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
   alignment: alignment.nullable(),
-  predictions: predicted,
+  predictions: predicted, balanceRisk: balanceRisk.optional(),
   mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
   review: z.object({ complete: z.boolean(), realizedSales: optionalNumber, auditFlag: optionalNumber,
     outcomes: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, availability: optionalNumber })), horizon: number }).optional(),
@@ -150,10 +165,13 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning } = payload.data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk } = payload.data as Detail;
     if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
         (dailyPlanning === null) !== (state.timePrecision !== 'DAY') ||
+        (balanceRisk !== undefined) !== (state.datasetId === 'set-d') ||
+        balanceRisk?.status === 'AVAILABLE' && (balanceRisk.origin !== asOf || balanceRisk.snapshot !== state.checksum ||
+          !(state.onHand && state.onHand > 0 && state.knownSales && state.knownSales > 0)) ||
         (alignment === null) !== (state.datasetId === 'set-a') ||
         alignment && (alignment.through !== asOf || alignment.from !== history[0].day || alignment.eligible > history.length) ||
         state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||

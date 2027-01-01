@@ -188,10 +188,43 @@ class Export:
         transfer = self.read("weekly-transfer")
         require(transfer["signature"] == signature() and transfer["source"]["source"] == self.indexes["test-shop"] and
                 transfer["target"] == self.indexes["set-a"], "Transfer mismatch")
-        self.save("forecasting_results", dict(status="EXPLORATORY", panels=panels, transfer=transfer,
+        interval = self.interval_forecast()
+        self.save("forecasting_results", dict(status="EXPLORATORY", panels=panels, transfer=transfer, intervalRisk=interval,
                   scope="Observed sales and next-period proxy labels. Risk metrics by fold. No latent demand labels. "
                         "Sales summary pools errors across folds on shared support. Cohorts use rolling-supported pairs per "
                         "method and may overlap. See fold-level MASE scales, counts, quantiles and censoring."))
+
+    def interval_forecast(self):
+        from .inventory_balance import INDEX, signature
+        from .inventory_balance_features import NAME, feature_contract
+        source = self.indexes["set-d"]
+        origins = self.verify_index(NAME, contract=feature_contract(source))
+        index = self.verify_index(INDEX, contract=signature(source, origins["sha256"]))
+        study = self.read(INDEX+"-results")
+        extraction = self.read("balance-extraction")
+        pooled, folds = study["pooled"], study["folds"]
+        require(all(study[k] == v for k, v in index.items()) and
+                extraction["index"] == origins["sha256"] and extraction["source"] == source and
+                extraction["accepted"] == origins["rows"] == study["support"]["verifiedAgainstSQL"] and
+                sum(f["origins"] for f in folds) == index["rows"] == pooled["origins"] and
+                [f["modelId"] for f in folds] == index["models"], "Stale Set D scores")
+        for part in [*folds, pooled]:
+            if "fit" in part:
+                fit = part["fit"]
+                require(fit["trainingCutoff"] <= fit["calibrationCutoff"] <= fit["first"] and
+                        fit["historical"]["last"] < fit["first"], "Future calibration")
+            require(part["evaluated"] + part["negative"] + part["missing"] == part["origins"],
+                    "Wrong population for balance forecast")
+            for name, metrics in part["metrics"].items():
+                require(metrics["n"] == part["evaluated"] and
+                        metrics["tp"] + metrics["fp"] == metrics["alerts"], "Invalid balance metrics")
+                for budget in part["workloads"][name]:
+                    require(budget["selected"] == budget["hit"] + budget["false"] + budget["unknown"] and
+                            budget["selected"] <= budget["budget"]*budget["eligibleStoreDays"],
+                            "Invalid workload for balance forecast")
+        self.measured["balanceOrigins"] = extraction
+        self.measured["balanceForecast"] = study.pop("performance")
+        return study
 
     def policies(self):
         protocol = checksum(CONFIG/"inventory-policy-p5-v1.json")

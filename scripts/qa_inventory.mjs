@@ -195,6 +195,26 @@ try {
   await heading('Lịch sử kiểm tra');
   assert.equal(await iv.locator('.iv-detail-stats b').first().innerText(), '1');
   mark('Set D verification work, unsupported automatic demand, explicit assumption and isolated A/B/C');
+  if (existsSync(join(defaultStudy(), 'balance-set-d.json'))) {
+    await tab('Phát lại');
+    const scorePanel = iv.getByRole('region', { name: 'Điểm rủi ro số dư Set D' });
+    await scorePanel.getByText('32,64/100').waitFor();
+    assert.equal(await scorePanel.getByText(/Hậu kiểm số dư/).count(), 0);
+    await reveal(scorePanel);
+    await shot('interval-risk');
+    await field('Hậu kiểm kết quả tương lai').check();
+    await scorePanel.getByText(/04.04.2026 ghi nhận 1 đơn vị. Tín hiệu sai/).waitFor();
+    await example('Điểm rủi ro Set D');
+    await heading('PROD-100805');
+    await scorePanel.getByText('19,57/100').waitFor();
+    assert.equal(await field('Hậu kiểm kết quả tương lai').isChecked(), false);
+    await field('Hậu kiểm kết quả tương lai').check();
+    await scorePanel.getByText(/03.04.2026 ghi nhận 0 đơn vị. Tín hiệu đúng/).waitFor();
+    await reveal(scorePanel);
+    await shot('interval-review');
+    await fit('interval-risk');
+    mark('Dated Set D scores, a false signal and a zero transition with outcomes only on review');
+  }
   await example('Nguy cơ thiếu');
   await heading('PROD-0000202');
   await heading('Dự báo tại');

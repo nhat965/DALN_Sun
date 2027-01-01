@@ -5,6 +5,7 @@
   "description": "Phase 0 validation utilities for SmartStore AI",
   "type": "module",
   "scripts": {
+    "retail:inventory:balance": "node scripts/inventory.mjs balance",
     "retail:inventory:shelf": "node scripts/inventory.mjs shelf",
     "retail:inventory:report": "node scripts/inventory.mjs report",
     "retail:inventory:service": "node scripts/inventory_service.mjs",

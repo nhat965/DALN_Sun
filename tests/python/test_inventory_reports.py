@@ -28,6 +28,22 @@ class ResearchIntegrity(unittest.TestCase):
             self.assertEqual(item["signature"]["code"], sha(REPO/"packages/dataset_validation/inventory_forecast.py"))
             self.assertEqual(item["signature"]["features"], sha(REPO/"packages/retail_dashboard/inventory_features.py"))
 
+    def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
+        from packages.dataset_validation.inventory_balance import signature
+        result = report("forecasting_results")["intervalRisk"]
+        indexes = report("study_inputs")["indexes"]
+        self.assertEqual(result["sha256"], indexes["balance-set-d"])
+        self.assertEqual(result["contract"], signature(indexes["set-d"], indexes["balance-features"]))
+        self.assertEqual(result["support"]["keys"], report("reconciliation_metrics")["intervals"]["keys"])
+        for fold in result["folds"]:
+            self.assertLessEqual(fold["fit"]["calibrationCutoff"], fold["fit"]["first"])
+            self.assertLess(fold["fit"]["historical"]["last"], fold["fit"]["first"])
+            self.assertEqual(fold["origins"], fold["evaluated"] + fold["missing"] + fold["negative"])
+            for rows in fold["workloads"].values():
+                for row in rows:
+                    self.assertEqual(row["selected"], row["unknown"]+row["hit"]+row["false"])
+                    self.assertLessEqual(row["selected"], row["budget"]*row["eligibleStoreDays"])
+
     def test_simulation_claims_match_the_current_builders(self):
         bundle = report("replenishment_simulation_results")
         daily = bundle["daily"]

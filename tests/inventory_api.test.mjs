@@ -127,6 +127,33 @@ test('Set D requires an explicit rate and preserves the underlying open review a
   assert.deepEqual(replay(), before);
 });
 
+test('Set D transition replay binds the score to its state and excludes next balances until review', {
+  skip: present('balance-set-d') ? false : 'External Set D transition study required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  for (const [store, sku, date, actual] of [['STR-1198', 'PROD-159674', '2026-04-03', 1],
+    ['STR-1222', 'PROD-100805', '2026-04-02', 0]]) {
+    const query = new URLSearchParams({ dataset: 'set-d', store, sku, date }).toString();
+    const replay = suffix => api.query(route('replay'), query + suffix).body.data;
+    const regular = replay('');
+    const r = regular.balanceRisk;
+    assert.equal(r.status, 'AVAILABLE');
+    assert.equal(r.snapshot, regular.state.checksum);
+    assert.equal(r.origin, date);
+    assert.ok(r.historical.last < date && r.trainingCutoff <= r.calibrationCutoff && r.calibrationCutoff <= date);
+    assert.equal(r.crossed, true);
+    assert.equal(r.changesPriority, false);
+    assert.equal(regular.review, undefined);
+    assert.ok(!('outcome' in r));
+    assert.deepEqual(r, replay('&from=' + date).balanceRisk);
+    const reviewed = replay('&review=1');
+    assert.deepEqual(reviewed.balanceRisk, r);
+    assert.equal(reviewed.review.outcomes[0].stock, actual);
+    assert.deepEqual(reviewed.decision, regular.decision);
+  }
+});
+
 test('shifted weekly shop keeps fractional units, missing stock, negatives and exact tenths distinct', {
   skip: present('test-shop') ? false : 'External weekly shop history required',
 }, t => {

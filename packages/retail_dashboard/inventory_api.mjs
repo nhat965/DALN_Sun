@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { weeklyReader } from './inventory_weekly_api.mjs';
 import { pickupReader } from './inventory_pickup_api.mjs';
 import { inventoryViews } from './inventory_views.mjs';
+import { balancePredictions } from './inventory_balance.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
@@ -188,6 +189,7 @@ const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code }
 export function createInventoryQuery(root = defaultStudy()) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
+  const balance = balancePredictions(root);
   const views = inventoryViews(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
@@ -272,6 +274,7 @@ export function createInventoryQuery(root = defaultStudy()) {
       if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });
       if (['forecast', 'replay', 'history'].includes(route)) {
         detail.predictions = predictions.read(reader, q, detail.history[0].day);
+        if (state.datasetId === 'set-d') detail.balanceRisk = balance.read(reader, state);
       }
       return ok(detail);
     } catch (error) {
@@ -284,7 +287,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

@@ -100,6 +100,29 @@
       "databaseBytes": 39690240
     }
   },
+  "balanceOrigins": {
+    "keys": 123928,
+    "accepted": 72630,
+    "source": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+    "wallSeconds": 110.8918688,
+    "cpuSeconds": 95.546,
+    "peakRss": 407470080,
+    "index": "f44d9e5c29beafc42fa2c680842026e48c6e26f71345a617cca983d993cbf593",
+    "bytes": 11849728,
+    "extractionSeconds": 111.5204759
+  },
+  "balanceForecast": {
+    "trainingSeconds": 0.4737175,
+    "inferenceSeconds": 0.0490779,
+    "explanationSeconds": 1.4053948,
+    "insertSeconds": 0.0961429,
+    "loadSeconds": 1.3126282,
+    "wallSeconds": 3.801095,
+    "cpuSeconds": 5.96875,
+    "peakRss": 208084992,
+    "meanFoldEndRss": 199592619,
+    "bytes": 6045696
+  },
   "policy-development": {
     "dispatchSeconds": 7.5145585,
     "scoreSeconds": 13.8836202,

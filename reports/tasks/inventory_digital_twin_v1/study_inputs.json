@@ -25,6 +25,10 @@
     "forecast-test-shop-results": "1fa03cf6e92862911fc4573253ba0a85bbd2ab8e260d8329d270ca5b48f168d5",
     "forecast-test-shop": "88e5f10a75d00a737b0f21a5fc1b7ab09f4adfcfe66228182f4a41acaeaa3532",
     "weekly-transfer": "8fbaf052cf56a42fad9858411ff61a80da8c7f6a7e81174057b71d36483f6617",
+    "balance-features": "993e23b1ac89146c7d343add079926e4bedaa34cf8732ccf51a6bab6ccbf51fe",
+    "balance-set-d": "2f44b61c578bc4147542a8cd0f924e53f87ece1aa7f2cd8e804ed4726aabd308",
+    "balance-set-d-results": "a4520b233716bd06a8f216895fbb0838b625d77eaf6c378642e407f3a281a26c",
+    "balance-extraction": "0c0d838024e0c0cb95bff377cf887808a45a7f0abfc231b12f669d6a19ef08dd",
     "p5-selection": "fc73e00061c9da9d7b9fabaf3f492c7d3ba6e25467b61680ddfc2963ae90ce23",
     "development-diagnostics": "f42c25641bf84ad62da9a04616ce7597b5f37cfb6f8c42dde9b3b1932c4e71f3",
     "p5-development": "362c1ce4af07db5c183b07f76b39efe1c7e20ae7aa2bbc9751211ba2cf3929af",
@@ -41,9 +45,9 @@
     "anomaly_analysis.json": "12e347f6f9460c5c53db11cb7b056ccdfefc35cca643a7226f98602c8328af43",
     "recovery.json": "9b7a694c5406985f47354422f439888f63c138820302c212614bdca327dd20c9",
     "replenishment_simulation_results.json": "b50d23d854a5804b4d3529dfbd427b6422d0b522f2a6fd29d47010f92565476c",
-    "forecasting_results.json": "f3028533851bfc603401c08920daa67ef09bd28d99ec3ba6aaf616f07c830760",
+    "forecasting_results.json": "30d743a2341456412936cdfd984128ceea761dcb4f2f0a618ac32aa0e88ad4cb",
     "policy_p5_results.json": "bec735f0f45d26d0b8e983cd69aef522fdfd8eba7da6b0fd6f720a81b9b65c8c",
-    "stage_timings.json": "0e25d393ac40083af18754cbfe2a004b1335897634e6677eea332e6824c64e01"
+    "stage_timings.json": "ba0f2da26358d8baa76fdfe421d7df207ec0f8fb75c7b5529e881b0546ca8344"
   },
   "indexes": {
     "set-c": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
@@ -56,6 +60,8 @@
     "forecast-set-c": "e0c073f6cf5307b0028815d6f265ca2dc44d03281faf3880fa8ebb097649e2d2",
     "forecast-set-a": "88ecb16d83d8925740005d761b66478224e6c4af2b480fe741f7f5af2781afe2",
     "forecast-test-shop": "abb48d52a3b861494e7122e85940e1315ea5df6117e0675982a579f9b685a728",
+    "balance-features": "f44d9e5c29beafc42fa2c680842026e48c6e26f71345a617cca983d993cbf593",
+    "balance-set-d": "1d7c11e2f76bb6a4d754504e35ad1cc2d98d5033ea55879f0ba538369d4e0e4e",
     "policy-validation": "fc152fe5da5b23e0d06d59b74babd693de7dc9664dbf9659a612f689e331b1dc",
     "policy-retrospective": "44c536c38268c651e3e8c9d1953b3189ed37ca50dca69270038326c25e57c018",
     "policy-replication": "c677b7eb6cac9a98ecfc1e5507d10a8f0dc1de2e28f2f762ea43b1c8c43b04f1"

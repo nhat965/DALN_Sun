@@ -29,7 +29,7 @@ export function forecastAssumption(prediction, state, source) {
 
 const digest = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s);
 const nonNegative = n => Number.isFinite(n) && n >= 0;
-function verifyExplanation(row) {
+export function verifyExplanation(row) {
   if (row.risk === null) {
     check(row.explanation === null);
     return null;

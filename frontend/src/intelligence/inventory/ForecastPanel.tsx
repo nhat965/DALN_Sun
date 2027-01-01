@@ -3,6 +3,10 @@ import { asDate, fmt, type Detail } from './contract';
 import { InventoryPlot } from './InventoryPlot';
 
 const drivers: Record<string, string> = {
+  sales: 'Số bán đã ghi nhận', previousBalance: 'Số tồn kỳ trước', delta: 'Thay đổi tồn', residual: 'Dòng chưa giải thích',
+  intervalAge: 'Số ngày từ khi bắt đầu khoảng tồn', coveredDays: 'Ngày có số tồn', salesDays: 'Ngày có số bán',
+  conditionalSalesMean: 'Bán trung bình khi có số liệu', zeroDays: 'Ngày chốt tồn bằng 0',
+  historyDays: 'Số ngày trong lịch sử', weekday: 'Thứ trong tuần (Chủ nhật = 0)',
   onHand: 'Số tồn', positiveStock: 'Còn hàng', cover: 'Số kỳ đủ bán', nextCalendar: 'Vị trí trong chu kỳ lịch',
   ageSale: 'Số kỳ từ lần bán gần nhất', freshness: 'Độ trễ số liệu bán', now: 'Lượng bán kỳ này', prior1: 'Bán kỳ trước',
   prior6: 'Bán cách 6 kỳ', season: 'Bán cùng kỳ', mean7: 'Bán trung bình 7 kỳ', mean28: 'Bán trung bình 28 kỳ',
@@ -15,7 +19,61 @@ const drivers: Record<string, string> = {
   sba: 'Ước tính Croston', last: 'Mức bán gần nhất', weekdayMean: 'Trung bình cùng thứ',
 };
 
+function IntervalRisk({ data }: { data: Detail }) {
+  const r = data.balanceRisk!;
+  if (r.status !== 'AVAILABLE') {
+    const reason = {
+      INELIGIBLE: 'Chỉ chấm ngày có số dư dương, có bán và không có dòng trả hoặc mâu thuẫn.',
+      OUTSIDE_STUDY: 'Ngày này nằm ngoài ba kỳ được chấm.',
+      INDEX_NOT_READY: 'Chỉ mục nghiên cứu chưa sẵn sàng. Có thể tạo bằng npm run retail:inventory:balance.',
+    }[r.status];
+    return <p className="iv-note">Chưa có điểm rủi ro số dư về 0. {reason} Set D thiếu căn cứ ước tính lượng bán cả ngày.</p>;
+  }
+  const prior = r.historical;
+  const next = data.review?.outcomes[0];
+  return <section className="iv-panel" aria-label="Điểm rủi ro số dư Set D">
+    <div className="iv-bar">
+      <h2>Khả năng số dư về 0 ở lần chốt ngày mai</h2>
+      <span className="iv-note">LightGBM · Chỉ nghiên cứu</span>
+    </div>
+    <p>Chốt ngày {asDate(r.origin)} · Đơn vị là điểm trên thang 100. Điểm dùng để xếp hạng, chưa xác nhận là xác suất.</p>
+    <div className="iv-duo">
+      <div>
+        <div className="iv-pair"><span>Điểm rủi ro</span><b>{fmt(100*r.risk)}/100</b></div>
+        <div className="iv-pair"><span>Đối chứng chỉ dùng số tồn</span><b>{fmt(100*r.baseline)}/100</b></div>
+        <div className="iv-pair"><span>Ngưỡng nghiên cứu</span><b>{fmt(100*r.threshold)}/100</b></div>
+        <p>{r.crossed ? 'Đạt ngưỡng nghiên cứu.' : 'Dưới ngưỡng nghiên cứu.'} Điểm không thay đổi ưu tiên công việc.</p>
+      </div>
+      <div>
+        <p>Hai yếu tố ảnh hưởng nhiều nhất tới điểm</p>
+        {r.explanation.drivers.map(d => <div className="iv-pair" key={d.feature}>
+          <span>{drivers[d.feature] ?? d.feature} · {fmt(d.value)}</span>
+          <b>{d.logOdds > 0 ? 'Tăng' : d.logOdds < 0 ? 'Giảm' : 'Trung tính'}</b>
+        </div>)}
+        <p>Trong {fmt(prior.evaluated)} ví dụ dùng chọn ngưỡng, có {fmt(prior.crossed)} lần đạt ngưỡng,
+          trong đó {fmt(prior.hits)} lần số dư về 0 ngày sau.</p>
+      </div>
+    </div>
+    <p className="iv-note">Chỉ xét ngày có bán và chốt tồn dương. Chưa biết số hàng trên kệ hay thời điểm hết trong ngày.
+      Không dùng điểm này để suy ra nhu cầu hoặc số lượng nhập.</p>
+    {data.review && <p className="iv-warning"><b>Hậu kiểm số dư Set D</b> ·
+      {!next || next.stock === null || next.stock < 0 ? ' Không đủ số liệu để chấm.' :
+        ' ' + asDate(next.day) + ' ghi nhận ' + fmt(next.stock) + ' đơn vị. ' +
+          (r.crossed ? next.stock === 0 ? 'Tín hiệu đúng.' : 'Tín hiệu sai.' :
+            next.stock === 0 ? 'Bỏ lỡ lần về 0.' : 'Dưới ngưỡng và số dư còn dương.')}</p>}
+    <details><summary>Thời điểm, mô hình và dữ liệu đối chứng</summary>
+      <p>Huấn luyện đến {asDate(r.trainingCutoff)}. Ngày lấy điểm để chọn ngưỡng từ {asDate(prior.first)} đến {asDate(prior.last)}.
+        Kết quả dùng chọn ngưỡng đã biết đến {asDate(r.calibrationCutoff)} theo giả định chốt ngày.
+        Đây là đánh giá trên chính dữ liệu chọn ngưỡng.</p>
+      <p>Đối chứng dùng {fmt(r.support)} quan sát huấn luyện trong cùng nhóm số dư, có điều chỉnh về tỷ lệ chung.
+        TreeSHAP giải thích điểm theo log odds. Các liên hệ chưa xác nhận nguyên nhân.</p>
+      <p>Phiên bản {r.version} · Mô hình <code>{r.modelSha256}</code> · Chỉ mục <code>{r.checksum}</code></p>
+    </details>
+  </section>;
+}
+
 export function ForecastPanel({ data }: { data: Detail }) {
+  if (data.balanceRisk) return <IntervalRisk data={data}/>;
   const { predictions: p, review } = data;
   if (p.status !== 'AVAILABLE') {
     const reason = {
