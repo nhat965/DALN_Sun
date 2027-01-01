@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
+import { transferDates } from '../packages/dataset_manifest/inventory_nhi.mjs';
 import { availableParallelism, cpus, totalmem } from 'node:os';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
@@ -16,7 +17,7 @@ const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
-const report = { version: 'inventory.http.9', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.10', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
@@ -40,6 +41,7 @@ const pickup = { dataset: 'restockcheck', store: 'R032', sku: 'MK1E4LL/A', at: '
 const hourly = { dataset: 'freshretailnet-lt', window: 'validation', store: '16', date: '2024-10-17', budget: '10' };
 const busiest = { dataset: 'set-d', store: 'STR-1010', date: '2026-04-24' };
 const name = route => inventoryBase + route + '.json';
+const indexKey = q => q.dataset === 'tw-nhi' && transferDates.includes(q.date) ? 'tw-nhi-' + q.date : q.window ?? q.dataset;
 const direct = createInventoryQuery(defaultStudy(), (route, error) => {
   console.error('Direct query failed', route, error);
 });
@@ -58,7 +60,7 @@ async function request(route, query, payload) {
   assert.equal(result.version, 'inventory.api.1');
   checksums[position] = hash(JSON.stringify([route, query, payload, body]));
   if (result.index) {
-    const key = query.window ?? query.dataset;
+    const key = indexKey(query);
     report.indexes[key] ??= result.index;
     assert.equal(result.index, report.indexes[key]);
   }
@@ -123,10 +125,20 @@ async function measure(label, route, params, n = 100, payload) {
       assert.equal(r.data.review.selected.rank, cold.data.review.selected.rank);
     }
     if (route === 'pickup-replay') assert.equal(r.data.mode, 'AS_OF');
-    if (route === 'intraday-replay') {
+    if (route === 'intraday-replay' && params(i).session) {
+      const { mode, session, scoreIndex, step } = r.data;
+      assert.equal(mode, 'POST_REVIEW');
+      assert.equal(scoreIndex, params(i).scoreIndex);
+      assert.equal(session.rows.length, 61);
+      assert.equal(session.rows[step].at, r.data.asOf);
+      assert.equal(session.rows[40].result, 'HIT');
+      assert.equal(session.rows[40].targetBalance, 0);
+      assert.ok(!('decision' in r.data));
+    } else if (route === 'intraday-replay') {
       const { timeline, state, mode, review, scenario, asOf } = r.data;
       assert.equal(mode, 'AS_OF');
       assert.equal(review, undefined);
+      assert.equal(r.data.session, undefined);
       assert.equal(timeline.length, params(i).step + 1);
       assert.equal(timeline.at(-1).at, asOf);
       assert.equal(scenario.observedSnapshotChecksum, state.checksum);
@@ -134,9 +146,18 @@ async function measure(label, route, params, n = 100, payload) {
       assert.equal(r.data.scoreChanged, undefined);
       if (state.onHand > 0) assert.equal(r.data.scoreIndex ?? 'absent', params(i).scoreIndex);
       if (r.data.scoreIndex) {
-        report.indexes['risk-tw-nhi'] ??= r.data.scoreIndex;
-        assert.equal(report.indexes['risk-tw-nhi'], r.data.scoreIndex);
+        const key = 'risk-' + indexKey(params(i));
+        report.indexes[key] ??= r.data.scoreIndex;
+        assert.equal(report.indexes[key], r.data.scoreIndex);
       }
+    }
+    if (route === 'intraday-catalog' && transferDates.includes(params(i).date)) {
+      const key = 'risk-' + indexKey(params(i));
+      assert.equal(r.data.date, params(i).date);
+      assert.equal(r.data.step, params(i).step);
+      assert.ok(r.data.watch && r.data.scoreIndex);
+      report.indexes[key] ??= r.data.scoreIndex;
+      assert.equal(report.indexes[key], r.data.scoreIndex);
     }
     if (route === 'shelf-annotation') assert.equal(r.data.points.length, 4);
   }
@@ -259,6 +280,21 @@ try {
     phases.push({ cumulative: (phase+1) * 125, heapUsed, rss, external });
   }
   report.longReplay = { source: 'set-c', repeatedDays: 125, phases, explicitGC: !!global.gc };
+  report.beforeTransfer = { requests: report.requests, bytes: report.bytes, requestResponseSha256: hash(checksums.join('')) };
+  if (transferDates.every(d => ['tw-nhi','risk-tw-nhi'].every(k =>
+      existsSync(join(defaultStudy(), 'nhi-'+d, 'study', k+'.json'))))) {
+    const minute = { dataset: 'tw-nhi', sku: 'MASK-C' };
+    const date = '2020-04-25';
+    // Switch partitions on every request. This includes checking the backing SQLite hashes.
+    await measure('NHI_switch_morning', 'intraday-catalog', i => ({
+      ...minute, date: transferDates[i % transferDates.length], step: i % 61,
+    }), 35);
+    const key = indexKey({ ...minute, date });
+    const cut = { ...minute, date, store: 'TW-24F48F0D58430B', index: report.indexes[key],
+      scoreIndex: report.indexes['risk-'+key] };
+    await measure('NHI_April_as_of', 'intraday-replay', i => ({ ...cut, step: i % 61 }), 122);
+    await measure('NHI_April_session', 'intraday-replay', i => ({ ...cut, step: i % 61, review: 1, session: 1 }), 122);
+  } else report.skipped.push('NHI_transfer');
   // Separate in-process cache sample, no substitution for the end-to-end HTTP measurements.
   for (let i = 0; i < 10; i++) {
     for (const route of ['overview','products','anomalies','work-queue']) {

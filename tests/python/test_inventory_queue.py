@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from packages.dataset_validation import inventory_index, inventory_queue as queue
+from packages.dataset_validation.inventory_summary import pretty
 
 
 class QueueBuildEvidence(unittest.TestCase):
@@ -17,16 +18,27 @@ class QueueBuildEvidence(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         reports = root / "reports/tasks/inventory_digital_twin_v1"
         build = json.loads((reports / "queue_build.json").read_bytes())
-        reference = json.loads((reports / "queue_rotation.json").read_bytes())["results"]
+        study = json.loads((reports / "queue_rotation.json").read_bytes())
+        reference = study["results"]
+        previous = study["priorMeasurement"]
+        self.assertEqual(previous["commit"], build["baselineCommit"])
+        # Restore the original public report including all results, not only the old file hashes.
+        archived = {k: v for k, v in study.items() if k not in {"priorMeasurement", "measurementSha256"}}
+        archived["results"] = {k: {**v, **previous["results"][k]} for k, v in reference.items()}
+        self.assertEqual(hashlib.sha256((pretty(archived) + "\n").encode()).hexdigest(),
+                         "8ef95c9d31d554176758a1c052f62d79818ec6f8179d94ea4bc1619605cbdc02")
+        self.assertEqual(previous["archivedReportSha256"], hashlib.sha256((pretty(archived) + "\n").encode()).hexdigest())
         for file, checksum in build["implementation"].items():
             self.assertEqual(hashlib.sha256((root / file).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), checksum)
         self.assertEqual(set(build["results"]), set(reference))
-        for dataset, before in reference.items():
+        for dataset, before in archived["results"].items():
             result = build["results"][dataset]
             proof = result["frames"]
             self.assertEqual(result["source"], before["source"])
             self.assertEqual(result["orderedInput"], before["orderedInput"])
             self.assertEqual(proof["reference"], before["view"])
+            self.assertEqual(proof["actual"], reference[dataset]["view"])
+            self.assertEqual(proof["actual"], reference[dataset]["build"]["sha256"])
             self.assertEqual(proof["actual"], result["rebuilt"]["sha256"])
             self.assertEqual(proof["actual"], result["warm"]["sha256"])
             self.assertEqual(proof["referenceDigest"], proof["actualDigest"])

@@ -11,78 +11,78 @@
   },
   "tests": [
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "inventory",
       "command": "npm run test:inventory",
-      "started": "2027-01-01T12:53:27.9867239Z",
+      "started": "2027-01-01T14:38:13.4305577Z",
       "exitCode": 0,
-      "seconds": 4.7033,
-      "logSha256": "ea8d7802559c7dd9ac0d3afa3f8b880ea38bb991e1b88b540c2a9d4e7b8edf49",
+      "seconds": 6.4671,
+      "logSha256": "ec754e9effbb70afa965db6d08991f9dcd7d757b39e97ff5a4f5bb2a1ad73547",
       "result": "PASS",
-      "checks": {"tests": 76, "pass": 76, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 83, "pass": 83, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "morning",
       "command": "npm run test:retail-morning",
-      "started": "2027-01-01T12:53:35.6418786Z",
+      "started": "2027-01-01T14:38:23.0408537Z",
       "exitCode": 0,
-      "seconds": 0.7279,
-      "logSha256": "323b7929a867f86eae19c6382f3d4de984d55798ae3a70d1228a2fc175049196",
+      "seconds": 0.6569,
+      "logSha256": "58d9db74e06cc13edf9840d48cbd1652a580216874a8f55a2c3a4100b5f977c4",
       "result": "PASS",
-      "checks": {"tests": 4, "pass": 4, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 4, "pass": 4, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "python-morning",
       "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -p test_retail_morning.py",
-      "started": "2027-01-01T12:53:36.3785281Z",
+      "started": "2027-01-01T14:38:23.7060671Z",
       "exitCode": 0,
-      "seconds": 1.4248,
-      "logSha256": "638d287c0b0a39696192d173099f90dfd19c0b1b2df974802576f431e7c9eb0b",
+      "seconds": 1.5319,
+      "logSha256": "c660c811f40747fc6b588448afeb78ec33ca207233c07f90d7fced8196669cbc",
       "result": "PASS",
       "tests": 4
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "allocation",
       "command": "npm run test:retail-allocation",
-      "started": "2027-01-01T12:53:37.8123540Z",
+      "started": "2027-01-01T14:38:25.2448624Z",
       "exitCode": 0,
-      "seconds": 4.9275,
-      "logSha256": "c47d199c330ce7876b55859fe8c2000f70dc7f0a33acde260c6450cfde8d9d3a",
+      "seconds": 5.0498,
+      "logSha256": "d780e36c1f3f3bf75ef29e0e157531ccd631a9b34e3018e9429c6bd1e39958dd",
       "result": "PASS",
-      "checks": {"tests": 48, "pass": 48, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 48, "pass": 48, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "intelligence",
       "command": "npm run test:retail-intelligence",
-      "started": "2027-01-01T12:53:42.7463528Z",
+      "started": "2027-01-01T14:38:30.3006174Z",
       "exitCode": 0,
-      "seconds": 2.6189,
-      "logSha256": "050ce96c3e400d4a05377ac52063e338632370f53bd94c2b9791a26e68e0ab81",
+      "seconds": 2.6316,
+      "logSha256": "c9c3138be080edf2b206048b03bd1e2e10ded6fa624875cbca0cf45a9f56925d",
       "result": "PASS",
-      "checks": {"tests": 24, "pass": 24, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 24, "pass": 24, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "contracts",
       "command": "npm run test:contracts",
-      "started": "2027-01-01T12:53:45.3719034Z",
+      "started": "2027-01-01T14:38:32.9379112Z",
       "exitCode": 0,
-      "seconds": 1.0266,
-      "logSha256": "e88646810ace98400723470f20ccdb44cbf79bb3ba8e60bd2a604a6724a1b4fe",
+      "seconds": 1.0438,
+      "logSha256": "9d67e45a176ba187ecfc885559cb4b83023b096b6fd03e5fa2c6c4ff3598c654",
       "result": "PASS",
-      "tests": 19
+      "suitesSummary": {"passed": 19, "total": 19, "failed": 0, "skipped": 0, "blocked": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "manifests",
       "command": "npm run validate:manifests",
-      "started": "2027-01-01T12:53:46.4051046Z",
+      "started": "2027-01-01T14:38:33.9882977Z",
       "exitCode": 0,
-      "seconds": 0.5364,
+      "seconds": 0.545,
       "logSha256": "b324f26959118398b1c620c7ca1aed9a4953e2a3c88ecca0fac53e636cc8a84b",
       "result": "PASS",
       "semanticStatus": "WARNING",
@@ -90,79 +90,100 @@
       "warnings": {"perceive-site03-scenario007.json": 12, "synthetic-monocular.json": 1, "synthetic-multicamera.json": 2, "synthetic-stereo.json": 2, "physicalai-smartspaces-scene041.json": 1}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "evidence",
       "command": "npm run test:evidence-state-engine",
-      "started": "2027-01-01T12:53:46.9485307Z",
+      "started": "2027-01-01T14:38:34.5410037Z",
       "exitCode": 0,
-      "seconds": 3.5464,
-      "logSha256": "4a91816a147fd9103dbdc92cf2a3fc0c685d7e4d25cf735ac2d6971b805ef79a",
+      "seconds": 3.424,
+      "logSha256": "b174b6cd02f93281a3349ea7b80c3207bfb0b83ce070ae73c9df69b7d49ec188",
       "result": "PASS",
-      "checks": {"tests": 85, "pass": 85, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 85, "pass": 85, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "frontend",
       "command": "npm --prefix frontend test",
-      "started": "2027-01-01T12:53:50.5020374Z",
+      "started": "2027-01-01T14:38:37.9716779Z",
       "exitCode": 0,
-      "seconds": 4.6893,
-      "logSha256": "273719973cf9e921f495d3e3c9f754356ee7a6404ae0d751fef792864b7171a9",
+      "seconds": 4.81,
+      "logSha256": "012668f22a3c46e8eebb982a6c3d22e9d8a455361167337f70273157847370f7",
       "result": "PASS",
-      "checks": {"tests": 74, "pass": 74, "fail": 0, "skipped": 0, "cancelled": 0}
+      "checks": {"tests": 74, "pass": 74, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "doctor",
       "command": "npm run retail:inventory:doctor",
-      "started": "2027-01-01T12:53:55.1992094Z",
+      "started": "2027-01-01T14:38:42.7884974Z",
       "exitCode": 0,
-      "seconds": 1.6273,
-      "logSha256": "dbd59b350c1626e5e02a905e7eb4c88e6ca475ba9616c3999fb041306b705d7f",
+      "seconds": 2.0069,
+      "logSha256": "09f50a5a8d83d3feca06393162eb739f44d606fa5756f7f8d293b630cab7a4c9",
       "result": "PASS"
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "windows",
       "command": "Mo_SmartStore_Inventory_v1.cmd --check",
-      "started": "2027-01-01T12:53:56.8346412Z",
+      "started": "2027-01-01T14:38:44.8021186Z",
       "exitCode": 0,
-      "seconds": 1.4389,
-      "logSha256": "a1efc9d7bba72df668f2ce307a6d92c7560ee6ca38df4ff8111808e9f8c92616",
+      "seconds": 1.6555,
+      "logSha256": "213bf1975a46c2d5dca86c67fe825bc4f329d8fe82fc67f37d61c360f5958b1c",
       "result": "PASS"
     },
     {
-      "batch": "final-integration-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "node-syntax",
       "command": "node --check on each changed JavaScript file relative to 6c84985",
-      "started": "2027-01-01T12:53:58.2801934Z",
+      "started": "2027-01-01T14:38:46.4636857Z",
       "exitCode": 0,
-      "seconds": 3.2937,
-      "logSha256": "a6bc80e950f9e718417573e76cf55264c91898e8339667d31b17ff6afea0387a",
+      "seconds": 3.429,
+      "logSha256": "026034e6324726451b94092e8078ff85750908c728161de3c0430a2166c28d33",
       "result": "PASS",
-      "files": 73
+      "files": 77
     },
     {
-      "batch": "integrated-storage-1",
-      "name": "python-inventory",
-      "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
-      "started": "2027-01-01T13:13:50.7570492Z",
-      "exitCode": 0,
-      "seconds": 2.9785,
-      "logSha256": "6440277703359030beb7a815ace9e10ec6d5f690aff594f08d9fd7af2218e36b",
-      "result": "PASS",
-      "tests": 69
-    },
-    {
-      "batch": "integrated-storage-1",
+      "batch": "inventory-transfer-checkpoint-1",
       "name": "python-syntax",
       "command": "Python compile(source, path, \"exec\") on each changed Python file relative to 6c84985",
-      "started": "2027-01-01T13:13:53.7568142Z",
+      "started": "2027-01-01T14:38:49.8989418Z",
       "exitCode": 0,
-      "seconds": 0.1964,
-      "logSha256": "97075eda0f1cbe7ba17102f37f49ef598ae73f8d4a7e10ad7dbfb3bebe89269b",
+      "seconds": 0.214,
+      "logSha256": "82d9668bc8dbb81dec2db6c078678bc92ce05fc47d0ce81585ab752e332c0541",
       "result": "PASS",
-      "files": 51
+      "files": 56
+    },
+    {
+      "batch": "transfer-http-linked-1",
+      "name": "python-inventory",
+      "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
+      "started": "2027-01-01T14:44:38.5635130Z",
+      "exitCode": 0,
+      "seconds": 3.6317,
+      "logSha256": "7a3432adbd3fd90a3e0ef89bce321de27282466201e71a33b2256b9daed8de24",
+      "result": "PASS",
+      "tests": 77
+    },
+    {
+      "batch": "transfer-http-linked-1",
+      "name": "node-syntax",
+      "command": "node --check scripts/measure_inventory_http.mjs",
+      "started": "2027-01-01T14:44:42.2194789Z",
+      "exitCode": 0,
+      "seconds": 0.0549,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": "PASS"
+    },
+    {
+      "batch": "transfer-http-linked-1",
+      "name": "rotation",
+      "command": "node --test tests/inventory_rotation.test.mjs",
+      "started": "2027-01-01T14:44:42.2813947Z",
+      "exitCode": 0,
+      "seconds": 4.7439,
+      "logSha256": "869aaac94df52c5b27de5e4d5ff1a82cdae8c0cc074b3bdb72b1331532232a3a",
+      "result": "PASS",
+      "checks": {"tests": 6, "pass": 6, "fail": 0, "cancelled": 0, "skipped": 0}
     }
   ],
   "sharedRoutes": [
@@ -343,6 +364,16 @@
       "seconds": 3.9323,
       "logSha256": "22d4395ffa052e130e36b91ec4847567e9760759b32bcc67d1570ecb7bcdb270",
       "result": "PASS"
+    },
+    {
+      "batch": "live-queue-rotation-2",
+      "name": "queue",
+      "command": "npm run retail:inventory:rotation",
+      "started": "2027-01-01T14:39:32.9207457Z",
+      "exitCode": 0,
+      "seconds": 22.3498,
+      "logSha256": "589d20a77f84083458e9a2888776ebd8b697c0ff832a60c6e5f38fb5ccc54570",
+      "result": "PASS"
     }
   ],
   "measurement": [
@@ -374,6 +405,26 @@
       "exitCode": 0,
       "seconds": 52.5327,
       "logSha256": "58752eea481b1e91003fb7fe2109d269ca964dddcef6405978d8b5259ea8038d",
+      "result": "PASS"
+    },
+    {
+      "batch": "http-transfer-v10-1",
+      "name": "serial",
+      "command": "npm run retail:inventory:benchmark -- --serial",
+      "started": "2027-01-01T14:40:09.4443675Z",
+      "exitCode": 0,
+      "seconds": 33.2447,
+      "logSha256": "f5e29c852bb79f8f31d177f546ed993c56bca29639ac93f6114fa67f3a667c87",
+      "result": "PASS"
+    },
+    {
+      "batch": "http-transfer-v10-1",
+      "name": "parallel",
+      "command": "npm run retail:inventory:benchmark",
+      "started": "2027-01-01T14:40:42.7065548Z",
+      "exitCode": 0,
+      "seconds": 31.3953,
+      "logSha256": "53b53c6a5ed18e0c0a1d5fdcb0e9a6e30e43020fceacaac55b43e737c1866c60",
       "result": "PASS"
     }
   ],
@@ -530,7 +581,35 @@
       "result": "UNVERIFIED",
       "reason": "An earlier in-process listing sample returned 503. A fresh run completed. No causal attribution. Serial and bounded HTTP v9 calls now agree on ordered responses."
     },
-    {"result": "NOT_RUN", "reason": "No physical inventory actions, deployment, independent post-LT confirmation, or full unrelated camera benchmark. No global pass claim."}
+    {"result": "NOT_RUN", "reason": "No physical inventory actions, deployment, independent post-LT confirmation, or full unrelated camera benchmark. No global pass claim."},
+    {
+      "result": "FAIL",
+      "reason": "The earlier measurement was bound to the two-day NHI reader and the old queue hashes. Report signatures correctly rejected that comparison after adding six partitions.",
+      "before": {
+        "batch": "inventory-transfer-checkpoint-1",
+        "name": "python-inventory",
+        "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
+        "started": "2027-01-01T14:38:19.9154818Z",
+        "exitCode": 1,
+        "seconds": 3.1078,
+        "logSha256": "a7e5e9a93048b3b3b253e17d3ac357a73c74cb2f11c6f17991840f73c2aa1797",
+        "result": "FAIL",
+        "tests": 77
+      },
+      "resolution": "MEASURED",
+      "after": {
+        "batch": "transfer-http-linked-1",
+        "name": "python-inventory",
+        "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
+        "started": "2027-01-01T14:44:38.5635130Z",
+        "exitCode": 0,
+        "seconds": 3.6317,
+        "logSha256": "7a3432adbd3fd90a3e0ef89bce321de27282466201e71a33b2256b9daed8de24",
+        "result": "PASS",
+        "tests": 77
+      },
+      "verification": "Retained both version 9 HTTP runs, measured both modes with the new readers, and restored the complete baseline rotation projection to verify the archived Git digest. All old comparison assertions are preserved."
+    }
   ],
   "inspectionSheet": {
     "scope": "Local annotation file. Explicit selection, complete verification and restore. No work status changes.",

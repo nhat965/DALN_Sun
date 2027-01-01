@@ -200,6 +200,23 @@ class ResearchIntegrity(unittest.TestCase):
         self.assertEqual(parallel["indexes"]["validation"], indexes["policy-validation"])
         for group in ("concurrent", "crossStore", "distinctStores"):
             self.assertEqual(parallel[group]["ms"]["n"], serial[group]["ms"]["n"])
+        self.assertEqual(parallel["beforeTransfer"], serial["beforeTransfer"])
+        self.assertEqual(parallel["skipped"], [])
+        self.assertEqual(serial["skipped"], [])
+        for date, panel in report("intraday_transfer")["days"].items():
+            for prefix, field in (("tw-nhi-", "source"), ("risk-tw-nhi-", "scores")):
+                self.assertEqual(parallel["indexes"][prefix+date], panel["build"][field])
+        for group in ("serial", "parallel"):
+            run = performance["http"][group]
+            previous = performance["priorHTTP"][group]
+            for key in ("requests", "bytes"):
+                self.assertEqual(run["beforeTransfer"][key], previous[key])
+            for dataset, panel in report("queue_build")["results"].items():
+                self.assertEqual(previous["indexes"]["queue-"+dataset], panel["frames"]["reference"])
+                self.assertEqual(run["indexes"]["queue-"+dataset], panel["frames"]["actual"])
+            additional = sum(1 + run["routes"][key]["ms"]["n"] for key in
+                             ("NHI_switch_morning", "NHI_April_as_of", "NHI_April_session"))
+            self.assertEqual(run["requests"], run["beforeTransfer"]["requests"] + additional)
 
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature

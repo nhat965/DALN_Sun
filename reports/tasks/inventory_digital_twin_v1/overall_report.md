@@ -287,21 +287,26 @@ Windows, Ryzen 5 6600H, 12 luồng logic, RAM 16.312.721.408 byte, Node.js 24.16
 | Mô phỏng ngày | 1,07 s | 91.200 quỹ đạo, RSS đỉnh 117,7 MB |
 | Dựng trước hàng đợi C và D | 25,28 s và 116,98 s | 259.126 và 884.177 việc, chỉ mục 27,26 MB và 36,38 MB |
 
-**Truy vấn và phục vụ.** Hai lần đo cùng 3.577 yêu cầu, 59.753.944 byte mỗi lần, cùng mã băm chuỗi yêu cầu–phản hồi. Phân bổ có giới hạn dùng một luồng phụ cho truy vấn đồng thời Set D. Toàn lần đo 26,79 s, CPU 22,31 s, RSS lấy mẫu trung bình 433,6 MB, đỉnh 568,3 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng cache. Không áp tỷ lệ này cho toàn ứng dụng.
+**Truy vấn và phục vụ.** Hai cấu hình có cùng 3.859 yêu cầu, 67.579.374 byte mỗi lần và cùng mã băm chuỗi yêu cầu–phản hồi theo thứ tự gửi. Cấu hình có một luồng phụ cho các truy vấn Set D đồng thời dùng 29,92 giây, CPU 26,81 giây, RSS trung bình lấy mẫu 433,0 MB và đỉnh 564,2 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng bộ nhớ đệm. Không áp tỷ lệ này cho toàn ứng dụng.
 
 | Đường đo trên loopback | Mẫu | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| Lịch sử C | 100 | 8,12 | 10,96 | 11,45 |
-| Lịch sử khoảng D | 100 | 5,14 | 6,87 | 7,67 |
-| Cửa hàng–ngày D chưa có danh sách lưu | 40 | 34,79 | 41,25 | — |
-| Mô phỏng 3 × 100 | 100 | 9,95 | 12,65 | 14,51 |
-| Phát lại NHI | 122 | 2,71 | 3,44 | 4,71 |
-| Nhiều cửa hàng đồng thời, tuần tự | 40 | 139,60 | 239,77 | — |
-| Cùng tải, có luồng phụ | 40 | 76,07 | 152,39 | — |
-| 40 cửa hàng khác nhau, tuần tự | 40 | 216,44 | 299,63 | — |
-| Cùng 40 cửa hàng, có luồng phụ | 40 | 109,61 | 130,96 | — |
+| Lịch sử C | 100 | 8,35 | 10,63 | 12,31 |
+| Lịch sử khoảng D | 100 | 5,20 | 6,76 | 8,56 |
+| Cửa hàng–ngày D chưa có danh sách lưu | 40 | 34,36 | 43,81 | — |
+| Mô phỏng 3 × 100 | 100 | 9,89 | 13,09 | 14,61 |
+| Phát lại NHI tháng 3 | 122 | 2,72 | 3,52 | 4,02 |
+| Đổi giữa sáu buổi NHI, kiểm tra cả hai chỉ mục | 35 | 49,02 | 58,29 | — |
+| NHI 25/04, đến mốc chọn | 122 | 3,72 | 5,00 | 7,19 |
+| NHI 25/04, mở hậu kiểm 61 bản tin | 122 | 4,43 | 7,55 | 9,56 |
+| Nhiều cửa hàng đồng thời, tuần tự | 40 | 144,85 | 242,57 | — |
+| Cùng tải, có luồng phụ | 40 | 74,91 | 149,55 | — |
+| 40 cửa hàng khác nhau, tuần tự | 40 | 212,61 | 249,93 | — |
+| Cùng 40 cửa hàng, có luồng phụ | 40 | 114,41 | 139,74 | — |
 
-Các nhóm trên dưới 200 ms ở cấu hình có luồng phụ. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 105,8 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
+P95 các nhóm trên dưới 200 ms khi có luồng phụ. Có một lượt trong nhóm nhiều cửa hàng đạt 201,02 ms. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 104,3 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
+
+Báo cáo giữ cả hai lần đo trước khi thêm sáu buổi, mỗi lần 3.577 yêu cầu. Ở phiên bản mới, cùng phần đầu có 59.753.944 byte. Mã phản hồi khác giữa hai phiên bản vì nội dung trả về có mã tệp hàng đợi mới. Đã so từng khung và toàn bộ kết quả phân bổ qua [nghiên cứu luân phiên](queue_rotation.json). Chỉ so thời gian và tính toàn vẹn giữa hai cấu hình cùng phiên bản.
 
 **Trình duyệt.** Hoãn mã 3D đến khi cần và tải sớm module tồn kho. Trên 20 ngữ cảnh Chrome mới cho mỗi cấu hình, cùng máy chủ, JS tải ban đầu từ 2.476.227 còn 1.575.157 byte, P95 đến tổng quan có biểu đồ từ 614,2 qua 588,4 xuống 349,9 ms. Nội dung, phản hồi và mã chỉ mục khớp. Trong lần kiểm tra riêng, tổng quan đầu tiên 451,3 ms, P95 đổi cửa hàng 83,1 ms và đổi mã 134,1 ms trên 20 lượt mỗi loại. Còn cảnh báo Vite về hai gói khoảng 710 kB. Không xóa cache hệ điều hành khi đo.
 
