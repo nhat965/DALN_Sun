@@ -103,6 +103,13 @@
       "gate": "RESEARCH_ONLY",
       "evidence": "Rationed allocation, two separate two-hour windows, 23 and 28 March 2020. Retired public feed. Archive used HTTP upstream. No signed supplier checksum. The mirror time is a proxy for availability. Missing reports are unknown. No joining to another dataset.",
       "manifest": "configs/research/inventory-nhi-v1.json"
+    },
+    {
+      "source": "cgc-primary",
+      "access": "ACQUIRED",
+      "gate": "NONCOMMERCIAL_RESEARCH_ONLY",
+      "manifest": "configs/research/inventory-commercial-flow-v1.json",
+      "evidence": "Observed aggregate receipts, shipments and closing stock. Never join stores, SKU or weekly retail demand. Cross-publication verification and separate timing uncertainties are in commercial_flows.json."
     }
   ],
   "screened": [
@@ -1283,6 +1290,78 @@
       "gate": "BLOCKED_EVIDENCE",
       "publisherSize": 3771083,
       "assessment": "Synthetic ERP data. No empirical supply chain or delivery delay test."
+    },
+    {
+      "group": "A",
+      "title": "CEMADOJA · Relación de Inventario en el Almacén",
+      "sources": [
+        {
+          "url": "https://datos.gob.do/api/3/action/package_show?id=dbc4eca1-235e-418e-b254-1143b96a8011",
+          "utc": "2027-01-01T14:53:29.238983+00:00",
+          "metadataSha256": "c37c8b4fbd3301f141f1024800f21b5eca450ffaa00af4a0470e39cefacb87f9",
+          "metadataBytes": 9752
+        },
+        {
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+          "utc": "2027-01-01T14:53:29.239989+00:00",
+          "metadataSha256": "85bc21fb2c00b2effb9202b2aa785934ce5a05df954e17cbd2a1f7c10c04c633",
+          "metadataBytes": 51543
+        }
+      ],
+      "licenseSignal": "Open Data Commons ODbL",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 542381,
+      "assessment": "One CSV contained quarterly inventory, purchase and entry dates. No receipt quantities. Mixed ordering and very long intervals prevent interpreting date differences as validated supplier lead times."
+    },
+    {
+      "group": "A",
+      "title": "Kerala ePoS",
+      "sources": [
+        {"url": "https://epos.kerala.gov.in/", "utc": "2027-01-01T14:50:09.063477+00:00", "metadataSha256": "e5c4fdeea98d2cbff722abf66644c6121211a0b30fd5d9cda35e4575bb9fb93e", "metadataBytes": 46212},
+        {
+          "url": "https://epos.kerala.gov.in/website_policies.jsp",
+          "utc": "2027-01-01T14:51:02.438107+00:00",
+          "metadataSha256": "866327d8dcc8285c59c25772aeceeaa0b1c2047d95644496aeb02836f0ebc29c",
+          "metadataBytes": 15024
+        }
+      ],
+      "licenseSignal": "Reproduction subject to permission from NIC",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Public reporting interface. Both partial and full reproduction require authorization. No operational records acquired or republished."
+    },
+    {
+      "group": "A",
+      "title": "Punjab ePoS",
+      "sources": [
+        {"url": "https://epos.punjab.gov.in/", "utc": "2027-01-01T14:50:24.252267+00:00", "metadataSha256": "db3c6db4d1dd0a70e12043103a6b4daf1a04382a0912e5c7f8b0ec6daf50fe18", "metadataBytes": 58160},
+        {
+          "url": "https://epos.punjab.gov.in/website_policies.jsp",
+          "utc": "2027-01-01T14:51:36.635818+00:00",
+          "metadataSha256": "679e31c4c8484f6e1edfbd5a50b958e371c7e5a977e4871a418b5a8202c999f8",
+          "metadataBytes": 14495
+        }
+      ],
+      "licenseSignal": "Reproduction subject to permission from NIC",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Public reporting interface. Both partial and full reproduction require authorization. No operational records acquired or republished."
+    },
+    {
+      "group": "A",
+      "title": "LemeBase grocery Set B",
+      "sources": [
+        {
+          "url": "https://huggingface.co/datasets/LemeBase/hackathon-retail-sets/raw/f7168acf4b6445f95670f30ed3f27ee5357012ee/README.md",
+          "utc": "2027-01-01T14:49:19.106478+00:00",
+          "metadataSha256": "e3cb3da54089dc1ac59dcf9b4ea0ab1524714ffd17ed6f9035f185f85f6ce459",
+          "metadataBytes": 8047
+        }
+      ],
+      "licenseSignal": "Publisher declares synthetic grocery data",
+      "gate": "EXCLUDED_SYNTHETIC",
+      "publisherSize": null,
+      "assessment": "Stocks and stock events are potentially useful for edge cases, excluded from real movement evidence."
     }
   ],
   "queryEvidence": [
@@ -2137,14 +2216,40 @@
       "utc": "2027-01-01T12:23:54.904141+00:00",
       "metadataSha256": "a673360f979274e292e85c8b5b9b78cd1cf8ff0e32267965e065003a91c39bf6",
       "metadataBytes": 5240
+    },
+    {
+      "url": "https://open.canada.ca/data/api/3/action/package_search?q=%22opening+inventories%22+AND+%22shipments%22&rows=10",
+      "utc": "2027-01-01T14:52:12.152432+00:00",
+      "metadataSha256": "0d0f8e0084f49df38b9d8436f3da956cbe1cd7f2eae4c3289e4fa0b1a864232d",
+      "metadataBytes": 381
+    },
+    {
+      "url": "https://open.canada.ca/data/api/3/action/package_search?q=%22opening+stocks%22+AND+%22receipts%22&rows=10",
+      "utc": "2027-01-01T14:52:10.936497+00:00",
+      "metadataSha256": "0d0f8e0084f49df38b9d8436f3da956cbe1cd7f2eae4c3289e4fa0b1a864232d",
+      "metadataBytes": 381
+    },
+    {
+      "url": "https://open.canada.ca/data/api/3/action/package_search?q=%28%22inventory+movements%22+OR+%22stock+movement%22+OR+%22closing+inventories%22%29&rows=10",
+      "utc": "2027-01-01T14:52:10.936497+00:00",
+      "metadataSha256": "0d0f8e0084f49df38b9d8436f3da956cbe1cd7f2eae4c3289e4fa0b1a864232d",
+      "metadataBytes": 381
+    },
+    {
+      "url": "https://open.canada.ca/data/api/3/action/package_search?q=title%3A%28%22grain+statistics+weekly%22%29&rows=6",
+      "utc": "2027-01-01T14:52:10.935498+00:00",
+      "metadataSha256": "52a9bddf30724bccbb8d58685af7e1cd79c8cf7a4ed336682a8da0ea4f468faa",
+      "metadataBytes": 29232
+    },
+    {
+      "url": "https://datos.gob.do/api/3/action/package_search?q=inventario+de+almac%C3%A9n&rows=20",
+      "utc": "2027-01-01T14:47:41.241772+00:00",
+      "metadataSha256": "37a83478617290644294495b3b0b9ff3b4109feabe3aad57d9671660c725327c",
+      "metadataBytes": 180597
     }
   ],
   "incomplete": [
-    {
-      "name": "USAID Socrata search",
-      "url": "https://api.us.socrata.com/api/catalog/v1",
-      "result": "HTTP 403. Could not verify alternative source or terms."
-    },
+    {"name": "USAID Socrata search", "url": "https://api.us.socrata.com/api/catalog/v1", "result": "HTTP 403. Could not verify alternative source or terms."},
     {"name": "GroZi", "url": "https://grozi.calit2.net/grozi.html", "result": "URLError at project root and project page. Rights and annotations unverified."},
     {"name": "Harvard Dataverse", "url": "https://dataverse.harvard.edu/api/search", "result": "HTTP 429 on the bounded search batch. No further requests."},
     {"name": "OpenML", "url": "https://www.openml.org/api/v1/json/data/list/data_name/retail/limit/30", "result": "HTTP 412. No conclusion about availability."},
@@ -2155,14 +2260,7 @@
     "license": "ODbL",
     "purpose": "Check movement fields before considering ingestion.",
     "evidence": "CSV and JSON report code, description, unit, unit price, existence, total, month and year. One worksheet with existence. No input, output or net balance columns identified. No inference for uninspected partitions.",
-    "preflight": {
-      "charged": 4601852635,
-      "remaining": 3269540753,
-      "free": 87516151808,
-      "prior": 42128606612,
-      "accounted": 46730459247,
-      "supplementalRemaining": 5398147365
-    },
+    "preflight": {"charged": 4601852635, "remaining": 3269540753, "free": 87516151808, "prior": 42128606612, "accounted": 46730459247, "supplementalRemaining": 5398147365},
     "retainedInputBytes": 0,
     "screenedBytes": 185780,
     "files": [
@@ -2204,6 +2302,67 @@
       "manifest": "configs/research/inventory-nhi-transfer-v1.json",
       "evidence": "Six separate, two-hour windows on Mondays and Saturdays. Rationed allocation. Retired feed archived by Kiang via HTTP. No signed publisher checksum. Archive times approximate availability. Missing reports are unknown. Same publisher as DS-38.",
       "disposition": "Measured on the six dates registered before reading balances. No new source or additional training rows."
+    }
+  ],
+  "screeningTransfers": [
+    {
+      "source": "CEMADOJA",
+      "reason": "CSV header plus remaining segment, in memory only. Each digest describes that segment.",
+      "retainedInputBytes": 0,
+      "screenedBytes": 542381,
+      "transfers": [
+        {
+          "id": "cemadoja",
+          "url": "https://cemadoja.gob.do/files_especial/1792499359_8.csv",
+          "utc": "2027-01-01T14:53:06.219100+00:00",
+          "sha256": "31a7bbe0281aac2842ac62b3f3f7d1b7463a12e8a9393aa2e18650627cdccf6c",
+          "bytes": 16384,
+          "size": 542381,
+          "revision": "Tue, 20 Oct 2026 12:29:19 GMT"
+        },
+        {
+          "id": "cemadoja",
+          "url": "https://cemadoja.gob.do/files_especial/1792499359_8.csv",
+          "utc": "2027-01-01T14:54:05.985819+00:00",
+          "sha256": "b53a48e575aed38c0203aa3a84d35c22b23428d58f4076d05b992fa89a45bb0b",
+          "bytes": 525997,
+          "size": 542381,
+          "revision": "Tue, 20 Oct 2026 12:29:19 GMT"
+        }
+      ]
+    },
+    {
+      "source": "CGC",
+      "reason": "First 600,000 bytes in two ranges and a separate inspection of the last week headings. The retained verified corpus was fetched separately. No persistent preview files.",
+      "retainedInputBytes": 0,
+      "screenedBytes": 702446,
+      "transfers": [
+        {
+          "id": "grain-2024",
+          "url": "https://grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/2024-25/gsw-shg-en.csv",
+          "utc": "2027-01-01T14:53:07.385739+00:00",
+          "sha256": "1db6da01fcb84b83a4f1aa9e3560e402cd38ceecae0035d14e5793786eda1e30",
+          "bytes": 16384,
+          "size": 24732752,
+          "revision": "Thu, 22 Jan 2026 17:10:10 GMT"
+        },
+        {
+          "id": "grain-2024",
+          "url": "https://grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/2024-25/gsw-shg-en.csv",
+          "utc": "2027-01-01T14:54:03.366969+00:00",
+          "sha256": "8f2687619d687e6b8356613c00d105ea4fc85547a9a39e0fe8b477c8fdf75882",
+          "bytes": 583616,
+          "size": 24732752,
+          "revision": "Thu, 22 Jan 2026 17:10:10 GMT"
+        },
+        {
+          "url": "https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/2024-25/gsw-shg-52-en.xlsx",
+          "utc": "2027-01-01T14:56:14.679152+00:00",
+          "sha256": "c444e40cef1aab160c85780833060c6d81aa89a0ef7b42e4fb3f248ad6bfa30f",
+          "bytes": 102446,
+          "revision": "Thu, 22 Jan 2026 17:07:56 GMT"
+        }
+      ]
     }
   ]
 }

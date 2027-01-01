@@ -42,9 +42,19 @@ class InventoryRegistry(unittest.TestCase):
                          qualification["retainedProjectionBytes"]-nhi["retainedBytes"]+inputs["extensionProjectionBytes"],
                          inputs["retainedInputBytes"])
         self.assertEqual(data["roots"]["daily"]["logical"], inputs["retainedInputBytes"])
-        screening = read("dataset_discovery")["payloadScreening"]
-        self.assertEqual(sum(v["size"] for v in screening["files"]), inputs["screenedOnlyBytes"])
+        discovery = read("dataset_discovery")
+        screening = discovery["payloadScreening"]
+        screened = sum(v["size"] for v in screening["files"])
+        self.assertEqual(screened, screening["screenedBytes"])
         self.assertEqual(screening["retainedInputBytes"], 0)
+        for batch in discovery["screeningTransfers"]:
+            self.assertEqual(batch["retainedInputBytes"], 0)
+            self.assertEqual(batch["screenedBytes"], sum(t["bytes"] for t in batch["transfers"]))
+            for t in batch["transfers"]:
+                self.assertRegex(t["sha256"], "^[0-9a-f]{64}$")
+                self.assertLessEqual(t["bytes"], t.get("size", t["bytes"]))
+            screened += batch["screenedBytes"]
+        self.assertEqual(screened, inputs["screenedOnlyBytes"])
         self.assertEqual(inputs["observedPayloadBytes"], inputs["qualifiedPayloadBytes"]+inputs["screenedOnlyBytes"])
 
     def test_qualified_later_sessions_keep_the_publisher_and_add_only_distinct_revisions(self):
@@ -112,9 +122,26 @@ class InventoryRegistry(unittest.TestCase):
                 self.assertEqual(src["citation"], manifest["attribution"])
                 self.assertEqual(src["licenseUrl"], "https://data.gov.tw/license")
                 self.assertEqual(manifest["protocol"], sha(REPO/"configs/research/inventory-nhi-study-v1.json"))
+            elif dataset == "cgc-primary":
+                self.assertEqual(rights[record]["license"], src["license"])
+                self.assertEqual(src["termsUrl"], manifest["termsUrl"])
+                self.assertEqual(src["gate"], "NONCOMMERCIAL_RESEARCH_ONLY")
+                self.assertEqual(src["storage"]["extractionBytes"], 0)
+                self.assertIsNone(src["storeCount"])
+                self.assertIsNone(src["skuCount"])
+                self.assertEqual(len(manifest["weeks"]), 52)
+                study = read("commercial_flows")
+                self.assertEqual(src["citation"], study["citation"])
+                self.assertEqual(src["observations"], study["coverage"]["matchedCells"])
+                self.assertEqual(src["observationIndex"]["fileSha256"], study["reduction"]["index"])
             else:
                 self.assertEqual(rights[record]["license"].replace(" ", "-"), src["license"])
-            pinned = {f["sha256"]: f for f in manifest.get("files", []) or [manifest["file"]]}
+            records = manifest.get("files") or [manifest["file"], *manifest.get("weeks", [])]
+            pinned = {f["sha256"]: f for f in records}
+            # Set C and D share a manifest. Check coverage at manifest scope.
+            registered = (f["sha256"] for entry in registry["sources"]
+                          if entry["manifest"] == src["manifest"] for f in entry["files"])
+            self.assertCountEqual(registered, (f["sha256"] for f in records))
             self.assertTrue(src["files"] and src["metadata"])
             self.assertEqual(src["storage"]["pinnedBytes"], sum(f["bytes"] for f in src["files"]))
             self.assertEqual(src["storage"]["retainedBytes"], sum(f["retainedBytes"] for f in src["files"]))
@@ -127,8 +154,9 @@ class InventoryRegistry(unittest.TestCase):
                     self.assertTrue(f["columns"])
                 self.assertEqual(part["bytes"], f["bytes"])
                 self.assertEqual(f["retainedBytes"], part.get("projection", part)["bytes"])
-                if dataset == "tw-nhi":
+                if dataset in ("tw-nhi", "cgc-primary"):
                     self.assertEqual(f["url"], part["url"])
+                if dataset == "tw-nhi":
                     self.assertEqual(f["projectionSha256"], part["projection"]["sha256"])
                 if src["access"] == "ACQUIRED":
                     acquired += f["bytes"]

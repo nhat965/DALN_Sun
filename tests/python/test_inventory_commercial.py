@@ -1,5 +1,7 @@
 """The weekly publication and the later annual CSV are two views of one publisher."""
 import datetime as dt
+import hashlib
+import json
 import os
 import unittest
 from zipfile import ZipFile
@@ -10,6 +12,45 @@ from packages.dataset_validation import inventory_commercial as flow
 
 
 class CommercialSourceTests(unittest.TestCase):
+    def test_archived_results_reconcile_to_the_checked_code_and_distinct_windows(self):
+        doc, plan = src.register()
+        path = src.REPO / "reports/tasks/inventory_digital_twin_v1/commercial_flows.json"
+        result = json.loads(path.read_bytes())
+        self.assertEqual(result["inputs"], flow.contract(doc))
+        self.assertEqual(result["evidence"], "RETROSPECTIVE_ONLY")
+        self.assertEqual(result["controlsStatus"], "SIMULATION_ONLY")
+        for filename, expected in result["implementations"].items():
+            code = (src.REPO / filename).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(hashlib.sha256(code).hexdigest(), expected, filename)
+        coverage, replay = result["coverage"], result["reduction"]
+        pairs = coverage["regions"] * coverage["commodities"]
+        self.assertEqual(coverage["matchedCells"], 3 * 52 * pairs)
+        self.assertEqual(coverage["matchedCells"], replay["uniqueObservations"])
+        self.assertEqual(result["crosschecked"], replay["replayedWithDuplicates"])
+        self.assertEqual(result["crosschecked"], 53 * pairs)
+        self.assertEqual(result["combinedDefinition"], plan["calendarSensitivity"])
+        self.assertEqual(result["combined"]["eligibleWeeks"], [52])
+        self.assertEqual(result["ordinary"]["eligibleWeeks"], [*range(2, 48), 50])
+        self.assertEqual(result["ordinary"]["comparisons"]["HOLD_FOR_REVIEW"], 3 * pairs)
+        self.assertEqual(replay["scenarioChecks"], 48 * pairs)
+        for kind in ("ordinary", "combined"):
+            block = result[kind]
+            sample = block["eligible"]
+            self.assertEqual(sum(block["comparisons"].values()), block["projected"])
+            self.assertEqual(sample["n"], len(block["eligibleWeeks"]) * pairs)
+            self.assertEqual(sample["n"], sum(sample[k] for k in ("exact", "withinNonzero", "above", "below")))
+            self.assertEqual(sample["above"] + sample["below"], block["comparisons"]["OUTSIDE_ROUNDING"])
+            for groups in [*block["by"].values(), {k: block[k] for k in ("positiveMovement", "noReportedMovement")}]:
+                for field in ("n", "exact", "above", "below", "withinNonzero", "sumAbsolute", "sumSigned"):
+                    self.assertEqual(sum(record[field] for record in groups.values()), sample[field])
+            controls = block["controls"]["all"]
+            net = controls["netChangeOnly"]["sumSigned"]
+            self.assertEqual(controls["bothReported"]["sumSigned"], sample["sumSigned"])
+            self.assertEqual(controls["withoutDispatch"]["sumSigned"] + controls["withoutReceipts"]["sumSigned"],
+                             net + sample["sumSigned"])
+            for paired in block["pairedAbsolute"].values():
+                self.assertEqual(sum(paired.values()), sample["n"])
+
     def test_schedule_identity_and_mass_precision(self):
         doc, plan = src.register()
         ends = [dt.date.fromisoformat(row["ending"]) for row in doc["weeks"]]
