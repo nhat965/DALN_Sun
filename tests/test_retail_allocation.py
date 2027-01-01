@@ -14,6 +14,51 @@ from packages.dataset_validation.allocation_events import FIELDS, adjudicate
 from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
 
 
+class ContentionTests(unittest.TestCase):
+    def test_one_false_check_cannot_pair_with_two_held_skus(self):
+        from packages.dataset_validation.allocation_contention import by_origin
+
+        stock = np.zeros((1, 16, 5), dtype="u1")
+        stock[0, 3, :2] = 1
+        stock[0, 6, 2] = 1
+        reason = np.where(stock[:, :13], UNAVAILABLE, LOW)
+        reason[0, 0, 4] = ISSUED
+        reason[0, 1, 3] = ISSUED
+        reason[0, :2, :2] = HELD
+        reason[0, 2, 0] = ISSUED
+        reason[0, 4, 2] = HELD
+        calendar = np.array([1, 2, 3, 3, 3] + [10]*8)
+        # SKU 0 and 1 both have two deferred origins. Keep the latest only.
+        # SKU 0 is eventually caught at +1. SKU 2 faced no check at its origin.
+        expected = [[0, 0, 1, 1, 0, 1, 1, 0, 1, 1]]
+        np.testing.assert_array_equal(by_origin(stock, reason, calendar), expected)
+        stock[0, 2, 3] = 1
+        reason[0, 2, 3] = UNAVAILABLE
+        np.testing.assert_array_equal(by_origin(stock, reason, calendar), [[0, 1, 0, 1, 1, 0, 1, 1, 0, 0]])
+        with self.assertRaises(ValueError):
+            by_origin(stock, reason, calendar + 1)
+        stock[0, 15, 3] = 2
+        with self.assertRaises(ValueError):
+            by_origin(stock, reason, calendar)
+
+    def test_early_grant_supersedes_prior_deferral_and_last_slot_cannot_be_deferred(self):
+        from packages.dataset_validation.allocation_contention import by_origin
+
+        stock = np.zeros((1, 16, 3), dtype="u1")
+        stock[0, 3, 0] = stock[0, 14, 1] = 1
+        reason = np.where(stock[:, :13], UNAVAILABLE, LOW)
+        reason[0, 0, 1] = ISSUED
+        reason[0, 0, 0] = HELD
+        reason[0, 1, 0] = ISSUED
+        reason[0, 11, 1] = HELD
+        # At 18h P2 is always fully open, so only 17h can be held here.
+        plan = np.array([1] + [2]*11 + [10])
+        np.testing.assert_array_equal(by_origin(stock, reason, plan), [[0, 0, 0, 1, 0, 0, 1, 0, 0, 0]])
+        reason[0, 12, 1] = HELD
+        with self.assertRaises(ValueError):
+            by_origin(stock, reason, plan)
+
+
 class CapacityTests(unittest.TestCase):
     def test_latest_qualified_early_origin_per_first_onset(self):
         from packages.dataset_validation.allocation_capacity import latest_origins
