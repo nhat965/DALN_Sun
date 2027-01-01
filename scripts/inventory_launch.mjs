@@ -126,13 +126,13 @@ export function probeStudies(read, modes) {
   return results;
 }
 
-export async function launch(startModernFrontend, env = process.env) {
+export async function launch(startModernFrontend, env = process.env, notify = console.info) {
   const args = ['--public-inventory'];
   try {
     return await startModernFrontend({ args, env });
   } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;
-    console.info('Cổng đang dùng. Chuyển sang cổng cục bộ còn trống.');
+    notify('Cổng đang dùng. Chuyển sang cổng cục bộ còn trống.');
     return startModernFrontend({ args, env: { ...env, SMARTSTORE_FRONTEND_PORT: '0' } });
   }
 }

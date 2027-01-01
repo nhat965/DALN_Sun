@@ -28,17 +28,24 @@ test('an occupied port stays usable while a verified build launches on another l
   { skip: !built && 'needs frontend:build' }, async t => {
     requireDashboard(root);
     const env = { SMARTSTORE_FRONTEND_PORT: '0' };
-    const prior = await launch(startModernFrontend, env);
+    // Keep ordinary stdout separate from the Node 24 runner's serialized
+    // test events, and check exactly when a user would see a notice.
+    const notices = [];
+    const recordNotice = message => notices.push(message);
+    const prior = await launch(startModernFrontend, env, recordNotice);
     t.after(() => stopModernFrontendServer(prior.server));
-    const local = await launch(startModernFrontend, { SMARTSTORE_FRONTEND_PORT: new URL(prior.url).port });
+    assert.deepEqual(notices, []);
+    const local = await launch(startModernFrontend, { SMARTSTORE_FRONTEND_PORT: new URL(prior.url).port }, recordNotice);
     t.after(() => stopModernFrontendServer(local.server));
+    assert.deepEqual(notices, ['Cổng đang dùng. Chuyển sang cổng cục bộ còn trống.']);
     assert.notEqual(new URL(local.url).port, new URL(prior.url).port);
     for (const app of [prior, local]) {
       assert.equal(new URL(app.url).hostname, '127.0.0.1');
       assert.equal(new URL(app.url).hash, '#inventory-twin');
       assert.match(await (await fetch(app.url)).text(), /id="root"/);
     }
-    await assert.rejects(launch(startModernFrontend, { SMARTSTORE_FRONTEND_PORT: '-1' }), /Invalid/);
+    await assert.rejects(launch(startModernFrontend, { SMARTSTORE_FRONTEND_PORT: '-1' }, recordNotice), /Invalid/);
+    assert.equal(notices.length, 1);
   });
 
 test('doctor checks nested lazy imports by exact asset name and rejects an unrelated stale copy', t => {
