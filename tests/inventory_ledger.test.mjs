@@ -11,6 +11,34 @@ const row = (kind, quantity, line, businessDate = b, extra = {}) =>
 const stock = (n, day = b, extra) => row('InventorySnapshot', n, 1, day, extra);
 const session = () => createInventorySession(scope);
 
+test('one product in two channels keeps separate balances and review scopes', () => {
+  const offline = { ...scope, channelId: 'CH-1' };
+  const online = { ...scope, channelId: 'CH-2' };
+  const balance = (partition, quantity) => fixtureInventoryObservation(partition,
+    { sourceId: 'fixture', kind: 'InventorySnapshot', quantity, businessDate: b, line: 1 });
+  const first = balance(offline, 0), second = balance(online, 5);
+  assert.notEqual(first.observationId, second.observationId);
+  assert.equal(createInventorySession(offline).step(b, [first]).inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
+  assert.equal(createInventorySession(online).step(b, [second]).onHand, 5);
+  assert.throws(() => createInventorySession(online).step(b, [first, second]), { code: 'SCOPE_MISMATCH' });
+});
+
+test('verified sale fragments trigger coverage reviews without inventing a total', () => {
+  for (const missing of [row('Sales', null, 3), row('NetUnits', -1, 3, b, { status: 'UNVERIFIED' })]) {
+    const lines = [row('Sales', 2, 2), missing];
+    const uncovered = session().step(b, lines);
+    assert.equal(uncovered.knownSales, null);
+    assert.equal(uncovered.forecast.velocity, null);
+    assert.equal(uncovered.ledger.partialAmounts.Sales, 2);
+    assert.equal(buildInventoryBundle(uncovered).decision.action, 'REVIEW_MISSING_COVERAGE');
+    const zero = session().step(b, [stock(0), ...lines]);
+    assert.ok(zero.issues.includes('ZERO_ON_HAND_WITH_SALES'));
+    assert.equal(zero.knownSales, null);
+    const none = session().step(b, [missing]);
+    assert.ok(!none.issues.includes('SALES_WITHOUT_INVENTORY_COVERAGE'));
+  }
+});
+
 test('explicit stock balance, return-to-stock distinct from returns, idempotence, chronological replay', () => {
   const inputs = [stock(10, a), stock(12), row('Sales', 3, 2), row('StockReceipt', 5, 3),
     row('Return', 7, 4), row('ReturnToStock', 1, 5), row('TransferIn', 5, 6), row('TransferOut', 2, 7),

@@ -71,10 +71,10 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
     <div className="iv-detail-stats">{labels.map(([label, n]) => <div key={label}><span>{label}</span><b>{fmt(n)}</b></div>)}</div>
     <div className="iv-duo">
       <section className="iv-panel"><h2>Số tồn và lượng bán theo {unit}</h2>
-        <InventoryPlot days={history.map(r => r.day)} unit="Đơn vị bán" label="Lịch sử tồn kho, số lượng bán và các kỳ thiếu dữ liệu"
+        <InventoryPlot separate days={history.map(r => r.day)} unit="Đơn vị bán" label="Lịch sử tồn kho, số lượng bán và các kỳ thiếu dữ liệu"
           series={[{ name: 'Tồn', color: 'traffic', values: history.map(r => r.stock) },
-            { name: 'Bán', color: 'inventory', bar: true, values: history.map(r => r.sales) }]}/>
-        <p className="iv-note">Khoảng ngắt là kỳ thiếu dữ liệu. Lượng bán khi hết hàng có thể thấp hơn nhu cầu.</p>
+            { name: 'Bán', color: 'inventory', values: history.map(r => r.sales) }]}/>
+        <p className="iv-note">Mỗi biểu đồ có thang riêng. Khoảng ngắt là kỳ thiếu dữ liệu. Lượng bán khi hết hàng có thể thấp hơn nhu cầu.</p>
       </section>
       <section className="iv-panel iv-recommend"><h2><ClipboardList size={19}/> Việc cần kiểm tra</h2>
         {decision ? <>
@@ -100,6 +100,9 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
         <div className="iv-pair"><span>Tồn kỳ trước</span><b>{fmt(l.previousOnHand)}</b></div>
         <div className="iv-pair"><span>Dòng ròng đã biết</span><b>{fmt(l.knownNetFlow)}</b></div>
         <div className="iv-pair"><span>Phần chưa giải thích</span><b>{fmt(l.unexplainedNetFlow)}</b></div>
+        {l.partialAmounts && <p className="iv-warning">Mới xác minh được một phần giao dịch.
+          {Object.entries(l.partialAmounts).map(([kind, amount]) => ' ' + flows[kind] + ' ' + fmt(amount) + ' đơn vị.')}
+          {' '}Chưa có tổng đầy đủ để dự báo.</p>}
         <p>{l.unexplainedNetFlow === null ? 'Thiếu số dư liền kỳ hoặc dòng đã xác minh để tính chênh lệch.' :
           'Phần còn lại bằng thay đổi tồn trừ dòng ròng đã biết. Cần chứng từ để xác định nguyên nhân.'}</p>
         <details><summary>Những dòng còn thiếu</summary><p>{l.missingFlows.map(k => flows[k]).join(', ') || 'Đủ các thành phần.'}</p>
@@ -119,7 +122,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
     {data.anomalies.length > 0 && <section className="iv-panel">
       <h2>Bất thường tại {asDate(end)}</h2>
       {data.anomalies.map(a => <div className="iv-anomaly" key={a.anomalyId}>
-        <b>{issueLabels[a.anomalyType]} · {priorities[a.severity]}</b><p>{a.possibleExplanations.join(' ')}</p><p>{a.recommendedVerification}</p>
+        <b>{issueLabels[a.anomalyType]} · {priorities[a.severity]}</b>
+        <p>{a.group === 'DATA' ? 'Chất lượng dữ liệu' : a.group === 'RECONCILIATION' ? 'Đối chiếu biến động' : 'Kiểm tra tại cửa hàng'} · Đang mở</p><p>{a.possibleExplanations.join(' ')}</p><p>{a.recommendedVerification}</p>
       </div>)}</section>}
     <section className="iv-panel">
       <h2>Lịch sử kiểm tra</h2>
@@ -163,7 +167,7 @@ export function ProductHistory({ selection, params, last, navigate }: {
     <div className="iv-bar"><div>
       <button className="iv-link" onClick={() => navigate({ tab: 'products', review: undefined }, true)}><ArrowLeft size={15}/> Sản phẩm</button>
       <h2>{selection.sku} {data && <StockLabel status={data.state.inventoryStatus}/>}</h2>
-      {data && <p>{data.state.categoryId} · {selection.store} · {asDate(selection.date)} · {qualityLabels[data.state.sourceQuality]}</p>}
+      {data && <p>{data.state.categoryId} · {selection.store}{data.state.channelId !== '-' && ' · Kênh ' + data.state.channelId} · {asDate(selection.date)} · {qualityLabels[data.state.sourceQuality]}</p>}
     </div></div>
     {replay && first && <HistoryControls first={first} date={selection.date} last={last} cadence={cadence} navigate={navigate}
       review={review} ready={Boolean(data)}/>}

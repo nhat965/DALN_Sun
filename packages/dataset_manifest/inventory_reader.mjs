@@ -82,6 +82,7 @@ function inventoryReader(db, dataset, summary) {
   const cadence = ['set-a', 'test-shop'].includes(dataset) ? 7 : 1;
   const stores = db.prepare('SELECT store, min(first) AS first, count(*) AS products FROM catalog GROUP BY store ORDER BY store').all();
   const sku = db.prepare('SELECT * FROM catalog WHERE store=? AND sku=? AND channel=? AND first<=?');
+  const channels = db.prepare('SELECT * FROM catalog WHERE store=? AND sku=? AND first<=? ORDER BY channel LIMIT 2');
   const catalog = db.prepare('SELECT * FROM catalog WHERE store=? AND first<=? ORDER BY sku,channel');
   const rows = db.prepare('SELECT * FROM activity WHERE store=? AND sku=? AND channel=? AND day BETWEEN ? AND ? ORDER BY day,line');
   const spans = db.prepare('SELECT * FROM spans WHERE store=? AND sku=? AND channel=? AND end>=? AND start<=? ORDER BY start,line');
@@ -98,7 +99,10 @@ function inventoryReader(db, dataset, summary) {
   };
   function product(store, productId, channel, day) {
     selected(store, day);
-    const record = sku.get(store, productId, channel, day);
+    // Resolve an omitted channel only if it is unambiguous in the known prefix.
+    const candidates = channel === undefined ? channels.all(store, productId, day) : null;
+    check(!candidates || candidates.length < 2, 'CHANNEL_REQUIRED');
+    const record = candidates ? candidates[0] : sku.get(store, productId, channel, day);
     check(record, 'PRODUCT_NOT_FOUND');
     return record;
   }

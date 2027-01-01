@@ -81,6 +81,9 @@ test('indexed historical replay separates observed, predicted and post-review da
   const missing = 'dataset=set-d&store=STR-1006&sku=PROD-100353&date=2026-01-19';
   const row = get('history', missing).body.data;
   assert.equal(row.state.onHand, null);
+  assert.equal(row.state.channelId, 'CH-1');
+  assert.deepEqual(get('history', missing + '&channel=CH-1').body.data, row);
+  assert.equal(get('history', missing + '&channel=CH-2').status, 404);
   assert.equal(row.predictions.status, 'UNSUPPORTED');
   assert.equal(row.decision.action, 'REVIEW_MISSING_COVERAGE');
   assert.equal(api.query(route('simulation'), missing, {}).status, 422);
@@ -167,6 +170,16 @@ test('weekly materialization matches a full SKU replay, excludes later periods a
     assert.equal(listing.counts.due + listing.counts.monitoring, listing.counts.work);
     assert.equal(listing.urgentAboveCapacity, Math.max(listing.counts.urgent - 10, 0));
     assert.equal(listing.proposed + listing.deferred, listing.counts.due);
+    for (const key of ['proposed', 'deferred', 'monitoring', 'total']) {
+      const expected = key === 'monitoring' ? listing.counts.monitoring : listing[key];
+      assert.equal(listing.workGroups.reduce((n, r) => n + r[key], 0), expected);
+    }
+    for (const group of listing.workGroups.filter(g => g.deferred)) {
+      const narrowed = api.query(route('work-queue'), params + '&action=' + group.action + '&allocation=deferred').body.data;
+      assert.equal(narrowed.total, group.deferred);
+      assert.deepEqual(narrowed.workGroups, listing.workGroups);
+      assert.ok(narrowed.items.every(r => r.rank > 10 && r.review.action === group.action));
+    }
     for (const sku of ['A203032', 'A159343', 'A297738']) {
       const actual = data.products.find(p => p.productId === sku);
       const state = api.query(route('snapshot'), params + '&sku=' + sku).body.data;

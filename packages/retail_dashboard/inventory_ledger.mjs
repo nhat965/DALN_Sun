@@ -205,8 +205,10 @@ function anomalies(onHand, claims, ledger, points, forecast, stale) {
   if (claims.flags.includes('INCOMPLETE_FLOW')) issues.push('INCOMPLETE_FLOW');
   if (stale) issues.push('STALE_INVENTORY');
   if (onHand !== null && onHand < 0) issues.push('NEGATIVE_INVENTORY');
-  if (claims.flows.Sales > 0 && onHand === 0) issues.push('ZERO_ON_HAND_WITH_SALES');
-  if (claims.flows.Sales > 0 && onHand === null && claims.availability === null && !claims.reasons.length) {
+  // One verified positive line proves a sale occurred, even if the full quantity is unknown.
+  const sold = (claims.flows.Sales ?? claims.partialAmounts.Sales) > 0;
+  if (sold && onHand === 0) issues.push('ZERO_ON_HAND_WITH_SALES');
+  if (sold && onHand === null && claims.availability === null && !claims.reasons.length) {
     issues.push('SALES_WITHOUT_INVENTORY_COVERAGE');
   }
   if (ledger.unexplainedNetFlow < 0) issues.push('INVENTORY_DROP_UNEXPLAINED');

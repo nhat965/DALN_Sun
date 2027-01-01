@@ -50,7 +50,8 @@ export type Product = z.infer<typeof product>;
 export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
-  counts: z.object({ products: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
+  workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
+  counts: z.object({ products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
     missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
 });
@@ -82,7 +83,7 @@ export const detail = z.object({
     knownReturns: optionalNumber, onHand: optionalNumber, lastObservation: day.nullable(), ageDays: optionalNumber,
     availabilityFlag: optionalNumber, issues: z.array(id), qualityFlags: z.array(id), windowStart: day, windowDigest: digest,
     ledger: z.object({ status: id, knownNetFlow: optionalNumber, observedDelta: optionalNumber, previousOnHand: optionalNumber,
-      unexplainedNetFlow: optionalNumber, missingFlows: z.array(id), flows: z.record(z.string(), optionalNumber) }),
+      partialAmounts: z.record(id, number).optional(), unexplainedNetFlow: optionalNumber, missingFlows: z.array(id), flows: z.record(z.string(), optionalNumber) }),
     forecast: z.object({ status: id, modelVersion: z.string(), threshold: optionalNumber, velocity: optionalNumber, observations: number,
       historicalExceedance: optionalNumber, periods: number, censoredPeriods: number, blocks: number,
       salesEstimate: optionalNumber, expectedShortfall: optionalNumber, shortfallShare: optionalNumber, coveragePeriods: optionalNumber,
@@ -115,6 +116,7 @@ const header = z.object({ version: z.literal('inventory.api.1'), dataset: Datase
 const errors: Record<string, string> = {
   INDEX_NOT_READY: 'Chưa đọc được chỉ mục. Kiểm tra nguồn rồi chạy npm run retail:inventory:build.',
   INVENTORY_DISABLED: 'Mở SmartStore bằng lệnh npm run retail:inventory:dev để dùng nguồn tồn kho.',
+  CHANNEL_REQUIRED: 'Mã hàng này có nhiều kênh. Chọn dòng có kênh tương ứng trong danh sách sản phẩm.',
   STORE_NOT_FOUND: 'Mã cửa hàng không có trong nguồn này.', PRODUCT_NOT_FOUND: 'Chưa thấy mã hàng ở cửa hàng và ngày đã chọn.',
   DATE_OUT_OF_RANGE: 'Ngày nằm ngoài lịch của nguồn.', INVALID_QUERY: 'Bộ lọc hoặc phạm vi ngày không hợp lệ.',
   STALE_SELECTION: 'Chỉ mục đã đổi. Hãy mở lại nguồn.', INVALID_SCENARIO: 'Thông số mô phỏng không hợp lệ.',

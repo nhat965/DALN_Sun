@@ -195,7 +195,7 @@ function intervals(reader) {
         inc(out.coverage, bucket);
         inc(out.flows, s.ledger.status);
         for (const type of s.issues) inc(out.issuesOnKeys, type);
-        if (bucket === 'missing' && s.knownSales > 0) {
+        if (bucket === 'missing' && (s.knownSales ?? s.ledger.partialAmounts?.Sales) > 0) {
           out.positiveSalesMissing++;
           if (!out.examples.missing && start >= 3 && intervals.length && dayDistance(record.first, day) > 28) {
             out.examples.missing = example(replayProduct(reader, record, day, day).next().value.state);

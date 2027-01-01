@@ -14,7 +14,7 @@ import { inventoryRevision, isDay, dayDistance, shiftDay } from '../contracts/in
 export const inventoryBase = '/retail/inventory/v1/';
 const version = 'inventory.api.1';
 const product = ['store', 'date', 'sku', 'channel'];
-const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget'];
+const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation'];
 const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
@@ -50,6 +50,7 @@ function parse(route, raw) {
   if (q.status) one(q.status, allowedStatus);
   if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY']);
   if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review']);
+  if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
   if (q.size) number(q.size, 50);
@@ -63,11 +64,13 @@ const bySKU = (x, y) => compareText(x.productId, y.productId) || compareText(x.c
 const shortage = r => r.shortfallShare ?? -1;
 function decorate(data) {
   const categories = new Set(), issues = new Set();
+  const productIds = new Set();
   const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
   for (const row of data.products) {
     categories.add(row.categoryId);
     row.issues.forEach(code => issues.add(code));
     row.review = reviewSummary(row);
+    productIds.add(row.productId);
     counts.products++;
     if (row.onHand !== null) counts.observed++;
     else counts.missing++;
@@ -86,6 +89,7 @@ function decorate(data) {
   }
   const sorted = data.products.sort((a, b) => priority(a) - priority(b) || shortage(b) - shortage(a) || bySKU(a, b));
   sorted.forEach((row, i) => { row.rank = row.review?.due ? i + 1 : null; });
+  counts.uniqueProducts = productIds.size;
   return { products: sorted, trend: data.trend, counts, categories: [...categories].sort(), issues: [...issues].sort() };
 }
 
@@ -93,7 +97,18 @@ function listing(data, q, route) {
   const budget = Number(q.budget ?? 10);
   const { counts, trend, categories, issues } = data;
   const capped = { budget, urgentAboveCapacity: Math.max(0, counts.urgent - budget), proposed: Math.min(budget, counts.due), deferred: Math.max(0, counts.due - budget) };
+  // Work is ranked across the entire store-day. Filters can never promote a deferred item.
+  const groups = new Map();
   const items = data.products.filter(r => {
+    const allocation = !r.review ? null : !r.review.due ? 'monitoring' : r.rank <= budget ? 'proposed' : 'deferred';
+    if (allocation) {
+      const key = r.review.action;
+      if (!groups.has(key)) groups.set(key, { action: key, proposed: 0, deferred: 0, monitoring: 0, total: 0 });
+      const group = groups.get(key);
+      group[allocation]++;
+      group.total++;
+    }
+    if (q.action && r.review?.action !== q.action || q.allocation && allocation !== q.allocation) return false;
     if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
     if (q.q && !r.productId.toUpperCase().includes(q.q.toUpperCase())) return false;
     if (q.quality && r.sourceQuality !== q.quality || q.category && r.categoryId !== q.category ||
@@ -109,13 +124,13 @@ function listing(data, q, route) {
   if (q.order === 'sales') items.sort((a, b) => (b.sales ?? -1) - (a.sales ?? -1) || bySKU(a, b));
   const page = Number(q.page ?? 1), size = Number(q.size ?? (route === 'overview' ? 6 : 15));
   const start = (page - 1) * size;
-  return { store: q.store, date: q.date, counts, trend, categories, issues, ...capped, page, size, total: items.length,
+  const workGroups = [...groups.values()];
+  return { store: q.store, date: q.date, counts, trend, categories, issues, workGroups, ...capped, page, size, total: items.length,
     items: items.slice(start, start + size) };
 }
 
 export function inventoryHistory(reader, q) {
-  const channel = q.channel ?? (reader.dataset === 'set-d' ? 'CH-1' : '-');
-  const record = reader.product(q.store, q.sku, channel, q.date);
+  const record = reader.product(q.store, q.sku, q.channel, q.date);
   const width = reader.cadence;
   const defaultFirst = shiftDay(q.date, -27 * width);
   const first = q.from ?? (record.first > defaultFirst ? record.first : defaultFirst);
@@ -227,7 +242,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     } catch (error) {
       const { code } = error;
       if (code === 'STALE_SELECTION') return failure(409, code);
-      if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO'].includes(code)) return failure(400, code);
+      if (['INVALID_QUERY', 'DATE_OUT_OF_RANGE', 'INVALID_SCENARIO', 'CHANNEL_REQUIRED'].includes(code)) return failure(400, code);
       if (['STORE_NOT_FOUND', 'PRODUCT_NOT_FOUND'].includes(code)) return failure(404, code);
       if (['BLOCKED_EVIDENCE', 'NO_SALES_HISTORY'].includes(code)) return failure(422, code);
       return failure(503, 'INDEX_NOT_READY');

@@ -11,7 +11,7 @@ export function StockLabel({ status }: { status: keyof typeof statusLabels }) {
   return <Status tone={tone}>{statusLabels[status]}</Status>;
 }
 
-export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page'].map(k => [k, undefined]));
+export const resetFilters = Object.fromEntries(['category', 'q', 'status', 'quality', 'order', 'risk', 'issue', 'page', 'action', 'allocation'].map(k => [k, undefined]));
 const clear = Object.keys(resetFilters);
 export function Filter({ label, value, values, onChange, empty }: {
   label: string; value?: string; values: Record<string, string>; onChange: (s: string) => void; empty?: string;
@@ -42,6 +42,14 @@ function Filters({ params, navigate, data }: { params: Query; navigate: Navigate
     <Filter label="Sắp xếp" value={params.order ?? 'priority'} values={{ priority: 'Ưu tiên trước', sku: 'Mã hàng', balance: 'Tồn tăng dần', sales: 'Bán giảm dần' }} onChange={pick('order')}/>
     {(params.tab === 'anomalies' || params.issue) && <Filter label="Bất thường" value={params.issue} empty="Tất cả"
       values={Object.fromEntries((data?.issues ?? [params.issue ?? '']).filter(Boolean).map(v => [v, issueLabels[v] ?? v]))} onChange={pick('issue')}/>}
+    {params.tab === 'queue' && <>
+      <Filter label="Việc cần làm" empty="Mọi đề xuất" value={params.action}
+        values={Object.fromEntries((data?.workGroups.map(g => g.action) ?? [params.action ?? '']).filter(Boolean)
+          .map(v => [v, actionLabels[v] ?? v]))} onChange={pick('action')}/>
+      <Filter label="Trong lịch kiểm tra" empty="Mọi công việc" value={params.allocation}
+        values={{ proposed: 'Trong hạn mức', deferred: 'Đến hạn, chưa có lượt', monitoring: 'Theo dõi định kỳ' }}
+        onChange={pick('allocation')}/>
+    </>}
     <Button onClick={() => { setSearch(''); navigate(resetFilters); }}>Xoá lọc</Button>
   </div>;
 }
@@ -49,13 +57,15 @@ function Filters({ params, navigate, data }: { params: Query; navigate: Navigate
 function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
   const { counts: c, trend } = data;
   const stats = [
-    { label: 'Sản phẩm', value: c.products, Icon: Boxes, filter: {} },
+    { label: 'Sản phẩm', value: c.uniqueProducts, Icon: Boxes, filter: {} },
     { label: 'Tồn bằng 0', value: c.zero, Icon: PackageX, filter: { risk: 'zero' }, tone: 'critical' },
     { label: 'Nguy cơ thiếu', value: c.assessable || c.risk ? c.risk : null, Icon: TriangleAlert, filter: { risk: 'risk' }, tone: 'warning' },
     { label: 'Tồn âm', value: c.negative, Icon: CircleAlert, filter: { status: 'NEGATIVE_INVENTORY' }, tone: 'critical' },
     { label: 'Chưa có số tồn', value: c.missing, Icon: ShieldQuestion, filter: { risk: 'unknown' } },
     { label: 'Việc cần xem', value: c.work, Icon: ClipboardList, filter: { tab: 'queue' } },
   ];
+  const top = data.workGroups.find(g => g.proposed);
+  const unit = c.products === c.uniqueProducts ? 'mã' : 'cặp mã và kênh';
   return <>
     <section className="iv-stats" aria-label="Chỉ số cửa hàng">
       {stats.map(({ Icon, label, value, filter, tone }) => <button key={label} data-tone={value ? tone : undefined}
@@ -65,17 +75,23 @@ function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
     </section>
     <div className="iv-duo">
       <section className="iv-panel"><h2>Độ phủ tồn kho</h2>
-        <InventoryPlot days={trend.map(r => r.date)} label="Số mã hàng có số liệu và số mã có tồn bằng 0" unit="SKU"
+        <InventoryPlot days={trend.map(r => r.date)} label="Số mã hàng có số liệu và số mã có tồn bằng 0" unit={unit === 'mã' ? 'SKU' : unit}
           series={[{ name: 'Có dữ liệu', color: 'traffic', values: trend.map(r => r.observed) },
             { name: 'Tồn bằng 0', color: 'inventory', values: trend.map(r => r.zero), bar: true }]}/>
+        {top && <div className="iv-suggest">
+          <h3>Việc ưu tiên đầu tiên</h3>
+          <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'queue', action: top.action,
+            allocation: 'proposed' }, true)}>{actionLabels[top.action]} · {top.proposed} lượt <ArrowRight size={16}/></button>
+          <p>{data.items[0]?.review?.recommendation}</p>
+        </div>}
       </section>
       <section className="iv-panel iv-health">
         <h2>Chất lượng dữ liệu</h2>
         <strong>{fmt(c.observed / c.products * 100, 1)}%</strong>
-        <p>{fmt(c.observed)} / {fmt(c.products)} mã có số tồn khi chốt kỳ.</p>
+        <p>{fmt(c.observed)} / {fmt(c.products)} {unit} có số tồn khi chốt kỳ.</p>
         <progress value={c.observed} max={c.products} aria-label="Độ phủ tồn kho"/>
-        <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} mã</b></div>
-        <div className="iv-pair"><span>Dữ liệu cũ</span><b>{fmt(c.stale)} mã</b></div>
+        <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} {unit}</b></div>
+        <div className="iv-pair"><span>Dữ liệu cũ</span><b>{fmt(c.stale)} {unit}</b></div>
         <div className="iv-pair"><span>Cảnh báo mở</span><b>{fmt(c.alerts)}</b></div>
         <div className="iv-pair"><span>Đến kỳ kiểm tra</span><b>{fmt(c.due)} việc</b></div>
         <div className="iv-pair"><span>Lượt đề xuất</span><b>{data.proposed} / {data.budget}</b></div>
@@ -91,7 +107,7 @@ function InventoryRows({ data, navigate, queue, anomalies }: { data: Listing; na
   return <div className="iv-table">
     <div className="iv-row iv-th" aria-hidden="true"><span>Sản phẩm</span><span>Trạng thái</span><span>Tồn</span><span>Bán</span>
       <span>{anomalies ? 'Dấu hiệu' : 'Đề xuất kiểm tra'}</span><span>Ưu tiên</span><span/></div>
-    {data.items.map(r => <button type="button" className="iv-row" key={r.productId + r.channelId} onClick={() => show(r)}>
+    {data.items.map(r => <button type="button" className="iv-row" key={r.productId + ':' + r.channelId} onClick={() => show(r)}>
       <span><b>{r.productId}</b><small>{r.categoryId}{r.channelId !== '-' && ' · ' + r.channelId}</small></span>
       <span><StockLabel status={r.inventoryStatus}/></span>
       <span><small>Tồn </small>{fmt(r.onHand)}</span><span><small>Bán </small>{fmt(r.sales)}</span>
@@ -116,17 +132,27 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>
           <h2>{overview ? 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>
-          <p>{asDate(data.date)} · {fmt(overview ? data.counts.work : data.total)} {overview || queue ? 'việc' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
+          <p>{asDate(data.date)} · {fmt(overview ? data.counts.work : data.total)} {overview || queue ? 'việc' : data.counts.products !== data.counts.uniqueProducts ? 'cặp mã và kênh' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
         </div>
         {overview && <Button onClick={() => navigate({ tab: 'products', ...resetFilters }, true)}>Tất cả sản phẩm <ArrowRight size={16}/></Button>}
         {queue && <Filter label="Lượt kiểm tra" value={String(data.budget)} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
-          onChange={budget => navigate({ budget })}/>}</div>
+          onChange={budget => navigate({ budget, page: undefined })}/>}</div>
         {queue && <>
-          <p className="iv-note">Đề xuất {data.proposed} việc, còn {data.deferred} việc đến hạn ngoài ngân sách.
+          <p className="iv-note">Toàn cửa hàng · Đề xuất {data.proposed} việc, còn {data.deferred} việc đến hạn ngoài ngân sách.
             Có {data.counts.monitoring} việc đang theo dõi định kỳ. Chưa phân công.</p>
           {data.urgentAboveCapacity > 0 && <p className="iv-warning" role="status">
             Còn {fmt(data.urgentAboveCapacity)} việc ưu tiên cao vượt hạn mức của cửa hàng. Xem lại số lượt hoặc kiểm tra nguồn dữ liệu chung.
           </p>}
+          {data.workGroups.length > 0 && <details className="iv-workgroups"><summary>Phân bổ theo loại việc của cả cửa hàng</summary>
+            <div className="iv-scroll"><table>
+              <thead><tr><th>Nhóm</th><th>Trong hạn mức</th><th>Chờ lượt</th><th>Theo dõi</th><th>Tổng</th></tr></thead>
+              <tbody>{data.workGroups.map(g => <tr key={g.action}>
+                <th><button className="iv-link" onClick={() => navigate({ ...resetFilters, action: g.action })}>{actionLabels[g.action]}</button></th>
+                <td>{fmt(g.proposed)}</td><td>{fmt(g.deferred)}</td><td>{fmt(g.monitoring)}</td><td>{fmt(g.total)}</td>
+              </tr>)}</tbody>
+            </table></div>
+            <p>Lọc danh sách giữ nguyên hạng và số lượt. Chọn một loại việc để xem tất cả mã hàng liên quan.</p>
+          </details>}
           <details><summary>Cách xếp việc</summary>
             <p>Trong nhóm đến hạn, xem mâu thuẫn trước, sau đó theo mức ưu tiên, tỷ lệ thiếu dự kiến và mã hàng.
               Tỷ lệ thiếu là tổng lượng vượt số tồn hiện tại chia tổng lượng bán trong các cửa sổ lịch sử đủ dữ liệu.</p>

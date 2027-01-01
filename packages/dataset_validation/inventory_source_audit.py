@@ -88,11 +88,17 @@ def independent_join():
         db.execute("PRAGMA trusted_schema=OFF")
         names = ("keys", "lines", "missing", "overlap", "negative", "zero", "positive")
         inclusive = dict(zip(names, db.execute(query).fetchone(), strict=True))
+        channel_counts = db.execute(query.replace("SELECT count(*), sum(lines)",
+                                    "SELECT channel, sum(lines>1), count(*), sum(lines)") + " GROUP BY channel ORDER BY channel")
+        channels = {row[0]: dict(zip(("multilineKeys", *names), row[1:], strict=True)) for row in channel_counts}
+        multiple = db.execute("SELECT count(*) FROM (SELECT 1 FROM catalog GROUP BY store,sku HAVING count(*)>1)").fetchone()[0]
+        require(all(sum(x[k] for x in channels.values()) == inclusive[k] for k in names), "Channel join totals")
         # Sensitivity only. The adapter and frozen v3 use inclusive endpoints.
         exclusive = dict(zip(names, db.execute(query.replace("a.day BETWEEN s.start AND s.end",
                                                              "s.start<=a.day AND a.day<s.end")).fetchone(), strict=True))
     require(inclusive["lines"] == exclusive["lines"] == FILES["set-d/sales.parquet"]["rows"], "Join multiplication")
-    return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive)
+    return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive,
+                byChannel=channels, storeProductsWithMultipleChannels=multiple)
 
 
 def weekly(t):

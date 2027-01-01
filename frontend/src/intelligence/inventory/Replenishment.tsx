@@ -210,6 +210,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   return <>
     <section className="iv-panel">
       <div className="iv-bar"><h2>{s.productId} <StockLabel status={s.inventoryStatus}/></h2><Status tone="warning">Chỉ mô phỏng</Status></div>
+      {s.channelId !== '-' && <p>Kênh {s.channelId} · {s.storeId}</p>}
       <p>Tồn đầu lấy từ {asDate(s.businessDate)} · {fmt(s.onHand)} đơn vị. Chọn ngày phía trên để thay đổi mốc.</p>
       {!allowed ? <p role="status">Chưa đủ số tồn theo ngày đã xác minh để chạy. Cần kiểm tra nguồn hoặc chọn một kỳ có số tồn không âm.</p> :
         <form className="iv-plan" onSubmit={submit}>

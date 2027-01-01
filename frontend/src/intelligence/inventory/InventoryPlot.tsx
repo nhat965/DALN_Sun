@@ -9,7 +9,9 @@ import { visualPalette } from '../../visual/palette';
 echarts.use([LineChart, BarChart, GridComponent, TooltipComponent, AriaComponent, SVGRenderer]);
 type Series = { name: string; values: (number | null)[]; color: keyof typeof visualPalette; bar?: boolean; dashed?: boolean };
 
-export function InventoryPlot({ days, series, unit, label }: { days: string[]; series: Series[]; unit: string; label: string }) {
+export function InventoryPlot({ days, series, unit, label, separate = false }: {
+  days: string[]; series: Series[]; unit: string; label: string; separate?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.EChartsType | null>(null);
   useEffect(() => {
@@ -21,20 +23,30 @@ export function InventoryPlot({ days, series, unit, label }: { days: string[]; s
     observer.observe(element);
     return () => { observer.disconnect(); view.dispose(); chart.current = null; };
   }, []);
-  const signature = JSON.stringify([days, series, label]);
+  const split = separate && series.length === 2;
+  const signature = JSON.stringify([days, series, label, split]);
   useEffect(() => {
+    const grid = { left: 4, right: 15, top: 12, bottom: 0, containLabel: true };
+    const panels = split ? [0, 1] : [0];
+    const decimals = series.some(s => s.values.some(v => v !== null && !Number.isInteger(v)));
     chart.current?.setOption({
       animation: false, aria: { enabled: true, label: { description: label } },
       textStyle: { fontFamily: 'Be Vietnam Pro', fontSize: 12 },
-      grid: { left: 4, right: 15, top: 12, bottom: 0, containLabel: true },
+      grid: split ? [{ ...grid, top: '8%', bottom: '54%', left: 56, containLabel: false },
+        { ...grid, top: '61%', bottom: 30, left: 56, containLabel: false }] : grid,
+      axisPointer: { link: [{ xAxisIndex: 'all' }] },
       tooltip: { trigger: 'axis', confine: true, renderMode: 'richText', valueFormatter: (v: number | null) => v == null ? 'Chưa rõ' : fmt(v) },
-      xAxis: { type: 'category', data: days.map(asDate), boundaryGap: true,
-        axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false },
-        axisLabel: { color: '#526079', hideOverlap: true, formatter: (d: string) => d.slice(0, 5) } },
-      // Let the value axis extend below zero. A missing reading is a break, even next to a reported zero.
-      yAxis: { type: 'value', minInterval: 1, axisLabel: { color: '#526079', formatter: (v: number) => fmt(v) },
-        splitLine: { lineStyle: { color: '#e4eaf2', type: 'dashed' } } },
-      series: series.map(s => ({ name: s.name, type: s.bar ? 'bar' : 'line', data: s.values, connectNulls: false,
+      xAxis: panels.map(gridIndex => ({ gridIndex, type: 'category', data: days.map(asDate), boundaryGap: true,
+        axisLine: { onZero: false, lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false },
+        axisLabel: { show: !split || gridIndex === 1, color: '#526079', hideOverlap: true, formatter: (d: string) => d.slice(0, 5) } })),
+      // Independent panels keep a few sales readable beside balances in the thousands.
+      yAxis: panels.map(gridIndex => ({ gridIndex, type: 'value', splitNumber: split ? 3 : 5, minInterval: decimals ? undefined : 1,
+        name: split ? series[gridIndex].name : '', nameLocation: 'end', nameGap: 9,
+        nameTextStyle: { align: 'left', color: '#526079', fontWeight: 600 },
+        axisLabel: { color: '#526079', hideOverlap: true, formatter: (v: number) => fmt(v) },
+        splitLine: { lineStyle: { color: '#e4eaf2', type: 'dashed' } } })),
+      series: series.map((s, index) => ({ name: s.name, type: s.bar ? 'bar' : 'line', data: s.values, connectNulls: false,
+        xAxisIndex: split ? index : 0, yAxisIndex: split ? index : 0,
         barMaxWidth: 16, color: visualPalette[s.color], symbolSize: days.length < 45 ? 5 : 3,
         showAllSymbol: true, lineStyle: { width: 2.5, type: s.dashed ? 'dashed' : 'solid' } })),
     }, true);
@@ -43,7 +55,7 @@ export function InventoryPlot({ days, series, unit, label }: { days: string[]; s
     <figcaption><span>{unit} · {asDate(days[0])} – {asDate(days[days.length - 1])}</span>
       <span className="iv-key">{series.map(s => <span key={s.name}><i style={{ background: visualPalette[s.color] }}/>{s.name}</span>)}</span>
     </figcaption>
-    <div ref={ref} className="iv-canvas"/>
+    <div ref={ref} className="iv-canvas" style={split ? { height: 310 } : undefined}/>
     <details><summary>Xem số liệu biểu đồ</summary><div className="iv-scroll"><table>
       <thead><tr><th>Ngày</th>{series.map(s => <th key={s.name}>{s.name}</th>)}</tr></thead>
       <tbody>{days.map((day, i) => <tr key={day}><th>{asDate(day)}</th>{series.map(s => <td key={s.name}>{fmt(s.values[i])}</td>)}</tr>)}</tbody>
