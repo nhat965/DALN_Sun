@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "LemeBase/hackathon-retail-sets",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "source": "https://huggingface.co/datasets/LemeBase/hackathon-retail-sets",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Jimmy Smith, Retail Transactions and Stocks Data, doi:10.17632/27x8mjm8k4.1 and doi:10.5281/zenodo.19784493. LemeBase converted to Parquet and coded attributes. SmartStore aggregates on-hand quality separately by source.",
+  "scope": "PUBLIC_RESEARCH_DATA. Daily or interval observations only. No POS rows, hourly labels or cross-source joins. Excludes synthetic set B.",
+  "files": [
+    {
+      "name": "set-c/daily.parquet",
+      "rows": 491857,
+      "bytes": 8884448,
+      "sha256": "01968a5c451df16b777a2de7bae14164f0b69dac0e96fd95f94ea2bab9125ffb"
+    },
+    {
+      "name": "set-d/sales.parquet",
+      "rows": 125751,
+      "bytes": 1405599,
+      "sha256": "7566f1fbfaf5071ccfc7a0bcfa1de0d51d13130c01a42f879da3ad0081de41b9"
+    },
+    {
+      "name": "set-d/stock.parquet",
+      "rows": 284755,
+      "bytes": 4356278,
+      "sha256": "9f2da061ccbbb910d392cbc095f65458af48d6cc5d1a73d2a1c060946f037634"
+    }
+  ]
+}
