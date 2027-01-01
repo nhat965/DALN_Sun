@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type AllocationStudy, type PairedResults } from './allocationApi';
+import { priorLoadBin, type AllocationResult, type AllocationStudy, type PairedResults } from './allocationApi';
 import { amount, dateLabel, pad, quantity } from './format';
 
 const metrics = { alarms: 'Cảnh báo', missed: 'Bỏ sót', budget: 'Ngân sách' };
@@ -48,7 +48,38 @@ function Intervals({ rows, metric }: { rows: Arm[]; metric: 'early' | 'false' })
   </figure>;
 }
 
-export function AllocationComparison({ report, inspectMiss, compare }: {
+const loadLabels = { atMostK: '≤ 10', oneToTwoK: 'Trên 10 đến 20', overTwoK: '> 20' };
+const shortRate = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3, signDisplay: 'exceptZero' });
+function LoadComparison({ report, prior }: { report: AllocationStudy; prior: AllocationResult['prior'] }) {
+  const study = report.priorLoad;
+  if (study.status !== 'AVAILABLE') return <p className="ri-caption">{study.status === 'NOT_RUN'
+    ? 'Chưa phân nhóm theo số SKU tuần trước.' : 'Chưa xác minh được bảng phân nhóm theo tuần trước.'}</p>;
+  const selected = priorLoadBin(prior.daySkus);
+  const row = study.rows.find(r => r.key === selected)!;
+  const interval = (m: typeof row.early) => '[' + m.ci95.map(n => decimals.format(n)).join(' đến ') + ']';
+  return <section className="al-load" aria-label="Phân nhóm theo tuần trước">
+    <h3>Tuần trước có bao nhiêu SKU đạt ngưỡng mỗi ngày?</h3>
+    <p>CH {report.storeReview.store} · {dateLabel(prior.first)} – {dateLabel(prior.last)} · Trung bình
+      {' '}<b>{amount(prior.daySkus/7)} SKU/ngày</b>. Mỗi SKU chỉ tính một lần trong ngày dù nhiều ô đạt ngưỡng.</p>
+    <table className="al-summary">
+      <caption>Phân tích thăm dò trên 50K · P2 trừ P0 mỗi ngày-cửa hàng</caption>
+      <thead><tr><th scope="col">SKU/ngày</th><th scope="col">Ngày-CH</th><th scope="col">P0 đủ 10</th>
+        <th scope="col">Δ sớm</th><th scope="col">Δ sai</th></tr></thead>
+      <tbody>{study.rows.map(x => <tr key={x.key} data-active={x.key === selected}>
+        <th scope="row">{loadLabels[x.key]}{x.key === selected && <small>Đang xem</small>}</th>
+        <td>{quantity(x.days)}</td><td>{percent.format(x.full/x.days)}</td>
+        <td>{shortRate.format(x.early.perDay)}</td><td>{shortRate.format(x.false.perDay)}</td>
+      </tr>)}</tbody>
+    </table>
+    <p>Nhóm đang xem có {quantity(row.stores)} cửa hàng. P0 dùng đủ 10 lượt trong {quantity(row.full)} ngày-cửa hàng.
+      Khoảng tin cậy 95% cho chênh lệch báo sớm là {interval(row.early)}, cho báo sai là {interval(row.false)}.</p>
+    <p>{quantity(study.switchingStores)} cửa hàng đổi nhóm giữa các tuần.
+      Các mức trung bình này không dự báo số lượt hôm nay và không thay đổi chính sách.</p>
+  </section>;
+}
+
+export function AllocationComparison({ report, inspectMiss, compare, prior }: {
+  prior: AllocationResult['prior'];
   report: AllocationStudy; inspectMiss: () => void; compare: string;
 }) {
   const [transfer, setTransfer] = useState(false);
@@ -95,6 +126,7 @@ export function AllocationComparison({ report, inspectMiss, compare }: {
     </>}
     {view === 'budget' && <p>Ô hết lượt là trung vị trong những ngày dùng đủ 10 lượt. “Đủ đến ô 12” đếm các ngày
       dùng hết 10 lượt trước hoặc ngay cuối ô 12–13h. Một ngày im lặng không có việc nào.</p>}
+    {view === 'budget' && !lt && <LoadComparison report={report} prior={prior}/>}
     <h3>Chênh lệch với P0 trên cùng ngày-cửa hàng</h3>
     <p>P2 là so sánh chính. Trong cả kỳ, số đợt báo sớm thay đổi {decimals.format(delta.early.delta)} và
       số báo sai thay đổi {decimals.format(delta.false.delta)}. P1 và P3 là so sánh phụ.</p>

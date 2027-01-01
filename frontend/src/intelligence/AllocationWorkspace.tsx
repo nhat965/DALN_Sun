@@ -42,7 +42,8 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
   </section>;
 }
 
-function Findings({ pin, choose, scope, visit, visitHour, inspect, inspectMiss }: {
+function Findings({ pin, choose, scope, prior, visit, visitHour, inspect, inspectMiss }: {
+  prior: AllocationResult['prior'];
   inspectMiss: () => void;
   inspect: () => void;
   visitHour: (hour: number) => void;
@@ -95,7 +96,7 @@ function Findings({ pin, choose, scope, visit, visitHour, inspect, inspectMiss }
     </div>
     <details id="al-results-study">
       <summary>So sánh bốn chính sách trên các tuần đã chấm</summary>
-      <AllocationComparison report={report} inspectMiss={inspectMiss} compare={scope.compare}/>
+      <AllocationComparison report={report} prior={prior} inspectMiss={inspectMiss} compare={scope.compare}/>
     </details>
     {transfer.status === 'AVAILABLE' ? <div className="al-transfer">
       <b>Kỳ kiểm tra riêng · FreshRetailNet-LT</b>
@@ -396,6 +397,13 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       </div>
       <div className="al-compare">{data.allocations.map((a, i) => <BudgetCard key={a.policy} a={a} data={data}
         index={i} select={select} seek={h => update({ hour: h })}/>)}</div>
+      <details className="al-history">
+        <summary>Tuần trước · Trung bình {amount(data.prior.daySkus/7)} SKU đạt ngưỡng mỗi ngày</summary>
+        <p>CH {store} · {dateLabel(data.prior.first)} – {dateLabel(data.prior.last)} · {quantity(data.prior.signals)} lần đạt ngưỡng
+          {' '}{pct(data.scope.threshold)} theo ô giờ. Đếm mỗi SKU một lần trong ngày, cả tuần có {quantity(data.prior.daySkus)} cặp ngày và SKU.</p>
+        <p>Giới hạn là 10 lượt kiểm tra mỗi ngày. Số SKU từng đạt ngưỡng giúp so sánh với giới hạn này.
+          P2 phân bổ theo tổng điểm từng ô giờ. Một SKU có thể được xét lại sau khi hết thời gian chặn.</p>
+      </details>
       <div className="al-analysis">
         <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select}
           toggleView={() => { focus.current = 'sku'; update({ review: !review }); }}
@@ -413,7 +421,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           panel === 'checks' ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
           <AllocationEpisodes pin={pin} scope={data.scope} select={select} position={episodes} move={setEpisodes}/>}
       </div>}
-      {review && <Findings inspectMiss={() => {
+      {review && <Findings prior={data.prior} inspectMiss={() => {
         setEpisodes({ filter: 'B-DEFERRED', page: 0 });
         showDaily('episodes');
       }} pin={pin} choose={choose} inspect={() => showDaily('changes')} scope={data.scope} visit={visit}

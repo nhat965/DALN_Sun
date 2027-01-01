@@ -445,7 +445,18 @@
 .al-summary th { font-weight: 500; text-align: right; }
 .al-summary th:first-child { text-align: left; }
 .al-summary thead th { background: var(--color-bg); }
-.al-summary tr > :nth-child(4) { background: var(--color-tint); }
+.al-comparison > .al-summary tr > :nth-child(4) { background: var(--color-tint); }
+.al-history { font-size: 12px; padding-inline: 4px; color: var(--color-secondary); }
+.al .al-history summary { font-size: 12px; font-weight: 500; color: var(--color-accent-hover); }
+.al .al-history p { font-size: 12px; padding: 4px 0 0; }
+.al-load { margin-top: 14px; border-block: var(--line); padding-bottom: 14px; }
+.al-load table { margin-top: 12px; }
+.al-load tr[data-active=true] { background: var(--color-tint); }
+.al-load small { display: block; font-size: 10px; color: var(--color-accent-hover); }
+@container (max-width: 450px) {
+  .al-load .al-summary th { white-space: normal; line-height: 1.35; }
+  .al-load .al-summary td { white-space: nowrap; }
+}
 .al-intervals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 12px; }
 .al-interval { margin: 0; font-size: 12px; --values: 168px; }
 .al-interval figcaption { font-weight: 600; padding-bottom: 3px; }

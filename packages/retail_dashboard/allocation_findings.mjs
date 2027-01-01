@@ -133,6 +133,55 @@ function studyResult(root, folds, group) {
   return result;
 }
 
+// Optional, post-hoc 50K summary. Never join transfers, use outcomes as
+// admission features, or require a new export for an existing v2 replay.
+const loadSpec = 'e8e7e51547f8ad1ef41b658f5c96f35f9524770e72f444c8a2d1ade8d6af4673';
+const strata = ['atMostK', 'oneToTwoK', 'overTwoK'];
+export function priorLoadReview(root, result, original) {
+  let ref;
+  try {
+    const group = result.population;
+    check(['development', 'retrospective'].includes(group));
+    ref = readPublicJson(root, group + '-prior-load-ref.json');
+    const { checksum, ...binding } = ref;
+    check(checksum === evidenceChecksum(binding) && ref.analysisSha256 === loadSpec &&
+      evidenceChecksum(ref.source) === evidenceChecksum(original));
+    const report = JSON.parse(verifiedSummary(root, ref.summary, group + '-prior-load.json'));
+    check(report.schemaVersion === 'retail.allocation.prior-load.v1' &&
+      report.scope === 'EXPLORATORY_RETROSPECTIVE_ONLY' && report.group === group && report.stores === 898 &&
+      report.analysisSha256 === loadSpec && report.protocolSha256 === protocolSha256 &&
+      report.selectorSha256 === selectorSha256 && evidenceChecksum(report.source) === evidenceChecksum(original) &&
+      report.seed === study.seed && report.samples === study.metrics.resamples &&
+      report.weeks.length === result.weeks.length && report.weeks.every((week,i) =>
+        week.fold === result.weeks[i].fold && week.foldSha256 === result.weeks[i].foldSha256));
+    const { P0, P2 } = result.combined.policies;
+    const { switchingStores, bins } = report.combined;
+    check(Number.isSafeInteger(switchingStores) && switchingStores >= 0 && switchingStores <= 898);
+    const rows = strata.map(key => {
+      const { storeDays: days, stores, counts, rates, ci95 } = bins[key];
+      const full = counts.P0Full;
+      check([days, stores, full].every(Number.isSafeInteger) && stores >= 30 && stores <= 898 &&
+        days >= 7*stores && days <= 7*stores*report.weeks.length && days%7 === 0 &&
+        full >= 0 && full <= days && rates.P0Full === full/days);
+      const change = name => {
+        const delta = counts['P2-P0'][name], perDay = rates['P2-P0'][name];
+        const range = ci95['P2-P0'][name];
+        check(Number.isSafeInteger(delta) && perDay === delta/days && Math.abs(perDay) <= 10 &&
+          Array.isArray(range) && range.length === 2 && range.every(n => Number.isFinite(n) && Math.abs(n) <= 10) &&
+          range[0] <= range[1]);
+        return { delta, perDay, ci95: range };
+      };
+      return { key, days, stores, full, early: change('early'), false: change('false') };
+    });
+    check(rows.reduce((n,x) => n+x.days, 0) === P0.storeDays && rows.reduce((n,x) => n+x.full, 0) === P0.fullDays &&
+      ['early','false'].every(k => rows.reduce((n,x) => n+x[k].delta, 0) === P2[k] - P0[k]));
+    return { status: 'AVAILABLE', scope: report.scope, analysisSha256: loadSpec, sha256: ref.summary.sha256,
+      switchingStores, rows };
+  } catch (error) {
+    return { status: !ref && error.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' };
+  }
+}
+
 export function allocationFindings(root, folds, store, group) {
   const result = studyResult(root, folds, group);
   const examples = Object.entries(result.examples).map(([kind, x]) => {
@@ -141,7 +190,8 @@ export function allocationFindings(root, folds, store, group) {
     return { kind, store: x.store, product: x.product, date: x.date, hour, onset: x.onset };
   });
   const storeReview = storeResult(storeTable(root, group, result), result, store);
-  return { group, examples, storeReview, hourly: hourlyReview(root, result),
+  const original = folds.get(result.weeks[0].fold).publication.review;
+  return { group, examples, storeReview, priorLoad: priorLoadReview(root, result, original), hourly: hourlyReview(root, result),
     transfer: transferResult(root), ...outcomeSummary(result) };
 }
 

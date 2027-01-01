@@ -1,4 +1,5 @@
 import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
+import { dates } from '../contracts/retail_observation.mjs';
 import { buildAllocationBundle, createRetailSession } from './evidence_state_engine.mjs';
 import { advanceAllocation, allocationCheckpoint, allocationFrame, checkAllocation as check,
   K, policies, startAllocation } from './allocation.mjs';
@@ -356,7 +357,9 @@ export function allocationReplay(index, params) {
     scope: { store, product, date, hour, asOf: at(date, hour), policy, compare, review, budget: K, horizon: 3,
       threshold: scope.threshold, modelVersion: scope.modelVersion, modelSha256: scope.modelSha256,
       fold: index.meta.fold, category, filter, products: series.length },
-    positionChecksum, prior: { signals: plans.signals, daySkus: plans.daySkus, mass: plans.mass },
+    positionChecksum,
+    prior: { first: dates[scope.fold-7], last: dates[scope.fold-1],
+      signals: plans.signals, daySkus: plans.daySkus, mass: plans.mass },
     allocations, timeline, originSummary: originReview(prefix, product, hour),
     ranking: { page, size, total: filtered.length, catalogIndex,
       filteredIndex: filteredIndex === -1 ? null : filteredIndex, items: filtered.slice(page*size, (page+1)*size) },

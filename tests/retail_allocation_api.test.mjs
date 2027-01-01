@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
+import { priorLoadReview } from '../packages/retail_dashboard/allocation_findings.mjs';
+import { readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
 import { createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
 
@@ -27,6 +29,31 @@ test('read only, unavailable, strict query allowlist and explicit review gate', 
   } finally { api.close(); rmdirSync(tmp); }
 });
 
+test('load analysis is optional and bound to the exact reviewed weeks and common days', real, () => {
+  const root = allocationRoot();
+  for (const group of ['development','retrospective']) {
+    if (!existsSync(path.join(root, group + '-published.json'))) continue;
+    const result = readPublicJson(root, group + '-results.json');
+    const { review } = readPublicJson(root, group + '-published.json');
+    const empty = mkdtempSync(path.join(tmpdir(), 'load-'));
+    try { assert.deepEqual(priorLoadReview(empty, result, review), { status: 'NOT_RUN' }); }
+    finally { rmdirSync(empty); }
+    assert.deepEqual(priorLoadReview(root, { population: 'transfer' }, review), { status: 'UNAVAILABLE' });
+    if (!existsSync(path.join(root, group + '-prior-load-ref.json'))) continue;
+    const response = priorLoadReview(root, result, review);
+    assert.equal(response.status, 'AVAILABLE');
+    assert.equal(response.rows.length, 3);
+    assert.equal(response.rows.reduce((n,b) => n+b.days, 0), 898 * 7 * result.weeks.length);
+    assert.deepEqual(priorLoadReview(root, result, { ...review, sha256: '0'.repeat(64) }), { status: 'UNAVAILABLE' });
+    for (const mutate of [r => { r.weeks[0].foldSha256 = '0'.repeat(64); },
+      r => { r.combined.policies.P0.fullDays++; }, r => { r.combined.policies.P2.early++; }]) {
+      const changed = structuredClone(result);
+      mutate(changed);
+      assert.deepEqual(priorLoadReview(root, changed, review), { status: 'UNAVAILABLE' });
+    }
+  }
+});
+
 test('real allocation endpoints are bounded, isolated and linked to temporal observations', real, () => {
   const api = realQuery();
   try {
@@ -45,6 +72,7 @@ test('real allocation endpoints are bounded, isolated and linked to temporal obs
     const x = ask(api, 'allocation', req);
     assert.equal(x.status, 200);
     assert.equal(x.body.review, null);
+    assert.equal('priorLoad' in x.body, false, 'no aggregate outcomes in replay');
     assert.ok(JSON.stringify(x.body).length < 131072);
     assert.ok(!JSON.stringify(x.body).includes('.sqlite'));
     assert.equal(x.body.ranking.items.length, 3);

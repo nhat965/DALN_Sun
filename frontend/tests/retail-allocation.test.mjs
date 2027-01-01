@@ -3,7 +3,7 @@ import test from 'node:test';
 import { allocationRates, historicalShare } from '../src/intelligence/allocationRates.ts';
 import { describeSlot, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import { allocationCatalog, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
 
 test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
   const cutoff = Math.fround(.20);
@@ -143,6 +143,10 @@ test('only a versioned scope with an unambiguous time and policy pair may be sha
   assert.equal(readAllocationPosition('?source=RESEARCH&allocation=v2'), null);
 });
 
+test('prior-week load bins use exact counts at both budget boundaries', () => {
+  assert.deepEqual([0, 70, 71, 140, 141].map(priorLoadBin), ['atMostK','atMostK','oneToTwoK','oneToTwoK','overTwoK']);
+});
+
 test('real dashboard schemas accept the current fold and reject review leakage into replay',
   { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs the locked train index' }, t => {
     const api = createIntelligenceQuery('enabled');
@@ -178,6 +182,14 @@ test('real dashboard schemas accept the current fold and reject review leakage i
       assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
       assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
       assert.equal(r.storeReview.store, 65);
+      if (r.priorLoad.status === 'AVAILABLE') {
+        for (const mutate of [rows => rows.reverse(), rows => { rows[0].days++; },
+          rows => { rows[2].early.delta++; }, rows => { rows[2].full--; }]) {
+          const copy = structuredClone(r);
+          mutate(copy.priorLoad.rows);
+          assert.equal(findings.safeParse(copy).success, false);
+        }
+      }
       assert.ok(r.hourly.every(a => a.slots.length === 13 && a.slots[12].hour === 18));
       const incorrect = structuredClone(r);
       incorrect.hourly[2].slots[0].early++;
@@ -233,6 +245,7 @@ test('as-of validation rejects outcome codes, future spending and mixed work lin
     const original = allocationResult.parse(get({ ...q, hour: 14 }));
     assert.ok(original.allocations[0].work.length);
     for (const corrupt of [
+      x => { x.prior.last = x.scope.date; }, x => { x.prior.daySkus = x.prior.signals + 1; },
       x => { x.originSummary.choices[1].DEFERRED++; },
       x => { x.originSummary.scored = x.scope.products + 1; },
       x => { x.originSummary.preceding = { product: 12, rank: 1, reasons: ['FALSE','NEAR'] }; },

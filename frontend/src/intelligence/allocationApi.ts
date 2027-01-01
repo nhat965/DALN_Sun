@@ -106,7 +106,9 @@ function validSelection(s: z.infer<typeof scope>, ranking: {
 
 export const allocationResult = base.extend({
   originSummary: originSummary.nullable(),
-  scope, positionChecksum: hash, prior: z.object({ signals: count, daySkus: count, mass: z.array(z.number()).length(13) }),
+  scope, positionChecksum: hash, prior: z.object({ first: date, last: date, signals: count, daySkus: count,
+    mass: z.array(z.number().min(1)).length(13) }).refine(p => p.daySkus <= p.signals && p.signals <= 13*p.daySkus &&
+    Date.parse(p.last) - Date.parse(p.first) === 6*86400000),
   allocations: z.tuple([allocation, allocation]), timeline: z.array(observation).min(1).max(16),
   ranking: z.object({ page: count, size: count.min(1).max(20), total: count, catalogIndex: count, filteredIndex: count.nullable(),
     items: z.array(origin.extend({ product: count, category: count, stock: count.nullable() })).max(20) }),
@@ -120,7 +122,8 @@ export const allocationResult = base.extend({
         return selected.length === total.used && (selected[9]?.hour ?? null) === total.exhaustedAt &&
           Object.entries(total.counts).every(([status,n]) => n === selected.filter(x => x.outcome.status === status).length);
       })).nullable(),
-}).refine(({ scope: s, timeline, review, ranking, allocations, protocolSha256, originSummary: total }) =>
+}).refine(({ scope: s, timeline, review, ranking, allocations, protocolSha256, originSummary: total, prior }) =>
+  prior.daySkus <= 7*s.products && prior.last < s.date && Date.parse(s.date) - Date.parse(prior.last) <= 7*86400000 &&
   (s.hour > 18 ? total === null : total !== null && total.scored <= s.products &&
     total.choices.every((c,i) => c.ISSUED === allocations[i].work.filter(w => w.hour === s.hour).length) &&
     (!total.preceding || (total.preceding.product !== s.product && total.preceding.rank < total.eligible &&
@@ -253,7 +256,30 @@ function balanced(x: PairedResults, days: number) {
       }));
   });
 }
+const loadKeys = ['atMostK','oneToTwoK','overTwoK'] as const;
+export function priorLoadBin(pairs: number) {
+  return pairs <= 70 ? loadKeys[0] : pairs <= 140 ? loadKeys[1] : loadKeys[2];
+}
+const priorLoad = z.union([z.object({
+  status: z.literal('AVAILABLE'), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'),
+  analysisSha256: z.literal('e8e7e51547f8ad1ef41b658f5c96f35f9524770e72f444c8a2d1ade8d6af4673'), sha256: hash,
+  switchingStores: count.max(898),
+  rows: z.array(z.object({ key: z.enum(loadKeys), days: count.min(7), stores: count.min(30).max(898),
+    full: count, early: delta, false: delta })).length(3),
+}), z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]);
+function loadMatches(load: z.infer<typeof priorLoad>, result: PairedResults) {
+  if (load.status !== 'AVAILABLE') return true;
+  const { rows } = load;
+  const days = result.summary[0].days;
+  return rows.every((r,i) => r.key === loadKeys[i] && r.days % 7 === 0 && r.days >= 7*r.stores &&
+    r.days <= days/898*r.stores && r.full <= r.days &&
+    (['early','false'] as const).every(k => r[k].perDay === r[k].delta/r.days && Math.abs(r[k].perDay) <= 10)) &&
+    rows.reduce((sum,r) => sum+r.days, 0) === days && rows.reduce((sum,r) => sum+r.full, 0) === result.hourly[0].fullDays &&
+    (['early','false'] as const).every(k => rows.reduce((sum,r) => sum+r[k].delta, 0) === result.delta[k].delta);
+}
+
 export const findings = base.extend({
+  priorLoad,
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
     neither: count, policies: z.array(z.object({ policy, issued: count, early: count, near: count, false: count,
@@ -265,7 +291,8 @@ export const findings = base.extend({
     z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]),
   examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
   ...pairedResults.shape,
-}).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) && balanced(x, 898*x.storeReview.days));
+}).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) &&
+  balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x));
 
 export type AllocationStudy = z.infer<typeof findings>;
 
