@@ -7,7 +7,7 @@ import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
 import { openTrainReasons } from '../packages/retail_dashboard/allocation_explanation.mjs';
-import { priorLoadReview, timingReview } from '../packages/retail_dashboard/allocation_findings.mjs';
+import { capacityReview, priorLoadReview, timingReview } from '../packages/retail_dashboard/allocation_findings.mjs';
 import { readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
 import { afterFalseAlert, createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
@@ -117,6 +117,44 @@ test('timing review needs a full train group, valid forecast hashes and unchange
     mutate(altered.weeks[0]);
     assert.equal(timingReview(root, altered, review).status, 'UNAVAILABLE');
   }
+});
+
+test('calendar upper bounds stay in postmortems and bind every timing receipt and trace', real, t => {
+  const root = allocationRoot();
+  const api = realQuery();
+  t.after(() => api.close());
+  const q = { store: 0, date: '2024-05-02' };
+  const live = ask(api, 'allocation', { ...q, product: 'focus', hour: 12 });
+  assert.equal(live.status, 200);
+  assert.doesNotMatch(JSON.stringify(live.body), /competingDays|budgetBound|additionalLoss|qualified|latest|capacity/);
+  assert.equal(ask(api,'allocation-episodes',q).status, 400);
+  const review = ask(api, 'allocation-episodes', { ...q, view: 'review', page: 0, size: 1 }).body;
+  assert.deepEqual(review.capacity, ask(api, 'allocation-episodes', {
+    ...q, policy: 'P3', compare: 'P1', view: 'review', page: 1, filter: 'all', size: 5,
+  }).body.capacity);
+  const source = readPublicJson(root, 'development-results.json');
+  const { review: ref } = readPublicJson(root, 'development-published.json');
+  const timing = timingReview(root, source, ref);
+  if (process.env.SMARTSTORE_TEST_ALLOCATION_CAPACITY !== '1' &&
+      !source.weeks.every(w => existsSync(path.join(root, 'd'+w.fold+'-capacity.json')))) return;
+  const limits = capacityReview(root, source, ref, timing);
+  assert.equal(limits.status, 'AVAILABLE');
+  assert.equal(limits.days, source.combined.policies.P0.storeDays);
+  assert.equal(limits.qualified, limits.budgetBound+limits.budgetLoss);
+  assert.deepEqual(ask(api,'allocation-findings',{ ...q, view: 'review' }).body.capacity, limits);
+  for (const k of ['P1','P2']) {
+    assert.equal(limits[k].ceiling+limits[k].additionalLoss, limits.budgetBound);
+    assert.ok(limits[k].ceiling >= source.combined.policies[k].early);
+  }
+  const tmp = mkdtempSync(path.join(tmpdir(), 'limits-'));
+  try { assert.equal(capacityReview(tmp, source, ref, timing).status, 'NOT_RUN'); }
+  finally { rmdirSync(tmp); }
+  assert.equal(capacityReview(root, source, ref, { ...timing, receipts: [] }).status, 'UNAVAILABLE');
+  assert.equal(capacityReview(root, source, { ...ref, bytes: 1 }, timing).status, 'UNAVAILABLE');
+  const altered = structuredClone(source);
+  altered.weeks[1].traceSha256 = '0'.repeat(64);
+  assert.equal(capacityReview(root, altered, ref, timing).status, 'UNAVAILABLE');
+  assert.equal(capacityReview(root, { ...source, population: 'transfer' }, ref, timing).status, 'UNAVAILABLE');
 });
 
 test('load analysis is optional and bound to the exact reviewed weeks and common days', real, () => {

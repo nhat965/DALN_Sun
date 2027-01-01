@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StudyCapacity } from './AllocationCapacity';
 import { TimingComparison } from './TimingComparison';
 import { priorLoadBin, type AllocationResult, type AllocationStudy, type EpisodeView, type PairedResults } from './allocationApi';
 import { amount, dateLabel, pad, quantity } from './format';
@@ -128,7 +129,10 @@ export function AllocationComparison({ report, inspectMiss, compare, prior }: {
     {view === 'budget' && <p>Ô hết lượt là trung vị trong những ngày dùng đủ 10 lượt. “Đủ đến ô 12” đếm các ngày
       dùng hết 10 lượt trước hoặc ngay cuối ô 12–13h. Một ngày im lặng không có việc nào.</p>}
     {!lt && view !== 'budget' && <TimingComparison report={report} compare={compare} inspect={inspectMiss}/>}
-    {view === 'budget' && !lt && <LoadComparison report={report} prior={prior}/>}
+    {view === 'budget' && !lt && <>
+      <StudyCapacity report={report}/>
+      <LoadComparison report={report} prior={prior}/>
+    </>}
     <h3>Chênh lệch với P0 trên cùng ngày-cửa hàng</h3>
     <p>P2 là so sánh chính. Trong cả kỳ, số đợt báo sớm thay đổi {decimals.format(delta.early.delta)} và
       số báo sai thay đổi {decimals.format(delta.false.delta)}. P1 và P3 là so sánh phụ.</p>

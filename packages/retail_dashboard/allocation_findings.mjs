@@ -6,6 +6,7 @@ import path from 'node:path';
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
 import { checkAllocation as check, policies } from './allocation.mjs';
 import { protocolSha256, selectorSha256, study, transferSha256 } from './allocation_index.mjs';
+import { capacitySpec } from './allocation_capacity.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
 export function verifiedSummary(root, descriptor, expectedName) {
@@ -233,6 +234,57 @@ export function timingReview(root, result, original) {
   }
 }
 
+// Use only postmortem counts verified against this exact model, trace and
+// timing analysis. Missing supplements do not invalidate ordinary replay.
+export function capacityReview(root, result, original, timing) {
+  try {
+    if (timing.status !== 'AVAILABLE') return { status: timing.status };
+    check(['development','retrospective'].includes(result.population) &&
+      result.weeks.length === study.folds[result.population].length);
+    const empty = () => ({ ceiling: 0, additionalLoss: 0, affectedDays: 0 });
+    const totals = { days: 0, qualified: 0, noSignalDays: 0, competingDays: 0, budgetBound: 0, budgetLoss: 0,
+      P1: empty(), P2: empty() };
+    const receipts = [];
+    const integer = x => Number.isSafeInteger(x) && x >= 0;
+    for (const [i,week] of result.weeks.entries()) {
+      const { checksum, ...doc } = readPublicJson(root, 'd'+week.fold+'-capacity.json');
+      const { inputSha256, compared, mismatches, dailySha256, totals: x, ...binding } = doc;
+      check(evidenceChecksum(doc) === checksum && evidenceChecksum(binding) === inputSha256 &&
+        binding.schemaVersion === 'retail.allocation.capacity.v1' && binding.scope === 'EXPLORATORY_RETROSPECTIVE_ONLY' &&
+        binding.analysisSha256 === capacitySpec && binding.protocolSha256 === protocolSha256 &&
+        binding.selectorSha256 === selectorSha256 && binding.timingChecksum === timing.receipts[i] &&
+        ['fold','foldSha256','traceSha256','modelSha256'].every(k => binding[k] === week[k]) &&
+        evidenceChecksum(binding.source) === evidenceChecksum(original) && mismatches === 0 &&
+        [binding.codeSha256,dailySha256].every(s => /^[a-f0-9]{64}$/.test(s)));
+      for (const key of ['days','qualified','noSignalDays','competingDays','budgetBound','budgetLoss']) {
+        check(integer(x[key]));
+        totals[key] += x[key];
+      }
+      check(x.days === 898*7 && compared === x.days*16 && x.qualified <= week.policies.P0.reachable &&
+        x.budgetBound + x.budgetLoss === x.qualified && x.competingDays + x.noSignalDays <= x.days &&
+        x.budgetBound <= 10*(x.days-x.noSignalDays) && x.budgetBound >= 10*x.competingDays &&
+        x.competingDays <= x.budgetLoss && week.policies.P0.early <= x.budgetBound && week.policies.P3.early <= x.budgetBound);
+      for (const k of ['P1','P2']) {
+        for (const key of Object.keys(totals[k])) {
+          check(integer(x[k][key]));
+          totals[k][key] += x[k][key];
+        }
+        check(x[k].ceiling + x[k].additionalLoss === x.budgetBound && x[k].ceiling >= week.policies[k].early &&
+          x[k].affectedDays <= x[k].additionalLoss && x[k].affectedDays <= x.days-x.noSignalDays &&
+          x[k].additionalLoss <= 10*x[k].affectedDays);
+      }
+      receipts.push(checksum);
+    }
+    const p = timing.rows[0];
+    const high = x => x.COOLDOWN + x.EXHAUSTED + x.DEFERRED;
+    check(totals.qualified === result.combined.policies.P0.early + high(p.near) + high(p.missed));
+    return { status: 'AVAILABLE', scope: 'EXPLORATORY_RETROSPECTIVE_ONLY', analysisSha256: capacitySpec,
+      receipts, ...totals };
+  } catch (error) {
+    return { status: error.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' };
+  }
+}
+
 export function allocationFindings(root, folds, store, group) {
   const result = studyResult(root, folds, group);
   const examples = Object.entries(result.examples).map(([kind, x]) => {
@@ -242,7 +294,8 @@ export function allocationFindings(root, folds, store, group) {
   });
   const storeReview = storeResult(storeTable(root, group, result), result, store);
   const original = folds.get(result.weeks[0].fold).publication.review;
-  return { group, examples, storeReview, timing: timingReview(root, result, original),
+  const timing = timingReview(root, result, original);
+  return { group, examples, storeReview, timing, capacity: capacityReview(root, result, original, timing),
     priorLoad: priorLoadReview(root, result, original), hourly: hourlyReview(root, result),
     transfer: transferResult(root), ...outcomeSummary(result) };
 }

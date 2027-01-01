@@ -319,7 +319,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     <div className="ri-row ri-modes">
       <p>FreshRetailNet-50K · {info.stores.length} cửa hàng · {info.dates.length} ngày · PUBLIC RESEARCH DATA</p>
       <div className="ri-switch" role="group" aria-label="Chế độ thời gian">
-        <button aria-pressed={!review} onClick={() => update({ review: false })}><History size={15}/>Phát lại</button>
+        <button aria-label="Phát lại theo thời điểm đang chọn" aria-pressed={!review} onClick={() => update({ review: false })}><History size={15}/>Phát lại</button>
         <button aria-pressed={review} onClick={() => update({ review: true })}><ClipboardCheck size={15}/>Hậu kiểm</button>
       </div>
     </div>

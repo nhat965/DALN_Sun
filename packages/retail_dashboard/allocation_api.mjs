@@ -5,6 +5,7 @@ import { dates, publicRetail } from '../contracts/retail_observation.mjs';
 import { allocationVersion, checkAllocation as check, policies } from './allocation.mjs';
 import { allocationRoot, allocationScope, allocationTag, openAllocationIndex, protocolSha256,
   selectorSha256, study, verifyDescriptor } from './allocation_index.mjs';
+import { reviewCapacity } from './allocation_capacity.mjs';
 import { explainAllocation, openTrainReasons } from './allocation_explanation.mjs';
 import { allocationFindings, compareStores, storeCohorts } from './allocation_findings.mjs';
 import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
@@ -178,7 +179,9 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
             ...compareStores(root, folds, folds.get(fold).publication.group, { ...options, cohort, cell }) };
         } else if (episodes) {
           const filter = choice(q.filter ?? 'different', episodeViews);
-          body = reviewAllocationEpisodes(get(fold), { ...options, filter });
+          const index = get(fold);
+          const capacity = { ...reviewCapacity(index, options), schedule: index.read(store).plans.P2.schedule };
+          body = { ...reviewAllocationEpisodes(index, { ...options, filter }), capacity };
         } else {
           const product = q.product === 'focus' ? 'focus' : number(q.product, 864);
           const hour = number(q.hour, 21, 6);

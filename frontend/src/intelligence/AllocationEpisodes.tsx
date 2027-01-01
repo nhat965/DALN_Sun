@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Loading } from '../ui/primitives';
 import { earlyCauses, earlyCount, earlyStatuses, episodePage, fetchAllocation, missedReasons, reasons,
   type AllocationResult, type EpisodePosition, type EpisodeView, type Policy } from './allocationApi';
+import { DayCapacity } from './AllocationCapacity';
 import { dateLabel, pad } from './format';
 
 type Props = {
@@ -131,6 +132,7 @@ export function AllocationEpisodes({ scope, pin, select, position, move }: Props
           </table>
         </details>
         <EarlySignals counts={data.counts} filter={filter} change={change} policy={policy} compare={compare}/>
+        <DayCapacity data={data.capacity} counts={data.counts} pair={[policy, compare]} key={store+':'+date}/>
         {data.items.length ? <>
           <p className="ri-caption">{selectedTiming ? selectedTiming +
             '. Chọn mốc sớm để xem lý do xét lượt, hoặc ô hết hàng để xem nhãn.' :

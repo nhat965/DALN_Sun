@@ -197,6 +197,31 @@ export function earlyCount(c: Record<EpisodeView,number>, side: 'A'|'B', status:
   return causes.reduce((n,k) => n + c[`${side}.${status}.${k}`], 0);
 }
 
+const capacityAnalysis = z.literal('1f81d490ab7ef4f8d2588411ab22f9ffa9cf1807839ce0fe877b1716b40a0ad2');
+export function deadlineSeries({ latest, schedule }: { latest: number[]; schedule: number[] }) {
+  let due = 0, missed = 0;
+  return latest.map((n,i) => {
+    due += n;
+    const deficit = Math.max(0, due-schedule[i]);
+    missed = Math.max(missed, deficit);
+    return { hour: 6+i, latest: n, due, released: schedule[i], deficit, missed };
+  });
+}
+const dayLimits = z.object({
+  analysisSha256: capacityAnalysis, qualified: count, latest: z.array(count).length(13),
+  P0: cap, P1: cap, P2: cap, schedule: z.array(cap).length(13),
+}).refine(v => {
+  const rows = deadlineSeries(v);
+  return v.schedule.at(-1) === 10 && v.schedule.every((n,i) => n >= (v.schedule[i-1] ?? 0)) &&
+    rows.at(-1)?.due === v.qualified && v.P0 === Math.min(10, v.qualified) &&
+    v.P1 === v.qualified - Math.max(0, ...rows.map((r,i) => r.due - Math.ceil(10*(i+1)/13))) &&
+    v.P2 === v.qualified - Math.max(...rows.map(r => r.deficit));
+});
+export type DayLimits = z.infer<typeof dayLimits>;
+export function dayEarlyHits(c: Record<EpisodeView, number>, side: 'A'|'B') {
+  return c.both + (side === 'A' ? c.onlyA : c.onlyB) - earlyCount(c, side, 'NEAR');
+}
+
 const reviewedEpisode = z.object({ product: count, category: count, start: hour,
   kind: z.enum(['onlyA', 'onlyB', 'both', 'neither', 'unreachable']),
   change: z.enum(['earlier', 'later']).nullable(),
@@ -211,15 +236,21 @@ const reviewedEpisode = z.object({ product: count, category: count, start: hour,
   }));
 
 export const episodePage = base.extend({
+  capacity: dayLimits,
   review: z.literal(true), store: count, date, policy, compare: policy, modelVersion: model,
   filter: view, page: count, size: count.min(1).max(20), counts: z.record(view, count),
   items: z.array(reviewedEpisode).max(20),
-}).refine(({ counts: c, items, page, size, filter }) =>
+}).refine(({ counts: c, items, page, size, filter, capacity, policy, compare }) =>
   c.all === c.onlyA + c.onlyB + c.both + c.neither + c.unreachable &&
   c.different === c.onlyA + c.onlyB + c.earlier + c.later &&
   (['A','B'] as const).every(side => {
     const missed = c.neither + (side === 'A' ? c.onlyB : c.onlyA);
-    return missedReasons.reduce((n,k) => n+c[`${side}-${k}`], 0) === missed &&
+    const arm = side === 'A' ? policy : compare;
+    const early = dayEarlyHits(c, side);
+    const qualified = (status: EarlyResult) => earlyCount(c,side,status,['COOLDOWN','EXHAUSTED','DEFERRED']);
+    return early <= capacity[arm === 'P3' ? 'P0' : arm] &&
+      early + qualified('NEAR') + qualified('MISSED') === capacity.qualified &&
+      missedReasons.reduce((n,k) => n+c[`${side}-${k}`], 0) === missed &&
       earlyCount(c, side, 'MISSED') === missed &&
       earlyCount(c, side, 'NEAR') <= c.both + (side === 'A' ? c.onlyA : c.onlyB);
   }) &&
@@ -369,7 +400,28 @@ function timingMatches(t: z.infer<typeof timing>, result: PairedResults) {
   });
 }
 
+const calendarLimit = z.object({ ceiling: count, additionalLoss: count, affectedDays: count });
+const studyLimits = z.union([z.object({
+  status: z.literal('AVAILABLE'), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'), analysisSha256: capacityAnalysis,
+  receipts: z.array(hash).min(2).max(3), days: count, qualified: count, noSignalDays: count,
+  competingDays: count, budgetBound: count, budgetLoss: count, P1: calendarLimit, P2: calendarLimit,
+}), z.object({ status: z.enum(['NOT_RUN','UNAVAILABLE']) })]);
+function checkedLimits(x: z.infer<typeof studyLimits>, t: z.infer<typeof timing>, r: PairedResults) {
+  if (x.status !== 'AVAILABLE') return true;
+  if (t.status !== 'AVAILABLE' || t.rows.length !== 4) return false;
+  const first = t.rows[0];
+  return x.qualified === r.summary[0].early + earlyQualified(first.near) + earlyQualified(first.missed) &&
+    x.days === r.summary[0].days && x.receipts.length * 898 * 7 === x.days &&
+    x.budgetBound + x.budgetLoss === x.qualified && x.noSignalDays+x.competingDays <= x.days &&
+    x.budgetBound <= 10*(x.days-x.noSignalDays) && x.budgetBound >= 10*x.competingDays &&
+    x.budgetLoss >= x.competingDays && r.summary.every(row => row.early <= x.budgetBound) &&
+    [x.P1, x.P2].every((c,i) => c.ceiling + c.additionalLoss === x.budgetBound &&
+      c.ceiling >= r.summary[i+1].early && c.affectedDays <= c.additionalLoss &&
+      c.affectedDays <= x.days-x.noSignalDays && c.additionalLoss <= 10*c.affectedDays);
+}
+
 export const findings = base.extend({
+  capacity: studyLimits,
   timing, priorLoad,
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
@@ -383,7 +435,8 @@ export const findings = base.extend({
   examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
   ...pairedResults.shape,
 }).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) &&
-  balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x) && timingMatches(x.timing, x));
+  balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x) && timingMatches(x.timing, x) &&
+  checkedLimits(x.capacity, x.timing, x));
 
 export type AllocationStudy = z.infer<typeof findings>;
 

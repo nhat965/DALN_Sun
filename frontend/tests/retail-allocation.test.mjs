@@ -29,6 +29,36 @@ test('percentage labels preserve float32 equality and distinguish history and ad
   assert.equal(ordinary.score, pct(.31));
 });
 
+test('early ceilings match paired counts and each fixed calendar on all pages',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs published train forecasts' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const ask = (route, q) => api.query(intelligenceBase + route + '.json', new URLSearchParams({
+      ...q, view: 'review', date: '2024-05-02', store: '0',
+    }).toString()).body;
+    const page = episodePage.parse(ask('allocation-episodes', { policy: 'P1', compare: 'P3' }));
+    const day = page.capacity;
+    assert.equal(day.latest.length, 13);
+    for (const change of [
+      x => x.qualified++, x => x.P0++, x => x.P1++, x => x.P2++, x => x.latest.shift(),
+      x => x.schedule[12]--, x => x.latest[0]++, x => { x.analysisSha256 = '0'.repeat(64); },
+    ]) {
+      const invalid = structuredClone(page);
+      change(invalid.capacity);
+      assert.equal(episodePage.safeParse(invalid).success, false, change.toString());
+    }
+    const group = findings.parse(ask('allocation-findings', {}));
+    if (group.capacity.status !== 'AVAILABLE' && process.env.SMARTSTORE_TEST_ALLOCATION_CAPACITY !== '1') return;
+    assert.equal(group.capacity.status, 'AVAILABLE');
+    assert.equal(Object.hasOwn(group.transfer,'capacity'), false);
+    for (const change of [x => x.budgetLoss++, x => x.qualified++, x => x.P2.ceiling++, x => x.receipts.pop(),
+      x => { x.P1.affectedDays = x.days+1; }, x => { x.competingDays = x.days+1; }]) {
+      const invalid = structuredClone(group);
+      change(invalid.capacity);
+      assert.equal(findings.safeParse(invalid).success, false, change.toString());
+    }
+  });
+
 test('model explanations match the exact train frame, term sum, feature and origin',
   { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs d35 train scores' }, t => {
     const api = createIntelligenceQuery('enabled');
