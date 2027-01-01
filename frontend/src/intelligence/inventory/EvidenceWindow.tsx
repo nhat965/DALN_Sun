@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { FileSearch } from 'lucide-react';
+import { ErrorState, Loading } from '../../ui/primitives';
+import { Filter } from './Catalog';
+import { asDate, evidence, fmt, qualityLabels, statusLabels, useInventory,
+  type Detail, type Selection } from './contract';
+
+const kinds: Record<string, string> = {
+  InventorySnapshot: 'Tồn', Sales: 'Bán', Return: 'Trả hàng', NetUnits: 'Lượng ròng chưa tách',
+  Promotion: 'Khuyến mại', Availability: 'Khả dụng',
+};
+
+export function EvidenceWindow({ data, selection }: { data: Detail; selection: Selection }) {
+  const { state: s, decision, workItem } = data;
+  const [open, setOpen] = useState(false);
+  const [day, selectDay] = useState(s.businessDate);
+  const q = useInventory('evidence', { ...selection, channel: s.channelId }, evidence, open);
+  const trace = q.data;
+  const point = trace?.periods.find(p => p.day === day);
+  const matches = trace?.checksum === s.checksum && trace.windowDigest === s.windowDigest &&
+    trace.periods[0].day === s.windowStart && trace.periods.length === s.forecast.periods;
+  return <details className="iv-panel" onToggle={e => setOpen(e.currentTarget.open)}>
+    <summary><FileSearch size={17}/> Bằng chứng và nguồn gốc</summary>
+    {open && <>
+      <p>{qualityLabels[s.sourceQuality]} · Mốc tồn gần nhất {s.lastObservation ? asDate(s.lastObservation) : 'chưa có'} ·
+        {s.timePrecision === 'DAY' ? ' Theo ngày' : ' Theo tuần'}</p>
+      <p>Từ {asDate(s.windowStart)} đến {asDate(s.businessDate)}. Giả định có dữ liệu khi chốt kỳ.
+        Nguồn không xác nhận múi giờ, thời điểm nhận thực tế hay số tồn trên kệ.</p>
+      {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> :
+        !trace ? <Loading label="Đang đối chiếu bằng chứng các kỳ…"/> :
+          !matches || !point ? <ErrorState error={new Error('Bằng chứng và số dư khác phiên bản. Hãy mở lại nguồn.')}
+            onRetry={() => void q.refetch()}/> : <>
+            <div className="iv-fields">
+              <Filter label="Kỳ cần đối chiếu" value={day} values={Object.fromEntries([...trace.periods].reverse()
+                .map(p => [p.day, asDate(p.day) + ' · ' + statusLabels[p.status]]))} onChange={selectDay}/>
+            </div>
+            <p role="status">Tồn {fmt(point.stock)} · Bán {fmt(point.sales)} · {point.sources.length} quan sát</p>
+            {point.sources.map(r => <div className="iv-anomaly" key={r.checksum}>
+              <b>{kinds[r.kind] ?? r.kind} · {r.quantityUnit === 'flag' && r.quantity !== null ? (r.quantity === 1 ? 'Có' : 'Không') : fmt(r.quantity)}</b>
+              {r.valueStatus !== 'OBSERVED' && <span> · Chưa có số xác minh</span>}
+              <p>{r.sourceRecordReference} · Hiệu lực từ {asDate(r.effectiveFrom)} · Chốt {asDate(r.availableAt)}</p>
+              <details><summary>Định danh và mã kiểm tra</summary>
+                <p>Quan sát <code>{r.observationId}</code></p><p>SHA-256 quan sát <code>{r.checksum}</code></p>
+                <p>SHA-256 tệp <code>{trace.files[r.sourceRecordReference.split('#')[0]]}</code></p>
+              </details>
+            </div>)}
+            {!point.sources.length && <p>Không có quan sát trong kỳ. Không thể suy ra lượng bán hay tồn kho bằng 0.</p>}
+          </>}
+      <p>Phiên bản nguồn <code>{s.sourceRevision}</code></p>
+      <p>Trạng thái <code>{s.checksum}</code></p>
+      <p>Các kỳ đã dùng <code>{s.windowDigest}</code></p><p>Dự báo <code>{s.forecast.modelVersion}</code></p>
+      {decision && <p>Nhóm kiểm tra <code>{decision.caseReference}</code></p>}
+      {workItem && <p>Mã việc <code>{workItem.workItemId}</code></p>}
+    </>}
+  </details>;
+}

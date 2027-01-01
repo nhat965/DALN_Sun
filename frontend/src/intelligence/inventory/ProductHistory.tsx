@@ -1,8 +1,9 @@
+import { EvidenceWindow } from './EvidenceWindow';
 import { Inspection } from './Inspection';
 import { SalesAlignment } from './SalesAlignment';
 import { ForecastPanel } from './ForecastPanel';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, FileSearch, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
 import { Filter, StockLabel } from './Catalog';
@@ -135,7 +136,9 @@ function Analysis({ data, navigate, selection, params }: {
       <h2>Bất thường tại {asDate(end)}</h2>
       {data.anomalies.map(a => <div className="iv-anomaly" key={a.anomalyId}>
         <b>{issueLabels[a.anomalyType]} · {priorities[a.severity]}</b>
-        <p>{a.group === 'DATA' ? 'Chất lượng dữ liệu' : a.group === 'RECONCILIATION' ? 'Đối chiếu biến động' : 'Kiểm tra tại cửa hàng'} · Đang mở</p><p>{a.possibleExplanations.join(' ')}</p><p>{a.recommendedVerification}</p>
+        <p>{a.group === 'DATA' ? 'Chất lượng dữ liệu' : a.group === 'RECONCILIATION' ? 'Đối chiếu biến động' : 'Kiểm tra tại cửa hàng'} · Đang mở
+          {a.timeWindow[0] !== end && ' · Từ ' + asDate(a.timeWindow[0]) + ' đến ' + asDate(end)}</p>
+        <p>{a.possibleExplanations.join(' ')}</p><p>{a.recommendedVerification}</p>
       </div>)}</section>}
     <section className="iv-panel">
       <h2>Lịch sử kiểm tra</h2>
@@ -149,20 +152,7 @@ function Analysis({ data, navigate, selection, params }: {
         </tr>)}</tbody>
       </table></div>
     </section>
-    <details className="iv-panel"><summary><FileSearch size={17}/> Bằng chứng và nguồn gốc</summary>
-      <p>{qualityLabels[s.sourceQuality]} · Mốc tồn gần nhất {s.lastObservation ? asDate(s.lastObservation) : 'chưa có'} ·
-        {s.timePrecision === 'DAY' ? ' Theo ngày' : ' Theo tuần'} · Chưa rõ múi giờ.</p>
-      <p>Cửa sổ từ {asDate(s.windowStart)} đến {asDate(end)}. Mẫu có hiệu lực theo ngày, không chứng nhận giờ bán hay số tồn tại kệ.</p>
-      <p>Phiên bản nguồn <code>{s.sourceRevision}</code></p>
-      <p>Trạng thái <code>{s.checksum}</code></p><p>Dự báo <code>{f.modelVersion}</code></p>
-      {decision && <p>Nhóm kiểm tra <code>{decision.caseReference}</code></p>}
-      {workItem && <p>Mã việc <code>{workItem.workItemId}</code></p>}
-      {data.observations.map(r => <div className="iv-anomaly" key={r.checksum}>
-        <b>{r.kind} · {fmt(r.quantity)}</b><p>{r.sourceRecordReference} · Hiệu lực từ {asDate(r.effectiveFrom)} · Có khi chốt {asDate(r.availableAt)}</p>
-        <p>SHA-256 tệp <code>{r.lineage.fileSha256}</code></p>
-      </div>)}
-      {!data.observations.length && <p>Không có quan sát trong kỳ.</p>}
-    </details>
+    <EvidenceWindow key={'evidence/' + s.checksum} data={data} selection={selection}/>
   </>;
 }
 export function ProductHistory({ selection, params, last, navigate }: {

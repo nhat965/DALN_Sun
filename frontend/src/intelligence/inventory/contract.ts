@@ -123,6 +123,21 @@ const alignment = z.object({
   latest: z.object({ day, opening: number, closing: number, sales: number.positive(), delta: number, snapshot: z.string() }).nullable(),
 }).refine(v => v.eligible === v.exact + v.larger + v.smaller && (v.latest === null) === (v.eligible === v.exact) &&
   (!v.latest || v.from <= v.latest.day && v.latest.day <= v.through && v.latest.closing - v.latest.opening === v.latest.delta));
+const timeWindow = z.tuple([day, day]);
+export const evidence = z.object({
+  version: z.literal('inventory.evidence.1'), mode: z.literal('AS_OF'), clock: z.literal('PERIOD_CLOSE_ASSUMED'),
+  store: id, sku: id, channel: id, date: day, actualAvailabilityTimes: z.null(), timezone: z.null(),
+  windowDigest: digest, checksum: digest, files: z.record(z.string(), digest),
+  periods: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, status,
+    sources: z.array(z.object({
+      observationId: z.string(), sourceRecordReference: z.string(), kind: id,
+      effectiveFrom: day, availableAt: day, checksum: digest, valueStatus: id, quantity: optionalNumber,
+      quantityUnit: z.enum(['selling-unit', 'flag']),
+    })).max(900),
+  })).min(1).max(28),
+}).refine(v => v.periods.at(-1)?.day === v.date && v.periods.every((p, i) =>
+  (!i || v.periods[i-1].day < p.day) && p.sources.every(r => r.effectiveFrom <= p.day &&
+    r.availableAt === p.day && Object.hasOwn(v.files, r.sourceRecordReference.split('#')[0]))));
 export const detail = z.object({
   dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
     .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
@@ -143,9 +158,9 @@ export const detail = z.object({
       salesEstimate: optionalNumber, expectedShortfall: optionalNumber, shortfallShare: optionalNumber, coveragePeriods: optionalNumber,
       policy: z.object({ serviceLevel: number, horizon: number }) }),
   }),
-  anomalies: z.array(z.object({ anomalyType: id, anomalyId: z.string(), severity: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]), group: id,
+  anomalies: z.array(z.object({ anomalyType: id, anomalyId: z.string(), timeWindow, knowledgeCutoff: day, windowDigest: digest, severity: z.enum(Object.keys(priorities) as (keyof typeof priorities)[]), group: id,
     recommendedVerification: z.string(), possibleExplanations: z.array(z.string()) })),
-  decision: z.object({ ...reviewFields, state: id, decisionId: z.string(), caseReference: z.string(), alternatives: z.array(z.string()) }).nullable(),
+  decision: z.object({ ...reviewFields, timeWindow, windowDigest: digest, state: id, decisionId: z.string(), caseReference: z.string(), alternatives: z.array(z.string()) }).nullable(),
   alert: z.object({ alertId: z.string(), lifecycle: z.literal('OPEN') }).nullable(),
   workItem: z.object({ workItemId: z.string(), status: z.literal('OPEN'), ownerGroup: z.null() }).nullable(),
   observations: z.array(z.object({ kind: id, quantity: optionalNumber, sourceRecordReference: z.string(), availableAt: day,
@@ -194,7 +209,7 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk } = payload.data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning, balanceRisk, anomalies, decision } = payload.data as Detail;
     if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
         (dailyPlanning === null) !== (state.timePrecision !== 'DAY') ||
@@ -204,9 +219,14 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
         (alignment === null) !== ['set-a', 'bhagwati'].includes(state.datasetId) ||
         alignment && (alignment.through !== asOf || alignment.from !== history[0].day || alignment.eligible > history.length) ||
         state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||
+        anomalies.some(r => r.knowledgeCutoff !== asOf) ||
+        [...anomalies, ...(decision ? [decision] : [])].some(r => r.windowDigest !== state.windowDigest ||
+          r.timeWindow[0] < state.windowStart || r.timeWindow[0] > asOf || r.timeWindow[1] !== asOf) ||
         predictions.timeline.some(r => r.day > asOf) || predictions.current.some(r => r.day !== asOf || r.cutoff > asOf) ||
         mode !== (q.review === '1' ? 'POST_REVIEW' : 'AS_OF') || (review !== undefined) !== (mode === 'POST_REVIEW')) mismatch();
   }
+  if (route === 'evidence' && (data.store !== q.store || data.date !== q.date || data.sku !== q.sku ||
+      data.channel !== q.channel)) mismatch();
   if (route === 'inspection' && (data.store !== q.store || data.date !== q.date || data.sku !== q.sku ||
       data.channel !== q.channel || data.budget !== Number(q.budget ?? 10))) mismatch();
   if (route === 'spatial-binding' && (data.storeId !== q.store || data.productId !== q.sku || data.businessDate !== q.date)) mismatch();
