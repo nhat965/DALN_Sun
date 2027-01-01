@@ -1,0 +1,685 @@
+{
+  "schema": "inventory.decision-sensitivity.1",
+  "classification": "SIMULATION_ONLY",
+  "input": "PUBLIC_RESEARCH_DATA",
+  "implementations": {
+    "configs/research/inventory-decision-sensitivity-v1.json": "1a25a95201695fd620c8cf1f451881f0a1596480e27fcd5f4bc3211e09a11b93",
+    "scripts/measure_inventory_decisions.mjs": "3ef6e45015375fda6a7d02f0b23e70e503de40cd8d27fa38963fe7e28af3d46d",
+    "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
+    "packages/contracts/inventory_source.mjs": "41511a57f37d458809483fe87f01e42754bde3e6a6705bc77d7212d60182bbee",
+    "packages/contracts/inventory_observation.mjs": "4a1aa0015b1adfd6ccbe6697273f04d804bea71abdc1cf72479096f23f9a6720",
+    "packages/dataset_manifest/inventory_reader.mjs": "de6ebb015a107a83d5d86971d8269c725a049b570dcff98162c13b392ed50202",
+    "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
+    "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
+    "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+    "packages/retail_dashboard/inventory_ledger.mjs": "97bdd4ae5166ce61b0cfccac9cacae418569bc166363a606e4c9d7f7e714a3b6",
+    "packages/retail_dashboard/inventory_decision.mjs": "566eb85df43c7656f2695d18fdd1928c2f2756fac7e704bad88b25bd9c47c9b5",
+    "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4"
+  },
+  "studies": [
+    {
+      "id": "set-c",
+      "index": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+      "allKeys": 491857,
+      "firstKeys": 851,
+      "excludedMovements": 985,
+      "stores": 29,
+      "products": 337,
+      "strata": {
+        "positive": {
+          "populationKeys": 28455,
+          "sampled": 1740,
+          "missingBalance": 0,
+          "evaluated": 1740,
+          "negative": 0,
+          "newBalanceRows": 1740,
+          "baseline": {
+            "statuses": {"IN_STOCK": 1671, "OUT_OF_STOCK_OBSERVED": 64, "LOW_STOCK_CANDIDATE": 5},
+            "actions": {"CHECK_INVENTORY_RECORD": 1605, "REVIEW_EXCESS_INVENTORY": 55, "VERIFY_STOCK_LEVEL": 64, "NONE": 16},
+            "balance": 1740,
+            "highPriority": 69,
+            "forecastThreshold": 1584,
+            "residual": 1728,
+            "planning": 1740,
+            "canEstimate": 1542
+          },
+          "duplicateEquivalent": 1740,
+          "requiredReplay": 1740,
+          "restored": 1740,
+          "examples": {
+            "inventoryUnavailable": {
+              "store": "STR-002",
+              "sku": "PROD-0000117",
+              "channel": "-",
+              "day": "2024-05-27",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": true,
+                "onHand": 0,
+                "sales": 2,
+                "residual": null,
+                "threshold": 1,
+                "checksum": "d7c9bed003a3316c246f835b9ae5e5e462261dc7cca6057740fa27bf20dc01ad"
+              },
+              "contrast": {
+                "status": "STALE_INVENTORY",
+                "high": true,
+                "action": "REVIEW_MISSING_COVERAGE",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": 2,
+                "residual": null,
+                "threshold": 1,
+                "checksum": "cce7daa6356b4e0a1e55b7f6258d91be4450cf901d0669a9a46f698dad6a2f8f"
+              }
+            },
+            "oneBatchLate": {
+              "store": "STR-002",
+              "sku": "PROD-0000117",
+              "channel": "-",
+              "day": "2024-05-27",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": true,
+                "onHand": 0,
+                "sales": 2,
+                "residual": null,
+                "threshold": 1,
+                "checksum": "d7c9bed003a3316c246f835b9ae5e5e462261dc7cca6057740fa27bf20dc01ad"
+              },
+              "contrast": {
+                "status": "STALE_INVENTORY",
+                "high": false,
+                "action": "CHECK_INVENTORY_RECORD",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "cb70835abb19e37c86a213d87cb04b0017a179b2a7c37943ea0b9fcfc0171198"
+              }
+            },
+            "salesUnavailable": {
+              "store": "STR-008",
+              "sku": "PROD-0000043",
+              "channel": "-",
+              "day": "2024-05-01",
+              "base": {
+                "status": "LOW_STOCK_CANDIDATE",
+                "high": true,
+                "action": "CHECK_INVENTORY_RECORD",
+                "allowed": true,
+                "canEstimate": true,
+                "onHand": 3,
+                "sales": 1,
+                "residual": -24,
+                "threshold": 5,
+                "checksum": "a271643403f02eaa82dbf3d0250d55411204bef36505782e936022b765e145df"
+              },
+              "contrast": {
+                "status": "IN_STOCK",
+                "high": false,
+                "action": "NONE",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 3,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "6945c59f299292f15c1e08c9d1aa1a7c79fbb001938db0961ba56acd7735b53f"
+              }
+            }
+          },
+          "changes": {
+            "inventoryUnavailable": {
+              "statuses": {"STALE_INVENTORY": 1740},
+              "actions": {"REVIEW_MISSING_COVERAGE": 1740},
+              "balance": 0,
+              "highPriority": 1740,
+              "forecastThreshold": 1584,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {
+                "CHECK_INVENTORY_RECORD -> REVIEW_MISSING_COVERAGE": 1605,
+                "REVIEW_EXCESS_INVENTORY -> REVIEW_MISSING_COVERAGE": 55,
+                "VERIFY_STOCK_LEVEL -> REVIEW_MISSING_COVERAGE": 64,
+                "NONE -> REVIEW_MISSING_COVERAGE": 16
+              },
+              "differentAction": 1740,
+              "lostUrgent": 0,
+              "addedUrgent": 1671,
+              "newlyUnclassifiedRisk": 5,
+              "lostResidual": 1728,
+              "lostPlanning": 1740,
+              "addedPlanning": 0
+            },
+            "salesUnavailable": {
+              "statuses": {"IN_STOCK": 1676, "OUT_OF_STOCK_OBSERVED": 64},
+              "actions": {"NONE": 1675, "VERIFY_STOCK_LEVEL": 63, "REVIEW_REPLENISHMENT": 2},
+              "balance": 1740,
+              "highPriority": 64,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 1740,
+              "canEstimate": 0,
+              "transitions": {
+                "CHECK_INVENTORY_RECORD -> NONE": 1604,
+                "REVIEW_EXCESS_INVENTORY -> NONE": 55,
+                "VERIFY_STOCK_LEVEL -> VERIFY_STOCK_LEVEL": 63,
+                "NONE -> NONE": 16,
+                "VERIFY_STOCK_LEVEL -> REVIEW_REPLENISHMENT": 1,
+                "CHECK_INVENTORY_RECORD -> REVIEW_REPLENISHMENT": 1
+              },
+              "differentAction": 1661,
+              "lostUrgent": 5,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 5,
+              "lostResidual": 1728,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            },
+            "oneBatchLate": {
+              "statuses": {"STALE_INVENTORY": 1740},
+              "actions": {"CHECK_INVENTORY_RECORD": 1740},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {
+                "CHECK_INVENTORY_RECORD -> CHECK_INVENTORY_RECORD": 1605,
+                "REVIEW_EXCESS_INVENTORY -> CHECK_INVENTORY_RECORD": 55,
+                "VERIFY_STOCK_LEVEL -> CHECK_INVENTORY_RECORD": 64,
+                "NONE -> CHECK_INVENTORY_RECORD": 16
+              },
+              "differentAction": 135,
+              "lostUrgent": 69,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 5,
+              "lostResidual": 1728,
+              "lostPlanning": 1740,
+              "addedPlanning": 0
+            }
+          }
+        },
+        "explicitZero": {
+          "populationKeys": 461566,
+          "sampled": 3652,
+          "missingBalance": 0,
+          "evaluated": 3652,
+          "negative": 0,
+          "newBalanceRows": 3652,
+          "baseline": {
+            "statuses": {"IN_STOCK": 3487, "OUT_OF_STOCK_OBSERVED": 149, "LOW_STOCK_CANDIDATE": 16},
+            "actions": {"REVIEW_EXCESS_INVENTORY": 2798, "NONE": 544, "VERIFY_STOCK_LEVEL": 147, "CHECK_INVENTORY_RECORD": 149, "MONITOR_STOCKOUT_RISK": 13, "REVIEW_REPLENISHMENT": 1},
+            "balance": 3652,
+            "highPriority": 165,
+            "forecastThreshold": 3371,
+            "residual": 3637,
+            "planning": 3652,
+            "canEstimate": 3295
+          },
+          "duplicateEquivalent": 3652,
+          "requiredReplay": 3652,
+          "restored": 3652,
+          "examples": {
+            "inventoryUnavailable": {
+              "store": "STR-001",
+              "sku": "PROD-0000126",
+              "channel": "-",
+              "day": "2025-02-18",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": 0,
+                "residual": 0,
+                "threshold": null,
+                "checksum": "e38f67bdccda5ecdc8c3ffa3e05917bd358db06071a2ba281c79cf2b363b0716"
+              },
+              "contrast": {
+                "status": "STALE_INVENTORY",
+                "high": false,
+                "action": "CHECK_INVENTORY_RECORD",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": 0,
+                "residual": null,
+                "threshold": null,
+                "checksum": "1339d23bff58a07aed68c024399d91c6f62aba9c5f8e154958c2cd89d41d1581"
+              }
+            },
+            "oneBatchLate": {
+              "store": "STR-001",
+              "sku": "PROD-0000126",
+              "channel": "-",
+              "day": "2025-02-18",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": 0,
+                "residual": 0,
+                "threshold": null,
+                "checksum": "e38f67bdccda5ecdc8c3ffa3e05917bd358db06071a2ba281c79cf2b363b0716"
+              },
+              "contrast": {
+                "status": "STALE_INVENTORY",
+                "high": false,
+                "action": "CHECK_INVENTORY_RECORD",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "dfef2e9d8a0484f86d811075411f6f364b6078d15dd7bd4d4ea8c363cbfef9ca"
+              }
+            },
+            "salesUnavailable": {
+              "store": "STR-003",
+              "sku": "PROD-0000120",
+              "channel": "-",
+              "day": "2024-05-14",
+              "base": {
+                "status": "LOW_STOCK_CANDIDATE",
+                "high": true,
+                "action": "MONITOR_STOCKOUT_RISK",
+                "allowed": true,
+                "canEstimate": true,
+                "onHand": 3,
+                "sales": 0,
+                "residual": 0,
+                "threshold": 5,
+                "checksum": "a8a3330b05db4f170dd2014bb90ed2360765e05d343836c3289aceeeec4d9cc8"
+              },
+              "contrast": {
+                "status": "IN_STOCK",
+                "high": false,
+                "action": "NONE",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 3,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "4be9de4c720aaf9e888f94c1170eecba68c2d4acc74e8d14c9ef363eab1955c1"
+              }
+            }
+          },
+          "changes": {
+            "inventoryUnavailable": {
+              "statuses": {"STALE_INVENTORY": 3652},
+              "actions": {"CHECK_INVENTORY_RECORD": 3652},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 3371,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {
+                "REVIEW_EXCESS_INVENTORY -> CHECK_INVENTORY_RECORD": 2798,
+                "NONE -> CHECK_INVENTORY_RECORD": 544,
+                "VERIFY_STOCK_LEVEL -> CHECK_INVENTORY_RECORD": 147,
+                "CHECK_INVENTORY_RECORD -> CHECK_INVENTORY_RECORD": 149,
+                "MONITOR_STOCKOUT_RISK -> CHECK_INVENTORY_RECORD": 13,
+                "REVIEW_REPLENISHMENT -> CHECK_INVENTORY_RECORD": 1
+              },
+              "differentAction": 3503,
+              "lostUrgent": 165,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 16,
+              "lostResidual": 3637,
+              "lostPlanning": 3652,
+              "addedPlanning": 0
+            },
+            "salesUnavailable": {
+              "statuses": {"IN_STOCK": 3503, "OUT_OF_STOCK_OBSERVED": 149},
+              "actions": {"NONE": 3502, "VERIFY_STOCK_LEVEL": 148, "REVIEW_REPLENISHMENT": 2},
+              "balance": 3652,
+              "highPriority": 149,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 3652,
+              "canEstimate": 0,
+              "transitions": {
+                "REVIEW_EXCESS_INVENTORY -> NONE": 2798,
+                "NONE -> NONE": 544,
+                "VERIFY_STOCK_LEVEL -> VERIFY_STOCK_LEVEL": 147,
+                "CHECK_INVENTORY_RECORD -> NONE": 147,
+                "MONITOR_STOCKOUT_RISK -> NONE": 13,
+                "REVIEW_REPLENISHMENT -> REVIEW_REPLENISHMENT": 1,
+                "CHECK_INVENTORY_RECORD -> VERIFY_STOCK_LEVEL": 1,
+                "CHECK_INVENTORY_RECORD -> REVIEW_REPLENISHMENT": 1
+              },
+              "differentAction": 2960,
+              "lostUrgent": 16,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 16,
+              "lostResidual": 3637,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            },
+            "oneBatchLate": {
+              "statuses": {"STALE_INVENTORY": 3652},
+              "actions": {"CHECK_INVENTORY_RECORD": 3652},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {
+                "REVIEW_EXCESS_INVENTORY -> CHECK_INVENTORY_RECORD": 2798,
+                "NONE -> CHECK_INVENTORY_RECORD": 544,
+                "VERIFY_STOCK_LEVEL -> CHECK_INVENTORY_RECORD": 147,
+                "CHECK_INVENTORY_RECORD -> CHECK_INVENTORY_RECORD": 149,
+                "MONITOR_STOCKOUT_RISK -> CHECK_INVENTORY_RECORD": 13,
+                "REVIEW_REPLENISHMENT -> CHECK_INVENTORY_RECORD": 1
+              },
+              "differentAction": 3503,
+              "lostUrgent": 165,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 16,
+              "lostResidual": 3637,
+              "lostPlanning": 3652,
+              "addedPlanning": 0
+            }
+          }
+        }
+      },
+      "orderedStateDigest": "3c054f9561a4c20f2dd4491a978d12efccc6f04d783150ac7b8df525819d05d2",
+      "performance": {"seconds": 24.5826714, "cpuSeconds": 21.36, "storeEndSamples": 29, "meanRss": 430291156, "processPeakRss": 622702592}
+    },
+    {
+      "id": "set-d",
+      "index": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+      "allKeys": 123928,
+      "firstKeys": 13917,
+      "excludedMovements": 6962,
+      "stores": 40,
+      "products": 1439,
+      "strata": {
+        "positive": {
+          "populationKeys": 103048,
+          "sampled": 6450,
+          "missingBalance": 1794,
+          "evaluated": 4656,
+          "negative": 47,
+          "newBalanceRows": 4615,
+          "baseline": {
+            "statuses": {"IN_STOCK": 4030, "OUT_OF_STOCK_OBSERVED": 579, "NEGATIVE_INVENTORY": 47},
+            "actions": {"NONE": 3934, "CHECK_INVENTORY_RECORD": 95, "VERIFY_STOCK_LEVEL": 579, "REVIEW_NEGATIVE_INVENTORY": 47, "REVIEW_REPLENISHMENT": 1},
+            "balance": 4656,
+            "highPriority": 626,
+            "forecastThreshold": 0,
+            "residual": 4614,
+            "planning": 4609,
+            "canEstimate": 0
+          },
+          "duplicateEquivalent": 4656,
+          "requiredReplay": 4656,
+          "restored": 4656,
+          "examples": {
+            "inventoryUnavailable": {
+              "store": "STR-1006",
+              "sku": "PROD-100435",
+              "channel": "CH-1",
+              "day": "2025-08-01",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": 1,
+                "residual": 0,
+                "threshold": null,
+                "checksum": "038f139e182876bf50c8553e60526f4453b0e0fe24ff30b81d95a805c5f91574"
+              },
+              "contrast": {
+                "status": "UNKNOWN_INVENTORY",
+                "high": true,
+                "action": "REVIEW_MISSING_COVERAGE",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": 1,
+                "residual": null,
+                "threshold": null,
+                "checksum": "c10b0fb460abcf67a6330ef1b6672f3c5f64c9ab00c2db212d8090cb5a49d7fc"
+              }
+            },
+            "oneBatchLate": {
+              "store": "STR-1006",
+              "sku": "PROD-100435",
+              "channel": "CH-1",
+              "day": "2025-08-01",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": 1,
+                "residual": 0,
+                "threshold": null,
+                "checksum": "038f139e182876bf50c8553e60526f4453b0e0fe24ff30b81d95a805c5f91574"
+              },
+              "contrast": {
+                "status": "UNKNOWN_INVENTORY",
+                "high": false,
+                "action": "NONE",
+                "allowed": false,
+                "canEstimate": false,
+                "onHand": null,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "8edec5328a786218fddcc3f77423dd2d347760c6141fb8b0022efc818d8bd62d"
+              }
+            },
+            "salesUnavailable": {
+              "store": "STR-1006",
+              "sku": "PROD-181883",
+              "channel": "CH-1",
+              "day": "2026-04-03",
+              "base": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "VERIFY_STOCK_LEVEL",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": 1,
+                "residual": 0,
+                "threshold": null,
+                "checksum": "0461259e4bc5dceb4abde057189253d3a65eb45d306ffd178ba56e46e1ec272c"
+              },
+              "contrast": {
+                "status": "OUT_OF_STOCK_OBSERVED",
+                "high": true,
+                "action": "REVIEW_REPLENISHMENT",
+                "allowed": true,
+                "canEstimate": false,
+                "onHand": 0,
+                "sales": null,
+                "residual": null,
+                "threshold": null,
+                "checksum": "aef60ceddbbb2f19383c1ac37a4b08366006b782681a22751f3aea6a439a6cb7"
+              }
+            }
+          },
+          "changes": {
+            "inventoryUnavailable": {
+              "statuses": {"UNKNOWN_INVENTORY": 4656},
+              "actions": {"REVIEW_MISSING_COVERAGE": 4656},
+              "balance": 0,
+              "highPriority": 4656,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {
+                "NONE -> REVIEW_MISSING_COVERAGE": 3934,
+                "CHECK_INVENTORY_RECORD -> REVIEW_MISSING_COVERAGE": 95,
+                "VERIFY_STOCK_LEVEL -> REVIEW_MISSING_COVERAGE": 579,
+                "REVIEW_NEGATIVE_INVENTORY -> REVIEW_MISSING_COVERAGE": 47,
+                "REVIEW_REPLENISHMENT -> REVIEW_MISSING_COVERAGE": 1
+              },
+              "differentAction": 4656,
+              "lostUrgent": 0,
+              "addedUrgent": 4030,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 4614,
+              "lostPlanning": 4609,
+              "addedPlanning": 0
+            },
+            "salesUnavailable": {
+              "statuses": {"IN_STOCK": 4030, "OUT_OF_STOCK_OBSERVED": 579, "NEGATIVE_INVENTORY": 47},
+              "actions": {"NONE": 4029, "VERIFY_STOCK_LEVEL": 557, "REVIEW_NEGATIVE_INVENTORY": 47, "REVIEW_REPLENISHMENT": 23},
+              "balance": 4656,
+              "highPriority": 626,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 4609,
+              "canEstimate": 0,
+              "transitions": {
+                "NONE -> NONE": 3934,
+                "CHECK_INVENTORY_RECORD -> NONE": 95,
+                "VERIFY_STOCK_LEVEL -> VERIFY_STOCK_LEVEL": 557,
+                "REVIEW_NEGATIVE_INVENTORY -> REVIEW_NEGATIVE_INVENTORY": 47,
+                "REVIEW_REPLENISHMENT -> REVIEW_REPLENISHMENT": 1,
+                "VERIFY_STOCK_LEVEL -> REVIEW_REPLENISHMENT": 22
+              },
+              "differentAction": 117,
+              "lostUrgent": 0,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 4614,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            },
+            "oneBatchLate": {
+              "statuses": {"UNKNOWN_INVENTORY": 4615, "OUT_OF_STOCK_OBSERVED": 8, "IN_STOCK": 30, "NEGATIVE_INVENTORY": 3},
+              "actions": {"NONE": 4642, "VERIFY_STOCK_LEVEL": 8, "CHECK_INVENTORY_RECORD": 3, "REVIEW_NEGATIVE_INVENTORY": 3},
+              "balance": 41,
+              "highPriority": 11,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 38,
+              "canEstimate": 0,
+              "transitions": {
+                "NONE -> NONE": 3934,
+                "CHECK_INVENTORY_RECORD -> NONE": 95,
+                "VERIFY_STOCK_LEVEL -> NONE": 569,
+                "REVIEW_NEGATIVE_INVENTORY -> NONE": 44,
+                "VERIFY_STOCK_LEVEL -> VERIFY_STOCK_LEVEL": 8,
+                "REVIEW_REPLENISHMENT -> CHECK_INVENTORY_RECORD": 1,
+                "VERIFY_STOCK_LEVEL -> CHECK_INVENTORY_RECORD": 2,
+                "REVIEW_NEGATIVE_INVENTORY -> REVIEW_NEGATIVE_INVENTORY": 3
+              },
+              "differentAction": 711,
+              "lostUrgent": 615,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 4614,
+              "lostPlanning": 4571,
+              "addedPlanning": 0
+            }
+          }
+        },
+        "explicitZero": {
+          "populationKeys": 1,
+          "sampled": 0,
+          "missingBalance": 0,
+          "evaluated": 0,
+          "negative": 0,
+          "newBalanceRows": 0,
+          "baseline": {"statuses": {}, "actions": {}, "balance": 0, "highPriority": 0, "forecastThreshold": 0, "residual": 0, "planning": 0, "canEstimate": 0},
+          "duplicateEquivalent": 0,
+          "requiredReplay": 0,
+          "restored": 0,
+          "examples": {},
+          "changes": {
+            "inventoryUnavailable": {
+              "statuses": {},
+              "actions": {},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {},
+              "differentAction": 0,
+              "lostUrgent": 0,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 0,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            },
+            "salesUnavailable": {
+              "statuses": {},
+              "actions": {},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {},
+              "differentAction": 0,
+              "lostUrgent": 0,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 0,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            },
+            "oneBatchLate": {
+              "statuses": {},
+              "actions": {},
+              "balance": 0,
+              "highPriority": 0,
+              "forecastThreshold": 0,
+              "residual": 0,
+              "planning": 0,
+              "canEstimate": 0,
+              "transitions": {},
+              "differentAction": 0,
+              "lostUrgent": 0,
+              "addedUrgent": 0,
+              "newlyUnclassifiedRisk": 0,
+              "lostResidual": 0,
+              "lostPlanning": 0,
+              "addedPlanning": 0
+            }
+          }
+        }
+      },
+      "orderedStateDigest": "ce0e108cdc058e8f9a46812b3d6f3e9d202fc228bd75d8925c1b13bdb848eee8",
+      "performance": {"seconds": 19.2705901, "cpuSeconds": 16.937, "storeEndSamples": 40, "meanRss": 616645734, "processPeakRss": 622702592}
+    }
+  ]
+}

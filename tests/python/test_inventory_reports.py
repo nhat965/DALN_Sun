@@ -1,4 +1,5 @@
 """Check the review bundle without reading external databases or rerunning studies."""
+import hashlib
 import json
 import unittest
 
@@ -28,6 +29,26 @@ class ResearchIntegrity(unittest.TestCase):
             self.assertEqual(item["signature"]["protocol"], sha(REPO/"configs/research/inventory-forecast-v1.json"))
             self.assertEqual(item["signature"]["code"], sha(REPO/"packages/dataset_validation/inventory_forecast.py"))
             self.assertEqual(item["signature"]["features"], sha(REPO/"packages/retail_dashboard/inventory_features.py"))
+
+    def test_missing_feed_contrasts_pair_every_origin_and_match_the_replay_code(self):
+        study = report("decision_sensitivity")
+        self.assertEqual(study["classification"], "SIMULATION_ONLY")
+        self.assertIn("configs/research/inventory-decision-sensitivity-v1.json", study["implementations"])
+        for name, sig in study["implementations"].items():
+            self.assertEqual(hashlib.sha256((REPO/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), sig)
+        self.assertEqual({d["id"] for d in study["studies"]}, {"set-c", "set-d"})
+        for d in study["studies"]:
+            self.assertEqual(d["index"], report("study_inputs")["indexes"][d["id"]])
+            for row in d["strata"].values():
+                count = row["evaluated"]
+                self.assertEqual(count + row["missingBalance"], row["sampled"])
+                for n in ("requiredReplay", "duplicateEquivalent", "restored"):
+                    self.assertEqual(row[n], count)
+                self.assertEqual(row["changes"]["inventoryUnavailable"]["planning"], 0)
+                for delta in row["changes"].values():
+                    self.assertEqual(sum(delta["transitions"].values()), count)
+                    self.assertEqual(delta["highPriority"]-row["baseline"]["highPriority"],
+                                     delta["addedUrgent"]-delta["lostUrgent"])
 
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature
