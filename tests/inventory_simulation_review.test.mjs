@@ -59,6 +59,16 @@ test('no later read until the complete original plan matches, no mutation or cor
   assert.throws(()=>reviewSimulation(watched,detail,{...body,scenario:{...scenario,days:6}}),{code:'STALE_SELECTION'});
   assert.throws(()=>reviewSimulation(watched,detail,{...body,outcomes:[10]}),{code:'INVALID_SCENARIO'});
   const result=reviewSimulation(reader,detail,body);
+  // Supplying an explicit list in place of the defaults would change the input
+  // provenance and break existing callers that submit only the plan overrides.
+  const {scenarios,...defaults}=scenario;
+  const automatic=simulateReplenishment(detail,defaults);
+  assert.notEqual(automatic.inputChecksum,base.inputChecksum);
+  const autoReview=reviewSimulation(reader,detail,{...bodyFor(automatic),scenario:defaults});
+  assert.deepEqual(autoReview.comparison.trials.map(t=>t.id),scenarios);
+  assert.deepEqual(autoReview.observed,result.observed);
+  assert.throws(()=>reviewSimulation(watched,detail,{...body,scenario:{...defaults,scenarios:['S0']}}),
+    {code:'INVALID_SCENARIO'});
   assert.equal(result.total,0);
   assert.ok(result.observed.every(r=>r.sales===0 && r.stock===2 && r.references.length===1));
   assert.equal(result.comparison.trials[0].recorded.metrics.ending,7);

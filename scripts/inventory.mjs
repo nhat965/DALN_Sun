@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { installLauncher, launch, opening, probeStudies, requireDashboard } from './inventory_launch.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,8 @@ const modes = {
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
+  delivery: ['set-c', 'STR-016', 'PROD-0000307', '2025-07-07', 'simulation'],
+  'delivery-gap': ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'simulation'],
 };
 const help = 'npm run retail:inventory:dev -- --open [' + Object.keys(modes).join('|') + ']';
 function run(file, params) {
@@ -135,9 +137,9 @@ async function inspect() {
     throw Error('Chạy npm run retail:inventory:simulate -- --compare-leads cho ca Set C.');
   }
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
-    (review && (['apparel', 'shelf', 'spatial', 'rotation', 'priority'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
-  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
-    throw Error('Chọn simulate, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+    (review && ['apparel', 'shelf', 'spatial', 'rotation', 'priority'].includes(name))) throw Error(help);
+  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile', 'delivery', 'delivery-gap'].includes(name)) {
+    throw Error('Chọn simulate, delivery, delivery-gap, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
@@ -301,15 +303,55 @@ async function inspect() {
       return;
     }
     const simulation = task === 'simulate';
-    const assumption = name === 'interval' ? { dailyDemand: 1 } : leads ? {
+    const assumption = name === 'delivery-gap' ? { days:7, dailyDemand:1 } : name === 'interval' ? { dailyDemand: 1 } : leads ? {
       policy: 'reorder', days: 21, leadTime: 3, quantity: 10, point: 3, safety: 1, minimum: 1, maximum: 20,
       period: 7, variability: 0, samples: 100, seed: 2601, scenarios: ['S0', 'B', 'C'],
       alternatives: { B: { policy: 'reorder', leadTime: 1 }, C: { policy: 'reorder', leadTime: 7 } },
     } : {};
     const before = simulation ? api.query(inventoryBase + 'snapshot.json', params) : null;
     if (before && before.status !== 200) throw Error(before.body.code);
+    // The regular simulation endpoint never receives a review flag or post-origin values.
+    function reviewPlan(result, scenario) {
+      const { index, revision, data } = result.body;
+      const { channelId:channel, checksum:snapshot } = before.body.data;
+      const identity = new URLSearchParams({ channel, index, revision, review:'1' });
+      const response = api.query(inventoryBase + 'simulation-review.json', params + '&' + identity, {
+        scenario, snapshot, inputChecksum:data.inputChecksum, outputChecksum:data.outputChecksum,
+      });
+      if (response.status !== 200) throw Error(response.body.code);
+      return response.body.data;
+    }
+    if (simulation && name === 'delivery') {
+      const recipe = JSON.parse(readFileSync(join(root,'configs/research/inventory-simulation-review-v1.json'),'utf8'));
+      const forecast = api.query(inventoryBase + 'forecast.json',params);
+      const predictions = forecast.body.data?.predictions;
+      const weekly = predictions?.current.find(r=>r.horizon===recipe.horizon);
+      if (!weekly || predictions.checksum !== recipe.forecastIndex || forecast.body.index !== recipe.index ||
+        forecast.body.revision !== recipe.revision || weekly.cutoff > date) {
+        throw Error('Cần đúng chỉ mục dự báo 7 ngày của Set C. Xem hướng dẫn retail:inventory:forecast.');
+      }
+      const plans = recipe.origins.map(arm=>{
+        const scenario = arm === 'history' ? recipe.plan : { ...recipe.plan,
+          forecastInput:{statistic:arm,index:predictions.checksum,model:weekly.model} };
+        const result = api.query(inventoryBase + 'simulation.json',params,scenario);
+        if (result.status !== 200) throw Error(result.body.code);
+        return { arm, scenario, result };
+      });
+      const comparison = plans.map(({arm,scenario,result})=>{
+        const { outputChecksum,inputChecksum,configuration,scenarios } = result.body.data;
+        const post = review ? reviewPlan(result,scenario) : undefined;
+        return { arm, inputChecksum, outputChecksum, dailyDemand:configuration.dailyDemand,
+          ...verifySimulation(result.body.data,before.body.data.checksum),
+          schedules:scenarios.map(s=>({ lead:s.policy.leadTime, projectedLost:s.firstSample.lostDemandUnits,
+            receipts:s.daily.map(d=>d.receivedUnits), checksum:s.outputChecksum })), review:post };
+      });
+      console.log(JSON.stringify({ dataset,store,sku,date,mode:review?'POST_REVIEW':'AS_OF',
+        status:'SIMULATION_ONLY', assumptions:plans[0].result.body.data.assumptions, comparison },null,2));
+      console.log('npm run retail:inventory:dev -- --open ' + name);
+      return;
+    }
     const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json',
-      review ? params + '&review=1' : params, simulation ? assumption : null);
+      review && !simulation ? params + '&review=1' : params, simulation ? assumption : null);
     if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
     const { state, decision, workItem, scenarios, inputChecksum, outputChecksum } = result.body.data;
     if (simulation) {
@@ -317,8 +359,9 @@ async function inspect() {
         comparisonReference, replayReference, sampleChecksum } = result.body.data;
       console.log(JSON.stringify({ dataset, store, sku, date, status, inputChecksum, outputChecksum, scenarioVersion,
         modelVersion, origins, configuration, assumptions, unitAssumption, sampleChecksum, comparisonReference,
-        replayReference, ...verifySimulation(result.body.data, before.body.data.checksum),
-        demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : origins.dailyDemand,
+        replayReference, ...(review && { review:reviewPlan(result,assumption) }),
+        ...verifySimulation(result.body.data, before.body.data.checksum),
+        demandBasis: ['interval','delivery-gap'].includes(name) ? 'DEMO_ASSUMPTION' : origins.dailyDemand,
         dailyDemand: configuration.dailyDemand,
         simulated: scenarios.map(({ id, title, policy, distribution, firstSample, outputChecksum }) =>
           ({ id, title, ...firstSample, policy, distribution, outputChecksum })) }, null, 2));

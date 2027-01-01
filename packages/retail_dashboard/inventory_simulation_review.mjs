@@ -109,12 +109,15 @@ export function reviewSimulation(reader, detail, body) {
   try { assertEvidenceData(body); } catch { check(false,'INVALID_SCENARIO'); }
   check(body && typeof body === 'object' && !Array.isArray(body) && Object.keys(body).length === 4 &&
     digest(body.snapshot) && digest(body.inputChecksum) && digest(body.outputChecksum) &&
-    Array.isArray(body.scenario?.scenarios) && body.scenario.scenarios.length === 3, 'INVALID_SCENARIO');
+    body.scenario && typeof body.scenario === 'object' && !Array.isArray(body.scenario) &&
+    (!Object.hasOwn(body.scenario,'scenarios') ||
+      Array.isArray(body.scenario.scenarios) && body.scenario.scenarios.length === 3), 'INVALID_SCENARIO');
   const { state:s } = detail;
   check(['set-c','set-d'].includes(reader.dataset) && s.datasetId === reader.dataset && s.checksum === body.snapshot &&
     detail.mode === 'AS_OF' && detail.review === undefined && s.businessDate === detail.asOf &&
     s.knownAt === s.businessDate && reader.cadence === 1 && reader.unchanged(), 'STALE_SELECTION');
   const plan = simulateReplenishment(detail,body.scenario);
+  check(plan.scenarios.length === 3, 'INVALID_SCENARIO');
   check(plan.inputChecksum === body.inputChecksum && plan.outputChecksum === body.outputChecksum &&
     plan.observedSnapshotChecksum === s.checksum && plan.realOrders === false, 'STALE_SELECTION');
   // Bind the original simulation BEFORE querying any row later than its close.
