@@ -75,6 +75,13 @@ class SharedBudget(unittest.TestCase):
 
 
 class InventoryRecovery(unittest.TestCase):
+    def test_reported_stock_is_separate_from_sales(self):
+        daily = idx.contract("set-c")["configuration"]
+        self.assertEqual(daily["salesUnit"], "selling-unit")
+        self.assertEqual(daily["stockUnit"], "reported-stock-unit")
+        self.assertIsNone(daily["conversion"])
+        self.assertEqual(idx.contract("set-d")["configuration"]["quantity"], "publisher-selling-unit")
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

@@ -1,6 +1,6 @@
 import { assertEvidenceData, evidenceChecksum, evidenceId } from './evidence_state.mjs';
 import { isApparelRow } from '../dataset_manifest/inventory_apparel.mjs';
-import { apparelSource, checkInventory, groceryInventory, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
+import { apparelSource, checkInventory, groceryInventory, reportedStock, sourceAdapter, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
 import { isPickupSignal, pickupSource, pickupInstant } from '../dataset_manifest/inventory_pickup.mjs';
 import { isSourceRow } from '../dataset_manifest/inventory_reader.mjs';
 export * from './inventory_source.mjs';
@@ -39,7 +39,7 @@ function envelope(scope, input, file) {
   const statePath = scope.namespace + ':' + kind + (shelfId ? ':' + shelfId : '');
   const evidenceClass = file ? 'PUBLIC_RESEARCH_DATA' : 'SYNTHETIC';
   const lineage = Object.freeze({ manifestId: scope.datasetId, evidenceClass, fileSha256: file?.sha256 ?? null,
-    row: line, adapter: timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : 'lemebase.1', provenance: file ? 'real' : 'synthetic' });
+    row: line, adapter: timed ? pickupSource.contract.adapter : apparel ? apparelSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : sourceAdapter(scope.datasetId), provenance: file ? 'real' : 'synthetic' });
   // Identity excludes the value so contradictory reuse of one record cannot become a second movement.
   const observationId = evidenceId('obs', [observationVersion, statePath, sourceRecordReference, eventTime]);
   const checksum = evidenceChecksum([observationId, lineage.fileSha256, scope.categoryId, effectiveFrom,
@@ -136,7 +136,9 @@ export function adaptPeriod(scope, day, lines, spans = []) {
       emit(line, 'Sales', units, { effectiveFrom: shiftDay(day, -6), flags: ['SHIFTED_CALENDAR'] });
       continue;
     }
-    if (id === 'set-c') emit(line, 'InventorySnapshot', line.stock);
+    if (id === 'set-c') emit(line, 'InventorySnapshot', line.stock, {
+      quantityUnit: reportedStock.stockUnit, flags: ['STOCK_UNIT_UNVERIFIED'],
+    });
     if (id === 'set-a') {
       emit(line, 'Availability', line.available, { quantityUnit: 'flag', effectiveFrom: shiftDay(day, -6) });
     }

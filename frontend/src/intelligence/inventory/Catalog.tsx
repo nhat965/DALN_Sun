@@ -178,7 +178,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>
           <h2>{overview ? salesOnly ? 'Mã hàng theo ngày' : 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>
-          <p>{asDate(data.date)} · {fmt(overview && !salesOnly ? data.counts.work : data.total)} {(overview && !salesOnly) || queue ? 'việc' : data.counts.products !== data.counts.uniqueProducts ? 'cặp mã và kênh' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
+          <p>{asDate(data.date)} · {fmt(overview && !salesOnly ? data.counts.work : data.total)} {(overview && !salesOnly) || queue ? 'việc' : data.counts.products !== data.counts.uniqueProducts ? 'cặp mã và kênh' : 'mã hàng'} · {scope.dataset === 'set-c' ? 'Đơn vị theo từng cột nguồn' : 'Đơn vị bán theo nguồn'}</p>
         </div>
         {overview && <Button onClick={() => navigate({ tab: 'products', ...resetFilters }, true)}>Tất cả sản phẩm <ArrowRight size={16}/></Button>}
         {queue && <Filter label="Lượt kiểm tra" value={String(data.budget)} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
@@ -200,8 +200,9 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
             <p>Lọc danh sách giữ nguyên hạng và số lượt. Chọn một loại việc để xem tất cả mã hàng liên quan.</p>
           </details>}
           <details><summary>Cách xếp việc</summary>
-            <p>Trong nhóm đến hạn, xem mâu thuẫn trước, sau đó theo mức ưu tiên, tỷ lệ thiếu dự kiến và mã hàng.
-              Tỷ lệ thiếu là tổng lượng vượt số tồn hiện tại chia tổng lượng bán trong các cửa sổ lịch sử đủ dữ liệu.</p>
+            <p>Trong nhóm đến hạn, xem mâu thuẫn trước, sau đó theo mức ưu tiên, tỷ lệ bán vượt tồn trong lịch sử và mã hàng.
+              Tỷ lệ này bằng tổng lượng vượt số tồn hiện tại chia tổng lượng bán trong các cửa sổ lịch sử đủ dữ liệu.
+              {scope.dataset === 'set-c' && ' Tỷ lệ giả định một đơn vị bán ứng với một đơn vị tồn (1:1).'}</p>
             <p>Các mã có mức ưu tiên thấp, 7 kỳ liên tiếp không bán và không đổi số tồn được chia lịch 7 ngày hoặc 4 tuần.
               Nguồn chậm cập nhật được kiểm tra từ kỳ đầu và nhắc lại theo lịch. Các việc này vẫn mở.</p>
           </details>

@@ -28,7 +28,8 @@ export function listingFields(state) {
   const { productId, channelId, categoryId, inventoryStatus, sourceQuality, onHand, knownSales: sales, issues,
     forecast: { threshold, velocity, expectedShortfall, shortfallShare, coveragePeriods }, ageDays,
     stablePeriods, businessDate, cadenceDays } = state;
-  return { productId, channelId, categoryId, inventoryStatus, sourceQuality, onHand, sales, issues,
+  return { ...(state.ledger.comparisonUnits && { comparisonUnits: state.ledger.comparisonUnits }),
+    productId, channelId, categoryId, inventoryStatus, sourceQuality, onHand, sales, issues,
     threshold, velocity, expectedShortfall, shortfallShare, coveragePeriods, ageDays, stablePeriods, businessDate, cadenceDays };
 }
 

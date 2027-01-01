@@ -1,10 +1,14 @@
 import { pickupInstant, pickupSource } from '../dataset_manifest/inventory_pickup.mjs';
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, dayDistance, directions, inventoryScope, isDay, movementKind,
-  isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
+  isInventoryObservation, reportedStock, shiftDay } from '../contracts/inventory_observation.mjs';
 
-export const ledgerVersion = 'inventory.ledger.1';
-const checkpointVersion = 'inventory.checkpoint.4';
+export const ledgerVersion = 'inventory.ledger.1.1';
+// A numerical residual is useful for reviewing the source. This assumption is never
+// a conversion factor, a measured shortage or a count of missing stock movements.
+const conditionalUnits = Object.freeze({ ...reportedStock, unitAssumption: 'ONE_FOR_ONE_UNVERIFIED' });
+export const comparisonUnits = dataset => dataset === 'set-c' ? conditionalUnits : null;
+const checkpointVersion = 'inventory.checkpoint.5';
 // Keep hypothetical records out of deduplication, the knowledge clock, quality flags and lineage.
 const hypothetical = row => row.valueStatus === 'SIMULATED' || row.valueStatus === 'INFERRED';
 const verified = new WeakSet();
@@ -89,7 +93,8 @@ function readClaims(scope, day, supplied, rules, knownAt) {
       continue;
     }
     const flag = ['Availability', 'Promotion', 'ShelfAvailability', 'ChannelAvailability'].includes(r.kind);
-    if (r.quantityUnit !== (flag ? 'flag' : 'selling-unit')) {
+    const reported = scope.datasetId === 'set-c' && r.kind === 'InventorySnapshot';
+    if (r.quantityUnit !== (flag ? 'flag' : reported ? reportedStock.stockUnit : 'selling-unit')) {
       badUnits.push(r);
       continue;
     }
@@ -254,6 +259,11 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const stale = !held && ageDays !== null && ageDays >= scope.cadenceDays && scope.datasetId !== 'set-d';
   const ledger = reconcile(previous, claims, adjacent, onHand);
   const forecast = estimate(points, policy, onHand);
+  const units = comparisonUnits(scope.datasetId);
+  if (units) {
+    ledger.comparisonUnits = units;
+    forecast.comparisonUnits = units;
+  }
   const apparel = scope.datasetId === 'apparel';
   const issues = anomalies(onHand, claims, ledger, points, forecast, stale, scope.datasetId !== 'bhagwati' && !apparel);
   const stablePeriods = points.length >= 7 && onHand > 0 &&
@@ -266,7 +276,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     onHand === null ? (claims.availability !== null ? 'AVAILABILITY_ONLY' : 'MISSING') :
     claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' :
       scope.datasetId === 'test-shop' ? 'LEDGER_ONLY' : 'OBSERVED';
-  if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
+  if (compact) return { ...(units && { comparisonUnits: units }), productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
     expectedShortfall: forecast.expectedShortfall, shortfallShare: forecast.shortfallShare,
     coveragePeriods: forecast.coveragePeriods, ageDays, stablePeriods, businessDate: day, cadenceDays: scope.cadenceDays };

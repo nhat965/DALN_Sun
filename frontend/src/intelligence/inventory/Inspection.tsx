@@ -49,10 +49,11 @@ export function Inspection({ state: s, decision, workItem, selection, budget, na
                 <p>Xếp trước mã này có {[
                   review.ahead.higherPriority > 0 && fmt(review.ahead.higherPriority) + ' việc ưu tiên cao hơn',
                   review.ahead.largerShare > 0 && fmt(review.ahead.largerShare) + (shareOf === null ?
-                    ' việc cùng mức có đủ dữ liệu tính tỷ lệ thiếu' : ' việc cùng mức có tỷ lệ thiếu lớn hơn'),
+                    ' việc cùng mức có đủ dữ liệu tính tỷ lệ bán vượt tồn' : ' việc cùng mức có tỷ lệ bán vượt tồn lớn hơn'),
                   review.ahead.stableOrder > 0 && fmt(review.ahead.stableOrder) + ' việc hòa điểm, xếp theo mã hàng và kênh',
                 ].filter(Boolean).join(', ')}.</p>}
-            <p>Ưu tiên {priorities[decision.priority].toLowerCase()} · Tỷ lệ thiếu {share(s.forecast.shortfallShare)}</p>
+            <p>Ưu tiên {priorities[decision.priority].toLowerCase()} · Tỷ lệ bán vượt tồn trong lịch sử {share(s.forecast.shortfallShare)}</p>
+            {s.forecast.comparisonUnits && <p className="iv-note">Tỷ lệ giả định mỗi đơn vị bán tương ứng một đơn vị tồn. Cần kiểm tra lại quy cách.</p>}
             {recent.periods > 0 && <p>Trong {recent.periods} kỳ trước có <b>{recent.sameReason} kỳ</b> cùng lý do kiểm tra
               {recent.last && ', gần nhất ngày ' + asDate(recent.last)}. Đây là đề xuất theo lịch sử.</p>}
           </div>
@@ -64,7 +65,7 @@ export function Inspection({ state: s, decision, workItem, selection, budget, na
             <p>{actionLabels[peer.action]} · Ưu tiên {priorities[peer.priority].toLowerCase()}</p>
             <p>{review.reason === 'PRIORITY' ? 'Thứ tự do mức ưu tiên quyết định.' :
               review.reason === 'STABLE_ORDER' ? 'Hai việc hòa điểm. Thứ tự mã hàng và kênh chỉ để chia lượt, chưa chứng minh việc nào khẩn cấp hơn.' :
-                'Cùng mức ưu tiên. Tỷ lệ thiếu của mã đang xem là ' + share(shareOf ?? null) + ', của mã so sánh là ' + share(peer.shortfallShare) + '.'}</p>
+                'Cùng mức ưu tiên. Tỷ lệ bán vượt tồn của mã đang xem là ' + share(shareOf ?? null) + ', của mã so sánh là ' + share(peer.shortfallShare) + '.'}</p>
           </div> : review.position === 'proposed' && <p>Đủ lượt cho tất cả việc đến hạn.</p>}
         </>}
     </div>}

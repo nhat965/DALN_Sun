@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { assertEvidenceData, freezeEvidence, requireEvidence } from './evidence_state.mjs';
 
 const manifest = name => freezeEvidence(JSON.parse(readFileSync(new URL('../../configs/research/' + name, import.meta.url))));
+export const reportedStock = Object.freeze({ stockUnit: 'reported-stock-unit', salesUnit: 'selling-unit', conversion: null });
+export const sourceAdapter = dataset => dataset === 'set-c' ? 'lemebase.1.1' : 'lemebase.1';
 export const dailyInventory = manifest('retail-stock-daily-v1.json');
 export const weeklyInventory = manifest('inventory-weekly-v1.json');
 export const shopInventory = manifest('inventory-test-shop-v1.json');

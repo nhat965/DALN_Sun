@@ -3,7 +3,7 @@ import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } f
 import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
-import { checkInventory as check, dayDistance, groceryInventory, inventoryFiles, inventoryRevision, isDay, shiftDay } from '../contracts/inventory_source.mjs';
+import { checkInventory as check, reportedStock, sourceAdapter, dayDistance, groceryInventory, inventoryFiles, inventoryRevision, isDay, shiftDay } from '../contracts/inventory_source.mjs';
 
 export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati']);
 export const defaultStudy = () => process.env.SMARTSTORE_INVENTORY_ROOT ??
@@ -17,12 +17,14 @@ const contractFor = dataset => dataset === groceryInventory.id ? {
   manifest: hashInput('../../configs/research/inventory-bhagwati-v1.json'),
   transformation: hashInput('../dataset_validation/inventory_grocery.py'), tables: transform(),
 } : ({
-  dataset, revision: inventoryRevision, schema: 'inventory.index.1', adapter: 'lemebase.1',
+  dataset, revision: inventoryRevision, schema: 'inventory.index.1', adapter: sourceAdapter(dataset),
   files: Object.fromEntries(Object.values(inventoryFiles).filter(f => f.name.startsWith(dataset + '/'))
     .map(f => [f.name, f.sha256])),
   transformation: transform(), configuration: { interval: 'inclusive', openEnd: '9999-12-31',
     availableAt: 'business-period-close-assumed', clock: 'unknown', quantity: 'publisher-selling-unit',
-    weekly: 'week_start + 6', rowReference: 'one-based', ...(dataset === 'test-shop' &&
+    weekly: 'week_start + 6', rowReference: 'one-based',
+    ...(dataset === 'set-c' && { quantity: 'publisher-columns', ...reportedStock }),
+    ...(dataset === 'test-shop' &&
       { unitScale: 10, calendar: 'shifted', onHand: 'nullable-carried-ledger', store: 'SHOP' }) },
 });
 const same = (a, b) => evidenceChecksum(a) === evidenceChecksum(b);

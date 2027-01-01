@@ -9,7 +9,7 @@ import { alignmentReader } from './inventory_alignment.mjs';
 import { balancePredictions } from './inventory_balance.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
-import { ledgerVersion } from './inventory_ledger.mjs';
+import { ledgerVersion, comparisonUnits } from './inventory_ledger.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
@@ -322,7 +322,8 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       const revision = revisionFor(q.dataset);
       if (q.revision && q.revision !== revision || q.model && q.model !== ledgerVersion ||
           q.index && q.index !== reader.sha256) return failure(409, 'STALE_SELECTION');
-      const metadata = { dataset: q.dataset, revision, index: reader.sha256, model: ledgerVersion,
+      const units = comparisonUnits(q.dataset);
+      const metadata = { ...(units && { comparisonUnits: units }), dataset: q.dataset, revision, index: reader.sha256, model: ledgerVersion,
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
       if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });

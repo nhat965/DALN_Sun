@@ -147,13 +147,17 @@ export const evidence = z.object({
     sources: z.array(z.object({
       observationId: z.string(), sourceRecordReference: z.string(), kind: id,
       effectiveFrom: day, availableAt: day, checksum: digest, valueStatus: id, quantity: optionalNumber,
-      quantityUnit: z.enum(['selling-unit', 'flag']),
+      quantityUnit: z.enum(['selling-unit', 'reported-stock-unit', 'flag']),
     })).max(900),
   })).min(1).max(28),
 }).refine(v => v.periods.at(-1)?.day === v.date && v.periods.at(-1)?.checksum === v.checksum &&
   v.periods.at(-1)?.windowDigest === v.windowDigest && v.periods.every((p, i) => p.windowStart <= p.day &&
   (!i || v.periods[i-1].day < p.day) && p.sources.every(r => r.effectiveFrom <= p.day &&
     r.availableAt === p.day && Object.hasOwn(v.files, r.sourceRecordReference.split('#')[0]))));
+const units = z.object({
+  stockUnit: z.literal('reported-stock-unit'), salesUnit: z.literal('selling-unit'),
+  conversion: z.null(), unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'),
+});
 export const detail = z.object({
   dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
     .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
@@ -167,9 +171,9 @@ export const detail = z.object({
     checksum: digest, sourceRevision: z.string(), sourceQuality: quality, inventoryStatus: status, knownSales: optionalNumber,
     knownReturns: optionalNumber, onHand: optionalNumber, lastObservation: day.nullable(), ageDays: optionalNumber,
     availabilityFlag: optionalNumber, issues: z.array(id), qualityFlags: z.array(id), windowStart: day, windowDigest: digest,
-    ledger: z.object({ status: id, knownNetFlow: optionalNumber, observedDelta: optionalNumber, previousOnHand: optionalNumber,
+    ledger: z.object({ status: id, comparisonUnits: units.optional(), knownNetFlow: optionalNumber, observedDelta: optionalNumber, previousOnHand: optionalNumber,
       partialAmounts: z.record(id, number).optional(), unexplainedNetFlow: optionalNumber, missingFlows: z.array(id), flows: z.record(z.string(), optionalNumber) }),
-    forecast: z.object({ status: id, modelVersion: z.string(), threshold: optionalNumber, velocity: optionalNumber, observations: number,
+    forecast: z.object({ status: id, comparisonUnits: units.optional(), modelVersion: z.string(), threshold: optionalNumber, velocity: optionalNumber, observations: number,
       historicalExceedance: optionalNumber, periods: number, censoredPeriods: number, blocks: number,
       salesEstimate: optionalNumber, expectedShortfall: optionalNumber, shortfallShare: optionalNumber, coveragePeriods: optionalNumber,
       policy: z.object({ serviceLevel: number, horizon: number }) }),
@@ -197,7 +201,8 @@ export const offset = (date: string, n: number) => new Date(Date.parse(date) + n
 export const span = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86400000;
 export const resource = '/retail/inventory/v1/';
 const header = z.object({ version: z.literal('inventory.api.1'), dataset: Dataset, revision: z.string(), index: digest,
-  release: z.literal('RESEARCH_ONLY'), evidence: z.literal('PUBLIC_RESEARCH_DATA'), model: z.literal('inventory.ledger.1') });
+  release: z.literal('RESEARCH_ONLY'), evidence: z.literal('PUBLIC_RESEARCH_DATA'), model: z.literal('inventory.ledger.1.1'),
+  comparisonUnits: units.optional() });
 const errors: Record<string, string> = {
   INDEX_NOT_READY: 'Chưa đọc được chỉ mục. Kiểm tra nguồn rồi chạy npm run retail:inventory:build.',
   INVENTORY_BUSY: 'Đang có nhiều yêu cầu xem cửa hàng. Hãy thử lại sau giây lát.',
@@ -220,6 +225,7 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   const source = envelope.data;
   const data = value.data;
   const mismatch = () => { throw new Error('Kết quả không khớp cửa hàng, ngày chốt hoặc phiên bản dữ liệu.'); };
+  if ((source.dataset === 'set-c') !== Boolean(source.comparisonUnits)) mismatch();
   if ((q.revision && source.revision !== q.revision) || (q.dataset === 'bhagwati') !== (source.revision === 'zenodo-15206458')) mismatch();
   if (route === 'stores' && (data.index !== source.index || data.revision !== source.revision)) mismatch();
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
@@ -235,7 +241,9 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
         return (i > 0 && peers.examples[i-1].day >= row.day) || !actual || actual.sales !== row.sales ||
           actual.returns !== null || actual.delta !== -row.drop;
       }))) mismatch();
-    if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
+    if (Boolean(state.ledger.comparisonUnits) !== Boolean(source.comparisonUnits) ||
+        Boolean(state.forecast.comparisonUnits) !== Boolean(source.comparisonUnits) ||
+        state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
         (dailyPlanning === null) !== (state.timePrecision !== 'DAY') ||
         (balanceRisk !== undefined) !== (state.datasetId === 'set-d') ||

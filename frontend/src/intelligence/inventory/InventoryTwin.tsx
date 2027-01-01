@@ -155,6 +155,8 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
       <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
           {nav}
+          {dataset === 'set-c' && <p className="iv-note">
+            Set C giữ nguyên số tồn nguồn báo. Chênh lệch, ngưỡng và thứ tự kiểm tra dựa trên giả định 1:1 giữa tồn và bán. Cần xác minh đơn vị.</p>}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
           {dataset === 'bhagwati' && <p className="iv-note">Nguồn chỉ có lượng bán. Lượng mỗi lô và chu kỳ không có ngày hiệu lực, chỉ dùng để thử lịch giao. Không ghi nhận số tồn hay lần giao thực tế.</p>}
           {dataset === 'test-shop' && <p className="iv-note">SHOP là mã cục bộ của một cửa hàng ẩn danh. Ngày đã dịch theo tuần.

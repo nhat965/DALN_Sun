@@ -70,7 +70,7 @@ function Analysis({ data, navigate, selection, params }: {
   const unit = s.timePrecision === 'WEEK' ? 'tuần' : 'ngày';
   const end = s.businessDate;
   const labels: [string, number | null][] = [['Tồn ghi nhận', s.onHand], ['Bán trong kỳ', s.knownSales],
-    ['Hàng trả', s.knownReturns], ['Thay đổi tồn', l.observedDelta], ['Chưa giải thích', l.unexplainedNetFlow]];
+    ['Hàng trả', s.knownReturns], ['Thay đổi tồn', l.observedDelta], [l.comparisonUnits ? 'Chênh lệch nếu 1:1' : 'Chưa giải thích', l.unexplainedNetFlow]];
   return <>
     <ReviewOutcome data={data}/>
     <div className="iv-detail-stats">{labels.map(([label, n]) => <div key={label}><span>{label}</span><b>{fmt(n)}</b></div>)}</div>
@@ -111,7 +111,7 @@ function Analysis({ data, navigate, selection, params }: {
       <section className="iv-panel"><h2>Đối chiếu số dư</h2>
         <div className="iv-pair"><span>Tồn kỳ trước</span><b>{fmt(l.previousOnHand)}</b></div>
         <div className="iv-pair"><span>Dòng ròng đã biết</span><b>{fmt(l.knownNetFlow)}</b></div>
-        <div className="iv-pair"><span>Phần chưa giải thích</span><b>{fmt(l.unexplainedNetFlow)}</b></div>
+        <div className="iv-pair"><span>{l.comparisonUnits ? 'Phần chưa giải thích nếu tính 1:1' : 'Phần chưa giải thích'}</span><b>{fmt(l.unexplainedNetFlow)}</b></div>
         {l.partialAmounts && <p className="iv-warning">Mới xác minh được một phần giao dịch.
           {Object.entries(l.partialAmounts).map(([kind, amount]) => ' ' + flows[kind] + ' ' + fmt(amount) + ' đơn vị.')}
           {' '}Chưa có tổng đầy đủ để dự báo.</p>}
@@ -125,6 +125,10 @@ function Analysis({ data, navigate, selection, params }: {
         <div className="iv-pair"><span>Bán trung bình / {unit} có ghi nhận</span><b>{fmt(f.velocity)}</b></div>
         <div className="iv-pair"><span>Ước tính {f.policy.horizon} {unit} tới</span><b>{fmt(f.salesEstimate)}</b></div>
         {s.sourceQuality !== 'SALES_ONLY' && <div className="iv-pair"><span>Ngưỡng cần kiểm tra</span><b>{fmt(f.threshold)}</b></div>}
+        {f.comparisonUnits && f.coveragePeriods !== null && <>
+          <div className="iv-pair"><span>Tồn ghi nhận / mức bán trung bình</span><b>{fmt(f.coveragePeriods)}</b></div>
+          <p className="iv-note">Tỷ số này chỉ tương ứng với số ngày đủ bán nếu hai cột cùng đơn vị và mức bán không đổi.</p>
+        </>}
         <p>{f.observations}/{f.periods} kỳ có số liệu bán. {s.sourceQuality === 'SALES_ONLY' ? 'Chưa có dữ liệu đo thiếu hàng.' : f.censoredPeriods + ' kỳ có dấu hiệu thiếu hàng.'}</p>
         {f.observations < f.periods && <p>Bình quân chỉ tính các kỳ có số liệu. Chưa biết mức bán ở các kỳ thiếu.</p>}
         <p>{f.status === 'UNAVAILABLE' ? 'Chưa đủ lịch sử liên tục để dự báo.' :

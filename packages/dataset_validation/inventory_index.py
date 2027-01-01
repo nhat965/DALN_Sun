@@ -59,7 +59,12 @@ def contract(dataset):
     require(source and dataset in {"set-c", "set-d", "set-a", "test-shop"}, "Unknown source")
     configuration = CONFIG if dataset != "test-shop" else {
         **CONFIG, "unitScale": 10, "calendar": "shifted", "onHand": "nullable-carried-ledger", "store": "SHOP"}
-    return dict(dataset=dataset, revision=REVISION, files=source, schema=SCHEMA, adapter=ADAPTER,
+    if dataset == "set-c":
+        # 'units' and 'on_hand' are separately reported. Equality of their scales is unverified.
+        configuration = {**CONFIG, "quantity": "publisher-columns", "salesUnit": "selling-unit",
+                         "stockUnit": "reported-stock-unit", "conversion": None}
+    return dict(dataset=dataset, revision=REVISION, files=source, schema=SCHEMA,
+                adapter="lemebase.1.1" if dataset == "set-c" else ADAPTER,
                 transformation=TRANSFORM, configuration=configuration)
 
 

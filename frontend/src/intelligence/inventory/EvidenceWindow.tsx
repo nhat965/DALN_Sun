@@ -45,6 +45,8 @@ export function EvidenceWindow({ data, selection, navigate }: { data: Detail; se
             </>}
             {point.sources.map(r => <div className="iv-anomaly" key={r.checksum}>
               <b>{kinds[r.kind] ?? r.kind} · {r.quantityUnit === 'flag' && r.quantity !== null ? (r.quantity === 1 ? 'Có' : 'Không') : fmt(r.quantity)}</b>
+              {r.quantityUnit === 'reported-stock-unit' && <span> · Đơn vị tồn theo nguồn, chưa xác nhận quy đổi sang đơn vị bán</span>}
+              {r.quantityUnit === 'selling-unit' && <span> · Đơn vị bán</span>}
               {r.valueStatus !== 'OBSERVED' && <span> · Chưa có số xác minh</span>}
               <p>{r.sourceRecordReference} · Hiệu lực từ {asDate(r.effectiveFrom)} · Chốt {asDate(r.availableAt)}</p>
               <details><summary>Định danh và mã kiểm tra</summary>

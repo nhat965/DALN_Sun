@@ -38,9 +38,25 @@ test('daily peer evidence stops at the selected close and never changes the ledg
   assert.deepEqual(past.alignment.comparison.examples, comparison.examples.slice(0,-2));
   assert.deepEqual(read('replay', q+'&review=1').alignment.comparison, comparison);
   assert.equal(snapshot.ledger.unexplainedNetFlow, -26);
+  const units = { stockUnit: 'reported-stock-unit', salesUnit: 'selling-unit',
+    conversion: null, unitAssumption: 'ONE_FOR_ONE_UNVERIFIED' };
+  assert.deepEqual(snapshot.ledger.comparisonUnits, units);
+  assert.deepEqual(snapshot.forecast.comparisonUnits, units);
+  const { decision, anomalies, observations } = read('replay', q);
+  const decrease = anomalies.find(a => a.anomalyType === 'INVENTORY_DROP_UNEXPLAINED');
+  assert.deepEqual(decrease.comparisonUnits, units);
+  assert.match(decrease.possibleExplanations[0], /1:1/);
+  assert.equal(decision.state, 'DIAGNOSTIC');
+  assert.ok(decision.blockedBy.includes('STOCK_UNIT_UNVERIFIED'));
+  assert.match(decision.recommendation, /cách cộng tồn/);
+  const balance = observations.find(r => r.kind === 'InventorySnapshot');
+  assert.equal(balance.quantityUnit, units.stockUnit);
+  assert.ok(balance.qualityFlags.includes('STOCK_UNIT_UNVERIFIED'));
+  assert.equal(observations.find(r => r.kind === 'Sales').quantityUnit, units.salesUnit);
   assert.deepEqual(read('snapshot', q), snapshot);
   const other = read('history', 'dataset=set-d&store=STR-1006&sku=PROD-138995&date=2026-03-21');
   assert.equal(other.alignment.comparison.examples.at(-1).multiple, 1);
+  assert.equal(other.state.ledger.comparisonUnits, undefined);
   assert.notEqual(other.alignment.comparison.source, comparison.source);
 });
 

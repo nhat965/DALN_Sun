@@ -7,7 +7,7 @@ const drivers: Record<string, string> = {
   intervalAge: 'Số ngày từ khi bắt đầu khoảng tồn', coveredDays: 'Ngày có số tồn', salesDays: 'Ngày có số bán',
   conditionalSalesMean: 'Bán trung bình khi có số liệu', zeroDays: 'Ngày chốt tồn bằng 0',
   historyDays: 'Số ngày trong lịch sử', weekday: 'Thứ trong tuần (Chủ nhật = 0)',
-  onHand: 'Số tồn', positiveStock: 'Còn hàng', cover: 'Số kỳ đủ bán', nextCalendar: 'Vị trí trong chu kỳ lịch',
+  onHand: 'Số tồn', positiveStock: 'Còn hàng', cover: 'Tồn ghi nhận / mức bán trung bình 28 kỳ', nextCalendar: 'Vị trí trong chu kỳ lịch',
   ageSale: 'Số kỳ từ lần bán gần nhất', freshness: 'Độ trễ số liệu bán', now: 'Lượng bán kỳ này', prior1: 'Bán kỳ trước',
   prior6: 'Bán cách 6 kỳ', season: 'Bán cùng kỳ', mean7: 'Bán trung bình 7 kỳ', mean28: 'Bán trung bình 28 kỳ',
   count7: 'Kỳ có số liệu trong 7 kỳ', count28: 'Kỳ có số liệu trong 28 kỳ',

@@ -6,7 +6,7 @@ import { openInventory, scopeOf, indexedPeriods, replayProduct } from '../packag
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { groceryInventory, inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
 import { inventoryReviewVersion, reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
-import { ledgerVersion } from '../packages/retail_dashboard/inventory_ledger.mjs';
+import { comparisonUnits, ledgerVersion } from '../packages/retail_dashboard/inventory_ledger.mjs';
 
 const implementations = Object.fromEntries([
   'scripts/inventory_experiment.mjs',
@@ -24,6 +24,7 @@ const implementations = Object.fromEntries([
 
 const inc = (object, key, amount = 1) => { object[key] = (object[key] ?? 0) + amount; };
 const base = r => ({ dataset: r.dataset, index: r.sha256, ...r.summary, ledgerVersion,
+  ...(comparisonUnits(r.dataset) && { comparisonUnits: comparisonUnits(r.dataset) }),
   implementations, mode: 'RESEARCH_ONLY', evidenceClass: 'PUBLIC_RESEARCH_DATA', rejected: {}, examples: {} });
 const timing = () => {
   const start = performance.now(), cpu = process.cpuUsage(), samples = [];
