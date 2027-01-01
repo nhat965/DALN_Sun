@@ -128,7 +128,7 @@
       "receipt": {"missing": 81067, "inFuture": 0, "knownAgeDifferences": 0, "mismatchedNulls": 0, "adjacentChanges": 930},
       "sale": {"missing": 5314, "inFuture": 0, "knownAgeDifferences": 0, "mismatchedNulls": 0, "adjacentChanges": 28405}
     },
-    "set-d": {"exactDuplicateSalesLines": 0, "negativeReturns": 7491, "negativeUnitCost": 25, "zeroPrices": 13869},
+    "set-d": {"exactDuplicateSalesLines": 0, "negativeReturns": 7491, "ambiguousMovements": 0, "negativeUnitCost": 25, "zeroPrices": 13869},
     "set-a": {"negative": 0, "unavailable": 10517},
     "test-shop": {
       "salesIdentity": {

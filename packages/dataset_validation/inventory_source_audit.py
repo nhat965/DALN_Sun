@@ -65,7 +65,8 @@ def interval_identity(db, last):
     # One row per key. An overlapping stock interval is not eligible as an unambiguous balance.
     query = """
     WITH daily AS (
-      SELECT store, sku, channel, day, sum(units) AS net, sum(returnFlag=1) AS returns
+      SELECT store, sku, channel, day, sum(units) AS net,
+             max(CASE WHEN units<0 OR returnFlag=1 OR (returnFlag=-1 AND units<>0) THEN 1 ELSE 0 END) AS mixed
       FROM activity GROUP BY store, sku, channel, day
     ), aligned AS (
       SELECT d.*, (CASE WHEN count(s.line)=1 THEN min(s.stock) END) AS balance
@@ -85,17 +86,17 @@ def interval_identity(db, last):
     )
     SELECT count(*),
       sum(net<>0 AND prev IS NOT NULL AND balance IS NOT NULL), sum(net<>0 AND prev-balance=net),
-      sum(returns=0 AND net>0), sum(returns=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL),
-      sum(returns=0 AND net>0 AND prev-balance=net),
-      sum(returns=0 AND net>0 AND prev-balance>net), sum(returns=0 AND net>0 AND prev-balance<net),
-      sum(returns=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL AND following IS NOT NULL),
-      sum(returns=0 AND net>0 AND prev-balance=net AND following IS NOT NULL),
-      sum(returns=0 AND net>0 AND balance-following=net AND prev IS NOT NULL),
-      sum(returns=0 AND net>0 AND prev-balance=net AND balance-following=net)
+      sum(mixed=0 AND net>0), sum(mixed=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL),
+      sum(mixed=0 AND net>0 AND prev-balance=net),
+      sum(mixed=0 AND net>0 AND prev-balance>net), sum(mixed=0 AND net>0 AND prev-balance<net),
+      sum(mixed=0 AND net>0 AND prev IS NOT NULL AND balance IS NOT NULL AND following IS NOT NULL),
+      sum(mixed=0 AND net>0 AND prev-balance=net AND following IS NOT NULL),
+      sum(mixed=0 AND net>0 AND balance-following=net AND prev IS NOT NULL),
+      sum(mixed=0 AND net>0 AND prev-balance=net AND balance-following=net)
     FROM differences
     """
     (keys, seen, reproduced, positive, eligible, matches, larger, smaller,
-     paired, closing, opening, both) = db.execute(query, (last,)).fetchone()
+     paired, closing, opening, both) = (n or 0 for n in db.execute(query, (last,)).fetchone())
     require(matches+larger+smaller == eligible and 0 <= both <= min(opening, closing) <= paired <= eligible,
             "Invalid stock comparison support")
     return dict(keys=keys, cleanPositive=positive, adjacent=eligible, matched=matches, larger=larger, smaller=smaller,
@@ -215,7 +216,9 @@ def audit():
             info["semantics"]["set-c"] = daily(t)
         elif name == "set-d/sales.parquet":
             info["semantics"]["set-d"] = dict(exactDuplicateSalesLines=t.num_rows-t.group_by(
-                t.column_names, use_threads=False).aggregate([]).num_rows, negativeReturns=count(array(t, "units") < 0))
+                t.column_names, use_threads=False).aggregate([]).num_rows, negativeReturns=count(array(t, "units") < 0),
+                ambiguousMovements=count(((array(t, "is_return") == -1) & (array(t, "units") != 0)) |
+                                         ((array(t, "is_return") == 1) != (array(t, "units") < 0))))
         elif name == "set-d/stock.parquet":
             info["semantics"]["set-d"].update(negativeUnitCost=count(array(t, "unit_cost") < 0),
                                               zeroPrices=count(array(t, "unit_price") == 0))

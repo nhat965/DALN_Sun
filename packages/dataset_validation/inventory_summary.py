@@ -20,6 +20,12 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def daily_signatures():
+    sources = ("scripts/inventory_sensitivity.mjs", "packages/retail_dashboard/inventory_simulation.mjs",
+               "packages/retail_dashboard/whatif_operations.mjs", "packages/retail_dashboard/inventory_ledger.mjs")
+    return {f: hashlib.sha256((REPO/f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in sources}
+
+
 def pick(obj, fields):
     return {k: obj[k] for k in fields.split() if k in obj}
 
@@ -130,13 +136,17 @@ class Export:
         self.save("recovery", recovery)
 
     def simulation(self):
+        from .inventory_vn2 import planning_contract
         daily = self.read("simulation-study")
         weekly = self.read("vn2-study")
         require(daily["indexSha256"] == self.indexes["set-c"] and
-                daily["unchanged"] == len(daily["examples"]), "Unknown simulation reference")
+                daily["mode"] == "SIMULATION_ONLY" and daily["version"] == "inventory.replenishment.1.3"
+                and daily["unchanged"] == len(daily["examples"]) == 12 and daily["trajectories"] == 91_200 and
+                daily["implementations"] == daily_signatures(), "Unknown simulation reference")
+        reference = self.verify_index("vn2", contract=planning_contract(self.indexes["set-a"]))
         require(weekly["source"] == self.indexes["set-a"] and
                 weekly["protocol"] == checksum(CONFIG/"inventory-vn2-v1.json") and
-                weekly["reference"] == self.verify_index("vn2")["sha256"] and
+                weekly["reference"] == reference["sha256"] and
                 weekly["coverage"]["discrepancies"] == 0 and weekly["prefixChecks"] == 599*6*3, "Unverified contest")
         self.measured["dailySimulation"] = daily.pop("performance")
         self.measured["vn2"] = weekly.pop("performance")
@@ -163,7 +173,7 @@ class Export:
                                    horizons={h: forecast_horizon(v) for h, v in by_horizon.items()})
         self.measured["forecast"] = perf
         transfer = self.read("weekly-transfer")
-        require(transfer["source"]["source"] == self.indexes["test-shop"] and
+        require(transfer["signature"] == signature() and transfer["source"]["source"] == self.indexes["test-shop"] and
                 transfer["target"] == self.indexes["set-a"], "Transfer mismatch")
         self.save("forecasting_results", dict(status="EXPLORATORY", panels=panels, transfer=transfer,
                   scope="Observed sales and next-period proxy labels. Risk metrics by fold. No latent demand labels. "

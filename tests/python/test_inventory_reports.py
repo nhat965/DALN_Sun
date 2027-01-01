@@ -4,6 +4,7 @@ import unittest
 
 from packages.dataset_manifest.freshretail import REPO, sha, digest
 from packages.dataset_validation import inventory_policy as policy
+from packages.dataset_validation.inventory_summary import daily_signatures
 
 REPORTS = REPO / "reports/tasks/inventory_digital_twin_v1"
 
@@ -26,6 +27,17 @@ class ResearchIntegrity(unittest.TestCase):
             self.assertEqual(item["signature"]["protocol"], sha(REPO/"configs/research/inventory-forecast-v1.json"))
             self.assertEqual(item["signature"]["code"], sha(REPO/"packages/dataset_validation/inventory_forecast.py"))
             self.assertEqual(item["signature"]["features"], sha(REPO/"packages/retail_dashboard/inventory_features.py"))
+
+    def test_simulation_claims_match_the_current_builders(self):
+        bundle = report("replenishment_simulation_results")
+        daily = bundle["daily"]
+        self.assertEqual(daily["implementations"], daily_signatures())
+        self.assertEqual(daily["unchanged"], len(daily["examples"]))
+        self.assertGreater(daily["unchanged"], 0)
+        self.assertEqual(daily["trajectories"], daily["setup"]["samples"] * len(daily["examples"]) *
+                         (len(daily["scenarios"])*len(daily["leadSensitivity"])+len(daily["policiesAtThreeDays"])))
+        self.assertEqual(bundle["weekly"]["reference"], report("study_inputs")["indexes"]["vn2"])
+        self.assertEqual(bundle["weekly"]["protocol"], sha(REPO/"configs/research/inventory-vn2-v1.json"))
 
     def test_selection_and_evaluator_match_all_reported_windows(self):
         result = report("policy_p5_results")
