@@ -20,6 +20,7 @@
     "retail:inventory:capacity:build": "node scripts/inventory.mjs capacity-index",
     "retail:inventory:capacity": "node scripts/measure_inventory_capacity.mjs",
     "retail:inventory:capacity:verify": "node scripts/inventory.mjs capacity-check",
+    "retail:inventory:capacity:http": "node scripts/measure_inventory_capacity_http.mjs",
     "retail:inventory:originals": "node scripts/inventory.mjs originals",
     "retail:inventory:staleness": "node scripts/inventory.mjs staleness",
     "retail:inventory:calendar": "node scripts/inventory.mjs calendar",
