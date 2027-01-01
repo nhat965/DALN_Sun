@@ -24,6 +24,7 @@
     "retail:inventory:case": "node scripts/inventory.mjs case",
     "retail:inventory:simulate": "node scripts/inventory.mjs simulate",
     "retail:inventory:benchmark": "node --expose-gc scripts/measure_inventory_http.mjs",
+    "retail:inventory:record": "node scripts/record_inventory.mjs",
     "retail:inventory:browser": "node scripts/qa_inventory.mjs",
     "test:inventory": "node --test tests/inventory_*.test.mjs",
     "spatial:citic": "node frontend/start.mjs --citic",

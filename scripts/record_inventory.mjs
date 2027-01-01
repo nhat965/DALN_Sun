@@ -1,0 +1,306 @@
+// Record the production UI via Playwright's real browser video stream. FFmpeg adds a
+// caption band below the original viewport. Never replace page data or synthesize frames.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { setTimeout as pause } from 'node:timers/promises';
+import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
+import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
+import { captureLease } from './inventory_output.mjs';
+
+const modulePath = process.env.SMARTSTORE_PLAYWRIGHT_MODULE || 'playwright';
+const require = createRequire(import.meta.url);
+const { chromium } = require(modulePath);
+const root = defaultStudy();
+const directory = join(dirname(root), 'output', 'walkthrough', new Date().toISOString().replaceAll(/[:.]/g, '-'));
+const title = 'SmartStore-Inventory-v1';
+const viewport = { width: 1920, height: 990 };
+const movie = title + '.mp4';
+const report = { classification: 'RESEARCH_ONLY', node: process.version, captions: [], calls: 0, failures: [],
+  playwright: require(modulePath + '/package.json').version, viewport };
+const execute = (binary, args) => execFileSync(binary, args, {
+  cwd: directory, windowsHide: true, timeout: 360000, encoding: 'utf8', maxBuffer: 2_000_000,
+});
+function media(file) {
+  return JSON.parse(execute('ffprobe', ['-v', 'error', '-show_entries',
+    'stream=codec_type,width,height,codec_name,nb_frames,r_frame_rate:format=duration,size', '-of', 'json', file]));
+}
+function toTime(sec) {
+  const value = new Date(1000*sec).toISOString();
+  return value.slice(12,22);
+}
+async function digest(file) {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(file)) hash.update(chunk);
+  return hash.digest('hex');
+}
+async function render(source) {
+  const original = media(source);
+  assert.equal(original.streams.length, 1);
+  assert.equal(original.streams[0].width, viewport.width);
+  assert.equal(original.streams[0].height, viewport.height);
+  const length = +original.format.duration;
+  assert.ok(length >= 60 && length < 260 && +original.format.size < 220_000_000);
+  const delta = length - report.elapsed;
+  assert.ok(Math.abs(delta) < 3, 'Capture and interaction timings differ');
+  const lines = [
+    '[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080', 'WrapStyle: 2', '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    'Style: vi,Segoe UI,33,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,2,30,30,25,1', '',
+    '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text',
+  ];
+  const segments = report.captions;
+  // The recorder may start just before or after page creation. Only align captions.
+  for (const [i, row] of segments.entries()) {
+    const begin = Math.max(0, row.at + delta), end = Math.min(length, (segments[i+1]?.at ?? report.elapsed) + delta);
+    assert.ok(end-begin > 2.5 && row.text.length <= 107);
+    row.start = toTime(begin);
+    row.end = toTime(end);
+    lines.push('Dialogue: 0,' + row.start + ',' + row.end + ',vi,,0,0,0,,' + row.text);
+  }
+  writeFileSync(join(directory, 'vi.ass'), lines.join('\n') + '\n', { flag: 'wx' });
+  execute('ffmpeg', ['-n', '-nostdin', '-loglevel', 'error', '-i', source, '-an', '-vf',
+    'pad=1920:1080:0:0:color=0x172033,ass=vi.ass', '-c:v', 'libx264', '-crf', '17', '-preset', 'veryfast',
+    '-threads', '4', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-fs', '380000000', movie]);
+  const result = media(movie);
+  const [stream] = result.streams;
+  assert.equal(result.streams.length, 1);
+  assert.equal(stream.width, 1920);
+  assert.equal(stream.height, 1080);
+  assert.equal(stream.codec_name, 'h264');
+  assert.ok(Math.abs(+result.format.duration - length) < .25 && +stream.nb_frames > 1400);
+  report.original = original;
+  report.movie = result;
+  report.sourceSha256 = await digest(source);
+  report.mp4Sha256 = await digest(join(directory, movie));
+  console.log('Full HD', result, report.mp4Sha256);
+}
+
+async function walkthrough(context, url) {
+  const page = await context.newPage();
+  const start = performance.now();
+  page.setDefaultTimeout(12000);
+  const elapsed = () => (performance.now()-start)/1000;
+  const iv = page.locator('.iv');
+  const link = name => iv.getByRole('button', { name, exact: true });
+  const heading = name => iv.getByRole('heading', { name }).first();
+  const field = name => iv.getByLabel(name, { exact: true }).or(iv.getByRole('combobox', { name, exact: true }));
+  const checked = name => iv.getByText(name, { exact: true }).first();
+  const top = async () => { await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' })); await pause(900); };
+  const show = async item => {
+    await item.evaluate(e => window.scrollBy({ top: e.getBoundingClientRect().top-106, behavior: 'smooth' }));
+    await pause(700);
+  };
+  const press = async item => {
+    await item.focus();
+    await pause(420);
+    await item.press('Enter');
+  };
+  const select = async (name, value) => {
+    await field(name).focus();
+    await pause(390);
+    await field(name).selectOption(value);
+  };
+  const tab = async name => {
+    await top();
+    await press(iv.locator('nav').getByRole('button', { name, exact: true }));
+  };
+  const example = async label => {
+    await top();
+    await press(iv.locator('.iv-examples summary'));
+    const choice = iv.locator('.iv-examples').getByRole('button', { name: new RegExp('^' + label) });
+    await choice.scrollIntoViewIfNeeded();
+    await pause(430);
+    await press(choice);
+  };
+  const explain = async (text, seconds = 4.6) => {
+    await page.evaluate(() => document.fonts.ready);
+    console.log(elapsed().toFixed(1), text);
+    report.captions.push({ at: elapsed(), text });
+    await pause(seconds*1000);
+  };
+  const origin = new URL(url).origin;
+  page.on('request', req => {
+    const target = new URL(req.url());
+    if (['https:', 'http:'].includes(target.protocol) && target.origin !== origin) report.failures.push('EXTERNAL_ORIGIN');
+  });
+  page.on('response', result => {
+    if (result.url().includes('/inventory/v1/')) {
+      report.calls++;
+      if (!result.ok()) report.failures.push('HTTP_' + result.status());
+    }
+  });
+  page.on('pageerror', () => report.failures.push('PAGE_ERROR'));
+  await page.goto(url);
+  await heading('Độ phủ tồn kho').waitFor();
+  await iv.locator('.iv-plot svg').first().waitFor();
+  await iv.getByText(/62 . 133 mã có số tồn/).waitFor();
+  await explain('Set C   ·   Tại STR-016, chỉ 62 trong 133 mã có số tồn vào ngày chốt. Cần kiểm tra độ phủ trước.', 5.1);
+  await select('Bộ dữ liệu', 'set-d');
+  await select('Cửa hàng', 'STR-1006');
+  await field('Ngày chốt kỳ').fill('21/03/2026');
+  await field('Ngày chốt kỳ').press('Enter');
+  await heading('Độ phủ tồn kho').waitFor();
+  await tab('Sản phẩm');
+  await heading('Danh sách sản phẩm').waitFor();
+  await iv.getByPlaceholder('Tìm SKU').fill('PROD-138995');
+  await page.keyboard.press('Enter');
+  const product = iv.locator('button.iv-row').filter({ hasText: 'PROD-138995' });
+  await product.waitFor();
+  await explain('Chọn nguồn Set D, cửa hàng STR-1006, ngày chốt và tìm mã PROD-138995 trong danh mục.', 3.9);
+  await press(product);
+  await heading('PROD-138995').waitFor();
+  await checked('Xác minh tồn âm').waitFor();
+  assert.equal(await iv.locator('.iv-detail-stats b').first().innerText(), '-2');
+  await explain('Set D   ·   Số dư −2. Hãy kiểm đếm và đối chiếu phiếu xuất, nhập trước khi kết luận.', 5);
+  await press(checked('Vì sao xếp việc này?'));
+  const inspection = iv.locator('.iv-inspection');
+  await inspection.getByText(/Hạng 30 \/ 92/).waitFor();
+  await show(inspection);
+  await explain('Ưu tiên kiểm tra   ·   Xem các việc xếp trên, cách xử lý đồng hạng và giới hạn số lượt.');
+  await example('Thiếu khoảng tồn');
+  await heading('PROD-100353').waitFor();
+  await checked('Kiểm tra nguồn tồn').waitFor();
+  assert.deepEqual((await iv.locator('.iv-detail-stats b').allTextContents()).slice(0,2), ['—','2']);
+  await explain('Set D   ·   Bán 2 đơn vị nhưng thiếu khoảng tồn. Số dư vẫn chưa biết.', 4.4);
+  await tab('Mô phỏng nhập hàng');
+  await iv.getByText(/Chưa đủ số tồn/).waitFor();
+  assert.equal(await link('So sánh 3 phương án').count(), 0);
+  await explain('Chưa đủ bằng chứng để mô phỏng từ số dư quan sát. Bước tiếp theo là kiểm tra nguồn.', 4.3);
+  await example('Nguy cơ thiếu');
+  await heading('PROD-0000202').waitFor();
+  await heading('Dự báo tại').waitFor();
+  await explain('Set C   ·   Mở một mã có nguy cơ thiếu. Ngưỡng dựa trên lịch sử bán đã biết vào ngày chốt.');
+  await show(heading('Dự báo tại'));
+  await explain('Dự báo bán và điểm rủi ro có mục tiêu riêng. Yếu tố ảnh hưởng chưa chứng minh quan hệ nhân quả.');
+  await press(checked('Bằng chứng và nguồn gốc'));
+  await select('Kỳ cần đối chiếu', '2025-01-31');
+  await iv.getByText(/set-c\/daily.parquet#161417/).first().waitFor();
+  await show(checked('Bằng chứng và nguồn gốc'));
+  await explain('Truy vết   ·   Mở dòng gốc ngày 31 tháng 1 trong cửa sổ bằng chứng của quyết định.');
+  await press(link('Xem quyết định ngày 31/01/2025'));
+  await heading('Phát lại theo ngày').waitFor();
+  assert.equal(await field('Hậu kiểm kết quả tương lai').isChecked(), false);
+  await explain('Phát lại   ·   Khi lùi ngày, hệ thống dựng lại trạng thái và ẩn các kết quả tương lai.');
+  await press(link('Tiến một kỳ'));
+  await heading('Lịch sử kiểm tra').waitFor();
+  await explain('Mỗi bước dùng dữ liệu đến ngày đang chọn. Doanh số trong lúc thiếu hàng có thể thấp hơn nhu cầu.');
+  await tab('Phân bổ kiểm tra');
+  await press(link('Mở ca tranh lượt'));
+  await heading('Vì sao SKU 156').waitFor();
+  assert.equal(await field('Hậu kiểm cả ngày và tuần').isChecked(), false);
+  await explain('FreshRetailNet-LT   ·   Tại cửa hàng 16, so sánh các cách dùng 10 lượt kiểm tra trong ngày.');
+  await show(heading('Quyết định lúc 11h'));
+  const selected = iv.locator('tr[data-focus=true]').filter({ hasText: '156' });
+  assert.deepEqual((await selected.locator('td').allTextContents()).slice(2), ['Cấp lượt','Giữ lượt','Cấp lượt']);
+  await explain('Lúc 11 giờ   ·   P0 và P5 cấp lượt cho mã 156. P3 giữ lượt cho giờ sau.', 5.2);
+  await field('Hậu kiểm cả ngày và tuần').check();
+  await heading('Hậu kiểm · Có kết quả').waitFor();
+  await selected.getByText(/Thiếu sau 2 ô/).waitFor();
+  await show(heading('Hậu kiểm · Có kết quả'));
+  await explain('Hậu kiểm   ·   Mở kết quả để xem báo sớm, sát giờ và sai. Một ca riêng chưa đủ để thay P0.', 5);
+  await tab('Tổng quan');
+  await heading('Độ phủ tồn kho').waitFor();
+  await example('Thử nhập hàng');
+  await select('B · Thay đổi thứ nhất', 'custom');
+  await select('C · Thay đổi thứ hai', 'custom');
+  await press(checked('Chu kỳ, giới hạn, độ trễ và chi phí giả định'));
+  await field('Số lần lấy mẫu').fill('100');
+  await press(checked('Chu kỳ, giới hạn, độ trễ và chi phí giả định'));
+  await explain('Mô phỏng Set C   ·   Giữ cùng 100 mẫu nhu cầu. Thử hàng về sau 3 ngày, 1 ngày và 7 ngày.');
+  await press(link('So sánh 3 phương án'));
+  await heading('So sánh tồn cuối ngày').waitFor();
+  const leads = iv.locator('tr').filter({ hasText: 'Thời gian giao cơ sở' });
+  assert.deepEqual(await leads.locator('td').allTextContents(), ['3 ngày', '1 ngày', '7 ngày']);
+  await show(heading('So sánh tồn cuối ngày'));
+  await explain('So sánh A, B và C   ·   Quan sát đường tồn và phần nhu cầu chưa đáp ứng theo giả định.', 5);
+  await show(leads);
+  await explain('Tồn ghi nhận giữ nguyên. Các phương án không tạo đơn thật hay xác nhận hiệu quả kinh doanh.');
+  await example('VN2 · Mức đáp ứng');
+  await heading('Chi phí và mức đáp ứng').waitFor();
+  await show(heading('Chi phí và mức đáp ứng'));
+  await press(link('Thử phân vị 95%'));
+  await checked('Đã chọn trong mô phỏng').waitFor();
+  await explain('VN2   ·   Thử phân vị 95% cho một mã khác. Quy tắc chi phí chỉ áp dụng trong cuộc thi.');
+  await field('Hậu kiểm cả tám tuần').check();
+  await heading('Hậu kiểm · Tám tuần VN2').waitFor();
+  await show(heading('Hậu kiểm · Tám tuần VN2'));
+  await explain('Hậu kiểm tám tuần   ·   So sánh chi phí và số lượng thiếu với đối chứng do ban tổ chức cung cấp.');
+  await tab('Bản sao số');
+  await checked('Chưa gắn vị trí').waitFor();
+  await explain('Kho và kệ   ·   Không có bản đồ đã xác minh của cùng cửa hàng. Mã công khai chưa được gắn vào kệ.');
+  await press(link('Xem cửa hàng tổng hợp 2D/3D'));
+  await heading('Cửa hàng tổng hợp R12').waitFor();
+  await select('Kệ', 'featured-display');
+  await heading('Bánh gạo giòn').waitFor();
+  await explain('Cửa hàng tổng hợp R12   ·   Chọn một kệ trên bản đồ. Số tồn cả cửa hàng không chia đều lên kệ.');
+  await field('Giả định kiểm tra thấy kệ gạo trống').check();
+  await checked('Chờ xác minh · Chưa giao việc').waitFor();
+  await explain('Tình huống tổng hợp   ·   Giả định kệ trống dù kho còn hàng. Hệ thống yêu cầu xác minh.');
+  await press(link('3D'));
+  await iv.locator('canvas.sc-webgl, .sc-fallback-status').waitFor();
+  report.webgl = await iv.locator('canvas.sc-webgl').isVisible();
+  if (report.webgl) {
+    await iv.locator('.sc-inventory-marker').first().waitFor();
+    await press(link('Phóng to'));
+    await explain('Góc nhìn 3D   ·   Các ký hiệu chỉ áp dụng cho hình học tổng hợp và phiên mô phỏng này.', 4.8);
+  }
+  await press(link('Trở về dữ liệu công khai'));
+  await checked('Chưa gắn vị trí').waitFor();
+  if (existsSync(join(root, 'agrishelf.json'))) {
+    await press(link('Xem ảnh kệ công khai'));
+    await heading('Táo · 4 điểm chú thích').waitFor();
+    await field('Hiện nhãn').uncheck();
+    await pause(650);
+    await field('Hiện nhãn').check();
+    await field('Chọn điểm chú thích').press('ArrowRight');
+    await checked('Điểm 2/4 · x = 57 · y = 97 pixel').waitFor();
+    await explain('AgriShelf v4   ·   Jano, Kharbeche và Hamila   ·   CC BY 4.0   ·   Ảnh thu nhỏ, hiển thị lại nhãn.', 4);
+    await explain('Các điểm chỉ xác định vị trí trong ảnh. Cần sơ đồ và bằng chứng cùng cửa hàng để đối chiếu với kho.', 4.4);
+    await press(link('Trở về bản đồ'));
+  }
+  await tab('Tổng quan');
+  await heading('Lượng bán và khả năng đáp ứng theo tuần').waitFor();
+  await select('Bộ dữ liệu', 'set-c');
+  await heading('Độ phủ tồn kho').waitFor();
+  await top();
+  await explain('Nguồn   ·   Jimmy Smith và LemeBase, Vandeput (SupChains), Dingdong-Inc   ·   CC BY 4.0.', 4.2);
+  await explain('SmartStore   ·   Dữ liệu nghiên cứu công khai. P0 vẫn là mặc định. Không có đặt hàng hay giao việc thật.', 5);
+  report.elapsed = elapsed();
+  assert.deepEqual(report.failures, []);
+  assert.ok(report.calls >= 20);
+  const video = page.video();
+  await page.close();
+  return await video.path();
+}
+
+const release = await captureLease('record');
+let browser, app;
+try {
+  mkdirSync(directory, { recursive: true });
+  console.log('Walkthrough', directory);
+  report.ffmpeg = execute('ffmpeg', ['-version']).split('\n')[0].trim();
+  execute('ffprobe', ['-version']);
+  app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  report.chrome = browser.version();
+  const context = await browser.newContext({ viewport, deviceScaleFactor: 1, locale: 'vi-VN',
+    recordVideo: { dir: directory, size: viewport } });
+  const source = await walkthrough(context, app.url);
+  await context.close();
+  await browser.close();
+  browser = null;
+  await stopModernFrontendServer(app.server);
+  app = null;
+  assert.ok(statSync(source).isFile());
+  await render(source);
+  writeFileSync(join(directory, 'evidence.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+} finally {
+  await browser?.close();
+  if (app) await stopModernFrontendServer(app.server);
+  await release();
+}
