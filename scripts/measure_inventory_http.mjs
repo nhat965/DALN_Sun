@@ -16,7 +16,7 @@ const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
-const report = { version: 'inventory.http.8', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.9', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
@@ -131,6 +131,8 @@ async function measure(label, route, params, n = 100, payload) {
       assert.equal(timeline.at(-1).at, asOf);
       assert.equal(scenario.observedSnapshotChecksum, state.checksum);
       assert.ok(scenario.readAt <= asOf);
+      assert.equal(r.data.scoreChanged, undefined);
+      if (state.onHand > 0) assert.equal(r.data.scoreIndex ?? 'absent', params(i).scoreIndex);
       if (r.data.scoreIndex) {
         report.indexes['risk-tw-nhi'] ??= r.data.scoreIndex;
         assert.equal(report.indexes['risk-tw-nhi'], r.data.scoreIndex);
@@ -208,8 +210,9 @@ try {
   await measure('RestockCheck_replay', 'pickup-replay', () => pickup);
   if (existsSync(join(defaultStudy(), 'tw-nhi.json'))) {
     const minute = { dataset: 'tw-nhi', date: '2020-03-28', sku: 'MASK-A' };
-    await measure('NHI_catalog', 'intraday-catalog', i => ({ ...minute, step: i%61, page: i+1 }));
+    const catalog = await measure('NHI_catalog', 'intraday-catalog', i => ({ ...minute, step: i%61, page: i+1 }));
     const first = await measure('NHI_replay', 'intraday-replay', i => ({ ...minute, store: 'TW-DB85B762D3F7DA',
+      index: report.indexes['tw-nhi'], scoreIndex: catalog.data.scoreIndex ?? 'absent',
       step: (i+41)%61, stride: [1,5,15,30][i%4] }), 122);
     if (!first.data.score?.explanation) report.skipped.push('NHI_risk');
   } else report.skipped.push('NHI_replay');
