@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { AlarmClock, Box, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
+import { useIsMobile } from '../../hooks/use-mobile';
+import { ClosingDate } from './ClosingDate';
 import { ProductHistory } from './ProductHistory';
 import { Dataset, asDate, isWeekly, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
@@ -41,6 +43,7 @@ function readLink(): Query {
 
 export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: string) => void }) {
   const [params, setParams] = useState<Query>(readLink);
+  const compact = useIsMobile();
   useEffect(() => {
     const restore = () => setParams(readLink());
     window.addEventListener('popstate', restore);
@@ -66,10 +69,19 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     setParams(next);
     if (push) window.scrollTo({ top: 0 });
   };
-  const clear = { ...resetFilters, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
+  const clear = { ...resetFilters, origin: undefined, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
   const reset = () => navigate({ ...clear, store: undefined });
-  const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined }, true);
+  const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined, origin: undefined }, true);
   const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
+    <label className="iv-choose">Màn hình
+      <select value={tab} onChange={e => selectTab(e.target.value)}>
+        {tab === 'product' && <option value="product">Chi tiết sản phẩm</option>}
+        {tab === 'shelf' && <option value="shelf">Ảnh kệ</option>}
+        {tab === 'exercise' && <option value="exercise">Bản đồ tổng hợp</option>}
+        {tab === 'pickup' && <option value="pickup">Nhận tại cửa hàng</option>}
+        {navigation.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+      </select>
+    </label>
     {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && ['exercise', 'shelf'].includes(tab)) || (id === 'products' && tab === 'product') ? 'page' : undefined}
       onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
   </nav>;
@@ -91,21 +103,28 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   </div>;
   return <div className="iv">
     <div className="iv-context">
-      <Filter label="Bộ dữ liệu" value={dataset} values={{ ...sourceNames, pickup: 'RestockCheck · Theo giây' }} onChange={dataset =>
+      <Filter label="Bộ dữ liệu" value={dataset} values={compact ?
+        { 'set-c': 'Set C · Ngày', 'set-d': 'Set D · Khoảng', 'set-a': 'VN2 · Tuần', 'test-shop': 'SHOP · Tuần',
+          bhagwati: 'Bhagwati', pickup: 'RestockCheck' } : { ...sourceNames, pickup: 'RestockCheck · Theo giây' }} onChange={dataset =>
         dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
           rcStore: undefined, rcSku: undefined }, true) : navigate({ ...clear, dataset, store: undefined })}/>
       {data && <>
         <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
           onChange={store => navigate({ ...clear, store })}/>
-        <label>Ngày chốt kỳ<input type="date" value={date} min={selected?.first ?? data.first} max={data.last}
-          step={isWeekly(dataset) ? 7 : 1} onChange={e => {
-            if (!e.target.value || !e.target.validity.valid) return;
-            navigate({ date: e.target.value, page: undefined, review: undefined });
-          }}/></label>
+        <ClosingDate key={[dataset, store, date].join('/')} day={date} first={selected?.first ?? data.first}
+          last={data.last} weekly={isWeekly(dataset)}
+          select={date => navigate({ date, page: undefined, review: undefined })}/>
         <div className="iv-source"><Store size={16}/> {isWeekly(dataset) ? 'Tuần kết thúc Chủ nhật' : 'Dữ liệu theo ngày'}
           <small>{asDate(data.first)} – {asDate(data.last)}</small></div>
       </>}
-      <details className="iv-examples"><summary><FolderOpen size={16}/> Tình huống</summary>
+      <details className="iv-examples" onKeyDown={e => {
+        if (e.key === 'Escape') {
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector('summary')?.focus();
+        }
+      }} onBlur={e => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+      }}><summary><FolderOpen size={16}/> Tình huống</summary>
         <div><p className="iv-note">Ví dụ chọn sau khi xem lịch sử. Không đại diện cho toàn bộ cửa hàng.</p>{cases.map(({ title, ...value }) => <button key={title} onClick={e => {
           e.currentTarget.closest('details')?.removeAttribute('open');
           navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);

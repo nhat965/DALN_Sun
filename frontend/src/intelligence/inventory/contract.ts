@@ -63,6 +63,34 @@ const explanation = z.object({ base: number, remainder: number, drivers: z.array
       feature: id, value: optionalNumber, logOdds: number,
     })).length(2) });
 const probability = number.min(0).max(1);
+const nonnegative = number.int().nonnegative();
+const queueMember = z.object({
+  productId: id, channelId: id, rank: number.int().positive().nullable(),
+  priority: reviewFields.priority, action: id, reason: id, shortfallShare: probability.nullable(),
+});
+export const inspection = z.object({
+  version: z.literal('inventory.inspection.1'), store: id, date: day, sku: id, channel: id, snapshot: digest,
+  budget: z.union([z.literal(5), z.literal(10), z.literal(20)]), due: nonnegative, monitoring: nonnegative,
+  review: z.object({
+    decisionId: z.string(), workItemId: z.string(), selected: queueMember, peer: queueMember.nullable(),
+    position: z.enum(['proposed', 'deferred', 'monitoring']),
+    reason: z.enum(['PRIORITY', 'SHORTFALL_SHARE', 'STABLE_ORDER']).nullable(),
+    ahead: z.object({ higherPriority: nonnegative, largerShare: nonnegative, stableOrder: nonnegative }),
+    previous: z.object({ from: day, periods: nonnegative.max(27), sameReason: nonnegative, last: day.nullable() }),
+  }).nullable(),
+}).refine(({ date, sku, channel, budget, due, review }) => {
+  if (!review) return true;
+  const { ahead, previous, peer, reason, selected, position } = review;
+  const rank = selected.rank;
+  return selected.productId === sku && selected.channelId === channel && (rank === null || rank <= due) &&
+    position === (rank === null ? 'monitoring' : rank <= budget ? 'proposed' : 'deferred') &&
+    ahead.higherPriority + ahead.largerShare + ahead.stableOrder === (rank ?? 1) - 1 &&
+    Boolean(peer) === (rank !== null && due > budget) && Boolean(reason) === Boolean(peer) &&
+    (!peer || peer.rank === (position === 'proposed' ? budget + 1 : budget) &&
+      (peer.productId !== sku || peer.channelId !== channel)) &&
+    previous.from <= date && previous.sameReason <= previous.periods && (previous.last === null) === !previous.sameReason &&
+    (!previous.last || previous.from <= previous.last && previous.last < date);
+});
 const balanceRisk = z.union([
   z.object({ status: z.enum(['OUTSIDE_STUDY', 'INELIGIBLE', 'INDEX_NOT_READY']) }),
   z.object({ status: z.literal('AVAILABLE'), version: z.literal('inventory.balance-risk.1'), snapshot: digest,
@@ -179,6 +207,8 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
         predictions.timeline.some(r => r.day > asOf) || predictions.current.some(r => r.day !== asOf || r.cutoff > asOf) ||
         mode !== (q.review === '1' ? 'POST_REVIEW' : 'AS_OF') || (review !== undefined) !== (mode === 'POST_REVIEW')) mismatch();
   }
+  if (route === 'inspection' && (data.store !== q.store || data.date !== q.date || data.sku !== q.sku ||
+      data.channel !== q.channel || data.budget !== Number(q.budget ?? 10))) mismatch();
   if (route === 'spatial-binding' && (data.storeId !== q.store || data.productId !== q.sku || data.businessDate !== q.date)) mismatch();
   if (route === 'simulation' && data.start !== q.date) mismatch();
   return payload.data;

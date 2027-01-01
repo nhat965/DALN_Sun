@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, ShieldQuestion, TriangleAlert } from 'lucide-react';
+import { useId, useState } from 'react';
+import { markKey, readMark } from './inspectionNotes';
+import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, SlidersHorizontal, ShieldQuestion, TriangleAlert } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
 import { actionLabels, asDate, fmt, issueLabels, listing, priorities, qualityLabels, statusLabels, useInventory,
@@ -28,12 +29,20 @@ function filtersOf(params: Query) {
 function Filters({ params, navigate, data }: { params: Query; navigate: Navigate; data?: Listing }) {
   const [search, setSearch] = useState(params.q ?? '');
   const pick = (k: string) => (v: string) => navigate({ [k]: v, page: undefined });
-  return <div className="iv-filters">
+  const [expanded, setExpanded] = useState(false);
+  const controlsId = useId();
+  const applied = clear.filter(k => !['q','page'].includes(k) && params[k]).length;
+  return <div className="iv-filter-box">
     <form onSubmit={e => { e.preventDefault(); pick('q')(search.trim()); }}>
       <label>Mã hàng<span className="iv-input"><input type="search" value={search} placeholder="Tìm SKU" maxLength={48}
         pattern="[A-Za-z0-9_\-]*" onChange={e => { setSearch(e.target.value); if (!e.target.value) pick('q')(''); }}/>
         <button type="submit" aria-label="Tìm sản phẩm"><Search size={17}/></button></span></label>
     </form>
+    <button type="button" className="iv-link iv-expand" aria-controls={controlsId} aria-expanded={expanded}
+      onClick={() => setExpanded(!expanded)}>
+      <SlidersHorizontal size={16}/> {expanded ? 'Thu gọn' : 'Bộ lọc'}{applied > 0 && ' (' + applied + ')'}
+    </button>
+    <div className="iv-filters" id={controlsId} data-expanded={expanded}>
     <Filter label="Danh mục" value={params.category} empty="Tất cả nhóm" values={Object.fromEntries(
       (data?.categories ?? [params.category ?? '']).filter(Boolean).map(v => [v, v]))} onChange={pick('category')}/>
     <Filter label="Tình trạng" value={params.status} empty="Mọi trạng thái" values={statusLabels} onChange={pick('status')}/>
@@ -51,6 +60,7 @@ function Filters({ params, navigate, data }: { params: Query; navigate: Navigate
         onChange={pick('allocation')}/>
     </>}
     <Button onClick={() => { setSearch(''); navigate(resetFilters); }}>Xoá lọc</Button>
+    </div>
   </div>;
 }
 
@@ -127,8 +137,13 @@ function Overview({ data, navigate, dataset }: { data: Listing; navigate: Naviga
   </>;
 }
 
-function InventoryRows({ data, navigate, queue, anomalies }: { data: Listing; navigate: Navigate; queue: boolean; anomalies: boolean }) {
-  const show = (r: Product) => navigate({ tab: 'product', sku: r.productId, channel: r.channelId, date: data.date, review: undefined }, true);
+function InventoryRows({ data, navigate, queue, anomalies, scope }: {
+  data: Listing; navigate: Navigate; queue: boolean; anomalies: boolean; scope: Selection;
+}) {
+  const show = (r: Product) => navigate({ tab: 'product', sku: r.productId, channel: r.channelId, date: data.date,
+    origin: queue ? 'queue' : anomalies ? 'anomalies' : undefined, review: undefined }, true);
+  const note = (r: Product) => r.review && readMark(markKey({ ...scope, sku: r.productId, channel: r.channelId },
+    r.review.action, r.review.reasonCode));
   return <div className="iv-table">
     <div className="iv-row iv-th" aria-hidden="true"><span>Sản phẩm</span><span>Trạng thái</span><span>Tồn</span><span>Bán</span>
       <span>{anomalies ? 'Dấu hiệu' : 'Đề xuất kiểm tra'}</span><span>Ưu tiên</span><span/></div>
@@ -139,7 +154,8 @@ function InventoryRows({ data, navigate, queue, anomalies }: { data: Listing; na
       <span>{anomalies ? r.issues.map(i => issueLabels[i]).join(' · ') : r.review ? actionLabels[r.review.action] : 'Theo dõi'}
         {r.review && !r.review.due && <small>Hẹn xem {asDate(r.review.nextReview)}</small>}
         {queue && r.rank && <small>#{r.rank} · {r.rank <= data.budget ? 'Trong hạn mức' : 'Ngoài hạn mức'}</small>}</span>
-      <span>{r.review ? priorities[r.review.priority] : '—'}</span><ChevronRight aria-hidden size={17}/>
+      <span>{r.review ? priorities[r.review.priority] : '—'}
+        {queue && note(r) && <small className="iv-mark">{note(r)}</small>}</span><ChevronRight aria-hidden size={17}/>
     </button>)}
   </div>;
 }
@@ -188,7 +204,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
         </>}
         {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
         {data.items.length && (!overview || salesOnly || data.counts.work) ?
-          <InventoryRows data={overview && !salesOnly ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies}/> :
+          <InventoryRows data={overview && !salesOnly ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies} scope={scope}/> :
           <Empty title={overview ? 'Chưa có việc cần kiểm tra trong kỳ' : 'Không có kết quả phù hợp'} description="Ngày thiếu số liệu không đồng nghĩa với hết hàng."/>}
         {!overview && (pages > 1 || data.page > 1) && <div className="iv-pagination">
           <Button aria-label="Trang trước" disabled={data.page <= 1} onClick={() => navigate({ page: String(data.page - 1) })}><ChevronLeft size={18}/></Button>

@@ -1,3 +1,4 @@
+import { Inspection } from './Inspection';
 import { SalesAlignment } from './SalesAlignment';
 import { ForecastPanel } from './ForecastPanel';
 import { useEffect, useState } from 'react';
@@ -60,7 +61,9 @@ function ReviewOutcome({ data }: { data: Detail }) {
     <p>{review.outcomes.map(r => asDate(r.day) + ' bán ' + fmt(r.sales) + ', tồn ' + fmt(r.stock)).join(' · ') || 'Nguồn chưa có kỳ tiếp theo.'}</p>
   </section>;
 }
-function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
+function Analysis({ data, navigate, selection, params }: {
+  data: Detail; navigate: Navigate; selection: Selection; params: Query;
+}) {
   const { state: s, history, decision, workItem } = data;
   const { ledger: l, forecast: f } = s;
   const unit = s.timePrecision === 'WEEK' ? 'tuần' : 'ngày';
@@ -100,6 +103,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
         </div>
       </section>
     </div>
+    {decision && workItem && params.tab === 'product' && <Inspection key={s.checksum} state={s} decision={decision}
+      workItem={workItem} selection={selection} budget={params.budget ?? '10'} navigate={navigate}/>}
     <div className="iv-grid">
       <section className="iv-panel"><h2>Đối chiếu số dư</h2>
         <div className="iv-pair"><span>Tồn kỳ trước</span><b>{fmt(l.previousOnHand)}</b></div>
@@ -172,13 +177,17 @@ export function ProductHistory({ selection, params, last, navigate }: {
   useEffect(() => { if (data) setFirst(data.first); }, [data]);
   return <>
     <div className="iv-bar"><div>
-      <button className="iv-link" onClick={() => navigate({ tab: 'products', review: undefined }, true)}><ArrowLeft size={15}/> Sản phẩm</button>
+      <button className="iv-link" onClick={() => navigate({ tab: params.origin === 'queue' ? 'queue' :
+        params.origin === 'anomalies' ? 'anomalies' : 'products', origin: undefined, review: undefined }, true)}>
+        <ArrowLeft size={15}/> {params.origin === 'queue' ? 'Công việc đang mở' :
+          params.origin === 'anomalies' ? 'Bất thường' : 'Sản phẩm'}
+      </button>
       <h2>{selection.sku} {data && <StockLabel status={data.state.inventoryStatus}/>}</h2>
       {data && <p>{data.state.categoryId} · {selection.store}{data.state.channelId !== '-' && ' · Kênh ' + data.state.channelId} · {asDate(selection.date)} · {qualityLabels[data.state.sourceQuality]}</p>}
     </div></div>
     {replay && first && <HistoryControls first={first} date={selection.date} last={last} cadence={cadence} navigate={navigate}
       review={review} ready={Boolean(data)}/>}
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> :
-      data ? <Analysis data={data} navigate={navigate}/> : <Loading label="Đang dựng trạng thái theo ngày…"/>}
+      data ? <Analysis data={data} navigate={navigate} selection={selection} params={params}/> : <Loading label="Đang dựng trạng thái theo ngày…"/>}
   </>;
 }
