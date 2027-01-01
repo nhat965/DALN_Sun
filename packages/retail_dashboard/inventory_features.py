@@ -125,13 +125,38 @@ def age(mask):
     return np.where(last < 0, np.nan, index-last).astype("f4")
 
 
+def outage_length(flag):
+    """Consecutive known zero flags only. A missing observation breaks the run."""
+    step = np.arange(1, flag.shape[1]+1)[None, :]
+    last_break = np.maximum.accumulate(np.where(flag == 0, 0, step), axis=1)
+    return np.where(np.isfinite(flag), step-last_break, np.nan).astype("f4")
+
+
+def prior_available_sales(history, i, t, width=28):
+    """Sales at prior closes only. Positive balances are proxies for availability."""
+    period = t[:, None] - np.arange(width, 0, -1)[None, :]
+    lookup = i[:, None], np.maximum(period, 0)
+    return np.where((period >= 0) & (history.available[lookup] == 1), history.sales[lookup], np.nan)
+
+
+def demand_sensitivity(prior, floor):
+    """What if historical sales at least as high as this observed floor were representative?"""
+    mask = np.isfinite(prior) & (prior >= floor[:, None])
+    matched = mask.sum(axis=1)
+    prior_count = np.isfinite(prior).sum(axis=1)
+    supported = (prior_count >= 14) & (matched >= 5) & np.isfinite(floor)
+    level = divide(np.where(mask, prior, 0.).sum(axis=1, dtype="f8"), matched)
+    conditional = np.where(supported, np.maximum(level, floor), np.nan)
+    return prior_count, matched, conditional
+
+
 def features(history, season, mask=None, peer_population=None):
     def seen(values):
         return values if mask is None else np.where(mask, np.nan, values)
     y, stock, flag, promo = map(seen, (history.sales, history.stock, history.available, history.promotion))
     weekday = ((history.days.astype(int) + 3 + 1) % 7).astype("f4")
     if history.dataset in ("set-a", "test-shop"):
-        weekday = ((history.days.astype(int) + 3) // 7 % 52).astype("f4")
+        weekday = (((history.days.astype(int) + 3) // 7 + 1) % 52).astype("f4")
     columns = {"now": y, "prior1": lag(y, 1), "prior6": lag(y, 6), "season": lag(y, season-1),
                "nextCalendar": np.broadcast_to(weekday, y.shape), "ageSale": age(y > 0),
                "freshness": age(np.isfinite(y)), "positiveStock": flag, "onHand": stock}
@@ -145,7 +170,7 @@ def features(history, season, mask=None, peer_population=None):
     columns["velocity"] = columns["mean7"] - columns["mean28"]
     columns["intermittency"] = divide(roll((y > 0).astype("f4"), 28)[1], columns["count28"])
     columns["zeroAge"] = age(flag == 0)
-    columns["unavailableRun"] = np.where(flag == 0, age(flag != 0), 0).astype("f4")
+    columns["unavailableRun"] = outage_length(flag)
     coverage, n = roll(1-flag, 28)
     columns["availabilityCoverage"] = coverage
     columns["zeroRate"] = divide(n, coverage)

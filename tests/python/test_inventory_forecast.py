@@ -5,6 +5,7 @@ from dataclasses import replace
 import numpy as np
 
 from packages.retail_dashboard.inventory_features import History, features, future, retail_context, transfer_design
+from packages.retail_dashboard.inventory_features import outage_length, prior_available_sales, demand_sensitivity
 from packages.dataset_validation.inventory_forecast import metrics, risk_scores, platt_audit
 
 
@@ -61,6 +62,23 @@ class TestInventoryForecast(unittest.TestCase):
         cols, _, supported = transfer_design(features(h, 7))
         self.assertFalse(supported.any())
         self.assertFalse({"onHand", "positiveStock", "nextCalendar", "storeMean"}.intersection(cols))
+
+    def test_demand_sensitivity_has_a_strict_past_and_no_unknown_as_zero(self):
+        h = panel()
+        run = outage_length(np.array([[0., 0., np.nan, 0., 1., 0.]]))
+        np.testing.assert_equal(run[0], [1., 2., np.nan, 1., 0., 1.])
+        i, t = np.array([0]), np.array([3])
+        h.available[0, 2] = 0
+        prior = prior_available_sales(h, i, t, 5)
+        np.testing.assert_equal(prior[0], [np.nan, np.nan, 2., np.nan, np.nan])
+        h.sales[:, 3:] = 93
+        np.testing.assert_equal(prior, prior_available_sales(h, i, t, 5))
+        prior = np.tile(np.array([0., 1., 0., 3.]*7), (4, 1))
+        prior[3, :15] = np.nan
+        n, matches, scenario = demand_sensitivity(prior, np.array([1., 4., 0., 0.]))
+        np.testing.assert_equal(n, [28, 28, 28, 13])
+        np.testing.assert_equal(matches, [14, 0, 28, 13])
+        np.testing.assert_equal(scenario, [2., np.nan, 1., np.nan])
 
     def test_monotone_platt_fit_is_separate_from_evaluation(self):
         y = np.array([0, 1, 0, 1], dtype=bool)
