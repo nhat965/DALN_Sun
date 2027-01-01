@@ -86,7 +86,7 @@ class Site03:
                             calibrationPins={k: v["calibration"] for k, v in self.sources.items()},
                             videos={k: v["sha256"] for k, v in self.sources.items()})
 
-    def _decode(self, spec, i, stereo):
+    def _decode(self, spec, i, stereo, frame_order):
         view = self.sources[spec["id"]]
         camera = self.cameras[i]
         calibration = self.contract["calibrations"][i]["payload"]
@@ -103,7 +103,7 @@ class Site03:
         try:
             require(video.isOpened() and [video.get(p) for p in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT,
                     cv2.CAP_PROP_FPS, cv2.CAP_PROP_FRAME_COUNT)] == [1792, 672, 15, 500], "SENSOR_FORMAT")
-            for frame in self.select["frames"]:
+            for frame in frame_order:
                 begin = perf_counter()
                 require(video.set(cv2.CAP_PROP_POS_FRAMES, frame), "FRAME_SEEK")
                 ok, raw = video.read()
@@ -137,12 +137,20 @@ class Site03:
                          self.k, homogeneous(camera.pose), homogeneous(_sensor1_from_sensor0(calibration))) if stereo else None
         return captures, rig
 
-    def load(self, *, stereo=False):
+    def load(self, *, stereo=False, rig_study=False):
+        order_frames = self.select["frames"]
+        if rig_study:
+            study = json.loads((ROOT / "configs/research/spatial-site03-rig-study-v1.json").read_bytes())["data"]
+            extra = study["evaluationOnly"]
+            require(study["fitFrames"] == order_frames and extra == [137, 363]
+                    and study["frameOrder"] == order_frames+extra and not set(order_frames).intersection(extra),
+                    "RIG_STUDY_SCOPE")
+            order_frames = study["frameOrder"]
         inputs, rigs = [], []
         for i, spec in enumerate(self.doc["cameras"]):
-            rows, rig = self._decode(spec, i, stereo)
+            rows, rig = self._decode(spec, i, stereo, order_frames)
             inputs.extend(rows)
             if rig:
                 rigs.append(rig)
         order = list(self.sources)
-        return sorted(inputs, key=lambda c: (c.frame, order.index(c.camera_id))), rigs
+        return sorted(inputs, key=lambda c: (order_frames.index(c.frame), order.index(c.camera_id))), rigs

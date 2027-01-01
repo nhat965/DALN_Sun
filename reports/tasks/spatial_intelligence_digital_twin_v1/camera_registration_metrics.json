@@ -10,6 +10,8 @@
         "directionDeg": 3.8926093449926333,
         "rotationDeg": 19.187214227520954
       },
+      "fitDescriptors": 62,
+      "separation": "over 4 px from every mutual fit input in both images",
       "tests": [
         {
           "candidate": {
@@ -25,14 +27,14 @@
               }
             },
             "separated": {
-              "accepted": 60,
-              "positive": 67,
+              "accepted": 59,
+              "positive": 64,
               "symmetricEpipolarPx": {
-                "n": 67,
-                "p50": 1.0785897529326212,
-                "p90": 4.7750248723128355,
-                "p95": 8.453843270303508,
-                "p99": 149.58631162049608
+                "n": 64,
+                "p50": 0.9378433898649288,
+                "p90": 3.642508903157993,
+                "p95": 7.266547980554411,
+                "p99": 154.96794010340102
               }
             }
           },
@@ -51,13 +53,13 @@
             },
             "separated": {
               "accepted": 0,
-              "positive": 67,
+              "positive": 64,
               "symmetricEpipolarPx": {
-                "n": 67,
+                "n": 64,
                 "p50": 126.82764827784776,
-                "p90": 131.37028486115847,
-                "p95": 137.01184550711523,
-                "p99": 143.57874330603966
+                "p90": 131.02776110387802,
+                "p95": 136.04181645871557,
+                "p99": 143.5991719153572
               }
             }
           }
@@ -76,14 +78,14 @@
               }
             },
             "separated": {
-              "accepted": 44,
-              "positive": 47,
+              "accepted": 43,
+              "positive": 45,
               "symmetricEpipolarPx": {
-                "n": 48,
-                "p50": 0.7161893506328783,
-                "p90": 4.354787655091883,
-                "p95": 32.19863338528167,
-                "p99": 99.89947504540538
+                "n": 45,
+                "p50": 0.6191705616753291,
+                "p90": 3.539922620477159,
+                "p95": 5.34178593564706,
+                "p99": 97.98854309860678
               }
             }
           },
@@ -102,13 +104,13 @@
             },
             "separated": {
               "accepted": 0,
-              "positive": 47,
+              "positive": 45,
               "symmetricEpipolarPx": {
-                "n": 48,
-                "p50": 127.26168617904446,
-                "p90": 129.61351761796146,
-                "p95": 138.00980030395493,
-                "p99": 162.2170880989978
+                "n": 45,
+                "p50": 127.42565815937789,
+                "p90": 129.67683974866134,
+                "p95": 138.82654104354089,
+                "p99": 163.2584986664951
               }
             }
           }
@@ -127,14 +129,14 @@
               }
             },
             "separated": {
-              "accepted": 57,
-              "positive": 60,
+              "accepted": 55,
+              "positive": 56,
               "symmetricEpipolarPx": {
-                "n": 64,
-                "p50": 0.8402399789969139,
-                "p90": 5.564773480281813,
-                "p95": 99.16715474719423,
-                "p99": 188.38345963416901
+                "n": 60,
+                "p50": 0.7307757201154438,
+                "p90": 3.119974377323729,
+                "p95": 77.45872642216266,
+                "p99": 192.42478601024737
               }
             }
           },
@@ -153,19 +155,20 @@
             },
             "separated": {
               "accepted": 0,
-              "positive": 60,
+              "positive": 56,
               "symmetricEpipolarPx": {
-                "n": 64,
-                "p50": 126.73689760215905,
-                "p90": 130.38745903893795,
-                "p95": 134.710771948093,
-                "p99": 170.7080964042264
+                "n": 60,
+                "p50": 126.73942931107126,
+                "p90": 130.61385628404528,
+                "p95": 135.29481965457086,
+                "p99": 174.0381795245541
               }
             }
           }
         }
       ],
       "trainCount": 54,
+      "trainCountUnit": "accepted descriptor pairs, not independent landmarks",
       "trainFrame": 45
     },
     {
@@ -177,6 +180,8 @@
         "directionDeg": 3.6543532172901085,
         "rotationDeg": 3.572698235324802
       },
+      "fitDescriptors": 28,
+      "separation": "over 4 px from every mutual fit input in both images",
       "tests": [
         {
           "candidate": {
@@ -195,11 +200,11 @@
               "accepted": 10,
               "positive": 12,
               "symmetricEpipolarPx": {
-                "n": 16,
-                "p50": 0.5859589458630754,
-                "p90": 118.40579123439461,
-                "p95": 241.46318117745764,
-                "p99": 285.9078414214599
+                "n": 15,
+                "p50": 0.5942320688320963,
+                "p90": 139.31354753600695,
+                "p95": 245.16690286445777,
+                "p99": 286.64858575885995
               }
             }
           },
@@ -220,11 +225,11 @@
               "accepted": 2,
               "positive": 12,
               "symmetricEpipolarPx": {
-                "n": 16,
-                "p50": 7.93493074767638,
-                "p90": 118.28542116966275,
-                "p95": 237.97130731452117,
-                "p99": 286.54070913153186
+                "n": 15,
+                "p50": 7.5566594873513875,
+                "p90": 138.1751482472168,
+                "p95": 242.01875746593865,
+                "p99": 287.35019916181534
               }
             }
           }
@@ -246,11 +251,11 @@
               "accepted": 15,
               "positive": 16,
               "symmetricEpipolarPx": {
-                "n": 23,
-                "p50": 1.3470948679741,
-                "p90": 144.90584831616644,
-                "p95": 181.3646464679516,
-                "p99": 203.09083658349775
+                "n": 22,
+                "p50": 1.2402300038098049,
+                "p90": 154.08789088968058,
+                "p95": 182.36990830154923,
+                "p99": 203.34360153796374
               }
             }
           },
@@ -271,11 +276,11 @@
               "accepted": 0,
               "positive": 16,
               "symmetricEpipolarPx": {
-                "n": 23,
-                "p50": 8.092080901651915,
-                "p90": 140.82108583044084,
-                "p95": 179.22135706555494,
-                "p99": 217.17935704941652
+                "n": 22,
+                "p50": 8.113775199041957,
+                "p90": 149.57395168431594,
+                "p95": 180.3821648170752,
+                "p99": 217.6362337735295
               }
             }
           }
@@ -333,15 +338,16 @@
         }
       ],
       "trainCount": 24,
+      "trainCountUnit": "accepted descriptor pairs, not independent landmarks",
       "trainFrame": 45
     }
   ],
   "depthMs": {
     "n": 24,
-    "p50": 85.63909999793395,
-    "p90": 88.71182996081188,
-    "p95": 89.35563997365534,
-    "p99": 93.74898604932241
+    "p50": 86.5127999568358,
+    "p90": 90.57435006834567,
+    "p95": 92.09196503506973,
+    "p99": 92.85261995042674
   },
   "firstFramePlaneOnLaterFrames": {
     "proposal": {
@@ -444,7 +450,7 @@
             "cameraId": "C0001020_v1",
             "candidatePixels": 165286,
             "consistentPixels": 155976,
-            "depthMs": 86.52320003602654,
+            "depthMs": 89.00389994960278,
             "disparitySign": 1,
             "imageId": "C1_f0045",
             "leftRightResidualPx": {
@@ -460,7 +466,7 @@
             "cameraId": "C0001020_v1",
             "candidatePixels": 161732,
             "consistentPixels": 152538,
-            "depthMs": 95.02820007037371,
+            "depthMs": 86.36700001079589,
             "disparitySign": 1,
             "imageId": "C1_f0089",
             "leftRightResidualPx": {
@@ -476,7 +482,7 @@
             "cameraId": "C0001020_v1",
             "candidatePixels": 164539,
             "consistentPixels": 156183,
-            "depthMs": 88.67409999947995,
+            "depthMs": 84.5546000637114,
             "disparitySign": 1,
             "imageId": "C1_f0255",
             "leftRightResidualPx": {
@@ -492,7 +498,7 @@
             "cameraId": "C0001020_v1",
             "candidatePixels": 171477,
             "consistentPixels": 162829,
-            "depthMs": 89.46639997884631,
+            "depthMs": 87.71650004200637,
             "disparitySign": 1,
             "imageId": "C1_f0400",
             "leftRightResidualPx": {
@@ -554,7 +560,7 @@
             "cameraId": "C0001025_v1",
             "candidatePixels": 149005,
             "consistentPixels": 140670,
-            "depthMs": 85.57620004285127,
+            "depthMs": 85.70990001317114,
             "disparitySign": 1,
             "imageId": "C2_f0045",
             "leftRightResidualPx": {
@@ -570,7 +576,7 @@
             "cameraId": "C0001025_v1",
             "candidatePixels": 151721,
             "consistentPixels": 145322,
-            "depthMs": 83.01099995151162,
+            "depthMs": 84.39069997984916,
             "disparitySign": 1,
             "imageId": "C2_f0089",
             "leftRightResidualPx": {
@@ -586,7 +592,7 @@
             "cameraId": "C0001025_v1",
             "candidatePixels": 142782,
             "consistentPixels": 133913,
-            "depthMs": 84.53460002783686,
+            "depthMs": 85.27010004036129,
             "disparitySign": 1,
             "imageId": "C2_f0255",
             "leftRightResidualPx": {
@@ -602,7 +608,7 @@
             "cameraId": "C0001025_v1",
             "candidatePixels": 160585,
             "consistentPixels": 153396,
-            "depthMs": 85.88779997080564,
+            "depthMs": 85.57090000249445,
             "disparitySign": 1,
             "imageId": "C2_f0400",
             "leftRightResidualPx": {
@@ -664,7 +670,7 @@
             "cameraId": "C0001029_v2",
             "candidatePixels": 126531,
             "consistentPixels": 116307,
-            "depthMs": 84.40020005218685,
+            "depthMs": 84.10520001780242,
             "disparitySign": 1,
             "imageId": "C3_f0045",
             "leftRightResidualPx": {
@@ -680,7 +686,7 @@
             "cameraId": "C0001029_v2",
             "candidatePixels": 119799,
             "consistentPixels": 110836,
-            "depthMs": 83.87800003401935,
+            "depthMs": 81.5902000758797,
             "disparitySign": 1,
             "imageId": "C3_f0089",
             "leftRightResidualPx": {
@@ -696,7 +702,7 @@
             "cameraId": "C0001029_v2",
             "candidatePixels": 122807,
             "consistentPixels": 112526,
-            "depthMs": 82.90759997908026,
+            "depthMs": 82.53760007210076,
             "disparitySign": 1,
             "imageId": "C3_f0255",
             "leftRightResidualPx": {
@@ -712,7 +718,7 @@
             "cameraId": "C0001029_v2",
             "candidatePixels": 122950,
             "consistentPixels": 114408,
-            "depthMs": 83.03910004906356,
+            "depthMs": 82.71770004648715,
             "disparitySign": 1,
             "imageId": "C3_f0400",
             "leftRightResidualPx": {
@@ -774,7 +780,7 @@
             "cameraId": "C0001053_v5",
             "candidatePixels": 168518,
             "consistentPixels": 158437,
-            "depthMs": 87.38369995262474,
+            "depthMs": 85.53150005172938,
             "disparitySign": -1,
             "imageId": "C4_f0045",
             "leftRightResidualPx": {
@@ -790,7 +796,7 @@
             "cameraId": "C0001053_v5",
             "candidatePixels": 159205,
             "consistentPixels": 147999,
-            "depthMs": 86.68549999129027,
+            "depthMs": 86.65859990287572,
             "disparitySign": -1,
             "imageId": "C4_f0089",
             "leftRightResidualPx": {
@@ -806,7 +812,7 @@
             "cameraId": "C0001053_v5",
             "candidatePixels": 169030,
             "consistentPixels": 156199,
-            "depthMs": 86.10620000399649,
+            "depthMs": 90.99300007801503,
             "disparitySign": -1,
             "imageId": "C4_f0255",
             "leftRightResidualPx": {
@@ -822,7 +828,7 @@
             "cameraId": "C0001053_v5",
             "candidatePixels": 165503,
             "consistentPixels": 157409,
-            "depthMs": 88.72799994423985,
+            "depthMs": 93.0218999274075,
             "disparitySign": -1,
             "imageId": "C4_f0400",
             "leftRightResidualPx": {
@@ -884,7 +890,7 @@
             "cameraId": "C0001055_v4",
             "candidatePixels": 160864,
             "consistentPixels": 151271,
-            "depthMs": 85.87619999889284,
+            "depthMs": 87.11979992222041,
             "disparitySign": -1,
             "imageId": "C5_f0045",
             "leftRightResidualPx": {
@@ -900,7 +906,7 @@
             "cameraId": "C0001055_v4",
             "candidatePixels": 160416,
             "consistentPixels": 151008,
-            "depthMs": 87.03179995063692,
+            "depthMs": 89.59750004578382,
             "disparitySign": -1,
             "imageId": "C5_f0089",
             "leftRightResidualPx": {
@@ -916,7 +922,7 @@
             "cameraId": "C0001055_v4",
             "candidatePixels": 159189,
             "consistentPixels": 148315,
-            "depthMs": 85.70199995301664,
+            "depthMs": 87.24030002485961,
             "disparitySign": -1,
             "imageId": "C5_f0255",
             "leftRightResidualPx": {
@@ -932,7 +938,7 @@
             "cameraId": "C0001055_v4",
             "candidatePixels": 150791,
             "consistentPixels": 140074,
-            "depthMs": 84.73869995214045,
+            "depthMs": 88.60829996410757,
             "disparitySign": -1,
             "imageId": "C5_f0400",
             "leftRightResidualPx": {
@@ -994,7 +1000,7 @@
             "cameraId": "C0001056_v2",
             "candidatePixels": 130791,
             "consistentPixels": 118710,
-            "depthMs": 82.98989990726113,
+            "depthMs": 89.57790001295507,
             "disparitySign": -1,
             "imageId": "C6_f0045",
             "leftRightResidualPx": {
@@ -1010,7 +1016,7 @@
             "cameraId": "C0001056_v2",
             "candidatePixels": 136049,
             "consistentPixels": 124023,
-            "depthMs": 84.13889992516488,
+            "depthMs": 88.10549997724593,
             "disparitySign": -1,
             "imageId": "C6_f0089",
             "leftRightResidualPx": {
@@ -1026,7 +1032,7 @@
             "cameraId": "C0001056_v2",
             "candidatePixels": 137766,
             "consistentPixels": 125216,
-            "depthMs": 84.08300008159131,
+            "depthMs": 85.46660002321005,
             "disparitySign": -1,
             "imageId": "C6_f0255",
             "leftRightResidualPx": {
@@ -1042,7 +1048,7 @@
             "cameraId": "C0001056_v2",
             "candidatePixels": 130718,
             "consistentPixels": 119797,
-            "depthMs": 83.46320001874119,
+            "depthMs": 92.28590002749115,
             "disparitySign": -1,
             "imageId": "C6_f0400",
             "leftRightResidualPx": {
@@ -1234,7 +1240,7 @@
       }
     ],
     "depthSupport": "three nearest valid stereo points within 3px",
-    "elapsedMs": 1207.899900036864,
+    "elapsedMs": 1254.476600093767,
     "firstFrame": {
       "assessedRays": 14667,
       "depthAssessedCells": 8132,

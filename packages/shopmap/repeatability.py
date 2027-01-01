@@ -111,7 +111,10 @@ def holdout(views, features, edges, cfg):
         require(edge.key == (a.key, b.key, "SIFT"), "FIT_SCOPE")
         reference = relative_pose(a, b)
         fit = edge.relative
-        used = [cKDTree(features[k].xy[edge.pairs[:, n]]) for n, k in enumerate([i, j])]
+        # RANSAC saw all mutual correspondences, including its outliers.
+        candidates = mutual(features[i].desc, features[j].desc, cfg["ratio"])
+        require(len(candidates) == edge.report["matches"], "FIT_MATCH_SET")
+        used = [cKDTree(features[k].xy[candidates[:, n]]) for n, k in enumerate([i, j])]
         tests = []
         for t in sorted({v.frame for v in views} - {frame}):
             p, q = [features[indices[v.camera_id, t]] for v in (a, b)]
@@ -124,6 +127,8 @@ def holdout(views, features, edges, cfg):
                                     separated=score_pose(a, b, e, x[fresh], y[fresh], cfg))
             tests.append(scores)
         rows.append(dict(cameras=[a.camera_id, b.camera_id], trainFrame=frame, trainCount=len(edge.pairs),
+                         fitDescriptors=len(candidates), separation="over 4 px from every mutual fit input in both images",
+                         trainCountUnit="accepted descriptor pairs, not independent landmarks",
                          difference=pose_difference(reference, fit), tests=tests))
     return rows
 

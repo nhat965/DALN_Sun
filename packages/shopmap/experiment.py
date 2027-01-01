@@ -200,7 +200,8 @@ def evaluate_site(site, cfg):
                         depthMs=stats([e.metrics["depthMs"] for group in depth for e in group]))
     quality = dict(**header, **{k: v for k, v in cloud.items() if k != "samples"}, existingMaps=cache_summary,
                    boundaries=None, floorPlanIoU=None, scaleError=None, independentCAD=None, shelfLocalizationError=None,
-                   reviewGeometryMs=review_ms, condition="Two distinct stereo rigs support a cell near nominal Z=0. "
+                   reviewGeometryMs=review_ms, condition="The multi-view floor layer requires two stereo rigs near "
+                   "nominal Z=0. The cloud accepts one rig at two or more times, Z in [-0.5,3.5). "
                    "Unknown areas and closer depth are not aisle, wall or shelf annotations.")
     traces["exploratoryStar"] = star
     return methods_report, registration, quality, traces, review, maps

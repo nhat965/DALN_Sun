@@ -8,7 +8,7 @@
     "z",
     "cameras"
   ],
-  "condition": "Two distinct stereo rigs support a cell near nominal Z=0. Unknown areas and closer depth are not aisle, wall or shelf annotations.",
+  "condition": "The multi-view floor layer requires two stereo rigs near nominal Z=0. The cloud accepts one rig at two or more times, Z in [-0.5,3.5). Unknown areas and closer depth are not aisle, wall or shelf annotations.",
   "displayed": 9000,
   "existingMaps": [
     {
@@ -158,7 +158,7 @@
   "physicalAccuracy": null,
   "physicalSyncVerified": false,
   "releaseState": "RESEARCH_ONLY",
-  "reviewGeometryMs": 233.97059994749725,
+  "reviewGeometryMs": 247.85819998942316,
   "scaleError": null,
   "scaleVerified": false,
   "schemaVersion": "spatial.experiment.v1",

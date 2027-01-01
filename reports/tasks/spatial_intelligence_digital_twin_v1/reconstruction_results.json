@@ -5,16 +5,16 @@
       "sha256": "23e1eb74a8c828655da8fa430c002c5c148ea0621433e7a5f2c90bd0cdb49d28"
     },
     "camera-registration.json": {
-      "bytes": 46076,
-      "sha256": "0080cd5271db14bd9bfa6b6dc5b3e74e4ba66898fd8965634914ad101ce6e702"
+      "bytes": 46443,
+      "sha256": "90019c1dc4ab47ad8eb6bc34a3d6e0dd9b73b9d6ae6d7e0b0c308fbd4c923f57"
     },
     "geometry-quality.json": {
-      "bytes": 4474,
-      "sha256": "647139deb64353131730eb117379284cd0109a523b3b64ff412ad858fc4a9e19"
+      "bytes": 4551,
+      "sha256": "b762b14ecb671daa2e1b86b5f64831d4222513e4ed925e83e99a4cafd1b2fb2e"
     },
     "site03-diagnostics.json": {
-      "bytes": 573455,
-      "sha256": "ef8b717ca7b587c2d7fa2574ffa494169d4004d4f364cb582e2287e97239438b"
+      "bytes": 573449,
+      "sha256": "1e40300a7c99aaf3ba26a3b2883bf2b6c6d6c666b076b33e6363b0b806cf1ff7"
     },
     "site03-review.json": {
       "bytes": 250175,
@@ -35,20 +35,21 @@
     "configs/research/spatial-site03-followup-v1.json": "11e903d4046015e6d040bf3468f3c0aa11f07db341078ee16043bfe24c59c982",
     "configs/research/spatial-site03-v1.json": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
     "packages/dataset_manifest/spatial_outputs.py": "98d8a965734fbea6177ea270bdd69bd4fd9bf0716b41531624c57c5561dbee47",
-    "packages/dataset_manifest/spatial_site.py": "a92ef1a0daa76b9498054da18c724460cbe913af5eb260a29c3c6f87d7a4f6a7",
-    "packages/shopmap/capture.py": "c6f7ca1a3bc2dd5beb92a63a85a43262ecd3f5d9e9d6bf10d1408c7606290e33",
+    "packages/dataset_manifest/spatial_site.py": "f351d4b14687e6ee337ac25c63e343fd7d7fed14205ece84bcf87c9b733bbf7a",
+    "packages/shopmap/capture.py": "18bd9ec59aa16e6fe50915cd0db831fde0c6bdac320b465910e64280aaf06701",
     "packages/shopmap/coverage.py": "5cd71b8f6e771f9b928b4f6fdd88799ba1b3446c123b697e0e3c911e4b0eae1d",
-    "packages/shopmap/experiment.py": "c12756ee5d6000f853d211620cb75c88d7ba24ddb6db0d6e2598dcf179cb67d7",
+    "packages/shopmap/experiment.py": "da853dcb273ef782b2e284772e00f68f0fe766da756078a087ef1c4f1b791d29",
     "packages/shopmap/multiview.py": "c30d87fad0cd8c9efd1ccce10d1af08ae42ded4c76c2ca10d0ddf6ff03920927",
-    "packages/shopmap/repeatability.py": "dd59690e7cb94f4316b4d2f8ed7f13ea2913284ea062ec8fa137148c16d32319",
+    "packages/shopmap/photo_lens.py": "1b620a8ad8dfb02a93fad8469bf664492b82e476d10137b3f6594bcaeb2b1c23",
+    "packages/shopmap/repeatability.py": "f3ed04b0aab4150ada0095a6039cc9bc30986232fbc7193b7b5e5550edb1c6af",
     "packages/shopmap/review_export.py": "52356ccdf5500ad2a41d8c274670058e8132d43007161767f7cd7231ab29bfd0",
-    "packages/shopmap/sparse_sfm.py": "45c6a0d666278fe155f3ce23207a27db4e2743aa46ded115e8d05d4d76f1395f",
+    "packages/shopmap/sparse_sfm.py": "43b5c6478072587af3921fa378d6a41635dbe7cac1bd13d10320ca7565c04ce8",
     "packages/shopmap/stereo_depth.py": "95547780c642228c34ef8f58da23c29c3f1c8c09cf4dc1ba7a176a9e67cd79a1",
     "packages/shopmap/stereo_graph.py": "c9c9949f54f069421f1ef4f35ffd0734df5316df4f14a7d432a16154a00291e3",
-    "scripts/spatial_reconstruct.py": "9c5915e80923cdb85a5dfacbe40139008645e336d530e228efbb2f036c00e1c7"
+    "scripts/spatial_reconstruct.py": "ca4ba411a1aec0d386e1ab80ecd8fb0793da2f41561af6b191d0f6f0458510ce"
   },
   "geometryVersion": "85138ca8817ae63151cd88e8d7d989ae9d1b6feb5523d3d0ee2582f7a2296ee2",
-  "imageLoadMs": 34104.966299957596,
+  "imageLoadMs": 30073.790200054646,
   "inputQuality": [
     {
       "cameraId": "C0001020_v1",
@@ -573,44 +574,44 @@
       "C0001056_v2"
     ],
     "decodeMs": [
-      100.16809997614473,
-      108.28290006611496,
-      252.29849992319942,
-      162.1201999951154,
-      103.80310006439686,
-      92.13290002662688,
-      219.9058000696823,
-      151.53839997947216,
-      109.04320003464818,
-      114.49860001448542,
-      233.2282999996096,
-      148.19229999557137,
-      111.0205000732094,
-      105.74319993611425,
-      239.60319999605417,
-      150.7141999900341,
-      89.22580000944436,
-      94.93919997476041,
-      214.41829996183515,
-      146.25770004931837,
-      98.50449999794364,
-      101.83119995053858,
-      219.21540005132556,
-      156.56479995232075
+      94.47650006040931,
+      107.66979993786663,
+      248.78070002887398,
+      163.14630000852048,
+      80.5071999784559,
+      92.59790007490665,
+      220.39809997659177,
+      149.08749994356185,
+      108.2197999348864,
+      105.94429995398968,
+      229.0389999980107,
+      144.4035000167787,
+      110.3803999722004,
+      106.42089997418225,
+      246.07490003108978,
+      156.56659996602684,
+      92.58820000104606,
+      92.22689992748201,
+      217.86850003991276,
+      156.61349997390062,
+      86.63539995905012,
+      101.77950002253056,
+      232.30549995787442,
+      155.68139997776598
     ],
     "equalRectified": 18,
     "manifest": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
-    "maxInversionResidualPx": 1.4410677752952196e-13,
+    "maxInversionResidualPx": 1.2962016899669004e-10,
     "rectificationMs": [
-      4889.272000058554,
-      5058.081099996343,
-      5269.32239998132,
-      5328.754900023341,
-      5265.712899970822,
-      4447.851000004448
+      4355.364299961366,
+      4396.40980004333,
+      4340.878500021063,
+      4326.707300031558,
+      4359.738900093362,
+      4418.17170009017
     ],
     "sceneCalibration": "32a986770ecccca5e15225f62d52ce1b3ca21bbd592d2cb02a5c7deef5ec047b",
-    "verifyMs": 59.33349998667836,
+    "verifyMs": 53.54959995020181,
     "videos": {
       "C0001020_v1": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa",
       "C0001025_v1": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df",
@@ -632,17 +633,17 @@
     "AKAZE": {
       "extractionMs": {
         "n": 24,
-        "p50": 34.19939999002963,
-        "p90": 37.636790017131716,
-        "p95": 38.18350504152477,
-        "p99": 42.04577608499676
+        "p50": 36.42250003758818,
+        "p90": 37.92982003651559,
+        "p95": 38.646805071039125,
+        "p99": 40.545647086109966
       },
       "matchingMs": {
         "n": 276,
-        "p50": 15.183250012341887,
-        "p90": 21.702250058297068,
-        "p95": 22.727324918378145,
-        "p99": 25.05712502170354
+        "p50": 15.059550001751631,
+        "p90": 21.794450003653765,
+        "p95": 22.466625057859346,
+        "p99": 23.348100046860054
       },
       "perImageFeatures": [
         909,
@@ -672,10 +673,10 @@
       ],
       "poseMs": {
         "n": 276,
-        "p50": 0.024149951059371233,
-        "p90": 14.176500029861927,
-        "p95": 17.502350005088374,
-        "p99": 19.222475035348907
+        "p50": 0.019250030163675547,
+        "p90": 13.923950027674437,
+        "p95": 17.467199941165745,
+        "p99": 19.068349996814504
       },
       "prefixes": [
         {
@@ -703,7 +704,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 34,
-          "reconstructionMs": 1.2487999629229307,
+          "reconstructionMs": 1.1793000157922506,
           "referenceAccepted": 2,
           "registeredCameras": 2,
           "registeredImages": [
@@ -726,7 +727,7 @@
             "C4_f0045"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 327.89869990665466,
+          "summedStageMs": 329.2766000377014,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -760,7 +761,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 39,
-          "reconstructionMs": 1.2335999635979533,
+          "reconstructionMs": 1.2343000853434205,
           "referenceAccepted": 8,
           "registeredCameras": 2,
           "registeredImages": [
@@ -783,7 +784,7 @@
             "C2_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 1105.8195001678541,
+          "summedStageMs": 1100.2093001734465,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -819,7 +820,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 39,
-          "reconstructionMs": 1.2645000824704766,
+          "reconstructionMs": 1.2104000197723508,
           "referenceAccepted": 35,
           "registeredCameras": 2,
           "registeredImages": [
@@ -842,7 +843,7 @@
             "C2_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 2328.234899789095,
+          "summedStageMs": 2318.3430997887626,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -878,7 +879,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 43,
-          "reconstructionMs": 1.4800999779254198,
+          "reconstructionMs": 1.2498999712988734,
           "referenceAccepted": 58,
           "registeredCameras": 2,
           "registeredImages": [
@@ -901,7 +902,7 @@
             "C2_f0400"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 4064.5989006152377,
+          "summedStageMs": 4051.307600340806,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -937,7 +938,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 45,
-          "reconstructionMs": 1.3467000098899007,
+          "reconstructionMs": 1.3018000172451138,
           "referenceAccepted": 100,
           "registeredCameras": 2,
           "registeredImages": [
@@ -960,7 +961,7 @@
             "C4_f0400"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 5890.839400119148,
+          "summedStageMs": 5874.221400707029,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -974,17 +975,17 @@
     "ORB": {
       "extractionMs": {
         "n": 24,
-        "p50": 8.263850002549589,
-        "p90": 8.999589981976897,
-        "p95": 9.316885081352666,
-        "p99": 1140.4771469591644
+        "p50": 8.794149965979159,
+        "p90": 10.799469996709377,
+        "p95": 12.327644973993298,
+        "p99": 1121.536334078991
       },
       "matchingMs": {
         "n": 276,
-        "p50": 32.98015001928434,
-        "p90": 38.561850029509515,
-        "p95": 41.62614996312186,
-        "p99": 45.33252492547035
+        "p50": 32.997600035741925,
+        "p90": 35.17235000617802,
+        "p95": 36.05157500714995,
+        "p99": 40.55169995990582
       },
       "perImageFeatures": [
         1800,
@@ -1014,10 +1015,10 @@
       ],
       "poseMs": {
         "n": 276,
-        "p50": 0.030349998269230127,
-        "p90": 0.20335003500804305,
-        "p95": 5.27074999990873,
-        "p99": 10.368399991421029
+        "p50": 0.028099981136620045,
+        "p90": 0.1896499888971448,
+        "p95": 5.251174996374175,
+        "p99": 10.67092505400069
       },
       "prefixes": [
         {
@@ -1045,7 +1046,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 29,
-          "reconstructionMs": 1.3316000113263726,
+          "reconstructionMs": 1.4356999890878797,
           "referenceAccepted": 2,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1068,7 +1069,7 @@
             "C4_f0045"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 1854.1042996803299,
+          "summedStageMs": 1822.177899768576,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1103,7 +1104,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 51,
-          "reconstructionMs": 1.3041000347584486,
+          "reconstructionMs": 1.3128999853506684,
           "referenceAccepted": 9,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1126,7 +1127,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 3119.790699565783,
+          "summedStageMs": 3091.215499676764,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1162,7 +1163,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 51,
-          "reconstructionMs": 1.2768000597134233,
+          "reconstructionMs": 1.7811000579968095,
           "referenceAccepted": 21,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1185,7 +1186,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 5208.908599568531,
+          "summedStageMs": 5169.602599809878,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1221,7 +1222,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 51,
-          "reconstructionMs": 1.331700012087822,
+          "reconstructionMs": 1.4406000263988972,
           "referenceAccepted": 42,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1244,7 +1245,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 8194.209798588417,
+          "summedStageMs": 8079.078900045715,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1280,7 +1281,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 60,
-          "reconstructionMs": 1.4036999782547355,
+          "reconstructionMs": 1.613499945960939,
           "referenceAccepted": 81,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1303,7 +1304,7 @@
             "C4_f0400"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 11278.249499038793,
+          "summedStageMs": 11074.54920001328,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1317,17 +1318,17 @@
     "SIFT": {
       "extractionMs": {
         "n": 24,
-        "p50": 53.96460002521053,
-        "p90": 62.9944299464114,
-        "p95": 66.87624495243654,
-        "p99": 70.37492399569601
+        "p50": 54.19390002498403,
+        "p90": 60.14064004411921,
+        "p95": 60.2459900372196,
+        "p99": 65.99018903449178
       },
       "matchingMs": {
         "n": 276,
-        "p50": 44.97454996453598,
-        "p90": 49.45175000466406,
-        "p95": 50.964049994945526,
-        "p99": 54.63955001323484
+        "p50": 45.23094999603927,
+        "p90": 50.437400001101196,
+        "p95": 51.59532502875663,
+        "p99": 57.61702507152222
       },
       "perImageFeatures": [
         1610,
@@ -1357,10 +1358,10 @@
       ],
       "poseMs": {
         "n": 276,
-        "p50": 0.03250001464039087,
-        "p90": 16.962399997282773,
-        "p95": 18.924550007795915,
-        "p99": 32.27357499417849
+        "p50": 0.03309996100142598,
+        "p90": 17.120499978773296,
+        "p95": 18.591050000395626,
+        "p99": 33.88957504648715
       },
       "prefixes": [
         {
@@ -1393,7 +1394,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 54,
-          "reconstructionMs": 1.3662000419571996,
+          "reconstructionMs": 1.3774000108242035,
           "referenceAccepted": 7,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1416,7 +1417,7 @@
             "C4_f0045"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 754.5083002187312,
+          "summedStageMs": 747.6226000580937,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1456,7 +1457,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 74,
-          "reconstructionMs": 1.497599994763732,
+          "reconstructionMs": 1.5872999792918563,
           "referenceAccepted": 30,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1479,7 +1480,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 2705.8499997947365,
+          "summedStageMs": 2692.140600294806,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1525,7 +1526,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 74,
-          "reconstructionMs": 1.541699981316924,
+          "reconstructionMs": 1.5242000808939338,
           "referenceAccepted": 102,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1548,7 +1549,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 5861.216798424721,
+          "summedStageMs": 5921.234900830314,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1595,7 +1596,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 74,
-          "reconstructionMs": 1.5672000590711832,
+          "reconstructionMs": 1.5223999507725239,
           "referenceAccepted": 209,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1618,7 +1619,7 @@
             "C4_f0089"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 10457.935799378902,
+          "summedStageMs": 10459.334100363776,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1665,7 +1666,7 @@
           },
           "physicalAccuracy": null,
           "pointCount": 83,
-          "reconstructionMs": 1.7158000264316797,
+          "reconstructionMs": 1.658200053498149,
           "referenceAccepted": 370,
           "registeredCameras": 2,
           "registeredImages": [
@@ -1688,7 +1689,7 @@
             "C4_f0400"
           ],
           "status": "SPARSE_CANDIDATE",
-          "summedStageMs": 14961.363099282607,
+          "summedStageMs": 14992.088999832049,
           "unregisteredCameras": [
             "C0001020_v1",
             "C0001029_v2",
@@ -1704,18 +1705,18 @@
   "physicalSyncVerified": false,
   "releaseState": "RESEARCH_ONLY",
   "runtime": {
-    "cpuSeconds": 63.640625,
+    "cpuSeconds": 51.25,
     "gpu": null,
     "numpy": "2.4.4",
     "opencv": "4.13.0",
     "parallelism": 2,
-    "peakRSS": 377167872,
+    "peakRSS": 374362112,
     "pillow": "11.3.0",
     "psutil": "6.1.0",
     "python": "3.12.10",
-    "rss": 227454976,
+    "rss": 227909632,
     "scipy": "1.15.3",
-    "wallSeconds": 75.2895435000537
+    "wallSeconds": 71.21340210002381
   },
   "scaleVerified": false,
   "schemaVersion": "spatial.experiment.v1",
@@ -1915,7 +1916,7 @@
       },
       "physicalAccuracy": null,
       "pointCount": 52,
-      "reconstructionMs": 1.4893000479787588,
+      "reconstructionMs": 1.3319000136107206,
       "referenceAccepted": 19,
       "registeredCameras": 2,
       "registeredImages": [
@@ -1938,7 +1939,7 @@
         "C0001053_v5_median"
       ],
       "status": "SPARSE_CANDIDATE",
-      "summedStageMs": 2375.4301002481952,
+      "summedStageMs": 2410.8966001076624,
       "unregisteredCameras": [
         "C0001020_v1",
         "C0001029_v2",
@@ -1973,7 +1974,7 @@
       },
       "physicalAccuracy": null,
       "pointCount": 31,
-      "reconstructionMs": 1.166700036264956,
+      "reconstructionMs": 1.1677999282255769,
       "referenceAccepted": 11,
       "registeredCameras": 2,
       "registeredImages": [
@@ -1996,7 +1997,7 @@
         "C0001053_v5_median"
       ],
       "status": "SPARSE_CANDIDATE",
-      "summedStageMs": 738.9049002667889,
+      "summedStageMs": 707.2563001420349,
       "unregisteredCameras": [
         "C0001020_v1",
         "C0001029_v2",

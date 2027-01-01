@@ -7,9 +7,9 @@ import { freezeEvidence } from '../contracts/evidence_state.mjs';
 import { check } from '../shopmap/geometry.mjs';
 
 const digest=b=>createHash('sha256').update(b).digest('hex');
-const registration=read('camera_registration_metrics','0080cd5271db14bd9bfa6b6dc5b3e74e4ba66898fd8965634914ad101ce6e702');
-const quality=read('geometry_quality','647139deb64353131730eb117379284cd0109a523b3b64ff412ad858fc4a9e19');
-const run=read('reconstruction_results','4648f37a607c4b0a0f701da1595a29788039aa552343ec932eb782005f5e68a6');
+const registration=read('camera_registration_metrics','90019c1dc4ab47ad8eb6bc34a3d6e0dd9b73b9d6ae6d7e0b0c308fbd4c923f57');
+const quality=read('geometry_quality','b762b14ecb671daa2e1b86b5f64831d4222513e4ed925e83e99a4cafd1b2fb2e');
+const run=read('reconstruction_results','cd326ed62e5a0c916fe69acfc99eb7ba67a8d90db0a75738b641c2c5e2fdd427');
 check([registration,quality].every(x=>x.geometryVersion===run.geometryVersion &&
   x.calibrationVersion===run.calibrationVersion && x.scope.manifestLF===run.scope.manifestLF),'REVIEW_SCOPE');
 
