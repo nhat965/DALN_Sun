@@ -83,8 +83,12 @@ function allocate(rows,bySku,id,settings) {
   for(const row of items) {
     const {requested,allocated,rank,score}=row;
     const selected=rank!==null && rank<=slots;
-    row.reason=!requested ? 'NO_REQUEST' : !score ? 'NO_SUPPORT' : !selected ? 'SLOT_LIMIT' :
-      allocated===requested ? 'FULL' : left===0 ? 'UNIT_LIMIT' : 'NO_FURTHER_GAIN';
+    // Describe the first rule that stopped this SKU. A shortlist cutoff
+    // does not imply that adding receiving slots would change the result.
+    const exhausted=marginal && bySku.get(row.sku).history.every(v=>v<=row.opening*10+allocated*10);
+    row.reason=!requested ? 'NO_REQUEST' : !score ? 'NO_SUPPORT' : !selected ? 'OUTSIDE_SHORTLIST' :
+      allocated===requested ? 'FULL' : exhausted ? 'NO_FURTHER_GAIN' : 'UNIT_LIMIT';
+    ensure(row.reason!=='UNIT_LIMIT' || left===0);
     ensure(allocated<=requested && allocated%pack===0 && (allocated===0 || selected));
     summary.requested+=requested;
     summary.candidates+=Number(requested>0);

@@ -3,6 +3,7 @@ import { buildSpatialExercise } from './inventory_spatial.mjs';
 import { inventorySources, defaultStudy, openInventory, replayProduct, startOfWindow } from './inventory_store.mjs';
 import { createRequire } from 'node:module';
 import { weeklyReader } from './inventory_weekly_api.mjs';
+import { capacityReader } from './inventory_capacity_simulation.mjs';
 import { pickupReader } from './inventory_pickup_api.mjs';
 import { inventoryViews } from './inventory_views.mjs';
 import { alignmentReader } from './inventory_alignment.mjs';
@@ -329,6 +330,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
+  const capacity = capacityReader(root);
   let policy, shelf, apparel, intraday, commercial;
   let hits = 0, misses = 0;
   function source(dataset) {
@@ -417,6 +419,9 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       if (route === 'simulation-review') {
         const origin = inventoryHistory(reader, { ...q, review:'0' });
         if (reader.dataset === 'test-shop') {
+          if (body?.scenario?.mode === 'WEEKLY_CAPACITY') {
+            return ok(capacity.simulate(reader,origin.state,predictions,body,true));
+          }
           return ok(simulateWeeklyLedger(reader,origin.state,predictions,body,true));
         }
         if (body?.scenario?.forecastInput) origin.predictions = predictions.read(reader, q, q.date);
@@ -452,8 +457,9 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       }
       if (route === 'delivery-profile') return ok(deliveryProfile(reader, state));
       if (route === 'simulation') {
-        if (body?.mode === 'WEEKLY_LEDGER') {
+        if (body?.mode === 'WEEKLY_LEDGER' || body?.mode === 'WEEKLY_CAPACITY') {
           if (q.dataset !== 'test-shop' || !q.index || !q.revision || !q.channel) bad();
+          if (body.mode === 'WEEKLY_CAPACITY') return ok(capacity.simulate(reader,state,predictions,body,false));
           return ok(simulateWeeklyLedger(reader,state,predictions,body,false));
         }
         if (body?.mode === 'CYCLE') return ok(simulateDeliveryCycle(reader, state, body));
@@ -487,7 +493,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
     close() {
       inspections.close(); queues.close(); alignment.close(); intraday?.close(); commercial?.close(); apparel?.close(); shelf?.close(); policy?.close();
-      pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close();
+      pickup.close(); weekly.close(); capacity.close(); predictions.close(); balance.close(); views.close();
       for (const r of readers.values()) r.close();
       readers.clear(); cache.clear();
     } };
