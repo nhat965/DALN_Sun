@@ -55,12 +55,32 @@ class SharedBudget(unittest.TestCase):
             self.assertEqual(retry.returncode, 0, retry.stderr)
 
 
+    def test_warm_cache_report_reserves_before_staging(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder).resolve()
+            root = base / "study"
+            root.mkdir()
+            target = root / "development-diagnostics.json"
+            content = {"note": "Dữ liệu để thử"}
+            target.write_bytes(b"{}")
+            with patch.object(idx, "study_root", return_value=root), \
+                    patch.object(idx, "reserve", side_effect=ValueError("Shared budget exceeded")) as check:
+                with self.assertRaisesRegex(ValueError, "Shared budget exceeded"):
+                    idx.publish(target, content)
+                check.assert_called_once_with(len(json.dumps(content, indent=2).encode("utf8")))
+                with self.assertRaisesRegex(ValueError, "Unexpected study output"):
+                    idx.publish(base / "outside.json", content)
+            self.assertEqual(target.read_bytes(), b"{}")
+            self.assertEqual(list(root.glob("*.part")), [])
+
+
 class InventoryRecovery(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
         self.marker = self.root / "set-a.json"
+        self.enterContext(patch.object(idx, "study_root", return_value=self.root))
         self.enterContext(patch.object(idx, "reserve"))
         self.enterContext(patch.object(idx, "populate", side_effect=fixture))
 

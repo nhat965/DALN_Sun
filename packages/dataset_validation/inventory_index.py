@@ -196,9 +196,14 @@ def populate(db, dataset, paths, stats):
 
 
 def publish(path, value):
-    require(not path.is_symlink() and not path.is_junction(), "Linked output")
+    """Reserve even on a warm-cache path that did not need to build an artifact."""
+    require(path.suffix == ".json" and path.parent.resolve() == path.parent and
+            path.parent.is_relative_to(study_root()) and not path.is_symlink() and not path.is_junction(),
+            "Unexpected study output")
+    payload = json.dumps(value, indent=2, allow_nan=False).encode("utf8")
+    reserve(len(payload))
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, suffix=".part") as f:
-        f.write(json.dumps(value, indent=2, allow_nan=False).encode("utf8"))
+        f.write(payload)
         f.flush()
         os.fsync(f.fileno())
     os.replace(f.name, path)
