@@ -1,7 +1,8 @@
 import { SalesAlignment } from './SalesAlignment';
 import { lazy, useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
-import { ArrowLeft, Play, RotateCcw } from 'lucide-react';
+import { defaults, downloadPlan, fields, openPlan, policies, savedPlan, variantsFor, type PlanRecord } from './planReplay';
+import { ArrowLeft, Download, FileUp, Play, RotateCcw } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
 import { WeeklyPlanning } from './WeeklyPlanning';
 import { InventoryPlot } from './InventoryPlot';
@@ -9,10 +10,6 @@ import { Filter, StockLabel } from './Catalog';
 import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
 
 const DeliveryCycle = lazy(() => import('./DeliveryCycle'));
-const policies = { fixed: 'Đặt một lần hôm nay', reorder: 'Theo điểm đặt lại', minmax: 'Tối thiểu – tối đa',
-  periodic: 'Kiểm tra định kỳ', safety: 'Dự trữ an toàn', forecast: 'Theo dự báo', quantile: 'Theo phân vị', none: 'Không bổ sung' };
-const options = { custom: 'Tự chọn chính sách và ngày giao', S1: 'Dùng điểm đặt lại cao hơn', S2: 'Tăng lượng đặt 50%', S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%',
-  S5: 'Khuyến mại 3 ngày', S6: 'Nguồn cung giảm 30%', S7: 'Dùng chính sách dự trữ an toàn cao hơn', S8: 'Đặt theo dự báo', S9: 'Tăng cầu và trễ giao' };
 const n = z.number().finite();
 const metrics = z.object({
   orderedUnits: n, confirmedUnits: n, unconfirmedUnits: n, averageInventory: n, endingStock: n, serviceLevel: n, lostDemandUnits: n, ordersPlaced: n,
@@ -37,16 +34,6 @@ const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), s
       orderedUnits: n, confirmedUnits: n, pendingUnits: n })),
   })).length(3) });
 type Result = z.infer<typeof result>;
-const fields = {
-  days: ['Thời gian (ngày)', 1, 90, '21'], leadTime: ['Giao sau (ngày)', 1, 30, '3'], quantity: ['Lượng đặt', 1, 100000, '10'],
-  point: ['Điểm đặt lại', 0, 100000, '3'], safety: ['Tồn an toàn', 0, 100000, '1'], dailyDemand: ['Nhu cầu / ngày', 0, 10000, ''],
-  minimum: ['Đặt ít nhất', 1, 100000, '1'], maximum: ['Đích tồn tối đa', 1, 500000, '20'],
-  period: ['Chu kỳ (ngày)', 1, 30, '7'], capacity: ['Sức chứa kho', 1, 1000000, ''],
-  variability: ['Trễ thêm tối đa (ngày)', 0, 7, '0'], samples: ['Số lần lấy mẫu', 1, 300, '1'],
-  holdingCost: ['Lưu kho / đơn vị / ngày', 0, 1000000, ''], shortageCost: ['Chi phí / đơn vị thiếu', 0, 1000000, ''],
-  orderCost: ['Chi phí / đơn đặt', 0, 1000000, ''],
-} as const;
-const defaults = () => Object.fromEntries(Object.entries(fields).map(([name, rules]) => [name, rules[3] as string]));
 const metricNames = {
   lostDemandUnits: 'Nhu cầu chưa đáp ứng', stockoutDays: 'Ngày thiếu', stockoutEpisodes: 'Đợt thiếu',
   fillRate: 'Tỷ lệ đáp ứng số lượng', serviceLevel: 'Tỷ lệ ngày đủ hàng', averageInventory: 'Tồn trung bình',
@@ -137,11 +124,11 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const [policy, setPolicy] = useState('reorder');
   const [b, changeB] = useState('S3'), [c, changeC] = useState('S9');
   const [choices, setChoices] = useState({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
-  const variants = Object.fromEntries(Object.entries(options).filter(([key]) =>
-    (key !== 'S2' || ['fixed', 'safety', 'reorder'].includes(policy)) &&
-    (policy !== 'none' || !['S3', 'S6', 'S9'].includes(key))));
+  const variants = variantsFor(policy);
   const [running, setRunning] = useState(false);
-  const [outcome, setOutcome] = useState<Result>();
+  const [outcome, setOutcome] = useState<{ run: Result; plan: PlanRecord }>();
+  const [pending, setPending] = useState<PlanRecord>();
+  const file = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
   const controller = useRef<AbortController | null>(null);
   const { state: s, dailyPlanning } = data;
@@ -151,15 +138,38 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
     controller.current?.abort();
     setRunning(false);
     setOutcome(undefined);
+    setPending(undefined);
     setError('');
   }
   function reset() {
     setChoices({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
     clear(); setStatistic('history'); setValues(defaults()); setPolicy('reorder'); changeB('S3'); changeC('S9');
   }
+  async function restore(upload: File) {
+    clear();
+    const active = new AbortController();
+    controller.current = active;
+    try {
+      const doc = await openPlan(upload, data, selection.index);
+      if (active.signal.aborted) return;
+      const next = defaults();
+      for (const [key, value] of Object.entries(doc.numbers)) next[key] = String(value);
+      setValues(next);
+      setPolicy(doc.policy);
+      setStatistic(doc.forecast?.statistic ?? 'history');
+      changeB(doc.b);
+      changeC(doc.c);
+      setChoices({ B: { policy: doc.B?.policy ?? 'reorder', leadTime: String(doc.B?.leadTime ?? 1) },
+        C: { policy: doc.C?.policy ?? 'reorder', leadTime: String(doc.C?.leadTime ?? 7) } });
+      setPending(doc);
+    } catch (e) {
+      if (!active.signal.aborted) setError(e instanceof Error ? e.message : 'Không mở được tệp.');
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     clear();
+    setPending(pending);
     if (b === c && (b !== 'custom' || (choices.B.policy === choices.C.policy && choices.B.leadTime === choices.C.leadTime))) { setError('Hãy chọn hai thay đổi khác nhau để so sánh.'); return; }
     if (Number(values.minimum) > Number(values.quantity)) { setError('Lượng tối thiểu vượt lượng đặt.'); return; }
     if (values.capacity && Number(values.capacity) < (s.onHand ?? 0)) { setError('Sức chứa thấp hơn số tồn đầu kỳ.'); return; }
@@ -179,15 +189,26 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
         return id;
       }
       const scenarios = ['S0', option('B', b), option('C', c)];
+      const forecastInput = useForecast ? { statistic, index: data.predictions.checksum, model: forecast.model } : undefined;
       const run = await fetchInventory('simulation', selection, result, active.signal, { ...numbers, policy, scenarios,
-        ...(useForecast && { forecastInput: { statistic, index: data.predictions.checksum, model: forecast.model } }),
+        ...(forecastInput && { forecastInput }),
         ...(Object.keys(alternatives).length > 0 && { alternatives }) });
       if (active.signal.aborted) return;
       if (useForecast && (run.forecastReference?.statistic !== statistic || run.forecastReference.index !== data.predictions.checksum ||
           run.forecastReference.model !== forecast.model || run.forecastReference.origin !== s.businessDate ||
           run.forecastReference.cutoff > s.businessDate || run.configuration.days !== 7)) throw new Error('Dự báo đã đổi, cần chọn lại.');
       if (run.observedSnapshotChecksum !== s.checksum) throw new Error('Trạng thái đầu kỳ đã đổi, cần tải lại.');
-      setOutcome(run);
+      const plan = savedPlan({
+        schema: 'inventory.plan.1', mode: run.status, dataset: s.datasetId, store: s.storeId,
+        sku: s.productId, channel: s.channelId, date: s.businessDate, revision: s.sourceRevision, index: selection.index,
+        snapshot: s.checksum, policy, b, c, numbers, forecast: forecastInput, ...alternatives,
+        version: run.scenarioVersion, inputChecksum: run.inputChecksum, outputChecksum: run.outputChecksum,
+      });
+      if (pending && (plan.version !== pending.version || plan.inputChecksum !== pending.inputChecksum ||
+          plan.outputChecksum !== pending.outputChecksum)) {
+        throw new Error('Kết quả tính lại không khớp tệp. Kiểm tra phiên bản và thông số trước khi so sánh.');
+      }
+      setOutcome({ run, plan });
     } catch (e) {
       if (!active.signal.aborted) setError(e instanceof Error ? e.message : 'Không chạy được mô phỏng.');
     } finally { if (!active.signal.aborted) setRunning(false); }
@@ -241,19 +262,35 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
             {!useForecast && field('days')}{field('leadTime')}{field('quantity')}{field('point')}{field('safety')}{!useForecast && field('dailyDemand')}
           </div>
           <details><summary>Chu kỳ, giới hạn, độ trễ và chi phí giả định</summary><div className="iv-fields">
-            {field('period')}{field('minimum')}{field('maximum')}{field('capacity')}{field('variability')}{field('samples')}
+            {field('period')}{field('minimum')}{field('maximum')}{field('capacity')}{field('variability')}{field('samples')}{field('seed')}
             {field('holdingCost')}{field('orderCost')}{field('shortageCost')}
           </div><p>Nhập chi phí cùng một đơn vị tiền giả định. Khi lấy nhiều mẫu, hệ thống lấy lại mức bán từ ngày có tồn dương hoặc giữ mức cầu đã nhập.</p></details>
           <p className="iv-note">B và C dùng chung các thông số của A trừ những mục đã chọn thay đổi. Quy tắc theo điểm đặt lại cộng thêm tồn an toàn vào ngưỡng.</p>
           <p className="iv-note">{useForecast ? 'Chỉ mô phỏng đúng 7 ngày sau mốc chốt. Dùng dự báo bán làm giả định và chia đều theo ngày. Khi lấy nhiều mẫu chỉ độ trễ giao có thể thay đổi.' :
             manualOnly ? 'Mức cầu do bạn nhập chỉ dùng để thử, chưa có dự báo từ lịch sử.' :
             'Thông số lập kế hoạch là giả định. Bỏ trống nhu cầu để ước tính từ lịch sử.'} Không tạo đơn mua thật.</p>
+          {pending && !error && <p role="status" className="iv-note">{outcome ?
+            'Đã tính lại. Phiên bản, dữ liệu đầu vào và kết quả đều khớp với tệp.' :
+            'Đã nạp thông số. Bấm phát lại để đối chiếu. Sửa thông số sẽ tạo kịch bản mới.'}</p>}
           {error && <p role="alert">{error}</p>}
-          <div className="iv-actions"><Button variant="primary" type="submit" disabled={running}><Play size={17}/>{running ? 'Đang tính…' : 'So sánh 3 phương án'}</Button>
-            <Button type="button" onClick={reset}><RotateCcw size={16}/> Khôi phục</Button></div>
+          <div className="iv-actions"><Button variant="primary" type="submit" disabled={running}><Play size={17}/>{running ? 'Đang tính…' :
+            pending ? 'Phát lại và đối chiếu' : 'So sánh 3 phương án'}</Button>
+            <Button type="button" onClick={reset}><RotateCcw size={16}/> Khôi phục</Button>
+            <input type="file" accept=".json,application/json" hidden ref={file} aria-label="Tệp mô phỏng"
+              onChange={e => {
+                const upload = e.currentTarget.files?.[0];
+                e.currentTarget.value = '';
+                if (upload) void restore(upload);
+              }}/>
+            <Button type="button" onClick={() => file.current?.click()}><FileUp size={16}/>Mở kịch bản</Button>
+            {outcome && <Button type="button" onClick={() => downloadPlan(outcome.plan)}>
+              <Download size={16}/>Lưu kịch bản</Button>}
+          </div>
+          <p className="iv-note">Tệp JSON lưu mã hàng, ngày, thông số, chi phí giả định nếu có và mã đối chiếu.
+            Mở lại ở cùng mặt hàng và ngày để tính lại trên máy. Tệp không chứa dữ liệu giao dịch.</p>
         </form>}
     </section>
-    {outcome && <Comparison run={outcome}/>}
+    {outcome && <Comparison key={outcome.run.outputChecksum} run={outcome.run}/>}
   </>;
 }
 
