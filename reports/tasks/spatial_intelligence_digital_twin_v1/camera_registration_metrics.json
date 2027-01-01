@@ -1,0 +1,1550 @@
+{
+  "calibrationVersion": "489c5f2cc2f777d02069ba9e644c99fb0228f1915852ce369b3cd41cfdf95531",
+  "cameraPairs": [
+    {
+      "cameras": [
+        "C0001025_v1",
+        "C0001053_v5"
+      ],
+      "difference": {
+        "directionDeg": 3.8926093449926333,
+        "rotationDeg": 19.187214227520954
+      },
+      "tests": [
+        {
+          "candidate": {
+            "all": {
+              "accepted": 82,
+              "positive": 89,
+              "symmetricEpipolarPx": {
+                "n": 89,
+                "p50": 0.6238613981231521,
+                "p90": 3.5872907084506584,
+                "p95": 6.990772077896936,
+                "p99": 110.12103607918536
+              }
+            },
+            "separated": {
+              "accepted": 60,
+              "positive": 67,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 1.0785897529326212,
+                "p90": 4.7750248723128355,
+                "p95": 8.453843270303508,
+                "p99": 149.58631162049608
+              }
+            }
+          },
+          "frame": 89,
+          "publisher": {
+            "all": {
+              "accepted": 0,
+              "positive": 89,
+              "symmetricEpipolarPx": {
+                "n": 89,
+                "p50": 126.88759828819568,
+                "p90": 132.18726875765742,
+                "p95": 136.38729554886515,
+                "p99": 143.42893350437762
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 67,
+              "symmetricEpipolarPx": {
+                "n": 67,
+                "p50": 126.82764827784776,
+                "p90": 131.37028486115847,
+                "p95": 137.01184550711523,
+                "p99": 143.57874330603966
+              }
+            }
+          }
+        },
+        {
+          "candidate": {
+            "all": {
+              "accepted": 72,
+              "positive": 75,
+              "symmetricEpipolarPx": {
+                "n": 76,
+                "p50": 0.538226128512221,
+                "p90": 3.369714387680362,
+                "p95": 6.800502738051217,
+                "p99": 75.83965064251362
+              }
+            },
+            "separated": {
+              "accepted": 44,
+              "positive": 47,
+              "symmetricEpipolarPx": {
+                "n": 48,
+                "p50": 0.7161893506328783,
+                "p90": 4.354787655091883,
+                "p95": 32.19863338528167,
+                "p99": 99.89947504540538
+              }
+            }
+          },
+          "frame": 255,
+          "publisher": {
+            "all": {
+              "accepted": 0,
+              "positive": 75,
+              "symmetricEpipolarPx": {
+                "n": 76,
+                "p50": 126.64633095503568,
+                "p90": 132.11592984433844,
+                "p95": 136.69337632556838,
+                "p99": 152.49725613569007
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 47,
+              "symmetricEpipolarPx": {
+                "n": 48,
+                "p50": 127.26168617904446,
+                "p90": 129.61351761796146,
+                "p95": 138.00980030395493,
+                "p99": 162.2170880989978
+              }
+            }
+          }
+        },
+        {
+          "candidate": {
+            "all": {
+              "accepted": 83,
+              "positive": 86,
+              "symmetricEpipolarPx": {
+                "n": 90,
+                "p50": 0.480149802596637,
+                "p90": 2.99984365617273,
+                "p95": 46.50493315577218,
+                "p99": 162.1148381896595
+              }
+            },
+            "separated": {
+              "accepted": 57,
+              "positive": 60,
+              "symmetricEpipolarPx": {
+                "n": 64,
+                "p50": 0.8402399789969139,
+                "p90": 5.564773480281813,
+                "p95": 99.16715474719423,
+                "p99": 188.38345963416901
+              }
+            }
+          },
+          "frame": 400,
+          "publisher": {
+            "all": {
+              "accepted": 0,
+              "positive": 86,
+              "symmetricEpipolarPx": {
+                "n": 90,
+                "p50": 126.86909852561251,
+                "p90": 131.0687390125834,
+                "p95": 135.3792565113019,
+                "p99": 149.0625561220962
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 60,
+              "symmetricEpipolarPx": {
+                "n": 64,
+                "p50": 126.73689760215905,
+                "p90": 130.38745903893795,
+                "p95": 134.710771948093,
+                "p99": 170.7080964042264
+              }
+            }
+          }
+        }
+      ],
+      "trainCount": 54,
+      "trainFrame": 45
+    },
+    {
+      "cameras": [
+        "C0001029_v2",
+        "C0001053_v5"
+      ],
+      "difference": {
+        "directionDeg": 3.6543532172901085,
+        "rotationDeg": 3.572698235324802
+      },
+      "tests": [
+        {
+          "candidate": {
+            "all": {
+              "accepted": 17,
+              "positive": 19,
+              "symmetricEpipolarPx": {
+                "n": 24,
+                "p50": 0.5760211838038406,
+                "p90": 13.783551473994113,
+                "p95": 191.58293829003762,
+                "p99": 279.9818867222596
+              }
+            },
+            "separated": {
+              "accepted": 10,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 16,
+                "p50": 0.5859589458630754,
+                "p90": 118.40579123439461,
+                "p95": 241.46318117745764,
+                "p99": 285.9078414214599
+              }
+            }
+          },
+          "frame": 89,
+          "publisher": {
+            "all": {
+              "accepted": 2,
+              "positive": 19,
+              "symmetricEpipolarPx": {
+                "n": 24,
+                "p50": 8.630354641173536,
+                "p90": 18.118425208249448,
+                "p95": 187.89946594110177,
+                "p99": 280.06478888926375
+              }
+            },
+            "separated": {
+              "accepted": 2,
+              "positive": 12,
+              "symmetricEpipolarPx": {
+                "n": 16,
+                "p50": 7.93493074767638,
+                "p90": 118.28542116966275,
+                "p95": 237.97130731452117,
+                "p99": 286.54070913153186
+              }
+            }
+          }
+        },
+        {
+          "candidate": {
+            "all": {
+              "accepted": 27,
+              "positive": 28,
+              "symmetricEpipolarPx": {
+                "n": 35,
+                "p50": 0.6180196529121602,
+                "p90": 69.38120770792189,
+                "p95": 169.30150446478007,
+                "p99": 200.0576571299052
+              }
+            },
+            "separated": {
+              "accepted": 15,
+              "positive": 16,
+              "symmetricEpipolarPx": {
+                "n": 23,
+                "p50": 1.3470948679741,
+                "p90": 144.90584831616644,
+                "p95": 181.3646464679516,
+                "p99": 203.09083658349775
+              }
+            }
+          },
+          "frame": 255,
+          "publisher": {
+            "all": {
+              "accepted": 0,
+              "positive": 28,
+              "symmetricEpipolarPx": {
+                "n": 35,
+                "p50": 7.956930176724642,
+                "p90": 70.0483818894435,
+                "p95": 165.2916640473121,
+                "p99": 211.69683636005922
+              }
+            },
+            "separated": {
+              "accepted": 0,
+              "positive": 16,
+              "symmetricEpipolarPx": {
+                "n": 23,
+                "p50": 8.092080901651915,
+                "p90": 140.82108583044084,
+                "p95": 179.22135706555494,
+                "p99": 217.17935704941652
+              }
+            }
+          }
+        },
+        {
+          "candidate": {
+            "all": {
+              "accepted": 27,
+              "positive": 28,
+              "symmetricEpipolarPx": {
+                "n": 34,
+                "p50": 0.679166879095122,
+                "p90": 68.77869420037489,
+                "p95": 130.1929101163353,
+                "p99": 235.34343100940933
+              }
+            },
+            "separated": {
+              "accepted": 12,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 19,
+                "p50": 1.253018603505009,
+                "p90": 112.839792285025,
+                "p95": 209.86045210535667,
+                "p99": 242.04947808942308
+              }
+            }
+          },
+          "frame": 400,
+          "publisher": {
+            "all": {
+              "accepted": 2,
+              "positive": 28,
+              "symmetricEpipolarPx": {
+                "n": 34,
+                "p50": 8.488793768804914,
+                "p90": 68.72607828161483,
+                "p95": 127.11986084532951,
+                "p99": 239.49091590289305
+              }
+            },
+            "separated": {
+              "accepted": 2,
+              "positive": 13,
+              "symmetricEpipolarPx": {
+                "n": 19,
+                "p50": 9.362912829318002,
+                "p90": 111.8790410920411,
+                "p95": 200.0779657652983,
+                "p99": 249.86274488647044
+              }
+            }
+          }
+        }
+      ],
+      "trainCount": 24,
+      "trainFrame": 45
+    }
+  ],
+  "depthMs": {
+    "n": 24,
+    "p50": 85.63909999793395,
+    "p90": 88.71182996081188,
+    "p95": 89.35563997365534,
+    "p99": 93.74898604932241
+  },
+  "firstFramePlaneOnLaterFrames": {
+    "proposal": {
+      "assessedRays": 15359,
+      "depthAssessedCells": 8600,
+      "depthAssessedRatio": 0.7350427350427351,
+      "fieldOfViewCells": 10089,
+      "floorCandidateCells": 2172,
+      "fovRatio": 0.8623076923076923,
+      "hiddenRays": 12226,
+      "multiViewFloorCells": 159,
+      "occludedRayFraction": 0.7960153655836969,
+      "unknownCells": 3100,
+      "windowCells": 11700
+    },
+    "reference": {
+      "assessedRays": 16352,
+      "depthAssessedCells": 8691,
+      "depthAssessedRatio": 0.7428205128205129,
+      "fieldOfViewCells": 10156,
+      "floorCandidateCells": 1548,
+      "fovRatio": 0.8680341880341881,
+      "hiddenRays": 14569,
+      "multiViewFloorCells": 42,
+      "occludedRayFraction": 0.8909613502935421,
+      "unknownCells": 3009,
+      "windowCells": 11700
+    },
+    "referenceZ": 0,
+    "status": "EXPLORATORY",
+    "trainPlane": {
+      "allCandidateResidual": {
+        "n": 15875,
+        "p50": 0.11371559947734364,
+        "p90": 0.46624647389234564,
+        "p95": 0.5808530028954473,
+        "p99": 0.7241073475384684
+      },
+      "initialFraction": 0.5808333333333333,
+      "normal": [
+        0.004728211718656008,
+        -0.013956034295467237,
+        0.9998914306666937
+      ],
+      "offset": -0.26759429632130993,
+      "sampleResidual": {
+        "n": 6000,
+        "p50": 0.1124827348670109,
+        "p90": 0.46769803050000663,
+        "p95": 0.5825305559610019,
+        "p99": 0.734611975686423
+      },
+      "sampleSize": 6000,
+      "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+      "tiltDeg": 0.8442968035215945
+    }
+  },
+  "geometryVersion": "85138ca8817ae63151cd88e8d7d989ae9d1b6feb5523d3d0ee2582f7a2296ee2",
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "publisherPriorCount": 6,
+  "rawReprojectionAgainstSurvey": null,
+  "releaseState": "RESEARCH_ONLY",
+  "scaleVerified": false,
+  "schemaVersion": "spatial.experiment.v1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "secondaryUse": "MAP_ONLY",
+  "stereoCoverage": {
+    "aggregation": "any frame per fixed camera, may include moving occluders",
+    "allFrames": {
+      "assessedRays": 16607,
+      "depthAssessedCells": 8778,
+      "depthAssessedRatio": 0.7502564102564102,
+      "fieldOfViewCells": 10156,
+      "floorCandidateCells": 1868,
+      "fovRatio": 0.8680341880341881,
+      "hiddenRays": 15021,
+      "multiViewFloorCells": 67,
+      "occludedRayFraction": 0.90449810320949,
+      "unknownCells": 2922,
+      "windowCells": 11700
+    },
+    "cameras": [
+      {
+        "cameraId": "C0001020_v1",
+        "changedFloorCells": 60,
+        "changedFovCells": 111,
+        "depth": [
+          {
+            "cameraId": "C0001020_v1",
+            "candidatePixels": 165286,
+            "consistentPixels": 155976,
+            "depthMs": 86.52320003602654,
+            "disparitySign": 1,
+            "imageId": "C1_f0045",
+            "leftRightResidualPx": {
+              "n": 155976,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 294098
+          },
+          {
+            "cameraId": "C0001020_v1",
+            "candidatePixels": 161732,
+            "consistentPixels": 152538,
+            "depthMs": 95.02820007037371,
+            "disparitySign": 1,
+            "imageId": "C1_f0089",
+            "leftRightResidualPx": {
+              "n": 152538,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 294098
+          },
+          {
+            "cameraId": "C0001020_v1",
+            "candidatePixels": 164539,
+            "consistentPixels": 156183,
+            "depthMs": 88.67409999947995,
+            "disparitySign": 1,
+            "imageId": "C1_f0255",
+            "leftRightResidualPx": {
+              "n": 156183,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.75,
+              "p99": 1.1875
+            },
+            "supportPixels": 294098
+          },
+          {
+            "cameraId": "C0001020_v1",
+            "candidatePixels": 171477,
+            "consistentPixels": 162829,
+            "depthMs": 89.46639997884631,
+            "disparitySign": 1,
+            "imageId": "C1_f0400",
+            "leftRightResidualPx": {
+              "n": 162829,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 294098
+          }
+        ],
+        "first": {
+          "assessedRays": 2742,
+          "depthAssessedCells": 2742,
+          "depthAssessedRatio": 0.23435897435897435,
+          "fieldOfViewCells": 4020,
+          "floorCandidateCells": 45,
+          "fovRatio": 0.3435897435897436,
+          "hiddenRays": 2661,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9704595185995624,
+          "unknownCells": 8958,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 3001,
+          "depthAssessedCells": 3001,
+          "depthAssessedRatio": 0.2564957264957265,
+          "fieldOfViewCells": 4020,
+          "floorCandidateCells": 105,
+          "fovRatio": 0.3435897435897436,
+          "hiddenRays": 2968,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9890036654448517,
+          "unknownCells": 8699,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 2749,
+          "depthAssessedCells": 2749,
+          "depthAssessedRatio": 0.23495726495726496,
+          "fieldOfViewCells": 4063,
+          "floorCandidateCells": 37,
+          "fovRatio": 0.34726495726495726,
+          "hiddenRays": 2671,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.971626045834849,
+          "unknownCells": 8951,
+          "windowCells": 11700
+        }
+      },
+      {
+        "cameraId": "C0001025_v1",
+        "changedFloorCells": 70,
+        "changedFovCells": 72,
+        "depth": [
+          {
+            "cameraId": "C0001025_v1",
+            "candidatePixels": 149005,
+            "consistentPixels": 140670,
+            "depthMs": 85.57620004285127,
+            "disparitySign": 1,
+            "imageId": "C2_f0045",
+            "leftRightResidualPx": {
+              "n": 140670,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 303827
+          },
+          {
+            "cameraId": "C0001025_v1",
+            "candidatePixels": 151721,
+            "consistentPixels": 145322,
+            "depthMs": 83.01099995151162,
+            "disparitySign": 1,
+            "imageId": "C2_f0089",
+            "leftRightResidualPx": {
+              "n": 145322,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 303827
+          },
+          {
+            "cameraId": "C0001025_v1",
+            "candidatePixels": 142782,
+            "consistentPixels": 133913,
+            "depthMs": 84.53460002783686,
+            "disparitySign": 1,
+            "imageId": "C2_f0255",
+            "leftRightResidualPx": {
+              "n": 133913,
+              "p50": 0.125,
+              "p90": 0.625,
+              "p95": 0.875,
+              "p99": 1.3125
+            },
+            "supportPixels": 303827
+          },
+          {
+            "cameraId": "C0001025_v1",
+            "candidatePixels": 160585,
+            "consistentPixels": 153396,
+            "depthMs": 85.88779997080564,
+            "disparitySign": 1,
+            "imageId": "C2_f0400",
+            "leftRightResidualPx": {
+              "n": 153396,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 303827
+          }
+        ],
+        "first": {
+          "assessedRays": 1325,
+          "depthAssessedCells": 1325,
+          "depthAssessedRatio": 0.11324786324786325,
+          "fieldOfViewCells": 2467,
+          "floorCandidateCells": 81,
+          "fovRatio": 0.21085470085470084,
+          "hiddenRays": 1228,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9267924528301886,
+          "unknownCells": 10375,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 1518,
+          "depthAssessedCells": 1518,
+          "depthAssessedRatio": 0.12974358974358974,
+          "fieldOfViewCells": 2467,
+          "floorCandidateCells": 186,
+          "fovRatio": 0.21085470085470084,
+          "hiddenRays": 1497,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9861660079051383,
+          "unknownCells": 10182,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 1324,
+          "depthAssessedCells": 1324,
+          "depthAssessedRatio": 0.11316239316239317,
+          "fieldOfViewCells": 2535,
+          "floorCandidateCells": 71,
+          "fovRatio": 0.21666666666666667,
+          "hiddenRays": 1238,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9350453172205438,
+          "unknownCells": 10376,
+          "windowCells": 11700
+        }
+      },
+      {
+        "cameraId": "C0001029_v2",
+        "changedFloorCells": 15,
+        "changedFovCells": 129,
+        "depth": [
+          {
+            "cameraId": "C0001029_v2",
+            "candidatePixels": 126531,
+            "consistentPixels": 116307,
+            "depthMs": 84.40020005218685,
+            "disparitySign": 1,
+            "imageId": "C3_f0045",
+            "leftRightResidualPx": {
+              "n": 116307,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.3125
+            },
+            "supportPixels": 293946
+          },
+          {
+            "cameraId": "C0001029_v2",
+            "candidatePixels": 119799,
+            "consistentPixels": 110836,
+            "depthMs": 83.87800003401935,
+            "disparitySign": 1,
+            "imageId": "C3_f0089",
+            "leftRightResidualPx": {
+              "n": 110836,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 293946
+          },
+          {
+            "cameraId": "C0001029_v2",
+            "candidatePixels": 122807,
+            "consistentPixels": 112526,
+            "depthMs": 82.90759997908026,
+            "disparitySign": 1,
+            "imageId": "C3_f0255",
+            "leftRightResidualPx": {
+              "n": 112526,
+              "p50": 0.125,
+              "p90": 0.5,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 293946
+          },
+          {
+            "cameraId": "C0001029_v2",
+            "candidatePixels": 122950,
+            "consistentPixels": 114408,
+            "depthMs": 83.03910004906356,
+            "disparitySign": 1,
+            "imageId": "C3_f0400",
+            "leftRightResidualPx": {
+              "n": 114408,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 293946
+          }
+        ],
+        "first": {
+          "assessedRays": 1970,
+          "depthAssessedCells": 1970,
+          "depthAssessedRatio": 0.1683760683760684,
+          "fieldOfViewCells": 3490,
+          "floorCandidateCells": 7,
+          "fovRatio": 0.2982905982905983,
+          "hiddenRays": 1954,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9918781725888325,
+          "unknownCells": 9730,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 2327,
+          "depthAssessedCells": 2327,
+          "depthAssessedRatio": 0.1988888888888889,
+          "fieldOfViewCells": 3490,
+          "floorCandidateCells": 22,
+          "fovRatio": 0.2982905982905983,
+          "hiddenRays": 2318,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9961323592608509,
+          "unknownCells": 9373,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 1999,
+          "depthAssessedCells": 1999,
+          "depthAssessedRatio": 0.17085470085470086,
+          "fieldOfViewCells": 3573,
+          "floorCandidateCells": 8,
+          "fovRatio": 0.30538461538461537,
+          "hiddenRays": 1984,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.992496248124062,
+          "unknownCells": 9701,
+          "windowCells": 11700
+        }
+      },
+      {
+        "cameraId": "C0001053_v5",
+        "changedFloorCells": 67,
+        "changedFovCells": 48,
+        "depth": [
+          {
+            "cameraId": "C0001053_v5",
+            "candidatePixels": 168518,
+            "consistentPixels": 158437,
+            "depthMs": 87.38369995262474,
+            "disparitySign": -1,
+            "imageId": "C4_f0045",
+            "leftRightResidualPx": {
+              "n": 158437,
+              "p50": 0.125,
+              "p90": 0.5,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 307200
+          },
+          {
+            "cameraId": "C0001053_v5",
+            "candidatePixels": 159205,
+            "consistentPixels": 147999,
+            "depthMs": 86.68549999129027,
+            "disparitySign": -1,
+            "imageId": "C4_f0089",
+            "leftRightResidualPx": {
+              "n": 147999,
+              "p50": 0.125,
+              "p90": 0.5,
+              "p95": 0.75,
+              "p99": 1.1875
+            },
+            "supportPixels": 307200
+          },
+          {
+            "cameraId": "C0001053_v5",
+            "candidatePixels": 169030,
+            "consistentPixels": 156199,
+            "depthMs": 86.10620000399649,
+            "disparitySign": -1,
+            "imageId": "C4_f0255",
+            "leftRightResidualPx": {
+              "n": 156199,
+              "p50": 0.125,
+              "p90": 0.5,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 307200
+          },
+          {
+            "cameraId": "C0001053_v5",
+            "candidatePixels": 165503,
+            "consistentPixels": 157409,
+            "depthMs": 88.72799994423985,
+            "disparitySign": -1,
+            "imageId": "C4_f0400",
+            "leftRightResidualPx": {
+              "n": 157409,
+              "p50": 0.125,
+              "p90": 0.5,
+              "p95": 0.6875,
+              "p99": 1.1875
+            },
+            "supportPixels": 307200
+          }
+        ],
+        "first": {
+          "assessedRays": 1257,
+          "depthAssessedCells": 1257,
+          "depthAssessedRatio": 0.10743589743589743,
+          "fieldOfViewCells": 2360,
+          "floorCandidateCells": 83,
+          "fovRatio": 0.20170940170940171,
+          "hiddenRays": 1118,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.8894192521877486,
+          "unknownCells": 10443,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 1332,
+          "depthAssessedCells": 1332,
+          "depthAssessedRatio": 0.11384615384615385,
+          "fieldOfViewCells": 2360,
+          "floorCandidateCells": 165,
+          "fovRatio": 0.20170940170940171,
+          "hiddenRays": 1243,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.9331831831831832,
+          "unknownCells": 10368,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 1251,
+          "depthAssessedCells": 1251,
+          "depthAssessedRatio": 0.10692307692307693,
+          "fieldOfViewCells": 2408,
+          "floorCandidateCells": 92,
+          "fovRatio": 0.2058119658119658,
+          "hiddenRays": 1096,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.8760991207034372,
+          "unknownCells": 10449,
+          "windowCells": 11700
+        }
+      },
+      {
+        "cameraId": "C0001055_v4",
+        "changedFloorCells": 455,
+        "changedFovCells": 166,
+        "depth": [
+          {
+            "cameraId": "C0001055_v4",
+            "candidatePixels": 160864,
+            "consistentPixels": 151271,
+            "depthMs": 85.87619999889284,
+            "disparitySign": -1,
+            "imageId": "C5_f0045",
+            "leftRightResidualPx": {
+              "n": 151271,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 307074
+          },
+          {
+            "cameraId": "C0001055_v4",
+            "candidatePixels": 160416,
+            "consistentPixels": 151008,
+            "depthMs": 87.03179995063692,
+            "disparitySign": -1,
+            "imageId": "C5_f0089",
+            "leftRightResidualPx": {
+              "n": 151008,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.75,
+              "p99": 1.25
+            },
+            "supportPixels": 307074
+          },
+          {
+            "cameraId": "C0001055_v4",
+            "candidatePixels": 159189,
+            "consistentPixels": 148315,
+            "depthMs": 85.70199995301664,
+            "disparitySign": -1,
+            "imageId": "C5_f0255",
+            "leftRightResidualPx": {
+              "n": 148315,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 307074
+          },
+          {
+            "cameraId": "C0001055_v4",
+            "candidatePixels": 150791,
+            "consistentPixels": 140074,
+            "depthMs": 84.73869995214045,
+            "disparitySign": -1,
+            "imageId": "C5_f0400",
+            "leftRightResidualPx": {
+              "n": 140074,
+              "p50": 0.125,
+              "p90": 0.625,
+              "p95": 0.875,
+              "p99": 1.3125
+            },
+            "supportPixels": 307074
+          }
+        ],
+        "first": {
+          "assessedRays": 3949,
+          "depthAssessedCells": 3949,
+          "depthAssessedRatio": 0.3375213675213675,
+          "fieldOfViewCells": 6644,
+          "floorCandidateCells": 334,
+          "fovRatio": 0.5678632478632478,
+          "hiddenRays": 3094,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.7834894910103823,
+          "unknownCells": 7751,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 4330,
+          "depthAssessedCells": 4330,
+          "depthAssessedRatio": 0.3700854700854701,
+          "fieldOfViewCells": 6644,
+          "floorCandidateCells": 791,
+          "fovRatio": 0.5678632478632478,
+          "hiddenRays": 3777,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.8722863741339492,
+          "unknownCells": 7370,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 3964,
+          "depthAssessedCells": 3964,
+          "depthAssessedRatio": 0.3388034188034188,
+          "fieldOfViewCells": 6794,
+          "floorCandidateCells": 307,
+          "fovRatio": 0.5806837606837607,
+          "hiddenRays": 3143,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.7928859737638748,
+          "unknownCells": 7736,
+          "windowCells": 11700
+        }
+      },
+      {
+        "cameraId": "C0001056_v2",
+        "changedFloorCells": 366,
+        "changedFovCells": 192,
+        "depth": [
+          {
+            "cameraId": "C0001056_v2",
+            "candidatePixels": 130791,
+            "consistentPixels": 118710,
+            "depthMs": 82.98989990726113,
+            "disparitySign": -1,
+            "imageId": "C6_f0045",
+            "leftRightResidualPx": {
+              "n": 118710,
+              "p50": 0.125,
+              "p90": 0.625,
+              "p95": 0.8125,
+              "p99": 1.3125
+            },
+            "supportPixels": 305348
+          },
+          {
+            "cameraId": "C0001056_v2",
+            "candidatePixels": 136049,
+            "consistentPixels": 124023,
+            "depthMs": 84.13889992516488,
+            "disparitySign": -1,
+            "imageId": "C6_f0089",
+            "leftRightResidualPx": {
+              "n": 124023,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.25
+            },
+            "supportPixels": 305348
+          },
+          {
+            "cameraId": "C0001056_v2",
+            "candidatePixels": 137766,
+            "consistentPixels": 125216,
+            "depthMs": 84.08300008159131,
+            "disparitySign": -1,
+            "imageId": "C6_f0255",
+            "leftRightResidualPx": {
+              "n": 125216,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.3125
+            },
+            "supportPixels": 305348
+          },
+          {
+            "cameraId": "C0001056_v2",
+            "candidatePixels": 130718,
+            "consistentPixels": 119797,
+            "depthMs": 83.46320001874119,
+            "disparitySign": -1,
+            "imageId": "C6_f0400",
+            "leftRightResidualPx": {
+              "n": 119797,
+              "p50": 0.125,
+              "p90": 0.5625,
+              "p95": 0.8125,
+              "p99": 1.3125
+            },
+            "supportPixels": 305348
+          }
+        ],
+        "first": {
+          "assessedRays": 3424,
+          "depthAssessedCells": 3424,
+          "depthAssessedRatio": 0.29264957264957264,
+          "fieldOfViewCells": 7189,
+          "floorCandidateCells": 274,
+          "fovRatio": 0.6144444444444445,
+          "hiddenRays": 1975,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.5768107476635514,
+          "unknownCells": 8276,
+          "windowCells": 11700
+        },
+        "union": {
+          "assessedRays": 4099,
+          "depthAssessedCells": 4099,
+          "depthAssessedRatio": 0.35034188034188035,
+          "fieldOfViewCells": 7189,
+          "floorCandidateCells": 666,
+          "fovRatio": 0.6144444444444445,
+          "hiddenRays": 3218,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.7850695291534521,
+          "unknownCells": 7601,
+          "windowCells": 11700
+        },
+        "yawPlusOne": {
+          "assessedRays": 3453,
+          "depthAssessedCells": 3453,
+          "depthAssessedRatio": 0.29512820512820515,
+          "fieldOfViewCells": 7155,
+          "floorCandidateCells": 258,
+          "fovRatio": 0.6115384615384616,
+          "hiddenRays": 2016,
+          "multiViewFloorCells": 0,
+          "occludedRayFraction": 0.5838401390095569,
+          "unknownCells": 8247,
+          "windowCells": 11700
+        }
+      }
+    ],
+    "commonCellConsistency": [
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001020_v1",
+          "C0001025_v1"
+        ],
+        "commonCells": 0,
+        "onlyOneFloor": 0
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001020_v1",
+          "C0001029_v2"
+        ],
+        "commonCells": 272,
+        "onlyOneFloor": 22
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001020_v1",
+          "C0001053_v5"
+        ],
+        "commonCells": 0,
+        "onlyOneFloor": 0
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001020_v1",
+          "C0001055_v4"
+        ],
+        "commonCells": 0,
+        "onlyOneFloor": 0
+      },
+      {
+        "bothFloor": 4,
+        "cameras": [
+          "C0001020_v1",
+          "C0001056_v2"
+        ],
+        "commonCells": 1413,
+        "onlyOneFloor": 322
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001025_v1",
+          "C0001029_v2"
+        ],
+        "commonCells": 254,
+        "onlyOneFloor": 0
+      },
+      {
+        "bothFloor": 1,
+        "cameras": [
+          "C0001025_v1",
+          "C0001053_v5"
+        ],
+        "commonCells": 976,
+        "onlyOneFloor": 188
+      },
+      {
+        "bothFloor": 28,
+        "cameras": [
+          "C0001025_v1",
+          "C0001055_v4"
+        ],
+        "commonCells": 1389,
+        "onlyOneFloor": 321
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001025_v1",
+          "C0001056_v2"
+        ],
+        "commonCells": 3,
+        "onlyOneFloor": 0
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001029_v2",
+          "C0001053_v5"
+        ],
+        "commonCells": 471,
+        "onlyOneFloor": 38
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001029_v2",
+          "C0001055_v4"
+        ],
+        "commonCells": 1719,
+        "onlyOneFloor": 434
+      },
+      {
+        "bothFloor": 3,
+        "cameras": [
+          "C0001029_v2",
+          "C0001056_v2"
+        ],
+        "commonCells": 1852,
+        "onlyOneFloor": 267
+      },
+      {
+        "bothFloor": 18,
+        "cameras": [
+          "C0001053_v5",
+          "C0001055_v4"
+        ],
+        "commonCells": 1332,
+        "onlyOneFloor": 371
+      },
+      {
+        "bothFloor": 0,
+        "cameras": [
+          "C0001053_v5",
+          "C0001056_v2"
+        ],
+        "commonCells": 84,
+        "onlyOneFloor": 5
+      },
+      {
+        "bothFloor": 13,
+        "cameras": [
+          "C0001055_v4",
+          "C0001056_v2"
+        ],
+        "commonCells": 1368,
+        "onlyOneFloor": 463
+      }
+    ],
+    "depthSupport": "three nearest valid stereo points within 3px",
+    "elapsedMs": 1207.899900036864,
+    "firstFrame": {
+      "assessedRays": 14667,
+      "depthAssessedCells": 8132,
+      "depthAssessedRatio": 0.6950427350427351,
+      "fieldOfViewCells": 10156,
+      "floorCandidateCells": 814,
+      "fovRatio": 0.8680341880341881,
+      "hiddenRays": 12030,
+      "multiViewFloorCells": 10,
+      "occludedRayFraction": 0.8202086316220086,
+      "unknownCells": 3568,
+      "windowCells": 11700
+    },
+    "leaveOneCameraOut": {
+      "C0001020_v1": {
+        "assessedRays": 13606,
+        "depthAssessedCells": 7190,
+        "depthAssessedRatio": 0.6145299145299146,
+        "fieldOfViewCells": 9135,
+        "floorCandidateCells": 1767,
+        "fovRatio": 0.7807692307692308,
+        "hiddenRays": 12053,
+        "multiViewFloorCells": 63,
+        "occludedRayFraction": 0.8858591797736293,
+        "unknownCells": 4510,
+        "windowCells": 11700
+      },
+      "C0001025_v1": {
+        "assessedRays": 15089,
+        "depthAssessedCells": 8649,
+        "depthAssessedRatio": 0.7392307692307692,
+        "fieldOfViewCells": 10156,
+        "floorCandidateCells": 1711,
+        "fovRatio": 0.8680341880341881,
+        "hiddenRays": 13524,
+        "multiViewFloorCells": 38,
+        "occludedRayFraction": 0.8962820597786467,
+        "unknownCells": 3051,
+        "windowCells": 11700
+      },
+      "C0001029_v2": {
+        "assessedRays": 14280,
+        "depthAssessedCells": 8778,
+        "depthAssessedRatio": 0.7502564102564102,
+        "fieldOfViewCells": 10156,
+        "floorCandidateCells": 1849,
+        "fovRatio": 0.8680341880341881,
+        "hiddenRays": 12703,
+        "multiViewFloorCells": 64,
+        "occludedRayFraction": 0.8895658263305322,
+        "unknownCells": 2922,
+        "windowCells": 11700
+      },
+      "C0001053_v5": {
+        "assessedRays": 15275,
+        "depthAssessedCells": 8778,
+        "depthAssessedRatio": 0.7502564102564102,
+        "fieldOfViewCells": 10156,
+        "floorCandidateCells": 1722,
+        "fovRatio": 0.8680341880341881,
+        "hiddenRays": 13778,
+        "multiViewFloorCells": 48,
+        "occludedRayFraction": 0.9019967266775777,
+        "unknownCells": 2922,
+        "windowCells": 11700
+      },
+      "C0001055_v4": {
+        "assessedRays": 12277,
+        "depthAssessedCells": 7561,
+        "depthAssessedRatio": 0.6462393162393162,
+        "fieldOfViewCells": 9030,
+        "floorCandidateCells": 1136,
+        "fovRatio": 0.7717948717948718,
+        "hiddenRays": 11244,
+        "multiViewFloorCells": 8,
+        "occludedRayFraction": 0.9158589231897043,
+        "unknownCells": 4139,
+        "windowCells": 11700
+      },
+      "C0001056_v2": {
+        "assessedRays": 12508,
+        "depthAssessedCells": 7796,
+        "depthAssessedRatio": 0.6663247863247863,
+        "fieldOfViewCells": 9779,
+        "floorCandidateCells": 1222,
+        "fovRatio": 0.8358119658119658,
+        "hiddenRays": 11803,
+        "multiViewFloorCells": 47,
+        "occludedRayFraction": 0.9436360729133355,
+        "unknownCells": 3904,
+        "windowCells": 11700
+      }
+    },
+    "prefixes": [
+      {
+        "coverage": {
+          "assessedRays": 11243,
+          "depthAssessedCells": 7244,
+          "depthAssessedRatio": 0.6191452991452991,
+          "fieldOfViewCells": 9779,
+          "floorCandidateCells": 541,
+          "fovRatio": 0.8358119658119658,
+          "hiddenRays": 10055,
+          "multiViewFloorCells": 9,
+          "occludedRayFraction": 0.8943342524237303,
+          "unknownCells": 4456,
+          "windowCells": 11700
+        },
+        "distinctCameras": 5,
+        "images": 5,
+        "plane": {
+          "allCandidateResidual": {
+            "n": 12875,
+            "p50": 0.09813059100790378,
+            "p90": 0.3628987415529077,
+            "p95": 0.4888904862258236,
+            "p99": 0.6510361232209648
+          },
+          "initialFraction": 0.6691666666666667,
+          "normal": [
+            0.008361036626356655,
+            -0.016524549962778537,
+            0.999828501451654
+          ],
+          "offset": -0.2620161542818642,
+          "sampleResidual": {
+            "n": 6000,
+            "p50": 0.0979619879230382,
+            "p90": 0.37502296995023915,
+            "p95": 0.4905408406527893,
+            "p99": 0.64711397117269
+          },
+          "sampleSize": 6000,
+          "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+          "tiltDeg": 1.0611433611393144
+        }
+      },
+      {
+        "coverage": {
+          "assessedRays": 15196,
+          "depthAssessedCells": 8253,
+          "depthAssessedRatio": 0.7053846153846154,
+          "fieldOfViewCells": 10156,
+          "floorCandidateCells": 905,
+          "fovRatio": 0.8680341880341881,
+          "hiddenRays": 12671,
+          "multiViewFloorCells": 11,
+          "occludedRayFraction": 0.8338378520663332,
+          "unknownCells": 3447,
+          "windowCells": 11700
+        },
+        "distinctCameras": 6,
+        "images": 10,
+        "plane": {
+          "allCandidateResidual": {
+            "n": 25849,
+            "p50": 0.1071122937522275,
+            "p90": 0.42687924989570136,
+            "p95": 0.5636107400013967,
+            "p99": 0.7306080021333791
+          },
+          "initialFraction": 0.6163333333333333,
+          "normal": [
+            -0.0021361023129720684,
+            -0.017034249934401897,
+            0.9998526248383212
+          ],
+          "offset": -0.2717144900053037,
+          "sampleResidual": {
+            "n": 6000,
+            "p50": 0.11003779099908778,
+            "p90": 0.4409747925419755,
+            "p95": 0.5784905184858271,
+            "p99": 0.7345230637388455
+          },
+          "sampleSize": 6000,
+          "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+          "tiltDeg": 0.9836828762482381
+        }
+      },
+      {
+        "coverage": {
+          "assessedRays": 16008,
+          "depthAssessedCells": 8563,
+          "depthAssessedRatio": 0.7318803418803419,
+          "fieldOfViewCells": 10156,
+          "floorCandidateCells": 1287,
+          "fovRatio": 0.8680341880341881,
+          "hiddenRays": 13878,
+          "multiViewFloorCells": 27,
+          "occludedRayFraction": 0.8669415292353823,
+          "unknownCells": 3137,
+          "windowCells": 11700
+        },
+        "distinctCameras": 6,
+        "images": 15,
+        "plane": {
+          "allCandidateResidual": {
+            "n": 38755,
+            "p50": 0.10742905585050189,
+            "p90": 0.4407221745544744,
+            "p95": 0.5770667707278788,
+            "p99": 0.7337455734284268
+          },
+          "initialFraction": 0.6281666666666667,
+          "normal": [
+            0.004407504811362966,
+            -0.015468965252149487,
+            0.9998706341399201
+          ],
+          "offset": -0.2772817162783363,
+          "sampleResidual": {
+            "n": 6000,
+            "p50": 0.10890449155743676,
+            "p90": 0.4434626329086355,
+            "p95": 0.5723617204957279,
+            "p99": 0.7375193130366469
+          },
+          "sampleSize": 6000,
+          "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+          "tiltDeg": 0.9216205551557181
+        }
+      },
+      {
+        "coverage": {
+          "assessedRays": 16344,
+          "depthAssessedCells": 8715,
+          "depthAssessedRatio": 0.7448717948717949,
+          "fieldOfViewCells": 10156,
+          "floorCandidateCells": 1631,
+          "fovRatio": 0.8680341880341881,
+          "hiddenRays": 14409,
+          "multiViewFloorCells": 47,
+          "occludedRayFraction": 0.8816079295154186,
+          "unknownCells": 2985,
+          "windowCells": 11700
+        },
+        "distinctCameras": 6,
+        "images": 20,
+        "plane": {
+          "allCandidateResidual": {
+            "n": 53755,
+            "p50": 0.10881824491214143,
+            "p90": 0.45308927769243007,
+            "p95": 0.5795149584372935,
+            "p99": 0.7371663964087842
+          },
+          "initialFraction": 0.6135,
+          "normal": [
+            0.0025251381391108146,
+            -0.013651366820591034,
+            0.9999036272868043
+          ],
+          "offset": -0.2832907939168028,
+          "sampleResidual": {
+            "n": 6000,
+            "p50": 0.11104845852536807,
+            "p90": 0.4592600743429494,
+            "p95": 0.5871095040981458,
+            "p99": 0.7482869277214149
+          },
+          "sampleSize": 6000,
+          "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+          "tiltDeg": 0.7954596615761579
+        }
+      },
+      {
+        "coverage": {
+          "assessedRays": 16607,
+          "depthAssessedCells": 8778,
+          "depthAssessedRatio": 0.7502564102564102,
+          "fieldOfViewCells": 10156,
+          "floorCandidateCells": 1868,
+          "fovRatio": 0.8680341880341881,
+          "hiddenRays": 15021,
+          "multiViewFloorCells": 67,
+          "occludedRayFraction": 0.90449810320949,
+          "unknownCells": 2922,
+          "windowCells": 11700
+        },
+        "distinctCameras": 6,
+        "images": 24,
+        "plane": {
+          "allCandidateResidual": {
+            "n": 63549,
+            "p50": 0.11605558170149569,
+            "p90": 0.4678992899612219,
+            "p95": 0.5903210029850102,
+            "p99": 0.7390091026081701
+          },
+          "initialFraction": 0.6021666666666666,
+          "normal": [
+            0.001274161398033139,
+            -0.014810323042610164,
+            0.9998895093179572
+          ],
+          "offset": -0.2777334836586516,
+          "sampleResidual": {
+            "n": 6000,
+            "p50": 0.11356802562917018,
+            "p90": 0.4546884704350173,
+            "p95": 0.5891412899759468,
+            "p99": 0.7394330504970862
+          },
+          "sampleSize": 6000,
+          "selection": "PUBLISHER_Z_PRIOR_NOT_FLOOR_LABELS",
+          "tiltDeg": 0.8517349263065364
+        }
+      }
+    ],
+    "window": "hist-aabb diagnostic lattice only"
+  }
+}

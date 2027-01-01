@@ -1,0 +1,182 @@
+"""Report aggregation for bounded image registration, with and without pose priors."""
+from __future__ import annotations
+
+from collections import Counter
+from itertools import combinations
+import json
+from pathlib import Path
+import subprocess
+from time import perf_counter
+
+import cv2
+import numpy as np
+
+from .capture import ROOT, digest, file_sha, inspect_images, stats, require
+from .coverage import grid_evaluation
+from .multiview import match_sequence
+from .repeatability import holdout, stable_medians, stable_trial, tilted_floor
+from .review_export import build_review, revision, stable_voxels
+from .sparse_sfm import camera_record, reconstruct
+from .stereo_depth import measure_depth
+from .stereo_graph import solve_star
+
+CACHES = {
+    "Crop/VGGT-Height": "e4fd4fd36287333bc0871db308a25234d627a00d78f9a15679173721f14bfe61",
+    "Stereo-ShopMap": "3e089112a5e59b339e75634a4d7d93e94c143143f8bedca8ab340072b33e54cd",
+}
+
+
+def existing_review(site):
+    summaries, maps = [], {}
+    for variant, pin in CACHES.items():
+        file = site.site / variant / "scene.json"
+        if not file.exists():
+            summaries.append(dict(variant=variant, status="BLOCKED_DATA"))
+            continue
+        require(file_sha(file) == pin, "CACHED_SCENE_PIN")
+        raw = subprocess.check_output(["node", str(ROOT / "scripts/shopmap.mjs"), "site03", str(file)],
+                                      cwd=ROOT, timeout=15)
+        m = json.loads(raw)["map"]
+        require(m["map_version"] == pin and m["validation_status"] == "MAP_ONLY", "CACHED_MAP_SCOPE")
+        overlaps = []
+        for a, b in combinations(m["obstacles"], 2):
+            r, s = a["rect"], b["rect"]
+            area = max(0, min(r[2], s[2])-max(r[0], s[0]))*max(0, min(r[3], s[3])-max(r[1], s[1]))
+            if area > 1e-6:
+                overlaps.append(dict(objects=[a["id"], b["id"]], iou=area/(
+                    (r[2]-r[0])*(r[3]-r[1])+(s[2]-s[0])*(s[3]-s[1])-area)))
+        summaries.append(dict(variant=variant, status="MAP_ONLY", source="CACHED_RECONSTRUCTION",
+                              geometryVersion=pin, calibrationVersion=m["calibration_version"],
+                              extentType="MODEL_BOUNDS_NOT_VERIFIED_BOUNDARY", objects=len(m["obstacles"]),
+                              shelves=len(m["shelves"]), cameras=len(m["cameras"]), overlaps=overlaps,
+                              quality=m["geometry_confidence"], assumedDepth=sum(o["assumed_depth"] for o in m["obstacles"])))
+        # Only versioned, normalized fields for local review. No paths, filenames or untrusted source strings.
+        maps[variant] = {k: m[k] for k in ("store_id", "map_version", "calibration_version", "coordinate_system",
+                                            "scale_verified", "provenance", "validation_status", "cameras", "obstacles",
+                                            "floor_geometry", "camera_visibility", "geometry_confidence")}
+    return summaries, maps
+
+
+def summarize(views, features, edges, cfg):
+    result = reconstruct(views, features, edges, cfg)
+    solved = {c["cameraId"] for c in result["cameras"]}
+    cross = [e for e in edges if views[e.i].camera_id != views[e.j].camera_id]
+    matches = sum(e.report["matches"] for e in cross)
+    inliers = sum(e.report["eInliers"] for e in cross)
+    total = sum(f.ms for f in features) + sum(e.report["matchingMs"]+e.report["poseMs"] for e in edges)
+    graph = sorted({tuple(sorted((views[e.i].camera_id, views[e.j].camera_id))) for e in cross if e.relative is not None})
+    result.update(registeredImages=[c["imageId"] for c in result["cameras"]],
+                  registrationPerInput=len(solved)/len(views), featureCount=sum(len(f.xy) for f in features),
+                  pairCounts=dict(Counter(e.report["status"] for e in edges)), distinctEdges=graph,
+                  crossPoseMatches=matches, crossPoseEInliers=inliers, eInlierFraction=inliers/matches if matches else None,
+                  referenceAccepted=sum((e.report["reference"] or {}).get("accepted", 0) for e in edges),
+                  unregisteredCameras=sorted({v.camera_id for v in views} - solved),
+                  summedStageMs=total+result["reconstructionMs"], pointCount=len(result["points"]))
+    return result
+
+
+def compact(result):
+    return {k: v for k, v in result.items() if k not in ("cameras", "points", "graph", "calibrationVersion")}
+
+
+def method_analysis(views, cfg, sizes):
+    methods, traces, sift = {}, {}, None
+    for method in cfg["matching"]["methods"]:
+        f, edges = match_sequence(views, method, cfg)
+        if method == "SIFT":
+            sift = f, edges
+        results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"]) for n in sizes]
+        methods[method] = dict(prefixes=[compact(record) for record in results],
+                               perImageFeatures=[len(item.xy) for item in f],
+                               extractionMs=stats([item.ms for item in f]),
+                               matchingMs=stats([e.report["matchingMs"] for e in edges]),
+                               poseMs=stats([e.report["poseMs"] for e in edges]))
+        traces[method] = dict(solutions=results, pairs=[e.report for e in edges])
+    return methods, traces, sift
+
+
+def capture_report(views, cfg, intake):
+    rows = inspect_images(views)
+    report = dict(schemaVersion="capture.quality.v1", intake=intake, images=rows, sourceMode="real",
+                  evidenceStatus="LOCAL_REVIEW_ONLY", releaseState="RESEARCH_ONLY", cameraPosesVerified=False)
+    if not views:
+        report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
+        return report, {}, None
+    methods, traces, _ = method_analysis(views, cfg, [len(views)])
+    winner = max(traces, key=lambda method: (traces[method]["solutions"][0]["registeredCameras"],
+                                             traces[method]["solutions"][0]["pointCount"]))
+    result = traces[winner]["solutions"][0]
+    advice = []
+    for i, row in enumerate(rows):
+        if not any(m["perImageFeatures"][i] >= cfg["matching"]["minMatches"] for m in methods.values()):
+            row["flags"].append("FEW_FEATURES")
+        if row["flags"]:
+            advice.append(f"{row['imageId']} · Kiểm tra độ nét, độ sáng và chụp thêm chi tiết riêng biệt.")
+    for comp in result["graph"][1:]:
+        names = ", ".join(views[i].image_id for i in comp)
+        advice.append(f"{names} · Chụp thêm góc nối với cụm chính, bước ngang và giữ chi tiết chung.")
+    if result["registeredCameras"] < len(views):
+        advice.append("Chụp hai đầu lối đi và góc chéo mặt kệ. Di chuyển máy giữa các ảnh.")
+    report.update(status=result["status"], candidates=methods, selected=winner, advice=advice,
+                  selection="most distinct poses then most landmarks, descriptive only",
+                  missing="Không xác định biên cửa hàng, tỷ lệ hoặc vùng khuất khi thiếu mốc độc lập.")
+    if not result["points"]:
+        return report, traces, None
+    cloud = dict(displayed=len(result["points"]), samples=result["points"], columns=["x", "y", "z"])
+    review = build_review(dict(datasetId="local-capture", storeId=None, sessionId=intake["collectionId"]), None,
+                          cloud, result["cameras"], [intake["manifestChecksum"]]+[v.source_hash for v in views],
+                          result["coordinateFrame"], "RELATIVE_SCALE", result["calibrationVersion"])
+    return report, traces, review
+
+
+def evaluate_site(site, cfg):
+    begin = perf_counter()
+    views, rigs = site.load(stereo=True)
+    intake = inspect_images(views)
+    sizes = cfg["selection"]["prefixSizes"]
+    require(len(views) == max(sizes), "PREFIX_DENOMINATOR")
+    load_ms = (perf_counter()-begin)*1000
+    methods, traces, sift = method_analysis(views, cfg, sizes)
+    stable = stable_medians(views)
+    variants = {}
+    for affine in [False, True]:
+        features, edges = stable_trial(stable, cfg, affine)
+        variant = summarize(stable, features, edges, cfg["matching"])
+        variants[features[0].method] = compact(variant)
+    bounds = site.doc["layout"]["floor_extent_m"]
+    depth = [list(measure_depth(rig, cfg["calibrated"])) for rig in rigs]
+    grid, cover = grid_evaluation(views, rigs, depth, cfg["calibrated"], bounds)
+    hold = holdout(views, *sift, cfg["matching"])
+    star = solve_star(views, *sift, depth, cfg["matching"])
+    surfaces = tilted_floor(views, depth, bounds, cfg["calibrated"])
+    cache_summary, maps = existing_review(site)
+    start = perf_counter()
+    cloud = stable_voxels(depth, bounds, cfg["calibrated"]["cellSize"], cfg["calibrated"]["minCellPoints"])
+    measurement = site.metrics
+    calibration = revision([measurement["sceneCalibration"], measurement["calibrationPins"], site.info["K"]])
+    poses = [camera_record(view, view.reference_e, [], "dataset_world", calibration, "PUBLISHER_PRIOR_UNVERIFIED")
+             for view in views if view.frame == cfg["selection"]["frames"][0]]
+    source = [measurement["manifest"], cfg["scope"]["shopMapInput"], *measurement["videos"].values()]
+    scope = dict(datasetId=site.doc["dataset_id"], storeId=site.doc["site_id"], sessionId=site.doc["session_id"])
+    review = build_review(scope, grid, cloud, poses, source, "dataset_world", "ASSUMED_SCALE", calibration)
+    review_ms = (perf_counter()-start)*1000
+    header = dict(schemaVersion="spatial.experiment.v1", releaseState="RESEARCH_ONLY", physicalSyncVerified=False,
+                  physicalAccuracy=None, scaleVerified=False, secondaryUse="MAP_ONLY", scope=cfg["scope"],
+                  geometryVersion=review["geometryVersion"], calibrationVersion=calibration)
+    methods_report = dict(**header, selection=cfg["selection"], sourceMode="real", methodResults=methods,
+                          auxiliaryEyeFrames=sum(len(r.pairs) for r in rigs), inputQuality=intake,
+                          intake=measurement, imageLoadMs=load_ms, temporalMedianExperiments=variants,
+                          stereoGraph={k: v for k, v in star.items() if k not in ("cameras", "pairwisePoints")},
+                          stereoGraphCameras=len(star.get("cameras", [])),
+                          stereoGraphPoints=len(star.get("pairwisePoints", [])),
+                          limitations=["FIXED_VIEWS", "NO_CAD", "NO_SURVEY", "STATIC_FOREGROUND_POSSIBLE",
+                                       "RANSAC_REPEATABILITY_IS_NOT_GROUND_TRUTH", "NOT_A_PHONE_CAPTURE"])
+    registration = dict(**header, publisherPriorCount=len(poses), cameraPairs=hold, stereoCoverage=cover,
+                        firstFramePlaneOnLaterFrames=surfaces, rawReprojectionAgainstSurvey=None,
+                        depthMs=stats([e.metrics["depthMs"] for group in depth for e in group]))
+    quality = dict(**header, **{k: v for k, v in cloud.items() if k != "samples"}, existingMaps=cache_summary,
+                   boundaries=None, floorPlanIoU=None, scaleError=None, independentCAD=None, shelfLocalizationError=None,
+                   reviewGeometryMs=review_ms, condition="Two distinct stereo rigs support a cell near nominal Z=0. "
+                   "Unknown areas and closer depth are not aisle, wall or shelf annotations.")
+    traces["exploratoryStar"] = star
+    return methods_report, registration, quality, traces, review, maps

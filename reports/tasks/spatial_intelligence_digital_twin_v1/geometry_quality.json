@@ -1,0 +1,179 @@
+{
+  "boundaries": null,
+  "calibrationVersion": "489c5f2cc2f777d02069ba9e644c99fb0228f1915852ce369b3cd41cfdf95531",
+  "candidateVoxels": 32090,
+  "columns": [
+    "x",
+    "y",
+    "z",
+    "cameras"
+  ],
+  "condition": "Two distinct stereo rigs support a cell near nominal Z=0. Unknown areas and closer depth are not aisle, wall or shelf annotations.",
+  "displayed": 9000,
+  "existingMaps": [
+    {
+      "assumedDepth": 11,
+      "calibrationVersion": "b934421db7a4e9f0dea006533e38af98b90f52d5e336cfa24936777643d908e3",
+      "cameras": 6,
+      "extentType": "MODEL_BOUNDS_NOT_VERIFIED_BOUNDARY",
+      "geometryVersion": "e4fd4fd36287333bc0871db308a25234d627a00d78f9a15679173721f14bfe61",
+      "objects": 21,
+      "overlaps": [
+        {
+          "iou": 0.2601829008510931,
+          "objects": [
+            "01",
+            "06"
+          ]
+        },
+        {
+          "iou": 0.0019555167206131555,
+          "objects": [
+            "01",
+            "20"
+          ]
+        },
+        {
+          "iou": 0.09654281098546065,
+          "objects": [
+            "05",
+            "08"
+          ]
+        },
+        {
+          "iou": 0.02436438370091743,
+          "objects": [
+            "05",
+            "14"
+          ]
+        },
+        {
+          "iou": 0.0863528127319668,
+          "objects": [
+            "07",
+            "19"
+          ]
+        },
+        {
+          "iou": 0.011737337422015479,
+          "objects": [
+            "09",
+            "18"
+          ]
+        },
+        {
+          "iou": 0.004438284547741169,
+          "objects": [
+            "10",
+            "17"
+          ]
+        },
+        {
+          "iou": 0.07781230939033972,
+          "objects": [
+            "13",
+            "21"
+          ]
+        }
+      ],
+      "quality": {
+        "connected": true,
+        "floor_inlier_fraction": 0.7316,
+        "physical_accuracy": null,
+        "usable_for_review": true
+      },
+      "shelves": 5,
+      "source": "CACHED_RECONSTRUCTION",
+      "status": "MAP_ONLY",
+      "variant": "Crop/VGGT-Height"
+    },
+    {
+      "assumedDepth": 6,
+      "calibrationVersion": "3bd6c313f905b549c01e581df830917a0b1a04c59f96e18e008cc262bfd20e06",
+      "cameras": 6,
+      "extentType": "MODEL_BOUNDS_NOT_VERIFIED_BOUNDARY",
+      "geometryVersion": "3e089112a5e59b339e75634a4d7d93e94c143143f8bedca8ab340072b33e54cd",
+      "objects": 20,
+      "overlaps": [
+        {
+          "iou": 0.11879791572637764,
+          "objects": [
+            "01",
+            "03"
+          ]
+        },
+        {
+          "iou": 0.030535563728784597,
+          "objects": [
+            "01",
+            "04"
+          ]
+        },
+        {
+          "iou": 0.06371004431563512,
+          "objects": [
+            "02",
+            "05"
+          ]
+        },
+        {
+          "iou": 0.012167917258162686,
+          "objects": [
+            "02",
+            "06"
+          ]
+        },
+        {
+          "iou": 0.008116762279192077,
+          "objects": [
+            "02",
+            "08"
+          ]
+        },
+        {
+          "iou": 0.044992243467954385,
+          "objects": [
+            "04",
+            "11"
+          ]
+        }
+      ],
+      "quality": {
+        "connected": false,
+        "floor_inlier_fraction": 0.296,
+        "physical_accuracy": null,
+        "usable_for_review": false
+      },
+      "shelves": 5,
+      "source": "CACHED_RECONSTRUCTION",
+      "status": "MAP_ONLY",
+      "variant": "Stereo-ShopMap"
+    }
+  ],
+  "floorPlanIoU": null,
+  "geometryVersion": "85138ca8817ae63151cd88e8d7d989ae9d1b6feb5523d3d0ee2582f7a2296ee2",
+  "independentCAD": null,
+  "minFramesPerCamera": 2,
+  "minPointsPerTime": 3,
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "releaseState": "RESEARCH_ONLY",
+  "reviewGeometryMs": 233.97059994749725,
+  "scaleError": null,
+  "scaleVerified": false,
+  "schemaVersion": "spatial.experiment.v1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "secondaryUse": "MAP_ONLY",
+  "shelfLocalizationError": null,
+  "voxelSize": 0.1
+}

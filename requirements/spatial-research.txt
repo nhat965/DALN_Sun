@@ -1,0 +1,11 @@
+# Existing CPU-only geometry environment measured on CPython 3.12.10.
+# No detector, ML weights or display backend required by the pipeline.
+# OpenCV https://pypi.org/project/opencv-python/4.13.0.92/ (Apache 2.0, wheel includes third-party notices)
+opencv-python==4.13.0.92
+# https://pypi.org/project/numpy/2.4.4/ and https://pypi.org/project/scipy/1.15.3/ (BSD and bundled notices)
+numpy==2.4.4
+scipy==1.15.3
+# https://pypi.org/project/pillow/11.3.0/ (MIT-CMU). The AgriShelf reader has a separate Pillow environment.
+Pillow==11.3.0
+# https://pypi.org/project/psutil/6.1.0/ (BSD-3-Clause)
+psutil==6.1.0
