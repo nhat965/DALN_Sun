@@ -9,8 +9,10 @@ import numpy as np
 from packages.shopmap.capture import Capture, digest, protocol
 from packages.shopmap.rig_matching import affine_bank, plane_bank, unique_votes
 from packages.shopmap.rig_pose import Link, estimate, forest, relative, stereo_support
+from packages.shopmap.rig_refinement import fit_component, diagnostics
 from packages.shopmap.stereo_depth import DepthEvidence
 from scripts.spatial_rig_study import STUDY
+from scripts.spatial_refine import FOLLOW
 
 
 CFG = json.loads(STUDY.read_bytes())["selection"]
@@ -27,6 +29,26 @@ def view(i, rotation=None):
 
 
 class RegistrationStudy(unittest.TestCase):
+    def test_perturbed_component_after_stereo_optimization(self):
+        views = [view(i) for i in range(3)]
+        xyz = np.random.default_rng(7).uniform([-1., -1., 4.], [1., 1., 7.], (48, 3))
+        truth = [np.column_stack((np.eye(3), t)) for t in [[0., 0., 0.], [-1., 0., 0.], [0., -.9, 0.]]]
+        pixel = lambda i: ((xyz+truth[i][:, 3]) @ K.T)[:, :2]/xyz[:, 2:]
+        edges = [Link(i, j, relative(truth[i], truth[j]), len(xyz), 0.,
+                      np.c_[pixel(i), pixel(j)], xyz+truth[i][:, 3]) for i, j in ((0, 1), (1, 2), (0, 2))]
+        initial = {i: p.copy() for i, p in enumerate(truth)}
+        initial[2][1, 3] += .15
+        initial[1][:, :3] = cv2.Rodrigues(np.array([.07, -.08, 0.]))[0]
+        cfg = json.loads(FOLLOW.read_bytes())["refinement"]
+        poses, outcome = fit_component(views, initial, edges, [lambda x: xyz[:, 2]]*3, cfg)
+        self.assertEqual(outcome["status"], "REFINED")
+        self.assertGreater(outcome["robustCostBefore"], outcome["robustCostAfter"])
+        for i in range(3):
+            np.testing.assert_allclose(poses[i], truth[i], atol=1e-6)
+        diagnostics_rows, samples = diagnostics(views, poses, edges, protocol()["matching"])
+        self.assertEqual(len(samples), 144)
+        self.assertTrue(all(d["projectionPx"]["p95"] < 1e-6 for d in diagnostics_rows))
+
     def test_warps_never_add_cameras_or_duplicate_votes(self):
         v = view(0)
         bank = list(affine_bank(v, CFG)) + list(plane_bank(v, v, CFG))
