@@ -1,13 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { queryString, resource, type Query } from './contract';
+import { intradayDates, isTransfer, originalRevision, scopeMatches, transferRevision } from './intradayCalendar';
 
 const checksum = z.string().regex(/^[a-f0-9]{64}$/);
 const clock = z.iso.datetime({ precision: 0 });
 const n = z.number().int().nonnegative();
 const chance = z.number().min(0).max(1);
 const facility = z.string().regex(/^TW-[A-F0-9]{14}$/);
-const date = z.enum(['2020-03-23', '2020-03-28']);
+const date = z.enum(intradayDates);
 const sku = z.enum(['MASK-A', 'MASK-C']);
 const step = n.max(60);
 const filter = z.enum(['all', 'positive', 'zero', 'missing']);
@@ -15,7 +16,7 @@ export const request = z.object({ date, sku, store: facility.optional(), step: z
   page: z.string().regex(/^[1-9][0-9]{0,2}$/), q: z.string().regex(/^[A-Z0-9-]{0,17}$/), filter,
   stride: z.enum(['1','5','15','30']), review: z.enum(['0','1']) });
 const header = z.object({ version: z.literal('inventory.api.1'), dataset: z.literal('tw-nhi'), precision: z.literal('SECOND'),
-  index: checksum, revision: z.literal('nhi-116285-20200323-28-v1'), model: z.literal('inventory.nhi.1'),
+  index: checksum, revision: z.enum([originalRevision, transferRevision]), model: z.literal('inventory.nhi.1'),
   release: z.literal('RESEARCH_ONLY'), evidence: z.literal('PUBLIC_RESEARCH_DATA'), attribution: z.string().min(50),
   license: z.literal('Open Government Data License 1.0'), licenseUrl: z.literal('https://data.gov.tw/license'),
   source: z.literal('https://data.gov.tw/dataset/116285'), archive: z.literal('https://github.com/kiang/pharmacies') });
@@ -80,7 +81,9 @@ function useArchive<T>(route: string, args: Query, shape: z.ZodType<T>, match: (
   return useQuery({ queryKey: ['inventory-intraday', uri], retry: false, enabled, staleTime: 0, gcTime: 30000,
     queryFn: async ({ signal }) => {
       const response = await fetch(uri, { signal });
-      if (!response.ok) throw Error(response.status === 503 ?
+      if (!response.ok) throw Error(response.status === 503 && isTransfer(args.date ?? '') ?
+        'Thiếu chỉ mục buổi kiểm tra bổ sung. Chạy npm run retail:inventory:transfer lần lượt với prepare và build.' :
+        response.status === 503 ?
         'Thiếu chỉ mục theo phút. Chạy npm run retail:inventory:intraday lần lượt với prepare và build.' :
         response.status === 404 ? 'Cơ sở chưa xuất hiện trong buổi này. Hãy chọn cơ sở khác hoặc mốc muộn hơn.' :
         'Cần chọn lại cơ sở và bản tin.');
@@ -104,10 +107,10 @@ export function useMinutes(q: z.infer<typeof request>) {
   const matchScope = (d: z.infer<typeof scope>) =>
     d.sku === sku && d.step === Number(step) && d.date === date && d.instant <= d.asOf;
   const list = useArchive('intraday-catalog', { date, sku, step, page, q: q.q, filter }, catalog,
-    ({ data: d }) => matchScope(d) && d.filter === filter && d.page === Number(page) && d.q === q.q &&
+    ({ data: d, revision }) => scopeMatches(d.date,revision) && matchScope(d) && d.filter === filter && d.page === Number(page) && d.q === q.q &&
       (d.scoreStatus === 'EXPLORATORY') === Boolean(d.watch) && Boolean(d.watch) === !!d.scoreIndex &&
       (date === '2020-03-23') === (d.scoreStatus === 'TRAINING_WINDOW') &&
-      (!d.watch || date === '2020-03-28' && d.watch.budget === d.watch.items.length &&
+      (!d.watch || date !== '2020-03-23' && d.watch.budget === d.watch.items.length &&
         d.watch.repeats === d.watch.items.filter(r => r.previous !== null).length &&
         d.watch.items.every((r,i,a) => r.position === i+1 && (!i || a[i-1].risk >= r.risk) &&
           (r.previous === null || r.previous < d.step && r.previous >= d.step-5))) &&
@@ -117,9 +120,11 @@ export function useMinutes(q: z.infer<typeof request>) {
   const index = list.data?.index;
   const scoreIndex = list.data?.data.scoreStatus === 'UNAVAILABLE' ? 'absent' : list.data?.data.scoreIndex;
   const detail = useArchive('intraday-replay', { date, sku, step, store, review, stride, index, scoreIndex }, replay,
-    ({ index: actual, data: d }) => {
+    ({ index: actual, data: d, revision }) => {
       const { state: s, scenario: sim, score, decision, alert, workItem, timeline } = d;
-      return matchScope(d) && d.asOf === list.data?.data.asOf && actual === index &&
+      return matchScope(d) && d.asOf === list.data?.data.asOf && d.instant === list.data?.data.instant && actual === index &&
+        revision === list.data?.revision && scopeMatches(d.date,revision) &&
+        s.namespace === ['tw-nhi', revision, store, sku, 'NHI'].join(':') &&
         d.store === store && s.storeId === store && s.productId === sku && s.businessDate === date &&
         s.knownAt === d.asOf && s.eventTime === d.instant && s.lastObservation <= d.instant &&
         d.observations.every(r => r.availableAt <= d.asOf && r.eventTime <= r.availableAt && r.storeId === store && r.productId === sku) &&

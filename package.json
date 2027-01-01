@@ -9,6 +9,7 @@
     "retail:inventory:storage": "node scripts/inventory.mjs storage",
     "retail:inventory:intraday": "node scripts/inventory.mjs intraday",
     "retail:inventory:reminders": "node scripts/measure_inventory_reminders.mjs",
+    "retail:inventory:transfer": "node scripts/inventory.mjs transfer",
     "retail:inventory:rotation": "node scripts/measure_inventory_rotation.mjs",
     "retail:inventory:originals": "node scripts/inventory.mjs originals",
     "retail:inventory:staleness": "node scripts/inventory.mjs staleness",

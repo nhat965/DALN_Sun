@@ -10,6 +10,7 @@ const [task, ...args] = process.argv.slice(2);
 const studies = { queue: 'packages.dataset_validation.inventory_queue', originals: 'packages.dataset_validation.inventory_originals',
   storage: 'packages.dataset_manifest.inventory_storage',
   intraday: 'packages.dataset_validation.inventory_intraday',
+  transfer: 'packages.dataset_validation.inventory_nhi_transfer',
   staleness: 'packages.dataset_validation.inventory_staleness',
   bounds: 'packages.dataset_validation.inventory_balance_replay',
   calendar: 'packages.dataset_validation.inventory_calendar', alignment: 'packages.dataset_validation.inventory_alignment', apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',

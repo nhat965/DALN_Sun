@@ -7,6 +7,7 @@ import { InventoryPlot } from './InventoryPlot';
 import { actionLabels, asDate, fmt, statusLabels, type Navigate, type Query } from './contract';
 import { drivers, request, useMinutes, type MinuteCatalog, type MinuteFrame } from './intradayContract';
 import { ReminderComparison } from './ReminderComparison';
+import { isTransfer, transferDates } from './intradayCalendar';
 
 type Props = { params: Query; navigate: Navigate };
 type Lookup = z.infer<typeof request>;
@@ -14,6 +15,8 @@ const reset = { twReview: undefined, twPage: undefined, twQ: undefined, twFilter
 const initial = { ...reset, twDate: undefined, twStep: undefined, twStride: undefined, twSku: undefined };
 const balances = { all: 'Tất cả', positive: 'Số dư dương', zero: 'Bằng 0', missing: 'Thiếu bản ghi' };
 const kinds = { 'MASK-A': 'Khẩu trang người lớn', 'MASK-C': 'Khẩu trang trẻ em' };
+const sessions = { '2020-03-23': '23/03/2020 · Huấn luyện', '2020-03-28': '28/03/2020 · Đánh giá ban đầu',
+  ...Object.fromEntries(transferDates.map(day => [day, asDate(day) + ' · Kiểm tra bổ sung'])) };
 const clock = (iso: string) => new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(11, 19);
 const signal = (v: number | null) => v === null ? 'Chưa rõ' : fmt(v) + ' chiếc';
 const percent = (v: number) => fmt(v * 100, 2) + '%';
@@ -49,7 +52,8 @@ function Forecast({ frame }: { frame: MinuteFrame }) {
         </details>
       </>}
     </> : <p>{frame.scoreChanged ? 'Điểm dự báo và danh sách kiểm tra cần cùng phiên bản. Hãy đọc lại bảng điểm.' :
-      scoreStatus === 'TRAINING_WINDOW' ? 'Buổi này dùng để học. Chỉ đánh giá ở buổi 28/03.' :
+      scoreStatus === 'TRAINING_WINDOW' ? 'Buổi này dùng để học. Chọn một buổi muộn hơn để xem dự báo.' :
+      scoreStatus === 'UNAVAILABLE' && isTransfer(frame.date) ? 'Cần bảng điểm đúng buổi. Dựng lại bằng npm run retail:inventory:transfer -- build.' :
       scoreStatus === 'UNAVAILABLE' ? 'Thiếu điểm phù hợp. Có thể dựng lại bằng npm run retail:inventory:intraday -- study.' :
         'Chỉ dự báo khi bản tin hiện tại có số dư dương.'}</p>}
     {decision ? <div className="iv-suggest">
@@ -209,8 +213,8 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
         <b>{catalog ? clock(catalog.asOf) + ' · Đài Bắc' : 'Đang đọc…'}</b></div>
       <p>Khẩu trang phân phối theo hạn mức tại Đài Loan. Số dư do nguồn công bố, chưa kiểm đếm tại kệ.</p>
       <div className="iv-fields iv-anomaly">
-        <Filter label="Buổi công bố" value={q.date} values={{ '2020-03-23': '23/03/2020 · Huấn luyện', '2020-03-28': '28/03/2020 · Đánh giá' }}
-          onChange={twDate => move({ twDate })}/>
+        <Filter label="Buổi công bố" value={q.date} values={sessions}
+          onChange={twDate => move({ ...reset, twDate })}/>
         <Filter label="Loại hàng" value={q.sku} values={kinds} onChange={twSku => move({ twSku })}/>
         <label>Bản tin {step+1} / 61<input type="range" min="0" max="60" step="1" value={step}
           aria-valuetext={'Bản tin ' + (step+1)} onChange={e => seek(e.target.valueAsNumber)}/></label>
@@ -289,7 +293,7 @@ export default function IntradayReplay({ params: p, navigate }: Props) {
   return <>
     <div className="iv-bar">
       <button className="iv-link" onClick={() => navigate({ tab: 'overview' }, true)}><ArrowLeft size={16}/> Về sổ tồn kho</button>
-      <Status>NHI · Tháng 3/2020</Status>
+      <Status>NHI · Tháng 3–4/2020</Status>
     </div>
     {requested.success ? <MinuteSelection q={requested.data} navigate={navigate}/> :
       <Empty title="Liên kết bản tin không hợp lệ" action={<Button onClick={() => navigate(initial)}>Chọn lại buổi</Button>}/>}

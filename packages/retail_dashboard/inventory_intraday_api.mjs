@@ -2,7 +2,7 @@
 // the same publication cutoff. Only a requested post-review can read past it.
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, intradayObservation } from '../contracts/inventory_observation.mjs';
-import { intradayDates, intradayItems, intradayName, openIntraday, openIntradayForecast } from '../dataset_manifest/inventory_nhi.mjs';
+import { intradayDates, intradayItems, intradayName, openIntraday, openIntradayForecast, transferDates } from '../dataset_manifest/inventory_nhi.mjs';
 import { buildInventoryBundle, reduceInventorySignals } from './evidence_state_engine.mjs';
 
 const valid = ok => check(ok, 'INVALID_QUERY');
@@ -15,12 +15,12 @@ function parse(route, raw) {
     valid(keys.includes(name) && !Object.hasOwn(q, name));
     q[name] = value;
   }
-  valid(q.dataset === intradayName && intradayDates.includes(q.date) && intradayItems.includes(q.sku) &&
+  valid(q.dataset === intradayName && (intradayDates.includes(q.date) || transferDates.includes(q.date)) && intradayItems.includes(q.sku) &&
     /^(0|[1-9]|[1-5][0-9]|60)$/.test(q.step) && (q.index === undefined || /^[a-f0-9]{64}$/.test(q.index)));
   q.step = Number(q.step);
   if (replay) {
     valid(/^TW-[A-F0-9]{14}$/.test(q.store) && ['0','1'].includes(q.review ?? '0') &&
-      (q.scoreIndex === undefined || q.date === intradayDates[1] && /^(?:[a-f0-9]{64}|absent)$/.test(q.scoreIndex)) &&
+      (q.scoreIndex === undefined || q.date !== intradayDates[0] && /^(?:[a-f0-9]{64}|absent)$/.test(q.scoreIndex)) &&
       ['1','5','15','30'].includes(q.stride ?? '5'));
     q.stride = Number(q.stride ?? '5');
   } else {
@@ -60,7 +60,7 @@ export function intradayReader(root) {
     reader?.close(); reader = null;
   }
   function forecast(date, key, fetch) {
-    if (date !== intradayDates[1]) return { [key]: null, scoreStatus: 'TRAINING_WINDOW' };
+    if (date === intradayDates[0]) return { [key]: null, scoreStatus: 'TRAINING_WINDOW' };
     try {
       if (scores && (!scores.unchanged() || scores.source !== reader.sha256)) {
         scores.close(); scores = null;
@@ -76,8 +76,8 @@ export function intradayReader(root) {
   return {
     query(route, raw) {
       const q = parse(route, raw);
-      if (reader && !reader.unchanged()) close();
-      reader ??= openIntraday(root);
+      if (reader && (!reader.dates.includes(q.date) || !reader.unchanged())) close();
+      reader ??= openIntraday(root, q.date);
       check(!q.index || q.index === reader.sha256, 'STALE_SELECTION');
       const { revision, source, license, licenseUrl, attribution, archive, protocol } = reader;
       const meta = { dataset: intradayName, revision, index: reader.sha256, model: 'inventory.nhi.1',
@@ -88,7 +88,7 @@ export function intradayReader(root) {
       const selection = reader.select(q);
       const observations = selection.rows.map(intradayObservation);
       const state = reduceInventorySignals(observations, selection.asOf, selection);
-      let risk = q.date === intradayDates[1] && !(state.onHand > 0) ?
+      let risk = q.date !== intradayDates[0] && !(state.onHand > 0) ?
         { score: null, scoreStatus: 'NO_POSITIVE_BALANCE' } : forecast(q.date, 'score', model => model.read(selection));
       // A publication can stay valid while its optional ranking is replaced.
       // Never derive work from a different ranking than the one selected.

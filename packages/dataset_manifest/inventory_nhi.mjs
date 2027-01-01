@@ -1,6 +1,7 @@
 // Only the SQLite source reader can issue a dated intraday balance or a missing-row claim.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check } from '../contracts/inventory_source.mjs';
 import { openInventoryArtifact } from './inventory_reader.mjs';
@@ -9,18 +10,22 @@ const bytes = relative => readFileSync(new URL(relative, import.meta.url));
 const hash = data => createHash('sha256').update(data).digest('hex');
 const digest = relative => hash(bytes(relative));
 const manifest = '6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc';
+const transferManifest = '54fda055cb30043f1fdef1ab95015e05c6981b041b1a91ef7607d7bffd6a8b8a';
+const transferProtocol = '51f56dca7e5ae35c086b26183e2c800ca0a1d6c7c422ceac15992c5fe99056aa';
+const readers = new WeakMap();
 const issued = new WeakSet(), queries = new WeakSet(), forecasts = new WeakSet();
 export const isIntradayBalance = r => issued.has(r);
 export const isIntradaySelection = r => queries.has(r);
 export const isIntradayScore = r => forecasts.has(r);
 export const intradayDates = Object.freeze(['2020-03-23', '2020-03-28']);
+export const transferDates = Object.freeze(['2020-03-30', '2020-04-04', '2020-04-06', '2020-04-11', '2020-04-20', '2020-04-25']);
 export const intradayItems = Object.freeze(['MASK-A', 'MASK-C']);
 export const intradayName = 'tw-nhi';
 const equal = (a, b) => evidenceChecksum(a) === evidenceChecksum(b);
 const invalid = value => check(value, 'INVALID_INDEX');
-const position = (date, step) => {
-  check(intradayDates.includes(date) && Number.isInteger(step) && step >= 0 && step <= 60, 'DATE_OUT_OF_RANGE');
-  return intradayDates.indexOf(date)*61+step;
+const positionFor = dates => (date, step) => {
+  check(dates.includes(date) && Number.isInteger(step) && step >= 0 && step <= 60, 'DATE_OUT_OF_RANGE');
+  return dates.indexOf(date)*61+step;
 };
 
 function source() {
@@ -40,7 +45,36 @@ function source() {
       f.instant.startsWith(intradayDates[Math.floor(i/61)]) && (!i || pub.published > src.publications[i-1].published));
     return Object.freeze({ ...pub, file: f, instant: f.instant, step: i%61, fresh: pub.frame === i });
   });
-  return { contract, records, src };
+  return { contract, records, src, dates: intradayDates };
+}
+
+function transferSource(date) {
+  const data = bytes('../../configs/research/inventory-nhi-transfer-v1.json');
+  const registration = bytes('../../configs/research/inventory-nhi-transfer-protocol-v1.json');
+  invalid(hash(data) === transferManifest && hash(registration) === transferProtocol);
+  const src = freezeEvidence(JSON.parse(data));
+  const plan = JSON.parse(registration);
+  const registered = plan.dates.find(row => row.date === date);
+  invalid(registered && transferDates.includes(date) && src.protocol === transferProtocol &&
+    src.id === intradayName && src.revision === plan.revision && src.configuration.freshSeconds === 300 &&
+    src.attribution === plan.attribution && equal(Object.keys(src.days), transferDates));
+  const { files, publications } = src.days[date];
+  invalid(publications.length === 61 &&
+    hash(publications.map(r => r.commit+'@'+r.published+'\n').join('')) === registered.chain);
+  const contract = { schema: src.schema, dataset: src.id, revision: src.revision, date,
+    manifest: transferManifest, protocol: src.protocol, adapter: digest('inventory_nhi.py'),
+    transformation: digest('../dataset_validation/inventory_intraday.py'), transfer: digest('inventory_nhi_transfer.py'),
+    configuration: src.configuration };
+  const frames = new Map(files.map(f => [f.frame,Object.freeze({ ...f,
+    name: date+'/'+String(f.frame).padStart(2,'0')+'.csv', commit: publications[f.frame].commit })]));
+  const records = publications.map((pub,step) => {
+    const file = frames.get(pub.frame);
+    invalid(file && pub.frame <= step && publications[pub.frame].frame === pub.frame &&
+      file.instant.startsWith(date) && file.instant <= pub.published && pub.published.startsWith(date) &&
+      (!step || pub.published > publications[step-1].published));
+    return Object.freeze({ ...pub, file, instant: file.instant, step, fresh: pub.frame === step });
+  });
+  return { contract, records, src, dates: Object.freeze([date]), frozenModel: plan.model.sha256 };
 }
 
 const itemBalance = (row, sku) => sku === 'MASK-A' ? row.regular : row.small;
@@ -55,9 +89,13 @@ function observation(row, frame, scope) {
   return signal;
 }
 
-export function openIntraday(root) {
-  const { contract, records, src } = source();
-  return openInventoryArtifact(root, src.id, meta => equal(meta.contract, contract), db => {
+export function openIntraday(root, day = intradayDates[0]) {
+  check(intradayDates.includes(day) || transferDates.includes(day), 'DATE_OUT_OF_RANGE');
+  const transfer = transferDates.includes(day);
+  const { contract, records, src, dates, frozenModel } = transfer ? transferSource(day) : source();
+  const folder = transfer ? join(root, 'nhi-'+day, 'study') : root;
+  const position = positionFor(dates);
+  const reader = openInventoryArtifact(folder, src.id, meta => equal(meta.contract, contract), db => {
     const current = db.prepare('SELECT * FROM observations WHERE frame=? AND store=?');
     const catalogue = db.prepare('SELECT c.store,c.first,o.regular,o.small FROM roster c LEFT JOIN observations o ' +
       'ON o.store=c.store AND o.frame=? WHERE c.day=? AND c.first<=? AND instr(c.store,?)>0 ORDER BY c.store LIMIT 9001');
@@ -123,20 +161,27 @@ export function openIntraday(root) {
       invalid(validStock(balance) && balance > 0);
       return balance;
     }
-    return { list, select, outcome, watchBalance, revision: src.revision, protocol: src.protocol, attribution: src.attribution,
+    return { list, select, outcome, watchBalance, dates, revision: src.revision, protocol: src.protocol, attribution: src.attribution,
       archive: src.archive, source: src.source, license: src.license, licenseUrl: src.licenseUrl };
   }, 196_608_000);
+  readers.set(reader, { contract, root, folder, position, day: dates.at(-1), frozenModel });
+  return reader;
 }
 
 const features = ['small', 'elapsedMinutes', 'remaining', 'change1', 'change3', 'change5',
   'drops5', 'observed5', 'zeros5', 'ageSeconds'];
 export function openIntradayForecast(root, reader) {
-  const expected = { schema: 'inventory.nhi.risk.1', source: reader.sha256, manifest, protocol: reader.protocol,
+  const partition = readers.get(reader);
+  invalid(partition && partition.root === root);
+  const { contract, folder, position, day, frozenModel } = partition;
+  const expected = { schema: 'inventory.nhi.risk.1', source: reader.sha256, manifest: contract.manifest, protocol: reader.protocol,
+    ...(frozenModel && { transfer: digest('../dataset_validation/inventory_nhi_transfer.py'), date: day }),
     builder: digest('../dataset_validation/inventory_intraday_study.py'),
     engine: digest('../dataset_validation/inventory_forecast.py'), features, seed: 2601 };
-  return openInventoryArtifact(root, 'risk-tw-nhi', meta => equal(meta.contract, expected), (db, meta) => {
+  return openInventoryArtifact(folder, 'risk-tw-nhi', meta => equal(meta.contract, expected), (db, meta) => {
     const model = meta.model;
-    invalid(model.dataset === intradayName && equal(model.features, features) && model.horizon === 5 &&
+    invalid(model.dataset === intradayName && (!frozenModel || frozenModel === model.sha256) &&
+      equal(model.features, features) && model.horizon === 5 &&
       /^[0-9a-f]{64}$/.test(model.sha256) && model.cutoff === '2020-03-23T03:00:07Z');
     const score = db.prepare('SELECT risk,baseline FROM predictions WHERE step=? AND store=? AND sku=?');
     const effects = db.prepare('SELECT payload FROM explanations WHERE step=? AND store=? AND sku=?');
@@ -148,7 +193,7 @@ export function openIntradayForecast(root, reader) {
     // A prior appearance is a presentation hint only. Never suppress a slot or substitute another SKU.
     const prior = db.prepare('SELECT store,sku,step FROM explanations WHERE step BETWEEN ? AND ? ORDER BY step');
     function watch(date, step) {
-      invalid(date === intradayDates[1]);
+      invalid(date === day);
       position(date, step);
       const { n: total } = volume.get(step);
       invalid(total > 0 && total <= 18000);
@@ -164,7 +209,7 @@ export function openIntradayForecast(root, reader) {
         status: 'EXPLORATORY', repeats: items.filter(v => v.previous !== null).length };
     }
     return { source: reader.sha256, watch, read(selection) {
-      invalid(isIntradaySelection(selection) && selection.date === intradayDates[1] &&
+      invalid(isIntradaySelection(selection) && selection.date === day && selection.scope.sourceRevision === reader.revision &&
         selection.timeline.at(-1).remaining > 0 && model.cutoff < selection.asOf);
       const { storeId, productId } = selection.scope;
       const item = score.get(selection.step, storeId, productId);

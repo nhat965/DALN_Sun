@@ -1,6 +1,7 @@
 // The UI and the retrospective study share this two-publication calculation.
 // Never accept a future label, a completed task, or a display filter as a decision input.
 import type { MinuteCatalog, WatchList } from './intradayContract';
+import { scopeMatches } from './intradayCalendar.ts';
 
 export const reminderRules = ['all', 'first', 'republish', 'block', 'rising'] as const;
 export type ReminderRule = typeof reminderRules[number];
@@ -13,8 +14,8 @@ function requireMatch(ok: unknown): asserts ok {
 }
 function checked({ dataset, index, revision, data: d }: MinuteCatalog) {
   const w = d.watch;
-  requireMatch(dataset === 'tw-nhi' && revision === 'nhi-116285-20200323-28-v1' && digest.test(index) &&
-    d.date === '2020-03-28' && d.scoreStatus === 'EXPLORATORY' && d.scoreIndex && digest.test(d.scoreIndex) &&
+  requireMatch(dataset === 'tw-nhi' && scopeMatches(d.date,revision) && digest.test(index) &&
+    d.date !== '2020-03-23' && d.scoreStatus === 'EXPLORATORY' && d.scoreIndex && digest.test(d.scoreIndex) &&
     Number.isInteger(d.step) && d.step >= 0 && d.step <= 60 && typeof d.fresh === 'boolean' &&
     d.instant.startsWith(d.date) && d.asOf.startsWith(d.date) && Date.parse(d.instant) <= Date.parse(d.asOf) &&
     w && digest.test(w.model) && w.lookback === 5 && w.target === 'PUBLISHED_ZERO' && w.status === 'EXPLORATORY' &&
