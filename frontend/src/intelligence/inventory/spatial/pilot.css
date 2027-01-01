@@ -1,0 +1,14 @@
+.st-field-list,.st-sheet-list { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(172px,100%),1fr)); }
+.st-collect-zone { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:10px; align-items:end; }
+.iv .st-collection label,.iv .st-collection input { min-width:0; width:100%; }
+.iv .st-collection button { min-height:44px; }
+.iv .st-templates .iv-link { display:inline-flex; gap:6px; align-items:center; min-height:40px; text-align:left; overflow-wrap:anywhere; max-width:100%; }
+.st-check-row,.st-sheet-list>div { border-top:var(--iv-line); padding-top:10px; min-width:0; }
+.st-check-row p { margin-top:6px; }
+.st-sheet-list { grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr)); }
+.st-templates .iv-link svg { flex-shrink:0; }
+.st-trace ol { padding-inline-start:1.25rem; line-height:1.65; }
+@container (max-width:415px) {
+  .st-collect-zone { grid-template-columns:minmax(0,1fr) auto; }
+  .st-collect-zone label:first-child { grid-column:1/-1; }
+}

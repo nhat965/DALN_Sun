@@ -7,6 +7,8 @@ import { r12Registration } from './spatial_registration.mjs';
 import { indexedReplay, demandScenario } from './spatial_replay.mjs';
 import { bindingReadiness } from './spatial_binding.mjs';
 import { simulateLayout, scenarioNames } from './spatial_layout.mjs';
+import { fields, assessCollection, planFromQuery } from './spatial_pilot.mjs';
+import { sheets, headerOf, dictionary, blankManifest, planTemplate, pilotSchemaId } from '../dataset_manifest/spatial_pilot.mjs';
 
 export const spatialBase='/retail/spatial/v1/';
 const schemaVersion='spatial.api.1';
@@ -18,6 +20,7 @@ const temporal=['day','review','known','snapshot'];
 const numeric=['dx','dy','cx','cy','angle','quantity'];
 const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
 const routes={
+  'pilot.json':[...fields.map(([k])=>k),'zones'], 'templates.json':[],
   'readiness.json':[], 'geometry.json':['source','version'], 'reconstruction.json':['version'],
   'cameras.json':['camera','controls','version'], 'inventory.json':temporal,
   'replay.json':temporal, 'conflicts.json':[...temporal,'offset','limit'],
@@ -63,6 +66,14 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
     try{
       const q=parse(name,raw);
       signal?.throwIfAborted();
+      if(name==='pilot.json'||name==='templates.json'){
+        const meta={sourceMode:'metadata',datasetId:null,sourceRevision:pilotSchemaId,storeId:null,
+          sessionId:null,geometryVersion:null,calibrationVersion:null,mappingVersion:null,evidenceStatus:'UNBOUND',
+          qualityFlags:['METADATA_ONLY','NO_PRIVATE_ROWS','NO_AUTHORIZATION']};
+        if(name==='pilot.json')return respond(meta,assessCollection(planFromQuery(q)));
+        return respond(meta,{manifest:blankManifest(),plan:planTemplate,guide:dictionary(),
+          csv:sheets.map(s=>({name:s.file.split('/').at(-1),header:headerOf(s),rule:s.rule}))});
+      }
       if(name==='annotation.json'){
         ensure(/^(tray|phone)-[a-z]{3,15}$/.test(q.sample) && (!q.index || /^[0-9a-f]{64}$/.test(q.index)));
         const {annotationResults}=await import('../dataset_manifest/spatial_counts.mjs');
