@@ -39,12 +39,17 @@ def main():
     publish.add_argument("--group", choices=["development", "retrospective"], required=True)
     summary = commands.add_parser("summary", help="reconcile published counts without re-running forecasts or scores")
     summary.add_argument("--group", choices=["all", "development", "retrospective", "transfer"], default="all")
+    load = commands.add_parser("pressure", help="break down published train outcomes by prior-week SKU-day count")
+    load.add_argument("--group", choices=["development", "retrospective"], required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
     elif args.command in {"transfer-lock", "transfer"}:
         result = transfer_command(study_root(), freeze=args.command == "transfer-lock")
         print(json.dumps(result, allow_nan=False))
+    elif args.command == "pressure":
+        from packages.dataset_validation.allocation_pressure import pressure
+        print(json.dumps(pressure(study_root(), args.group), allow_nan=False))
     elif args.command == "summary":
         from packages.dataset_validation.allocation_summary import summarize
         print(json.dumps(summarize(study_root(), args.group), allow_nan=False))

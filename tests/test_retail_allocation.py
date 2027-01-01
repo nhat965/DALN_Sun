@@ -14,6 +14,47 @@ from packages.dataset_validation.allocation_events import FIELDS, adjudicate
 from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
 
 
+class PressureTests(unittest.TestCase):
+    def test_load_counts_unique_sku_days_and_obeys_unrounded_k_boundaries(self):
+        from packages.dataset_validation.allocation_pressure import prior_load
+        x = np.full((21, 7, 13), -1, dtype=np.float32)
+        x[:10, :, :4] = .2
+        self.assertEqual(prior_load(x, .2), (280, 70, 0))
+        x[10, 0, 0] = np.nextafter(np.float32(.2), np.float32(0))
+        self.assertEqual(prior_load(x, .2), (280, 70, 0))
+        x[10, 0, 1] = .2
+        self.assertEqual(prior_load(x, .2), (281, 71, 1))
+        x[:20] = .2
+        self.assertEqual(prior_load(x, .2)[1:], (140, 1))
+        x[20, 4, 12] = .5
+        self.assertEqual(prior_load(x, .2)[1:], (141, 2))
+        x[0, 0, 0] = -2
+        with self.assertRaises(ValueError):
+            prior_load(x, .2)
+
+    def test_shared_store_draws_keep_denominators_when_membership_changes(self):
+        from packages.dataset_validation.allocation_pressure import STORES, summarize_bins
+        n = STORES
+        x = np.zeros((2, n, 4, len(FIELDS)), dtype=np.int64)
+        x[:, :, :, 0] = 7
+        x[0, :, 2, FIELDS.index("early")] = 7
+        x[1, :, 2, FIELDS.index("early")] = 21
+        bins = np.zeros((2, n), dtype=int)
+        bins[1, :40] = 2
+        bins[1, 40:50] = 1
+        draws = np.ones((2, n), dtype=int)
+        draws[1, :40] = 2
+        draws[1, 40:80] = 0
+        summary = summarize_bins(x, bins, draws)
+        group = summary["bins"]["atMostK"]
+        self.assertEqual(summary["switchingStores"], 50)
+        self.assertEqual(group["storeDays"], (2*n-50)*7)
+        self.assertIsNone(summary["bins"]["oneToTwoK"]["ci95"])
+        effects = [3 - (n + 3*(n-i))/(2*n-i) for i in (50,80)]
+        self.assertEqual(summary["highMinusLow"]["ci95"]["P2-P0"]["early"],
+                         np.quantile(effects, [.025, .975]).tolist())
+
+
 class AdjudicationTests(unittest.TestCase):
     def scene(self, outages, actions, gaps=()):
         status = np.zeros((1, 16, 1), dtype=np.uint8)
