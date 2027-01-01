@@ -122,6 +122,7 @@ export default function ShelfReview({ params, navigate }: { params: Query; navig
     <div className="iv-bar"><div><h2><Camera size={20}/> Ảnh kệ AgriShelf</h2>
       <p>Ảnh thật từ nghiên cứu công khai · Không gắn với cửa hàng đang xem.</p></div>
       <div className="iv-bar">
+        <Button onClick={() => navigate({ tab:'shopmap',photo:undefined },true)}>ShopMap · Site03</Button>
         <Button onClick={() => navigate({ tab:'twin',photo:undefined },true)}>Bản sao số R12</Button>
         <Button onClick={() => navigate({ tab: 'spatial', photo: undefined }, true)}>Trở về bản đồ</Button>
       </div>

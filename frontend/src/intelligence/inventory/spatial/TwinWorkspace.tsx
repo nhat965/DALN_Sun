@@ -82,6 +82,7 @@ function StoreWorkspace({params,navigate,ready,drawing:g}:R12) {
       <div><h2><Store size={20}/> Cửa hàng R12 <Status tone="warning">Dữ liệu tổng hợp</Status></h2>
         <p>{g.floorId} · Phiên {ready.sessionId} · Chưa kiểm chứng vật lý</p></div>
       <div className="st-row">
+        <Button onClick={()=>navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
         <Button onClick={()=>navigate({tab:'shelf',photo:'tray-apple'},true)}><Camera size={16}/> Ảnh AgriShelf</Button>
         <Button onClick={()=>navigate({tab:'spatial'},true)}>Về sổ công khai</Button>
       </div>

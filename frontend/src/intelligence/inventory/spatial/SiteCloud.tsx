@@ -1,0 +1,181 @@
+import { useEffect, useRef, useState } from 'react';
+import { Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
+import * as T from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { world } from '../../../scene/spatialModel';
+import { colors, type SiteProps, type V3 } from './siteScene';
+import { SitePlan } from './SitePlan';
+
+type Runtime = { zoom:(factor:number)=>void; rotate:()=>void; fit:()=>void; refresh:()=>void };
+const vector=(p:V3)=>new T.Vector3(...world(...p));
+export default function SiteCloud(props:SiteProps) {
+  const {scene,focus,frustum}=props;
+  const host=useRef<HTMLDivElement>(null);
+  const runtime=useRef<Runtime|null>(null);
+  const latest=useRef(props);
+  const [failed,setFailed]=useState(false);
+  latest.current=props;
+  useEffect(()=>{
+    const node=host.current;
+    if(!node||failed)return;
+    let renderer:T.WebGLRenderer;
+    try {
+      renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
+    } catch {setFailed(true);return;}
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+    const canvas=renderer.domElement;
+    canvas.setAttribute('aria-label',scene.kind==='depth'?'Đám mây điểm Site03':'Vật thể tái dựng ShopMap');
+    node.prepend(canvas);
+    const group=new T.Scene();
+    const [x,y,X,Y]=scene.bounds;
+    const span=Math.max(X-x,Y-y);
+    const center=vector([(x+X)/2,(y+Y)/2,1.4]);
+    const eye=new T.OrthographicCamera(-span,span,span,-span,.01,span*15);
+    const orbit=new OrbitControls(eye,canvas);
+    orbit.minZoom=.5;
+    orbit.maxZoom=7;
+    orbit.minPolarAngle=.01;
+    orbit.maxPolarAngle=Math.PI*.85;
+    const grid=new T.GridHelper(1,Math.ceil(span),'#728599','#cfdae7');
+    grid.scale.set(X-x,1,Y-y);
+    grid.position.set(...world((x+X)/2,(y+Y)/2));
+    group.add(grid,new T.HemisphereLight(0xf5faff,0x647c8d,2.1));
+    const sun=new T.DirectionalLight(0xffedd3,2.3);
+    sun.position.set(8,12,6);group.add(sun);
+    const targets:T.Mesh[]=[];
+    const wire=new Map<string,T.LineSegments>();
+    const colorsById=new Map<string,string>();
+    const cube=new T.BoxGeometry(1,1,1);
+    const outline=new T.EdgesGeometry(cube);
+    const border=new T.LineBasicMaterial({color:'#394a66'});
+    const sphere=new T.SphereGeometry(span*.018,16,12);
+    const materials=new Map<string,T.MeshStandardMaterial>();
+    function paint(color:string) {
+      let material=materials.get(color);
+      if(!material){material=new T.MeshStandardMaterial({color,roughness:.76});materials.set(color,material);}
+      return material;
+    }
+    if(scene.kind==='depth'){
+      const {samples}=scene.review.cloud;
+      const positions=new Float32Array(samples.length*3);
+      const shades=new Float32Array(samples.length*3);
+      const low=new T.Color('#256493'),high=new T.Color('#c25929');
+      const tint=new T.Color();
+      samples.forEach(([x,y,z,count],i)=>{
+        positions.set(world(x,y,z),3*i);
+        tint.copy(low).lerp(high,T.MathUtils.clamp(z/3,0,1)).multiplyScalar(count>1?1.35:1).toArray(shades,3*i);
+      });
+      const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions,3))
+        .setAttribute('color',new T.BufferAttribute(shades,3));
+      const dots=new T.Points(geo,new T.PointsMaterial({size:3.2,sizeAttenuation:false,vertexColors:true}));
+      dots.frustumCulled=false;
+      group.add(dots);
+    } else {
+      for(const o of scene.map.obstacles){
+        const [a,b,r,t]=o.rect;
+        const color=o.assumed_depth?colors.overlap:o.kind==='shelf'?colors.shelf:colors.other;
+        const block=new T.Mesh(cube,paint(color));
+        block.scale.set(r-a,o.height,t-b);
+        block.position.set(...world((r+a)/2,(t+b)/2,o.height/2));
+        block.add(new T.LineSegments(outline,border));
+        block.userData={object:o.id};
+        block.name='object:'+o.id;
+        colorsById.set(block.name,color);
+        targets.push(block);group.add(block);
+      }
+    }
+    for(const c of scene.cameras) {
+      const marker=new T.Mesh(sphere,paint(colors.sensor));
+      marker.position.copy(vector(c.center));
+      marker.name='camera:'+c.id;
+      marker.userData={camera:c.id};
+      targets.push(marker);
+      colorsById.set(marker.name,colors.sensor);
+      const points=c.corners.flatMap((p,i)=>[vector(c.center),vector(p),vector(p),vector(c.corners[(i+1)%4])]);
+      const line=new T.LineSegments(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:'#954b06'}));
+      wire.set(c.id,line);group.add(line,marker);
+    }
+    let frame=0;
+    function draw(){
+      if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderer.render(group,eye);});
+    }
+    function refresh(){
+      const {focus,frustum}=latest.current;
+      for(const obj of targets) {
+        const selected=obj.userData.camera?focus.camera===obj.userData.camera:focus.object===obj.userData.object;
+        obj.material=paint(selected?colors.selected:colorsById.get(obj.name)!);
+        if(obj.userData.camera)obj.scale.setScalar(selected?1.6:1);
+      }
+      for(const [id,line] of wire)line.visible=frustum && (!focus.camera||id===focus.camera);
+      draw();
+    }
+    function fit(){
+      eye.position.copy(center).add(new T.Vector3(.68,1.07,1.3).multiplyScalar(span));
+      eye.zoom=1;
+      eye.updateProjectionMatrix();
+      orbit.target.copy(center);orbit.update();draw();
+    }
+    function resize() {
+      const {clientWidth:w,clientHeight:h}=node!;
+      if(w<2||h<2)return;
+      const k=span*.7/Math.min(w,h);
+      renderer.setSize(w,h,false);
+      eye.left=-w*k;eye.right=w*k;eye.bottom=-h*k;eye.top=h*k;
+      eye.updateProjectionMatrix();draw();
+    }
+    runtime.current={fit,refresh,zoom:(factor)=>{
+      eye.zoom=T.MathUtils.clamp(eye.zoom*factor,orbit.minZoom,orbit.maxZoom);eye.updateProjectionMatrix();draw();
+    },rotate:()=>{
+      eye.position.sub(orbit.target).applyAxisAngle(T.Object3D.DEFAULT_UP,Math.PI/6).add(orbit.target);
+      orbit.update();draw();
+    }};
+    const lost=(e:Event)=>{e.preventDefault();setFailed(true);};
+    let start:V3|undefined;
+    const down=(e:PointerEvent)=>{start=[e.clientX,e.clientY,e.pointerId];};
+    const up=(e:PointerEvent)=>{
+      if(!start || e.pointerId!==start[2] || Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return;
+      start=undefined;
+      const r=canvas.getBoundingClientRect();
+      const ray=new T.Raycaster();
+      ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),eye);
+      const item=ray.intersectObjects(targets,false)[0]?.object.userData;
+      if(item)latest.current.change(item);
+    };
+    canvas.addEventListener('webglcontextlost',lost);
+    canvas.addEventListener('pointerdown',down);
+    canvas.addEventListener('pointerup',up);
+    const observer=new ResizeObserver(resize);
+    observer.observe(node);
+    orbit.addEventListener('change',draw);
+    fit();resize();refresh();
+    return ()=>{
+      runtime.current=null;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      orbit.removeEventListener('change',draw);
+      orbit.dispose();
+      canvas.removeEventListener('webglcontextlost',lost);
+      canvas.removeEventListener('pointerdown',down);
+      canvas.removeEventListener('pointerup',up);
+      const resources=new Set<T.Material|T.BufferGeometry>([cube,sphere,outline,border,...materials.values()]);
+      group.traverse(o=>{
+        if(o instanceof T.Points || o instanceof T.Line || o instanceof T.Mesh){
+          resources.add(o.geometry);
+          for(const mat of Array.isArray(o.material)?o.material:[o.material])resources.add(mat);
+        }
+      });
+      for(const resource of resources)resource.dispose();
+      renderer.dispose();renderer.forceContextLoss();canvas.remove();
+    };
+  },[scene,failed]);
+  useEffect(()=>{runtime.current?.refresh();},[focus,frustum]);
+  if(failed)return <><p role="status">WebGL chưa khả dụng. Đang hiển thị hình chiếu 2D.</p><SitePlan {...props}/></>;
+  return <div ref={host} className="st-visual">
+    <div className="sc-map-tools">
+      <button aria-label="Phóng to 3D" onClick={()=>runtime.current?.zoom(1.25)}><Plus size={16}/></button>
+      <button aria-label="Thu nhỏ 3D" onClick={()=>runtime.current?.zoom(.8)}><Minus size={16}/></button>
+      <button aria-label="Xoay góc 3D" onClick={()=>runtime.current?.rotate()}><RotateCcw size={16}/></button>
+      <button aria-label="Đặt lại 3D" onClick={()=>runtime.current?.fit()}><Maximize size={16}/></button>
+    </div>
+  </div>;
+}
