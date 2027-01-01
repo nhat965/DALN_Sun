@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2027-01-01 · Inventory projections and review decisions
+
+Read a single revision and scope through the existing evidence reducer. Keep source observations, model estimates, and isolated scenarios distinct. Apply availability and ingestion cutoffs before reduction. Treat unknown movements as unknown and record a partial residual only when supported. Set D uses inclusive business dates. Set C comparisons with selling units require an explicit unverified conversion assumption. The calendar diagnostic must never modify a source value.
+
+Retain P0 and the d77 baseline. P5D is locked for retrospective research. Keep shelf placement unbound for public inventory sources. Authorize only synthetic geometry in this revision. Share the measured project budget between verified inputs and run outputs while preserving prior usage and independent workstream limits.
+
+[Design and versioned interfaces](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Preregistered P5 comparison](../configs/research/inventory-policy-p5-v1.json) · [Storage scope](../reports/tasks/inventory_digital_twin_v1/storage.md)
+
 ## 2026-12-06 — RetailAction-only action/event foundation after RA-01
 
 Use only RetailAction in the newly authorized development cycle; preserve all historical code/data/evidence without treating PRCV, CITIC, NVIDIA or MMPTRACK as inputs to RetailAction experiments. Legacy full-regression checks are baseline preservation evidence, never RetailAction science.

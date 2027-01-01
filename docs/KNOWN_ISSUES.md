@@ -1,5 +1,15 @@
 # Known Issues
 
+## Inventory Digital Twin v1 · research limits
+
+- Set C shows calendar-linked changes and lacks a verified conversion to selling units. Set D lacks a covering stock interval for 32,866 sales keys. Daily and weekly source availability is a declared assumption. Keep missing values and partial residuals visible.
+- No compatible untouched hourly period has qualified for P5 confirmation. P0 remains active. Public balances, shelf photos and Site03 have no approved common mapping. The R12 shelf flow is synthetic.
+- The inherited ShopMap source-review and vertical tests import files absent from the published base. An owner-local read-only check is recorded separately. The inventory spatial checks use the committed contract and fixtures.
+- Local SQLite partitions, footage, models and browser captures are outside Git. A fresh checkout needs [preparation](../reports/tasks/inventory_digital_twin_v1/demo_guide.md). The optional apparel study is noncommercial only. A production build still warns about two chunks above 700 kB.
+- [Experiment limitations and rollback](../reports/tasks/inventory_digital_twin_v1/overall_report.md) · [Test evidence](../reports/tasks/inventory_digital_twin_v1/test_evidence.json)
+
+## Earlier research issues
+
 - P1-09 has zero compatible scientific accuracy metrics on the current accepted subset: Site03 GT has global publisher-plane tracks but no per-camera boxes/local identities, predictions have no independently verified publisher correspondence, physical synchronization is unverified, and P2-03 fused trajectories do not exist. The harness PASS is implementation/operational readiness, not scientific validation.
 - The evaluation scope is two sensor0 cameras over frames 0–99, not the six-camera/500-frame dataset. Of 910 GT records, 710 are outside prediction frames; 200 frame-intersection records still cannot be paired scientifically. Seven predicted technical Global IDs must not be compared directly with two publisher tracks as customer-count error.
 - TrackEval remains uninstalled because current representations are incompatible. Installing it would not make MOTA/IDF1/HOTA evaluable and would add dependency surface without evidence value.

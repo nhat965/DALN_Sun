@@ -1,0 +1,283 @@
+# SmartStore · Multi-Source Inventory Digital Twin v1
+
+**01/01/2027 · [Draft PR #19](https://github.com/nhat965/DALN_Sun/pull/19) · RESEARCH_ONLY**
+
+Có thể mở `D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd` trên máy Windows đã chuẩn bị. Trong worktree, dùng `npm run retail:inventory:dev -- --open negative` để xem ngay trường hợp tồn âm. [Hướng dẫn demo và cài đặt](demo_guide.md) có các mã hàng, ngày chốt, thao tác, kết quả quan sát và giới hạn của từng ví dụ.
+
+**Kết luận cho người quản lý**
+
+1. **Kiểm tra độ đầy đủ của sổ trước khi đặt hàng.** Set D có 32.866 khóa ngày bán không có khoảng tồn tương ứng. Set C có dấu hiệu thay đổi theo lịch chốt sổ. Giao diện cho phép đi từ một cảnh báo đến dòng gốc và lý do đang giữ quyết định.
+2. **Giữ P0 làm mặc định.** Trong tám tuần LT, P5 tăng 1.112 lượt báo sớm và giảm 8.428 báo sai so với P0 tại K = 10. P5 giữ cơ hội buổi sáng tốt hơn P3, đồng thời báo sai nhiều hơn P3 10.010 lần. Chưa có kỳ xác nhận độc lập.
+3. **Dùng mô phỏng để so sánh giả định.** Trong bài toán VN2, quy tắc dựa trên lịch sử giảm tổng điểm chi phí 24.000 cent và để thiếu thêm 773 đơn vị. Khoảng tin cậy của chênh lệch chi phí còn chứa 0. Chưa có bằng chứng tiết kiệm thực.
+4. **Chưa gắn kệ thật.** Số dư cửa hàng và trạng thái kệ là hai phép đo riêng. Có thể thử điều kiện gắn vị trí bằng kịch bản R12 tổng hợp và xem điểm chú thích trên ảnh kệ công khai.
+
+## 1. Điểm xuất phát và đường tích hợp
+
+Các PR [#15](https://github.com/nhat965/DALN_Sun/pull/15), [#16](https://github.com/nhat965/DALN_Sun/pull/16), [#17](https://github.com/nhat965/DALN_Sun/pull/17) và [#18](https://github.com/nhat965/DALN_Sun/pull/18) tạo chuỗi phụ thuộc từ bộ máy bằng chứng qua d77, phân bổ theo giờ và kiểm tra buổi sáng. Khi chọn nền, các PR còn mở. Đã xác minh HEAD #18 là `6c84985cfd29af35e787baecee9758976231ba45` và [lần CI được báo cáo](https://github.com/nhat965/DALN_Sun/actions/runs/53081463053). Tạo worktree riêng để giữ nguyên thay đổi chưa commit trong checkout chính.
+
+Trước #19 đã có tổng hợp C/D, chưa có đường truy vấn từ mã hàng về trạng thái từng kỳ, công việc và mô phỏng ngay trong giao diện. Bản này mở rộng bộ giảm trạng thái, bộ quyết định, liên kết cảnh báo và công việc, máy chủ loopback và ứng dụng React hiện hữu. Python xác minh nguồn, lập chỉ mục và chạy nghiên cứu. Node đọc đúng phân vùng SQLite, tạo quan sát, tái dựng trạng thái có bằng chứng, cung cấp API `/retail/inventory/v1/` và tính kịch bản. Trình duyệt chỉ lấy phạm vi đang xem. [Thiết kế, công thức, API và giới hạn](architecture_decisions.md).
+
+**Triển khai và đo lường**
+
+| Phạm vi | Trạng thái | Căn cứ |
+|---|---|---|
+| Sổ C/D, chỉ mục, truy vấn lịch sử, bất thường và hàng đợi | IMPLEMENTED · EXECUTED · VERIFIED | Đối chiếu nguồn gốc, cardinality, thứ tự phát lại và phép tính SQL riêng |
+| Giao diện tiếng Việt, CLI, trình mở Windows | IMPLEMENTED · VERIFIED | Chọn cửa hàng và SKU, hậu kiểm, mô phỏng, khôi phục, thay đổi bộ lọc và lỗi nguồn trên Chrome |
+| Dự báo lượng bán, rủi ro số dư và tín hiệu công bố | EXECUTED · MEASURED · EXPLORATORY | Ba cửa sổ thời gian mỗi bảng ngày hoặc tuần, thêm thử nghiệm theo phút |
+| P0–P5 và nghiên cứu giữ lượt | RETROSPECTIVE_ONLY | Có dữ liệu LT cũ, xác nhận độc lập BLOCKED_DATA |
+| Nhập hàng, luân phiên kiểm tra, thay nhịp đọc | SIMULATION_ONLY | Có đối chiếu đầu vào và đầu ra, chưa biết phản ứng thực tế khi can thiệp |
+| Hình học, ánh xạ và kiểm tra kệ | IMPLEMENTED cho ví dụ tổng hợp · BLOCKED_EVIDENCE ngoài thực địa | Thiếu quyền, geometry, calibration, phiên, mốc và vị trí sản phẩm cùng cửa hàng |
+| Nhu cầu bị che khuất, sổ đủ mọi dòng, hiệu quả sau xử lý | BLOCKED_DATA | Thiếu nhãn nhu cầu, nhận hàng, điều chuyển, xử lý trả, hao hụt và kết quả công việc |
+| Triển khai cửa hàng, đặt hàng và gửi thông báo thật | NOT_RUN | Ngoài phạm vi cho phép |
+
+`VERIFIED` ở đây chỉ áp dụng cho phép đối chiếu nêu trong cùng hàng. Độ đúng vật lý, doanh thu và tác động quản lý cần nguồn xác nhận riêng.
+
+## 2. Nguồn công khai, quyền sử dụng và dung lượng
+
+[Danh mục 12 nguồn](dataset_inventory.json) lưu phiên bản, giấy phép, tệp, SHA-256, trường, khoảng thời gian, phạm vi sử dụng và giới hạn. [Nhật ký tìm nguồn](dataset_discovery.json) ghi 52 nhóm được sàng lọc, 48 mục truy vấn metadata và các lần không xác minh được. Không tính lại một lịch sử chỉ vì có nhiều bản công bố.
+
+| Nguồn và phạm vi đã chạy | Mục đích hợp lệ |
+|---|---|
+| LemeBase Set C và D, đối chiếu công bố Zenodo và Mendeley | Số dư, lượng bán, khoảng hiệu lực, dấu hiệu cần kiểm tra |
+| Set A và VN2, 67 cửa hàng, 599 cặp, 98.835 tuần–cặp | Dự báo, cờ khả dụng, đơn hàng và lượng đang chuyển theo luật cuộc thi. Đây là một lịch sử. |
+| Test-shop, 415.272 tuần–mã, 2.904 mã | Số bán, 356.485 số dư sổ có dữ liệu, thử chuyển tập. Một cửa hàng với lịch đã dịch. |
+| Bhagwati, 2.184 ngày–mã, 24 mặt hàng | Độ nhạy theo lô và chu kỳ cung ứng. Không có ngày thực nhận hoặc tồn đầu. |
+| RestockCheck, 818 cửa sổ ở 22 điểm có sự kiện trong 31 điểm theo dõi | Nhịp đọc trạng thái kênh nhận hàng. 810 cửa sổ đã đóng, 8 còn mở khi kết thúc. |
+| Áo khoác, 2.577 dòng, 819 mã | Độ nhạy theo cỡ và ngày ghi mua. CC BY-NC-SA 4.0, chỉ nghiên cứu phi thương mại. |
+| AgriShelf v4, 2.454 tệp nhãn được phân loại | Rà soát chú thích theo pixel. Không có nhãn hết hàng theo SKU. |
+| FreshRetailNet-50K và LT | Kế thừa mô hình d77, dữ liệu train, cờ theo giờ và bộ đánh giá v3. Số bán chuẩn hóa. |
+| NHI Đài Loan, 122 bản công bố, 83 mốc nguồn riêng | Kiểm tra độ trễ, bản đăng lại, số dư theo phút và dự báo số dư công bố về 0. Open Government Data License 1.0. |
+
+M5, Favorita, Rossmann và hai bộ UCI phù hợp cho một số bài toán bán hàng. Thiếu nhãn tồn thích hợp để xác nhận P5. Một số bảng có tên liên quan ERP hoặc nhập hàng dùng số liệu tổng hợp, kết quả mô hình hoặc không xác minh được nguồn và quyền. SKU-110K, RPC, Products-10K và D2S không cung cấp quan hệ vị trí kệ–sổ trong phạm vi cần thử. Retail Shelf Void Detection còn vướng giấy phép. Giữ MMPTRACK và Perceive trong phạm vi không gian riêng. GroZi chưa xác minh được, truy vấn Harvard Dataverse và OpenML trả lỗi, một số truy vấn DataCite hết thời gian. Không coi các truy vấn lỗi là bằng chứng nguồn không tồn tại.
+
+**Dung lượng.** Đã lấy 1.704.815.742 byte nội dung được thẩm định, gồm cả bản gốc C/D và bản tin đăng lại. Giữ 1.643.043.856 byte đầu vào. Dùng lại 421.834.865 byte train FreshRetailNet. Tại mốc kiểm kê 13:03 UTC, tổng logic 46.612.322.406 trên 50.000.000.000 byte, còn **3.387.677.594 byte** trong các vùng được tính. Dung lượng vật lý chỉ có cận dưới do 535 tệp cũ thiếu thông tin cấp phát. [Kiểm kê và cơ chế giữ ngân sách](storage.md).
+
+## 3. Thực nghiệm 1–3 · Tái dựng, đối chiếu và bất thường
+
+### Từ dòng gốc đến số dư
+
+Đối chiếu đúng thứ tự trên các trường quy định của [Zenodo 19784493](https://doi.org/10.5281/zenodo.19784493) và [Mendeley 27x8mjm8k4 v1](https://doi.org/10.17632/27x8mjm8k4.1). **902.363 dòng được ghép, 0 dòng khác trên các trường đối chiếu**, không thiếu đối tác. Điều này xác minh phép chuyển dữ liệu. Số dư tại cửa hàng vẫn cần kiểm đếm. [Bằng chứng](source_validation.json).
+
+Một quan sát thuộc đúng dataset, revision, cửa hàng, SKU, kênh và phạm vi vị trí. Bộ giảm áp dụng cả mốc kinh doanh và mốc biết, sắp xếp ổn định, khử sự kiện gửi lặp, giữ xung đột và khôi phục từ checkpoint. Với nguồn thiếu thời gian công bố, dùng giả định dữ liệu có sẵn khi chốt kỳ. Giá trị thiếu, số 0, lỗi thời, chưa xác minh, suy luận và mô phỏng tách riêng. Bản ghi đến sau kỳ đã chốt cần phát lại tiền tố bị ảnh hưởng.
+
+Sổ tính chênh lệch giữa hai số dư liền kỳ rồi trừ dòng ròng đã biết. Các thành phần gồm nhận, trả về kho, chuyển vào, bán, chuyển ra, hủy, ghi giảm và điều chỉnh có dấu. Thành phần chưa biết giữ trống. Không tự cộng hàng trả vào kho. Không có dữ liệu về luồng thì phần dư cũng để trống. `PARTIAL` cho biết chỉ đối chiếu được một phần, kể cả khi phần dư bằng 0.
+
+### Set C · theo ngày
+
+[Toàn bộ phép tái dựng](inventory_reconstruction_metrics.json) từ 31/12/2023 đến 20/04/2026 trên 29 cửa hàng, 338 SKU, 851 cặp.
+
+| Phép đo | Kết quả |
+|---|---:|
+| Dòng đọc và số dư hợp lệ | 491.857 |
+| Khóa cửa hàng–mã–ngày trùng, dòng bị loại, tồn âm | 0 |
+| Trạng thái giữa ngày đầu và cuối từng cặp | 586.084 |
+| Ngày thiếu nội bộ | 94.227 |
+| Độ phủ giữa hai mốc của từng cặp | 83,92% |
+| Độ phủ nếu kéo tới cuối toàn bảng, 692.978 ngày–cặp | 70,98% |
+| Số dư 0, số dư dương có nguy cơ thấp hơn ngưỡng | 18.129 và 1.811 |
+| So sánh hai kỳ liền nhau | 489.439 |
+| Không thay đổi, tăng, giảm | 442.642, 12.253, 34.544 |
+| Có thể đối chiếu một phần, không biết dòng, thiếu số dư liền kỳ trên các ngày có báo cáo | 488.497, 942, 2.418 |
+| Phần dư âm, dương và bằng 0 khi tạm so 1:1 | 33.214, 12.975 và 442.308 |
+
+`latest_on_hand` bất biến theo cặp nhưng khác số dư ngày ở 472.164 dòng. Loại khỏi quyết định. 715 dòng trả có lượng âm. 273 dòng có cờ trả kèm lượng ròng không âm cần tách chứng từ. Trong 887 dòng tồn 0 với lượng có dấu dương, 885 còn là bán rõ sau phân loại. Có thể giao dịch diễn ra trước khi chốt hết. Trong 10.049 cờ kiểm toán nguồn, 1.026 trùng ít nhất một dấu hiệu trong phép đo, 842 trùng bán khi tồn 0. Chưa có định nghĩa nhãn chung để tính độ chính xác phát hiện sự cố.
+
+**Phát hiện ảnh hưởng trực tiếp đến quyết định.** Chỉ 1.234/28.309 cặp ngày có bán đủ điều kiện khớp mức giảm 1:1. Giả thuyết hệ số theo lịch Chủ nhật khớp 24.147 trường hợp. Với bán được ghi rõ bằng 0, có 11.109/13.780 biến động vào Chủ nhật cuối tháng so với 6.826/395.308 ở các ngày ngoài Chủ nhật. Có 1.500/1.567 đợt thiếu nội bộ bắt đầu vào Chủ nhật cuối tháng. 485 chuỗi còn thiếu ở biên cuối. Đây là dấu hiệu cần xác minh cách cộng số dư, lịch xuất báo cáo và đơn vị. Chưa có căn cứ chia lại số dư hoặc quy trách nhiệm. [Kiểm tra lịch](calendar_check.json) · [Đối chiếu lượng bán](sales_alignment.json) · [Khoảng ngưng báo](staleness.json).
+
+### Set D · tra khoảng theo cửa hàng, mã và kênh
+
+Từ 01/06/2025 đến 24/04/2026 có 40 cửa hàng, 2.326 SKU. [Kết quả hai cách tính](reconciliation_metrics.json) trùng checkpoint #18 với quy ước tính cả hai đầu. Không bung lịch tới năm 9999 và không dùng ngày kết thúc tương lai làm đặc trưng.
+
+| Phép đo | Kết quả |
+|---|---:|
+| Dòng bán trước và sau nối | 125.751 và 125.751 |
+| Khoảng tồn, trong đó kết thúc mở | 284.755 và 22.701 |
+| Khoảng âm, khoảng 0 | 1.380 và 13.869 |
+| Khoảng sai, chồng lấn, dòng bị loại | 0 |
+| Khoảng trống giữa các khoảng, tổng ngày trống | 8.607 và 299.671 |
+| Khóa bán riêng biệt, trong đó nhiều dòng | 123.928 và 1.823 |
+| Khóa tồn dương, 0, âm | 79.665, 10.530, 867 |
+| Thiếu khoảng, trong đó có số bán dương | 32.866 và 32.796 |
+| Tỷ lệ ghép được | 73,48% |
+| Nếu loại ngày kết thúc, số khóa thiếu | 39.914 |
+
+Trong 73.252 khóa bán dương rõ ràng có hai số dư liền kỳ, 71.295 khớp mức giảm bằng lượng bán. Mức này hỗ trợ kiểm tra theo số dư cuối ngày, vẫn thiếu chứng từ cho những luồng khác. Trong 32.796 khóa thiếu có bán, 3.608 chưa từng thấy khoảng trước đó và 29.188 bị ngắt. 28.076 khóa bị ngắt ngay sau một ngày có số dư. Trong 28.781 khóa bị ngắt có đủ bảy ngày theo dõi, 26.784 chưa thấy số dư trở lại. Giữ nguyên giá trị chưa biết tại ngày thiếu ngay cả khi sau đó có báo cáo.
+
+### Sàng lọc và công việc
+
+[Phân tích dấu hiệu](anomaly_analysis.json) tính theo kỳ, các nhóm có thể chồng lấn. Set D có 10.505 khóa vừa bán vừa ghi nhận 0, 221 phần dư âm và 3.191 dương. Set C có 235.560 kỳ bán chậm, 242.941 kỳ có khả năng dư và 213 kỳ hết lặp lại. Mức bán 0 chỉ có ý nghĩa khi nguồn thực sự ghi 0. Tỷ lệ cao ở Set C và nghi vấn thang đo là lý do giữ kiểm tra dư hàng ở ưu tiên thấp. Các nhóm xung đột nhiều nguồn, chồng khoảng và kệ trống trái với sổ chỉ được kiểm chứng bằng trường hợp có kiểm soát.
+
+Một việc chính gắn với nguồn, cửa hàng, mã, kênh, ngày và ảnh chụp trạng thái. So sánh lần lượt thời hạn, yêu cầu giữ, mức nghiêm trọng và tỷ lệ lượng thiếu có điều kiện. Xử lý cùng hạng bằng thứ tự ổn định. Không cộng lượng hàng, ngày, điểm dự báo và xác suất vào một chỉ số. Ưu tiên kiểm tra nguồn khi số liệu thiếu, âm, cũ hoặc mâu thuẫn. Hướng dẫn kiểm đếm, kiểm tra vị trí hoặc xem lại bổ sung chỉ mở khi có bằng chứng tương ứng. Công việc chưa phân công. Chưa tích hợp luồng xác nhận hoàn thành hay đo hiệu quả sau can thiệp.
+
+[Thử luân phiên](queue_rotation.json) tính 692.978 ngày–cặp C và 14.635.042 ngày–mã–kênh D trong phạm vi có hạn. K = 10, chỉ tuần đủ bảy ngày, giữ ưu tiên và mọi lần xuất hiện đầu trong danh sách gốc. C tăng số việc riêng biệt cộng theo tuần–cửa hàng từ 81.047 lên 82.856, D từ 27.982 lên 64.465. Trong 37.074 lượt nhắc D bị thay, 34.414 trở lại hôm sau, 257 trở lại muộn hơn, 1.077 chưa trở lại trước cuối tuần và 1.326 ở ngày biên. Chưa biết nhân viên đã xử lý gì. Không tự đổi thứ tự mặc định.
+
+## 4. Thực nghiệm 4 · Dự báo và chuyển tập
+
+[Giao thức](../../../configs/research/inventory-forecast-v1.json) · [Kết quả theo thời gian, nhóm hàng và mức đầy đủ](forecasting_results.json)
+
+**Lượng bán quan sát.** Tách ba cửa sổ theo thời gian cho mỗi nguồn, mở rộng lịch sử huấn luyện, chỉ dùng nhãn kết thúc trước hoặc tại mốc chốt đầu tiên. Giữ riêng cửa hàng và SKU theo hàm băm trước khi tính đặc trưng gộp. Test-shop chỉ có một cửa hàng. So sánh với dự báo 0, lần cuối, cùng mùa, trung bình trượt, san bằng mũ, cùng thứ khi phù hợp, Croston-SBA, LightGBM Poisson, hai bước và phân vị. Bảng chỉ so các điểm có kết quả cho tất cả phương pháp. WAPE là tổng sai số tuyệt đối chia tổng bán quan sát.
+
+| Nguồn, kỳ tới | Điểm chung | MAE thấp nhất, LightGBM trung vị | WAPE trung vị | MAE trung bình trượt | RMSE thấp nhất |
+|---|---:|---:|---:|---:|---|
+| C, 1 ngày | 82.284 | 0,0553 | 99,78% | 0,1055 | 0,3663 với tuổi lần nhận khai báo trễ một kỳ |
+| C, 7 ngày | 77.928 | 0,3681 | 98,00% | 0,5061 | 1,0328 khi bỏ đặc trưng tồn |
+| A, 1 tuần | 23.361 | 1,5405 | 54,93% | 1,7848 | 3,9887 với trung vị |
+| Test-shop, 1 tuần | 113.256 | 4,5004 | 47,14% | 4,9770 | 17,9863 với san bằng mũ |
+
+Ở C một ngày, dự báo 0 đạt MAE 0,0554. Trung vị vẫn dự báo thiếu tổng cộng 4.522,12 trên 4.558 đơn vị bán khi chỉ cộng các sai lệch thiếu. Mô hình Poisson có MAE cao hơn nhưng thiếu 4.122,94. Với hàng bán gián đoạn, một MAE thấp có thể dẫn đến kế hoạch thiếu hàng. Chưa đủ bằng chứng chọn trung vị làm đầu vào duy nhất.
+
+- **Cửa hàng và sản phẩm giữ riêng.** Set A có 4.290 điểm thuộc nhóm cửa hàng giữ riêng. MAE trung vị 1,464 so với 1,674 của trung bình trượt. Trên 1.794 điểm thuộc SKU giữ riêng, lần lượt 0,989 và 1,090. Trong 111 danh mục có mẫu, 98 có MAE trung vị thấp hơn. Mã nhóm 200601 lại cao hơn 0,092. Các nhóm có thể giao nhau.
+- **Ít lịch sử và tốc độ bán.** Ở C một ngày, nhóm có dưới bảy kỳ bán được ghi trong 28 kỳ có 1.596 điểm, MAE trung vị 0,071. Nhóm lịch sử khuyết là 0,079 so với 0,051 khi đủ. Nhóm bán nhanh chỉ có 105 điểm, MAE 0,439. Ở test-shop, nhóm bán gián đoạn là 0,590 so với 8,361 ở nhóm đều. Mức bán của hai nhóm rất khác nhau.
+- **Độ bền và đặc trưng.** Che khoảng 20% lịch sử làm MAE Poisson của test-shop đổi từ 5,115 lên 5,701. Bỏ tồn ở C bảy ngày làm MAE tăng từ 0,514 lên 0,535 dù RMSE giảm. Đặc trưng giá hay tuổi lần nhận chỉ dùng trễ kỳ trong nghiên cứu. Không đưa chúng vào sổ hay biến ngày nhận thành lượng nhận.
+- **Chuyển tập.** Dùng đặc trưng tuần tương thích đã chuẩn hóa theo lịch sử từng chuỗi, không nối ID. Mô hình test-shop áp vào A có WAPE 53,08% và 66,59%, mô hình huấn luyện tại A là 53,15% và 66,47% trên cùng 7.787 điểm mỗi kỳ. Chưa thấy lợi thế nhất quán. Lịch test-shop đã dịch.
+- **Độ bất định.** Khoảng phân vị 10–90% có độ phủ thực 94,66–96,10% trên C một ngày, 91,82–93,15% trên C bảy ngày, 88,74–91,61% trên A và 91,12–92,14% trên test-shop. Mức danh nghĩa 80% chưa khớp. Xem độ rộng, sai số pinball, MASE khi mẫu số có nghĩa và phân tích dự báo thiếu ở từng lần đánh giá.
+
+**Nhu cầu tiềm ẩn.** Bán khi hết hàng có thể bị giới hạn. Chỉ dùng bán ghi được làm cận dưới có điều kiện, và thử che bớt lượng bán ở những ngày có số dư dương. Ví dụ cửa sổ đầu C có 860 kỳ bị gắn cờ và có số bán, chỉ 223 đủ lịch sử so sánh theo quy tắc đã đặt. Phép thử che bớt có nhãn bán gốc, chưa có nhãn lượng khách muốn mua khi thực sự hết. Giữ `BLOCKED_DATA` cho tuyên bố độ chính xác nhu cầu tiềm ẩn.
+
+**Rủi ro theo nguồn.** Đích là lần báo số dư 0 kế tiếp với C và test-shop, cờ thiếu khả dụng tuần kế với A. AP của mô hình lần lượt trong các khoảng 0,0289–0,0938, 0,1168–0,1668 và 0,0140–0,0685. Hiệu chỉnh Platt không ổn định qua thời gian. Ví dụ Brier ở C giảm từ 0,000793 xuống 0,000786 trong kỳ đầu rồi tăng từ 0,000821 lên 0,000869 trong kỳ cuối. Giữ điểm gốc khi phát lại, chỉ để tham khảo.
+
+**Set D.** Chọn các khóa có bán dương rõ ràng và số dư dương ở mốc chốt. Trong 13.398 điểm, 13.231 có nhãn số dư hợp lệ ngày sau, 63 về 0. LightGBM đạt AP 0,048696 so với 0,008837 khi chỉ dùng số dư. Tại ngưỡng chọn trước từng lần đánh giá, 338 cảnh báo có 18 đúng, precision 5,33%, recall 28,57%. Brier 0,004762 kém hơn 0,004749 của quy tắc số dư. Một nhãn âm bị loại và 166 nhãn vắng. Hai nhãn chưa biết nếu rơi đúng trường hợp đã có thể đảo thứ tự Brier. [Giới hạn do thiếu nhãn](balance_sensitivity.json). Sau thay đổi mã dùng chung, [đối chiếu nghiên cứu đã khóa](study_inputs.json) khớp 72.630 dòng đặc trưng, ba mô hình và 13.398 điểm gồm cả giải thích. Không sửa bộ đánh giá cũ.
+
+**NHI theo phút.** [Nguồn chính thức](https://data.gov.tw/dataset/116285) và [kho công bố lại](https://github.com/kiang/pharmacies). Hai phiên 09–11 giờ Đài Bắc ngày 23 và 28/03/2020. Trong 122 lần lưu có 39 lần trùng SHA-256. 501.372 dòng nguồn, 1.002.744 số dư, 6.444 mã cơ sở, hai mặt hàng. Chỉ giữ mã thay thế và các trường cần cho thời gian, số dư và truy xuất dòng.
+
+- Huấn luyện ngày 23, thử ngày 28 và tách nhóm cơ sở. Dự báo **số dư tại bản tin thứ năm sau lần đang đọc**. Trong 597.770 điểm có 549.034 nhãn, 5.061 giá trị 0, 984 thiếu và 47.752 vượt cửa sổ. AP của LightGBM 0,3808, so với 0,0796 theo nhóm số dư và 0,0092 theo tỷ lệ nền. Trên 110.177 nhãn của nhóm cơ sở giữ riêng, AP là 0,4084 so với 0,0757. Hai mã riêng đạt 0,4054 và 0,2098.
+- 6.009 đề xuất thuộc nhóm điểm cao nhất mỗi bản, 1.665 trường hợp khác nhau. 5.292 có kết quả, 2.193 đúng, 3.099 sai, 237 thiếu và 480 ngoài cửa sổ. Có 4.145 lượt đã xuất hiện trong năm bản trước. Hậu kiểm theo đợt riêng cho thấy 799/1.099 lần từ dương về 0 có cảnh báo, 1.558 lần ghi nhận trùng đợt. Trung vị khoảng báo trước đầu tiên 362 giây. Hai cách chấm có mẫu số và mục tiêu khác nhau.
+- Đối chiếu cả 6.009 lượt qua API trước và sau bật hậu kiểm giữ nguyên bằng chứng, quyết định, cảnh báo và việc. Khi điểm đổi phiên bản, giữ số dư và bỏ cảnh báo cũ. Đây là phân phối theo hạn mức, không có POS. Không dùng kết quả này xác nhận P5. [Nghiên cứu chi tiết](intraday_results.json).
+
+## 5. Thực nghiệm 5 · P5 bảo vệ buổi sáng
+
+[Chẩn đoán và các cửa sổ](policy_p5_results.json) · [Đăng ký trước](../../../configs/research/inventory-policy-p5-v1.json) · [Khóa lựa chọn](../../../configs/research/inventory-policy-p5-selection.json) · [Đối chiếu hành động theo SKU và giờ](policy_calls.json)
+
+**Trước khi chọn P5.** Ở 25.258 ngày–cửa hàng phát triển LT, 12/08–08/09/2024, K = 10, có 123.049 đợt đủ điều kiện. 34.889 đợt không đủ điểm mô hình. Với 118.947 cơ hội sớm, 47.072 nằm dưới ngưỡng sớm. P3 bỏ 32.212 cơ hội còn lại do phân bổ. Có 6.655 đợt chỉ P0 bắt được và 12.542 đợt chỉ P3 bắt được khi so từng cặp. P3 chuyển 2.923 cảnh báo sớm của P0 thành sát giờ, 4.845 lần gặp tình huống hết lượt và 2.701 lần giữ tới cuối ngày. P4 mất 1.778 cơ hội sớm buổi sáng so với P0 dù có thêm 666 báo sớm ròng ở nhóm số mã rủi ro vượt K. Brier của mô hình 0,08682 và ECE mười nhóm 0,01331. Số SKU đang hoạt động chỉ đại diện tải quan sát, không có diện tích thật của cửa hàng.
+
+Khóa khoảng thời gian tại `a68912c`, chẩn đoán tại `9726f8d`, đăng ký tại `3eb8bee` rồi chọn P5D tại `d2e756b` từ năm cấu hình trên phát triển K = 10. Dùng lại d77, ngưỡng từ tuần trước, thứ hạng SKU đang đủ điều kiện và thời gian chờ ba ô. Khi tải bảy ngày trước cao, bảo vệ tám trong mười lượt buổi sáng. Hai lượt cuối chỉ có thể giữ đối với điểm sát ngưỡng. Sau đó so sánh mức khẩn cấp với cơ hội còn lại ước tính từ lịch sử, điều chỉnh theo hiệu quả báo sớm từng giờ. Thiếu lịch sử thì dùng P0. Không đọc kết quả tương lai hay dùng quyết định tương lai của đối chứng.
+
+Cấp lượt ở cuối ô 06–18 và theo dõi nguồn tới ô 21. Một đợt được ghi công tối đa một lần trong cùng ngày. Cách 2–3 ô giờ là sớm, 1 ô là sát, không có lần bắt đầu trong ba ô kế tiếp là sai. Precision và recall tính cả sớm lẫn sát. Mất cơ hội sáng tính gộp mọi đợt P0 báo sớm lúc 06–11 mà phương án khác không còn báo sớm, không trừ cơ hội mới.
+
+### Tám tuần lặp lại đã từng được xem trong v3
+
+14/04–08/06/2025, **981 cửa hàng, 54.498 ngày–cửa hàng, 5.846.133 dự báo, 275.833 đợt**. K = 10. Không có ghi công trùng, cấp vượt ngân sách hay cảnh báo không đủ theo dõi. Đã đối chiếu lịch cấp lượt của P0–P4 và cách chấm v3.
+
+| Chính sách | Cấp lượt | Sớm | Sát | Sai | Precision | Recall | F1 | Mất sáng so với P0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| P0 | 361.194 | 80.464 | 43.888 | 236.842 | 34,43% | 45,08% | 39,04% | 0 |
+| P1 | 359.554 | 79.888 | 52.074 | 227.592 | 36,70% | 47,84% | 41,54% | 5.537 |
+| P2 | 354.014 | 80.593 | 54.385 | 219.036 | 38,13% | 48,93% | 42,86% | 10.626 |
+| P3 | 354.635 | 82.247 | 53.984 | 218.404 | 38,41% | 49,39% | 43,22% | 6.129 |
+| P4 | 360.569 | 80.837 | 48.497 | 231.235 | 35,87% | 46,89% | 40,65% | 3.528 |
+| P5D | 358.829 | 81.576 | 48.839 | 228.414 | 36,34% | 47,28% | 41,10% | 258 |
+
+Với P5, 41.944 báo trước hai ô giờ và 39.632 trước ba ô. Trong ngày, 7.136 cơ hội sớm gốc bị mất và 8.248 mới được bắt. 3.641 cảnh báo sớm chuyển sang sát. P5 có 114.574 lượt lặp sau khi đủ thời gian chờ. Phân biệt với cấp trùng một đợt. Tỷ lệ sai trung bình 4,191 lượt mỗi ngày–cửa hàng, so với P0 là 4,346 và P3 là 4,008.
+
+### Độ ổn định và nhóm suy giảm
+
+So sánh ghép cặp, lấy mẫu lại 2.000 lần theo cửa hàng, giữ toàn bộ ngày kể cả ngày không phát hành. Mỗi ô thay đổi là trên một ngày–cửa hàng. Bảng ghi khoảng 95% của P5 trừ P0 và cận trên cho số cơ hội sáng mất. Tiêu chí hồi cứu yêu cầu cận dưới báo sớm dương, cận trên báo sai không dương, cận trên mất sáng ≤ 0,02.
+
+| Khoảng, K = 10 | Ngày–cửa hàng | Thay đổi báo sớm | Thay đổi báo sai | Cận trên mất sáng |
+|---|---:|---:|---:|---:|
+| 14/10–10/11/2024 | 25.726 | [0,01321 · 0,02628] | [−0,11833 · −0,09262] | 0,00280 |
+| 16/12/2024–09/02/2025 | 53.285 | [0,01253 · 0,02093] | [−0,11555 · −0,09466] | 0,00248 |
+| 14/04–08/06/2025 | 54.498 | [0,01484 · 0,02623] | [−0,16919 · −0,14031] | 0,00588 |
+
+P5 đáp ứng ba điều kiện hồi cứu đối với P0 ở các kỳ trên. So với P3 ở kỳ lặp lại, chênh lệch báo sớm **−0,01231** [−0,01869 · −0,00592], báo sai **+0,18368** [0,16498 · 0,20239]. P5 không đạt tiêu chí tốt hơn P3. Với K = 5, P5 có 51.562 báo sớm và 138.860 sai, P0 là 49.152 và 147.987, P3 là 54.246 và 122.676. Với K = 20, lần lượt 105.541 và 310.722, 105.374 và 313.543, 105.322 và 308.073. Đây là độ nhạy với phần mở rộng quy tắc ngân sách, không dùng để chọn lại.
+
+So P5 với P0, 330 cửa hàng tăng báo sớm, 211 giảm, 440 giữ nguyên. Có 18 cửa hàng xấu đi cả hai chỉ số. Ở 8.019 ngày có số SKU rủi ro vượt K, P5 có thêm 1.167 báo sớm nhưng mất 250 cơ hội sáng. Hai nhóm tải thấp hơn mất ròng 26 và 29 báo sớm. Riêng Chủ nhật mất 98 cơ hội sáng. Ngày P0 không hết lượt vẫn mất ròng 129 báo sớm. Các phân nhóm là thăm dò. Xem `lastslot` ở [hướng dẫn](demo_guide.md) để mở lại quyết định giữ lượt sai.
+
+**Cổng phát hành.** Tất cả là LT train từng được tiếp cận. Chưa có bảng tương thích hoàn toàn mới sau 20/07/2025, có 35 ngày lịch sử và tám tuần trọn vẹn để đăng ký xác nhận trước khi mở. Giữ P0. P3 và P5 là ứng viên nghiên cứu với đánh đổi khác nhau.
+
+## 6. Thực nghiệm 6 · Nhập hàng có điều kiện
+
+[So sánh đầy đủ, tham số, mã đầu vào và giới hạn](replenishment_simulation_results.json)
+
+**Theo ngày.** Set C, 12 chuỗi có 28 ngày liên tục ghi số tồn dương và bán 0–9 đơn vị mỗi ngày, ít nhất tám ngày có bán, số dư khởi đầu 1–12. Đây là mẫu chủ đích có hoạt động cao. Mỗi kịch bản 21 ngày dùng 200 mẫu ghép cặp, sức chứa 30, hạt giống 2601–2612 theo thứ tự 12 mốc, giao chậm thêm 0–2 ngày. Tổng 91.200 quỹ đạo. Cả 12 số dư quan sát giữ nguyên. Giả định 1:1 chưa xác minh. Mỗi chuỗi có trọng số bằng nhau.
+
+| Quy tắc với thời gian giao cơ sở 3 ngày | Thiếu trung bình | Tồn trung bình | Đặt trung bình |
+|---|---:|---:|---:|
+| Không bổ sung | 4,876 | 2,235 | 0 |
+| Đặt một lần | 0,653 | 9,116 | 10,000 |
+| Điểm đặt lại | 0,249 | 7,327 | 13,500 |
+| Tối thiểu – tối đa | 0,262 | 10,393 | 16,928 |
+| Kiểm tra định kỳ | 0,175 | 15,250 | 24,069 |
+| Dự trữ an toàn | 0,318 | 6,230 | 12,192 |
+| Theo dự báo | 0,475 | 3,982 | 8,795 |
+| Theo phân vị | 0,182 | 10,393 | 18,396 |
+
+Khi tăng thời gian giao từ 1 lên 3 rồi 7 ngày, quy tắc điểm đặt lại cho thiếu trung bình 0,039, 0,249 và 1,148. Tồn trung bình giảm từ 8,491 xuống 7,327 rồi 5,578. Quy tắc định kỳ bảo vệ phục vụ với tồn cao. Khoảng Monte Carlo mô tả sai số lấy mẫu khi cố định 12 điểm bắt đầu. Không có phí nhận, hạn dùng hay hao hụt thực để tính ROI. Ca tương tác ở hướng dẫn dùng 100 mẫu, hạt giống 2601, bỏ giới hạn sức chứa và trễ thêm 0 nên kết quả khác bảng.
+
+**Theo tuần.** VN2 đối chiếu hết 98.835 ô tuần, 599 dòng bắt đầu và 3.594 dòng đặt theo cuộc thi. Không có phiếu thực nhận. Dùng tồn và hàng đang chuyển đã công bố, kiểm tra 10.782 tiền tố. Điểm là phí giữ cộng phí thiếu theo luật cuộc thi, tách phần thiết lập chung. Trong tám tuần với 10.516 đơn vị nhu cầu giả định, bốn phương án có kết quả như sau.
+
+| Quy tắc | Điểm chi phí, cent | Đơn vị thiếu | Đơn vị đặt |
+|---|---:|---:|---:|
+| Đơn công bố | 433.400 | 1.078 | 11.379 |
+| Trung bình 13 tuần | 417.320 | 2.748 | 8.224 |
+| Phân vị theo tỷ lệ chi phí | 444.540 | 1.306 | 11.503 |
+| Lịch sử | 409.400 | 1.851 | 9.986 |
+
+Quy tắc lịch sử giảm điểm ở 38 cửa hàng, tăng ở 29. Khoảng 95% của chênh lệch trung bình theo cặp là [−95,03 · 13,73] cent khi lấy mẫu lại theo cửa hàng. Phân tích hậu kiểm thêm mục tiêu 95% cho kết quả đáp ứng 85,74% sản lượng và thiếu 1.500 đơn vị. Không có bảo đảm đạt mục tiêu đặt ra.
+
+**Chu kỳ và cỡ.** Bhagwati thử 5.508 quỹ đạo cho 24 SKU ở hai mốc tháng 9 và 10/2022, tất cả pha giao và ba giả định đầu kỳ. Ở 31/10 với tồn đầu giả định 0, phát lại lịch sử sẵn có cho tỷ lệ ngày phục vụ đủ 95,46%, giảm xuống 91,20% nếu trễ hai ngày. Với [áo khoác](apparel_study.json), nếu giả định dòng mua trở thành hàng sau ba ngày, tính theo cỡ làm lộ thêm 144 đơn vị yêu cầu tồn đầu tối thiểu so với gộp cỡ. Chưa có số dư thực và biên nhận để kiểm chứng giả định.
+
+## 7. Thực nghiệm 7 · Từ bằng chứng đến giao diện
+
+| Trường hợp | Trạng thái đã dựng | Hành động và kiểm chứng |
+|---|---|---|
+| C, STR-006 · PROD-0000202, 04/02/2025 | Tồn 2, ngưỡng kiểm tra 63 theo giả định. Mức bán 28 ngày trung bình 2,36. | Xem nguy cơ, lịch sử, cửa sổ nguồn và việc kiểm tra. So sánh phương án, phát lại. Đổi ngày về 26/01 để thấy lý do giữ kiểm tra sổ. |
+| D, STR-1198 · PROD-159674 · CH-1, 03/04/2026 | 3 → 1, bán 1, phần dư −1, dữ liệu luồng chưa đủ. | Xem việc đối chiếu, điểm nghiên cứu, chạy giả định mỗi ngày 1 đơn vị và kiểm tra lại mã trạng thái. |
+| D, STR-1006 · PROD-100353 · CH-1, 19/01/2026 | Bán 2, thiếu khoảng, tồn chưa biết. | Chỉ kiểm tra nguồn. Chặn lập kế hoạch khi không biết số dư đầu. |
+| D, STR-1006 · PROD-138995 · CH-1, 21/03/2026 | Tồn −2, bán 1. | Đề nghị kiểm đếm và rà soát chứng từ, không suy ra lệnh mua. |
+
+**Giao diện.** Từ tổng quan có thể chuyển danh sách, tìm và lọc mã, mở chi tiết, biểu đồ tồn và bán, các dấu hiệu, bằng chứng, công việc, so sánh P0–P5, so sánh nhập hàng, bản sao số và phát lại. Có phát, tạm dừng, tua theo kỳ, điều chỉnh tốc độ, hậu kiểm, xuất và mở lại kịch bản ngày. Đã kiểm tra trạng thái trống, lỗi và thử lại, bàn phím, đổi lựa chọn nhanh, kích thước 320–1.440 px. 33 nhóm thao tác trên Chrome, 299 yêu cầu trong lần kiểm tra giao diện, 61 ảnh và một video Full HD riêng. [Lệnh mở và minh họa](demo_guide.md) · [Bằng chứng chạy](test_evidence.json).
+
+**Không gian.** [Kết quả gắn vị trí](spatial_binding_status.json) kiểm tra năm trường hợp công khai, R12 tổng hợp, ảnh và ví dụ bộ nhập ShopMap có sẵn riêng trên máy. Một SKU thử có số dư cửa hàng 5, hai vị trí với số dư đều trống. Tín hiệu kệ trống tạo `HOLD_FOR_REVIEW`. Phiên bản hình học sai và bản chỉ xem bị chặn. Ở AgriShelf có 2.318 cặp ảnh–nhãn hợp lệ và 21.383 điểm, 136 tệp nhãn bị loại với nguyên nhân. Điểm ảnh không cho biết số dư hay tọa độ cửa hàng. Không dùng detector mới, không gắn dữ liệu công khai vào Site03 và không nâng cổng spatial.
+
+## 8. Thực nghiệm 8 · Thiếu dữ liệu, lỗi và khôi phục
+
+- [Gây lỗi có kiểm soát](decision_sensitivity.json) trên 5.392 mốc C và 4.656 mốc D có số dư. Trong 6.450 mốc D lấy mẫu ban đầu có 1.794 thiếu số dư, tách khỏi so sánh ghép cặp. Tất cả mốc đủ điều kiện khớp sau xử lý trùng và khôi phục. Mất nguồn tồn khiến số trường hợp có thể lập kế hoạch bằng 0. Với 1.740 mốc bán dương của C, số việc ưu tiên cao tăng từ 69 lên 1.740. Với D tăng từ 626 lên 4.656. Đây là áp lực kiểm tra dữ liệu do lỗi giả định.
+- [Thử phục hồi trên Set A](recovery.json) giữ nguyên chỉ mục đang phục vụ, tệp gián đoạn và tệp hỏng. Sau dựng lại, 599 dòng danh mục và 98.835 dòng hoạt động có cùng mã nội dung theo khóa. Tệp SQLite có thể khác byte vật lý. Không đưa bản dựng dở ra API.
+- Các thử nghiệm hợp đồng bao gồm trùng, mâu thuẫn, đến muộn, đảo thứ tự, khoảng chồng, ngày không hợp lệ, đơn vị khác nhau, đổi dữ liệu tương lai, thiếu nguồn, sai checkpoint và trạng thái sau mô phỏng. Trên trình duyệt có thử chủ động trì hoãn và làm lỗi phản hồi. Không thấy số dư cũ dưới tên cửa hàng mới trong các ca đã chạy. Đây là kiểm thử tình huống, chưa có bằng chứng lỗi thực địa.
+- Bộ kiểm thử ShopMap cũ phụ thuộc tệp chưa được commit ở checkout gốc. Ba tệp thử nhánh này gặp `ERR_MODULE_NOT_FOUND` như nền. Bốn tệp khi chạy chỉ đọc tại checkout gốc đạt 38/38. Tách kết quả này khỏi kiểm thử không gian của nhánh và CI. Không đưa mã chưa commit của đồng đội vào PR.
+
+## 9. Hiệu năng và quy mô
+
+Windows, Ryzen 5 6600H, 12 luồng logic, RAM 16.312.721.408 byte, Node.js 24.16.0. [Từng công đoạn](stage_timings.json) và [HTTP, trình duyệt và bộ nhớ](performance_metrics.json) ghi riêng phạm vi đo. Số đo CPU có thể vượt thời gian thực khi dùng nhiều luồng.
+
+| Công đoạn | Thời gian thực | Chi tiết |
+|---|---:|---|
+| Tải và xác minh C/A/D | 12,65 s | 14.746.517 byte, không giải nén |
+| Bốn phân vùng chính từ đầu | 19,74 s | 1.417.668 dòng gồm bảng phụ, 71.810 dòng/s, RSS đỉnh 145.743.872 byte |
+| Giảm trạng thái C | 45,80 s | CPU 38,27 s, RSS trung bình lấy mẫu 266,8 MB, đỉnh 308,2 MB |
+| Đối chiếu D | 16,62 s | CPU 14,58 s, RSS trung bình 366,0 MB, đỉnh 400,5 MB |
+| Dự báo C | 74,13 s | Đặc trưng 4,23 s, huấn luyện 54,97 s, suy luận 1,14 s, giải thích 7,75 s |
+| Dự báo D sau khi trích xuất | 3,75 s | Huấn luyện 0,51 s, suy luận 0,04 s, giải thích 1,35 s |
+| P5, kỳ lặp lại | 86,73 s | Dự báo 36,96 s, phân bổ 23,24 s |
+| Mô phỏng ngày | 1,07 s | 91.200 quỹ đạo, RSS đỉnh 117,7 MB |
+| Dựng trước hàng đợi C và D | 100,94 s và 278,68 s | 259.126 và 884.177 việc, chỉ mục 27,26 MB và 36,38 MB |
+
+**Truy vấn và phục vụ.** Hai lần đo cùng 3.577 yêu cầu, 59.753.944 byte mỗi lần, cùng mã băm chuỗi yêu cầu–phản hồi. Phân bổ có giới hạn dùng một luồng phụ cho truy vấn đồng thời Set D. Toàn lần đo 26,79 s, CPU 22,31 s, RSS lấy mẫu trung bình 433,6 MB, đỉnh 568,3 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng cache. Không áp tỷ lệ này cho toàn ứng dụng.
+
+| Đường đo trên loopback | Mẫu | P50 ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|
+| Lịch sử C | 100 | 8,12 | 10,96 | 11,45 |
+| Lịch sử khoảng D | 100 | 5,14 | 6,87 | 7,67 |
+| Cửa hàng–ngày D chưa có danh sách lưu | 40 | 34,79 | 41,25 | — |
+| Mô phỏng 3 × 100 | 100 | 9,95 | 12,65 | 14,51 |
+| Phát lại NHI | 122 | 2,71 | 3,44 | 4,71 |
+| Nhiều cửa hàng đồng thời, tuần tự | 40 | 139,60 | 239,77 | — |
+| Cùng tải, có luồng phụ | 40 | 76,07 | 152,39 | — |
+| 40 cửa hàng khác nhau, tuần tự | 40 | 216,44 | 299,63 | — |
+| Cùng 40 cửa hàng, có luồng phụ | 40 | 109,61 | 130,96 | — |
+
+Các nhóm trên dưới 200 ms ở cấu hình có luồng phụ. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 105,8 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
+
+**Trình duyệt.** Hoãn mã 3D đến khi cần và tải sớm module tồn kho. Trên 20 ngữ cảnh Chrome mới cho mỗi cấu hình, cùng máy chủ, JS tải ban đầu từ 2.476.227 còn 1.575.157 byte, P95 đến tổng quan có biểu đồ từ 614,2 qua 588,4 xuống 349,9 ms. Nội dung, phản hồi và mã chỉ mục khớp. Trong lần kiểm tra riêng, tổng quan đầu tiên 451,3 ms, P95 đổi cửa hàng 83,1 ms và đổi mã 134,1 ms trên 20 lượt mỗi loại. Còn cảnh báo Vite về hai gói khoảng 710 kB. Không xóa cache hệ điều hành khi đo.
+
+Thử phát lại 700 rồi 1.400 bước trên cùng chuỗi 175 ngày. Kiểm tra năm trường mỗi bước và mã chuỗi. Sau thu gom bộ nhớ, cuối vòng 2–8 giữ 2.066 nút DOM và 304 listener. Dung lượng đối tượng tăng 416 byte, mã V8 tăng 1.492.608 byte giữa vòng đầu và cuối. Chưa thấy tăng đều dữ liệu phát lại còn sống trong thử nghiệm này. Cần kiểm tra lâu hơn trong môi trường triển khai.
+
+**Điểm nghẽn.** Phần dựng trước hàng đợi D tốn thời gian nhất trong các bước nêu trên. Dùng chỉ mục theo phiên bản, đọc giới hạn, dùng lại phân vùng có nội dung trùng và checkpoint. Khi nguồn thay đổi trong một phân vùng vẫn cần dựng lại phân vùng đó. Không chứng minh được lợi ích di chuyển sang DuckDB trong phạm vi này.
+
+## 10. Bàn giao, ảnh hưởng và hoàn tác
+
+- **Git.** Nhánh `feature/inventory-digital-twin-v1`, Draft PR #19 vào `feature/retail-morning-policy-v3`, không merge. [Danh sách commit](https://github.com/nhat965/DALN_Sun/pull/19/commits) và [CI trên PR](https://github.com/nhat965/DALN_Sun/pull/19/checks) cho biết SHA được kiểm tra. [Bằng chứng cục bộ](test_evidence.json) tách khỏi CI ngoại tuyến. Xem [bản đồ triển khai](implementation_manifest.json) để định vị thay đổi.
+- **Đồng đội.** Có thêm chế độ khởi chạy và API phiên bản 1 trong máy chủ hiện tại, mục tồn kho ở không gian nghiên cứu, tải bản đồ theo nhu cầu, lệnh npm, tệp cấu hình và ràng buộc LF cho cấu hình CITIC đã khóa. Cần dựng lại frontend sau khi đổi nhánh. Không đổi lịch sử, đường dẫn dữ liệu của chủ dự án, trọng số d77, nhãn đã khóa hoặc điều kiện phát hành. Không đưa SQLite, dữ liệu thô, ảnh, video, môi trường cài đặt và checkpoint lên Git.
+- **Hoàn tác.** Dừng đúng phiên bằng Ctrl+C. Khi PR còn dạng nháp, dùng checkout sạch của nhánh trước cho ứng dụng cũ và giữ nguyên nhánh, worktree cùng dữ liệu v1. Nếu cần đảo một thay đổi đã tích hợp, tạo nhánh sửa riêng, dùng `git revert` theo quan hệ phụ thuộc từ mới về cũ và kiểm tra lại API, giao diện, bằng chứng. Không xóa dữ liệu. Có thể tắt luồng đọc phụ bằng `SMARTSTORE_INVENTORY_SERIAL=1`. Không tái sử dụng chỉ mục khác phiên bản để né kiểm tra.
+- **Bằng chứng cần tiếp theo.** Giá trị cao nhất là một gói dữ liệu có quyền của cùng cửa hàng, cùng SKU, đơn vị đo, thời điểm chốt, thời điểm hệ thống nhận bản tin, phiếu nhập, trả về kho, điều chuyển, hủy và kiểm kê. Đối chiếu trước trên một nhóm mã có điều chỉnh và một nhóm không có điều chỉnh. Sau đó mới kiểm định phần dư và phản hồi công việc. Song song cần kỳ theo giờ độc lập cho P5 và danh mục placement có hiệu lực, phiên bản geometry, calibration, đồng hồ cùng cửa hàng cho sơ đồ vật lý. Chưa mở Stage 01–11.

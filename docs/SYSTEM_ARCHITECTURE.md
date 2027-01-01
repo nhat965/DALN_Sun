@@ -1,5 +1,11 @@
 # System Architecture
 
+## Inventory Digital Twin v1 · research mode
+
+The `--public-inventory` mode of `frontend/start.mjs` serves the existing React app and `/retail/inventory/v1/`. Offline Python jobs validate pinned files, publish partitioned SQLite indexes and produce time-bounded model outputs. Node reads the selected store, SKU, channel and period, projects observations through the evidence reducer and links the resulting review decision, alert and work item. An isolated POST computes scenarios against an observed snapshot. Outcome data is available only through explicit post-review. No real order or assignment endpoint is exposed.
+
+See the [data flow, routes and scope checks](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md), [Windows demo](../reports/tasks/inventory_digital_twin_v1/demo_guide.md) and [historical studies](../reports/tasks/inventory_digital_twin_v1/overall_report.md).
+
 > SS-01 current baseline (2026-12-07): [SMARTSTORE_SYSTEM_BASELINE.md](SMARTSTORE_SYSTEM_BASELINE.md). The earlier architecture below is retained as milestone history; later product/commerce/fusion implementation is reconciled in SS-01.
 
 ## Scope and status

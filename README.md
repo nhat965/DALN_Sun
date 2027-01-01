@@ -30,6 +30,21 @@ Mô phỏng dùng fixture có sẵn trong code và không cần GPU. Research c�
 
 [Hướng dẫn Recovery](docs/SMARTSTORE_DT02_RECOVERY.md) mô tả đối chiếu góc nhìn camera, chiếu ngược hình học và suy luận liên tục từ tệp Site03.
 
+## Quản lý tồn kho thông minh
+
+Trong [Inventory Digital Twin v1](reports/tasks/inventory_digital_twin_v1/overall_report.md), chọn cửa hàng và mã hàng, xem lại số dư tại ngày chốt, kiểm tra dòng bán và bằng chứng của cảnh báo. Có thể so sánh ba phương án nhập hàng rồi mở lại kịch bản đã lưu. Giao diện tiếng Việt chạy trong SmartStore, chỉ đọc dữ liệu công khai đã lập chỉ mục.
+
+```powershell
+npm run retail:inventory:doctor
+npm run retail:inventory:dev -- --open
+```
+
+Máy mới cần [chuẩn bị môi trường, dữ liệu và chỉ mục](reports/tasks/inventory_digital_twin_v1/demo_guide.md) trước. Trên máy Windows đã chuẩn bị có thể mở `D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd`. Trình mở không tải dữ liệu hay huấn luyện lại. Cổng mặc định là 18809, khi bận sẽ in địa chỉ mới.
+
+Dùng `npm run retail:inventory:dev -- --open missing` để xem một giao dịch thiếu số dư, thay `missing` bằng `negative`, `risk`, `simulate`, `lastslot` hoặc `intraday` để mở ca khác. P0 vẫn là mặc định. Dữ liệu công khai chưa gắn với kệ thật. Mọi phương án bổ sung đều là mô phỏng.
+
+[Hướng dẫn demo](reports/tasks/inventory_digital_twin_v1/demo_guide.md) · [Thiết kế và API](reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Nguồn và giấy phép](reports/tasks/inventory_digital_twin_v1/dataset_inventory.json) · [Ngân sách](reports/tasks/inventory_digital_twin_v1/storage.md)
+
 ## Dự báo hết hàng trên dữ liệu công khai
 
 Sau khi [chuẩn bị FreshRetailNet-50K và mô hình](reports/tasks/real_retail_intelligence_v1/overall_report.md#chay-lai), chạy `npm run retail:dev` và mở [Rủi ro hết hàng](http://127.0.0.1:18769/app/?source=RESEARCH#intelligence). Chọn cửa hàng 0, SKU 6, ngày 26/06/2024, ô 08–09h để xem dự báo. Chuyển sang **Hậu kiểm** để đối chiếu từng giờ, mở bằng chứng và xem số lần cảnh báo sai theo hạn mức công việc.

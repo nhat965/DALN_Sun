@@ -60,12 +60,12 @@ npm run retail:inventory:case -- allocation --review
 npm run retail:inventory:case -- lastslot --review
 ```
 
-FreshRetailNet-LT, tuần bắt đầu 14/10/2024, khoảng 06–21 giờ. Chọn K = 10 ở **Phân bổ kiểm tra**, xem số lượt còn và lý do giữ lượt lúc 11 giờ. So sánh P0, P3, P5, sau đó mới bật hậu kiểm. Đổi K = 5 hoặc 20 để xem độ nhạy. Giờ là ô tổng hợp của nguồn.
+FreshRetailNet-LT, tuần bắt đầu 14/10/2024, cấp lượt ở cuối các ô 06–18, theo dõi tới hết ô 21. Chọn K = 10 ở **Phân bổ kiểm tra**, xem số lượt còn và lý do giữ lượt ở ô 11. So sánh P0, P3, P5, sau đó mới bật hậu kiểm. Đổi K = 5 hoặc 20 để xem độ nhạy. Giờ là ô tổng hợp của nguồn.
 
 | Mốc và mã | Cần kiểm tra | Kết quả đã đọc |
 |---|---|---|
-| 17/10, cửa hàng 16, SKU 156 | Giữ cơ hội buổi sáng | P0 và P5 dùng lượt 5 lúc 11 giờ, sớm hai giờ. P3 cấp lúc 12 giờ, sát thời điểm chuyển cờ lúc 13 giờ. |
-| 19/10, cửa hàng 358, SKU 376 | Giá của việc giữ lượt cuối | P0 dùng lượt 10 lúc 11 giờ, sớm ba giờ. P3 và P5 bỏ lỡ. P5 cấp lượt 10 cho SKU 241 lúc 15 giờ và báo sai. Mở với `dev -- --open lastslot`. |
+| 17/10, cửa hàng 16, SKU 156 | Giữ cơ hội buổi sáng | P0 và P5 dùng lượt 5 ở ô 11, sớm hai ô giờ. P3 cấp ở ô 12, sát lần chuyển cờ ở ô 13. |
+| 19/10, cửa hàng 358, SKU 376 | Giá của việc giữ lượt cuối | P0 dùng lượt 10 ở ô 11, sớm ba ô giờ. P3 và P5 bỏ lỡ. P5 cấp lượt 10 cho SKU 241 ở ô 15 và báo sai. Mở với `dev -- --open lastslot`. |
 
 Đây là hồi cứu trên cờ theo giờ của LT. Chưa đủ bằng chứng chuyển mặc định từ P0.
 

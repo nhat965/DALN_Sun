@@ -1,5 +1,13 @@
 # Progress
 
+## 2027-01-01 · Inventory Digital Twin v1
+
+The [stacked draft](https://github.com/nhat965/DALN_Sun/pull/19) extends the retail morning branch. The SmartStore research workspace now reads indexed daily, interval, weekly and intraday sources. It can explain review work, replay the selected cutoff, compare isolated replenishment scenarios and open a synthetic R12 shelf exercise. Run `npm run retail:inventory:doctor` and `npm run retail:inventory:dev -- --open` after [preparation](../reports/tasks/inventory_digital_twin_v1/demo_guide.md).
+
+All 902,363 projected Set C and D source records matched the original publications. An unresolved calendar pattern in C and 32,866 uncovered keys in D limit interpretation. At ten inspections per day, the selected P5 variant preserved more morning opportunities than P3 but generated more false alerts. P0 remains the default pending independent confirmation. Real-store geometry and replenishment effects remain unverified.
+
+[Results and limitations](../reports/tasks/inventory_digital_twin_v1/overall_report.md) · [Performance](../reports/tasks/inventory_digital_twin_v1/performance_metrics.json) · [Validation scope](../reports/tasks/inventory_digital_twin_v1/test_evidence.json)
+
 ## 2026-12-06 — RA-01 RetailAction research foundation, conditional GO
 
 - Active new research scope is RetailAction only, revision `49cb590723db921a4bd5a38adea92f6abd3f7a00`; historical sources/baselines remain preserved. Three working-tree TAR archives total 31,858,078,208 bytes and match full pinned LFS SHA-256/size. TAR safety/readability and LFS fsck passed; no dataset redownload or full extraction.
