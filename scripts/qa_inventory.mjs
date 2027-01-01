@@ -81,7 +81,7 @@ try {
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
       if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan'].includes(panel)) {
-        if (panel === 'plan') await reveal(iv.locator('.iv-plan'));
+        if (panel === 'plan') await reveal(iv.locator('.iv-inspection-plan'));
         if (panel === 'followup') await reveal(iv.locator('.iv-follow'));
         if (panel === 'morning') await reveal(iv.locator('.iv-morning'));
         if (panel === 'flows') await reveal(iv.locator('.iv-flow-mass'));

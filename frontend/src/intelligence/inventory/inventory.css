@@ -140,9 +140,9 @@
 .iv-rotation-bars progress::-webkit-progress-value { background: var(--bar); border-radius: 8px; }
 .iv-rotation-bars progress::-moz-progress-bar { background: var(--bar); border-radius: 8px; }
 .iv .iv-rotation-result { color: inherit; padding: 10px 12px; border-inline-start: 3px solid var(--color-accent); background: var(--color-canvas); }
-.iv-plan { border-block: var(--iv-line); min-width: 0; overflow-wrap: anywhere; }
-.iv-plan > button[aria-expanded=true] svg { transform: rotate(180deg); }
-.iv-plan .iv-bar label { width: min(100%, 292px); }
+.iv-inspection-plan { border-block: var(--iv-line); min-width: 0; overflow-wrap: anywhere; }
+.iv-inspection-plan > button[aria-expanded=true] svg { transform: rotate(180deg); }
+.iv-inspection-plan .iv-bar label { width: min(100%, 292px); }
 .iv-plan-counts, .iv-plan-rows { display: grid; gap: 10px; margin-block: 12px; font-size: 13px; }
 .iv-plan-counts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .iv-plan-counts > div { display: grid; gap: 3px; background: var(--color-canvas); padding: 12px; border-radius: 8px; }
@@ -157,7 +157,7 @@
 .iv-plan-reminders { padding: 12px; border-inline-start: 3px solid var(--color-warn); background: var(--color-canvas); font-size: 13px; }
 .iv-plan-reminders > div { display: flex; gap: 4px 18px; align-items: center; flex-wrap: wrap; }
 .iv-plan-reminders p { color: inherit; margin-block: 4px; }
-.iv-plan .iv-link { max-width: 100%; text-align: left; }
+.iv-inspection-plan .iv-link { max-width: 100%; text-align: left; }
 @media (max-width: 760px) {
   .iv-rotation-bars > div { grid-template-columns: 1fr; gap: 2px; }
   .iv-rotation > button.iv-link { display: grid; grid-template-columns: auto minmax(0,1fr) auto; text-align: left; }

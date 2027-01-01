@@ -50,7 +50,7 @@ export function QueueRotation({ scope, listing, mode, navigate }: {
             <p className="iv-note">Đây là số việc có tên trong đề xuất từ đầu tuần. Chưa có xác nhận đã kiểm tra.
               Việc bị thay có thể không được nhắc lại trước cuối tuần. Danh sách mặc định vẫn giữ nguyên.</p>
             {report.dataset === 'set-d' && (report.view && scope.index && scope.revision ?
-              <section className="iv-plan" aria-label="Ưu tiên mã có bán">
+              <section className="iv-inspection-plan" aria-label="Ưu tiên mã có bán">
                 <button type="button" className="iv-link" aria-expanded={compare} aria-controls={panel+'-plan'}
                   onClick={() => navigate({ rotation: compare ? '1' : 'sale' })}>
                   So sánh ưu tiên mã có bán <ChevronDown size={16}/>
