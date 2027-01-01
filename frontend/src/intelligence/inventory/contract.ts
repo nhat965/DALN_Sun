@@ -9,7 +9,7 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/);
 export const Dataset = z.enum(['set-c', 'set-d', 'set-a']);
 export const sourceNames = { 'set-c': 'Set C · Tồn theo ngày', 'set-d': 'Set D · Khoảng tồn', 'set-a': 'VN2 · Bán theo tuần' };
 const store = z.object({ store: id, first: day, products: number });
-export const stores = z.object({ stores: z.array(store).min(1), first: day, last: day });
+export const stores = z.object({ index: digest, revision: z.string().regex(/^[a-f0-9]{40}$/), stores: z.array(store).min(1), first: day, last: day });
 export const statusLabels = {
   IN_STOCK: 'Còn hàng', LOW_STOCK_CANDIDATE: 'Nguy cơ thiếu', OUT_OF_STOCK_OBSERVED: 'Tồn bằng 0',
   OUT_OF_STOCK_CANDIDATE: 'Cờ thiếu hàng', NEGATIVE_INVENTORY: 'Tồn âm', STALE_INVENTORY: 'Dữ liệu cũ',
@@ -91,7 +91,7 @@ export const detail = z.object({
     effectiveFrom: day, valueStatus: id, checksum: digest, lineage: z.object({ fileSha256: digest }) })),
 });
 export type Detail = z.infer<typeof detail>;
-export type Selection = { dataset: keyof typeof sourceNames; store: string; date: string; sku?: string; channel?: string };
+export type Selection = { index?: string; revision?: string; dataset: keyof typeof sourceNames; store: string; date: string; sku?: string; channel?: string };
 export type Query = Record<string, string | undefined>;
 export type Navigate = (change: Query, push?: boolean) => void;
 export const queryString = (params: Query) => {
@@ -123,6 +123,24 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   const payload = schema.safeParse(value.data);
   if (!envelope.success || envelope.data.dataset !== q.dataset || !payload.success ||
       q.index && q.index !== envelope.data.index) throw new Error('Phản hồi không khớp nguồn hoặc phiên bản đã chọn.');
+  const source = envelope.data;
+  const data = value.data;
+  const mismatch = () => { throw new Error('Kết quả không khớp cửa hàng, ngày chốt hoặc phiên bản dữ liệu.'); };
+  if (q.revision && source.revision !== q.revision) mismatch();
+  if (route === 'stores' && (data.index !== source.index || data.revision !== source.revision)) mismatch();
+  if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
+      (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
+        data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
+  if (route === 'replay') {
+    const { state, mode, asOf, history, review, predictions } = data as Detail;
+    if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
+        state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
+        state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||
+        predictions.timeline.some(r => r.day > asOf) || predictions.current.some(r => r.day !== asOf || r.cutoff > asOf) ||
+        mode !== (q.review === '1' ? 'POST_REVIEW' : 'AS_OF') || (review !== undefined) !== (mode === 'POST_REVIEW')) mismatch();
+  }
+  if (route === 'spatial-binding' && (data.storeId !== q.store || data.productId !== q.sku || data.businessDate !== q.date)) mismatch();
+  if (route === 'simulation' && data.start !== q.date) mismatch();
   return payload.data;
 }
 export function useInventory<T>(route: string, query: Query, schema: z.ZodType<T>, enabled = true) {

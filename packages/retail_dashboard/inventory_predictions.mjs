@@ -5,11 +5,11 @@ import { checkInventory as check, isDay } from '../contracts/inventory_source.mj
 import { openInventoryArtifact } from '../dataset_manifest/inventory_reader.mjs';
 
 const hash = file => createHash('sha256').update(readFileSync(new URL(file, import.meta.url))).digest('hex');
-const expected = {
+const expected = () => ({
   protocol: hash('../../configs/research/inventory-forecast-v1.json'),
   features: hash('./inventory_features.py'), code: hash('../dataset_validation/inventory_forecast.py'),
   engine: '4.6.0', numpy: '2.2.6', seed: 23017,
-};
+});
 const digest = s => typeof s === 'string' && /^[a-f0-9]{64}$/.test(s);
 const nonNegative = n => Number.isFinite(n) && n >= 0;
 function verifyExplanation(row) {
@@ -78,7 +78,7 @@ export function inventoryPredictions(root) {
       if (!index) {
         index = openInventoryArtifact(root, 'forecast-' + dataset,
           m => m.dataset === dataset && m.source === sha256 && m.version === 'inventory.forecast.1' &&
-            evidenceChecksum(m.signature) === evidenceChecksum(expected), forecastTable);
+            evidenceChecksum(m.signature) === evidenceChecksum(expected()), forecastTable);
         open.set(dataset, index);
       }
       return { ...index.at(selection, first), version: 'inventory.forecast.1', checksum: index.sha256,

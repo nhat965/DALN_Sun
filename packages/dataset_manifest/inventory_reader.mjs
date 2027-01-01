@@ -8,13 +8,13 @@ import { checkInventory as check, dayDistance, inventoryFiles, inventoryRevision
 export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a']);
 export const defaultStudy = () => process.env.SMARTSTORE_INVENTORY_ROOT ??
   'D:/SmartStore_Runs/inventory-digital-twin-v1/study';
-const transform = createHash('sha256').update(readFileSync(
+const transform = () => createHash('sha256').update(readFileSync(
   new URL('../dataset_validation/inventory_index.py', import.meta.url))).digest('hex');
 const contractFor = dataset => ({
   dataset, revision: inventoryRevision, schema: 'inventory.index.1', adapter: 'lemebase.1',
   files: Object.fromEntries(Object.values(inventoryFiles).filter(f => f.name.startsWith(dataset + '/'))
     .map(f => [f.name, f.sha256])),
-  transformation: transform, configuration: { interval: 'inclusive', openEnd: '9999-12-31',
+  transformation: transform(), configuration: { interval: 'inclusive', openEnd: '9999-12-31',
     availableAt: 'business-period-close-assumed', clock: 'unknown', quantity: 'publisher-selling-unit',
     weekly: 'week_start + 6', rowReference: 'one-based' },
 });

@@ -50,7 +50,16 @@ function parse(route, raw) {
   return q;
 }
 
+// These two legacy runtime inputs are already checked by the Python study. Pin the
+// exact same sources for Node replays of a previously built index as well.
+export function verifyPolicyRuntime(readHash = hash) {
+  check(readHash('../../configs/research/retail-morning-v3.json') ===
+    '9e3e1cce433a8c9cf42cbafa3533d4bf3442e538b33269ca1871ba2cbe2571f8' &&
+    readHash('../../configs/research/freshretailnet-risk-1.json') ===
+    '945f23aa901d0db6a29714a7c68df5f7e409aef19b4d37f8c0ace9f62a5c3ead', 'INCOMPATIBLE_INDEX');
+}
 function verifySeal() {
+  verifyPolicyRuntime();
   check(selection.protocol === policyDigest && evidenceChecksum(selection.files) === selection.code);
   check(Object.entries(selection.files).every(([name, expected]) =>
     /^(?:scripts|packages|requirements)\/[a-zA-Z0-9_./-]+$/.test(name) && !name.includes('..') &&

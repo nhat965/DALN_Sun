@@ -9,7 +9,7 @@ import { createRetailContextQuery, retailContextPath } from '../packages/retail_
 import { createStudioHandler, isStudioRoute } from '../packages/spatial_foundation/studio_api.mjs';
 import { createDecisionContextQuery, decisionContextPath } from '../packages/retail_dashboard/decision_context.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
-import { createInventoryQuery, inventoryBase, serveInventory } from '../packages/retail_dashboard/inventory_api.mjs';
+const inventoryBase = '/retail/inventory/v1/';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
@@ -30,8 +30,23 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const decisionContext = createDecisionContextQuery(dataRoot);
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
   const intelligence = createIntelligenceQuery(retailRoot, policyRoot);
-  const inventory = inventoryRoot ? createInventoryQuery(inventoryRoot) : null;
+  let inventory;
   server.once('close', () => inventory?.close());
+  async function inventoryRequest(request, response, route, query) {
+    try {
+      if (inventoryRoot) {
+        const api = await import('../packages/retail_dashboard/inventory_api.mjs');
+        if (response.destroyed) return;
+        inventory ??= api.createInventoryQuery(inventoryRoot);
+        return await api.serveInventory(inventory, request, response, route, query);
+      }
+    } catch { /* Local source errors must not expose their paths or affect other workspaces. */ }
+    if (!response.destroyed && !response.headersSent) {
+      response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' }).end(JSON.stringify({
+        version: 'inventory.api.1', status: 'UNAVAILABLE', code: inventoryRoot ? 'INDEX_NOT_READY' : 'INVENTORY_DISABLED',
+      }));
+    }
+  }
   server.once('close', () => intelligence.close());
   const retailAction = createRetailActionHandler(dataRoot, retailActionOptions);
   const [legacyRequest] = server.listeners('request');
@@ -56,7 +71,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
       response.writeHead(403).end();return;
     }
     const query=question<0?'':request.url.slice(question+1);
-    if(isInventory){void serveInventory(inventory,request,response,route,query);return;}
+    if(isInventory){void inventoryRequest(request,response,route,query);return;}
     if(isStudio){void studio(request,response,route,query);return;}
     if(isConfiguration){void handleStoreConfiguration(request,response,dataRoot,route,query);return;}
     if(request.method!=='GET'){response.writeHead(405,{Allow:'GET'}).end();return;}

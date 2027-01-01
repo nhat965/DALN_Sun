@@ -44,7 +44,7 @@ export default function InventoryTwin() {
   const selected = data?.stores.find(r => r.store === store);
   const date = params.date ?? data?.last ?? '';
   const tab = params.tab ?? 'overview';
-  const scope = { dataset, store, date };
+  const scope = { dataset, store, date, revision: data?.revision, index: data?.index };
   const selection = { ...scope, sku: params.sku, channel: params.channel };
   const isProduct = ['product', 'replay', 'simulation'].includes(tab);
   const navigate: Navigate = (change, push = false) => {

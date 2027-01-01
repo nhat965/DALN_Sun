@@ -1,7 +1,7 @@
 import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { buildSpatialExercise } from './inventory_spatial.mjs';
 import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
-import { createPolicyReader } from './inventory_policy_api.mjs';
+import { createRequire } from 'node:module';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
@@ -142,7 +142,7 @@ const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code }
 export function createInventoryQuery(root = defaultStudy()) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
-  const policy = createPolicyReader(root);
+  let policy;
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -164,7 +164,10 @@ export function createInventoryQuery(root = defaultStudy()) {
         if (raw !== 'inspect=0' && raw !== 'inspect=1') bad();
         return output(200, buildSpatialExercise(raw === 'inspect=1'));
       }
-      if (policy.has(route)) return output(200, policy.query(route, raw));
+      if (['policy-catalog', 'allocation', 'policy-comparison'].includes(route)) {
+        policy ??= createRequire(import.meta.url)('./inventory_policy_api.mjs').createPolicyReader(root);
+        return output(200, policy.query(route, raw));
+      }
       if (!Object.hasOwn(rules, route)) return failure(404, 'NOT_FOUND');
       const q = parse(route, raw);
       if (route === 'readiness') {
@@ -182,7 +185,7 @@ export function createInventoryQuery(root = defaultStudy()) {
       const metadata = { dataset: q.dataset, revision: inventoryRevision, index: reader.sha256, model: ledgerVersion,
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
-      if (route === 'stores') return ok({ ...reader.summary, stores: reader.stores });
+      if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision: inventoryRevision, stores: reader.stores });
       if (rules[route].includes('page') || route === 'overview') {
         const key = [reader.sha256, ledgerVersion, q.store, q.date].join('|');
         let data = cache.get(key);
@@ -219,7 +222,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { policy.close(); predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { policy?.close(); predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

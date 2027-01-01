@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_policy_api.mjs';
 import { inventoryBase, createInventoryQuery } from '../packages/retail_dashboard/inventory_api.mjs';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
 
@@ -11,6 +12,11 @@ const selected = 'dataset=set-c&store=STR-010&sku=PROD-0000148&date=2025-07-26';
 const lt = 'dataset=freshretailnet-lt&window=validation&store=16&budget=10';
 const date = '&date=2024-10-17';
 const present = name => existsSync(join(defaultStudy(), name + '.json'));
+
+test('a changed legacy runtime input cannot silently alter LT replay on an old study', () => {
+  verifyPolicyRuntime();
+  assert.throws(() => verifyPolicyRuntime(() => '0'.repeat(64)), { code: 'INCOMPATIBLE_INDEX' });
+});
 
 test('invalid and mismatched filters fail before data access, broken metadata is unavailable', t => {
   const directory = mkdtempSync(join(tmpdir(), 'inventory-reader-'));
