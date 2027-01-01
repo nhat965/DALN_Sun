@@ -12,6 +12,14 @@
 }
 .al .al-analysis { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
 .al-analysis > div { min-width: 0; scroll-margin-top: 86px; }
+@media (min-height: 800px) {
+  @container (min-width: 981px) {
+    .al-analysis:has(.al-product details[open]) > .al-ranking:not(:has(details[open])) {
+      position: sticky;
+      top: 84px;
+    }
+  }
+}
 .al-caption { padding-block: 2px; }
 .al-caption h2 { font-size: 15px; }
 .al-legend, .al-legend span, .al-jobs, .al-budget-numbers, .al-why, .al-outcome {
@@ -126,6 +134,29 @@
 .al .al-factors summary { font-size: 12px; color: var(--color-accent-hover); }
 .al .al-terms { padding: 2px 12px 11px; margin-top: 6px; background: var(--color-bg); border-radius: 6px; }
 .al .al-factors p { margin-block: 8px; font-size: 12px; line-height: 1.55; }
+.al-order-body { margin-top: 6px; border-top: var(--line); }
+.al .al-order-body p { padding-top: 2px; }
+.al-order-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.al-order-cards > div {
+  display: grid; gap: 4px; border-radius: 6px; padding: 9px; background: var(--color-bg);
+}
+.al-order-cards > div + div { background: var(--color-tint); }
+.al-order-cards b { font-size: 14px; }
+.al-order .al-summary :is(td,th) { padding-inline: 4px; }
+.al-order .al-summary tr:last-child :is(td,th) { font-weight: 600; }
+.al-order [data-benefit="1"], .al-order [data-status=EARLY] { color: var(--color-success); }
+.al-order [data-benefit="-1"], .al-order [data-status=FALSE] { color: var(--color-danger); }
+.al-order-switch {
+  width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 4px; gap: 6px; text-align: left; font: inherit; color: inherit;
+  border: 0; border-top: var(--line); background: transparent; cursor: pointer;
+}
+.al-order-switch span:last-child { text-align: right; }
+.al-order-switch small { display: block; font-size: 11px; margin-top: 3px; color: var(--color-secondary); }
+.al-order-switch:enabled span:first-child b { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+.al .al-order-switch:disabled { cursor: default; opacity: 1; background: var(--color-tint); }
+.al-order-switch:disabled span:first-child b::after { content: ' · Đang xem'; font-weight: 400; }
+.al-order-switch:enabled:hover { background: var(--color-bg); }
 .al-terms ol { list-style: none; padding: 0; margin: 0; }
 .al-terms li { display: grid; gap: 6px; padding: 9px 0; border-bottom: var(--line); }
 .al-terms li > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }

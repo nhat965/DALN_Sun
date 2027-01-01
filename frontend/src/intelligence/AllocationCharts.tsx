@@ -3,6 +3,7 @@ import { Bell, CheckCircle2, CircleAlert, Clock3, FileSearch, Info } from 'lucid
 import { Button, Status } from '../ui/primitives';
 import type { Evidence } from '../types-ui';
 import { AllocationFactors } from './AllocationFactors';
+import { AllocationOrder } from './AllocationOrder';
 import { Timeline } from './InventoryTimeline';
 import type { Slot } from './api';
 import { checksBeforeDecision, nextPlannedRelease, policyLabel, qualifiedOrigins, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
@@ -301,6 +302,7 @@ export function ProductPanel({ data, select, inspect, back, evidence, toggleView
       </button>{' · '}{preceding.reasons.map((reason,i) => allocations[i].policy+' '+reasons[reason].toLowerCase()).join(' · ')}.
     </p>}
     <ResultAtOrigin data={data} select={select}/>
+    <AllocationOrder key={data.positionChecksum} frame={data} inspect={inspect} pause={pause}/>
     {current.score !== null && current.score >= Math.fround(s.threshold) &&
       <AllocationFactors key={s.modelVersion + current.reference} frame={data} score={display.score} pause={pause}/>}
     <OriginTrace data={data} select={select}/>

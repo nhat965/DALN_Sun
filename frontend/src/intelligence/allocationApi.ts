@@ -120,6 +120,56 @@ const scope = z.object({ store: count, product: count, date, hour, asOf: z.strin
 const reviewDecision = z.object({ reason: z.enum(['OPENING','NOT_FIRST','NO_ORIGIN','INCOMPLETE',
   'EARLY','NEAR','DEFERRED','EXHAUSTED','COOLDOWN','BELOW_THRESHOLD']), hour: hour.nullable() });
 const eligibleReason = z.enum(['ISSUED','COOLDOWN','DEFERRED','EXHAUSTED']);
+const orderDecision = z.object({ reason: eligibleReason, before: cap, rank: count.positive().max(512), priority: probability });
+const orderPoint = z.object({ product: count, hour: hour.max(18), score: probability, early: probability,
+  decisions: z.tuple([orderDecision, orderDecision]) });
+export const orderReview = base.extend({
+  analysisSha256: z.literal('a149e70976b9a35f7eeef7637673f524b293cfcd230311a4395e410fd1cbd23e'),
+  review: z.literal(true), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'),
+  baseline: z.literal('P2'), variant: z.literal('P2_EARLY'), modelVersion: model, modelSha256: hash,
+  foldSha256: hash, store: count, date, product: count, hour: hour.max(18), threshold: probability,
+  schedule: z.array(cap).length(13), focus: orderPoint.nullable(),
+  checks: z.array(orderPoint.extend({ outcome: outcome.unwrap() })).max(20),
+}).refine(r => {
+  const { checks, schedule, focus } = r;
+  const valid = (x: z.infer<typeof orderPoint>) => x.score >= Math.fround(r.threshold) &&
+    x.decisions[0].priority === x.score && x.decisions[1].priority === Math.fround((x.score+x.early)/2);
+  if (schedule[12] !== 10 || schedule.some((n,i) => n < (schedule[i-1] ?? 0)) ||
+    focus && (focus.product !== r.product || focus.hour !== r.hour || !valid(focus))) return false;
+  if (!checks.every((x,i) => {
+    const prev = checks[i-1];
+    return valid(x) && (!prev || prev.hour < x.hour || prev.hour === x.hour && prev.product < x.product) &&
+      x.decisions.some(d => d.reason === 'ISSUED') && (x.outcome.status === 'FALSE' ? x.outcome.lead === 0 :
+        x.outcome.status === 'NEAR' ? x.outcome.lead === 1 : x.outcome.status === 'EARLY' && [2,3].includes(x.outcome.lead ?? 0));
+  })) return false;
+  const current = checks.find(x => x.product === r.product && x.hour === r.hour);
+  if (current ? !focus || current.early !== focus.early || current.score !== focus.score ||
+      JSON.stringify(current.decisions) !== JSON.stringify(focus.decisions) : focus?.decisions.some(d => d.reason === 'ISSUED')) return false;
+  return [0,1].every(side => {
+    const issued = checks.filter(x => x.decisions[side].reason === 'ISSUED')
+      .sort((a,b) => a.hour-b.hour || a.decisions[side].rank-b.decisions[side].rank);
+    return issued.every((x,i) => x.decisions[side].before === i && i < schedule[x.hour-6]);
+  });
+});
+export type OrderReview = z.infer<typeof orderReview>;
+export function matchOrder(frame: AllocationResult, result: OrderReview) {
+  const s = frame.scope, row = frame.timeline[s.hour-6];
+  const side = frame.allocations.findIndex(a => a.policy === 'P2');
+  const usual = result.checks.filter(x => x.decisions[0].reason === 'ISSUED');
+  const original = frame.review?.checks.filter(x => x.decisions[side]?.reason === 'ISSUED');
+  const focus = result.focus, decision = row.decisions[side];
+  if (!s.review || !original || side < 0 || s.modelVersion !== result.modelVersion || s.modelSha256 !== result.modelSha256 ||
+      result.store !== s.store || result.product !== s.product || result.date !== s.date || result.hour !== s.hour ||
+      result.selectorSha256 !== frame.selectorSha256 || result.threshold !== s.threshold ||
+      result.schedule.some((v,i) => frame.allocations[side].plan?.[i] !== v) ||
+      (focus ? focus.score !== row.score || focus.decisions[0].reason !== decision?.reason ||
+        focus.decisions[0].rank !== decision?.rank || focus.decisions[0].before !== decision?.before :
+        row.score !== null && row.score >= Math.fround(s.threshold)) ||
+      original.length !== usual.length || !original.every(x => usual.some(y => x.hour === y.hour && x.product === y.product &&
+        y.score === x.score && x.decisions[side].before === y.decisions[0].before &&
+        x.decisions[side].rank === y.decisions[0].rank && x.outcome.lead === y.outcome.lead))) throw Error('REVISION_CHANGED');
+  return result;
+}
 const choiceTotals = z.object({ ISSUED: cap, COOLDOWN: count, DEFERRED: count, EXHAUSTED: count });
 const originSummary = z.object({
   scored: count, eligible: count, choices: z.tuple([choiceTotals,choiceTotals]),
@@ -524,7 +574,7 @@ export function readAllocationPosition(search: string): (AllocationPosition & { 
     review: mode === 'review', checksum };
 }
 
-export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-explanation'|'allocation-findings'|'allocation-episodes'|'allocation-stores'|'allocation-changes',
+export async function fetchAllocation<T extends z.ZodType>(path: 'allocation-catalog'|'allocation'|'allocation-explanation'|'allocation-findings'|'allocation-episodes'|'allocation-stores'|'allocation-changes'|'allocation-order',
   schema: T, query: string, signal: AbortSignal): Promise<z.infer<T>> {
   const response = await fetch('/retail/intelligence/' + path + '.json?' + query,
     { cache: 'no-store', credentials: 'omit', signal });

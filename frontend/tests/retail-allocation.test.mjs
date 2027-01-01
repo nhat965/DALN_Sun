@@ -6,7 +6,7 @@ import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail
 import {
   allocationCatalog, allocationExplanation, matchAllocationExplanation, allocationHref, allocationResult,
   changePage, checksBeforeDecision, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition,
-  storeComparison, verifyAllocationVersion,
+  matchOrder, orderReview, storeComparison, verifyAllocationVersion,
 } from '../src/intelligence/allocationApi.ts';
 
 test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
@@ -65,6 +65,35 @@ test('a blocked SKU links only to prior grants in its policy prefix and reveals 
         assert.equal(last.hour === hour,kind === 'same');
       }
     }
+  });
+
+test('day order binds to the visible P2 either side and refuses derived priority or outcome edits',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs published train forecasts' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const point = 'store=0&date=2024-05-02&hour=7&product=379';
+    const frame = s => allocationResult.parse(api.query(intelligenceBase+'allocation.json',point+'&'+s).body);
+    const current = frame('view=review');
+    const r = api.query(intelligenceBase+'allocation-order.json',point+'&view=review&model='+current.scope.modelVersion);
+    const data = orderReview.parse(r.body);
+    assert.equal(matchOrder(current,data),data);
+    assert.equal(matchOrder(frame('view=review&policy=P2&compare=P1'),data),data);
+    assert.throws(() => matchOrder(frame('view=review&compare=P3'),data));
+    assert.throws(() => matchOrder(frame('view=replay'),data));
+    for (const key of ['store','product','hour','modelSha256','selectorSha256'])
+      assert.throws(() => matchOrder(current,{ ...data, [key]: 'wrong' }));
+    const invalid = fn => {
+      const bad = structuredClone(r.body);
+      fn(bad);
+      assert.equal(orderReview.safeParse(bad).success,false);
+    };
+    invalid(x => x.focus.decisions[1].priority = 0);
+    invalid(x => x.checks[0].outcome.lead = null);
+    invalid(x => x.checks.push(x.checks[0]));
+    invalid(x => x.checks[0].decisions.find(d => d.reason === 'ISSUED').before = 10);
+    invalid(x => x.schedule[12] = 9);
+    invalid(x => x.review = false);
+    invalid(x => x.scope = 'TRANSFER');
   });
 
 test('P2 same-hour review cannot reuse a false check for all competing episodes',

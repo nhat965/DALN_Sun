@@ -105,6 +105,22 @@ test('case CLI replays real, read-only HTTP positions without a v1 study', real,
   assert.equal((await fetch(why, { headers: { origin: 'https://other.invalid' } })).status, 403);
   const review = await (await fetch(route+'&view=review')).json();
   assert.deepEqual(review.review, b.review);
+  const order = base+'allocation-order.json?'+ex;
+  for (const suffix of ['', '&view=replay', '&view=review&view=replay', '&view=review&file=abc'])
+    assert.equal((await fetch(order+suffix)).status, 400);
+  const ranked = order+'&view=review';
+  assert.equal((await fetch(ranked, { headers: { origin: 'https://other.invalid' } })).status, 403);
+  assert.equal((await fetch(ranked, { method: 'POST' })).status, 405);
+  const comparison = await fetch(ranked);
+  assert.equal(comparison.status, 200);
+  assert.equal(comparison.headers.get('cache-control'), 'no-store');
+  const orders = await comparison.json();
+  assert.equal(orders.focus.score, reasons.score);
+  assert.equal(orders.variant, 'P2_EARLY');
+  assert.equal(orders.checks.filter(x => x.decisions[0].reason === 'ISSUED').length,
+    b.review.totals.find(t => t.policy === 'P2').used);
+  // A warm review cache must not add results to the original prefix.
+  assert.deepEqual(await (await fetch(route)).json(), body);
   for (const item of a.policies) {
     const work = body.allocations.find(v => v.policy === item.policy).work;
     assert.deepEqual(work.filter(w => w.product === a.scope.product), item.work);
