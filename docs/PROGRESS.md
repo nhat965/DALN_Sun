@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · Inventory Digital Twin v1
 
+Use `npm run retail:inventory:dev -- --open book` and `book-extra` for the [Test-shop weekly comparison](../reports/tasks/inventory_digital_twin_v1/weekly_ledger.json). Of 113,256 known article-weeks, 107,674 had an eligible book balance. Separate checks against Parquet and the pinned one-week predictions matched 3,230,220 on-time or delayed scenarios. The 90th percentile required 174,248 more units than the Poisson mean to cover 37,994 additional recorded units. These independent scenarios do not establish physical availability, actual receipts or the value of a real intervention.
+
 Review a frozen shipment schedule with `npm run retail:inventory:dev -- --open delivery`. The [paired study](../reports/tasks/inventory_digital_twin_v1/simulation_review.json) used 10,354 complete weeks from 20,391 known store–item origins. Missing sales, returns and end-of-source days withhold the comparison. Shortages are hypothetical. At a lead time of three days, point estimates gave two additional units of simulated shortage and 348 fewer inventory unit-days than the historical rate. Most openings already covered recorded sales. The result cannot justify a policy change.
 
 The [stacked draft](https://github.com/nhat965/DALN_Sun/pull/19) extends the retail morning branch. The SmartStore research workspace now reads indexed daily, interval, weekly and intraday sources. It can explain review work, replay the selected cutoff, compare isolated replenishment scenarios and open a synthetic R12 shelf exercise. Run `npm run retail:inventory:doctor` and `npm run retail:inventory:dev -- --open` after [preparation](../reports/tasks/inventory_digital_twin_v1/demo_guide.md).

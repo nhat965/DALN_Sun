@@ -47,6 +47,8 @@ Mở `npm run retail:inventory:dev -- --open priority` để xem mã nào đư�
 
 Mở `npm run retail:inventory:dev -- --open delivery` để thử giao sau 1, 3 và 7 ngày. Chọn mẫu, so sánh ba phương án rồi mở **Hậu kiểm lịch giao** để xem lịch nào đáp ứng được lượng bán ghi nhận. Khi ngày bán bị thiếu, màn hình giữ trống cả ba kết quả. [Hướng dẫn từng bước](reports/tasks/inventory_digital_twin_v1/demo_guide.md#so-lich-giao).
 
+Với sổ tuần, mở `npm run retail:inventory:dev -- --open book`. Chọn phần số dư giả định có thể dùng, cỡ lô và dự trữ để so sánh cách nhập trước hoặc sau tuần bán. Mở **Hậu kiểm với số bán tuần kế tiếp** để thấy lượng thiếu và tồn cuối. Thử `book-extra` để xem trường hợp bổ sung nhiều hơn mà không giảm lượng thiếu.
+
 Để xem tác động của một phiếu nhập hoặc xuất bị thiếu, mở `npm run retail:inventory:dev -- --open flows` rồi chọn **Mở hậu kiểm nhập xuất**. Ví dụ này dùng [khối lượng ngũ cốc công bố theo tỉnh](reports/tasks/inventory_digital_twin_v1/commercial_flows.json) của Canada. Chỉ dùng cho nghiên cứu phi thương mại. Dữ liệu này không có cửa hàng, SKU hay lượng bán lẻ.
 
 [Hướng dẫn demo](reports/tasks/inventory_digital_twin_v1/demo_guide.md) · [Thiết kế và API](reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Nguồn và giấy phép](reports/tasks/inventory_digital_twin_v1/dataset_inventory.json) · [Ngân sách](reports/tasks/inventory_digital_twin_v1/storage.md)

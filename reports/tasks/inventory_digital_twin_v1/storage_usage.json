@@ -29,7 +29,7 @@
     "artifactSha256": "3f8c614e6fdaac2db50c7dbcf5a241ec936258d12652678f3af29a2f4b599cf6"
   },
   "measured": {
-    "timestamp": "2027-01-01T15:37:59.616593+00:00",
+    "timestamp": "2027-01-01T17:32:32.831636+00:00",
     "roots": {
       "physicalAI": {
         "files": 170,
@@ -228,9 +228,9 @@
         "trainEvalParquet": 0
       },
       "current": {
-        "files": 3808,
-        "logical": 3497286071,
-        "allocated": 3502692616,
+        "files": 4676,
+        "logical": 3591272762,
+        "allocated": 3598292304,
         "staging": 27340800,
         "model": 47934505,
         "missing": false,
@@ -243,24 +243,24 @@
       }
     },
     "allocationMethod": "FILE_STANDARD_INFO.AllocationSize",
-    "logical": 47343659938,
-    "logicalByRole": {"publicDatasetAreas": 22423132846, "generatedAndProcessed": 24690854711, "modelsDirectory": 23573989, "legacyStaging": 20183659, "legacyArtifactStore": 185914733},
-    "allocated": 45336471840,
+    "logical": 47437646629,
+    "logicalByRole": {"publicDatasetAreas": 22423132846, "generatedAndProcessed": 24784841402, "modelsDirectory": 23573989, "legacyStaging": 20183659, "legacyArtifactStore": 185914733},
+    "allocated": 45432071528,
     "allocationUnavailableFiles": 535,
     "allocationUnavailableLogical": 4220559,
     "modelFileBytes": 1045186209,
     "temporaryFileBytes": 27442668,
     "prior": 42128606612,
-    "charged": 5215053326,
-    "accounted": 47343659938,
+    "charged": 5309040017,
+    "accounted": 47437646629,
     "projectCap": 50000000000,
-    "remaining": 2656340062,
-    "freeInput": 86893137920,
-    "freeOutput": 86893137920,
+    "remaining": 2562353371,
+    "freeInput": 86755319808,
+    "freeOutput": 86755319808,
     "freeReserve": 1500000000,
     "scope": "Named research areas only. Logical bytes govern. Allocation excludes directories, unknown files and repeated hard links. Model and temporary file suffixes are subsets. If measured prior use exceeds the guard floor, set SMARTSTORE_INVENTORY_PRIOR_BYTES to the higher value before any further writes."
   },
-  "guard": {"charged": 5215053326, "remaining": 2656340062, "prior": 42128606612, "accounted": 47343659938, "supplementalRemaining": 4784946674},
+  "guard": {"charged": 5309040017, "remaining": 2562353371, "prior": 42128606612, "accounted": 47437646629, "supplementalRemaining": 4690959983},
   "inputs": {
     "registry": {"pinnedAcquiredBytes": 1561695011, "retainedAcquiredBytes": 1519613875, "sharedTrainBytes": 421834865, "unreadEvalBytes": 10449548},
     "extraOriginals": 147106893,

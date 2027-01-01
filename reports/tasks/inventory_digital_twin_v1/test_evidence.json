@@ -1165,5 +1165,275 @@
       "priorVerifySeconds": 7.5057004,
       "compared": "All fields including pooled and product schedules, paired counts and diagnostics. Report source hashes, code pins and timing are separate."
     }
+  },
+  "weeklyLedger": {
+    "runtime": "5b554da",
+    "measurement": "ad31c3b",
+    "verifier": "04e2ec2",
+    "ui": "ef50a30",
+    "renewConsent": "0e298fd",
+    "report": "weekly_ledger.json",
+    "proof": "verification",
+    "scope": "EXPLORATORY, RETROSPECTIVE_ONLY, SIMULATION_ONLY. One real public weekly shop. No intervention, sales may be censored, the ledger may be carried.",
+    "boundaries": "On the first attempt, mixed tenths and units aborted the aggregate checks. Converted after validation and reran every origin. Python initially numbered SKU clusters alphabetically. Both numberings are preserved, and all originally ordered intervals match. An early UI request omitted the implicit channel. Bind to replay instead. Preserve the prior VN2 weekly CLI name by using book and book-extra. Reconfirm every change to the assumed usable portion.",
+    "firstAttempt": [
+      {
+        "step": "parse",
+        "command": "node --check scripts/measure_inventory_weekly_ledger.mjs",
+        "started": "2027-01-01T17:05:11.7092316Z",
+        "duration": 0.0687731,
+        "exit": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "step": "weekly",
+        "command": "node --test tests/inventory_weekly_ledger.test.mjs",
+        "started": "2027-01-01T17:05:11.8090608Z",
+        "duration": 0.5985891,
+        "exit": 0,
+        "logSha256": "f0fd6ce41870ff461fd72b6d0ac5ef12639b7df6ea5411e388e8a496aa2ee531"
+      },
+      {
+        "step": "study",
+        "command": "npm run retail:inventory:weekly",
+        "started": "2027-01-01T17:05:12.4143194Z",
+        "duration": 605.5774864,
+        "exit": 1,
+        "logSha256": "e40fbfac48c473361ead1e8f542dd225a0bf01baaac8b899b93a9d9ad8a61e98"
+      }
+    ],
+    "secondAttempt": [
+      {
+        "step": "parse",
+        "command": "node --check scripts/measure_inventory_weekly_ledger.mjs",
+        "started": "2027-01-01T17:15:35.0051724Z",
+        "duration": 0.0724035,
+        "exit": 0,
+        "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "step": "study",
+        "command": "npm run retail:inventory:weekly",
+        "started": "2027-01-01T17:15:35.1053522Z",
+        "duration": 636.9224634,
+        "exit": 0,
+        "logSha256": "06bd6aa60881fef1e657723d113fdeab7592dab5446d40fe2befe9fceb974066"
+      },
+      {
+        "step": "verify",
+        "command": "npm run retail:inventory:weekly:verify",
+        "started": "2027-01-01T17:26:12.0302669Z",
+        "duration": 6.6348952,
+        "exit": 1,
+        "logSha256": "e2042dd50a63060091f7a1da15becfdfa6778f550718e333951dc91ae36c3b22"
+      }
+    ],
+    "httpAndVerification": {
+      "name": "weekly-http-replay-1",
+      "started": "2027-01-01T17:27:07.4530021Z",
+      "steps": {
+        "verify": {
+          "command": "npm run retail:inventory:weekly:verify",
+          "seconds": 8.5496784,
+          "exit": 0,
+          "logSha256": "46bf77cce67345ad32e291a24be66360c73843fc35800273b3e71244837ddfb1"
+        },
+        "serial": {
+          "command": "npm run retail:inventory:benchmark -- --serial",
+          "seconds": 34.6234302,
+          "exit": 0,
+          "logSha256": "8e58c39fe550616c7a1123150bbbd17240e4e2ef37aa9dc29b1468a472a078fe"
+        },
+        "parallel": {
+          "command": "npm run retail:inventory:benchmark",
+          "seconds": 32.3674107,
+          "exit": 0,
+          "logSha256": "ff4f2301f50daf14ed298859666ac0d8afbff00276c8ba1d799b56100eda16c3"
+        },
+        "weekly": {
+          "command": "npm run retail:inventory:benchmark -- --weekly",
+          "seconds": 6.4864821,
+          "exit": 0,
+          "logSha256": "5171f9aafdc678fa8129005335bc7379793616894d65648b716f000aee729cdd"
+        }
+      }
+    },
+    "browser": {
+      "run": "2027-01-01T17-31-06-123Z",
+      "result": "VERIFIED",
+      "checks": 49,
+      "requests": 411,
+      "screenshots": 83,
+      "errors": [],
+      "widths": [
+        320,
+        375,
+        768,
+        1440
+      ],
+      "logSha256": "f00706fb4dfc9dc2462422ebe38562c8bc3fd9575f336971290e16e3388fbfa3",
+      "timings": {
+        "firstOverviewMs": 416.19209999999975,
+        "storeSwitchMs": {
+          "n": 20,
+          "p50": 64.1,
+          "p95": 80.1,
+          "max": 87.6
+        },
+        "productSwitchMs": {
+          "n": 20,
+          "p50": 115.6,
+          "p95": 133.3,
+          "max": 181.9
+        }
+      },
+      "screenshotSha256": "07abad7e7b3521959e93246f0bf46f475dec580e3323d6de0af1e55941f8588b",
+      "digestMethod": "SHA-256 over LF-terminated SHA-256, two spaces, file name, in file name order.",
+      "verified": [
+        "Shifted weekly book, explicit unknown, independent review and overload warning",
+        "Two weekly ledger replays, book opt-in, no prefetch, delivery delay, stale review rejection, fractions and reset",
+        "Seven-day A/B/C delivery timing across three forecast inputs, checksum mismatch, retry and as-of ledger"
+      ]
+    },
+    "log": {
+      "name": "weekly-integration-1",
+      "started": "2027-01-01T17:29:41.3594398Z",
+      "steps": {
+        "build": {
+          "command": "npm run frontend:build",
+          "seconds": 18.1431738,
+          "exit": 0,
+          "logSha256": "1f219830141910347079f45c5eb9f3446610fc3a0181723fd217c79c54565fde"
+        },
+        "inventory": {
+          "command": "npm run test:inventory",
+          "seconds": 7.6441109,
+          "exit": 0,
+          "logSha256": "af3c514b7eb420f5d507336e69902f0ed23a11a5f23f157557e8addfae568225",
+          "tests": 105,
+          "skipped": 0
+        },
+        "python-inventory": {
+          "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p test_inventory*.py",
+          "seconds": 4.7430402,
+          "exit": 0,
+          "logSha256": "86e2816f36485e8f5f0d85092fbdfbf7ec7ae6b4fbfc0333f2d01f7e619452b6",
+          "tests": 81,
+          "skipped": 0
+        },
+        "replay": {
+          "command": "npm run retail:inventory:replay -- --all --review",
+          "seconds": 23.4642113,
+          "exit": 0,
+          "logSha256": "32aca4f6b690523bf0dfe98bfaad62f296b93b6d4c055bc9b3f282aadc18dd37",
+          "matched": 63
+        },
+        "doctor": {
+          "command": "npm run retail:inventory:doctor",
+          "seconds": 1.9661707,
+          "exit": 0,
+          "logSha256": "f99b289b773af68449ad0f32d4f9b9181a8f69a56450d70c52c8ac6ce0813e4e"
+        },
+        "morning": {
+          "command": "npm run test:retail-morning",
+          "seconds": 0.6345266,
+          "exit": 0,
+          "logSha256": "a6130a04c599afa5698e4271fd53c4e233dbf4903715495d106082b28bf39822",
+          "tests": 4,
+          "skipped": 0
+        },
+        "python-morning": {
+          "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -p test_retail_morning.py",
+          "seconds": 1.3675433,
+          "exit": 0,
+          "logSha256": "638d287c0b0a39696192d173099f90dfd19c0b1b2df974802576f431e7c9eb0b",
+          "tests": 4,
+          "skipped": 0
+        },
+        "allocation": {
+          "command": "npm run test:retail-allocation",
+          "seconds": 5.0623423,
+          "exit": 0,
+          "logSha256": "998bc0371ab334fd83a99d3d10f7a23b03359f970730f4d0d281101dcb9dd7a2",
+          "tests": 48,
+          "skipped": 0
+        },
+        "intelligence": {
+          "command": "npm run test:retail-intelligence",
+          "seconds": 2.6598946,
+          "exit": 0,
+          "logSha256": "f7741a762c6ab843b14a8d66289148d6ad20e9eb0b7fe06d4fa7cf48a1d32cf7",
+          "tests": 24,
+          "skipped": 0
+        },
+        "contracts": {
+          "command": "npm run test:contracts",
+          "seconds": 1.1021088,
+          "exit": 0,
+          "logSha256": "2d0d8955f87c0c7f13a14838235b66409d442ff5a493fef0714260f95b766b7b",
+          "tests": 19,
+          "skipped": 0
+        },
+        "manifests": {
+          "command": "npm run validate:manifests",
+          "seconds": 0.5675147,
+          "exit": 0,
+          "logSha256": "b324f26959118398b1c620c7ca1aed9a4953e2a3c88ecca0fac53e636cc8a84b",
+          "manifests": 5,
+          "issues": 18,
+          "scope": "Semantic validation only, no readiness claim."
+        },
+        "evidence": {
+          "command": "npm run test:evidence-state-engine",
+          "seconds": 3.4677634,
+          "exit": 0,
+          "logSha256": "b2768ab6845934b94dcd50fe5b83038bab54448c29286daeb1d7c3fcdd7032e7",
+          "tests": 85,
+          "skipped": 0
+        },
+        "frontend": {
+          "command": "npm --prefix frontend test",
+          "seconds": 5.1082261,
+          "exit": 0,
+          "logSha256": "5043f2b98e957233684441b94b4b2ba36554c3c717eb79f1f68f43ced0e0ee0b",
+          "tests": 74,
+          "skipped": 0
+        },
+        "launcher": {
+          "command": "Mo_SmartStore_Inventory_v1.cmd --check",
+          "seconds": 1.8647245,
+          "exit": 0,
+          "logSha256": "f057d6a2c3d783cdbd4ca56ccea782d09ea945e884864bdc1b76827158140143"
+        },
+        "node-syntax": {
+          "command": "node --check (changed JS files)",
+          "seconds": 3.9813345,
+          "exit": 0,
+          "logSha256": "7403226439420b14294fc50bf1c8e52d99d68df8e3eba274cf54aef1866328b0",
+          "checked": 94
+        },
+        "python-syntax": {
+          "command": "compile (changed Python files)",
+          "seconds": 0.2576933,
+          "exit": 0,
+          "logSha256": "cc854571b77337729a995ea51e54310ec839828900a8dff7221857aa14c61221",
+          "checked": 61
+        },
+        "diff": {
+          "command": "git diff --check 6c84985",
+          "seconds": 1.4275611,
+          "exit": 0,
+          "logSha256": "f5050fe8987d5fd17a31f5acf4d6cadfc80457902548cf7f3424da4098b53c13"
+        },
+        "browser": {
+          "command": "npm run retail:inventory:browser",
+          "seconds": 70.0900482,
+          "exit": 0,
+          "logSha256": "fe21018adcdb1690fd7c120b028cb8b93284c6ecfa3222001d23bc3466bc2543"
+        }
+      }
+    },
+    "comparison": "First working UI reviewed at 320 px, fourth column partially clipped and native bars had indistinguishable colours. Reserve the first four widths together, tint the bars by metric and compare all cells at 320 px. Repeat integration after requiring a new opt-in when the usable share changes.",
+    "flags": "Public indexes, explanations, allocation timing, contention, capacity and CGC enabled locally. Offline CI is separate. Prior ShopMap tests blocked on missing published sources."
   }
 }

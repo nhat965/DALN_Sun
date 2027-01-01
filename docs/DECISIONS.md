@@ -2,6 +2,8 @@
 
 ## 2027-01-01 · Inventory projections and review decisions
 
+Test-shop may carry a previous balance. Require an explicit usable fraction before treating the current book as an opening for a hypothetical week. Use integer tenths in the shared simulator, respect whole packs and keep delayed deliveries pending. The next week's sales and ledger require an explicit review bound to the original plan and model. Show unserved units alongside the stock and number of top-ups needed. Do not rank policies by shortage alone.
+
 Read a single revision and scope through the existing evidence reducer. Keep source observations, model estimates, and isolated scenarios distinct. Apply availability and ingestion cutoffs before reduction. Treat unknown movements as unknown and record a partial residual only when supported. Set D uses inclusive business dates. Set C comparisons with selling units require an explicit unverified conversion assumption. The calendar diagnostic must never modify a source value.
 
 Retain P0 and the d77 baseline. P5D is locked for retrospective research. Keep shelf placement unbound for public inventory sources. Authorize only synthetic geometry in this revision. Share the measured project budget between verified inputs and run outputs while preserving prior usage and independent workstream limits.

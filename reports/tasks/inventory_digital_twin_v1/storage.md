@@ -1,6 +1,6 @@
 # Phạm vi và ngân sách lưu trữ
 
-**Còn 2.656.340.062 byte được phép** tại mốc 15:37:59 UTC, 01/01/2027. [Bảng đo theo thư mục](storage_usage.json) dùng byte thập phân. [Cấu hình chung](../../../configs/storage/project-datasets.json) đặt trần 50.000.000.000 byte và giữ 1.500.000.000 byte trống trên đĩa. [Bộ đo](../../../packages/dataset_manifest/inventory_storage.py) kiểm kê các vùng đã chỉ định. [Bộ kiểm tra trước khi ghi](../../../packages/dataset_manifest/inventory.py) dùng kích thước logic. Mọi số dưới đây là số đo tại mốc ghi, kể cả log, tệp tạm và tệp nghiên cứu gián đoạn đã có khi đo.
+**Còn 2.562.353.371 byte được phép** tại mốc 17:32:32 UTC, 01/01/2027. [Bảng đo theo thư mục](storage_usage.json) dùng byte thập phân. [Cấu hình chung](../../../configs/storage/project-datasets.json) đặt trần 50.000.000.000 byte và giữ 1.500.000.000 byte trống trên đĩa. [Bộ đo](../../../packages/dataset_manifest/inventory_storage.py) kiểm kê các vùng đã chỉ định. [Bộ kiểm tra trước khi ghi](../../../packages/dataset_manifest/inventory.py) dùng kích thước logic. Mọi số dưới đây là số đo tại mốc ghi, kể cả log, tệp tạm và tệp nghiên cứu gián đoạn đã có khi đo.
 
 ## Đối chiếu với mức được cấp
 
@@ -12,26 +12,26 @@
 | Kho kết quả cũ được nhận diện riêng sau lần đo đầu | 185.914.733 |
 | Mức bảo lưu thực dùng cho phần cũ | 42.128.606.612 |
 | Nguồn của đợt này, gồm bản gốc đối chiếu | 1.717.767.255 |
-| Kết quả của đợt này, gồm chỉ mục, nghiên cứu, ảnh, video và thư mục thử phục hồi | 3.497.286.071 |
-| Tổng hai vùng Inventory v1 | **5.215.053.326** |
-| Tổng dự án trong các vùng được tính | **47.343.659.938** |
-| Trống trên ổ D khi đo, trước dự phòng | 86.893.137.920 |
+| Kết quả của đợt này, gồm chỉ mục, nghiên cứu, ảnh, video và thư mục thử phục hồi | 3.591.272.762 |
+| Tổng hai vùng Inventory v1 | **5.309.040.017** |
+| Tổng dự án trong các vùng được tính | **47.437.646.629** |
+| Trống trên ổ D khi đo, trước dự phòng | 86.755.319.808 |
 
-Phần cũ đã cao hơn 40 GB ngay khi bắt đầu. Trước khi tính phần cũ vượt mức, số còn trên khoản bổ sung là 4.784.946.674 byte. Phép kiểm tra thực lấy số nhỏ hơn giữa phần này và 50.000.000.000 trừ tổng đã tính. Số còn khả dụng vì vậy là **2.656.340.062 byte**. Kết quả trùng với `reserve(0)`. Không cộng dung lượng trống trên ổ D vào ngân sách.
+Phần cũ đã cao hơn 40 GB ngay khi bắt đầu. Trước khi tính phần cũ vượt mức, số còn trên khoản bổ sung là 4.690.959.983 byte. Phép kiểm tra thực lấy số nhỏ hơn giữa phần này và 50.000.000.000 trừ tổng đã tính. Số còn khả dụng vì vậy là **2.562.353.371 byte**. Kết quả trùng với `reserve(0)`. Không cộng dung lượng trống trên ổ D vào ngân sách.
 
 ## Phân loại loại trừ lẫn nhau
 
 | Nhóm | Byte logic |
 |---|---:|
 | Vùng nguồn nghiên cứu công khai, gồm tệp train và eval dùng chung | 22.423.132.846 |
-| Kết quả sinh ra, dữ liệu đã xử lý, nghiên cứu và các tệp dẫn xuất trong khu vực FreshRetailNet | 24.690.854.711 |
+| Kết quả sinh ra, dữ liệu đã xử lý, nghiên cứu và các tệp dẫn xuất trong khu vực FreshRetailNet | 24.784.841.402 |
 | Thư mục mô hình độc lập | 23.573.989 |
 | Thư mục trung chuyển cũ | 20.183.659 |
 | Kho kết quả cũ chuyên biệt | 185.914.733 |
 
 Khi lọc theo đuôi tệp, có **1.045.186.209 byte mô hình hoặc checkpoint** và **27.442.668 byte tệp tạm** nằm trong các nhóm trên. Đây là lát cắt chồng nhau với bảng, không cộng thêm. Mô hình nằm bên trong SQLite đã tính trong dung lượng cơ sở dữ liệu. Chưa bóc riêng phần nội dung mô hình đó. Hai thư mục FreshRetailNet chỉ tính `train.parquet` và `eval.parquet` vào nguồn, các tệp khác vào kết quả sinh ra. Trong 432.284.413 byte Parquet đã có, 421.834.865 byte là train và 10.449.548 byte thuộc eval được giữ nguyên, không mở lại để xác nhận P5.
 
-**Dung lượng vật lý đo được tối thiểu 45.336.471.840 byte.** Dùng `FILE_STANDARD_INFO.AllocationSize` và nhận diện hard link. Windows từ chối trả thông tin cấp phát của 535 tệp trong thư mục kết quả cũ, tổng 4.220.559 byte logic. Không bỏ chúng khỏi tổng theo ngân sách. Số đo đầu dùng `GetCompressedFileSizeW`, không lấy hiệu giữa hai phương pháp làm mức tăng vật lý. Dữ liệu nhận bàn giao riêng, đường dẫn liên kết và thư mục ngoài danh sách cho phép không được duyệt. Không đo toàn bộ ổ, Git, mã nguồn hay môi trường cài đặt như dữ liệu dự án.
+**Dung lượng vật lý đo được tối thiểu 45.432.071.528 byte.** Dùng `FILE_STANDARD_INFO.AllocationSize` và nhận diện hard link. Windows từ chối trả thông tin cấp phát của 535 tệp trong thư mục kết quả cũ, tổng 4.220.559 byte logic. Không bỏ chúng khỏi tổng theo ngân sách. Số đo đầu dùng `GetCompressedFileSizeW`, không lấy hiệu giữa hai phương pháp làm mức tăng vật lý. Dữ liệu nhận bàn giao riêng, đường dẫn liên kết và thư mục ngoài danh sách cho phép không được duyệt. Không đo toàn bộ ổ, Git, mã nguồn hay môi trường cài đặt như dữ liệu dự án.
 
 ## Nguồn tải và đỉnh dự trù
 

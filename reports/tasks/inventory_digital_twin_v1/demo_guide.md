@@ -333,7 +333,7 @@ Sau khi đủ các nghiên cứu, `npm run retail:inventory:report` xuất bản
 
 Chạy `npm run retail:inventory:replay` để đối chiếu các ca tồn âm, thiếu kỳ, rủi ro và mô phỏng với mã SHA-256 đã ghi. Có thể chọn ca cụ thể bằng `npm run retail:inventory:replay -- negative missing`. Thêm `--all` thay cho tên ca để dùng mọi nguồn tùy chọn đã chuẩn bị. Chỉ khi thêm `--review` mới đọc cả kết quả sau thời điểm chốt.
 
-Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 52/52 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
+Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 63/63 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
 
 | Dấu hiệu | Việc cần làm |
 |---|---|
