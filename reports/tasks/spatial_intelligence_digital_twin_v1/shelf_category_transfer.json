@@ -1,0 +1,885 @@
+{
+  "additionalFeatureMs": {
+    "max": 11.63059996906668,
+    "mean": 7.779903625012749,
+    "min": 7.312700035981834,
+    "n": 2318,
+    "p25": 7.55930005107075,
+    "p50": 7.668950012885034,
+    "p75": 7.83029999001883,
+    "p95": 8.311960060382262,
+    "p99": 10.031493036076427
+  },
+  "binding": "UNBOUND",
+  "code": {
+    "shelf_category_transfer.py": "383bb5b35eebedf7eb27d1845f6b72117d554a99bbf34c2a46557ee647cd4826",
+    "spatial-agrishelf-transfer-v1.json": "efefd8338b30b318a57dd3fdb84d62a6cfb290a9cf70aaa7bd0a3fbd004e54e2"
+  },
+  "contract": {
+    "configuration": {
+      "binding": "UNBOUND",
+      "order": "xy",
+      "origin": "top-left",
+      "side": 128
+    },
+    "decoder": "Pillow 13.0.0",
+    "manifest": "cf1c8ae2d1c3c973dfe0255c340568f55830b7fe2459fcc4da1b90eb08e0008d",
+    "revision": "s3vc2552sf.4",
+    "schema": "inventory.shelf.review.1",
+    "selection": "4e0a907e16e1e85b0a0dcd1e07888c6dc2dac30bcd6c1c6dbf9053d244de55e8",
+    "source": "183063f6ac5ed9d72c3999713c2ec3782377ec724d75bd7840da4edc39933dd1",
+    "transformation": "9a9a1fe21c9b04473ffc0438ed43468bb0ff82a047b7f75645622b9549fcd64a"
+  },
+  "folds": [
+    {
+      "heldOut": "Apple",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 5.121299996972084,
+          "bias": -0.0625727311003242,
+          "mae": 1.3675434177391252,
+          "modelBytes": 2949510,
+          "n": 422,
+          "positiveMapePct": 23.611710175373616,
+          "positiveN": 422,
+          "rmse": 2.765996793303235,
+          "totalMs": 771.2213000049815,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.4887999966740608,
+          "bias": -1.6023038473174471,
+          "mae": 2.641242141407248,
+          "modelBytes": 5058,
+          "n": 422,
+          "positiveMapePct": 57.75431597085725,
+          "positiveN": 422,
+          "rmse": 3.5700205401617033,
+          "totalMs": 8.664899971336126,
+          "zero": 41
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 6.956600002013147,
+          "bias": 0.04222488649571639,
+          "mae": 1.096622926018649,
+          "modelBytes": 2898669,
+          "n": 422,
+          "positiveMapePct": 19.958867037454738,
+          "positiveN": 422,
+          "rmse": 2.1650356518359586,
+          "totalMs": 1018.6077000107616,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -1.2630331753554502,
+          "mae": 5.760663507109005,
+          "modelBytes": 8,
+          "n": 422,
+          "positiveMapePct": 137.50882012561178,
+          "positiveN": 422,
+          "rmse": 10.748635976506518,
+          "totalMs": 0.49769994802773,
+          "zero": 0
+        }
+      },
+      "purged": 554,
+      "test": 422,
+      "train": 1338
+    },
+    {
+      "heldOut": "Carrot",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.571400000713766,
+          "bias": -1.0954599318225293,
+          "mae": 2.180023835660186,
+          "modelBytes": 2849259,
+          "n": 276,
+          "positiveMapePct": 36.124315356899835,
+          "positiveN": 276,
+          "rmse": 3.128239596995518,
+          "totalMs": 748.9201000425965,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.3981000045314431,
+          "bias": 1.3767627771349922,
+          "mae": 2.1386698294376982,
+          "modelBytes": 5058,
+          "n": 276,
+          "positiveMapePct": 35.68816329022158,
+          "positiveN": 276,
+          "rmse": 3.83734053478377,
+          "totalMs": 4.547299933619797,
+          "zero": 0
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.34560002759099,
+          "bias": -1.3637330009934938,
+          "mae": 2.028205812628635,
+          "modelBytes": 2859195,
+          "n": 276,
+          "positiveMapePct": 26.062913316208412,
+          "positiveN": 276,
+          "rmse": 3.0901867744772153,
+          "totalMs": 987.3265000060201,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -2.0615942028985508,
+          "mae": 5.467391304347826,
+          "modelBytes": 8,
+          "n": 276,
+          "positiveMapePct": 122.1804701853922,
+          "positiveN": 276,
+          "rmse": 8.314253519962143,
+          "totalMs": 0.10950001887977123,
+          "zero": 0
+        }
+      },
+      "purged": 762,
+      "test": 276,
+      "train": 1276
+    },
+    {
+      "heldOut": "Cucumber",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.373900010250509,
+          "bias": -5.993868893798766,
+          "mae": 6.1105531752613,
+          "modelBytes": 2523387,
+          "n": 299,
+          "positiveMapePct": 36.01805007880099,
+          "positiveN": 299,
+          "rmse": 8.889442491187364,
+          "totalMs": 676.6366000520065,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.3774999640882015,
+          "bias": -4.657714283984641,
+          "mae": 5.938960938150667,
+          "modelBytes": 5058,
+          "n": 299,
+          "positiveMapePct": 58.90380570058051,
+          "positiveN": 299,
+          "rmse": 7.4729452233041,
+          "totalMs": 4.322099965065718,
+          "zero": 44
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 6.1712999595329165,
+          "bias": -5.7757687731920875,
+          "mae": 6.325199655132361,
+          "modelBytes": 2460891,
+          "n": 299,
+          "positiveMapePct": 38.66103793021335,
+          "positiveN": 299,
+          "rmse": 8.288538476366275,
+          "totalMs": 892.8628000430763,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -10.695652173913043,
+          "mae": 11.993311036789297,
+          "modelBytes": 8,
+          "n": 299,
+          "positiveMapePct": 82.93763609052624,
+          "positiveN": 299,
+          "rmse": 17.60681686165901,
+          "totalMs": 0.11869997251778841,
+          "zero": 0
+        }
+      },
+      "purged": 813,
+      "test": 299,
+      "train": 1202
+    },
+    {
+      "heldOut": "Orange",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.676499986089766,
+          "bias": -0.062097450661932396,
+          "mae": 1.2265066942101137,
+          "modelBytes": 3073098,
+          "n": 354,
+          "positiveMapePct": 21.70798320813682,
+          "positiveN": 354,
+          "rmse": 2.986456272936134,
+          "totalMs": 811.3490999676287,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.41019998025149107,
+          "bias": -2.0713748069806286,
+          "mae": 2.1527594226901816,
+          "modelBytes": 5058,
+          "n": 354,
+          "positiveMapePct": 64.0940953177675,
+          "positiveN": 354,
+          "rmse": 3.2665811730688254,
+          "totalMs": 5.019599921070039,
+          "zero": 128
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.5146000338718295,
+          "bias": -0.48472549042830015,
+          "mae": 1.3316981440486415,
+          "modelBytes": 3030177,
+          "n": 354,
+          "positiveMapePct": 26.248741278993716,
+          "positiveN": 354,
+          "rmse": 3.0453364034252983,
+          "totalMs": 1074.4242999935523,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": 1.0197740112994351,
+          "mae": 4.754237288135593,
+          "modelBytes": 8,
+          "n": 354,
+          "positiveMapePct": 171.60391419590331,
+          "positiveN": 354,
+          "rmse": 6.88587352754087,
+          "totalMs": 0.11840008664876223,
+          "zero": 0
+        }
+      },
+      "purged": 535,
+      "test": 354,
+      "train": 1425
+    },
+    {
+      "heldOut": "Pepper",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.749499959871173,
+          "bias": 7.098810340508042,
+          "mae": 7.149653564958973,
+          "modelBytes": 2804763,
+          "n": 306,
+          "positiveMapePct": 113.63372482341214,
+          "positiveN": 306,
+          "rmse": 8.7483031360587,
+          "totalMs": 707.1461000014096,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.39309996645897627,
+          "bias": 6.051271387175018,
+          "mae": 6.1321162289264155,
+          "modelBytes": 5058,
+          "n": 306,
+          "positiveMapePct": 113.12981901678472,
+          "positiveN": 306,
+          "rmse": 7.242194910268713,
+          "totalMs": 4.275099956430495,
+          "zero": 0
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.795500077307224,
+          "bias": 6.721505359226214,
+          "mae": 6.772669287380683,
+          "modelBytes": 2771211,
+          "n": 306,
+          "positiveMapePct": 111.40287117228675,
+          "positiveN": 306,
+          "rmse": 8.130825914061411,
+          "totalMs": 928.0636999756098,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -1.2124183006535947,
+          "mae": 4.271241830065359,
+          "modelBytes": 8,
+          "n": 306,
+          "positiveMapePct": 100.05683627433446,
+          "positiveN": 306,
+          "rmse": 7.4502708640500055,
+          "totalMs": 0.4689999623224139,
+          "zero": 0
+        }
+      },
+      "purged": 785,
+      "test": 306,
+      "train": 1223
+    },
+    {
+      "heldOut": "Potato",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.638499929569662,
+          "bias": 0.16754403680753127,
+          "mae": 1.675893963030223,
+          "modelBytes": 2844516,
+          "n": 274,
+          "positiveMapePct": 28.630868104275404,
+          "positiveN": 274,
+          "rmse": 2.7488253627327923,
+          "totalMs": 757.4043000349775,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.3502999898046255,
+          "bias": -1.9113289996655318,
+          "mae": 3.026473436912481,
+          "modelBytes": 5058,
+          "n": 274,
+          "positiveMapePct": 66.21456735035667,
+          "positiveN": 274,
+          "rmse": 3.825058681130664,
+          "totalMs": 4.734699963591993,
+          "zero": 56
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.48609993327409,
+          "bias": 0.03176177575160129,
+          "mae": 1.4075403916320197,
+          "modelBytes": 2816283,
+          "n": 274,
+          "positiveMapePct": 28.32643674976894,
+          "positiveN": 274,
+          "rmse": 2.2134641112324642,
+          "totalMs": 1000.1986999996006,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -3.9817518248175183,
+          "mae": 7.791970802919708,
+          "modelBytes": 8,
+          "n": 274,
+          "positiveMapePct": 141.5586553759838,
+          "positiveN": 274,
+          "rmse": 13.459997505449818,
+          "totalMs": 0.13449997641146183,
+          "zero": 0
+        }
+      },
+      "purged": 721,
+      "test": 274,
+      "train": 1319
+    },
+    {
+      "heldOut": "Tomato",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 5.295600043609738,
+          "bias": -3.5720054982386062,
+          "mae": 3.80136785474317,
+          "modelBytes": 2749611,
+          "n": 383,
+          "positiveMapePct": 24.8677797364945,
+          "positiveN": 383,
+          "rmse": 8.706279821160306,
+          "totalMs": 705.6602999800816,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.4817000590264797,
+          "bias": -1.9887747963788305,
+          "mae": 3.53178630734237,
+          "modelBytes": 5058,
+          "n": 383,
+          "positiveMapePct": 46.15545666763566,
+          "positiveN": 383,
+          "rmse": 6.867270774131684,
+          "totalMs": 4.492299980483949,
+          "zero": 15
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.964499967172742,
+          "bias": -3.0674284824037295,
+          "mae": 3.36255036033574,
+          "modelBytes": 2717643,
+          "n": 383,
+          "positiveMapePct": 23.86754867102734,
+          "positiveN": 383,
+          "rmse": 7.71077241953523,
+          "totalMs": 941.2671000463888,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -5.206266318537859,
+          "mae": 9.754569190600522,
+          "modelBytes": 8,
+          "n": 383,
+          "positiveMapePct": 141.50143914829388,
+          "positiveN": 383,
+          "rmse": 19.21773006431991,
+          "totalMs": 0.11909997556358576,
+          "zero": 0
+        }
+      },
+      "purged": 737,
+      "test": 383,
+      "train": 1194
+    }
+  ],
+  "pooled": {
+    "PIXEL_EXTRA_TREES": {
+      "bias": -0.558702249797827,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.13955265168784314,
+          "mae": 2.02605979467049,
+          "n": 1979,
+          "positiveMapePct": 40.01464235711104,
+          "positiveN": 1979,
+          "rmse": 3.5199145682538666
+        },
+        "Smartphone": {
+          "bias": -3.0348128607221794,
+          "mae": 10.547370631471917,
+          "n": 335,
+          "positiveMapePct": 33.85264427654978,
+          "positiveN": 335,
+          "rmse": 13.682494050882859
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -0.0625727311003242,
+          "mae": 1.3675434177391252,
+          "n": 422,
+          "positiveMapePct": 23.611710175373616,
+          "positiveN": 422,
+          "rmse": 2.765996793303235
+        },
+        "Carrot": {
+          "bias": -1.0954599318225293,
+          "mae": 2.180023835660186,
+          "n": 276,
+          "positiveMapePct": 36.124315356899835,
+          "positiveN": 276,
+          "rmse": 3.128239596995518
+        },
+        "Cucumber": {
+          "bias": -5.993868893798766,
+          "mae": 6.1105531752613,
+          "n": 299,
+          "positiveMapePct": 36.01805007880099,
+          "positiveN": 299,
+          "rmse": 8.889442491187364
+        },
+        "Orange": {
+          "bias": -0.062097450661932396,
+          "mae": 1.2265066942101137,
+          "n": 354,
+          "positiveMapePct": 21.70798320813682,
+          "positiveN": 354,
+          "rmse": 2.986456272936134
+        },
+        "Pepper": {
+          "bias": 7.098810340508042,
+          "mae": 7.149653564958973,
+          "n": 306,
+          "positiveMapePct": 113.63372482341214,
+          "positiveN": 306,
+          "rmse": 8.7483031360587
+        },
+        "Potato": {
+          "bias": 0.16754403680753127,
+          "mae": 1.675893963030223,
+          "n": 274,
+          "positiveMapePct": 28.630868104275404,
+          "positiveN": 274,
+          "rmse": 2.7488253627327923
+        },
+        "Tomato": {
+          "bias": -3.5720054982386062,
+          "mae": 3.80136785474317,
+          "n": 383,
+          "positiveMapePct": 24.8677797364945,
+          "positiveN": 383,
+          "rmse": 8.706279821160306
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -4.459891229187281,
+          "mae": 9.253891250908724,
+          "n": 521,
+          "positiveMapePct": 36.3010057051388,
+          "positiveN": 521,
+          "rmse": 11.89324348561039
+        },
+        "low": {
+          "bias": 0.37405016096992605,
+          "mae": 0.9098069171609902,
+          "n": 1444,
+          "positiveMapePct": 35.40396900300056,
+          "positiveN": 1444,
+          "rmse": 1.578901977964906
+        },
+        "medium": {
+          "bias": 1.4058392319020883,
+          "mae": 4.034105917169274,
+          "n": 349,
+          "positiveMapePct": 58.72050958354382,
+          "positiveN": 349,
+          "rmse": 5.3368292591676845
+        }
+      },
+      "mae": 3.2596981396698324,
+      "n": 2314,
+      "occlusion": null,
+      "positiveMapePct": 39.12256398330463,
+      "positiveN": 2314,
+      "rmse": 6.139933224472008,
+      "zero": 0
+    },
+    "PIXEL_RIDGE": {
+      "bias": -0.8019986162952235,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.5394396945766393,
+          "mae": 2.765053355615509,
+          "n": 1979,
+          "positiveMapePct": 68.72738030997758,
+          "positiveN": 1979,
+          "rmse": 3.8262781435312285
+        },
+        "Smartphone": {
+          "bias": -2.3530556493730685,
+          "mae": 8.444830046127091,
+          "n": 335,
+          "positiveMapePct": 26.717529546742895,
+          "positiveN": 335,
+          "rmse": 10.798657099456367
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -1.6023038473174471,
+          "mae": 2.641242141407248,
+          "n": 422,
+          "positiveMapePct": 57.75431597085725,
+          "positiveN": 422,
+          "rmse": 3.5700205401617033
+        },
+        "Carrot": {
+          "bias": 1.3767627771349922,
+          "mae": 2.1386698294376982,
+          "n": 276,
+          "positiveMapePct": 35.68816329022158,
+          "positiveN": 276,
+          "rmse": 3.83734053478377
+        },
+        "Cucumber": {
+          "bias": -4.657714283984641,
+          "mae": 5.938960938150667,
+          "n": 299,
+          "positiveMapePct": 58.90380570058051,
+          "positiveN": 299,
+          "rmse": 7.4729452233041
+        },
+        "Orange": {
+          "bias": -2.0713748069806286,
+          "mae": 2.1527594226901816,
+          "n": 354,
+          "positiveMapePct": 64.0940953177675,
+          "positiveN": 354,
+          "rmse": 3.2665811730688254
+        },
+        "Pepper": {
+          "bias": 6.051271387175018,
+          "mae": 6.1321162289264155,
+          "n": 306,
+          "positiveMapePct": 113.12981901678472,
+          "positiveN": 306,
+          "rmse": 7.242194910268713
+        },
+        "Potato": {
+          "bias": -1.9113289996655318,
+          "mae": 3.026473436912481,
+          "n": 274,
+          "positiveMapePct": 66.21456735035667,
+          "positiveN": 274,
+          "rmse": 3.825058681130664
+        },
+        "Tomato": {
+          "bias": -1.9887747963788305,
+          "mae": 3.53178630734237,
+          "n": 383,
+          "positiveMapePct": 46.15545666763566,
+          "positiveN": 383,
+          "rmse": 6.867270774131684
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -3.332355204562079,
+          "mae": 7.53393702772437,
+          "n": 521,
+          "positiveMapePct": 28.70976944179084,
+          "positiveN": 521,
+          "rmse": 9.68820711827342
+        },
+        "low": {
+          "bias": -0.3032034645450412,
+          "mae": 1.9597525418300048,
+          "n": 1444,
+          "positiveMapePct": 74.2221114042173,
+          "positiveN": 1444,
+          "rmse": 2.4771078157881554
+        },
+        "medium": {
+          "bias": 0.911627697056549,
+          "mae": 4.429784511085226,
+          "n": 349,
+          "positiveMapePct": 65.4078489534146,
+          "positiveN": 349,
+          "rmse": 5.426191787030685
+        }
+      },
+      "mae": 3.587320076151974,
+      "n": 2314,
+      "occlusion": null,
+      "positiveMapePct": 62.64557391167005,
+      "positiveN": 2314,
+      "rmse": 5.422433464645407,
+      "zero": 284
+    },
+    "SCALE_SPACE_EXTRA_TREES": {
+      "bias": -0.590518943496341,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.26191711891560016,
+          "mae": 2.1034452985722454,
+          "n": 1979,
+          "positiveMapePct": 39.34845627563219,
+          "positiveN": 1979,
+          "rmse": 3.759283425132138
+        },
+        "Smartphone": {
+          "bias": -2.531721960944954,
+          "mae": 8.861065463650585,
+          "n": 335,
+          "positiveMapePct": 28.624206384062077,
+          "positiveN": 335,
+          "rmse": 11.566054242725027
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": 0.04222488649571639,
+          "mae": 1.096622926018649,
+          "n": 422,
+          "positiveMapePct": 19.958867037454738,
+          "positiveN": 422,
+          "rmse": 2.1650356518359586
+        },
+        "Carrot": {
+          "bias": -1.3637330009934938,
+          "mae": 2.028205812628635,
+          "n": 276,
+          "positiveMapePct": 26.062913316208412,
+          "positiveN": 276,
+          "rmse": 3.0901867744772153
+        },
+        "Cucumber": {
+          "bias": -5.7757687731920875,
+          "mae": 6.325199655132361,
+          "n": 299,
+          "positiveMapePct": 38.66103793021335,
+          "positiveN": 299,
+          "rmse": 8.288538476366275
+        },
+        "Orange": {
+          "bias": -0.48472549042830015,
+          "mae": 1.3316981440486415,
+          "n": 354,
+          "positiveMapePct": 26.248741278993716,
+          "positiveN": 354,
+          "rmse": 3.0453364034252983
+        },
+        "Pepper": {
+          "bias": 6.721505359226214,
+          "mae": 6.772669287380683,
+          "n": 306,
+          "positiveMapePct": 111.40287117228675,
+          "positiveN": 306,
+          "rmse": 8.130825914061411
+        },
+        "Potato": {
+          "bias": 0.03176177575160129,
+          "mae": 1.4075403916320197,
+          "n": 274,
+          "positiveMapePct": 28.32643674976894,
+          "positiveN": 274,
+          "rmse": 2.2134641112324642
+        },
+        "Tomato": {
+          "bias": -3.0674284824037295,
+          "mae": 3.36255036033574,
+          "n": 383,
+          "positiveMapePct": 23.86754867102734,
+          "positiveN": 383,
+          "rmse": 7.71077241953523
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -4.50180710442972,
+          "mae": 8.542375863367122,
+          "n": 521,
+          "positiveMapePct": 35.00003589078251,
+          "positiveN": 521,
+          "rmse": 10.677970525564957
+        },
+        "low": {
+          "bias": 0.3104516468057438,
+          "mae": 0.8878813437290269,
+          "n": 1444,
+          "positiveMapePct": 33.8729882332248,
+          "positiveN": 1444,
+          "rmse": 1.5477575138715722
+        },
+        "medium": {
+          "bias": 1.520597387306183,
+          "mae": 4.007153842517001,
+          "n": 349,
+          "positiveMapePct": 58.20083209244294,
+          "positiveN": 349,
+          "rmse": 5.3310735510129685
+        }
+      },
+      "mae": 3.081752452980734,
+      "n": 2314,
+      "occlusion": null,
+      "positiveMapePct": 37.79589633022337,
+      "positiveN": 2314,
+      "rmse": 5.6082806604987105,
+      "zero": 0
+    },
+    "TRAIN_MEDIAN": {
+      "bias": -3.195764909248055,
+      "byDevice": {
+        "IntelSense": {
+          "bias": 1.1278423446184942,
+          "mae": 3.413845376452754,
+          "n": 1979,
+          "positiveMapePct": 138.60841973346018,
+          "positiveN": 1979,
+          "rmse": 4.480376617389811
+        },
+        "Smartphone": {
+          "bias": -28.737313432835823,
+          "mae": 28.749253731343284,
+          "n": 335,
+          "positiveMapePct": 79.37350058160672,
+          "positiveN": 335,
+          "rmse": 32.12192258330378
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -1.2630331753554502,
+          "mae": 5.760663507109005,
+          "n": 422,
+          "positiveMapePct": 137.50882012561178,
+          "positiveN": 422,
+          "rmse": 10.748635976506518
+        },
+        "Carrot": {
+          "bias": -2.0615942028985508,
+          "mae": 5.467391304347826,
+          "n": 276,
+          "positiveMapePct": 122.1804701853922,
+          "positiveN": 276,
+          "rmse": 8.314253519962143
+        },
+        "Cucumber": {
+          "bias": -10.695652173913043,
+          "mae": 11.993311036789297,
+          "n": 299,
+          "positiveMapePct": 82.93763609052624,
+          "positiveN": 299,
+          "rmse": 17.60681686165901
+        },
+        "Orange": {
+          "bias": 1.0197740112994351,
+          "mae": 4.754237288135593,
+          "n": 354,
+          "positiveMapePct": 171.60391419590331,
+          "positiveN": 354,
+          "rmse": 6.88587352754087
+        },
+        "Pepper": {
+          "bias": -1.2124183006535947,
+          "mae": 4.271241830065359,
+          "n": 306,
+          "positiveMapePct": 100.05683627433446,
+          "positiveN": 306,
+          "rmse": 7.4502708640500055
+        },
+        "Potato": {
+          "bias": -3.9817518248175183,
+          "mae": 7.791970802919708,
+          "n": 274,
+          "positiveMapePct": 141.5586553759838,
+          "positiveN": 274,
+          "rmse": 13.459997505449818
+        },
+        "Tomato": {
+          "bias": -5.206266318537859,
+          "mae": 9.754569190600522,
+          "n": 383,
+          "positiveMapePct": 141.50143914829388,
+          "positiveN": 383,
+          "rmse": 19.21773006431991
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -22.051823416506718,
+          "mae": 22.051823416506718,
+          "n": 521,
+          "positiveMapePct": 72.26623638556589,
+          "positiveN": 521,
+          "rmse": 26.565133803034545
+        },
+        "low": {
+          "bias": 3.113573407202216,
+          "mae": 3.113573407202216,
+          "n": 1444,
+          "positiveMapePct": 179.09279778393352,
+          "positiveN": 1444,
+          "rmse": 3.3895308919657343
+        },
+        "medium": {
+          "bias": -1.151862464183381,
+          "mae": 1.151862464183381,
+          "n": 349,
+          "positiveMapePct": 13.282166734888797,
+          "positiveN": 349,
+          "rmse": 1.7930141420153518
+        }
+      },
+      "mae": 7.081676750216076,
+      "n": 2314,
+      "occlusion": null,
+      "positiveMapePct": 130.03292365918583,
+      "positiveN": 2314,
+      "rmse": 12.905229320714325,
+      "zero": 0
+    }
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 41.8125,
+    "peakRSS": 185704448,
+    "wallSeconds": 46.97254149999935
+  },
+  "schemaVersion": "agrishelf.cross-category.v1",
+  "scope": "Annotation counts only. Exploratory cross-category transfer. No real-time availability."
+}
