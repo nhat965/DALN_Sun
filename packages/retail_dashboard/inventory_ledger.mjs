@@ -1,3 +1,4 @@
+import { pickupInstant, pickupSource } from '../dataset_manifest/inventory_pickup.mjs';
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, dayDistance, directions, inventoryScope, isDay, movementKind,
   isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
@@ -55,7 +56,8 @@ function estimate(points, policy, onHand) {
 }
 
 function readClaims(scope, day, supplied, rules, knownAt) {
-  check(isDay(day) && isDay(knownAt) && Array.isArray(supplied) && supplied.length <= rules.limit);
+  check(isDay(day) && (scope.timePrecision === 'SECOND' ? pickupInstant(knownAt) : isDay(knownAt)) &&
+    Array.isArray(supplied) && supplied.length <= rules.limit);
   const byId = new Map(), revisions = new Map(), reasons = [];
   for (const row of supplied) {
     check(isInventoryObservation(row) && row.namespace === scope.namespace &&
@@ -82,7 +84,7 @@ function readClaims(scope, day, supplied, rules, knownAt) {
       }
       continue;
     }
-    const flag = ['Availability', 'Promotion', 'ShelfAvailability'].includes(r.kind);
+    const flag = ['Availability', 'Promotion', 'ShelfAvailability', 'ChannelAvailability'].includes(r.kind);
     if (r.quantityUnit !== (flag ? 'flag' : 'selling-unit')) {
       badUnits.push(r);
       continue;
@@ -136,8 +138,42 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   const flags = unique(rows.flatMap(row => row.qualityFlags));
   if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS')) flags.push('INCOMPLETE_FLOW');
   if (reasons.length) for (const name of components) flows[name] = null;
-  return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability,
+  const channelFlag = scope.timePrecision === 'SECOND' ? observed('ChannelAvailability') : null;
+  return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability, channelFlag,
     returns: aggregate('Return'), flows, unitScale, partialAmounts: reasons.length ? {} : partialAmounts, flags };
+}
+
+// Irregular UTC signals are not business periods. Resolve simultaneous claims in the same
+// reducer, but never carry the last flag forward as a verified physical balance.
+export function channelProjection(rows, at, rules) {
+  check(Array.isArray(rows) && rows.length <= rules.limit && pickupInstant(at) && at <= pickupSource.snapshot);
+  for (const r of rows) check(isInventoryObservation(r) && r.datasetId === pickupSource.id &&
+    r.namespace === rows[0].namespace && r.kind === 'ChannelAvailability', 'SCOPE_MISMATCH');
+  const visible = rows.filter(r => r.eventTime <= at && r.ingestTime <= at && r.availableAt <= at).sort(rules.order);
+  const signal = visible.at(-1);
+  if (!signal) return null;
+  const { businessDate, eventTime, namespace, storeId, productId, datasetId, sourceRevision, channelId } = signal;
+  const claims = readClaims(signal, businessDate, visible.filter(r => r.eventTime === eventTime), rules, at);
+  const held = claims.reasons.length > 0;
+  const status = held ? 'HOLD_FOR_REVIEW' : claims.channelFlag === 1 ? 'PICKUP_OPENED' : 'PICKUP_CLOSED';
+  const snapshot = { datasetId, sourceRevision, storeId, productId, channelId, namespace, businessDate,
+    timePrecision: 'SECOND', timezone: 'UTC', knownAt: at, eventTime, ageSeconds: (Date.parse(at) - Date.parse(eventTime))/1000,
+    stateVersion: ledgerVersion, mode: 'RESEARCH', evidenceStatus: 'DIAGNOSTIC', evidenceClass: 'PUBLIC_RESEARCH_DATA',
+    releaseState: 'BLOCKED_PREFLIGHT', sourceQuality: 'CHANNEL_ONLY', lastSignal: status,
+    inventoryStatus: 'UNKNOWN_INVENTORY', onHand: null, knownSales: null, shelfAvailable: null,
+    currentAvailability: eventTime === at && !held ? Boolean(claims.channelFlag) : null,
+    qualityFlags: claims.flags, evidenceReferences: claims.rows.map(r => r.observationId),
+    issues: held ? ['CONFLICTING_INVENTORY_SOURCES'] : status === 'PICKUP_CLOSED' ? ['PICKUP_CLOSED'] : [],
+    conflicts: claims.conflicts, conflictReasons: claims.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
+    replayReference: [namespace, at].join('|') };
+  return sealInventory(snapshot);
+}
+
+function sealInventory(snapshot) {
+  const checksum = evidenceChecksum(snapshot);
+  const state = freezeEvidence({ ...snapshot, checksum, snapshotId: 'snapshot:' + checksum.slice(0, 32) });
+  verified.add(state);
+  return state;
 }
 
 function reconcile(previous, claims, adjacent, onHand) {
@@ -235,10 +271,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     windowDigest: evidenceChecksum(points.map(p => p.digest)), windowStart: points[0].day,
     replayReference: [scope.namespace, day, knownAt, clauses(Object.entries(policy))].join('/'),
   };
-  const checksum = evidenceChecksum(snapshot);
-  const state = freezeEvidence({ ...snapshot, checksum, snapshotId: 'snapshot:' + checksum.slice(0, 32) });
-  verified.add(state);
-  return { state, points };
+  return { state: sealInventory(snapshot), points };
 }
 
 // The historical part of a listing needs only the sufficient statistics used by the shared

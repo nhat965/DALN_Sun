@@ -68,7 +68,14 @@ def check(path, spec):
 
 
 def download(path, spec):
+    validate_sources()
+    require(FILES.get(spec["name"]) == spec, "Unregistered inventory input")
     url = f"{SOURCE['source']}/resolve/{REVISION}/{spec['name']}"
+    _download_fixed(path, spec, url)
+
+
+def _download_fixed(path, spec, url):
+    """Called only with the URL from an individually pinned source registration."""
     for attempt in range(3):
         reserve(spec["bytes"], raw=True)
         guard()

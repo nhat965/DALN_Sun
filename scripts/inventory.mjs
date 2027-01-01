@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { policy: 'packages.dataset_validation.inventory_policy',
+const studies = { pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
@@ -15,13 +15,14 @@ const modes = {
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
   spatial: ['exercise'],
+  pickup: ['pickup', 'R032', 'MK1E4LL/A', '2026-11-17T13:45:22Z'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|pickup]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -57,7 +58,8 @@ async function dev() {
   }
   const url = new URL(app.url);
   if (selected) {
-    const params = selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
+    const params = selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
+      selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
   }
@@ -81,6 +83,17 @@ async function inspect() {
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (name === 'pickup') {
+      const [, store, sku, at] = modes.pickup;
+      const base = { dataset: 'restockcheck', store, sku, at };
+      for (const variant of [{}, { move: 'next' }, { review: '1' }]) {
+        const r = api.query(inventoryBase + 'pickup-replay.json', new URLSearchParams({ ...base, ...variant }).toString());
+        if (r.status !== 200) throw Error(r.body.code);
+        const { state, mode, decision, review } = r.body.data;
+        console.log(mode, state.eventTime, state.lastSignal, state.onHand, decision?.action, review?.seconds);
+      }
+      return;
+    }
     if (name === 'spatial') {
       const result = api.query(inventoryBase + 'spatial-exercise.json', 'inspect=1');
       if (result.status !== 200) throw Error(result.body.code);
@@ -113,6 +126,7 @@ try {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
     if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
+    if (task === 'prepare' || task === 'build') run(python, ['-B', '-m', studies.pickup, task]);
   } else if (task === 'dev') await dev();
   else if (task === 'case' || task === 'simulate') await inspect();
   else if (task === 'experiment') {

@@ -87,6 +87,7 @@ export function App() {
   const queryParams = new URLSearchParams(location.search);
   const [inventoryTab, setInventoryTab] = useState(() => queryParams.get('iv.tab') ?? 'overview');
   const exercise = inventoryTwin && inventoryTab === 'exercise';
+  const pickup = inventoryTwin && inventoryTab === 'pickup';
   const hourly = inventoryTwin && inventoryTab === 'policy';
   const planning = inventoryTwin && inventoryTab === 'simulation';
   const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
@@ -271,6 +272,10 @@ export function App() {
     title: 'Cửa hàng tổng hợp R12', classification: 'synthetic', source: 'R11/R12 · Hình học hiển thị R14',
     summary: 'Chỉ dùng hóa đơn, vị trí và tín hiệu mô phỏng từ cùng một phiên 240 giây. Số lượng ở cấp cửa hàng. Không có chứng cứ đồng bộ hoặc độ chính xác vật lý.',
     facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không liên kết cửa hàng công khai.' }],
+  } : pickup ? {
+    title: 'Tín hiệu nhận hàng', classification: 'real', source: 'RestockCheck Open Telemetry Project · CC BY 4.0',
+    summary: 'Nguồn lịch sử ghi nhận kênh nhận hàng theo giây. Kết quả mô phỏng nhịp cập nhật chỉ có trong hậu kiểm.',
+    facts: [{ label: 'Phạm vi', value: 'Không có số lượng, giao dịch, dữ liệu kệ hoặc nhãn xác nhận P5.' }],
   } : hourly ? {
     title: 'Phân bổ theo giờ', classification: 'real', source: 'FreshRetailNet-LT · Dingdong-Inc · CC BY 4.0',
     summary: 'Hồi cứu trên các tuần tách theo thời gian trong tập train. Mức bán đã chuẩn hóa. Kết quả tương lai chỉ xuất hiện khi bật hậu kiểm.',
@@ -388,7 +393,7 @@ export function App() {
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
   const scopedWindow = exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
-    hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
+    pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';

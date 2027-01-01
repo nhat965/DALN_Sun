@@ -5,6 +5,9 @@ import { verifiedInventory } from './inventory_ledger.mjs';
 
 // Severity orders types of verification. It is not a fraud score or an estimate of lost sales.
 const rules = {
+  PICKUP_CLOSED: ['OPERATIONAL_REVIEW', 'MEDIUM', 'VERIFY_PICKUP_CHANNEL',
+    'Nguồn báo ngừng nhận tại cửa hàng. Có thể do giới hạn của kênh hoặc thay đổi số hàng sẵn sàng.',
+    'Kiểm tra khả năng nhận tại cửa hàng trên kênh bán trước khi hẹn khách.'],
   CONFLICTING_INVENTORY_SOURCES: ['DATA', 'HIGH', 'INSPECT_DATA_CONFLICT',
     'Các nguồn hoặc đơn vị đo không thống nhất.', 'Đối chiếu phiên bản nguồn, đơn vị và chứng từ cùng kỳ.'],
   OVERLAPPING_STOCK_INTERVAL: ['DATA', 'HIGH', 'INSPECT_DATA_CONFLICT',
@@ -48,9 +51,10 @@ export function inventoryAnomalies(state, binding) {
       ...(spatial ? { bindingId: binding.bindingId, shelfId: conflict.shelfId, shelfAvailable: false } : {}),
       anomalyId: evidenceId('anomaly', spatial ? [state.checksum, type, binding.bindingId] : [state.checksum, type]), anomalyType: type, group, severity,
       storeId: state.storeId, productId: state.productId, channelId: state.channelId,
-      timeWindow: [window ? state.windowStart : state.businessDate, state.businessDate], affectedState: state.snapshotId,
-      observedValue: type.includes('UNEXPLAINED') ? state.ledger.unexplainedNetFlow : state.onHand,
-      expectedRange: null, uncertainty: 'BUSINESS_PERIOD_ONLY', evidenceReferences: state.evidenceReferences,
+      timeWindow: state.timePrecision === 'SECOND' ? [state.eventTime, state.eventTime] :
+        [window ? state.windowStart : state.businessDate, state.businessDate], affectedState: state.snapshotId,
+      observedValue: type === 'PICKUP_CLOSED' ? state.lastSignal : type.includes('UNEXPLAINED') ? state.ledger.unexplainedNetFlow : state.onHand,
+      expectedRange: null, uncertainty: state.timePrecision === 'SECOND' ? 'DISCRETE_POLLING' : 'BUSINESS_PERIOD_ONLY', evidenceReferences: state.evidenceReferences,
       reasonCodes: [type, ...state.conflictReasons], possibleExplanations: [explanation], recommendedVerification: check,
       dataQuality: state.sourceQuality, status: 'OPEN', evidenceStatus: 'DIAGNOSTIC',
     };
@@ -97,6 +101,22 @@ export function reviewSummary(row) {
 export function inventoryDecision(state, binding) {
   checkInventory(verifiedInventory(state));
   const { forecast, snapshotId, checksum, businessDate } = state;
+  if (state.timePrecision === 'SECOND') {
+    checkInventory(binding == null && state.channelId === 'PICKUP');
+    if (!state.issues.length) return null;
+    const reasonCode = state.issues[0], [, priority, action, , recommendation] = rules[reasonCode];
+    const version = 'inventory.pickup.review.1';
+    const caseReference = evidenceId('review', [version, state.namespace, state.evidenceReferences]);
+    return freezeEvidence({ decisionId: evidenceId('decision', [caseReference, checksum, action]), version,
+      reasonCode, action, priority, recommendation, caseReference, due: true, nextReview: state.knownAt,
+      signalTime: state.eventTime, retrospective: state.knownAt > state.eventTime,
+      state: state.conflictStatus === 'NONE' ? 'DIAGNOSTIC' : 'HOLD_FOR_REVIEW', observed: state.lastSignal,
+      evidenceReferences: state.evidenceReferences, sourceManifestReferences: [state.datasetId],
+      blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_QUANTITY', 'NO_PURCHASE_AUTHORITY'], confidence: null,
+      stateReference: snapshotId, snapshotChecksum: checksum, createdEventTime: state.knownAt, knowledgeCutoff: state.knownAt,
+      mode: state.mode, evidenceStatus: 'DIAGNOSTIC', releaseState: state.releaseState,
+      storeId: state.storeId, sku: state.productId, zoneId: null, floorId: null });
+  }
   const conflict = shelfConflict(state, binding);
   const summary = conflict ? { action: 'CHECK_SHELF_AVAILABILITY', priority: 'REVIEW',
     recommendation: rules.SHELF_STOCK_CONFLICT[4], reasonCode: 'SHELF_STOCK_CONFLICT', eligibility: 'HOLD_FOR_REVIEW' } :

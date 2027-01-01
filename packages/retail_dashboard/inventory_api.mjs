@@ -2,6 +2,7 @@ import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { buildSpatialExercise } from './inventory_spatial.mjs';
 import { inventorySources, defaultStudy, openInventory, replayProduct } from './inventory_store.mjs';
 import { createRequire } from 'node:module';
+import { pickupReader } from './inventory_pickup_api.mjs';
 import { inventoryViews } from './inventory_views.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
@@ -150,6 +151,7 @@ export function createInventoryQuery(root = defaultStudy()) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
   const views = inventoryViews(root);
+  const pickup = pickupReader(root);
   let policy;
   let hits = 0, misses = 0;
   function source(dataset) {
@@ -168,6 +170,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
     try {
+      if (route === 'pickup-catalog' || route === 'pickup-replay') return output(200, pickup.query(route, raw));
       if (route === 'spatial-exercise') {
         if (raw !== 'inspect=0' && raw !== 'inspect=1') bad();
         return output(200, buildSpatialExercise(raw === 'inspect=1'));
@@ -231,7 +234,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { policy?.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { policy?.close(); pickup.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

@@ -1,0 +1,38 @@
+{
+  "id": "restockcheck",
+  "publisher": "RestockCheck Open Telemetry Project",
+  "title": "Apple Store In-Store Pickup Restock & Telemetry Dataset",
+  "source": "https://zenodo.org/records/24523167",
+  "attribution": "RestockCheck Open Telemetry Project (https://restockcheck.com/service-report), v1.0.0, doi:10.5281/zenodo.24523167. SmartStore extracts separate UTC pickup signals and evaluates sampling intervals. No affiliation with Apple.",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "revision": "24523167",
+  "mirror": "https://github.com/yangjwlove-dev/apple-store-pickup-restock-dataset/tree/504855c3437f8599ddfa04748994a4a03b572fa6",
+  "snapshot": "2026-11-25T05:54:14Z",
+  "schema": "inventory.pickup.1",
+  "contract": {
+    "scope": "PUBLIC_RESEARCH_DATA",
+    "adapter": "restockcheck.1",
+    "channel": "PICKUP",
+    "quantity": "unobserved",
+    "clock": "UTC_SECOND",
+    "interval": "[start,end)",
+    "availableAt": "ASSUMED_EVENT_TIME",
+    "openAtSnapshot": "RIGHT_CENSORED"
+  },
+  "files": [
+    {
+      "name": "restock_events.csv",
+      "bytes": 138871,
+      "sha256": "b5cb48b083e1067cf711bf7485c04d32333c8364a8ec21fe556943ad80f53788",
+      "rows": 818,
+      "gitBlob": "e5aafe92677358db6badc04f3d2dd4aa84c55344"
+    },
+    {
+      "name": "snapshot_metadata.json",
+      "bytes": 1572,
+      "sha256": "8af557ebb86208981d4820e07f5fb4e9ce49fa14d42ab77338605f1dbcca4f75",
+      "gitBlob": "18464e39970e54d90aee49e21b26c0e33340ffbe"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import './inventory.css';
 
 const SpatialInventory = lazy(() => import('./SpatialInventory'));
 const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m.Exercise })));
+const PickupReplay = lazy(() => import('./PickupReplay'));
 const PolicyAllocation = lazy(() => import('./PolicyAllocation'));
 const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
 
@@ -39,7 +40,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     return () => window.removeEventListener('popstate', restore);
   }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores, !['exercise', 'policy'].includes(params.tab ?? ''));
+  const q = useInventory('stores', { dataset }, stores, !['exercise', 'policy', 'pickup'].includes(params.tab ?? ''));
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
@@ -65,6 +66,11 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && tab === 'exercise') || (id === 'products' && tab === 'product') ? 'page' : undefined}
       onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
   </nav>;
+  if (tab === 'pickup') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở kênh nhận hàng…"/>}>
+      <PickupReplay params={params} navigate={navigate}/>
+    </Suspense>
+  </div>;
   if (tab === 'exercise') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở cửa hàng tổng hợp…"/>}><Exercise navigate={navigate}/></Suspense>
   </div>;
@@ -75,7 +81,9 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   </div>;
   return <div className="iv">
     <div className="iv-context">
-      <Filter label="Bộ dữ liệu" value={dataset} values={sourceNames} onChange={dataset => navigate({ ...clear, dataset, store: undefined })}/>
+      <Filter label="Bộ dữ liệu" value={dataset} values={{ ...sourceNames, pickup: 'RestockCheck · Theo giây' }} onChange={dataset =>
+        dataset === 'pickup' ? navigate({ tab: 'pickup', rcAt: undefined, rcStep: undefined, rcReview: undefined,
+          rcStore: undefined, rcSku: undefined }, true) : navigate({ ...clear, dataset, store: undefined })}/>
       {data && <>
         <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
           onChange={store => navigate({ ...clear, store })}/>
@@ -91,7 +99,12 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         <div>{cases.map(({ title, ...value }) => <button key={title} onClick={e => {
           e.currentTarget.closest('details')?.removeAttribute('open');
           navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);
-        }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}</div></details>
+        }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}
+          <button onClick={() => navigate({ tab: 'pickup', rcStore: 'R032', rcSku: 'MK1E4LL/A',
+            rcAt: '2026-11-17T13:45:22Z', rcStep: undefined, rcReview: undefined }, true)}>
+            Nhận hàng theo giây<small>R032 · 17/11/2026</small>
+          </button>
+        </div></details>
     </div>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ?
       <Loading label="Đang mở danh mục cửa hàng…"/> : !selected ?
