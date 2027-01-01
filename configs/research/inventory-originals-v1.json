@@ -1,0 +1,59 @@
+{
+  "schema": "inventory.originals.1",
+  "mode": "SOURCE_VALIDATION_ONLY",
+  "classification": "EXPLORATORY",
+  "attribution": "Jimmy Smith. Retail Transactions and Stocks Data. Zenodo 19784493 and Mendeley Data 27x8mjm8k4 v1. SmartStore compares published fields with the LemeBase conversion. No endorsement.",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "derived": {
+    "publisher": "LemeBase",
+    "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "manifest": "retail-stock-daily-v1.json",
+    "manifestSha256": "e4b87b1f45c15b6c5de74422d520dd6314dd16ab30750170c30f6df12bf9eb71"
+  },
+  "files": [
+    {
+      "dataset": "set-c",
+      "source": "https://doi.org/10.5281/zenodo.19784493",
+      "revision": "19784493",
+      "metadata": "https://zenodo.org/api/records/19784493",
+      "name": "sales_txn.parquet",
+      "local": "zenodo-19784493-original.parquet",
+      "url": "https://zenodo.org/api/records/19784493/files/sales_txn.parquet/content",
+      "publisherChecksum": "md5:dcf18a0112798694be9263c78cad6cdd",
+      "sha256": "bed632b98325d8c5f9c16a489cc2d5841d1e3e31a6977401662133b778f9e22e",
+      "bytes": 8040154,
+      "converted": "set-c/daily.parquet"
+    },
+    {
+      "dataset": "set-d",
+      "source": "https://doi.org/10.17632/27x8mjm8k4.1",
+      "revision": "27x8mjm8k4.1",
+      "metadata": "https://data.mendeley.com/public-api/datasets/27x8mjm8k4/files?folder_id=root&version=1",
+      "name": "retail_inventory_ml_apl.csv",
+      "local": "mendeley-27x8mjm8k4-1-stock.csv",
+      "url": "https://data.mendeley.com/public-files/datasets/27x8mjm8k4/files/6cdf316b-453e-482d-a9df-142262cfc6f6/file_downloaded",
+      "sha256": "c765678a26c2d024e8300b8f5b4a67cb2e2bde6e24213f202914557d000ce37d",
+      "bytes": 99994250,
+      "converted": "set-d/stock.parquet"
+    },
+    {
+      "dataset": "set-d",
+      "source": "https://doi.org/10.17632/27x8mjm8k4.1",
+      "revision": "27x8mjm8k4.1",
+      "metadata": "https://data.mendeley.com/public-api/datasets/27x8mjm8k4/files?folder_id=root&version=1",
+      "name": "retail_sales_ml_apl.csv",
+      "local": "mendeley-27x8mjm8k4-1-sales.csv",
+      "url": "https://data.mendeley.com/public-files/datasets/27x8mjm8k4/files/0f2e12a6-6110-4bda-b343-63a76234fa02/file_downloaded",
+      "sha256": "da4763939baed1f46bfca7e893f9512a0294544494b1e794e5b8f2c59efbd2a1",
+      "bytes": 39072489,
+      "converted": "set-d/sales.parquet"
+    }
+  ],
+  "design": [
+    "After calendar findings. Compare published field values by record ordinal with no join, pooling, relabeling, rescaling or new forecasting data. All rows count. Report missing rows, non-matching pairs, per-column discrepancies and category mapping ambiguity.",
+    "Compare original and converted date, store, article, selling and stock quantities, return flags and audit flag when present. Check bijections for coded channels. Preserve transaction repeats and open ends. A mismatch disallows an ordinal linkage.",
+    "Set D only. Compare source stock amounts at price and cost to signed on-hand times the corresponding unit amount. Separate untestable zero rates and report exact, within one cent and larger differences including negative balances. No estimate of cost of missing inventory.",
+    "Never use names, descriptions, conversion codebooks, future dates or retrospective validation to select a product, modify state, train or simulate. Agreement establishes consistency of published records only. The same source cannot supply independent ground truth."
+  ]
+}
