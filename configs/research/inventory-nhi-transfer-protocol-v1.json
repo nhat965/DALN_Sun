@@ -1,0 +1,132 @@
+{
+  "schema": "inventory.nhi.transfer.protocol.1",
+  "status": "RETROSPECTIVE_ONLY",
+  "release": "RESEARCH_ONLY",
+  "dataset": "tw-nhi",
+  "revision": "nhi-116285-transfer-20200330-0425-v1",
+  "objective": "Check whether the frozen next-balance forecast and reminder comparisons transfer to later Monday and Saturday sessions. No new model fit, calibration, threshold search or outcome-based date substitution. Forecast quality, recommendation workload and alert timing are separate endpoints.",
+  "source": "https://data.gov.tw/dataset/116285",
+  "publisher": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan",
+  "archive": "https://github.com/kiang/pharmacies",
+  "path": "raw/maskdata.csv",
+  "license": "Open Government Data License 1.0",
+  "licenseUrl": "https://data.gov.tw/license",
+  "attribution": "National Health Insurance Administration, Ministry of Health and Welfare, Taiwan [2020] 健保特約機構口罩剩餘數量明細清單 [116285, A21030000I-D50001-001, March and April 2020 snapshots]. The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms. Open Government Data License: https://data.gov.tw/license",
+  "development": "Model estimated on 23 March only with facility split. Earlier evaluation 28 March informed this follow-up. Dates selected from unused later Monday and Saturday windows. Three paired weeks with one, two and four weeks of calendar separation from the original training week. Chain metadata only inspected before lock. All results are historical and from one publisher.",
+  "dates": [
+    {
+      "date": "2020-03-30",
+      "first": "4f799593c39784217723b00caee92a6ccdcf4272",
+      "last": "2fa2d94a8d51f7b1400ca99d339bc8ed152f3562",
+      "chain": "c2e5d1f3b4ef8c4e723622dcbd4c01b30ea78f150c10f09229d8292e092b1082",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-03-30T01:00:00Z&until=2020-03-30T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:43.579252+00:00",
+      "metadataBytes": 85035,
+      "metadataSha256": "deb5df3045459ba56150d474e3782a921018402d82ecc6ff05cede47b0732c44"
+    },
+    {
+      "date": "2020-04-04",
+      "first": "95ebf699676421f7355bcb20bb577b9c21162aa8",
+      "last": "ad20a9790c129dc12f9518361d1191820f6274c9",
+      "chain": "10eb4b693289ec9390d32f7c4da7e3cb7ec5f3a28bf0e76f4f70e6cbaf775d08",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-04T01:00:00Z&until=2020-04-04T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:44.846366+00:00",
+      "metadataBytes": 85035,
+      "metadataSha256": "e88b81a7494423f60b5b930674feb33861083c63d043c19f2d8f267df3061d46"
+    },
+    {
+      "date": "2020-04-06",
+      "first": "c41fce8fd33224393f2dd5c7bdc8857db921bf5e",
+      "last": "3b11d143e8cd63567a3d83239a2aae9f0d961668",
+      "chain": "f47a222ef14b062575a9fbba5e5fa9bae37acc5d3480cb18c66e5b50f174641e",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-06T01:00:00Z&until=2020-04-06T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:45.719800+00:00",
+      "metadataBytes": 85035,
+      "metadataSha256": "66cacf01a6e1884ec7fbddfc94761de8d52f14053cda24bde4f24bb32bf11e66"
+    },
+    {
+      "date": "2020-04-11",
+      "first": "f34feaee5dd020c86a634c86e616c8bbfa90e7c5",
+      "last": "1e9ca790c971b7e23268b6c570e05b19275815be",
+      "chain": "39720f24a680d7e664b95bac240fb31e1113d53a3263c481782408a6ff00d143",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-11T01:00:00Z&until=2020-04-11T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:46.990176+00:00",
+      "metadataBytes": 85035,
+      "metadataSha256": "9548a919010eb78d03aabd41152594bd70e1a9e1644d28792f9c412044e2b344"
+    },
+    {
+      "date": "2020-04-20",
+      "first": "9491a0c81f8488470703b13ab75628bb21e9944a",
+      "last": "f8f6d8b2593a16800d6c503398836ec56dcaa0c4",
+      "chain": "4b53c9068cb627a1076923cda4b81dc765185f68b1e52df661caae51f0f1c0a6",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-20T01:00:00Z&until=2020-04-20T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:47.845075+00:00",
+      "metadataBytes": 85096,
+      "metadataSha256": "e43c620c4cf10b129262d0a40aa11f0024d000791d782cd7033c336e8ddb3c72"
+    },
+    {
+      "date": "2020-04-25",
+      "first": "83bf4b72cc22da3914aa2a218743b5056b557298",
+      "last": "71ae96660841c264310965ebf617474dca1adcab",
+      "chain": "a9d9b431b9a4e772378b57ae6b89d679b5567485ae7f1f06bb0f1985f14e78aa",
+      "url": "https://api.github.com/repos/kiang/pharmacies/commits?since=2020-04-25T01:00:00Z&until=2020-04-25T03:00:59Z&per_page=100",
+      "utc": "2027-01-01T14:05:48.747475+00:00",
+      "metadataBytes": 85096,
+      "metadataSha256": "f8579cf22776c88867bb29dfa2d102e54d7cb19a34065d5b987436a15ab68b8a"
+    }
+  ],
+  "clock": "Taipei UTC+8 assumed, 09:00 to 11:00:59 by archive time. Require 61 consecutive commits and nondecreasing source timestamps. Deduplicate identical time and SHA-256 reports without removing publication slots. Never interpolate missing observations. A missing, inconsistent, unverified or non-qualifying session is reported and cannot be replaced. No signature from the publisher. No physical stock inference.",
+  "safety": "Content is processed in memory. Save only pseudonymous facility code, row ordinal, two counts, source and publication timestamps. Never store contacts or geolocation. No identity linkage. No use for evaluation of P5, retail demand, shelf state or ordering.",
+  "limits": {
+    "dates": 6,
+    "steps": 61,
+    "rawPerFile": 950000,
+    "projectionPerFile": 350000,
+    "rawTransferUpperBound": 347700000,
+    "projectionUpperBound": 128100000,
+    "extractionBytes": 0,
+    "buildPeakPerSession": 340000000
+  },
+  "sourceSHA256": {
+    "configs/research/inventory-nhi-v1.json": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
+    "configs/research/inventory-nhi-study-v1.json": "aa60035ae44a29219b4d76cf5991875c7b203734606096b99931109b9ade05b2",
+    "configs/research/inventory-nhi-reminders-v1.json": "c614f6271650f82b0a37f9933a3c4998a5f1854e7daca49e0a2ec566bdd1b968",
+    "packages/dataset_manifest/inventory_nhi.py": "eb2fa4b67f8e5150c9926834882a95001c99882f5f3c59ebb8596ca1b468641f",
+    "packages/dataset_validation/inventory_intraday.py": "45b792de8ee6227ada40f9f67d134c1b936845c9795c073229e3803c95ba547a",
+    "packages/dataset_validation/inventory_intraday_study.py": "52219b1e59e1239b364c0ef9002efca8d3550ec509f8f7970bff329e51fe8065",
+    "packages/dataset_validation/inventory_forecast.py": "afafc3610d9bf22de59f6e05da7e63fcc3ed7306f058010bd7a81a5c7dc57769",
+    "frontend/src/intelligence/inventory/reminders.ts": "893f411601dcba772a7d82d819c6c0271d695379a06bdf42e6d028432c8894d0",
+    "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111"
+  },
+  "model": {
+    "dataset": "tw-nhi",
+    "horizon": 5,
+    "objective": "binary",
+    "cutoff": "2020-03-23T03:00:07Z",
+    "sha256": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+    "features": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+    "bytes": 108899
+  },
+  "bins": [
+    0.06489240924601088,
+    0.11238210399649781,
+    0.08726663773182367,
+    0.025983959525124334,
+    0.0009753861333538008,
+    0.00016745814689682171,
+    6.5388390167358345e-06,
+    0.02849224225504464,
+    0.028234409962965928,
+    0.006103658647785942,
+    0.0008857840288111142,
+    0.0002957325449254737,
+    4.984887694288246e-06,
+    3.4450971571305244e-05
+  ],
+  "frequency": 0.009424428674821359,
+  "allowedFeatures": ["small", "elapsedMinutes", "remaining", "change1", "change3", "change5", "drops5", "observed5", "zeros5", "ageSeconds"],
+  "task": "Probability that a currently positive balance is published as zero at the fifth subsequent publication. Use the same split by facility alias modulo five. Exact same ten point-in-time features, frozen model and baselines. No overnight feature carry. Diagnostics on each complete morning, both item types and held-out facilities separately. No missing labels treated as zero or positive. Rank all current positives before label filtering.",
+  "analysis": "For each morning calculate AP, Brier score, calibration error and reliability bins. Contrast LightGBM with frozen prevalence and bin smoothers. Primary comparison is difference in AP vs bins per morning. Report any reversals, no single combined score. Breakdowns reproduce cohort-local ranking. Reminder workload uses a single combined top 1 percent per publication with original tie order. Freeze all displayed ranks before joining outcomes.",
+  "reminders": "Use the rules and both transition definitions of inventory-nhi-reminders-v1.json with no decision changes. Keep the same input and output schema with registered date and revision added to the allowlist. Compare republish to all as primary reminder rule, others for sensitivity. Retain the whole facility morning when resampling, never pool repeat visits across dates as independent experiments. Report each day, uncertainty and lead changes. A retained fifth-publication outcome and a covered episode are different metrics.",
+  "gate": "A model is not promoted by this analysis. Report failures even when AP increases. A reminder rule that loses any event or shortens any lead does not replace the default. Six mornings are insufficient evidence of generalizability to other businesses or seasons."
+}
