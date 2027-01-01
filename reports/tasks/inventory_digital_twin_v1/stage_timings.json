@@ -1,9 +1,11 @@
 {
-  "set-c": {"wallSeconds": 52.3822715, "cpuSeconds": 44.093, "processPeakRSS": 306982912, "averageSampledRSS": 265443335, "rssSamples": 851, "rowsPerSecond": 9389.760808674},
-  "set-d": {"wallSeconds": 20.8043076, "cpuSeconds": 18.422, "processPeakRSS": 401522688, "averageSampledRSS": 366370099, "rssSamples": 40, "rowsPerSecond": 19731.779009074},
-  "set-a": {"wallSeconds": 9.3807907, "cpuSeconds": 8, "processPeakRSS": 405938176, "averageSampledRSS": 396915898, "rssSamples": 599, "rowsPerSecond": 10535.892246269},
-  "test-shop": {"wallSeconds": 40.8814629, "cpuSeconds": 36.282, "processPeakRSS": 407040000, "averageSampledRSS": 399046980, "rssSamples": 2904, "rowsPerSecond": 10157.953520788},
-  "sourceAuditSeconds": 3.8809965,
+  "set-c": {"wallSeconds": 52.2916125, "cpuSeconds": 45.125, "processPeakRSS": 307331072, "averageSampledRSS": 265002339, "rssSamples": 851, "rowsPerSecond": 9406.040022193},
+  "set-d": {"wallSeconds": 20.6496821, "cpuSeconds": 18.376, "processPeakRSS": 398143488, "averageSampledRSS": 364785152, "rssSamples": 40, "rowsPerSecond": 19879.531220483},
+  "set-a": {"wallSeconds": 9.3562009, "cpuSeconds": 8.468, "processPeakRSS": 398143488, "averageSampledRSS": 387005117, "rssSamples": 599, "rowsPerSecond": 10563.582489983},
+  "test-shop": {"wallSeconds": 41.5247472, "cpuSeconds": 36.578, "processPeakRSS": 398675968, "averageSampledRSS": 391760044, "rssSamples": 2904, "rowsPerSecond": 10000.590683909},
+  "bhagwati": {"wallSeconds": 0.1871033, "cpuSeconds": 0.172, "processPeakRSS": 398675968, "averageSampledRSS": 387203755, "rssSamples": 24, "rowsPerSecond": 11672.696312678},
+  "bhagwatiBuild": {"validationSeconds": 0.1356085, "decodeSeconds": 0.0403853, "normalizeSeconds": 0.0064908, "indexSeconds": 0.1582697, "cpuSeconds": 0.203125, "wallSeconds": 0.3407596},
+  "sourceAuditSeconds": 3.8315237,
   "projection": [
     {
       "dataset": "set-c",
@@ -11,11 +13,11 @@
       "store": "STR-016",
       "n": 133,
       "indexSha256": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
-      "baselineMs": 317.4615,
-      "firstCompactMs": 18.4636,
+      "baselineMs": 331.2822,
+      "firstCompactMs": 19.5661,
       "warmN": 20,
-      "p50Ms": 17.5345,
-      "p95Ms": 20.7486,
+      "p50Ms": 18.3401,
+      "p95Ms": 20.6856,
       "listingSha256": "570345b3e460a56d408475502fadd9d6c7071e33bad753b8b1208c4122939f6b"
     },
     {
@@ -24,11 +26,11 @@
       "store": "STR-1010",
       "n": 2085,
       "indexSha256": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
-      "baselineMs": 3530.2633,
-      "firstCompactMs": 114.1615,
+      "baselineMs": 3557.2443,
+      "firstCompactMs": 114.2653,
       "warmN": 20,
-      "p50Ms": 108.649,
-      "p95Ms": 125.2611,
+      "p50Ms": 107.8776,
+      "p95Ms": 113.2739,
       "listingSha256": "c7c583ed5893fd7c7197fc33e298683200062f99a1dcbb3793c5c9b3d7df4631"
     },
     {
@@ -37,12 +39,12 @@
       "store": "61",
       "n": 224,
       "indexSha256": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
-      "baselineMs": 617.2285,
-      "firstCompactMs": 38.8788,
+      "baselineMs": 594.3909,
+      "firstCompactMs": 39.783,
       "warmN": 20,
-      "p50Ms": 40.4581,
-      "p95Ms": 57.3191,
-      "listingSha256": "2e5fb6e84f9f08702dcfd2be64db9d71833df758ab581c4a8623e6cd7a65c6ed"
+      "p50Ms": 38.7683,
+      "p95Ms": 51.9049,
+      "listingSha256": "9a2e413980e5ca5d23d8cad6f9e0a26be14c9ab259b492f9c1e44807a6c461cc"
     },
     {
       "dataset": "test-shop",
@@ -50,18 +52,19 @@
       "store": "SHOP",
       "n": 2904,
       "indexSha256": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
-      "baselineMs": 7233.0128,
-      "firstCompactMs": 592.49,
+      "baselineMs": 7489.3872,
+      "firstCompactMs": 618.6568,
       "warmN": 20,
-      "p50Ms": 596.8336,
-      "p95Ms": 659.8612,
+      "p50Ms": 626.764,
+      "p95Ms": 687.1695,
       "listingSha256": "7daac6c22629e84dcb0e90c5681b8473f445ea7c8f0cd24622ec5bd1920570da",
-      "view": {"sha256": "a4ffc4918589bb17f86fa761148b9416858a2e44ccfe62acd2eb6f82b90c959f", "firstMs": 6.7584, "warmN": 20, "p50Ms": 4.3031, "p95Ms": 6.0774, "sameProducts": true}
+      "view": {"sha256": "f0ebbbeb82bc1bb34366e089d12627690981de636e3d746676a098c745976865", "firstMs": 5.6256, "warmN": 20, "p50Ms": 4.2121, "p95Ms": 4.5679, "sameProducts": true}
     }
   ],
-  "vn2Service": {"wallSeconds": 2.5929225, "cpuSeconds": 1.719, "processPeakRSS": 290742272},
-  "dailySimulation": {"wallSeconds": 1.0429576, "cpuSeconds": 0.937, "processPeakRSS": 110202880},
-  "vn2": {"wallSeconds": 1.506828, "cpuSeconds": 1.14, "primarySimulationMs": 237.82, "processPeakRSS": 300183552},
+  "vn2Service": {"wallSeconds": 2.565675, "cpuSeconds": 1.781, "processPeakRSS": 290885632},
+  "dailySimulation": {"wallSeconds": 1.0333713, "cpuSeconds": 0.765, "processPeakRSS": 110452736},
+  "vn2": {"wallSeconds": 1.5126944, "cpuSeconds": 1.313, "primarySimulationMs": 257.5008, "processPeakRSS": 280870912},
+  "supplyCycle": {"wallSeconds": 11.2700576, "cpuSeconds": 5.062, "meanPerSkuRss": 137533184, "peakRss": 168132608},
   "forecast": {
     "set-c": {
       "trainSeconds": 55.9598409,
@@ -104,23 +107,23 @@
     "keys": 123928,
     "accepted": 72630,
     "source": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
-    "wallSeconds": 110.8918688,
-    "cpuSeconds": 95.546,
-    "peakRss": 407470080,
-    "index": "f44d9e5c29beafc42fa2c680842026e48c6e26f71345a617cca983d993cbf593",
+    "wallSeconds": 110.3000268,
+    "cpuSeconds": 95.328,
+    "peakRss": 407908352,
+    "index": "23549091a6ddca6cd7e42f33f33afbfb530e8ddae0f4e47842889b422195fa93",
     "bytes": 11849728,
-    "extractionSeconds": 111.5204759
+    "extractionSeconds": 110.9564305
   },
   "balanceForecast": {
-    "trainingSeconds": 0.4737175,
-    "inferenceSeconds": 0.0490779,
-    "explanationSeconds": 1.4053948,
-    "insertSeconds": 0.0961429,
-    "loadSeconds": 1.3126282,
-    "wallSeconds": 3.801095,
-    "cpuSeconds": 5.96875,
-    "peakRss": 208084992,
-    "meanFoldEndRss": 199592619,
+    "trainingSeconds": 0.648633,
+    "inferenceSeconds": 0.046642,
+    "explanationSeconds": 1.3748602,
+    "insertSeconds": 0.1033366,
+    "loadSeconds": 1.3631069,
+    "wallSeconds": 4.0582935,
+    "cpuSeconds": 5.4375,
+    "peakRss": 208113664,
+    "meanFoldEndRss": 198718805,
     "bytes": 6045696
   },
   "policy-development": {

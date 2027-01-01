@@ -328,6 +328,38 @@ try {
   await heading('Lượng đặt thử trước tuần 1');
   assert.equal(await field('Mục tiêu đáp ứng').inputValue(), '90');
   mark('VN2 competition order timing, service frontier, custom quantile, reference isolation and both cost directions');
+  if (existsSync(join(defaultStudy(),'bhagwati.json'))) {
+    await example('Lịch giao theo lô');
+    await heading('B01 · Lịch giao theo lô');
+    const initial = field('Tồn đầu giả định');
+    assert.equal(await initial.inputValue(), '');
+    await initial.fill('10');
+    await field('Lô đầu sau (ngày)').fill('5');
+    await link('So sánh lịch giao').click();
+    await heading('Tồn cuối ngày theo lịch giao');
+    const schedule = iv.getByRole('region', { name: 'So sánh lịch giao' });
+    const loss = () => schedule.locator('tr', { hasText:'Lượng chưa đáp ứng' }).locator('td').allTextContents();
+    assert.deepEqual(await loss(), ['9','16','9']);
+    await reveal(schedule);
+    await shot('cycle');
+    await link('Hậu kiểm 28 ngày tiếp theo').click();
+    await heading('Hậu kiểm lịch giao');
+    assert.deepEqual(await loss(), ['0','3','0']);
+    await reveal(schedule);
+    await shot('cycle-reviewed');
+    await fit('cycle');
+    await link('Ẩn kết quả tương lai').click();
+    await heading('Tồn cuối ngày theo lịch giao');
+    await initial.fill('0');
+    assert.equal(await schedule.count(), 0);
+    await link('Xem số liệu đã ghi nhận').click();
+    await link('Thử lịch giao theo lô').waitFor();
+    assert.equal(await iv.locator('.iv-detail-stats b').first().innerText(), '—');
+    await tab('Tổng quan');
+    await heading('Lượng bán và lịch giao');
+    await fit('cycle-overview');
+    mark('Grocery lot profile, assumed initial balance, planned versus later constrained volume and reset');
+  }
   await example('Sổ tuần thiếu tồn');
   await heading('A159343');
   await heading('Lịch sử kiểm tra');

@@ -11,7 +11,8 @@ import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
-import { inventoryRevision, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
+import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
+import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const inventoryBase = '/retail/inventory/v1/';
 const version = 'inventory.api.1';
@@ -21,7 +22,7 @@ const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
   reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
-  replay: [...product, 'from', 'review'], simulation: product, 'spatial-binding': product,
+  replay: [...product, 'from', 'review'], simulation: product, 'delivery-profile': product, 'spatial-binding': product,
 };
 const allowedStatus = ['IN_STOCK', 'NEGATIVE_INVENTORY', 'UNKNOWN_INVENTORY', 'STALE_INVENTORY',
   'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED', 'OUT_OF_STOCK_CANDIDATE', 'LOW_STOCK_CANDIDATE'];
@@ -50,7 +51,7 @@ function parse(route, raw) {
   if (q.from && (!isDay(q.from) || q.from > q.date)) bad();
   if (q.review) one(q.review, ['0', '1']);
   if (q.status) one(q.status, allowedStatus);
-  if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY']);
+  if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY', 'AVAILABILITY_ONLY', 'SALES_ONLY']);
   if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review']);
   if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
@@ -67,13 +68,16 @@ const shortage = r => r.shortfallShare ?? -1;
 function decorate(data) {
   const categories = new Set(), issues = new Set();
   const productIds = new Set();
-  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
+  const counts = { recordedSales: 0, positiveSales: 0, availabilityOnly: 0, products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
   for (const row of data.products) {
     categories.add(row.categoryId);
     row.issues.forEach(code => issues.add(code));
     row.review = reviewSummary(row);
     productIds.add(row.productId);
     counts.products++;
+    if (row.sales !== null) counts.recordedSales++;
+    if (row.sales > 0) counts.positiveSales++;
+    if (row.sourceQuality === 'AVAILABILITY_ONLY') counts.availabilityOnly++;
     if (row.onHand !== null) counts.observed++;
     else counts.missing++;
     if (row.onHand === 0) counts.zero++;
@@ -135,7 +139,7 @@ function listing(data, q, route) {
 // selling day neither establishes the units nor proves completeness of the flows.
 export function salesAlignment(rows) {
   const { state } = rows.at(-1);
-  if (state.datasetId === 'set-a') return null;
+  if (['set-a','bhagwati'].includes(state.datasetId)) return null;
   let eligible = 0, exact = 0, larger = 0, smaller = 0, latest = null;
   const from = rows[0].state.businessDate;
   for (const { state: s } of rows) {
@@ -230,18 +234,19 @@ export function createInventoryQuery(root = defaultStudy()) {
         const sources = inventorySources.map(dataset => {
           try {
             const reader = source(dataset);
-            return { dataset, available: true, index: reader.sha256, ...reader.summary };
-          } catch { return { dataset, available: false }; }
+            return { dataset, revision: revisionFor(dataset), available: true, index: reader.sha256, ...reader.summary };
+          } catch { return { dataset, revision: revisionFor(dataset), available: false }; }
         });
         return output(200, { sources, revision: inventoryRevision, model: ledgerVersion });
       }
       const reader = source(q.dataset);
-      if (q.revision && q.revision !== inventoryRevision || q.model && q.model !== ledgerVersion ||
+      const revision = revisionFor(q.dataset);
+      if (q.revision && q.revision !== revision || q.model && q.model !== ledgerVersion ||
           q.index && q.index !== reader.sha256) return failure(409, 'STALE_SELECTION');
-      const metadata = { dataset: q.dataset, revision: inventoryRevision, index: reader.sha256, model: ledgerVersion,
+      const metadata = { dataset: q.dataset, revision, index: reader.sha256, model: ledgerVersion,
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
-      if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision: inventoryRevision, stores: reader.stores });
+      if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });
       if (rules[route].includes('page') || route === 'overview') {
         const key = [reader.sha256, ledgerVersion, q.store, q.date].join('|');
         let data = cache.get(key);
@@ -261,7 +266,9 @@ export function createInventoryQuery(root = defaultStudy()) {
           inventoryHistory(reader, { ...q, from: undefined, review: '0' });
         detail.dailyPlanning = planningAvailability(fullHistory);
       }
+      if (route === 'delivery-profile') return ok(deliveryProfile(reader, state));
       if (route === 'simulation') {
+        if (body?.mode === 'CYCLE') return ok(simulateDeliveryCycle(reader, state, body));
         if (body?.mode === 'VN2') return ok(weekly.simulate(reader, state, body));
         if (body?.forecastInput) detail.predictions = predictions.read(reader, q, q.date);
         return ok(simulateReplenishment(detail, body));

@@ -6,6 +6,8 @@ export const dailyInventory = manifest('retail-stock-daily-v1.json');
 export const weeklyInventory = manifest('inventory-weekly-v1.json');
 export const shopInventory = manifest('inventory-test-shop-v1.json');
 export const inventoryRevision = dailyInventory.revision;
+export const groceryInventory = manifest('inventory-bhagwati-v1.json');
+export const revisionFor = dataset => dataset === groceryInventory.id ? groceryInventory.revision : inventoryRevision;
 export const inventoryFiles = Object.freeze(Object.fromEntries(
   [...dailyInventory.files, ...weeklyInventory.files, ...shopInventory.files].map(f => [f.name, f])));
 export const checkInventory = (ok, code = 'INVALID_INVENTORY') =>
@@ -17,15 +19,20 @@ export const isDay = s => typeof s === 'string' && /^(?:19|20)\d\d-\d\d-\d\d$/.t
 export const shiftDay = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 export const dayDistance = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
 
+const scopes = new WeakSet();
+export const isInventoryScope = scope => scopes.has(scope);
 export function inventoryScope(input) {
+  if (isInventoryScope(input)) return input;
   assertEvidenceData(input);
   const { datasetId, storeId, productId, channelId = '-', locationId = 'STORE', categoryId = '-' } = input;
-  checkInventory(['set-c', 'set-d', 'set-a', 'test-shop', 'synthetic'].includes(datasetId) &&
+  checkInventory(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati', 'synthetic'].includes(datasetId) &&
     [storeId, productId, channelId, locationId, categoryId].every(code));
   const synthetic = datasetId === 'synthetic';
-  const sourceRevision = synthetic ? 'fixture-1' : inventoryRevision;
+  const sourceRevision = synthetic ? 'fixture-1' : revisionFor(datasetId);
   const timePrecision = ['set-a', 'test-shop'].includes(datasetId) ? 'WEEK' : 'DAY';
   const namespace = [datasetId, sourceRevision, storeId, productId, channelId, locationId].join(':');
-  return Object.freeze({ datasetId, sourceRevision, storeId, productId, channelId, locationId, categoryId,
+  const scope = Object.freeze({ datasetId, sourceRevision, storeId, productId, channelId, locationId, categoryId,
     namespace, timePrecision, cadenceDays: timePrecision === 'WEEK' ? 7 : 1 });
+  scopes.add(scope);
+  return scope;
 }

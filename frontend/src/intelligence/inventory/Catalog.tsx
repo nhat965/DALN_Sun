@@ -54,8 +54,33 @@ function Filters({ params, navigate, data }: { params: Query; navigate: Navigate
   </div>;
 }
 
-function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
+function Overview({ data, navigate, dataset }: { data: Listing; navigate: Navigate; dataset: string }) {
   const { counts: c, trend } = data;
+  if (dataset === 'bhagwati' || dataset === 'set-a') {
+    const daily = dataset === 'bhagwati';
+    return <section className="iv-panel">
+      <div className="iv-bar"><h2>{daily ? 'Lượng bán và lịch giao' : 'Lượng bán và khả năng đáp ứng theo tuần'}</h2>
+        <span className="iv-note">Chốt kỳ {asDate(data.date)}</span></div>
+      <div className="iv-grid"><div>
+        <div className="iv-pair"><span>Mã có số liệu bán</span><b>{fmt(c.recordedSales)} / {fmt(c.products)}</b></div>
+        <div className="iv-pair"><span>Có phát sinh bán</span><b>{fmt(c.positiveSales)}</b></div>
+        <div className="iv-pair"><span>Ghi nhận bán 0</span><b>{fmt(c.recordedSales-c.positiveSales)}</b></div>
+        {!daily && <>
+          <div className="iv-pair"><span>Có cờ khả dụng</span><b>{fmt(c.availabilityOnly)}</b></div>
+          <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'products', risk: 'risk' }, true)}>
+            Xem {fmt(c.risk)} mã có cờ thiếu hàng <ArrowRight size={16}/></button>
+        </>}
+      </div>
+      <div>
+        <h3>So sánh phương án bổ sung</h3>
+        <p>{daily ? 'Chọn một mã có đủ 28 ngày bán để thử kích thước lô và ảnh hưởng của việc giao trễ.' :
+          'Dùng sổ mô phỏng của cuộc thi VN2 để so sánh chính sách đặt hàng và chi phí theo tuần.'}</p>
+        <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'simulation', sku: undefined, channel: undefined }, true)}>
+          Chọn mã để mô phỏng <ArrowRight size={16}/></button>
+        <p className="iv-note">Nguồn này không có sổ tồn liên tục. Số bán bằng 0 chưa đủ để kết luận hết hàng.</p>
+      </div></div>
+    </section>;
+  }
   const stats = [
     { label: 'Sản phẩm', value: c.uniqueProducts, Icon: Boxes, filter: {} },
     { label: 'Tồn bằng 0', value: c.zero, Icon: PackageX, filter: { risk: 'zero' }, tone: 'critical' },
@@ -124,15 +149,16 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
   const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
   const q = useInventory(route, { ...scope, budget: params.budget, ...(!overview && filtersOf(params)) }, listing);
   const data = q.data;
+  const salesOnly = scope.dataset === 'bhagwati';
   const pages = data ? Math.ceil(data.total / data.size) : 0;
   return <>
     {!overview && <Filters key={params.q} params={params} navigate={navigate} data={data}/>}
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : !data ? <Loading label="Đang đối chiếu sổ kho…"/> : <>
-      {overview && <Overview data={data} navigate={navigate}/>}
+      {overview && <Overview data={data} navigate={navigate} dataset={scope.dataset}/>}
       <section className="iv-panel iv-list">
         <div className="iv-bar"><div>
-          <h2>{overview ? 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>
-          <p>{asDate(data.date)} · {fmt(overview ? data.counts.work : data.total)} {overview || queue ? 'việc' : data.counts.products !== data.counts.uniqueProducts ? 'cặp mã và kênh' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
+          <h2>{overview ? salesOnly ? 'Mã hàng theo ngày' : 'Ưu tiên kiểm tra' : queue ? 'Công việc đang mở' : anomalies ? 'Bất thường cần xác minh' : 'Danh sách sản phẩm'}</h2>
+          <p>{asDate(data.date)} · {fmt(overview && !salesOnly ? data.counts.work : data.total)} {(overview && !salesOnly) || queue ? 'việc' : data.counts.products !== data.counts.uniqueProducts ? 'cặp mã và kênh' : 'mã hàng'} · Đơn vị bán theo nguồn</p>
         </div>
         {overview && <Button onClick={() => navigate({ tab: 'products', ...resetFilters }, true)}>Tất cả sản phẩm <ArrowRight size={16}/></Button>}
         {queue && <Filter label="Lượt kiểm tra" value={String(data.budget)} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
@@ -161,8 +187,8 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
           </details>
         </>}
         {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
-        {data.items.length && (!overview || data.counts.work) ?
-          <InventoryRows data={overview ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies}/> :
+        {data.items.length && (!overview || salesOnly || data.counts.work) ?
+          <InventoryRows data={overview && !salesOnly ? { ...data, items: data.items.filter(r => r.review) } : data} navigate={navigate} queue={queue} anomalies={anomalies}/> :
           <Empty title={overview ? 'Chưa có việc cần kiểm tra trong kỳ' : 'Không có kết quả phù hợp'} description="Ngày thiếu số liệu không đồng nghĩa với hết hàng."/>}
         {!overview && (pages > 1 || data.page > 1) && <div className="iv-pagination">
           <Button aria-label="Trang trước" disabled={data.page <= 1} onClick={() => navigate({ page: String(data.page - 1) })}><ChevronLeft size={18}/></Button>

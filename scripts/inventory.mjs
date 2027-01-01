@@ -6,12 +6,13 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
+const studies = { grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
 const modes = {
+  cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
@@ -29,7 +30,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|transition|cycle|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -88,9 +89,9 @@ async function inspect() {
   const review = args.includes('--review');
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
-    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service'].includes(name))))) throw Error(help);
-  if (task === 'simulate' && !['orders', 'orders60', 'service', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
-    throw Error('Chọn simulate, interval, risk, volatile, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+    (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
+  if (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
+    throw Error('Chọn simulate, interval, risk, volatile, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
@@ -129,6 +130,16 @@ async function inspect() {
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
+    if (name === 'cycle' && task === 'simulate') {
+      const profile = api.query(inventoryBase + 'delivery-profile.json', params);
+      if (profile.status !== 200) throw Error(profile.body.code);
+      const scenario = { mode: 'CYCLE', snapshot: profile.body.data.snapshot, initial: 10, firstDelivery: 5, review };
+      const result = api.query(inventoryBase + 'simulation.json', params, scenario);
+      if (result.status !== 200) throw Error(result.body.code);
+      const { comparisons, ...report } = result.body.data;
+      console.log(JSON.stringify({ ...report, comparisons: comparisons.map(({ events, ...m }) => m) }, null, 2));
+      return;
+    }
     if (['orders', 'orders60', 'service'].includes(name)) {
       const state = api.query(inventoryBase + 'snapshot.json', params);
       if (state.status !== 200) throw Error(state.body.code);
@@ -164,7 +175,7 @@ try {
     if (task === 'forecast' && !args.length) run(python, ['-B', '-m', studies.balance]);
     if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
     if (task === 'prepare' || task === 'build') {
-      for (const step of [studies.pickup, studies.vn2]) run(python, ['-B', '-m', step, task]);
+      for (const step of [studies.pickup, studies.vn2, studies.grocery]) run(python, ['-B', '-m', step, task]);
     }
   } else if (task === 'dev') await dev();
   else if (task === 'case' || task === 'simulate') await inspect();
@@ -174,6 +185,7 @@ try {
     run(process.execPath, ['scripts/inventory_sensitivity.mjs']);
     run(process.execPath, ['scripts/inventory_vn2.mjs', 'score']);
     run(process.execPath, ['scripts/inventory_service.mjs']);
+    run(process.execPath, ['scripts/inventory_cycle.mjs']);
     run(process.execPath, ['scripts/measure_inventory_projection.mjs']);
   } else throw Error(help);
 } catch (error) {

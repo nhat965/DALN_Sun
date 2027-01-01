@@ -1,5 +1,5 @@
 import { assertEvidenceData, evidenceChecksum, evidenceId } from './evidence_state.mjs';
-import { checkInventory, inventoryFiles, inventoryScope, isDay, shiftDay } from './inventory_source.mjs';
+import { checkInventory, groceryInventory, inventoryFiles, inventoryScope, isInventoryScope, isDay, shiftDay } from './inventory_source.mjs';
 import { isPickupSignal, pickupSource, pickupInstant } from '../dataset_manifest/inventory_pickup.mjs';
 import { isSourceRow } from '../dataset_manifest/inventory_reader.mjs';
 export * from './inventory_source.mjs';
@@ -30,14 +30,14 @@ function envelope(scope, input, file) {
     (!['Promotion', 'ShelfAvailability', 'Availability', 'ChannelAvailability'].includes(kind) || [0, 1, null].includes(quantity)) &&
     Number.isSafeInteger(line) && line > 0 && code(quantityUnit) && (shelfId === null || code(shelfId)) &&
     (kind !== 'ShelfAvailability' || shelfId !== null) &&
-    Array.isArray(flags) && flags.every(code) && (file ? line <= file.rows : code(sourceId)));
+    Array.isArray(flags) && flags.every(code) && (file ? (scope.datasetId === groceryInventory.id ? line >= 2 && line <= file.rows + 1 : line <= file.rows) : code(sourceId)));
   const qualityFlags = timed ? ['CHANNEL_ONLY', 'DISCRETE_POLLING', 'EVENT_AVAILABILITY_ASSUMED', 'UTC_CALENDAR'] :
     [...new Set(['CLOCK_UNKNOWN', 'PERIOD_CLOSE_ASSUMED', ...flags])].sort();
   const sourceRecordReference = sourceId + '#' + line;
   const statePath = scope.namespace + ':' + kind + (shelfId ? ':' + shelfId : '');
   const evidenceClass = file ? 'PUBLIC_RESEARCH_DATA' : 'SYNTHETIC';
   const lineage = Object.freeze({ manifestId: scope.datasetId, evidenceClass, fileSha256: file?.sha256 ?? null,
-    row: line, adapter: timed ? pickupSource.contract.adapter : 'lemebase.1', provenance: file ? 'real' : 'synthetic' });
+    row: line, adapter: timed ? pickupSource.contract.adapter : scope.datasetId === groceryInventory.id ? 'grocery.1' : 'lemebase.1', provenance: file ? 'real' : 'synthetic' });
   // Identity excludes the value so contradictory reuse of one record cannot become a second movement.
   const observationId = evidenceId('obs', [observationVersion, statePath, sourceRecordReference, eventTime]);
   const checksum = evidenceChecksum([observationId, lineage.fileSha256, scope.categoryId, effectiveFrom,
@@ -88,22 +88,28 @@ export function movementKind({ units, returnFlag }) {
 // Input is one indexed partition and one business period. Each source line remains independently traceable.
 // End dates are used for coverage only. Future boundaries never enter a model, observation ID or wire payload.
 export function adaptPeriod(scope, day, lines, spans = []) {
+  checkInventory(isInventoryScope(scope) && scope.locationId === 'STORE', 'SCOPE_MISMATCH');
   const id = scope.datasetId;
   checkInventory(isDay(day) && lines.length + spans.length <= 300);
   const rows = [];
+  const grocery = id === groceryInventory.id;
   function emit(record, kind, quantity, extra = {}) {
     checkInventory(id === 'synthetic' || isSourceRow(record, id), 'UNVERIFIED_RECORD');
-    const sourceId = id === 'set-d' ? (kind === 'InventorySnapshot' ? 'set-d/stock.parquet' : 'set-d/sales.parquet') :
+    const sourceId = grocery ? groceryInventory.file.name + '/SalesData' : id === 'set-d' ? (kind === 'InventorySnapshot' ? 'set-d/stock.parquet' : 'set-d/sales.parquet') :
       id === 'set-a' ? 'set-a/weekly.parquet' : id === 'test-shop' ? 'test-shop/history.parquet' : 'set-c/daily.parquet';
     checkInventory(record.store === scope.storeId && record.sku === scope.productId &&
       record.channel === scope.channelId && record.category === scope.categoryId, 'SCOPE_MISMATCH');
     rows.push(envelope(scope, { kind, quantity, businessDate: day, line: record.line,
       sourceId: id === 'synthetic' ? 'fixture' : sourceId, ...extra },
-    id === 'synthetic' ? null : inventoryFiles[sourceId]));
+    id === 'synthetic' ? null : grocery ? groceryInventory.file : inventoryFiles[sourceId]));
   }
   for (const line of lines) {
     checkInventory(line.day === day);
     const { units } = line;
+    if (grocery) {
+      emit(line, 'Sales', units, { flags: ['NO_BALANCE_SERIES'] });
+      continue;
+    }
     if (id === 'test-shop') {
       const flags = ['SHIFTED_CALENDAR', 'LEDGER_MAY_CARRY_FORWARD'];
       emit(line, 'InventorySnapshot', line.stock, { flags });

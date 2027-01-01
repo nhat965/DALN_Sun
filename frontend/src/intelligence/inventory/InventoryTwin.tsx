@@ -31,6 +31,7 @@ const cases = [
   { title: 'VN2 · Cửa hàng 61', dataset: 'set-a', store: '61', sku: '23', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Mức đáp ứng', dataset: 'set-a', store: '63', sku: '124', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Cửa hàng 60', dataset: 'set-a', store: '60', sku: '126', date: '2024-04-14', tab: 'simulation' },
+  { title: 'Lịch giao theo lô', dataset: 'bhagwati', store: 'BHAGWATI', sku: 'B01', date: '2022-10-31', tab: 'simulation' },
   { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
 ];
 function readLink(): Query {
@@ -123,6 +124,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
           {nav}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
+          {dataset === 'bhagwati' && <p className="iv-note">Nguồn chỉ có lượng bán. Lượng mỗi lô và chu kỳ không có ngày hiệu lực, chỉ dùng để thử lịch giao. Không ghi nhận số tồn hay lần giao thực tế.</p>}
           {dataset === 'test-shop' && <p className="iv-note">SHOP là mã cục bộ của một cửa hàng ẩn danh. Ngày đã dịch theo tuần.
             Số dư theo sổ có thể giữ nguyên từ tuần trước và chưa được kiểm đếm độc lập. Số 0 chỉ phản ánh sổ cuối tuần.</p>}
           {tab === 'spatial' ? <Suspense fallback={<Loading label="Đang mở vị trí…"/>}>
@@ -136,7 +138,8 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
               <Catalog key={dataset + '/' + store + '/' + tab} scope={scope} params={{ ...params, tab: isProduct ? 'products' : tab }}
                 navigate={(change, push) => navigate(isProduct && change.sku ? { ...change, tab } : change, push)}/>
             </>}
-          <footer>Chỉ dùng cho nghiên cứu · {dataset === 'set-a' ? 'Nicolas Vandeput, SupChains · ' : dataset === 'test-shop' ? '' : 'Jimmy Smith · '}LemeBase · CC BY 4.0.
+          <footer>Chỉ dùng cho nghiên cứu · {dataset === 'bhagwati' ? 'Puneet (2025), Zenodo · 10.5281/zenodo.15206458' :
+            (dataset === 'set-a' ? 'Nicolas Vandeput, SupChains · ' : dataset === 'test-shop' ? '' : 'Jimmy Smith · ') + 'LemeBase'} · CC BY 4.0.
             Dấu gạch ngang biểu thị thiếu số liệu. Tồn cửa hàng chưa xác định được số hàng trên kệ.</footer>
           <div className="iv-end"><Button variant="ghost" onClick={reset}>Đặt lại lựa chọn</Button></div>
         </>}

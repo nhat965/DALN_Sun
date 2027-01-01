@@ -73,6 +73,7 @@ function IntervalRisk({ data }: { data: Detail }) {
 }
 
 export function ForecastPanel({ data }: { data: Detail }) {
+  if (data.state.datasetId === 'bhagwati') return <p className="iv-note">Chỉ ước tính số bán theo lịch sử của mã hàng. Không có nhãn tồn để chấm rủi ro.</p>;
   if (data.balanceRisk) return <IntervalRisk data={data}/>;
   const { predictions: p, review } = data;
   if (p.status !== 'AVAILABLE') {

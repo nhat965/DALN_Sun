@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { writeStudy } from './inventory_output.mjs';
 import { openInventory, scopeOf, indexedPeriods, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
-import { inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
+import { groceryInventory, inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
 import { reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
 import { ledgerVersion } from '../packages/retail_dashboard/inventory_ledger.mjs';
 
@@ -33,6 +33,7 @@ function example(s) {
 }
 function reconstruct(reader) {
   const weekly = reader.cadence === 7;
+  const grocery = reader.dataset === groceryInventory.id;
   const shop = reader.dataset === 'test-shop';
   const out = { ...base(reader), rows: 0, states: 0, balances: 0, internalGaps: 0, missingTailExcluded: true,
     workload: { priority: {}, actions: {}, unchangedFromPrevious: 0, candidatePeriods: 0, episodeStarts: 0 },
@@ -53,6 +54,7 @@ function reconstruct(reader) {
       out.rows += data.lines.length;
       for (const row of data.lines) {
         inc(out.raw, 'returnFlag_' + row.returnFlag + '_units_' + Math.sign(row.units));
+        if (grocery && row.units === 0) inc(out.raw, 'zeroSales');
         if (shop && row.stock === null) inc(out.raw, 'beforeLedger');
         if (!Number.isInteger(row.units)) inc(out.raw, 'fractionalSales');
         if (row.stock === 0 && row.units > 0) inc(out.raw, 'zeroWithPositiveSignedUnits');
@@ -114,9 +116,15 @@ function reconstruct(reader) {
       clock.sample();
     }
   }
-  assert.equal(out.rows, inventoryFiles[shop ? 'test-shop/history.parquet' : weekly ? 'set-a/weekly.parquet' : 'set-c/daily.parquet'].rows);
+  if (grocery) {
+    assert.equal(out.rows, groceryInventory.file.rows);
+    assert.equal(out.balances, 0);
+    assert.equal(out.status.UNKNOWN_INVENTORY, out.rows);
+    assert.equal(out.workload.candidatePeriods, 0);
+    out.note = 'Daily volume only. No inventory series. Static lot profiles stay outside this ledger.';
+  } else assert.equal(out.rows, inventoryFiles[shop ? 'test-shop/history.parquet' : weekly ? 'set-a/weekly.parquet' : 'set-c/daily.parquet'].rows);
   assert.equal(out.states, out.rows + out.internalGaps);
-  if (!weekly) assert.equal(out.rows, out.balances);
+  if (reader.dataset === 'set-c') assert.equal(out.rows, out.balances);
   if (shop) {
     assert.equal(out.balances + out.raw.beforeLedger, out.rows);
     out.note = 'Shifted public history only. A week-end ledger level can be carried forward. No warehouse receipts, hidden weeks or physical counts. SHOP is a local identifier.';
@@ -215,7 +223,7 @@ function intervals(reader) {
   return out;
 }
 
-for (const dataset of process.argv.length > 2 ? process.argv.slice(2) : ['set-c', 'set-d', 'set-a', 'test-shop']) {
+for (const dataset of process.argv.length > 2 ? process.argv.slice(2) : ['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati']) {
   const reader = openInventory(dataset);
   try {
     const result = dataset === 'set-d' ? intervals(reader) : reconstruct(reader);

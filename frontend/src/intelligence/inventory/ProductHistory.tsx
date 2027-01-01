@@ -90,6 +90,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           <details><summary>Cách kiểm tra khác</summary>{decision.alternatives.map(a => <p key={a}>{a}</p>)}</details>
         </> : <p><CircleCheck size={16}/> Chưa có đề xuất kiểm tra tại mốc này.</p>}
         <div className="iv-actions">
+          {s.datasetId === 'bhagwati' && <Button variant="primary"
+            onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Thử lịch giao theo lô</Button>}
           {s.datasetId === 'set-a' && <Button variant="primary"
             onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Thử nhập theo tuần</Button>}
           {s.timePrecision === 'DAY' && s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED' && <Button variant="primary"
@@ -115,8 +117,8 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
       <section className="iv-panel"><h2>Dự báo bán quan sát được</h2>
         <div className="iv-pair"><span>Bán trung bình / {unit} có ghi nhận</span><b>{fmt(f.velocity)}</b></div>
         <div className="iv-pair"><span>Ước tính {f.policy.horizon} {unit} tới</span><b>{fmt(f.salesEstimate)}</b></div>
-        <div className="iv-pair"><span>Ngưỡng cần kiểm tra</span><b>{fmt(f.threshold)}</b></div>
-        <p>{f.observations}/{f.periods} kỳ có số liệu bán. {f.censoredPeriods} kỳ có dấu hiệu thiếu hàng.</p>
+        {s.sourceQuality !== 'SALES_ONLY' && <div className="iv-pair"><span>Ngưỡng cần kiểm tra</span><b>{fmt(f.threshold)}</b></div>}
+        <p>{f.observations}/{f.periods} kỳ có số liệu bán. {s.sourceQuality === 'SALES_ONLY' ? 'Chưa có dữ liệu đo thiếu hàng.' : f.censoredPeriods + ' kỳ có dấu hiệu thiếu hàng.'}</p>
         {f.observations < f.periods && <p>Bình quân chỉ tính các kỳ có số liệu. Chưa biết mức bán ở các kỳ thiếu.</p>}
         <p>{f.status === 'UNAVAILABLE' ? 'Chưa đủ lịch sử liên tục để dự báo.' :
           'Dùng mức bán trung bình và phân vị ' + fmt(f.policy.serviceLevel * 100) + '% của ' + f.blocks + ' cửa sổ đủ dữ liệu.'}</p>

@@ -114,6 +114,18 @@ class Export:
                 "Independent interval counts differ")
         pickup = self.read("pickup-study")
         self.verify_index("restockcheck", sha256=pickup["index"], summary=pickup["summary"], contract=pickup["contract"])
+        from .inventory_grocery import contract as grocery_contract
+        grocery = self.verify_index("bhagwati", contract=grocery_contract())
+        build = self.read("bhagwati-build")
+        sales = self.read("metrics-bhagwati")
+        require(grocery["sha256"] == build["sha256"] == sales["index"] and build["profiles"] == 24 and
+                build["sales"] == sales["states"] == sales["rows"] == sales["status"]["UNKNOWN_INVENTORY"] == 2184 and
+                sales["raw"]["zeroSales"] == build["salesZero"] and not sales["issues"] and
+                not any((sales["balances"], build["receipts"], build["rejects"], sales["workload"]["candidatePeriods"])),
+                "Grocery sales cannot establish inventory movements")
+        self.measured["bhagwati"] = sales.pop("performance")
+        self.measured["bhagwatiBuild"] = build.pop("timing")
+        stats["bhagwati"] = {**sales, "workbook": build}
         self.save("inventory_reconstruction_metrics", dict(classification="RESEARCH_ONLY", tables=stats,
                   semantics=audit["semantics"], pickup=pickup))
         self.save("reconciliation_metrics", dict(intervals=d, independentSQL=join,
@@ -163,7 +175,21 @@ class Export:
         self.measured["vn2Service"] = service.pop("performance")
         self.measured["dailySimulation"] = daily.pop("performance")
         self.measured["vn2"] = weekly.pop("performance")
+        cycle = self.read("cycle-study")
+        require(cycle["source"] == self.indexes["bhagwati"] and cycle["status"] == "SIMULATION_ONLY" and
+                cycle["protocol"] == checksum(CONFIG/"inventory-bhagwati-v1.json") and
+                cycle["pairedChecks"] == 918 and cycle["trajectories"] == 5508 and cycle["unchanged"] == 48,
+                "Stale delivery comparison")
+        dependencies = {"scripts/inventory_cycle.mjs", "packages/retail_dashboard/inventory_cycle.mjs",
+                        "packages/retail_dashboard/whatif_operations.mjs", "packages/retail_dashboard/inventory_ledger.mjs",
+                        "packages/contracts/inventory_observation.mjs", "packages/contracts/inventory_source.mjs",
+                        "packages/retail_dashboard/inventory_store.mjs", "packages/dataset_manifest/inventory_reader.mjs"}
+        require(set(cycle["implementations"]) == dependencies and
+                all(hashlib.sha256((REPO/f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == sig
+                    for f, sig in cycle["implementations"].items()), "Changed delivery schedule")
+        self.measured["supplyCycle"] = cycle.pop("performance")
         self.save("replenishment_simulation_results", dict(daily=daily, weekly=weekly, serviceSensitivity=service,
+                  supplyCycle=cycle,
                   evidence="SIMULATION_ONLY", dailyStockBasis="Assume one balance unit per selling unit. Unverified."))
 
     def forecast(self):

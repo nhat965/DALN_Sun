@@ -6,18 +6,19 @@ const optionalNumber = number.nullable();
 const day = z.iso.date();
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-export const Dataset = z.enum(['set-c', 'set-d', 'set-a', 'test-shop']);
+export const Dataset = z.enum(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati']);
 export const sourceNames = { 'set-c': 'Set C · Tồn theo ngày', 'set-d': 'Set D · Khoảng tồn', 'set-a': 'VN2 · Bán theo tuần',
-  'test-shop': 'LemeBase · Sổ kho tuần' };
+  'test-shop': 'LemeBase · Sổ kho tuần', bhagwati: 'Bhagwati · Bán và chu kỳ nhập' };
 export const isWeekly = (dataset: string) => ['set-a', 'test-shop'].includes(dataset);
 const store = z.object({ store: id, first: day, products: number });
-export const stores = z.object({ index: digest, revision: z.string().regex(/^[a-f0-9]{40}$/), stores: z.array(store).min(1), first: day, last: day });
+export const stores = z.object({ index: digest, revision: z.string().regex(/^(?:[a-f0-9]{40}|zenodo-15206458)$/), stores: z.array(store).min(1), first: day, last: day });
 export const statusLabels = {
   IN_STOCK: 'Còn hàng', LOW_STOCK_CANDIDATE: 'Nguy cơ thiếu', OUT_OF_STOCK_OBSERVED: 'Tồn bằng 0',
   OUT_OF_STOCK_CANDIDATE: 'Cờ thiếu hàng', NEGATIVE_INVENTORY: 'Tồn âm', STALE_INVENTORY: 'Dữ liệu cũ',
   CONFLICTED_INVENTORY: 'Mâu thuẫn', UNKNOWN_INVENTORY: 'Chưa rõ tồn',
 };
-export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu số tồn', STALE: 'Đã cũ', CONFLICT: 'Mâu thuẫn', UNVERIFIED_FLOW: 'Cần tách giao dịch', LEDGER_ONLY: 'Số dư theo sổ' };
+export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu số tồn', STALE: 'Đã cũ', CONFLICT: 'Mâu thuẫn', UNVERIFIED_FLOW: 'Cần tách giao dịch', LEDGER_ONLY: 'Số dư theo sổ',
+  AVAILABILITY_ONLY: 'Chỉ có cờ khả dụng', SALES_ONLY: 'Chỉ có lượng bán' };
 export const issueLabels: Record<string, string> = {
   NEGATIVE_INVENTORY: 'Tồn kho âm', ZERO_ON_HAND_WITH_SALES: 'Có bán và tồn bằng 0',
   SALES_WITHOUT_INVENTORY_COVERAGE: 'Có bán, thiếu số tồn', INVENTORY_DROP_UNEXPLAINED: 'Chưa rõ nguyên nhân giảm',
@@ -51,7 +52,7 @@ export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
   workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
-  counts: z.object({ products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
+  counts: z.object({ recordedSales: number, positiveSales: number, availabilityOnly: number, products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
     missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
 });
@@ -159,7 +160,7 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   const source = envelope.data;
   const data = value.data;
   const mismatch = () => { throw new Error('Kết quả không khớp cửa hàng, ngày chốt hoặc phiên bản dữ liệu.'); };
-  if (q.revision && source.revision !== q.revision) mismatch();
+  if ((q.revision && source.revision !== q.revision) || (q.dataset === 'bhagwati') !== (source.revision === 'zenodo-15206458')) mismatch();
   if (route === 'stores' && (data.index !== source.index || data.revision !== source.revision)) mismatch();
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
@@ -172,7 +173,7 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
         (balanceRisk !== undefined) !== (state.datasetId === 'set-d') ||
         balanceRisk?.status === 'AVAILABLE' && (balanceRisk.origin !== asOf || balanceRisk.snapshot !== state.checksum ||
           !(state.onHand && state.onHand > 0 && state.knownSales && state.knownSales > 0)) ||
-        (alignment === null) !== (state.datasetId === 'set-a') ||
+        (alignment === null) !== ['set-a', 'bhagwati'].includes(state.datasetId) ||
         alignment && (alignment.through !== asOf || alignment.from !== history[0].day || alignment.eligible > history.length) ||
         state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||
         predictions.timeline.some(r => r.day > asOf) || predictions.current.some(r => r.day !== asOf || r.cutoff > asOf) ||

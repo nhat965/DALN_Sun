@@ -3,14 +3,20 @@ import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } f
 import { createRequire } from 'node:module';
 import { basename, join, resolve } from 'node:path';
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
-import { checkInventory as check, dayDistance, inventoryFiles, inventoryRevision, isDay } from '../contracts/inventory_source.mjs';
+import { checkInventory as check, dayDistance, groceryInventory, inventoryFiles, inventoryRevision, isDay } from '../contracts/inventory_source.mjs';
 
-export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a', 'test-shop']);
+export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a', 'test-shop', 'bhagwati']);
 export const defaultStudy = () => process.env.SMARTSTORE_INVENTORY_ROOT ??
   'D:/SmartStore_Runs/inventory-digital-twin-v1/study';
 const transform = () => createHash('sha256').update(readFileSync(
   new URL('../dataset_validation/inventory_index.py', import.meta.url))).digest('hex');
-const contractFor = dataset => ({
+const hashInput = path => createHash('sha256').update(readFileSync(new URL(path, import.meta.url))).digest('hex');
+const contractFor = dataset => dataset === groceryInventory.id ? {
+  dataset, revision: groceryInventory.revision, schema: 'inventory.index.1', adapter: 'grocery.1',
+  files: { [groceryInventory.file.name]: groceryInventory.file.sha256 }, configuration: groceryInventory.configuration,
+  manifest: hashInput('../../configs/research/inventory-bhagwati-v1.json'),
+  transformation: hashInput('../dataset_validation/inventory_grocery.py'), tables: transform(),
+} : ({
   dataset, revision: inventoryRevision, schema: 'inventory.index.1', adapter: 'lemebase.1',
   files: Object.fromEntries(Object.values(inventoryFiles).filter(f => f.name.startsWith(dataset + '/'))
     .map(f => [f.name, f.sha256])),
@@ -129,6 +135,9 @@ function inventoryReader(db, dataset, summary) {
     }
     return groups.values();
   }
+  // No calendar date or inventory status can be inferred from this separate lookup.
+  const term = dataset === groceryInventory.id && db.prepare('SELECT line,batch,period FROM terms WHERE sku=?');
   return { dataset, stores, summary, cadence, product, series, storeSeries,
+    ...(term && { scenarioTerms: sku => term.get(sku) }),
     catalog: (store, day) => { selected(store, day); return catalog.all(store, day); } };
 }

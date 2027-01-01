@@ -60,8 +60,8 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     Array.isArray(supplied) && supplied.length <= rules.limit);
   const byId = new Map(), revisions = new Map(), reasons = [];
   for (const row of supplied) {
-    check(isInventoryObservation(row) && row.namespace === scope.namespace &&
-      row.categoryId === scope.categoryId && row.businessDate === day, 'SCOPE_MISMATCH');
+    check(isInventoryObservation(row) && row.namespace === scope.namespace && row.datasetId === scope.datasetId &&
+      row.sourceRevision === scope.sourceRevision && row.categoryId === scope.categoryId && row.businessDate === day, 'SCOPE_MISMATCH');
     if (hypothetical(row) || row.availableAt > knownAt || row.ingestTime > knownAt) continue;
     const prior = byId.get(row.observationId);
     if (prior && prior.checksum !== row.checksum) {
@@ -197,7 +197,7 @@ function reconcile(previous, claims, adjacent, onHand) {
     status, previousOnHand: prior, adjacent, returnsToStockVerified: flows.ReturnToStock !== null };
 }
 
-function anomalies(onHand, claims, ledger, points, forecast, stale) {
+function anomalies(onHand, claims, ledger, points, forecast, stale, tracksInventory) {
   const issues = [];
   if (claims.reasons.length) issues.push('CONFLICTING_INVENTORY_SOURCES');
   if (claims.reasons.includes('OVERLAPPING_STOCK_INTERVAL')) issues.push('OVERLAPPING_STOCK_INTERVAL');
@@ -208,7 +208,7 @@ function anomalies(onHand, claims, ledger, points, forecast, stale) {
   // One verified positive line proves a sale occurred, even if the full quantity is unknown.
   const sold = (claims.flows.Sales ?? claims.partialAmounts.Sales) > 0;
   if (sold && onHand === 0) issues.push('ZERO_ON_HAND_WITH_SALES');
-  if (sold && onHand === null && claims.availability === null && !claims.reasons.length) {
+  if (tracksInventory && sold && onHand === null && claims.availability === null && !claims.reasons.length) {
     issues.push('SALES_WITHOUT_INVENTORY_COVERAGE');
   }
   if (ledger.unexplainedNetFlow < 0) issues.push('INVENTORY_DROP_UNEXPLAINED');
@@ -242,14 +242,15 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   const stale = !held && ageDays !== null && ageDays >= scope.cadenceDays && scope.datasetId !== 'set-d';
   const ledger = reconcile(previous, claims, adjacent, onHand);
   const forecast = estimate(points, policy, onHand);
-  const issues = anomalies(onHand, claims, ledger, points, forecast, stale);
+  const issues = anomalies(onHand, claims, ledger, points, forecast, stale, scope.datasetId !== 'bhagwati');
   const stablePeriods = points.length >= 7 && onHand > 0 &&
     points.slice(-7).every(p => p.onHand === onHand && p.sales === 0);
   const inventoryStatus = held ? 'CONFLICTED_INVENTORY' : stale ? 'STALE_INVENTORY' :
     onHand === null ? (claims.availability === 0 ? 'OUT_OF_STOCK_CANDIDATE' : 'UNKNOWN_INVENTORY') :
     onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
     forecast.threshold !== null && onHand <= forecast.threshold ? 'LOW_STOCK_CANDIDATE' : 'IN_STOCK';
-  const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : onHand === null ? 'MISSING' :
+  const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : scope.datasetId === 'bhagwati' ? 'SALES_ONLY' :
+    onHand === null ? (claims.availability !== null ? 'AVAILABILITY_ONLY' : 'MISSING') :
     claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' :
       scope.datasetId === 'test-shop' ? 'LEDGER_ONLY' : 'OBSERVED';
   if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,

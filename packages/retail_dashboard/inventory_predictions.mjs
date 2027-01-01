@@ -97,7 +97,7 @@ export function inventoryPredictions(root) {
   function read(reader, selection, first) {
     const { dataset, sha256 } = reader;
     const unavailable = status => ({ status, current: [], timeline: [] });
-    if (dataset === 'set-d') return unavailable('UNSUPPORTED');
+    if (dataset === 'set-d' || dataset === 'bhagwati') return unavailable('UNSUPPORTED');
     try {
       let index = open.get(dataset);
       if (index && (!index.unchanged() || index.source !== sha256)) {

@@ -62,7 +62,7 @@
       "note": "Coverage between first and last source row of each series. Audit flags are retrospective only.",
       "ledgerCoverage": 0,
       "timelineCoverage": 1,
-      "orderedStatesSha256": "1c2792c50384727edca0ef1530e2de0ed6d07b2bb8ae3f6ea7a8cacb2fcbfd2d"
+      "orderedStatesSha256": "73facd2819d2eed91f64405a352d96bb53ff208134e2c4c488ffb7dcb098d504"
     },
     "test-shop": {
       "dataset": "test-shop",
@@ -100,6 +100,74 @@
       "ledgerCoverage": 0.858437362,
       "timelineCoverage": 1,
       "orderedStatesSha256": "fc156527dfe86dd180c471143a52e5c52353f2d0d432156efd17410aa95ed30e"
+    },
+    "bhagwati": {
+      "dataset": "bhagwati",
+      "index": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+      "first": "2022-09-01",
+      "last": "2022-11-30",
+      "stores": 1,
+      "products": 24,
+      "pairs": 24,
+      "ledgerVersion": "inventory.ledger.1",
+      "mode": "RESEARCH_ONLY",
+      "evidenceClass": "PUBLIC_RESEARCH_DATA",
+      "rejected": {},
+      "examples": {},
+      "rows": 2184,
+      "states": 2184,
+      "balances": 0,
+      "internalGaps": 0,
+      "missingTailExcluded": true,
+      "workload": {
+        "priority": {},
+        "actions": {},
+        "unchangedFromPrevious": 0,
+        "candidatePeriods": 0,
+        "episodeStarts": 0,
+        "schedule": {
+          "version": "inventory.review.1.1",
+          "eligible": 0,
+          "scheduledLater": 0,
+          "urgent": 0,
+          "urgentDeferredByCadence": 0,
+          "byReason": {},
+          "budgets": {
+            "5": {"proposedBefore": 0, "proposedAfter": 0, "dueAboveCapacity": 0, "urgentAboveCapacity": 0},
+            "10": {"proposedBefore": 0, "proposedAfter": 0, "dueAboveCapacity": 0, "urgentAboveCapacity": 0},
+            "20": {"proposedBefore": 0, "proposedAfter": 0, "dueAboveCapacity": 0, "urgentAboveCapacity": 0}
+          },
+          "storePeriods": 91
+        },
+        "basis": "Potential checks per SKU-period before inspection budget. Consecutive same actions are not independently verified incidents."
+      },
+      "status": {"UNKNOWN_INVENTORY": 2184},
+      "issues": {},
+      "issuesOnSourceRows": {},
+      "raw": {"returnFlag_null_units_1": 1723, "returnFlag_null_units_0": 461, "zeroSales": 461},
+      "flows": {"NO_ADJACENT_BALANCE": 2184},
+      "audit": {"flagged": 0, "byIssue": {}, "withAny": 0},
+      "note": "Daily volume only. No inventory series. Static lot profiles stay outside this ledger.",
+      "ledgerCoverage": 0,
+      "timelineCoverage": 1,
+      "orderedStatesSha256": "5d2c682b1c99b21fce51888909b8d4b8385546e61a959dc1d2bfe41cad9ccf5b",
+      "workbook": {
+        "reused": false,
+        "sha256": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+        "bytes": 217088,
+        "first": "2022-09-01",
+        "last": "2022-11-30",
+        "stores": 1,
+        "products": 24,
+        "pairs": 24,
+        "sales": 2184,
+        "profiles": 24,
+        "salesZero": 461,
+        "balances": 0,
+        "receipts": 0,
+        "rejects": 0,
+        "duplicateKeys": 0
+      }
     }
   },
   "semantics": {
@@ -222,7 +290,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1495475,
+    "wallSeconds": 0.1470955,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",

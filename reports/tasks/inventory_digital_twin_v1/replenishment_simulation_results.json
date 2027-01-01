@@ -7,7 +7,7 @@
       "scripts/inventory_sensitivity.mjs": "9e7f02c7881c9807fe60cad1dd0a88d3c4d5389ec80e98f7ae80685904c3a927",
       "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "f7877ea2b6f0e867f87b3c4ec24f1ec492fae623b917eacf4cce49b7ede78778"
+      "packages/retail_dashboard/inventory_ledger.mjs": "d0f4e99a7adeae32b075951ddc67b75889d0a58a43a918048b31d43e3e76d2da"
     },
     "indexSha256": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
     "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
@@ -1543,6 +1543,452 @@
       "Score all 599 pairs in the challenge with the exact registered start/transit and six orders. Report published and historical plus each target, with historical fallback on unsupported or infeasible pairs only in this offline comparison. Report conditional results on proposed pairs and by original demand group as well as the all-pair result."
     ],
     "outputChecksum": "03fb550be5cc663414433e2d773a9bed1a23941e79d30496ff6f3d8fb67e5a97"
+  },
+  "supplyCycle": {
+    "dataset": "bhagwati",
+    "source": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+    "version": "inventory.supply-cycle.1",
+    "status": "SIMULATION_ONLY",
+    "protocol": "0c46f0964114bbfb0cf16e3b8d13d836a3af3842373f6403bf6f4dfb88540f32",
+    "implementations": {
+      "scripts/inventory_cycle.mjs": "a208f78a57f8a1aceb62d19325970fa73464e5cdd32c417474cba6ca82ed590b",
+      "packages/retail_dashboard/inventory_cycle.mjs": "e2d59c869b7dd81759ddc03953dca794007fd7bf73d916d50903b1cb06facd56",
+      "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
+      "packages/retail_dashboard/inventory_ledger.mjs": "d0f4e99a7adeae32b075951ddc67b75889d0a58a43a918048b31d43e3e76d2da",
+      "packages/contracts/inventory_observation.mjs": "4a1aa0015b1adfd6ccbe6697273f04d804bea71abdc1cf72479096f23f9a6720",
+      "packages/contracts/inventory_source.mjs": "8fa7eca19721a08518cb8bbad1c1d984c3a0de03396ded546d864243cb296caf",
+      "packages/retail_dashboard/inventory_store.mjs": "6e70000504c65f0b97754e04eb9257c4353b0d05afa1116f9db8af17237f15c7",
+      "packages/dataset_manifest/inventory_reader.mjs": "505e3192982c280518c2255fd34e8de12988803ab911cc3f476a3b2fe6c441c1"
+    },
+    "release": "RESEARCH_ONLY",
+    "unit": "Average over possible phases for each SKU, then unweighted across all SKUs.",
+    "limits": [
+      "Opening Stock contains units per delivery and an interval. It contains no monthly opening balances despite the description.",
+      "No observed on-hand, inventory movements, stockouts, order dates, receipt dates, lead times, waste, shelf state or demand labels.",
+      "Unknown historical availability of the static batch and interval. Use only as explicit scenario parameters, never as an observation at a historical close or as an input to an operational decision.",
+      "Daily volume may be constrained by supply. Keep zero sales. Never turn a volume into a stockout or infer a missing shipment."
+    ],
+    "design": {
+      "mode": "SIMULATION_ONLY",
+      "registration": "Exploratory design after schema and sales distribution inspection, before strategy scoring. No confirmation or policy release.",
+      "origins": ["2022-09-28", "2022-10-31"],
+      "historyDays": 28,
+      "horizon": 28,
+      "population": "All 24 published SKUs at both dates. Require a complete sales history and following window for offline comparison. No SKU selection on outcomes.",
+      "reference": "A repeats the reported batch at the reported interval. First arrival is an explicit scenario input. It is not a supplier lead time.",
+      "delay": "B repeats the same batch but shifts all arrivals two days later.",
+      "adjusted": "C keeps the same receipt calendar as A. Batch = nearest-rank 90th percentile of rolling cycle totals in the preceding 28 sales days including the origin. A zero quantile yields zero units. Fit once at the origin.",
+      "demand": "Before review, repeat the 28 observed sales days in order as a scenario. In explicit retrospective review, use the following 28 days of sales as a constrained demand proxy. Never as observed unmet demand.",
+      "sensitivity": "At each origin use hypothetical initial units of 0, half a reported batch rounded up, or one batch. For each, evaluate every possible first delivery offset from 1 to the interval in days. Aggregate first over phases for each SKU, then over SKUs with equal weight. No pooling different SKU units into a cost.",
+      "metrics": "Within each SKU report fraction of the 28 days fully covered, fraction of units met for positive total sales only, and mean closing units divided by reported batch. Compare scenarios to A. Report both directions, ties and range over phases. No confidence claim for actual stockouts.",
+      "isolation": "Use the same daily lost-sales simulator, no initial pending units, receipts before sales and no unobserved receipts. No extra training. Keep policy P0 and retail release gates unchanged."
+    },
+    "blocks": {
+      "2022-09-28": {
+        "empty/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.919515306,
+            "meanSKUWorstPhase": 0.84672619,
+            "meanSKUBestPhase": 0.991071429,
+            "averageFillRate": 0.857600998,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.506082058,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.860948129,
+            "meanSKUWorstPhase": 0.788690476,
+            "meanSKUBestPhase": 0.933035714,
+            "averageFillRate": 0.780534429,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.290800595,
+            "dayServiceVsA": {"greater": 0, "lower": 24, "ties": 0, "range": [-0.071428571, -0.014285714]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.919260204,
+            "meanSKUWorstPhase": 0.84672619,
+            "meanSKUBestPhase": 0.988095238,
+            "averageFillRate": 0.856034986,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.181781463,
+            "dayServiceVsA": {"greater": 1, "lower": 6, "ties": 17, "range": [-0.010714286, 0.035714286]}
+          }
+        },
+        "empty/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.939370748,
+            "meanSKUWorstPhase": 0.892857143,
+            "meanSKUBestPhase": 0.99702381,
+            "averageFillRate": 0.904923044,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.20021301,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.893792517,
+            "meanSKUWorstPhase": 0.849702381,
+            "meanSKUBestPhase": 0.94047619,
+            "averageFillRate": 0.846712377,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.049950255,
+            "dayServiceVsA": {"greater": 0, "lower": 23, "ties": 1, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.933609694,
+            "meanSKUWorstPhase": 0.889880952,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.896400207,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 0.88292602,
+            "dayServiceVsA": {"greater": 0, "lower": 3, "ties": 21, "range": [-0.056122449, 0]}
+          }
+        },
+        "half/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.984119898,
+            "meanSKUWorstPhase": 0.956845238,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.971742826,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.816107568,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.956058673,
+            "meanSKUWorstPhase": 0.915178571,
+            "meanSKUBestPhase": 0.982142857,
+            "averageFillRate": 0.940107864,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.431676871,
+            "dayServiceVsA": {"greater": 0, "lower": 19, "ties": 5, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.984332483,
+            "meanSKUWorstPhase": 0.956845238,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.971771215,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.490338435,
+            "dayServiceVsA": {"greater": 1, "lower": 1, "ties": 22, "range": [-0.010204082, 0.015306122]}
+          }
+        },
+        "half/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.997406463,
+            "meanSKUWorstPhase": 0.994047619,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.993720096,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.598854167,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.97997449,
+            "meanSKUWorstPhase": 0.97172619,
+            "meanSKUBestPhase": 0.983630952,
+            "averageFillRate": 0.977744854,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.296719813,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.995918367,
+            "meanSKUWorstPhase": 0.992559524,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.990048767,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.277300595,
+            "dayServiceVsA": {"greater": 0, "lower": 2, "ties": 22, "range": [-0.028571429, 0]}
+          }
+        },
+        "full/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996917517,
+            "meanSKUWorstPhase": 0.991071429,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995283164,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.257329932,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.986840986,
+            "meanSKUWorstPhase": 0.976190476,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.987363948,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.740665391,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.045918367, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.996917517,
+            "meanSKUWorstPhase": 0.991071429,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995283164,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.931252551,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "full/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.99985119,
+            "meanSKUWorstPhase": 0.998511905,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.999621212,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.081220238,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.991666667,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.989981225,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.671130952,
+            "dayServiceVsA": {"greater": 0, "lower": 6, "ties": 18, "range": [-0.035714286, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.998958333,
+            "meanSKUWorstPhase": 0.998511905,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.997348485,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.758,
+            "dayServiceVsA": {"greater": 0, "lower": 1, "ties": 23, "range": [-0.021428571, 0]}
+          }
+        }
+      },
+      "2022-10-31": {
+        "empty/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.954570578,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.995535714,
+            "averageFillRate": 0.932523079,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.194493622,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.911968537,
+            "meanSKUWorstPhase": 0.861607143,
+            "meanSKUBestPhase": 0.958333333,
+            "averageFillRate": 0.884958782,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.032659439,
+            "dayServiceVsA": {"greater": 0, "lower": 18, "ties": 6, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.955314626,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.934837894,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 0.806654337,
+            "dayServiceVsA": {"greater": 1, "lower": 0, "ties": 23, "range": [0, 0.017857143]}
+          }
+        },
+        "empty/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.917835884,
+            "meanSKUWorstPhase": 0.842261905,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.895351738,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.371290391,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.85795068,
+            "meanSKUWorstPhase": 0.77827381,
+            "meanSKUBestPhase": 0.93452381,
+            "averageFillRate": 0.829790581,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.157669643,
+            "dayServiceVsA": {"greater": 0, "lower": 24, "ties": 0, "range": [-0.071428571, -0.014285714]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.869494048,
+            "meanSKUWorstPhase": 0.793154762,
+            "meanSKUBestPhase": 0.943452381,
+            "averageFillRate": 0.83635702,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.048955357,
+            "dayServiceVsA": {"greater": 1, "lower": 12, "ties": 11, "range": [-0.244897959, 0.025]}
+          }
+        },
+        "half/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996130952,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.989270153,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.620044643,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.978210034,
+            "meanSKUWorstPhase": 0.96875,
+            "meanSKUBestPhase": 0.985119048,
+            "averageFillRate": 0.970757212,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.320907738,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.996130952,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.989270153,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.235449405,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "half/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.983439626,
+            "meanSKUWorstPhase": 0.955357143,
+            "meanSKUBestPhase": 0.998511905,
+            "averageFillRate": 0.97817051,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.679951105,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.953911565,
+            "meanSKUWorstPhase": 0.90625,
+            "meanSKUBestPhase": 0.983630952,
+            "averageFillRate": 0.94918085,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.296938776,
+            "dayServiceVsA": {"greater": 0, "lower": 19, "ties": 5, "range": [-0.071428571, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.954336735,
+            "meanSKUWorstPhase": 0.915178571,
+            "meanSKUBestPhase": 0.982142857,
+            "averageFillRate": 0.945470879,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.32766369,
+            "dayServiceVsA": {"greater": 1, "lower": 9, "ties": 14, "range": [-0.25, 0.017857143]}
+          }
+        },
+        "full/AS_OF": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.998660714,
+            "meanSKUWorstPhase": 0.995535714,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995833333,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.1009375,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.990327381,
+            "meanSKUWorstPhase": 0.988095238,
+            "meanSKUBestPhase": 0.992559524,
+            "averageFillRate": 0.985309508,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.691919643,
+            "dayServiceVsA": {"greater": 0, "lower": 6, "ties": 18, "range": [-0.035714286, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.998660714,
+            "meanSKUWorstPhase": 0.995535714,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995833333,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.716342262,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          }
+        },
+        "full/POST_REVIEW": {
+          "phasePairs": 153,
+          "A": {
+            "skus": 24,
+            "averageDayService": 0.996173469,
+            "meanSKUWorstPhase": 0.989583333,
+            "meanSKUBestPhase": 1,
+            "averageFillRate": 0.995631433,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 2.121660289,
+            "dayServiceVsA": {"greater": 0, "lower": 0, "ties": 24, "range": [0, 0]}
+          },
+          "B": {
+            "skus": 24,
+            "averageDayService": 0.98565051,
+            "meanSKUWorstPhase": 0.974702381,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.987908983,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.605140306,
+            "dayServiceVsA": {"greater": 0, "lower": 8, "ties": 16, "range": [-0.045918367, 0]}
+          },
+          "C": {
+            "skus": 24,
+            "averageDayService": 0.986947279,
+            "meanSKUWorstPhase": 0.976190476,
+            "meanSKUBestPhase": 0.994047619,
+            "averageFillRate": 0.986809256,
+            "evaluableFillSKUs": 24,
+            "averageClosingInReportedLots": 1.747819728,
+            "dayServiceVsA": {"greater": 1, "lower": 4, "ties": 19, "range": [-0.173469388, 0.017857143]}
+          }
+        }
+      }
+    },
+    "pairedChecks": 918,
+    "trajectories": 5508,
+    "unchanged": 48,
+    "digest": "0fd53ec716013cb0bcdcd44c21d59d7d4a9d620a4dcd599312522a74b50c9301"
   },
   "evidence": "SIMULATION_ONLY",
   "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."

@@ -1,5 +1,5 @@
 import { SalesAlignment } from './SalesAlignment';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { ArrowLeft, Play, RotateCcw } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
@@ -8,6 +8,7 @@ import { InventoryPlot } from './InventoryPlot';
 import { Filter, StockLabel } from './Catalog';
 import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
 
+const DeliveryCycle = lazy(() => import('./DeliveryCycle'));
 const policies = { fixed: 'Đặt một lần hôm nay', reorder: 'Theo điểm đặt lại', minmax: 'Tối thiểu – tối đa',
   periodic: 'Kiểm tra định kỳ', safety: 'Dự trữ an toàn', forecast: 'Theo dự báo', quantile: 'Theo phân vị', none: 'Không bổ sung' };
 const options = { custom: 'Tự chọn chính sách và ngày giao', S1: 'Dùng điểm đặt lại cao hơn', S2: 'Tăng lượng đặt 50%', S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%',
@@ -258,10 +259,11 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
 
 export function Replenishment({ selection, navigate }: { selection: Selection; navigate: Navigate }) {
   const weekly = selection.dataset === 'set-a';
-  const q = useInventory('replay', selection, detail, !weekly);
+  const cycle = selection.dataset === 'bhagwati';
+  const q = useInventory('replay', selection, detail, !weekly && !cycle);
   return <>
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
-    {weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
+    {cycle ? <DeliveryCycle selection={selection}/> : weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
       q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
       <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;

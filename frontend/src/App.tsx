@@ -287,11 +287,11 @@ export function App() {
     facts: [{ label: 'Mặc định', value: 'P0 · Chưa có xác nhận độc lập cho P5D.' }],
   } : planning ? {
     title: 'Mô phỏng nhập hàng', source: 'Trạng thái chốt kỳ công khai và giả định kịch bản',
-    summary: 'Theo ngày, dùng số tồn tại mốc chốt. VN2 theo tuần dùng số dư và hàng đang chuyển do cuộc thi cung cấp. Lịch giao, nhu cầu và chi phí là giả định mô phỏng.',
+    summary: 'Set C và D dùng số tồn tại mốc chốt. Với Bhagwati, người dùng nhập tồn giả định. VN2 theo tuần dùng số dư và hàng đang chuyển do cuộc thi cung cấp. Lịch giao, nhu cầu và chi phí là giả định mô phỏng.',
     facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không tạo đơn.' }],
   } : inventoryTwin ? {
-    title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · CC BY 4.0',
-    summary: 'Set C theo ngày, Set D theo khoảng hiệu lực và VN2 theo tuần. Mỗi nguồn có mã cửa hàng riêng. Giả định có dữ liệu khi chốt kỳ, chưa xác minh giờ hay múi giờ thực.',
+    title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · Puneet (Zenodo) · CC BY 4.0',
+    summary: 'Set C theo ngày, Set D theo khoảng hiệu lực, VN2 và sổ tuần của LemeBase. Bhagwati chỉ ghi lượng bán và thông số lô. Mỗi nguồn có mã cửa hàng riêng. Giả định có dữ liệu khi chốt kỳ, chưa xác minh giờ hay múi giờ thực.',
     facts: [{ label: 'Phạm vi', value: 'Nghiên cứu hồi cứu. Không tạo đơn, phân công hay liên kết với Site03.' }],
   } : morning ? {
     title: 'Phân bổ buổi sáng', classification: 'real', source: 'Dingdong-Inc · Jimmy Smith · LemeBase · CC BY 4.0',
