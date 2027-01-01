@@ -45,6 +45,8 @@ Dùng `npm run retail:inventory:dev -- --open missing` để xem một giao dị
 
 Mở `npm run retail:inventory:dev -- --open priority` để xem mã nào được đề xuất thêm và mã nào mất lượt khi ưu tiên hàng đã bán. Cần chỉ mục tùy chọn `npm run retail:inventory:queue`. Để xem lại công việc ở các ngày 1, 3 và 7, mở `followup` rồi chọn **Hậu kiểm 7 ngày**. Dữ liệu sau mốc chỉ xuất hiện khi bật hậu kiểm.
 
+Mở `npm run retail:inventory:dev -- --open delivery` để thử giao sau 1, 3 và 7 ngày. Chọn mẫu, so sánh ba phương án rồi mở **Hậu kiểm lịch giao** để xem lịch nào đáp ứng được lượng bán ghi nhận. Khi ngày bán bị thiếu, màn hình giữ trống cả ba kết quả. [Hướng dẫn từng bước](reports/tasks/inventory_digital_twin_v1/demo_guide.md#so-lich-giao).
+
 Để xem tác động của một phiếu nhập hoặc xuất bị thiếu, mở `npm run retail:inventory:dev -- --open flows` rồi chọn **Mở hậu kiểm nhập xuất**. Ví dụ này dùng [khối lượng ngũ cốc công bố theo tỉnh](reports/tasks/inventory_digital_twin_v1/commercial_flows.json) của Canada. Chỉ dùng cho nghiên cứu phi thương mại. Dữ liệu này không có cửa hàng, SKU hay lượng bán lẻ.
 
 [Hướng dẫn demo](reports/tasks/inventory_digital_twin_v1/demo_guide.md) · [Thiết kế và API](reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Nguồn và giấy phép](reports/tasks/inventory_digital_twin_v1/dataset_inventory.json) · [Ngân sách](reports/tasks/inventory_digital_twin_v1/storage.md)

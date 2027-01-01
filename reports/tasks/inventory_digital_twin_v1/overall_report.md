@@ -277,6 +277,28 @@ So P5 với P0, 330 cửa hàng tăng báo sớm, 211 giảm, 440 giữ nguyên.
 
 [So sánh đầy đủ, tham số, mã đầu vào và giới hạn](replenishment_simulation_results.json)
 
+### Giữ lịch giao rồi đối chiếu với số bán của bảy ngày sau
+
+**EXPLORATORY · RETROSPECTIVE_ONLY · SIMULATION_ONLY.** [Giao thức](../../../configs/research/inventory-simulation-review-v1.json) được ghi ở `0a59956` sau khi ba kỳ dự báo đã từng được dùng. [Bảng kết quả](simulation_review.json) đo thêm một câu hỏi. Với lịch nhận đã tính tại mốc gốc, lượng tồn có đủ đáp ứng số bán từng ngày mà nguồn ghi sau đó không? Không điều chỉnh lịch theo kết quả và không cập nhật tồn mô phỏng bằng tồn thực tế về sau.
+
+Trên 24 thứ Hai từ ba kỳ bắt đầu 06/01/2025, 07/07/2025 và 05/01/2026, xét 20.391 mốc cửa hàng–mã được biết. Có 8.339 mốc không đạt điều kiện số dư, 1.182 không đủ lịch sử. Còn 10.870 mốc lập được cả ba kế hoạch. Loại khỏi chấm điểm 516 mốc, trong đó 380 thiếu ngày bán, 137 có trả hoặc lượng ròng chưa tách, một mốc thuộc cả hai. Không điền 0 cho ngày trống.
+
+**Khả năng phân biệt rất thấp.** 10.354 tuần–mã đủ dữ liệu từ 27 cửa hàng chỉ ghi 3.765 đơn vị bán. Ngay cả khi không có hàng đến, tổng thiếu mô phỏng chỉ là 22. Cả 10.206 mốc bắt đầu từ 4 đơn vị trở lên đều đủ đáp ứng toàn bộ số bán này ngay từ đầu. Trong 148 mốc còn lại, 66 mốc chốt 0 có tổng bán sau đó 20, 82 mốc chốt 1–3 có tổng bán 9. Đây là đặc tính mẫu và giả định so 1:1 chưa xác minh.
+
+| Nguồn lập lịch | Đơn vị thiếu khi giao 1 / 3 / 7 ngày | Nhận trong kỳ, giao 3 ngày | Đơn vị-ngày tồn, giao 3 ngày | WAPE tổng bán tuần |
+|---|---|---:|---:|---:|
+| Lịch sử ngày chốt dương | 1 / 2 / 18 | 278 | 14.249.491 | 138,85% |
+| LightGBM Poisson | 2 / 4 / 18 | 182 | 14.249.143 | 139,17% |
+| Phân vị 90% dùng làm mức dự trữ | 0 / 2 / 18 | 358 | 14.249.686 | Không đánh giá như dự báo trung bình |
+
+Tại ba ngày, dự báo điểm có lượng thiếu cao hơn lịch sử ở STR-016 và STR-026, hòa ở 25 cửa hàng. Hai đơn vị chênh lệch đều thuộc kỳ tháng 7/2025, không có chênh lệch ở hai kỳ còn lại. Lấy mẫu lại 2.000 lần theo cửa hàng, khoảng 95% của chênh lệch mỗi mốc là [0 · 0,000423] đơn vị thiếu và [−0,06894 · −0,01017] đơn vị-ngày tồn. Phân vị 90% không giảm tổng thiếu so với lịch sử ở bất kỳ cửa hàng nào. Khoảng [0 · 0] của nhóm này do mọi chênh lệch theo cửa hàng đều bằng 0, chưa chứng minh hai cách tương đương.
+
+Trong 10.253 tuần toàn bộ số dư sau mốc đều dương, số thiếu mô phỏng lần lượt là 0, 1, 0 khi giao ba ngày. Trong 101 tuần có khả năng bị giới hạn, kết quả là 2, 3, 2. Chia đều cùng tổng bán làm lượng thiếu theo lịch sử tăng từ 2 lên 4. Thời gian giao cũng thay đổi mục tiêu dự trữ của quy tắc theo dự báo. Không suy ra tác động nhân quả của giao sớm. Nhu cầu chưa được phục vụ, quy cách đóng gói, tình hình tồn kệ và thực nhận đều chưa biết. [Thử trên giao diện](demo_guide.md#so-lich-giao).
+
+Tính lại mã nội dung của cả 20.391 trạng thái, 32.610 kế hoạch, 97.830 lịch riêng và 32.610 lần hậu kiểm, đối chiếu 93.186 đường đủ dữ liệu và 21 kết quả qua lớp truy vấn. Mã tổng hợp theo thứ tự của kế hoạch và kết quả trùng lần đầu, kể cả những trường hợp không thể chấm. Mất 219,70 giây, CPU 187,88 giây và RSS đỉnh 330.215.424 byte. Bản đo không có can thiệp thật.
+
+### Các kịch bản với lịch sử và giả định cung ứng
+
 **Theo ngày.** Set C, 12 chuỗi có 28 ngày liên tục ghi số tồn dương và bán 0–9 đơn vị mỗi ngày, ít nhất tám ngày có bán, số dư khởi đầu 1–12. Đây là mẫu chủ đích có hoạt động cao. Mỗi kịch bản 21 ngày dùng 200 mẫu ghép cặp, sức chứa 30, hạt giống 2601–2612 theo thứ tự 12 mốc, giao chậm thêm 0–2 ngày. Tổng 91.200 quỹ đạo. Cả 12 số dư quan sát giữ nguyên. Giả định 1:1 chưa xác minh. Mỗi chuỗi có trọng số bằng nhau.
 
 | Quy tắc với thời gian giao cơ sở 3 ngày | Thiếu trung bình | Tồn trung bình | Đặt trung bình |
@@ -368,6 +390,8 @@ P95 các nhóm trên dưới 200 ms khi có luồng phụ. Giá trị lớn nh�
 Báo cáo giữ cặp đo v9 với 3.577 yêu cầu và v10 với 3.859 yêu cầu. Hai phần đầu tương ứng của v11 có 59.753.944 và 67.579.374 byte, bằng dung lượng cũ. Mã phản hồi khác giữa các phiên bản do thay đổi mã chỉ mục hàng đợi và điểm dự báo. [Bằng chứng so từng bản ghi](projection_replay.json). Đã so từng khung và toàn bộ kết quả phân bổ qua [nghiên cứu luân phiên](queue_rotation.json). Chỉ so thời gian và tính toàn vẹn giữa hai cấu hình cùng phiên bản.
 
 **Mở lại danh sách và hậu kiểm.** Đo riêng `npm run retail:inventory:benchmark -- --inspections` qua HTTP tuần tự trên 69 cửa hàng. Tại ngày 22/03, trung vị mở và kiểm tra lại toàn bộ chỉ mục việc D là 22,68 ms. Dựng cả cửa hàng mất 39,53 ms so với 0,25 ms khi đọc khung việc đến hạn đã xác minh. Dùng lại kết nối chỉ đọc và kiểm tra phiên bản khi truy vấn. Từng phiếu vẫn tái dựng từ sổ. Trường hợp thiếu chỉ mục phụ hoặc phiếu đánh dấu riêng vẫn có đường mở từ nguồn gốc.
+
+**Thử lại lịch giao.** Đo `npm run retail:inventory:benchmark -- --deliveries` với 812 yêu cầu trên loopback. Mỗi nhóm có một lượt đầu và 100 lượt tiếp theo, gồm cả đọc JSON. P95 của lập kế hoạch và hậu kiểm lần lượt là 11,25 và 11,58 ms với bảy ngày Set C, 8,33 và 11,32 ms với bảy ngày thiếu số bán ở D. Khi tăng lên 90 ngày, ba phương án và 300 mẫu ở C, hai số đo là 42,06 và 47,79 ms. Đối chiếu mã trạng thái sau từng nhóm. Đây là phép đo tuần tự với bộ nhớ đệm hệ điều hành, không đại diện cho truy cập đồng thời.
 
 | Đường đo | Mẫu sau lượt đầu | P95 trước, ms | P50 sau, ms | P95 sau, ms | P99 sau, ms |
 |---|---:|---:|---:|---:|---:|

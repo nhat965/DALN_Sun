@@ -91,6 +91,7 @@ Các đường dẫn dưới `/retail/inventory/v1/` kết thúc bằng `.json`.
 | Vị trí | `spatial-binding`, `spatial-exercise`, `shelf-catalog`, `shelf-annotation` | Cửa hàng công khai chưa gắn bản đồ. Tách ảnh và dữ liệu tổng hợp. |
 | Nguồn khác | `pickup-catalog`, `pickup-replay`, `apparel-catalog`, `apparel-replay`, `delivery-profile` | Phạm vi và ngày giờ theo từng bộ. |
 | Kịch bản | POST `simulation` với JSON | Dùng lại bộ mô phỏng ngày, hoặc chế độ `VN2` hay `CYCLE` đã kiểm tra nguồn và mốc. Không ghi thay đổi vào sổ. |
+| Hậu kiểm lịch giao | POST `simulation-review` với JSON | Chỉ C và D. Bắt buộc `review=1`, `dataset`, `store`, `sku`, `channel`, `date`, `revision`, `index`. Nội dung chỉ gồm `scenario`, `snapshot`, `inputChecksum` và `outputChecksum` của mô phỏng đã chạy. |
 
 Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đường dẫn sau cổng bằng một dòng sau.
 
@@ -104,6 +105,16 @@ Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đư�
 ```
 
 Phiên bản phản hồi `inventory.api.1`. Body tối đa 8 KiB, phản hồi tối đa 512 KiB. Lỗi trả mã thay cho đường dẫn nội bộ. Mã 400 báo sai yêu cầu, 404 báo thiếu thực thể, 409 báo lựa chọn cũ, 413 báo vượt kích thước, 422 báo thiếu bằng chứng và 503 báo chỉ mục chưa sẵn sàng hoặc tài nguyên bận. React kiểm tra cấu trúc và phạm vi phản hồi, hủy yêu cầu khi thay đổi nhanh.
+
+### Hậu kiểm lịch giao
+
+[`inventory.simulation-review.1`](../../../packages/retail_dashboard/inventory_simulation_review.mjs) nhận đúng thông số đã gửi cho `simulation`. Máy chủ ghép lại dữ liệu tại mốc, kể cả phiên bản dự báo đã chọn, chạy lại bộ mô phỏng và so mã của trạng thái, đầu vào và đầu ra. Phải khớp cả ba trước khi đọc ngày kế tiếp. Nếu người dùng không truyền `scenarios`, giữ đúng ba phương án mặc định, kể cả nguồn gốc của giá trị mặc định. Khi thay thông số, React bỏ cả hai phần kết quả, hủy truy vấn cũ và đóng hậu kiểm.
+
+Hậu kiểm đọc lại tối đa 90 ngày qua bộ giảm trạng thái hiện có. Không nhận số bán từ trình duyệt. Chỉ so khi mọi ngày có đủ số bán không âm, không có hàng trả cần tách, mâu thuẫn hay dòng chưa xác minh. Các ngày chưa đến trong bản công bố có bộ đếm riêng. Số tồn dương không chứng minh rằng một ngày trống có lượng bán 0. Ngày có số dư 0 được chú thích về khả năng cầu bị giới hạn.
+
+Giữ nguyên số dư đầu và lịch nhận của mẫu đầu tiên trong mỗi phương án, tắt đặt bổ sung, áp cùng lượng bán ghi nhận. Với mỗi ngày, nhận trước khi bán, giới hạn lượng đáp ứng theo số còn, cộng phần thiếu và tồn cuối ngày. Nếu vượt sức chứa lúc nhận, trả `CAPACITY_CONFLICT` và bỏ các chỉ số của đường đó. Đối chứng chia đều làm tròn theo tổng lũy kế, bảo toàn tổng bán. Tồn ghi nhận về sau chỉ để xem lại. Không đưa vào tồn mô phỏng. Kết quả không phản ánh ngày nhận thực tế, phần nhu cầu bị che khuất hay mức phục vụ ngoài thực địa.
+
+[Thiết kế phép đo](../../../configs/research/inventory-simulation-review-v1.json) và [kết quả 24 mốc](simulation_review.json). Chạy `npm run retail:inventory:simulate:review` sau khi dựng chỉ mục và dự báo. Mã tệp đo theo LF tại `b23a982`. Giao diện gửi tường minh cả các thông số không dùng trong quy tắc theo dự báo. Lệnh `simulate -- delivery` dùng chính cấu hình rút gọn của nghiên cứu. Vì vậy, so số lượng, lịch và số thiếu giữa giao diện và nghiên cứu. Chỉ so mã băm khi dùng cùng đầu vào và nguồn thông số.
 
 ### Hậu kiểm từng đề xuất
 

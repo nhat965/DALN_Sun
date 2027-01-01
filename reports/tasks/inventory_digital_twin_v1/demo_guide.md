@@ -129,6 +129,33 @@ Set C, **STR-026 · PROD-0000116**, chốt 28/10/2024. Mô phỏng 21 ngày ti�
 
 Đã đối chiếu `unchanged=true`, `realOrders=false`. Giao sớm giữ nhiều hàng hơn trong lần mô phỏng này. Chưa có chi phí và lead time thực để chọn phương án tối ưu. Mỗi mẫu lấy lại mức bán lịch sử của ngày có số tồn dương. Chưa xác minh tỷ lệ quy đổi từ đơn vị bán sang đơn vị tồn.
 
+<a id="so-lich-giao"></a>
+### 5b. Lịch nào đủ đáp ứng số bán thực sự được ghi?
+
+```powershell
+npm run retail:inventory:dev -- --open delivery
+npm run retail:inventory:simulate -- delivery
+npm run retail:inventory:simulate -- delivery --review
+npm run retail:inventory:simulate -- delivery-gap --review
+```
+
+Chọn **Tình huống → Giao hàng trong tuần** trong một phiên đang mở. Nguồn Set C, **STR-016 · PROD-0000307**, chốt 07/07/2025. Cần chỉ mục dự báo Set C. Các ca này được chọn sau khi xem kết quả.
+
+1. Chọn **Dùng mẫu giao sau 1, 3 và 7 ngày**. Hệ thống đặt lại thông số cho bảy ngày, chu kỳ bốn ngày, dự trữ một đơn vị. Lần đầu giữ nguồn lịch sử bán. Chọn **So sánh 3 phương án**. Lúc này chỉ có số liệu chốt đến ngày 07/07 và các giả định.
+2. Mở **Hậu kiểm lịch giao với số bán sau mốc**. Từ 08 đến 14/07 đã ghi 0, 0, 0, 1, 1, 1, 0. Cả ba lịch bắt đầu từ 1. Giữ nguyên các đợt nhận đã mô phỏng. Số dư quan sát nhảy từ 1 lên 217 ngày 09/07. Chưa xác định được đây là luồng nghiệp vụ nào hay đơn vị bán và tồn có trùng nhau không.
+3. Đổi **Nguồn nhu cầu** sang trung bình dự báo, sau đó phân vị 90%. Mỗi lần đổi cần tính lại và chủ động mở hậu kiểm. Đã đối chiếu bảng dưới trong Chrome và bằng lệnh.
+
+| Nguồn | Thiếu A · 3 ngày | Thiếu B · 1 ngày | Thiếu C · 7 ngày | Đơn vị-ngày tồn A / B / C |
+|---|---:|---:|---:|---|
+| Lịch sử | 0 | 0 | 2 | 17 / 25 / 8 |
+| Trung bình dự báo | 1 | 1 | 2 | 5 / 7 / 4 |
+| Phân vị 90% | 0 | 0 | 2 | 10 / 16 / 6 |
+
+4. Bấm tên lịch C để xem từng ngày. Chọn 13/07 để mở đúng ngày trong sổ, với hậu kiểm tắt. Các mức thiếu chỉ phản ánh giả định mô phỏng. Chưa biết cửa hàng thực nhận bao nhiêu hay có người mua không được phục vụ.
+5. Đối chứng với **Tồn giảm chưa rõ → Mô phỏng nhập hàng** ở Set D, STR-1198, PROD-159674, CH-1 ngày 03/04/2026. Đặt thời gian 7 ngày và nhu cầu giả định 1 mỗi ngày. Từ 04 đến 10/04, tồn báo lần lượt 1, 1, 1, 1, 1, 1, 2 nhưng thiếu cả bảy bản ghi bán. Kết quả đã kiểm tra là 0/7 ngày đủ điều kiện, không có bảng so sánh hậu kiểm. Ở Set C, **Nguy cơ thiếu**, dùng phân vị 90% ngày 04/02/2025. Bảy ngày sau đều ghi bán 0, cho phép tính cả ba lịch.
+
+Ảnh `delivery.png`, `delivery-320.png` và `delivery-gap.png` nằm trong thư mục `output/playwright/2027-01-01T16-51-04-258Z` tại vùng kết quả. Có thể kiểm tra lại ba nguồn dự báo và trường hợp thiếu ngày bằng `npm run retail:inventory:replay -- delivery delivery-gap --review`.
+
 ### 6. Xem vị trí khi có quyền gắn kệ
 
 ```powershell
