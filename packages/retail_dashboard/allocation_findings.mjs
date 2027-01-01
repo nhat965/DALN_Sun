@@ -182,6 +182,57 @@ export function priorLoadReview(root, result, original) {
   }
 }
 
+const timingSpec = '67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7';
+const earlyReasons = ['NO_WINDOW', 'BELOW_THRESHOLD', 'COOLDOWN', 'EXHAUSTED', 'DEFERRED'];
+const timingKeys = { near: earlyReasons, missed: earlyReasons, false: ['NEXT_SLOT','LATER','TO_CLOSE','CLOSED','UNKNOWN'] };
+
+// Publish only complete, checked 50K groups. The one-shot transfer is never
+// opened here, even when it is visible in other parts of the comparison.
+export function timingReview(root, result, original) {
+  try {
+    const { population: group, weeks } = result;
+    check(['development','retrospective'].includes(group) && weeks.length === study.folds[group].length);
+    const rows = policies.map(policy => ({ policy, near: {}, missed: {}, false: {} }));
+    const receipts = [];
+    for (const [i,week] of weeks.entries()) {
+      check(study.folds[group][i] === week.fold);
+      const { checksum, ...evidence } = readPublicJson(root, 'd'+week.fold+'-timing.json');
+      const { inputSha256, measuredDays, compared, mismatches, dailySha256, policies: counts, ...binding } = evidence;
+      check(checksum === evidenceChecksum(evidence) && inputSha256 === evidenceChecksum(binding) &&
+        binding.schemaVersion === 'retail.allocation.timing.v1' && binding.scope === 'EXPLORATORY_RETROSPECTIVE_ONLY' &&
+        binding.analysisSha256 === timingSpec && binding.protocolSha256 === protocolSha256 &&
+        binding.selectorSha256 === selectorSha256 && binding.group === group &&
+        ['fold','foldSha256','traceSha256','modelSha256'].every(k => binding[k] === week[k]) &&
+        evidenceChecksum(binding.source) === evidenceChecksum(original) &&
+        measuredDays === 898*7 && compared === measuredDays*4*16 && mismatches === 0 &&
+        [binding.codeSha256,dailySha256].every(s => /^[a-f0-9]{64}$/.test(s)));
+      receipts.push(checksum);
+      const qualifying = rows.map(row => {
+        const totals = week.policies[row.policy];
+        const item = counts[row.policy];
+        check(item.early === totals.early);
+        let eligible = totals.early;
+        for (const [key, names] of Object.entries(timingKeys)) {
+          let sum = 0;
+          for (const name of names) {
+            const n = item[key][name];
+            check(Number.isSafeInteger(n) && n >= 0);
+            sum += n;
+            row[key][name] = (row[key][name] ?? 0) + n;
+            if (key !== 'false' && ['COOLDOWN','EXHAUSTED','DEFERRED'].includes(name)) eligible += n;
+          }
+          check(sum === totals[key === 'missed' ? 'missedReachable' : key]);
+        }
+        return eligible;
+      });
+      check(qualifying.every(n => n === qualifying[0]));
+    }
+    return { status: 'AVAILABLE', scope: 'EXPLORATORY_RETROSPECTIVE_ONLY', analysisSha256: timingSpec, receipts, rows };
+  } catch (error) {
+    return { status: error.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' };
+  }
+}
+
 export function allocationFindings(root, folds, store, group) {
   const result = studyResult(root, folds, group);
   const examples = Object.entries(result.examples).map(([kind, x]) => {
@@ -191,7 +242,8 @@ export function allocationFindings(root, folds, store, group) {
   });
   const storeReview = storeResult(storeTable(root, group, result), result, store);
   const original = folds.get(result.weeks[0].fold).publication.review;
-  return { group, examples, storeReview, priorLoad: priorLoadReview(root, result, original), hourly: hourlyReview(root, result),
+  return { group, examples, storeReview, timing: timingReview(root, result, original),
+    priorLoad: priorLoadReview(root, result, original), hourly: hourlyReview(root, result),
     transfer: transferResult(root), ...outcomeSummary(result) };
 }
 

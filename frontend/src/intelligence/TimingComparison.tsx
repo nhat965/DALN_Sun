@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { earlyCauses, earlyQualified, reasons, tailKeys, tailLabels, type AllocationStudy, type EpisodeView } from './allocationApi';
+import { dateLabel, pct, quantity } from './format';
+
+const views = { near: 'Đã báo sát giờ', missed: 'Đã bỏ sót', false: 'Đã báo sai' };
+type View = keyof typeof views;
+
+export function TimingComparison({ report, compare, inspect }: {
+  report: AllocationStudy; compare: string; inspect: (filter: EpisodeView) => void;
+}) {
+  const [kind, change] = useState<View>('near');
+  const t = report.timing;
+  if (t.status !== 'AVAILABLE') return <p className="ri-caption">{t.status === 'NOT_RUN'
+    ? 'Chưa có đủ bảng thời điểm của các tuần đang xem.' : 'Chưa xác minh được phân tích thời điểm.'}</p>;
+  const { rows } = t;
+  const reference = rows[2];
+  const total = report.summary[2];
+  const late = kind === 'false';
+  const { NEXT_SLOT: fourth, CLOSED: closed, UNKNOWN: unknown } = reference.false;
+  const extra = total.false - closed - unknown;
+  const qualified = total.early + earlyQualified(reference.near) + earlyQualified(reference.missed);
+  const title = late ? 'Sau kỳ dự báo' : 'Tại mốc sớm';
+  return <details className="al-timing">
+    <summary>Vì sao cảnh báo sát giờ, bỏ sót hoặc sai kỳ?</summary>
+    <div className="al-counts" role="group" aria-label="Phân tích thời điểm">
+      {(Object.keys(views) as View[]).map(v => <button key={v} type="button"
+        aria-pressed={v === kind} onClick={() => change(v)}>{views[v]}</button>)}
+    </div>
+    <table className="al-summary">
+      <caption>{views[kind]} · Thăm dò trên 50K · {quantity(total.days)} ngày-cửa hàng</caption>
+      <thead><tr><th scope="col">{title}</th>{rows.map(r => <th scope="col" key={r.policy}>{r.policy}</th>)}</tr></thead>
+      <tbody>{kind === 'false' ? tailKeys.map(k => <tr key={k}><th scope="row">{tailLabels[k]}</th>
+        {rows.map(r => <td key={r.policy}>{quantity(r.false[k])}</td>)}</tr>) :
+        earlyCauses.map(k => <tr key={k}><th scope="row">{reasons[k]}</th>
+          {rows.map(r => <td key={r.policy}>{quantity(r[kind][k])}</td>)}</tr>)}</tbody>
+      <tfoot><tr><th scope="row">Tổng</th>{report.summary.map(s => <td key={s.policy}>{quantity(s[kind])}</td>)}</tr></tfoot>
+    </table>
+    {kind === 'false' ? <>
+      <p>P2 có {quantity(fourth)} trên {quantity(extra)} báo sai với đủ dữ liệu theo dõi thêm
+        {' '}({extra ? pct(fourth/extra) : '—'}) gặp nhãn hết ngay ô thứ tư. Loại {quantity(closed)} lượt kết thúc sát giờ đóng
+        {unknown ? ' và '+quantity(unknown)+' lượt thiếu nhãn' : ''} khỏi mẫu số này. Tất cả vẫn tính là báo sai.</p>
+      <p>Chọn “Lượt đã cấp” để xem từng SKU và nhãn sau kỳ dự báo trong ngày đang phát.</p>
+    </> : <>
+      <p>P2 giữ lượt ở mốc sớm trong <b>{quantity(reference[kind].DEFERRED)} trên {quantity(total[kind])}</b> đợt
+        {' '}{kind === 'near' ? 'báo sát giờ' : 'bỏ sót'}. Chỉ xét ô cách nhãn hết đầu tiên 2 hoặc 3 ô.
+        Nếu có nhiều lý do, ưu tiên giữ lượt, hết lượt, chặn trùng rồi dưới ngưỡng.</p>
+      <p>Ở cả bốn chính sách, {quantity(qualified)} trong {quantity(report.coverage.reachable)} đợt có thể báo
+        đã có điểm đạt ngưỡng đủ sớm. Các SKU vẫn cạnh tranh cùng 10 lượt.</p>
+      {compare !== 'P0' && <button type="button" className="ri-link al-miss-link"
+        onClick={() => inspect(kind === 'near' ? 'B.NEAR.DEFERRED' : 'B.MISSED.DEFERRED')}>
+        {compare} giữ lượt ở mốc sớm · CH {report.storeReview.store} · {dateLabel(report.date)}
+      </button>}
+    </>}
+  </details>;
+}

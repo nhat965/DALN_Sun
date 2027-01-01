@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { priorLoadBin, type AllocationResult, type AllocationStudy, type PairedResults } from './allocationApi';
+import { TimingComparison } from './TimingComparison';
+import { priorLoadBin, type AllocationResult, type AllocationStudy, type EpisodeView, type PairedResults } from './allocationApi';
 import { amount, dateLabel, pad, quantity } from './format';
 
 const metrics = { alarms: 'Cảnh báo', missed: 'Bỏ sót', budget: 'Ngân sách' };
@@ -80,7 +81,7 @@ function LoadComparison({ report, prior }: { report: AllocationStudy; prior: All
 
 export function AllocationComparison({ report, inspectMiss, compare, prior }: {
   prior: AllocationResult['prior'];
-  report: AllocationStudy; inspectMiss: () => void; compare: string;
+  report: AllocationStudy; inspectMiss: (filter: EpisodeView) => void; compare: string;
 }) {
   const [transfer, setTransfer] = useState(false);
   const [view, setView] = useState<View>('alarms');
@@ -120,12 +121,13 @@ export function AllocationComparison({ report, inspectMiss, compare, prior }: {
       <p>Chỉ tính một lần cho mỗi đợt bị bỏ sót. Nếu giữ lượt rồi báo được ở ô sau, đợt đó không tính vào hàng “Giữ lượt”.</p>
       <p>Các đợt không thể báo gồm {quantity(c.opening)} đợt đã hết lúc mở cửa, {quantity(c.noOrigin)} đợt thiếu mốc phù hợp,
         {' '}{quantity(c.notFirst)} đợt đến sau đợt đầu trong cửa sổ và {quantity(c.incompleteEpisodes)} đợt thiếu nhãn.</p>
-      {!lt && compare !== 'P0' && <button className="ri-link al-miss-link" type="button" onClick={inspectMiss}>
+      {!lt && compare !== 'P0' && <button className="ri-link al-miss-link" type="button" onClick={() => inspectMiss('B-DEFERRED')}>
         Xem các đợt {compare} bỏ vì giữ lượt tại CH {report.storeReview.store} · {dateLabel(report.date)}
       </button>}
     </>}
     {view === 'budget' && <p>Ô hết lượt là trung vị trong những ngày dùng đủ 10 lượt. “Đủ đến ô 12” đếm các ngày
       dùng hết 10 lượt trước hoặc ngay cuối ô 12–13h. Một ngày im lặng không có việc nào.</p>}
+    {!lt && view !== 'budget' && <TimingComparison report={report} compare={compare} inspect={inspectMiss}/>}
     {view === 'budget' && !lt && <LoadComparison report={report} prior={prior}/>}
     <h3>Chênh lệch với P0 trên cùng ngày-cửa hàng</h3>
     <p>P2 là so sánh chính. Trong cả kỳ, số đợt báo sớm thay đổi {decimals.format(delta.early.delta)} và

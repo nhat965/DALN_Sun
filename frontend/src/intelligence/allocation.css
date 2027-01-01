@@ -443,6 +443,44 @@
   .al-clock-readout, .al-hours label { width: 100%; min-width: 0; }
   .al .al-clock-readout button { white-space: normal; min-height: 36px; height: auto; }
 }
+.al-timing { margin: 14px 0; padding-block: 10px; border-block: var(--line); }
+.al-timing .al-summary tbody th { white-space: normal; line-height: 1.4; }
+.al-timing tfoot { font-weight: 600; }
+.al-timing summary { color: var(--color-accent-hover); }
+@container (max-width: 460px) {
+  .al-timing .al-summary :is(td, th:not(:first-child)) { white-space: nowrap; }
+  .al .al-timing .al-counts { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .al .al-timing .al-counts button { padding-inline: 3px; font-size: 11px; text-align: center; }
+}
+.al-early-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+.al .al-early-grid .al-summary { table-layout: fixed; }
+.al .al-miss-day .al-summary :is(td, th:not(:first-child)) { text-align: center; }
+.al-early-grid th:first-child { width: 48%; overflow-wrap: anywhere; }
+.al-early-grid caption, .al-early-grid tfoot { color: var(--color-ink); font-weight: 600; }
+.al-early-grid tfoot td { white-space: nowrap; }
+.al .al-window { display: block; line-height: 1.45; font-size: 12px; margin-top: 4px; white-space: normal; }
+@container (min-width: 511px) {
+  .al .al-daily .ri-scroll .al-window {
+    display: flex;
+    justify-content: end;
+    width: fit-content;
+    margin-left: auto;
+    text-align: right;
+    border-top: var(--line);
+    padding-top: 7px;
+  }
+}
+.al-window span { display: block; }
+.al-daily span.al-window { color: var(--color-secondary); }
+.al-alert-follow { margin: 12px 0; }
+.al-alert-follow .al-counts button:disabled { color: var(--color-muted); cursor: default; background: none; }
+.al-alert-follow p, .al-early-signals p { font-size: 12px; }
+@container (max-width: 780px) {
+  .al-early-grid { grid-template-columns: 1fr; }
+  .al-early-grid .al-summary th { white-space: normal; }
+  .al .al-early-grid td button { min-height: 36px; min-width: 34px; }
+  .al .al-alert-follow button { min-height: 36px; white-space: normal; }
+}
 .al-miss-day { margin: 10px 0; }
 .al .al-miss-day .al-summary { margin: 8px 0; max-width: 650px; }
 .al .al-miss-day .al-summary :is(td, th) { padding: 2px 4px; }

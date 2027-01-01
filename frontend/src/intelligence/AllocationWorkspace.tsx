@@ -5,7 +5,7 @@ import type { Evidence } from '../types-ui';
 import { Button, Loading } from '../ui/primitives';
 import { ReplayBar } from './InventoryTimeline';
 import { allocationCatalog, allocationHref, allocationResult, fetchAllocation, findings, policyIds, policyLabel,
-  readAllocationPosition, type AllocationResult, type Case, type EpisodePosition, type Policy } from './allocationApi';
+  readAllocationPosition, type AllocationResult, type Case, type EpisodePosition, type EpisodeView, type Policy } from './allocationApi';
 import { allocationRates } from './allocationRates';
 import { AllocationComparison } from './AllocationComparison';
 import { AllocationHours } from './AllocationHours';
@@ -44,7 +44,7 @@ function Unavailable({ retry, invalid }: { retry?: () => void; invalid?: boolean
 
 function Findings({ pin, choose, scope, prior, visit, visitHour, inspect, inspectMiss }: {
   prior: AllocationResult['prior'];
-  inspectMiss: () => void;
+  inspectMiss: (filter: EpisodeView) => void;
   inspect: () => void;
   visitHour: (hour: number) => void;
   pin: string; choose: (v: Case) => void; scope: AllocationResult['scope']; visit: (store: number) => void;
@@ -421,8 +421,8 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
           panel === 'checks' ? <AllocationChecks data={data} select={select} key={[store,date,policy,compare].join(':')}/> :
           <AllocationEpisodes pin={pin} scope={data.scope} select={select} position={episodes} move={setEpisodes}/>}
       </div>}
-      {review && <Findings prior={data.prior} inspectMiss={() => {
-        setEpisodes({ filter: 'B-DEFERRED', page: 0 });
+      {review && <Findings prior={data.prior} inspectMiss={filter => {
+        setEpisodes({ filter, page: 0 });
         showDaily('episodes');
       }} pin={pin} choose={choose} inspect={() => showDaily('changes')} scope={data.scope} visit={visit}
         visitHour={h => { focus.current = 'controls'; update({ hour: h, product: null, category: '', filter: 'all' }); }}/>}

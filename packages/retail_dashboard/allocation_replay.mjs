@@ -139,23 +139,38 @@ function issueReason(rows, product, hour) {
   return rows.get(hour)?.get(product) ?? null;
 }
 
-function episodeReason(rows, product, start, observations) {
+const missReasons = ['BELOW_THRESHOLD', 'COOLDOWN', 'DEFERRED', 'EXHAUSTED'];
+const earlyReasons = ['NO_WINDOW', ...missReasons];
+
+// This is a second question about the same decision stream. The original
+// episode attribution can include the last slot. An early opportunity cannot.
+function attribution(possible, start, absent) {
+  const grant = possible.find(i => i.reason === 'ISSUED');
+  if (grant) return { reason: start - grant.hour === 1 ? 'NEAR' : 'EARLY', hour: grant.hour };
+  if (!possible.length) return { reason: absent, hour: null };
+  for (const code of ['DEFERRED', 'EXHAUSTED', 'COOLDOWN', 'BELOW_THRESHOLD']) {
+    const item = possible.find(i => i.reason === code);
+    if (item) return item;
+  }
+  check(false);
+}
+
+function episodeOrigins(rows, product, start, observations) {
   const possible = [];
   let priorOut = false, covered = false;
   for (let h = start - 1; h >= Math.max(6, start - 3); h--) {
     const status = observations[h - 6].stock;
-    if (status === null) break;
+    if (status !== 0 && status !== 1) break;
     if (status === 1) priorOut = true;
     const item = issueReason(rows, product, h);
-    if (status !== 0 || !item || item.reason === 'NO_SCORE') continue;
+    if (status !== 0 || !item || item.reason === 'NO_SCORE' || item.reason === 'MISSING') continue;
     covered = true;
     if (!priorOut) possible.push({ hour: h, reason: item.reason });
   }
-  const grant = possible.find(i => i.reason === 'ISSUED');
-  if (grant) return { reason: start - grant.hour === 1 ? 'NEAR' : 'EARLY', hour: grant.hour };
-  const reason = start === 6 ? 'OPENING' : !possible.length ? (covered ? 'NOT_FIRST' : 'NO_ORIGIN') :
-    ['DEFERRED', 'EXHAUSTED', 'COOLDOWN', 'BELOW_THRESHOLD'].find(k => possible.some(i => i.reason === k));
-  return { reason, hour: possible.find(i => i.reason === reason)?.hour ?? null };
+  const absent = start === 6 ? 'OPENING' : covered ? 'NOT_FIRST' : 'NO_ORIGIN';
+  const decision = attribution(possible, start, absent);
+  const early = possible.length ? attribution(possible.filter(i => i.hour <= start - 2), start, 'NO_WINDOW') : null;
+  return { decision, early };
 }
 
 // Kept behind a review-only branch. A later grant supersedes deferrals. This
@@ -167,7 +182,7 @@ function postmortem(index, params, series, selected, day, observations, timeline
     if (point.state !== 'OUT_OF_STOCK' || point.duration !== 1) continue;
     const end = timeline.find(x => x.hour > point.hour && x.state === 'IN_STOCK');
     results.push({ start: point.hour, recovered: end?.hour ?? null,
-      decisions: whole.map(v => episodeReason(v.rows, selected.productId, point.hour, observations)) });
+      decisions: whole.map(v => episodeOrigins(v.rows, selected.productId, point.hour, observations).decision) });
   }
   return { episodes: results, ...issuedChecks(series, day, whole) };
 }
@@ -179,6 +194,18 @@ export function reviewIssuedDay(index, params) {
   check(params.review === true && day >= 0 && params.policy !== params.compare);
   const whole = evaluateDay(index, params, 18);
   return issuedChecks(index.read(params.store).series, day, whole);
+}
+
+// The three-slot outcome is already final. Preserve end-of-day censoring
+// when showing context beyond it, even if the following label is missing.
+export function afterFalseAlert(stockAt, hour) {
+  check(Number.isInteger(hour) && hour >= 6 && hour <= 18);
+  for (let h = hour + 4; h <= 21; h++) {
+    const stock = stockAt(h);
+    if (stock === 1) return { laterOnset: h, followUp: h === hour + 4 ? 'NEXT_SLOT' : 'LATER' };
+    if (stock !== 0) return { laterOnset: null, followUp: 'UNKNOWN' };
+  }
+  return { laterOnset: null, followUp: hour === 18 ? 'CLOSED' : 'TO_CLOSE' };
 }
 
 function issuedChecks(series, day, whole) {
@@ -195,16 +222,8 @@ function issuedChecks(series, day, whole) {
       if (!checks.has(key)) {
         const stockAt = h => lookup.get(product).stockAt(day, h);
         const outcome = reviewAllocation(stockAt, hour);
-        let laterOnset = null;
-        if (outcome.status === 'FALSE') {
-          // A later label supplies context only. Never extend the scoring window.
-          for (let h = hour + 4; h <= 21; h++) {
-            const stock = stockAt(h);
-            if (stock == null) break;
-            if (stock === 1) { laterOnset = h; break; }
-          }
-        }
-        checks.set(key, { product, hour, score, outcome, laterOnset,
+        const later = outcome.status === 'FALSE' ? afterFalseAlert(stockAt, hour) : { laterOnset: null, followUp: null };
+        checks.set(key, { product, hour, score, outcome, ...later,
           decisions: whole.map(v => issueReason(v.rows, product, hour)) });
       }
       counts[checks.get(key).outcome.status]++;
@@ -216,9 +235,10 @@ function issuedChecks(series, day, whole) {
     checks: [...checks.values()].sort((a,b) => a.hour - b.hour || b.score - a.score || a.product - b.product) };
 }
 
-const missReasons = ['BELOW_THRESHOLD', 'COOLDOWN', 'DEFERRED', 'EXHAUSTED'];
+const timingViews = ['A','B'].flatMap(side => ['NEAR','MISSED'].flatMap(status =>
+  earlyReasons.map(reason => [side,status,reason].join('.'))));
 export const episodeViews = Object.freeze(['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both',
-  'neither', 'unreachable', 'all', ...missReasons.flatMap(reason => ['A-'+reason, 'B-'+reason])]);
+  'neither', 'unreachable', 'all', ...missReasons.flatMap(reason => ['A-'+reason, 'B-'+reason]), ...timingViews]);
 
 // Review is aggregated across the full catalog before filtering. A delayed
 // selection still counts and one start can occupy at most one row.
@@ -238,7 +258,9 @@ export function reviewAllocationEpisodes(index, params) {
     for (let i = 0; i < observations.length; i++) {
       if (observations[i].stock !== 1 || observations[i-1]?.stock === 1) continue;
       const start = 6 + i;
-      const decisions = whole.map(v => episodeReason(v.rows, sku.productId, start, observations));
+      const reasons = whole.map(v => episodeOrigins(v.rows, sku.productId, start, observations));
+      const decisions = reasons.map(v => v.decision);
+      const early = reasons.map(v => v.early);
       const [a, b] = decisions;
       check(unavailable(a) === unavailable(b));
       const kind = unavailable(a) ? 'unreachable' : hit(a) ? (hit(b) ? 'both' : 'onlyA') : hit(b) ? 'onlyB' : 'neither';
@@ -254,9 +276,16 @@ export function reviewAllocationEpisodes(index, params) {
       const missedB = missReasons.includes(b.reason) ? 'B-'+b.reason : null;
       if (missedA) counts[missedA]++;
       if (missedB) counts[missedB]++;
-      if (filter === 'all' || filter === kind || filter === change || filter === missedA || filter === missedB ||
+      const timing = decisions.map(({ reason }, j) => {
+        if (!early[j] || reason === 'EARLY') return null;
+        const key = [j ? 'B' : 'A', reason === 'NEAR' ? 'NEAR' : 'MISSED', early[j].reason].join('.');
+        check(Object.hasOwn(counts, key));
+        counts[key]++;
+        return key;
+      });
+      if (filter === 'all' || filter === kind || filter === change || filter === missedA || filter === missedB || timing.includes(filter) ||
           (filter === 'different' && different)) {
-        filtered.push({ product: sku.productId, category: sku.category, start, kind, change, decisions });
+        filtered.push({ product: sku.productId, category: sku.category, start, kind, change, decisions, early });
       }
     }
   }

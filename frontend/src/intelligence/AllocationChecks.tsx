@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '../ui/primitives';
-import { reasons, type AllocationResult, type ReviewCheck } from './allocationApi';
+import { reasons, tailKeys, tailLabels, type Tail, type AllocationResult, type ReviewCheck } from './allocationApi';
 import { dateLabel, pad } from './format';
 import { allocationRates } from './allocationRates';
 
@@ -15,9 +15,9 @@ function side(item: ReviewCheck): Side {
   return a && b ? 'both' : a ? 'onlyA' : 'onlyB';
 }
 
-function followUp({ hour, laterOnset, outcome }: ReviewCheck) {
-  if (outcome.status === 'FALSE') return laterOnset ?
-    'Hết ngoài kỳ ở ô ' + pad(laterOnset) + 'h' : 'Không hết đến cuối ngày';
+function followUp({ hour, laterOnset, outcome, followUp: tail }: ReviewCheck) {
+  if (outcome.status === 'FALSE' && tail) return laterOnset ?
+    'Hết ngoài kỳ ở ô ' + pad(laterOnset) + 'h (+' + (laterOnset-hour) + ')' : tailLabels[tail];
   return outcome.lead ? 'Hết ở ô ' + pad(hour + outcome.lead) + 'h' : reasons[outcome.status];
 }
 
@@ -27,6 +27,7 @@ export function AllocationChecks({ data, select }: {
   const [filter, change] = useState<Filter>('FALSE');
   const [who, show] = useState<Side>('all');
   const [page, turn] = useState(0);
+  const [tail, setTail] = useState<Tail | null>(null);
   const { scope: s, review } = data;
   if (!review || !s.review) return null;
   const { checks, totals } = review;
@@ -34,7 +35,7 @@ export function AllocationChecks({ data, select }: {
   const sides = { all: 'Tất cả các lượt', onlyA: 'Chỉ ' + a.policy, onlyB: 'Chỉ ' + b.policy, both: 'Cả hai cùng cấp' };
   const candidates = checks.filter(item => who === 'all' || side(item) === who);
   const rows = (k: Filter) => candidates.filter(item => k === 'all' || item.outcome.status === k);
-  const shown = rows(filter);
+  const shown = rows(filter).filter(x => !tail || x.followUp === tail);
   const shared = checks.filter(item => item.outcome.status === 'FALSE' && side(item) === 'both').length;
   return <section className="ri-sheet al-checks" aria-label="Hậu kiểm lượt đã cấp">
     <header className="ri-row">
@@ -42,7 +43,7 @@ export function AllocationChecks({ data, select }: {
         <p className="ri-caption">Cửa hàng {s.store} · {dateLabel(s.date)} · {s.products} SKU</p>
       </div>
       <label>Lọc theo bên cấp
-        <select value={who} onChange={e => { show(e.target.value as Side); turn(0); }}>
+        <select value={who} onChange={e => { show(e.target.value as Side); setTail(null); turn(0); }}>
           {Object.entries(sides).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
         </select>
       </label>
@@ -53,8 +54,19 @@ export function AllocationChecks({ data, select }: {
     </p>
     <div className="al-counts" role="group" aria-label="Kết quả nếu đã cấp ở cùng ô">
       {filters.map(k => <button key={k} type="button" aria-pressed={filter === k}
-        onClick={() => { change(k); turn(0); }}>{k === 'all' ? 'Tất cả' : reasons[k]} <b>{rows(k).length}</b></button>)}
+        onClick={() => { change(k); setTail(null); turn(0); }}>{k === 'all' ? 'Tất cả' : reasons[k]} <b>{rows(k).length}</b></button>)}
     </div>
+    {filter === 'FALSE' && rows('FALSE').length > 0 && <details className="al-alert-follow" open={tail !== null || undefined}>
+      <summary>Điều gì xảy ra sau ba ô dự báo?{tail && ' · '+tailLabels[tail]+' ('+shown.length+')'}</summary>
+      <p>Tất cả các lượt dưới đây vẫn tính là báo sai. Lượt ở ô 18h chỉ có ba ô theo dõi trong ngày.</p>
+      <div className="al-counts" role="group" aria-label="Nhãn sau kỳ dự báo">{tailKeys.map(key => {
+        const n = rows('FALSE').filter(x => x.followUp === key).length;
+        if (key === 'UNKNOWN' && !n) return null;
+        return <button key={key} type="button" aria-pressed={tail === key} disabled={!n}
+          onClick={() => { setTail(tail === key ? null : key); turn(0); }}>{tailLabels[key]} <b>{n}</b></button>;
+      })}</div>
+      {tail && <button type="button" className="ri-link" onClick={() => { setTail(null); turn(0); }}>Xem mọi báo sai</button>}
+    </details>}
     <p className="ri-caption">Mỗi dòng là một SKU ở một ô được ít nhất một bên chọn. Nếu nhãn hết hàng đầu tiên ở ngoài kỳ ba ô, lượt đó tính là báo sai.
       Chọn dòng để xem căn cứ tại ô cấp lượt.</p>
     {shown.length ? <>
@@ -80,7 +92,7 @@ export function AllocationChecks({ data, select }: {
       </div>
     </> : <p role="status" className="al-empty">{checks.length ? 'Không có lượt phù hợp với bộ lọc.' :
       'Hai bên đều không cấp lượt trong ngày này.'}
-      {checks.length > 0 && <Button variant="ghost" onClick={() => { change('all'); show('all'); turn(0); }}>Xem tất cả</Button>}
+      {checks.length > 0 && <Button variant="ghost" onClick={() => { change('all'); show('all'); setTail(null); turn(0); }}>Xem tất cả</Button>}
     </p>}
   </section>;
 }

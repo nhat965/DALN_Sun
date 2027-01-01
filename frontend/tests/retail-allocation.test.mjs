@@ -3,7 +3,11 @@ import test from 'node:test';
 import { allocationRates, historicalShare } from '../src/intelligence/allocationRates.ts';
 import { describeSlot, factors, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
-import { allocationCatalog, allocationExplanation, matchAllocationExplanation, allocationHref, allocationResult, changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition, storeComparison, verifyAllocationVersion } from '../src/intelligence/allocationApi.ts';
+import {
+  allocationCatalog, allocationExplanation, matchAllocationExplanation, allocationHref, allocationResult,
+  changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition,
+  storeComparison, verifyAllocationVersion,
+} from '../src/intelligence/allocationApi.ts';
 
 test('percentage labels preserve float32 equality and distinguish history and adaptive cutoffs', () => {
   const cutoff = Math.fround(.20);
@@ -50,6 +54,32 @@ test('model explanations match the exact train frame, term sum, feature and orig
     }
     const wrongSource = { ...x, sourceReference: 'train:1:7' };
     assert.throws(() => matchAllocationExplanation(frame, { ...parsed, explanation: wrongSource }), /REVISION_CHANGED/);
+  });
+
+test('review schema reconciles early reasons and refuses fabricated early hours or extra-day follow-up',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs d35 train scores' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const get = (name, params) => api.query(intelligenceBase + name + '.json', new URLSearchParams({
+      store: 0, date: '2024-05-02', view: 'review', policy: 'P0', compare: 'P2', ...params }).toString()).body;
+    const page = episodePage.parse(get('allocation-episodes', { filter: 'A.NEAR.COOLDOWN' }));
+    assert.equal(page.items[0].early[0].reason, 'COOLDOWN');
+    for (const mutate of [
+      x => { x.items[0].early[0].hour = x.items[0].start - 1; },
+      x => { x.items[0].early[0].reason = 'DEFERRED'; },
+      x => { x.counts['A.MISSED.NO_WINDOW']++; },
+    ]) {
+      const bad = structuredClone(page);
+      mutate(bad);
+      assert.equal(episodePage.safeParse(bad).success, false);
+    }
+    const reviewed = allocationResult.parse(get('allocation', { product: 215, hour: 8 }));
+    for (const entry of reviewed.review.checks) {
+      const original = entry.followUp;
+      entry.followUp = original === 'NEXT_SLOT' ? 'LATER' : 'NEXT_SLOT';
+      assert.equal(allocationResult.safeParse(reviewed).success, false);
+      entry.followUp = original;
+    }
   });
 
 test('P2 cumulative shares identify the correct side of each release boundary', () => {
@@ -209,6 +239,15 @@ test('real dashboard schemas accept the current fold and reject review leakage i
       assert.equal(episodePage.safeParse({ ...paired, review: false }).success, false);
       assert.equal(episodePage.safeParse({ ...paired, counts: { ...paired.counts, all: paired.counts.all+1 } }).success, false);
       assert.equal(r.storeReview.store, 65);
+      assert.equal(Object.hasOwn(r.transfer, 'timing'), false);
+      if (r.timing.status === 'AVAILABLE') {
+        for (const mutate of [rows => rows.reverse(), rows => { rows[1].near.NO_WINDOW++; },
+          rows => { rows[2].false.CLOSED++; }, rows => { rows[3].missed.COOLDOWN++; rows[3].missed.BELOW_THRESHOLD--; }]) {
+          const copy = structuredClone(r);
+          mutate(copy.timing.rows);
+          assert.equal(findings.safeParse(copy).success, false);
+        }
+      }
       if (r.priorLoad.status === 'AVAILABLE') {
         for (const mutate of [rows => rows.reverse(), rows => { rows[0].days++; },
           rows => { rows[2].early.delta++; }, rows => { rows[2].full--; }]) {

@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, Loading } from '../ui/primitives';
-import { episodePage, fetchAllocation, missedReasons, reasons, type AllocationResult, type EpisodePosition, type EpisodeView } from './allocationApi';
+import { earlyCauses, earlyCount, earlyStatuses, episodePage, fetchAllocation, missedReasons, reasons,
+  type AllocationResult, type EpisodePosition, type EpisodeView, type Policy } from './allocationApi';
 import { dateLabel, pad } from './format';
 
 type Props = {
@@ -11,6 +12,44 @@ type Props = {
   move: (position: EpisodePosition) => void;
   select: (sku: number, hour: number) => void;
 };
+const situation = { NEAR: 'Đã báo sát giờ', MISSED: 'Đã bỏ sót' };
+const sides = ['A','B'] as const;
+
+function EarlySignals({ counts, filter, change, policy, compare }: {
+  counts: Record<EpisodeView, number>; filter: EpisodeView; change: (v: EpisodeView) => void;
+  policy: Policy; compare: Policy;
+}) {
+  return <details className="al-miss-day al-early-signals" open={filter.includes('.') || undefined}>
+    <summary>Trước đó đã có tín hiệu để báo sớm chưa?</summary>
+    <p>Chỉ xét hai mốc cách ô bắt đầu hết hàng 2 hoặc 3 ô. Mỗi đợt được tính một lần cho mỗi bên.
+      Bấm một số để xem các SKU và mốc tương ứng.</p>
+    <div className="al-early-grid">{earlyStatuses.map(status => <table key={status} className="al-summary">
+      <caption>{situation[status]}</caption>
+      <thead><tr><th scope="col">Tại mốc sớm</th><th scope="col">{policy}</th><th scope="col">{compare}</th></tr></thead>
+      <tbody>{earlyCauses.map(reason => <tr key={reason}>
+        <th scope="row">{reasons[reason]}</th>
+        {sides.map(side => {
+          const key = `${side}.${status}.${reason}` as const;
+          const n = counts[key];
+          return <td key={key}><button className="ri-link" type="button" aria-pressed={filter === key} disabled={!n}
+            aria-label={[side === 'A' ? policy : compare, situation[status], reasons[reason], n+' đợt'].join(' · ')}
+            onClick={() => change(filter === key ? 'different' : key)}>{n}</button></td>;
+        })}
+      </tr>)}</tbody>
+      <tfoot><tr><th scope="row">Có điểm đạt ngưỡng</th>
+        {sides.map(side => {
+          const total = earlyCount(counts,side,status);
+          const qualified = earlyCount(counts,side,status,['COOLDOWN','DEFERRED','EXHAUSTED']);
+          return <td key={side}>{total ? qualified+' / '+total : '—'}</td>;
+        })}
+      </tr></tfoot>
+    </table>)}</div>
+    <p>Ô mở đầu, giờ hết hàng trước đó hoặc dữ liệu thiếu có thể làm mất mốc sớm.
+      Khi có nhiều lý do, ưu tiên giữ lượt, hết lượt, chặn trùng rồi dưới ngưỡng. Nếu cùng lý do, mở mốc gần nhất.
+      Có tín hiệu chưa đảm bảo còn lượt để xử lý.</p>
+  </details>;
+}
+
 const size = 5;
 export function AllocationEpisodes({ scope, pin, select, position, move }: Props) {
   const { store, date, policy, compare, modelVersion } = scope;
@@ -38,6 +77,10 @@ export function AllocationEpisodes({ scope, pin, select, position, move }: Props
   };
   const data = result.data;
   const n = data?.counts[filter] ?? 0;
+  const timing = filter.includes('.');
+  const timingReason = earlyCauses.find(k => filter.endsWith('.'+k));
+  const selectedTiming = timing && timingReason ? [filter.startsWith('A.') ? policy : compare,
+    filter.includes('.NEAR.') ? 'Sát giờ' : 'Bỏ sót', reasons[timingReason]].join(' · ') : null;
   return <section className="ri-sheet al-daily" aria-label="Đối chiếu từng đợt">
     <header className="ri-row">
       <div><h2>Đợt hết hàng trong cửa hàng</h2>
@@ -45,6 +88,7 @@ export function AllocationEpisodes({ scope, pin, select, position, move }: Props
       </div>
       <label>Lọc đợt hết hàng
         <select value={filter} onChange={e => change(e.target.value as EpisodeView)}>
+          {selectedTiming && <option value={filter}>{selectedTiming}</option>}
           {(Object.keys(labels) as (keyof typeof labels)[]).map(k => <option value={k} key={k}>
             {labels[k]}{data ? ' ('+data.counts[k]+')' : ''}</option>)}
           {(['A','B'] as const).map(side => {
@@ -86,18 +130,33 @@ export function AllocationEpisodes({ scope, pin, select, position, move }: Props
             </tr>)}</tbody>
           </table>
         </details>
+        <EarlySignals counts={data.counts} filter={filter} change={change} policy={policy} compare={compare}/>
         {data.items.length ? <>
-          <p className="ri-caption">Chọn ô giờ để mở căn cứ. “Giữ lượt” chỉ tính khi SKU không được báo kịp ở các ô sau.</p>
+          <p className="ri-caption">{selectedTiming ? selectedTiming +
+            '. Chọn mốc sớm để xem lý do xét lượt, hoặc ô hết hàng để xem nhãn.' :
+            'Chọn ô giờ để mở căn cứ. “Giữ lượt” chỉ tính khi SKU không được báo kịp ở các ô sau.'}</p>
           <div className="ri-scroll"><table>
             <thead><tr><th>SKU</th><th>Ô hết hàng</th><th>{policy}</th><th>{compare}</th></tr></thead>
             <tbody>{data.items.map(item => <tr key={item.start+'-'+item.product} data-selected={scope.product === item.product}>
               <th scope="row">{item.product}</th>
               <td><button className="ri-link" aria-label={'SKU '+item.product+' · nhãn ở ô '+pad(item.start)+'h'}
                 onClick={() => select(item.product, item.start)}>{pad(item.start)}h</button></td>
-              {item.decisions.map(({ hour, reason }, i) =>
-                <td key={i}>{hour === null ? reasons[reason] : <button className="ri-link" data-reason={reason}
-                  aria-label={(i ? compare : policy)+' · SKU '+item.product+' · '+reasons[reason]+' ở ô '+pad(hour)+'h'}
-                  onClick={() => select(item.product, hour)}><span>{pad(hour)}h</span><span>{reasons[reason]}</span></button>}</td>)}
+              {item.decisions.map(({ hour, reason }, i) => {
+                const e = item.early[i], id = i ? compare : policy;
+                return <td key={i}>{hour === null ? reasons[reason] : <button className="ri-link" data-reason={reason}
+                  aria-label={id+' · SKU '+item.product+' · '+reasons[reason]+' ở ô '+pad(hour)+'h'}
+                  onClick={() => select(item.product, hour)}><span>{pad(hour)}h</span><span>{reasons[reason]}</span></button>}
+                  {timing && e && e.reason !== 'EARLY' && (
+                    e.hour === null ? <span className="al-window">{reasons.NO_WINDOW}</span> :
+                    e.hour === hour ? <span className="al-window">Mốc sớm</span> :
+                    <button className="ri-link al-window" type="button"
+                      aria-label={[id,'SKU '+item.product,'Mốc sớm '+pad(e.hour)+'h',reasons[e.reason]].join(' · ')}
+                      onClick={() => select(item.product, e.hour!)}>
+                      <span>Sớm · {pad(e.hour)}h</span><span>{reasons[e.reason]}</span>
+                    </button>
+                  )}
+                </td>;
+              })}
             </tr>)}</tbody>
           </table></div>
           <div className="ri-row al-pages"><span>{page*size+1}–{page*size+data.items.length} / {n} đợt</span>

@@ -7,10 +7,10 @@ import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
 import { openTrainReasons } from '../packages/retail_dashboard/allocation_explanation.mjs';
-import { priorLoadReview } from '../packages/retail_dashboard/allocation_findings.mjs';
+import { priorLoadReview, timingReview } from '../packages/retail_dashboard/allocation_findings.mjs';
 import { readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
-import { createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
+import { afterFalseAlert, createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
 
 const real = { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'requires the verified public development or retrospective index' };
 const ask = (api, route, params) => api.query(intelligenceBase + route + '.json', new URLSearchParams(params).toString());
@@ -90,6 +90,33 @@ test('train factors are optional, bound to one scored SKU and never include outc
   assert.deepEqual(observed, [[0,7],[0,7]]);
   assert.throws(() => reader.get({ ...series, origin: () => ({ score: 1 }) }, 0, 7));
   assert.equal(ask(api, 'allocation', { ...point, view: 'review' }).body.positionChecksum, frame.body.positionChecksum);
+});
+
+test('timing review needs a full train group, valid forecast hashes and unchanged parent outcomes', real, () => {
+  const root = allocationRoot();
+  const group = 'development';
+  const result = readPublicJson(root, group+'-results.json');
+  const { review } = readPublicJson(root, group+'-published.json');
+  const tmp = mkdtempSync(path.join(tmpdir(), 'timing-'));
+  try { assert.deepEqual(timingReview(tmp, result, review), { status: 'NOT_RUN' }); }
+  finally { rmdirSync(tmp); }
+  assert.deepEqual(timingReview(root, { population: 'transfer' }, review), { status: 'UNAVAILABLE' });
+  if (process.env.SMARTSTORE_TEST_ALLOCATION_TIMING !== '1' &&
+      !result.weeks.every(w => existsSync(path.join(root, 'd'+w.fold+'-timing.json')))) return;
+  const table = timingReview(root, result, review);
+  assert.equal(table.status, 'AVAILABLE');
+  assert.equal(table.receipts.length, 3);
+  for (const r of table.rows) {
+    const sealed = result.combined.policies[r.policy];
+    assert.equal(Object.values(r.near).reduce((s,v) => s+v), sealed.near);
+    assert.equal(Object.values(r.false).reduce((s,v) => s+v), sealed.false);
+  }
+  for (const mutate of [w => { w.modelSha256 = '0'.repeat(64); }, w => { w.traceSha256 = '0'.repeat(64); },
+    w => { w.policies.P1.near++; }, w => { w.policies.P3.false--; }]) {
+    const altered = structuredClone(result);
+    mutate(altered.weeks[0]);
+    assert.equal(timingReview(root, altered, review).status, 'UNAVAILABLE');
+  }
 });
 
 test('load analysis is optional and bound to the exact reviewed weeks and common days', real, () => {
@@ -445,6 +472,51 @@ test('paired store cohorts preserve all days, expose adverse cases and reverse w
       assert.equal(row.false, selected.policies[2].false-selected.policies[0].false);
     }
   } finally { api.close(); }
+});
+
+test('a false alert stays false when the fourth label arrives, is missing, or would be tomorrow', () => {
+  for (const [hour, future, laterOnset, followUp] of [[17,[1],21,'NEXT_SLOT'], [17,[0],null,'TO_CLOSE'],
+    [16,[0,1],21,'LATER'], [15,[0,null,1],null,'UNKNOWN'], [18,[],null,'CLOSED']]) {
+    const result = afterFalseAlert(h => {
+      assert.ok(h >= hour+4 && h <= 21);
+      return future[h-hour-4];
+    }, hour);
+    assert.deepEqual(result, { laterOnset, followUp });
+  }
+  assert.throws(() => afterFalseAlert(() => 0, 19));
+});
+
+test('near warnings and missed onsets point to an earlier decision for that first episode only', real, t => {
+  const api = realQuery();
+  t.after(() => api.close());
+  const base = { store: 0, date: '2024-05-02', policy: 'P0', compare: 'P2', view: 'review' };
+  const route = params => ask(api, 'allocation-episodes', { ...base, ...params });
+  for (const filter of ['A.NEAR.ISSUED','C.NEAR.DEFERRED','B.EARLY.NO_WINDOW']) assert.equal(route({ filter }).status, 400);
+  assert.equal(route({ filter: 'A.NEAR.COOLDOWN', view: 'replay' }).status, 400);
+  const page = route({ filter: 'A.NEAR.COOLDOWN' }).body;
+  assert.ok(page.items.length > 0);
+  const reversed = route({ policy: 'P2', compare: 'P0', filter: 'B.NEAR.COOLDOWN' }).body;
+  assert.equal(reversed.counts['B.NEAR.COOLDOWN'], page.counts['A.NEAR.COOLDOWN']);
+  for (const [i, row] of page.items.entries()) {
+    assert.deepEqual(row.early[0], reversed.items[i].early[1]);
+    const { product, start, early, decisions } = row;
+    assert.equal(decisions[0].reason, 'NEAR');
+    assert.equal(decisions[0].hour, start-1);
+    assert.equal(early[0].reason, 'COOLDOWN');
+    const hour = early[0].hour;
+    assert.ok([2,3].includes(start-hour));
+    const q = { ...base, product, hour };
+    const review = ask(api, 'allocation', q).body;
+    const replay = ask(api, 'allocation', { ...q, view: 'replay' }).body;
+    assert.equal(review.timeline[hour-6].outcome.lead, start-hour);
+    assert.equal(replay.timeline.at(-1).decisions[0].reason, early[0].reason);
+    assert.equal(review.positionChecksum, replay.positionChecksum);
+    assert.doesNotMatch(JSON.stringify(replay), /followUp|laterOnset|NO_WINDOW|NEAR\./);
+  }
+  const frame = ask(api, 'allocation', { ...base, hour: 18, product: 215 }).body;
+  const cases = frame.review.checks.filter(c => c.product === 215);
+  assert.deepEqual(cases.filter(x => x.hour === 8 || x.hour === 18).map(r => [r.hour, r.outcome.status, r.followUp]),
+    [[8, 'FALSE', 'NEXT_SLOT'], [18, 'FALSE', 'CLOSED']]);
 });
 
 test('only retrospective episode queries can search the whole store and reconcile with Python', real, () => {

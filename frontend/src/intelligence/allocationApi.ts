@@ -17,7 +17,7 @@ export const reasons = {
   BELOW_THRESHOLD: 'Dưới ngưỡng', COOLDOWN: 'Chặn trùng', EXHAUSTED: 'Hết lượt',
   DEFERRED: 'Giữ lượt', ISSUED: 'Đã cấp', OPENING: 'Hết lúc mở đầu', NOT_FIRST: 'Đợt sau',
   NO_ORIGIN: 'Thiếu mốc dự báo', NEAR: 'Đúng sát giờ', EARLY: 'Đúng sớm', FALSE: 'Báo sai',
-  PENDING: 'Đang chờ', INCOMPLETE: 'Thiếu nhãn',
+  PENDING: 'Đang chờ', INCOMPLETE: 'Thiếu nhãn', NO_WINDOW: 'Không có mốc sớm',
 };
 const admission = z.enum(['MISSING', 'UNAVAILABLE', 'NO_SCORE', 'BELOW_THRESHOLD', 'COOLDOWN',
   'EXHAUSTED', 'DEFERRED', 'ISSUED']);
@@ -65,10 +65,24 @@ const outcome = z.object({
 }).nullable();
 const decision = z.object({ reason: admission, before: cap, after: cap, floor: probability.nullable(), rank: count.nullable() })
   .refine(x => x.after === x.before + Number(x.reason === 'ISSUED')).nullable();
+export const tailLabels = {
+  NEXT_SLOT: 'Hết ở ô thứ tư', LATER: 'Hết từ ô thứ năm', TO_CLOSE: 'Không hết đến cuối ngày',
+  CLOSED: 'Không còn ô sau kỳ', UNKNOWN: 'Thiếu nhãn sau kỳ',
+};
+export type Tail = keyof typeof tailLabels;
+export const tailKeys = Object.keys(tailLabels) as Tail[];
+
+const tail = z.enum(['NEXT_SLOT','LATER','TO_CLOSE','CLOSED','UNKNOWN']);
+function validTail(hour: number, outcome: string, onset: number | null, follow: z.infer<typeof tail> | null) {
+  if (outcome !== 'FALSE') return onset === null && follow === null;
+  if (hour === 18) return onset === null && follow === 'CLOSED';
+  if (onset === null) return follow === 'TO_CLOSE' || follow === 'UNKNOWN';
+  return follow === 'NEXT_SLOT' ? onset === hour+4 : follow === 'LATER' && onset > hour+4;
+}
 const reviewCheck = z.object({ product: count, hour: count.min(6).max(18), score: probability,
-  outcome: outcome.unwrap(), laterOnset: hour.nullable(), decisions: z.tuple([decision.unwrap(), decision.unwrap()]) })
+  outcome: outcome.unwrap(), laterOnset: hour.nullable(), followUp: tail.nullable(), decisions: z.tuple([decision.unwrap(), decision.unwrap()]) })
   .refine(x => x.decisions.some(d => d.reason === 'ISSUED') &&
-    (x.laterOnset === null || x.outcome.status === 'FALSE' && x.laterOnset > x.hour + 3) &&
+    validTail(x.hour, x.outcome.status, x.laterOnset, x.followUp) &&
     (x.outcome.status === 'EARLY' ? [2,3].includes(x.outcome.lead ?? 0) : x.outcome.status === 'NEAR' ?
       x.outcome.lead === 1 : x.outcome.status === 'FALSE' ? x.outcome.lead === 0 : x.outcome.lead === null));
 const origin = z.object({ score: probability.nullable(), reference: z.string().regex(/^train:\d+:\d+$/),
@@ -165,25 +179,56 @@ export const allocationResult = base.extend({
       w.date === s.date && w.modelVersion === s.modelVersion && w.modelSha256 === s.modelSha256 &&
       w.protocolSha256 === protocolSha256 && w.threshold === s.threshold && (s.review || w.outcome === null))));
 export const missedReasons = ['BELOW_THRESHOLD','COOLDOWN','DEFERRED','EXHAUSTED'] as const;
+export const earlyCauses = ['NO_WINDOW', ...missedReasons] as const;
+export const earlyStatuses = ['NEAR','MISSED'] as const;
+const earlier = z.object({ reason: z.enum(['EARLY', ...earlyCauses]), hour: hour.max(18).nullable() })
+  .refine(x => (x.reason === 'NO_WINDOW') === (x.hour === null)).nullable();
+const timingKeys = (['A','B'] as const).flatMap(side => earlyStatuses.flatMap(status =>
+  earlyCauses.map(reason => `${side}.${status}.${reason}` as const)));
 const views = ['different', 'onlyA', 'onlyB', 'earlier', 'later', 'both', 'neither', 'unreachable', 'all'] as const;
-const view = z.enum([...views, ...missedReasons.flatMap(reason => [`A-${reason}`,`B-${reason}`] as const)]);
+const view = z.enum([...views, ...missedReasons.flatMap(reason => [`A-${reason}`,`B-${reason}`] as const), ...timingKeys]);
 export type EpisodeView = z.infer<typeof view>;
 export type EpisodePosition = { filter: EpisodeView; page: number };
+type Cause = typeof earlyCauses[number];
+type EarlyResult = typeof earlyStatuses[number];
+
+export function earlyCount(c: Record<EpisodeView,number>, side: 'A'|'B', status: EarlyResult,
+  causes: readonly Cause[] = earlyCauses) {
+  return causes.reduce((n,k) => n + c[`${side}.${status}.${k}`], 0);
+}
+
+const reviewedEpisode = z.object({ product: count, category: count, start: hour,
+  kind: z.enum(['onlyA', 'onlyB', 'both', 'neither', 'unreachable']),
+  change: z.enum(['earlier', 'later']).nullable(),
+  decisions: z.tuple([reviewDecision, reviewDecision]), early: z.tuple([earlier, earlier]) })
+  .refine(x => x.decisions.every((d,i) => {
+    const e = x.early[i];
+    if (d.hour === null) return e === null && x.kind === 'unreachable';
+    if (!e || x.kind === 'unreachable' || d.hour >= x.start) return false;
+    if (e.hour !== null && ![2,3].includes(x.start - e.hour)) return false;
+    if (d.reason === 'EARLY') return e.reason === 'EARLY' && e.hour === d.hour;
+    return e.reason !== 'EARLY' && (d.reason !== 'NEAR' || d.hour === x.start-1);
+  }));
+
 export const episodePage = base.extend({
   review: z.literal(true), store: count, date, policy, compare: policy, modelVersion: model,
   filter: view, page: count, size: count.min(1).max(20), counts: z.record(view, count),
-  items: z.array(z.object({ product: count, category: count, start: hour,
-    kind: z.enum(['onlyA', 'onlyB', 'both', 'neither', 'unreachable']),
-    change: z.enum(['earlier', 'later']).nullable(),
-    decisions: z.tuple([reviewDecision, reviewDecision]) })).max(20),
+  items: z.array(reviewedEpisode).max(20),
 }).refine(({ counts: c, items, page, size, filter }) =>
   c.all === c.onlyA + c.onlyB + c.both + c.neither + c.unreachable &&
   c.different === c.onlyA + c.onlyB + c.earlier + c.later &&
-  missedReasons.reduce((n,k) => n+c[`A-${k}`], 0) === c.onlyB + c.neither &&
-  missedReasons.reduce((n,k) => n+c[`B-${k}`], 0) === c.onlyA + c.neither &&
+  (['A','B'] as const).every(side => {
+    const missed = c.neither + (side === 'A' ? c.onlyB : c.onlyA);
+    return missedReasons.reduce((n,k) => n+c[`${side}-${k}`], 0) === missed &&
+      earlyCount(c, side, 'MISSED') === missed &&
+      earlyCount(c, side, 'NEAR') <= c.both + (side === 'A' ? c.onlyA : c.onlyB);
+  }) &&
   items.every(x => !filter.includes('-') || x.decisions[filter.startsWith('A-') ? 0 : 1].reason === filter.slice(2)) &&
-  items.length === Math.min(size, Math.max(0, c[filter] - page * size)) &&
-  items.every(x => x.decisions.every(d => d.hour === null || d.hour < x.start)));
+  items.every(x => !filter.includes('.') || x.early.some((e,i) => {
+    const d = x.decisions[i];
+    return e && [i ? 'B' : 'A', d.reason === 'NEAR' ? 'NEAR' : 'MISSED', e.reason].join('.') === filter;
+  })) &&
+  items.length === Math.min(size, Math.max(0, c[filter] - page * size)));
 export const cohortLabels = {
   all: 'Tất cả cửa hàng', small: 'Tối đa 40 SKU', medium: '41 đến 70 SKU', large: 'Trên 70 SKU',
   external: 'Ngoài tập học và chọn ngưỡng',
@@ -301,8 +346,31 @@ function loadMatches(load: z.infer<typeof priorLoad>, result: PairedResults) {
     (['early','false'] as const).every(k => rows.reduce((sum,r) => sum+r[k].delta, 0) === result.delta[k].delta);
 }
 
+const causeCounts = z.record(z.enum(earlyCauses), count);
+const timing = z.union([z.object({
+  status: z.literal('AVAILABLE'), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'),
+  analysisSha256: z.literal('67d6a61d70dd647948d9dfa97c1971438ad2a212f8979c5b064a455cb1c6cfb7'),
+  receipts: z.array(hash).min(2).max(3),
+  rows: z.array(z.object({ policy, near: causeCounts, missed: causeCounts, false: z.record(tail, count) })).length(4),
+}), z.object({ status: z.enum(['NOT_RUN', 'UNAVAILABLE']) })]);
+
+export function earlyQualified(v: z.infer<typeof causeCounts>) {
+  return v.DEFERRED + v.COOLDOWN + v.EXHAUSTED;
+}
+
+function timingMatches(t: z.infer<typeof timing>, result: PairedResults) {
+  if (t.status !== 'AVAILABLE') return true;
+  const total = (x: Record<string,number>) => Object.values(x).reduce((sum,n) => sum+n, 0);
+  const available = t.rows.map((r,i) => result.summary[i].early + earlyQualified(r.near) + earlyQualified(r.missed));
+  return t.receipts.length * 898 * 7 === result.summary[0].days && t.rows.every((r,i) => {
+    const s = result.summary[i];
+    return r.policy === s.policy && total(r.near) === s.near && total(r.false) === s.false &&
+      total(r.missed) === s.missed && available[i] === available[0] && available[i] <= result.coverage.reachable;
+  });
+}
+
 export const findings = base.extend({
-  priorLoad,
+  timing, priorLoad,
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
     neither: count, policies: z.array(z.object({ policy, issued: count, early: count, near: count, false: count,
@@ -315,7 +383,7 @@ export const findings = base.extend({
   examples: z.array(z.object({ kind: z.enum(['saved', 'lost', 'near']), store: count, product: count, date, hour, onset: hour })),
   ...pairedResults.shape,
 }).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) &&
-  balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x));
+  balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x) && timingMatches(x.timing, x));
 
 export type AllocationStudy = z.infer<typeof findings>;
 

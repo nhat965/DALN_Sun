@@ -14,6 +14,42 @@ from packages.dataset_validation.allocation_events import FIELDS, adjudicate
 from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
 
 
+class TimingTests(unittest.TestCase):
+    def test_first_only_and_timing_precedence(self):
+        from packages.dataset_validation.allocation_timing import CAUSES, count_timing
+
+        stock = np.zeros((1, 16, 2), dtype=np.uint8)
+        stock[0, [1, 3], 0] = 1
+        stock[0, 7, 1] = 1
+        reasons = np.broadcast_to(np.where(stock[:, :13], UNAVAILABLE, LOW), (4, 1, 13, 2)).copy()
+        reasons[:, 0, [0, 2], 0] = ISSUED
+        reasons[:, 0, 6, 1] = ISSUED
+        reasons[:, 0, 4, 1] = HELD
+        # The forecast before the intervening outage cannot also reach the second one.
+        result = count_timing(stock, reasons)
+        self.assertTrue((result[0, :, 1+CAUSES.index('NO_WINDOW')] == 2).all())
+        self.assertTrue((result[0, :, 1+CAUSES.index('DEFERRED')] == 1).all())
+        reasons[:, 0, 6, 1] = EXHAUSTED
+        reasons[:, 0, 5, 1] = EXHAUSTED
+        result = count_timing(stock, reasons)
+        self.assertTrue((result[0, :, 6+CAUSES.index('DEFERRED')] == 1).all())
+
+    def test_same_day_false_context_and_gaps(self):
+        from packages.dataset_validation.allocation_timing import TAILS, count_timing
+
+        stock = np.zeros((1, 16, 6), dtype=np.uint8)
+        stock[0, 4, 0] = stock[0, 5, 1] = stock[0, 7, 4] = 1
+        stock[0, 4, 4] = 2
+        stock[0, 2, 5] = 2
+        reasons = np.broadcast_to(np.where(stock[:, :13], UNAVAILABLE, LOW), (4, 1, 13, 6)).copy()
+        reasons[:, 0, 0, [0, 1, 2, 4, 5]] = ISSUED
+        reasons[:, 0, 12, 3] = ISSUED
+        result = count_timing(stock, reasons)
+        # A gap within the three slots does not create a false warning. A gap
+        # beyond them cannot be interpreted as continued availability.
+        self.assertTrue((result[0, :, -len(TAILS):] == 1).all())
+
+
 class PressureTests(unittest.TestCase):
     def test_load_counts_unique_sku_days_and_obeys_unrounded_k_boundaries(self):
         from packages.dataset_validation.allocation_pressure import prior_load
