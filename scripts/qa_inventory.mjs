@@ -233,6 +233,61 @@ try {
   await heading('Công việc đang mở');
   await target.getByText('Cần đối chiếu').waitFor();
   assert.equal(await field('Trong lịch kiểm tra').inputValue(), 'deferred');
+  const secondJob = iv.locator('button.iv-row').nth(1);
+  const secondSku = await secondJob.locator('b').first().innerText();
+  await secondJob.click();
+  await heading(secondSku);
+  await iv.getByText('Vì sao xếp việc này?').click();
+  await field('Ghi dấu trong phiên').selectOption('Đã đọc');
+  await link('Xem phiếu kiểm tra').click();
+  await heading('Công việc đang mở');
+  const sheet = iv.locator('.iv-sheet');
+  await sheet.getByText('Cần đối chiếu', { exact: true }).waitFor();
+  const sheetExport = async () => {
+    const downloading = page.waitForEvent('download');
+    await link('Lưu phiếu').click();
+    const download = await downloading;
+    assert.match(download.suggestedFilename(), /^phieu_set-c_.*\.json$/);
+    return JSON.parse(readFileSync(await download.path(), 'utf8'));
+  };
+  const sheetImport = async doc => {
+    const choose = page.waitForEvent('filechooser');
+    await link('Mở phiếu').click();
+    await (await choose).setFiles({ name: 'inspection.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(doc)) });
+  };
+  const notes = await sheetExport();
+  assert.equal(notes.mode, 'LOCAL_NOTES_ONLY');
+  assert.deepEqual(notes.entries.map(v => [v.sku, v.note]), [[sku, 'Cần đối chiếu'], [secondSku, 'Đã đọc']]);
+  assert.ok(notes.entries.every(v => !('status' in v || 'onHand' in v || 'owner' in v || 'outcome' in v)));
+  const ranksBefore = await iv.locator('button.iv-row').allInnerTexts();
+  await page.reload();
+  await heading('Công việc đang mở');
+  await sheet.locator('summary').click();
+  assert.equal(await link('Lưu phiếu').isDisabled(), true);
+  for (const [bad, reason] of [
+    [{ ...notes, store: 'OTHER' }, /OTHER/],
+    [{ ...notes, index: 'f'.repeat(64) }, /Chỉ mục/],
+    [{ ...notes, entries: [notes.entries[0], notes.entries[0]] }, /không hợp lệ/],
+    [{ ...notes, entries: [notes.entries[0], { ...notes.entries[1], status: 'CLOSED' }] }, /không hợp lệ/],
+    [{ ...notes, entries: [notes.entries[0], { ...notes.entries[1], snapshot: 'f'.repeat(64) }] }, /Bằng chứng không khớp/],
+  ]) {
+    await sheetImport(bad);
+    await sheet.getByRole('alert').filter({ hasText: reason }).waitFor();
+    assert.equal(await iv.locator('.iv-mark').count(), 0);
+  }
+  await sheetImport(notes);
+  await sheet.getByRole('status').filter({ hasText: /thêm 2 dấu/ }).waitFor();
+  assert.deepEqual(await iv.locator('button.iv-row').allInnerTexts(), ranksBefore);
+  await sheetImport({ ...notes, entries: [{ ...notes.entries[0], note: 'Đã đọc' }] });
+  await sheet.getByRole('alert').filter({ hasText: /Đã có dấu khác/ }).waitFor();
+  assert.deepEqual(await sheetExport(), notes);
+  await sheetImport(notes);
+  await sheet.getByRole('status').filter({ hasText: /thêm 0 dấu/ }).waitFor();
+  await fit('inspection-sheet');
+  await reveal(sheet);
+  await shot('inspection-sheet');
+  mark('Two local marks restored after reload, no partial import, changed scope, status, index, conflicting marks and stale evidence refused');
   await target.click();
   await heading(sku);
   await tab('Phát lại');

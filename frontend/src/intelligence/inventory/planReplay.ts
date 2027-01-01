@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { asDate, type Detail } from './contract';
+import { downloadRecord } from './download';
 
 export const policies = { fixed: 'Đặt một lần hôm nay', reorder: 'Theo điểm đặt lại', minmax: 'Tối thiểu – tối đa',
   periodic: 'Kiểm tra định kỳ', safety: 'Dự trữ an toàn', forecast: 'Theo dự báo', quantile: 'Theo phân vị', none: 'Không bổ sung' };
@@ -82,10 +83,5 @@ export async function openPlan(file: File, data: Detail, index: string | undefin
 }
 
 export function downloadPlan(record: PlanRecord) {
-  const data = new Blob([JSON.stringify(record, null, 2) + '\n'], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(data);
-  a.download = [record.dataset, record.store, record.sku, record.date, record.outputChecksum.slice(0, 8)].join('_') + '.json';
-  a.click();
-  window.setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  downloadRecord(record, [record.dataset, record.store, record.sku, record.date, record.outputChecksum.slice(0, 8)]);
 }

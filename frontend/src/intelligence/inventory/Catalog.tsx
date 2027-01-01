@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
-import { markKey, readMark } from './inspectionNotes';
+import { readMark, scopeKey, useMarks } from './inspectionNotes';
+import { InspectionSheet } from './InspectionSheet';
 import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, SlidersHorizontal, ShieldQuestion, TriangleAlert } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
@@ -147,8 +148,8 @@ function InventoryRows({ data, navigate, queue, anomalies, scope }: {
 }) {
   const show = (r: Product) => navigate({ tab: 'product', sku: r.productId, channel: r.channelId, date: data.date,
     origin: queue ? 'queue' : anomalies ? 'anomalies' : undefined, review: undefined }, true);
-  const note = (r: Product) => r.review && readMark(markKey({ ...scope, sku: r.productId, channel: r.channelId },
-    r.review.action, r.review.reasonCode));
+  const note = (r: Product) => r.review && readMark(scope, { sku: r.productId, channel: r.channelId,
+    action: r.review.action, reason: r.review.reasonCode });
   return <div className="iv-table">
     <div className="iv-row iv-th" aria-hidden="true"><span>Sản phẩm</span><span>Trạng thái</span><span>Tồn</span><span>Bán</span>
       <span>{anomalies ? 'Dấu hiệu' : 'Đề xuất kiểm tra'}</span><span>Ưu tiên</span><span/></div>
@@ -226,6 +227,7 @@ function StaleReview({ data, params, navigate }: { data: Listing; params: Query;
 
 export function Catalog({ scope, params, navigate }: { scope: Selection; params: Query; navigate: Navigate }) {
   const overview = params.tab === 'overview', queue = params.tab === 'queue', anomalies = params.tab === 'anomalies';
+  const notes = useMarks(queue ? scope : undefined);
   const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
   const q = useInventory(route, { ...scope, budget: params.budget, ...(!overview && filtersOf(params)) }, listing);
   const data = q.data;
@@ -252,6 +254,7 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
           {data.urgentAboveCapacity > 0 && <p className="iv-warning" role="status">
             Còn {fmt(data.urgentAboveCapacity)} việc ưu tiên cao vượt hạn mức của cửa hàng. Xem lại số lượt hoặc kiểm tra nguồn dữ liệu chung.
           </p>}
+          <InspectionSheet key={scopeKey(scope)} entries={notes} scope={scope} navigate={navigate}/>
           {data.workGroups.length > 0 && <details className="iv-workgroups"><summary>Phân bổ theo loại việc của cả cửa hàng</summary>
             <div className="iv-scroll"><table>
               <thead><tr><th>Nhóm</th><th>Trong hạn mức</th><th>Chờ lượt</th><th>Theo dõi</th><th>Tổng</th></tr></thead>

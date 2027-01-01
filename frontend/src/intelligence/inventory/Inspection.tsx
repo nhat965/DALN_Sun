@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { ErrorState, Loading } from '../../ui/primitives';
 import { actionLabels, asDate, fmt, inspection, priorities, useInventory,
   type Detail, type Navigate, type Selection } from './contract';
-import { markKey, putMark, readMark } from './inspectionNotes';
+import { putMark, readMark } from './inspectionNotes';
 import { Filter } from './Catalog';
 
 const share = (x: number | null) => x === null ? 'chưa đủ dữ liệu' : fmt(100*x, 2) + '%';
@@ -16,25 +16,35 @@ export function Inspection({ state: s, decision, workItem, selection, budget, na
   const [open, setOpen] = useState(false);
   const scope = { ...selection, channel: s.channelId };
   const q = useInventory('inspection', { ...scope, budget }, inspection, open);
-  const mark = markKey(scope, decision.action, decision.reasonCode);
-  const [note, setNote] = useState(() => readMark(mark));
+  const [note, setNote] = useState<string>(() => readMark(scope, { sku: s.productId, channel: s.channelId,
+    action: decision.action, reason: decision.reasonCode }));
+  const [error, setError] = useState('');
   const row = q.data;
   const review = row?.review;
   const peer = review?.peer;
   const shareOf = review?.selected.shortfallShare;
   const recent = review?.previous;
   const matches = row?.snapshot === s.checksum && review?.decisionId === decision.decisionId &&
-    review?.workItemId === workItem.workItemId && shareOf === s.forecast.shortfallShare;
+    review?.workItemId === workItem.workItemId && shareOf === s.forecast.shortfallShare &&
+    review.selected.action === decision.action && review.selected.reason === decision.reasonCode;
   return <details className="iv-panel iv-inspection" onToggle={e => setOpen(e.currentTarget.open)}>
     <summary>Vì sao xếp việc này?</summary>
     {open && <div className="iv-comparison">
       <div>
         <Filter label="Lượt kiểm tra toàn cửa hàng" value={budget} values={{ 5: '5 lượt', 10: '10 lượt', 20: '20 lượt' }}
           onChange={budget => navigate({ budget, page: undefined })}/>
-        <Filter label="Ghi dấu trong phiên" empty="Chưa đánh dấu" value={note}
-          values={{ 'Đã đọc': 'Đã đọc', 'Cần đối chiếu': 'Cần đối chiếu' }}
-          onChange={value => { putMark(mark, value); setNote(value); }}/>
-        <p className="iv-note">Dấu chỉ hiện trong danh sách việc ngày {asDate(s.businessDate)} và mất khi tải lại trang. Việc vẫn mở.</p>
+        {!q.isError && matches && row && <>
+          <Filter label="Ghi dấu trong phiên" empty="Chưa đánh dấu" value={note}
+            values={{ 'Đã đọc': 'Đã đọc', 'Cần đối chiếu': 'Cần đối chiếu' }}
+            onChange={value => {
+              try { putMark(scope, row, value); setNote(value); setError(''); }
+              catch (e) { setError(e instanceof Error ? e.message : 'Không ghi được dấu.'); }
+            }}/>
+          {error && <p className="iv-warning" role="alert">{error}</p>}
+          <p className="iv-note">Việc vẫn mở. Để giữ dấu sau khi tải lại, vào Công việc ngày {asDate(s.businessDate)} và chọn Lưu phiếu.</p>
+          {note && <button className="iv-link" onClick={() => navigate({ tab: 'queue', review: undefined }, true)}>
+            Xem phiếu kiểm tra <ArrowRight size={16}/></button>}
+        </>}
       </div>
       {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> :
         !row ? <Loading label="Đang so sánh các việc đến hạn…"/> :

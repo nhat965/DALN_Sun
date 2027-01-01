@@ -20,6 +20,15 @@ Trên bộ chỉ mục đã đo, tổng quan đầu tiên là Set C, STR-016, ng
 
 Các lựa chọn có thể lưu bằng địa chỉ hiện hành. Đổi cửa hàng sẽ bỏ lựa chọn mã cũ. Với nguồn theo tuần, chọn Chủ nhật. Nếu URL sai phạm vi, dùng thao tác phục hồi trên màn hình. **Hậu kiểm** cho phép đọc kết quả sau mốc chốt. Tắt chế độ này trước khi đánh giá quyết định tại mốc cũ. Không có lệnh đặt hàng, giao việc thật, gửi thông báo hay xác nhận tồn kệ thật.
 
+## Giữ danh sách cần đối chiếu
+
+1. Mở Set C, STR-016 ngày 20/04/2026. Chọn **Công việc**, 5 lượt và **Đến hạn, chưa có lượt**.
+2. Chọn PROD-0000059, mở **Vì sao xếp việc này?** và chọn **Cần đối chiếu**. Đánh dấu **Đã đọc** cho PROD-0000060.
+3. Bấm **Xem phiếu kiểm tra** rồi **Lưu phiếu**. Tệp JSON chỉ giữ liên kết tới công việc và dấu trên cùng kỳ. Tải lại trang, mở **Phiếu kiểm tra** rồi chọn **Mở phiếu**.
+4. Kết quả đã kiểm tra trên Chrome là hai dấu được khôi phục, hai mã vẫn ở hạng 6 và 7. Mở lại cùng phiếu không thêm dòng trùng. Sai cửa hàng, chỉ mục, bằng chứng, trạng thái đóng việc hoặc dấu mâu thuẫn đều bị từ chối. Không có thao tác xác nhận đã kiểm đếm.
+
+Phiếu gom cả các việc đang bị bộ lọc ẩn. Nếu chưa lưu ra tệp, dấu sẽ mất khi tải lại. Ảnh `inspection-sheet.png` ở lần kiểm tra `2027-01-01T13-29-52-374Z` trong thư mục Playwright trên máy cục bộ.
+
 ## Tình huống có thể mở lại
 
 Mỗi lệnh `dev` mở một phiên. Có thể dùng menu **Tình huống** trong phiên hiện tại hoặc đóng phiên này trước khi chạy lệnh kế tiếp. Để kiểm tra ngay trên dòng lệnh, thay `dev -- --open` bằng `case --`. Thêm `--review` ở các ca hỗ trợ hậu kiểm. Kết quả dưới đây được đối chiếu với lần chạy thực tế. Các ca được chọn sau khi xem lịch sử nên chỉ dùng để kiểm tra cách đọc hệ thống.

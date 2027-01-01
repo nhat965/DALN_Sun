@@ -521,5 +521,25 @@
       "reason": "An earlier in-process listing sample returned 503. A fresh run completed. No causal attribution. Serial and bounded HTTP v9 calls now agree on ordered responses."
     },
     {"result": "NOT_RUN", "reason": "No physical inventory actions, deployment, independent post-LT confirmation, or full unrelated camera benchmark. No global pass claim."}
-  ]
+  ],
+  "inspectionSheet": {
+    "scope": "Local annotation file. Explicit selection, complete verification and restore. No work status changes.",
+    "steps": [
+      {"name": "build", "exitCode": 0, "wallSeconds": 17.5069, "sha256": "c1dd0538d0836de44a8759fa179bcf5751cfcd680795c85bdbc3029f5a66acfb"},
+      {"name": "inventory-ui", "exitCode": 0, "wallSeconds": 54.0398, "sha256": "88aeefbbb7341474140c1bd3dfae6262b415a4bc43f543f77e7fe11e5f0fa5f4"}
+    ],
+    "browser": {
+      "run": "2027-01-01T13-29-52-374Z",
+      "result": "VERIFIED",
+      "checks": 34,
+      "requests": 311,
+      "screenshots": 62,
+      "errors": [],
+      "widths": [320, 375, 768, 1440],
+      "logSha256": "3173fbd75c37ad52f612b19e26fafc67ebe54291fe0da5993104e0dfd0131ca4",
+      "timings": {"firstOverviewMs": 395.1283, "storeSwitchMs": {"n": 20, "p50": 62.4, "p95": 91.2, "max": 107.3}, "productSwitchMs": {"n": 20, "p50": 100.5, "p95": 117.1, "max": 182.7}},
+      "screenshotSha256": "c119eda6864d2b662fe24e98753ec19c5bc0244ecda2e17508c0d1a6b92964c3",
+      "verified": ["Two local marks restored after reload, no partial import, changed scope, status, index, conflicting marks and stale evidence refused"]
+    }
+  }
 }

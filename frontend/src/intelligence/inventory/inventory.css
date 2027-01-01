@@ -29,6 +29,12 @@
 .iv :where(p, small, footer) { color: var(--iv-note); font-size: 13px; line-height: 1.65; }
 .iv :where(button, label, select) { font-family: inherit; font-size: 13px; }
 .iv .iv-note { color: var(--iv-note); font-size: 13px; line-height: 1.6; }
+.iv .iv-sheet[open] { padding-bottom: 12px; border-bottom: var(--iv-line); }
+.iv .iv-sheet p { margin-bottom: 7px; }
+.iv .iv-sheet input[hidden] { display: none; }
+.iv .iv-sheet .iv-scroll { max-height: 320px; margin-top: 8px; }
+.iv .iv-sheet td:last-child { font-weight: 600; }
+.iv .iv-sheet [role=status] { margin-top: 8px; }
 .iv label { display: grid; align-content: start; min-width: 0; gap: 5px; color: var(--iv-note); font-weight: 500; }
 .iv :is(select, input:not([type=range], [type=checkbox])) {
   padding: 8px 11px;
