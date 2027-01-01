@@ -97,10 +97,11 @@ export function buildResearchBundle(frame, candidate) {
   return researchBundle(frame, candidate, null);
 }
 
-export function buildInventoryBundle(state) {
-  const decision = inventoryDecision(state);
-  const anomalies = inventoryAnomalies(state);
-  const work = decision ? linkedWork(decision, { floorId: null, zoneId: null, sku: state.productId },
+export function buildInventoryBundle(state, binding) {
+  const decision = inventoryDecision(state, binding);
+  const anomalies = inventoryAnomalies(state, binding);
+  const work = decision ? linkedWork(decision, { floorId: decision.floorId, zoneId: decision.zoneId, sku: state.productId,
+    ...(binding ? { bindingId: binding.bindingId, shelfId: decision.shelfId } : {}) },
     state.replayReference) : { decision: null, alert: null, workItem: null };
   return freezeEvidence({ ...work, anomalies });
 }

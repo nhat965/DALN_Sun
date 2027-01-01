@@ -1,3 +1,5 @@
+import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
+import { buildSpatialExercise } from './inventory_spatial.mjs';
 import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
 import { createPolicyReader } from './inventory_policy_api.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
@@ -137,7 +139,7 @@ export function inventoryHistory(reader, q) {
 const output = (status, body) => ({ status, body: { version, ...body } });
 const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code });
 
-export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
+export function createInventoryQuery(root = defaultStudy()) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
   const policy = createPolicyReader(root);
@@ -158,6 +160,10 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
     try {
+      if (route === 'spatial-exercise') {
+        if (raw !== 'inspect=0' && raw !== 'inspect=1') bad();
+        return output(200, buildSpatialExercise(raw === 'inspect=1'));
+      }
       if (policy.has(route)) return output(200, policy.query(route, raw));
       if (!Object.hasOwn(rules, route)) return failure(404, 'NOT_FOUND');
       const q = parse(route, raw);
@@ -194,8 +200,7 @@ export function createInventoryQuery(root = defaultStudy(), extensions = {}) {
       if (route === 'simulation') {
         return ok(simulateReplenishment(detail, body));
       }
-      if (route === 'spatial-binding') return ok(extensions.spatial?.(detail) ??
-        { status: 'UNBOUND', placements: [], reason: 'NO_SAME_STORE_AUTHORITY' });
+      if (route === 'spatial-binding') return ok(spatialInventoryBinding(state));
       if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger });
       if (route === 'snapshot') return ok(state);
       if (route === 'evidence') return ok({ observations: detail.observations, checksum: state.checksum });

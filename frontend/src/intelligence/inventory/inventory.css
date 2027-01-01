@@ -186,3 +186,16 @@
 .iv .iv-scroll:focus-visible { outline: 2px solid var(--color-accent); }
 .iv .iv-examples > div { max-height: min(60vh,450px); overflow-y: auto; }
 .iv summary { overflow-wrap: anywhere; }
+
+
+.iv-map, .iv-shelves { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); align-content: start; gap: 14px; }
+.iv-map .iv-bar { align-items: end; }
+.iv-map .iv-bar label { flex: 1 1 160px; }
+.iv-map :is(.sc-map-tools, .sc-scene-overlay) button { min-height: 0; }
+.iv-map .iv-key { font-size: 12px; }
+.iv-map .iv-check { justify-content: start; grid-template-columns: auto 1fr; align-items: center; gap: 9px; }
+.iv-map-actions { margin-top: 16px; }
+.iv-shelves h3 { margin-bottom: 10px; }
+.iv-shelf-card details { border-top: var(--iv-line); overflow-wrap: anywhere; }
+.iv-shelf-card summary { padding-block: 10px; }
+.iv-shelf-card code { overflow-wrap: anywhere; }

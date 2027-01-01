@@ -1,5 +1,6 @@
 import { evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory } from '../contracts/inventory_observation.mjs';
+import { shelfConflict } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 
 // Severity orders types of verification. It is not a fraud score or an estimate of lost sales.
@@ -33,13 +34,17 @@ const rules = {
 };
 const low = 'LOW_STOCK_CANDIDATE';
 
-export function inventoryAnomalies(state) {
+export function inventoryAnomalies(state, binding) {
   checkInventory(verifiedInventory(state));
-  return state.issues.map(type => {
+  const conflict = shelfConflict(state, binding);
+  const issues = conflict ? ['SHELF_STOCK_CONFLICT', ...state.issues] : state.issues;
+  return issues.map(type => {
+    const spatial = type === 'SHELF_STOCK_CONFLICT';
     const [group, severity, , explanation, check] = rules[type];
     const window = type.includes('UNEXPLAINED') || type.includes('REPEATED') || type.endsWith('_CANDIDATE');
     return {
-      anomalyId: evidenceId('anomaly', [state.checksum, type]), anomalyType: type, group, severity,
+      ...(spatial ? { bindingId: binding.bindingId, shelfId: conflict.shelfId, shelfAvailable: false } : {}),
+      anomalyId: evidenceId('anomaly', spatial ? [state.checksum, type, binding.bindingId] : [state.checksum, type]), anomalyType: type, group, severity,
       storeId: state.storeId, productId: state.productId, channelId: state.channelId,
       timeWindow: [window ? state.windowStart : state.businessDate, state.businessDate], affectedState: state.snapshotId,
       observedValue: type.includes('UNEXPLAINED') ? state.ledger.unexplainedNetFlow : state.onHand,
@@ -70,14 +75,18 @@ export function reviewSummary({ inventoryStatus, issues }) {
   return { action, priority, recommendation, reasonCode, eligibility };
 }
 
-export function inventoryDecision(state) {
+export function inventoryDecision(state, binding) {
   checkInventory(verifiedInventory(state));
   const { forecast, snapshotId, checksum, businessDate } = state;
-  const summary = reviewSummary(state);
+  const conflict = shelfConflict(state, binding);
+  const summary = conflict ? { action: 'CHECK_SHELF_AVAILABILITY', priority: 'REVIEW',
+    recommendation: rules.SHELF_STOCK_CONFLICT[4], reasonCode: 'SHELF_STOCK_CONFLICT', eligibility: 'HOLD_FOR_REVIEW' } :
+    reviewSummary(state);
   if (!summary) return null;
   const { action, priority, recommendation, reasonCode, eligibility } = summary;
   const version = 'inventory.review.1';
-  const decisionId = evidenceId('decision', [version, checksum, action, eligibility]);
+  const decisionId = evidenceId('decision', [version, checksum, action, eligibility, ...(binding ? [binding.bindingId] : [])]);
+  const placement = conflict ?? (binding?.placements.length === 1 ? binding.placements[0] : null);
   return freezeEvidence({
     decisionId, version, reasonCode, action, priority, state: eligibility, recommendation,
     alternatives: ['Đối chiếu chứng từ cùng kỳ', 'Đếm lại trước khi thay đổi kế hoạch'],
@@ -87,8 +96,9 @@ export function inventoryDecision(state) {
     blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_PURCHASE_AUTHORITY', 'UNKNOWN_RECEIPT_COVERAGE'],
     confidence: null, objectReference: state.namespace, stateReference: snapshotId, snapshotChecksum: checksum,
     evidenceReferences: state.evidenceReferences, sourceManifestReferences: [state.datasetId],
-    reviewReferences: state.conflicts.map(c => c.reviewReference),
-    createdEventTime: businessDate, mode: 'RESEARCH', evidenceStatus: 'DIAGNOSTIC',
-    releaseState: state.releaseState, storeId: state.storeId, sku: state.productId, zoneId: null, floorId: null,
+    ...(binding ? { bindingId: binding.bindingId, shelfId: placement?.shelfId ?? null } : {}),
+    reviewReferences: conflict ? [binding.bindingId] : state.conflicts.map(c => c.reviewReference),
+    createdEventTime: businessDate, mode: state.mode, evidenceStatus: 'DIAGNOSTIC',
+    releaseState: state.releaseState, storeId: state.storeId, sku: state.productId, zoneId: placement?.zoneId ?? null, floorId: placement?.floorId ?? null,
   });
 }

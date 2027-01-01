@@ -183,7 +183,9 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
   if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
     expectedShortfall: forecast.expectedShortfall, coveragePeriods: forecast.coveragePeriods, ageDays };
+  const shelfSignals = claims.rows.filter(r => r.kind === 'ShelfAvailability').map(r => r.checksum);
   const snapshot = {
+    ...(shelfSignals.length ? { shelfSignals } : {}),
     ...scope, stateVersion: ledgerVersion, businessDate: day, knownAt, onHand,
     availableToSell: held ? null : claims.available, reserved: held ? null : claims.reserved,
     inTransit: held ? null : claims.inTransit, availabilityFlag: held ? null : claims.availability,
@@ -193,7 +195,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
       sales: forecast.observations, completeFlows: components.length - ledger.missingFlows.length },
     sourceQuality, qualityFlags: claims.flags, inventoryStatus, forecast, issues,
     conflicts: claims.conflicts, conflictReasons: claims.reasons, conflictStatus: held ? 'HOLD_FOR_REVIEW' : 'NONE',
-    evidenceReferences: refs, evidenceStatus: 'DIAGNOSTIC', mode: 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
+    evidenceReferences: refs, evidenceStatus: 'DIAGNOSTIC', mode: scope.datasetId === 'synthetic' ? 'SIMULATION' : 'RESEARCH', releaseState: 'BLOCKED_PREFLIGHT',
     evidenceClass: scope.datasetId === 'synthetic' ? 'SYNTHETIC' : 'PUBLIC_RESEARCH_DATA',
     windowDigest: evidenceChecksum(points.map(p => p.digest)), windowStart: points[0].day,
     replayReference: [scope.namespace, day, knownAt, clauses(Object.entries(policy))].join('/'),

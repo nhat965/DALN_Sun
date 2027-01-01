@@ -1,18 +1,20 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { AlarmClock, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
+import { AlarmClock, Box, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList, FileClock, FolderOpen, Store, Truck } from 'lucide-react';
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
 import { ProductHistory } from './ProductHistory';
 import { Dataset, asDate, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
 
+const SpatialInventory = lazy(() => import('./SpatialInventory'));
+const Exercise = lazy(() => import('./SpatialInventory').then(m => ({ default: m.Exercise })));
 const PolicyAllocation = lazy(() => import('./PolicyAllocation'));
 const Replenishment = lazy(() => import('./Replenishment').then(m => ({ default: m.Replenishment })));
 
 const navigation = [
   ['overview', 'Tổng quan', ChartNoAxesCombined], ['products', 'Sản phẩm', Boxes],
   ['anomalies', 'Bất thường', CircleAlert], ['queue', 'Công việc', ClipboardList],
-  ['policy', 'Phân bổ kiểm tra', AlarmClock], ['simulation', 'Mô phỏng nhập hàng', Truck], ['replay', 'Phát lại', FileClock],
+  ['policy', 'Phân bổ kiểm tra', AlarmClock], ['simulation', 'Mô phỏng nhập hàng', Truck], ['spatial', 'Bản sao số', Box], ['replay', 'Phát lại', FileClock],
 ] as const;
 const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
@@ -36,7 +38,7 @@ export default function InventoryTwin() {
     return () => window.removeEventListener('popstate', restore);
   }, []);
   const dataset = Dataset.safeParse(params.dataset).data ?? 'set-c';
-  const q = useInventory('stores', { dataset }, stores, params.tab !== 'policy');
+  const q = useInventory('stores', { dataset }, stores, !['exercise', 'policy'].includes(params.tab ?? ''));
   const data = q.data;
   const store = params.store ?? data?.stores.reduce((a, b) => a.products >= b.products ? a : b).store ?? '';
   const selected = data?.stores.find(r => r.store === store);
@@ -58,9 +60,12 @@ export default function InventoryTwin() {
   const reset = () => navigate({ ...clear, store: undefined });
   const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined }, true);
   const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
-    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'products' && tab === 'product') ? 'page' : undefined}
+    {navigation.map(([id, name, Icon]) => <button key={id} aria-current={tab === id || (id === 'spatial' && tab === 'exercise') || (id === 'products' && tab === 'product') ? 'page' : undefined}
       onClick={() => selectTab(id)}><Icon size={16} aria-hidden/>{name}</button>)}
   </nav>;
+  if (tab === 'exercise') return <div className="iv">{nav}
+    <Suspense fallback={<Loading label="Đang mở cửa hàng tổng hợp…"/>}><Exercise navigate={navigate}/></Suspense>
+  </div>;
   if (tab === 'policy') return <div className="iv">{nav}
     <Suspense fallback={<Loading label="Đang mở phân bổ…"/>}>
       <PolicyAllocation params={params} navigate={navigate}/>
@@ -91,7 +96,9 @@ export default function InventoryTwin() {
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
           {nav}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
-          {tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
+          {tab === 'spatial' ? <Suspense fallback={<Loading label="Đang mở vị trí…"/>}>
+            <SpatialInventory selection={selection} navigate={navigate}/>
+          </Suspense> : tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
             <Replenishment selection={selection} navigate={navigate}/>
           </Suspense> : isProduct && params.sku ?
             <ProductHistory key={[dataset, store, params.sku, params.channel].join('/')} selection={selection} params={{ ...params, tab }} last={data.last} navigate={navigate}/> :
