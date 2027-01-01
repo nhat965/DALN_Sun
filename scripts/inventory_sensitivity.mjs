@@ -70,14 +70,21 @@ export function sensitivity() {
     leadSensitivity[lead] = Object.fromEntries(Object.keys(scenarioNames).map((id, i) => {
       const values = scenarios.map(r => r[i]);
       const differences = scenarios.map(r => r[i].distribution.mean.lostDemandUnits - r[0].distribution.mean.lostDemandUnits);
-      return [id, { ...describe(values), pairedLossDelta: average(differences),
+      const pairedLossDelta = average(differences);
+      // Independent seeds across origins. Combine simulation standard errors only.
+      const halfWidth = Math.sqrt(values.reduce((total, r) => {
+        const { estimate, mc95 } = r.distribution.pairedLoss;
+        return total + (mc95[1] - estimate) ** 2;
+      }, 0)) / values.length;
+      return [id, { ...describe(values), pairedLossDelta,
+        pairedMonteCarlo95: [pairedLossDelta - halfWidth, pairedLossDelta + halfWidth],
         fewerLost: differences.filter(d => d < 0).length, moreLost: differences.filter(d => d > 0).length }];
     }));
   }
   const policies = Object.fromEntries(plans.map(name => [name, describe(runs.get(name).map(r => r[0]))]));
   return { mode: 'SIMULATION_ONLY', source: 'set-c', version: simulationVersion, indexSha256: reader.sha256,
     setup, selection: 'Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.',
-    interpretation: 'Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.',
+    interpretation: 'Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.',
     examples, scenarios: scenarioNames, leadSensitivity, policiesAtThreeDays: policies,
     digest: evidenceChecksum(hashes), trajectories, unchanged: examples.length, performance: {
       wallSeconds: (performance.now() - clock) / 1000, cpuSeconds: (spent.user + spent.system) / 1e6,

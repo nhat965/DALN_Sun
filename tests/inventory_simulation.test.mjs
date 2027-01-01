@@ -63,3 +63,20 @@ test('insufficient evidence or unbounded controls cannot become orders', () => {
   assert.throws(() => simulateReplenishment({ ...detail, history: [] }, {}), { code: 'NO_SALES_HISTORY' });
   assert.equal(simulateReplenishment({ ...detail, history: [] }, { dailyDemand: 0 }).scenarios[0].firstSample.fillRate, null);
 });
+
+test('custom alternative lead times compare the same draws and reject unknown or nested controls', () => {
+  const detail = snapshot(1);
+  const options = { policy: 'fixed', leadTime: 1, quantity: 6, days: 7, samples: 50, scenarios: ['S0', 'B', 'C'],
+    alternatives: { B: { policy: 'fixed', leadTime: 1 }, C: { policy: 'fixed', leadTime: 5 } } };
+  const result = simulateReplenishment(detail, options);
+  assert.deepEqual(result.scenarios[1].distribution.pairedLoss, { estimate: 0, mc95: [0, 0] });
+  assert.equal(result.scenarios[2].daily[4].receivedUnits, 6);
+  assert.ok(result.scenarios[2].distribution.pairedLoss.estimate > 0);
+  assert.equal(result.origins.initial, 'SYNTHETIC');
+  assert.ok(!Object.isFrozen(options.alternatives));
+  for (const B of [{ policy: 'fixed', leadTime: 0 }, { policy: 'live', leadTime: 2 },
+    { policy: 'fixed', leadTime: 2, store: '2' }]) {
+    assert.throws(() => simulateReplenishment(detail, { ...options, alternatives: { ...options.alternatives, B } }),
+      { code: 'INVALID_SCENARIO' });
+  }
+});

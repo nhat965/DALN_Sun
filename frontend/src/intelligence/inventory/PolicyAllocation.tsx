@@ -15,7 +15,7 @@ const percent = (n: number | null) => n === null ? '—' : fmt(n * 100, 1) + '%'
 const demo = { window: 'validation', week: '2024-10-14', ltStore: '16', ltDate: '2024-10-17', hour: '11', k: '10' };
 
 function DecisionTable({ data, navigate }: { data: Frame; navigate: Navigate }) {
-  const [sku, select] = useState<number>(() => data.store === 16 && data.date === demo.ltDate &&
+  const [sku, select] = useState<number | undefined>(() => data.store === 16 && data.date === demo.ltDate &&
     data.hour === Number(demo.hour) && data.budget === 10 ? 156 : undefined);
   const selected = data.items.find(r => r.sku === sku) ??
     data.items.find(r => r.arms.P0.reason !== r.arms.P3.reason && r.arms.P5.reason === 'ISSUED') ?? data.items[0];

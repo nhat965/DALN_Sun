@@ -40,9 +40,22 @@ function setup(detail, raw) {
     safety: 1, point: 3, maximum: 20, period: 7, seed: 2601, samples: 1, scenarios: ['S0', 'S3', 'S9'], ...raw };
   validate(policies.includes(config.policy) && Array.isArray(config.scenarios) && config.scenarios[0] === 'S0' &&
     config.scenarios.length <= 10 && new Set(config.scenarios).size === config.scenarios.length &&
-    config.scenarios.every(id => typeof id === 'string' && Object.hasOwn(scenarioNames, id)));
+    config.scenarios.every(id => typeof id === 'string' && (Object.hasOwn(scenarioNames, id) ||
+      (['B', 'C'].includes(id) && config.alternatives && Object.hasOwn(config.alternatives, id)))));
+  if (Object.hasOwn(config, 'alternatives')) {
+    const choices = config.alternatives;
+    validate(choices && typeof choices === 'object' && !Array.isArray(choices) && Object.keys(choices).length > 0);
+    for (const [id, option] of Object.entries(choices)) {
+      validate(['B', 'C'].includes(id) && config.scenarios.includes(id) && option && typeof option === 'object' &&
+        Object.keys(option).length === 2 && policies.includes(option.policy) && Number.isInteger(option.leadTime) &&
+        option.leadTime >= bounds.leadTime[0] && option.leadTime <= bounds.leadTime[1] &&
+        (option.policy !== 'minmax' || config.maximum >= config.point));
+    }
+    config.alternatives = structuredClone(choices);
+  }
+  config.scenarios = [...config.scenarios];
   for (const [name, value] of Object.entries(config)) {
-    if (name === 'policy' || name === 'scenarios') continue;
+    if (name === 'policy' || name === 'scenarios' || name === 'alternatives') continue;
     validate(Object.hasOwn(bounds, name));
     const [lo, hi] = bounds[name];
     validate(Number.isFinite(value) && (fractional.has(name) || Number.isInteger(value)) && value >= lo && value <= hi);
@@ -65,7 +78,7 @@ function setup(detail, raw) {
   for (const key of ['capacity', 'holdingCost', 'shortageCost', 'orderCost', 'expiration', 'shelfCapacity']) {
     if (!Object.hasOwn(origins, key)) origins[key] = 'UNAVAILABLE';
   }
-  return { config, origins: { ...origins, initial: 'OBSERVED' }, values, eligibleHistory: uncensoredProxy.length,
+  return { config, origins: { ...origins, initial: state.evidenceClass === 'SYNTHETIC' ? 'SYNTHETIC' : 'OBSERVED' }, values, eligibleHistory: uncensoredProxy.length,
     totalHistory: recent.length, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
 }
 
@@ -75,6 +88,8 @@ function scenario(id, setup) {
     ...c, scenarios: undefined, quantileDaily, growth: 1, promotionDays: 0, supply: 1, delay: 0,
   };
   delete params.scenarios;
+  delete params.alternatives;
+  if (id === 'B' || id === 'C') Object.assign(params, c.alternatives[id]);
   if (id === 'S1') { params.policy = 'reorder'; params.point += Math.max(1, Math.ceil(c.dailyDemand * 2)); }
   if (id === 'S2') params.quantity = Math.ceil(c.quantity * 1.5);
   if (id === 'S3' || id === 'S9') params.delay = 2;
@@ -141,13 +156,23 @@ function trajectory(initial, c, demandSample, delays) {
   return { openingOrder, metrics, events };
 }
 
-function distribution(runs) {
+// A Monte Carlo interval describes simulation noise conditional on the inputs.
+// Use matched draws for contrasts. No inference about the population of stores.
+function simulationMean(values) {
+  const n = values.length, estimate = mean(values);
+  if (n < 30) return { estimate, mc95: null };
+  const error = Math.sqrt(values.reduce((s, x) => s + (x - estimate) ** 2, 0) / (n * (n - 1)));
+  return { estimate, mc95: [estimate - 1.96 * error, estimate + 1.96 * error] };
+}
+
+function distribution(runs, reference) {
   const lost = runs.map(r => r.lostDemandUnits);
   const fields = ['lostDemandUnits', 'serviceLevel', 'endingStock', 'averageInventory', 'orderedUnits'];
   const avg = Object.fromEntries(fields.map(k => [k, mean(runs.map(r => r[k]))]));
-  if (lost.length === 1) return { mean: avg, range95: null, halfRunMeanDifference: null };
+  const pairedLoss = simulationMean(lost.map((x, i) => x - reference[i]));
+  if (lost.length === 1) return { mean: avg, pairedLoss, range95: null, halfRunMeanDifference: null };
   const half = mean(lost.slice(0, Math.floor(lost.length / 2)));
-  return { mean: avg, range95: [quantile(lost, 0.025), quantile(lost, 0.975)],
+  return { mean: avg, pairedLoss, range95: [quantile(lost, 0.025), quantile(lost, 0.975)],
     halfRunMeanDifference: Math.abs(half - avg.lostDemandUnits) };
 }
 
@@ -169,6 +194,7 @@ export function simulateReplenishment(detail, raw) {
     sampleChecksum: evidenceChecksum(samples), comparisonReference: 'S0', replayReference: state.replayReference,
   };
   const inputChecksum = evidenceChecksum(signature);
+  let reference;
   const scenarios = config.scenarios.map(id => {
     const policy = scenario(id, setupResult);
     const outcomes = [], daily = [];
@@ -181,8 +207,10 @@ export function simulateReplenishment(detail, raw) {
         for (const e of run.events) daily.push({ ...e, date: shiftDay(state.businessDate, e.day + 1) });
       }
     }
-    const output = { id, title: scenarioNames[id], policy, openingOrder: opening, firstSample: outcomes[0],
-      daily, distribution: distribution(outcomes) };
+    if (id === 'S0') reference = outcomes.map(r => r.lostDemandUnits);
+    const title = scenarioNames[id] ?? 'Chính sách tùy chọn';
+    const output = { id, title, policy, openingOrder: opening, firstSample: outcomes[0],
+      daily, distribution: distribution(outcomes, reference) };
     return { ...output, outputChecksum: evidenceChecksum([inputChecksum, output]) };
   });
   checkInventory(state.checksum === observedSnapshotChecksum && verifiedInventory(state), 'SIMULATION_BALANCE');
@@ -192,6 +220,8 @@ export function simulateReplenishment(detail, raw) {
       'Nhận hàng trước khi bán, kiểm tra sau khi chốt. Phần thiếu tính là nhu cầu chưa đáp ứng.',
       'Không giả định có lô hàng thực đang chuyển. Không dùng phiếu nhập tương lai hoặc tồn trên kệ.',
       'Số bán lúc tồn dương là tín hiệu tham khảo. Chưa đo được nhu cầu bị che khuất.',
+      'Phân vị sử dụng phân vị ngày nhân số ngày cần dự trữ. Phương án theo dự báo dùng mức bán trung bình hoặc nhu cầu giả định.',
+      'Chênh lệch dùng từng cặp mẫu chung với A. Khoảng cho trung bình từ 30 lần chạy chỉ đo sai số lấy mẫu mô phỏng.',
       'Khi lấy mẫu, dùng lại cùng dãy nhu cầu và độ trễ giữa các phương án. Độ trễ phụ thêm phân bố đều theo giả định.',
       'Ngày thiếu có nhu cầu chưa đáp ứng. Mức phục vụ là tỷ lệ ngày đáp ứng đủ. Khoảng mô phỏng không đo hiệu quả kinh doanh.',
     ] };
