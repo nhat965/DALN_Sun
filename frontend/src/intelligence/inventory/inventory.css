@@ -127,6 +127,7 @@
 .iv :is(.iv-health,.iv-budget) progress::-webkit-progress-bar { background: var(--color-canvas); border-radius: 10px; }
 .iv :is(.iv-health,.iv-budget) progress::-webkit-progress-value { background: var(--color-accent); border-radius: 10px; }
 .iv-health .iv-link { margin-top: 8px; }
+.iv-health p.iv-warning { padding: 7px 10px; border-radius: 6px; color: var(--color-ink); }
 .iv-list.iv-panel { padding: 0; }
 .iv-list > .iv-bar { padding: 16px var(--iv-pad); }
 .iv-list > .iv-note { padding: 0 var(--iv-pad) 16px; margin: 0; }
@@ -325,3 +326,22 @@
 .iv-sizes :is(b,span:last-child) { text-align: right; }
 .iv-sizes span:last-child { color: var(--iv-note); }
 .iv .iv-scroll td details[open] { min-width: min(215px, 60vw); }
+.iv-minute-controls .iv-actions { align-items: center; }
+.iv-minute-controls .iv-actions label:has(select) { display: flex; align-items: center; white-space: nowrap; gap: 8px; }
+.iv-minute-controls .iv-actions select { width: auto; }
+.iv-minute-controls input[type=range] { width: 100%; margin: 0; }
+.iv-minute-controls .iv-check { display: flex; align-items: center; gap: 8px; }
+.iv-minute-watch { border-top: var(--iv-line); }
+.iv-minute-watch .iv-check { margin-top: 10px; }
+.iv-minute-watch .iv-minute-picks { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media(max-width:900px) { .iv-minute-watch .iv-minute-picks { grid-template-columns: repeat(auto-fit,minmax(min(185px,100%),1fr)); } }
+.iv-minute-controls :is(summary,.iv-actions) { overflow-wrap: anywhere; }
+.iv-minute-picks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap: 8px; margin: 14px 0; }
+.iv-minute-picks button { text-align: left; padding: 8px 12px; border: var(--iv-line); border-radius: 6px; }
+.iv-minute-picks button:hover, .iv-minute-picks [aria-pressed=true] { background: var(--color-tint); border-color: var(--color-accent); }
+.iv-minute-main { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0; }
+.iv-minute-main strong { font-size: 26px; letter-spacing: -.025em; }
+.iv-minute-main small, .iv-minute-picks small { display: block; }
+.iv-minute-risk .iv-pair:first-of-type b { color: var(--color-accent-hover); font-size: 23px; }
+.iv-minute-risk .iv-suggest p { margin: 6px 0; }
+.iv footer { overflow-wrap: anywhere; }

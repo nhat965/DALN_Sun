@@ -116,7 +116,7 @@ function Overview({ data, navigate, dataset }: { data: Listing; navigate: Naviga
           series={[{ name: 'Có dữ liệu', color: 'traffic', values: trend.map(r => r.observed) },
             { name: 'Tồn bằng 0', color: 'inventory', values: trend.map(r => r.zero), bar: true }]}/>
         {top && <div className="iv-suggest">
-          <h3>Việc ưu tiên đầu tiên</h3>
+          <h3>Việc nên kiểm tra trước</h3>
           <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'queue', action: top.action,
             allocation: 'proposed' }, true)}>{actionLabels[top.action]} · {top.proposed} lượt <ArrowRight size={16}/></button>
           <p>{data.items[0]?.review?.recommendation}</p>

@@ -43,7 +43,7 @@ async function render(source) {
   assert.equal(original.streams[0].width, viewport.width);
   assert.equal(original.streams[0].height, viewport.height);
   const length = +original.format.duration;
-  assert.ok(length >= 60 && length < 260 && +original.format.size < 220_000_000);
+  assert.ok(length >= 60 && length < 360 && +original.format.size < 220_000_000);
   const delta = length - report.elapsed;
   assert.ok(Math.abs(delta) < 3, 'Capture and interaction timings differ');
   const lines = [
@@ -181,6 +181,15 @@ async function walkthrough(context, url) {
   await inspection.getByText(/Hạng 30 \/ 92/).waitFor();
   await show(inspection);
   await explain('Ưu tiên kiểm tra   ·   Xem các việc xếp trên, cách xử lý đồng hạng và giới hạn số lượt.');
+  await example('Luân phiên việc đồng hạng');
+  const rotation = iv.getByRole('region', { name: 'Luân phiên việc đồng hạng' });
+  await rotation.getByText('40 việc · 40 cặp mã và kênh').waitFor();
+  await rotation.getByText('10 việc · 10 cặp mã và kênh').waitFor();
+  await show(rotation);
+  await explain('Mô phỏng   ·   Cùng 60 lượt trong sáu ngày, luân phiên giúp đề xuất 40 việc khác nhau thay vì 10.');
+  const alternatives = iv.getByRole('region', { name: 'Các cặp đồng hạng' });
+  await show(alternatives);
+  await explain('Chỉ đổi lượt nhắc lại cùng mức ưu tiên. Hàng đợi gốc và trạng thái công việc vẫn giữ nguyên.');
   await example('Thiếu khoảng tồn');
   await heading('PROD-100353').waitFor();
   await checked('Kiểm tra nguồn tồn').waitFor();
@@ -348,6 +357,39 @@ async function walkthrough(context, url) {
   await heading('Lượng bán và khả năng đáp ứng theo tuần').waitFor();
   await select('Bộ dữ liệu', 'set-c');
   await heading('Độ phủ tồn kho').waitFor();
+  if (existsSync(join(root, 'risk-tw-nhi.json')) && existsSync(join(root, 'tw-nhi.json'))) {
+    await top();
+    await select('Bộ dữ liệu', 'intraday');
+    const frame = iv.getByRole('region', { name: 'Số dư của cơ sở' });
+    await frame.getByText('3 chiếc', { exact: true }).waitFor();
+    await checked('69,57%').waitFor();
+    await show(frame);
+    await explain('NHI Đài Loan   ·   Cơ sở DB85 còn 3 khẩu trang theo bản tin. Không suy ra số đã bán hoặc tồn kệ.');
+    await press(checked('Giải thích điểm bằng TreeSHAP'));
+    await show(iv.locator('.iv-minute-risk'));
+    await explain('Điểm 69,57% cho khả năng bản tin thứ năm tới báo 0. Cùng xem yếu tố làm thay đổi điểm.');
+    await field('Hậu kiểm sau 5 bản tin').check();
+    const review = iv.getByRole('region', { name: 'Hậu kiểm bản tin' });
+    await review.getByText(/Báo trước đúng/).waitFor();
+    await show(review);
+    await explain('Hậu kiểm   ·   Bản tin sau năm bước ghi số dư bằng 0. Các lượt liên tiếp có thể cùng báo một đợt.');
+    await press(link('Bản tin tiếp'));
+    const simulation = iv.getByRole('region', { name: 'Mô phỏng nhịp đọc' });
+    await simulation.getByText(/Giữ bản cũ sẽ báo còn hàng/).waitFor();
+    await show(simulation);
+    await explain('Đọc thưa   ·   Số cũ là 27 dù bản tin mới báo 0. Thử ngừng dùng dữ liệu cũ hơn 300 giây.');
+    await press(checked('Chọn cơ sở khác hoặc mở tình huống'));
+    await press(link('Bản 18 · Cơ sở C338'));
+    await heading('TW-C338900CB09965').waitFor();
+    await field('Hậu kiểm sau 5 bản tin').check();
+    await review.getByText(/Báo sai ở mốc đánh giá/).waitFor();
+    await show(review);
+    await explain('Cơ sở C338   ·   Mô hình cũng có thể sai. Vẫn còn 3 chiếc ở mốc kiểm tra dù điểm trên 73%.');
+    await show(iv.locator('footer'));
+    await explain('Nguồn NHI   ·   Dữ liệu mở Đài Loan, bản lưu của Kiang. Chỉ giữ mã đã ẩn và các trường cần thiết.');
+    await press(link('Về sổ tồn kho'));
+    await heading('Độ phủ tồn kho').waitFor();
+  }
   await top();
   await explain('Nguồn   ·   Jimmy Smith và LemeBase, Vandeput (SupChains), Dingdong-Inc   ·   CC BY 4.0.', 4.2);
   await explain('SmartStore   ·   Dữ liệu nghiên cứu công khai. P0 vẫn là mặc định. Không có đặt hàng hay giao việc thật.', 5);
