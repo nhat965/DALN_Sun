@@ -144,6 +144,18 @@ Một việc chính gắn với nguồn, cửa hàng, mã, kênh, ngày và ản
 - 6.009 đề xuất thuộc nhóm điểm cao nhất mỗi bản, 1.665 trường hợp khác nhau. 5.292 có kết quả, 2.193 đúng, 3.099 sai, 237 thiếu và 480 ngoài cửa sổ. Có 4.145 lượt đã xuất hiện trong năm bản trước. Hậu kiểm theo đợt riêng cho thấy 799/1.099 lần từ dương về 0 có cảnh báo, 1.558 lần ghi nhận trùng đợt. Trung vị khoảng báo trước đầu tiên 362 giây. Hai cách chấm có mẫu số và mục tiêu khác nhau.
 - Đối chiếu cả 6.009 lượt qua API trước và sau bật hậu kiểm giữ nguyên bằng chứng, quyết định, cảnh báo và việc. Khi điểm đổi phiên bản, giữ số dư và bỏ cảnh báo cũ. Đây là phân phối theo hạn mức, không có POS. Không dùng kết quả này xác nhận P5. [Nghiên cứu chi tiết](intraday_results.json).
 
+**Có nên ẩn nhắc lặp?** [Giao thức bổ sung](../../../configs/research/inventory-nhi-reminders-v1.json) khóa năm cách hiển thị trước khi chạy phép đối chiếu mới trên chính buổi đã nghiên cứu. Mẫu chính yêu cầu năm bản liên tiếp có số dư dương trước khi nguồn ghi 0. Vì vậy mẫu có 1.046 đợt, ít hơn 53 đợt so với cách chấm trước. Tính một lượt báo trước cho mỗi đợt nếu có trong năm bản liền trước, kể cả khi nhiều bản đề xuất cùng việc. Không bù lượt. [Bảng đầy đủ và ví dụ](intraday_reminders.json).
+
+| Cách hiển thị | Lượt hiện | Đợt báo trước | Mất đợt so với gốc | Đợt báo muộn hơn |
+|---|---:|---:|---:|---:|
+| Danh sách gốc | 6.009 | 778 | 0 | 0 |
+| Ẩn cặp đã có trong năm bản trước | 1.864 | 528 | 250 | 0 |
+| Bỏ lặp khi đăng lại cùng số dư | 4.400 | 770 | 8 | 73 |
+| Giữ thay đổi và nhắc toàn bộ mỗi năm bản | 4.331 | 759 | 19 | 59 |
+| Như trên, giữ cả điểm tăng | 5.557 | 772 | 6 | 20 |
+
+Lọc toàn bộ cặp vừa xuất hiện làm ẩn cả 1.551 lượt có số dư vừa thay đổi. Chỉ bỏ lặp khi đăng lại giảm 26,78% số lượt, vẫn có lúc cần xem 100 lượt trong một bản. Mất 6 đợt của loại người lớn và 2 đợt của loại trẻ em. Với 1.000 mẫu lấy lại theo 6.132 cơ sở, khoảng 95% cho tỷ lệ mất trên số đợt đủ điều kiện là 0,28–1,32%. Chênh lệch báo muộn trung vị 120 giây trong 73 đợt bị trễ. Khi đổi sang năm mốc nguồn riêng, độ dài cửa sổ thay đổi. Cả danh sách gốc và cách chỉ bỏ đăng lại đều bắt 774/996 đợt. Giữ nguyên danh sách gốc, chỉ cho mô phỏng cách nhắc. Chưa có quan sát thời gian làm việc của nhân viên hoặc cơ sở để suy rộng từ một buổi.
+
 ## 5. Thực nghiệm 5 · P5 bảo vệ buổi sáng
 
 [Chẩn đoán và các cửa sổ](policy_p5_results.json) · [Đăng ký trước](../../../configs/research/inventory-policy-p5-v1.json) · [Khóa lựa chọn](../../../configs/research/inventory-policy-p5-selection.json) · [Đối chiếu hành động theo SKU và giờ](policy_calls.json)

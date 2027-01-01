@@ -129,6 +129,13 @@ Cơ sở NHI Đài Loan đã thay mã, **MASK-A** ngày 28/03/2020, 09–11 gi�
 
 Giờ lưu trữ là đại diện cho thời điểm có thể đọc. Không suy ra lượng bán, lượng nhập hoặc tình trạng kệ. Khoảng năm bản tin không cố định chính xác mười phút.
 
+**Thử giảm số lần nhắc.** Cũng trong `--open intraday`, vào **Chọn cơ sở khác hoặc mở tình huống**. Chọn một bản dưới đây, mở **Danh sách kiểm tra → So sánh cách nhắc lại**. Cả hai ca là MASK-A trong buổi 28/03/2020. Có thể chọn lượt bị ẩn để đọc chi tiết và lưu tệp so sánh. Chỉ bật hậu kiểm sau khi đã xem quyết định.
+
+- **Bản 28 · Số dư vừa đổi**, TW-01838DDC95F139. Hạng 99 giảm từ 15 về 12 chiếc. Cách chỉ giữ cặp mới trong năm bản giữ 46/100, ẩn cả 33 lượt số dư vừa đổi, gồm hạng 99. Nhắc mỗi năm bản giữ 83/100, gồm hạng 99. Đã đối chiếu trên Chrome và kiểm tra mã tệp xuất. Hậu kiểm bản 33 ghi 0.
+- **Bản 53 · Nhắc lại**, TW-03B0BE582CB56E. Hạng 61 vẫn là 21 chiếc. Khi bỏ nhắc lúc đăng lại, giao diện giữ 15 và ẩn 82, gồm hạng 61. Kết quả nghiên cứu xác nhận số dư bản 58 bằng 0. Lượt ở bản 52 nằm ngoài cửa sổ năm bản được tính cho đợt này. Bỏ nhắc lặp có thể làm mất cơ hội trong cửa sổ chấm.
+
+Chạy `npm run retail:inventory:reminders` sau khi đã có hai chỉ mục NHI đúng phiên bản để đối chiếu toàn buổi. Đây là mô phỏng số lượt hiển thị. Không thay đổi thứ hạng, gửi nhắc hoặc đánh dấu nhân viên đã kiểm tra.
+
 ### Các ca bổ sung
 
 Dùng `npm run retail:inventory:dev -- --open` kèm một mã ở cột đầu. Với kịch bản VN2 hoặc Bhagwati, dùng thêm `npm run retail:inventory:simulate -- orders --review` và thay `orders` bằng mã cần kiểm tra.

@@ -548,5 +548,28 @@
       "screenshotSha256": "c119eda6864d2b662fe24e98753ec19c5bc0244ecda2e17508c0d1a6b92964c3",
       "verified": ["Two local marks restored after reload, no partial import, changed scope, status, index, conflicting marks and stale evidence refused"]
     }
+  },
+  "intradayReminders": {
+    "steps": [
+      {"name": "build", "exitCode": 0, "wallSeconds": 17.58, "sha256": "92624f93bbf1cae770768be07ee3759807360aa0b5e482635c5dc087f84a0465"},
+      {"name": "inventory-ui", "exitCode": 0, "wallSeconds": 55.9807, "sha256": "9f3f8e03b58429acb7ae521e6a9a9adc7e7c4c63d01f7f477ffc8729c2f5b7bd"}
+    ],
+    "browser": {
+      "run": "2027-01-01T13-54-19-336Z",
+      "result": "VERIFIED",
+      "checks": 35,
+      "requests": 319,
+      "screenshots": 64,
+      "errors": [],
+      "widths": [320, 375, 768, 1440],
+      "logSha256": "710bd7fb394ad31e7639a0318617e85d45ec7b0b3218c4b8534e017a65bd4111",
+      "timings": {"firstOverviewMs": 401.2274, "storeSwitchMs": {"n": 20, "p50": 65.1, "p95": 72.4, "max": 84.1}, "productSwitchMs": {"n": 20, "p50": 100.1, "p95": 116.8, "max": 162.7}},
+      "screenshotSha256": "028ebe87e3ba1509eae8bd7d2938ac182a6274a09bb44d4491c8a26b0346c188",
+      "verified": ["Five reminder schedules, changed balances, prior-only inputs, matched export, isolated hindsight and ranking mismatch recovery"]
+    },
+    "report": "intraday_reminders.json",
+    "matchedOutputChecksum": "d7ef4148a5ec5ab3d04075d1d6ac84670ff376417660677dbb9bbb7dcdbecb98",
+    "sourceStep": 27,
+    "scope": "Browser export matched the full unfiltered as-of simulation, all five display rules. A synthetic incompatible prior ranking was refused. No real reminders sent."
   }
 }
