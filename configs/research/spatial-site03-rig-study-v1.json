@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "spatial.rig.study.v1",
+  "parent": "ca00f69",
+  "pinnedScope": "spatial-site03-v1.json",
+  "status": "EXPLORATORY",
+  "releaseState": "RESEARCH_ONLY",
+  "reason": "Pairs with the published scene transforms disagree with rectified observations. Sparse SfM and affine pooled RootSIFT registered at most two cameras and the scale-anchored stereo star registered three. More exposures at a single center did not add baselines.",
+  "data": {
+    "frameOrder": [45, 89, 255, 400, 137, 363],
+    "fitFrames": [45, 89, 255, 400],
+    "evaluationOnly": [137, 363],
+    "rule": "Four previously analyzed times for model building only. Two additional frame numbers at all six rigs for scoring only. Repeated texture at other times is not independent physical truth. No synchronization assumption or integration with inventory."
+  },
+  "methods": {
+    "reference": "Publisher scene optical poses without any adjustment",
+    "sparse": "First-frame RootSIFT plus affine tilts. Mutual ratio per warped view pair. Re-map to sensor0 coordinates before all pose work. Reject local repeated correspondences within a camera pair. Synthetic resamplings contribute no new views.",
+    "plane": "Warp stable image rays into views normal to assumed horizontal and two vertical planes using published rotations only. No publisher translations in the matcher or fit. Sample SIFT in canonical views and merge with sparse matches.",
+    "depth": "Use stereo depth in sensor0 optical coordinates with temporal and spatial stability checks. RANSAC 3D to 2D or essential geometry plus median stereo scale. Report candidates separately. Require geometric checks before adding a graph edge.",
+    "poseGraph": "Maximum support spanning forest. Keep disconnected coordinate frames separate. Record non-tree disagreements instead of assigning a transform to unsupported cameras."
+  },
+  "selection": {
+    "maxFeaturesPerWarp": 1600,
+    "ratio": 0.75,
+    "minDistinctInliers": 12,
+    "minHullFraction": 0.025,
+    "minParallaxDeg": 1.5,
+    "maxReprojectionPx": 3,
+    "minScaleSamples": 6,
+    "depthSupportRadiusPx": 3,
+    "minDepthFrames": 2,
+    "minControlSeparationPx": 2,
+    "seed": 37,
+    "threads": 2,
+    "affineTilts": [1.0, 1.6, 2.4],
+    "affineAzimuthStepDeg": 45,
+    "maxImageSide": 1024
+  },
+  "measure": "All 15 pair slots, count connected cameras and components. For temporal evaluation use mutual matches in original unwarped held-out SIFT, ratio 0.75, no refitting. Report symmetric epipolar P50/P90/P95, positive and accepted counts using the parent envelope. Report a separate subset >4 px away in BOTH views from ALL fitting correspondences including rejected matches. Record depth support, scale variation, parent-pose differences and graph loop errors. Missing measurements remain null. Include all failures. Compare support and residuals at equal denominator.",
+  "limits": "No validation threshold or physical claim. Only a separate relative or assumed-scale reconstruction. Do not replace calibration, benchmark scores, native scene, world-to-store mapping or observations."
+}
