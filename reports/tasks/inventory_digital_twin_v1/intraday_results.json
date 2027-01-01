@@ -1149,7 +1149,7 @@
     "tw-nhi": "736e849dfab60cd6b31bfdb6ed14a6db4db29c41dd265a7c8f5d5911488c87e5",
     "tw-nhi-build": "99cf483701ee6d2565dc18260d4b2305f9e8365c605ff6690042db8efcadcbb1",
     "risk-tw-nhi": "f8395b4830cc014e8c26738d9e9757b91390dbf7fdbf9ae5fb884a141f39dfc7",
-    "nhi-work": "6ee5da08be37e5a466381142defa9786dd56325342386a2a426010332e7040de"
+    "nhi-work": "cdf72a8262ae5f2442ea4bccabf19c516f76d9751d4ac1665aeec402d4b68b93"
   },
   "work": {
     "schema": "inventory.nhi.work.1",
@@ -1164,7 +1164,7 @@
       "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
       "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
       "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-      "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
+      "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df",
       "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
       "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
       "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
@@ -1198,7 +1198,7 @@
       "03 UTC": {"issued": 96, "verified": 0, "zero": 0, "positive": 0, "missing": 0, "outside": 96}
     },
     "guardedEveryFifth": {"current": 6009, "stillPositive": 2852, "falseZero": 4, "tooOld": 3153, "missing": 0, "staleQuantity": 1049},
-    "performance": {"asOfSeconds": 13.5942194, "postReviewSeconds": 20.339454299999996, "cpuSeconds": 25.281, "peakRss": 224006144},
+    "performance": {"asOfSeconds": 12.8132837, "postReviewSeconds": 19.2540292, "cpuSeconds": 27.501, "peakRss": 223825920},
     "sessionVerification": {
       "publicationOutputChecksums": [
         "5be6aad178e27b01f6ef0737d029a0f4cbe32a1725171338f7503ca02def9fef",
