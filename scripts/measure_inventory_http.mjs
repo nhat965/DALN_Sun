@@ -11,9 +11,9 @@ import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
-const report = { version: 'inventory.http.2', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.3', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', bootMs: performance.now() - start,
-  scope: 'Single-process sequential loopback fetch through body parse. Cold is first call per group, not a flush of filesystem caches.',
+  scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
 const memory = [];
 const summary = a => {
@@ -83,23 +83,27 @@ async function measure(label, route, params, n = 100, payload) {
   console.log(label, 'p95', report.routes[label].ms.p95.toFixed(2));
   return cold;
 }
-async function contention() {
+async function contention(crossStore = false) {
+  const stores = ['STR-1010', 'STR-1198', 'STR-1006', 'STR-1044'];
   const elapsed = [], timer = performance.now(), cpuAtStart = process.cpuUsage();
   // Distinct store dates defeat the six-entry list cache. Include queueing in each client timing.
   for (let k = 0; k < 10; k++) {
-    const batch = Array.from({ length: 4 }, (_, j) => ({ ...busiest, date: shiftDay(busiest.date, -1-4*k-j) }));
+    const batch = stores.map((store, j) => crossStore ? { ...busiest, store, date: shiftDay(busiest.date, -k) } :
+      { ...busiest, date: shiftDay(busiest.date, -1-4*k-j) });
     const rows = await Promise.all(batch.map(params => request('overview', params)));
     rows.forEach(({ data, ms }, j) => {
       assert.equal(data.date, batch[j].date);
-      assert.equal(data.store, busiest.store);
+      assert.equal(data.store, batch[j].store);
       assert.ok(data.counts.products >= 2000);
       elapsed.push(ms);
     });
   }
   const usage = process.cpuUsage(cpuAtStart);
-  report.concurrent = { label: 'D_4_concurrent_uncached', clients: 4, batches: 10, ms: summary(elapsed),
+  const group = crossStore ? 'crossStore' : 'concurrent';
+  report[group] = { label: crossStore ? 'D_4_stores' : 'D_4_concurrent_uncached',
+    stores: crossStore ? stores : [busiest.store], clients: 4, batches: 10, ms: summary(elapsed),
     elapsedMs: performance.now()-timer, processCpuMs: (usage.user + usage.system)/1000 };
-  console.log('D_concurrent', report.concurrent.ms.p95.toFixed(2));
+  console.log(group, report[group].ms.p95.toFixed(2));
 }
 try {
   const one = await measure('C_history', 'replay', i => ({ ...c, date: shiftDay(c.date,-i) }));
@@ -128,6 +132,8 @@ try {
     { policy: 'reorder', days: 21, samples: 100, variability: 2, scenarios: ['S0','S3','S9'] });
   await measure('spatial_synthetic', 'spatial-exercise', i => ({ inspect: i%2 }), 25);
   assert.equal((await request('replay', c)).data.state.checksum, one.data.state.checksum);
+  await contention(true);
+  await measure('C_evidence', 'evidence', i => ({ ...c, date: shiftDay(c.date,-i) }));
   const phases = [];
   for (let phase = 0; phase < 8; phase++) {
     for (let i = 0; i < 125; i++) {
