@@ -1,9 +1,10 @@
 import { assertEvidenceData, evidenceChecksum, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { checkInventory, shiftDay } from '../contracts/inventory_observation.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
+import { forecastAssumption } from './inventory_predictions.mjs';
 import { simulateInventory } from './whatif_operations.mjs';
 
-export const simulationVersion = 'inventory.replenishment.1.1';
+export const simulationVersion = 'inventory.replenishment.1.2';
 export const scenarioNames = Object.freeze({
   S0: 'Phương án tham chiếu', S1: 'Nâng điểm đặt lại', S2: 'Tăng lượng đặt 50%',
   S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%', S5: 'Khuyến mại 3 ngày',
@@ -39,6 +40,13 @@ function setup(detail, raw) {
   'BLOCKED_EVIDENCE');
   const config = { policy: 'reorder', days: 21, leadTime: 3, variability: 0, quantity: 10, minimum: 1,
     safety: 1, point: 3, maximum: 20, period: 7, seed: 2601, samples: 1, scenarios: ['S0', 'S3', 'S9'], ...raw };
+  let forecast;
+  if (Object.hasOwn(raw, 'forecastInput')) {
+    validate(!Object.hasOwn(raw, 'dailyDemand') && config.days === 7);
+    forecast = forecastAssumption(detail.predictions, state, raw.forecastInput);
+    delete config.forecastInput;
+    config.dailyDemand = forecast.units / forecast.horizon;
+  }
   validate(policies.includes(config.policy) && Array.isArray(config.scenarios) && config.scenarios[0] === 'S0' &&
     config.scenarios.length <= 10 && new Set(config.scenarios).size === config.scenarios.length &&
     config.scenarios.every(id => typeof id === 'string' && (Object.hasOwn(scenarioNames, id) ||
@@ -76,10 +84,11 @@ function setup(detail, raw) {
   const origins = Object.fromEntries(Object.keys(config).map(k =>
     [k, Object.hasOwn(raw, k) ? 'USER_ASSUMPTION' : 'SCENARIO_ASSUMPTION']));
   if (estimated) origins.dailyDemand = 'ESTIMATED';
+  if (forecast) origins.dailyDemand = 'INDEXED_FORECAST';
   for (const key of ['capacity', 'holdingCost', 'shortageCost', 'orderCost', 'expiration', 'shelfCapacity']) {
     if (!Object.hasOwn(origins, key)) origins[key] = 'UNAVAILABLE';
   }
-  return { config, origins: { ...origins, initial: state.evidenceClass === 'SYNTHETIC' ? 'SYNTHETIC' : 'OBSERVED' }, values, eligibleHistory: uncensoredProxy.length,
+  return { config, origins: { ...origins, initial: state.evidenceClass === 'SYNTHETIC' ? 'SYNTHETIC' : 'OBSERVED' }, forecast, values, eligibleHistory: uncensoredProxy.length,
     totalHistory: recent.length, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
 }
 
@@ -190,7 +199,7 @@ function distribution(runs, reference) {
 export function simulateReplenishment(detail, raw) {
   const { state } = detail;
   const setupResult = setup(detail, raw);
-  const { config, origins, eligibleHistory, totalHistory, values } = setupResult;
+  const { config, origins, forecast, eligibleHistory, totalHistory, values } = setupResult;
   const observedSnapshotChecksum = state.checksum;
   const demandRandom = random(config.seed), delayRandom = random(config.seed ^ 0x68bc21eb);
   const samples = Array.from({ length: config.samples }, () => ({
@@ -200,7 +209,8 @@ export function simulateReplenishment(detail, raw) {
   }));
   const signature = {
     observedSnapshotChecksum, scenarioVersion: simulationVersion,
-    modelVersion: origins.dailyDemand === 'ESTIMATED' ? 'positive-balance-sales.1' : 'assumed-rate.1',
+    modelVersion: forecast?.version ?? (origins.dailyDemand === 'ESTIMATED' ? 'positive-balance-sales.1' : 'assumed-rate.1'),
+    ...(forecast ? { forecastReference: forecast } : {}),
     seed: config.seed, configuration: config, origins, eligibleHistory, totalHistory,
     sampleChecksum: evidenceChecksum(samples), comparisonReference: 'S0', replayReference: state.replayReference,
   };
@@ -228,11 +238,12 @@ export function simulateReplenishment(detail, raw) {
   const result = { ...signature, inputChecksum, scenarios, initial: state.onHand, start: state.businessDate,
     status: 'SIMULATION_ONLY', demandTreatment: 'LOST_SALES', realOrders: false,
     assumptions: [
+      ...(forecast ? ['Tổng bán dự báo cho 7 ngày được dàn đều và làm tròn lũy kế. Đây là giả định về nhu cầu. Biến thiên giữa các lần lấy mẫu chỉ đến từ trễ giao nếu có.'] : []),
       'Nhận hàng trước khi bán, kiểm tra sau khi chốt. Phần thiếu tính là nhu cầu chưa đáp ứng.',
       'Lượng tối thiểu và phí đặt tính theo yêu cầu. Chỉ phần nhà cung cấp xác nhận mới được tính vào hàng đang chuyển. Phần còn lại không tự đặt bù.',
       'Không giả định có lô hàng thực đang chuyển. Không dùng phiếu nhập tương lai hoặc tồn trên kệ.',
       'Số bán lúc tồn dương là tín hiệu tham khảo. Chưa đo được nhu cầu bị che khuất.',
-      'Phân vị sử dụng phân vị ngày nhân số ngày cần dự trữ. Phương án theo dự báo dùng mức bán trung bình hoặc nhu cầu giả định.',
+      'Phân vị sử dụng phân vị ngày nhân số ngày cần dự trữ. Khi dùng mức cầu cố định, phân vị cũng bằng mức này. Phương án theo dự báo dùng mức bán trung bình hoặc nhu cầu giả định.',
       'Chênh lệch dùng từng cặp mẫu chung với A. Khoảng cho trung bình từ 30 lần chạy chỉ đo sai số lấy mẫu mô phỏng.',
       'Khi lấy mẫu, dùng lại cùng dãy nhu cầu và độ trễ giữa các phương án. Độ trễ phụ thêm phân bố đều theo giả định.',
       'Ngày thiếu có nhu cầu chưa đáp ứng. Mức phục vụ là tỷ lệ ngày đáp ứng đủ. Khoảng mô phỏng không đo hiệu quả kinh doanh.',

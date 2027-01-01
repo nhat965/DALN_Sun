@@ -63,6 +63,8 @@ const predicted = z.object({
   current: z.array(z.object({
     day, horizon: z.union([z.literal(1), z.literal(7)]), cutoff: day, model: digest, digests: z.record(id, digest),
     point: number, hurdle: number, q10: number, q50: number, q90: number, risk: number.min(0).max(1).nullable(),
+    sensitivity: z.object({ observed: number.nonnegative(), priorCount: number.int().min(0).max(28),
+      matched: number.int().min(0).max(28), scenario: optionalNumber, upperBound: z.null(), evidence: z.literal('EXPLORATORY') }).nullable(),
     explanation: z.object({ base: number, remainder: number, drivers: z.array(z.object({
       feature: id, value: optionalNumber, logOdds: number,
     })).length(2) }).nullable(),

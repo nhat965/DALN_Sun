@@ -209,6 +209,7 @@ export function createInventoryQuery(root = defaultStudy()) {
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
       if (route === 'simulation') {
+        if (body?.forecastInput) detail.predictions = predictions.read(reader, q, q.date);
         return ok(simulateReplenishment(detail, body));
       }
       if (route === 'spatial-binding') return ok(spatialInventoryBinding(state));

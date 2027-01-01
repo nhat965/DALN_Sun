@@ -168,6 +168,13 @@ try {
   await shot('forecast');
   await iv.getByText('Bằng chứng và nguồn gốc').click();
   await iv.getByText(/set-c\/daily.parquet#/).first().waitFor();
+  await tab('Mô phỏng nhập hàng');
+  await field('Nguồn nhu cầu').selectOption('q90');
+  await link('So sánh 3 phương án').click();
+  await iv.getByText(/Phân vị 90% của tổng bán 7 ngày/).waitFor();
+  await reveal(iv.getByRole('heading', { name: 'So sánh tồn cuối ngày' }));
+  await shot('forecast-simulation');
+  await fit('forecast-simulation', [320, 768, 1440]);
   await example('Số dư biến động');
   await heading('Phát lại theo ngày');
   await heading('Lịch sử kiểm tra');
@@ -181,6 +188,9 @@ try {
   await heading('Lịch sử kiểm tra');
   assert.equal(await review.isChecked(), false);
   assert.equal(await iv.locator('.iv-detail-stats b').first().innerText(), '0');
+  await iv.getByText('Doanh số có thể bị giới hạn vì hết hàng').waitFor();
+  await reveal(iv.getByRole('complementary', { name: 'Giới hạn của doanh số' }));
+  await shot('censoring');
   await link('Lùi một kỳ').click();
   await heading('Lịch sử kiểm tra');
   await field('Tốc độ').selectOption('4');

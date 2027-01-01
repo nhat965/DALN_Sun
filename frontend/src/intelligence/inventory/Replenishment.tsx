@@ -19,6 +19,9 @@ const metrics = z.object({
 const result = z.object({ status: z.literal('SIMULATION_ONLY'), realOrders: z.literal(false), initial: n, start: z.iso.date(),
   configuration: z.object({ samples: n, dailyDemand: n, leadTime: n, days: n, variability: n }),
   observedSnapshotChecksum: z.string(), outputChecksum: z.string(), inputChecksum: z.string(), seed: n,
+  forecastReference: z.object({ index: z.string(), model: z.string(), statistic: z.enum(['point', 'q90']), units: n,
+    origin: z.iso.date(), cutoff: z.iso.date(), horizon: z.literal(7), target: z.literal('OBSERVED_SALES'),
+    evidence: z.literal('EXPLORATORY') }).optional(),
   modelVersion: z.string(), scenarioVersion: z.string(), assumptions: z.array(z.string()), eligibleHistory: n, totalHistory: n,
   origins: z.record(z.string(), z.string()), scenarios: z.array(z.object({
     id: z.string(), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.enum(Object.keys(policies) as (keyof typeof policies)[]),
@@ -68,7 +71,12 @@ function Comparison({ run }: { run: Result }) {
   return <>
     <section className="iv-panel"><h2>So sánh tồn cuối ngày</h2>
       <p>Tồn đầu {run.initial} · Nhu cầu {fmt(run.configuration.dailyDemand)} đơn vị/ngày
-        {run.origins.dailyDemand === 'ESTIMATED' ? ' ước tính từ ' + run.eligibleHistory + '/' + run.totalHistory + ' ngày có bán ghi nhận và tồn dương' : ' theo giả định'}.</p>
+        {run.forecastReference ? ' từ dự báo LightGBM 7 ngày' : run.origins.dailyDemand === 'ESTIMATED' ? ' ước tính từ ' + run.eligibleHistory + '/' + run.totalHistory + ' ngày có bán ghi nhận và tồn dương' : ' theo giả định'}.</p>
+      {run.forecastReference && <p className="iv-note">
+        {run.forecastReference.statistic === 'point' ? 'Trung bình' : 'Phân vị 90%'} của tổng bán 7 ngày tới
+        là {fmt(run.forecastReference.units)} đơn vị. Kịch bản chia đều theo ngày và làm tròn lũy kế.
+        Đây là giả định về nhu cầu, có thể thấp khi hàng đã hết.
+      </p>}
       <InventoryPlot label="Tồn cuối mỗi ngày theo ba phương án nhập hàng" unit="Đơn vị bán"
         days={runs[0].daily.map(d => d.date)} series={runs.map((s, i) =>
           ({ name: letters[i] + ' · ' + (s.id.length === 1 ? policies[s.policy.policy] : s.id), values: s.daily.map(d => d.closingStock), color: colors[i], dashed: i === 1 }))}/>
@@ -110,6 +118,8 @@ function Comparison({ run }: { run: Result }) {
       <details><summary>Giả định và bằng chứng để phát lại</summary>
         {run.assumptions.map(a => <p key={a}>{a}</p>)}
         <p>{run.scenarioVersion} · {run.modelVersion} · Hạt giống {run.seed}</p>
+        {run.forecastReference && <p>Chốt huấn luyện {asDate(run.forecastReference.cutoff)}
+          {' · '}Mô hình <code>{run.forecastReference.model}</code> · Chỉ mục <code>{run.forecastReference.index}</code></p>}
         <p>Trạng thái quan sát <code>{run.observedSnapshotChecksum}</code></p>
         <p>Đầu vào <code>{run.inputChecksum}</code></p><p>Đầu ra <code>{run.outputChecksum}</code></p>
       </details>
@@ -118,6 +128,9 @@ function Comparison({ run }: { run: Result }) {
 }
 function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const [values, setValues] = useState(defaults);
+  const [statistic, setStatistic] = useState('history');
+  const forecast = data.predictions.current.find(row => row.horizon === 7);
+  const useForecast = forecast !== undefined && statistic !== 'history';
   const [policy, setPolicy] = useState('reorder');
   const [b, changeB] = useState('S3'), [c, changeC] = useState('S9');
   const [choices, setChoices] = useState({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
@@ -138,7 +151,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   }
   function reset() {
     setChoices({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
-    clear(); setValues(defaults()); setPolicy('reorder'); changeB('S3'); changeC('S9');
+    clear(); setStatistic('history'); setValues(defaults()); setPolicy('reorder'); changeB('S3'); changeC('S9');
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,6 +162,10 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
     const active = new AbortController();
     controller.current = active;
     const numbers = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== '').map(([k, v]) => [k, Number(v)]));
+    if (useForecast) {
+      numbers.days = 7;
+      delete numbers.dailyDemand;
+    }
     setRunning(true);
     try {
       const alternatives: Record<string, { policy: string; leadTime: number }> = {};
@@ -159,8 +176,12 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
       }
       const scenarios = ['S0', option('B', b), option('C', c)];
       const run = await fetchInventory('simulation', selection, result, active.signal, { ...numbers, policy, scenarios,
+        ...(useForecast && { forecastInput: { statistic, index: data.predictions.checksum, model: forecast.model } }),
         ...(Object.keys(alternatives).length > 0 && { alternatives }) });
       if (active.signal.aborted) return;
+      if (useForecast && (run.forecastReference?.statistic !== statistic || run.forecastReference.index !== data.predictions.checksum ||
+          run.forecastReference.model !== forecast.model || run.forecastReference.origin !== s.businessDate ||
+          run.forecastReference.cutoff > s.businessDate || run.configuration.days !== 7)) throw new Error('Dự báo đã đổi, cần chọn lại.');
       if (run.observedSnapshotChecksum !== s.checksum) throw new Error('Trạng thái đầu kỳ đã đổi, cần tải lại.');
       setOutcome(run);
     } catch (e) {
@@ -200,14 +221,20 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
             <Filter label="B · Thay đổi thứ nhất" value={b} values={variants} onChange={v => { clear(); changeB(v); }}/>
             <Filter label="C · Thay đổi thứ hai" value={c} values={variants} onChange={v => { clear(); changeC(v); }}/>
             {b === 'custom' && custom('B')}{c === 'custom' && custom('C')}
-            {field('days')}{field('leadTime')}{field('quantity')}{field('point')}{field('safety')}{field('dailyDemand')}
+            {forecast && <Filter label="Nguồn nhu cầu" value={statistic} values={{
+              history: 'Lịch sử hoặc tự nhập',
+              point: 'Trung bình dự báo · ' + fmt(forecast.point) + ' đơn vị / 7 ngày',
+              q90: 'Phân vị 90% · ' + fmt(forecast.q90) + ' đơn vị / 7 ngày',
+            }} onChange={value => { clear(); setStatistic(value); }}/>}
+            {!useForecast && field('days')}{field('leadTime')}{field('quantity')}{field('point')}{field('safety')}{!useForecast && field('dailyDemand')}
           </div>
           <details><summary>Chu kỳ, giới hạn, độ trễ và chi phí giả định</summary><div className="iv-fields">
             {field('period')}{field('minimum')}{field('maximum')}{field('capacity')}{field('variability')}{field('samples')}
             {field('holdingCost')}{field('orderCost')}{field('shortageCost')}
           </div><p>Nhập chi phí cùng một đơn vị tiền giả định. Khi lấy nhiều mẫu, hệ thống lấy lại mức bán từ ngày có tồn dương hoặc giữ mức cầu đã nhập.</p></details>
           <p className="iv-note">B và C dùng chung các thông số của A trừ những mục đã chọn thay đổi. Quy tắc theo điểm đặt lại cộng thêm tồn an toàn vào ngưỡng.</p>
-          <p className="iv-note">Thông số lập kế hoạch là giả định. Bỏ trống nhu cầu để ước tính từ lịch sử. Không tạo đơn mua thật.</p>
+          <p className="iv-note">{useForecast ? 'Chỉ mô phỏng đúng 7 ngày sau mốc chốt. Dùng dự báo bán làm giả định và chia đều theo ngày. Khi lấy nhiều mẫu chỉ độ trễ giao có thể thay đổi.' :
+            'Thông số lập kế hoạch là giả định. Bỏ trống nhu cầu để ước tính từ lịch sử.'} Không tạo đơn mua thật.</p>
           {error && <p role="alert">{error}</p>}
           <div className="iv-actions"><Button variant="primary" type="submit" disabled={running}><Play size={17}/>{running ? 'Đang tính…' : 'So sánh 3 phương án'}</Button>
             <Button type="button" onClick={reset}><RotateCcw size={16}/> Khôi phục</Button></div>
@@ -222,6 +249,6 @@ export function Replenishment({ selection, navigate }: { selection: Selection; n
   return <>
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
-      <Planning key={q.data.state.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
+      <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;
 }

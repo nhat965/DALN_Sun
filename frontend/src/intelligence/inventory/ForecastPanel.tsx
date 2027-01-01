@@ -26,6 +26,7 @@ export function ForecastPanel({ data }: { data: Detail }) {
     return <p className="iv-note">Dự báo LightGBM chưa khả dụng. {reason}</p>;
   }
   const next = p.current.find(r => r.horizon === 1);
+  const censor = next?.sensitivity;
   const availabilityFlag = p.target === 'NEXT_UNAVAILABLE_WEEK';
   const weekly = data.state.timePrecision === 'WEEK';
   const outcome = availabilityFlag ? review?.outcomes[0]?.availability : review?.outcomes[0]?.stock;
@@ -48,7 +49,7 @@ export function ForecastPanel({ data }: { data: Detail }) {
             <span>{drivers[d.feature] ?? d.feature} · {fmt(d.value)}</span>
             <b>{d.logOdds > 0 ? 'Tăng' : d.logOdds < 0 ? 'Giảm' : 'Trung tính'}</b>
           </div>)}
-          <p className="iv-note">So với mức nền của mô hình. Đây là liên hệ thống kê. Chưa xác minh tình trạng trên kệ.</p>
+          <p className="iv-note">So với mức nền của mô hình. Đây là liên hệ thống kê. Điểm rủi ro chưa được xác nhận cho vận hành hoặc kiểm tra kệ.</p>
         </> : <p>Chỉ chấm rủi ro chuyển trạng thái khi kỳ hiện tại có hàng.</p>}
         {review && next.risk !== null && <p className="iv-warning">Hậu kiểm kỳ kế tiếp · {outcome == null ? 'Thiếu kết quả' :
           availabilityFlag ? (outcome === 0 ? 'Có cờ thiếu hàng' : 'Có hàng') : 'Số tồn ' + fmt(outcome)}</p>}
@@ -60,6 +61,18 @@ export function ForecastPanel({ data }: { data: Detail }) {
         <p className="iv-note">Mỗi điểm là dự báo tại ngày chốt cho {weekly ? 'tuần' : 'ngày'} tiếp theo.</p>
       </div>}
     </div>}
+    {censor && <aside className="iv-warning" aria-label="Giới hạn của doanh số">
+      <strong>Doanh số có thể bị giới hạn vì hết hàng</strong>
+      <p>Đã bán {fmt(censor.observed)} đơn vị. Chưa biết mức cầu tối đa hoặc số lượt mua bị lỡ.</p>
+      <p>{censor.scenario == null ? 'Chưa đủ kỳ tương tự để đưa ra kịch bản.' :
+        'Nếu mức mua giống các kỳ còn hàng đã chọn, trung bình sẽ là ' + fmt(censor.scenario) + ' đơn vị.'}</p>
+      <details><summary>Cách chọn kỳ để so sánh</summary>
+        <p>Trong 28 kỳ trước, {censor.priorCount} kỳ có số bán và ghi nhận còn hàng.
+          Có {censor.matched} kỳ bán ít nhất bằng mức kỳ này. Cần tối thiểu 14 kỳ có dữ liệu và 5 kỳ đạt mức bán.</p>
+        <p>Kết quả chỉ để thử giả định. Số tồn khi chốt kỳ chưa chứng minh kệ luôn có hàng.
+          Hệ thống giữ nguyên số liệu đã bán và không tự tăng lượng đặt.</p>
+      </details>
+    </aside>}
     <div className="iv-scroll"><table>
       <thead><tr><th>Thời hạn</th><th>Trung bình</th><th>Hai bước</th><th>Trung vị</th><th>Phân vị 10–90%</th>
         {review && <th>Đã bán · Hậu kiểm</th>}</tr></thead>
