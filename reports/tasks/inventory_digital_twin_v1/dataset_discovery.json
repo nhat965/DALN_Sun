@@ -815,6 +815,250 @@
       "gate": "BLOCKED_EVIDENCE",
       "publisherSize": 284907,
       "assessment": "Uploader disclaimer says the figures are not internal Walmart records. The presence of opening balances and receipts does not establish observed retailer flows."
+    },
+    {
+      "group": "A",
+      "title": "Tracking and Evaluating Retail Food Waste in Finland: A Six-Year Perspective",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/23677693",
+          "utc": "2027-01-01T12:23:49.019979+00:00",
+          "metadataSha256": "bf10f7531ab6bf000f0e31d25209376f9c4f57c49b1fdbe52db699ffb7a7a83b",
+          "metadataBytes": 7395
+        }
+      ],
+      "licenseSignal": "cc-by-4.0 (document only)",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 87077,
+      "assessment": "Finland retail food waste abstract. No dated inventory, waste, sale or receipt lines."
+    },
+    {
+      "group": "A",
+      "title": "The Cost of Surplus Bread: a Direct Quantification at Italian Small-Scale Bakeries",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/14164468",
+          "utc": "2027-01-01T12:23:47.710146+00:00",
+          "metadataSha256": "6392e9febccae38bf3935546e6322a122486873dea29d4083bd22dee7976a76b",
+          "metadataBytes": 10600
+        }
+      ],
+      "licenseSignal": "cc-by-nc-nd-4.0 (document only)",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 103240,
+      "assessment": "Italian bakery surplus abstract. No underlying bakery returns or inventory lines."
+    },
+    {
+      "group": "A",
+      "title": "Reducing Returned Products and Increasing Sustainability in the German Bakery Trade by Order Optimization Software",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/14164425",
+          "utc": "2027-01-01T12:23:46.360595+00:00",
+          "metadataSha256": "fc025401c073c2a7b46c4b34e49c6c03c137c23448458a0cc24f9550c84ebda2",
+          "metadataBytes": 8410
+        }
+      ],
+      "licenseSignal": "cc-by-nc-nd-4.0 (document only)",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 100854,
+      "assessment": "German bakery optimization abstract. No store–day order, return or stock archive."
+    },
+    {
+      "group": "A",
+      "title": "Inventory Management Systems and Stockout Reduction: A Quasi-Experimental Evaluation",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25614630",
+          "utc": "2027-01-01T12:23:50.275434+00:00",
+          "metadataSha256": "2de73ce200fd7e4dbf5824b74dab7c89ed514ebd09add313d7b83aff59910a4e",
+          "metadataBytes": 7121
+        }
+      ],
+      "licenseSignal": "cc-by-4.0 (document only)",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 251768,
+      "assessment": "Research article only. Cannot reconstruct store operations from the reported aggregate effects."
+    },
+    {
+      "group": "A",
+      "title": "Data Study Group Final Report: ASDA",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/6498350",
+          "utc": "2027-01-01T12:23:45.130634+00:00",
+          "metadataSha256": "8d01726e3e4751d8a838cfa2676f86824f4ff567054ca1a8939fa042cf406627",
+          "metadataBytes": 6421
+        }
+      ],
+      "licenseSignal": "cc-by-4.0 (document only)",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": 7402298,
+      "assessment": "ASDA final study report. Underlying replenishment and sales data not distributed with this record."
+    },
+    {
+      "group": "A",
+      "title": "MUS Bakeries Sales & Waste Dashboard (Power BI)",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/mustafabashirali/mus-bakeries-sales-and-waste-dashboard-power-bi",
+          "utc": "2027-01-01T12:24:17.290091+00:00",
+          "metadataSha256": "83c6da68b9e99f6e2d2673906fcee597a40d0f94fde50f13705a42e86347e819",
+          "metadataBytes": 11344
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20production",
+          "utc": "2027-01-01T12:23:52.594569+00:00",
+          "metadataSha256": "e3bf4adde982ccfdcedc48b01ae1fd983bea4cb1e728e821413731e5cb6b4d85",
+          "metadataBytes": 42878
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 15901430,
+      "assessment": "Dashboard and workbook study. Insufficient provenance to treat the production, sale and waste fields as measured flows."
+    },
+    {
+      "group": "C",
+      "title": "Hack4Retail by Fozzy Group",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/adityasharma95/hack4retail-by-fozzy-group",
+          "utc": "2027-01-01T12:24:19.427206+00:00",
+          "metadataSha256": "1c67c7ad75d34968b0499bd9c6e840d4bb141d9ada128ddb8ed3e2442ac6bba3",
+          "metadataBytes": 13544
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20production",
+          "utc": "2027-01-01T12:23:52.594569+00:00",
+          "metadataSha256": "e3bf4adde982ccfdcedc48b01ae1fd983bea4cb1e728e821413731e5cb6b4d85",
+          "metadataBytes": 42878
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 1103850165,
+      "assessment": "Sales and prices intentionally perturbed. Days without sales omitted. No verified stock observations, receipts or independent high-frequency evaluation."
+    },
+    {
+      "group": "A",
+      "title": "Retail FMCG Sales Dataset (2024)",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/arannayavadebnath/retail-fmcg-sales-dataset-2024",
+          "utc": "2027-01-01T12:24:22.707851+00:00",
+          "metadataSha256": "d40065accd1ab0428d00cffb4588a44b66953cac2485d19446f17629639ec527",
+          "metadataBytes": 8881
+        }
+      ],
+      "licenseSignal": "Unverified in this response",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 20484745,
+      "assessment": "Described as synthetic FMCG transactions. Not eligible for real inventory inference."
+    },
+    {
+      "group": "A",
+      "title": "Perishable Goods Management",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/likithagedipudi/perishable-goods-management",
+          "utc": "2027-01-01T12:24:16.264520+00:00",
+          "metadataSha256": "771a8fbf9a8d6f97570429349d135014f2d89be866faef244b2e1c60c89d5694",
+          "metadataBytes": 5457
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20waste",
+          "utc": "2027-01-01T12:23:51.380583+00:00",
+          "metadataSha256": "659ec72258258dda1285719390b4885307c61f51ac26fd6dfd9e7a96172a991e",
+          "metadataBytes": 28466
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 21095333,
+      "assessment": "Synthetic perishable goods. Not observed expiry or stock adjustments."
+    },
+    {
+      "group": "A",
+      "title": "Predicting Wheat Flour Quantity for Production",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/rauffauzanrambe/predicting-wheat-flour-quantity-for-production",
+          "utc": "2027-01-01T12:24:18.371286+00:00",
+          "metadataSha256": "f6b6445c2162ccacd58b7e353388d09af868393b20d224baced104bce25ae1fd",
+          "metadataBytes": 8924
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20production",
+          "utc": "2027-01-01T12:23:52.594569+00:00",
+          "metadataSha256": "e3bf4adde982ccfdcedc48b01ae1fd983bea4cb1e728e821413731e5cb6b4d85",
+          "metadataBytes": 42878
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 87880,
+      "assessment": "Synthetic production series. No measured inbound deliveries."
+    },
+    {
+      "group": "A",
+      "title": "Supermarket",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/datascikhan/supermarket",
+          "utc": "2027-01-01T12:24:20.554846+00:00",
+          "metadataSha256": "8758523f2da632d0d253f44310710aca8846a2b6292c1f76341d11f62ec7b769",
+          "metadataBytes": 32784
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20production",
+          "utc": "2027-01-01T12:23:52.594569+00:00",
+          "metadataSha256": "e3bf4adde982ccfdcedc48b01ae1fd983bea4cb1e728e821413731e5cb6b4d85",
+          "metadataBytes": 42878
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 206428363,
+      "assessment": "Simulated store activity. Not eligible for empirical balance reconciliation."
+    },
+    {
+      "group": "A",
+      "title": "Bakery Sales, Customer & Inventory Analytics Datas",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/sdcloud/historical-bakery-sales-dataset",
+          "utc": "2027-01-01T12:24:15.229310+00:00",
+          "metadataSha256": "7ad5b38b84fbe121946ce305e8d0759e86937489db89602a2d274696b535cf70",
+          "metadataBytes": 10856
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20waste",
+          "utc": "2027-01-01T12:23:51.380583+00:00",
+          "metadataSha256": "659ec72258258dda1285719390b4885307c61f51ac26fd6dfd9e7a96172a991e",
+          "metadataBytes": 28466
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 7720382,
+      "assessment": "Synthetic bakery panel. No observed production or waste lines."
+    },
+    {
+      "group": "A",
+      "title": "Supply Chain & ERP Simulation: 365-Day Logistics",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/umuttuygurr/supply-chain-v2",
+          "utc": "2027-01-01T12:24:23.779506+00:00",
+          "metadataSha256": "a6dc2227eb48e99a5331bfaa51d4a953d8818ab1720209360b189279ec0c315a",
+          "metadataBytes": 16044
+        }
+      ],
+      "licenseSignal": "Unverified in this response",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 3771083,
+      "assessment": "Synthetic ERP data. No empirical supply chain or delivery delay test."
     }
   ],
   "queryEvidence": [
@@ -1021,6 +1265,90 @@
       "utc": "2027-01-01T11:33:21.092654+00:00",
       "metadataSha256": "4af480b8ee5b87b369a76c49bd22c9a783908272ebffbe97898f8ab0f0772a5f",
       "metadataBytes": 55
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22supermarket%22+AND+%22spoilage%22&size=15",
+      "utc": "2027-01-01T12:23:30.104428+00:00",
+      "metadataSha256": "3c2782cbbfee69d393a84bb3d36e364a5f4e346c9c8ed9f134c883d5ee626fd8",
+      "metadataBytes": 28290
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22availability%22+AND+%22public+mask%22+AND+%22Korea%22&size=15",
+      "utc": "2027-01-01T12:23:33.242220+00:00",
+      "metadataSha256": "34bc939dbce37b06afc52a8e9e734a1519c42f0c2c5edf40855db6511503d2a1",
+      "metadataBytes": 482
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=food%20waste%20daily",
+      "utc": "2027-01-01T12:23:56.390998+00:00",
+      "metadataSha256": "8fe07f86715ad3e31659cf4fe44c50df1df4e7edd794c30e8557476565c075ec",
+      "metadataBytes": 83797
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bread%20sales%20returns",
+      "utc": "2027-01-01T12:23:53.752972+00:00",
+      "metadataSha256": "6f175c0968fc29bf96336d5309f9f7d0580593275ec010901abfd97bd7417f92",
+      "metadataBytes": 3625
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22bakery%22+AND+%22demand%22&size=15",
+      "utc": "2027-01-01T12:23:27.457008+00:00",
+      "metadataSha256": "1267933b9919db9fadf94441016729c2be104c21fe712fccc52f2c668eda8cbb",
+      "metadataBytes": 112345
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22unsold%22+AND+%22bakery%22&size=15",
+      "utc": "2027-01-01T12:23:19.123843+00:00",
+      "metadataSha256": "8fe46f231a4398eae5307ed65ae787d2b13488fde3e2aaf3db8080c13b64f2b2",
+      "metadataBytes": 28307
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22replenishment%22+AND+%22on-hand%22&size=15",
+      "utc": "2027-01-01T12:23:25.182456+00:00",
+      "metadataSha256": "0f4a1a91b6258cc7c70007261b2ac64f2734ad82a057e513dab9671b0b442230",
+      "metadataBytes": 106247
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22store%22+AND+%22goods+received%22+AND+%22inventory%22&size=15",
+      "utc": "2027-01-01T12:23:16.699406+00:00",
+      "metadataSha256": "625d877985f42eac1bea6bb549f28889f9f27c1bf196d44fb75646f28a0290ca",
+      "metadataBytes": 195667
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22retail%22+AND+%22order+quantities%22&size=15",
+      "utc": "2027-01-01T12:23:22.553795+00:00",
+      "metadataSha256": "d14ff4787bcac3c5e15c9063d205a9f1433eea8cb77da26c7f5d8f7ef8df7a04",
+      "metadataBytes": 100204
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20waste",
+      "utc": "2027-01-01T12:23:51.380583+00:00",
+      "metadataSha256": "659ec72258258dda1285719390b4885307c61f51ac26fd6dfd9e7a96172a991e",
+      "metadataBytes": 28466
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bakery%20production",
+      "utc": "2027-01-01T12:23:52.594569+00:00",
+      "metadataSha256": "e3bf4adde982ccfdcedc48b01ae1fd983bea4cb1e728e821413731e5cb6b4d85",
+      "metadataBytes": 42878
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22pharmacies%22+AND+%22masks%22+AND+%22stock%22&size=15",
+      "utc": "2027-01-01T12:23:31.653966+00:00",
+      "metadataSha256": "27187fccc58d8f1bb0033f04021fbed6053de753a6ca5d8bf3028c130030bfc4",
+      "metadataBytes": 474
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22daily+sales%22+AND+%22waste%22&size=15",
+      "utc": "2027-01-01T12:23:14.361546+00:00",
+      "metadataSha256": "3bcc399732c14d54c699bd3463afa348e9aa38009a48fa8de4ef7b0094473385",
+      "metadataBytes": 7636
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=perishable%20deliveries%20waste",
+      "utc": "2027-01-01T12:23:54.904141+00:00",
+      "metadataSha256": "a673360f979274e292e85c8b5b9b78cd1cf8ff0e32267965e065003a91c39bf6",
+      "metadataBytes": 5240
     }
   ],
   "incomplete": [
