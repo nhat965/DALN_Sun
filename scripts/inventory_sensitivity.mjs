@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
-import { writeFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeStudy } from './inventory_output.mjs';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { inventoryHistory } from '../packages/retail_dashboard/inventory_api.mjs';
-import { openInventory, defaultStudy } from '../packages/retail_dashboard/inventory_store.mjs';
+import { openInventory } from '../packages/retail_dashboard/inventory_store.mjs';
 import { simulateReplenishment, scenarioNames, simulationVersion } from '../packages/retail_dashboard/inventory_simulation.mjs';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
+
+const implementations = Object.fromEntries(['scripts/inventory_sensitivity.mjs',
+  'packages/retail_dashboard/inventory_simulation.mjs', 'packages/retail_dashboard/whatif_operations.mjs',
+  'packages/retail_dashboard/inventory_ledger.mjs'].map(name => [name, createHash('sha256')
+  .update(readFileSync(new URL('../' + name, import.meta.url), 'utf8').replaceAll('\r\n', '\n')).digest('hex')]));
 
 const origins = [
   ['STR-018', 'PROD-0000071', '2024-10-01'], ['STR-026', 'PROD-0000116', '2024-10-28'],
@@ -82,7 +88,7 @@ export function sensitivity() {
     }));
   }
   const policies = Object.fromEntries(plans.map(name => [name, describe(runs.get(name).map(r => r[0]))]));
-  return { mode: 'SIMULATION_ONLY', source: 'set-c', version: simulationVersion, indexSha256: reader.sha256,
+  return { mode: 'SIMULATION_ONLY', source: 'set-c', version: simulationVersion, implementations, indexSha256: reader.sha256,
     setup, selection: 'Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.',
     interpretation: 'Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.',
     examples, scenarios: scenarioNames, leadSensitivity, policiesAtThreeDays: policies,
@@ -92,7 +98,5 @@ export function sensitivity() {
     } };
 }
 const result = sensitivity();
-const output = join(defaultStudy(), 'simulation-study.json');
-writeFileSync(output + '.part', JSON.stringify(result, null, 2) + '\n');
-renameSync(output + '.part', output);
+writeStudy('simulation-study', result);
 console.log(result.trajectories, result.performance, result.policiesAtThreeDays);

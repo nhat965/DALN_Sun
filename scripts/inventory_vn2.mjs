@@ -1,8 +1,7 @@
 // Reproduce the published VN2 cost components before comparing the registered policies.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { closeSync, fsyncSync, openSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeStudy } from './inventory_output.mjs';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { defaultStudy, openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
 import { challenge, demandGroup, fitWeekly, openChallenge, weeklyComparison, weeklyRules as rules } from '../packages/retail_dashboard/inventory_weekly.mjs';
@@ -104,12 +103,7 @@ function score(reader, book) {
       primarySimulationMs: runtime, processPeakRSS: process.resourceUsage().maxRSS * 1024 },
   };
   report.summaryChecksum = evidenceChecksum([report.protocol, report.replay, totals, intervals, cohorts]);
-  const target = join(defaultStudy(), 'vn2-study.json');
-  const temp = target + '.' + process.pid + '.part';
-  const handle = openSync(temp, 'wx');
-  try { writeFileSync(handle, JSON.stringify(report, null, 2) + '\n'); fsyncSync(handle); }
-  finally { closeSync(handle); }
-  renameSync(temp, target);
+  writeStudy('vn2-study', report);
   console.log(JSON.stringify({ totals, intervals, prefixChecks, examples, performance: report.performance }, null, 2));
 }
 

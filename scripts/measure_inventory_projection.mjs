@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeStudy } from './inventory_output.mjs';
 import { listingFields, openShopView } from '../packages/retail_dashboard/inventory_views.mjs';
 import { openInventory, replayProduct, storeSnapshot, defaultStudy } from '../packages/retail_dashboard/inventory_store.mjs';
 
@@ -47,4 +46,4 @@ for (const dataset of ['set-c', 'set-d', 'set-a', 'test-shop']) {
     console.log(measurement);
   } finally { reader.close(); }
 }
-writeFileSync(join(defaultStudy(), 'projection.json'), JSON.stringify(results, null, 2));
+writeStudy('projection', results);

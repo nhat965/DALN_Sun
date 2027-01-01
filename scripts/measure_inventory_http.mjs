@@ -1,11 +1,9 @@
 // Measured on production assets and the immutable public indexes. Uses a private loopback listener.
 import assert from 'node:assert/strict';
-import { writeFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeStudy } from './inventory_output.mjs';
 import { cpus, totalmem } from 'node:os';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
-import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 
 const start = performance.now(), cpu = process.cpuUsage();
@@ -108,9 +106,7 @@ try {
   report.process = { seconds: (performance.now()-start)/1000, cpuSeconds: (spent.user+spent.system)/1e6,
     meanSampledRss: Math.round(memory.reduce((s, x) => s+x, 0)/memory.length), rssSamples: memory.length,
     peakRss: process.resourceUsage().maxRSS*1024 };
-  const target = join(defaultStudy(), 'http-metrics.json');
-  writeFileSync(target + '.part', JSON.stringify(report, null, 2) + '\n');
-  renameSync(target + '.part', target);
+  writeStudy('http-metrics', report);
   console.log(report.requests, report.process);
 } finally {
   direct.close();

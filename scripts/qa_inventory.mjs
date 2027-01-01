@@ -1,6 +1,7 @@
 // Local, on-demand browser acceptance for the production build and verified public indexes.
 // Expects Playwright in a separate tool environment. Does not download a browser or data.
 import assert from 'node:assert/strict';
+import { captureLease } from './inventory_output.mjs';
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -23,6 +24,7 @@ const summarize = values => {
 };
 const mark = step => { log.checks.push(step); console.log(step); };
 const args = { args: ['--public-inventory'], env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } };
+const release = await captureLease('browser');
 const app = await startModernFrontend(args);
 let browser, page;
 try {
@@ -400,4 +402,5 @@ try {
   await stopModernFrontendServer(app.server);
   writeFileSync(join(output, 'browser.json'), JSON.stringify(log, null, 2) + '\n');
   console.log(log.result, log.timings, log.consoleErrors);
+  await release();
 }

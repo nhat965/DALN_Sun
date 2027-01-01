@@ -14,6 +14,7 @@ import urllib.request
 
 from .retail_daily import BUDGET, MANIFEST, SOURCE, daily_root, require, reserve_addition, sha
 from .retail_study import external, guard
+from .inventory_writer import hold_writer
 
 WEEKLY = MANIFEST.with_name("inventory-weekly-v1.json")
 WEEKLY_SOURCE = json.loads(WEEKLY.read_bytes())
@@ -56,6 +57,8 @@ def reserve(extra, *, raw=False):
     data, study = daily_root(), study_root()
     runs = study.parent if study.parent.name == "inventory-digital-twin-v1" else study
     require(not data.is_relative_to(runs) and not runs.is_relative_to(data), "Use separate input and output roots")
+    if extra:
+        hold_writer(data, study)
     used = reserve_addition(data, 0) + measure(runs)
     prior = prior_floor()
     remaining = min(BUDGET["additionalAllocation"], BUDGET["projectCap"]-prior) - used

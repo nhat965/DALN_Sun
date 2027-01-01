@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { openInventory, defaultStudy, scopeOf, indexedPeriods, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
+import { writeStudy } from './inventory_output.mjs';
+import { openInventory, scopeOf, indexedPeriods, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
 import { reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
@@ -221,9 +220,7 @@ for (const dataset of process.argv.length > 2 ? process.argv.slice(2) : ['set-c'
   try {
     const result = dataset === 'set-d' ? intervals(reader) : reconstruct(reader);
     assert(reader.unchanged());
-    const name = join(defaultStudy(), 'metrics-' + dataset + '.json');
-    writeFileSync(name + '.part', JSON.stringify(result, null, 2) + '\n');
-    renameSync(name + '.part', name);
+    writeStudy('metrics-' + dataset, result);
     console.log(dataset, result.performance, result.rows ?? result.keys, result.coverage ?? result.status);
   } finally { reader.close(); }
 }

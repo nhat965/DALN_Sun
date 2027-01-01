@@ -2,6 +2,8 @@
 import io
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import unittest
@@ -23,13 +25,34 @@ class SharedBudget(unittest.TestCase):
     def test_prior_floor_cannot_be_lowered_or_consume_more_than_the_project_cap(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(source, "study_root", return_value=Path(temp)), \
                 patch.object(source, "daily_root", return_value=Path(temp).parent / "external"), \
-                patch.object(source, "reserve_addition", return_value=10):
+                patch.object(source, "reserve_addition", return_value=10), patch.object(source, "hold_writer"):
             with patch.dict(os.environ, SMARTSTORE_INVENTORY_PRIOR_BYTES="0"):
                 self.assertGreaterEqual(source.reserve(0)["prior"], 40_000_000_000)
             with patch.dict(os.environ, SMARTSTORE_INVENTORY_PRIOR_BYTES="49999999980"):
                 self.assertEqual(source.reserve(10)["remaining"], 10)
                 with self.assertRaises(ValueError):
                     source.reserve(11)
+
+
+    def test_independent_process_cannot_spend_an_active_reservation(self):
+        code = ("from packages.dataset_manifest.inventory import reserve; "
+                "reserve(1); print('ready',flush=True); input()")
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder).resolve()
+            env = dict(os.environ, SMARTSTORE_INVENTORY_ROOT=str(base/"study"),
+                       SMARTSTORE_V3_ROOT=str(base/"SmartStore-v3"), SMARTSTORE_INVENTORY_PRIOR_BYTES="0")
+            command = [sys.executable, "-B", "-c", code]
+            with subprocess.Popen(command, env=env, stdin=subprocess.PIPE, text=True, stdout=subprocess.PIPE) as first:
+                try:
+                    self.assertEqual(first.stdout.readline().strip(), "ready")
+                    other = subprocess.run(command, env=env, text=True, input="\n", capture_output=True, timeout=15)
+                    self.assertNotEqual(other.returncode, 0)
+                    self.assertIn("Inventory storage busy", other.stderr)
+                finally:
+                    first.communicate("\n", timeout=15)
+            self.assertEqual(first.returncode, 0)
+            retry = subprocess.run(command, env=env, text=True, input="\n", capture_output=True, timeout=15)
+            self.assertEqual(retry.returncode, 0, retry.stderr)
 
 
 class InventoryRecovery(unittest.TestCase):
