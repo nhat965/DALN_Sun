@@ -21,11 +21,18 @@ test('the archived cases remain reproducible after adding inspection planning, f
   // Walk the published chain from the end, pinning each prefix independently.
   // Later studies may append results, never replace a historical command.
   const extensions = [...cases.appended];
+  const capacity = extensions.pop();
+  assert.equal(capacity.tag,'weekly-capacity-v1');
+  assert.deepEqual(cases.runs.slice(-capacity.added).map(r=>r.command),
+    ['capacity','capacity --review','capacity-cost','capacity-cost --review'].map(k=>'node scripts/inventory.mjs simulate '+k));
+  const afterWeekly = cases.runs.slice(0,-capacity.added);
+  assert.equal(digest(afterWeekly),capacity.previousSha256);
+  assert.equal(capacity.previousSha256,'9fd498d9cbf24bd44a90aad5f07dbc9b4572992660b2a8f38a80be9c7303c4d5');
   const weekly = extensions.pop();
   assert.equal(weekly.tag,'weekly-ledger-v1');
-  assert.deepEqual(cases.runs.slice(-weekly.added).map(r=>r.command),
+  assert.deepEqual(afterWeekly.slice(-weekly.added).map(r=>r.command),
     ['book','book --review','book-extra','book-extra --review'].map(k=>'node scripts/inventory.mjs simulate '+k));
-  const afterDelivery = cases.runs.slice(0,-weekly.added);
+  const afterDelivery = afterWeekly.slice(0,-weekly.added);
   assert.equal(digest(afterDelivery),weekly.previousSha256);
   assert.equal(weekly.previousSha256,'3ed5240d14cf8921713f2a9e46db078888ac419dda99f4fe89bcfdce76f1e78b');
   const delivery = extensions.pop();

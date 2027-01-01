@@ -132,6 +132,18 @@ export function probeStudies(read, modes, transferDates = []) {
     if (key === 'risk') check('calendar-set-c', item?.alignment?.calendar?.status === 'EXPLORATORY', 'calendar');
   }
   const q = select('orders');
+  if (modes.capacity) {
+    const chosen = select('capacity');
+    const r = read('replay',new URLSearchParams(chosen).toString());
+    const origin = r.status === 200 && r.body.data;
+    const f = origin && origin.predictions.current.find(row=>row.horizon===1);
+    const ready = f && probe('simulation',{...chosen,index:r.body.index,revision:r.body.revision,channel:origin.state.channelId},{
+      mode:'WEEKLY_CAPACITY',assumeBook:true,snapshot:origin.state.checksum,
+      forecast:{index:origin.predictions.checksum,model:f.model},
+      settings:{units:3000,slots:125,pack:1,usablePercent:100},list:{method:'MARGINAL_Q90',group:'REQUESTED',page:1},
+    });
+    check('capacity-test-shop', ready?.status === 'SIMULATION_ONLY', f ? 'capacity:build' : 'forecast rồi npm run retail:inventory:capacity:build');
+  }
   const snapshot = probe('snapshot', q)?.checksum;
   check('vn2', snapshot && probe('simulation', q, { mode: 'VN2', snapshot, review: false, percentile: 80 }), 'build');
   return results;

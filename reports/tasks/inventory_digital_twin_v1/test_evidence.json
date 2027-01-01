@@ -636,8 +636,8 @@
     "failures": []
   },
   "cases": {
-    "commands": 63,
-    "sha256": "9fd498d9cbf24bd44a90aad5f07dbc9b4572992660b2a8f38a80be9c7303c4d5",
+    "commands": 67,
+    "sha256": "103d0969ee71c1c6a005ff01be1a1c4c54aeb1ea0c1a2d35716d7a3848da64fa",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -702,7 +702,11 @@
       {"command": "node scripts/inventory.mjs simulate book", "seconds": 0.3988, "exit": 0, "sha256": "ed3dbd49eddc4a5276fb455ad0e67f9e7de982b07fee5921a1d874218744a8a8"},
       {"command": "node scripts/inventory.mjs simulate book --review", "seconds": 0.4062, "exit": 0, "sha256": "ea38e8d061d538481adf0a50b5b368f1a25044dd3a64ce8565cdfed32e3f00b5"},
       {"command": "node scripts/inventory.mjs simulate book-extra", "seconds": 0.4349, "exit": 0, "sha256": "68dab7d62c473776e2ff0e1fdf983605fe17209cec3d27431baba064b75f046f"},
-      {"command": "node scripts/inventory.mjs simulate book-extra --review", "seconds": 0.4179, "exit": 0, "sha256": "0f3d822d712baa38489af89227ead2de6da803d91e8b9ccf8101688939700ca1"}
+      {"command": "node scripts/inventory.mjs simulate book-extra --review", "seconds": 0.4179, "exit": 0, "sha256": "0f3d822d712baa38489af89227ead2de6da803d91e8b9ccf8101688939700ca1"},
+      {"command": "node scripts/inventory.mjs simulate capacity", "seconds": 0.5404, "exit": 0, "sha256": "e5a70ebb578f41e504e2ccc2aff925455d7f612e95b08318c5707a9a9a30b848"},
+      {"command": "node scripts/inventory.mjs simulate capacity --review", "seconds": 0.6897, "exit": 0, "sha256": "5051aa239b4fb259567b35ac6f02f0044bf04cfdd709f57a15d13db1416cbe27"},
+      {"command": "node scripts/inventory.mjs simulate capacity-cost", "seconds": 0.5925, "exit": 0, "sha256": "302a3a01d595ebc778522f6c1237f5ab47981c2d4d455ee5b5fe4c39cb447abc"},
+      {"command": "node scripts/inventory.mjs simulate capacity-cost --review", "seconds": 0.6995, "exit": 0, "sha256": "96d41679d20857e08fd771efa3248ba90b29ff825164b57b460aa9de92425707"}
     ],
     "revised": {
       "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
@@ -717,7 +721,8 @@
       {"previousSha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4", "tag": "inspection-review-v1", "added": 2},
       {"previousSha256": "bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043", "tag": "inspection-priority-v1", "added": 1},
       {"previousSha256": "e21fb351154e996ca99265af3575590f6245a13db1bd7e29e8f792e9edd63b74", "tag": "simulation-review-v1", "added": 4},
-      {"previousSha256": "3ed5240d14cf8921713f2a9e46db078888ac419dda99f4fe89bcfdce76f1e78b", "tag": "weekly-ledger-v1", "added": 4}
+      {"previousSha256": "3ed5240d14cf8921713f2a9e46db078888ac419dda99f4fe89bcfdce76f1e78b", "tag": "weekly-ledger-v1", "added": 4},
+      {"previousSha256": "9fd498d9cbf24bd44a90aad5f07dbc9b4572992660b2a8f38a80be9c7303c4d5", "tag": "weekly-capacity-v1", "added": 4}
     ],
     "projectionReplay": {
       "before": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
