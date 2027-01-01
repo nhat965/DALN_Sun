@@ -1,0 +1,498 @@
+{
+  "schema": "inventory.balance-sensitivity.1",
+  "status": "EXPLORATORY",
+  "release": "RESEARCH_ONLY",
+  "scope": "Rejoin the frozen risk, baseline and model thresholds by the complete source key and snapshot. Reconcile against the published counts and budgets. Per original fold and pooled, keep negative outcomes as audit exceptions outside the binary task. Missing outcomes range independently over both possible binary values. These are hypothetical completions of the target, never imputed inventory, observed zeros, shelf stockouts, probabilities of missingness, or sampling intervals.",
+  "direction": "LightGBM minus balanceOnly. Lower Brier is better. More hits is better.",
+  "assumptions": "No fit or retuning. No release criterion. No use of these diagnostics in the decision path. Do not extrapolate to observations outside the original positive sales and recorded positive inventory origins, across channels, or to FreshRetailNet.",
+  "implementations": {
+    "configs/research/inventory-balance-sensitivity-v1.json": "925b849639de0674c5c3f100996996b82fda27c9d4d9a6c9f27443979b14d394",
+    "configs/research/inventory-balance-risk-v1.json": "41f3b1c6908e87a6dba86d440f8095ae2b3505b215c003b030a1a1862c6dcc82",
+    "reports/tasks/inventory_digital_twin_v1/forecasting_results.json": "168c7b65e17295170230599867bcff1e744d1f77350b2d1d38b27681d7ea17a3",
+    "packages/dataset_validation/inventory_balance_sensitivity.py": "e57f6fb58fc3e722abcd7574484bf34cab0600d719203a260bb1358445935031",
+    "packages/dataset_validation/inventory_balance.py": "95005824b0aa6eb4cd2f37765275d27713d52da57c6683c1f48be72ceffefc42",
+    "packages/dataset_validation/inventory_balance_features.py": "f6d7125d02e978501f3fb120dec9dff3919b4a981eb79297928ce9ff4b61ea8c"
+  },
+  "index": "3ce8c12fcef1cd263ecd220b9f94da3dc34dd3e8aed5b27c3cf0d587ce858ec7",
+  "inputs": {"set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb", "balance-features": "e6f377c8ce8624002b5b6f96ff3ebe91e482583287757cad1f47541435596e7e"},
+  "folds": [
+    {
+      "first": "2025-10-01",
+      "last": "2025-10-28",
+      "origins": 5282,
+      "evaluated": 5210,
+      "missing": 71,
+      "negative": 1,
+      "observedZero": 20,
+      "brierDifference": {
+        "observed": 0.000132189,
+        "denominator": 5281,
+        "bounds": [-0.000401237, 0.000265252],
+        "firstPossibleReversal": 3,
+        "fixedCount": [
+          {"hypotheticalZeroBalances": 0, "bounds": [0.000174785, 0.000174785]},
+          {"hypotheticalZeroBalances": 17, "bounds": [-0.000356263, 0.000242518]},
+          {"hypotheticalZeroBalances": 35, "bounds": [-0.000401046, 0.00026518]},
+          {"hypotheticalZeroBalances": 53, "bounds": [-0.000381167, 0.00022818]},
+          {"hypotheticalZeroBalances": 71, "bounds": [-0.00031077, -0.00031077]}
+        ]
+      },
+      "workloads": [
+        {
+          "budget": 10,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1035,
+              "selected": 224,
+              "deferred": 0,
+              "hit": 8,
+              "false": 202,
+              "unknown": 14,
+              "negative": 0,
+              "missing": 14,
+              "otherMissing": 57,
+              "precision": [0.035714286, 0.098214286],
+              "recall": [0.103896104, 0.647058824]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1035,
+              "selected": 2505,
+              "deferred": 12,
+              "hit": 19,
+              "false": 2427,
+              "unknown": 59,
+              "negative": 1,
+              "missing": 58,
+              "otherMissing": 13,
+              "precision": [0.007587859, 0.030750799],
+              "recall": [0.575757576, 0.987179487]
+            }
+          },
+          "pairedHitDifference": {"observed": -11, "bounds": [-55, -11], "firstOnly": 0, "secondOnly": 44, "both": 14, "neither": 13}
+        },
+        {
+          "budget": 5,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1035,
+              "selected": 224,
+              "deferred": 0,
+              "hit": 8,
+              "false": 202,
+              "unknown": 14,
+              "negative": 0,
+              "missing": 14,
+              "otherMissing": 57,
+              "precision": [0.035714286, 0.098214286],
+              "recall": [0.103896104, 0.647058824]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1035,
+              "selected": 2342,
+              "deferred": 175,
+              "hit": 18,
+              "false": 2268,
+              "unknown": 56,
+              "negative": 1,
+              "missing": 55,
+              "otherMissing": 16,
+              "precision": [0.007689022, 0.031183255],
+              "recall": [0.5, 0.973333333]
+            }
+          },
+          "pairedHitDifference": {"observed": -10, "bounds": [-51, -10], "firstOnly": 0, "secondOnly": 41, "both": 14, "neither": 16}
+        },
+        {
+          "budget": 20,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1035,
+              "selected": 224,
+              "deferred": 0,
+              "hit": 8,
+              "false": 202,
+              "unknown": 14,
+              "negative": 0,
+              "missing": 14,
+              "otherMissing": 57,
+              "precision": [0.035714286, 0.098214286],
+              "recall": [0.103896104, 0.647058824]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1035,
+              "selected": 2517,
+              "deferred": 0,
+              "hit": 19,
+              "false": 2439,
+              "unknown": 59,
+              "negative": 1,
+              "missing": 58,
+              "otherMissing": 13,
+              "precision": [0.007551669, 0.030604134],
+              "recall": [0.575757576, 0.987179487]
+            }
+          },
+          "pairedHitDifference": {"observed": -11, "bounds": [-55, -11], "firstOnly": 0, "secondOnly": 44, "both": 14, "neither": 13}
+        }
+      ]
+    },
+    {
+      "first": "2026-01-01",
+      "last": "2026-01-28",
+      "origins": 3706,
+      "evaluated": 3673,
+      "missing": 33,
+      "negative": 0,
+      "observedZero": 5,
+      "brierDifference": {
+        "observed": -2.0286e-05,
+        "denominator": 3706,
+        "bounds": [-0.000400641, 7.1836e-05],
+        "firstPossibleReversal": 0,
+        "fixedCount": [
+          {"hypotheticalZeroBalances": 0, "bounds": [4.015e-06, 4.015e-06]},
+          {"hypotheticalZeroBalances": 8, "bounds": [-0.000342651, 4.8015e-05]},
+          {"hypotheticalZeroBalances": 16, "bounds": [-0.000400565, 7.1619e-05]},
+          {"hypotheticalZeroBalances": 24, "bounds": [-0.000380547, 2.7988e-05]},
+          {"hypotheticalZeroBalances": 33, "bounds": [-0.00033282, -0.00033282]}
+        ]
+      },
+      "workloads": [
+        {
+          "budget": 10,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 966,
+              "selected": 16,
+              "deferred": 0,
+              "hit": 2,
+              "false": 12,
+              "unknown": 2,
+              "negative": 0,
+              "missing": 2,
+              "otherMissing": 31,
+              "precision": [0.125, 0.25],
+              "recall": [0.055555556, 0.571428571]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 966,
+              "selected": 1795,
+              "deferred": 0,
+              "hit": 5,
+              "false": 1759,
+              "unknown": 31,
+              "negative": 0,
+              "missing": 31,
+              "otherMissing": 2,
+              "precision": [0.002785515, 0.02005571],
+              "recall": [0.714285714, 1.0]
+            }
+          },
+          "pairedHitDifference": {"observed": -3, "bounds": [-32, -3], "firstOnly": 0, "secondOnly": 29, "both": 2, "neither": 2}
+        },
+        {
+          "budget": 5,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 966,
+              "selected": 16,
+              "deferred": 0,
+              "hit": 2,
+              "false": 12,
+              "unknown": 2,
+              "negative": 0,
+              "missing": 2,
+              "otherMissing": 31,
+              "precision": [0.125, 0.25],
+              "recall": [0.055555556, 0.571428571]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 966,
+              "selected": 1720,
+              "deferred": 75,
+              "hit": 5,
+              "false": 1685,
+              "unknown": 30,
+              "negative": 0,
+              "missing": 30,
+              "otherMissing": 3,
+              "precision": [0.002906977, 0.020348837],
+              "recall": [0.625, 1.0]
+            }
+          },
+          "pairedHitDifference": {"observed": -3, "bounds": [-31, -3], "firstOnly": 0, "secondOnly": 28, "both": 2, "neither": 3}
+        },
+        {
+          "budget": 20,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 966,
+              "selected": 16,
+              "deferred": 0,
+              "hit": 2,
+              "false": 12,
+              "unknown": 2,
+              "negative": 0,
+              "missing": 2,
+              "otherMissing": 31,
+              "precision": [0.125, 0.25],
+              "recall": [0.055555556, 0.571428571]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 966,
+              "selected": 1795,
+              "deferred": 0,
+              "hit": 5,
+              "false": 1759,
+              "unknown": 31,
+              "negative": 0,
+              "missing": 31,
+              "otherMissing": 2,
+              "precision": [0.002785515, 0.02005571],
+              "recall": [0.714285714, 1.0]
+            }
+          },
+          "pairedHitDifference": {"observed": -3, "bounds": [-32, -3], "firstOnly": 0, "secondOnly": 29, "both": 2, "neither": 2}
+        }
+      ]
+    },
+    {
+      "first": "2026-03-27",
+      "last": "2026-04-23",
+      "origins": 4410,
+      "evaluated": 4348,
+      "missing": 62,
+      "negative": 0,
+      "observedZero": 38,
+      "brierDifference": {
+        "observed": -0.000102268,
+        "denominator": 4410,
+        "bounds": [-0.000429966, 2.5427e-05],
+        "firstPossibleReversal": 23,
+        "fixedCount": [
+          {"hypotheticalZeroBalances": 0, "bounds": [-7.6322e-05, -7.6322e-05]},
+          {"hypotheticalZeroBalances": 15, "bounds": [-0.000404358, -2.2793e-05]},
+          {"hypotheticalZeroBalances": 31, "bounds": [-0.000424825, 2.0286e-05]},
+          {"hypotheticalZeroBalances": 46, "bounds": [-0.000384684, 4.9e-06]},
+          {"hypotheticalZeroBalances": 62, "bounds": [-0.000328217, -0.000328217]}
+        ]
+      },
+      "workloads": [
+        {
+          "budget": 10,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1013,
+              "selected": 121,
+              "deferred": 0,
+              "hit": 8,
+              "false": 106,
+              "unknown": 7,
+              "negative": 0,
+              "missing": 7,
+              "otherMissing": 55,
+              "precision": [0.066115702, 0.123966942],
+              "recall": [0.086021505, 0.333333333]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1013,
+              "selected": 1995,
+              "deferred": 16,
+              "hit": 37,
+              "false": 1903,
+              "unknown": 55,
+              "negative": 0,
+              "missing": 55,
+              "otherMissing": 7,
+              "precision": [0.018546366, 0.046115288],
+              "recall": [0.822222222, 0.989247312]
+            }
+          },
+          "pairedHitDifference": {"observed": -29, "bounds": [-77, -29], "firstOnly": 0, "secondOnly": 48, "both": 7, "neither": 7}
+        },
+        {
+          "budget": 5,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1013,
+              "selected": 121,
+              "deferred": 0,
+              "hit": 8,
+              "false": 106,
+              "unknown": 7,
+              "negative": 0,
+              "missing": 7,
+              "otherMissing": 55,
+              "precision": [0.066115702, 0.123966942],
+              "recall": [0.086021505, 0.333333333]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1013,
+              "selected": 1876,
+              "deferred": 135,
+              "hit": 35,
+              "false": 1790,
+              "unknown": 51,
+              "negative": 0,
+              "missing": 51,
+              "otherMissing": 11,
+              "precision": [0.018656716, 0.045842217],
+              "recall": [0.714285714, 0.966292135]
+            }
+          },
+          "pairedHitDifference": {"observed": -27, "bounds": [-71, -27], "firstOnly": 0, "secondOnly": 44, "both": 7, "neither": 11}
+        },
+        {
+          "budget": 20,
+          "methods": {
+            "lightgbm": {
+              "eligibleStoreDays": 1013,
+              "selected": 121,
+              "deferred": 0,
+              "hit": 8,
+              "false": 106,
+              "unknown": 7,
+              "negative": 0,
+              "missing": 7,
+              "otherMissing": 55,
+              "precision": [0.066115702, 0.123966942],
+              "recall": [0.086021505, 0.333333333]
+            },
+            "balanceOnly": {
+              "eligibleStoreDays": 1013,
+              "selected": 2011,
+              "deferred": 0,
+              "hit": 37,
+              "false": 1918,
+              "unknown": 56,
+              "negative": 0,
+              "missing": 56,
+              "otherMissing": 6,
+              "precision": [0.018398807, 0.046245649],
+              "recall": [0.840909091, 0.989361702]
+            }
+          },
+          "pairedHitDifference": {"observed": -29, "bounds": [-78, -29], "firstOnly": 0, "secondOnly": 49, "both": 7, "neither": 6}
+        }
+      ]
+    }
+  ],
+  "pooled": {
+    "origins": 13398,
+    "evaluated": 13231,
+    "missing": 166,
+    "negative": 1,
+    "observedZero": 63,
+    "brierDifference": {
+      "observed": 1.2814e-05,
+      "denominator": 13397,
+      "bounds": [-0.000410529, 0.000132802],
+      "firstPossibleReversal": 2,
+      "fixedCount": [
+        {"hypotheticalZeroBalances": 0, "bounds": [4.4886e-05, 4.4886e-05]},
+        {"hypotheticalZeroBalances": 41, "bounds": [-0.000377266, 0.000102703]},
+        {"hypotheticalZeroBalances": 83, "bounds": [-0.000409894, 0.000132167]},
+        {"hypotheticalZeroBalances": 124, "bounds": [-0.000381397, 0.000101595]},
+        {"hypotheticalZeroBalances": 166, "bounds": [-0.000322613, -0.000322613]}
+      ]
+    },
+    "workloads": [
+      {
+        "budget": 10,
+        "methods": {
+          "lightgbm": {
+            "eligibleStoreDays": 3014,
+            "selected": 361,
+            "deferred": 0,
+            "hit": 18,
+            "false": 320,
+            "unknown": 23,
+            "negative": 0,
+            "missing": 23,
+            "otherMissing": 143,
+            "precision": [0.049861496, 0.113573407],
+            "recall": [0.087378641, 0.476744186]
+          },
+          "balanceOnly": {
+            "eligibleStoreDays": 3014,
+            "selected": 6295,
+            "deferred": 28,
+            "hit": 61,
+            "false": 6089,
+            "unknown": 145,
+            "negative": 1,
+            "missing": 144,
+            "otherMissing": 22,
+            "precision": [0.00969177, 0.032570702],
+            "recall": [0.717647059, 0.990338164]
+          }
+        },
+        "pairedHitDifference": {"observed": -43, "bounds": [-164, -43], "firstOnly": 0, "secondOnly": 121, "both": 23, "neither": 22}
+      },
+      {
+        "budget": 5,
+        "methods": {
+          "lightgbm": {
+            "eligibleStoreDays": 3014,
+            "selected": 361,
+            "deferred": 0,
+            "hit": 18,
+            "false": 320,
+            "unknown": 23,
+            "negative": 0,
+            "missing": 23,
+            "otherMissing": 143,
+            "precision": [0.049861496, 0.113573407],
+            "recall": [0.087378641, 0.476744186]
+          },
+          "balanceOnly": {
+            "eligibleStoreDays": 3014,
+            "selected": 5938,
+            "deferred": 385,
+            "hit": 58,
+            "false": 5743,
+            "unknown": 137,
+            "negative": 1,
+            "missing": 136,
+            "otherMissing": 30,
+            "precision": [0.009769244, 0.032676436],
+            "recall": [0.623655914, 0.974874372]
+          }
+        },
+        "pairedHitDifference": {"observed": -40, "bounds": [-153, -40], "firstOnly": 0, "secondOnly": 113, "both": 23, "neither": 30}
+      },
+      {
+        "budget": 20,
+        "methods": {
+          "lightgbm": {
+            "eligibleStoreDays": 3014,
+            "selected": 361,
+            "deferred": 0,
+            "hit": 18,
+            "false": 320,
+            "unknown": 23,
+            "negative": 0,
+            "missing": 23,
+            "otherMissing": 143,
+            "precision": [0.049861496, 0.113573407],
+            "recall": [0.087378641, 0.476744186]
+          },
+          "balanceOnly": {
+            "eligibleStoreDays": 3014,
+            "selected": 6323,
+            "deferred": 0,
+            "hit": 61,
+            "false": 6116,
+            "unknown": 146,
+            "negative": 1,
+            "missing": 145,
+            "otherMissing": 21,
+            "precision": [0.009648845, 0.032584625],
+            "recall": [0.726190476, 0.990384615]
+          }
+        },
+        "pairedHitDifference": {"observed": -43, "bounds": [-165, -43], "firstOnly": 0, "secondOnly": 122, "both": 23, "neither": 21}
+      }
+    ]
+  }
+}

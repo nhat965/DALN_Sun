@@ -9,6 +9,7 @@
     "retail:inventory:alignment": "node scripts/inventory.mjs alignment",
     "retail:inventory:apparel": "node scripts/inventory.mjs apparel",
     "retail:inventory:cycle": "node scripts/inventory_cycle.mjs",
+    "retail:inventory:bounds": "node scripts/inventory.mjs bounds",
     "retail:inventory:balance": "node scripts/inventory.mjs balance",
     "retail:inventory:shelf": "node scripts/inventory.mjs shelf",
     "retail:inventory:report": "node scripts/inventory.mjs report",
