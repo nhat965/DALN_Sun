@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { originals: 'packages.dataset_validation.inventory_originals',
+const studies = { queue: 'packages.dataset_validation.inventory_queue', originals: 'packages.dataset_validation.inventory_originals',
   staleness: 'packages.dataset_validation.inventory_staleness',
   bounds: 'packages.dataset_validation.inventory_balance_sensitivity',
   calendar: 'packages.dataset_validation.inventory_calendar', alignment: 'packages.dataset_validation.inventory_alignment', apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
@@ -19,6 +19,7 @@ const modes = {
   apparel: ['apparel', 'A-69734DB71B9115', '2026-08-18'],
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
+  rotation: ['set-d', 'STR-1006', '2026-03-21', 'queue', '10', '1'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   gap: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'replay'],
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
@@ -76,6 +77,7 @@ async function dev() {
   const url = new URL(app.url);
   if (selected) {
     const params = selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
+      selected === 'rotation' ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
       selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
@@ -117,7 +119,7 @@ async function inspect() {
     throw Error('Chạy npm run retail:inventory:simulate -- --compare-leads cho ca Set C.');
   }
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
-    (review && (['apparel', 'shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
+    (review && (['apparel', 'shelf', 'spatial', 'rotation'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
   if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
     throw Error('Chọn simulate, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
@@ -126,6 +128,14 @@ async function inspect() {
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
   try {
+    if (name === 'rotation') {
+      const [dataset, store, date, , budget] = modes.rotation;
+      const result = api.query(inventoryBase + 'queue-comparison.json',
+        new URLSearchParams({ dataset, store, date, budget }).toString());
+      if (result.status !== 200) throw Error(result.body.code);
+      console.log(JSON.stringify(result.body.data, null, 2));
+      return;
+    }
     if (name === 'apparel') {
       const [, article, cutoff] = modes.apparel;
       const result = api.query(inventoryBase + 'apparel-replay.json', new URLSearchParams({

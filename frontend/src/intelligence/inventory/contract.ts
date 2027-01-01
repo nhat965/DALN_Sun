@@ -79,6 +79,34 @@ const queueMember = z.object({
   productId: id, channelId: id, rank: number.int().positive().nullable(),
   priority: reviewFields.priority, action: id, reason: id, shortfallShare: probability.nullable(),
 });
+const reach = z.object({ cases: nonnegative, pairs: nonnegative }).refine(r => r.pairs <= r.cases);
+const dueJob = queueMember.extend({ rank: number.int().positive(), inventoryStatus: status, onHand: optionalNumber,
+  sales: optionalNumber, issues: z.array(id), threshold: optionalNumber });
+export const rotation = z.object({
+  version: z.literal('inventory.rotation.1'), reference: z.literal('inventory.review.1.3'),
+  dataset: z.enum(['set-c', 'set-d']), store: id, date: day, from: day, week: day, index: digest,
+  view: digest.nullable(), inputChecksum: digest, outputChecksum: digest, replayReference: z.string(),
+  budget: z.union([z.literal(5), z.literal(10), z.literal(20)]), slots: nonnegative, dueCases: nonnegative,
+  status: z.literal('SIMULATION_ONLY'), changesPriority: z.literal(false), assigned: z.literal(false),
+  arm: z.literal('guarded'), deterministic: z.literal(true), seed: z.null(),
+  days: z.array(z.object({ date: day, due: nonnegative, slots: nonnegative, original: reach, proposed: reach,
+    changes: z.array(z.object({ repeated: dueJob, added: dueJob })).max(20) })).min(1).max(7),
+}).refine(r => {
+  if (new Date(r.week).getUTCDay() !== 1 || r.from < r.week || span(r.week,r.date) > 6 ||
+      r.days.at(-1)?.date !== r.date) return false;
+  let slots = 0;
+  for (const [i,d] of r.days.entries()) {
+    slots += d.slots;
+    if (d.date !== offset(r.from,i) || d.slots !== Math.min(d.due, r.budget) || d.proposed.cases > slots ||
+        d.proposed.cases > r.dueCases || d.original.cases > d.proposed.cases || d.original.pairs > d.proposed.pairs ||
+        !i && d.changes.length || d.changes.length > d.slots ||
+        new Set(d.changes.flatMap(c => [c.repeated.rank, c.added.rank])).size !== d.changes.length*2 ||
+        d.changes.some(({ repeated: a, added: b }) => a.rank > d.slots || b.rank <= d.slots || b.rank > d.due ||
+          a.productId === b.productId && a.channelId === b.channelId || a.reason !== b.reason ||
+          a.action !== b.action || a.priority !== b.priority || a.shortfallShare !== b.shortfallShare)) return false;
+  }
+  return slots === r.slots;
+});
 export const inspection = z.object({
   version: z.literal('inventory.inspection.1'), store: id, date: day, sku: id, channel: id, snapshot: digest,
   budget: z.union([z.literal(5), z.literal(10), z.literal(20)]), due: nonnegative, monitoring: nonnegative,
@@ -266,6 +294,8 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
   if ((source.dataset === 'set-c') !== Boolean(source.comparisonUnits)) mismatch();
   if ((q.revision && source.revision !== q.revision) || (q.dataset === 'bhagwati') !== (source.revision === 'zenodo-15206458')) mismatch();
   if (route === 'stores' && (data.index !== source.index || data.revision !== source.revision)) mismatch();
+  if (route === 'queue-comparison' && (data.dataset !== source.dataset || data.index !== source.index ||
+    data.store !== q.store || data.date !== q.date || data.budget !== Number(q.budget ?? 10))) mismatch();
   if (['overview', 'products', 'catalog', 'anomalies', 'work-queue'].includes(route) &&
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         (source.dataset === 'set-c') !== (data.noSaleChanges !== null) ||

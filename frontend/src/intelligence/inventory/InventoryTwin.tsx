@@ -24,6 +24,7 @@ const navigation = [
 const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
   { title: 'Thiếu khoảng tồn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100353', date: '2026-01-19' },
+  { title: 'Luân phiên việc đồng hạng', dataset: 'set-d', store: 'STR-1006', date: '2026-03-21', tab: 'queue', rotation: '1', budget: '10' },
   { title: 'Kiểm tra gián đoạn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100435', date: '2026-01-16', tab: 'replay' },
   { title: 'Tồn giảm chưa rõ', dataset: 'set-d', store: 'STR-1198', sku: 'PROD-159674', date: '2026-04-03' },
   { title: 'Điểm rủi ro Set D', dataset: 'set-d', store: 'STR-1222', sku: 'PROD-100805', date: '2026-04-02', tab: 'replay' },
@@ -92,9 +93,10 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   const selection = { ...scope, sku: params.sku, channel: params.channel };
   const first = selected?.first ?? data?.first ?? '';
   const validDay = !!data && validClosingDate(date, first, data.last, isWeekly(dataset));
-  const clear = { ...resetFilters, origin: undefined, sku: undefined, channel: undefined, date: undefined, review: undefined, tab: 'overview' };
+  const clear = { ...resetFilters, origin: undefined, sku: undefined, channel: undefined, date: undefined, review: undefined,
+    rotation: undefined, tab: 'overview' };
   const reset = () => navigate({ ...clear, store: undefined });
-  const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined, origin: undefined }, true);
+  const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined, origin: undefined, rotation: undefined }, true);
   const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
     <label className="iv-choose">Màn hình
       <select value={tab} onChange={e => selectTab(e.target.value)}>

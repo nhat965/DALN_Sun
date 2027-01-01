@@ -148,6 +148,40 @@ class ResearchIntegrity(unittest.TestCase):
         for name in ("day1", "day3", "day7"):
             self.assertEqual(cases[name]["lower"], 0)
 
+    def test_daily_rotation_keeps_reference_work_and_counts_displaced_repeats(self):
+        study = report("queue_rotation")
+        self.assertEqual(study["classification"], "SIMULATION_ONLY")
+        self.assertIn(study["protocol"], study["implementations"])
+        for filename, signature in study["implementations"].items():
+            self.assertEqual(hashlib.sha256((REPO/filename).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), signature)
+        indexes = report("performance_metrics")["http"]["parallel"]["indexes"]
+        self.assertEqual(set(study["results"]), {"set-c", "set-d"})
+        for dataset, panel in study["results"].items():
+            self.assertEqual(panel["source"], indexes[dataset])
+            self.assertEqual(panel["view"], indexes["queue-"+dataset])
+            self.assertEqual(panel["build"]["node"]["tasks"], panel["jobs"])
+            self.assertEqual(set(panel["budgets"]), {"5", "10", "20"})
+            for k, arms in panel["budgets"].items():
+                for arm, row in arms.items():
+                    self.assertEqual(row["complete"]["storeDays"], 7*row["complete"]["weeks"])
+                    self.assertEqual(row["complete"]["storeDays"]+row["partial"]["storeDays"], panel["days"])
+                    self.assertEqual(row["complete"]["due"]+row["partial"]["due"], panel["jobs"])
+                    for group in ("complete", "partial"):
+                        part = row[group]
+                        self.assertEqual(part["original"], arms["guarded"][group]["original"])
+                        self.assertEqual(part["slots"]+part["unscheduledSlotsNeeded"], part["due"])
+                        self.assertLessEqual(part["slots"], int(k)*part["storeDays"])
+                        self.assertEqual(part["additional"], part["proposed"]["cases"]-part["original"]["cases"])
+                        self.assertEqual(part["additional"]+part["advanced"], part["changedSlots"])
+                        self.assertEqual(part["lostIntroductions"], 0)
+                        f = part["repeatFollowUp"]
+                        self.assertEqual(f["nextDay"]+f["laterThisWeek"]+f["noRepeatByWeekEnd"]+f["weekEnd"],
+                                         part["changedSlots"])
+                        if arm == "guarded":
+                            self.assertEqual(part["consecutiveDeferrals"], 0)
+                            self.assertEqual(part["changedReason"], 0)
+                            self.assertEqual(part["displacedReasons"], part["addedReasons"])
+
     def test_http_comparison_covers_identical_inputs_and_ordered_responses(self):
         performance = report("performance_metrics")
         for name, sig in performance["comparison"]["files"].items():

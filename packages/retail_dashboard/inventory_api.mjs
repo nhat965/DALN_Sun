@@ -10,6 +10,8 @@ import { balancePredictions } from './inventory_balance.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion, comparisonUnits, inventoryWindow } from './inventory_ledger.mjs';
+import { bySKU, decorate, member, priority, shortage } from './inventory_queue.mjs';
+import { queueViews } from './inventory_queue_view.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
@@ -21,13 +23,13 @@ const product = ['store', 'date', 'sku', 'channel'];
 const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'status', 'order', 'risk', 'issue', 'budget', 'action', 'allocation', 'flow', 'gap', 'lastSeen'];
 const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
+  'queue-comparison': ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
   inspection: [...product, 'budget'], reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
   replay: [...product, 'from', 'review'], simulation: product, 'delivery-profile': product, 'spatial-binding': product,
 };
 const allowedStatus = ['IN_STOCK', 'NEGATIVE_INVENTORY', 'UNKNOWN_INVENTORY', 'STALE_INVENTORY',
   'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED', 'OUT_OF_STOCK_CANDIDATE', 'LOW_STOCK_CANDIDATE'];
-const levels = ['REVIEW', 'HIGH', 'MEDIUM', 'LOW'];
 const bad = () => { throw Object.assign(new Error('Query'), { code: 'INVALID_QUERY' }); };
 const one = (value, list) => list.includes(value) ? value : bad();
 const number = (value, limit) => /^[1-9][0-9]{0,4}$/.test(value) && Number(value) <= limit ? Number(value) : bad();
@@ -60,59 +62,16 @@ function parse(route, raw) {
   if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
+  if (route === 'queue-comparison') one(q.dataset, ['set-c', 'set-d']);
   if (q.size) number(q.size, 50);
   if (q.page) number(q.page, 10000);
   return q;
-}
-
-const priority = row => !row.review ? levels.length + 1 : row.review.due ? levels.indexOf(row.review.priority) : levels.length;
-const compareText = (x, y) => x < y ? -1 : x > y ? 1 : 0;
-const bySKU = (x, y) => compareText(x.productId, y.productId) || compareText(x.channelId, y.channelId);
-const shortage = r => r.shortfallShare ?? -1;
-function decorate(data) {
-  const categories = new Set(), issues = new Set();
-  const productIds = new Set();
-  const counts = { recordedSales: 0, positiveSales: 0, availabilityOnly: 0, products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, unassessed: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
-  for (const row of data.products) {
-    categories.add(row.categoryId);
-    row.issues.forEach(code => issues.add(code));
-    row.review = reviewSummary(row);
-    productIds.add(row.productId);
-    counts.products++;
-    if (row.sales !== null) counts.recordedSales++;
-    if (row.sales > 0) counts.positiveSales++;
-    if (row.sourceQuality === 'AVAILABILITY_ONLY') counts.availabilityOnly++;
-    if (row.onHand !== null) counts.observed++;
-    else counts.missing++;
-    if (row.onHand === 0) counts.zero++;
-    if (row.onHand < 0) counts.negative++;
-    if (row.sourceQuality === 'STALE') counts.stale++;
-    if (row.onHand > 0) counts[row.threshold === null ? 'unassessed' : 'assessable']++;
-    if (['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(row.inventoryStatus)) counts.risk++;
-    if (row.review) {
-      counts.alerts++;
-      counts.work++;
-      if (['REVIEW', 'HIGH'].includes(row.review.priority)) counts.urgent++;
-      if (row.review.due) counts.due++;
-      else counts.monitoring++;
-    }
-  }
-  const sorted = data.products.sort((a, b) => priority(a) - priority(b) || shortage(b) - shortage(a) || bySKU(a, b));
-  sorted.forEach((row, i) => { row.rank = row.review?.due ? i + 1 : null; });
-  counts.uniqueProducts = productIds.size;
-  return { products: sorted, trend: data.trend, counts, categories: [...categories].sort(), issues: [...issues].sort() };
 }
 
 function allocation(row, budget) {
   if (!row.review) return null;
   return !row.review.due ? 'monitoring' : row.rank <= budget ? 'proposed' : 'deferred';
 }
-
-const member = row => ({
-  productId: row.productId, channelId: row.channelId, rank: row.rank,
-  priority: row.review.priority, action: row.review.action, reason: row.review.reasonCode,
-  shortfallShare: row.shortfallShare,
-});
 
 // Read the same unfiltered queue that drives the store list. Never re-rank the visible page.
 function inspection(data, detail, budget) {
@@ -349,6 +308,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const predictions = inventoryPredictions(root);
   const balance = balancePredictions(root);
   const views = inventoryViews(root);
+  const queues = queueViews(root);
   const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
@@ -406,6 +366,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       const metadata = { ...(units && { comparisonUnits: units }), dataset: q.dataset, revision, index: reader.sha256, model: ledgerVersion,
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
+      if (route === 'queue-comparison') return ok(queues.compare(reader, q));
       if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });
       if (rules[route].includes('page') || route === 'overview' || route === 'inspection') {
         const review = route === 'inspection' && inventoryHistory(reader, q);
@@ -481,7 +442,12 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { alignment.close(); apparel?.close(); shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() {
+      queues.close(); alignment.close(); apparel?.close(); shelf?.close(); policy?.close();
+      pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close();
+      for (const r of readers.values()) r.close();
+      readers.clear(); cache.clear();
+    } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

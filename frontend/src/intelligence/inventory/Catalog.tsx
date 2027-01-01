@@ -3,6 +3,7 @@ import { markKey, readMark } from './inspectionNotes';
 import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, SlidersHorizontal, ShieldQuestion, TriangleAlert } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
+import { QueueRotation } from './QueueRotation';
 import { actionLabels, asDate, fmt, issueLabels, listing, priorities, qualityLabels, statusLabels, useInventory,
   type Listing, type Navigate, type Product, type Query, type Selection } from './contract';
 
@@ -268,6 +269,8 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
             <p>Các mã có mức ưu tiên thấp, 7 kỳ liên tiếp không bán và không đổi số tồn được chia lịch 7 ngày hoặc 4 tuần.
               Nguồn chậm cập nhật được kiểm tra từ kỳ đầu và nhắc lại theo lịch. Các việc này vẫn mở.</p>
           </details>
+          {['set-c', 'set-d'].includes(scope.dataset) && <QueueRotation scope={scope} listing={data}
+            expanded={params.rotation === '1'} navigate={navigate}/>}
         </>}
         {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
         {data.items.length && (!overview || salesOnly || data.counts.work) ?
