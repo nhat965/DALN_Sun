@@ -18,20 +18,30 @@ test('the archived cases remain reproducible after adding inspection planning, f
   const { cases } = report('test_evidence');
   const digest = rows => createHash('sha256').update(JSON.stringify(rows, null, 2)).digest('hex');
   assert.equal(digest(cases.runs), cases.sha256);
-  const plan = cases.appended.at(-1);
+  // Walk the published chain from the end, pinning each prefix independently.
+  // Later studies may append results, never replace a historical command.
+  const extensions = [...cases.appended];
+  const delivery = extensions.pop();
+  assert.equal(delivery.tag,'simulation-review-v1');
+  assert.deepEqual(cases.runs.slice(-delivery.added).map(r=>r.command),
+    ['delivery','delivery --review','delivery-gap','delivery-gap --review'].map(k=>'node scripts/inventory.mjs simulate '+k));
+  const afterPlan = cases.runs.slice(0,-delivery.added);
+  assert.equal(digest(afterPlan),delivery.previousSha256);
+  assert.equal(delivery.previousSha256,'e21fb351154e996ca99265af3575590f6245a13db1bd7e29e8f792e9edd63b74');
+  const plan = extensions.pop();
   assert.equal(plan.tag,'inspection-priority-v1');
-  assert.deepEqual(cases.runs.slice(-plan.added).map(r => r.command), ['node scripts/inventory.mjs case priority']);
-  const afterFollow = cases.runs.slice(0,-plan.added);
+  assert.deepEqual(afterPlan.slice(-plan.added).map(r => r.command), ['node scripts/inventory.mjs case priority']);
+  const afterFollow = afterPlan.slice(0,-plan.added);
   assert.equal(digest(afterFollow),plan.previousSha256);
   assert.equal(plan.previousSha256,'bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043');
-  const follow = cases.appended.at(-2);
+  const follow = extensions.pop();
   assert.equal(follow.tag, 'inspection-review-v1');
   assert.deepEqual(afterFollow.slice(-follow.added).map(r => r.command),
     ['node scripts/inventory.mjs case followup', 'node scripts/inventory.mjs case followup --review']);
   const commercial = afterFollow.slice(0, -follow.added);
   assert.equal(digest(commercial), follow.previousSha256);
   assert.equal(follow.previousSha256, 'e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4');
-  const last = cases.appended.at(-3);
+  const last = extensions.pop();
   assert.equal(last.tag, 'commercial-v1');
   assert.deepEqual(commercial.slice(-last.added).map(r => r.command),
     ['flows', 'flows-dates', 'flows-combined'].map(name => 'node scripts/inventory.mjs case ' + name + ' --review'));
