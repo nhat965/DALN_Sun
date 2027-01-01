@@ -1,0 +1,30 @@
+{
+  "id": "inventory.calendar-check.1",
+  "classification": "EXPLORATORY",
+  "createdAfter": "Review of sales_alignment.json and inspection of Set C first-of-month common decrement modes and 2025-01-20 to 2025-02-05 for STR-006 / PROD-0000202. All dates are retrospective. No independent confirmation.",
+  "hypothesis": "The multiple for a clean single-day sales decrement may equal the number of calendar days until the next strictly later last Sunday of month. At a boundary, a change of basis could coincide with a reported balance change even if sales were zero. A match is numerical only.",
+  "inputs": {
+    "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "alignmentProtocol": "ff919f6e88d9ca911bedf3d67fba26284fa5d6b6339fd908625a6db1c5b5f92b",
+    "series": [
+      "set-c",
+      "set-d"
+    ]
+  },
+  "groups": {
+    "sales": "Exactly the positive-sale pairs from inventory-sales-alignment-v1.json. Do not insert zero sales between transactions for Set D.",
+    "nonSelling": "Set C only. Contiguous pairs with zero units, no return flag true, both stock observations. Count any change, transition to zero, absolute and signed changes. Separate boundary days, other Sundays and weekdays.",
+    "cohorts": "Separate datasets, before 2025 vs later, boundary vs non-boundary for Set C, separate reporting by store, and all four Sundays before each tested boundary where observed. Store-day counts are descriptive only."
+  },
+  "comparators": [
+    "One source stock unit per selling unit",
+    "Days strictly before next last Sunday of month, counting the sale day",
+    "Days strictly before next last Saturday of month",
+    "Days strictly before next last Monday of month",
+    "Days strictly before next last calendar day of month",
+    "Single most common exact positive integer multiple from other stores and articles on the same date, under the original support rules"
+  ],
+  "metrics": "Count exact signed matches in all eligible cases and on common support. Count newly matched and missed one-for-one cases. Report the direction and timing of non-selling changes separately. No p-values or pooled site claims. No tuning around residuals.",
+  "boundaries": "Calendar is deterministic, no future values, no future-derived fields or cross-source joins. Never infer receipts, lost sales, theft, stock units, physical or shelf availability. Never divide balances, change ledger values or rank, or infer a product action. Display only inside diagnostic review.",
+  "verification": "Check fixed edge dates, elapsed lengths, equality with previous eligibility counts and previous peer counts, no stock or thresholds written. Flag any inconsistent populations."
+}
