@@ -22,6 +22,30 @@ def fixture(db, dataset, paths, stats):
 
 
 class SharedBudget(unittest.TestCase):
+    def test_disappearing_file_restarts_complete_scan_and_continued_churn_blocks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            (base / "old").write_bytes(b"123")
+            nested = base / "nested"
+            nested.mkdir()
+            (nested / "current").write_bytes(b"12345")
+            original = Path.iterdir
+            visited = []
+
+            def race(folder):
+                if folder == nested and not visited:
+                    visited.append(folder)
+                    (base / "new").write_bytes(b"ab")
+                    return iter([nested / "disappeared"])
+                return original(folder)
+
+            with patch.object(Path, "iterdir", race):
+                self.assertEqual(source.measure(base), 10)
+            with patch.object(Path, "iterdir", side_effect=FileNotFoundError) as attempts:
+                with self.assertRaisesRegex(ValueError, "changed repeatedly"):
+                    source.measure(base)
+                self.assertEqual(attempts.call_count, 3)
+
     def test_prior_floor_cannot_be_lowered_or_consume_more_than_the_project_cap(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(source, "study_root", return_value=Path(temp)), \
                 patch.object(source, "daily_root", return_value=Path(temp).parent / "external"), \

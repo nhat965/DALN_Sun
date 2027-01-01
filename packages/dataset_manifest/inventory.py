@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import tempfile
 import time
 from urllib.parse import urlsplit
@@ -32,16 +33,31 @@ def study_root():
     return external(path, "study")
 
 
-def measure(folder):
+def _walk_size(folder):
     size = 0
     for p in folder.iterdir():
-        require(not p.is_symlink() and not p.is_junction(), "Linked research output")
-        if p.is_dir():
-            size += measure(p)
+        info = p.stat(follow_symlinks=False)
+        require(not stat.S_ISLNK(info.st_mode) and
+                not getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+                "Linked research output")
+        if stat.S_ISDIR(info.st_mode):
+            size += _walk_size(p)
         else:
-            require(p.is_file(), "Unexpected research entry")
-            size += p.stat().st_size
+            require(stat.S_ISREG(info.st_mode), "Unexpected research entry")
+            size += info.st_size
     return size
+
+
+def measure(folder):
+    # A temporary log or capture can vanish between enumeration and stat. Discard
+    # the whole partial sum and retry from the root. Never skip individual files.
+    for attempt in range(3):
+        try:
+            return _walk_size(folder)
+        except FileNotFoundError:
+            if attempt >= 2:
+                raise ValueError("Inventory changed repeatedly during measurement") from None
+    raise AssertionError("Unreachable scan state")
 
 
 def prior_floor():
