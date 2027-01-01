@@ -148,6 +148,7 @@ const balanceRisk = z.union([
 ]);
 const predicted = z.object({
   status: z.enum(['AVAILABLE', 'OUTSIDE_STUDY', 'UNSUPPORTED', 'INDEX_NOT_READY']),
+  version: z.literal('inventory.forecast.1').optional(),
   target: z.enum(['NEXT_UNAVAILABLE_WEEK', 'NEXT_ZERO_BALANCE', 'NEXT_ZERO_LEDGER_WEEK']).optional(), checksum: digest.optional(),
   current: z.array(z.object({
     day, horizon: z.union([z.literal(1), z.literal(7)]), cutoff: day, model: digest, digests: z.record(id, digest),

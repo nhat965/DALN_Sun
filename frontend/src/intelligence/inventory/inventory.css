@@ -69,6 +69,20 @@
 .iv .iv-weekly-table progress::-moz-progress-bar { background: var(--bar); }
 .iv .iv-weekly-table td:nth-child(4) progress { --bar: var(--color-accent); }
 .iv .iv-weekly-hint { display: none; }
+.iv .iv-capacity-form .iv-fields { grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+.iv .iv-capacity tr[aria-current=true] > *, .iv .iv-capacity-results tr[aria-current=true] > * { background: var(--color-tint); }
+.iv .iv-capacity .iv-weekly-table progress { --bar: var(--color-accent); }
+.iv :is(.iv-capacity, .iv-capacity-results) .iv-weekly-table { max-height: none; }
+.iv .iv-capacity-list td:nth-child(5) { min-width: 105px; }
+.iv .iv-capacity-list details[open] { width: min(310px, 60vw); }
+.iv .iv-capacity-pages { font-size: 13px; }
+.iv .iv-capacity .iv-plan-counts, .iv .iv-capacity-results .iv-plan-counts { margin-block: 0; }
+.iv .iv-capacity-list th:first-child { position: sticky; left: 0; background: var(--color-bg); min-width: 82px; }
+.iv .iv-capacity-list thead th:first-child { z-index: 1; }
+.iv .iv-capacity-list .iv-link { white-space: nowrap; }
+.iv .iv-capacity-list summary { justify-content: start; }
+.iv .iv-capacity-pages { align-items: center; }
+.iv .iv-capacity-results .iv-weekly-difference p + b { display: block; margin-top: 10px; }
 @container (max-width: 539px) {
   .iv .iv-weekly-hint { display: block; position: sticky; left: 0; margin-bottom: 8px; }
   /* Keep the method, top-up, shortage and closing quantities together at 320 px. */

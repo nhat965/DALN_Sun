@@ -39,6 +39,7 @@ const cases = [
   { title: 'Sổ tuần thiếu tồn', dataset: 'test-shop', store: 'SHOP', sku: 'A159343', date: '2021-02-21', tab: 'replay' },
   { title: 'Bổ sung theo tuần', dataset: 'test-shop', store: 'SHOP', sku: 'A101554', date: '2022-03-06', tab: 'simulation' },
   { title: 'Dư sau khi bổ sung', dataset: 'test-shop', store: 'SHOP', sku: 'A100303', date: '2022-03-06', tab: 'simulation' },
+  { title: 'Chia hàng khi có giới hạn', dataset: 'test-shop', store: 'SHOP', sku: 'A118582', date: '2022-03-06', tab: 'simulation', capacity: '1' },
   { title: 'VN2 · Cửa hàng 61', dataset: 'set-a', store: '61', sku: '23', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Mức đáp ứng', dataset: 'set-a', store: '63', sku: '124', date: '2024-04-14', tab: 'simulation' },
   { title: 'VN2 · Cửa hàng 60', dataset: 'set-a', store: '60', sku: '126', date: '2024-04-14', tab: 'simulation' },
@@ -86,6 +87,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
       for (const key of Object.keys(params)) if (key.startsWith('tw') && !change[key]) delete next[key];
     }
     if (next.tab !== params.tab) delete next.review;
+    if (next.tab !== 'simulation' || next.dataset !== 'test-shop') delete next.capacity;
     const query = Object.fromEntries(Object.entries(next).map(([k, v]) => ['iv.' + k, v]));
     const url = '?source=RESEARCH&' + queryString(query) + '#inventory-twin';
     if (push) history.pushState(null, '', url);
@@ -107,7 +109,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
   const first = selected?.first ?? data?.first ?? '';
   const validDay = !!data && validClosingDate(date, first, data.last, isWeekly(dataset));
   const clear = { ...resetFilters, origin: undefined, sku: undefined, channel: undefined, date: undefined, review: undefined,
-    rotation: undefined, tab: 'overview' };
+    rotation: undefined, capacity: undefined, tab: 'overview' };
   const reset = () => navigate({ ...clear, store: undefined });
   const selectTab = (name: string) => navigate({ ...resetFilters, tab: name, review: undefined, origin: undefined, rotation: undefined }, true);
   const nav = <nav className="iv-nav" aria-label="Quản lý tồn kho">
@@ -229,7 +231,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
           {tab === 'spatial' ? <Suspense fallback={<Loading label="Đang mở vị trí…"/>}>
             <SpatialInventory selection={selection} navigate={navigate}/>
           </Suspense> : tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
-            <Replenishment selection={selection} navigate={navigate}/>
+            <Replenishment selection={selection} navigate={navigate} capacity={params.capacity === '1'}/>
           </Suspense> : isProduct && params.sku ?
             <ProductHistory key={[dataset, store, params.sku, params.channel].join('/')} selection={selection} params={{ ...params, tab }} last={data.last} navigate={navigate}/> :
             <>

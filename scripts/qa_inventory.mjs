@@ -84,16 +84,17 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan','delivery','weekly','weekly-review'].includes(panel)) {
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan','delivery','weekly','weekly-review','capacity','capacity-review','capacity-list'].includes(panel)) {
+        if (panel.startsWith('capacity')) await reveal(iv.locator('.iv-'+panel));
         if (panel === 'weekly') await reveal(iv.locator('.iv-weekly-output'));
         if (panel === 'weekly-review') await reveal(iv.locator('.iv-weekly-review'));
-        if (panel === 'weekly' || panel === 'weekly-review') {
+        if (['weekly','weekly-review','capacity','capacity-review'].includes(panel)) {
           const complete = await iv.locator('.iv-weekly-table').evaluateAll(tables => tables.map(container => {
             const viewport = container.getBoundingClientRect();
             return [...container.querySelectorAll('tr > :nth-child(-n+4)')].every(cell =>
               cell.getBoundingClientRect().right <= viewport.right+1 && cell.scrollWidth <= cell.clientWidth+1);
           }));
-          assert.deepEqual(complete,panel === 'weekly' ? [true] : [true,true]);
+          assert.deepEqual(complete,panel.endsWith('-review') ? [true,true] : [true]);
         }
         if (panel === 'delivery') await reveal(iv.locator('.iv-simulation-follow'));
         if (panel === 'plan') await reveal(iv.locator('.iv-inspection-plan'));
@@ -999,6 +1000,100 @@ try {
     await follow.getByText(/nằm ngoài dữ liệu đã công bố/).waitFor();
     assert.equal(await retrospective.count(),0);
     mark('Two weekly ledger replays, book opt-in, no prefetch, delivery delay, stale review rejection, fractions and reset');
+  }
+  {
+    const form=iv.locator('.iv-capacity-form'), accept=form.getByRole('checkbox');
+    const submit=link('So sánh cách cấp hàng'), follow=iv.locator('.iv-capacity-review');
+    const toggle=follow.locator(':scope > summary'), controls=iv.locator('.iv-capacity');
+    const table=controls.locator('.iv-weekly-table'), outcomes=follow.locator('.iv-weekly-table');
+    const cells=(region,id)=>region.locator('tr[data-rule="'+id+'"] td').allTextContents();
+    const before=deliveryReads.length;
+    await example('Chia hàng khi có giới hạn');
+    await form.getByText(/A118582/).waitFor();
+    assert.ok(await submit.isDisabled());
+    await accept.press('Space');
+    await submit.press('Enter');
+    await table.waitFor();
+    assert.equal(deliveryReads.length,before);
+    assert.equal(await table.locator('tbody tr').count(),7);
+    assert.deepEqual((await cells(table,'Q90')).slice(0,2),['3.000','8']);
+    assert.deepEqual((await cells(table,'MARGINAL_Q90')).slice(0,2),['3.000','56']);
+    assert.equal((await cells(table,'Q90')).at(-1),'0');
+    assert.equal((await cells(table,'MARGINAL_Q90')).at(-1),'80');
+    await reveal(controls);
+    await shot('capacity');
+    await fit('capacity');
+    const reviewPath='**/inventory/v1/simulation-review.json?*';
+    const mismatch=async route=>{
+      const response=await route.fetch();
+      const json=await response.json();
+      json.data.result.methods[4].short++;
+      await route.fulfill({response,json});
+    };
+    await page.route(reviewPath,mismatch);
+    await toggle.press('Enter');
+    await follow.getByText(/Kết quả phân bổ không khớp/).waitFor();
+    assert.equal(await outcomes.count(),0);
+    await page.unroute(reviewPath,mismatch);
+    await follow.getByRole('button',{name:'Thử tải lại'}).click();
+    await outcomes.waitFor();
+    assert.deepEqual((await cells(outcomes,'Q90')).slice(0,4),['3.000','2.748','77','140']);
+    assert.deepEqual((await cells(outcomes,'MARGINAL_Q90')).slice(0,4),['3.000','2.412','67','60']);
+    assert.equal(deliveryReads.length,before+2);
+    assert.equal(deliveryReads.at(-1).body.scenario.mode,'WEEKLY_CAPACITY');
+    await reveal(follow);
+    await shot('capacity-review');
+    await fit('capacity-review');
+    await field('Cách cấp cần xem').selectOption('Q90');
+    await controls.getByText(/A118582 · Nhận 0 trên/).waitFor();
+    assert.equal(await outcomes.count(),0);
+    await field('Nhóm mã cần xem').selectOption('DEFERRED');
+    await controls.getByRole('heading',{name:/Bị hoãn/}).waitFor();
+    await controls.getByRole('button',{name:'Trang sau'}).click();
+    await controls.getByText(/Trang 2\//).waitFor();
+    assert.ok(await controls.locator('.iv-capacity-list').evaluate(el=>document.activeElement===el));
+    assert.equal(deliveryReads.length,before+2);
+    const list=controls.locator('.iv-capacity-list');
+    const rows=list.locator('tbody tr');
+    assert.equal(await rows.count(),10);
+    assert((await rows.locator('td:nth-child(4)').allTextContents()).every(n=>n==='0'));
+    await list.locator('summary').first().click();
+    await reveal(list);
+    await shot('capacity-deferred');
+    await fit('capacity-list');
+    const sku=await list.getByRole('button').first().innerText();
+    await list.getByRole('button').first().press('Enter');
+    await heading(sku);
+    assert.equal(new URL(page.url()).searchParams.has('iv.capacity'),false);
+    assert.equal(await review.isChecked(),false);
+    mark('Whole-store allocation, SKU and pack limits, gated next-sales review, mismatch refusal, paging and replay');
+    await example('Bổ sung theo tuần');
+    await link('Chia hàng cho cửa hàng').click();
+    await form.getByText(/A101554/).waitFor();
+    assert.equal(await accept.isChecked(),false);
+    await accept.check();
+    await submit.click();
+    await toggle.click();
+    await outcomes.waitFor();
+    assert.equal((await cells(outcomes,'Q90'))[3],'0');
+    assert.equal((await cells(outcomes,'MARGINAL_Q90'))[3],'57');
+    await field('Phần số dư dùng được').selectOption('50');
+    assert.equal(await accept.isChecked(),false);
+    assert.equal(await follow.count(),0);
+    await field('Đơn vị mỗi lô').fill('6');
+    await field('Tối đa bao nhiêu đơn vị?').fill('5');
+    await accept.check();
+    await submit.click();
+    await table.waitFor();
+    assert((await table.locator('tbody td:nth-child(2)').allTextContents()).every(n=>n==='0'));
+    await field('Nhóm mã cần xem').selectOption('ALLOCATED');
+    await controls.getByText(/Không có mã trong nhóm này/).waitFor();
+    await form.getByRole('button',{name:'Khôi phục'}).click();
+    assert.equal(await controls.count(),0);
+    assert.equal(await field('Tối đa bao nhiêu đơn vị?').inputValue(),'3000');
+    assert.equal(await submit.isDisabled(),true);
+    assert.equal(deliveryReads.length,before+3);
+    mark('Displaced SKU, fresh opt-in, insufficient space for a pack, empty receiving list and reset');
   }
   await example('Nhận hàng theo giây');
   await heading('R032 · MK1E4LL/A');

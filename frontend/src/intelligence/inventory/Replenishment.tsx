@@ -11,6 +11,7 @@ import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Na
 
 const DeliveryCycle = lazy(() => import('./DeliveryCycle'));
 const WeeklyLedger = lazy(() => import('./WeeklyLedger'));
+const WeeklyCapacity = lazy(() => import('./WeeklyCapacity'));
 const SimulationReview = lazy(() => import('./SimulationReview'));
 const n = z.number().finite();
 const metrics = z.object({
@@ -356,16 +357,23 @@ function Planning({ selection, data, navigate }: { selection: Selection; data: D
   </>;
 }
 
-export function Replenishment({ selection, navigate }: { selection: Selection; navigate: Navigate }) {
+export function Replenishment({ selection, navigate, capacity }: { selection: Selection; navigate: Navigate; capacity: boolean }) {
   const weekly = selection.dataset === 'set-a';
   const cycle = selection.dataset === 'bhagwati';
   const q = useInventory('replay', selection, detail, !weekly && !cycle);
+  const Shop = capacity ? WeeklyCapacity : WeeklyLedger;
   return <>
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
+    {selection.dataset === 'test-shop' && <div className="iv-actions">
+      <Button aria-pressed={!capacity} variant={!capacity ? 'primary' : undefined}
+        onClick={() => navigate({ capacity:undefined },true)}>Một mã hàng</Button>
+      <Button aria-pressed={capacity} variant={capacity ? 'primary' : undefined}
+        onClick={() => navigate({ capacity:'1' },true)}>Chia hàng cho cửa hàng</Button>
+    </div>}
     {cycle ? <DeliveryCycle selection={selection}/> : weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
       q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
       selection.dataset === 'test-shop' ?
-      <WeeklyLedger key={[q.data.state.checksum,q.data.predictions.status,q.data.predictions.checksum].join('/')}
+      <Shop key={[q.data.state.checksum,q.data.predictions.status,q.data.predictions.checksum].join('/')}
         data={q.data} selection={selection} navigate={navigate}/> :
       <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data} navigate={navigate}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;
