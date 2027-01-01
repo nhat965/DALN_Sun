@@ -618,198 +618,198 @@
       "host": {"os": "win32", "node": "v24.16.0", "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ", "logicalProcessors": 12, "ram": 16312721408},
       "mode": "real",
       "dispatch": "SERIAL",
-      "bootMs": 53.9259,
+      "bootMs": 57.8486,
       "scope": "Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.",
       "routes": {
         "C_history": {
-          "firstMs": 100.5054,
-          "ms": {"n": 100, "p50": 5.8215, "p95": 8.8789, "p99": 10.3598, "max": 13.7817},
-          "wireBytes": {"n": 100, "p50": 14935, "p95": 20067, "p99": 20289, "max": 20306},
-          "elapsedMs": 715.584,
-          "processCpuMs": 484
+          "firstMs": 108.7162,
+          "ms": {"n": 100, "p50": 6.4365, "p95": 9.8546, "p99": 12.2038, "max": 13.0391},
+          "wireBytes": {"n": 100, "p50": 16796, "p95": 22955, "p99": 23434, "max": 23793},
+          "elapsedMs": 803.0753,
+          "processCpuMs": 624
         },
         "D_interval_history": {
-          "firstMs": 51.2073,
-          "ms": {"n": 100, "p50": 5.0393, "p95": 6.1162, "p99": 8.9985, "max": 9.3294},
-          "wireBytes": {"n": 100, "p50": 14472, "p95": 17296, "p99": 17296, "max": 17296},
-          "elapsedMs": 590.1684,
-          "processCpuMs": 312
+          "firstMs": 53.0695,
+          "ms": {"n": 100, "p50": 5.3996, "p95": 7.1288, "p99": 9.2751, "max": 9.6442},
+          "wireBytes": {"n": 100, "p50": 14476, "p95": 17300, "p99": 17300, "max": 17300},
+          "elapsedMs": 622.9941,
+          "processCpuMs": 453
         },
         "VN2_weekly_history": {
-          "firstMs": 21.8654,
-          "ms": {"n": 100, "p50": 6.0949, "p95": 7.8259, "p99": 8.6332, "max": 8.7879},
-          "wireBytes": {"n": 100, "p50": 12460, "p95": 16909, "p99": 17132, "max": 17132},
-          "elapsedMs": 668.0051,
-          "processCpuMs": 532
+          "firstMs": 21.7268,
+          "ms": {"n": 100, "p50": 6.2714, "p95": 8.0111, "p99": 8.6095, "max": 10.2882},
+          "wireBytes": {"n": 100, "p50": 12464, "p95": 16913, "p99": 17136, "max": 17136},
+          "elapsedMs": 680.9181,
+          "processCpuMs": 625
         },
         "shop_weekly_history": {
-          "firstMs": 55.7352,
-          "ms": {"n": 100, "p50": 6.105, "p95": 7.8349, "p99": 8.6252, "max": 9.0722},
-          "wireBytes": {"n": 100, "p50": 20279, "p95": 21932, "p99": 21983, "max": 21984},
-          "elapsedMs": 694.3211,
-          "processCpuMs": 594
+          "firstMs": 57.3624,
+          "ms": {"n": 100, "p50": 6.7782, "p95": 9.7377, "p99": 11.0304, "max": 11.6107},
+          "wireBytes": {"n": 100, "p50": 20283, "p95": 21936, "p99": 21987, "max": 21988},
+          "elapsedMs": 786.9166,
+          "processCpuMs": 579
         },
         "shop_uncached": {
-          "firstMs": 20.0647,
-          "ms": {"n": 40, "p50": 7.9774, "p95": 14.1773, "p99": null, "max": 14.7501},
-          "wireBytes": {"n": 40, "p50": 7246, "p95": 7297, "p99": null, "max": 7329},
-          "elapsedMs": 377.9835,
+          "firstMs": 24.3327,
+          "ms": {"n": 40, "p50": 8.3391, "p95": 14.958, "p99": null, "max": 15.4635},
+          "wireBytes": {"n": 40, "p50": 7286, "p95": 7337, "p99": null, "max": 7369},
+          "elapsedMs": 407.4509,
           "processCpuMs": 359
         },
         "D_filter_cached": {
-          "firstMs": 81.2874,
-          "ms": {"n": 100, "p50": 0.7496, "p95": 0.9915, "p99": 1.3978, "max": 3.2318},
-          "wireBytes": {"n": 100, "p50": 8811, "p95": 12803, "p99": 12860, "max": 12860},
-          "elapsedMs": 170.2104,
-          "processCpuMs": 187
+          "firstMs": 94.6592,
+          "ms": {"n": 100, "p50": 0.7923, "p95": 1.0342, "p99": 1.734, "max": 3.7615},
+          "wireBytes": {"n": 100, "p50": 8877, "p95": 12869, "p99": 12926, "max": 12926},
+          "elapsedMs": 188.6344,
+          "processCpuMs": 109
         },
         "D_store_day_uncached": {
-          "firstMs": 44.0943,
-          "ms": {"n": 40, "p50": 33.8942, "p95": 39.0684, "p99": null, "max": 75.9601},
-          "wireBytes": {"n": 40, "p50": 7085, "p95": 7206, "p99": null, "max": 7220},
-          "elapsedMs": 1453.3743,
-          "processCpuMs": 1110
+          "firstMs": 45.1516,
+          "ms": {"n": 40, "p50": 34.7306, "p95": 39.2831, "p99": null, "max": 44.6061},
+          "wireBytes": {"n": 40, "p50": 7151, "p95": 7272, "p99": null, "max": 7286},
+          "elapsedMs": 1459.7268,
+          "processCpuMs": 1157
         },
         "C_inspection": {
-          "firstMs": 17.4901,
-          "ms": {"n": 100, "p50": 5.2719, "p95": 7.5148, "p99": 8.1816, "max": 8.3951},
-          "wireBytes": {"n": 100, "p50": 1252, "p95": 1255, "p99": 1255, "max": 1255},
-          "elapsedMs": 570.3001,
-          "processCpuMs": 484
+          "firstMs": 27.6609,
+          "ms": {"n": 100, "p50": 5.4339, "p95": 7.9363, "p99": 8.9098, "max": 9.4107},
+          "wireBytes": {"n": 100, "p50": 1395, "p95": 1398, "p99": 1398, "max": 1398},
+          "elapsedMs": 603.7499,
+          "processCpuMs": 469
         },
         "D_inspection": {
-          "firstMs": 64.8362,
-          "ms": {"n": 100, "p50": 4.1373, "p95": 6.2999, "p99": 6.8672, "max": 7.4332},
-          "wireBytes": {"n": 100, "p50": 1238, "p95": 1238, "p99": 1238, "max": 1238},
-          "elapsedMs": 497.6244,
-          "processCpuMs": 375
+          "firstMs": 65.1544,
+          "ms": {"n": 100, "p50": 4.188, "p95": 6.2265, "p99": 7.9694, "max": 10.8172},
+          "wireBytes": {"n": 100, "p50": 1240, "p95": 1240, "p99": 1240, "max": 1240},
+          "elapsedMs": 508.8809,
+          "processCpuMs": 515
         },
         "D_balance_risk": {
-          "firstMs": 14.8581,
-          "ms": {"n": 100, "p50": 4.6291, "p95": 6.6435, "p99": 6.9607, "max": 7.0891},
-          "wireBytes": {"n": 100, "p50": 14434, "p95": 14434, "p99": 14434, "max": 14434},
-          "elapsedMs": 509.6687,
-          "processCpuMs": 454
+          "firstMs": 12.4163,
+          "ms": {"n": 100, "p50": 5.1697, "p95": 7.5933, "p99": 8.0655, "max": 8.2772},
+          "wireBytes": {"n": 100, "p50": 14438, "p95": 14438, "p99": 14438, "max": 14438},
+          "elapsedMs": 572.1488,
+          "processCpuMs": 469
         },
         "VN2_simulation": {
-          "firstMs": 19.2163,
-          "ms": {"n": 100, "p50": 8.7473, "p95": 11.6807, "p99": 14.5938, "max": 22.9589},
-          "wireBytes": {"n": 100, "p50": 4972, "p95": 4972, "p99": 4972, "max": 4972},
-          "elapsedMs": 962.8282,
-          "processCpuMs": 906
+          "firstMs": 21.6429,
+          "ms": {"n": 100, "p50": 9.062, "p95": 11.6115, "p99": 12.5115, "max": 12.8963},
+          "wireBytes": {"n": 100, "p50": 4974, "p95": 4974, "p99": 4974, "max": 4974},
+          "elapsedMs": 972.1111,
+          "processCpuMs": 766
         },
         "Bhagwati_simulation": {
-          "firstMs": 10.7201,
-          "ms": {"n": 100, "p50": 9.1603, "p95": 11.5112, "p99": 13.0396, "max": 18.3684},
-          "wireBytes": {"n": 100, "p50": 9390, "p95": 9390, "p99": 9390, "max": 9390},
-          "elapsedMs": 980.3741,
-          "processCpuMs": 844
+          "firstMs": 14.4027,
+          "ms": {"n": 100, "p50": 9.1956, "p95": 11.767, "p99": 15.2439, "max": 16.886},
+          "wireBytes": {"n": 100, "p50": 9392, "p95": 9392, "p99": 9392, "max": 9392},
+          "elapsedMs": 990.1665,
+          "processCpuMs": 812
         },
         "RestockCheck_replay": {
-          "firstMs": 3.4915,
-          "ms": {"n": 100, "p50": 0.604, "p95": 0.7464, "p99": 0.7881, "max": 0.824},
-          "wireBytes": {"n": 100, "p50": 3187, "p95": 3187, "p99": 3187, "max": 3187},
-          "elapsedMs": 69.7529,
-          "processCpuMs": 63
+          "firstMs": 3.6063,
+          "ms": {"n": 100, "p50": 0.5736, "p95": 0.7594, "p99": 1.161, "max": 1.1814},
+          "wireBytes": {"n": 100, "p50": 3189, "p95": 3189, "p99": 3189, "max": 3189},
+          "elapsedMs": 68.0809,
+          "processCpuMs": 47
         },
         "Apparel_replay": {
-          "firstMs": 27.0006,
-          "ms": {"n": 100, "p50": 15.7428, "p95": 18.0788, "p99": 20.1588, "max": 28.5023},
-          "wireBytes": {"n": 100, "p50": 26149, "p95": 26149, "p99": 26149, "max": 26149},
-          "elapsedMs": 1670.5325,
-          "processCpuMs": 1452
+          "firstMs": 26.9184,
+          "ms": {"n": 100, "p50": 15.6231, "p95": 18.9752, "p99": 23.7872, "max": 30.1846},
+          "wireBytes": {"n": 100, "p50": 26151, "p95": 26151, "p99": 26151, "max": 26151},
+          "elapsedMs": 1665.8445,
+          "processCpuMs": 1468
         },
         "AgriShelf_annotation": {
-          "firstMs": 5.019,
-          "ms": {"n": 100, "p50": 0.944, "p95": 1.1054, "p99": 1.3146, "max": 5.5383},
+          "firstMs": 6.6249,
+          "ms": {"n": 100, "p50": 0.9244, "p95": 1.4384, "p99": 3.7945, "max": 4.8836},
           "wireBytes": {"n": 100, "p50": 66388, "p95": 66388, "p99": 66388, "max": 66388},
-          "elapsedMs": 118.2641,
-          "processCpuMs": 79
+          "elapsedMs": 129.303,
+          "processCpuMs": 126
         },
         "LT_hourly": {
-          "firstMs": 35.3363,
-          "ms": {"n": 100, "p50": 1.3672, "p95": 2.29, "p99": 2.7933, "max": 6.7939},
+          "firstMs": 36.4619,
+          "ms": {"n": 100, "p50": 1.3836, "p95": 2.0923, "p99": 3.5323, "max": 3.5611},
           "wireBytes": {"n": 100, "p50": 12266, "p95": 13060, "p99": 13060, "max": 13060},
-          "elapsedMs": 192.8145,
-          "processCpuMs": 219
+          "elapsedMs": 192.6451,
+          "processCpuMs": 125
         },
         "simulation_3x100": {
-          "firstMs": 15.0232,
-          "ms": {"n": 100, "p50": 9.356, "p95": 11.5674, "p99": 13.3171, "max": 16.6638},
-          "wireBytes": {"n": 100, "p50": 22739, "p95": 22739, "p99": 22739, "max": 22739},
-          "elapsedMs": 1004.3123,
-          "processCpuMs": 953
+          "firstMs": 16.8998,
+          "ms": {"n": 100, "p50": 10.1025, "p95": 12.8817, "p99": 14.5374, "max": 16.9457},
+          "wireBytes": {"n": 100, "p50": 22882, "p95": 22882, "p99": 22882, "max": 22882},
+          "elapsedMs": 1073.9039,
+          "processCpuMs": 922
         },
         "spatial_synthetic": {
-          "firstMs": 14.1349,
-          "ms": {"n": 25, "p50": 5.8524, "p95": 7.6639, "p99": null, "max": 8.664},
+          "firstMs": 14.1563,
+          "ms": {"n": 25, "p50": 6.3732, "p95": 9.5695, "p99": null, "max": 9.6868},
           "wireBytes": {"n": 25, "p50": 34773, "p95": 34773, "p99": null, "max": 34773},
-          "elapsedMs": 170.0541,
-          "processCpuMs": 156
+          "elapsedMs": 184.1995,
+          "processCpuMs": 15
         },
         "C_evidence": {
-          "firstMs": 6.2891,
-          "ms": {"n": 100, "p50": 4.5054, "p95": 5.9892, "p99": 7.7, "max": 10.0957},
-          "wireBytes": {"n": 100, "p50": 23070, "p95": 31613, "p99": 31657, "max": 33223},
-          "elapsedMs": 485.4522,
-          "processCpuMs": 390
+          "firstMs": 7.2373,
+          "ms": {"n": 100, "p50": 5.0247, "p95": 6.8722, "p99": 8.4076, "max": 8.5875},
+          "wireBytes": {"n": 100, "p50": 23367, "p95": 31987, "p99": 32031, "max": 33599},
+          "elapsedMs": 525.2267,
+          "processCpuMs": 437
         }
       },
       "indexes": {
-        "set-c": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
-        "set-d": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
-        "set-a": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
-        "test-shop": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
-        "bhagwati": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
+        "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+        "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "set-a": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+        "test-shop": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "bhagwati": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
         "restockcheck": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
         "apparel": "b70cac33bbd5836754210236b9e787d17bfb16f3a461f0ace347c2593198866e",
         "agrishelf": "044e6966dd835f03df5de01b3d8aaf71a1db7c0f13755d074601c07cd2682253",
         "validation": "fc152fe5da5b23e0d06d59b74babd693de7dc9664dbf9659a612f689e331b1dc"
       },
       "requests": 2848,
-      "bytes": 44827815,
+      "bytes": 46604679,
       "skipped": [],
       "concurrent": {
         "label": "D_4_concurrent_uncached",
         "stores": ["STR-1010"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 132.4927, "p95": 174.4927, "p99": null, "max": 174.6848},
-        "firstBatch": {"n": 4, "p50": 129.8647, "p95": 130.3297, "p99": null, "max": 130.3297},
-        "subsequentBatches": {"n": 36, "p50": 132.6334, "p95": 174.5731, "p99": null, "max": 174.6848},
-        "elapsedMs": 1381.2623,
-        "processCpuMs": 1234
+        "ms": {"n": 40, "p50": 137.0258, "p95": 162.2452, "p99": null, "max": 162.4658},
+        "firstBatch": {"n": 4, "p50": 162.2452, "p95": 162.4658, "p99": null, "max": 162.4658},
+        "subsequentBatches": {"n": 36, "p50": 136.9056, "p95": 145.2077, "p99": null, "max": 145.335},
+        "elapsedMs": 1408.1077,
+        "processCpuMs": 1250
       },
       "crossStore": {
         "label": "D_4_stores",
         "stores": ["STR-1010", "STR-1198", "STR-1006", "STR-1044"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 133.6411, "p95": 232.9708, "p99": null, "max": 233.3699},
-        "firstBatch": {"n": 4, "p50": 232.9708, "p95": 233.3699, "p99": null, "max": 233.3699},
-        "subsequentBatches": {"n": 36, "p50": 133.5382, "p95": 140.1983, "p99": null, "max": 140.2911},
-        "elapsedMs": 1456.0442,
-        "processCpuMs": 1234
+        "ms": {"n": 40, "p50": 142.3491, "p95": 240.8803, "p99": null, "max": 241.3281},
+        "firstBatch": {"n": 4, "p50": 240.8803, "p95": 241.3281, "p99": null, "max": 241.3281},
+        "subsequentBatches": {"n": 36, "p50": 142.2928, "p95": 185.4194, "p99": null, "max": 185.6039},
+        "elapsedMs": 1619.5152,
+        "processCpuMs": 1312
       },
-      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 204.5331, "p95": 256.809, "p99": null, "max": 257.2049}, "elapsedMs": 1995.2278, "processCpuMs": 1642},
+      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 210.2771, "p95": 263.3147, "p99": null, "max": 263.4848}, "elapsedMs": 2111.5569, "processCpuMs": 1673},
       "longReplay": {
         "source": "set-c",
         "repeatedDays": 125,
         "phases": [
-          {"cumulative": 125, "heapUsed": 43500464, "rss": 415121408, "external": 8142865},
-          {"cumulative": 250, "heapUsed": 42857552, "rss": 415125504, "external": 8124658},
-          {"cumulative": 375, "heapUsed": 42789272, "rss": 413794304, "external": 8124658},
-          {"cumulative": 500, "heapUsed": 42481584, "rss": 415084544, "external": 7972192},
-          {"cumulative": 625, "heapUsed": 42574040, "rss": 412823552, "external": 7921334},
-          {"cumulative": 750, "heapUsed": 42573600, "rss": 414240768, "external": 7921334},
-          {"cumulative": 875, "heapUsed": 42555176, "rss": 414248960, "external": 7972192},
-          {"cumulative": 1000, "heapUsed": 42630184, "rss": 414261248, "external": 7921334}
+          {"cumulative": 125, "heapUsed": 43750848, "rss": 508723200, "external": 8179719},
+          {"cumulative": 250, "heapUsed": 43114216, "rss": 508768256, "external": 7840065},
+          {"cumulative": 375, "heapUsed": 43081584, "rss": 508768256, "external": 7840065},
+          {"cumulative": 500, "heapUsed": 42698416, "rss": 508940288, "external": 8548037},
+          {"cumulative": 625, "heapUsed": 42791736, "rss": 507248640, "external": 8439259},
+          {"cumulative": 750, "heapUsed": 42801336, "rss": 509267968, "external": 8548037},
+          {"cumulative": 875, "heapUsed": 42791624, "rss": 509325312, "external": 8439259},
+          {"cumulative": 1000, "heapUsed": 42819576, "rss": 508747776, "external": 8439259}
         ],
         "explicitGC": true
       },
       "lookupCache": {"hits": 30, "misses": 10, "cacheEntries": 6, "rate": 0.75, "pattern": "10 unique Set C store-days, four consecutive listing endpoints each, separate in-process test"},
-      "process": {"seconds": 22.9510518, "cpuSeconds": 19.5, "meanSampledRss": 335881692, "rssSamples": 2848, "peakRss": 417304576},
-      "requestResponseSha256": "705dfad4a4aa0c85db13e1058d1fc1a7c5002901e688aacf76a1d09e0b212244",
+      "process": {"seconds": 24.4909389, "cpuSeconds": 20.25, "meanSampledRss": 362561207, "rssSamples": 2848, "peakRss": 512057344},
+      "requestResponseSha256": "f174a2d9a358c77a20d266041dd0a2a83e97448c2d09caf0654c258c5cbe3de1",
       "serverCounters": {"hits": 300, "misses": 205, "cacheEntries": 6}
     },
     "parallel": {
@@ -817,198 +817,198 @@
       "host": {"os": "win32", "node": "v24.16.0", "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ", "logicalProcessors": 12, "ram": 16312721408},
       "mode": "real",
       "dispatch": "BOUNDED_PARALLEL",
-      "bootMs": 53.3449,
+      "bootMs": 58.679,
       "scope": "Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.",
       "routes": {
         "C_history": {
-          "firstMs": 101.7146,
-          "ms": {"n": 100, "p50": 5.8464, "p95": 9.186, "p99": 10.5519, "max": 10.5643},
-          "wireBytes": {"n": 100, "p50": 14935, "p95": 20067, "p99": 20289, "max": 20306},
-          "elapsedMs": 724.8942,
-          "processCpuMs": 548
+          "firstMs": 103.867,
+          "ms": {"n": 100, "p50": 6.5687, "p95": 8.9503, "p99": 11.9711, "max": 13.067},
+          "wireBytes": {"n": 100, "p50": 16796, "p95": 22955, "p99": 23434, "max": 23793},
+          "elapsedMs": 800.5862,
+          "processCpuMs": 515
         },
         "D_interval_history": {
-          "firstMs": 51.1771,
-          "ms": {"n": 100, "p50": 5.2085, "p95": 6.5853, "p99": 7.8429, "max": 9.1851},
-          "wireBytes": {"n": 100, "p50": 14472, "p95": 17296, "p99": 17296, "max": 17296},
-          "elapsedMs": 604.5881,
-          "processCpuMs": 437
+          "firstMs": 52.2737,
+          "ms": {"n": 100, "p50": 5.3386, "p95": 7.0066, "p99": 9.0474, "max": 9.8586},
+          "wireBytes": {"n": 100, "p50": 14476, "p95": 17300, "p99": 17300, "max": 17300},
+          "elapsedMs": 621.8359,
+          "processCpuMs": 578
         },
         "VN2_weekly_history": {
-          "firstMs": 20.6453,
-          "ms": {"n": 100, "p50": 5.9614, "p95": 7.7704, "p99": 8.322, "max": 10.1333},
-          "wireBytes": {"n": 100, "p50": 12460, "p95": 16909, "p99": 17132, "max": 17132},
-          "elapsedMs": 658.3392,
-          "processCpuMs": 562
+          "firstMs": 21.2834,
+          "ms": {"n": 100, "p50": 6.6902, "p95": 10.3892, "p99": 12.3999, "max": 13.2009},
+          "wireBytes": {"n": 100, "p50": 12464, "p95": 16913, "p99": 17136, "max": 17136},
+          "elapsedMs": 746.9416,
+          "processCpuMs": 594
         },
         "shop_weekly_history": {
-          "firstMs": 55.9482,
-          "ms": {"n": 100, "p50": 6.0908, "p95": 8.0851, "p99": 9.1248, "max": 9.7944},
-          "wireBytes": {"n": 100, "p50": 20279, "p95": 21932, "p99": 21983, "max": 21984},
-          "elapsedMs": 707.1509,
-          "processCpuMs": 641
+          "firstMs": 56.5134,
+          "ms": {"n": 100, "p50": 6.2938, "p95": 7.8051, "p99": 9.469, "max": 9.6634},
+          "wireBytes": {"n": 100, "p50": 20283, "p95": 21936, "p99": 21987, "max": 21988},
+          "elapsedMs": 720.477,
+          "processCpuMs": 672
         },
         "shop_uncached": {
-          "firstMs": 20.6118,
-          "ms": {"n": 40, "p50": 8.0132, "p95": 14.2956, "p99": null, "max": 17.9581},
-          "wireBytes": {"n": 40, "p50": 7246, "p95": 7297, "p99": null, "max": 7329},
-          "elapsedMs": 391.8742,
-          "processCpuMs": 234
+          "firstMs": 21.0043,
+          "ms": {"n": 40, "p50": 7.9952, "p95": 15.4948, "p99": null, "max": 18.549},
+          "wireBytes": {"n": 40, "p50": 7286, "p95": 7337, "p99": null, "max": 7369},
+          "elapsedMs": 390.1165,
+          "processCpuMs": 359
         },
         "D_filter_cached": {
-          "firstMs": 79.5407,
-          "ms": {"n": 100, "p50": 0.8117, "p95": 1.324, "p99": 2.1488, "max": 3.449},
-          "wireBytes": {"n": 100, "p50": 8811, "p95": 12803, "p99": 12860, "max": 12860},
-          "elapsedMs": 177.9783,
-          "processCpuMs": 172
+          "firstMs": 85.181,
+          "ms": {"n": 100, "p50": 0.8451, "p95": 1.4889, "p99": 2.9755, "max": 6.3915},
+          "wireBytes": {"n": 100, "p50": 8877, "p95": 12869, "p99": 12926, "max": 12926},
+          "elapsedMs": 190.8488,
+          "processCpuMs": 156
         },
         "D_store_day_uncached": {
-          "firstMs": 51.7319,
-          "ms": {"n": 40, "p50": 34.1322, "p95": 38.9434, "p99": null, "max": 45.6474},
-          "wireBytes": {"n": 40, "p50": 7085, "p95": 7206, "p99": null, "max": 7220},
-          "elapsedMs": 1444.3628,
-          "processCpuMs": 1297
+          "firstMs": 50.1926,
+          "ms": {"n": 40, "p50": 35.1183, "p95": 38.4216, "p99": null, "max": 41.566},
+          "wireBytes": {"n": 40, "p50": 7151, "p95": 7272, "p99": null, "max": 7286},
+          "elapsedMs": 1458.6535,
+          "processCpuMs": 1266
         },
         "C_inspection": {
-          "firstMs": 16.2742,
-          "ms": {"n": 100, "p50": 5.077, "p95": 7.3342, "p99": 8.1792, "max": 8.8999},
-          "wireBytes": {"n": 100, "p50": 1252, "p95": 1255, "p99": 1255, "max": 1255},
-          "elapsedMs": 551.0092,
-          "processCpuMs": 376
+          "firstMs": 25.2052,
+          "ms": {"n": 100, "p50": 5.4581, "p95": 8.0493, "p99": 8.7063, "max": 10.4323},
+          "wireBytes": {"n": 100, "p50": 1395, "p95": 1398, "p99": 1398, "max": 1398},
+          "elapsedMs": 605.9783,
+          "processCpuMs": 453
         },
         "D_inspection": {
-          "firstMs": 63.2379,
-          "ms": {"n": 100, "p50": 3.9774, "p95": 5.7525, "p99": 6.9586, "max": 7.5438},
-          "wireBytes": {"n": 100, "p50": 1238, "p95": 1238, "p99": 1238, "max": 1238},
-          "elapsedMs": 482.1221,
-          "processCpuMs": 422
+          "firstMs": 64.9393,
+          "ms": {"n": 100, "p50": 4.1685, "p95": 5.8185, "p99": 8.0041, "max": 8.3924},
+          "wireBytes": {"n": 100, "p50": 1240, "p95": 1240, "p99": 1240, "max": 1240},
+          "elapsedMs": 502.1466,
+          "processCpuMs": 500
         },
         "D_balance_risk": {
-          "firstMs": 12.3291,
-          "ms": {"n": 100, "p50": 4.4846, "p95": 6.4547, "p99": 6.9008, "max": 7.1407},
-          "wireBytes": {"n": 100, "p50": 14434, "p95": 14434, "p99": 14434, "max": 14434},
-          "elapsedMs": 488.1233,
-          "processCpuMs": 390
+          "firstMs": 12.6614,
+          "ms": {"n": 100, "p50": 4.7779, "p95": 6.7943, "p99": 7.6329, "max": 10.1621},
+          "wireBytes": {"n": 100, "p50": 14438, "p95": 14438, "p99": 14438, "max": 14438},
+          "elapsedMs": 523.8301,
+          "processCpuMs": 437
         },
         "VN2_simulation": {
-          "firstMs": 18.4492,
-          "ms": {"n": 100, "p50": 8.7176, "p95": 11.3414, "p99": 11.6387, "max": 11.9672},
-          "wireBytes": {"n": 100, "p50": 4972, "p95": 4972, "p99": 4972, "max": 4972},
-          "elapsedMs": 948.8884,
-          "processCpuMs": 719
+          "firstMs": 23.4741,
+          "ms": {"n": 100, "p50": 9.4887, "p95": 12.2616, "p99": 13.636, "max": 13.7953},
+          "wireBytes": {"n": 100, "p50": 4974, "p95": 4974, "p99": 4974, "max": 4974},
+          "elapsedMs": 1018.1224,
+          "processCpuMs": 656
         },
         "Bhagwati_simulation": {
-          "firstMs": 10.3175,
-          "ms": {"n": 100, "p50": 8.9225, "p95": 11.2108, "p99": 11.6194, "max": 11.7727},
-          "wireBytes": {"n": 100, "p50": 9390, "p95": 9390, "p99": 9390, "max": 9390},
-          "elapsedMs": 948.3597,
-          "processCpuMs": 796
+          "firstMs": 10.9051,
+          "ms": {"n": 100, "p50": 9.1266, "p95": 12.6722, "p99": 13.4509, "max": 13.7645},
+          "wireBytes": {"n": 100, "p50": 9392, "p95": 9392, "p99": 9392, "max": 9392},
+          "elapsedMs": 974.6906,
+          "processCpuMs": 782
         },
         "RestockCheck_replay": {
-          "firstMs": 3.7102,
-          "ms": {"n": 100, "p50": 0.5816, "p95": 0.6914, "p99": 0.8206, "max": 0.8646},
-          "wireBytes": {"n": 100, "p50": 3187, "p95": 3187, "p99": 3187, "max": 3187},
-          "elapsedMs": 67.5896,
-          "processCpuMs": 63
+          "firstMs": 3.6408,
+          "ms": {"n": 100, "p50": 0.5716, "p95": 0.6502, "p99": 0.7211, "max": 0.8492},
+          "wireBytes": {"n": 100, "p50": 3189, "p95": 3189, "p99": 3189, "max": 3189},
+          "elapsedMs": 65.8987,
+          "processCpuMs": 79
         },
         "Apparel_replay": {
-          "firstMs": 27.1604,
-          "ms": {"n": 100, "p50": 15.3965, "p95": 18.1063, "p99": 19.378, "max": 29.316},
-          "wireBytes": {"n": 100, "p50": 26149, "p95": 26149, "p99": 26149, "max": 26149},
-          "elapsedMs": 1636.358,
-          "processCpuMs": 1360
+          "firstMs": 22.3863,
+          "ms": {"n": 100, "p50": 15.2163, "p95": 17.8475, "p99": 19.7587, "max": 26.8751},
+          "wireBytes": {"n": 100, "p50": 26151, "p95": 26151, "p99": 26151, "max": 26151},
+          "elapsedMs": 1609.9121,
+          "processCpuMs": 1328
         },
         "AgriShelf_annotation": {
-          "firstMs": 5.4018,
-          "ms": {"n": 100, "p50": 0.9602, "p95": 1.895, "p99": 4.1266, "max": 9.167},
+          "firstMs": 6.1721,
+          "ms": {"n": 100, "p50": 0.8491, "p95": 1.4913, "p99": 3.6716, "max": 7.3547},
           "wireBytes": {"n": 100, "p50": 66388, "p95": 66388, "p99": 66388, "max": 66388},
-          "elapsedMs": 140.6032,
-          "processCpuMs": 77
+          "elapsedMs": 125.3313,
+          "processCpuMs": 15
         },
         "LT_hourly": {
-          "firstMs": 35.2971,
-          "ms": {"n": 100, "p50": 1.3866, "p95": 2.0156, "p99": 2.5139, "max": 5.3405},
+          "firstMs": 36.8411,
+          "ms": {"n": 100, "p50": 1.4073, "p95": 2.2316, "p99": 3.0332, "max": 5.5697},
           "wireBytes": {"n": 100, "p50": 12266, "p95": 13060, "p99": 13060, "max": 13060},
-          "elapsedMs": 192.8185,
-          "processCpuMs": 219
+          "elapsedMs": 201.0891,
+          "processCpuMs": 156
         },
         "simulation_3x100": {
-          "firstMs": 15.1798,
-          "ms": {"n": 100, "p50": 9.3667, "p95": 11.5398, "p99": 12.8701, "max": 16.5417},
-          "wireBytes": {"n": 100, "p50": 22739, "p95": 22739, "p99": 22739, "max": 22739},
-          "elapsedMs": 1009.1039,
-          "processCpuMs": 876
+          "firstMs": 16.381,
+          "ms": {"n": 100, "p50": 9.5882, "p95": 11.7732, "p99": 16.5007, "max": 17.1893},
+          "wireBytes": {"n": 100, "p50": 22882, "p95": 22882, "p99": 22882, "max": 22882},
+          "elapsedMs": 1032.6704,
+          "processCpuMs": 781
         },
         "spatial_synthetic": {
-          "firstMs": 14.8102,
-          "ms": {"n": 25, "p50": 5.7865, "p95": 7.7896, "p99": null, "max": 8.644},
+          "firstMs": 14.224,
+          "ms": {"n": 25, "p50": 5.9268, "p95": 8.8505, "p99": null, "max": 8.8727},
           "wireBytes": {"n": 25, "p50": 34773, "p95": 34773, "p99": null, "max": 34773},
-          "elapsedMs": 169.797,
-          "processCpuMs": 171
+          "elapsedMs": 175.5549,
+          "processCpuMs": 187
         },
         "C_evidence": {
-          "firstMs": 6.5047,
-          "ms": {"n": 100, "p50": 4.53, "p95": 6.2527, "p99": 8.0438, "max": 9.6206},
-          "wireBytes": {"n": 100, "p50": 23070, "p95": 31613, "p99": 31657, "max": 33223},
-          "elapsedMs": 486.298,
-          "processCpuMs": 423
+          "firstMs": 8.6622,
+          "ms": {"n": 100, "p50": 5.2583, "p95": 9.3643, "p99": 10.3001, "max": 10.8392},
+          "wireBytes": {"n": 100, "p50": 23367, "p95": 31987, "p99": 32031, "max": 33599},
+          "elapsedMs": 569.537,
+          "processCpuMs": 374
         }
       },
       "indexes": {
-        "set-c": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
-        "set-d": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
-        "set-a": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
-        "test-shop": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
-        "bhagwati": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
+        "set-c": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+        "set-d": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "set-a": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+        "test-shop": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "bhagwati": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
         "restockcheck": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
         "apparel": "b70cac33bbd5836754210236b9e787d17bfb16f3a461f0ace347c2593198866e",
         "agrishelf": "044e6966dd835f03df5de01b3d8aaf71a1db7c0f13755d074601c07cd2682253",
         "validation": "fc152fe5da5b23e0d06d59b74babd693de7dc9664dbf9659a612f689e331b1dc"
       },
       "requests": 2848,
-      "bytes": 44827815,
+      "bytes": 46604679,
       "skipped": [],
       "concurrent": {
         "label": "D_4_concurrent_uncached",
         "stores": ["STR-1010"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 71.278, "p95": 119.2493, "p99": null, "max": 135.5104},
-        "firstBatch": {"n": 4, "p50": 101.1899, "p95": 135.5104, "p99": null, "max": 135.5104},
-        "subsequentBatches": {"n": 36, "p50": 71.2016, "p95": 119.2493, "p99": null, "max": 119.8708},
-        "elapsedMs": 1142.586,
-        "processCpuMs": 593
+        "ms": {"n": 40, "p50": 70.3019, "p95": 112.258, "p99": null, "max": 128.3955},
+        "firstBatch": {"n": 4, "p50": 101.4371, "p95": 128.3955, "p99": null, "max": 128.3955},
+        "subsequentBatches": {"n": 36, "p50": 70.2997, "p95": 112.258, "p99": null, "max": 118.7741},
+        "elapsedMs": 1125.9777,
+        "processCpuMs": 547
       },
       "crossStore": {
         "label": "D_4_stores",
         "stores": ["STR-1010", "STR-1198", "STR-1006", "STR-1044"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 70.5133, "p95": 174.9578, "p99": null, "max": 198.2953},
-        "firstBatch": {"n": 4, "p50": 174.8919, "p95": 175.2647, "p99": null, "max": 175.2647},
-        "subsequentBatches": {"n": 36, "p50": 70.4815, "p95": 143.3869, "p99": null, "max": 198.2953},
-        "elapsedMs": 1181.8472,
-        "processCpuMs": 875
+        "ms": {"n": 40, "p50": 85.4398, "p95": 179.4874, "p99": null, "max": 194.3786},
+        "firstBatch": {"n": 4, "p50": 179.4373, "p95": 179.8393, "p99": null, "max": 179.8393},
+        "subsequentBatches": {"n": 36, "p50": 72.5858, "p95": 142.8391, "p99": null, "max": 194.3786},
+        "elapsedMs": 1216.9239,
+        "processCpuMs": 1141
       },
-      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 114.696, "p95": 166.6631, "p99": null, "max": 184.1053}, "elapsedMs": 1558.3208, "processCpuMs": 1234},
+      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 118.1633, "p95": 167.8384, "p99": null, "max": 191.0707}, "elapsedMs": 1608.418, "processCpuMs": 1657},
       "longReplay": {
         "source": "set-c",
         "repeatedDays": 125,
         "phases": [
-          {"cumulative": 125, "heapUsed": 36035832, "rss": 503300096, "external": 8663899},
-          {"cumulative": 250, "heapUsed": 35378456, "rss": 503521280, "external": 8073854},
-          {"cumulative": 375, "heapUsed": 35313416, "rss": 503525376, "external": 8124658},
-          {"cumulative": 500, "heapUsed": 34986856, "rss": 503709696, "external": 7972192},
-          {"cumulative": 625, "heapUsed": 35073992, "rss": 504532992, "external": 7921334},
-          {"cumulative": 750, "heapUsed": 35077664, "rss": 504090624, "external": 7972192},
-          {"cumulative": 875, "heapUsed": 35048784, "rss": 503877632, "external": 7921334},
-          {"cumulative": 1000, "heapUsed": 35122176, "rss": 503005184, "external": 7921334}
+          {"cumulative": 125, "heapUsed": 36149216, "rss": 506322944, "external": 8744503},
+          {"cumulative": 250, "heapUsed": 35492528, "rss": 506327040, "external": 7840065},
+          {"cumulative": 375, "heapUsed": 35420696, "rss": 506327040, "external": 7840065},
+          {"cumulative": 500, "heapUsed": 35035408, "rss": 505421824, "external": 8548037},
+          {"cumulative": 625, "heapUsed": 35134440, "rss": 504225792, "external": 8439259},
+          {"cumulative": 750, "heapUsed": 35151320, "rss": 504885248, "external": 8548037},
+          {"cumulative": 875, "heapUsed": 35142584, "rss": 505020416, "external": 8439259},
+          {"cumulative": 1000, "heapUsed": 35196640, "rss": 505794560, "external": 8439259}
         ],
         "explicitGC": true
       },
       "lookupCache": {"hits": 30, "misses": 10, "cacheEntries": 6, "rate": 0.75, "pattern": "10 unique Set C store-days, four consecutive listing endpoints each, separate in-process test"},
-      "process": {"seconds": 21.5783536, "cpuSeconds": 17.578, "meanSampledRss": 391425730, "rssSamples": 2848, "peakRss": 507572224},
-      "requestResponseSha256": "705dfad4a4aa0c85db13e1058d1fc1a7c5002901e688aacf76a1d09e0b212244",
+      "process": {"seconds": 23.1610869, "cpuSeconds": 19.156, "meanSampledRss": 387014819, "rssSamples": 2848, "peakRss": 510251008},
+      "requestResponseSha256": "f174a2d9a358c77a20d266041dd0a2a83e97448c2d09caf0654c258c5cbe3de1",
       "serverCounters": {"local": 305, "offloaded": 58, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false}
     }
   },
@@ -1022,18 +1022,48 @@
     "method": "Same launcher, machine, production assets, indexes and requests in fresh processes. Use npm run retail:inventory:benchmark -- --serial then npm run retail:inventory:benchmark. Sequential route distributions exclude firstMs. Bursts include first batch. Hash of request/response SHA-256 hex digests in issue order. One run per variant, no significance claim.",
     "files": {
       "frontend/start.mjs": "23e4cc90b045316f0f2915e0fc2a8987c6753cfd95b79939052342bc959d0010",
-      "packages/retail_dashboard/inventory_http.mjs": "562a71627fb3b99ef2f8d891ba535377a0abe5555209aa787cb31630e7ad46d1",
-      "packages/retail_dashboard/inventory_api.mjs": "04a15ec0c1775b6791edcd01b32aa81e508d0aa2d233ff08cdf79e02c7588c7c",
-      "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
-      "scripts/measure_inventory_http.mjs": "0360178a20046d286c8e25f036d2a0bf1265a7df2d3a6e548045fff83f3a3fc4",
-      "packages/retail_dashboard/inventory_alignment.mjs": "0f86c18c7d53bab5514fd50551dc5e0b8f64370961b09f801e9fa87215b53b7a",
+      "packages/contracts/inventory_observation.mjs": "b78004f764a1f8b24d1984aaf3507eca0e39ed74491a133731230ae329d6b449",
+      "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
+      "packages/contracts/spatial_inventory.mjs": "0d43c35c49bf6f22f3e7fd558b0e9377c975dbad7edfb9843897063eb4a638b2",
+      "packages/dataset_manifest/inventory_apparel.mjs": "849cfa21c9d010fa49e485dfba69fe204b18d3f8e3fbde00163d905c21a943c4",
+      "packages/dataset_manifest/inventory_pickup.mjs": "b7358acbcc3742e3c7c034593f30c1fc9f261486cd4604cb70874c68fb067d29",
+      "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
       "packages/dataset_validation/inventory_alignment.py": "d71397238b0bd16829d3ab798126a52fbd196e7dc72da6356c9f9300360382c9",
-      "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
-      "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
-      "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018"
+      "packages/dataset_validation/inventory_calendar.py": "9fa4e4646beb17cfc42d75b4ce5e0e35f0c6f325ab97b8bbfdeef7ac8ecd3e91",
+      "packages/dataset_validation/inventory_index.py": "fdefdf4b354890c56a9370a2d4d1c83e5df1c4c87aecd4297366e9fb5e0191ab",
+      "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
+      "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
+      "packages/retail_dashboard/inventory_alignment.mjs": "6e288d622eebae392ff8b590d600d2891ac1d2d1f970ffb3070fa01db427fd54",
+      "packages/retail_dashboard/inventory_api.mjs": "1ee286213e0c753a81b7af4348ed8a1b0200569dfaef22ba63f448e0d43fce50",
+      "packages/retail_dashboard/inventory_apparel.mjs": "f3a7af14836f24e330aa677e8436ac9780d30b45e596462690e0018d1686960b",
+      "packages/retail_dashboard/inventory_balance.mjs": "f200f2061a625d153badce776d998b9334711d9c1bafcf603f3d3e8bb5375eba",
+      "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018",
+      "packages/retail_dashboard/inventory_decision.mjs": "f8b90a9a10a08d144f06254d5856f0efcceb1dde4356635ac3de4f33f61c6013",
+      "packages/retail_dashboard/inventory_http.mjs": "562a71627fb3b99ef2f8d891ba535377a0abe5555209aa787cb31630e7ad46d1",
+      "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
+      "packages/retail_dashboard/inventory_pickup_api.mjs": "1e954cc42dfc729ee6d516e974cc50d138301c832f8ee7335846785aa06b9c17",
+      "packages/retail_dashboard/inventory_policy.mjs": "42eb6a56f4c2c06c6bebfaa3923b5e43bd0e6c1fd29ef3d8f1e2233a00778d07",
+      "packages/retail_dashboard/inventory_policy_api.mjs": "01ac041fcb176c9f62222924fe1df73976468c1d4ce03631d348ec47a4d0c928",
+      "packages/retail_dashboard/inventory_predictions.mjs": "6e540bdc1e32aa4c0f5f789f2b2a5cc110f6039954c361fb610c6073dcdf1447",
+      "packages/retail_dashboard/inventory_service.mjs": "f8bb75349e09b667dac4b023dee048de50c9fa3291379a72efed082677007e91",
+      "packages/retail_dashboard/inventory_shelf_api.mjs": "e7b7fb4f1bf4add0bcc044311b7a3709a7f2b6829e5ed1ef74a5740d238f4fb5",
+      "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
+      "packages/retail_dashboard/inventory_spatial.mjs": "1da53cf61f79ebe5657506a8e7fa98e814c3ffead4424f7a2943d99cc6bfd1d8",
+      "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+      "packages/retail_dashboard/inventory_views.mjs": "3e671da9e1e39c42de1ba7951190a1b091ebb381e313b101a83af05299fea2ad",
+      "packages/retail_dashboard/inventory_weekly.mjs": "c44461c43e5e92faf7c2a569deb726de94a36a16d1e7652ad1734e5a13af1641",
+      "packages/retail_dashboard/inventory_weekly_api.mjs": "2a35eb42d466b073e809c7929935171d82f83d917b30ca04fec58d49fecf3955",
+      "scripts/measure_inventory_http.mjs": "0360178a20046d286c8e25f036d2a0bf1265a7df2d3a6e548045fff83f3a3fc4"
     },
     "decision": "One optional helper thread for contended Set D listings. Keep first request on main reader. Split at most 32000 rows, 4 store ranges and 6 completed listings. Bounded queue 10, 60s idle expiry. Serial fallback available.",
-    "tradeoff": "Extra startup work and two SQLite handles on Set D. Only one active query per helper. Cancel queued reads at dispatch. No throughput guarantee on lower-memory or single-core machines."
+    "tradeoff": "Extra startup work and two SQLite handles on Set D. Only one active query per helper. Cancel queued reads at dispatch. No throughput guarantee on lower-memory or single-core machines.",
+    "extensions": {
+      "calendar-set-c": "6a72617cee63e5031ef1cf7688de22d28be65569e86ac18481d3eaf0c68903f0",
+      "alignment-set-c": "cea0df43d5c769658bc2c3ba5a46665bd7fc26e1efc8720856361c134b820369",
+      "alignment-set-d": "46d78f937aecaac0095342d0570304ba80d52f8ae476104112729ca179c52ba4",
+      "balance-set-d": "3ce8c12fcef1cd263ecd220b9f94da3dc34dd3e8aed5b27c3cf0d587ce858ec7",
+      "view-test-shop": "973f877f91195005078737556c91ef0c3ff6dc2cfebae0945d9b2c38282623c4"
+    }
   },
   "trial": {
     "method": "Prior to splitting the cache cap and adding source attribution to replay. Ordered request and response checksums match within these three pilot configurations. Discarded two dedicated worker threads due to first-call latency and peak RSS. No direct cache comparison with the following final runs.",
@@ -1064,5 +1094,49 @@
       "rotatingMs": {"n": 40, "p50": 69.3, "p95": 175.0354, "p99": null, "max": 175.323},
       "distinctMs": {"n": 40, "p50": 115.8383, "p95": 151.0863, "p99": null, "max": 151.4802}
     }
+  },
+  "browser": {
+    "playwright": "1.67.0-alpha-2026-12-17",
+    "timings": {"firstOverviewMs": 1038.8779, "storeSwitchMs": {"n": 20, "p50": 64.7, "p95": 80.6, "max": 84.1}, "productSwitchMs": {"n": 20, "p50": 100.2, "p95": 130.8, "max": 165.4}},
+    "widths": {
+      "overview": [320, 375, 768, 1440],
+      "products": [320, 375, 768, 1440],
+      "anomalies": [320, 375, 768, 1440],
+      "inspection": [320, 375, 768, 1440],
+      "queue": [320, 375, 768, 1440],
+      "negative": [320, 375, 768, 1440],
+      "gap": [320, 768, 1440],
+      "interval-comparison": [320, 768, 1440],
+      "interval-risk": [320, 375, 768, 1440],
+      "ledger-close": [320, 768, 1440],
+      "shared-review": [320, 768, 1440],
+      "evidence": [320, 768, 1440],
+      "reporting-scale": [320, 768, 1440],
+      "forecast-simulation": [320, 768, 1440],
+      "replay": [320, 375, 768, 1440],
+      "vn2-review": [320, 375, 768, 1440],
+      "vn2-service": [320, 375, 768, 1440],
+      "cycle": [320, 375, 768, 1440],
+      "cycle-overview": [320, 375, 768, 1440],
+      "large-queue": [320, 375, 768, 1440],
+      "pickup": [320, 375, 768, 1440],
+      "apparel": [320, 375, 768, 1440],
+      "apparel-history": [320, 768, 1440],
+      "simulation": [320, 375, 768, 1440],
+      "policy": [320, 375, 768, 1440],
+      "map": [320, 375, 768, 1440],
+      "noPhoto": [320, 375, 768, 1440],
+      "shelf-photo": [320, 375, 768, 1440]
+    },
+    "consoleErrors": [],
+    "requests": 219,
+    "chrome": "126.0.6478.127",
+    "metricsTop320": 417.171875,
+    "webgl": true,
+    "result": "VERIFIED",
+    "run": "2027-01-01T09-44-59-598Z",
+    "command": "npm run retail:inventory:browser",
+    "artifactSha256": "e0ccedc9bd46ac949cad15d53cbe44a659c0c2bb2a1baafbe887c0a58fd83308",
+    "captures": 45
   }
 }
