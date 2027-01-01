@@ -1,0 +1,39 @@
+{
+  "schema": "inventory.nhi.reminders.protocol.1",
+  "objective": "Compare repeated prompts for a manager already able to inspect the original ranked list. Freeze the schedules before looking up any new labels. This is a follow-up analysis of a previously reported evaluation window.",
+  "release": "RESEARCH_ONLY",
+  "status": "RETROSPECTIVE_ONLY",
+  "scenario": "SIMULATION_ONLY",
+  "dataset": "tw-nhi",
+  "revision": "nhi-116285-20200323-28-v1",
+  "sourceManifest": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
+  "forecastProtocol": "aa60035ae44a29219b4d76cf5991875c7b203734606096b99931109b9ade05b2",
+  "referenceRun": {
+    "index": "83db915a57aabaaca7dde806dee792db058a0880d76c1243336c43dc2bc232c5",
+    "scores": "e443fdb0c866b7a0f3617aa01654d7f5ec4a42f463f0293e29525372d4fb84ca",
+    "model": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
+    "proposals": 6009,
+    "pairs": 1665
+  },
+  "date": "2020-03-28",
+  "steps": 61,
+  "horizon": 5,
+  "ranking": "No fit, substitution or reranking. Use the frozen 23 March LightGBM. Each step takes the first ceil(positive pairs / 100) ordered by descending score, facility alias and mask type. Step numbers start at zero. Compare by facility alias and exact item, never by rank alone.",
+  "available": "Only the current top list including most recent earlier appearance within five publications, the immediately preceding list and their two clocks. An appearance refers to the original list even when a scenario would skip that repetition. A new entry cannot be removed by any rule.",
+  "rules": {
+    "all": "Reference. Keep the full original list at each step.",
+    "first": "Keep only pairs absent from the five earlier top lists. Stress test of the existing display filter.",
+    "republish": "Skip only consecutive appearances with the same source time and unchanged balance.",
+    "block": "Skip consecutive appearances with unchanged balance, except at steps divisible by five. Always keep re-entries after a gap and balance changes.",
+    "rising": "As block, but also keep any strict increase in unrounded model score since the previous publication."
+  },
+  "outcomes": {
+    "workload": "Count visible and skipped prompts, changed balances retained, unique pairs, per-publication range and p95. No work completion, minutes saved or intervention assumed.",
+    "point": "Report counts zero, positive, missing and outside the window exactly five publications later. Exclude the last two from precision. Do not treat repeated prompts as independent events.",
+    "primary": "One event per transition from five immediately preceding positive publication balances to a published zero. Count every eligible event including those never selected. Each method gets at most one hit per event if selected at least once in the previous five publications. Use the earliest such prompt to compare lead. Count missed events and shortened leads against all. A new event requires another five consecutive positives.",
+    "sensitivity": "Separately require five positive distinct source readings before the zero, excluding reposts in this eligibility test. Match all prompts from the first of those five readings to just before the zero, including reposts. Separately measure hits with prompt availability strictly before the zero source timestamp. Availability is the archive time proxy.",
+    "groups": "Pooled and each mask type separately. Record deterministic anonymized examples of first losses and shorter leads.",
+    "uncertainty": "For pooled primary events resample all facilities with replacement, pairing methods and preserving both products and the whole morning. 1000 replicates, seed 2601, percentile 2.5 and 97.5 nearest rank for skipped share and loss per eligible event. A single morning cannot test temporal generalization."
+  },
+  "gate": "No deployment, real reminder, altered decision, P5 confirmation or promotion. A published zero is not a confirmed physical stockout. No observation of sales, receipts, staff actions or treatment effects. Results describe only this archived window."
+}
