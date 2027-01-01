@@ -199,3 +199,10 @@
 .iv-shelf-card details { border-top: var(--iv-line); overflow-wrap: anywhere; }
 .iv-shelf-card summary { padding-block: 10px; }
 .iv-shelf-card code { overflow-wrap: anywhere; }
+.iv-map .sc-inventory-marker, .iv-map .iv-sign {
+  display: inline-grid; place-items: center; width: 25px; height: 25px; padding: 0;
+  border-radius: 50%; color: white; border: 2px solid white; font-weight: 700; font-size: 15px;
+}
+.iv-map .sc-inventory-marker[aria-pressed=true] { outline: 2px solid #0f172a; color: white; }
+.iv-map .sc-inventory-marker:hover { color: white; border-color: white; }
+@media(max-width:720px) { .iv-map .sc-plot-label.sc-inventory-marker { display: inline-grid; } }

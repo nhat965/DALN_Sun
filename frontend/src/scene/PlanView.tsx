@@ -6,13 +6,13 @@ import { activePosition, box, defaultLayers, scopedGeometry, fmt, flowSegments }
 import { heatColor } from './sceneMaterials';
 import { visibleTrail } from '../playback/trajectories';
 import { zonePalette } from '../visual/palette';
-import type { Selection, Heatmap, Layers, Point } from './spatialModel';
+import type { Selection, ShelfMarkers, Heatmap, Layers, Point } from './spatialModel';
 import './scene.css';
 
-export function PlanView({context, geometry, paths, heatmap, maxHeat, heatOpacity=.65, activeZoneId, promotionTargetId, onSelect, selected, layers, time, compact}: {
+export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHeat, heatOpacity=.65, activeZoneId, promotionTargetId, onSelect, selected, layers, time, compact}: {
   context: StoreContext; geometry?: StoreGeometry; paths?: number[][][]; heatmap?: Heatmap; maxHeat?: number; heatOpacity?: number;
   activeZoneId?: string; promotionTargetId?: string; onSelect?: (selection: Selection | null) => void; selected?: Selection | null;
-  layers?: Layers; time?: number; compact?: boolean;
+  shelfMarkers?: ShelfMarkers; layers?: Layers; time?: number; compact?: boolean;
 }) {
   const [left,bottom,right,top] = context.layout.bounds;
   const [zoom,setZoom] = useState(1);
@@ -91,6 +91,17 @@ export function PlanView({context, geometry, paths, heatmap, maxHeat, heatOpacit
       {context.layout.zones.map(zone=>{
         const [x,y]=point(...zone.vertices[0]);
         return <text className="sc-plan-zone-label" key={zone.id} x={x+8} y={y-8}>{zone.label}</text>;
+      })}
+      {shelfMarkers && display?.furnishings.map(f => {
+        const signal = shelfMarkers[f.id];
+        if (!signal) return null;
+        const [a,b,c,d] = f.bounds;
+        const [x,y] = point((a+c)/2,(b+d)/2);
+        return <g key={f.id} transform={'translate(' + x + ' ' + (y-34) + ')'}
+          {...pick('fixture', f.id, f.label + ' · ' + signal.label)}>
+          <circle r={17} fill={signal.color} stroke="white" strokeWidth="2"/>
+          <text textAnchor="middle" y="7" fontWeight="bold" fontSize={22} fill="white">{signal.symbol}</text>
+        </g>;
       })}
       {layer.people && time !== undefined && paths?.map((path,index)=>{
         const xy=activePosition(path,time);

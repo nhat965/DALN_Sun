@@ -30,7 +30,7 @@ function readLink(): Query {
   return Object.fromEntries([...url.searchParams].filter(([name]) => name.startsWith('iv.')).map(([k, v]) => [k.slice(3), v]));
 }
 
-export default function InventoryTwin() {
+export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: string) => void }) {
   const [params, setParams] = useState<Query>(readLink);
   useEffect(() => {
     const restore = () => setParams(readLink());
@@ -44,6 +44,7 @@ export default function InventoryTwin() {
   const selected = data?.stores.find(r => r.store === store);
   const date = params.date ?? data?.last ?? '';
   const tab = params.tab ?? 'overview';
+  useEffect(() => onTabChange(tab), [tab, onTabChange]);
   const scope = { dataset, store, date, revision: data?.revision, index: data?.index };
   const selection = { ...scope, sku: params.sku, channel: params.channel };
   const isProduct = ['product', 'replay', 'simulation'].includes(tab);

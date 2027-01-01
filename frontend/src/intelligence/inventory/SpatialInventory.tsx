@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { Box, MapPinned } from 'lucide-react';
 import { StoreScene, type Selection as MapSelection } from '../../scene/StoreScene';
+import type { ShelfMarkers } from '../../scene/spatialModel';
 import { zonePalette, visualPalette } from '../../visual/palette';
 import { contextSchema, geometrySchema } from '../../types';
 import { sameStoreScope } from '../../api';
@@ -39,6 +40,8 @@ const example = z.object({
       r.geometryVersion === context.scope.layoutVersion && r.productId === p.sku && r.zoneId === p.zoneId &&
       geometry.furnishings.some(f => f.id === r.shelfId && f.zoneId === r.zoneId))));
 type Data = z.infer<typeof example>;
+const empty = { symbol: '!', label: 'Tín hiệu trống', color: '#b42318' } as const;
+const unknown = { symbol: '?', label: 'Chưa rõ tình trạng kệ', color: '#475569' } as const;
 const layers = { coverage: false, routes: false, people: false, heat: false };
 
 function ProductCard({ product: p, shelf }: { product: Data['products'][number]; shelf: string }) {
@@ -80,14 +83,22 @@ export function Exercise({ navigate }: { navigate: Navigate }) {
   const [inspect, setInspect] = useState(false);
   const [view, setView] = useState<'2d' | '3d'>('2d');
   const [selected, select] = useState<MapSelection | null>({ kind: 'fixture', id: 'specialty-shelf', source: 'synthetic' });
-  const request = useQuery({ queryKey: ['inventory-exercise', inspect], retry: false, staleTime: 60_000,
-    queryFn: async ({ signal }) => {
+  const request = useQuery({ queryKey: ['inventory-exercise'], retry: false, staleTime: 60_000,
+    queryFn: ({ signal }) => Promise.all([false, true].map(async inspect => {
       const r = await fetch(resource + 'spatial-exercise.json?inspect=' + Number(inspect), { signal });
       const value = example.safeParse(await r.json());
       if (!r.ok || !value.success || value.data.inspect !== inspect) throw Error('Chưa xác minh được phạm vi cửa hàng tổng hợp.');
       return value.data;
-    } });
-  const data = request.data;
+    })) });
+  const data = request.data?.[Number(inspect)];
+  const shelfMarkers = useMemo(() => {
+    const markers: ShelfMarkers = {};
+    for (const p of data?.products ?? []) for (const r of p.binding.placements) {
+      if (r.shelfAvailable === false) markers[r.shelfId] = empty;
+      else if (!markers[r.shelfId]) markers[r.shelfId] = unknown;
+    }
+    return markers;
+  }, [data]);
   if (request.isError) return <ErrorState error={request.error} onRetry={() => void request.refetch()}/>;
   if (!data) return <Loading label="Đang kiểm tra phiên bản hình học…"/>;
   const { context, geometry, products } = data;
@@ -111,12 +122,14 @@ export function Exercise({ navigate }: { navigate: Navigate }) {
             {(['2d', '3d'] as const).map(k => <button key={k} aria-pressed={view === k} onClick={() => setView(k)}>{k.toUpperCase()}</button>)}
           </div>
         </div>
-        <StoreScene context={context} geometry={geometry} view={view} selected={selected} onSelect={select} layers={layers} compact/>
+        <StoreScene shelfMarkers={shelfMarkers} context={context} geometry={geometry} view={view} selected={selected} onSelect={select} layers={layers} compact/>
         <div className="iv-key">
           {context.layout.zones.map(z => <span key={z.id}><i style={{ background: zonePalette[z.id] }}/>{z.label}</span>)}
           <span><i style={{ background: visualPalette.camera }}/>Camera mô phỏng</span>
         </div>
-        <p>Màu phân biệt khu vực. Nhấn vào kệ để xem sản phẩm. Trạng thái chưa rõ vẫn cần kiểm tra riêng.</p>
+        <div className="iv-key">{[empty, unknown].map(m => <span key={m.symbol}>
+          <b className="iv-sign" style={{ background: m.color }}>{m.symbol}</b>{m.label}</span>)}</div>
+        <p>Màu nền phân biệt khu vực. Chọn ký hiệu trên kệ để xem sản phẩm. Biểu tượng cho biết tình trạng quan sát, chưa có số lượng tại kệ.</p>
         <label className="iv-check"><input type="checkbox" checked={inspect} onChange={e => {
           setInspect(e.target.checked); select({ kind: 'fixture', id: 'essentials-shelf', source: 'synthetic' });
         }}/> Giả định kiểm tra thấy kệ gạo trống</label>

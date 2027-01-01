@@ -85,6 +85,10 @@ export function App() {
   const intelligence = route === 'intelligence';
   const inventoryTwin = route === 'inventory-twin';
   const queryParams = new URLSearchParams(location.search);
+  const [inventoryTab, setInventoryTab] = useState(() => queryParams.get('iv.tab') ?? 'overview');
+  const exercise = inventoryTwin && inventoryTab === 'exercise';
+  const hourly = inventoryTwin && inventoryTab === 'policy';
+  const planning = inventoryTwin && inventoryTab === 'simulation';
   const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
   const researchDataset = view.dataset ?? 'site03';
   const legacyResearch = mode === 'RESEARCH' && view.dataset !== undefined;
@@ -263,6 +267,18 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : exercise ? {
+    title: 'Cửa hàng tổng hợp R12', classification: 'synthetic', source: 'R11/R12 · Hình học hiển thị R14',
+    summary: 'Chỉ dùng hóa đơn, vị trí và tín hiệu mô phỏng từ cùng một phiên 240 giây. Số lượng ở cấp cửa hàng. Không có chứng cứ đồng bộ hoặc độ chính xác vật lý.',
+    facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không liên kết cửa hàng công khai.' }],
+  } : hourly ? {
+    title: 'Phân bổ theo giờ', classification: 'real', source: 'FreshRetailNet-LT · Dingdong-Inc · CC BY 4.0',
+    summary: 'Hồi cứu trên các tuần tách theo thời gian trong tập train. Mức bán đã chuẩn hóa. Kết quả tương lai chỉ xuất hiện khi bật hậu kiểm.',
+    facts: [{ label: 'Mặc định', value: 'P0 · Chưa có xác nhận độc lập cho P5D.' }],
+  } : planning ? {
+    title: 'Mô phỏng nhập hàng', source: 'Trạng thái chốt kỳ công khai và giả định kịch bản',
+    summary: 'Số tồn khởi điểm lấy từ nguồn công khai. Thời gian giao, nhu cầu và chi phí là đầu vào mô phỏng. Kết quả không phản ánh giao dịch thực.',
+    facts: [{ label: 'Phạm vi', value: 'SIMULATION_ONLY · Không tạo đơn.' }],
   } : inventoryTwin ? {
     title: 'Sổ tồn kho công khai', classification: 'real', source: 'Jimmy Smith · Nicolas Vandeput · LemeBase · CC BY 4.0',
     summary: 'Set C theo ngày, Set D theo khoảng hiệu lực và VN2 theo tuần. Mỗi nguồn có mã cửa hàng riêng. Giả định có dữ liệu khi chốt kỳ, chưa xác minh giờ hay múi giờ thực.',
@@ -327,7 +343,7 @@ export function App() {
       <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
     </>;
   } else if (inventoryTwin && mode === 'RESEARCH') {
-    content = <Suspense fallback={<Loading label="Đang mở sổ tồn kho…"/>}><InventoryTwin/></Suspense>;
+    content = <Suspense fallback={<Loading label="Đang mở sổ tồn kho…"/>}><InventoryTwin onTabChange={setInventoryTab}/></Suspense>;
   } else if (intelligence && mode === 'RESEARCH') {
     content = <Suspense fallback={<Loading label="Đang mở lịch sử hàng hóa…"/>}>
       <RetailIntelligence onEvidence={setEvidence}/>
@@ -371,7 +387,8 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
+  const scopedWindow = exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+    hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';

@@ -2,6 +2,7 @@ import type { StoreContext, StoreGeometry, StoreSpatial } from '../types';
 import { sameStoreScope } from '../api';
 
 export type Selection = { kind: 'zone' | 'camera' | 'sku' | 'fixture' | 'track'; id: string; source?: 'synthetic' | 'real' };
+export type ShelfMarkers = Record<string, { symbol: '!' | '?'; label: string; color: string }>;
 export type Layers = { coverage: boolean; routes: boolean; people: boolean; heat: boolean; flow?: boolean };
 export type Heatmap = { cellSize: number; cells: { x: number; y: number; personSeconds?: number; count?:number }[]; maxValue?:number; unit?:string };
 export type Point = [number, number];
