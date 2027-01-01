@@ -1,0 +1,884 @@
+{
+  "schemaVersion": "spatial.experiment.1",
+  "sourceMode": "synthetic",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "SIMULATION_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "storeId": "r12-synthetic-store",
+  "sourceChecksum": "ac17b14fdd12f74144673540264394f7134ce3494bf552ec7e25c865870e8441",
+  "sourceReferences": [
+    "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+    "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+    "9c13d71e577e91f1968def90b9dd1f8095db81f0069a7372464fafcd0cfa512f",
+    "75d53edd92e6ff5fe0607dba975c962c302e050f04f011bae633b42d96d45738",
+    "da4ea27b3f4c97d36c0d702d6133797c2ff64245ddafd16e56a1bf1963640e5a"
+  ],
+  "publicSources": [
+    {
+      "source": "agrishelf",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "source": "set-c",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "source": "set-d",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "source": "set-a",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "source": "freshretailnet",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "source": "shopmap",
+      "status": "UNBOUND",
+      "review": "RECONSTRUCTED_REVIEW_ONLY",
+      "evidenceStatus": "MAP_ONLY",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "MAP_ONLY",
+      "placements": []
+    },
+    {
+      "source": "site03",
+      "status": "UNBOUND",
+      "review": "RECONSTRUCTED_REVIEW_ONLY",
+      "evidenceStatus": "MAP_ONLY",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "MAP_ONLY",
+      "placements": []
+    },
+    {
+      "source": "pilot",
+      "status": "UNBOUND",
+      "review": null,
+      "evidenceStatus": "BLOCKED_EVIDENCE",
+      "physicalValidation": "NOT_EVALUATED",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    }
+  ],
+  "shopMapScope": {
+    "storeId": "r12-synthetic-store",
+    "floorId": "floor-main",
+    "geometryVersion": "0c0b99c171e7bf58e1c0a7b25ec7ef5777800edd21b33fa9885747f35afef039",
+    "calibrationVersion": "c139d36a4f9f2a2016851aaa4751894fc15a87c712a5b7005c9bc7a6264af492",
+    "mapChecksum": "903615355cd752c8b6d1d1d09594b3f4dd39b8b05b2f2f5ef1b9ea2a679d5fda",
+    "coordinateFrame": "shopmap:0c0b99c171e7bf58e1c0a7b25ec7ef5777800edd21b33fa9885747f35afef039",
+    "shelves": [
+      {
+        "shelfId": "featured-display",
+        "zoneId": "product-featured",
+        "compartments": [
+          "display"
+        ],
+        "name": "Kệ trưng bày nổi bật",
+        "bounds": [
+          2.95,
+          1.18,
+          4.6,
+          1.55
+        ],
+        "height": 0.65,
+        "sku": "VN-BANH-01"
+      },
+      {
+        "shelfId": "essentials-shelf",
+        "zoneId": "product-essentials",
+        "compartments": [
+          "display"
+        ],
+        "name": "Kệ hàng thiết yếu",
+        "bounds": [
+          5.8,
+          1.2,
+          7.65,
+          1.55
+        ],
+        "height": 1.05,
+        "sku": "VN-GAO-01"
+      },
+      {
+        "shelfId": "specialty-shelf",
+        "zoneId": "product-low",
+        "compartments": [
+          "display"
+        ],
+        "name": "Kệ đặc sản",
+        "bounds": [
+          5.8,
+          6.5,
+          7.6,
+          6.85
+        ],
+        "height": 1.05,
+        "sku": "VN-MAT-01"
+      }
+    ],
+    "status": "SYNTHETIC_ONLY"
+  },
+  "transformChain": [
+    {
+      "from": "synthetic_store_floor",
+      "to": "shopmap:0c0b99c171e7bf58e1c0a7b25ec7ef5777800edd21b33fa9885747f35afef039",
+      "direction": "SOURCE_TO_SHOPMAP",
+      "kind": "IDENTITY",
+      "units": "model_unit",
+      "matrix": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "cameras": [
+    {
+      "cameraId": "synthetic-camera-a",
+      "checkCount": 2,
+      "fitResidualPx": {
+        "valid": 6,
+        "invalid": 0,
+        "median": 3.552713678800501e-15,
+        "p90": 7.273163744159056e-14,
+        "p95": 9.32092375816033e-14
+      },
+      "checkResidualPx": {
+        "valid": 2,
+        "invalid": 0,
+        "median": 7.77637290383322e-14,
+        "p90": 1.1723734472467475e-13,
+        "p95": 1.2217154668546755e-13
+      },
+      "inlierRatio": 1,
+      "targets": [
+        {
+          "shelfId": "featured-display",
+          "topCenter": [
+            3.775,
+            1.365,
+            0.65
+          ],
+          "pixel": [
+            486.9158878504673,
+            595.5140186915888
+          ],
+          "projection": "IN_RASTER",
+          "face": {
+            "center": [
+              3.775,
+              1.55,
+              0.325
+            ],
+            "pixel": [
+              481.93832599118946,
+              559.0308370044053
+            ],
+            "projection": "VISIBLE_CANDIDATE",
+            "roundtripError": 9.305364597889227e-16
+          },
+          "roundtripError": 8.671119018262734e-16
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "topCenter": [
+            6.725,
+            1.375,
+            1.05
+          ],
+          "pixel": null,
+          "projection": "OUTSIDE_RASTER",
+          "face": {
+            "center": [
+              6.725,
+              1.55,
+              0.525
+            ],
+            "pixel": null,
+            "projection": "OUTSIDE_RASTER",
+            "roundtripError": null
+          },
+          "roundtripError": null
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "topCenter": [
+            6.699999999999999,
+            6.675,
+            1.05
+          ],
+          "pixel": null,
+          "projection": "OUTSIDE_RASTER",
+          "face": {
+            "center": [
+              6.699999999999999,
+              6.5,
+              0.525
+            ],
+            "pixel": null,
+            "projection": "OUTSIDE_RASTER",
+            "roundtripError": null
+          },
+          "roundtripError": null
+        }
+      ]
+    },
+    {
+      "cameraId": "synthetic-camera-b",
+      "checkCount": 2,
+      "fitResidualPx": {
+        "valid": 6,
+        "invalid": 0,
+        "median": 1.1368683772161603e-13,
+        "p90": 1.2710574864626038e-13,
+        "p95": 1.2710574864626038e-13
+      },
+      "checkResidualPx": {
+        "valid": 2,
+        "invalid": 0,
+        "median": 1.203962931839382e-13,
+        "p90": 1.2576385755379595e-13,
+        "p95": 1.2643480310002817e-13
+      },
+      "inlierRatio": 1,
+      "targets": [
+        {
+          "shelfId": "featured-display",
+          "topCenter": [
+            3.775,
+            1.365,
+            0.65
+          ],
+          "pixel": null,
+          "projection": "OUTSIDE_RASTER",
+          "face": {
+            "center": [
+              3.775,
+              1.55,
+              0.325
+            ],
+            "pixel": null,
+            "projection": "OUTSIDE_RASTER",
+            "roundtripError": null
+          },
+          "roundtripError": null
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "topCenter": [
+            6.725,
+            1.375,
+            1.05
+          ],
+          "pixel": null,
+          "projection": "OUTSIDE_RASTER",
+          "face": {
+            "center": [
+              6.725,
+              1.55,
+              0.525
+            ],
+            "pixel": [
+              260.2739726027397,
+              568.4931506849315
+            ],
+            "projection": "VISIBLE_CANDIDATE",
+            "roundtripError": 9.742167503148516e-16
+          },
+          "roundtripError": null
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "topCenter": [
+            6.699999999999999,
+            6.675,
+            1.05
+          ],
+          "pixel": null,
+          "projection": "OUTSIDE_RASTER",
+          "face": {
+            "center": [
+              6.699999999999999,
+              6.5,
+              0.525
+            ],
+            "pixel": [
+              257.5342465753424,
+              26.027397260273975
+            ],
+            "projection": "VISIBLE_CANDIDATE",
+            "roundtripError": 1.047382306668854e-15
+          },
+          "roundtripError": null
+        }
+      ]
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-12-01",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 0,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 20,
+          "shelves": [
+            "essentials-shelf",
+            "featured-display",
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 0,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 1,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 20,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 4,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 0,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 20,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 3,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "UNBOUND",
+          "storeOnHand": 5,
+          "shelves": [],
+          "shelfOnHand": []
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": null,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 3,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 4,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 18,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 3,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 4,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 0,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 4,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 12,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 3,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 12,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 3,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "UNBOUND",
+          "storeOnHand": 9,
+          "shelves": [],
+          "shelfOnHand": []
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 1,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "UNBOUND",
+          "storeOnHand": 9,
+          "shelves": [],
+          "shelfOnHand": []
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 1,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "UNBOUND",
+          "storeOnHand": 8,
+          "shelves": [],
+          "shelfOnHand": []
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 1,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 2,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "HOLD_FOR_REVIEW",
+          "storeOnHand": 8,
+          "shelves": [],
+          "shelfOnHand": []
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": null,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-14",
+      "items": [
+        {
+          "sku": "VN-BANH-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 1,
+          "shelves": [
+            "featured-display"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-GAO-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 6,
+          "shelves": [
+            "essentials-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        },
+        {
+          "sku": "VN-MAT-01",
+          "bindingStatus": "BOUND_SYNTHETIC",
+          "storeOnHand": 0,
+          "shelves": [
+            "specialty-shelf"
+          ],
+          "shelfOnHand": [
+            null
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+  "schemaVersion": "spatial.experiment.1",
+  "sourceMode": "synthetic",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "SIMULATION_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "storeId": "r12-synthetic-store",
+  "sourceChecksum": "ac17b14fdd12f74144673540264394f7134ce3494bf552ec7e25c865870e8441",
+  "sourceReferences": [
+    "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+    "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+    "9c13d71e577e91f1968def90b9dd1f8095db81f0069a7372464fafcd0cfa512f",
+    "75d53edd92e6ff5fe0607dba975c962c302e050f04f011bae633b42d96d45738",
+    "da4ea27b3f4c97d36c0d702d6133797c2ff64245ddafd16e56a1bf1963640e5a"
+  ],
+  "cases": [
+    {
+      "date": "2026-12-01",
+      "sku": "VN-BANH-01",
+      "storeOnHand": 2,
+      "shelf": "featured-display",
+      "sourceQuality": "OBSERVED",
+      "reason": "NO_OBSERVATION",
+      "conflict": false,
+      "evidence": [],
+      "availability": "UNKNOWN",
+      "coverage": "UNOBSERVED",
+      "action": null,
+      "workItem": null
+    },
+    {
+      "date": "2026-12-01",
+      "sku": "VN-MAT-01",
+      "storeOnHand": 0,
+      "shelf": "specialty-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "BOTH_EMPTY",
+      "conflict": false,
+      "evidence": [
+        "shelf:6b6704e3504834f58119a3c40b2a5a59"
+      ],
+      "availability": "EMPTY_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": "CHECK_REPLENISHMENT",
+      "workItem": "work:1463c35f4d08e3cdf07556f362cb4574"
+    },
+    {
+      "date": "2026-12-02",
+      "sku": "VN-BANH-01",
+      "storeOnHand": 2,
+      "shelf": "featured-display",
+      "sourceQuality": "OBSERVED",
+      "reason": "CONSISTENT",
+      "conflict": false,
+      "evidence": [
+        "shelf:d38f48bf59a819d8ac1ff7f1fe1aedf7"
+      ],
+      "availability": "AVAILABLE_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": null,
+      "workItem": null
+    },
+    {
+      "date": "2026-12-02",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 20,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "SHELF_STOCK_CONFLICT",
+      "conflict": true,
+      "evidence": [
+        "shelf:51b2eb18a668d2a4c0c5a51ce90cf265"
+      ],
+      "availability": "EMPTY_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": "CHECK_SHELF_AVAILABILITY",
+      "workItem": "work:b85f8aeff83266d5726899eb74e4d001"
+    },
+    {
+      "date": "2026-12-02",
+      "sku": "VN-MAT-01",
+      "storeOnHand": 0,
+      "shelf": "specialty-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "STALE_OBSERVATION",
+      "conflict": false,
+      "evidence": [],
+      "availability": "STALE_OBSERVATION",
+      "coverage": "STALE",
+      "action": null,
+      "workItem": null
+    },
+    {
+      "date": "2026-12-03",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 20,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "CAMERA_OFFLINE",
+      "conflict": false,
+      "evidence": [],
+      "availability": "NOT_VISIBLE",
+      "coverage": "CAMERA_OFFLINE",
+      "action": "RESTORE_CAMERA",
+      "workItem": "work:3cb43ffdda73070c9874257de0c17c37"
+    },
+    {
+      "date": "2026-12-04",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 20,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "OCCLUDED",
+      "conflict": false,
+      "evidence": [
+        "shelf:ee6ed3bdf738a6073017e4a17c633fb3"
+      ],
+      "availability": "FULLY_OCCLUDED",
+      "coverage": "OBSCURED",
+      "action": "REINSPECT_SHELF",
+      "workItem": "work:201e5d32efea9be025c922edc5bd8e3f"
+    },
+    {
+      "date": "2026-12-05",
+      "sku": "VN-BANH-01",
+      "storeOnHand": 5,
+      "shelf": null,
+      "sourceQuality": "OBSERVED",
+      "reason": "PLACEMENT_EXPIRED",
+      "conflict": false,
+      "evidence": [],
+      "availability": null,
+      "coverage": null,
+      "action": "CHECK_PLACEMENT",
+      "workItem": "work:6dfa40bca8e5ee17b96ad50ed6df8745"
+    },
+    {
+      "date": "2026-12-05",
+      "sku": "VN-GAO-01",
+      "storeOnHand": null,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "STALE",
+      "reason": "STALE_INVENTORY",
+      "conflict": false,
+      "evidence": [
+        "shelf:8271ecb071053076e27830c40ca4c19e"
+      ],
+      "availability": "EMPTY_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": "REFRESH_LEDGER",
+      "workItem": "work:d48fc6da56e39f551184ffea08f79eee"
+    },
+    {
+      "date": "2026-12-06",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 18,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "SHELF_SOURCE_CONFLICT",
+      "conflict": true,
+      "evidence": [
+        "shelf:cd927868a061020c9ebaf4e5ad39f112",
+        "shelf:ca1de134df6cc671193b14d0c3127299"
+      ],
+      "availability": "UNKNOWN",
+      "coverage": "DISPUTED",
+      "action": "COMPARE_SHELF_SOURCES",
+      "workItem": "work:63a554792966b0c9a12f7baccb32b155"
+    },
+    {
+      "date": "2026-12-07",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 0,
+      "shelf": "essentials-shelf",
+      "sourceQuality": "OBSERVED",
+      "reason": "VISIBLE_WITH_ZERO_BALANCE",
+      "conflict": true,
+      "evidence": [
+        "shelf:5694ef4c06aac3032c69dc0f6ec7fd76"
+      ],
+      "availability": "AVAILABLE_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": "RECONCILE_STORE_BALANCE",
+      "workItem": "work:4e253a77e1142f3c05b1c2867ee0656b"
+    },
+    {
+      "date": "2026-12-10",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 9,
+      "shelf": null,
+      "sourceQuality": "OBSERVED",
+      "reason": "UNAUTHORIZED_PLACEMENT",
+      "conflict": true,
+      "evidence": [],
+      "availability": null,
+      "coverage": null,
+      "action": "CHECK_PLACEMENT",
+      "workItem": "work:b0b06407e277f33b751fe4ccc3af1a01"
+    },
+    {
+      "date": "2026-12-13",
+      "sku": "VN-GAO-01",
+      "storeOnHand": 8,
+      "shelf": null,
+      "sourceQuality": "OBSERVED",
+      "reason": "PLACEMENT_CONFLICT",
+      "conflict": true,
+      "evidence": [],
+      "availability": null,
+      "coverage": null,
+      "action": "CHECK_PLACEMENT",
+      "workItem": "work:3d2d41238dcea15d1ec24ba5da54eb6b"
+    },
+    {
+      "date": "2026-12-13",
+      "sku": "VN-MAT-01",
+      "storeOnHand": null,
+      "shelf": "specialty-shelf",
+      "sourceQuality": "CONFLICT",
+      "reason": "INVENTORY_SOURCE_CONFLICT",
+      "conflict": true,
+      "evidence": [
+        "shelf:58d41a47c4f907205b79fba4a3f998dd"
+      ],
+      "availability": "AVAILABLE_OBSERVED",
+      "coverage": "OBSERVED",
+      "action": "RECONCILE_STORE_BALANCE",
+      "workItem": "work:c117df5896264d98aca0420726eaff87"
+    },
+    {
+      "date": "2026-12-14",
+      "sku": "VN-BANH-01",
+      "storeOnHand": 1,
+      "shelf": "featured-display",
+      "sourceQuality": "OBSERVED",
+      "reason": "CHECK_CANDIDATE",
+      "conflict": false,
+      "evidence": [
+        "shelf:44b45c10e3360b6ef29dd33bf96684bb"
+      ],
+      "availability": "EMPTY_CANDIDATE",
+      "coverage": "LIMITED",
+      "action": "REINSPECT_SHELF",
+      "workItem": "work:2e9500284784ccd8b962fca0522d8e26"
+    }
+  ],
+  "replay": [
+    {
+      "date": "2026-12-01",
+      "checksum": "3d75349a5b0bb096999849c248a4e027e67fbb764c10403cfb8a7a43657c961f",
+      "openWork": 1,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-02",
+      "checksum": "e8a84282568ea2888e768b575ea7b61427bd332aefa3c46f8eb54d0f4bd19211",
+      "openWork": 2,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-03",
+      "checksum": "e09629bfbc46c568725fbad9fe0adf462559a948ec425912049a7b2fcbdb4ee2",
+      "openWork": 4,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-04",
+      "checksum": "6f581dd9d5b37f2d274f065dc945df774c6b9e00597ee640a52ea09bf7508f68",
+      "openWork": 5,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-05",
+      "checksum": "76087bdace9f7d3b3464a74c25074d2adf3cee50b316090066055bcb561d36a5",
+      "openWork": 7,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-06",
+      "checksum": "33d823d187a5951eef8534bccecb705d03441ad5a0e53b6a647c391f391a3383",
+      "openWork": 8,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-07",
+      "checksum": "cc5ae2bbd3361ce59b75bc25efcb8981d49a0dfe6dadb74596ffe9ed72107ab1",
+      "openWork": 9,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-08",
+      "checksum": "98dac41158432c6a59f976177615247a0d059bd6e454a7e9e7b8d9d7c8287889",
+      "openWork": 9,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-09",
+      "checksum": "fc30da1ccd8839911a91f711f7198d2ea73aceb500f82ce52c5331fe08b44100",
+      "openWork": 10,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-10",
+      "checksum": "b93a4659d59aad744038a71392b2448368f034026b3027c2ed87f768de3f3d23",
+      "openWork": 11,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-11",
+      "checksum": "46817d6ae73fde0ae78974b3051383696d53e3f154d9e8468dd4e4d020ead449",
+      "openWork": 12,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-12",
+      "checksum": "1efdc9f6ca8e6e275d8ef08986e9bf98d6fd47ead473a36ab88243fcbc283c3d",
+      "openWork": 12,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-13",
+      "checksum": "7d4028781d4abd412fc555fbc031df3037cfb8ac744df5fb159ea6b046f0d8dd",
+      "openWork": 14,
+      "deterministic": true
+    },
+    {
+      "date": "2026-12-14",
+      "checksum": "c5d4b39c147450c3f8c9c2b3f38310fc01e8dc446d096611bacfb19eb6911df3",
+      "openWork": 16,
+      "deterministic": true
+    }
+  ],
+  "late": [
+    {
+      "asOf": "2026-12-08",
+      "reviewedAt": "2026-12-09",
+      "asKnown": "STALE_OBSERVATION",
+      "retrospective": "SHELF_STOCK_CONFLICT"
+    },
+    {
+      "asOf": "2026-12-12",
+      "reviewedAt": "2026-12-13",
+      "asKnown": "PLACEMENT_EXPIRED",
+      "retrospective": "SHELF_STOCK_CONFLICT"
+    }
+  ],
+  "simulation": {
+    "status": "SIMULATION_ONLY",
+    "evidenceStatus": "SIMULATION_ONLY",
+    "snapshotId": "snapshot:4c111a040ac747fe61f32044510e9da4",
+    "snapshotChecksum": "4c111a040ac747fe61f32044510e9da49e100435ac7317979c4146964c308d2c",
+    "outputChecksum": "63cd69656cf566b74156cb7b6d5878b63f01ce5075011c6b9420c1a5fb2b3595",
+    "productId": "VN-GAO-01",
+    "assumptions": {
+      "policy": "fixed",
+      "days": 7,
+      "leadTime": 1,
+      "variability": 0,
+      "quantity": 6,
+      "minimum": 1,
+      "safety": 1,
+      "point": 3,
+      "maximum": 20,
+      "period": 7,
+      "seed": 2601,
+      "samples": 1,
+      "scenarios": [
+        "S0",
+        "S3"
+      ],
+      "dailyDemand": 4
+    },
+    "runs": [
+      {
+        "id": "S0",
+        "lead": 1,
+        "endingStock": 0,
+        "unmet": 2
+      },
+      {
+        "id": "S3",
+        "lead": 3,
+        "endingStock": 0,
+        "unmet": 2
+      }
+    ]
+  }
+}

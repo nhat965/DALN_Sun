@@ -1,0 +1,311 @@
+{
+  "schemaVersion": "spatial.scenario.1",
+  "datasetId": "synthetic",
+  "sourceRevision": "fixture-1",
+  "storeId": "r12-synthetic-store",
+  "sessionId": "r11-graph-v1-seed-2026-front",
+  "sourceAuthority": "synthetic-state-engine-v1",
+  "registryChecksum": "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+  "start": "2026-12-01",
+  "releaseState": "SIMULATION_ONLY",
+  "clock": "SYNTHETIC_BUSINESS_DAY",
+  "provenance": "synthetic",
+  "description": "Day zero is the R12 closing snapshot. Later days are explicitly authored diagnostic exercises. No SKU-level store quantity is allocated to a display.",
+  "days": 14,
+  "placements": [
+    {
+      "id": "bread",
+      "sku": "VN-BANH-01",
+      "shelfId": "featured-display",
+      "from": 0,
+      "to": 4,
+      "published": 0
+    },
+    {
+      "id": "bread",
+      "sku": "VN-BANH-01",
+      "shelfId": "featured-display",
+      "from": 5,
+      "to": null,
+      "published": 5
+    },
+    {
+      "id": "honey",
+      "sku": "VN-MAT-01",
+      "shelfId": "specialty-shelf",
+      "from": 0,
+      "to": null,
+      "published": 0
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "essentials-shelf",
+      "from": 0,
+      "to": 8,
+      "published": 0
+    },
+    {
+      "id": "rice-2",
+      "sku": "VN-GAO-01",
+      "shelfId": "featured-display",
+      "from": 1,
+      "to": 2,
+      "published": 1
+    },
+    {
+      "id": "rice-3",
+      "sku": "VN-GAO-01",
+      "shelfId": "specialty-shelf",
+      "from": 1,
+      "to": 2,
+      "published": 1
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "featured-display",
+      "from": 8,
+      "to": 9,
+      "published": 8
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "featured-display",
+      "from": 9,
+      "to": 10,
+      "published": 9,
+      "geometryVersion": "r11-retired"
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "essentials-shelf",
+      "from": 11,
+      "to": 12,
+      "published": 12
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "essentials-shelf",
+      "from": 12,
+      "to": 13,
+      "published": 12
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "featured-display",
+      "from": 12,
+      "to": 13,
+      "published": 12
+    },
+    {
+      "id": "rice",
+      "sku": "VN-GAO-01",
+      "shelfId": "essentials-shelf",
+      "from": 13,
+      "to": null,
+      "published": 13
+    }
+  ],
+  "checks": [
+    {
+      "day": 0,
+      "id": "honey",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 0
+    },
+    {
+      "day": 1,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 1
+    },
+    {
+      "day": 1,
+      "id": "rice-2",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "synthetic-camera-a",
+      "availableDay": 1,
+      "visibleCount": 3
+    },
+    {
+      "day": 1,
+      "id": "bread",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "manual",
+      "availableDay": 1,
+      "visibleCount": 1
+    },
+    {
+      "day": 3,
+      "id": "rice",
+      "status": "FULLY_OCCLUDED",
+      "source": "synthetic-camera-b",
+      "availableDay": 3
+    },
+    {
+      "day": 4,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 4
+    },
+    {
+      "day": 5,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 5
+    },
+    {
+      "day": 5,
+      "id": "rice",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "manual",
+      "availableDay": 5,
+      "visibleCount": 2
+    },
+    {
+      "day": 6,
+      "id": "rice",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 6,
+      "visibleCount": 1
+    },
+    {
+      "day": 7,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-b",
+      "availableDay": 8
+    },
+    {
+      "day": 8,
+      "id": "rice",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "synthetic-camera-a",
+      "availableDay": 8,
+      "visibleCount": 2
+    },
+    {
+      "day": 8,
+      "id": "honey",
+      "status": "PARTIALLY_OCCLUDED",
+      "source": "synthetic-camera-b",
+      "availableDay": 8
+    },
+    {
+      "day": 9,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "synthetic-camera-a",
+      "availableDay": 9
+    },
+    {
+      "day": 11,
+      "id": "rice",
+      "status": "EMPTY_OBSERVED",
+      "source": "manual",
+      "availableDay": 11
+    },
+    {
+      "day": 12,
+      "id": "honey",
+      "status": "AVAILABLE_OBSERVED",
+      "source": "manual",
+      "availableDay": 12
+    },
+    {
+      "day": 13,
+      "id": "rice",
+      "status": "LOW_AVAILABILITY_CANDIDATE",
+      "source": "synthetic-camera-b",
+      "availableDay": 13
+    },
+    {
+      "day": 13,
+      "id": "honey",
+      "status": "EMPTY_OBSERVED",
+      "source": "manual",
+      "availableDay": 13
+    },
+    {
+      "day": 13,
+      "id": "bread",
+      "status": "EMPTY_CANDIDATE",
+      "source": "synthetic-camera-a",
+      "availableDay": 13
+    }
+  ],
+  "balances": {
+    "VN-GAO-01": [
+      2,
+      20,
+      20,
+      20,
+      null,
+      18,
+      0,
+      12,
+      12,
+      9,
+      9,
+      8,
+      8,
+      6
+    ],
+    "VN-BANH-01": [
+      2,
+      2,
+      1,
+      0,
+      5,
+      4,
+      4,
+      4,
+      3,
+      3,
+      2,
+      2,
+      2,
+      1
+    ],
+    "VN-MAT-01": [
+      0,
+      0,
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      0
+    ]
+  },
+  "unavailable": [
+    {
+      "day": 2,
+      "cameraId": "synthetic-camera-b"
+    }
+  ],
+  "inventoryDisagreements": [
+    {
+      "day": 12,
+      "sku": "VN-MAT-01",
+      "onHand": 3,
+      "source": "secondary-count"
+    }
+  ]
+}
