@@ -6,7 +6,7 @@ Mở **D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd**. Trình mở sử d�
 
 - **Xem nhanh trong 3 phút**. Chọn **Tình huống**, xem một số tồn âm và một trường hợp thiếu bản ghi. Mở **Bằng chứng nguồn**, **Công việc** và **Phát lại**. Sau đó chọn ca Set C ở mục 5 để thử thời gian giao.
 - **Xem video có chú thích tiếng Việt**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1.lnk`. Bản quay ngày 01/01/2027 dài 4 phút 59 giây, Full HD, từ giao diện đang chạy trên dữ liệu công khai. Bản quay có trước chức năng lưu phiếu và hậu kiểm cả buổi. Xem ảnh hoặc mở ứng dụng để thử những thay đổi sau đó.
-- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T14-35-22-181Z` có 66 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png` `lost-opportunity.png` và `morning.png`. Ảnh và video ở máy cục bộ.
+- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T15-35-17-223Z` có 70 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png`, `lost-opportunity.png`, `morning.png` và `flows.png`. Ảnh và video ở máy cục bộ.
 
 Trong PowerShell có thể kiểm tra và mở bằng lệnh sau.
 
@@ -149,6 +149,27 @@ Mở NHI Đài Loan, ngày 25/04/2020, 09–11 giờ Đài Bắc, **TW-24F48F0D5
 2. Bật **Hậu kiểm sau 5 bản tin**. Kết quả mong đợi và quan sát ở bản 46 là 0. Mở **Đối chiếu dự báo cả buổi**. Trên 61 bản có 45 dự báo chấm được, 10 lượt được chọn, 1 báo đúng, 9 báo sai và 4 mốc bỏ lỡ. Nhiều dòng có thể cùng liên quan đến một đợt. Một số dư công bố bằng 0 chưa xác nhận tình trạng tại kệ.
 3. Lọc **Báo đúng**, chọn bản 41 hoặc mở nhóm báo sai và chọn bản khác. Hậu kiểm tắt, trạng thái trở lại đúng mốc được chọn. Đổi sang ngày huấn luyện 23/03 sẽ bỏ cơ sở cũ và danh sách dự báo.
 
+### 8. Đối chiếu khi có số nhập và xuất thực
+
+Trong **Tình huống**, chọn **Đối chiếu nhập xuất**. Hoặc mở một trong ba ví dụ dưới đây. Chọn **Mở hậu kiểm nhập xuất** để đọc bản cuối vụ. Tải lại trang sẽ tắt hậu kiểm.
+
+```powershell
+npm run retail:inventory:dev -- --open flows
+npm run retail:inventory:case -- flows --review
+npm run retail:inventory:case -- flows-dates --review
+npm run retail:inventory:case -- flows-combined --review
+```
+
+Dữ liệu **Canadian Grain Commission · 2024–2025** ở tỉnh Manitoba, mã `CA-MB`, lúa mì `WHEAT`. Nguồn tổng hợp theo tỉnh và mặt hàng, không có mã cửa hàng hay SKU. Chỉ dùng cho nghiên cứu phi thương mại. Cả ba kết quả dưới đây đã đối chiếu trên Chrome và dòng lệnh.
+
+| Mã mở | Thao tác | Kết quả mong đợi và đã thấy |
+|---|---|---|
+| `flows` | Tuần 20, 16–22/12/2024. Mở **Thử bỏ một nguồn nhập hoặc xuất**, xem các dòng gốc và ô đối chiếu. | Tồn từ 226.300 xuống 224.700 tấn, nhập 101.000, xuất 104.000, còn +1.400 tấn chưa giải thích. Mô phỏng thiếu số nhập cho +102.400, thiếu số xuất cho −102.600. Sổ gốc giữ nguyên. |
+| `flows-dates` | Chọn **Lệch ngày chốt**, xem tuần 48 rồi sang tuần 49. | Tệp năm ghi 07/06/2025, lịch tuần ghi 06/07/2025. Giữ việc xác minh, không tính phần dư. Tuần 49 thiếu tồn đầu đã xác minh. |
+| `flows-combined` | Xem **Hoãn cập nhật** tuần 51, sang tuần 52 và bật **Xem riêng kỳ gộp 11 ngày**. | Tuần 51 bị hoãn. Khoảng 21–31/07/2025 chồng với tuần 51. Khi xem riêng, dùng tồn cuối tuần 50 làm đầu kỳ, phần dư −8.000 tấn. Tắt lựa chọn để trở lại trạng thái chờ xác minh. |
+
+Biên ±200 tấn chỉ mô tả ảnh hưởng có thể có khi bốn khối lượng đều được làm tròn đến 100 tấn gần nhất. Không dùng phần dư để suy ra hao hụt, lượng nhập còn thiếu hay thiếu hàng ở kệ.
+
 ### Các ca bổ sung
 
 Dùng `npm run retail:inventory:dev -- --open` kèm một mã ở cột đầu. Với kịch bản VN2 hoặc Bhagwati, dùng thêm `npm run retail:inventory:simulate -- orders --review` và thay `orders` bằng mã cần kiểm tra.
@@ -209,6 +230,7 @@ npm run retail:inventory:dev -- --open negative
 - **Dự báo ngày và tuần**. `npm run retail:inventory:forecast` chạy Set C, Set A, test-shop, thử chuyển tập và Set D. Có thể chạy riêng `npm run retail:inventory:balance` cho Set D, sau đó `npm run retail:inventory:bounds` để đối chiếu nghiên cứu đã khóa. Khác môi trường có thể không trùng kết quả số. Giữ bằng chứng cũ nếu đối chiếu thất bại.
 - **Hàng đợi**. Chạy `npm run retail:inventory:queue` rồi `npm run retail:inventory:rotation` để dựng trước danh sách và đo luân phiên. Nếu bị ngắt, chạy lại `npm run retail:inventory:queue`. Lệnh dùng lại tiền tố các cửa hàng đã ghi xong nếu mã băm và phiên bản còn khớp. Chạy với `$env:SMARTSTORE_INVENTORY_BUILD_WORKERS = "1"` để giới hạn một luồng đọc. Mặc định tự chọn tối đa ba, độc lập với luồng phục vụ HTTP. Khi không có chỉ mục phụ, máy chủ có thể tính lại tối đa một tuần cho cửa hàng đang chọn.
 - **Bản tin theo phút**. Chạy `npm run retail:inventory:intraday -- prepare` rồi thay `prepare` lần lượt bằng `build`, `study`, `replay`. Bản chiếu dùng mã thay thế và bỏ thông tin liên hệ cơ sở.
+- **Nhập xuất theo tỉnh**. Nếu mục đích phù hợp với [giấy phép CSV](https://open.canada.ca/en/open-government-licence-canada) và [điều kiện sao chép phi thương mại](https://www.canada.ca/en/transparency/terms.html), chạy `npm run retail:inventory:flows -- prepare`, tiếp theo `npm run retail:inventory:flows -- build`. Dùng `npm run retail:inventory:flows -- study` để tính lại toàn bộ phép đối chiếu. Không phân phối lại các bảng tuần.
 - **Sáu buổi bổ sung**. Sau khi đã dựng mô hình 23/03 đúng phiên bản, chạy `npm run retail:inventory:transfer -- prepare` rồi `npm run retail:inventory:transfer -- build`. Hai lệnh này đủ để xem buổi mới, không huấn luyện lại. Muốn tái lập nghiên cứu, tiếp tục theo thứ tự dưới đây. Lệnh cuối ghi báo cáo tổng hợp vào `study/summary/intraday_transfer.json` của vùng chạy. Có thể dùng `replay 2020-04-25` để chỉ kiểm tra lại một buổi.
 
 ```powershell
@@ -234,7 +256,7 @@ Sau khi đủ các nghiên cứu, `npm run retail:inventory:report` xuất bản
 
 Chạy `npm run retail:inventory:replay` để đối chiếu các ca tồn âm, thiếu kỳ, rủi ro và mô phỏng với mã SHA-256 đã ghi. Có thể chọn ca cụ thể bằng `npm run retail:inventory:replay -- negative missing`. Thêm `--all` thay cho tên ca để dùng mọi nguồn tùy chọn đã chuẩn bị. Chỉ khi thêm `--review` mới đọc cả kết quả sau thời điểm chốt.
 
-Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 49/49 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
+Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 52/52 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
 
 | Dấu hiệu | Việc cần làm |
 |---|---|

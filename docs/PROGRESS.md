@@ -8,6 +8,8 @@ All 902,363 projected Set C and D source records matched the original publicatio
 
 In six later [NHI archive sessions](../reports/tasks/inventory_digital_twin_v1/intraday_transfer.json), 37,737 proposals matched the work API before and after review. Excluding repeated publications lost 39 alerts for transitions with five preceding positive publications and shortened 303 leads. Keep the original ranking. The post-review timeline is available through `--open intraday-transfer` after the optional setup.
 
+The [regional stock-flow study](../reports/tasks/inventory_digital_twin_v1/commercial_flows.json) reconciles 9,360 reported quantities with Canadian Grain Commission weekly tables. Independent integer calculations checked 3,120 weekly states and 60 separate eleven-day comparisons. [Projection replay](../reports/tasks/inventory_digital_twin_v1/projection_replay.json) verified identical contents for all 37,081 retail work lists and 143 weekly store views after rebuilding the shared reducer.
+
 [Results and limitations](../reports/tasks/inventory_digital_twin_v1/overall_report.md) · [Performance](../reports/tasks/inventory_digital_twin_v1/performance_metrics.json) · [Validation scope](../reports/tasks/inventory_digital_twin_v1/test_evidence.json)
 
 ## 2026-12-06 — RA-01 RetailAction research foundation, conditional GO

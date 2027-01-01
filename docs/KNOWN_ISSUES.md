@@ -3,6 +3,7 @@
 ## Inventory Digital Twin v1 · research limits
 
 - Set C shows calendar-linked changes and lacks a verified conversion to selling units. Set D lacks a covering stock interval for 32,866 sales keys. Daily and weekly source availability is a declared assumption. Keep missing values and partial residuals visible.
+- CGC figures are regional final publications with unverified first availability. The weekly cross-check is noncommercial. Do not redistribute the workbooks. Residuals include possible timing, rounding and scope differences. No individual retailer, loss, order or physical stock claim follows.
 - No compatible untouched hourly period has qualified for P5 confirmation. P0 remains active. Public balances, shelf photos and Site03 have no approved common mapping. The R12 shelf flow is synthetic.
 - The inherited ShopMap source-review and vertical tests import files absent from the published base. An owner-local read-only check is recorded separately. The inventory spatial checks use the committed contract and fixtures.
 - Local SQLite partitions, footage, models and browser captures are outside Git. A fresh checkout needs [preparation](../reports/tasks/inventory_digital_twin_v1/demo_guide.md). The optional apparel study is noncommercial only. A production build still warns about two chunks above 700 kB.

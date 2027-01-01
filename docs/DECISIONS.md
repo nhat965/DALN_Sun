@@ -8,6 +8,8 @@ Retain P0 and the d77 baseline. P5D is locked for retrospective research. Keep s
 
 Keep publication time and source time separate in NHI reviews. A repeated reading consumes a publication slot and retains the original source age. Full-session outcomes require an explicit post-review request and matching observation and score indexes. A reminder preview can only read current and past rankings.
 
+Use one claim per reported CGC mass. The annual file and weekly archive are two representations of the same publication. Restrict this comparison to noncommercial retrospective review, leave retail identity fields empty and retain missing flows even for a zero residual. Hold the disputed week, invalidate the next opening and keep the combined eleven-day reporting period separate from regular weeks.
+
 [Design and versioned interfaces](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Preregistered P5 comparison](../configs/research/inventory-policy-p5-v1.json) · [Storage scope](../reports/tasks/inventory_digital_twin_v1/storage.md)
 
 ## 2026-12-06 — RetailAction-only action/event foundation after RA-01
