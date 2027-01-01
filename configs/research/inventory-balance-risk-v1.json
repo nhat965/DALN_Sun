@@ -1,0 +1,56 @@
+{
+  "schema": "inventory.balance-risk.1",
+  "status": "EXPLORATORY",
+  "release": "RESEARCH_ONLY",
+  "dataset": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "manifest": "configs/research/retail-stock-daily-v1.json",
+  "stockClock": "Inclusive daily validity. Assume availability at period close. No known physical time.",
+  "objective": "Rank a transition from a known positive store balance on an observed positive sales day to a known zero balance the following day. No inference about shelf availability, missing sales, intraday onset or latent demand.",
+  "eligibility": "One store, SKU, channel and day. Known positive sales without a return or ambiguous net amount, positive unconflicted on-hand. Include every eligible origin in replay even if the outcome is missing or negative. Exclude such outcomes only from supervised learning, calibration and scoring. A missing day is never a zero label.",
+  "evaluation": [
+    [
+      "2025-10-01",
+      "2025-10-28"
+    ],
+    [
+      "2026-01-01",
+      "2026-01-28"
+    ],
+    [
+      "2026-03-27",
+      "2026-04-23"
+    ]
+  ],
+  "calibrationDays": 28,
+  "split": "Expanding time split from the first record. Train on eligible origins before the calibration block. Calibrate on the last 28 origins in calendar days before evaluation. The final calibration outcome is available at the first evaluated close by assumption. Exclude all stores and all products held by the existing SHA256 modulo 7 rule from fit and calibration. Report overlapping cohorts.",
+  "features": [
+    "onHand",
+    "sales",
+    "previousBalance",
+    "delta",
+    "residual",
+    "intervalAge",
+    "coveredDays",
+    "salesDays",
+    "conditionalSalesMean",
+    "zeroDays",
+    "historyDays",
+    "weekday"
+  ],
+  "limits": "Use the existing 28-period evidence reducer as of each origin. No source ID, commercial category, time-to-interval-end, later status, next sale, label, imputed inventory or current/future receipt. A sales day is one with measured sales, not an estimate of trading frequency. Current span start is assumed known. Omit span age in the ablation.",
+  "bucketUpper": [
+    1,
+    2,
+    3,
+    4,
+    8
+  ],
+  "priorWeight": 20,
+  "seed": 23017,
+  "models": "Compare fit prevalence, a smoothed empirical rate by current balance (1,2,3,4,5-8,9+; shrink by 20 examples to overall fit prevalence), a binary LightGBM using all features and the same LightGBM without interval age. Reuse inventory-forecast-v1 fixed 64 trees, 23 leaves, 150 minimum observations per leaf and F1 threshold selection on calibration only. Platt scaling is a secondary audit, not a deployed probability.",
+  "metrics": "Primary average precision for ranking against the balance-only model. Also report Brier, ECE10, precision, recall, F1, number selected, unknown outcomes, coverage, store, product and category cohorts. Pooled metrics use the disjoint evaluation origins and each fold's historical cutoff. No global score, no threshold fit on evaluation.",
+  "workload": "Offline shadow only. Select up to K per store and day, above the calibration F1 threshold, breaking ties by SKU then channel. Allocate before checking next-day coverage. Report positives, false signals, unevaluable selections and store-days with eligible sales at K=5,10,20. This is not the FreshRetailNet hourly allocation study.",
+  "decision": "Never auto-order, change P0 or alter operational work priorities. Show contextual score, cohort baseline and two largest log-odds contributions only for a matched as-of state. Hindsight requires explicit review.",
+  "inspection": "Set D coverage, aggregates, return semantics and a 2026-04-03 verification example have been inspected. Windows are retrospective only. No independent confirmation, no hyperparameter search."
+}
