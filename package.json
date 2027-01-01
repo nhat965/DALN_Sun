@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "retail:inventory:queue": "node scripts/inventory.mjs queue",
+    "retail:inventory:storage": "node scripts/inventory.mjs storage",
     "retail:inventory:intraday": "node scripts/inventory.mjs intraday",
     "retail:inventory:rotation": "node scripts/measure_inventory_rotation.mjs",
     "retail:inventory:originals": "node scripts/inventory.mjs originals",
@@ -37,6 +38,7 @@
     "retail:inventory:benchmark": "node --expose-gc scripts/measure_inventory_http.mjs",
     "retail:inventory:record": "node scripts/record_inventory.mjs",
     "retail:inventory:browser": "node scripts/qa_inventory.mjs",
+    "retail:inventory:browser:replay": "node scripts/measure_inventory_replay.mjs",
     "test:inventory": "node --test tests/inventory_*.test.mjs",
     "spatial:citic": "node frontend/start.mjs --citic",
     "product:start": "node frontend/start.mjs",
