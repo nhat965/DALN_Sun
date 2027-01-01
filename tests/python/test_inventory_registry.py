@@ -13,6 +13,31 @@ def read(name):
 
 
 class InventoryRegistry(unittest.TestCase):
+    def test_storage_snapshot_reconciles_qualified_payloads_with_observed_roots(self):
+        from packages.dataset_manifest.inventory_storage import by_role
+
+        inventory = read("storage_usage")
+        self.assertEqual(sha(REPO/"packages/dataset_manifest/inventory_storage.py"), inventory["implementation"])
+        self.assertEqual(sha(REPO/"configs/storage/project-datasets.json"), inventory["budget"])
+        data = inventory["measured"]
+        roles = by_role(data["roots"])
+        self.assertEqual(roles, data["logicalByRole"])
+        self.assertEqual(sum(roles.values()), data["logical"])
+        self.assertEqual(data["charged"], data["roots"]["daily"]["logical"]+data["roots"]["current"]["logical"])
+        self.assertGreaterEqual(data["prior"], data["logical"]-data["charged"])
+        self.assertEqual(data["remaining"]+data["prior"]+data["charged"], data["projectCap"])
+        self.assertEqual(data["remaining"], inventory["guard"]["remaining"])
+        registry = read("dataset_inventory")
+        qualification = read("intraday_results")["qualification"]
+        nhi = next(s["storage"] for s in registry["sources"] if s["datasetId"] == "tw-nhi")
+        extra = registry["sourceValidation"]["retainedBytes"]
+        inputs = inventory["inputs"]
+        self.assertEqual(registry["totals"]["pinnedAcquiredBytes"]+extra+
+                         qualification["rawTransferBytes"]-nhi["pinnedBytes"], inputs["qualifiedPayloadBytes"])
+        self.assertEqual(registry["totals"]["retainedAcquiredBytes"]+extra+
+                         qualification["retainedProjectionBytes"]-nhi["retainedBytes"], inputs["retainedInputBytes"])
+        self.assertEqual(data["roots"]["daily"]["logical"], inputs["retainedInputBytes"])
+
     def register(self, name):
         with (REPO / "research_library" / (name + ".csv")).open(encoding="utf-8-sig", newline="") as source:
             rows = list(csv.DictReader(source))
