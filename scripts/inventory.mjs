@@ -109,10 +109,14 @@ async function dev() {
 }
 
 async function inspect() {
-  const names = args.filter(a => a !== '--review');
+  const names = args.filter(a => !['--review', '--compare-leads'].includes(a));
+  const leads = args.includes('--compare-leads');
   const review = args.includes('--review');
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
-  if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
+  if (leads && (review || task !== 'simulate' || name !== 'simulate')) {
+    throw Error('Chạy npm run retail:inventory:simulate -- --compare-leads cho ca Set C.');
+  }
+  if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
     (review && (['apparel', 'shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
   if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
     throw Error('Chọn simulate, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
@@ -175,6 +179,15 @@ async function inspect() {
       return;
     }
     const params = new URLSearchParams({ dataset, store, sku, date }).toString();
+    const verifySimulation = (result, expectedSnapshot) => {
+      const after = api.query(inventoryBase + 'snapshot.json', params);
+      if (result.status !== 'SIMULATION_ONLY' || result.realOrders !== false ||
+          result.observedSnapshotChecksum !== expectedSnapshot ||
+          after.status !== 200 || after.body.data.checksum !== expectedSnapshot) {
+        throw Error('Không đối chiếu được trạng thái quan sát sau khi mô phỏng.');
+      }
+      return { unchanged: true, realOrders: false, observedSnapshot: expectedSnapshot };
+    };
     if (name === 'cycle' && task === 'simulate') {
       const profile = api.query(inventoryBase + 'delivery-profile.json', params);
       if (profile.status !== 200) throw Error(profile.body.code);
@@ -182,7 +195,8 @@ async function inspect() {
       const result = api.query(inventoryBase + 'simulation.json', params, scenario);
       if (result.status !== 200) throw Error(result.body.code);
       const { comparisons, ...report } = result.body.data;
-      console.log(JSON.stringify({ ...report, comparisons: comparisons.map(({ events, ...m }) => m) }, null, 2));
+      console.log(JSON.stringify({ ...report, ...verifySimulation(report, scenario.snapshot),
+        comparisons: comparisons.map(({ events, ...m }) => m) }, null, 2));
       return;
     }
     if (['orders', 'orders60', 'service'].includes(name)) {
@@ -191,22 +205,38 @@ async function inspect() {
       const scenario = { mode: 'VN2', snapshot: state.body.data.checksum, review, percentile: name === 'service' ? 95 : 80 };
       const result = api.query(inventoryBase + 'simulation.json', params, scenario);
       if (result.status !== 200) throw Error(result.body.code);
-      const { mode, status, initial, trials, inputChecksum, outputChecksum } = result.body.data;
-      console.log(JSON.stringify({ mode, status, initial, inputChecksum, outputChecksum,
+      const { mode, status, initial, trials, inputChecksum, outputChecksum, scenarioVersion, modelVersion,
+        configuration, assumptions, seed, comparisonReference, replayReference } = result.body.data;
+      console.log(JSON.stringify({ dataset, store, sku, date, mode, status, initial, inputChecksum, outputChecksum,
+        ...verifySimulation(result.body.data, scenario.snapshot), scenarioVersion, modelVersion,
+        configuration, assumptions, seed, comparisonReference, replayReference,
         ...(name === 'service' && { service: result.body.data.service }),
         plans: trials.map(t => [t.method, review ? t.total : t.next]) }, null, 2));
       return;
     }
     const simulation = task === 'simulate';
-    const assumption = name === 'interval' ? { dailyDemand: 1 } : {};
+    const assumption = name === 'interval' ? { dailyDemand: 1 } : leads ? {
+      policy: 'reorder', days: 21, leadTime: 3, quantity: 10, point: 3, safety: 1, minimum: 1, maximum: 20,
+      period: 7, variability: 0, samples: 100, seed: 2601, scenarios: ['S0', 'B', 'C'],
+      alternatives: { B: { policy: 'reorder', leadTime: 1 }, C: { policy: 'reorder', leadTime: 7 } },
+    } : {};
+    const before = simulation ? api.query(inventoryBase + 'snapshot.json', params) : null;
+    if (before && before.status !== 200) throw Error(before.body.code);
     const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json',
       review ? params + '&review=1' : params, simulation ? assumption : null);
     if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
     const { state, decision, workItem, scenarios, inputChecksum, outputChecksum } = result.body.data;
-    console.log(JSON.stringify(simulation ? { dataset, store, sku, date, inputChecksum, outputChecksum,
-      status: result.body.data.status, demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : result.body.data.origins.dailyDemand,
-      dailyDemand: result.body.data.configuration.dailyDemand, observedSnapshot: result.body.data.observedSnapshotChecksum,
-      simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
+    if (simulation) {
+      const { status, scenarioVersion, modelVersion, origins, configuration, assumptions, unitAssumption,
+        comparisonReference, replayReference, sampleChecksum } = result.body.data;
+      console.log(JSON.stringify({ dataset, store, sku, date, status, inputChecksum, outputChecksum, scenarioVersion,
+        modelVersion, origins, configuration, assumptions, unitAssumption, sampleChecksum, comparisonReference,
+        replayReference, ...verifySimulation(result.body.data, before.body.data.checksum),
+        demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : origins.dailyDemand,
+        dailyDemand: configuration.dailyDemand,
+        simulated: scenarios.map(({ id, title, policy, distribution, firstSample, outputChecksum }) =>
+          ({ id, title, ...firstSample, policy, distribution, outputChecksum })) }, null, 2));
+    } else console.log(JSON.stringify(
       { state, decision, workItem, mode: result.body.data.mode, gap: result.body.data.gap, stale: result.body.data.stale, balanceRisk: result.body.data.balanceRisk,
         review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);
