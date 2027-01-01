@@ -52,7 +52,7 @@ export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
   categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
   workGroups: z.array(z.object({ action: id, proposed: number, deferred: number, monitoring: number, total: number })).max(32),
-  counts: z.object({ recordedSales: number, positiveSales: number, availabilityOnly: number, products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
+  counts: z.object({ recordedSales: number, positiveSales: number, availabilityOnly: number, products: number, uniqueProducts: number, observed: number, zero: number, risk: number, assessable: number, unassessed: number, negative: number,
     missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
 });
@@ -129,13 +129,15 @@ export const evidence = z.object({
   store: id, sku: id, channel: id, date: day, actualAvailabilityTimes: z.null(), timezone: z.null(),
   windowDigest: digest, checksum: digest, files: z.record(z.string(), digest),
   periods: z.array(z.object({ day, stock: optionalNumber, sales: optionalNumber, status,
+    windowStart: day, windowDigest: digest, checksum: digest,
     sources: z.array(z.object({
       observationId: z.string(), sourceRecordReference: z.string(), kind: id,
       effectiveFrom: day, availableAt: day, checksum: digest, valueStatus: id, quantity: optionalNumber,
       quantityUnit: z.enum(['selling-unit', 'flag']),
     })).max(900),
   })).min(1).max(28),
-}).refine(v => v.periods.at(-1)?.day === v.date && v.periods.every((p, i) =>
+}).refine(v => v.periods.at(-1)?.day === v.date && v.periods.at(-1)?.checksum === v.checksum &&
+  v.periods.at(-1)?.windowDigest === v.windowDigest && v.periods.every((p, i) => p.windowStart <= p.day &&
   (!i || v.periods[i-1].day < p.day) && p.sources.every(r => r.effectiveFrom <= p.day &&
     r.availableAt === p.day && Object.hasOwn(v.files, r.sourceRecordReference.split('#')[0]))));
 export const detail = z.object({

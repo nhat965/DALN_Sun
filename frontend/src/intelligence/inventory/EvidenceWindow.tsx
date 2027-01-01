@@ -3,14 +3,14 @@ import { FileSearch } from 'lucide-react';
 import { ErrorState, Loading } from '../../ui/primitives';
 import { Filter } from './Catalog';
 import { asDate, evidence, fmt, qualityLabels, statusLabels, useInventory,
-  type Detail, type Selection } from './contract';
+  type Detail, type Navigate, type Selection } from './contract';
 
 const kinds: Record<string, string> = {
   InventorySnapshot: 'Tồn', Sales: 'Bán', Return: 'Trả hàng', NetUnits: 'Lượng ròng chưa tách',
   Promotion: 'Khuyến mại', Availability: 'Khả dụng',
 };
 
-export function EvidenceWindow({ data, selection }: { data: Detail; selection: Selection }) {
+export function EvidenceWindow({ data, selection, navigate }: { data: Detail; selection: Selection; navigate: Navigate }) {
   const { state: s, decision, workItem } = data;
   const [open, setOpen] = useState(false);
   const [day, selectDay] = useState(s.businessDate);
@@ -35,6 +35,14 @@ export function EvidenceWindow({ data, selection }: { data: Detail; selection: S
                 .map(p => [p.day, asDate(p.day) + ' · ' + statusLabels[p.status]]))} onChange={selectDay}/>
             </div>
             <p role="status">Tồn {fmt(point.stock)} · Bán {fmt(point.sales)} · {point.sources.length} quan sát</p>
+            {day !== s.businessDate && <>
+              <p>Trạng thái ngày {asDate(day)} dùng dữ liệu từ {asDate(point.windowStart)}.</p>
+              <button className="iv-link" onClick={() => navigate({ date: day, tab: 'replay', review: undefined }, true)}>
+                Xem quyết định ngày {asDate(day)}</button>
+              <details><summary>Đối chiếu trạng thái của kỳ này</summary>
+                <p>Trạng thái <code>{point.checksum}</code></p><p>Các kỳ đã dùng <code>{point.windowDigest}</code></p>
+              </details>
+            </>}
             {point.sources.map(r => <div className="iv-anomaly" key={r.checksum}>
               <b>{kinds[r.kind] ?? r.kind} · {r.quantityUnit === 'flag' && r.quantity !== null ? (r.quantity === 1 ? 'Có' : 'Không') : fmt(r.quantity)}</b>
               {r.valueStatus !== 'OBSERVED' && <span> · Chưa có số xác minh</span>}

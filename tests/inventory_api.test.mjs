@@ -57,6 +57,12 @@ test('window evidence resolves previous balances, including gaps, without post-r
     assert.equal(evidence.actualAvailabilityTimes, null);
     assert.equal(evidence.periods.length, state.sourceCoverage.periods);
     assert.equal(evidence.periods[0].day, state.windowStart);
+    const first = evidence.periods[0];
+    const earlier = api.query(route('evidence'), q.replace(state.businessDate, first.day)).body.data;
+    assert.equal(earlier.checksum, first.checksum);
+    assert.equal(earlier.windowDigest, first.windowDigest);
+    assert.equal(earlier.periods[0].day, first.windowStart);
+    if (state.datasetId === 'set-c') assert.ok(first.windowStart < state.windowStart);
     assert.equal(evidence.periods.at(-2).stock, state.ledger.previousOnHand);
     assert.equal(evidence.periods.at(-1).stock, state.onHand);
     for (const p of evidence.periods) {
@@ -122,6 +128,11 @@ test('indexed historical replay separates observed, predicted and post-review da
   assert.deepEqual(get('replay', selected).body.data, replay);
   const missing = 'dataset=set-d&store=STR-1006&sku=PROD-100353&date=2026-01-19';
   const row = get('history', missing).body.data;
+  const unassessed = get('products', 'dataset=set-d&store=STR-1006&date=2026-01-19&risk=unassessed').body.data;
+  assert.equal(unassessed.total, unassessed.counts.unassessed);
+  assert.ok(unassessed.total && unassessed.items.every(x => x.onHand > 0 && x.threshold === null));
+  assert.equal(unassessed.counts.assessable + unassessed.counts.unassessed,
+    unassessed.counts.observed - unassessed.counts.zero - unassessed.counts.negative);
   assert.equal(row.state.onHand, null);
   assert.equal(row.state.channelId, 'CH-1');
   assert.deepEqual(get('history', missing + '&channel=CH-1').body.data, row);

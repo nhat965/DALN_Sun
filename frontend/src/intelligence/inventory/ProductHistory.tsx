@@ -93,6 +93,7 @@ function Analysis({ data, navigate, selection, params }: {
           <p className="iv-note">Đang mở · Chưa phân công. Thiếu xác minh tại cửa hàng và dữ liệu nhập hàng.</p>
           <details><summary>Cách kiểm tra khác</summary>{decision.alternatives.map(a => <p key={a}>{a}</p>)}</details>
         </> : <p><CircleCheck size={16}/> Chưa có đề xuất kiểm tra tại mốc này.</p>}
+        {s.onHand !== null && s.onHand > 0 && f.threshold === null && <p className="iv-note">Có số dư dương nhưng thiếu lịch sử bán để xét nguy cơ thiếu hàng. Chưa thể kết luận rủi ro thấp.</p>}
         <div className="iv-actions">
           {s.datasetId === 'bhagwati' && <Button variant="primary"
             onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Thử lịch giao theo lô</Button>}
@@ -152,7 +153,7 @@ function Analysis({ data, navigate, selection, params }: {
         </tr>)}</tbody>
       </table></div>
     </section>
-    <EvidenceWindow key={'evidence/' + s.checksum} data={data} selection={selection}/>
+    <EvidenceWindow key={'evidence/' + s.checksum} data={data} selection={selection} navigate={navigate}/>
   </>;
 }
 export function ProductHistory({ selection, params, last, navigate }: {
@@ -172,7 +173,7 @@ export function ProductHistory({ selection, params, last, navigate }: {
         <ArrowLeft size={15}/> {params.origin === 'queue' ? 'Công việc đang mở' :
           params.origin === 'anomalies' ? 'Bất thường' : 'Sản phẩm'}
       </button>
-      <h2>{selection.sku} {data && <StockLabel status={data.state.inventoryStatus}/>}</h2>
+      <h2>{selection.sku} {data && <StockLabel status={data.state.inventoryStatus} threshold={data.state.forecast.threshold}/>}</h2>
       {data && <p>{data.state.categoryId} · {selection.store}{data.state.channelId !== '-' && ' · Kênh ' + data.state.channelId} · {asDate(selection.date)} · {qualityLabels[data.state.sourceQuality]}</p>}
     </div></div>
     {replay && first && <HistoryControls first={first} date={selection.date} last={last} cadence={cadence} navigate={navigate}

@@ -6,7 +6,8 @@ import { InventoryPlot } from './InventoryPlot';
 import { actionLabels, asDate, fmt, issueLabels, listing, priorities, qualityLabels, statusLabels, useInventory,
   type Listing, type Navigate, type Product, type Query, type Selection } from './contract';
 
-export function StockLabel({ status }: { status: keyof typeof statusLabels }) {
+export function StockLabel({ status, threshold }: { status: keyof typeof statusLabels; threshold: number | null }) {
+  if (status === 'IN_STOCK' && threshold === null) return <Status tone="neutral">Còn hàng · Chưa có ngưỡng</Status>;
   const tone = status === 'IN_STOCK' ? 'success' : ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(status) ? 'neutral' :
     ['NEGATIVE_INVENTORY', 'CONFLICTED_INVENTORY', 'OUT_OF_STOCK_OBSERVED'].includes(status) ? 'danger' : 'warning';
   return <Status tone={tone}>{statusLabels[status]}</Status>;
@@ -46,7 +47,7 @@ function Filters({ params, navigate, data }: { params: Query; navigate: Navigate
     <Filter label="Danh mục" value={params.category} empty="Tất cả nhóm" values={Object.fromEntries(
       (data?.categories ?? [params.category ?? '']).filter(Boolean).map(v => [v, v]))} onChange={pick('category')}/>
     <Filter label="Tình trạng" value={params.status} empty="Mọi trạng thái" values={statusLabels} onChange={pick('status')}/>
-    <Filter label="Rủi ro" value={params.risk} empty="Tất cả" values={{ risk: 'Có nguy cơ', zero: 'Tồn bằng 0', unknown: 'Chưa có số', review: 'Cần xem' }} onChange={pick('risk')}/>
+    <Filter label="Rủi ro" value={params.risk} empty="Tất cả" values={{ risk: 'Có nguy cơ', zero: 'Tồn bằng 0', unknown: 'Chưa có số', unassessed: 'Còn hàng, chưa có ngưỡng', review: 'Cần xem' }} onChange={pick('risk')}/>
     <Filter label="Dữ liệu" value={params.quality} empty="Mọi mức" values={qualityLabels} onChange={pick('quality')}/>
     <Filter label="Sắp xếp" value={params.order ?? 'priority'} values={{ priority: 'Ưu tiên trước', sku: 'Mã hàng', balance: 'Tồn tăng dần', sales: 'Bán giảm dần' }} onChange={pick('order')}/>
     {(params.tab === 'anomalies' || params.issue) && <Filter label="Bất thường" value={params.issue} empty="Tất cả"
@@ -126,6 +127,8 @@ function Overview({ data, navigate, dataset }: { data: Listing; navigate: Naviga
         <p>{fmt(c.observed)} / {fmt(c.products)} {unit} có số tồn khi chốt kỳ.</p>
         <progress value={c.observed} max={c.products} aria-label="Độ phủ tồn kho"/>
         <div className="iv-pair"><span>Đủ số liệu xét ngưỡng</span><b>{fmt(c.assessable)} {unit}</b></div>
+        {c.unassessed > 0 && <button className="iv-link" onClick={() => navigate({ ...resetFilters, tab: 'products', risk: 'unassessed' }, true)}>
+          {fmt(c.unassessed)} {unit} còn hàng nhưng chưa đủ số liệu xét ngưỡng <ArrowRight size={16}/></button>}
         <div className="iv-pair"><span>Dữ liệu cũ</span><b>{fmt(c.stale)} {unit}</b></div>
         <div className="iv-pair"><span>Cảnh báo mở</span><b>{fmt(c.alerts)}</b></div>
         <div className="iv-pair"><span>Đến kỳ kiểm tra</span><b>{fmt(c.due)} việc</b></div>
@@ -149,7 +152,7 @@ function InventoryRows({ data, navigate, queue, anomalies, scope }: {
       <span>{anomalies ? 'Dấu hiệu' : 'Đề xuất kiểm tra'}</span><span>Ưu tiên</span><span/></div>
     {data.items.map(r => <button type="button" className="iv-row" key={r.productId + ':' + r.channelId} onClick={() => show(r)}>
       <span><b>{r.productId}</b><small>{r.categoryId}{r.channelId !== '-' && ' · ' + r.channelId}</small></span>
-      <span><StockLabel status={r.inventoryStatus}/></span>
+      <span><StockLabel status={r.inventoryStatus} threshold={r.threshold}/></span>
       <span><small>Tồn </small>{fmt(r.onHand)}</span><span><small>Bán </small>{fmt(r.sales)}</span>
       <span>{anomalies ? r.issues.map(i => issueLabels[i]).join(' · ') : r.review ? actionLabels[r.review.action] : 'Theo dõi'}
         {r.review && !r.review.due && <small>Hẹn xem {asDate(r.review.nextReview)}</small>}

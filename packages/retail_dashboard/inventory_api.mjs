@@ -52,7 +52,7 @@ function parse(route, raw) {
   if (q.review) one(q.review, ['0', '1']);
   if (q.status) one(q.status, allowedStatus);
   if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY', 'AVAILABILITY_ONLY', 'SALES_ONLY']);
-  if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review']);
+  if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review', 'unassessed']);
   if (q.allocation) one(q.allocation, ['proposed', 'deferred', 'monitoring']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
@@ -68,7 +68,7 @@ const shortage = r => r.shortfallShare ?? -1;
 function decorate(data) {
   const categories = new Set(), issues = new Set();
   const productIds = new Set();
-  const counts = { recordedSales: 0, positiveSales: 0, availabilityOnly: 0, products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
+  const counts = { recordedSales: 0, positiveSales: 0, availabilityOnly: 0, products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, unassessed: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
   for (const row of data.products) {
     categories.add(row.categoryId);
     row.issues.forEach(code => issues.add(code));
@@ -83,7 +83,7 @@ function decorate(data) {
     if (row.onHand === 0) counts.zero++;
     if (row.onHand < 0) counts.negative++;
     if (row.sourceQuality === 'STALE') counts.stale++;
-    if (row.threshold !== null && row.onHand > 0) counts.assessable++;
+    if (row.onHand > 0) counts[row.threshold === null ? 'unassessed' : 'assessable']++;
     if (['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(row.inventoryStatus)) counts.risk++;
     if (row.review) {
       counts.alerts++;
@@ -166,6 +166,7 @@ function listing(data, q, route) {
       q.status && r.inventoryStatus !== q.status || q.issue && !r.issues.includes(q.issue)) return false;
     if (q.risk === 'risk') return ['LOW_STOCK_CANDIDATE', 'OUT_OF_STOCK_CANDIDATE'].includes(r.inventoryStatus);
     if (q.risk === 'zero') return r.onHand === 0;
+    if (q.risk === 'unassessed') return r.onHand > 0 && r.threshold === null;
     if (q.risk === 'unknown') return r.onHand === null;
     if (q.risk === 'review') return Boolean(r.review);
     return true;
@@ -210,6 +211,7 @@ function inventoryEvidence(reader, q) {
   const { state, rows: observations } = rows.at(-1);
   const periods = rows.map(({ state: s, rows: records }) => ({
     day: s.businessDate, stock: s.onHand, sales: s.knownSales, status: s.inventoryStatus,
+    windowStart: s.windowStart, windowDigest: s.windowDigest, checksum: s.checksum,
     sources: records.map(r => ({
       observationId: r.observationId, sourceRecordReference: r.sourceRecordReference, kind: r.kind,
       availableAt: r.availableAt, effectiveFrom: r.effectiveFrom, checksum: r.checksum,
