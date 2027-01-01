@@ -1,0 +1,102 @@
+{
+  "schemaVersion": "spatial.r12.v1",
+  "datasetId": "synthetic",
+  "sourceRevision": "fixture-1",
+  "channelId": "-",
+  "storeId": "r12-synthetic-store",
+  "floorId": "floor-main",
+  "sessionId": "r11-graph-v1-seed-2026-front",
+  "geometryVersion": "r11-graph-v1",
+  "mappingVersion": "r12-static-placements-v1",
+  "clockId": "sim-clock-v1",
+  "coordinateFrame": "synthetic_store_floor",
+  "sourceAuthority": "synthetic-state-engine-v1",
+  "authorizationStatus": "AUTHORIZED_SIMULATION",
+  "releaseState": "RESEARCH_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "pins": {
+    "cameras": "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+    "layout": "9c13d71e577e91f1968def90b9dd1f8095db81f0069a7372464fafcd0cfa512f",
+    "furnishings": "75d53edd92e6ff5fe0607dba975c962c302e050f04f011bae633b42d96d45738",
+    "placements": "da4ea27b3f4c97d36c0d702d6133797c2ff64245ddafd16e56a1bf1963640e5a"
+  },
+  "controlSource": "Hand-constructed ideal nadir ruler on R12 floor. Fit only. Independent CHECK controls are in store_projection.mjs.",
+  "rulers": {
+    "synthetic-camera-a": [
+      [
+        0.5,
+        1.5,
+        150,
+        550
+      ],
+      [
+        6.5,
+        1.5,
+        750,
+        550
+      ],
+      [
+        6.5,
+        6.5,
+        750,
+        50
+      ],
+      [
+        0.5,
+        6.5,
+        150,
+        50
+      ],
+      [
+        2,
+        3,
+        300,
+        400
+      ],
+      [
+        4.5,
+        5,
+        550,
+        200
+      ]
+    ],
+    "synthetic-camera-b": [
+      [
+        4.5,
+        1.5,
+        50,
+        550
+      ],
+      [
+        11.5,
+        1.5,
+        750,
+        550
+      ],
+      [
+        11.5,
+        6.5,
+        750,
+        50
+      ],
+      [
+        4.5,
+        6.5,
+        50,
+        50
+      ],
+      [
+        7,
+        3,
+        300,
+        400
+      ],
+      [
+        9.5,
+        5,
+        550,
+        200
+      ]
+    ]
+  }
+}
