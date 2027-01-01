@@ -140,7 +140,8 @@ export async function startModernFrontend({ env = process.env, args = process.ar
     });
   }).catch(error => {
     if (error.code === 'EADDRINUSE') {
-      throw new Error('Local port ' + port + ' is already in use. Set SMARTSTORE_FRONTEND_PORT to a free port.');
+      throw Object.assign(new Error('Local port ' + port +
+        ' is already in use. Set SMARTSTORE_FRONTEND_PORT to a free port.'), { code: error.code });
     }
     throw error;
   });
