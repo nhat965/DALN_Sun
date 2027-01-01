@@ -53,6 +53,8 @@ test('late observation, calendar holes, future mutation and trusted local checkp
   assert.equal(late.ledger.unexplainedNetFlow, 0);
   assert.equal(buildInventoryBundle(late).decision.createdEventTime, c);
   assert.equal(buildInventoryBundle(late).decision.retrospective, true);
+  assert.equal(buildInventoryBundle(late).decision.nextReview, c);
+  assert.equal(buildInventoryBundle(late).decision.historicalReview, b);
   const revised = session();
   revised.step(a, [stock(5, a, { availableAt: c })], c);
   assert.throws(() => revised.step(b, []), { code: 'LATE_REPLAY_REQUIRED' });
@@ -75,6 +77,13 @@ test('scope, bad clock, missing, simulated and incompatible quantities cannot cr
   assert.throws(() => createInventorySession({ ...scope, productId: '3' }).step(b, [stock(1)]));
   for (const r of [stock(null), stock(0, b, { status: 'SIMULATED' }), stock(0, b, { status: 'INFERRED' })]) {
     assert.equal(session().step(b, [r]).inventoryStatus, 'UNKNOWN_INVENTORY');
+  }
+  const physical = [stock(3), row('Sales', 1, 2)];
+  const expected = session().step(b, physical);
+  for (const status of ['SIMULATED', 'INFERRED']) {
+    const overlay = [stock(0, b, { status }), row('NetUnits', 1, 9, b, { status, flags: ['RETURN_NET_AMBIGUOUS'] })];
+    assert.deepEqual(session().step(b, [...overlay, ...physical]), expected);
+    assert.deepEqual(session().batch([...physical, ...overlay, stock(8, a, { status })], b), [expected]);
   }
   const bad = session().step(b, [stock(1), row('Sales', 2, 2, b, { quantityUnit: 'kg' })]);
   assert.equal(buildInventoryBundle(bad).decision.state, 'HOLD_FOR_REVIEW');

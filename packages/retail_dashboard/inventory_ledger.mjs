@@ -3,7 +3,9 @@ import { checkInventory as check, dayDistance, directions, inventoryScope, isDay
   isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const ledgerVersion = 'inventory.ledger.1';
-const checkpointVersion = 'inventory.checkpoint.3';
+const checkpointVersion = 'inventory.checkpoint.4';
+// Keep hypothetical records out of deduplication, the knowledge clock, quality flags and lineage.
+const hypothetical = row => row.valueStatus === 'SIMULATED' || row.valueStatus === 'INFERRED';
 const verified = new WeakSet();
 const components = Object.keys(directions);
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -58,7 +60,7 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   for (const row of supplied) {
     check(isInventoryObservation(row) && row.namespace === scope.namespace &&
       row.categoryId === scope.categoryId && row.businessDate === day, 'SCOPE_MISMATCH');
-    if (row.availableAt > knownAt || row.ingestTime > knownAt) continue;
+    if (hypothetical(row) || row.availableAt > knownAt || row.ingestTime > knownAt) continue;
     const prior = byId.get(row.observationId);
     if (prior && prior.checksum !== row.checksum) {
       reasons.push('OBSERVATION_ID_COLLISION');
@@ -311,7 +313,7 @@ export function inventoryProjection(input, rules, saved, parameters = {}) {
       const groups = new Map();
       for (const row of rows) {
         check(isInventoryObservation(row) && row.namespace === scope.namespace, 'SCOPE_MISMATCH');
-        if (row.businessDate > asOf || row.ingestTime > knownAt || row.availableAt > knownAt) continue;
+        if (hypothetical(row) || row.businessDate > asOf || row.ingestTime > knownAt || row.availableAt > knownAt) continue;
         if (!groups.has(row.businessDate)) groups.set(row.businessDate, []);
         groups.get(row.businessDate).push(row);
       }

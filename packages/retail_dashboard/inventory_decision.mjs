@@ -104,11 +104,14 @@ export function inventoryDecision(state, binding) {
   if (!summary) return null;
   const { action, priority, recommendation, reasonCode, eligibility } = summary;
   const version = 'inventory.review.1.1';
-  const { due = true, cadence = 'IMMEDIATE', nextReview = businessDate } = summary;
+  const { cadence = 'IMMEDIATE', nextReview: historicalReview = businessDate } = summary;
+  const nextReview = historicalReview < state.knownAt ? state.knownAt : historicalReview;
+  const due = nextReview === state.knownAt;
   const decisionId = evidenceId('decision', [version, checksum, action, eligibility, ...(binding ? [binding.bindingId] : [])]);
   const placement = conflict ?? (binding?.placements.length === 1 ? binding.placements[0] : null);
   return freezeEvidence({
     decisionId, version, reasonCode, action, priority, state: eligibility, recommendation, due, cadence, nextReview,
+    ...(state.knownAt > businessDate ? { historicalReview } : {}),
     caseReference: evidenceId('review', [version, state.namespace, action, reasonCode, placement?.placementId ?? null]),
     alternatives: ['Đối chiếu chứng từ cùng kỳ', 'Đếm lại trước khi thay đổi kế hoạch'],
     ranking: { rule: 'DUE_THEN_REVIEW_THEN_SEVERITY_THEN_SHORTFALL_SHARE_THEN_SKU',
