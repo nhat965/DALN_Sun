@@ -6,6 +6,8 @@ The [stacked draft](https://github.com/nhat965/DALN_Sun/pull/19) extends the ret
 
 All 902,363 projected Set C and D source records matched the original publications. An unresolved calendar pattern in C and 32,866 uncovered keys in D limit interpretation. At ten inspections per day, the selected P5 variant preserved more morning opportunities than P3 but generated more false alerts. P0 remains the default pending independent confirmation. Real-store geometry and replenishment effects remain unverified.
 
+In six later [NHI archive sessions](../reports/tasks/inventory_digital_twin_v1/intraday_transfer.json), 37,737 proposals matched the work API before and after review. Excluding repeated publications lost 39 alerts for transitions with five preceding positive publications and shortened 303 leads. Keep the original ranking. The post-review timeline is available through `--open intraday-transfer` after the optional setup.
+
 [Results and limitations](../reports/tasks/inventory_digital_twin_v1/overall_report.md) · [Performance](../reports/tasks/inventory_digital_twin_v1/performance_metrics.json) · [Validation scope](../reports/tasks/inventory_digital_twin_v1/test_evidence.json)
 
 ## 2026-12-06 — RA-01 RetailAction research foundation, conditional GO

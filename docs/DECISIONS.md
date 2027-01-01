@@ -6,6 +6,8 @@ Read a single revision and scope through the existing evidence reducer. Keep sou
 
 Retain P0 and the d77 baseline. P5D is locked for retrospective research. Keep shelf placement unbound for public inventory sources. Authorize only synthetic geometry in this revision. Share the measured project budget between verified inputs and run outputs while preserving prior usage and independent workstream limits.
 
+Keep publication time and source time separate in NHI reviews. A repeated reading consumes a publication slot and retains the original source age. Full-session outcomes require an explicit post-review request and matching observation and score indexes. A reminder preview can only read current and past rankings.
+
 [Design and versioned interfaces](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Preregistered P5 comparison](../configs/research/inventory-policy-p5-v1.json) · [Storage scope](../reports/tasks/inventory_digital_twin_v1/storage.md)
 
 ## 2026-12-06 — RetailAction-only action/event foundation after RA-01

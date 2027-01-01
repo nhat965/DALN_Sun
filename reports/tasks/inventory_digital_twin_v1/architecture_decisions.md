@@ -134,6 +134,14 @@ Kiểm tra bổ sung trên Windows dùng bộ nhập ShopMap tổng hợp có �
 - Chỉ mục quan sát và chỉ mục điểm có vòng đời độc lập. Màn hình dùng phiên bản điểm của danh mục trong cả khóa truy vấn và yêu cầu chi tiết. Nếu chỉ mục đổi giữa hai yêu cầu, máy chủ bỏ điểm trước khi tạo việc, giữ nguyên số dư và mô phỏng nhịp đọc. Người xem có thể nạp lại bảng điểm. Nhãn tương lai chỉ có trong hậu kiểm.
 - [Cùng hàm so sánh cách nhắc](../../../frontend/src/intelligence/inventory/reminders.ts) chạy trong React và Node 24. Chỉ đọc thêm danh sách ngay trước khi mở so sánh, kiểm tra cả hai đồng hồ, phiên bản, thứ tự và cặp cơ sở–loại hàng. Chữ ký bao gồm đầu vào, danh sách ở mốc chọn và kết quả của năm cách nhắc. Tệp lưu không chứa nhãn tương lai. [Bộ đo](../../../scripts/measure_inventory_reminders.mjs) chốt lịch của cả buổi trước khi mở phần kết quả. Xét riêng các đợt có năm số dư dương ngay trước số 0, theo lịch đăng và theo đồng hồ nguồn. Mã băm và đối chiếu theo nhóm ở [kết quả](intraday_reminders.json).
 
+### Sáu buổi bổ sung và hậu kiểm cả buổi
+
+[Giao thức](../../../configs/research/inventory-nhi-transfer-protocol-v1.json) chốt chuỗi bản tin, mốc huấn luyện, phiên bản mô hình, đặc trưng, cách ghép và so sánh trước khi đọc số dư. [Bảng nguồn](../../../configs/research/inventory-nhi-transfer-v1.json) giữ SHA-256, số dòng, tệp chiếu rút gọn và quan hệ giữa mỗi lần lưu với lần xuất hiện đầu. Mỗi buổi có một cặp chỉ mục riêng. Chỉ tái sử dụng khi khớp nội dung nguồn, mã biến đổi, phiên bản, ngày và mô hình. Chuyển ngày sẽ đóng cặp chỉ mục không còn liên quan. Không dùng lịch sử qua đêm.
+
+Đường `intraday-replay.json` nhận thêm `session=1` khi có `review=1`, cả `index` và `scoreIndex` đúng và ngày có điểm. Không truyền `stride` trong truy vấn này. Cần chọn bản tin mà cơ sở đã xuất hiện. Phiên bản `inventory.nhi.session.1` trả 61 mốc của một cơ sở và một loại hàng. Đọc bảng điểm và tập được chọn đã lưu trước khi ghép kết quả. Tách bản tin không dự báo, ngoài buổi, thiếu dòng và có kết quả. Nhánh hậu kiểm không tạo trạng thái hay quyết định. Giao diện chỉ yêu cầu khi mở phần đối chiếu, bỏ dữ liệu không khớp cơ sở hoặc phiên bản, tắt hậu kiểm khi chọn mốc.
+
+[Phép kiểm](../../../packages/dataset_validation/inventory_nhi_report.py) xếp hạng lại bằng SQL trên toàn bộ cặp có số dư dương. Đối chiếu với nhóm 1% được API chọn, tính lại AP theo nhóm điểm bằng nhau, Brier, sai số hiệu chỉnh mười khoảng, năm cách nhắc và hai loại cửa sổ. Chi tiết theo nhóm cơ sở hoặc loại hàng ở `forecasts` dùng xếp hạng riêng của nhóm. Phần `work` và `precisionBounds` chia nhóm sau khi đã xếp hạng chung. Không so trực tiếp hai mẫu số.
+
 ## 8. Bảo toàn kết quả Set D đã khóa
 
 Việc mở rộng mã dùng chung làm thay đổi metadata xây dựng ngay cả khi dữ liệu và kết quả tính không đổi. Chỉ mục mới phải khớp mã hiện hành để phục vụ. Bộ đánh giá cũ tiếp tục gắn với phiên bản đã công bố.

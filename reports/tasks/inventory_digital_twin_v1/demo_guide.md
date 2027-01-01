@@ -5,8 +5,8 @@
 Mở **D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd**. Trình mở sử dụng worktree `D:\SmartStore_Worktrees\inventory-digital-twin-v1`. Giữ cửa sổ lệnh mở trong lúc xem và nhấn Ctrl+C trong chính cửa sổ đó khi kết thúc. Cổng mặc định là 18809. Nếu cổng bận, dùng địa chỉ mới được in ra. Không cần tắt dịch vụ khác.
 
 - **Xem nhanh trong 3 phút**. Chọn **Tình huống**, xem một số tồn âm và một trường hợp thiếu bản ghi. Mở **Bằng chứng nguồn**, **Công việc** và **Phát lại**. Sau đó chọn ca Set C ở mục 5 để thử thời gian giao.
-- **Xem video có chú thích tiếng Việt**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1.lnk`. Bản quay ngày 01/01/2027 dài 4 phút 59 giây, Full HD, từ giao diện đang chạy trên dữ liệu công khai. Lần kiểm tra tương tác sau khi tối ưu mở trang được lưu riêng.
-- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T12-52-18-756Z` có 61 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png` và `lost-opportunity.png`. Ảnh và video ở máy cục bộ.
+- **Xem video có chú thích tiếng Việt**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1.lnk`. Bản quay ngày 01/01/2027 dài 4 phút 59 giây, Full HD, từ giao diện đang chạy trên dữ liệu công khai. Bản quay có trước chức năng lưu phiếu và hậu kiểm cả buổi. Xem ảnh hoặc mở ứng dụng để thử những thay đổi sau đó.
+- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T14-35-22-181Z` có 66 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png` `lost-opportunity.png` và `morning.png`. Ảnh và video ở máy cục bộ.
 
 Trong PowerShell có thể kiểm tra và mở bằng lệnh sau.
 
@@ -136,6 +136,19 @@ Giờ lưu trữ là đại diện cho thời điểm có thể đọc. Không s
 
 Chạy `npm run retail:inventory:reminders` sau khi đã có hai chỉ mục NHI đúng phiên bản để đối chiếu toàn buổi. Đây là mô phỏng số lượt hiển thị. Không thay đổi thứ hạng, gửi nhắc hoặc đánh dấu nhân viên đã kiểm tra.
 
+### Theo dõi độ tin cậy của một lần nhắc
+
+```powershell
+npm run retail:inventory:dev -- --open intraday-transfer
+npm run retail:inventory:case -- intraday-transfer --review
+```
+
+Mở NHI Đài Loan, ngày 25/04/2020, 09–11 giờ Đài Bắc, **TW-24F48F0D58430B · MASK-C**. Có thể chọn **25/04 · Bản 41 · Điểm tăng** trong danh sách tình huống theo phút. Các thao tác dưới đây đã chạy trên Chrome.
+
+1. Giữ tắt hậu kiểm. Bản 41 đăng lại cùng số dư 2 chiếc. Điểm tăng từ 6,33% lên 7,41%, đứng thứ 68. Trong **Danh sách kiểm tra → So sánh cách nhắc lại**, bỏ nhắc khi đăng lại sẽ ẩn lượt này. Chọn **Nhắc thêm khi điểm tăng** để giữ lại. Tệp xuất có mã đối chiếu bắt đầu bằng `8b9e6a6d`.
+2. Bật **Hậu kiểm sau 5 bản tin**. Kết quả mong đợi và quan sát ở bản 46 là 0. Mở **Đối chiếu dự báo cả buổi**. Trên 61 bản có 45 dự báo chấm được, 10 lượt được chọn, 1 báo đúng, 9 báo sai và 4 mốc bỏ lỡ. Nhiều dòng có thể cùng liên quan đến một đợt. Một số dư công bố bằng 0 chưa xác nhận tình trạng tại kệ.
+3. Lọc **Báo đúng**, chọn bản 41 hoặc mở nhóm báo sai và chọn bản khác. Hậu kiểm tắt, trạng thái trở lại đúng mốc được chọn. Đổi sang ngày huấn luyện 23/03 sẽ bỏ cơ sở cũ và danh sách dự báo.
+
 ### Các ca bổ sung
 
 Dùng `npm run retail:inventory:dev -- --open` kèm một mã ở cột đầu. Với kịch bản VN2 hoặc Bhagwati, dùng thêm `npm run retail:inventory:simulate -- orders --review` và thay `orders` bằng mã cần kiểm tra.
@@ -195,7 +208,16 @@ npm run retail:inventory:dev -- --open negative
 - **Kiểm tra nguồn và hồi phục**. Chạy `npm run retail:inventory:originals -- --fetch` để xác minh bản công bố gốc C/D nếu cần. Dùng `npm run retail:inventory:experiment` cho sổ, phân tích nguồn và mô phỏng. `retail:inventory:recovery` gây lỗi có kiểm soát trong thư mục thử tách biệt. `retail:inventory:resilience` và `retail:inventory:staleness` đánh giá quyết định và khoảng ngưng báo.
 - **Dự báo ngày và tuần**. `npm run retail:inventory:forecast` chạy Set C, Set A, test-shop, thử chuyển tập và Set D. Có thể chạy riêng `npm run retail:inventory:balance` cho Set D, sau đó `npm run retail:inventory:bounds` để đối chiếu nghiên cứu đã khóa. Khác môi trường có thể không trùng kết quả số. Giữ bằng chứng cũ nếu đối chiếu thất bại.
 - **Hàng đợi**. Chạy `npm run retail:inventory:queue` rồi `npm run retail:inventory:rotation` để dựng trước danh sách và đo luân phiên. Nếu bị ngắt, chạy lại `npm run retail:inventory:queue`. Lệnh dùng lại tiền tố các cửa hàng đã ghi xong nếu mã băm và phiên bản còn khớp. Chạy với `$env:SMARTSTORE_INVENTORY_BUILD_WORKERS = "1"` để giới hạn một luồng đọc. Mặc định tự chọn tối đa ba, độc lập với luồng phục vụ HTTP. Khi không có chỉ mục phụ, máy chủ có thể tính lại tối đa một tuần cho cửa hàng đang chọn.
-- **Bản tin theo phút**. Chạy `npm run retail:inventory:intraday -- prepare` rồi thay `prepare` lần lượt bằng `build`, `study`, `replay`. Bản chiếu đã bỏ trường nhận dạng và thông tin liên hệ cơ sở.
+- **Bản tin theo phút**. Chạy `npm run retail:inventory:intraday -- prepare` rồi thay `prepare` lần lượt bằng `build`, `study`, `replay`. Bản chiếu dùng mã thay thế và bỏ thông tin liên hệ cơ sở.
+- **Sáu buổi bổ sung**. Sau khi đã dựng mô hình 23/03 đúng phiên bản, chạy `npm run retail:inventory:transfer -- prepare` rồi `npm run retail:inventory:transfer -- build`. Hai lệnh này đủ để xem buổi mới, không huấn luyện lại. Muốn tái lập nghiên cứu, tiếp tục theo thứ tự dưới đây. Lệnh cuối ghi báo cáo tổng hợp vào `study/summary/intraday_transfer.json` của vùng chạy. Có thể dùng `replay 2020-04-25` để chỉ kiểm tra lại một buổi.
+
+```powershell
+npm run retail:inventory:reminders -- --transfer
+npm run retail:inventory:transfer -- study
+npm run retail:inventory:transfer -- replay
+npm run retail:inventory:transfer -- verify
+```
+
 - **Ảnh kệ**. Cài `.\.venv\Scripts\python.exe -m pip install --only-binary=:all: --require-hashes -r requirements/inventory-shelf.lock.txt`. Chạy `npm run retail:inventory:shelf -- prepare` và `npm run retail:inventory:shelf -- build`. Xem [giấy phép từng nguồn](dataset_inventory.json) trước khi dùng lại. Chỉ chạy `npm run retail:inventory:apparel -- --fetch` cho mục đích phù hợp với CC BY-NC-SA 4.0.
 - **Phân bổ theo giờ**. Dùng lại dữ liệu và mô hình [v1](../real_retail_intelligence_v1/overall_report.md), [v2](../retail_alert_policy_v2/morning_report.md) và [v3](../retail_morning_v3/README.md). Cần đúng d77 và các tệp train đã khóa. Không dùng eval cho xác nhận. Chạy lần lượt các lệnh sau.
 
@@ -212,7 +234,7 @@ Sau khi đủ các nghiên cứu, `npm run retail:inventory:report` xuất bản
 
 Chạy `npm run retail:inventory:replay` để đối chiếu các ca tồn âm, thiếu kỳ, rủi ro và mô phỏng với mã SHA-256 đã ghi. Có thể chọn ca cụ thể bằng `npm run retail:inventory:replay -- negative missing`. Thêm `--all` thay cho tên ca để dùng mọi nguồn tùy chọn đã chuẩn bị. Chỉ khi thêm `--review` mới đọc cả kết quả sau thời điểm chốt.
 
-Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 47/47 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
+Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 49/49 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
 
 | Dấu hiệu | Việc cần làm |
 |---|---|

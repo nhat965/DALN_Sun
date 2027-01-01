@@ -41,7 +41,7 @@ npm run retail:inventory:dev -- --open
 
 Máy mới cần [chuẩn bị môi trường, dữ liệu và chỉ mục](reports/tasks/inventory_digital_twin_v1/demo_guide.md) trước. Trên máy Windows đã chuẩn bị có thể mở `D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd`. Trình mở không tải dữ liệu hay huấn luyện lại. Cổng mặc định là 18809, khi bận sẽ in địa chỉ mới.
 
-Dùng `npm run retail:inventory:dev -- --open missing` để xem một giao dịch thiếu số dư, thay `missing` bằng `negative`, `risk`, `simulate`, `lastslot` hoặc `intraday` để mở ca khác. P0 vẫn là mặc định. Dữ liệu công khai chưa gắn với kệ thật. Mọi phương án bổ sung đều là mô phỏng.
+Dùng `npm run retail:inventory:dev -- --open missing` để xem một giao dịch thiếu số dư, thay `missing` bằng `negative`, `risk`, `simulate`, `lastslot` hoặc `intraday` để mở ca khác. Với `intraday-transfer`, có thể so sánh các cách nhắc và bật hậu kiểm 61 bản tin của một cơ sở. P0 vẫn là mặc định. Dữ liệu công khai chưa gắn với kệ thật. Mọi phương án bổ sung đều là mô phỏng.
 
 [Hướng dẫn demo](reports/tasks/inventory_digital_twin_v1/demo_guide.md) · [Thiết kế và API](reports/tasks/inventory_digital_twin_v1/architecture_decisions.md) · [Nguồn và giấy phép](reports/tasks/inventory_digital_twin_v1/dataset_inventory.json) · [Ngân sách](reports/tasks/inventory_digital_twin_v1/storage.md)
 

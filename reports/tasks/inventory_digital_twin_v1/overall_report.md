@@ -34,7 +34,7 @@ Trước #19 đã có tổng hợp C/D, chưa có đường truy vấn từ mã 
 
 ## 2. Nguồn công khai, quyền sử dụng và dung lượng
 
-[Danh mục 12 nguồn](dataset_inventory.json) lưu phiên bản, giấy phép, tệp, SHA-256, trường, khoảng thời gian, phạm vi sử dụng và giới hạn. [Nhật ký tìm nguồn](dataset_discovery.json) ghi 52 nhóm được sàng lọc, 48 mục truy vấn metadata và các lần không xác minh được. Không tính lại một lịch sử chỉ vì có nhiều bản công bố.
+[Danh mục 12 nguồn](dataset_inventory.json) lưu phiên bản, giấy phép, tệp, SHA-256, trường, khoảng thời gian, phạm vi sử dụng và giới hạn. [Nhật ký tìm nguồn](dataset_discovery.json) ghi 63 nhóm được sàng lọc, 142 mục truy vấn metadata và các lần không xác minh được. Không tính lại một lịch sử chỉ vì có nhiều bản công bố.
 
 | Nguồn và phạm vi đã chạy | Mục đích hợp lệ |
 |---|---|
@@ -46,11 +46,13 @@ Trước #19 đã có tổng hợp C/D, chưa có đường truy vấn từ mã 
 | Áo khoác, 2.577 dòng, 819 mã | Độ nhạy theo cỡ và ngày ghi mua. CC BY-NC-SA 4.0, chỉ nghiên cứu phi thương mại. |
 | AgriShelf v4, 2.454 tệp nhãn được phân loại | Rà soát chú thích theo pixel. Không có nhãn hết hàng theo SKU. |
 | FreshRetailNet-50K và LT | Kế thừa mô hình d77, dữ liệu train, cờ theo giờ và bộ đánh giá v3. Số bán chuẩn hóa. |
-| NHI Đài Loan, 122 bản công bố, 83 mốc nguồn riêng | Kiểm tra độ trễ, bản đăng lại, số dư theo phút và dự báo số dư công bố về 0. Open Government Data License 1.0. |
+| NHI Đài Loan, 122 bản công bố ban đầu và 366 bản bổ sung, lần lượt 83 và 245 mốc nguồn riêng | Kiểm tra độ trễ, bản đăng lại, số dư theo phút và dự báo số dư công bố về 0. Open Government Data License 1.0. |
 
 M5, Favorita, Rossmann và hai bộ UCI phù hợp cho một số bài toán bán hàng. Thiếu nhãn tồn thích hợp để xác nhận P5. Một số bảng có tên liên quan ERP hoặc nhập hàng dùng số liệu tổng hợp, kết quả mô hình hoặc không xác minh được nguồn và quyền. SKU-110K, RPC, Products-10K và D2S không cung cấp quan hệ vị trí kệ–sổ trong phạm vi cần thử. Retail Shelf Void Detection còn vướng giấy phép. Giữ MMPTRACK và Perceive trong phạm vi không gian riêng. GroZi chưa xác minh được, truy vấn Harvard Dataverse và OpenML trả lỗi, một số truy vấn DataCite hết thời gian. Không coi các truy vấn lỗi là bằng chứng nguồn không tồn tại.
 
-**Dung lượng.** Đã lấy 1.704.815.742 byte nội dung được thẩm định, gồm cả bản gốc C/D và bản tin đăng lại. Giữ 1.643.043.856 byte đầu vào. Dùng lại 421.834.865 byte train FreshRetailNet. Tại mốc kiểm kê 13:03 UTC, tổng logic 46.612.322.406 trên 50.000.000.000 byte, còn **3.387.677.594 byte** trong các vùng được tính. Dung lượng vật lý chỉ có cận dưới do 535 tệp cũ thiếu thông tin cấp phát. [Kiểm kê và cơ chế giữ ngân sách](storage.md).
+**Dung lượng.** Đã đọc 1.951.933.450 byte thuộc các nguồn tích hợp, gồm cả bản gốc C/D và bản tin đăng lại. Thêm 185.780 byte chỉ để sàng lọc ECO5RD, tổng cộng 1.952.119.230 byte nội dung, chưa tính metadata và các lần truyền lại. Giữ 1.687.031.484 byte đầu vào. Dùng lại 421.834.865 byte train FreshRetailNet. Tại mốc kiểm kê 14:34 UTC, tổng logic 47.080.967.407 trên 50.000.000.000 byte, còn **2.919.032.593 byte** trong các vùng được tính. Dung lượng vật lý chỉ có cận dưới do 535 tệp cũ thiếu thông tin cấp phát. [Kiểm kê và cơ chế giữ ngân sách](storage.md).
+
+**Kiểm tra thêm dữ liệu nhập và xuất.** Cổng Dominica mô tả ECO5RD có nhập, xuất và số dư. Trong ba tệp CSV, JSON và XLSX đọc thử, chỉ xác định được trường số dư. Tên quý của tệp tải cũng khác đường dẫn. Ở Đại học Brasília, từ điển số tồn có mô tả vật tư, còn yêu cầu cấp phát có giá trị tiền, thiếu lượng thực xuất và khóa SKU đủ để ghép. Với eLMIS Côte d’Ivoire, chưa xác minh quyền dùng ngoài cuộc thi và số 0 có thể do không báo cáo. Không đưa các nguồn này vào sổ.
 
 ## 3. Thực nghiệm 1–3 · Tái dựng, đối chiếu và bất thường
 
@@ -154,7 +156,26 @@ Một việc chính gắn với nguồn, cửa hàng, mã, kênh, ngày và ản
 | Giữ thay đổi và nhắc toàn bộ mỗi năm bản | 4.331 | 759 | 19 | 59 |
 | Như trên, giữ cả điểm tăng | 5.557 | 772 | 6 | 20 |
 
-Lọc toàn bộ cặp vừa xuất hiện làm ẩn cả 1.551 lượt có số dư vừa thay đổi. Chỉ bỏ lặp khi đăng lại giảm 26,78% số lượt, vẫn có lúc cần xem 100 lượt trong một bản. Mất 6 đợt của loại người lớn và 2 đợt của loại trẻ em. Với 1.000 mẫu lấy lại theo 6.132 cơ sở, khoảng 95% cho tỷ lệ mất trên số đợt đủ điều kiện là 0,28–1,32%. Chênh lệch báo muộn trung vị 120 giây trong 73 đợt bị trễ. Khi đổi sang năm mốc nguồn riêng, độ dài cửa sổ thay đổi. Cả danh sách gốc và cách chỉ bỏ đăng lại đều bắt 774/996 đợt. Giữ nguyên danh sách gốc, chỉ cho mô phỏng cách nhắc. Chưa có quan sát thời gian làm việc của nhân viên hoặc cơ sở để suy rộng từ một buổi.
+Lọc toàn bộ cặp vừa xuất hiện làm ẩn cả 1.551 lượt có số dư vừa thay đổi. Chỉ bỏ lặp khi đăng lại giảm 26,78% số lượt, vẫn có lúc cần xem 100 lượt trong một bản. Mất 6 đợt của loại người lớn và 2 đợt của loại trẻ em. Với 1.000 mẫu lấy lại theo 6.132 cơ sở, khoảng 95% cho tỷ lệ mất trên số đợt đủ điều kiện là 0,28–1,32%. Chênh lệch báo muộn trung vị 120 giây trong 73 đợt bị trễ. Khi đổi sang năm mốc nguồn riêng, độ dài cửa sổ thay đổi. Cả danh sách gốc và cách chỉ bỏ đăng lại đều bắt 774/996 đợt. Giữ nguyên danh sách gốc, chỉ cho mô phỏng cách nhắc. Chưa có ghi nhận thời gian nhân viên thực sự xử lý các lượt này.
+
+### Kiểm tra mô hình và cách nhắc trên sáu buổi sau
+
+[Giao thức](../../../configs/research/inventory-nhi-transfer-protocol-v1.json) đã chốt trước khi đọc số dư. Giữ mô hình 23/03, mười đặc trưng, mốc dự báo, nhóm cơ sở giữ riêng và nguyên tắc xếp hạng. Không huấn luyện lại. Lấy ba cặp thứ Hai và thứ Bảy, mỗi buổi 09–11 giờ theo giờ Đài Bắc. Tách cửa sổ theo ngày. Đây là một nguồn phân phối theo hạn mức. Không dùng để xác nhận P5 hay dự báo nhu cầu mua.
+
+Đọc 2.901.090 số dư của 6.715 mã cơ sở. Trong 3.754.632 dự báo, 3.444.804 có kết quả sau năm bản, gồm 16.028 lần số dư bằng 0. Còn 5.497 lần thiếu dòng và 304.331 lần vượt cuối buổi. Từng tiền tố của 366 bản đều tạo đặc trưng khớp. [Kết quả từng buổi, nhóm, khoảng 95% và ví dụ](intraday_transfer.json).
+
+| Ngày 2020 | AP LightGBM | AP theo nhóm tồn | Đợt đủ điều kiện | Gốc bắt được | Giảm lượt khi bỏ đăng lại | Mất đợt | Báo muộn hơn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 30/03 | 0,3546 | 0,0727 | 1.022 | 714 | 1.611 | 13 | 76 |
+| 04/04 | 0,3265 | 0,0470 | 540 | 436 | 1.806 | 3 | 101 |
+| 06/04 | 0,1881 | 0,0259 | 345 | 241 | 1.891 | 1 | 28 |
+| 11/04 | 0,0995 | 0,0219 | 713 | 313 | 1.273 | 6 | 19 |
+| 20/04 | 0,0984 | 0,0261 | 376 | 225 | 1.981 | 6 | 36 |
+| 25/04 | 0,1420 | 0,0604 | 345 | 242 | 2.132 | 10 | 43 |
+
+**Diễn giải.** AP là độ chính xác trung bình theo ngưỡng xếp hạng. LightGBM đạt AP cao hơn và Brier thấp hơn quy tắc nhóm tồn ở cả sáu buổi. Tuy nhiên AP giảm mạnh trong tháng 4, đồng thời tỷ lệ về 0 cũng thay đổi. Sai số hiệu chỉnh theo mười nhóm điểm cao hơn quy tắc đối chiếu ngày 20/04 và ở năm trong sáu buổi của MASK-C. Ngày 11/04 có 691 lần về 0 trong 3.583 lượt chấm được ở nhóm 1% điểm cao nhất. Trong 4.370 lượt nằm trong cửa sổ có 787 trường hợp thiếu kết quả. Tùy các số dư thiếu thực sự dương hay bằng 0, tỷ lệ đúng nằm trong **15,81–33,82%**. Đây là cận do thiếu dữ liệu. Không quy gán nhãn trong sổ hoặc khi chấm.
+
+**Tác động lên danh sách.** Bỏ nhắc khi bản tin được đăng lại giảm từ 37.737 xuống 27.043 lượt. Nếu yêu cầu năm bản liền trước có số dư dương, danh sách gốc bắt 2.171/3.341 đợt, cách rút gọn mất 39 đợt và báo muộn hơn ở 303 đợt. Nếu dùng năm lần cập nhật nguồn riêng, cả hai bắt 2.195/3.178 đợt. Mẫu và độ dài cửa sổ khác nhau. Không tự ẩn lượt kiểm tra. Mỗi buổi giữ nguyên các mã quyết định, công việc và cảnh báo sau hậu kiểm. Cả 37.737 lượt khớp với API hậu kiểm cả buổi cho 6.746 trường hợp cơ sở–loại hàng–buổi. Phép kiểm độc lập dùng xếp hạng SQL, cửa sổ NumPy và các ngưỡng hòa điểm để xác minh số liệu. Số lượt cộng qua sáu buổi chỉ mô tả khối lượng.
 
 ## 5. Thực nghiệm 5 · P5 bảo vệ buổi sáng
 
@@ -238,7 +259,7 @@ Quy tắc lịch sử giảm điểm ở 38 cửa hàng, tăng ở 29. Khoảng 
 | D, STR-1006 · PROD-100353 · CH-1, 19/01/2026 | Bán 2, thiếu khoảng, tồn chưa biết. | Chỉ kiểm tra nguồn. Chặn lập kế hoạch khi không biết số dư đầu. |
 | D, STR-1006 · PROD-138995 · CH-1, 21/03/2026 | Tồn −2, bán 1. | Đề nghị kiểm đếm và rà soát chứng từ, không suy ra lệnh mua. |
 
-**Giao diện.** Từ tổng quan có thể chuyển danh sách, tìm và lọc mã, mở chi tiết, biểu đồ tồn và bán, các dấu hiệu, bằng chứng, công việc, so sánh P0–P5, so sánh nhập hàng, bản sao số và phát lại. Có phát, tạm dừng, tua theo kỳ, điều chỉnh tốc độ, hậu kiểm, xuất và mở lại kịch bản ngày. Đã kiểm tra trạng thái trống, lỗi và thử lại, bàn phím, đổi lựa chọn nhanh, kích thước 320–1.440 px. Lần đo giao diện ban đầu có 33 nhóm thao tác trên Chrome, 299 yêu cầu và 61 ảnh. Có video Full HD riêng. Bản bổ sung cho phép lưu phiếu theo cửa hàng và ngày, nạp lại từng việc sau khi đối chiếu sổ. Lần thử bổ sung có 34 nhóm thao tác, 311 yêu cầu và 62 ảnh. Hai dấu tại STR-016 được giữ nguyên sau khi mở lại phiếu. Không cập nhật trạng thái công việc thật. [Lệnh mở và minh họa](demo_guide.md) · [Bằng chứng chạy](test_evidence.json).
+**Giao diện.** Từ tổng quan có thể chuyển danh sách, tìm và lọc mã, mở chi tiết, biểu đồ tồn và bán, các dấu hiệu, bằng chứng, công việc, so sánh P0–P5, so sánh nhập hàng, bản sao số và phát lại. Có phát, tạm dừng, tua theo kỳ, điều chỉnh tốc độ, hậu kiểm, xuất và mở lại kịch bản ngày. Đã kiểm tra trạng thái trống, lỗi và thử lại, bàn phím, đổi lựa chọn nhanh, kích thước 320–1.440 px. Lần đo giao diện ban đầu có 33 nhóm thao tác trên Chrome, 299 yêu cầu và 61 ảnh. Có video Full HD riêng. Bản bổ sung cho phép lưu phiếu theo cửa hàng và ngày, nạp lại từng việc sau khi đối chiếu sổ. Lần thử bổ sung có 34 nhóm thao tác, 311 yêu cầu và 62 ảnh. Hai dấu tại STR-016 được giữ nguyên sau khi mở lại phiếu. Không cập nhật trạng thái công việc thật. Lần kiểm tra tiếp theo có hậu kiểm cả buổi đạt 36 nhóm thao tác, 330 yêu cầu, 66 ảnh, P95 đổi cửa hàng 83,6 ms và đổi mã 116,6 ms. Phát lại tại CLI khớp đầu ra của 49 lệnh. [Lệnh mở và minh họa](demo_guide.md) · [Bằng chứng chạy](test_evidence.json).
 
 **Không gian.** [Kết quả gắn vị trí](spatial_binding_status.json) kiểm tra năm trường hợp công khai, R12 tổng hợp, ảnh và ví dụ bộ nhập ShopMap có sẵn riêng trên máy. Một SKU thử có số dư cửa hàng 5, hai vị trí với số dư đều trống. Tín hiệu kệ trống tạo `HOLD_FOR_REVIEW`. Phiên bản hình học sai và bản chỉ xem bị chặn. Ở AgriShelf có 2.318 cặp ảnh–nhãn hợp lệ và 21.383 điểm, 136 tệp nhãn bị loại với nguyên nhân. Điểm ảnh không cho biết số dư hay tọa độ cửa hàng. Không dùng detector mới, không gắn dữ liệu công khai vào Site03 và không nâng cổng spatial.
 

@@ -412,8 +412,8 @@
     "failures": []
   },
   "cases": {
-    "commands": 47,
-    "sha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933",
+    "commands": 49,
+    "sha256": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -462,7 +462,9 @@
       {"command": "node scripts/inventory.mjs simulate orders60 --review", "seconds": 0.3117, "exit": 0, "sha256": "720b02bae3129cae7d609deed4cc87da78d30455b5103c01899c13206564a364"},
       {"command": "node scripts/inventory.mjs simulate service --review", "seconds": 0.3157, "exit": 0, "sha256": "1db12a294c38a047a80dce65d32d07cc1b44e0cc842a2e84c8cf7f50083e10f8"},
       {"command": "node scripts/inventory.mjs simulate cycle --review", "seconds": 0.3188, "exit": 0, "sha256": "e6bea1828accbefb48cd352ee04e59d50b9206b753a0ee90ea23326e035668c2"},
-      {"command": "node scripts/inventory.mjs simulate --compare-leads", "seconds": 0.3393, "exit": 0, "sha256": "dbe3bc73d188462549ce575e400b2a748a07666c255fd1bf0da544b112fa04f2"}
+      {"command": "node scripts/inventory.mjs simulate --compare-leads", "seconds": 0.3393, "exit": 0, "sha256": "dbe3bc73d188462549ce575e400b2a748a07666c255fd1bf0da544b112fa04f2"},
+      {"command": "node scripts/inventory.mjs case intraday-transfer", "seconds": 0.3125, "exit": 0, "sha256": "7009ca718c89aca8e6b5a1be5c79bd1fc706cc08bac5df7ac3e2d759cfd3210e"},
+      {"command": "node scripts/inventory.mjs case intraday-transfer --review", "seconds": 0.3229, "exit": 0, "sha256": "96190730787edc95f6b123a372cdd322efd6ba1359dba7b858914f045ad88fc3"}
     ],
     "revised": {
       "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
@@ -470,7 +472,8 @@
       "reason": "The optional queue projection has a new builder digest. Replayed case rotation, verified output bytes differ only in the SQLite view hash. Other cases retain the original measurements. See queue_build.json.",
       "previousView": "9758e7fb1391a0db2da15028921acd75ed3f85f50a027a2a45d2d3d45eaf6a68",
       "currentView": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62"
-    }
+    },
+    "appended": [{"previousSha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933", "tag": "nhi-transfer-v1", "added": 2}]
   },
   "exceptions": [
     {
@@ -571,5 +574,29 @@
     "matchedOutputChecksum": "d7ef4148a5ec5ab3d04075d1d6ac84670ff376417660677dbb9bbb7dcdbecb98",
     "sourceStep": 27,
     "scope": "Browser export matched the full unfiltered as-of simulation, all five display rules. A synthetic incompatible prior ranking was refused. No real reminders sent."
+  },
+  "intradayTransfer": {
+    "steps": [
+      {"name": "build", "exitCode": 0, "wallSeconds": 18.0327, "sha256": "62988af48caecd87b6ee89eabd3ee7e1e615e606abc2f0551ceafebb3e4e9b93"},
+      {"name": "inventory-ui", "exitCode": 0, "wallSeconds": 56.8668, "sha256": "a0ec342985e72eb70ca930829544468c96a2fd0dbfff21c802b36517f190ca2f"}
+    ],
+    "browser": {
+      "run": "2027-01-01T14-35-22-181Z",
+      "result": "VERIFIED",
+      "checks": 36,
+      "requests": 330,
+      "screenshots": 66,
+      "errors": [],
+      "widths": [320, 375, 768, 1440],
+      "logSha256": "c25eaeee6ef096c3f7890677fc0a07fcfee1a16c28cc685dba64d197f68486ab",
+      "timings": {"firstOverviewMs": 400.3687, "storeSwitchMs": {"n": 20, "p50": 66.6, "p95": 83.6, "max": 90.3}, "productSwitchMs": {"n": 20, "p50": 99.6, "p95": 116.6, "max": 182.6}},
+      "screenshotSha256": "a6f8b1af0b11d65b0690e2b36675e85171a123e98c201d2baa37f315ddb73bba",
+      "verified": ["April calendar, frozen ranking export, review-only session, stale-score recovery, outcome filters and return to as-of"]
+    },
+    "report": "intraday_transfer.json",
+    "sourceStep": 40,
+    "sourceDate": "2020-04-25",
+    "matchedOutputChecksum": "8b9e6a6d30bf4e3d3eccc0c6280fefda2460571b30d310f32bf3156d6f989e8f",
+    "scope": "The session was requested lazily in post-review. Mismatched score hash (synthetic response) isolated without losing the real reported balance. Restored the archived example and returned to the as-of view. No change to the 61 earlier exports on 28 March. All later morning checks are retrospective."
   }
 }
