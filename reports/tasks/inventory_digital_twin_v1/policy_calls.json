@@ -3,8 +3,8 @@
   "classification": "RETROSPECTIVE_ONLY",
   "protocol": "b4cdfe62d0cb19b662c40eb159f527235f401e68b87184bb62f6871f1a6549d9",
   "implementations": {
-    "scripts/review_inventory_calls.mjs": "6cf5f6052b74565966ddb2422f57dc99c75f3c088f638160dd7eed23ad8522be",
-    "packages/retail_dashboard/inventory_policy_api.mjs": "0778990f918a1419ef3e5a17a268d9f46bad82e3ae7bc4b9769a4ef197377cc8",
+    "scripts/review_inventory_calls.mjs": "1be23aef4da1f62e0e0ffe4232b7d6d7496f1bcadaa41e39dd58b68ea686917d",
+    "packages/retail_dashboard/inventory_policy_api.mjs": "030162a22074bda7e5f50e9a01c4f9177ac1611d598b7e34d35ffd7a8fb0138f",
     "packages/retail_dashboard/inventory_policy.mjs": "42eb6a56f4c2c06c6bebfaa3923b5e43bd0e6c1fd29ef3d8f1e2233a00778d07",
     "configs/research/inventory-policy-p5-selection.json": "e852077049f9b822b8da4516f5868d424310d6c4989b5e297de2d7e2a1fea3ba"
   },
@@ -126,7 +126,8 @@
           "auditSha256": "da94fb7049dbe618287f724c9f59b34e49fe637a2fd791e5a143ddf556170579"
         }
       },
-      "seconds": 81.7153559
+      "catalog": {"days": 28, "active": 25726, "absent": 27, "missingAtWeekStart": 7, "firstObservedLater": 19, "inactiveAfterLast": 8},
+      "seconds": 83.2790496
     },
     "retrospective": {
       "index": "44c536c38268c651e3e8c9d1953b3189ed37ca50dca69270038326c25e57c018",
@@ -240,7 +241,8 @@
           "auditSha256": "eee8f3c4e8b47edfa241607e71754c4aea7f31b09de91291608750ec144b84b4"
         }
       },
-      "seconds": 182.6440744
+      "catalog": {"days": 56, "active": 53285, "absent": 104, "missingAtWeekStart": 29, "firstObservedLater": 101, "inactiveAfterLast": 3},
+      "seconds": 181.9670794
     },
     "replication": {
       "index": "c677b7eb6cac9a98ecfc1e5507d10a8f0dc1de2e28f2f762ea43b1c8c43b04f1",
@@ -354,8 +356,15 @@
           "auditSha256": "8e7c6982d0b0a87fbe40078b41e30853f2d94753cfc789739c8f21ff2df9711f"
         }
       },
-      "seconds": 187.7670225
+      "catalog": {"days": 56, "active": 54498, "absent": 53, "missingAtWeekStart": 17, "firstObservedLater": 43, "inactiveAfterLast": 10},
+      "seconds": 187.0316286
     }
   },
-  "performance": {"workers": 3, "seconds": 187.9947207, "cpuSeconds": 345.906, "peakRssBytes": 720412672}
+  "performance": {"workers": 3, "seconds": 187.267283, "cpuSeconds": 355.609, "peakRssBytes": 712232960},
+  "catalogCheck": {
+    "scope": "Per-day 06h roster compared to the post-review eligibility mask for every store and date at K=5,10,20. Count each pair only once. Absent days within each weekly roster remain in the retrospective denominator check. Opening membership is an archive eligibility flag, not a claim of live publication.",
+    "previous": "eca7152aa6079a9b2bc9b023475d644dcede48b39bcfc0a118c6c5ac7137b377",
+    "unchanged": "All nine per-window and budget totals, daily call digests, contrasts, inactive counts, maxima and database references matched. The original selection and scorer remain sealed.",
+    "source": "864d9e248d8000eb6f0434552e944ccf868f17af04768fc40df5bc5d9a423b23"
+  }
 }

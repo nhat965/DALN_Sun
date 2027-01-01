@@ -15,7 +15,7 @@ const windows = ['validation', 'retrospective', 'replication'];
 const metrics = ['issued', 'early', 'near', 'false', 'episodes', 'morningLost', 'morningGained', 'earlyToNear',
   'lostEarly', 'gainedEarly', 'modelBelow', 'exhausted', 'deferred', 'heldPastClose'];
 const args = {
-  'policy-catalog': ['week'],
+  'policy-catalog': ['week', 'date', 'review'],
   'policy-comparison': ['store', 'week', 'budget', 'review', 'date'],
   allocation: ['store', 'date', 'budget', 'hour', 'review', 'sku', 'page'],
 };
@@ -34,6 +34,9 @@ function parse(route, raw) {
   if (q.index !== undefined) valid(/^[a-f0-9]{64}$/.test(q.index));
   if (q.week !== undefined) valid(isDay(q.week));
   if (q.review !== undefined) valid(['0', '1'].includes(q.review));
+  if (route === 'policy-catalog' && q.date !== undefined) {
+    valid(isDay(q.date) && q.review !== '1' && (!q.week || (q.date >= q.week && q.date <= shiftDay(q.week, 6))));
+  }
   if (route === 'policy-comparison') {
     valid(q.review === '1' && isDay(q.week));
     if (q.date !== undefined) valid(isDay(q.date) && q.date >= q.week && q.date <= shiftDay(q.week, 6));
@@ -171,12 +174,36 @@ function replay(q, prior, keys, scores, labels, factors, threshold, issues) {
     earlyWeight: factors[hour - 6], total: items.length, page: q.page, items: items.slice(begin, begin + 20) };
 }
 
+// Only the 06h scores of the requested day can establish that a shop has
+// an eligible SKU. A -1 is an observed stockout. Only -2 means absent.
+// BLOB layout is 7 days x 13 hours x SKU, float32 little-endian.
+export function dailyPolicyStores(db) {
+  const opening = db.prepare(`SELECT store, length(current) AS bytes,
+    substr(current,1+?*(length(current)/7),length(current)/91) AS part
+    FROM blocks WHERE week=? ORDER BY store LIMIT 2000`);
+  return (week, date) => {
+    const offset = dayDistance(week, date);
+    valid(Number.isInteger(offset) && offset >= 0 && offset < 7);
+    const stores = [];
+    let count = 0;
+    for (const { store, bytes, part } of opening.iterate(offset, week)) {
+      const size = bytes / (91 * 4);
+      check(++count < 2000 && integerKey(store) && Number.isInteger(size) && size > 0 && size <= 4096);
+      const scores = decodeScores(Buffer.from(part), size);
+      check(scores.every(v => v === -2 || v === -1 || (v >= 0 && v <= 1)));
+      if (scores.some(v => v !== -2)) stores.push(store);
+    }
+    return stores;
+  };
+}
+
 function studyReader(db, meta) {
   const weeks = db.prepare('SELECT week FROM weeks ORDER BY week LIMIT 9').all().map(r => r.week);
   const [start, end] = policyStudy.intervals[meta.window];
   check(weeks.length === (dayDistance(start, end) + 1) / 7 &&
     weeks.every((w, i) => w === shiftDay(start, i * 7)));
   const byWeek = db.prepare('SELECT store FROM blocks WHERE week=? ORDER BY store LIMIT 2000');
+  const byDay = dailyPolicyStores(db);
   const calendar = db.prepare('SELECT factors,threshold FROM weeks WHERE week=?');
   const totals = db.prepare('SELECT report FROM weeks WHERE week=?');
   const retrospective = db.prepare('SELECT metrics,keys,current FROM blocks WHERE week=? AND store=?');
@@ -225,9 +252,13 @@ function studyReader(db, meta) {
     const week = q.date ? weeks.find(w => w <= q.date && q.date <= shiftDay(w, 6)) : q.week ?? weeks[0];
     valid(weeks.includes(week));
     if (route === 'policy-catalog') {
+      if (q.review !== '1') {
+        const date = q.date ?? week;
+        return { mode: 'AS_OF', week, date, stores: byDay(week, date), weeks, window: meta.window };
+      }
       const stores = byWeek.all(week).map(r => r.store);
       check(stores.length > 0 && stores.length < 2000 && stores.every(integerKey));
-      return { week, stores, weeks, window: meta.window };
+      return { mode: 'POST_REVIEW', week, stores, weeks, window: meta.window };
     }
     const comparison = route === 'policy-comparison' && compare(q, week);
     if (comparison && !q.date) return comparison;
@@ -243,6 +274,8 @@ function studyReader(db, meta) {
     const length = (comparison ? 13 : q.hour - 5) * size;
     const part = observations.get(1 + day * 13 * size * 4, length * 4, week, q.store).part;
     const scores = decodeScores(Buffer.from(part), length);
+    // A direct lookup must not distinguish a later entrant from an absent shop.
+    if (!comparison && q.review !== '1') check(scores.subarray(0, size).some(v => v !== -2), 'STORE_NOT_FOUND');
     const { factors, threshold } = calendar.get(week);
     const outcomes = () => answers.get(1 + day * 16 * size, 16 * size, week, q.store).part;
     if (comparison) {

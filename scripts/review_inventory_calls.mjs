@@ -51,12 +51,27 @@ function scan(window) {
   const start = performance.now();
   try {
     const budgets = {}, weeks = read('policy-catalog', {}).weeks;
+    const catalog = { days: 0, active: 0, absent: 0, missingAtWeekStart: 0, firstObservedLater: 0, inactiveAfterLast: 0 };
     for (const budget of policyStudy.budgets) {
       const hash = createHash('sha256');
       const totals = zero(), byReference = { P0: pairs(), P3: pairs() };
       let storeDays = 0, inactiveDays = 0, maxRows = 0;
       for (const week of weeks) {
-        const stores = read('policy-catalog', { week }).stores;
+        const weekly = read('policy-catalog', { week, review: '1' });
+        assert.equal(weekly.mode, 'POST_REVIEW');
+        const stores = weekly.stores;
+        const daily = Array.from({ length: 7 }, (_, i) => {
+          const date = shiftDay(week, i);
+          const view = read('policy-catalog', { week, date });
+          assert.equal(view.mode, 'AS_OF');
+          assert.equal(view.date, date);
+          assert.ok(view.stores.every((s, j) => (!j || view.stores[j - 1] < s) && stores.includes(s)));
+          return new Set(view.stores);
+        });
+        if (budget === policyStudy.budgets[0]) {
+          catalog.days += 7;
+          catalog.missingAtWeekStart += stores.length - daily[0].size;
+        }
         let aggregate, expectedActive;
         const weekTotals = zero();
         let active = 0;
@@ -65,6 +80,15 @@ function scan(window) {
           const result = read('policy-comparison', { store, week, date, budget, review: '1' });
           assert.equal(result.date, date);
           assert.equal(result.days[i].date, date);
+          assert.equal(daily[i].has(store), result.days[i].active);
+          if (budget === policyStudy.budgets[0]) {
+            if (result.days[i].active) catalog.active++;
+            else {
+              catalog.absent++;
+              if (!result.days.slice(0, i).some(d => d.active)) catalog.firstObservedLater++;
+              if (!result.days.slice(i+1).some(d => d.active)) catalog.inactiveAfterLast++;
+            }
+          }
           aggregate ??= result.weekTotals;
           expectedActive ??= result.storeDays;
           const rows = result.audit.rows;
@@ -102,7 +126,7 @@ function scan(window) {
       }
       budgets[budget] = { storeDays, inactiveDays, totals, byReference, maxRows, auditSha256: hash.digest('hex') };
     }
-    return { index, budgets, seconds: (performance.now()-start)/1000 };
+    return { index, budgets, catalog, seconds: (performance.now()-start)/1000 };
   } finally { api.close(); }
 }
 if (parentPort) {

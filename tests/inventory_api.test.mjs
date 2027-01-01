@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdtempSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_policy_api.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { dailyPolicyStores, verifyPolicyRuntime } from '../packages/retail_dashboard/inventory_policy_api.mjs';
 import { inventoryBase, createInventoryQuery } from '../packages/retail_dashboard/inventory_api.mjs';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 import { defaultStudy, openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
@@ -230,6 +231,9 @@ test('invalid and mismatched filters fail before data access, broken metadata is
   assert.equal(get('policy-comparison', lt + '&week=2024-10-14&date=2024-10-17&review=0').status, 400);
   assert.equal(get('policy-comparison', lt + '&week=2024-10-14&date=2024-10-21&review=1').status, 400);
   assert.equal(get('policy-catalog', 'dataset=set-c&window=validation').status, 400);
+  const catalog = 'dataset=freshretailnet-lt&window=validation&week=2024-10-14';
+  assert.equal(get('policy-catalog', catalog + '&date=2024-10-21').status, 400);
+  assert.equal(get('policy-catalog', catalog + '&date=2024-10-15&review=1').status, 400);
   assert.equal(get('products', 'dataset=set-c&store=S&date=2025-01-01&size=200').status, 400);
   for (const rejected of ['&page=1', '&budget=9', '&review=1', '&issue=STALE_INVENTORY']) {
     assert.equal(get('inspection', selected + rejected).status, 400);
@@ -501,6 +505,31 @@ test('shifted weekly shop keeps fractional units, missing stock, negatives and e
   assert.equal(api.query(route('replay'), query('A297738', '2021-02-01')).status, 400);
 });
 
+test('the LT catalog reads only its opening hour, including observed stockout and excluding later arrivals', t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec('CREATE TABLE blocks(week TEXT, store INTEGER PRIMARY KEY, current BLOB) STRICT');
+  const week = '2024-10-14', next = shiftDay(week, 1);
+  const put = db.prepare('INSERT OR REPLACE INTO blocks VALUES(?, ?, ?)');
+  const missing = Buffer.alloc(91*8);
+  for (let i = 0; i < missing.length; i += 4) missing.writeFloatLE(-2, i);
+  const later = Buffer.from(missing), now = Buffer.from(missing);
+  now.writeFloatLE(-1, 4);
+  later.writeFloatLE(.4, 13*8);
+  put.run(week, 2, now);
+  put.run(week, 3, later);
+  const day = dailyPolicyStores(db);
+  assert.deepEqual(day(week, week), [2]);
+  assert.deepEqual(day(week, next), [3]);
+  // Replace the complete suffix, starting at 07h. Earlier eligibility stays identical.
+  later.fill(0, 8);
+  now.fill(0, 8);
+  put.run(week, 2, now);
+  put.run(week, 3, later);
+  assert.deepEqual(day(week, week), [2]);
+  assert.deepEqual(day(week, next), [2, 3]);
+});
+
 test('LT prefix agrees with sealed daily totals at every K, no outcomes outside explicit review', {
   skip: present('policy-validation') ? false : 'External LT validation study required',
 }, t => {
@@ -512,6 +541,17 @@ test('LT prefix agrees with sealed daily totals at every K, no outcomes outside 
     assert.equal(result.body.default, 'P0');
     return result.body.data;
   };
+  const week = 'dataset=freshretailnet-lt&window=validation&week=2024-10-21';
+  const monday = get('policy-catalog', week);
+  assert.equal(monday.mode, 'AS_OF');
+  assert.equal(monday.date, '2024-10-21');
+  assert.ok(!monday.stores.includes(723));
+  assert.ok(get('policy-catalog', week + '&date=2024-10-22').stores.includes(723));
+  const all = get('policy-catalog', week + '&review=1');
+  assert.equal(all.mode, 'POST_REVIEW');
+  assert.ok(all.stores.includes(723));
+  const request = lt.replace('store=16', 'store=723') + '&date=2024-10-21&hour=6';
+  assert.equal(api.query(route('allocation'), request).body.code, 'STORE_NOT_FOUND');
   for (const k of [5, 10, 20]) {
     const base = lt.replace('budget=10', 'budget=' + k);
     const totals = get('policy-comparison', base + '&week=2024-10-14&review=1');

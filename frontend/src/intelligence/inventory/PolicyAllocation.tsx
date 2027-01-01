@@ -224,12 +224,13 @@ function Hourly({ base, params, navigate }: { base: Query; params: Query; naviga
 
 export default function PolicyAllocation({ params, navigate }: { params: Query; navigate: Navigate }) {
   const window = params.window ?? 'validation';
-  const q = usePolicy('policy-catalog', { window, week: params.week }, catalog);
+  const q = usePolicy('policy-catalog', { window, week: params.week, date: params.ltDate }, catalog);
   const data = q.data?.data;
   const week = data?.week;
   const store = params.ltStore ?? String(data?.stores[0] ?? '');
   const budget = params.k ?? '10';
-  const date = params.ltDate ?? week;
+  const date = data?.date;
+  const listed = data?.stores.some(s => String(s) === store);
   const select = (v: Query) => navigate({ review: undefined, ltPage: undefined, ltSku: undefined, ...v });
   const reset = { ltStore: undefined, ltDate: undefined, hour: undefined };
   return <>
@@ -247,7 +248,8 @@ export default function PolicyAllocation({ params, navigate }: { params: Query; 
       {data && week && <>
         <Filter label="Tuần từ" values={Object.fromEntries(data.weeks.map(w => [w, asDate(w)]))} value={week}
           onChange={week => select({ ...reset, week })}/>
-        <Filter label="Cửa hàng LT" values={Object.fromEntries(data.stores.map(s => [s, String(s)]))} value={store}
+        <Filter label="Cửa hàng LT" values={Object.fromEntries(data.stores.map(s => [s, String(s)]))}
+          value={listed ? store : ''} empty={listed ? undefined : 'Chọn cửa hàng'}
           onChange={ltStore => select({ ltStore })}/>
         <Filter label="Ngày" values={Object.fromEntries(Array.from({ length: 7 }, (_, i) =>
           [offset(week,i), asDate(offset(week,i))]))} value={date} onChange={ltDate => select({ ltDate })}/>
@@ -257,8 +259,10 @@ export default function PolicyAllocation({ params, navigate }: { params: Query; 
     </div>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> :
       !data || !week || !date ? <Loading label="Đang kiểm tra nguồn theo giờ…"/> :
-      !data.stores.includes(Number(store)) || date < week || date > offset(week,6) ?
-        <ErrorState error={new Error('Lựa chọn ngoài phạm vi tuần này.')} onRetry={() => select(reset)}/> :
+      !listed ? <div className="iv-panel" role="status">
+        <p>{store ? 'Cửa hàng ' + store + ' chưa đủ lịch sử' : 'Chưa có cửa hàng đủ lịch sử'} vào ngày {asDate(date)}.</p>
+        {data.stores.length > 0 && <Button onClick={() => select({ ltStore: String(data.stores[0]) })}>Chọn cửa hàng có dữ liệu</Button>}
+      </div> :
         <Hourly key={[window, week, store, date, budget].join('/')} base={{ window, week, store, budget, index: q.data?.index }}
           params={params} navigate={navigate}/>}
   </>;

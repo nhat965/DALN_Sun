@@ -326,8 +326,14 @@ class ResearchIntegrity(unittest.TestCase):
         for name, window in evidence["results"].items():
             self.assertEqual(window["index"], indexes["policy-"+name])
             expected = windows[name]["budgets"]
+            catalog = window["catalog"]
+            self.assertEqual(catalog["days"], 7*len(expected["10"]["weeks"]))
+            self.assertLessEqual(catalog["missingAtWeekStart"], catalog["firstObservedLater"])
+            self.assertLessEqual(catalog["firstObservedLater"]+catalog["inactiveAfterLast"], catalog["absent"])
             self.assertEqual(set(window["budgets"]), set(expected))
             for k, measurements in window["budgets"].items():
+                self.assertEqual(catalog["active"], measurements["storeDays"])
+                self.assertEqual(catalog["absent"], measurements["inactiveDays"])
                 self.assertLessEqual(measurements["maxRows"], int(k)*6)
                 totals = measurements["totals"]
                 self.assertEqual(set(totals), set(expected[k]["total"]))

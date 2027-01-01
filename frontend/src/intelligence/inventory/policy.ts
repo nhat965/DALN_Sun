@@ -12,7 +12,10 @@ const budget = z.union([z.literal(5), z.literal(10), z.literal(20)]);
 const envelope = z.object({ version: z.literal('inventory.api.1'), dataset: z.literal('freshretailnet-lt'), revision: z.string().regex(/^[0-9a-f]{40}$/),
   index: digest, default: z.literal('P0'), model: digest, policy: digest, variant: z.literal('P5D'),
   evidence: z.literal('PUBLIC_RESEARCH_DATA'), release: z.literal('RETROSPECTIVE_ONLY') });
-export const catalog = z.object({ week: day, window: z.string(), weeks: z.array(day).min(1).max(8), stores: z.array(n).min(1).max(2000) });
+export const catalog = z.object({ mode: z.literal('AS_OF'), week: day, date: day, window: z.string(),
+  weeks: z.array(day).min(1).max(8), stores: z.array(n.max(32767)).max(1999) })
+  .refine(d => d.weeks.includes(d.week) && d.stores.every((s,i) => i === 0 || s > d.stores[i-1]) &&
+    d.date >= d.week && Date.parse(d.date) - Date.parse(d.week) < 7 * 86400000);
 export const reasons = {
   ISSUED: 'Cấp lượt', DEFERRED: 'Giữ lượt', EXHAUSTED: 'Hết lượt', COOLDOWN: 'Đang chờ',
   BELOW_THRESHOLD: 'Dưới ngưỡng', UNAVAILABLE: 'Đã thiếu', NO_SCORE: 'Thiếu điểm', MISSING: 'Thiếu dữ liệu',
@@ -64,7 +67,8 @@ export function usePolicy<T>(route: string, params: Query, schema: z.ZodType<T>,
       const result = schema.safeParse(doc.data);
       if (!header.success || !result.success || params.index && params.index !== header.data.index ||
         ['window', 'week', 'date', 'store', 'hour', 'budget', 'page'].some(k => params[k] !== undefined && String(doc.data[k]) !== params[k]) ||
-        route !== 'policy-catalog' && doc.data.mode !== (params.review === '1' ? 'POST_REVIEW' : 'AS_OF')) {
+        doc.data.mode !== (params.review === '1' ? 'POST_REVIEW' : 'AS_OF') ||
+        (route === 'policy-catalog' && !params.date && doc.data.date !== doc.data.week)) {
         throw new Error('Kết quả không khớp nguồn và thời điểm yêu cầu.');
       }
       return { ...header.data, data: result.data };
