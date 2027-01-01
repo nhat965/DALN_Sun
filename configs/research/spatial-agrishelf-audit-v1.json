@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "agrishelf.annotation-audit.v1",
+  "datasetId": "agrishelf",
+  "revision": "s3vc2552sf.4",
+  "sourceManifestSha256": "cf1c8ae2d1c3c973dfe0255c340568f55830b7fe2459fcc4da1b90eb08e0008d",
+  "license": "CC-BY-4.0",
+  "operation": "Offline review of centroid annotation totals. No localization, SKU, availability, detector, tracker or deployable model.",
+  "validPairs": 2318,
+  "expectedPoints": 21383,
+  "criteria": "Use entire v4 verified pairing policy. Only original labeled RGB pixels at 128x128 enter the features. Rendered markers are read separately only for auditing. Filename, source device, category, labels and annotations never enter features.",
+  "grouping": {
+    "exact": "decoded RGB SHA-256",
+    "perceptual": "64-bit pHash from low DCT of 32x32 luminance, excluding DC, or 64-bit difference hash with luminance MAE <= 10 on a 16x16 thumbnail",
+    "pHashMaxDistance": 6,
+    "dHashMaxDistance": 5,
+    "thumbnailMaxMae": 10,
+    "closure": "Union-find components. Remove whole components spanning devices. Discard disputed RGB and score a single representative per uncontested RGB, retain all 2318 pairs for the audit."
+  },
+  "evaluation": {
+    "protocol": "Two predeclared, separate device-held-out transfers. All categories on one device train, all on other test. No tuning, validation or model selection on test. Entire device held out, original store/sequence not known. Same scene leakage cannot be fully ruled out.",
+    "methods": [
+      "TRAIN_MEDIAN",
+      "PIXEL_RIDGE",
+      "PIXEL_EXTRA_TREES"
+    ],
+    "ridgeAlpha": 100,
+    "featureFamilies": [
+      "luminance and color distributions",
+      "block variation",
+      "radial frequency energy",
+      "gradient orientation and magnitude",
+      "scale-dependent detail"
+    ],
+    "extraTrees": {
+      "n_estimators": 96,
+      "max_depth": 12,
+      "min_samples_leaf": 3,
+      "max_features": 0.7,
+      "random_state": 37,
+      "n_jobs": 1
+    },
+    "groups": {
+      "low": [
+        1,
+        5
+      ],
+      "medium": [
+        6,
+        10
+      ],
+      "high": [
+        11,
+        128
+      ]
+    },
+    "metrics": [
+      "MAE",
+      "RMSE",
+      "positiveMAPE",
+      "bias",
+      "feature and inference latency",
+      "memory",
+      "serialized size in memory"
+    ]
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "binding": "UNBOUND"
+}
