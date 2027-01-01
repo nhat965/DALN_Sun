@@ -83,6 +83,7 @@ Các đường dẫn dưới `/retail/inventory/v1/` kết thúc bằng `.json`.
 | Khả dụng | `readiness`, `stores` | Trạng thái chỉ mục nguồn chính. Chỉ mục bổ sung có kiểm tra riêng. |
 | Cửa hàng | `overview`, `catalog`, `products`, `anomalies`, `work-queue` | Cửa hàng, ngày, bộ lọc, phân trang tối đa 50 dòng. Thống kê toàn cửa hàng tách khỏi số dòng sau lọc. |
 | Kiểm tra đồng hạng | `queue-comparison` | Set C và D. Cần `store`, `date`. Hạn mức `budget` là 5, 10 hoặc 20 mỗi ngày. Từ thứ Hai đến ngày chọn. Chỉ `SIMULATION_ONLY`, luôn xét toàn cửa hàng. |
+| Ưu tiên mã có bán | `inspection-plan` | Chỉ Set D. Bắt buộc `store`, `date`, `dataset=set-d`, `index`, `revision`, `budget` và `comparison` bằng `outputChecksum` của luân phiên tương ứng. Từ chối nhãn hậu kiểm. |
 | SKU | `snapshot`, `history`, `ledger`, `reconciliation`, `forecast`, `decisions`, `inspection`, `evidence`, `replay` | Cần SKU và kênh nếu có nhiều kênh. Lịch sử tối đa 180 kỳ, cửa sổ bằng chứng tối đa 28. Chỉ `replay?review=1` mở kết quả sau mốc trong luồng phát lại. |
 | Hậu kiểm công việc | `inspection-review` | Chỉ C và D. Bắt buộc `review=1`, `dataset`, `store`, `date`, `revision`, `index`, `budget` 5, 10 hoặc 20. Để xem một việc, truyền đủ `sku`, `channel`, `snapshot`, `work`. Khác phiên bản hoặc liên kết trả 409. |
 | Theo giờ | `policy-catalog`, `allocation`, `policy-comparison` | Chỉ FreshRetailNet-LT. Không gửi kết quả tương lai trong chế độ tại thời điểm. |
@@ -111,6 +112,18 @@ Phiên bản phản hồi `inventory.api.1`. Body tối đa 8 KiB, phản hồi 
 So sánh theo tệp và thứ tự dòng trong cùng phiên bản. Một dòng mới vẫn có thể ghi cùng số. Tổng hợp tại ngày 1, 3, 7 dùng đúng ngày. Nếu vượt cuối kỳ, `censored=true` và `counts=null`. Khi ngày còn trong kỳ nhưng không có bản ghi, giữ tồn chưa biết. Trang chỉ yêu cầu và hiển thị kết quả khi mở mục hậu kiểm, kiểm lại ngày, tổng, mã đầu vào và đầu ra, hủy yêu cầu cũ khi đóng. Chọn ngày trong bảng quay lại phát lại thông thường. Các dấu của phiếu, kết quả về sau và trạng thái việc thực tế không tham gia xếp hạng.
 
 Để đo trên toàn kỳ, dựng `npm run retail:inventory:queue` trước `npm run retail:inventory:followup`. Giao diện không phụ thuộc vào chỉ mục danh sách tuần cho hậu kiểm. Phép đo quét tối đa tám khung việc liên tiếp, dùng tìm kiếm nhị phân trong các khoảng không chồng lấn đã kiểm tra. Báo cáo nằm ở `study/work-review.json` trong vùng kết quả riêng.
+
+### Phương án dùng một phần lượt luân phiên
+
+[`inventory.inspection-priority.1`](../../../packages/retail_dashboard/inventory_inspection_plan.mjs) dùng danh sách đã chốt theo từng ngày từ thứ Hai tới ngày chọn. Đọc lại chỉ mục gắn với bản dựng đã xác minh và đối chiếu kết quả luân phiên. Chỉ thay trong những lượt đã đổi của phương án giữ cùng lý do. Giới hạn 1, 2 hoặc 4 lượt với ngân sách ngày tương ứng 5, 10 hoặc 20. Không thay lần xuất hiện đầu tiên của danh sách mặc định. Mức ưu tiên và tỷ lệ bán vượt tồn phải trùng cả ba bên, kể cả trường hợp cùng chưa biết tỷ lệ.
+
+Với cả mã gốc và mã luân phiên, cần thấy số dư 0 không kèm dấu hiệu khác hôm qua và hôm nay. Kiểm tra cờ ở **cả hai ngày** vì một đợt hết hàng cũ có thể vừa rời khỏi cửa sổ tính. Đồng thời kiểm tra trực tiếp trong nguồn rằng từng mã có cùng một khoảng tồn qua hai ngày và không có dòng giao dịch nào trong hai ngày. Không lấy lượng bán trống làm bằng chứng không có giao dịch.
+
+- `sale` chọn lần lượt trong các mã có lượng bán dương, thiếu khoảng tồn, tồn âm hoặc tồn bằng 0. `gap` chỉ xét thiếu khoảng tồn. Loại các mã đang có lượt theo danh sách gốc hoặc luân phiên, và công việc đã có lượt theo cùng phương án trong tuần. Chỉ đổi khi thỏa mọi điều kiện. Hai phương án không dùng chung lịch sử chọn.
+- Sau khi chọn, so lại số bán và số tồn của việc có bán bị bỏ qua với lần có đề xuất gần nhất trong cùng tuần. Trả tổng và tối đa bốn ví dụ thay đổi theo hạng. Đây là cảnh báo về giới hạn của quy tắc trùng việc. Không đưa kết quả so lại vào tính hạng.
+- Trình duyệt đối chiếu ba mã kiểm tra của danh sách, đầu vào và kết quả cùng các mốc, nguồn và cặp đổi. Các mã băm kiểm tra tính nhất quán giữa hai phản hồi, không xác thực người phát hành. Chọn một mã mở quyết định theo thứ tự mặc định. Không ghi vào hàng đợi, không dùng kết quả sau ngày chốt, không thay đổi P0–P5.
+
+[Truy vấn chỉ mục](../../../packages/retail_dashboard/inventory_inspection_access.mjs) giữ tối đa một kết nối chỉ đọc cho mỗi nguồn C và D trên mỗi bộ đọc kiểm tra. Kiểm tra lại tệp chỉ mục và mã nguồn dữ liệu trước khi dùng. Hậu kiểm cả danh sách ưu tiên kết quả cửa hàng đã có trong bộ nhớ. Khi chưa có, đọc tối đa K mã đầu từ khung đã xác minh, đối chiếu từng mã và quyết định với bộ giảm trạng thái. Nếu không đọc được chỉ mục phụ, tính lại từ nguồn. Sai liên kết trong kết quả đã dựng bị từ chối. Phiếu riêng có thể nằm ngoài danh sách đến hạn nên vẫn dùng danh sách đầy đủ. Đóng kết nối khi thay nguồn hoặc đóng API. Không lưu kết quả hậu kiểm trong bộ nhớ đệm.
 
 ## 5. Hiệu năng và phục hồi
 

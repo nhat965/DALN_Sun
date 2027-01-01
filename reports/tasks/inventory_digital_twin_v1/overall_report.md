@@ -144,6 +144,30 @@ Bốn cột cuối tính trên cửa sổ đủ bảy ngày, có thể trùng nh
 
 Đã so 148 danh sách và 10 việc được chọn riêng với số liệu ở đúng ngày, gồm 6.360 trạng thái. Một ví dụ dự báo chuyển trạng thái không sinh việc tại mốc. Không gán kết quả cho ca này. Phép kiểm trên Chrome gồm 43 nhóm thao tác, 372 yêu cầu và 73 ảnh. Màn hình từ chối phản hồi thử đổi số dư, chuyển lại đúng hàng đợi sau khi mở một ngày và giữ trạng thái việc mở. [Dùng hậu kiểm](demo_guide.md) · [Bằng chứng](test_evidence.json).
 
+### Khi lượt kiểm tra bị chiếm bởi cùng một số dư
+
+**SIMULATION_ONLY · EXPLORATORY.** Toàn kỳ D, 27.491/32.796 lượt có bán nhưng thiếu khoảng tồn nằm ngoài mười việc đầu ngay trong ngày. Trong số đó, 27.479 lượt có cùng mức ưu tiên và cùng tỷ lệ chưa biết với một số dư 0 trong danh sách. Không thể coi tất cả các lượt này là hoán đổi được. [Giao thức đăng ký](../../../configs/research/inventory-inspection-priority-v1.json) sau khi xem kết quả luân phiên và ví dụ STR-1006. [Kết quả và phân bố hạng theo lý do](inspection_priority.json).
+
+**K = 10**, 40 cửa hàng, 1.840 tuần đủ bảy ngày, 12.880 ngày–cửa hàng, 868.387 lượt đến hạn. Trong đó có 32.493 lượt có bán thiếu số tồn. Các phương án đều đề xuất 120.476 lượt. Hai cột cuối cộng số khác nhau trong từng tuần của từng cửa hàng. Một cặp SKU–kênh có thể tương ứng nhiều loại việc.
+
+| Phương án | Có bán thiếu số tồn | Có bán tồn âm | Có bán tồn 0 | Việc khác nhau | Cặp SKU–kênh |
+|---|---:|---:|---:|---:|---:|
+| Mặc định | 5.237 | 143 | 2.594 | 27.982 | 25.668 |
+| Luân phiên giữ lý do | 5.237 | 202 | 2.594 | 64.465 | 62.073 |
+| Luân phiên mở rộng, ít ràng buộc hơn | 14.631 | 353 | 6.060 | 99.950 | 94.667 |
+| Ưu tiên có bán, thiếu số, âm hoặc 0 | 10.127 | 341 | 4.738 | 64.692 | 61.618 |
+| Chỉ ưu tiên có bán thiếu số tồn | 11.710 | 202 | 2.594 | 64.667 | 62.282 |
+
+So với luân phiên giữ lý do, ưu tiên ba nhóm có bán đổi 7.173 lượt trên 4.263 ngày–cửa hàng. **Thêm 4.890 lượt thiếu số tồn**, 2.144 lượt có bán tồn 0 và 139 lượt có bán tồn âm. Có 7 việc vốn sẽ được đề xuất muộn hơn. Trong những việc kiểm tra số dư 0 bị dời, chỉ 234 xuất hiện lại muộn hơn trong tuần. 6.939 việc không có đề xuất nào trong cùng tuần, gồm 416 việc bị dời vào ngày cuối. Số việc khác nhau tăng ròng 227, số cặp SKU–kênh lại giảm 455. Cả 40 cửa hàng giảm số cặp khi cộng các tuần riêng.
+
+Nếu chỉ ưu tiên thiếu số tồn, tăng 6.473 lượt kiểm tra nguồn và 209 cặp. Có 6.271 việc kiểm tra số dư 0 bị dời không xuất hiện trong tuần. Dù cả 40 cửa hàng tăng tổng số cặp theo tuần, vẫn có một tuần–cửa hàng giảm. Phương án luân phiên mở rộng có độ phủ cao nhất trong bảng nhưng ít điều kiện bảo vệ hơn. Không có số đo thời gian kiểm đếm, mức thiệt hại do bỏ qua từng việc hay xác nhận của nhân viên để chọn thay mặc định.
+
+**Độ nhạy.** K = 5 và 20, số lượt có bán thiếu số tồn tăng lần lượt 2.975 và 6.214 ở phương án ba nhóm, 4.346 và 7.220 khi chỉ xét thiếu số tồn. Báo cáo tách 80 tuần không đầy đủ với 240 ngày–cửa hàng và 15.790 lượt đến hạn. Tại K = 10, trong 303 lượt có bán thiếu số tồn ở phần biên, luân phiên giữ lý do đề xuất 68, ưu tiên ba nhóm 141 và ưu tiên thiếu số tồn 153.
+
+**Sửa sau rà soát.** Lần đầu đã kiểm tra khoảng tồn và giao dịch hai ngày nhưng bỏ sót cờ bất thường ngày trước của mã luân phiên bị dời. Cờ hết hàng lặp có thể vừa rời khỏi cửa sổ thời gian. Sửa tại `6b86068`, dựng lại từ cùng chuỗi 884.177 lượt. Ở K = 10 số lượt đổi giảm 14 mỗi phương án, số lượt thiếu tồn thêm ở phương án ba nhóm giảm từ 4.896 xuống 4.890. Không đổi giao thức hay lịch sử của các đối chứng. Đã đối chiếu 33.600 tiền tố sau khi cắt dữ liệu tương lai, 41 phản hồi, 918 liên kết quyết định và 6 liên kết so số trước và sau.
+
+**Giới hạn của việc gộp nhắc lại.** Sau khi tính xong phương án ba nhóm, có 50 trường hợp có bán từng được đề xuất trong tuần nhưng chưa có lượt ở ngày đang xét, 11 trường hợp số đã đổi, trong đó 9 số tồn âm hơn. Đây là phân tích bổ sung, không khẳng định cả 50 đều có thể được chọn. [Mở ca có số thay đổi](demo_guide.md) để xem từng lý do và việc bị dời. Quy tắc này tách khỏi bài toán P0–P5 theo giờ.
+
 ## 4. Thực nghiệm 4 · Dự báo và chuyển tập
 
 [Giao thức](../../../configs/research/inventory-forecast-v1.json) · [Kết quả theo thời gian, nhóm hàng và mức đầy đủ](forecasting_results.json)
@@ -342,6 +366,17 @@ Windows, Ryzen 5 6600H, 12 luồng logic, RAM 16.312.721.408 byte, Node.js 24.16
 P95 các nhóm trên dưới 200 ms khi có luồng phụ. Giá trị lớn nhất trong nhóm nhiều cửa hàng là 179,94 ms. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 109,53 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
 
 Báo cáo giữ cặp đo v9 với 3.577 yêu cầu và v10 với 3.859 yêu cầu. Hai phần đầu tương ứng của v11 có 59.753.944 và 67.579.374 byte, bằng dung lượng cũ. Mã phản hồi khác giữa các phiên bản do thay đổi mã chỉ mục hàng đợi và điểm dự báo. [Bằng chứng so từng bản ghi](projection_replay.json). Đã so từng khung và toàn bộ kết quả phân bổ qua [nghiên cứu luân phiên](queue_rotation.json). Chỉ so thời gian và tính toàn vẹn giữa hai cấu hình cùng phiên bản.
+
+**Mở lại danh sách và hậu kiểm.** Đo riêng `npm run retail:inventory:benchmark -- --inspections` qua HTTP tuần tự trên 69 cửa hàng. Tại ngày 22/03, trung vị mở và kiểm tra lại toàn bộ chỉ mục việc D là 22,68 ms. Dựng cả cửa hàng mất 39,53 ms so với 0,25 ms khi đọc khung việc đến hạn đã xác minh. Dùng lại kết nối chỉ đọc và kiểm tra phiên bản khi truy vấn. Từng phiếu vẫn tái dựng từ sổ. Trường hợp thiếu chỉ mục phụ hoặc phiếu đánh dấu riêng vẫn có đường mở từ nguồn gốc.
+
+| Đường đo | Mẫu sau lượt đầu | P95 trước, ms | P50 sau, ms | P95 sau, ms | P99 sau, ms |
+|---|---:|---:|---:|---:|---:|
+| Luân phiên D, đối chứng | 120 | 5,26 | 3,29 | 4,92 | 6,41 |
+| So ưu tiên D | 120 | 32,59 | 5,72 | 8,29 | 11,29 |
+| Hậu kiểm D | 120 | 135,68 | 45,41 | 87,24 | 90,58 |
+| Hậu kiểm C | 116 | 78,45 | 19,59 | 66,70 | 85,32 |
+
+Đo 482 yêu cầu mỗi cấu hình kể cả danh mục và lượt đầu, tổng 11.849.382 byte. Mã băm theo thứ tự yêu cầu và phản hồi trùng nhau, thời gian cả đợt từ 18,99 xuống 10,61 giây, đỉnh RSS từ 479,2 còn 287,4 MB. Lượt mở đầu của hậu kiểm C tăng từ 13,65 lên 28,37 ms. Cả hai cấu hình đo một lần, dùng bộ nhớ đệm hệ điều hành. [Số đo và mã kiểm tra](performance_metrics.json) ở mục `inspectionHTTP`.
 
 **Trình duyệt.** Hoãn mã 3D đến khi cần và tải sớm module tồn kho. Trên 20 ngữ cảnh Chrome mới cho mỗi cấu hình, cùng máy chủ, JS tải ban đầu từ 2.476.227 còn 1.575.157 byte, P95 đến tổng quan có biểu đồ từ 614,2 qua 588,4 xuống 349,9 ms. Nội dung, phản hồi và mã chỉ mục khớp. Ở bản có CGC, tổng quan đầu tiên 391,6 ms, P95 đổi cửa hàng 88,8 ms và đổi mã 117,6 ms trên 20 lượt mỗi loại. Còn cảnh báo Vite về hai gói khoảng 710 kB. Không xóa cache hệ điều hành khi đo.
 

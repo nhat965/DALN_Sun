@@ -42,6 +42,23 @@ Mở **Hậu kiểm 7 ngày của công việc**. Tại STR-1006, Set D, PROD-10
 - Chọn **Công việc → Hậu kiểm 7 ngày sau đề xuất** ở cùng ngày và K = 10. Toàn bộ mười lượt đầu đều trỏ tới cùng dòng tồn của từng mã ở ngày 1, 3 và 7. Thử thay đổi mã trong danh sách. Nếu đã ghi dấu, chọn một dòng trên phiếu để xem cả các việc ngoài hạn mức.
 - Ở Set C, STR-016 ngày 20/04/2026, hai dấu trên phiếu ở ví dụ trước đều vượt cuối kỳ hậu kiểm. Các ngày chưa được quan sát không được tính là 0. Đã thử các đường đi này trong Chrome. Ảnh `work-followup.png`, `followup-320.png` và `negative-followup.png` nằm dưới `output/playwright/2027-01-01T16-01-39-730Z` tại vùng kết quả. Không có bước tự đóng công việc.
 
+## So sánh khi nhiều mã cùng cần kiểm tra
+
+```powershell
+npm run retail:inventory:dev -- --open priority
+npm run retail:inventory:case -- priority
+npm run retail:inventory:replay -- priority
+```
+
+Trong **Tình huống → Luân phiên việc đồng hạng**, mở **So sánh ưu tiên mã có bán**. Nguồn Set D, STR-1006, CH-1, từ thứ Hai 16/03 đến 21/03/2026. Chọn 10 lượt. Đã kiểm tra trên trình duyệt và bằng lệnh.
+
+1. Ngày 21/03 có 92 việc đến hạn. Trong sáu trường hợp có bán và tồn âm, bằng 0 hoặc thiếu, có thể dành hai lượt cho PROD-165956 hạng 46, tồn −1 và PROD-166362 hạng 52, tồn 0. Cả hai đều bán 1 theo nguồn.
+2. Mở **Vì sao có thể đổi lượt 2?** để thấy PROD-100364 trong danh sách gốc. Khi ưu tiên có bán, các mã luân phiên PROD-141953 và PROD-143377 bị dời. Cả hai đều giữ cùng khoảng tồn 0 qua hai ngày. Có thể bỏ lỡ một lần kiểm đếm quan trọng.
+3. PROD-138995 hạng 30 đã có lượt trong mô phỏng ngày 19/03 khi tồn −1. Ngày 21/03, tồn −2, cùng lý do kiểm tra. Mở mã để xem số mới, hoặc bấm **Xem 19/03/2026** để đối chiếu mốc trước. Chưa biết đã có người xử lý hay chưa.
+4. Chọn **Chỉ thiếu số tồn**. Hai đề xuất chuyển thành PROD-168855 và PROD-175923, hạng 63 và 70. Mở mã đầu tiên. Việc cần làm là kiểm tra nguồn. Không coi tồn bằng 0. Nút **Công việc đang mở** quay về phương án đang xem. Hạng gốc và danh sách phân bổ thực tế của ứng dụng không đổi.
+
+Nếu chưa có chỉ mục tùy chọn, chạy `npm run retail:inventory:queue` sau khi xây dựng chỉ mục nguồn. Lệnh `npm run retail:inventory:priority` đo cả ba ngân sách trên tất cả cửa hàng. Chỉ mô phỏng đề xuất, không có xác nhận hoàn thành.
+
 ## Tình huống có thể mở lại
 
 Mỗi lệnh `dev` mở một phiên. Có thể dùng menu **Tình huống** trong phiên hiện tại hoặc đóng phiên này trước khi chạy lệnh kế tiếp. Để kiểm tra ngay trên dòng lệnh, thay `dev -- --open` bằng `case --`. Thêm `--review` ở các ca hỗ trợ hậu kiểm. Kết quả dưới đây được đối chiếu với lần chạy thực tế. Các ca được chọn sau khi xem lịch sử nên chỉ dùng để kiểm tra cách đọc hệ thống.
