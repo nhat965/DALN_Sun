@@ -373,6 +373,12 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
       data.channel !== q.channel || data.budget !== Number(q.budget ?? 10))) mismatch();
   if (route === 'spatial-binding' && (data.storeId !== q.store || data.productId !== q.sku || data.businessDate !== q.date)) mismatch();
   if (route === 'simulation' && data.start !== q.date) mismatch();
+  if (route === 'simulation' && (q.dataset === 'set-c' || q.dataset === 'set-d')) {
+    const { evidenceDigest } = await import('./evidenceDigest');
+    const { outputChecksum, ...original } = data;
+    if (await evidenceDigest(original) !== outputChecksum) mismatch();
+    signal.throwIfAborted();
+  }
   return payload.data;
 }
 export function useInventory<T>(route: string, query: Query, schema: z.ZodType<T>, enabled = true) {

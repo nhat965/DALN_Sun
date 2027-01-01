@@ -46,6 +46,7 @@ try {
   const origin = new URL(app.url).origin;
   const followReads = [];
   const planReads = [];
+  const deliveryReads = [];
   page.on('request', req => {
     const url = new URL(req.url());
     if (url.protocol === 'http:' || url.protocol === 'https:') {
@@ -53,6 +54,9 @@ try {
       if (url.pathname.includes('/inventory/v1/')) log.requests++;
       if (url.pathname.endsWith('/inspection-review.json')) followReads.push(url.searchParams.get('review'));
       if (url.pathname.endsWith('/inspection-plan.json')) planReads.push(url.searchParams);
+      if (url.pathname.endsWith('/simulation-review.json')) {
+        deliveryReads.push({ method:req.method(), params:url.searchParams, body:req.postDataJSON() });
+      }
     }
   });
   page.on('pageerror', e => log.consoleErrors.push(e.message.slice(0, 130)));
@@ -80,7 +84,8 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan'].includes(panel)) {
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan','delivery'].includes(panel)) {
+        if (panel === 'delivery') await reveal(iv.locator('.iv-simulation-follow'));
         if (panel === 'plan') await reveal(iv.locator('.iv-inspection-plan'));
         if (panel === 'followup') await reveal(iv.locator('.iv-follow'));
         if (panel === 'morning') await reveal(iv.locator('.iv-morning'));
@@ -606,6 +611,28 @@ try {
   await reveal(iv.getByRole('heading', { name: 'So sánh tồn cuối ngày' }));
   await shot('interval-comparison');
   await fit('interval-comparison', [320, 768, 1440]);
+  const delivery = iv.locator('.iv-simulation-follow');
+  const toggleDelivery = delivery.locator(':scope > summary');
+  const dailyDelivery = delivery.getByRole('region', { name: 'Hậu kiểm lịch giao theo ngày' });
+  const comparisons = delivery.getByRole('region', { name: 'Đáp ứng lượng bán ghi nhận' });
+  await field('Thời gian (ngày)').fill('7');
+  await delivery.waitFor({state:'detached'});
+  await link('So sánh 3 phương án').click();
+  await toggleDelivery.waitFor();
+  assert.equal(await delivery.count(),1);
+  assert.equal(deliveryReads.length,0);
+  await toggleDelivery.press('Enter');
+  await delivery.getByText(/Đủ điều kiện 0\/7 ngày/).waitFor();
+  assert.equal(await comparisons.count(),0);
+  assert.equal(await dailyDelivery.getByText('Thiếu số bán',{exact:true}).count(),7);
+  // Original CH-1 stock ranges change from 1 to 2 on 10 April.
+  assert.deepEqual(await dailyDelivery.locator('tbody tr td:nth-child(3)').allTextContents(),['1','1','1','1','1','1','2']);
+  await reveal(delivery);
+  await shot('delivery-gap');
+  await fit('delivery-gap',[320,768,1440]);
+  await toggleDelivery.click();
+  await dailyDelivery.waitFor({state:'detached'});
+  mark('Explicit delivery review only, seven recorded Set D balances do not stand in for missing sales');
   await link('Xem số liệu đã ghi nhận').click();
   await heading('PROD-159674');
   await heading('Lịch sử kiểm tra');
@@ -726,6 +753,15 @@ try {
   await reveal(iv.getByRole('heading', { name: 'So sánh tồn cuối ngày' }));
   await shot('forecast-simulation');
   await fit('forecast-simulation', [320, 768, 1440]);
+  assert.equal(deliveryReads.length,1);
+  await toggleDelivery.click();
+  await delivery.getByText(/Bán ghi nhận 0 đơn vị trong 7 ngày/).waitFor();
+  assert.deepEqual(await dailyDelivery.locator('tbody tr td:nth-child(2)').allTextContents(),Array(7).fill('0'));
+  assert.equal(await comparisons.locator('tbody tr').count(),3);
+  await field('Nguồn nhu cầu').selectOption('point');
+  await delivery.waitFor({state:'detached'});
+  assert.equal(deliveryReads.length,2);
+  mark('Seven actual zeros from Set C permit comparison, editing the forecast clears the assessment');
   await example('Số dư biến động');
   await heading('Phát lại theo ngày');
   await heading('Lịch sử kiểm tra');
@@ -1353,6 +1389,56 @@ try {
   await link('Xem số liệu đã ghi nhận').click();
   await heading('PROD-0000116');
   mark('A/B/C custom ETA comparison, 100 matched draws, reset, back to observed SKU');
+  await example('Giao hàng trong tuần');
+  await heading('PROD-0000307');
+  await link('Dùng mẫu giao sau 1, 3 và 7 ngày').click();
+  assert.equal(await field('Thời gian (ngày)').inputValue(),'7');
+  assert.equal(await field('A · Chính sách tham chiếu').inputValue(),'forecast');
+  const deliveryUrl = '**/inventory/v1/simulation-review.json?*';
+  const damagedDelivery = async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.observed[0].stock += 1;
+    await route.fulfill({ response,json });
+  };
+  for (const [arm,lost,exposure] of [['history',['0','0','2'],['17','25','8']],
+    ['point',['1','1','2'],['5','7','4']],['q90',['0','0','2'],['10','16','6']]]) {
+    await field('Nguồn nhu cầu').selectOption(arm);
+    const n = deliveryReads.length;
+    await link('So sánh 3 phương án').click();
+    await toggleDelivery.waitFor();
+    assert.equal(await comparisons.count(),0);
+    assert.equal(deliveryReads.length,n);
+    if (arm==='point') await page.route(deliveryUrl,damagedDelivery);
+    await toggleDelivery.click();
+    if (arm==='point') {
+      await delivery.getByText(/Hậu kiểm không khớp/).waitFor();
+      assert.equal(await comparisons.count(),0);
+      await page.unroute(deliveryUrl,damagedDelivery);
+      await delivery.getByRole('button',{name:'Thử tải lại'}).click();
+    }
+    await delivery.getByText(/Bán ghi nhận 3 đơn vị trong 7 ngày/).waitFor();
+    assert.deepEqual(await comparisons.locator('tbody tr [data-metric=lost]').allTextContents(),lost);
+    assert.deepEqual(await comparisons.locator('tbody tr td:last-child').allTextContents(),exposure);
+    assert.deepEqual(await dailyDelivery.locator('tbody tr td:nth-child(2)').allTextContents(),['0','0','0','1','1','1','0']);
+    await comparisons.getByRole('button',{name:/C · Theo dự báo · 7 ngày/}).click();
+    assert.equal(await field('Lịch giao để xem từng ngày').inputValue(),'2');
+    await field('Lịch giao để xem từng ngày').selectOption('0');
+    if (arm==='point') {
+      await reveal(delivery);
+      await shot('delivery');
+      await fit('delivery');
+    }
+  }
+  assert.ok(deliveryReads.length>=5 && deliveryReads.every(({method,params,body})=>
+    method==='POST' && params.get('review')==='1' && params.has('revision') && params.has('index') &&
+    Object.keys(body).sort().join('/')==='inputChecksum/outputChecksum/scenario/snapshot'));
+  await dailyDelivery.getByRole('button',{name:'13/07/2025'}).click();
+  await heading('Phát lại theo ngày');
+  assert.equal(await date.inputValue(),'13/07/2025');
+  assert.equal(await review.isChecked(),false);
+  assert.equal(await delivery.count(),0);
+  mark('Seven-day A/B/C delivery timing across three forecast inputs, checksum mismatch, retry and as-of ledger');
   await tab('Phân bổ kiểm tra');
   await link('Mở ca tranh lượt').click();
   await heading('Vì sao SKU 156');

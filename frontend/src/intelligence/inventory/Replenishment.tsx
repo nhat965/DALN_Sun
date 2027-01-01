@@ -1,5 +1,5 @@
 import { SalesAlignment } from './SalesAlignment';
-import { lazy, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Fragment, lazy, useEffect, useRef, useState, type FormEvent } from 'react';
 import { z } from 'zod';
 import { defaults, downloadPlan, fields, openPlan, policies, savedPlan, variantsFor, type PlanRecord } from './planReplay';
 import { ArrowLeft, Download, FileUp, Play, RotateCcw } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Filter, StockLabel } from './Catalog';
 import { asDate, detail, fetchInventory, fmt, useInventory, type Detail, type Navigate, type Selection } from './contract';
 
 const DeliveryCycle = lazy(() => import('./DeliveryCycle'));
+const SimulationReview = lazy(() => import('./SimulationReview'));
 const n = z.number().finite();
 const metrics = z.object({
   orderedUnits: n, confirmedUnits: n, unconfirmedUnits: n, averageInventory: n, endingStock: n, serviceLevel: n, lostDemandUnits: n, ordersPlaced: n,
@@ -24,7 +25,7 @@ const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), s
     evidence: z.literal('EXPLORATORY') }).optional(),
   modelVersion: z.string(), scenarioVersion: z.string(), assumptions: z.array(z.string()), eligibleHistory: n, totalHistory: n,
   origins: z.record(z.string(), z.string()), scenarios: z.array(z.object({
-    id: z.string(), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.enum(Object.keys(policies) as (keyof typeof policies)[]),
+    id: z.string(), outputChecksum: z.string().regex(/^[0-9a-f]{64}$/), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.enum(Object.keys(policies) as (keyof typeof policies)[]),
       leadTime: n, delay: n, quantity: n, point: n, safety: n, maximum: n, period: n }),
     distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n, averageInventory: n, serviceLevel: n,
       orderedUnits: n, confirmedUnits: n, holdingCost: n.nullable(), shortageCost: n.nullable(),
@@ -36,6 +37,7 @@ const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), s
       orderedUnits: n, confirmedUnits: n, pendingUnits: n })),
   })).length(3) });
 type Result = z.infer<typeof result>;
+export type PlanSelection = { run: Result; plan: PlanRecord; scenario: Record<string,unknown> };
 const metricNames = {
   lostDemandUnits: 'Nhu cầu chưa đáp ứng', stockoutDays: 'Ngày thiếu', stockoutEpisodes: 'Đợt thiếu',
   fillRate: 'Tỷ lệ đáp ứng số lượng', serviceLevel: 'Tỷ lệ ngày đủ hàng', averageInventory: 'Tồn trung bình',
@@ -159,7 +161,7 @@ function Comparison({ run }: { run: Result }) {
     </section>
   </>;
 }
-function Planning({ selection, data }: { selection: Selection; data: Detail }) {
+function Planning({ selection, data, navigate }: { selection: Selection; data: Detail; navigate: Navigate }) {
   const [values, setValues] = useState(defaults);
   const [statistic, setStatistic] = useState('history');
   const forecast = data.predictions.current.find(row => row.horizon === 7);
@@ -169,7 +171,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const [choices, setChoices] = useState({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
   const variants = variantsFor(policy);
   const [running, setRunning] = useState(false);
-  const [outcome, setOutcome] = useState<{ run: Result; plan: PlanRecord }>();
+  const [outcome, setOutcome] = useState<PlanSelection>();
   const [pending, setPending] = useState<PlanRecord>();
   const file = useRef<HTMLInputElement>(null);
   const [error, setError] = useState('');
@@ -187,6 +189,14 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   function reset() {
     setChoices({ B: { policy: 'reorder', leadTime: '1' }, C: { policy: 'reorder', leadTime: '7' } });
     clear(); setStatistic('history'); setValues(defaults()); setPolicy('reorder'); changeB('S3'); changeC('S9');
+  }
+  function compareLeads() {
+    clear();
+    setValues({ ...defaults(), days:'7', period:'4' });
+    setPolicy('forecast');
+    changeB('custom');
+    changeC('custom');
+    setChoices({ B:{policy:'forecast',leadTime:'1'}, C:{policy:'forecast',leadTime:'7'} });
   }
   async function restore(upload: File) {
     clear();
@@ -232,9 +242,10 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
       }
       const scenarios = ['S0', option('B', b), option('C', c)];
       const forecastInput = useForecast ? { statistic, index: data.predictions.checksum, model: forecast.model } : undefined;
-      const run = await fetchInventory('simulation', selection, result, active.signal, { ...numbers, policy, scenarios,
+      const scenario = { ...numbers, policy, scenarios,
         ...(forecastInput && { forecastInput }),
-        ...(Object.keys(alternatives).length > 0 && { alternatives }) });
+        ...(Object.keys(alternatives).length > 0 && { alternatives }) };
+      const run = await fetchInventory('simulation', selection, result, active.signal, scenario);
       if (active.signal.aborted) return;
       if (useForecast && (run.forecastReference?.statistic !== statistic || run.forecastReference.index !== data.predictions.checksum ||
           run.forecastReference.model !== forecast.model || run.forecastReference.origin !== s.businessDate ||
@@ -250,7 +261,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
           plan.outputChecksum !== pending.outputChecksum)) {
         throw new Error('Kết quả tính lại không khớp tệp. Kiểm tra phiên bản và thông số trước khi so sánh.');
       }
-      setOutcome({ run, plan });
+      setOutcome({ run, plan, scenario });
     } catch (e) {
       if (!active.signal.aborted) setError(e instanceof Error ? e.message : 'Không chạy được mô phỏng.');
     } finally { if (!active.signal.aborted) setRunning(false); }
@@ -283,6 +294,11 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
       {!allowed ? <p role="status">Chưa đủ số tồn theo ngày đã xác minh để chạy. Cần kiểm tra nguồn hoặc chọn một kỳ có số tồn không âm.</p> :
         <form className="iv-plan" onSubmit={submit}>
           <SalesAlignment data={data} planning/>
+          {forecast && dailyPlanning.canEstimate && <div className="iv-actions">
+            <Button type="button" onClick={compareLeads}>Dùng mẫu giao sau 1, 3 và 7 ngày</Button>
+            <p className="iv-note">Đặt lại thông số cho một tuần, bỏ số liệu tự nhập. Cả ba lịch dùng
+              {useForecast ? ' dự báo đang chọn' : ' lịch sử bán'}, chu kỳ 4 ngày và 1 đơn vị dự trữ.</p>
+          </div>}
           {manualOnly && <aside className="iv-alignment iv-warning" aria-label="Cần nhu cầu giả định">
             <b>Nhập nhu cầu giả định để so sánh</b>
             <p>Có {dailyPlanning.eligibleHistory}/{dailyPlanning.totalHistory} ngày vừa ghi nhận lượng bán vừa có tồn dương.
@@ -332,7 +348,10 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
             Mở lại ở cùng mặt hàng và ngày để tính lại trên máy. Tệp không chứa dữ liệu giao dịch.</p>
         </form>}
     </section>
-    {outcome && <Comparison key={outcome.run.outputChecksum} run={outcome.run}/>}
+    {outcome && <Fragment key={outcome.run.outputChecksum}>
+      <SimulationReview selection={outcome} navigate={navigate}/>
+      <Comparison run={outcome.run}/>
+    </Fragment>}
   </>;
 }
 
@@ -344,6 +363,6 @@ export function Replenishment({ selection, navigate }: { selection: Selection; n
     <button className="iv-link" onClick={() => navigate({ tab: 'product' }, true)}><ArrowLeft size={16}/> Xem số liệu đã ghi nhận</button>
     {cycle ? <DeliveryCycle selection={selection}/> : weekly ? <WeeklyPlanning key={[selection.store, selection.sku].join('/')} selection={selection} navigate={navigate}/> :
       q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
-      <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
+      <Planning key={q.data.state.checksum + '/' + q.data.predictions.checksum} selection={selection} data={q.data} navigate={navigate}/> : <Loading label="Đang xác minh tồn đầu kỳ…"/>}
   </>;
 }

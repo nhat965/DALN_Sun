@@ -42,6 +42,7 @@ const cases = [
   { title: 'VN2 · Cửa hàng 60', dataset: 'set-a', store: '60', sku: '126', date: '2024-04-14', tab: 'simulation' },
   { title: 'Lịch giao theo lô', dataset: 'bhagwati', store: 'BHAGWATI', sku: 'B01', date: '2022-10-31', tab: 'simulation' },
   { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
+  { title: 'Giao hàng trong tuần', dataset: 'set-c', store: 'STR-016', sku: 'PROD-0000307', date: '2025-07-07', tab: 'simulation' },
 ];
 function readLink(): Query {
   const url = new URL(window.location.href);
