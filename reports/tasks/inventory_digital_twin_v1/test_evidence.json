@@ -413,7 +413,7 @@
   },
   "cases": {
     "commands": 47,
-    "sha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
+    "sha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -422,7 +422,7 @@
       {"command": "node scripts/inventory.mjs case apparel", "seconds": 0.4689, "exit": 0, "sha256": "fafb99fa0079af69af313b1aed6da3707ec8e4149d88582c0082fd4745ad415b"},
       {"command": "node scripts/inventory.mjs case cycle", "seconds": 0.3511, "exit": 0, "sha256": "f431d347b3e25169ba0df70b3ffa9928ad55c74cb7cc451d27606d632027d090"},
       {"command": "node scripts/inventory.mjs case negative", "seconds": 0.3365, "exit": 0, "sha256": "8e6b3e913a639d7506a4b2aca8b776c3eac07ace13da09c6dfe763e6385a7612"},
-      {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3448, "exit": 0, "sha256": "0d6378ef89fa4800a559d593adb90094790225d984beda7c6914a8f02ea6790c"},
+      {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3475, "exit": 0, "sha256": "86afaf6662499a26fc7eb5f201eb37eb5825cff365acf218fb2f5cc40c3308f2"},
       {"command": "node scripts/inventory.mjs case missing", "seconds": 0.3289, "exit": 0, "sha256": "1955a820f6357721eacbf4695f1f8c345e7ad6c23c56df98f049f19219389cbf"},
       {"command": "node scripts/inventory.mjs case gap", "seconds": 0.3393, "exit": 0, "sha256": "6b6d8f6bcaac1d010e1adefd3a1c515b0b29cce34cfe2dad59f6e411ca02273c"},
       {"command": "node scripts/inventory.mjs case interval", "seconds": 0.3367, "exit": 0, "sha256": "c0a6dac0e1c27713a8dbc7565e10d3bbcff547566ee1f80b16d7c4c9ef837f45"},
@@ -463,7 +463,14 @@
       {"command": "node scripts/inventory.mjs simulate service --review", "seconds": 0.3157, "exit": 0, "sha256": "1db12a294c38a047a80dce65d32d07cc1b44e0cc842a2e84c8cf7f50083e10f8"},
       {"command": "node scripts/inventory.mjs simulate cycle --review", "seconds": 0.3188, "exit": 0, "sha256": "e6bea1828accbefb48cd352ee04e59d50b9206b753a0ee90ea23326e035668c2"},
       {"command": "node scripts/inventory.mjs simulate --compare-leads", "seconds": 0.3393, "exit": 0, "sha256": "dbe3bc73d188462549ce575e400b2a748a07666c255fd1bf0da544b112fa04f2"}
-    ]
+    ],
+    "revised": {
+      "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
+      "previous": {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3448, "exit": 0, "sha256": "0d6378ef89fa4800a559d593adb90094790225d984beda7c6914a8f02ea6790c"},
+      "reason": "The optional queue projection has a new builder digest. Replayed case rotation, verified output bytes differ only in the SQLite view hash. Other cases retain the original measurements. See queue_build.json.",
+      "previousView": "9758e7fb1391a0db2da15028921acd75ed3f85f50a027a2a45d2d3d45eaf6a68",
+      "currentView": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62"
+    }
   },
   "exceptions": [
     {

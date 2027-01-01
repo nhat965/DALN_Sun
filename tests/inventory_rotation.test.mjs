@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
 import { defaultStudy } from '../packages/retail_dashboard/inventory_store.mjs';
 import { openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
-import { queueViews } from '../packages/retail_dashboard/inventory_queue_view.mjs';
+import { openQueueView, queueViews } from '../packages/retail_dashboard/inventory_queue_view.mjs';
 import { rotateWeek } from '../packages/retail_dashboard/inventory_rotation.mjs';
 
 function frame(n, count = 16) {
@@ -90,6 +91,36 @@ test('Set D paired display preserves the actual work queue and historical decisi
       assert.equal(state.workItem.status, 'OPEN');
     }
     assert.deepEqual(read('work-queue', '&size=50'), before);
+  });
+
+test('each ordered store-day frame from the current builder matches the recorded study, including empty days',
+  { skip: ['set-c','set-d'].some(key => !existsSync(join(defaultStudy(), 'queue-' + key + '.json'))) &&
+      'Requires optional external due-work indexes' }, () => {
+    const reference = JSON.parse(readFileSync(new URL(
+      '../reports/tasks/inventory_digital_twin_v1/queue_rotation.json', import.meta.url), 'utf8')).results;
+    for (const dataset of ['set-c', 'set-d']) {
+      const expected = reference[dataset];
+      const reader = openInventory(dataset);
+      let view;
+      try {
+        assert.equal(reader.sha256, expected.source);
+        view = openQueueView(defaultStudy(), reader);
+        const hash = createHash('sha256');
+        let days = 0, jobs = 0;
+        for (const { store, first } of reader.stores) {
+          for (let day = first; day <= reader.summary.last; day = shiftDay(day, 1)) {
+            const frame = view.at(store, day);
+            hash.update(JSON.stringify([store, frame]));
+            days++;
+            jobs += frame.jobs.length;
+          }
+        }
+        assert.ok(reader.unchanged() && view.unchanged());
+        assert.equal(days, expected.days);
+        assert.equal(jobs, expected.jobs);
+        assert.equal(hash.digest('hex'), expected.orderedInput);
+      } finally { view?.close(); reader.close(); }
+    }
   });
 
 test('optional C and D queues replay identically to fresh work lists without any derived index',

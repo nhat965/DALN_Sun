@@ -1,0 +1,185 @@
+{
+  "schema": "inventory.queue-build.1",
+  "date": "2027-01-01",
+  "classification": "MEASURED",
+  "command": "npm run retail:inventory:queue",
+  "baseline": "queue_rotation.json",
+  "baselineCommit": "6b271120a4119134505fe87e41578c1cb4d60664",
+  "implementation": {
+    "scripts/build_inventory_queue.mjs": "f6b417df4969073f42e215874969826ca37231b3ea669216380ea8cafbd31b26",
+    "packages/dataset_validation/inventory_queue.py": "19b44aa0d246e56d72155bb272b1ba498655b2836a5e658ddedd57c3502dc7b6",
+    "packages/retail_dashboard/inventory_queue_view.mjs": "87832169c66fc9da94bbbedf349eb9521aa7f6702652cc3c82cabb5e695f173d"
+  },
+  "scope": "One original cold projection and one rebuilt projection on the same Windows host, source partitions, calendar, rank and compression. Different times of day. No cache flush or repetitions. The ratios describe these runs only.",
+  "profiling": "Node CPU profile at 1 ms on the median store by catalog count in each input. All days from panel close backwards, same liveFrame and deflate settings. Includes startup. Inclusive sample counts overlap.",
+  "optimization": "Up to three independent readers. One SQLite writer commits in fixed store order. Set C reads up to 140 calendar days and slices each history at the original cutoff. Set D uses the existing bounded interval read. Checkpoints include the source and builder.",
+  "units": "Seconds and bytes. Baseline and rebuilt wallSeconds stop before publication of the marker. Warm time includes reuse validation. Node CPU and RSS as reported by Node. Process tree sampled every 200 ms using psutil, including the launcher, Python writer and Node readers. CPU is the sum of observed per-PID increments, not a utilization estimate. RSS can include shared pages. peakStage counts sampled queue .part files and rollback journals.",
+  "comparison": "Compared every source-order key and compressed frame in both SQLite builds, parsed dates and task counts, and checked quick_check. Each side's digest concatenates UTF-8 store, space, date, space, payload byte count, LF, compressed payload in store and day order. Independent replay in tests/inventory_rotation.test.mjs also checks ordered uncompressed data against the archived study.",
+  "results": {
+    "set-c": {
+      "baselineProfile": {
+        "measurement": {"item": {"store": "STR-024", "first": "2023-12-31", "products": 19}, "bytes": 286714, "tasks": 4226, "days": 842, "ms": 2308.8662, "rss": 149200896},
+        "samples": 2363,
+        "exclusive": [
+          ["inventory_reader.mjs:131 storeSeries", 1194],
+          ["inventory_observation.mjs:17 envelope", 145],
+          ["inventory_store.mjs:37 storeSnapshot", 87],
+          ["(garbage collector)", 72],
+          ["inventory_ledger.mjs:361 catalogProjection", 54],
+          ["inventory_reader.mjs:134 key", 52],
+          ["inventory_reader.mjs:87 pin", 52],
+          ["inventory_store.mjs:14 rawPeriods", 49],
+          ["hash:134 update", 33],
+          ["readFileUtf8", 32]
+        ],
+        "inclusive": [
+          ["inventory_queue_view.mjs:30 liveFrame", 1996],
+          ["inventory_store.mjs:37 storeSnapshot", 1961],
+          ["inventory_reader.mjs:166 listingSeries", 1305],
+          ["inventory_reader.mjs:131 storeSeries", 1298],
+          ["inventory_observation.mjs:124 adaptPeriod", 229],
+          ["inventory_observation.mjs:131 emit", 218],
+          ["inventory_ledger.mjs:361 catalogProjection", 211],
+          ["inventory_observation.mjs:17 envelope", 204],
+          ["evidence_state_reducer.mjs:26 inventoryListing", 165]
+        ]
+      },
+      "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+      "baselineBuilder": "55fbbdd48354f2eb3d9cba9f23ab87624d9d7972d8c96fb635ddd9d4aa7d1ed5",
+      "currentBuilder": "bb316a44b5746c64cb3404e215825c338d4aab7a10d7c7009be3ff50a8150605",
+      "baseline": {
+        "sha256": "f95b63d62ce68550d01ba88e4df7aa68ef9d08f1a3f2c7a9a96074f5604ca6b4",
+        "node": {"days": 23961, "tasks": 259126, "seconds": 100.1799, "cpuSeconds": 86.718, "peakRSS": 345231360, "meanRSS": 303709092},
+        "wallSeconds": 100.9388
+      },
+      "rebuilt": {
+        "sha256": "0046141e223a776ede3668499a0d5f1242cf355640b9deabdc884abc22501747",
+        "node": {"days": 23961, "tasks": 259126, "workers": 3, "offset": 0, "seconds": 24.4011, "cpuSeconds": 14.874, "peakRSS": 324284416, "meanRSS": 280375161, "resumedDays": 0, "resumedTasks": 0},
+        "wallSeconds": 25.2841
+      },
+      "warm": {
+        "dataset": "set-c",
+        "reused": true,
+        "bytes": 27258880,
+        "sha256": "0046141e223a776ede3668499a0d5f1242cf355640b9deabdc884abc22501747",
+        "days": 23961,
+        "due": 259126,
+        "productDays": 692978,
+        "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
+        "wallSeconds": 0.3195
+      },
+      "processTree": {"calls": 119, "peakRSS": 430231552, "peakStage": 27258880, "cpu": 18.0469, "freeMin": 2251988992, "wall": 25.9319, "meanRSS": 372327192},
+      "ratio": 3.9922,
+      "dailyPairsPerSecond": 27407.6919,
+      "frames": {
+        "reference": "f95b63d62ce68550d01ba88e4df7aa68ef9d08f1a3f2c7a9a96074f5604ca6b4",
+        "actual": "0046141e223a776ede3668499a0d5f1242cf355640b9deabdc884abc22501747",
+        "days": 23961,
+        "productDays": 692978,
+        "stores": 29,
+        "due": 259126,
+        "payloadBytes": 10580197,
+        "referenceDigest": "faaef8d63832f6a003bf158ed0d901986ec2e3649eb582b97e7582b02bafcf37",
+        "actualDigest": "faaef8d63832f6a003bf158ed0d901986ec2e3649eb582b97e7582b02bafcf37",
+        "changed": 0,
+        "comparisonSeconds": 0.7706
+      },
+      "orderedInput": "715cc99f522dd86846491ed5277f730dc895eaa4d6be5ba4e253435d24b2d8fb"
+    },
+    "set-d": {
+      "baselineProfile": {
+        "measurement": {"item": {"store": "STR-1229", "first": "2025-06-01", "products": 1440}, "bytes": 348896, "tasks": 30053, "days": 328, "ms": 6783.8181, "rss": 268623872},
+        "samples": 6494,
+        "exclusive": [
+          ["inventory_store.mjs:37 storeSnapshot", 730],
+          ["evidence_state.mjs:74 evidenceChecksum", 590],
+          ["inventory_observation.mjs:17 envelope", 523],
+          ["inventory_reader.mjs:166 listingSeries", 481],
+          ["inventory_ledger.mjs:66 readClaims", 405],
+          ["inventory_source.mjs:39 inventoryScope", 329],
+          ["(garbage collector)", 301],
+          ["hash:90 Hash", 292],
+          ["evidence_state.mjs:28 assertEvidenceData", 280],
+          ["inventory_store.mjs:14 rawPeriods", 255]
+        ],
+        "inclusive": [
+          ["inventory_queue_view.mjs:30 liveFrame", 5840],
+          ["inventory_store.mjs:37 storeSnapshot", 5652],
+          ["inventory_observation.mjs:124 adaptPeriod", 1953],
+          ["inventory_observation.mjs:131 emit", 1896],
+          ["inventory_observation.mjs:17 envelope", 1701],
+          ["inventory_ledger.mjs:361 catalogProjection", 1296],
+          ["evidence_state_reducer.mjs:26 inventoryListing", 1285],
+          ["evidence_state.mjs:74 evidenceChecksum", 1082],
+          ["inventory_store.mjs:7 scopeOf", 703],
+          ["inventory_reader.mjs:166 listingSeries", 635]
+        ]
+      },
+      "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+      "baselineBuilder": "55fbbdd48354f2eb3d9cba9f23ab87624d9d7972d8c96fb635ddd9d4aa7d1ed5",
+      "currentBuilder": "bb316a44b5746c64cb3404e215825c338d4aab7a10d7c7009be3ff50a8150605",
+      "baseline": {
+        "sha256": "9758e7fb1391a0db2da15028921acd75ed3f85f50a027a2a45d2d3d45eaf6a68",
+        "node": {"days": 13120, "tasks": 884177, "seconds": 277.8945, "cpuSeconds": 210.702, "peakRSS": 378277888, "meanRSS": 359189328},
+        "wallSeconds": 278.6813
+      },
+      "rebuilt": {
+        "sha256": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62",
+        "node": {"days": 13120, "tasks": 884177, "workers": 3, "offset": 0, "seconds": 116.0367, "cpuSeconds": 89.249, "peakRSS": 329302016, "meanRSS": 300753644, "resumedDays": 0, "resumedTasks": 0},
+        "wallSeconds": 116.9751
+      },
+      "warm": {
+        "dataset": "set-d",
+        "reused": true,
+        "bytes": 36384768,
+        "sha256": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62",
+        "days": 13120,
+        "due": 884177,
+        "productDays": 14635042,
+        "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
+        "wallSeconds": 0.3339
+      },
+      "processTree": {"calls": 529, "peakRSS": 439472128, "peakStage": 36384768, "cpu": 93.6719, "freeMin": 2166800384, "wall": 117.4264, "meanRSS": 407093527},
+      "ratio": 2.3824,
+      "dailyPairsPerSecond": 125112.406,
+      "frames": {
+        "reference": "9758e7fb1391a0db2da15028921acd75ed3f85f50a027a2a45d2d3d45eaf6a68",
+        "actual": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62",
+        "days": 13120,
+        "productDays": 14635042,
+        "stores": 40,
+        "due": 884177,
+        "payloadBytes": 11396746,
+        "referenceDigest": "232458295a8b7d605f5e0b1c5f9642c6b7f45f64f61868bba6619b7e982d2ccd",
+        "actualDigest": "232458295a8b7d605f5e0b1c5f9642c6b7f45f64f61868bba6619b7e982d2ccd",
+        "changed": 0,
+        "comparisonSeconds": 1.5838
+      },
+      "orderedInput": "98cff3b3acda65ff05593654fb7731a89f2fdbfdb15743df8f64f1a276b26ac7"
+    }
+  },
+  "interruption": {
+    "dataset": "set-c",
+    "fault": "Timeout inside the fourth store after 17 inserts in a separate, initially empty run folder.",
+    "before": 4.0467,
+    "resumed": 24.9912,
+    "priorStores": 3,
+    "priorDays": 2526,
+    "priorTasks": 10738,
+    "reopened": true,
+    "timing": {"days": 23961, "tasks": 259126, "workers": 3, "offset": 3, "seconds": 24.5494, "cpuSeconds": 9.781, "peakRSS": 318640128, "meanRSS": 283753572, "resumedDays": 2526, "resumedTasks": 10738},
+    "fingerprintMatched": "0046141e223a776ede3668499a0d5f1242cf355640b9deabdc884abc22501747",
+    "productionPointerChanged": false,
+    "caveat": "A crash leaving an unmatched stage, sidecars or a torn pointer forces a rebuild. Preserved .part files count toward the project budget."
+  },
+  "verification": [
+    {"command": "npm run retail:inventory:queue", "exitCode": 0, "logSha256": "f997fc0311891e6bbef06477c10835cd4a8806091e22283f044636224bfb82ab", "seconds": 1.4465},
+    {"command": "node --test tests/inventory_rotation.test.mjs", "exitCode": 0, "logSha256": "3267c4300a3fb7dd55f7874bb32e42d6591fc68ca7679b3cf9bf562d245a90cc", "seconds": 4.6639},
+    {
+      "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p test_inventory_queue.py",
+      "exitCode": 0,
+      "logSha256": "663029f13baed6093e92ce85ba48506b8493ce5641f1af95b9123497e9c7bedc",
+      "seconds": 0.4675
+    }
+  ]
+}
