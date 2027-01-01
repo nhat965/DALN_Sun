@@ -3,6 +3,7 @@ import { checkInventory as check, dayDistance, directions, inventoryScope, isDay
   isInventoryObservation, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const ledgerVersion = 'inventory.ledger.1';
+const checkpointVersion = 'inventory.checkpoint.2';
 const verified = new WeakSet();
 const components = Object.keys(directions);
 const sum = values => values.reduce((a, b) => a + b, 0);
@@ -65,12 +66,20 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     byId.set(row.observationId, row);
   }
   const rows = [...byId.values()].sort(rules.order);
-  const byKind = new Map();
+  const byKind = new Map(), incomplete = new Set(), badUnits = [];
   for (const r of rows) {
-    if (r.valueStatus !== 'OBSERVED') continue;
+    // A missing transaction fragment invalidates the total, not separately observed movements.
+    // Predicted or simulated records never displace an observed value.
+    if (r.valueStatus !== 'OBSERVED') {
+      if (['MISSING', 'UNVERIFIED'].includes(r.valueStatus)) {
+        if (r.kind === 'NetUnits') { incomplete.add('Sales'); incomplete.add('Return'); }
+        else if (components.includes(r.kind) || r.kind === 'Return') incomplete.add(r.kind);
+      }
+      continue;
+    }
     const flag = ['Availability', 'Promotion', 'ShelfAvailability'].includes(r.kind);
     if (r.quantityUnit !== (flag ? 'flag' : 'selling-unit')) {
-      reasons.push('UNIT_MISMATCH');
+      badUnits.push(r);
       continue;
     }
     if (!byKind.has(r.kind)) byKind.set(r.kind, []);
@@ -80,6 +89,12 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     reasonCode: 'OBSERVATION_ID_COLLISION', observationId: id, checksums: [...revisions.get(id)].sort(),
     reviewReference: 'review:' + id, resolutionState: 'HOLD_FOR_REVIEW',
   }));
+  function hold(group, issue) {
+    reasons.push(issue);
+    conflicts.push(rules.conflictRecord(group[0].payload.statePath, group, issue,
+      group.map(r => r.freshness.status), null, knownAt));
+  }
+  for (const row of badUnits) hold([row], 'UNIT_MISMATCH');
   const observed = kind => {
     const group = byKind.get(kind) ?? [];
     if (group.length < 2) return group[0]?.quantity ?? null;
@@ -88,18 +103,19 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     if (kind === 'InventorySnapshot' && group.some(r => r.qualityFlags.includes('INTERVAL_INCLUSIVE'))) {
       issues.push('OVERLAPPING_STOCK_INTERVAL');
     }
-    for (const issue of issues) {
-      reasons.push(issue);
-      conflicts.push(rules.conflictRecord(group[0].payload.statePath, group, issue,
-        group.map(r => r.freshness.status), null, knownAt));
-    }
+    for (const issue of issues) hold(group, issue);
     return issues.length ? null : group[0].quantity;
   };
+  const partialAmounts = {};
   const aggregate = kind => {
     const group = byKind.get(kind);
     if (!group) return null;
     const value = sum(group.map(r => r.quantity));
     check(Number.isSafeInteger(value), 'QUANTITY_OVERFLOW');
+    if (incomplete.has(kind)) {
+      partialAmounts[kind] = value;
+      return null;
+    }
     return value;
   };
   const stock = observed('InventorySnapshot'), available = observed('AvailableToSell');
@@ -107,12 +123,14 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   const flows = Object.fromEntries(components.map(k => [k, aggregate(k)]));
   // Two publishers claiming the same sales stream are not additive without an explicit disjointness rule.
   for (const kind of [...components, 'Return']) {
-    if (new Set(byKind.get(kind)?.map(r => r.sourceId)).size > 1) reasons.push('AMBIGUOUS_FLOW_SOURCES');
+    const group = byKind.get(kind);
+    if (group && new Set(group.map(r => r.sourceId)).size > 1) hold(group, 'AMBIGUOUS_FLOW_SOURCES');
   }
   const flags = unique(rows.flatMap(row => row.qualityFlags));
+  if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS')) flags.push('INCOMPLETE_FLOW');
   if (reasons.length) for (const name of components) flows[name] = null;
   return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability,
-    returns: aggregate('Return'), flows, flags };
+    returns: aggregate('Return'), flows, partialAmounts: reasons.length ? {} : partialAmounts, flags };
 }
 
 function reconcile(previous, claims, adjacent, onHand) {
@@ -120,14 +138,17 @@ function reconcile(previous, claims, adjacent, onHand) {
   const prior = previous?.onHand ?? null;
   const delta = onHand !== null && prior !== null && adjacent ? onHand - prior : null;
   const missingFlows = components.filter(k => flows[k] === null);
-  const entries = components.filter(k => flows[k] !== null);
-  const net = entries.length && !claims.reasons.length ? sum(entries.map(k => flows[k] * directions[k])) : null;
+  const { partialAmounts } = claims;
+  const entries = components.filter(k => flows[k] !== null || Object.hasOwn(partialAmounts, k));
+  const net = entries.length && !claims.reasons.length ?
+    sum(entries.map(k => (flows[k] ?? partialAmounts[k]) * directions[k])) : null;
   const residual = net !== null && delta !== null ? delta - net : null;
   check([delta, net, residual].every(n => n === null || Number.isSafeInteger(n)), 'QUANTITY_OVERFLOW');
   const status = claims.reasons.length ? 'HOLD_FOR_REVIEW' :
     delta === null ? 'NO_ADJACENT_BALANCE' : residual === null ? 'NO_KNOWN_FLOW' :
     missingFlows.length ? 'PARTIAL' : residual === 0 ? 'BALANCED' : 'MISMATCH';
-  return { flows, missingFlows, knownNetFlow: net, observedDelta: delta, unexplainedNetFlow: residual,
+  return { flows, missingFlows, ...(Object.keys(partialAmounts).length ? { partialAmounts } : {}),
+    knownNetFlow: net, observedDelta: delta, unexplainedNetFlow: residual,
     status, previousOnHand: prior, adjacent, returnsToStockVerified: flows.ReturnToStock !== null };
 }
 
@@ -136,6 +157,7 @@ function anomalies(onHand, claims, ledger, points, forecast, stale) {
   if (claims.reasons.length) issues.push('CONFLICTING_INVENTORY_SOURCES');
   if (claims.reasons.includes('OVERLAPPING_STOCK_INTERVAL')) issues.push('OVERLAPPING_STOCK_INTERVAL');
   if (claims.flags.includes('RETURN_NET_AMBIGUOUS')) issues.push('RETURN_NET_AMBIGUOUS');
+  if (claims.flags.includes('INCOMPLETE_FLOW')) issues.push('INCOMPLETE_FLOW');
   if (stale) issues.push('STALE_INVENTORY');
   if (onHand !== null && onHand < 0) issues.push('NEGATIVE_INVENTORY');
   if (claims.flows.Sales > 0 && onHand === 0) issues.push('ZERO_ON_HAND_WITH_SALES');
@@ -179,7 +201,7 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
     forecast.threshold !== null && onHand <= forecast.threshold ? 'LOW_STOCK_CANDIDATE' : 'IN_STOCK';
   const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : onHand === null ? 'MISSING' :
-    claims.flags.includes('RETURN_NET_AMBIGUOUS') ? 'UNVERIFIED_FLOW' : 'OBSERVED';
+    claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' : 'OBSERVED';
   if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
     expectedShortfall: forecast.expectedShortfall, coveragePeriods: forecast.coveragePeriods, ageDays };
@@ -215,7 +237,7 @@ export function catalogProjection(scope, rules, day, rows, history, seed) {
     const sales = lines.filter(r => movementKind(r) === 'Sales');
     const onHand = spans.length === 1 ? spans[0].stock : lines[0]?.stock ?? null;
     if (onHand !== null) seed = period.day;
-    recent.push({ day: period.day, onHand, sales: spans.length <= 1 && sales.length ?
+    recent.push({ day: period.day, onHand, sales: spans.length <= 1 && sales.length && !lines.some(r => movementKind(r) === 'NetUnits') ?
       sum(sales.map(r => r.units)) : null, positive: onHand > 0, lastStockDay: seed,
       out: onHand === 0 || lines[0]?.available === 0 });
   }
@@ -231,7 +253,7 @@ export function inventoryProjection(input, rules, saved, parameters = {}) {
   if (saved !== null) {
     assertEvidenceData(saved);
     const { checksum, ...doc } = saved;
-    check(doc.version === ledgerVersion && evidenceChecksum(doc) === checksum &&
+    check(doc.version === checkpointVersion && doc.current?.stateVersion === ledgerVersion && evidenceChecksum(doc) === checksum &&
       evidenceChecksum(doc.policy) === evidenceChecksum(policy) && evidenceChecksum(doc.scope) === evidenceChecksum(scope) &&
       Array.isArray(doc.recent) && doc.recent.length <= inventoryWindow, 'CHECKPOINT_MISMATCH');
     const { checksum: stateHash, snapshotId, ...body } = doc.current;
@@ -288,7 +310,7 @@ export function inventoryProjection(input, rules, saved, parameters = {}) {
     asOf: day => current?.businessDate === day ? current : null,
     checkpoint() {
       check(current !== null, 'MISSING_SNAPSHOT');
-      const doc = { version: ledgerVersion, scope, policy, current, recent };
+      const doc = { version: checkpointVersion, scope, policy, current, recent };
       return freezeEvidence({ ...doc, checksum: evidenceChecksum(doc) });
     },
   });

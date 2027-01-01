@@ -19,6 +19,7 @@ export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu s�
 export const issueLabels: Record<string, string> = {
   NEGATIVE_INVENTORY: 'Tồn kho âm', ZERO_ON_HAND_WITH_SALES: 'Có bán và tồn bằng 0',
   SALES_WITHOUT_INVENTORY_COVERAGE: 'Có bán, thiếu số tồn', INVENTORY_DROP_UNEXPLAINED: 'Chưa rõ nguyên nhân giảm',
+  INCOMPLETE_FLOW: 'Thiếu số lượng giao dịch',
   INVENTORY_INCREASE_UNEXPLAINED: 'Chưa rõ nguyên nhân tăng', RETURN_NET_AMBIGUOUS: 'Chưa tách được hàng trả',
   SLOW_MOVING_PRODUCT_CANDIDATE: 'Có dấu hiệu bán chậm', EXCESS_INVENTORY_CANDIDATE: 'Có thể dư hàng',
   REPEATED_STOCKOUT: 'Nhiều lần về 0', STALE_INVENTORY: 'Chậm cập nhật', SHELF_STOCK_CONFLICT: 'Kệ trống, kho còn',

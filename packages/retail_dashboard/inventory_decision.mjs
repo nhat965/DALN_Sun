@@ -15,6 +15,8 @@ const rules = {
     'Kênh có bán nhưng chuỗi tồn thiếu khoảng tương ứng.', 'Kiểm tra nguồn tồn đúng cửa hàng, mã hàng, kênh và ngày.'],
   RETURN_NET_AMBIGUOUS: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
     'Cờ trả hàng đi kèm lượng ròng không âm.', 'Tách dòng bán, trả và số lượng được nhập lại.'],
+  INCOMPLETE_FLOW: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
+    'Một phần giao dịch chưa có số lượng xác minh.', 'Kiểm tra các dòng còn thiếu trước khi dùng tổng giao dịch.'],
   STALE_INVENTORY: ['DATA', 'MEDIUM', 'CHECK_INVENTORY_RECORD',
     'Chưa có bản ghi trong kỳ cần xem.', 'Kiểm tra thời điểm đồng bộ gần nhất.'],
   ZERO_ON_HAND_WITH_SALES: ['OPERATIONAL_REVIEW', 'MEDIUM', 'VERIFY_STOCK_LEVEL',
@@ -98,7 +100,8 @@ export function inventoryDecision(state, binding) {
     evidenceReferences: state.evidenceReferences, sourceManifestReferences: [state.datasetId],
     ...(binding ? { bindingId: binding.bindingId, shelfId: placement?.shelfId ?? null } : {}),
     reviewReferences: conflict ? [binding.bindingId] : state.conflicts.map(c => c.reviewReference),
-    createdEventTime: businessDate, mode: state.mode, evidenceStatus: 'DIAGNOSTIC',
+    createdEventTime: state.knownAt, businessDate, knowledgeCutoff: state.knownAt,
+    retrospective: state.knownAt > businessDate, mode: state.mode, evidenceStatus: 'DIAGNOSTIC',
     releaseState: state.releaseState, storeId: state.storeId, sku: state.productId, zoneId: placement?.zoneId ?? null, floorId: placement?.floorId ?? null,
   });
 }

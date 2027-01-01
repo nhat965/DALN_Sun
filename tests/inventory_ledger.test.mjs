@@ -20,6 +20,17 @@ test('explicit stock balance, return-to-stock distinct from returns, idempotence
   assert.equal(reference.knownReturns, 7);
   assert.equal(reference.ledger.knownNetFlow, 2);
   assert.deepEqual(reference, session().batch([...inputs.toReversed(), inputs[2]], b).at(-1));
+  for (const missing of [row('Sales', null, 11), row('Sales', 5, 11, b, { status: 'UNVERIFIED' })]) {
+    const incomplete = session().batch([...inputs, missing], b).at(-1);
+    assert.equal(incomplete.ledger.status, 'PARTIAL');
+    assert.equal(incomplete.knownSales, null);
+    assert.equal(incomplete.ledger.partialAmounts.Sales, 3);
+    assert.equal(incomplete.ledger.knownNetFlow, 2);
+    assert.equal(incomplete.sourceCoverage.completeFlows, 7);
+    assert.equal(incomplete.forecast.observations, 0);
+    assert.equal(buildInventoryBundle(incomplete).decision.action, 'CHECK_INVENTORY_RECORD');
+    assert.deepEqual(incomplete, session().batch([missing, ...inputs.toReversed()], b).at(-1));
+  }
   const partial = session().batch(inputs.slice(0, 3), b).at(-1);
   assert.equal(partial.ledger.unexplainedNetFlow, 5);
   assert.equal(partial.knownReceipts, null);
@@ -40,6 +51,8 @@ test('late observation, calendar holes, future mutation and trusted local checkp
   const late = session().batch(input, b, c).at(-1);
   assert.equal(late.inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
   assert.equal(late.ledger.unexplainedNetFlow, 0);
+  assert.equal(buildInventoryBundle(late).decision.createdEventTime, c);
+  assert.equal(buildInventoryBundle(late).decision.retrospective, true);
   const revised = session();
   revised.step(a, [stock(5, a, { availableAt: c })], c);
   assert.throws(() => revised.step(b, []), { code: 'LATE_REPLAY_REQUIRED' });
@@ -66,6 +79,11 @@ test('scope, bad clock, missing, simulated and incompatible quantities cannot cr
   const bad = session().step(b, [stock(1), row('Sales', 2, 2, b, { quantityUnit: 'kg' })]);
   assert.equal(buildInventoryBundle(bad).decision.state, 'HOLD_FOR_REVIEW');
   assert.equal(bad.ledger.unexplainedNetFlow, null);
+  assert.equal(bad.conflicts[0].reasonCode, 'UNIT_MISMATCH');
+  const multi = session().step(b, [row('Sales', 1, 1), row('Sales', 1, 2, b, { sourceId: 'daily' })]);
+  assert.equal(multi.conflicts[0].reasonCode, 'AMBIGUOUS_FLOW_SOURCES');
+  assert.equal(multi.conflicts[0].observationIds.length, 2);
+  assert.deepEqual(buildInventoryBundle(multi).decision.reviewReferences, [multi.conflicts[0].reviewReference]);
   assert.equal(session().step(b, [stock(0)]).inventoryStatus, 'OUT_OF_STOCK_OBSERVED');
 });
 
