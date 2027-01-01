@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "spatial.rig.consensus.v1",
+  "status": "EXPLORATORY_CORRECTION",
+  "releaseState": "RESEARCH_ONLY",
+  "parentsLF": {
+    "rig_registration": "3f7fd5bb47e3289ed03f83aa8417ab715864abe42718e0435df06d103532a472",
+    "rig_refinement": "dac1171068847e1298db15959f7cee1e9bd175fabb9082d7eaa2a83016d3df40"
+  },
+  "purpose": "Correct an estimator that averaged incompatible per-eye measurements. Reject non-converged or scale-unsupported pose updates. Preserve original reports as superseded diagnostics.",
+  "source": "spatial-site03-v1.json",
+  "training": [45, 89, 255, 400],
+  "recheck": {"registration": [137, 363], "refinement": [12, 478]},
+  "additional": [66, 185, 321, 447],
+  "rule": "Four times within this 500-frame session, one in each quarter, reserved for scoring after fixing the estimator. No retuning. Report each pair, including disconnected cameras. Images from the same fixed cameras are dependent.",
+  "depth": "Require positive measured depths. Per match, discard incompatible depth intervals before estimating scale. One vote per distinct match, with every available depth individually within the existing 15 percent tolerance. Count incompatible intervals, single and paired support, and all out-of-tolerance votes.",
+  "compare": "Recheck both prior matching ablations on frames 137 and 363. For 12 and 478 and additional frames, test the affine tree, wider search and refinement on identical unwarped correspondences. Reference uses published extrinsics. The separated subset excludes all incident fitting inputs including rejected matches. Do not treat it as independent geometry.",
+  "refinement": {
+    "maxEvaluations": 180,
+    "rule": "Use prior optimization with a relative baseline penalty repeated once per supported depth match, keeping the existing sigma 0.08. Allow up to three times the previous evaluation budget to reach convergence. Retain original tree if robust cost does not fall, convergence fails or any spanning edge loses the original pose and scale criteria. Report all non-tree disagreements."
+  },
+  "limits": "No accuracy threshold. Do not use for official evaluation, physical scale, world frame changes, traffic, shelf or inventory joins."
+}
