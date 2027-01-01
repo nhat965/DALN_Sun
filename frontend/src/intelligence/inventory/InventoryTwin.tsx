@@ -3,7 +3,7 @@ import { AlarmClock, Box, Boxes, ChartNoAxesCombined, CircleAlert, ClipboardList
 import { Button, ErrorState, Loading } from '../../ui/primitives';
 import { Catalog, Filter, resetFilters } from './Catalog';
 import { ProductHistory } from './ProductHistory';
-import { Dataset, asDate, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
+import { Dataset, asDate, isWeekly, queryString, sourceNames, stores, useInventory, type Navigate, type Query } from './contract';
 import './inventory.css';
 
 const SpatialInventory = lazy(() => import('./SpatialInventory'));
@@ -23,6 +23,7 @@ const cases = [
   { title: 'Số dư biến động', dataset: 'set-c', store: 'STR-010', sku: 'PROD-0000148', date: '2025-07-26', tab: 'replay' },
   { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
   { title: 'Chốt kỳ bằng 0', dataset: 'set-c', store: 'STR-001', sku: 'PROD-0000126', date: '2025-02-05' },
+  { title: 'Sổ tuần thiếu tồn', dataset: 'test-shop', store: 'SHOP', sku: 'A159343', date: '2021-02-21', tab: 'replay' },
   { title: 'Thử nhập hàng', dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28', tab: 'simulation' },
 ];
 function readLink(): Query {
@@ -79,11 +80,11 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         <Filter label="Cửa hàng" value={store} values={Object.fromEntries(data.stores.map(s => [s.store, s.store]))}
           onChange={store => navigate({ ...clear, store })}/>
         <label>Ngày chốt kỳ<input type="date" value={date} min={selected?.first ?? data.first} max={data.last}
-          step={dataset === 'set-a' ? 7 : 1} onChange={e => {
+          step={isWeekly(dataset) ? 7 : 1} onChange={e => {
             if (!e.target.value || !e.target.validity.valid) return;
             navigate({ date: e.target.value, page: undefined, review: undefined });
           }}/></label>
-        <div className="iv-source"><Store size={16}/> {dataset === 'set-a' ? 'Tuần kết thúc Chủ nhật' : 'Dữ liệu theo ngày'}
+        <div className="iv-source"><Store size={16}/> {isWeekly(dataset) ? 'Tuần kết thúc Chủ nhật' : 'Dữ liệu theo ngày'}
           <small>{asDate(data.first)} – {asDate(data.last)}</small></div>
       </>}
       <details className="iv-examples"><summary><FolderOpen size={16}/> Tình huống</summary>
@@ -97,6 +98,8 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
         <ErrorState error={new Error('Cửa hàng chưa có trong nguồn đã chọn.')} onRetry={reset}/> : <>
           {nav}
           {dataset === 'set-a' && <p className="iv-note">VN2 chỉ cung cấp lượng bán và cờ có hàng theo tuần. Tồn khởi tạo cuộc thi được tách riêng.</p>}
+          {dataset === 'test-shop' && <p className="iv-note">SHOP là mã cục bộ của một cửa hàng ẩn danh. Ngày đã dịch theo tuần.
+            Số dư theo sổ có thể giữ nguyên từ tuần trước và chưa được kiểm đếm độc lập. Số 0 chỉ phản ánh sổ cuối tuần.</p>}
           {tab === 'spatial' ? <Suspense fallback={<Loading label="Đang mở vị trí…"/>}>
             <SpatialInventory selection={selection} navigate={navigate}/>
           </Suspense> : tab === 'simulation' && params.sku ? <Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
@@ -108,7 +111,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
               <Catalog key={dataset + '/' + store + '/' + tab} scope={scope} params={{ ...params, tab: isProduct ? 'products' : tab }}
                 navigate={(change, push) => navigate(isProduct && change.sku ? { ...change, tab } : change, push)}/>
             </>}
-          <footer>Chỉ dùng cho nghiên cứu · {dataset === 'set-a' ? 'Nicolas Vandeput, SupChains' : 'Jimmy Smith'} · LemeBase · CC BY 4.0.
+          <footer>Chỉ dùng cho nghiên cứu · {dataset === 'set-a' ? 'Nicolas Vandeput, SupChains · ' : dataset === 'test-shop' ? '' : 'Jimmy Smith · '}LemeBase · CC BY 4.0.
             Dấu gạch ngang biểu thị thiếu số liệu. Tồn cửa hàng chưa xác định được số hàng trên kệ.</footer>
           <div className="iv-end"><Button variant="ghost" onClick={reset}>Đặt lại lựa chọn</Button></div>
         </>}

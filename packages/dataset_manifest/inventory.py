@@ -15,9 +15,12 @@ from .retail_study import external, guard
 
 WEEKLY = MANIFEST.with_name("inventory-weekly-v1.json")
 WEEKLY_SOURCE = json.loads(WEEKLY.read_bytes())
+SHOP = MANIFEST.with_name("inventory-test-shop-v1.json")
+SHOP_SOURCE = json.loads(SHOP.read_bytes())
 PIN = {MANIFEST: "e4b87b1f45c15b6c5de74422d520dd6314dd16ab30750170c30f6df12bf9eb71",
+       SHOP: "0dd1f357a1e5f500dc2aaa50649b4ff7afec775ae65081e5b12ad95ed878fed3",
        WEEKLY: "d1598a70c34b3dc314ff46fcc1d9f0313793d0eee6bde5c2679341a2e4f91ba3"}
-FILES = {f["name"]: f for source in (SOURCE, WEEKLY_SOURCE) for f in source["files"]}
+FILES = {f["name"]: f for source in (SOURCE, WEEKLY_SOURCE, SHOP_SOURCE) for f in source["files"]}
 REVISION = SOURCE["revision"]
 
 
@@ -52,8 +55,9 @@ def reserve(extra, *, raw=False):
 
 def validate_sources():
     require(all(sha(p) == sig for p, sig in PIN.items()), "Inventory manifest changed")
-    require(WEEKLY_SOURCE["revision"] == REVISION and SOURCE["id"] == WEEKLY_SOURCE["id"]
-            and len(FILES) == 6 and SOURCE["license"] == WEEKLY_SOURCE["license"] == "CC-BY-4.0",
+    require(len(FILES) == 7 and all(s["revision"] == REVISION and s["id"] == SOURCE["id"]
+            and s["license"] == "CC-BY-4.0" and s["source"] == SOURCE["source"]
+            for s in (SOURCE, WEEKLY_SOURCE, SHOP_SOURCE)),
             "Unexpected public release")
 
 

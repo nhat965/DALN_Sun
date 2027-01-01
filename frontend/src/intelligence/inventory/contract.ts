@@ -6,8 +6,10 @@ const optionalNumber = number.nullable();
 const day = z.iso.date();
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,48}$/);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-export const Dataset = z.enum(['set-c', 'set-d', 'set-a']);
-export const sourceNames = { 'set-c': 'Set C · Tồn theo ngày', 'set-d': 'Set D · Khoảng tồn', 'set-a': 'VN2 · Bán theo tuần' };
+export const Dataset = z.enum(['set-c', 'set-d', 'set-a', 'test-shop']);
+export const sourceNames = { 'set-c': 'Set C · Tồn theo ngày', 'set-d': 'Set D · Khoảng tồn', 'set-a': 'VN2 · Bán theo tuần',
+  'test-shop': 'LemeBase · Sổ kho tuần' };
+export const isWeekly = (dataset: string) => ['set-a', 'test-shop'].includes(dataset);
 const store = z.object({ store: id, first: day, products: number });
 export const stores = z.object({ index: digest, revision: z.string().regex(/^[a-f0-9]{40}$/), stores: z.array(store).min(1), first: day, last: day });
 export const statusLabels = {
@@ -15,7 +17,7 @@ export const statusLabels = {
   OUT_OF_STOCK_CANDIDATE: 'Cờ thiếu hàng', NEGATIVE_INVENTORY: 'Tồn âm', STALE_INVENTORY: 'Dữ liệu cũ',
   CONFLICTED_INVENTORY: 'Mâu thuẫn', UNKNOWN_INVENTORY: 'Chưa rõ tồn',
 };
-export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu số tồn', STALE: 'Đã cũ', CONFLICT: 'Mâu thuẫn', UNVERIFIED_FLOW: 'Cần tách giao dịch' };
+export const qualityLabels = { OBSERVED: 'Có số tồn', MISSING: 'Thiếu số tồn', STALE: 'Đã cũ', CONFLICT: 'Mâu thuẫn', UNVERIFIED_FLOW: 'Cần tách giao dịch', LEDGER_ONLY: 'Số dư theo sổ' };
 export const issueLabels: Record<string, string> = {
   NEGATIVE_INVENTORY: 'Tồn kho âm', ZERO_ON_HAND_WITH_SALES: 'Có bán và tồn bằng 0',
   SALES_WITHOUT_INVENTORY_COVERAGE: 'Có bán, thiếu số tồn', INVENTORY_DROP_UNEXPLAINED: 'Chưa rõ nguyên nhân giảm',
@@ -56,7 +58,7 @@ const period = z.object({ day, stock: optionalNumber, sales: optionalNumber, sta
   returns: optionalNumber, availability: optionalNumber, issues: z.array(id), forecast: optionalNumber, action: id.nullable(), threshold: optionalNumber });
 const predicted = z.object({
   status: z.enum(['AVAILABLE', 'OUTSIDE_STUDY', 'UNSUPPORTED', 'INDEX_NOT_READY']),
-  target: z.enum(['NEXT_UNAVAILABLE_WEEK', 'NEXT_ZERO_BALANCE']).optional(), checksum: digest.optional(),
+  target: z.enum(['NEXT_UNAVAILABLE_WEEK', 'NEXT_ZERO_BALANCE', 'NEXT_ZERO_LEDGER_WEEK']).optional(), checksum: digest.optional(),
   current: z.array(z.object({
     day, horizon: z.union([z.literal(1), z.literal(7)]), cutoff: day, model: digest, digests: z.record(id, digest),
     point: number, hurdle: number, q10: number, q50: number, q90: number, risk: number.min(0).max(1).nullable(),

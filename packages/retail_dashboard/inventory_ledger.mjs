@@ -106,12 +106,14 @@ function readClaims(scope, day, supplied, rules, knownAt) {
     for (const issue of issues) hold(group, issue);
     return issues.length ? null : group[0].quantity;
   };
+  const unitScale = scope.datasetId === 'test-shop' ? 10 : 1;
   const partialAmounts = {};
   const aggregate = kind => {
     const group = byKind.get(kind);
     if (!group) return null;
-    const value = sum(group.map(r => r.quantity));
-    check(Number.isSafeInteger(value), 'QUANTITY_OVERFLOW');
+    const scaled = sum(group.map(r => r.quantity * unitScale));
+    check(Number.isSafeInteger(scaled), 'QUANTITY_OVERFLOW');
+    const value = scaled / unitScale;
     if (incomplete.has(kind)) {
       partialAmounts[kind] = value;
       return null;
@@ -130,7 +132,7 @@ function readClaims(scope, day, supplied, rules, knownAt) {
   if (incomplete.size && !flags.includes('RETURN_NET_AMBIGUOUS')) flags.push('INCOMPLETE_FLOW');
   if (reasons.length) for (const name of components) flows[name] = null;
   return { rows, conflicts, reasons: unique(reasons), stock, available, reserved, inTransit, availability,
-    returns: aggregate('Return'), flows, partialAmounts: reasons.length ? {} : partialAmounts, flags };
+    returns: aggregate('Return'), flows, unitScale, partialAmounts: reasons.length ? {} : partialAmounts, flags };
 }
 
 function reconcile(previous, claims, adjacent, onHand) {
@@ -138,12 +140,14 @@ function reconcile(previous, claims, adjacent, onHand) {
   const prior = previous?.onHand ?? null;
   const delta = onHand !== null && prior !== null && adjacent ? onHand - prior : null;
   const missingFlows = components.filter(k => flows[k] === null);
-  const { partialAmounts } = claims;
+  const { partialAmounts, unitScale } = claims;
   const entries = components.filter(k => flows[k] !== null || Object.hasOwn(partialAmounts, k));
-  const net = entries.length && !claims.reasons.length ?
-    sum(entries.map(k => (flows[k] ?? partialAmounts[k]) * directions[k])) : null;
-  const residual = net !== null && delta !== null ? delta - net : null;
-  check([delta, net, residual].every(n => n === null || Number.isSafeInteger(n)), 'QUANTITY_OVERFLOW');
+  const scaledNet = entries.length && !claims.reasons.length ?
+    sum(entries.map(k => (flows[k] ?? partialAmounts[k]) * unitScale * directions[k])) : null;
+  const scaledResidual = scaledNet !== null && delta !== null ? delta * unitScale - scaledNet : null;
+  check([delta, scaledNet, scaledResidual].every(n => n === null || Number.isSafeInteger(n)), 'QUANTITY_OVERFLOW');
+  const net = scaledNet === null ? null : scaledNet / unitScale;
+  const residual = scaledResidual === null ? null : scaledResidual / unitScale;
   const status = claims.reasons.length ? 'HOLD_FOR_REVIEW' :
     delta === null ? 'NO_ADJACENT_BALANCE' : residual === null ? 'NO_KNOWN_FLOW' :
     missingFlows.length ? 'PARTIAL' : residual === 0 ? 'BALANCED' : 'MISMATCH';
@@ -201,7 +205,8 @@ function project(scope, policy, claims, day, recent, knownAt, seed, compact = fa
     onHand < 0 ? 'NEGATIVE_INVENTORY' : onHand === 0 ? 'OUT_OF_STOCK_OBSERVED' :
     forecast.threshold !== null && onHand <= forecast.threshold ? 'LOW_STOCK_CANDIDATE' : 'IN_STOCK';
   const sourceQuality = held ? 'CONFLICT' : stale ? 'STALE' : onHand === null ? 'MISSING' :
-    claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' : 'OBSERVED';
+    claims.flags.some(flag => ['INCOMPLETE_FLOW', 'RETURN_NET_AMBIGUOUS'].includes(flag)) ? 'UNVERIFIED_FLOW' :
+      scope.datasetId === 'test-shop' ? 'LEDGER_ONLY' : 'OBSERVED';
   if (compact) return { productId: scope.productId, channelId: scope.channelId, categoryId: scope.categoryId,
     inventoryStatus, sourceQuality, onHand, sales, issues, threshold: forecast.threshold, velocity: forecast.velocity,
     expectedShortfall: forecast.expectedShortfall, coveragePeriods: forecast.coveragePeriods, ageDays };

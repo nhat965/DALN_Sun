@@ -46,7 +46,7 @@ function parse(route, raw) {
   if (q.from && (!isDay(q.from) || q.from > q.date)) bad();
   if (q.review) one(q.review, ['0', '1']);
   if (q.status) one(q.status, allowedStatus);
-  if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW']);
+  if (q.quality) one(q.quality, ['OBSERVED', 'MISSING', 'STALE', 'CONFLICT', 'UNVERIFIED_FLOW', 'LEDGER_ONLY']);
   if (q.risk) one(q.risk, ['risk', 'zero', 'unknown', 'review']);
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);

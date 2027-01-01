@@ -71,6 +71,30 @@ test('indexed historical replay separates observed, predicted and post-review da
   assert.equal(get('spatial-binding', selected).body.data.status, 'UNBOUND');
 });
 
+test('shifted weekly shop keeps fractional units, missing stock, negatives and exact tenths distinct', {
+  skip: present('test-shop') ? false : 'External weekly shop history required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const query = (sku, date) => new URLSearchParams({ dataset: 'test-shop', store: 'SHOP', date, sku }).toString();
+  const read = (sku, day) => api.query(route('replay'), query(sku, day)).body.data;
+  const fraction = read('A203032', '2020-10-04').state;
+  assert.equal(fraction.knownSales, 90.3);
+  assert.equal(fraction.ledger.unexplainedNetFlow, 0.3);
+  assert.equal(fraction.sourceQuality, 'LEDGER_ONLY');
+  assert.equal(fraction.timePrecision, 'WEEK');
+  assert.equal(api.query(route('simulation'), query('A203032', '2020-10-04'), {}).status, 422);
+  const missing = read('A159343', '2021-02-21');
+  assert.equal(missing.decision.action, 'REVIEW_MISSING_COVERAGE');
+  assert.equal(missing.state.onHand, null);
+  assert.equal(missing.state.knownSales, 4);
+  assert.equal(missing.observations.find(r => r.kind === 'InventorySnapshot').valueStatus, 'MISSING');
+  const negative = read('A297738', '2021-01-31').state;
+  assert.equal(negative.onHand, -190);
+  assert.equal(negative.inventoryStatus, 'NEGATIVE_INVENTORY');
+  assert.equal(api.query(route('replay'), query('A297738', '2021-02-01')).status, 400);
+});
+
 test('LT prefix agrees with sealed daily totals at every K, no outcomes outside explicit review', {
   skip: present('policy-validation') ? false : 'External LT validation study required',
 }, t => {

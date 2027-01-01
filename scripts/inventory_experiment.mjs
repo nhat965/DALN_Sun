@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { openInventory, defaultStudy, scopeOf, indexedPeriods, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
+import { reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
 import { ledgerVersion } from '../packages/retail_dashboard/inventory_ledger.mjs';
 
 const inc = (object, key, amount = 1) => { object[key] = (object[key] ?? 0) + amount; };
@@ -33,7 +34,9 @@ function example(s) {
 }
 function reconstruct(reader) {
   const weekly = reader.cadence === 7;
+  const shop = reader.dataset === 'test-shop';
   const out = { ...base(reader), rows: 0, states: 0, balances: 0, internalGaps: 0, missingTailExcluded: true,
+    workload: { priority: {}, actions: {}, unchangedFromPrevious: 0, candidatePeriods: 0, episodeStarts: 0 },
     status: {}, issues: {}, issuesOnSourceRows: {}, raw: {}, flows: {}, audit: { flagged: 0, byIssue: {}, withAny: 0 },
     note: 'Coverage between first and last source row of each series. Audit flags are retrospective only.' };
   const clock = timing();
@@ -48,15 +51,27 @@ function reconstruct(reader) {
       out.rows += data.lines.length;
       for (const row of data.lines) {
         inc(out.raw, 'returnFlag_' + row.returnFlag + '_units_' + Math.sign(row.units));
+        if (shop && row.stock === null) inc(out.raw, 'beforeLedger');
+        if (!Number.isInteger(row.units)) inc(out.raw, 'fractionalSales');
         if (row.stock === 0 && row.units > 0) inc(out.raw, 'zeroWithPositiveSignedUnits');
         if (row.available === 0) inc(out.raw, 'weeklyUnavailableFlag');
         if (row.available === 0 && row.units > 0) inc(out.raw, 'unavailableWithSales');
       }
       const before = out.states;
+      let priorAction = null;
       for (const { state: s, rows, audit } of replayProduct(reader, record, record.first, last, data)) {
         out.states++;
         hash.update(s.checksum);
         inc(out.status, s.inventoryStatus);
+        const review = reviewSummary(s);
+        if (review) {
+          out.workload.candidatePeriods++;
+          inc(out.workload.priority, review.priority);
+          inc(out.workload.actions, review.action);
+          if (priorAction === review.action) out.workload.unchangedFromPrevious++;
+          else out.workload.episodeStarts++;
+        }
+        priorAction = review?.action ?? null;
         if (s.onHand !== null) out.balances++;
         for (const issue of s.issues) inc(out.issues, issue);
         if (!rows.length) continue;
@@ -86,9 +101,15 @@ function reconstruct(reader) {
       clock.sample();
     }
   }
-  assert.equal(out.rows, inventoryFiles[weekly ? 'set-a/weekly.parquet' : 'set-c/daily.parquet'].rows);
+  assert.equal(out.rows, inventoryFiles[shop ? 'test-shop/history.parquet' : weekly ? 'set-a/weekly.parquet' : 'set-c/daily.parquet'].rows);
   assert.equal(out.states, out.rows + out.internalGaps);
   if (!weekly) assert.equal(out.rows, out.balances);
+  if (shop) {
+    assert.equal(out.balances + out.raw.beforeLedger, out.rows);
+    out.note = 'Shifted public history only. A week-end ledger level can be carried forward. No warehouse receipts, hidden weeks or physical counts. SHOP is a local identifier.';
+  }
+  out.ledgerCoverage = out.balances / out.states;
+  out.workload.basis = 'Potential checks per SKU-period before inspection budget. Consecutive same actions are not independently verified incidents.';
   out.timelineCoverage = out.rows / out.states;
   out.orderedStatesSha256 = hash.digest('hex');
   out.performance = clock.end(out.rows);
@@ -167,7 +188,7 @@ function intervals(reader) {
   return out;
 }
 
-for (const dataset of process.argv.length > 2 ? process.argv.slice(2) : ['set-c', 'set-d', 'set-a']) {
+for (const dataset of process.argv.length > 2 ? process.argv.slice(2) : ['set-c', 'set-d', 'set-a', 'test-shop']) {
   const reader = openInventory(dataset);
   try {
     const result = dataset === 'set-d' ? intervals(reader) : reconstruct(reader);

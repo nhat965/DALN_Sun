@@ -44,6 +44,7 @@ CREATE TABLE metadata(doc TEXT NOT NULL) STRICT;
 """
 # Numeric IDs in VN2 are converted to local text, never to a key of a different source.
 COLUMNS = {
+    "test-shop/history.parquet": "article_id week_start units on_hand",
     "set-c/daily.parquet": "store_id article_id date category units is_return on_hand is_audit_anomaly sales_type",
     "set-d/sales.parquet": "store_id article_id sales_channel date category units is_return sales_type",
     "set-d/stock.parquet": "store_id article_id sales_channel start_date category end_date on_hand",
@@ -55,9 +56,11 @@ COLUMNS = {
 
 def contract(dataset):
     source = {k: v["sha256"] for k, v in FILES.items() if k.startswith(dataset + "/")}
-    require(source and dataset in {"set-c", "set-d", "set-a"}, "Unknown source")
+    require(source and dataset in {"set-c", "set-d", "set-a", "test-shop"}, "Unknown source")
+    configuration = CONFIG if dataset != "test-shop" else {
+        **CONFIG, "unitScale": 10, "calendar": "shifted", "onHand": "nullable-carried-ledger", "store": "SHOP"}
     return dict(dataset=dataset, revision=REVISION, files=source, schema=SCHEMA, adapter=ADAPTER,
-                transformation=TRANSFORM, configuration=CONFIG)
+                transformation=TRANSFORM, configuration=configuration)
 
 
 def key(value):
@@ -84,7 +87,8 @@ def batches(name, path, stats):
     for batch in source.iter_batches(batch_size=8192, columns=COLUMNS[name].split(), use_threads=False):
         guard()
         start = time.perf_counter()
-        require(batch.schema.names == COLUMNS[name].split() and not any(c.null_count for c in batch.columns),
+        mandatory = batch.columns[:-1] if name == "test-shop/history.parquet" else batch.columns
+        require(batch.schema.names == COLUMNS[name].split() and not any(c.null_count for c in mandatory),
                 "Unexpected field or missing mandatory value")
         # Vectorized integral decimal conversion. No cast of price, cost or recency columns.
         values = [pc.cast(c, pa.int64(), safe=True).to_pylist() if pa.types.is_decimal(c.type)
@@ -98,6 +102,13 @@ def batches(name, path, stats):
 
 def normalize(name, records, articles):
     for line, row in records:
+        if name == "test-shop/history.parquet":
+            sku, day, units, balance = row
+            require(day.weekday() == 0 and units >= 0, "Invalid weekly ledger")
+            # Preserve tenths exactly. One published row is fractional. Missing stock is not zero.
+            yield ("SHOP", key(sku), "-", (day + dt.timedelta(days=6)).isoformat(), line, "-",
+                   integer(units * 10) / 10, None, None if balance is None else integer(balance), None, None, None)
+            continue
         store, sku = map(key, row[:2])
         if name == "set-a/weekly.parquet":
             day, units, flag = row[2:]
@@ -132,6 +143,10 @@ def catalog(db, dataset):
     if dataset != "set-d":
         require(not db.execute("SELECT 1 FROM activity GROUP BY store,sku,channel,day HAVING count(*)>1 LIMIT 1")
                 .fetchone(), "Duplicate daily/weekly key")
+    if dataset == "test-shop":
+        require(db.execute("SELECT count(*) FROM catalog").fetchone()[0] == 2904
+                and not db.execute("SELECT 1 FROM activity GROUP BY sku HAVING count(*)<>143 LIMIT 1").fetchone(),
+                "Weekly ledger coverage")
     if dataset == "set-a":
         require(db.execute("SELECT count(*) FROM catalog").fetchone()[0] == 599, "VN2 coverage")
     # Time-ordered access by store for daily slices and bounded trends.
@@ -143,7 +158,8 @@ def catalog(db, dataset):
 
 
 def populate(db, dataset, paths, stats):
-    db.executescript("PRAGMA temp_store=MEMORY; PRAGMA cache_size=-32768; PRAGMA max_page_count=90000;" + SQL)
+    sql = SQL.replace("units INTEGER", "units REAL") if dataset == "test-shop" else SQL
+    db.executescript("PRAGMA temp_store=MEMORY; PRAGMA cache_size=-32768; PRAGMA max_page_count=90000;" + sql)
     articles = {}
     for name in contract(dataset)["files"]:
         for records in batches(name, paths[name], stats):
@@ -273,7 +289,7 @@ def build():
     paths = inputs()
     checks = time.perf_counter() - clock
     root = study_root()
-    partitions = {name: partition(name, paths, root) for name in ("set-c", "set-d", "set-a")}
+    partitions = {name: partition(name, paths, root) for name in ("set-c", "set-d", "set-a", "test-shop")}
     memory = psutil.Process().memory_info()
     return dict(partitions=partitions, validationSeconds=checks, wallSeconds=time.perf_counter() - clock,
                 cpuSeconds=time.process_time() - cpu, peakRssBytes=getattr(memory, "peak_wset", None),

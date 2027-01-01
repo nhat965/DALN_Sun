@@ -15,11 +15,12 @@ function envelope(scope, input, file) {
   const { kind, quantity, businessDate, line, sourceId, effectiveFrom = businessDate,
     availableAt = businessDate, ingestTime = availableAt, quantityUnit = 'selling-unit', shelfId = null,
     flags = [], status = quantity === null ? 'MISSING' : 'OBSERVED' } = input;
+  const scale = scope.datasetId === 'test-shop' && kind === 'Sales' ? 10 : 1;
   checkInventory(kinds.has(kind) && isDay(businessDate) && isDay(effectiveFrom) && effectiveFrom <= businessDate &&
     isDay(availableAt) && isDay(ingestTime) && availableAt >= businessDate && ingestTime >= availableAt &&
     ['OBSERVED', 'UNVERIFIED', 'MISSING', 'NOT_APPLICABLE', 'INFERRED', 'SIMULATED'].includes(status) &&
     (quantity === null ? ['MISSING', 'NOT_APPLICABLE'].includes(status) :
-      Number.isSafeInteger(quantity) && !['MISSING', 'NOT_APPLICABLE'].includes(status)) &&
+      typeof quantity === 'number' && Number.isSafeInteger(quantity * scale) && !['MISSING', 'NOT_APPLICABLE'].includes(status)) &&
     (!Object.hasOwn(directions, kind) || kind === 'StockAdjustment' || quantity === null || quantity >= 0) &&
     (!['Promotion', 'ShelfAvailability', 'Availability'].includes(kind) || [0, 1, null].includes(quantity)) &&
     Number.isSafeInteger(line) && line > 0 && code(quantityUnit) && (shelfId === null || code(shelfId)) &&
@@ -39,7 +40,8 @@ function envelope(scope, input, file) {
     ...scope, schemaVersion: observationVersion, observationId, kind, sourceId, sourceRecordReference,
     sourceVersion: scope.sourceRevision, businessDate, eventTime: businessDate, availableAt, ingestTime,
     effectiveFrom, effectiveTo: null, timezone: null, shelfId, zoneId: null, quantity, quantityUnit,
-    inventoryType: kind === 'InventorySnapshot' ? 'STORE_ON_HAND' : null, confidence: null,
+    inventoryType: kind === 'InventorySnapshot' ?
+      (scope.datasetId === 'test-shop' ? 'STORE_LEDGER_BALANCE' : 'STORE_ON_HAND') : null, confidence: null,
     valueStatus: status, freshness: Object.freeze({ status: 'FRESH', basis: 'BUSINESS_PERIOD' }),
     evidenceStatus: 'DIAGNOSTIC', qualityFlags: Object.freeze(qualityFlags), lineage, checksum,
     clockQuality: Object.freeze({ status: 'UNVERIFIED', clockId: scope.datasetId }),
@@ -74,7 +76,7 @@ export function adaptPeriod(scope, day, lines, spans = []) {
   function emit(record, kind, quantity, extra = {}) {
     checkInventory(id === 'synthetic' || isSourceRow(record, id), 'UNVERIFIED_RECORD');
     const sourceId = id === 'set-d' ? (kind === 'InventorySnapshot' ? 'set-d/stock.parquet' : 'set-d/sales.parquet') :
-      id === 'set-a' ? 'set-a/weekly.parquet' : 'set-c/daily.parquet';
+      id === 'set-a' ? 'set-a/weekly.parquet' : id === 'test-shop' ? 'test-shop/history.parquet' : 'set-c/daily.parquet';
     checkInventory(record.store === scope.storeId && record.sku === scope.productId &&
       record.channel === scope.channelId && record.category === scope.categoryId, 'SCOPE_MISMATCH');
     rows.push(envelope(scope, { kind, quantity, businessDate: day, line: record.line,
@@ -84,6 +86,12 @@ export function adaptPeriod(scope, day, lines, spans = []) {
   for (const line of lines) {
     checkInventory(line.day === day);
     const { units } = line;
+    if (id === 'test-shop') {
+      const flags = ['SHIFTED_CALENDAR', 'LEDGER_MAY_CARRY_FORWARD'];
+      emit(line, 'InventorySnapshot', line.stock, { flags });
+      emit(line, 'Sales', units, { effectiveFrom: shiftDay(day, -6), flags: ['SHIFTED_CALENDAR'] });
+      continue;
+    }
     if (id === 'set-c') emit(line, 'InventorySnapshot', line.stock);
     if (id === 'set-a') {
       emit(line, 'Availability', line.available, { quantityUnit: 'flag', effectiveFrom: shiftDay(day, -6) });

@@ -22,6 +22,7 @@ const summary = a => {
     p99: a.length >= 100 ? percentile(.99) : null, max: sorted.at(-1) };
 };
 const a = { dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19' };
+const shop = { dataset: 'test-shop', store: 'SHOP', date: '2023-04-23' };
 const c = { dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28' };
 const d = { dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' };
 const hourly = { dataset: 'freshretailnet-lt', window: 'validation', store: '16', date: '2024-10-17', budget: '10' };
@@ -69,6 +70,8 @@ try {
   const one = await measure('C_history', 'replay', i => ({ ...c, date: shiftDay(c.date,-i) }));
   await measure('D_interval_history', 'replay', i => ({ ...d, date: shiftDay(d.date,-i%8) }));
   await measure('VN2_weekly_history', 'replay', i => ({ ...a, date: shiftDay(a.date,-7*(i%40)) }));
+  await measure('shop_weekly_history', 'replay', i => ({ ...shop, sku: 'A159343', date: shiftDay(shop.date, -7*i) }));
+  await measure('shop_uncached', 'overview', i => ({ ...shop, date: shiftDay(shop.date, -7*i) }), 40);
   await measure('D_filter_cached', 'products', i => ({ ...busiest, page: 1+i%30, size: 15 }));
   await measure('D_store_day_uncached', 'overview', i => ({ ...busiest, date: shiftDay(busiest.date,-(i+1)) }), 40);
   await measure('LT_hourly', 'allocation', i => ({ ...hourly, hour: 6 + i % 13 }));

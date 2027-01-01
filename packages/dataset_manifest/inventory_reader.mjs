@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import { evidenceChecksum } from '../contracts/evidence_state.mjs';
 import { checkInventory as check, dayDistance, inventoryFiles, inventoryRevision, isDay } from '../contracts/inventory_source.mjs';
 
-export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a']);
+export const inventorySources = Object.freeze(['set-c', 'set-d', 'set-a', 'test-shop']);
 export const defaultStudy = () => process.env.SMARTSTORE_INVENTORY_ROOT ??
   'D:/SmartStore_Runs/inventory-digital-twin-v1/study';
 const transform = () => createHash('sha256').update(readFileSync(
@@ -16,7 +16,8 @@ const contractFor = dataset => ({
     .map(f => [f.name, f.sha256])),
   transformation: transform(), configuration: { interval: 'inclusive', openEnd: '9999-12-31',
     availableAt: 'business-period-close-assumed', clock: 'unknown', quantity: 'publisher-selling-unit',
-    weekly: 'week_start + 6', rowReference: 'one-based' },
+    weekly: 'week_start + 6', rowReference: 'one-based', ...(dataset === 'test-shop' &&
+      { unitScale: 10, calendar: 'shifted', onHand: 'nullable-carried-ledger', store: 'SHOP' }) },
 });
 const same = (a, b) => evidenceChecksum(a) === evidenceChecksum(b);
 const checked = (p, max) => {
@@ -78,7 +79,7 @@ function inventoryReader(db, dataset, summary) {
     origin.set(row, dataset);
     return Object.freeze(row);
   }
-  const cadence = dataset === 'set-a' ? 7 : 1;
+  const cadence = ['set-a', 'test-shop'].includes(dataset) ? 7 : 1;
   const stores = db.prepare('SELECT store, min(first) AS first, count(*) AS products FROM catalog GROUP BY store ORDER BY store').all();
   const sku = db.prepare('SELECT * FROM catalog WHERE store=? AND sku=? AND channel=? AND first<=?');
   const catalog = db.prepare('SELECT * FROM catalog WHERE store=? AND first<=? ORDER BY sku,channel');

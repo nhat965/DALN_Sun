@@ -26,8 +26,9 @@ export function ForecastPanel({ data }: { data: Detail }) {
     return <p className="iv-note">Dự báo LightGBM chưa khả dụng. {reason}</p>;
   }
   const next = p.current.find(r => r.horizon === 1);
-  const weekly = p.target === 'NEXT_UNAVAILABLE_WEEK';
-  const outcome = weekly ? review?.outcomes[0]?.availability : review?.outcomes[0]?.stock;
+  const availabilityFlag = p.target === 'NEXT_UNAVAILABLE_WEEK';
+  const weekly = data.state.timePrecision === 'WEEK';
+  const outcome = availabilityFlag ? review?.outcomes[0]?.availability : review?.outcomes[0]?.stock;
   const history = new Map(p.timeline.map(r => [r.day, r]));
   const start = data.history.findIndex(r => history.has(r.day));
   const rows = data.history.slice(start);
@@ -38,7 +39,8 @@ export function ForecastPanel({ data }: { data: Detail }) {
     </div>
     {next && <div className="iv-duo">
       <div>
-        <div className="iv-pair"><span>{weekly ? 'Nguy cơ có cờ thiếu hàng tuần tới' : 'Nguy cơ số dư về 0 ngày mai'}</span>
+        <div className="iv-pair"><span>{availabilityFlag ? 'Nguy cơ có cờ thiếu hàng tuần tới' : weekly ?
+          'Nguy cơ sổ về 0 tuần tới' : 'Nguy cơ số dư về 0 ngày mai'}</span>
           <b>{next.risk === null ? '—' : fmt(100 * next.risk, 3) + '%'}</b></div>
         {next.explanation ? <>
           <p>Hai yếu tố ảnh hưởng nhiều nhất tới điểm rủi ro</p>
@@ -49,7 +51,7 @@ export function ForecastPanel({ data }: { data: Detail }) {
           <p className="iv-note">So với mức nền của mô hình. Đây là liên hệ thống kê. Chưa xác minh tình trạng trên kệ.</p>
         </> : <p>Chỉ chấm rủi ro chuyển trạng thái khi kỳ hiện tại có hàng.</p>}
         {review && next.risk !== null && <p className="iv-warning">Hậu kiểm kỳ kế tiếp · {outcome == null ? 'Thiếu kết quả' :
-          weekly ? (outcome === 0 ? 'Có cờ thiếu hàng' : 'Có hàng') : 'Số tồn ' + fmt(outcome)}</p>}
+          availabilityFlag ? (outcome === 0 ? 'Có cờ thiếu hàng' : 'Có hàng') : 'Số tồn ' + fmt(outcome)}</p>}
       </div>
       {rows.length > 1 && <div>
         <InventoryPlot label="Mức bán dự báo cho kỳ tiếp theo theo từng ngày chốt" days={rows.map(r => r.day)} unit="Đơn vị bán"

@@ -82,7 +82,8 @@ export function inventoryPredictions(root) {
         open.set(dataset, index);
       }
       return { ...index.at(selection, first), version: 'inventory.forecast.1', checksum: index.sha256,
-        target: dataset === 'set-a' ? 'NEXT_UNAVAILABLE_WEEK' : 'NEXT_ZERO_BALANCE', mode: 'EXPLORATORY' };
+        target: dataset === 'set-a' ? 'NEXT_UNAVAILABLE_WEEK' :
+          dataset === 'test-shop' ? 'NEXT_ZERO_LEDGER_WEEK' : 'NEXT_ZERO_BALANCE', mode: 'EXPLORATORY' };
     } catch { return unavailable('INDEX_NOT_READY'); }
   }
   return { read, close() { for (const index of open.values()) index.close(); open.clear(); } };

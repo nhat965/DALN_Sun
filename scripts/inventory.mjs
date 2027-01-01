@@ -17,10 +17,11 @@ const modes = {
   spatial: ['exercise'],
   allocation: ['validation', '2024-10-14', '16', '2024-10-17', '11', '10', 'policy'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
+  ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|allocation|simulate|spatial]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });

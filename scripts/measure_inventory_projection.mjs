@@ -6,7 +6,7 @@ import { openInventory, replayProduct, storeSnapshot, defaultStudy } from '../pa
 
 const digest = v => createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const results = [];
-for (const dataset of ['set-c', 'set-d', 'set-a']) {
+for (const dataset of ['set-c', 'set-d', 'set-a', 'test-shop']) {
   const reader = openInventory(dataset);
   try {
     const day = reader.summary.last, store = reader.stores.toSorted((a, b) => b.products - a.products)[0].store;

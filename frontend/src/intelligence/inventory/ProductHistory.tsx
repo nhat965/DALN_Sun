@@ -4,7 +4,7 @@ import { ArrowLeft, CalendarClock, CircleCheck, ClipboardList, FileSearch, Pause
 import { Button, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
 import { Filter, StockLabel } from './Catalog';
-import { actionLabels, asDate, detail, fmt, issueLabels, offset, priorities, qualityLabels, statusLabels, span, useInventory,
+import { actionLabels, asDate, detail, fmt, isWeekly, issueLabels, offset, priorities, qualityLabels, statusLabels, span, useInventory,
   type Detail, type Navigate, type Query, type Selection } from './contract';
 
 const flows: Record<string, string> = {
@@ -87,7 +87,7 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           <details><summary>Cách kiểm tra khác</summary>{decision.alternatives.map(a => <p key={a}>{a}</p>)}</details>
         </> : <p><CircleCheck size={16}/> Chưa có đề xuất kiểm tra tại mốc này.</p>}
         <div className="iv-actions">
-          {s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED' && <Button variant="primary"
+          {s.timePrecision === 'DAY' && s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED' && <Button variant="primary"
             onClick={() => navigate({ tab: 'simulation', review: undefined }, true)}>Mô phỏng nhập hàng</Button>}
           <Button onClick={() => navigate({ tab: 'replay', review: undefined }, true)}>Xem lại diễn biến</Button>
         </div>
@@ -152,7 +152,7 @@ export function ProductHistory({ selection, params, last, navigate }: {
   const replay = params.tab === 'replay';
   const review = replay && params.review === '1';
   const [first, setFirst] = useState('');
-  const cadence = selection.dataset === 'set-a' ? 7 : 1;
+  const cadence = isWeekly(selection.dataset) ? 7 : 1;
   const q = useInventory('replay', { ...selection, ...(review && { review: '1' }) }, detail);
   const data = q.data;
   useEffect(() => { if (data) setFirst(data.first); }, [data]);
