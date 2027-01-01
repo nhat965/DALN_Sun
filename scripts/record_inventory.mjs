@@ -16,7 +16,9 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(modulePath);
 const root = defaultStudy();
 const directory = join(dirname(root), 'output', 'walkthrough', new Date().toISOString().replaceAll(/[:.]/g, '-'));
-const title = 'SmartStore-Inventory-v1';
+const partTwo = process.argv[2] === '--operations';
+assert(process.argv.length === 2 || (partTwo && process.argv.length === 3), 'Use --operations for the second walkthrough');
+const title = partTwo ? 'SmartStore-Inventory-v1-Operations' : 'SmartStore-Inventory-v1';
 const viewport = { width: 1920, height: 990 };
 const movie = title + '.mp4';
 const report = { classification: 'RESEARCH_ONLY', node: process.version, captions: [], calls: 0, failures: [],
@@ -80,6 +82,130 @@ async function render(source) {
   console.log('Full HD', result, report.mp4Sha256);
 }
 
+// Part two shares the real browser, caption timing and verification path
+// with the original walkthrough. Keep both videos in separate run folders.
+async function operations({ iv,link,heading,field,checked,show,press,select,tab,example,explain,top }) {
+  await explain('SmartStore   ·   Từ công việc cần kiểm tra đến mô phỏng phân bổ hàng cho cả cửa hàng.');
+  await tab('Công việc');
+  await heading('Công việc đang mở').waitFor();
+  await select('Lượt kiểm tra','5');
+  await iv.getByText(/Đề xuất 5 việc/).waitFor();
+  await select('Trong lịch kiểm tra','deferred');
+  const target=iv.locator('button.iv-row').first();
+  await target.getByText(/Ngoài hạn mức/).waitFor();
+  await show(target);
+  await explain('Set C   ·   Khi chỉ kiểm tra được năm mã, hãy xem những việc chưa có lượt.');
+  await press(target);
+  await press(checked('Vì sao xếp việc này?'));
+  const inspection=iv.locator('.iv-inspection');
+  await inspection.getByText(/#5 ·/).waitFor();
+  await select('Ghi dấu trong phiên','Cần đối chiếu');
+  await show(inspection);
+  await explain('Xem lý do xếp hạng và đánh dấu để đối chiếu. Dấu này chỉ dùng trong phiên.');
+  await press(link('Xem phiếu kiểm tra'));
+  const sheet=iv.locator('.iv-sheet');
+  await sheet.getByText('Cần đối chiếu',{exact:true}).waitFor();
+  await show(sheet);
+  await explain('Có thể lưu phiếu về máy. Chưa có bằng chứng đã kiểm đếm hay hoàn thành công việc.');
+  await example('Luân phiên việc đồng hạng');
+  const rotation=iv.getByRole('region',{name:'Luân phiên việc đồng hạng'});
+  await rotation.getByText('40 việc · 40 cặp mã và kênh').waitFor();
+  const priority=rotation.getByRole('region',{name:'Ưu tiên mã có bán'});
+  await press(priority.getByRole('button',{name:'So sánh ưu tiên mã có bán'}));
+  await priority.getByText('1 việc có số tồn âm hơn.').waitFor();
+  await show(priority);
+  await explain('Set D   ·   Thử đổi thứ tự kiểm tra. Một mã có số dư từ âm một xuống âm hai.');
+  await select('Ưu tiên khi đổi lượt','gap');
+  const missing=priority.getByRole('button',{name:'#63 · PROD-168855 · CH-1'});
+  await missing.waitFor();
+  await show(priority);
+  await explain('Ưu tiên bản ghi có bán nhưng thiếu số tồn sẽ dời hai lượt kiểm tra khác. Cân nhắc cả hai phía.');
+  await press(missing);
+  await heading('PROD-168855').waitFor();
+  await press(checked('Vì sao xếp việc này?'));
+  await inspection.getByText(/Hạng 63 \/ 92/).waitFor();
+  await show(inspection);
+  await explain('Khi mở lại sổ, mã vừa thử vẫn ở hạng 63 trong 92 việc. Hàng đợi thật không thay đổi.');
+  await example('Thiếu khoảng tồn');
+  await heading('PROD-100353').waitFor();
+  const follow=iv.locator('.iv-follow');
+  await press(follow.locator(':scope > summary'));
+  await follow.getByText(/Chưa ghi nhận được số tồn/).waitFor();
+  const later=follow.getByRole('region',{name:'Diễn biến sau ngày chốt'});
+  assert.equal(await later.getByText('Chưa rõ',{exact:true}).count(),8);
+  await show(follow);
+  await explain('Hậu kiểm   ·   Sau bảy ngày vẫn chưa có số tồn. Giữ trạng thái chưa rõ và kiểm tra nguồn.');
+  await press(later.getByRole('button',{name:'22/01/2026'}));
+  await heading('Phát lại theo ngày').waitFor();
+  assert.equal(await field('Hậu kiểm kết quả tương lai').isChecked(),false);
+  await explain('Chọn ngày để phát lại. Hậu kiểm đã tắt, màn hình chỉ hiện những gì biết đến ngày đó.');
+  await example('Giao hàng trong tuần');
+  await heading('PROD-0000307').waitFor();
+  await press(link('Dùng mẫu giao sau 1, 3 và 7 ngày'));
+  await select('Nguồn nhu cầu','point');
+  await show(field('Nguồn nhu cầu'));
+  await explain('Set C   ·   Giữ cùng dự báo và thử ba lịch giao. Việc đổi đơn vị bán sang tồn là giả định.');
+  await press(link('So sánh 3 phương án'));
+  const delivery=iv.locator('.iv-simulation-follow');
+  await press(delivery.locator(':scope > summary'));
+  await delivery.getByText(/Bán ghi nhận 3 đơn vị trong 7 ngày/).waitFor();
+  const comparison=delivery.getByRole('region',{name:'Đáp ứng lượng bán ghi nhận'});
+  assert.deepEqual(await comparison.locator('tbody tr [data-metric=lost]').allTextContents(),['1','1','2']);
+  await show(delivery);
+  await explain('Hậu kiểm   ·   Giao sau một hoặc ba ngày còn thiếu một đơn vị. Giao sau bảy ngày thiếu hai.');
+  await press(comparison.getByRole('button',{name:/C · Theo dự báo · 7 ngày/}));
+  await show(delivery.getByRole('region',{name:'Hậu kiểm lịch giao theo ngày'}));
+  await explain('Đọc từng ngày để phân biệt hàng đã đến, hàng đang chờ và số dư sổ.');
+  await example('Bổ sung theo tuần');
+  await heading('A101554').waitFor();
+  const form=iv.locator('.iv-weekly-form');
+  await form.getByRole('checkbox').check();
+  await show(form);
+  await explain('Test-shop   ·   Thử dùng cả số dư sổ của A101554. Lịch đã dịch và số dư có thể được giữ từ trước.');
+  await press(link('So sánh theo tuần'));
+  const out=iv.locator('.iv-weekly-output');
+  await select('Mức bán thử cho tuần tới','2');
+  await show(out);
+  await explain('So sánh lượng bổ sung cho một mã. Mức bán thử lấy từ dự báo ở ngày chốt.');
+  const review=iv.locator('.iv-weekly-review');
+  await press(review.locator(':scope > summary'));
+  await review.getByText(/Đã ghi nhận bán 279/).waitFor();
+  await show(review);
+  await explain('Hậu kiểm   ·   Với 279 đơn vị bán, trung bình dự báo thiếu 81. Phân vị 90% để dư 67.');
+  await example('Chia hàng khi có giới hạn');
+  await form.getByText(/A118582/).waitFor();
+  await form.getByRole('checkbox').check();
+  await show(form);
+  await explain('Giờ xét cả cửa hàng. Cùng giới hạn 3.000 đơn vị, tối đa 125 mã và một đơn vị mỗi lô.');
+  await press(link('So sánh cách cấp hàng'));
+  const store=iv.locator('.iv-capacity');
+  await store.locator('tr[data-rule="Q90"]').waitFor();
+  await show(store);
+  await explain('Cùng lượng cấp, cách phân vị 90% ưu tiên tám mã. Chia từng lô theo lịch sử giúp 56 mã nhận hàng.');
+  await show(store.locator('.iv-weekly-difference'));
+  await explain('A118582 nhận 80 đơn vị trong phương án chia lô. Xem danh sách mã và lý do cấp từng phần.');
+  const post=iv.locator('.iv-capacity-review');
+  await press(post.locator(':scope > summary'));
+  const summary=post.locator('.iv-weekly-difference');
+  await summary.getByText(/giảm 336/).waitFor();
+  await show(post);
+  await explain('Hậu kiểm   ·   Chia từng lô giảm thiếu 336 đơn vị ở tuần này. Riêng A118582 giảm 80.');
+  await show(summary);
+  await explain('Ngay cả khi biết trước lượng bán, hai giới hạn vẫn khiến cửa hàng thiếu ít nhất 1.762 đơn vị.');
+  await example('Bổ sung theo tuần');
+  await press(link('Chia hàng cho cửa hàng'));
+  await form.getByText(/A101554/).waitFor();
+  await form.getByRole('checkbox').check();
+  await press(link('So sánh cách cấp hàng'));
+  await press(post.locator(':scope > summary'));
+  await summary.getByText(/tăng 57/).waitFor();
+  await show(post);
+  await explain('Có mã bị bất lợi. A101554 thiếu thêm 57 đơn vị dù cả cửa hàng giảm thiếu ở cùng tuần.');
+  await top();
+  await explain('Nguồn   ·   Jimmy Smith và LemeBase, CC BY 4.0. Mỗi kịch bản chỉ dùng cho nghiên cứu.');
+  await explain('Số bán có thể thấp hơn nhu cầu. Đây là mô phỏng, không tạo đơn hay giao việc thật.');
+}
+
 async function walkthrough(context, url) {
   const page = await context.newPage();
   const start = performance.now();
@@ -139,6 +265,11 @@ async function walkthrough(context, url) {
   await heading('Độ phủ tồn kho').waitFor();
   await iv.locator('.iv-plot svg').first().waitFor();
   await iv.getByText(/62 . 133 mã có số tồn/).waitFor();
+  if (partTwo) {
+    report.chapter='inspection-and-replenishment';
+    await operations({ iv,link,heading,field,checked,show,press,select,tab,example,explain,top });
+    return finish();
+  }
   await explain('Set C   ·   Tại STR-016, chỉ 62 trong 133 mã có số tồn vào ngày chốt. Cần kiểm tra độ phủ trước.', 5.1);
   await tab('Bất thường');
   await heading('Bất thường cần xác minh').waitFor();
@@ -393,12 +524,15 @@ async function walkthrough(context, url) {
   await top();
   await explain('Nguồn   ·   Jimmy Smith và LemeBase, Vandeput (SupChains), Dingdong-Inc   ·   CC BY 4.0.', 4.2);
   await explain('SmartStore   ·   Dữ liệu nghiên cứu công khai. P0 vẫn là mặc định. Không có đặt hàng hay giao việc thật.', 5);
-  report.elapsed = elapsed();
-  assert.deepEqual(report.failures, []);
-  assert.ok(report.calls >= 20);
-  const video = page.video();
-  await page.close();
-  return await video.path();
+  return finish();
+  async function finish() {
+    report.elapsed = elapsed();
+    assert.deepEqual(report.failures, []);
+    assert.ok(report.calls >= 20);
+    const video = page.video();
+    await page.close();
+    return await video.path();
+  }
 }
 
 const release = await captureLease('record');
