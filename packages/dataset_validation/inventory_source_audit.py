@@ -1,7 +1,9 @@
 """Source semantics audit. Publisher hindsight fields never enter the inventory reducer."""
 from __future__ import annotations
 
+from collections import Counter
 from contextlib import closing
+from datetime import date
 import json
 import sqlite3
 import time
@@ -11,6 +13,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
+from packages.dataset_manifest.freshretail import REPO, sha
 from packages.dataset_manifest.inventory import FILES, REVISION, inputs, require, reserve, study_root
 from .inventory_index import checked_artifact, contract, publish
 
@@ -149,6 +152,88 @@ def daily(t):
     return out
 
 
+GAP_PROTOCOL = REPO / "configs/research/inventory-gap-review-v1.json"
+GAP_PIN = "eb4861c0f0e346d7a9bc332934e9885e5b341cc12026a4a2173a7bf61808c76b"
+
+
+def gap_review(db, last):
+    """One diagnostic per selling key. Only the post-review columns may consult a later span."""
+    require(sha(GAP_PROTOCOL) == GAP_PIN, "Unexpected gap protocol")
+    plan = json.loads(GAP_PROTOCOL.read_bytes())
+    require(plan["revision"] == REVISION and plan["horizonDays"] == 7, "Wrong source for gap review")
+    require(not db.execute("""
+      WITH ordered AS (
+        SELECT start, max(end) OVER (PARTITION BY store,sku,channel ORDER BY start,line
+          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS priorEnd FROM spans
+      ) SELECT 1 FROM ordered WHERE start<=priorEnd LIMIT 1""").fetchone(),
+            "Overlaps require review before gap classification")
+    # In the absence of overlaps each last-end and next-start join is one-to-one.
+    # Never attribute the stock level on either side to an uncovered sale.
+    rows = db.execute("""
+      WITH activity_days AS (
+        SELECT store,sku,channel,day,max(returnFlag=0 AND units>0) AS sold
+        FROM activity GROUP BY store,sku,channel,day
+      ), gaps AS MATERIALIZED (
+        SELECT a.*,
+          (SELECT max(p.end) FROM spans p WHERE p.store=a.store AND p.sku=a.sku AND
+            p.channel=a.channel AND p.end<a.day) AS prev,
+          (SELECT min(n.start) FROM spans n WHERE n.store=a.store AND n.sku=a.sku AND
+            n.channel=a.channel AND n.start>a.day AND n.start<=min(date(a.day,'+7 day'),?)) AS seen
+        FROM activity_days a WHERE NOT EXISTS (
+          SELECT 1 FROM spans s WHERE s.store=a.store AND s.sku=a.sku AND s.channel=a.channel
+            AND a.day BETWEEN s.start AND s.end)
+      )
+      SELECT g.*, p.stock, n.stock
+      FROM gaps g
+      LEFT JOIN spans p ON p.store=g.store AND p.sku=g.sku AND p.channel=g.channel AND p.end=g.prev
+      LEFT JOIN spans n ON n.store=g.store AND n.sku=g.sku AND n.channel=g.channel AND n.start=g.seen
+      ORDER BY g.store,g.sku,g.channel,g.day
+    """, (last,))
+    cutoff = date.fromisoformat(last)
+    groups = {key: {"keys": 0, "distinctGaps": 0, "repeatedKeys": 0, "priorSign": Counter(),
+                    "ageDays": Counter(), "postReview": {kind: Counter() for kind in ("full", "truncated")}}
+              for key in plan["stratify"]}
+    missing = other = 0
+    previous_group = None
+    examples = {}
+    for store, sku, channel, day, sold, prior, seen, balance, later in rows:
+        missing += 1
+        if not sold:
+            other += 1
+            continue
+        kind = "no-prior" if prior is None else "interrupted"
+        info = groups[kind]
+        identity = store, sku, channel, prior
+        info["keys"] += 1
+        info["distinctGaps" if identity != previous_group else "repeatedKeys"] += 1
+        previous_group = identity
+        origin = date.fromisoformat(day)
+        if prior:
+            age = (origin - date.fromisoformat(prior)).days
+            require(age > 0 and balance is not None, "Invalid prior balance date")
+            info["ageDays"]["1" if age == 1 else "2-7" if age <= 7 else "8-28" if age <= 28 else "29+"] += 1
+            info["priorSign"]["positive" if balance > 0 else "negative" if balance < 0 else "zero"] += 1
+        window = "full" if (cutoff - origin).days >= plan["horizonDays"] else "truncated"
+        review = info["postReview"][window]
+        review["keys"] += 1
+        if seen is None:
+            review["noneObserved"] += 1
+        else:
+            delay = (date.fromisoformat(seen) - origin).days
+            require(1 <= delay <= plan["horizonDays"] and later is not None, "Invalid review window")
+            review["day1" if delay == 1 else "days2to3" if delay <= 3 else "days4to7"] += 1
+            review["positive" if later > 0 else "negative" if later < 0 else "zero"] += 1
+        label = f"{kind}-{window}-" + ("seen" if seen else "unseen")
+        if label not in examples:
+            examples[label] = dict(store=store, sku=sku, channel=channel, day=day, prior=prior, previous=balance,
+                                   postReview=dict(first=seen, stock=later))
+    return dict(schema=plan["id"], status=plan["classification"], protocol=GAP_PIN, horizonDays=7,
+                asOf="One close per key. A gap groups uncovered sale dates after the same last covered day "
+                     "within a store, SKU and channel. No stock is carried forward.",
+                limits=plan["followup"], missing=missing, withoutPositiveSale=other, groups=groups,
+                examples=examples)
+
+
 def independent_join():
     # Independently compare SQLite point coverage, without expanding intervals, to the JS sweep.
     doc, path = checked_artifact(study_root(), "set-d", {"contract": contract("set-d")})
@@ -175,13 +260,17 @@ def independent_join():
         multiple = db.execute("SELECT count(*) FROM (SELECT 1 FROM catalog GROUP BY store,sku HAVING count(*)>1)").fetchone()[0]
         require(all(sum(x[k] for x in channels.values()) == inclusive[k] for k in names), "Channel join totals")
         identity = interval_identity(db, doc["summary"]["last"])
+        gaps = gap_review(db, doc["summary"]["last"])
+        require(gaps["missing"] == inclusive["missing"] and
+                sum(g["keys"] for g in gaps["groups"].values()) + gaps["withoutPositiveSale"] == gaps["missing"],
+                "Coverage population changed")
         require(identity["keys"] == inclusive["keys"], "Timing check changed the number of sales keys")
         # Sensitivity only. The adapter and frozen v3 use inclusive endpoints.
         exclusive = dict(zip(names, db.execute(query.replace("a.day BETWEEN s.start AND s.end",
                                                              "s.start<=a.day AND a.day<s.end")).fetchone(), strict=True))
     require(inclusive["lines"] == exclusive["lines"] == FILES["set-d/sales.parquet"]["rows"], "Join multiplication")
     return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive,
-                byChannel=channels, storeProductsWithMultipleChannels=multiple, salesIdentity=identity)
+                byChannel=channels, storeProductsWithMultipleChannels=multiple, salesIdentity=identity, gapReview=gaps)
 
 
 def weekly(t):

@@ -130,6 +130,11 @@ class Export:
                 and d["keys"] == join["inclusive"]["keys"] == join["salesIdentity"]["keys"] and
                 all(d["coverage"][k] == join["inclusive"][k] for k in ("zero", "positive", "negative", "missing")),
                 "Independent interval counts differ")
+        gaps = join["gapReview"]
+        require(gaps["protocol"] == checksum(CONFIG/"inventory-gap-review-v1.json") and
+                gaps["missing"] == d["coverage"]["missing"] and
+                sum(g["keys"] for g in gaps["groups"].values()) == d["positiveSalesMissing"],
+                "Coverage investigation differs from ledger replay")
         pickup = self.read("pickup-study")
         self.verify_index("restockcheck", sha256=pickup["index"], summary=pickup["summary"], contract=pickup["contract"])
         from .inventory_grocery import contract as grocery_contract

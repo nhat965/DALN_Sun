@@ -45,6 +45,46 @@
         "reference": "https://doi.org/10.5281/zenodo.25766210",
         "limitation": "Hypothetical restocking of all signed returns. Do not credit stock in the reducer. Overlapping source, not independent confirmation."
       }
+    },
+    "gapReview": {
+      "schema": "inventory.gap-review.1",
+      "status": "EXPLORATORY",
+      "protocol": "eb4861c0f0e346d7a9bc332934e9885e5b341cc12026a4a2173a7bf61808c76b",
+      "horizonDays": 7,
+      "asOf": "One close per key. A gap groups uncovered sale dates after the same last covered day within a store, SKU and channel. No stock is carried forward.",
+      "limits": "Only post-review. First strictly later covered day within 7 days, same key. A later coverage record is not a receipt. Keep the last 7 incomplete windows separate from fixed-support estimates even when they have early follow-up. Never use a later observation to fill a gap.",
+      "missing": 32866,
+      "withoutPositiveSale": 70,
+      "groups": {
+        "no-prior": {
+          "keys": 3608,
+          "distinctGaps": 3493,
+          "repeatedKeys": 115,
+          "priorSign": {},
+          "ageDays": {},
+          "postReview": {"full": {"keys": 3606, "noneObserved": 3400, "days4to7": 73, "positive": 200, "days2to3": 57, "negative": 4, "day1": 76, "zero": 2}, "truncated": {"keys": 2, "noneObserved": 2}}
+        },
+        "interrupted": {
+          "keys": 29188,
+          "distinctGaps": 28216,
+          "repeatedKeys": 972,
+          "priorSign": {"positive": 29136, "zero": 45, "negative": 7},
+          "ageDays": {"1": 28076, "29+": 562, "2-7": 198, "8-28": 352},
+          "postReview": {
+            "full": {"keys": 28781, "noneObserved": 26784, "days4to7": 1066, "positive": 1918, "days2to3": 563, "day1": 368, "zero": 24, "negative": 55},
+            "truncated": {"keys": 407, "noneObserved": 401, "days2to3": 2, "positive": 6, "day1": 4}
+          }
+        }
+      },
+      "examples": {
+        "interrupted-full-unseen": {"store": "STR-1006", "sku": "PROD-100043", "channel": "CH-1", "day": "2025-12-24", "prior": "2025-12-23", "previous": 1, "postReview": {"first": null, "stock": null}},
+        "interrupted-full-seen": {"store": "STR-1006", "sku": "PROD-100435", "channel": "CH-1", "day": "2026-01-16", "prior": "2026-01-15", "previous": 1, "postReview": {"first": "2026-01-23", "stock": 1}},
+        "no-prior-full-unseen": {"store": "STR-1006", "sku": "PROD-104694", "channel": "CH-1", "day": "2025-09-15", "prior": null, "previous": null, "postReview": {"first": null, "stock": null}},
+        "no-prior-full-seen": {"store": "STR-1006", "sku": "PROD-131803", "channel": "CH-1", "day": "2025-06-11", "prior": null, "previous": null, "postReview": {"first": "2025-06-16", "stock": 2}},
+        "interrupted-truncated-unseen": {"store": "STR-1006", "sku": "PROD-167098", "channel": "CH-1", "day": "2026-04-24", "prior": "2026-04-23", "previous": 1, "postReview": {"first": null, "stock": null}},
+        "interrupted-truncated-seen": {"store": "STR-1026", "sku": "PROD-184460", "channel": "CH-1", "day": "2026-04-18", "prior": "2026-04-17", "previous": 1, "postReview": {"first": "2026-04-21", "stock": 2}},
+        "no-prior-truncated-unseen": {"store": "STR-1044", "sku": "PROD-157527", "channel": "CH-1", "day": "2026-04-24", "prior": null, "previous": null, "postReview": {"first": null, "stock": null}}
+      }
     }
   },
   "definition": "Closed business-day intervals, 9999-12-31 open end, no calendar expansion. Sales-only and all-signed identities are diagnostics. No restock inferred.",

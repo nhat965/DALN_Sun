@@ -96,6 +96,23 @@ class ResearchIntegrity(unittest.TestCase):
                                  for group in ("lastSunday", "otherSunday", "otherDay")))
             self.assertEqual(zero["all"]["changed"], zero["all"]["increased"] + zero["all"]["decreased"])
 
+    def test_gap_review_matches_the_replay_and_retains_right_censored_windows(self):
+        result = report("reconciliation_metrics")
+        gap = result["independentSQL"]["gapReview"]
+        summary = result["intervals"]
+        self.assertEqual(gap["protocol"], sha(REPO/"configs/research/inventory-gap-review-v1.json"))
+        self.assertEqual(gap["missing"], summary["coverage"]["missing"])
+        self.assertEqual(gap["missing"] - gap["withoutPositiveSale"], summary["positiveSalesMissing"])
+        self.assertEqual(sum(row["keys"] for row in gap["groups"].values()), summary["positiveSalesMissing"])
+        for kind, row in gap["groups"].items():
+            self.assertEqual(row["distinctGaps"] + row["repeatedKeys"], row["keys"])
+            for field in ("ageDays", "priorSign"):
+                self.assertEqual(sum(row[field].values()), row["keys"] if kind == "interrupted" else 0)
+            self.assertEqual(sum(r["keys"] for r in row["postReview"].values()), row["keys"])
+            for r in row["postReview"].values():
+                for fields in (("positive", "negative", "zero"), ("day1", "days2to3", "days4to7")):
+                    self.assertEqual(sum(r.get(k, 0) for k in fields) + r.get("noneObserved", 0), r["keys"])
+
     def test_size_bounds_are_conditional_and_every_published_movement_is_counted(self):
         result = report("apparel_study")
         manifest = REPO/"configs/research/inventory-apparel-v1.json"
