@@ -6,6 +6,7 @@ import { scenarioData } from './spatial_fixture.mjs';
 import { r12Registration } from './spatial_registration.mjs';
 import { indexedReplay, demandScenario } from './spatial_replay.mjs';
 import { bindingReadiness } from './spatial_binding.mjs';
+import { simulateLayout, scenarioNames } from './spatial_layout.mjs';
 
 export const spatialBase='/retail/spatial/v1/';
 const schemaVersion='spatial.api.1';
@@ -14,12 +15,15 @@ const integer=(s,low,high)=>typeof s==='string' && /^(0|[1-9][0-9]{0,4})$/.test(
 const ensure=ok=>{if(!ok) throw Error('INVALID_QUERY');};
 const rawNames=['site03.svg','site03.gltf'];
 const temporal=['day','review','known','snapshot'];
+const numeric=['dx','dy','cx','cy','angle','quantity'];
+const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
 const routes={
   'readiness.json':[], 'geometry.json':['source','version'], 'reconstruction.json':['version'],
   'cameras.json':['camera','controls','version'], 'inventory.json':temporal,
   'replay.json':temporal, 'conflicts.json':[...temporal,'offset','limit'],
   'evidence.json':[...temporal,'sku'], 'annotation.json':['sample','index'],
   'replenishment.json':[...temporal,'sku','quantity','leadTime','dailyDemand'],
+  'simulation.json':['day','snapshot',...layoutParams],
   'photo.png':['image','version'], 'maps.json':['version'],
   'site03.svg':['version'],'site03.gltf':['version'],
 };
@@ -105,7 +109,7 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         } catch { /* The annotation viewer does not require count estimates. */ }
         signal?.throwIfAborted();
         return respond(meta,{registry:a.manifestChecksum,scenario:checksum,sourceReferences:registry.sourceReferences,
-          status:'RESEARCH_ONLY',firstDay:dates[0],lastDay:dates.at(-1),days:dates.length,
+          status:'RESEARCH_ONLY',firstDay:dates[0],lastDay:dates.at(-1),days:dates.length,scenarioNames,
           capabilities:{replay:true,shopMap:true,site03,photos,cached,shelf,reports,counts},
           sources:['agrishelf','site03','pilot','set-c','set-d','freshretailnet'].map(bindingReadiness)});
       }
@@ -124,6 +128,15 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
       signal?.throwIfAborted();
       guardVersion(snapshot.snapshotId,q.snapshot);
       if(name==='inventory.json') return respond(snapshot,snapshot);
+      if(name==='simulation.json'){
+        const input={};
+        for(const key of layoutParams){
+          if(!Object.hasOwn(q,key))continue;
+          if(numeric.includes(key))ensure(/^-?(?:0|[1-9]\d{0,2})(?:\.\d)?$/.test(q[key]));
+          input[key]=numeric.includes(key)?Number(q[key]):q[key];
+        }
+        return respond(snapshot,await simulateLayout(snapshot.index,input,snapshot.snapshotId));
+      }
       if(name==='replay.json') return respond(snapshot,{timeline:snapshot.timeline,index:snapshot.index,
         knownAt:snapshot.knownAt,totalDays:snapshot.totalDays,retrospective:snapshot.retrospective});
       if(name==='conflicts.json'){
@@ -145,7 +158,7 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
     }catch(error){
       if(signal?.aborted) return failure(499,'CANCELLED');
       if(error.message==='STALE_SELECTION'||error.code==='STALE_SELECTION') return failure(409,'STALE_SELECTION');
-      if(['INVALID_QUERY','UNKNOWN_PHOTO','INVALID_SAMPLE','CONTROL_SELECTION','CONTROL_COUNT','DEGENERATE_CONTROLS',
+      if(['INVALID_QUERY','INVALID_SCENARIO','UNKNOWN_PHOTO','INVALID_SAMPLE','CONTROL_SELECTION','CONTROL_COUNT','DEGENERATE_CONTROLS',
         'UNSTABLE_FIT'].includes(error.message)||error.code==='INVALID_QUERY') return failure(400,'INVALID_QUERY');
       return failure(503,'DATA_NOT_READY');
     }

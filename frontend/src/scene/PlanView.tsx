@@ -6,10 +6,11 @@ import { activePosition, box, defaultLayers, scopedGeometry, fmt, flowSegments }
 import { heatColor } from './sceneMaterials';
 import { visibleTrail } from '../playback/trajectories';
 import { zonePalette } from '../visual/palette';
-import type { Selection, ShelfMarkers, Heatmap, SceneLayers as Layers, Point, SceneContext } from './spatialModel';
+import type { Selection, ShelfMarkers, Heatmap, SceneLayers as Layers, Point, SceneContext, LayoutPreview } from './spatialModel';
 import './scene.css';
 
-export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHeat, heatOpacity=.65, activeZoneId, promotionTargetId, onSelect, selected, layers, time, compact}: {
+export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHeat, heatOpacity=.65, activeZoneId, promotionTargetId, onSelect, selected, layers, time, compact, preview}: {
+  preview?:LayoutPreview;
   context: SceneContext; geometry?: StoreGeometry; paths?: number[][][]; heatmap?: Heatmap; maxHeat?: number; heatOpacity?: number;
   activeZoneId?: string; promotionTargetId?: string; onSelect?: (selection: Selection | null) => void; selected?: Selection | null;
   shelfMarkers?: ShelfMarkers; layers?: Layers; time?: number; compact?: boolean;
@@ -56,6 +57,8 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
   };
   const layer = layers ?? {...defaultLayers,routes:Boolean(paths),heat:Boolean(heatmap)};
   const display = scopedGeometry(context,geometry);
+  const fixtures=preview?.furnishings??display?.furnishings;
+  const cameras=preview?.cameras??context.geometry.cameras;
   const floor = box(context.layout.bounds);
   const promotionTarget = context.layout.zones.find(zone=>zone.id===promotionTargetId);
   const peak = maxHeat ?? heatmap?.maxValue ?? Math.max(1,...(heatmap?.cells.map(cell=>cell.count??cell.personSeconds??0)??[]));
@@ -75,7 +78,13 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
       {layer.heat && <g className="sc-plan-heat" pointerEvents="none" clipPath={`url(#${clip})`}>{heatmap?.cells.map(({x,y,personSeconds,count})=>
         <polygon key={x+','+y} points={poly(box([x,y,x+heatmap.cellSize,y+heatmap.cellSize]))} fill={'#'+heatColor(count??personSeconds??0,peak).getHexString()}
           opacity={heatOpacity}><title>{fmt(count??personSeconds??0)} {heatmap.unit??'người·giây/ô'}</title></polygon>)}</g>}
-      {context.geometry.cameras.filter(camera=>!layer.offline?.includes(camera.id) &&
+      {preview && <g transform={'translate('+point(left,bottom).join(' ')+') scale('+scale*preview.gridStep+' '+(-scale*preview.gridStep)+')'}
+          pointerEvents="none" shapeRendering="crispEdges" fillOpacity=".57">
+        {preview.masks.map(m=><path key={m.color} fill={m.color} d={m.runs.map(([y,a,b])=>'M'+a+' '+y+'h'+(b-a)+'v1H'+a+'Z').join('')}/>)}
+      </g>}
+      {preview && preview.route.length>1 && <polyline points={poly(preview.route)} fill="none" stroke="#623fa3"
+        strokeLinejoin="round" strokeDasharray="9 5" strokeWidth="5" pointerEvents="none"/>}
+      {cameras.filter(camera=>!layer.offline?.includes(camera.id) &&
         (layer.coverage||selected?.kind==='camera'&&selected.id===camera.id)).map(camera=><polygon key={camera.id} points={poly(camera.footprint)} className={'sc-plan-cover'+(selected?.id===camera.id?' is-selected':'')} />)}
       {layer.routes && <g className="sc-plan-routes">{paths?.map((path,index)=>time===undefined
         ? <polyline key={index} points={poly(path.map(([,x,y])=>[x,y]))}/>
@@ -86,14 +95,14 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
         return <line key={index} {...line(from,end)} strokeWidth={Math.min(4,1+Math.log2(count))} markerEnd={'url(#'+arrow+')'}/>;
       })}</g>}
       {display?.walls.map(wall=><line key={wall.id} className="sc-plan-wall" {...line(wall.from,wall.to)}/>)}
-      {display?.furnishings.map(fixture=><g key={fixture.id} {...pick('fixture',fixture.id,fixture.label)} className={'sc-plan-fixture sc-plan-fixture-'+fixture.kind}>
+      {fixtures?.map(fixture=><g key={fixture.id} {...pick('fixture',fixture.id,fixture.label)} data-collision={preview?.collisionIds.includes(fixture.id)} className={'sc-plan-fixture sc-plan-fixture-'+fixture.kind}>
         <polygon points={poly(box(fixture.bounds))}/><title>{fixture.label}</title>
       </g>)}
       {context.layout.zones.map(zone=>{
         const [x,y]=point(...zone.vertices[0]);
         return <text className="sc-plan-zone-label" key={zone.id} x={x+8} y={y-8}>{zone.label}</text>;
       })}
-      {shelfMarkers && display?.furnishings.map(f => {
+      {shelfMarkers && fixtures?.map(f => {
         const signal = shelfMarkers[f.id];
         if (!signal) return null;
         const [a,b,c,d] = f.bounds;
@@ -110,7 +119,7 @@ export function PlanView({context, geometry, shelfMarkers, paths, heatmap, maxHe
         const [cx,cy]=point(...xy);
         return <circle key={index} className="sc-plan-person" cx={cx} cy={cy} r={5}/>;
       })}
-      {context.geometry.cameras.map((camera,index)=>{
+      {cameras.map((camera,index)=>{
         const [x,y]=point(camera.position[0],camera.position[1]);
         return <g key={camera.id} transform={`translate(${x} ${y})`} className="sc-plan-camera" data-offline={layer.offline?.includes(camera.id)}
           {...pick('camera',camera.id,'CAM '+(index+1)+' · '+camera.label+(layer.offline?.includes(camera.id)?' · Mất tín hiệu':''))}>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Boxes, Camera, Crosshair, Layers, Store } from 'lucide-react';
 import { StoreScene, type Selection } from '../../../scene/StoreScene';
 import { Button, Empty, ErrorState, Loading, Status } from '../../../ui/primitives';
@@ -15,6 +15,7 @@ import './spatial.css';
 
 type Props = {params:Query; navigate:Navigate};
 type R12 = Props & {ready:Readiness; drawing:Layout};
+const LayoutComparison=lazy(()=>import('./LayoutComparison'));
 
 export default function TwinWorkspace(props:Props) {
   const ready=useSpatial('readiness',{},readiness);
@@ -76,17 +77,25 @@ function StoreWorkspace({params,navigate,ready,drawing:g}:R12) {
   const legend=[...new Map(Object.values(markers).map(m=>[m.label,m])).values()];
   const focusShelf=shelves.find(s=>s.shelfId===fixture?.id);
   const online=!!d && !d.disconnected.length;
+  const simulation=params.spMode==='simulation';
   if(!valid) return <Empty title="Ngày xem không hợp lệ" action={<Button onClick={()=>seek(0)}>Về ngày đầu</Button>}/>;
   return <div className="st-root" data-snapshot={d?.snapshotId}>
     <header className="st-row st-between st-heading">
       <div><h2><Store size={20}/> Cửa hàng R12 <Status tone="warning">Dữ liệu tổng hợp</Status></h2>
         <p>{g.floorId} · Phiên {ready.sessionId} · Chưa kiểm chứng vật lý</p></div>
       <div className="st-row">
+        <Button variant="primary" disabled={!simulation && (!d || retro)} onClick={()=>{
+          review(null);play(false);navigate({spMode:simulation?undefined:'simulation'},true);
+        }}>{simulation?'Về phát lại':'Thử bố trí'}</Button>
         <Button onClick={()=>navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
         <Button onClick={()=>navigate({tab:'shelf',photo:'tray-apple'},true)}><Camera size={16}/> Ảnh AgriShelf</Button>
         <Button onClick={()=>navigate({tab:'spatial'},true)}>Về sổ công khai</Button>
       </div>
     </header>
+    {simulation ? response.isError?<ErrorState error={response.error} onRetry={()=>void response.refetch()}/>:
+      !d?<Loading label="Đang nạp mốc mô phỏng…"/>:<Suspense fallback={<Loading label="Đang mở mô phỏng…"/>}>
+        <LayoutComparison key={d.checksum} ready={ready} layout={g} snapshot={d}/>
+      </Suspense>:<>
     <div className="st-layout">
       <section className="iv-panel iv-map st-map" ref={map} aria-label="Bản sao số R12">
         <div className="st-row st-between st-view">
@@ -161,5 +170,6 @@ function StoreWorkspace({params,navigate,ready,drawing:g}:R12) {
       <p>Phiên này không có dữ liệu khách hoặc hành trình cùng đồng hồ ngày. Không hiển thị mật độ hay luồng di chuyển.</p>
       <p>SHA-256 bản đồ <code>{g.mapChecksum}</code></p>
     </details>
+    </>}
   </div>;
 }

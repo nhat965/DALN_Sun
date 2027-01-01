@@ -6,6 +6,15 @@ export type SceneContext = Pick<StoreContext,'schemaVersion'|'scope'|'layout'|'g
 export type ShelfMarkers = Record<string, { symbol: string; label: string; color: string }>;
 export type Layers = { coverage: boolean; routes: boolean; people: boolean; heat: boolean; flow?: boolean };
 export type SceneLayers = Layers & { offline?: readonly string[]; modelUnits?: boolean };
+// Display primitives for an isolated counterfactual. They cannot stand in for registered geometry.
+export type LayoutPreview = {
+  cameras:{id:string;label:string;position:number[];footprint:Point[]}[];
+  furnishings:{id:string;kind:string;label:string;bounds:number[]}[];
+  masks:{color:string;runs:number[][]}[];
+  gridStep:number;
+  route:Point[];
+  collisionIds:string[];
+};
 export type Heatmap = { cellSize: number; cells: { x: number; y: number; personSeconds?: number; count?:number }[]; maxValue?:number; unit?:string };
 export type Point = [number, number];
 export const defaultLayers: Layers = { coverage: false, routes: false, people: true, heat: false };
