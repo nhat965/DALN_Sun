@@ -12,24 +12,40 @@ import { usePlayback } from './playback/usePlayback';
 import { researchFrameTimes } from './playback/research';
 import type { ResearchDataset } from './citic';
 import type { Evidence, Selection, SourceMode, WorkspaceProps } from './types-ui';
-import { SpatialWorkspace } from './scene/SpatialWorkspace';
-import { CameraWorkspace } from './scene/CameraWorkspace';
-import { BusinessWorkspace } from './business/Business';
-import { BehaviorWorkspace } from './business/BehaviorWorkspace';
-import { RetailWorkspace } from './business/RetailWorkspace';
 import { ConfiguredTwin } from './business/StoreSetup';
-import { ScenarioWorkspace } from './Scenario';
-import { DecisionWorkspace, decisionRoute } from './business/DecisionWorkspace';
 import { Button, Empty, ErrorState, Loading, Status } from './ui/primitives';
-import { initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWorkspace, researchDatasetFor,
+import { decisionRoute, initialAnalytics, initialResearch, knownRoute, makeWorkspaceUrl, readWorkspace, researchDatasetFor,
   type Camera, type DecisionKind, type WorkspaceContext } from './workspaceContext';
 import './workspace.css';
-import { ReconstructedTwin } from './scene/ReconstructedTwin';
-import { SemanticTwin } from './scene/SemanticTwin';
-import { Studio } from './scene/Studio';
+
+// These routes also import Three.js via floor plans and heatmaps. Leave the
+// renderer out of a plain inventory launch until a map or related view opens.
+const SpatialWorkspace = lazy(() => import('./scene/SpatialWorkspace').then(m => ({ default: m.SpatialWorkspace })));
+const CameraWorkspace = lazy(() => import('./scene/CameraWorkspace').then(m => ({ default: m.CameraWorkspace })));
+const BusinessWorkspace = lazy(() => import('./business/Business').then(m => ({ default: m.BusinessWorkspace })));
+const BehaviorWorkspace = lazy(() => import('./business/BehaviorWorkspace').then(m => ({ default: m.BehaviorWorkspace })));
+const RetailWorkspace = lazy(() => import('./business/RetailWorkspace').then(m => ({ default: m.RetailWorkspace })));
+const ScenarioWorkspace = lazy(() => import('./Scenario').then(m => ({ default: m.ScenarioWorkspace })));
+const DecisionWorkspace = lazy(() => import('./business/DecisionWorkspace').then(m => ({ default: m.DecisionWorkspace })));
+const ReconstructedTwin = lazy(() => import('./scene/ReconstructedTwin').then(m => ({ default: m.ReconstructedTwin })));
+const SemanticTwin = lazy(() => import('./scene/SemanticTwin').then(m => ({ default: m.SemanticTwin })));
+const Studio = lazy(() => import('./scene/Studio').then(m => ({ default: m.Studio })));
 
 const RetailIntelligence = lazy(() => import('./intelligence/RetailIntelligence'));
-const InventoryTwin = lazy(() => import('./intelligence/inventory/InventoryTwin'));
+
+function InventoryEntry({ onTabChange }: { onTabChange: (tab: string) => void }) {
+  // Mount the ledger as soon as the module resolves. Its data queries should
+  // not wait for a Suspense fallback to finish showing on a direct launch.
+  const module = useQuery({
+    queryKey: ['inventory-workspace'], queryFn: () => import('./intelligence/inventory/InventoryTwin'),
+    staleTime: Infinity, retry: false,
+  });
+  if (module.isError) return <Empty title="Chưa mở được màn hình tồn kho"
+    description="Kiểm tra máy chủ SmartStore và bản dựng giao diện."
+    action={<Button onClick={() => window.location.reload()}>Tải lại ứng dụng</Button>}/>;
+  const InventoryTwin = module.data?.default;
+  return InventoryTwin ? <InventoryTwin onTabChange={onTabChange}/> : <Loading label="Đang mở sổ tồn kho…"/>;
+}
 
 const titles: Record<string, string> = {
   overview: 'Tổng quan', twin: 'Digital Twin', camera: 'Camera', customers: 'Khách hàng',
@@ -363,7 +379,7 @@ export function App() {
       <ReconstructedTwin onReturn={() => openResearch('site03', 'twin')}/>
     </>;
   } else if (inventoryTwin && mode === 'RESEARCH') {
-    content = <Suspense fallback={<Loading label="Đang mở sổ tồn kho…"/>}><InventoryTwin onTabChange={setInventoryTab}/></Suspense>;
+    content = <InventoryEntry onTabChange={setInventoryTab}/>;
   } else if (intelligence && mode === 'RESEARCH') {
     content = <Suspense fallback={<Loading label="Đang mở lịch sử hàng hóa…"/>}>
       <RetailIntelligence onEvidence={setEvidence}/>
@@ -444,7 +460,7 @@ export function App() {
         <motion.div className="workspace-motion" key={mode + '/' + (view.dataset ?? '') + '/' + route + '/' + historyVersion}
           initial={{ opacity: reduced ? 1 : .8 }} animate={{ opacity: 1 }} exit={{ opacity: reduced ? 1 : .8 }}
           transition={{ duration: reduced ? 0 : .12 }}>
-          {content}
+          <Suspense fallback={<Loading label="Đang mở không gian làm việc…"/>}>{content}</Suspense>
         </motion.div>
       </AnimatePresence>
       <footer className="app-footer"><span><ShieldCheck size={14}/>{route === 'twin-studio' ? 'Cấu hình cục bộ theo từng cửa hàng' : normal ? 'Dữ liệu mô phỏng' : mode === 'RESEARCH' ? 'Nguồn nghiên cứu offline' : 'Pilot chưa kết nối'}</span>

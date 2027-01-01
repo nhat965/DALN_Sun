@@ -13,6 +13,7 @@ export type AnalyticsContext = {
 };
 export type ResearchContext = { camera: Camera; frame: number; start: number; end: number; zone: string };
 export type DecisionKind = 'checkout' | 'inventory' | 'staffing' | 'layout';
+export const decisionRoute = (type: DecisionKind) => 'what-if-' + type;
 export type DecisionOptions = Record<string, string>;
 export type WorkspaceContext = {
   route: string;

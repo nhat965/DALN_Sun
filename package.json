@@ -39,6 +39,7 @@
     "retail:inventory:record": "node scripts/record_inventory.mjs",
     "retail:inventory:browser": "node scripts/qa_inventory.mjs",
     "retail:inventory:browser:replay": "node scripts/measure_inventory_replay.mjs",
+    "retail:inventory:browser:open": "node scripts/measure_inventory_open.mjs",
     "test:inventory": "node --test tests/inventory_*.test.mjs",
     "spatial:citic": "node frontend/start.mjs --citic",
     "product:start": "node frontend/start.mjs",
