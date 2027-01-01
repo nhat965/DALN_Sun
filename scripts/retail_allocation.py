@@ -41,12 +41,17 @@ def main():
     summary.add_argument("--group", choices=["all", "development", "retrospective", "transfer"], default="all")
     load = commands.add_parser("pressure", help="break down published train outcomes by prior-week SKU-day count")
     load.add_argument("--group", choices=["development", "retrospective"], required=True)
+    prefix = commands.add_parser("prefix", help="perturb future train data in memory and compare all replay pages")
+    prefix.add_argument("--fold", type=int, choices=FOLDS, required=True)
     args = parser.parse_args()
     if args.command == "prepare":
         print(json.dumps(prepare_train()))
     elif args.command in {"transfer-lock", "transfer"}:
         result = transfer_command(study_root(), freeze=args.command == "transfer-lock")
         print(json.dumps(result, allow_nan=False))
+    elif args.command == "prefix":
+        from packages.dataset_validation.allocation_prefix import check_prefix
+        print(json.dumps(check_prefix(study_root(), args.fold), allow_nan=False))
     elif args.command == "pressure":
         from packages.dataset_validation.allocation_pressure import pressure
         print(json.dumps(pressure(study_root(), args.group), allow_nan=False))
