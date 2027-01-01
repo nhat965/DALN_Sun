@@ -1,7 +1,7 @@
 """Source semantics audit. Publisher hindsight fields never enter the inventory reducer."""
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import closing
 from datetime import date
 import json
@@ -234,6 +234,47 @@ def gap_review(db, last):
                 examples=examples)
 
 
+def gap_balance(db):
+    """Test the same numerical identity for missing and reported closes after excluding overlap."""
+    path = GAP_PROTOCOL.with_name("inventory-gap-balance-v1.json")
+    pin = "daf116ebfab39bf657ee1e3e88d8b0853d9259624a46a4ebfd4f38db2c5a4de6"
+    require(sha(path) == pin, "Gap balance protocol changed")
+    plan = json.loads(path.read_bytes())
+    require(plan["revision"] == REVISION and plan["priorAnalysis"] == GAP_PIN, "Source mismatch")
+    # Strictly positive lines only. Reject ambiguous intervals even when their quantities agree.
+    cursor = db.execute("""
+      WITH days AS (
+        SELECT store,sku,channel,day,sum(units) AS sales FROM activity GROUP BY store,sku,channel,day
+        HAVING min(CASE WHEN returnFlag=0 AND units>0 THEN 1 ELSE 0 END)=1
+      )
+      SELECT a.store,a.day,a.sales,p.stock,s.stock,count(*) FROM days a
+      JOIN spans p ON a.store=p.store AND a.sku=p.sku AND a.channel=p.channel
+        AND date(a.day,'-1 day') BETWEEN p.start AND p.end
+      LEFT JOIN spans s ON a.store=s.store AND a.sku=s.sku AND a.channel=s.channel
+        AND a.day BETWEEN s.start AND s.end
+      GROUP BY a.store,a.sku,a.channel,a.day
+    """)
+    def table():
+        return {k: [0, 0, 0] for k in plan["comparisons"]}
+
+    totals = table()
+    groups = {dim: defaultdict(table) for dim in ("store", "quarter", "sales", "prior")}
+    for store, day, sales, prior, current, n in cursor:
+        require(n == 1, "Ambiguous close")
+        if prior <= 0:
+            continue
+        row = "missing" if current is None else "positive" if current > 0 else "negative" if current < 0 else "zero"
+        col = 1 + (sales > prior) - (sales < prior)
+        totals[row][col] += 1
+        quarter = f"{day[:4]}-Q{(int(day[5:7])-1)//3+1}"
+        for dim, key in (("store", store), ("quarter", quarter), ("sales", "1" if sales == 1 else "2+"),
+                         ("prior", "1" if prior == 1 else "2+")):
+            groups[dim][key][row][col] += 1
+    return dict(schema=plan["id"], status=plan["status"], protocol=pin, support=plan["support"],
+                columns=["salesBelowPrior", "salesEqualPrior", "salesAbovePrior"],
+                byClosingObservation=totals, cohorts=groups, limits=plan["use"])
+
+
 def independent_join():
     # Independently compare SQLite point coverage, without expanding intervals, to the JS sweep.
     doc, path = checked_artifact(study_root(), "set-d", {"contract": contract("set-d")})
@@ -261,6 +302,9 @@ def independent_join():
         require(all(sum(x[k] for x in channels.values()) == inclusive[k] for k in names), "Channel join totals")
         identity = interval_identity(db, doc["summary"]["last"])
         gaps = gap_review(db, doc["summary"]["last"])
+        comparison = gap_balance(db)
+        require(sum(comparison["byClosingObservation"]["missing"]) <=
+                gaps["groups"]["interrupted"]["ageDays"]["1"], "Different positive-sale population")
         require(gaps["missing"] == inclusive["missing"] and
                 sum(g["keys"] for g in gaps["groups"].values()) + gaps["withoutPositiveSale"] == gaps["missing"],
                 "Coverage population changed")
@@ -270,7 +314,8 @@ def independent_join():
                                                              "s.start<=a.day AND a.day<s.end")).fetchone(), strict=True))
     require(inclusive["lines"] == exclusive["lines"] == FILES["set-d/sales.parquet"]["rows"], "Join multiplication")
     return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive,
-                byChannel=channels, storeProductsWithMultipleChannels=multiple, salesIdentity=identity, gapReview=gaps)
+                byChannel=channels, storeProductsWithMultipleChannels=multiple, salesIdentity=identity, gapReview=gaps,
+                priorComparison=comparison)
 
 
 def weekly(t):

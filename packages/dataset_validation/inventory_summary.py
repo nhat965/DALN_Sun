@@ -132,6 +132,7 @@ class Export:
                 "Independent interval counts differ")
         gaps = join["gapReview"]
         require(gaps["protocol"] == checksum(CONFIG/"inventory-gap-review-v1.json") and
+                join["priorComparison"]["protocol"] == checksum(CONFIG/"inventory-gap-balance-v1.json") and
                 gaps["missing"] == d["coverage"]["missing"] and
                 sum(g["keys"] for g in gaps["groups"].values()) == d["positiveSalesMissing"],
                 "Coverage investigation differs from ledger replay")

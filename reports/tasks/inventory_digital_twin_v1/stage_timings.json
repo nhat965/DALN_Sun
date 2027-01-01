@@ -5,7 +5,7 @@
   "test-shop": {"wallSeconds": 35.5081802, "cpuSeconds": 30.125, "processPeakRSS": 418500608, "averageSampledRSS": 408263275, "rssSamples": 2904, "rowsPerSecond": 11695.107934594},
   "bhagwati": {"wallSeconds": 0.1750218, "cpuSeconds": 0.14, "processPeakRSS": 418500608, "averageSampledRSS": 405058048, "rssSamples": 24, "rowsPerSecond": 12478.445542212},
   "bhagwatiBuild": {"remeasured": false, "validationSeconds": 0.1874641, "decodeSeconds": 0.0385503, "normalizeSeconds": 0.0068162, "indexSeconds": 0.0299879, "cpuSeconds": 0.15625, "wallSeconds": 0.2628215},
-  "sourceAuditSeconds": 4.5694826,
+  "sourceAuditSeconds": 5.3562646,
   "projection": [
     {
       "dataset": "set-c",

@@ -4,7 +4,7 @@ import sqlite3
 import unittest
 
 from packages.dataset_validation.inventory_index import SQL
-from packages.dataset_validation.inventory_source_audit import gap_review, interval_identity
+from packages.dataset_validation.inventory_source_audit import gap_balance, gap_review, interval_identity
 
 
 class IntervalSalesAudit(unittest.TestCase):
@@ -42,6 +42,12 @@ class IntervalSalesAudit(unittest.TestCase):
                     db.execute("INSERT INTO spans VALUES('s',?,'a',?,1,'cat',?,?)",
                                (str(product), day, day, stock))
             result = interval_identity(db, "2024-01-03")
+            comparison = gap_balance(db)["byClosingObservation"]
+            # Only the single sale and the two clean positive lines pass this stricter support.
+            self.assertEqual(comparison["positive"], [2, 0, 0])
+            db.execute("DELETE FROM spans WHERE start='2024-01-02'")
+            db.execute("UPDATE spans SET stock=3 WHERE start='2024-01-01'")
+            self.assertEqual(gap_balance(db)["byClosingObservation"]["missing"], [0, 2, 0])
         self.assertEqual(result["cleanPositive"], 3)
         self.assertEqual(result["matched"], 3)
         self.assertEqual(result["signedSensitivity"]["matched"], 7)

@@ -100,6 +100,14 @@ class ResearchIntegrity(unittest.TestCase):
         result = report("reconciliation_metrics")
         gap = result["independentSQL"]["gapReview"]
         summary = result["intervals"]
+        comparison = result["independentSQL"]["priorComparison"]
+        self.assertEqual(comparison["protocol"], sha(REPO/"configs/research/inventory-gap-balance-v1.json"))
+        for name, vector in comparison["byClosingObservation"].items():
+            self.assertLessEqual(sum(vector), summary["coverage"][name])
+            for counts in comparison["cohorts"].values():
+                self.assertEqual([sum(r[name][j] for r in counts.values()) for j in range(3)], vector)
+        self.assertLessEqual(sum(comparison["byClosingObservation"]["missing"]),
+                             gap["groups"]["interrupted"]["ageDays"]["1"])
         self.assertEqual(gap["protocol"], sha(REPO/"configs/research/inventory-gap-review-v1.json"))
         self.assertEqual(gap["missing"], summary["coverage"]["missing"])
         self.assertEqual(gap["missing"] - gap["withoutPositiveSale"], summary["positiveSalesMissing"])
