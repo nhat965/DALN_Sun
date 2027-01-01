@@ -6,7 +6,8 @@ Mở **D:\SmartStore_Demos\Mo_SmartStore_Inventory_v1.cmd**. Trình mở sử d�
 
 - **Xem nhanh trong 3 phút**. Chọn **Tình huống**, xem một số tồn âm và một trường hợp thiếu bản ghi. Mở **Bằng chứng nguồn**, **Công việc** và **Phát lại**. Sau đó chọn ca Set C ở mục 5 để thử thời gian giao.
 - **Xem video có chú thích tiếng Việt**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1.lnk`. Bản quay ngày 01/01/2027 dài 4 phút 59 giây, Full HD, từ giao diện đang chạy trên dữ liệu công khai. Bản quay có trước chức năng lưu phiếu và hậu kiểm cả buổi. Xem ảnh hoặc mở ứng dụng để thử những thay đổi sau đó.
-- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T15-35-17-223Z` có 70 ảnh. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png`, `lost-opportunity.png`, `morning.png` và `flows.png`. Ảnh và video ở máy cục bộ.
+- **Xem thao tác kiểm tra và chia hàng**. Mở `D:\SmartStore_Demos\Xem_SmartStore_Inventory_v1_VanHanh.lnk`. Video Full HD thứ hai dài 2 phút 32 giây, có 23 chú thích tiếng Việt. Ứng dụng gọi API cục bộ 31 lần trong lúc quay. Bản này quay trước khi tối ưu chỉ mục tuần và sửa bộ chọn cửa hàng LT. Video không minh họa LT.
+- **Xem ảnh**. Thư mục `D:\SmartStore_Runs\inventory-digital-twin-v1\output\playwright\2027-01-01T18-21-52-161Z` có 88 tệp ảnh từ 89 lần chụp, tên `weekly` dùng hai lần. Bắt đầu với `overview.png`, `negative.png`, `missing.png`, `simulation-means.png`, `lost-opportunity.png`, `morning.png`, `flows.png` và `capacity-review.png`. Ảnh và video ở máy cục bộ.
 
 Trong PowerShell có thể kiểm tra và mở bằng lệnh sau.
 
@@ -108,6 +109,8 @@ FreshRetailNet-LT, tuần bắt đầu 14/10/2024, cấp lượt ở cuối các
 
 Đây là hồi cứu trên cờ theo giờ của LT. Chưa đủ bằng chứng chuyển mặc định từ P0.
 
+**Kiểm tra mốc thời gian của danh sách.** Tắt hậu kiểm và chọn tuần 21/10/2024. Ngày 21, cửa hàng 723 chưa đủ điều kiện ở ô 06. Đổi sang ngày 22, chọn 723 rồi quay về ngày 21. Đã kiểm tra trên Chrome rằng ô chọn để trống, có giải thích và các quyết định ngày 22 biến mất. Danh sách toàn tuần chỉ dùng trong hậu kiểm.
+
 ### 5. Đổi thời gian nhận hàng và phát lại ba phương án
 
 ```powershell
@@ -175,6 +178,40 @@ Test-shop, cửa hàng ẩn danh `SHOP`, tuần chốt 06/03/2022. Dùng lịch 
 Ảnh `weekly.png`, `weekly-320.png`, `weekly-review.png` và `weekly-review-320.png` nằm trong `output/playwright/2027-01-01T17-23-21-759Z` tại vùng kết quả. Có thể đối chiếu các ca bằng `npm run retail:inventory:replay -- weekly book book-extra --review`. Lệnh `weekly` từ trước vẫn mở dữ liệu VN2.
 
 Muốn đo đủ 39 tuần Test-shop, sau khi có dự báo hãy chạy `npm run retail:inventory:weekly` rồi `npm run retail:inventory:weekly:verify`. Phép đối chiếu độc lập đọc Parquet gốc và điểm mô hình đã cố định, không huấn luyện lại.
+
+<a id="chia-hang-theo-han-muc"></a>
+
+### 5d. Mã nào được cấp thêm khi số lô và số mã bị giới hạn?
+
+```powershell
+npm run retail:inventory:dev -- --open capacity
+npm run retail:inventory:simulate -- capacity --review
+npm run retail:inventory:simulate -- capacity-cost --review
+```
+
+Test-shop, cửa hàng `SHOP`, từ 12/12/2021 đến chốt 06/03/2022 trên lịch đã dịch. Hậu kiểm dùng số bán của tuần chốt 13/03. Lệnh đầu mở giao diện. Hai lệnh còn lại có thể chạy từ cửa sổ khác.
+
+1. Trong **Chia hàng khi có giới hạn**, chọn tối đa 3.000 đơn vị và 125 mã, lô một đơn vị, dùng 100% số dư. Xác nhận giả định, chọn **So sánh cách cấp hàng**. So hai dòng **Phân vị 90%** và **Chia lô theo 90%**. Lượng yêu cầu từng mã giống nhau. Mở danh sách mã chưa nhận, xem lý do và đổi trang.
+2. Mở **Hậu kiểm cả cửa hàng theo số bán tuần sau**. Đối chiếu với kết quả đã chạy trong bảng dưới. Chỉ thay đổi việc phân bổ trước khi bán. Số bán và tồn quan sát được giữ nguyên.
+3. Mở lại bằng `npm run retail:inventory:dev -- --open capacity-cost` để xem mã bị giảm lượng cấp. Đổi giới hạn hoặc cỡ lô để kiểm tra kết quả cũ được ẩn. Chọn **Khôi phục** để bỏ xác nhận.
+
+| Phạm vi | Cấp theo yêu cầu lớn trước | Chia lô theo lịch sử |
+|---|---:|---:|
+| A118582, lượng cấp và lượng thiếu | 0 và 140 | 80 và 60 |
+| A101554, lượng cấp và lượng thiếu | 281 và 0 | 157 và 57 |
+| Số mã nhận hàng cả cửa hàng | 8 | 56 |
+| Lượng thiếu cả cửa hàng | 2.748 | 2.412 |
+
+Mức giảm 336 đơn vị của cửa hàng đi kèm thiếu thêm 57 ở A101554. Ngay cả khi biết trước số bán, với hai giới hạn trên vẫn thiếu ít nhất 1.762 đơn vị. Cận này chỉ dùng để giải thích sau khi biết kết quả. Chưa có bằng chứng nhu cầu đầy đủ, thời gian nhận thực tế hay chi phí. Xem [đối chiếu cả 39 tuần](weekly_capacity.json) và ảnh `capacity-review-320.png` trong thư mục ở đầu trang.
+
+Khi đã có sổ Test-shop và chỉ mục dự báo đúng phiên bản, lệnh đầu dưới đây dựng chỉ mục phân bổ. Ba lệnh tiếp theo dành cho nghiên cứu, kiểm độc lập và đo HTTP khi đã có bản dựng giao diện. Trình mở ứng dụng không tự chạy các bước này.
+
+```powershell
+npm run retail:inventory:capacity:build
+npm run retail:inventory:capacity
+npm run retail:inventory:capacity:verify
+npm run retail:inventory:capacity:http
+```
 
 ### 6. Xem vị trí khi có quyền gắn kệ
 
@@ -333,7 +370,9 @@ Sau khi đủ các nghiên cứu, `npm run retail:inventory:report` xuất bản
 
 Chạy `npm run retail:inventory:replay` để đối chiếu các ca tồn âm, thiếu kỳ, rủi ro và mô phỏng với mã SHA-256 đã ghi. Có thể chọn ca cụ thể bằng `npm run retail:inventory:replay -- negative missing`. Thêm `--all` thay cho tên ca để dùng mọi nguồn tùy chọn đã chuẩn bị. Chỉ khi thêm `--review` mới đọc cả kết quả sau thời điểm chốt.
 
-Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 63/63 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
+Trên máy nghiên cứu, `npm run retail:inventory:replay -- --all --review` đã khớp 67/67 đầu ra. Lệnh chỉ đọc chỉ mục cục bộ. Nếu dữ liệu chưa có hoặc khác phiên bản, lệnh báo ca chưa khớp và trả mã khác 0. Kết quả khớp cho biết có thể tái tạo đầu ra trên cùng dữ liệu. Độ đúng thực địa cần bằng chứng riêng.
+
+Lần kiểm tra cuối trên Chrome có 52 nhóm thao tác, 432 yêu cầu và không có lỗi console. Mở lần đầu 426,7 ms, P95 đổi cửa hàng 85,1 ms và đổi mã 133,3 ms trên 20 lượt mỗi loại. Có thể đối chiếu `finalIntegration` trong [nhật ký kiểm tra](test_evidence.json). Lệnh ghi video thứ hai là `npm run retail:inventory:record -- --operations`.
 
 | Dấu hiệu | Việc cần làm |
 |---|---|

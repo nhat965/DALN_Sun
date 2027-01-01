@@ -114,6 +114,28 @@
   ],
   "screened": [
     {
+      "group": "B",
+      "title": "France · Prix des carburants, ruptures et fermetures",
+      "sources": [
+        {
+          "url": "https://www.prix-carburants.gouv.fr/rubrique/opendata/",
+          "utc": "2027-01-01T18:17:57Z",
+          "metadataSha256": "91ef6c145ff30fc26c06291e58a0de4817467a2ab494abd8395c701e6d654245",
+          "metadataBytes": 21787
+        },
+        {
+          "url": "https://www.data.gouv.fr/api/1/datasets/?q=prix%20carburants&page_size=10",
+          "utc": "2027-01-01T18:17:57Z",
+          "metadataSha256": "70f833a088b441febfb52446c6d8140ec6def6c3096e91ad8bd43a021c95739c",
+          "metadataBytes": 127662
+        }
+      ],
+      "licenseSignal": "Licence Ouverte 2.0 linked from publisher documentation",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Documentation only. Fuel unavailability may represent a shortage or non-distribution. Station closure is separate. No comparable normalized sales or hourly grocery labels for P5 confirmation. No payload acquired or checksum, clock or completeness validated."
+    },
+    {
       "group": "A",
       "title": "USAID Intelligent Forecasting Challenge · Côte d’Ivoire eLMIS",
       "sources": [

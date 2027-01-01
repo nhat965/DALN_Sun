@@ -86,11 +86,11 @@ Các đường dẫn dưới `/retail/inventory/v1/` kết thúc bằng `.json`.
 | Ưu tiên mã có bán | `inspection-plan` | Chỉ Set D. Bắt buộc `store`, `date`, `dataset=set-d`, `index`, `revision`, `budget` và `comparison` bằng `outputChecksum` của luân phiên tương ứng. Từ chối nhãn hậu kiểm. |
 | SKU | `snapshot`, `history`, `ledger`, `reconciliation`, `forecast`, `decisions`, `inspection`, `evidence`, `replay` | Cần SKU và kênh nếu có nhiều kênh. Lịch sử tối đa 180 kỳ, cửa sổ bằng chứng tối đa 28. Chỉ `replay?review=1` mở kết quả sau mốc trong luồng phát lại. |
 | Hậu kiểm công việc | `inspection-review` | Chỉ C và D. Bắt buộc `review=1`, `dataset`, `store`, `date`, `revision`, `index`, `budget` 5, 10 hoặc 20. Để xem một việc, truyền đủ `sku`, `channel`, `snapshot`, `work`. Khác phiên bản hoặc liên kết trả 409. |
-| Theo giờ | `policy-catalog`, `allocation`, `policy-comparison` | Chỉ FreshRetailNet-LT. Không gửi kết quả tương lai trong chế độ tại thời điểm. |
+| Theo giờ | `policy-catalog`, `allocation`, `policy-comparison` | Chỉ FreshRetailNet-LT. Danh sách mặc định tại ngày chọn. Đọc toàn tuần và so kết quả khi bật hậu kiểm. |
 | Theo phút | `intraday-catalog`, `intraday-replay` | NHI, tham số `date`, `step` từ 0 đến 60 và `sku`. Chi tiết cần `store`, có thể chốt cả `index` và `scoreIndex`. `review=1` mở kết quả sau năm bản tin. |
 | Vị trí | `spatial-binding`, `spatial-exercise`, `shelf-catalog`, `shelf-annotation` | Cửa hàng công khai chưa gắn bản đồ. Tách ảnh và dữ liệu tổng hợp. |
 | Nguồn khác | `pickup-catalog`, `pickup-replay`, `apparel-catalog`, `apparel-replay`, `delivery-profile` | Phạm vi và ngày giờ theo từng bộ. |
-| Kịch bản | POST `simulation` với JSON | Mô phỏng ngày, hoặc chế độ `VN2`, `CYCLE` hay `WEEKLY_LEDGER` với nguồn và mốc phù hợp. Không ghi thay đổi vào sổ. |
+| Kịch bản | POST `simulation` với JSON | Mô phỏng ngày, hoặc chế độ `VN2`, `CYCLE`, `WEEKLY_LEDGER` hay `WEEKLY_CAPACITY` với nguồn và mốc phù hợp. Không ghi thay đổi vào sổ. |
 | Hậu kiểm lịch giao | POST `simulation-review` với JSON | C, D và Test-shop. Bắt buộc `review=1`, `dataset`, `store`, `sku`, `channel`, `date`, `revision`, `index`. Nội dung chỉ gồm `scenario`, `snapshot`, `inputChecksum` và `outputChecksum` của mô phỏng đã chạy. |
 
 Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đường dẫn sau cổng bằng một dòng sau.
@@ -105,6 +105,12 @@ Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đư�
 ```
 
 Phiên bản phản hồi `inventory.api.1`. Body tối đa 8 KiB, phản hồi tối đa 512 KiB. Lỗi trả mã thay cho đường dẫn nội bộ. Mã 400 báo sai yêu cầu, 404 báo thiếu thực thể, 409 báo lựa chọn cũ, 413 báo vượt kích thước, 422 báo thiếu bằng chứng và 503 báo chỉ mục chưa sẵn sàng hoặc tài nguyên bận. React kiểm tra cấu trúc và phạm vi phản hồi, hủy yêu cầu khi thay đổi nhanh.
+
+### Danh sách cửa hàng và phạm vi bằng chứng
+
+Với LT, [bộ đọc](../../../packages/retail_dashboard/inventory_policy_api.mjs) nhận `week` hoặc `date`. Nếu có cả hai, ngày phải nằm trong tuần. Khi không chỉ rõ ngày, lấy ngày đầu tuần. Chế độ mặc định `AS_OF` chỉ đọc đoạn điểm 06h của ngày đó trong khối tuần. Giá trị −2 là vắng, −1 là đã có cờ hết hàng và vẫn thuộc danh mục. Truy vấn trực tiếp vào ngày chưa có mã đủ điều kiện trả `STORE_NOT_FOUND` như cửa hàng vắng. Giao diện bỏ lựa chọn khi ngày mới chưa có dữ liệu. Chỉ `policy-catalog` với `review=1` và không kèm `date` trả danh mục toàn tuần ở chế độ `POST_REVIEW`. Đây là điều kiện trong kho lưu trữ, không bảo đảm thời điểm ấn hành thực tế.
+
+Với bất thường nhiều kỳ, `evidenceReferences` trong tóm tắt chỉ nêu dòng ở kỳ chốt. Cần đọc `evidence.json` cho đúng nguồn, phiên bản, cửa hàng, mã, kênh và mốc, sau đó dùng `periods`, `timeWindow` của dấu hiệu và `windowDigest` để kiểm tra chuỗi liên quan. Không dùng danh sách rút gọn làm bằng chứng đầy đủ về diễn biến hay nguyên nhân. Giữ nguyên hợp đồng sổ và bộ đánh giá đã khóa.
 
 ### Hậu kiểm lịch giao
 
@@ -145,6 +151,15 @@ Với `dataset=test-shop`, `store=SHOP`, `channel=-`, mã, ngày và hai khóa n
 Ba tham số gồm phần số dư giả định dùng được `usablePercent` (0, 50, 100), cỡ lô `pack` (1–1.000), mức dự trữ `safety` (0–10.000). Mỗi cách chọn lô nguyên nhỏ nhất để đạt lượng bán mục tiêu cộng dự trữ sau khi trừ tồn đầu giả định. Đối chứng luôn nhập 0. So sánh cùng một lượng bổ sung khi nhận trước lúc bán và khi lô đó vẫn đang chờ ở lần chốt sau. Không tự đặt lại, không ghi bù thiếu hụt, không gán giá trị tiền. Số bán thử ở các phân vị và trung bình làm tròn đến 0,1. Nguồn gốc của lượng bổ sung giữ nguyên khi đổi mức bán thử.
 
 Chỉ khi mở hậu kiểm mới đọc số bán tại lần chốt sau đúng bảy ngày. Phải dựng lại được kế hoạch và đối chiếu các mã trước khi đọc. Nếu thiếu số bán hoặc vượt kỳ thì bỏ trống bảng. Số dư sau mốc, kể cả giá trị âm hoặc thiếu, chỉ để đối chiếu. Mã kết quả trên trình duyệt còn được xác minh lại với dữ liệu, phiên bản dự báo và lô đã chọn. Đổi tham số hoặc sản phẩm sẽ hủy truy vấn và loại kết quả cũ.
+
+### Chia hàng theo hạn mức tuần
+
+Chế độ `WEEKLY_CAPACITY` dùng [bộ cấp theo lô](../../../packages/retail_dashboard/inventory_capacity.mjs) và [hai đường mô phỏng sẵn có](../../../packages/retail_dashboard/inventory_capacity_simulation.mjs). Nguồn là Test-shop, cửa hàng `SHOP`, kênh `-`, 39 mốc Chủ nhật trong [giao thức](../../../configs/research/inventory-weekly-capacity-v1.json). Mỗi mốc dùng 13 tuần lịch sử và bản dự báo đúng phiên bản. Chỉ mục chứa các khung đã chốt cho toàn cửa hàng, mỗi mã được đọc theo thời gian một lượt. Mã đang mở trên màn hình dùng để giải thích và kiểm phiên bản. Bộ phân bổ xét mọi mã đủ điều kiện, kể cả khi người dùng lọc trang.
+
+- Gửi `assumeBook=true`, `snapshot`, `forecast` gồm `index` và `model`, `settings` và `list`. Các trần `units` và `slots` là số nguyên từ 0 tới 30.000 và 3.000. Cỡ lô `pack` từ 1 tới 1.000. `usablePercent` nhận 0, 50, 100. Danh sách gồm phương pháp, nhóm yêu cầu, đã cấp, cấp một phần hoặc bị hoãn và trang 10 mã. Mỗi mã được cấp ít nhất một lô chiếm một chỗ.
+- Các phương án cơ bản ưu tiên mức thiếu so với mục tiêu lớn nhất trước. Hai phương án chia lô chọn tối đa số mã cho phép theo tổng số bán trong lịch sử có thể đáp ứng thêm. Trong nhóm này, cấp từng lô theo phần bán tăng thêm trong 13 tuần, dừng khi không còn lợi ích lịch sử hoặc hết hạn mức. Khi bằng điểm, giữ thứ tự đã xếp. Dùng phần mười nguyên và chỉ cấp trọn lô. Không suy ra nhu cầu bị mất hay giá trị tài chính.
+- Giao diện kiểm `inputChecksum`, `outputChecksum`, `planChecksum` và mã quan sát. Hậu kiểm phải khớp kế hoạch và trang trước khi đọc số bán tuần sau. Thiếu kết quả của bất kỳ mã đủ điều kiện nào thì giữ trống đối chiếu toàn cửa hàng. Chỉ ở hậu kiểm mới tách phần thiếu do giới hạn, do mức yêu cầu và do cách cấp. Cận dưới tính khi biết trước số bán không tham gia quyết định. Đổi tham số hủy kết quả cũ.
+- [Kiểm độc lập bằng Python](../../../packages/dataset_validation/inventory_capacity.py) dùng Parquet và dự báo đã khóa, kiểm tra từng mã, tuần, giới hạn và phép lấy mẫu lại. [Kết quả](weekly_capacity.json) chỉ áp dụng cho mô phỏng tuần riêng lẻ, không có đơn hàng thật.
 
 ## 5. Hiệu năng và phục hồi
 

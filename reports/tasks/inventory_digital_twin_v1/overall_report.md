@@ -34,7 +34,7 @@ Trước #19 đã có tổng hợp C/D, chưa có đường truy vấn từ mã 
 
 ## 2. Nguồn công khai, quyền sử dụng và dung lượng
 
-[Danh mục 13 nguồn](dataset_inventory.json) lưu phiên bản, giấy phép, tệp, SHA-256, trường, khoảng thời gian, phạm vi sử dụng và giới hạn. [Nhật ký tìm nguồn](dataset_discovery.json) ghi 67 nhóm được sàng lọc, 147 mục truy vấn metadata và các lần không xác minh được. Không tính lại một lịch sử chỉ vì có nhiều bản công bố.
+[Danh mục 13 nguồn](dataset_inventory.json) lưu phiên bản, giấy phép, tệp, SHA-256, trường, khoảng thời gian, phạm vi sử dụng và giới hạn. [Nhật ký tìm nguồn](dataset_discovery.json) ghi 68 nhóm được sàng lọc, 147 mục truy vấn metadata và các lần không xác minh được. Không tính lại một lịch sử chỉ vì có nhiều bản công bố.
 
 | Nguồn và phạm vi đã chạy | Mục đích hợp lệ |
 |---|---|
@@ -51,9 +51,9 @@ Trước #19 đã có tổng hợp C/D, chưa có đường truy vấn từ mã 
 
 M5, Favorita, Rossmann và hai bộ UCI phù hợp cho một số bài toán bán hàng. Thiếu nhãn tồn thích hợp để xác nhận P5. Một số bảng có tên liên quan ERP hoặc nhập hàng dùng số liệu tổng hợp, kết quả mô hình hoặc không xác minh được nguồn và quyền. SKU-110K, RPC, Products-10K và D2S không cung cấp quan hệ vị trí kệ–sổ trong phạm vi cần thử. Retail Shelf Void Detection còn vướng giấy phép. Giữ MMPTRACK và Perceive trong phạm vi không gian riêng. GroZi chưa xác minh được, truy vấn Harvard Dataverse và OpenML trả lỗi, một số truy vấn DataCite hết thời gian. Không coi các truy vấn lỗi là bằng chứng nguồn không tồn tại.
 
-**Dung lượng.** Đã đọc 1.982.669.221 byte thuộc các nguồn tích hợp, gồm cả bản gốc C/D và bản tin đăng lại. Thêm 1.430.607 byte chỉ để sàng lọc ECO5RD, CEMADOJA và CGC, tổng cộng 1.984.099.828 byte nội dung, chưa tính metadata và các lần truyền lại. Giữ 1.717.767.255 byte đầu vào. Dùng lại 421.834.865 byte train FreshRetailNet. Tại mốc kiểm kê 17:32 UTC, tổng logic 47.437.646.629 trên 50.000.000.000 byte, còn **2.562.353.371 byte** trong các vùng được tính. Dung lượng vật lý chỉ có cận dưới do 535 tệp cũ thiếu thông tin cấp phát. [Kiểm kê và cơ chế giữ ngân sách](storage.md).
+**Dung lượng.** Đã đọc 1.982.669.221 byte thuộc các nguồn tích hợp, gồm cả bản gốc C/D và bản tin đăng lại. Thêm 1.430.607 byte chỉ để sàng lọc ECO5RD, CEMADOJA và CGC, tổng cộng 1.984.099.828 byte nội dung, chưa tính metadata và các lần truyền lại. Giữ 1.717.767.255 byte đầu vào. Dùng lại 421.834.865 byte train FreshRetailNet. Tại mốc kiểm kê 18:25:45 UTC, 01/01/2027, tổng logic 47.528.129.403 trên 50.000.000.000 byte, còn **2.471.870.597 byte** trong các vùng được tính. Dung lượng vật lý chỉ có cận dưới do 535 tệp cũ thiếu thông tin cấp phát. [Kiểm kê và cơ chế giữ ngân sách](storage.md).
 
-**Kiểm tra thêm dữ liệu nhập và xuất.** Cổng Dominica mô tả ECO5RD có nhập, xuất và số dư. Trong ba tệp CSV, JSON và XLSX đọc thử, chỉ xác định được trường số dư. Tên quý của tệp tải cũng khác đường dẫn. Ở Đại học Brasília, từ điển số tồn có mô tả vật tư, còn yêu cầu cấp phát có giá trị tiền, thiếu lượng thực xuất và khóa SKU đủ để ghép. Với eLMIS Côte d’Ivoire, chưa xác minh quyền dùng ngoài cuộc thi và số 0 có thể do không báo cáo. CEMADOJA thiếu số lượng luân chuyển. Các trang ePoS của Kerala và Punjab cần quyền từ NIC. LemeBase B sử dụng dữ liệu tổng hợp nhân tạo. Không đưa các nguồn này vào sổ.
+**Kiểm tra thêm dữ liệu nhập và xuất.** Cổng Dominica mô tả ECO5RD có nhập, xuất và số dư. Trong ba tệp CSV, JSON và XLSX đọc thử, chỉ xác định được trường số dư. Tên quý của tệp tải cũng khác đường dẫn. Ở Đại học Brasília, từ điển số tồn có mô tả vật tư, còn yêu cầu cấp phát có giá trị tiền, thiếu lượng thực xuất và khóa SKU đủ để ghép. Với eLMIS Côte d’Ivoire, chưa xác minh quyền dùng ngoài cuộc thi và số 0 có thể do không báo cáo. CEMADOJA thiếu số lượng luân chuyển. Các trang ePoS của Kerala và Punjab cần quyền từ NIC. LemeBase B sử dụng dữ liệu tổng hợp nhân tạo. Không đưa các nguồn này vào sổ. Với [nguồn giá nhiên liệu của Pháp](https://www.prix-carburants.gouv.fr/rubrique/opendata/), mới kiểm tra tài liệu và metadata theo Licence Ouverte 2.0. Ngừng bán có thể là ngừng phân phối. Thiếu chuỗi bán và nhãn tạp hóa tương thích để xác nhận P5. Không tải bảng dữ liệu.
 
 ## 3. Thực nghiệm 1–3 · Tái dựng, đối chiếu và bất thường
 
@@ -271,6 +271,8 @@ P5 đáp ứng ba điều kiện hồi cứu đối với P0 ở các kỳ trên
 
 So P5 với P0, 330 cửa hàng tăng báo sớm, 211 giảm, 440 giữ nguyên. Có 18 cửa hàng xấu đi cả hai chỉ số. Ở 8.019 ngày có số SKU rủi ro vượt K, P5 có thêm 1.167 báo sớm nhưng mất 250 cơ hội sáng. Hai nhóm tải thấp hơn mất ròng 26 và 29 báo sớm. Riêng Chủ nhật mất 98 cơ hội sáng. Ngày P0 không hết lượt vẫn mất ròng 129 báo sớm. Các phân nhóm là thăm dò. Xem `lastslot` ở [hướng dẫn](demo_guide.md) để mở lại quyết định giữ lượt sai.
 
+**Sửa danh mục tại mốc xem.** Danh sách theo tuần từng hiện cả cửa hàng chưa có mã đủ điều kiện vào ngày chọn. Nay chỉ dùng tín hiệu ô 06 của chính ngày đó. [Đối chiếu theo ngày](policy_calls.json) có 133.509 ngày–cửa hàng đủ điều kiện và 184 ngày nằm trong danh sách tuần nhưng vắng tại ngày chọn. Trong đó 163 trước lần đầu đủ điều kiện, 21 sau lần cuối. Có 53 trường hợp vào thứ Hai, đã nằm trong các nhóm trên. Trên Chrome, cửa hàng 723 vắng ngày 21/10/2024, xuất hiện ngày 22/10 và không còn quyết định khi quay về ngày 21. Cả chín tổ hợp kỳ và K giữ nguyên số liệu, mã băm hành động và đối chiếu theo cặp. Đây là điều kiện của bản lưu, chưa chứng minh giờ nhận bản tin thực.
+
 **Cổng phát hành.** Tất cả là LT train từng được tiếp cận. Chưa có bảng tương thích hoàn toàn mới sau 20/07/2025, có 35 ngày lịch sử và tám tuần trọn vẹn để đăng ký xác nhận trước khi mở. Giữ P0. P3 và P5 là ứng viên nghiên cứu với đánh đổi khác nhau.
 
 ## 6. Thực nghiệm 6 · Nhập hàng có điều kiện
@@ -321,6 +323,28 @@ Lấy mẫu lại 2.000 lần theo mã cho chênh lệch lượng thiếu trên 
 
 **Đối chiếu.** Đã kiểm tra mã của 113.256 trạng thái và 323.022 kế hoạch cùng kết quả hậu kiểm. Python đọc trực tiếp Parquet và bảng dự báo cố định, khớp điều kiện tham gia, mọi lượng bổ sung và số dư của 3.230.220 trường hợp giao, các nhóm và chênh lệch. Lần đầu bộ xuất dừng vì trộn đơn vị với phần mười khi so đối chứng. Đã sửa thứ tự chuyển đơn vị rồi chạy lại toàn bộ. Lúc đối chiếu, sắp mã theo bảng chữ cái thay vì theo lần đầu đủ điều kiện làm thay đổi nhẹ 12 khoảng theo mã, không đổi ước lượng điểm hay khoảng theo tuần. Khi đánh số cụm giống nhau, các khoảng khớp. Giữ cả cách sắp chữ cái, với khoảng chính −0,441 đến −0,274. Xem [hướng dẫn ca minh họa](demo_guide.md#5c-bổ-sung-nhiều-hơn-có-giúp-đáp-ứng-số-bán-cả-tuần).
 
+### Khi cửa hàng chỉ có thể nhận một số lượng và số mã nhất định
+
+**EXPLORATORY · RETROSPECTIVE_ONLY · SIMULATION_ONLY.** [Giao thức chốt ở `e9b39d1`](../../../configs/research/inventory-weekly-capacity-v1.json) giữ nguyên dự báo và 39 tuần đã đọc ở Test-shop. Đây là ba cửa sổ 13 tuần của cùng cửa hàng ẩn danh. Trong 113.256 mốc của 2.904 mã có 5.581 mốc thiếu số dư và một mốc âm. Còn 107.674 mốc của 2.875 mã đủ điều kiện. Mỗi tuần khởi đầu từ sổ tại mốc đó, kể cả số 0. Tuần trước không chuyển kết quả mô phỏng sang tuần sau.
+
+[Đối chiếu 7 cách cấp và 7 cấu hình](weekly_capacity.json) dùng cùng trần cho mỗi cặp so sánh. Cấu hình chính cho phép tối đa 3.000 đơn vị, 125 mã nhận hàng mỗi tuần, lô một đơn vị. Giả định dùng được toàn bộ số dư, hàng về trước khi bán. Bảng cộng các lần mô phỏng độc lập. Cột cuối là số đơn vị bán đã ghi mà phương án không đủ hàng để đáp ứng.
+
+| Cách cấp | Đơn vị cấp | Lượt mã–tuần nhận | Đơn vị thiếu |
+|---|---:|---:|---:|
+| Không bổ sung | 0 | 0 | 124.862 |
+| Bình quân 13 tuần | 100.132 | 2.507 | 63.195 |
+| Trung bình Poisson | 85.349 | 3.676 | 67.268 |
+| Trung vị | 76.046 | 1.879 | 69.195 |
+| Phân vị 90% (Q90) | 110.914 | 1.370 | 70.705 |
+| Giữ yêu cầu Q90, chia từng lô theo lịch sử | 110.459 | 3.077 | 58.420 |
+| Chia từng lô theo lịch sử, dùng tuần bán nhiều nhất | 117.000 | 2.366 | 58.626 |
+
+**Hạn mức làm thay đổi kết luận.** Khi ưu tiên cấp hết yêu cầu lớn trước, Q90 cấp nhiều hơn Poisson 25.565 đơn vị nhưng thiếu nhiều hơn 3.437. Chênh lệch thiếu bình quân là +88,13 mỗi tuần. Khoảng 95% khi lấy mẫu từng tuần là [−6,31 đến 187,46], khi lấy mẫu khối bốn tuần là [8,59 đến 178,82]. Hai cách tính cho thấy kết luận nhạy với sự phụ thuộc giữa các tuần. Nếu tăng trần lên 6.000 đơn vị và giữ 125 mã, Q90 lại thiếu ít hơn 21.958 với 103.013 đơn vị cấp thêm.
+
+**Đổi cách chia, giữ nguyên lượng yêu cầu.** Với Q90, xét từng lô theo phần bán lịch sử mà lô tiếp theo có thể đáp ứng giúp giảm thiếu 12.285 đơn vị và dùng ít hơn 455 đơn vị so với cấp theo thứ tự yêu cầu lớn. Giảm thiếu ở 34 tuần, tăng ở 5 tuần. Theo mã, 405 tốt hơn, 29 kém hơn, 2.441 bằng nhau. Chênh lệch trung bình −315 đơn vị mỗi tuần, khoảng 95% [−408,97 đến −235,62] với 2.000 lần lấy mẫu lại theo khối bốn tuần trong từng cửa sổ. [Demo hai mã đi ngược chiều nhau](demo_guide.md#chia-hang-theo-han-muc) giúp xem ai phải nhường phần cấp.
+
+Python đọc Parquet gốc và bảng dự báo đã khóa, dùng hàng đợi ưu tiên để kiểm độc lập **5.276.026 phân bổ** và các phép tính hậu kiểm. Lịch đã dịch, chưa biết độ trễ giao, chi phí, lượng có thể bán thực hoặc nhu cầu bị che khuất. Kết quả chỉ cho biết độ nhạy với giả định tại một cửa hàng. Không tạo lệnh mua hay tính ROI.
+
 ### Các kịch bản với lịch sử và giả định cung ứng
 
 **Theo ngày.** Set C, 12 chuỗi có 28 ngày liên tục ghi số tồn dương và bán 0–9 đơn vị mỗi ngày, ít nhất tám ngày có bán, số dư khởi đầu 1–12. Đây là mẫu chủ đích có hoạt động cao. Mỗi kịch bản 21 ngày dùng 200 mẫu ghép cặp, sức chứa 30, hạt giống 2601–2612 theo thứ tự 12 mốc, giao chậm thêm 0–2 ngày. Tổng 91.200 quỹ đạo. Cả 12 số dư quan sát giữ nguyên. Giả định 1:1 chưa xác minh. Mỗi chuỗi có trọng số bằng nhau.
@@ -364,7 +388,11 @@ Quy tắc lịch sử giảm điểm ở 38 cửa hàng, tăng ở 29. Khoảng 
 
 **Không gian.** [Kết quả gắn vị trí](spatial_binding_status.json) kiểm tra năm trường hợp công khai, R12 tổng hợp, ảnh và ví dụ bộ nhập ShopMap có sẵn riêng trên máy. Một SKU thử có số dư cửa hàng 5, hai vị trí với số dư đều trống. Tín hiệu kệ trống tạo `HOLD_FOR_REVIEW`. Phiên bản hình học sai và bản chỉ xem bị chặn. Ở AgriShelf có 2.318 cặp ảnh–nhãn hợp lệ và 21.383 điểm, 136 tệp nhãn bị loại với nguyên nhân. Điểm ảnh không cho biết số dư hay tọa độ cửa hàng. Không dùng detector mới, không gắn dữ liệu công khai vào Site03 và không nâng cổng spatial.
 
-**Bản tích hợp sổ tuần.** Đã phát lại khớp 63/63 lệnh, kiểm tra tệp khởi chạy Windows và mở trong Chrome ở 320, 375, 768 và 1.440 px. Có 49 nhóm thao tác, 411 yêu cầu tồn kho, 83 ảnh và không có lỗi console ở lần chạy cuối. Mở tổng quan lần đầu mất 416,2 ms, P95 đổi cửa hàng 80,1 ms và đổi mã 133,3 ms trên 20 lượt mỗi loại. Khắc phục trường hợp liên kết thiếu kênh, yêu cầu xác nhận lại khi đổi phần số dư sử dụng và giữ bốn cột chính trong màn hình 320 px. Mốc đo và mã ảnh trong `weeklyLedger` của [bằng chứng kiểm tra](test_evidence.json).
+**Mốc tích hợp sổ tuần trước khi thêm hạn mức.** Đã phát lại khớp 63/63 lệnh, kiểm tra tệp khởi chạy Windows và mở trong Chrome ở 320, 375, 768 và 1.440 px. Có 49 nhóm thao tác, 411 yêu cầu tồn kho, 83 ảnh và không có lỗi console ở lần chạy này. Mở tổng quan lần đầu mất 416,2 ms, P95 đổi cửa hàng 80,1 ms và đổi mã 133,3 ms trên 20 lượt mỗi loại. Khắc phục trường hợp liên kết thiếu kênh, yêu cầu xác nhận lại khi đổi phần số dư sử dụng và giữ bốn cột chính trong màn hình 320 px. Mốc đo và mã ảnh trong `weeklyLedger` của [bằng chứng kiểm tra](test_evidence.json).
+
+**Bản bàn giao.** Tại mã chạy `a50948f`, [lần kiểm tra tích hợp cuối](test_evidence.json) khớp 67/67 lệnh phát lại, kiểm tra được launcher Windows và 52 nhóm thao tác trên Chrome. Có 432 yêu cầu, 89 lượt chụp tạo 88 tệp ảnh riêng do tên `weekly` dùng hai lần, không có lỗi console. Bốn chiều rộng kiểm tra là 320, 375, 768 và 1.440 px. Tổng quan đầu tiên mất 426,7 ms. P95 đổi cửa hàng 85,1 ms, đổi sản phẩm 133,3 ms trên 20 lượt mỗi loại. Hai video Full HD ghi trực tiếp ứng dụng, gồm hướng dẫn chung và luồng kiểm tra, phân bổ, hậu kiểm. Xem [cách mở trên Windows](demo_guide.md).
+
+Bản dựng React hoàn tất, còn hai cảnh báo kích thước gói. Các nhóm chạy cục bộ không có ca bỏ qua trong đợt tích hợp cuối. Riêng tồn kho có 113 kiểm thử Node và 82 kiểm thử Python, giao diện có 74 kiểm thử. Kết quả hợp đồng, bộ máy bằng chứng, các phiên bản bán lẻ, kiểm cú pháp 101 tệp JavaScript và 63 tệp Python được ghi theo từng lệnh trong `finalIntegration`. Giới hạn của ShopMap cũ nằm riêng ở mục 8.
 
 ## 8. Thực nghiệm 8 · Thiếu dữ liệu, lỗi và khôi phục
 
@@ -393,26 +421,28 @@ Windows, Ryzen 5 6600H, 12 luồng logic, RAM 16.312.721.408 byte, Node.js 24.16
 | Phát lại CGC trong Node | 0,77 s | 3.180 trạng thái và các phép thử đi kèm, RSS đỉnh 113,2 MB |
 | Dựng trước hàng đợi C và D | 26,12 s và 117,14 s | 259.126 và 884.177 việc, chỉ mục 27,26 MB và 36,38 MB |
 
-**Truy vấn và phục vụ.** Hai cấu hình có cùng 4.069 yêu cầu, 70.522.408 byte mỗi lần và cùng mã băm chuỗi yêu cầu–phản hồi theo thứ tự gửi. Sau khi mở rộng API cho lịch kiểm tra và lịch giao, hai lần đo lại cũng trùng với bản trước ở `b8f306c`. Cấu hình có một luồng phụ cho các truy vấn Set D đồng thời dùng 30,76 giây, CPU 24,66 giây, RSS trung bình lấy mẫu 422,5 MB và đỉnh 544,3 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng bộ nhớ đệm. Không áp tỷ lệ này cho toàn ứng dụng.
+**Chỉ mục phân bổ tuần.** Đọc lịch sử một lượt cho mỗi mã rồi dựng các mốc theo thời gian. Trên 182 mã × 39 tuần, thời gian từ 18,25 xuống 4,58 giây. Trên toàn bộ 2.904 mã, từ 279,385 xuống 67,836 giây. Tái sử dụng mất 0,339 giây. Có 39 khung nén, tổng 6.742.827 byte khớp từng byte, mã trạng thái và phân bổ giữ nguyên. Mã tệp SQLite thay đổi cùng phiên bản bộ dựng. Thử gián đoạn giữ nguyên tệp có trước. [Số đo](performance_metrics.json) ở `capacityBuild` và `capacityHTTP`. Trong 1.012 yêu cầu riêng, P95 sau lượt đầu khi đổi tuần là 35,53 ms cho lập kế hoạch và 115,87 ms cho hậu kiểm, 100 lượt mỗi nhóm. Không suy rộng sang tải nhiều máy.
+
+**Truy vấn và phục vụ.** Hai cấu hình có cùng 4.069 yêu cầu, 70.522.408 byte mỗi lần và cùng mã băm chuỗi yêu cầu–phản hồi theo thứ tự gửi. Sau sửa danh mục LT, cả hai lần đo trên tải chung đều khớp bản lưu ở `0b06c75`. Danh mục mới được kiểm tra riêng. Cấu hình có một luồng phụ cho các truy vấn Set D đồng thời dùng 30,87 giây, CPU 25,97 giây, RSS trung bình lấy mẫu 424,3 MB và đỉnh 525,3 MB. Mẫu riêng 40 lượt đọc cùng nhóm danh sách có 30 lần trúng bộ nhớ đệm. Không áp tỷ lệ này cho toàn ứng dụng.
 
 | Đường đo trên loopback | Mẫu | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| Lịch sử C | 100 | 8,62 | 11,49 | 12,33 |
-| Lịch sử khoảng D | 100 | 5,46 | 9,94 | 11,18 |
-| Cửa hàng–ngày D chưa có danh sách lưu | 40 | 36,11 | 42,05 | — |
-| Mô phỏng 3 × 100 | 100 | 9,82 | 12,31 | 13,05 |
-| Phát lại NHI tháng 3 | 122 | 2,78 | 3,52 | 4,54 |
-| Đổi giữa sáu buổi NHI, kiểm tra cả hai chỉ mục | 35 | 47,41 | 56,71 | — |
-| NHI 25/04, đến mốc chọn | 122 | 3,30 | 4,80 | 8,48 |
-| NHI 25/04, mở hậu kiểm 61 bản tin | 122 | 4,42 | 5,40 | 6,93 |
-| CGC, 15 nhóm hàng | 104 | 3,81 | 5,09 | 9,71 |
-| CGC, phát lại và phép thử thiếu luồng | 104 | 4,58 | 8,72 | 9,72 |
-| Nhiều cửa hàng đồng thời, tuần tự | 40 | 143,60 | 248,26 | — |
-| Cùng tải, có luồng phụ | 40 | 72,90 | 163,44 | — |
-| 40 cửa hàng khác nhau, tuần tự | 40 | 216,13 | 251,81 | — |
-| Cùng tải, có luồng phụ | 40 | 98,86 | 135,79 | — |
+| Lịch sử C | 100 | 8,15 | 10,48 | 11,56 |
+| Lịch sử khoảng D | 100 | 5,49 | 7,23 | 8,92 |
+| Cửa hàng–ngày D chưa có danh sách lưu | 40 | 35,51 | 40,75 | — |
+| Mô phỏng 3 × 100 | 100 | 9,72 | 12,37 | 13,92 |
+| Phát lại NHI tháng 3 | 122 | 2,74 | 3,47 | 4,92 |
+| Đổi giữa sáu buổi NHI, kiểm tra cả hai chỉ mục | 35 | 46,51 | 55,53 | — |
+| NHI 25/04, đến mốc chọn | 122 | 3,10 | 4,09 | 7,57 |
+| NHI 25/04, mở hậu kiểm 61 bản tin | 122 | 4,21 | 5,17 | 6,77 |
+| CGC, 15 nhóm hàng | 104 | 3,75 | 5,51 | 7,80 |
+| CGC, phát lại và phép thử thiếu luồng | 104 | 4,69 | 8,28 | 11,05 |
+| Nhiều cửa hàng đồng thời, tuần tự | 40 | 143,91 | 262,12 | — |
+| Cùng tải, có luồng phụ | 40 | 75,81 | 155,47 | — |
+| 40 cửa hàng khác nhau, tuần tự | 40 | 189,54 | 272,65 | — |
+| Cùng tải, có luồng phụ | 40 | 106,15 | 132,32 | — |
 
-P95 các nhóm trên dưới 200 ms khi có luồng phụ. Giá trị lớn nhất trong nhóm 40 cửa hàng khác nhau là 188,08 ms. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 109,12 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
+P95 các nhóm trên dưới 200 ms khi có luồng phụ. Giá trị lớn nhất trong nhóm 40 cửa hàng khác nhau là 139,33 ms. Mẫu ít hơn 100 không ghi P99. Lượt đầu lịch sử C là 110,96 ms. Đã từng gặp một lỗi 503 khi đo trong tiến trình riêng, nguyên nhân chưa xác định. Không có lượt bị từ chối trong lần đo đối chiếu cuối. Không suy rộng tới mạng thật hay triển khai nhiều máy.
 
 **Mô phỏng tuần.** Có 612 yêu cầu trong `npm run retail:inventory:benchmark -- --weekly`. P95 lập kế hoạch và hậu kiểm ở `A101554` là 10,27 và 11,50 ms, ở `A100303` là 8,79 và 11,73 ms. Khi chọn tuần cuối đã có số bán, không có dữ liệu cho tuần sau, hai mốc là 7,39 và 7,43 ms. Mỗi nhóm đo 100 lượt sau lượt đầu, đối chiếu mã kế hoạch và kết quả với hai ca trong phép đo toàn tập. Mã trạng thái quan sát không đổi sau mỗi nhóm.
 
@@ -437,7 +467,7 @@ Báo cáo giữ cặp đo v9 với 3.577 yêu cầu và v10 với 3.859 yêu c�
 
 Thử phát lại 700 rồi 1.400 bước trên cùng chuỗi 175 ngày. Kiểm tra năm trường mỗi bước và mã chuỗi. Sau thu gom bộ nhớ, cuối vòng 2–8 giữ 2.066 nút DOM và 304 listener. Dung lượng đối tượng tăng 416 byte, mã V8 tăng 1.492.608 byte giữa vòng đầu và cuối. Chưa thấy tăng đều dữ liệu phát lại còn sống trong thử nghiệm này. Cần kiểm tra lâu hơn trong môi trường triển khai.
 
-**Điểm nghẽn.** Phần dựng trước hàng đợi D vẫn lâu nhất trong các bước nêu trên. [Đo và đối chiếu hai bộ dựng](queue_build.json) cho thấy C mất nhiều thời gian truy vấn các cửa sổ trùng, D mất nhiều thời gian tạo từng quan sát. Đọc gộp tối đa 140 ngày của C rồi cắt đúng từng mốc, dùng ba luồng đọc riêng theo cửa hàng và một luồng ghi SQLite. So trên cùng phân vùng, thời gian C từ 100,94 xuống 25,28 giây, D từ 278,68 xuống 116,98 giây. RSS đỉnh lấy mẫu của cả nhóm tiến trình là 430,2 và 439,5 MB. Tái sử dụng hai chỉ mục mất 0,32 và 0,33 giây. Mỗi cấu hình đo một lần, khác thời điểm. Không chứng minh được lợi ích di chuyển sang DuckDB trong phạm vi này.
+**Điểm nghẽn.** Phần dựng trước hàng đợi D vẫn tốn nhiều thời gian hơn các chỉ mục sổ. Phép đối chiếu kịch bản tuần toàn tập là bước nghiên cứu dài hơn và không chạy khi mở ứng dụng. [Đo và đối chiếu hai bộ dựng](queue_build.json) cho thấy C mất nhiều thời gian truy vấn các cửa sổ trùng, D mất nhiều thời gian tạo từng quan sát. Đọc gộp tối đa 140 ngày của C rồi cắt đúng từng mốc, dùng ba luồng đọc riêng theo cửa hàng và một luồng ghi SQLite. So trên cùng phân vùng, thời gian C từ 100,94 xuống 25,28 giây, D từ 278,68 xuống 116,98 giây. RSS đỉnh lấy mẫu của cả nhóm tiến trình là 430,2 và 439,5 MB. Tái sử dụng hai chỉ mục mất 0,32 và 0,33 giây. Mỗi cấu hình đo một lần, khác thời điểm. Không chứng minh được lợi ích di chuyển sang DuckDB trong phạm vi này.
 
 ## 10. Bàn giao, ảnh hưởng và hoàn tác
 

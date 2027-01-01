@@ -1440,5 +1440,291 @@
     "projectionReplay": "cases.capacityProjection",
     "scope": "Public shifted weekly ledger. Same-store alternatives only. No orders or supplier evidence. Studio execution used existing loopback API.",
     "failures": "Initial frontend build read a version outside the typed forecast contract. Corrected before browser checks. Added a KeyboardInterrupt check preserving the existing marker, immutable SQLite and unrelated .part. Abrupt process kill can still leave scratch files. No historical file was removed."
+  },
+  "finalIntegration": {
+    "runtime": "a50948f1349985f33f9721635a9c221a55e15beb",
+    "scope": "Local Windows. Catalog correction, daily roster audit, HTTP and Chrome with pinned indexes. CI runs separately on the PR merge ref. Earlier sessions below their original keys retain the corresponding timing and scope.",
+    "enabledLocalIntegrations": [
+      "SMARTSTORE_TEST_CGC",
+      "SMARTSTORE_TEST_PUBLIC",
+      "SMARTSTORE_TEST_EXPLANATIONS",
+      "SMARTSTORE_TEST_ALLOCATION",
+      "SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS",
+      "SMARTSTORE_TEST_ALLOCATION_TIMING",
+      "SMARTSTORE_TEST_ALLOCATION_CONTENTION",
+      "SMARTSTORE_TEST_ALLOCATION_CAPACITY"
+    ],
+    "steps": [
+      {
+        "batch": "asof-lt-study-1",
+        "name": "catalog",
+        "command": "npm run retail:inventory:policy:review",
+        "startedUtc": "2027-01-01T18:17:09.8753742Z",
+        "wallSeconds": 188.4059,
+        "exitCode": 0,
+        "logSha256": "5a1e1aa91f175b1c91cb977ca48f47628250318f45c7989cec63eafd6e126810"
+      },
+      {
+        "batch": "asof-lt-study-1",
+        "name": "frontend",
+        "command": "npm run frontend:build",
+        "startedUtc": "2027-01-01T18:20:18.3026149Z",
+        "wallSeconds": 19.4931,
+        "exitCode": 0,
+        "logSha256": "08af72f07ab533cd345ea1d99b5661f79b5f7bd3e5be74260792427ae6f24acf",
+        "warnings": ["Vite chunks larger than 700 kB. Charts 710.41 kB and index 710.59 kB."]
+      },
+      {
+        "batch": "asof-http-browser-1",
+        "name": "serial",
+        "command": "npm run retail:inventory:benchmark -- --serial",
+        "startedUtc": "2027-01-01T18:20:43.1362970Z",
+        "wallSeconds": 35.2839,
+        "exitCode": 0,
+        "logSha256": "4c4cea9ff3533c343b1bceb37f650807676e5156cd05694d17aa85cd0ecc0938"
+      },
+      {
+        "batch": "asof-http-browser-1",
+        "name": "parallel",
+        "command": "npm run retail:inventory:benchmark",
+        "startedUtc": "2027-01-01T18:21:18.4400559Z",
+        "wallSeconds": 32.5086,
+        "exitCode": 0,
+        "logSha256": "86bcc15524543073c6a5b0065d30211def43a511b2fdcccf09ce4fab8ad26d40"
+      },
+      {
+        "batch": "asof-http-browser-1",
+        "name": "browser",
+        "command": "npm run retail:inventory:browser",
+        "startedUtc": "2027-01-01T18:21:50.9507723Z",
+        "wallSeconds": 72.3918,
+        "exitCode": 0,
+        "logSha256": "28691fc39bfc86cca06a40f72522b9b6f5e02638bba3cad709ed708130a85ef2"
+      },
+      {
+        "batch": "asof-http-browser-1",
+        "name": "replay",
+        "command": "npm run retail:inventory:replay -- --all --review",
+        "startedUtc": "2027-01-01T18:23:03.3440247Z",
+        "wallSeconds": 25.3325,
+        "exitCode": 0,
+        "logSha256": "cd904926250e605750992840ac3937e2375c581142f01adc47fdcf871e71d34b",
+        "matched": 67
+      },
+      {
+        "batch": "asof-http-browser-1",
+        "name": "launcher",
+        "command": "Mo_SmartStore_Inventory_v1.cmd --check",
+        "startedUtc": "2027-01-01T18:23:28.6831575Z",
+        "wallSeconds": 1.8748,
+        "exitCode": 0,
+        "logSha256": "37c270213478d7d3b982613a4152be15eabec823cceefef99d1d2bd0a80888f2",
+        "result": "Loopback served frontend and Set C, check server closed"
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "inventory",
+        "command": "npm run test:inventory",
+        "startedUtc": "2027-01-01T18:24:34.9024121Z",
+        "wallSeconds": 7.8826,
+        "exitCode": 0,
+        "logSha256": "c42e3cf206fff93a60d9ec2c7952905fe3ec6bea479717b31d0e976dfe9ca2d1",
+        "tests": 113,
+        "pass": 113,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "python-inventory",
+        "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
+        "startedUtc": "2027-01-01T18:24:42.8044036Z",
+        "wallSeconds": 3.6863,
+        "exitCode": 0,
+        "logSha256": "75d2be0598aa70c2cd0a3b492f8e8a5f34f5eb7f808a74695a451213dc9ef61d",
+        "tests": 82,
+        "pass": 82
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "morning",
+        "command": "npm run test:retail-morning",
+        "startedUtc": "2027-01-01T18:24:46.4979916Z",
+        "wallSeconds": 0.6755,
+        "exitCode": 0,
+        "logSha256": "b5c9e0985d22f40d4220081ec14bf8e6af6ac8e62ac95af67371397c21b7ed74",
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "python-morning",
+        "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -p test_retail_morning.py",
+        "startedUtc": "2027-01-01T18:24:47.1803847Z",
+        "wallSeconds": 1.3545,
+        "exitCode": 0,
+        "logSha256": "638d287c0b0a39696192d173099f90dfd19c0b1b2df974802576f431e7c9eb0b",
+        "tests": 4,
+        "pass": 4
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "allocation",
+        "command": "npm run test:retail-allocation",
+        "startedUtc": "2027-01-01T18:24:48.5419496Z",
+        "wallSeconds": 5.0784,
+        "exitCode": 0,
+        "logSha256": "51db41289d93879066542d7086c3e46ccf693a2baa8680ce68cf7747ee3c0cc9",
+        "tests": 48,
+        "pass": 48,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "intelligence",
+        "command": "npm run test:retail-intelligence",
+        "startedUtc": "2027-01-01T18:24:53.6297041Z",
+        "wallSeconds": 2.6379,
+        "exitCode": 0,
+        "logSha256": "c632d5298be0a78d49b30aaf4821f11486b1428746be769bf827e08166a3150f",
+        "tests": 24,
+        "pass": 24,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "contracts",
+        "command": "npm run test:contracts",
+        "startedUtc": "2027-01-01T18:24:56.2745662Z",
+        "wallSeconds": 1.0588,
+        "exitCode": 0,
+        "logSha256": "4a354223a113b4dc38d9a918fbac91226546c44815723b00df1c1b2827e92ad4",
+        "pass": 19,
+        "tests": 19
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "manifests",
+        "command": "npm run validate:manifests",
+        "startedUtc": "2027-01-01T18:24:57.3405072Z",
+        "wallSeconds": 0.5559,
+        "exitCode": 0,
+        "logSha256": "b324f26959118398b1c620c7ca1aed9a4953e2a3c88ecca0fac53e636cc8a84b",
+        "checked": 5,
+        "warnings": 18,
+        "physical": "NOT EVALUATED"
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "evidence",
+        "command": "npm run test:evidence-state-engine",
+        "startedUtc": "2027-01-01T18:24:57.9028278Z",
+        "wallSeconds": 3.5694,
+        "exitCode": 0,
+        "logSha256": "8f8b303923e53d4e0bacf1ae080812a872e9c97be4bebb3b8d74b9cf0e47dfe1",
+        "tests": 85,
+        "pass": 85,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "frontend",
+        "command": "npm --prefix frontend test",
+        "startedUtc": "2027-01-01T18:25:01.4784438Z",
+        "wallSeconds": 5.0551,
+        "exitCode": 0,
+        "logSha256": "55b4be0630a0ecc4706dc2a2d18954ab9a2ea3f423993ec51570756901f69cb5",
+        "tests": 74,
+        "pass": 74,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "doctor",
+        "command": "npm run retail:inventory:doctor",
+        "startedUtc": "2027-01-01T18:25:06.5417076Z",
+        "wallSeconds": 2.2205,
+        "exitCode": 0,
+        "logSha256": "47cbcf36cc4312f25fe98175a3849cf59b5ee2991cf98166a97c1a65525929e7"
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "node-syntax",
+        "command": "node --input-type=module -e \"import {execFileSync} from 'node:child_process';const files=execFileSync('git',['diff','--name-only','--diff-filter=ACMR','6c84985','--','*.mjs','*.js','*.cjs'],{encoding:'utf8'}).trim().split('\\n');for(const file of files)execFileSync(process.execPath,['--check',file]);console.log('checked',files.length);\"",
+        "startedUtc": "2027-01-01T18:25:08.7696140Z",
+        "wallSeconds": 4.162,
+        "exitCode": 0,
+        "logSha256": "533b6196d7a6414896013657b33664dc320ceb958ce8b7f7a12fc5b173405b9a",
+        "files": 101
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "python-syntax",
+        "command": ".venv/Scripts/python.exe -B -c \"from pathlib import Path; import subprocess; paths=subprocess.check_output(['git','diff','--name-only','--diff-filter=ACMR','6c84985','--','*.py'],text=True).splitlines(); [compile(Path(p).read_bytes(),p,'exec') for p in paths]; print('checked',len(paths))\"",
+        "startedUtc": "2027-01-01T18:25:12.9380110Z",
+        "wallSeconds": 0.2289,
+        "exitCode": 0,
+        "logSha256": "d8f12dcbcdb6fbb38d91b95fd6e28cbb67b725a5980c237ea23e9ff3352e22b3",
+        "files": 63
+      },
+      {
+        "batch": "final-inventory-integration-1",
+        "name": "diff",
+        "command": "git diff --check 6c84985",
+        "startedUtc": "2027-01-01T18:25:13.1762031Z",
+        "wallSeconds": 0.1877,
+        "exitCode": 0,
+        "logSha256": "49d1f086f89cb89209cbbda931511efcf357dd6f6f138518ccddb9c77a9d9fcc"
+      }
+    ],
+    "browser": {
+      "run": "2027-01-01T18-21-52-161Z",
+      "result": "VERIFIED",
+      "timings": {"firstOverviewMs": 426.7212, "storeSwitchMs": {"n": 20, "p50": 63.3, "p95": 85.1, "max": 85.8}, "productSwitchMs": {"n": 20, "p50": 115.2, "p95": 133.3, "max": 183.2}},
+      "requests": 432,
+      "chrome": "126.0.6478.127",
+      "playwright": "1.67.0-alpha-2026-12-17",
+      "consoleErrors": [],
+      "artifactSha256": "af5c2562d40239e754d6dc0ac25222710c468da8141297c54f5b528cbd6ae53a",
+      "screenshots": 88,
+      "captureEvents": 89,
+      "reusedNames": ["weekly"],
+      "checks": 52,
+      "widths": [320, 375, 768, 1440],
+      "details": "performance_metrics.json / catalogBrowser"
+    },
+    "catalog": {
+      "report": "policy_calls.json",
+      "activeStoreDays": 133509,
+      "absentFromDailyOpening": 184,
+      "beforeFirstActive": 163,
+      "afterLastActive": 21,
+      "absentOnMonday": 53,
+      "unchangedComparisons": 9,
+      "browserCase": "LT 723, 2024-10-21 absent, 2024-10-22 present, return to 2024-10-21 with no stale allocation."
+    },
+    "boundaries": [
+      "The five semantic manifest checks have warnings. No physical validation.",
+      "Legacy ShopMap tests with unpublished imports remain BLOCKED_INFRASTRUCTURE. See exceptions.",
+      "Release remains RESEARCH_ONLY. An independent LT confirmation is BLOCKED_DATA."
+    ]
   }
 }

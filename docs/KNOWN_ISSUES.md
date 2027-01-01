@@ -2,6 +2,9 @@
 
 ## Inventory Digital Twin v1 · research limits
 
+- A multi-period anomaly summary contains closing-period `evidenceReferences`. Retrieve the matching `evidence` response and check `periods` and `windowDigest` for the supporting window. LT opening eligibility is an archive flag. Actual publication time remains unverified.
+- Test-shop uses a shifted calendar and book balances that may carry forward. Weekly limits, common packs and delivery before sales are assumptions. Even under shared limits a lower simulated total shortage can conceal a larger shortage for an individual SKU.
+
 - Set C shows calendar-linked changes and lacks a verified conversion to selling units. Set D lacks a covering stock interval for 32,866 sales keys. Daily and weekly source availability is a declared assumption. Keep missing values and partial residuals visible.
 - CGC figures are regional final publications with unverified first availability. The weekly cross-check is noncommercial. Do not redistribute the workbooks. Residuals include possible timing, rounding and scope differences. No individual retailer, loss, order or physical stock claim follows.
 - No compatible untouched hourly period has qualified for P5 confirmation. P0 remains active. Public balances, shelf photos and Site03 have no approved common mapping. The R12 shelf flow is synthetic.
