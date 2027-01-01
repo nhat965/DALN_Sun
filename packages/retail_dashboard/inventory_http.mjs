@@ -19,46 +19,74 @@ if (workerData?.name === 'inventory.listings.1' && parentPort) {
     }
   });
   // Verify the worker's own SQLite handle. Normal queries recheck the marker on every use.
-  api.query(inventoryBase + 'stores.json', 'dataset=set-d');
-  parentPort.postMessage('ready');
+  const check = api.query(inventoryBase + 'stores.json', 'dataset=set-d');
+  parentPort.postMessage(check.status === 200 ? 'ready' : 'unavailable');
 }
 
-function secondReader(root) {
+function secondReader(root, counts, cancelledResult) {
   const thread = new Worker(new URL(import.meta.url), {
     workerData: { name: 'inventory.listings.1', root }, execArgv: [],
     resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 16 },
   });
-  const inflight = [];
-  let ready = false, stopped = false, timer;
+  // Keep queued requests here, where response.destroyed is still observable. Only
+  // the active SQLite query crosses the thread boundary and runs to completion.
+  const waiting = [];
+  const startup = Promise.withResolvers();
+  let active, ready = false, stopped = false, timer;
   function stop(force = false) {
     if (stopped) return;
     stopped = true;
     clearTimeout(timer);
-    for (const item of inflight.splice(0)) item(unavailable('INDEX_NOT_READY'));
+    startup.resolve(false);
+    active?.(unavailable('INDEX_NOT_READY'));
+    active = undefined;
+    for (const item of waiting.splice(0)) item.resolve(unavailable('INDEX_NOT_READY'));
     if (force) void thread.terminate();
     else thread.postMessage(null);
   }
   function watch() {
     clearTimeout(timer);
-    timer = inflight.length ? setTimeout(() => stop(true), 8000) : setTimeout(() => stop(), 60000);
+    timer = active || !ready ? setTimeout(() => stop(true), 8000) : setTimeout(() => stop(), 60000);
     timer.unref();
+  }
+  function dispatch() {
+    if (active || stopped) return;
+    while (waiting.length) {
+      const item = waiting.shift();
+      if (item.cancelled()) {
+        item.resolve(cancelledResult());
+        continue;
+      }
+      active = item.resolve;
+      counts.offloaded++;
+      thread.postMessage(item.request);
+      break;
+    }
+    watch();
   }
   thread.on('error', () => stop(true));
   thread.on('exit', () => stop(true));
   thread.on('message', result => {
     if (stopped) return;
-    if (result === 'ready') ready = true;
-    else inflight.shift()(result);
-    watch();
+    if (result === 'unavailable') return stop();
+    if (result === 'ready') {
+      ready = true;
+      startup.resolve(true);
+    } else {
+      if (!active) return stop(true);
+      active(result);
+      active = undefined;
+    }
+    dispatch();
   });
   watch();
   return {
+    startup: startup.promise,
     stop, get stopped() { return stopped; }, get ready() { return ready && !stopped; },
-    get load() { return inflight.length; },
-    submit(request, resolve) {
-      inflight.push(resolve);
-      thread.postMessage(request);
-      watch();
+    get load() { return waiting.length + Number(Boolean(active)); },
+    submit(request, resolve, cancelled) {
+      waiting.push({ request, resolve, cancelled });
+      dispatch();
     },
   };
 }
@@ -84,8 +112,7 @@ export function inventoryHttpQuery(root, serial = false) {
       }
       return new Promise(resolve => {
         if (worker?.ready && worker.load < local) {
-          counts.offloaded++;
-          worker.submit({ path, raw }, resolve);
+          worker.submit({ path, raw }, resolve, cancelled);
           return;
         }
         local++;
@@ -97,11 +124,13 @@ export function inventoryHttpQuery(root, serial = false) {
           resolve(result);
           if (result.status === 200 && !directOnly && (!worker || worker.stopped)) {
             // This optimization is optional on runtimes with restricted worker creation.
-            try { worker = secondReader(root); counts.starts++; } catch { directOnly = true; }
+            try { worker = secondReader(root, counts, cancelledResult); counts.starts++; } catch { directOnly = true; }
           }
         });
       });
     },
+    // Acknowledge startup only after SQLite validation or a bounded fallback.
+    whenReady: () => worker && !worker.stopped ? worker.startup : Promise.resolve(false),
     stats: () => ({ ...counts, directOnly }),
     close() {
       closed = true;

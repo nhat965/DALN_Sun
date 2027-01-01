@@ -53,6 +53,7 @@ test('concurrent Set D requests have a hard queue cap and canceled reads never t
   { skip: hasWorkers ? false : 'Single-core fallback' }, async t => {
     const api = inventoryHttpQuery(join(tmpdir(), 'study'));
     t.after(() => api.close());
+    assert.equal(await api.whenReady(), false);
     let gone = false;
     const calls = Array.from({ length: 10 }, () => api.query(overview, selection, null, () => gone));
     gone = true;
@@ -79,7 +80,19 @@ test('concurrent listings keep the requested source, date and page, including st
   ];
   const expected = cases.map(([path, query]) => serial.query(path, query));
   assert.deepEqual(expected.map(r => r.status), [200, 200, 200, 409]);
-  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(await parallel.whenReady(), true);
+  // Queue one read behind a busy helper, then disconnect its client before the
+  // helper posts its first result. The discarded item never reaches SQLite.
+  const previous = parallel.stats();
+  let disconnected = false;
+  const burst = cases.map(([path, query], index) =>
+    parallel.query(path, query, null, () => index === 3 && disconnected));
+  disconnected = true;
+  const replies = await Promise.all(burst);
+  assert.deepEqual(replies.map(r => r.status), [200, 200, 200, 503]);
+  assert.equal(replies[3].body.code, 'CANCELLED');
+  assert.equal(parallel.stats().cancelled, previous.cancelled + 1);
+  assert.equal(parallel.stats().offloaded, previous.offloaded + 1);
   for (const order of [[0,1,2,3], [2,0,3,1], [3,2,1,0]]) {
     const fresh = await Promise.all(order.map(i => parallel.query(...cases[i])));
     for (const [p,i] of order.entries()) assert.equal(JSON.stringify(fresh[p]), JSON.stringify(expected[i]));
