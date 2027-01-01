@@ -1,0 +1,54 @@
+{
+  "schema": "inventory.flow.protocol.1",
+  "status": "EXPLORATORY",
+  "id": "cgc-primary",
+  "purpose": "Exercise the shared inventory ledger with real observed receipts, outbound shipments and closing stocks. Separate coverage failures and reporting precision from reviewable residuals.",
+  "population": "All primary elevator regions, grain labels and reported weeks in the Canadian Grain Commission 2024-25 English release. Keep regional aggregates separate from stores and SKUs.",
+  "source": "https://open.canada.ca/data/en/dataset/4c513dab-cdd0-471d-80f8-7da9f06fa654",
+  "resource": "1b8c8c63-126f-443e-a88f-5159ac62f31e",
+  "csvSha256": "8da14483ed67cad415f63c69bacbde15684e9e3580ee56974b470335ab3f57da",
+  "archive": "https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/archived.html",
+  "calendarSha256": "e31f42aa838de7fb92d57524820b2679b9aa0586d73b9463b9710ef8cca25def",
+  "startingInformation": [
+    "The CSV header, a partial preview, fields, record counts, missingness, set of dates and published week list were inspected during qualification.",
+    "Week 48 has inconsistent end dates. The final workbook contains a week 52 heading starting on July 21, overlapping the week ending July 27.",
+    "The primary sheet excludes producer condominium storage from reported primary stocks. Crop-year totals are distinct from current-week quantities."
+  ],
+  "archiveCheck": {
+    "weeks": [1, 52],
+    "title": "Grain Statistics Weekly",
+    "author": "Canadian Grain Commission",
+    "use": "Noncommercial checks of the publisher's own weekly tables against the final public CSV. No independent ground truth.",
+    "urlPattern": "https://www.grainscanada.gc.ca/en/grain-research/statistics/grain-statistics-weekly/2024-25/gsw-shg-{week}-en.xlsx",
+    "terms": "https://www.canada.ca/en/transparency/terms.html",
+    "maxBytesEach": 250000,
+    "maxMembers": 180,
+    "maxUnpackedBytesEach": 9000000,
+    "maxMemberBytes": 2000000,
+    "extractionToDisk": 0
+  },
+  "selection": {
+    "worksheet": "Primary",
+    "period": "Current Week",
+    "unit": "Ktonnes",
+    "tonnesPerUnit": 1000,
+    "stock": "Stocks",
+    "inbound": "Deliveries",
+    "outbound": "Shipments",
+    "exclude": ["Condo Storage", "Crop Year"],
+    "groupBy": ["Crop Year", "Grain Week", "Region", "grain"],
+    "ordering": "Published crop week number. Preserve the CSV date, archive calendar and the weekly heading independently. Do not sort or repair a conflict by choosing the more plausible date.",
+    "availability": "Final vintage retrospective audit. Never claim these values were known at period close. A period filter truncates this vintage by week, without establishing historical arrival time."
+  },
+  "method": {
+    "unit": "tonne",
+    "primary": "Prior closing stock plus reported producer deliveries minus reported shipments. Subtract this projection from current closing stock. No available first opening. No imputations.",
+    "uncertainty": "Conditional sensitivity if each of the two balances and two flows was rounded to the nearest 0.1 thousand tonnes. At most 50 tonnes per number, 200 tonnes per four-term comparison. Do not treat this convention as a verified error model.",
+    "displayStepTonnes": 100,
+    "controls": ["No-flow change only", "Receipts omitted", "Shipments omitted"],
+    "hold": "Do not compute the primary residual on mismatched dates or ambiguous movements, nor use an unverified closing balance for the next week. Preserve both source claims. Report unmatched and uncheckable cells.",
+    "metrics": ["source rows and exclusions", "cell agreement and calendar conflicts", "eligible adjacent pairs", "signed and absolute residuals", "exact zero", "within rounding bound", "outside rounding bound", "by region and product", "missing flow sensitivity", "workload"],
+    "crosscheck": "Compare every eligible pair by independent exact arithmetic against the common reducer. Require an identical snapshot for a reordered duplicate replay. Truncation and archive evidence are scoped to the selected region, commodity and period.",
+    "limits": "No physical validation, sales, consumer demand, true loss or profitability labels. No store, SKU, supplier or planogram joins. Never order or rank retail products using the aggregate."
+  }
+}
