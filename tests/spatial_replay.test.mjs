@@ -4,7 +4,7 @@ import { evidenceChecksum as hash } from '../packages/contracts/evidence_state.m
 import { fixtureInventoryObservation } from '../packages/contracts/inventory_observation.mjs';
 import { spatialInventoryBinding } from '../packages/contracts/spatial_inventory.mjs';
 import { scenarioData } from '../packages/retail_dashboard/spatial_fixture.mjs';
-import { bindingReadiness, bindAtSnapshot, spatialInputs } from '../packages/retail_dashboard/spatial_binding.mjs';
+import { bindingReadiness, bindAtSnapshot, spatialLedger } from '../packages/retail_dashboard/spatial_binding.mjs';
 import { buildSpatialBundle, createInventorySession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { indexedReplay, projectSpatialReplay, demandScenario } from '../packages/retail_dashboard/spatial_replay.mjs';
 
@@ -31,6 +31,9 @@ test('One store balance, three placements, two products on a shelf and one scope
   assert.equal(empty.workItem.alertReference,empty.alert.alertId);
   assert.equal(empty.alert.decisionReference,empty.decision.decisionId);
   assert.ok(empty.decision.evidenceReferences.includes(empty.view.observations[0].observationId));
+  const unrelated=item.observations.find(o=>o.shelfId===present.placement.shelfId);
+  assert.ok(item.inventory.evidenceReferences.includes(unrelated.observationId));
+  assert.ok(!empty.decision.evidenceReferences.includes(unrelated.observationId));
   assert.ok(empty.workItem.simulationOnly && empty.decision.blockedBy.includes('NO_PURCHASE_AUTHORITY'));
   assert.deepEqual(empty.decision.stateReference,item.inventory.snapshotId);
 });
@@ -79,16 +82,23 @@ test('Bitemporal replay hides late signals, quarantines stale versions and resol
   const known=await indexedReplay(7);
   assert.equal(get(known).locations[0].view.status,'STALE_OBSERVATION');
   await assert.rejects(indexedReplay(7,{knownIndex:8}),/REVIEW_REQUIRED/);
+  await assert.rejects(indexedReplay(7,{retrospective:true}),/REVIEW_REQUIRED/);
   const review=await indexedReplay(7,{knownIndex:8,retrospective:true});
   const late=get(review).locations[0];
   assert.equal(late.reason,'SHELF_STOCK_CONFLICT');
   assert.equal(late.view.observations[0].availableAt,review.knownAt);
+  const lateCase=review.queue.find(q=>q.latestDecision===late.decision.decisionId);
+  assert.equal(lateCase.lastRaised,review.knownAt);
+  assert.equal(lateCase.affectedDay,review.date);
+  assert.equal(lateCase.active,true);
   assert.ok(!JSON.stringify(known).includes(late.view.observations[0].observationId));
   assert.equal(get(known).placements[0].effectiveTo,'2026-12-09');
   const moved=await loc(8);
   assert.equal(moved.placement.shelfId,'featured-display');
   assert.equal(moved.view.lastObservation,null);
   assert.equal((await loc(9)).reason,'UNAUTHORIZED_PLACEMENT');
+  assert.ok((await loc(9)).decision.sourceManifestReferences.includes((await scenarioData()).checksum));
+  assert.ok((await loc(9)).decision.sourceManifestReferences.some(id=>id.startsWith('placement-')));
   assert.equal(get(await indexedReplay(9)).inventory.shelfSignals,undefined);
   assert.equal(get(await indexedReplay(10)).bindingStatus,'UNBOUND');
   assert.equal(get(await indexedReplay(11)).placements.length,0);
@@ -103,9 +113,13 @@ test('Bitemporal replay hides late signals, quarantines stale versions and resol
 test('No caller-provided authority, assessment, foreign IDs, state reissue or image-only association',async()=>{
   const {products,registry}=await scenarioData();
   const product=products.find(p=>p.sku===rice);
-  await assert.rejects(spatialInputs(structuredClone(product),1),/SCENARIO_SCOPE/);
-  const input=await spatialInputs(product,1);
-  const state=createInventorySession(product.partition).step(input.day,input.rows);
+  assert.throws(()=>spatialLedger(structuredClone(product)),/SCENARIO_SCOPE/);
+  const issue=spatialLedger(product);
+  await assert.rejects(issue(1),/SCENARIO_ORDER/);
+  await issue(0);
+  const {state,input}=await issue(1);
+  const missingPrior=createInventorySession(product.partition).step(input.day,input.rows);
+  assert.throws(()=>bindAtSnapshot(missingPrior,input),/LEDGER_LINEAGE/);
   assert.throws(()=>bindAtSnapshot(state,{...input,authority:{...input.authority,status:'VERIFIED'}}),/SNAPSHOT_SCOPE/);
   const altered=input.rows.map(r=>r.kind==='InventorySnapshot'?fixtureInventoryObservation(product.partition,{
     businessDate:input.day,kind:r.kind,quantity:0,line:2,sourceId:r.sourceId}):r);
@@ -128,6 +142,7 @@ test('No caller-provided authority, assessment, foreign IDs, state reissue or im
 
 test('Replenishment only works on current, validated and immutable ledger projections',async()=>{
   const current=await indexedReplay(1);
+  assert.throws(()=>demandScenario(current,rice,{leadTime:0}),/SCENARIO_VALUES/);
   const before=hash(current);
   const r=demandScenario(current,rice,{quantity:10,dailyDemand:4,leadTime:1});
   assert.equal(r.status,'SIMULATION_ONLY');
@@ -137,4 +152,17 @@ test('Replenishment only works on current, validated and immutable ledger projec
   const review=await indexedReplay(7,{retrospective:true,knownIndex:8});
   assert.throws(()=>demandScenario(review,rice),/SPATIAL_SNAPSHOT/);
   assert.throws(()=>demandScenario(structuredClone(current),rice),/SPATIAL_SNAPSHOT/);
+});
+
+test('Reissued sale or receipt preserving IDs cannot acquire authority from the matching snapshot',async()=>{
+  const product=(await scenarioData()).products.find(p=>p.sku===honey);
+  const {input,state}=await spatialLedger(product)(0);
+  for(const kind of ['Sales','StockReceipt']){
+    const rows=input.rows.map(r=>r.kind===kind?fixtureInventoryObservation(product.partition,
+      {businessDate:input.day,kind,quantity:r.quantity+100,line:r.lineage.row,sourceId:r.sourceId}):r);
+    const forged=createInventorySession(product.partition).step(input.day,rows);
+    assert.deepEqual(forged.evidenceReferences,state.evidenceReferences);
+    assert.notEqual(forged.checksum,state.checksum);
+    assert.throws(()=>bindAtSnapshot(forged,input),/LEDGER_LINEAGE/);
+  }
 });

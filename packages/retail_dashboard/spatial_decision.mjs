@@ -50,7 +50,7 @@ export function spatialDecision(assessment){
   const location={storeId:state.storeId,floorId:p?.floorId??null,zoneId:p?.zoneId??null,shelfId:p?.shelfId??null,
     compartmentId:p?.compartmentId??null,placementId:p?.placementId??null,sku:state.productId};
   const caseReference=evidenceId('review',[version,state.namespace,location,action,reason,p?.effectiveFrom??null]);
-  const evidenceReferences=[...state.evidenceReferences,...(view?.observations??[]).map(o=>o.observationId)];
+  const evidenceReferences=[...assessment.scopedLedgerReferences,...(view?.observations??[]).map(o=>o.observationId)];
   const decision={decisionId:evidenceId('decision',[version,caseReference,assessmentId]),version,caseReference,
     ...location,action,priority,reasonCode:reason,recommendation:next,
     state:priority==='REVIEW'?'HOLD_FOR_REVIEW':'DIAGNOSTIC',stateReference:state.snapshotId,

@@ -1,9 +1,9 @@
 // Deterministic, read-only spatial projection of Inventory Ledger and Evidence State Engine.
 import { evidenceChecksum as hash, evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { check } from '../shopmap/geometry.mjs';
-import { buildSpatialBundle, createInventorySession } from './evidence_state_engine.mjs';
+import { buildSpatialBundle } from './evidence_state_engine.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
-import { spatialInputs, bindAtSnapshot } from './spatial_binding.mjs';
+import { spatialLedger, bindAtSnapshot } from './spatial_binding.mjs';
 import { scenarioData } from './spatial_fixture.mjs';
 
 const cache=new Map();
@@ -15,7 +15,7 @@ export function demandScenario(snapshot,sku,{quantity=6,dailyDemand=1,leadTime=1
   check(consumed.has(snapshot) && !snapshot.retrospective,'SPATIAL_SNAPSHOT');
   const target=snapshot.products.find(p=>p.sku===sku);
   check(target && Number.isInteger(quantity) && quantity>=1 && quantity<=100 && Number.isInteger(leadTime) &&
-    leadTime>=0 && leadTime<=7 && Number.isInteger(dailyDemand) && dailyDemand>=0 && dailyDemand<=20,'SCENARIO_VALUES');
+    leadTime>=1 && leadTime<=7 && Number.isInteger(dailyDemand) && dailyDemand>=0 && dailyDemand<=20,'SCENARIO_VALUES');
   const detail={state:target.inventory,history:target.history};
   if(!planningAvailability(detail).allowed) return {status:'BLOCKED_EVIDENCE',reason:'NEED_FRESH_BALANCE'};
   const result=simulateReplenishment(detail,{days:7,policy:'fixed',dailyDemand,quantity,leadTime,scenarios:['S0','S3']});
@@ -26,8 +26,7 @@ export function demandScenario(snapshot,sku,{quantity=6,dailyDemand=1,leadTime=1
 }
 
 async function point(product,session,index,known){
-  const input=await spatialInputs(product,index,known);
-  const state=session.step(input.day,input.rows,input.known);
+  const {input,state}=await session(index,known);
   const binding=bindAtSnapshot(state,input);
   const locations=[];
   for(const assessment of binding.assessments){
@@ -48,7 +47,9 @@ function appendCases(items,products,day){
     const old=items.get(key);
     // Keep the first work identity. No implicit completion from a new reading or a camera outage.
     items.set(key,{workItem:old?.workItem??workItem,alert:old?.alert??alert,decision:old?.decision??decision,
-      opened:old?.opened??day,lastRaised:day,latestDecision:decision.decisionId,occurrences:(old?.occurrences??0)+1});
+      opened:old?.opened??decision.createdEventTime,lastRaised:decision.createdEventTime,
+      ...(decision.retrospective?{affectedDay:day}:{}),
+      latestDecision:decision.decisionId,occurrences:(old?.occurrences??0)+1});
   }
 }
 
@@ -69,8 +70,8 @@ function mark(day,products,outages,previous){
 export async function projectSpatialReplay(index,{knownIndex=index,retrospective=false}={}){
   const {registry,dates,products:inputs,outages,checksum}=await scenarioData();
   check(Number.isInteger(index) && Number.isInteger(knownIndex) && typeof retrospective==='boolean' &&
-    index>=0 && index<=knownIndex && knownIndex<dates.length && (retrospective || index===knownIndex),'REVIEW_REQUIRED');
-  const sessions=inputs.map(p=>createInventorySession(p.partition));
+    index>=0 && index<=knownIndex && knownIndex<dates.length && retrospective===(knownIndex>index),'REVIEW_REQUIRED');
+  const sessions=inputs.map(spatialLedger);
   const open=new Map(),timeline=[],history=inputs.map(()=>[]);
   let products, disconnected;
   for(let i=0;i<=index;i++){
@@ -88,7 +89,7 @@ export async function projectSpatialReplay(index,{knownIndex=index,retrospective
     timeline.push(mark(dates[i],current,disconnected,products));
     products=current;
   }
-  const queue=[...open.values()].map(r=>({...r,active:r.lastRaised===dates[index]}));
+  const queue=[...open.values()].map(r=>({...r,active:(r.affectedDay??r.lastRaised)===dates[index]}));
   const a=registry.authority;
   const body={schemaVersion:'spatial.snapshot.1',sourceMode:'synthetic',datasetId:a.datasetId,
     sourceRevision:a.sourceRevision,storeId:a.storeId,sessionId:a.sessionId,floorId:a.floorId,geometryVersion:a.geometryVersion,

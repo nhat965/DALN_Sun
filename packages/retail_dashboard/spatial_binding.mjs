@@ -3,11 +3,12 @@ import { evidenceChecksum as hash, freezeEvidence } from '../contracts/evidence_
 import { samePlacement } from '../contracts/shelf_observation.mjs';
 import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
+import { createInventorySession } from './evidence_state_reducer.mjs';
 import { isScenarioProduct, scenarioData } from './spatial_fixture.mjs';
 import { check } from '../shopmap/geometry.mjs';
 
 const active=(p,day)=>p.effectiveFrom<=day && (p.effectiveTo===null || day<p.effectiveTo);
-const sealed=new WeakSet(), assessments=new WeakSet();
+const sealed=new WeakMap(), assessments=new WeakSet();
 export const verifiedSpatialAssessment=a=>assessments.has(a);
 
 export function bindingReadiness(source){
@@ -20,8 +21,8 @@ export function bindingReadiness(source){
     reason:map?'MAP_ONLY':'NO_SAME_STORE_AUTHORITY',placements:[]};
 }
 
-export async function spatialInputs(product,index,knownIndex=index){
-  const {registry,dates,outages}=await scenarioData();
+async function spatialInputs(product,index,knownIndex){
+  const {registry,dates,outages,checksum}=await scenarioData();
   const a=registry.authority, day=dates[index], known=dates[knownIndex];
   check(isScenarioProduct(product) && Number.isInteger(index) && Number.isInteger(knownIndex) &&
     day && known && known>=day,'SCENARIO_SCOPE');
@@ -37,9 +38,26 @@ export async function spatialInputs(product,index,knownIndex=index){
   const allowed=consistent?signals:[];
   const rows=[...product.rows[index],...allowed.flatMap(r=>r.observation?[r.observation]:[])];
   const input=freezeEvidence({product,day,known,authority:a,current,published,signals:allowed,disconnected,
-    rows,cameras:registry.geometry.cameras});
-  sealed.add(input);
+    rows,cameras:registry.geometry.cameras,checksum});
   return input;
+}
+
+// A matching observation ID does not prove a matching quantity. Issue the input and state as
+// one capability from a private sequential ledger, including all preceding business periods.
+export function spatialLedger(product){
+  check(isScenarioProduct(product),'SCENARIO_SCOPE');
+  const session=createInventorySession(product.partition);
+  let expected=0, closed=false;
+  return async (index,knownIndex=index)=>{
+    check(!closed && index===expected,'SCENARIO_ORDER');
+    closed=true;
+    const input=await spatialInputs(product,index,knownIndex);
+    const state=session.step(input.day,input.rows,input.known);
+    sealed.set(input,state);
+    expected++;
+    closed=index!==knownIndex;
+    return {input,state};
+  };
 }
 
 function explainMissingBinding(input,reason){
@@ -101,8 +119,14 @@ function classify(state,view){
 }
 
 function record(state,input,binding,placement,view,reason){
+  const published=placement?[placement]:input.current.length?input.current:input.published.filter(p=>
+    p.effectiveTo!==null && p.effectiveTo<=input.day);
+  const scopedLedgerReferences=input.rows.filter(row=>row.kind!=='ShelfAvailability' ||
+    input.signals.some(r=>r.scope===placement && r.observation===row)).map(row=>row.observationId).sort();
   const entry=freezeEvidence({state,binding,placement,view,reason,
-    sourceReferences:[input.authority.manifestChecksum,...(placement?.sourceReferences??[])],
+    scopedLedgerReferences,
+    sourceReferences:[...new Set([input.authority.manifestChecksum,input.checksum,
+      ...published.flatMap(p=>p.sourceReferences)])],
     assessmentId:hash([state.snapshotId,reason,placement,view,binding.bindingId??null])});
   assessments.add(entry);
   return entry;
@@ -116,6 +140,7 @@ export function bindAtSnapshot(state,input){
     'SNAPSHOT_SCOPE');
   const balances=new Set(input.rows.filter(r=>r.kind==='InventorySnapshot').map(r=>r.quantity));
   check(state.onHand===(balances.size===1?[...balances][0]:null),'BALANCE_MISMATCH');
+  check(sealed.get(input)===state,'LEDGER_LINEAGE');
   const {authority,current,signals}=input;
   // First resolve mapping authority and overlaps across all shelves, before evaluating each shelf separately.
   const relation=spatialInventoryBinding(state,authority,current);
