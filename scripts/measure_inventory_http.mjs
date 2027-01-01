@@ -1,6 +1,9 @@
 // Measured on production assets and the immutable public indexes. Uses a private loopback listener.
 import assert from 'node:assert/strict';
 import { writeStudy } from './inventory_output.mjs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
 import { cpus, totalmem } from 'node:os';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
@@ -8,10 +11,10 @@ import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
-const report = { version: 'inventory.http.1', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.2', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', bootMs: performance.now() - start,
   scope: 'Single-process sequential loopback fetch through body parse. Cold is first call per group, not a flush of filesystem caches.',
-  routes: {}, indexes: {}, requests: 0, bytes: 0 };
+  routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
 const memory = [];
 const summary = a => {
   const sorted = a.toSorted((x,y) => x-y);
@@ -23,6 +26,9 @@ const a = { dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19' };
 const shop = { dataset: 'test-shop', store: 'SHOP', date: '2023-04-23' };
 const c = { dataset: 'set-c', store: 'STR-026', sku: 'PROD-0000116', date: '2024-10-28' };
 const d = { dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' };
+const cycle = { dataset: 'bhagwati', store: 'BHAGWATI', sku: 'B01', date: '2022-10-31' };
+const weekly = { dataset: 'set-a', store: '61', sku: '23', date: '2024-04-14' };
+const pickup = { dataset: 'restockcheck', store: 'R032', sku: 'MK1E4LL/A', at: '2026-11-17T13:45:22Z' };
 const hourly = { dataset: 'freshretailnet-lt', window: 'validation', store: '16', date: '2024-10-17', budget: '10' };
 const busiest = { dataset: 'set-d', store: 'STR-1010', date: '2026-04-24' };
 const name = route => inventoryBase + route + '.json';
@@ -50,6 +56,7 @@ async function request(route, query, payload) {
   return { ms, bytes, data: result.data };
 }
 async function measure(label, route, params, n = 100, payload) {
+  const before = process.cpuUsage(), clock = performance.now();
   const cold = await request(route, params(0), payload);
   const samples = [], sizes = [];
   for (let i = 1; i <= n; i++) {
@@ -58,11 +65,41 @@ async function measure(label, route, params, n = 100, payload) {
     sizes.push(r.bytes);
     if (route === 'replay') assert.equal(r.data.asOf, params(i).date);
     if (route === 'allocation') assert.equal(r.data.curve.length, Number(params(i).hour)-5);
-    if (route === 'simulation') assert.equal(r.data.outputChecksum, cold.data.outputChecksum);
+    if (route === 'simulation') {
+      assert.ok(cold.data.outputChecksum);
+      assert.equal(r.data.outputChecksum, cold.data.outputChecksum);
+    }
+    if (route === 'inspection') {
+      assert.equal(r.data.snapshot, cold.data.snapshot);
+      assert.equal(r.data.budget, params(i).budget);
+      assert.equal(r.data.review.selected.rank, cold.data.review.selected.rank);
+    }
+    if (route === 'pickup-replay') assert.equal(r.data.mode, 'AS_OF');
+    if (route === 'shelf-annotation') assert.equal(r.data.points.length, 4);
   }
-  report.routes[label] = { firstMs: cold.ms, ms: summary(samples), wireBytes: summary(sizes) };
+  const spent = process.cpuUsage(before);
+  report.routes[label] = { firstMs: cold.ms, ms: summary(samples), wireBytes: summary(sizes),
+    elapsedMs: performance.now() - clock, processCpuMs: (spent.user + spent.system) / 1000 };
   console.log(label, 'p95', report.routes[label].ms.p95.toFixed(2));
   return cold;
+}
+async function contention() {
+  const elapsed = [], timer = performance.now(), cpuAtStart = process.cpuUsage();
+  // Distinct store dates defeat the six-entry list cache. Include queueing in each client timing.
+  for (let k = 0; k < 10; k++) {
+    const batch = Array.from({ length: 4 }, (_, j) => ({ ...busiest, date: shiftDay(busiest.date, -1-4*k-j) }));
+    const rows = await Promise.all(batch.map(params => request('overview', params)));
+    rows.forEach(({ data, ms }, j) => {
+      assert.equal(data.date, batch[j].date);
+      assert.equal(data.store, busiest.store);
+      assert.ok(data.counts.products >= 2000);
+      elapsed.push(ms);
+    });
+  }
+  const usage = process.cpuUsage(cpuAtStart);
+  report.concurrent = { label: 'D_4_concurrent_uncached', clients: 4, batches: 10, ms: summary(elapsed),
+    elapsedMs: performance.now()-timer, processCpuMs: (usage.user + usage.system)/1000 };
+  console.log('D_concurrent', report.concurrent.ms.p95.toFixed(2));
 }
 try {
   const one = await measure('C_history', 'replay', i => ({ ...c, date: shiftDay(c.date,-i) }));
@@ -72,6 +109,20 @@ try {
   await measure('shop_uncached', 'overview', i => ({ ...shop, date: shiftDay(shop.date, -7*i) }), 40);
   await measure('D_filter_cached', 'products', i => ({ ...busiest, page: 1+i%30, size: 15 }));
   await measure('D_store_day_uncached', 'overview', i => ({ ...busiest, date: shiftDay(busiest.date,-(i+1)) }), 40);
+  await contention();
+  await measure('C_inspection', 'inspection', i => ({ ...c, budget: [5,10,20][i%3] }));
+  await measure('D_inspection', 'inspection', i => ({ ...d, budget: [5,10,20][i%3] }));
+  await measure('D_balance_risk', 'replay', () => ({ dataset: 'set-d', store: 'STR-1222', sku: 'PROD-100805', date: '2026-04-02' }));
+  const snapshot = (await request('snapshot', weekly)).data.checksum;
+  await measure('VN2_simulation', 'simulation', () => weekly, 100, { mode: 'VN2', snapshot, review: false, percentile: 80 });
+  const profile = (await request('delivery-profile', cycle)).data;
+  await measure('Bhagwati_simulation', 'simulation', () => cycle, 100, {
+    mode: 'CYCLE', snapshot: profile.snapshot, initial: 10, firstDelivery: 5, review: false,
+  });
+  await measure('RestockCheck_replay', 'pickup-replay', () => pickup);
+  if (existsSync(join(defaultStudy(), 'agrishelf.json'))) {
+    await measure('AgriShelf_annotation', 'shelf-annotation', () => ({ dataset: 'agrishelf', sample: 'tray-apple' }));
+  } else report.skipped.push('AgriShelf_annotation');
   await measure('LT_hourly', 'allocation', i => ({ ...hourly, hour: 6 + i % 13 }));
   await measure('simulation_3x100', 'simulation', () => c, 100,
     { policy: 'reorder', days: 21, samples: 100, variability: 2, scenarios: ['S0','S3','S9'] });
