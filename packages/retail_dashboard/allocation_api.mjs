@@ -10,9 +10,11 @@ import { explainAllocation, openTrainReasons } from './allocation_explanation.mj
 import { allocationFindings, compareStores, storeCohorts } from './allocation_findings.mjs';
 import { allocationReplay, episodeViews, reviewAllocationEpisodes } from './allocation_replay.mjs';
 import { changeKinds, storeChanges } from './allocation_changes.mjs';
+import { reviewOrder } from './allocation_order.mjs';
 import { readPublicJson } from './retail_history.mjs';
 
 export const allocationRoutes = {
+  'allocation-order': ['store', 'date', 'hour', 'product', 'view', 'protocol', 'selector'],
   'allocation-explanation': ['store', 'product', 'date', 'hour', 'protocol', 'selector'],
   'allocation-catalog': ['store', 'protocol', 'selector'],
   allocation: ['store', 'product', 'date', 'hour', 'policy', 'compare', 'view', 'page', 'size',
@@ -110,7 +112,8 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       const episodes = route === 'allocation-episodes';
       const stores = route === 'allocation-stores';
       validate(route !== 'allocation-catalog' || q.model === undefined);
-      if (route === 'allocation-findings' || episodes || stores || drill) validate(q.view === 'review');
+      const order = route === 'allocation-order';
+      if (order || route === 'allocation-findings' || episodes || stores || drill) validate(q.view === 'review');
       if (!folds) {
         root = allocationRoot({ SMARTSTORE_POLICY_ROOT: policyRoot });
         folds = descriptors(root);
@@ -118,13 +121,14 @@ export function createAllocationQuery(policyRoot, open = openAllocationIndex) {
       const key = evidenceChecksum([selectorSha256, route, q]);
       if (cache.has(key)) return cache.get(key);
       let body;
-      if (route === 'allocation-explanation') {
+      if (order || route === 'allocation-explanation') {
         const day = dates.indexOf(q.date);
         const fold = [...folds.keys()].find(d => day >= d && day < d+7);
         validate(fold !== undefined && q.model !== undefined);
         const store = number(q.store, 897), product = number(q.product, 864), hour = number(q.hour, 18, 6);
         if (allocationScope(folds.get(fold).meta, store, q.date).modelVersion !== q.model) return conflict();
-        body = explainAllocation(get(fold), () => getReasons(fold), store, product, q.date, hour);
+        body = order ? reviewOrder(get(fold), { store, product, date: q.date, hour, review: true }) :
+          explainAllocation(get(fold), () => getReasons(fold), store, product, q.date, hour);
         if (!body) return reply(404, 'UNKNOWN_SCOPE');
       } else if (route === 'allocation-findings') {
         const day = q.date === undefined ? (folds.has(70) ? 70 : 35) : dates.indexOf(q.date);

@@ -14,6 +14,36 @@ from packages.dataset_validation.allocation_events import FIELDS, adjudicate
 from packages.retail_dashboard.allocation_forecast import Panel, RollingPredictor, examples
 
 
+class OrderTests(unittest.TestCase):
+    def test_reordering_compares_the_same_onset_and_distinct_false_origins(self):
+        from packages.dataset_validation.allocation_order import ALT, BASE, paired_counts, review_rows
+
+        stock = np.zeros((1, 16, 3), dtype="u1")
+        stock[0, 3, :2] = 1
+        lead = first_label(stock)
+        codes = np.broadcast_to(np.where(stock[:, :13], UNAVAILABLE, LOW), (len(ARMS), 1, 13, 3)).copy()
+        codes[:, 0, :2, :2] = HELD
+        codes[:, 0, 2, 0] = ISSUED
+        codes[:, 0, 1, 2] = ISSUED
+        codes[ALT, 0, 0, 0] = ISSUED
+        codes[ALT, 0, 1:3, 0] = COOL
+        codes[ALT, 0, 1, 2] = HELD
+        codes[ALT, 0, 1, 1] = ISSUED
+        codes[ALT, 0, 2, 2] = ISSUED
+        events = adjudicate(stock, lead, codes)
+        counts, diff = paired_counts(events, codes[BASE] == HELD)
+        self.assertEqual(counts["near_issuedAnyFalse_early"], 1)
+        self.assertEqual(counts["near_issuedAnyFalse_atHeldOrigin"], 0)
+        self.assertEqual(counts["missed_issuedAnyFalse_atHeldOrigin"], 1)
+        self.assertEqual((counts["falseNew"], counts["falseAvoided"], counts["sharedFalse"]), (1, 1, 0))
+        self.assertEqual(diff.tolist(), [[2, -1, 0]])
+        score = np.full(lead.shape, .32, dtype="<f4")
+        early = score.copy()
+        early[0, 1, 1] = .6
+        checks = review_rows(np.array([4, 8, 9]), score, early, codes[[BASE, ALT]], lead)[0]
+        self.assertEqual([(x[1], x[5], x[8]) for x in checks if x[0] == 7], [(8, 2, 1), (9, 3, 3)])
+
+
 class ContentionTests(unittest.TestCase):
     def test_one_false_check_cannot_pair_with_two_held_skus(self):
         from packages.dataset_validation.allocation_contention import by_origin

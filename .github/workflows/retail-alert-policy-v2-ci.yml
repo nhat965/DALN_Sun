@@ -68,6 +68,7 @@ jobs:
             npm run retail:allocation -- timing --fold "$d"
             npm run retail:allocation -- capacity --fold "$d"
             npm run retail:allocation -- contention --fold "$d"
+            npm run retail:allocation -- order --fold "$d"
           done
           node scripts/check_allocation_display.mjs --group development
           npm run retail:allocation -- prefix --fold 35

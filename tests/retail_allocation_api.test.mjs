@@ -30,6 +30,34 @@ test('read only, unavailable, strict query allowlist and explicit review gate', 
   } finally { api.close(); rmdirSync(tmp); }
 });
 
+test('auxiliary ordering requires explicit review on the same train model and matches ordinary P2', real, t => {
+  const api = realQuery();
+  t.after(() => api.close());
+  const point = { store: 0, product: 379, hour: 7, date: '2024-05-02' };
+  const frame = ask(api, 'allocation', { ...point, view: 'review' }).body;
+  const query = { ...point, model: frame.scope.modelVersion, view: 'review' };
+  const compare = extra => ask(api, 'allocation-order', { ...query, ...extra });
+  for (const extra of [{ view: 'replay' }, { date: '2025-07-14' }, { date: '2024-06-26' }, { path: 'file' },
+    { policy: 'P2_EARLY' }, { hour: 19 }, { product: 'focus' }, { filter: 'all' }]) assert.equal(compare(extra).status, 400);
+  assert.equal(ask(api, 'allocation-order', point).status, 400);
+  assert.equal(ask(api, 'allocation-order', { ...point, view: 'review' }).status, 400);
+  assert.equal(ask(api, 'allocation-order', { ...point, model: query.model }).status, 400);
+  for (const field of ['selector','revision','model','protocol']) assert.equal(compare({ [field]: 'bad' }).status, 409);
+  const { status, body } = compare({});
+  assert.equal(status, 200);
+  assert.deepEqual(body.schedule, frame.allocations[1].plan);
+  assert.equal(body.modelSha256, frame.scope.modelSha256);
+  assert.equal(body.focus.score, frame.timeline[1].score);
+  assert.equal(body.focus.decisions[1].priority, Math.fround((body.focus.score + body.focus.early)/2));
+  const ids = (list, i) => list.filter(x => x.decisions[i].reason === 'ISSUED')
+    .map(x => [x.hour, x.product, x.decisions[i].before, x.outcome.lead]).sort();
+  assert.deepEqual(ids(body.checks, 0), ids(frame.review.checks, 1));
+  assert.ok(ids(body.checks, 1).length <= 10);
+  assert.equal(compare({ product: 635, date: '2024-05-08', hour: 11 }).body.focus, null);
+  assert.ok(Buffer.byteLength(JSON.stringify(body)) < 16000);
+  assert.doesNotMatch(JSON.stringify(body), /workItemId|decisionId|alertId|\.sqlite|eval:/);
+});
+
 test('train factors are optional, bound to one scored SKU and never include outcomes', real, t => {
   const api = realQuery();
   t.after(() => api.close());

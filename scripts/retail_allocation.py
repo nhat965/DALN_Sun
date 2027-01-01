@@ -47,6 +47,8 @@ def main():
     limits.add_argument("--fold", type=int, choices=FOLDS, required=True)
     competing = commands.add_parser("contention", help="review P2 early deferrals and competing checks after timing")
     competing.add_argument("--fold", type=int, choices=FOLDS, required=True)
+    order = commands.add_parser("order", help="compare the two registered P2 orders against the published train trace")
+    order.add_argument("--fold", type=int, choices=FOLDS, required=True)
     prefix = commands.add_parser("prefix", help="perturb future train data in memory and compare all replay pages")
     prefix.add_argument("--fold", type=int, choices=FOLDS, required=True)
     explain = commands.add_parser("explain", help="build a resumable index of train TreeSHAP terms for one week")
@@ -70,6 +72,9 @@ def main():
     elif args.command == "contention":
         from packages.dataset_validation.allocation_contention import contention
         print(json.dumps(contention(study_root(), args.fold), allow_nan=False))
+    elif args.command == "order":
+        from packages.dataset_validation.allocation_order import review_order
+        print(json.dumps(review_order(study_root(), args.fold), allow_nan=False))
     elif args.command == "prefix":
         from packages.dataset_validation.allocation_prefix import check_prefix
         print(json.dumps(check_prefix(study_root(), args.fold), allow_nan=False))
