@@ -10,6 +10,7 @@ const [task, ...args] = process.argv.slice(2);
 const studies = { queue: 'packages.dataset_validation.inventory_queue', originals: 'packages.dataset_validation.inventory_originals',
   storage: 'packages.dataset_manifest.inventory_storage',
   'weekly-check': 'packages.dataset_validation.inventory_weekly_ledger',
+  'capacity-index': 'packages.dataset_validation.inventory_capacity_index',
   intraday: 'packages.dataset_validation.inventory_intraday',
   transfer: 'packages.dataset_validation.inventory_nhi_transfer',
   flows: 'packages.dataset_validation.inventory_commercial',
