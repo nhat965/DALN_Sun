@@ -1,0 +1,112 @@
+{
+  "schema": "inventory.policy.p5.1",
+  "mode": "RESEARCH_ONLY",
+  "status": "PREREGISTERED_RETROSPECTIVE",
+  "default": "P0",
+  "base": "6c84985cfd29af35e787baecee9758976231ba45",
+  "windowsSha256": "992b56f0ac027be52908f4376847478a137071163eecc80f425cf6b413b19392",
+  "priorStudy": "retail-morning-v3.json",
+  "diagnosticSha256": "f42c25641bf84ad62da9a04616ce7597b5f37cfb6f8c42dde9b3b1932c4e71f3",
+  "source": "Dingdong-Inc/FreshRetailNet-LT",
+  "revision": "dcf724623c45d4b0029521297618eff1a95668ec",
+  "sha256": "e744c537ed16a8254c50f8456de7c5614866d4d8b6787e3cc3b67be02ea2f1e3",
+  "split": "train",
+  "model": "LightGBM boost_history d77 from FreshRetailNet-50K train",
+  "modelSha256": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+  "intervals": {
+    "development": [
+      "2024-08-12",
+      "2024-09-08"
+    ],
+    "validation": [
+      "2024-10-14",
+      "2024-11-10"
+    ],
+    "retrospective": [
+      "2024-12-16",
+      "2025-02-09"
+    ],
+    "replication": [
+      "2025-04-14",
+      "2025-06-08"
+    ]
+  },
+  "confirmation": {
+    "state": "BLOCKED_DATA",
+    "after": "2025-07-20",
+    "rule": "Same qualified hourly fields, 35 days history then first 8 complete Monday-Sunday weeks of a new compatible, untouched release. Pin before access in a separate registration. No eval reuse, no retuning. None of the older LT periods can replace confirmation."
+  },
+  "primary": "P5-P0",
+  "requiredResearchComparison": "P5-P3",
+  "secondary": [
+    "P5-P1",
+    "P5-P2",
+    "P5-P4",
+    "P3-P0",
+    "P4-P0"
+  ],
+  "budgets": [
+    10,
+    5,
+    20
+  ],
+  "primaryBudget": 10,
+  "eligible": "Exactly v3. Require prior 28 consecutive complete days and current record. Current in-stock bucket 06 to 18 inclusive. Missing or out-of-stock cannot issue. Hour-end semantics. Selection uses no future store roster. Keep all eligible store-days including zero issues. Sale scale is normalized. No SKU join to 50K or LemeBase.",
+  "threshold": "Weekly F1 grid .01 to 1, higher on ties. Preceding complete scored week, stores id % 13 == 3. One float32 threshold for all arms and K.",
+  "order": "Rank each current frame by d77 score descending (float32), then numeric SKU ascending. A three-bucket cooldown starts on issue and ends at h+3 or when stock flag becomes unavailable. No gap reset. Reset overnight. Carry used capacity across hours. Count repeats outside cooldown separately.",
+  "outcome": "First onset in +1,+2,+3 only on same store, date and product, runs within 06..21. Lead 1 near, leads 2 and 3 early, no onset false, incomplete follow-up excluded and reported. Count eligible onsets and credit at most once. All outcomes scored only after dispatch.",
+  "comparison": "Use v3 P0..P4 unchanged at K=10, verify byte equality to startMorning and episode equality to adjudicate. At K=5,20 scale P1/P2 ceilings with K, P3 reserve to r=K, sparse if prior qualifying SKU-days < K, P4 load cutoffs 7K,14K and floors K,ceil(.4K),ceil(.2K). Preserve original fallbacks.",
+  "allowedFeatures": [
+    "d77 causal features",
+    "fresh current stock flag and d77 score",
+    "current hour, SKU rank and cooldown",
+    "remaining capacity",
+    "distribution of prior seven complete daily score vectors for this store",
+    "prior mature labels on calibration stores to estimate hourly early yield"
+  ],
+  "rule": "Shadow P0 is unnecessary. Spend like P0 through 11 on protected openings. For each subsequent slot with r places left, compare current urgency to the 7r-th highest strictly later prior SKU-day maximum qualifying urgency (threshold floor). With missing prior forecasts or <K prior risky SKU-days fall back to P0. No borrowing, no issue below cutoff, no future input.",
+  "opening": "full protects K. tail protects K-ceil(K/5) only when prior risky SKU-days >7K, otherwise K. During 06..11 a tail place can be held only below threshold+.05. weak protects K except weak scores in pressured stores (same +.05 cap on the reservation floor).",
+  "yield": "Hourly coefficient = (prior early hits above cutoff + 20*2/3) / (sum of prior scores above cutoff + 20), clipped to [.25,1.25]. Estimated per hour on the same prior calibration rows as cutoff. Used only to compare timing, not a calibrated probability. Urgency = score times coefficient, reserve converted back into current score units. Raw uses coefficient 1.",
+  "variants": {
+    "P5A": [
+      "full",
+      "raw"
+    ],
+    "P5B": [
+      "tail",
+      "raw"
+    ],
+    "P5C": [
+      "full",
+      "yield"
+    ],
+    "P5D": [
+      "tail",
+      "yield"
+    ],
+    "P5E": [
+      "weak",
+      "yield"
+    ]
+  },
+  "selection": "Closed search on development K=10 only. Retain candidates with upper 95% CI morning loss <=.02 and upper false/day difference vs P0 <=0. Choose highest lower CI for early/day vs P0, then lower false/day point difference then alphabetical. With no eligible variant carry P5A as a failed control. Seal the selection and implementation digest before scoring other windows. No search on validation, retrospective or replication.",
+  "statistics": {
+    "draws": 2000,
+    "seed": 23017,
+    "percentiles": [
+      0.025,
+      0.975
+    ],
+    "cluster": "Pair policies within store-day. Resample stores with replacement keeping each entire sequence, all days including idle days. Ratio-of-sums per store-day. Same draws across contrasts. Sensitivity, selection and cohorts are exploratory. No pooled multiple claims."
+  },
+  "safety": "Gross P0 morning loss = any P0 lead 2-3 issued 06..11 which P5 does not catch at lead 2-3 at any hour, even if later near. Do not offset gains. Report reciprocal gains, lead downgrades, early/false changes, near rate, precision, recall, F1, workload, duplicates, exhaustion, calibration, weekday, week, active/risky SKU load, category, velocity and historical absence cohorts.",
+  "limits": {
+    "maxMorningLossPerStoreDay": 0.02,
+    "minEarlyLowerExclusive": 0,
+    "maxFalseUpper": 0,
+    "maxDuplicates": 0,
+    "maxOverBudget": 0,
+    "maxParityErrors": 0
+  },
+  "decision": "At K=10 require lower 95% early/day delta >0 AND upper false/day <=0 versus P0, morning upper <=.02, zero duplicate, over-budget, incomplete, parity or leakage violations. Require both improvements versus P3 separately to claim superiority to P3. Report each period independently. Even if every retrospective check passes, keep P0 pending independent confirmation and owner review."
+}
