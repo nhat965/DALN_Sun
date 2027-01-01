@@ -1,0 +1,49 @@
+"""Check the review bundle without reading external databases or rerunning studies."""
+import json
+import unittest
+
+from packages.dataset_manifest.freshretail import REPO, sha, digest
+from packages.dataset_validation import inventory_policy as policy
+
+REPORTS = REPO / "reports/tasks/inventory_digital_twin_v1"
+
+
+def report(name):
+    return json.loads((REPORTS / (name+".json")).read_bytes())
+
+
+class ResearchIntegrity(unittest.TestCase):
+    def test_references_match_full_aggregate_bundle(self):
+        marker = report("study_inputs")
+        self.assertEqual(set(marker["outputs"]), {name+".json" for name in (
+            "anomaly_analysis", "recovery", "reconciliation_metrics", "inventory_reconstruction_metrics",
+            "stage_timings", "policy_p5_results", "forecasting_results", "replenishment_simulation_results")})
+        for name, signature in marker["outputs"].items():
+            self.assertEqual(sha(REPORTS/name), signature, name)
+        for key, item in report("forecasting_results")["panels"].items():
+            self.assertEqual(item["source"], marker["indexes"][key])
+            self.assertEqual(item["sha256"], marker["indexes"]["forecast-"+key])
+            self.assertEqual(item["signature"]["protocol"], sha(REPO/"configs/research/inventory-forecast-v1.json"))
+            self.assertEqual(item["signature"]["code"], sha(REPO/"packages/dataset_validation/inventory_forecast.py"))
+            self.assertEqual(item["signature"]["features"], sha(REPO/"packages/retail_dashboard/inventory_features.py"))
+
+    def test_selection_and_evaluator_match_all_reported_windows(self):
+        result = report("policy_p5_results")
+        seal = json.loads(policy.FROZEN.read_bytes())
+        self.assertEqual(seal["files"], policy.sources())
+        self.assertEqual(digest(seal["files"]), result["implementation"])
+        self.assertEqual(result["protocol"], policy.LOCK)
+        self.assertEqual(result["selected"], seal["selected"])
+        self.assertEqual(result["default"], "P0")
+        self.assertEqual(result["confirmation"], policy.PLAN["confirmation"])
+        self.assertEqual(set(result["windows"]), set(policy.PLAN["intervals"]))
+        for name, block in result["windows"].items():
+            self.assertEqual([block["block"][x] for x in ("first", "last")], policy.PLAN["intervals"][name])
+            self.assertEqual(block["budgets"]["10"]["checks"]["originalTraceParity"], "PASS")
+            if name != "development":
+                self.assertEqual(set(block["budgets"]), {"5", "10", "20"})
+                for budget, row in block["budgets"].items():
+                    self.assertEqual(set(row["total"]), set(policy.BASE+["P5"]))
+                    for arm in row["total"].values():
+                        self.assertEqual(arm["issued"], arm["early"]+arm["near"]+arm["false"])
+                        self.assertLessEqual(arm["issued"], int(budget)*arm["storeDays"])

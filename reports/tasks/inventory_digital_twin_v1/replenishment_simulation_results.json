@@ -1,0 +1,1181 @@
+{
+  "daily": {
+    "mode": "SIMULATION_ONLY",
+    "source": "set-c",
+    "version": "inventory.replenishment.1.3",
+    "indexSha256": "ef8b3c368d0de00869a5ef76e34fa6ec5c8c3e382edecd544330ec05573badba",
+    "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
+    "selection": "Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.",
+    "interpretation": "Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.",
+    "examples": [
+      {
+        "store": "STR-018",
+        "sku": "PROD-0000071",
+        "date": "2024-10-01",
+        "stock": 3,
+        "velocity": 0.642857143,
+        "seed": 2601,
+        "checksum": "d8ae07414322a0888d65d7d252eca700d56365fb1413a7f97120a4fb931f4204",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "d660da411522c4f6de17564e542cb41e15f3aed570e15d2d1b6d2145e459b862",
+            "output": "2872e32b67baffd91a085e0a8482d8b2619a28e6587981267803fcc9eba3e7a5",
+            "lostMean": 0.005,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "370026d880ba9118f9c494be1f981ee8ec2023d592004ac169724663b51d3312",
+            "output": "d1adce191b4e926fdafa6e52ab50cd6048942312304d27e859e08218a9049c97",
+            "lostMean": 0.265,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 7,
+            "input": "d9eb83404a63879aa2e1a82e892c2d3647c8a223328ae8d1dc18d26541f8ba8e",
+            "output": "01687a0b602deb048c80119155f0e48bb7fd98b4bb6dfa1f2225084585e51e8a",
+            "lostMean": 2.415,
+            "lostPI95": [0, 7]
+          }
+        ]
+      },
+      {
+        "store": "STR-026",
+        "sku": "PROD-0000116",
+        "date": "2024-10-28",
+        "stock": 1,
+        "velocity": 0.678571429,
+        "seed": 2602,
+        "checksum": "ca0dc32ad55dcebff5549d69d3a81c71e085af8c970f7aefd69b0d22fddcc547",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "70525fa278688bc0269a5def90190d09041f2df0d9b4d575eba85fb55367211a",
+            "output": "cdf8a6c89bf416d9de3001d9f70b5a7f0c50049dc623a118bdd1b2489a877342",
+            "lostMean": 0.22,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 3,
+            "input": "f417dc7dea6429247ffe26c7d6f3e34f7f7e6e7ff9a3059700b97fa33e810d73",
+            "output": "9ba9bb5be4ef98ffbc8bb183a801f544c2853cc4437da89040d91eeef077a27c",
+            "lostMean": 1.235,
+            "lostPI95": [0, 4]
+          },
+          {
+            "leadTime": 7,
+            "input": "7ff0861c3ff3286859545d98fd087a81649d287c472b89b0522c1b0080f0b38b",
+            "output": "b6e0be5cd909a7a98de2056b4da1ccf57b2f81258f3d2da1ab78e54679ce2466",
+            "lostMean": 4.48,
+            "lostPI95": [1, 10]
+          }
+        ]
+      },
+      {
+        "store": "STR-006",
+        "sku": "PROD-0000122",
+        "date": "2024-03-02",
+        "stock": 6,
+        "velocity": 0.428571429,
+        "seed": 2603,
+        "checksum": "1f91c68db9f4a1e9690540b39144b5077e1b7fff7cff2f308a0e7962493b375d",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "71857b48244e47ca30ac78325243b70106bddde3fbf1413d53a97e1a309c9ed7",
+            "output": "8c791949be4b8bbe8e5e3da9d997fc47eb042670ee0c756ed11544d8031ddfc2",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "a8dd940b1f011b8ed85d81930527fae817a836d199db7f783a89c8c5bf926704",
+            "output": "d4eaf99860563c16a2790f48560ea34d52231eafd1f777fe6628e6e12df08230",
+            "lostMean": 0.01,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "de0f2bd3d92db4029f858240721cb144cbfe6ff2cfc6c82ca0b0c8a880526f50",
+            "output": "d3810bb8aad14cb68102c3ac03580d047838a7921a4d2912f20055b4a54065d3",
+            "lostMean": 0.28,
+            "lostPI95": [0, 3]
+          }
+        ]
+      },
+      {
+        "store": "STR-018",
+        "sku": "PROD-0000227",
+        "date": "2024-07-08",
+        "stock": 8,
+        "velocity": 0.5,
+        "seed": 2604,
+        "checksum": "829ccb42f9774a630a215c60d8052db09e3e2e7bdfb40bdb077accda433c9104",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "2742faf3e9e573436eaa90ee536b4f01c16b4975d9c341431ece142a867707b8",
+            "output": "c266d87742b64d9ecacc450e29da6290f93ec7d43a87c6f7fa305863c3b4a7f5",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "74556dc79ac0d04ccdfd47eebecf568ba42e01fe2a9aed50074e95c60053f75b",
+            "output": "4b0badb2c27baf41862393f32e075188c502655b454aed5cf04af27effff7fc6",
+            "lostMean": 0.075,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 7,
+            "input": "d4512f521f3913347ac6510b2c4e7fb279fd05f448695583db421febe230bb4c",
+            "output": "df0950e627e4616a5d1efb8d238ff87558e302b5c5fdb6d19e8503b900439f52",
+            "lostMean": 0.705,
+            "lostPI95": [0, 4]
+          }
+        ]
+      },
+      {
+        "store": "STR-008",
+        "sku": "PROD-0000203",
+        "date": "2024-06-06",
+        "stock": 10,
+        "velocity": 0.607142857,
+        "seed": 2605,
+        "checksum": "010836d029109287ec13ee75ad8b56497600d7677b05ba95827739a9aadd7e51",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "b6464d7749651d432cfa283353707bbe2fcf8f6d1802eee0ae3f24f85c921b89",
+            "output": "ea86e37222a64a1b9a9da0843941f556f0ae22951d2dbc40fed3ffadc42545bb",
+            "lostMean": 0.065,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 3,
+            "input": "862f9c901a9a2ae8f4ba96af5d4760ada5a5862678152857e3e64779bab99ec8",
+            "output": "60acc2b717eb8e62264707c150fd259a7134109103eb7af24b577811cfb2c272",
+            "lostMean": 0.345,
+            "lostPI95": [0, 3]
+          },
+          {
+            "leadTime": 7,
+            "input": "6af8943cd454f59c5b4b3d72e850a50820af29d639404b05231667b8e4b64dfb",
+            "output": "09e7eff0a9b50d33da97a8ad8d6e797fa66b96087e9fa11b6812309c016a23ac",
+            "lostMean": 1.265,
+            "lostPI95": [0, 6]
+          }
+        ]
+      },
+      {
+        "store": "STR-016",
+        "sku": "PROD-0000033",
+        "date": "2025-02-26",
+        "stock": 3,
+        "velocity": 0.571428571,
+        "seed": 2606,
+        "checksum": "7fdfca001213380cd94772bb61df9b9be96878c9407076b960b932cad5f5cc12",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "c37d0584584dc0bd5f8013de39865acafd68aacf01460a94b3ba82299d5be935",
+            "output": "413a8a13f3b778c9ebced4c954a6709b29fabb4f7d4ddd05a3e28d39263e0979",
+            "lostMean": 0.035,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "e073327950d012dad2edd61f507573d905de552233fbf064776cfe48c718d968",
+            "output": "bc0df870aad1c5de6816b8fa7b93f6bd5d7562ea534a99d4329823b8c17d452a",
+            "lostMean": 0.325,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 7,
+            "input": "630a3c3580afc1cdf4e0ecd468696ba0e83468b72bfb7f5cb43c70554b854e92",
+            "output": "a4c0b0afdd562f4d664a0f286cde42fd4a2366ad033f61d2eb74980de256f0f3",
+            "lostMean": 1.69,
+            "lostPI95": [0, 7]
+          }
+        ]
+      },
+      {
+        "store": "STR-016",
+        "sku": "PROD-0000284",
+        "date": "2024-05-27",
+        "stock": 1,
+        "velocity": 0.428571429,
+        "seed": 2607,
+        "checksum": "688b25030b14bd4217faa68a739cc0a5785077c2c03c384941facd842f4332ae",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "fd6d005f2d388fb5f645b297932d1420c83f31b1264fb44a029c4ec885af1e1b",
+            "output": "2d84e0c22066ca2d5116d86c94e5959b13b6ff3214efaea6d316fab431447ffa",
+            "lostMean": 0.14,
+            "lostPI95": [0, 2]
+          },
+          {
+            "leadTime": 3,
+            "input": "01351d893836b2e169dbeb9854f93bf4b79e07be96b72fe66fcd79e6db106200",
+            "output": "e046da494cd22a08df684b2e2dbba096347f1e100329284fe76901a059593c43",
+            "lostMean": 0.65,
+            "lostPI95": [0, 4]
+          },
+          {
+            "leadTime": 7,
+            "input": "e35224d9c7a01d4ead679f4cf2db5d31abe9aa45d4f18a00eea69ecf0cebe7aa",
+            "output": "cdd5cd2ec51aeebf5f8bf2d392741c6c6af451a13a10cf5ded3ddfec0ccf9ddd",
+            "lostMean": 2.085,
+            "lostPI95": [0, 6]
+          }
+        ]
+      },
+      {
+        "store": "STR-012",
+        "sku": "PROD-0000091",
+        "date": "2025-07-03",
+        "stock": 7,
+        "velocity": 0.428571429,
+        "seed": 2608,
+        "checksum": "b2f8b64f64fc450cc7bfb30b1e02916b98623f3f69ef573f748fabc7a88e620f",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "9483b778c2b20bbd39cc1425b34917d3dd8a884723709c3c402de81eff7a495b",
+            "output": "049e229bad377824a3910c51ef879a8226e170946fc97cf93d0842f6d8d7c3c5",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "2e8a924554a1d4070c389d4a2817d6b7916f8b0822bc14b056116fd52e7db193",
+            "output": "49b906ebea8832d578a24167b0310e50374ca43122ed993fad936f9388b11d57",
+            "lostMean": 0.065,
+            "lostPI95": [0, 1]
+          },
+          {
+            "leadTime": 7,
+            "input": "704c784bfdce3d51eb72cd6e5402bef26a5b350c7cf8d4eb4f0c1d95c66e958d",
+            "output": "0ee9bf7abfe02762784b15b4ae24eee8d85c06e29823aadf2d01ca68e22141f1",
+            "lostMean": 0.595,
+            "lostPI95": [0, 4]
+          }
+        ]
+      },
+      {
+        "store": "STR-003",
+        "sku": "PROD-0000120",
+        "date": "2024-05-01",
+        "stock": 3,
+        "velocity": 0.321428571,
+        "seed": 2609,
+        "checksum": "75b7dc997d27bc9a81959aefc7cd8371b8b2ba54116b25c41fc10f9c35661b8c",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "0e36509ac6fc45d1a71994f577cd4c795263fdc5337c3375c92007aeaabf9cc9",
+            "output": "cf14565d13996deee0d6d0f01738e0240fb6532a1a8511afb4c4b6fd836177b6",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "92a6f0acf2d883ca27e9718d0b9b1065492aa1b761d8a1d847669b2388a92bd8",
+            "output": "eaab21458e53e41343fe109407d57f4bb0713687bbc9f4ed643ab19de5ea4643",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "0510368d1c9006046159c7d529ec5cf01260e84322010890daaf058ea63cdae5",
+            "output": "058873540963c7566603e9ba8bbb82a6ab9290ad9b16d8c85b03f66a548e07d3",
+            "lostMean": 0.225,
+            "lostPI95": [0, 2]
+          }
+        ]
+      },
+      {
+        "store": "STR-006",
+        "sku": "PROD-0000124",
+        "date": "2024-07-04",
+        "stock": 4,
+        "velocity": 0.285714286,
+        "seed": 2610,
+        "checksum": "affa3ed470b9955833402232415048d096c8a4161c66f6f52b6c138c18e66ff1",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "ae61f39217cae50dc98ab8eb99eb666eafd68eee4bc89d9b98b994d023e93c32",
+            "output": "fd7c2f108b9155f06a699c0ed6c0fa522b684c1321c83f529051e1bac054229e",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "01a19a1de5961ef70444971e1eefcb3dd6e3bc07fa7476ed169dc6b872aec33f",
+            "output": "2f76ff073e98c3eed1e6829a22e2b8c9fb8827d8e25c47ca4a5272cc9b2ca0e0",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "1012fc18c69861b19b026202f06805f1abe069c483cb2c6bc9e5b7a74c5b94f6",
+            "output": "49e9b3d7e8634bf1fc2ecbca3bbcd92edff0b7f8e1ee8b4e73d3fe0117ccbc12",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          }
+        ]
+      },
+      {
+        "store": "STR-008",
+        "sku": "PROD-0000043",
+        "date": "2025-05-07",
+        "stock": 10,
+        "velocity": 0.285714286,
+        "seed": 2611,
+        "checksum": "80b0f49152d8f7ac564ab1212c3450fb733b81823245b763da7f041178c632c6",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "6b1ac2469f23dec46fc0fd7239fc462bd91ccbb3124c016acae81e1ec571b81a",
+            "output": "e3a7c534dce4f8a57b9a2ed6afaa4c4ebce9eb4b51c2bddc2fabd395720bd83f",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "806a5c65f6ce4058eae8130fd8a8ff327aa5f32fcff4e39d0ec5539314d3ca0e",
+            "output": "fd1edc2064e189c1212dc2bcc088d2a71124bdb2228a23f259818b8871227fdf",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "c65a3d205577120c5e8fe27c50ced4b9241dc457c05fa9f87615a7a2a8ff1726",
+            "output": "b32f41e3caebbece8543a46bc4ce999a526d9b4fa6794ec9efa80d9c5f773e25",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          }
+        ]
+      },
+      {
+        "store": "STR-010",
+        "sku": "PROD-0000014",
+        "date": "2024-04-07",
+        "stock": 7,
+        "velocity": 0.285714286,
+        "seed": 2612,
+        "checksum": "0226e4bd4dfe98b9d6f40125b3a50d8b331e4761e69109a6c621b17827008761",
+        "comparisons": [
+          {
+            "leadTime": 1,
+            "input": "77a6cd00c82f7594e2c6bee60c63f0bcbdec9d9615ba0ad9dc9ce1a4e3bb0270",
+            "output": "3f16f0e56cfcf204b00d053734123defc0e5400d0adf270703f6de51c803223c",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 3,
+            "input": "e158da06da461d3d917fbf9b5101ecb3f30ca831d367fb030fdd9e17293fd8d4",
+            "output": "11f5d02a2b1f721dfa2b39ce6b84eb97ae5045207e2a0fa7db51dbfd243f5c1d",
+            "lostMean": 0,
+            "lostPI95": [0, 0]
+          },
+          {
+            "leadTime": 7,
+            "input": "1bb389378cd3cff5b76bb7e253247d3bba399660ae2f3110103a8de7511f89f8",
+            "output": "e7a06d30543969b6c2dd09adea22aa52236bdaf15f7e386082af3281d8f258e6",
+            "lostMean": 0.015,
+            "lostPI95": [0, 0]
+          }
+        ]
+      }
+    ],
+    "scenarios": {
+      "S0": "Phương án tham chiếu",
+      "S1": "Nâng điểm đặt lại",
+      "S2": "Tăng lượng đặt 50%",
+      "S3": "Giao trễ 2 ngày",
+      "S4": "Nhu cầu tăng 20%",
+      "S5": "Khuyến mại 3 ngày",
+      "S6": "Nguồn cung giảm 30%",
+      "S7": "Tăng dự trữ an toàn",
+      "S8": "Đặt theo dự báo",
+      "S9": "Nhu cầu tăng và giao trễ"
+    },
+    "leadSensitivity": {
+      "1": {
+        "S0": {
+          "lostDemandUnits": 0.03875,
+          "serviceLevel": 0.998650794,
+          "endingStock": 8.64,
+          "averageInventory": 8.490873016,
+          "orderedUnits": 13.725,
+          "confirmedUnits": 13.725,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.031666667,
+          "serviceLevel": 0.998888889,
+          "endingStock": 9.870416667,
+          "averageInventory": 9.631765873,
+          "orderedUnits": 15.0375,
+          "confirmedUnits": 15.0375,
+          "meanHalfRunChange": 0.0075,
+          "pairedLossDelta": -0.007083333,
+          "pairedMonteCarlo95": [-0.011438333, -0.002728334],
+          "fewerLost": 3,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 0.036666667,
+          "serviceLevel": 0.998690476,
+          "endingStock": 11.485833333,
+          "averageInventory": 11.306428571,
+          "orderedUnits": 16.575,
+          "confirmedUnits": 16.575,
+          "meanHalfRunChange": 0.0075,
+          "pairedLossDelta": -0.002083333,
+          "pairedMonteCarlo95": [-0.00524521, 0.001078543],
+          "fewerLost": 2,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 0.24875,
+          "serviceLevel": 0.990853175,
+          "endingStock": 7.754166667,
+          "averageInventory": 7.326706349,
+          "orderedUnits": 13.5,
+          "confirmedUnits": 13.5,
+          "meanHalfRunChange": 0.025416667,
+          "pairedLossDelta": 0.21,
+          "pairedMonteCarlo95": [0.187283323, 0.232716677],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S4": {
+          "lostDemandUnits": 0.078333333,
+          "serviceLevel": 0.997460317,
+          "endingStock": 8.336666667,
+          "averageInventory": 8.223154762,
+          "orderedUnits": 15.5125,
+          "confirmedUnits": 15.5125,
+          "meanHalfRunChange": 0.020833333,
+          "pairedLossDelta": 0.039583333,
+          "pairedMonteCarlo95": [0.029266699, 0.049899967],
+          "fewerLost": 0,
+          "moreLost": 8
+        },
+        "S5": {
+          "lostDemandUnits": 0.13625,
+          "serviceLevel": 0.995555556,
+          "endingStock": 8.580416667,
+          "averageInventory": 8.444563492,
+          "orderedUnits": 14.520833333,
+          "confirmedUnits": 14.520833333,
+          "meanHalfRunChange": 0.029583333,
+          "pairedLossDelta": 0.0975,
+          "pairedMonteCarlo95": [0.083725118, 0.111274882],
+          "fewerLost": 1,
+          "moreLost": 6
+        },
+        "S6": {
+          "lostDemandUnits": 0.040416667,
+          "serviceLevel": 0.998531746,
+          "endingStock": 7.057083333,
+          "averageInventory": 7.00359127,
+          "orderedUnits": 17.433333333,
+          "confirmedUnits": 12.203333333,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0.001666667,
+          "pairedMonteCarlo95": [-0.000643215, 0.003976549],
+          "fewerLost": 1,
+          "moreLost": 4
+        },
+        "S7": {
+          "lostDemandUnits": 0.03875,
+          "serviceLevel": 0.998650794,
+          "endingStock": 8.64,
+          "averageInventory": 8.490873016,
+          "orderedUnits": 13.725,
+          "confirmedUnits": 13.725,
+          "meanHalfRunChange": 0.009583333,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 0.19875,
+          "serviceLevel": 0.99281746,
+          "endingStock": 3.42,
+          "averageInventory": 4.079920635,
+          "orderedUnits": 8.300416667,
+          "confirmedUnits": 8.300416667,
+          "meanHalfRunChange": 0.01375,
+          "pairedLossDelta": 0.16,
+          "pairedMonteCarlo95": [0.138051691, 0.181948309],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S9": {
+          "lostDemandUnits": 0.453333333,
+          "serviceLevel": 0.986130952,
+          "endingStock": 7.299166667,
+          "averageInventory": 6.993412698,
+          "orderedUnits": 15.15,
+          "confirmedUnits": 15.15,
+          "meanHalfRunChange": 0.058333333,
+          "pairedLossDelta": 0.414583333,
+          "pairedMonteCarlo95": [0.377588556, 0.451578111],
+          "fewerLost": 0,
+          "moreLost": 9
+        }
+      },
+      "3": {
+        "S0": {
+          "lostDemandUnits": 0.24875,
+          "serviceLevel": 0.990853175,
+          "endingStock": 7.754166667,
+          "averageInventory": 7.326706349,
+          "orderedUnits": 13.5,
+          "confirmedUnits": 13.5,
+          "meanHalfRunChange": 0.025416667,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.189583333,
+          "serviceLevel": 0.993075397,
+          "endingStock": 8.986666667,
+          "averageInventory": 8.32343254,
+          "orderedUnits": 14.875,
+          "confirmedUnits": 14.875,
+          "meanHalfRunChange": 0.022916667,
+          "pairedLossDelta": -0.059166667,
+          "pairedMonteCarlo95": [-0.072606583, -0.045726751],
+          "fewerLost": 8,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 0.2275,
+          "serviceLevel": 0.991686508,
+          "endingStock": 10.689166667,
+          "averageInventory": 9.938730159,
+          "orderedUnits": 16.30625,
+          "confirmedUnits": 16.30625,
+          "meanHalfRunChange": 0.02,
+          "pairedLossDelta": -0.02125,
+          "pairedMonteCarlo95": [-0.031756554, -0.010743446],
+          "fewerLost": 5,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 0.644583333,
+          "serviceLevel": 0.976527778,
+          "endingStock": 6.908333333,
+          "averageInventory": 6.351547619,
+          "orderedUnits": 13.095833333,
+          "confirmedUnits": 13.095833333,
+          "meanHalfRunChange": 0.037916667,
+          "pairedLossDelta": 0.395833333,
+          "pairedMonteCarlo95": [0.365489769, 0.426176898],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S4": {
+          "lostDemandUnits": 0.453333333,
+          "serviceLevel": 0.986130952,
+          "endingStock": 7.299166667,
+          "averageInventory": 6.993412698,
+          "orderedUnits": 15.15,
+          "confirmedUnits": 15.15,
+          "meanHalfRunChange": 0.058333333,
+          "pairedLossDelta": 0.204583333,
+          "pairedMonteCarlo95": [0.179419101, 0.229747566],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S5": {
+          "lostDemandUnits": 0.523333333,
+          "serviceLevel": 0.983571429,
+          "endingStock": 7.655,
+          "averageInventory": 7.242321429,
+          "orderedUnits": 14.158333333,
+          "confirmedUnits": 14.158333333,
+          "meanHalfRunChange": 0.051666667,
+          "pairedLossDelta": 0.274583333,
+          "pairedMonteCarlo95": [0.251972315, 0.297194352],
+          "fewerLost": 1,
+          "moreLost": 9
+        },
+        "S6": {
+          "lostDemandUnits": 0.274166667,
+          "serviceLevel": 0.989980159,
+          "endingStock": 6.115416667,
+          "averageInventory": 5.987738095,
+          "orderedUnits": 17.0875,
+          "confirmedUnits": 11.96125,
+          "meanHalfRunChange": 0.033333333,
+          "pairedLossDelta": 0.025416667,
+          "pairedMonteCarlo95": [0.011882446, 0.038950887],
+          "fewerLost": 0,
+          "moreLost": 7
+        },
+        "S7": {
+          "lostDemandUnits": 0.20375,
+          "serviceLevel": 0.992599206,
+          "endingStock": 8.434166667,
+          "averageInventory": 7.933849206,
+          "orderedUnits": 14.245833333,
+          "confirmedUnits": 14.245833333,
+          "meanHalfRunChange": 0.02625,
+          "pairedLossDelta": -0.045,
+          "pairedMonteCarlo95": [-0.056784961, -0.033215039],
+          "fewerLost": 8,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 0.474583333,
+          "serviceLevel": 0.982380952,
+          "endingStock": 3.31,
+          "averageInventory": 3.981686508,
+          "orderedUnits": 8.795416667,
+          "confirmedUnits": 8.795416667,
+          "meanHalfRunChange": 0.03625,
+          "pairedLossDelta": 0.225833333,
+          "pairedMonteCarlo95": [0.198042054, 0.253624612],
+          "fewerLost": 0,
+          "moreLost": 11
+        },
+        "S9": {
+          "lostDemandUnits": 1.099166667,
+          "serviceLevel": 0.965575397,
+          "endingStock": 6.490833333,
+          "averageInventory": 5.995436508,
+          "orderedUnits": 14.533333333,
+          "confirmedUnits": 14.533333333,
+          "meanHalfRunChange": 0.0625,
+          "pairedLossDelta": 0.850416667,
+          "pairedMonteCarlo95": [0.800681201, 0.900152132],
+          "fewerLost": 0,
+          "moreLost": 12
+        }
+      },
+      "7": {
+        "S0": {
+          "lostDemandUnits": 1.1475,
+          "serviceLevel": 0.959047619,
+          "endingStock": 6.052916667,
+          "averageInventory": 5.578035714,
+          "orderedUnits": 12.645833333,
+          "confirmedUnits": 12.645833333,
+          "meanHalfRunChange": 0.041666667,
+          "pairedLossDelta": 0,
+          "pairedMonteCarlo95": [0, 0],
+          "fewerLost": 0,
+          "moreLost": 0
+        },
+        "S1": {
+          "lostDemandUnits": 0.94375,
+          "serviceLevel": 0.965515873,
+          "endingStock": 7.3575,
+          "averageInventory": 6.157996032,
+          "orderedUnits": 14.0375,
+          "confirmedUnits": 14.0375,
+          "meanHalfRunChange": 0.040416667,
+          "pairedLossDelta": -0.20375,
+          "pairedMonteCarlo95": [-0.233457379, -0.174042621],
+          "fewerLost": 10,
+          "moreLost": 0
+        },
+        "S2": {
+          "lostDemandUnits": 1.0075,
+          "serviceLevel": 0.963710317,
+          "endingStock": 9.669166667,
+          "averageInventory": 7.757361111,
+          "orderedUnits": 15.425,
+          "confirmedUnits": 15.425,
+          "meanHalfRunChange": 0.035833333,
+          "pairedLossDelta": -0.14,
+          "pairedMonteCarlo95": [-0.164119213, -0.115880787],
+          "fewerLost": 6,
+          "moreLost": 0
+        },
+        "S3": {
+          "lostDemandUnits": 1.63625,
+          "serviceLevel": 0.940853175,
+          "endingStock": 5.55,
+          "averageInventory": 4.993412698,
+          "orderedUnits": 12.091666667,
+          "confirmedUnits": 12.091666667,
+          "meanHalfRunChange": 0.057083333,
+          "pairedLossDelta": 0.48875,
+          "pairedMonteCarlo95": [0.455457892, 0.522042108],
+          "fewerLost": 0,
+          "moreLost": 12
+        },
+        "S4": {
+          "lostDemandUnits": 1.849166667,
+          "serviceLevel": 0.942083333,
+          "endingStock": 5.599166667,
+          "averageInventory": 5.201190476,
+          "orderedUnits": 13.870833333,
+          "confirmedUnits": 13.870833333,
+          "meanHalfRunChange": 0.065,
+          "pairedLossDelta": 0.701666667,
+          "pairedMonteCarlo95": [0.662266686, 0.741066647],
+          "fewerLost": 0,
+          "moreLost": 12
+        },
+        "S5": {
+          "lostDemandUnits": 1.576666667,
+          "serviceLevel": 0.94656746,
+          "endingStock": 5.9,
+          "averageInventory": 5.46031746,
+          "orderedUnits": 13.095833333,
+          "confirmedUnits": 13.095833333,
+          "meanHalfRunChange": 0.059166667,
+          "pairedLossDelta": 0.429166667,
+          "pairedMonteCarlo95": [0.39931686, 0.459016473],
+          "fewerLost": 0,
+          "moreLost": 11
+        },
+        "S6": {
+          "lostDemandUnits": 1.305416667,
+          "serviceLevel": 0.952896825,
+          "endingStock": 4.682083333,
+          "averageInventory": 4.45577381,
+          "orderedUnits": 15.491666667,
+          "confirmedUnits": 10.844166667,
+          "meanHalfRunChange": 0.042916667,
+          "pairedLossDelta": 0.157916667,
+          "pairedMonteCarlo95": [0.13148564, 0.184347693],
+          "fewerLost": 0,
+          "moreLost": 9
+        },
+        "S7": {
+          "lostDemandUnits": 0.83375,
+          "serviceLevel": 0.969285714,
+          "endingStock": 8.330833333,
+          "averageInventory": 6.817599206,
+          "orderedUnits": 15.3125,
+          "confirmedUnits": 15.3125,
+          "meanHalfRunChange": 0.032083333,
+          "pairedLossDelta": -0.31375,
+          "pairedMonteCarlo95": [-0.349464275, -0.278035725],
+          "fewerLost": 10,
+          "moreLost": 0
+        },
+        "S8": {
+          "lostDemandUnits": 1.177916667,
+          "serviceLevel": 0.956388889,
+          "endingStock": 3.369583333,
+          "averageInventory": 3.810793651,
+          "orderedUnits": 9.644583333,
+          "confirmedUnits": 9.644583333,
+          "meanHalfRunChange": 0.052083333,
+          "pairedLossDelta": 0.030416667,
+          "pairedMonteCarlo95": [-0.000993179, 0.061826512],
+          "fewerLost": 4,
+          "moreLost": 8
+        },
+        "S9": {
+          "lostDemandUnits": 2.535,
+          "serviceLevel": 0.920912698,
+          "endingStock": 4.9725,
+          "averageInventory": 4.629424603,
+          "orderedUnits": 13.279166667,
+          "confirmedUnits": 13.279166667,
+          "meanHalfRunChange": 0.103333333,
+          "pairedLossDelta": 1.3875,
+          "pairedMonteCarlo95": [1.332175814, 1.442824186],
+          "fewerLost": 0,
+          "moreLost": 12
+        }
+      }
+    },
+    "policiesAtThreeDays": {
+      "none": {"lostDemandUnits": 4.87625, "serviceLevel": 0.819087302, "endingStock": 0.631666667, "averageInventory": 2.235376984, "orderedUnits": 0, "confirmedUnits": 0, "meanHalfRunChange": 0.11875},
+      "fixed": {"lostDemandUnits": 0.6525, "serviceLevel": 0.976865079, "endingStock": 6.407916667, "averageInventory": 9.11640873, "orderedUnits": 10, "confirmedUnits": 10, "meanHalfRunChange": 0.043333333},
+      "reorder": {
+        "lostDemandUnits": 0.24875,
+        "serviceLevel": 0.990853175,
+        "endingStock": 7.754166667,
+        "averageInventory": 7.326706349,
+        "orderedUnits": 13.5,
+        "confirmedUnits": 13.5,
+        "meanHalfRunChange": 0.025416667
+      },
+      "minmax": {
+        "lostDemandUnits": 0.262083333,
+        "serviceLevel": 0.990634921,
+        "endingStock": 11.47625,
+        "averageInventory": 10.392619048,
+        "orderedUnits": 16.928333333,
+        "confirmedUnits": 16.928333333,
+        "meanHalfRunChange": 0.024583333
+      },
+      "periodic": {
+        "lostDemandUnits": 0.175416667,
+        "serviceLevel": 0.993571429,
+        "endingStock": 16.7975,
+        "averageInventory": 15.250218254,
+        "orderedUnits": 24.069166667,
+        "confirmedUnits": 24.069166667,
+        "meanHalfRunChange": 0.01875
+      },
+      "safety": {
+        "lostDemandUnits": 0.317916667,
+        "serviceLevel": 0.98843254,
+        "endingStock": 6.565,
+        "averageInventory": 6.230277778,
+        "orderedUnits": 12.191666667,
+        "confirmedUnits": 12.191666667,
+        "meanHalfRunChange": 0.02125
+      },
+      "forecast": {
+        "lostDemandUnits": 0.474583333,
+        "serviceLevel": 0.982380952,
+        "endingStock": 3.31,
+        "averageInventory": 3.981686508,
+        "orderedUnits": 8.795416667,
+        "confirmedUnits": 8.795416667,
+        "meanHalfRunChange": 0.03625
+      },
+      "quantile": {
+        "lostDemandUnits": 0.181666667,
+        "serviceLevel": 0.993392857,
+        "endingStock": 11.132916667,
+        "averageInventory": 10.392956349,
+        "orderedUnits": 18.39625,
+        "confirmedUnits": 18.39625,
+        "meanHalfRunChange": 0.0225
+      }
+    },
+    "digest": "96f14a042641561d7f45c25deece7623a5f1d94ae566f03b43a5ebf53e68e44c",
+    "trajectories": 91200,
+    "unchanged": 12
+  },
+  "weekly": {
+    "version": "inventory.vn2.1",
+    "status": "SIMULATION_ONLY",
+    "scope": "RETROSPECTIVE_ONLY",
+    "citation": "Vandeput, N. (2025). VN2 Inventory Planning Challenge. Organized by Nicolas Vandeput (SupChains). https://supchains.com/vn2-inventory-competition/ doi:10.5281/zenodo.23265416. SmartStore checks the LemeBase conversion, replays published orders and compares simulated policies. Independent implementation.",
+    "revision": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
+    "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+    "reference": "ad99434f4661ec24f7bc4e6ef951bd44e26d618864ce1817ccaf2e50e712c261",
+    "protocol": "629a78e2bc6f961c581bb66131ea87d9635718d11046c41da175d7a4c75f3f92",
+    "observationEnd": "2024-04-14",
+    "seed": 23017,
+    "bootstrapDraws": 2000,
+    "coverage": {"pairs": 599, "comparedWeeklyCells": 98835, "comparedStartRows": 599, "challengeOrderRows": 3594, "observedReceipts": 0, "discrepancies": 0},
+    "training": {
+      "regular": {"blocks": 1314, "costs": [3373260, 3026660, 2792300, 2643720, 2619400, 2643200, 2700740, 2967180], "quantile": 0.75},
+      "intermittent": {"blocks": 4258, "costs": [3004740, 2600920, 2272120, 2104420, 2055920, 2058200, 2096380, 2347900], "quantile": 0.75},
+      "sparse": {"blocks": 418, "costs": [363640, 355040, 337160, 308560, 295940, 285600, 277160, 270200], "quantile": 0.9}
+    },
+    "trainingQuantiles": [0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.833333333, 0.9],
+    "prefixChecks": 10782,
+    "stores": 67,
+    "scenarios": 2396,
+    "weeks": [
+      {"holding": 15860, "missed": 22200},
+      {"holding": 20420, "missed": 32900},
+      {"holding": 63780, "missed": 14700},
+      {"holding": 57340, "missed": 34200},
+      {"holding": 47820, "missed": 25500},
+      {"holding": 48720, "missed": 11600},
+      {"holding": 48700, "missed": 11700},
+      {"holding": 59240, "missed": 10100}
+    ],
+    "replay": "301e62d1389e5dda795de0542d4344c4f70877fe619921a8ff937dd24d5b417c",
+    "totals": {
+      "published": {
+        "pairs": 599,
+        "scoreCents": 433400,
+        "setupCents": 91380,
+        "holdingCents": 325600,
+        "missedCents": 107800,
+        "ordered": 11379,
+        "demand": 10516,
+        "unitsMissed": 1078,
+        "closing": 16280,
+        "fallbacks": 0,
+        "improvedPairs": 0,
+        "worsePairs": 0,
+        "tiedPairs": 599
+      },
+      "mean13": {
+        "pairs": 599,
+        "scoreCents": 417320,
+        "setupCents": 91380,
+        "holdingCents": 142520,
+        "missedCents": 274800,
+        "ordered": 8224,
+        "demand": 10516,
+        "unitsMissed": 2748,
+        "closing": 7126,
+        "fallbacks": 0,
+        "improvedPairs": 264,
+        "worsePairs": 285,
+        "tiedPairs": 50
+      },
+      "critical": {
+        "pairs": 599,
+        "scoreCents": 444540,
+        "setupCents": 91380,
+        "holdingCents": 313940,
+        "missedCents": 130600,
+        "ordered": 11503,
+        "demand": 10516,
+        "unitsMissed": 1306,
+        "closing": 15697,
+        "fallbacks": 0,
+        "improvedPairs": 308,
+        "worsePairs": 269,
+        "tiedPairs": 22
+      },
+      "historical": {
+        "pairs": 599,
+        "scoreCents": 409400,
+        "setupCents": 91380,
+        "holdingCents": 224300,
+        "missedCents": 185100,
+        "ordered": 9986,
+        "demand": 10516,
+        "unitsMissed": 1851,
+        "closing": 11215,
+        "fallbacks": 0,
+        "improvedPairs": 320,
+        "worsePairs": 233,
+        "tiedPairs": 46
+      }
+    },
+    "intervals": {
+      "mean13": {"betterStores": 41, "worseStores": 22, "pairedDifferenceCentsPerPair95": [-187.5, 11.028037383]},
+      "critical": {"betterStores": 33, "worseStores": 33, "pairedDifferenceCentsPerPair95": [-24.025157233, 81.92893401]},
+      "historical": {"betterStores": 38, "worseStores": 29, "pairedDifferenceCentsPerPair95": [-95.028901734, 13.728813559]}
+    },
+    "cohorts": {
+      "intermittent": {
+        "published": {
+          "pairs": 459,
+          "scoreCents": 177560,
+          "setupCents": 41820,
+          "holdingCents": 118160,
+          "missedCents": 59400,
+          "ordered": 2424,
+          "demand": 2522,
+          "unitsMissed": 594,
+          "closing": 5908,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 459
+        },
+        "mean13": {
+          "pairs": 459,
+          "scoreCents": 168700,
+          "setupCents": 41820,
+          "holdingCents": 70400,
+          "missedCents": 98300,
+          "ordered": 1665,
+          "demand": 2522,
+          "unitsMissed": 983,
+          "closing": 3520,
+          "fallbacks": 0,
+          "improvedPairs": 197,
+          "worsePairs": 216,
+          "tiedPairs": 46
+        },
+        "critical": {
+          "pairs": 459,
+          "scoreCents": 199660,
+          "setupCents": 41820,
+          "holdingCents": 156060,
+          "missedCents": 43600,
+          "ordered": 3049,
+          "demand": 2522,
+          "unitsMissed": 436,
+          "closing": 7803,
+          "fallbacks": 0,
+          "improvedPairs": 227,
+          "worsePairs": 215,
+          "tiedPairs": 17
+        },
+        "historical": {
+          "pairs": 459,
+          "scoreCents": 178560,
+          "setupCents": 41820,
+          "holdingCents": 111860,
+          "missedCents": 66700,
+          "ordered": 2376,
+          "demand": 2522,
+          "unitsMissed": 667,
+          "closing": 5593,
+          "fallbacks": 0,
+          "improvedPairs": 237,
+          "worsePairs": 179,
+          "tiedPairs": 43
+        }
+      },
+      "regular": {
+        "published": {
+          "pairs": 138,
+          "scoreCents": 255300,
+          "setupCents": 49340,
+          "holdingCents": 206900,
+          "missedCents": 48400,
+          "ordered": 8945,
+          "demand": 7989,
+          "unitsMissed": 484,
+          "closing": 10345,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 138
+        },
+        "mean13": {
+          "pairs": 138,
+          "scoreCents": 248360,
+          "setupCents": 49340,
+          "holdingCents": 71860,
+          "missedCents": 176500,
+          "ordered": 6551,
+          "demand": 7989,
+          "unitsMissed": 1765,
+          "closing": 3593,
+          "fallbacks": 0,
+          "improvedPairs": 65,
+          "worsePairs": 69,
+          "tiedPairs": 4
+        },
+        "critical": {
+          "pairs": 138,
+          "scoreCents": 244440,
+          "setupCents": 49340,
+          "holdingCents": 157640,
+          "missedCents": 86800,
+          "ordered": 8449,
+          "demand": 7989,
+          "unitsMissed": 868,
+          "closing": 7882,
+          "fallbacks": 0,
+          "improvedPairs": 80,
+          "worsePairs": 54,
+          "tiedPairs": 4
+        },
+        "historical": {
+          "pairs": 138,
+          "scoreCents": 230340,
+          "setupCents": 49340,
+          "holdingCents": 111940,
+          "missedCents": 118400,
+          "ordered": 7600,
+          "demand": 7989,
+          "unitsMissed": 1184,
+          "closing": 5597,
+          "fallbacks": 0,
+          "improvedPairs": 82,
+          "worsePairs": 53,
+          "tiedPairs": 3
+        }
+      },
+      "sparse": {
+        "published": {
+          "pairs": 2,
+          "scoreCents": 540,
+          "setupCents": 220,
+          "holdingCents": 540,
+          "missedCents": 0,
+          "ordered": 10,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 27,
+          "fallbacks": 0,
+          "improvedPairs": 0,
+          "worsePairs": 0,
+          "tiedPairs": 2
+        },
+        "mean13": {
+          "pairs": 2,
+          "scoreCents": 260,
+          "setupCents": 220,
+          "holdingCents": 260,
+          "missedCents": 0,
+          "ordered": 8,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 13,
+          "fallbacks": 0,
+          "improvedPairs": 2,
+          "worsePairs": 0,
+          "tiedPairs": 0
+        },
+        "critical": {
+          "pairs": 2,
+          "scoreCents": 440,
+          "setupCents": 220,
+          "holdingCents": 240,
+          "missedCents": 200,
+          "ordered": 5,
+          "demand": 5,
+          "unitsMissed": 2,
+          "closing": 12,
+          "fallbacks": 0,
+          "improvedPairs": 1,
+          "worsePairs": 0,
+          "tiedPairs": 1
+        },
+        "historical": {
+          "pairs": 2,
+          "scoreCents": 500,
+          "setupCents": 220,
+          "holdingCents": 500,
+          "missedCents": 0,
+          "ordered": 10,
+          "demand": 5,
+          "unitsMissed": 0,
+          "closing": 25,
+          "fallbacks": 0,
+          "improvedPairs": 1,
+          "worsePairs": 1,
+          "tiedPairs": 0
+        }
+      }
+    },
+    "examples": {
+      "largestLoss": {
+        "store": "60",
+        "sku": "126",
+        "diff": 4200,
+        "group": "regular",
+        "published": {"holdingCents": 1780, "missedCents": 0, "setupCents": 560, "scoreCents": 1780, "unitsMissed": 0, "ordered": 9, "demand": 17, "closing": 89},
+        "historical": {"holdingCents": 5980, "missedCents": 0, "setupCents": 560, "scoreCents": 5980, "unitsMissed": 0, "ordered": 50, "demand": 17, "closing": 299}
+      },
+      "largestGain": {
+        "store": "61",
+        "sku": "23",
+        "diff": -15060,
+        "group": "regular",
+        "published": {"holdingCents": 23520, "missedCents": 0, "setupCents": 1620, "scoreCents": 23520, "unitsMissed": 0, "ordered": 610, "demand": 448, "closing": 1176},
+        "historical": {"holdingCents": 8360, "missedCents": 100, "setupCents": 1620, "scoreCents": 8460, "unitsMissed": 1, "ordered": 548, "demand": 448, "closing": 418}
+      }
+    },
+    "closedWithoutStockFlag": 0,
+    "costs": "All amounts are in integer EUR cents using challenge coefficients. No store profit or actual cost. Score weeks 3-8 only. Ordered covers all six rounds. Closing sums ending levels in scored weeks.",
+    "limits": "Reported sales used as contest demand. Censoring possible. Initial stocks, order files, full delivery and two-week lead are challenge inputs, not actual store receipts. Study conditional on one public scenario.",
+    "summaryChecksum": "264bb12aa18d2cb908026dcbe6627453b35f63cf6db3926a15cf21d74cdf9056"
+  },
+  "evidence": "SIMULATION_ONLY",
+  "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."
+}
