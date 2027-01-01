@@ -64,7 +64,7 @@ function asOf(frame,plan,source,list,pos,index) {
   const signature={
     version:capacityVersion,mode:'AS_OF',status:'SIMULATION_ONLY',realOrders:false,reference:'NONE',seed:null,
     dataset:source.dataset,revision:source.revision,index:source.index,store:source.store,channel:source.channel,
-    sku:source.sku,date:source.date,first:source.first,record:source.record,book:source.book,trailing:source.trailing,
+    sku:source.sku,start:source.date,first:source.first,record:source.record,book:source.book,trailing:source.trailing,
     sameBookWithSales:source.sameBookWithSales,observedSnapshotChecksum:source.snapshot,
     replayReference:source.reference,forecastIndex:source.forecast.index,model:frame.model,cutoff:frame.cutoff,
     modelVersion:source.forecast.version,projection:index,frameChecksum:frame.checksum,

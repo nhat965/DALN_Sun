@@ -134,6 +134,7 @@ test('historical planning and a stale post-review cannot read next sales, even o
     series(record,start,end){assert(end<=at.date);return reader.series(record,start,end);}};
   const send=(body,review=false)=>access.simulate(prefix,state,predictions,body,review);
   const plan=send(scenario);
+  assert.equal(plan.start,at.date);
   assert.equal(plan.mode,'AS_OF');
   assert(!/outcome|allocationLoss|uncappedShort/.test(JSON.stringify(plan)));
   assert.equal(plan.list.items.length,10);

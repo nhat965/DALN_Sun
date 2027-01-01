@@ -55,6 +55,8 @@ const modes = {
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
   book: ['test-shop', 'SHOP', 'A101554', '2022-03-06', 'simulation'],
   'book-extra': ['test-shop', 'SHOP', 'A100303', '2022-03-06', 'simulation'],
+  capacity: ['test-shop', 'SHOP', 'A118582', '2022-03-06', 'simulation', '1'],
+  'capacity-cost': ['test-shop', 'SHOP', 'A101554', '2022-03-06', 'simulation', '1'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
   delivery: ['set-c', 'STR-016', 'PROD-0000307', '2025-07-07', 'simulation'],
@@ -102,7 +104,7 @@ async function dev() {
       selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       ['rotation','priority'].includes(selected) ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
       selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
-      ['dataset', 'store', 'sku', 'date', 'tab'];
+      ['dataset', 'store', 'sku', 'date', 'tab', 'capacity'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
   }
   if (initial && initial !== 'set-c' && !url.searchParams.has('iv.dataset')) {
@@ -143,8 +145,8 @@ async function inspect() {
   }
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
     (review && ['apparel', 'shelf', 'spatial', 'rotation', 'priority'].includes(name))) throw Error(help);
-  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile', 'delivery', 'delivery-gap', 'book', 'book-extra'].includes(name)) {
-    throw Error('Chọn simulate, delivery, delivery-gap, book, book-extra, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile', 'delivery', 'delivery-gap', 'book', 'book-extra', 'capacity', 'capacity-cost'].includes(name)) {
+    throw Error('Chọn simulate, delivery, delivery-gap, book, book-extra, capacity, capacity-cost, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
@@ -334,9 +336,14 @@ async function inspect() {
       const { predictions } = bundle.body.data;
       const row = predictions.current.find(r => r.horizon === 1);
       if (!row) throw Error('Cần chỉ mục dự báo tuần của Test-shop. Xem hướng dẫn retail:inventory:forecast.');
-      const scenario = { mode:'WEEKLY_LEDGER', assumeBook:true, snapshot:state.checksum,
-        forecast:{ index:predictions.checksum, model:row.model }, settings:{ pack:1, safety:0, usablePercent:100 } };
+      const forecast={index:predictions.checksum,model:row.model};
+      const scenario = name.startsWith('capacity') ? {
+        mode:'WEEKLY_CAPACITY',assumeBook:true,snapshot:state.checksum,forecast,
+        settings:{units:3000,slots:125,pack:1,usablePercent:100},list:{method:'MARGINAL_Q90',group:'REQUESTED',page:1},
+      } : { mode:'WEEKLY_LEDGER', assumeBook:true, snapshot:state.checksum,
+        forecast, settings:{ pack:1, safety:0, usablePercent:100 } };
       const result = api.query(inventoryBase + 'simulation.json', origin, scenario);
+      if (result.status === 503 && name.startsWith('capacity')) throw Error('Chạy npm run retail:inventory:capacity:build để lập bảng phân bổ theo tuần.');
       if (result.status !== 200) throw Error(result.body.code);
       const plan = result.body.data;
       const post = review ? reviewPlan(result,scenario) : undefined;
