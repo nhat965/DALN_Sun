@@ -1558,7 +1558,7 @@
       "packages/contracts/inventory_observation.mjs": "44e60a1b9fde04737694aa0040688a1caa92ed5ebcf07a0b79f3b61c2a67fc7d",
       "packages/contracts/inventory_source.mjs": "8217046f97302a21f692527dbe81ec2911f8cd5dcc0d65148dec2bb41e39cb78",
       "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-      "packages/dataset_manifest/inventory_reader.mjs": "de6ebb015a107a83d5d86971d8269c725a049b570dcff98162c13b392ed50202"
+      "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9"
     },
     "release": "RESEARCH_ONLY",
     "unit": "Average over possible phases for each SKU, then unweighted across all SKUs.",

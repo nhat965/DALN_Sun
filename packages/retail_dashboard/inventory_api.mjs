@@ -262,7 +262,8 @@ export function inventoryHistory(reader, q) {
 const output = (status, body) => ({ status, body: { version, ...body } });
 const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code });
 
-export function createInventoryQuery(root = defaultStudy(), diagnostics = null) {
+export function createInventoryQuery(root = defaultStudy(), diagnostics = null, listingReaders = 1) {
+  if (![1, 2].includes(listingReaders)) throw new RangeError('Invalid inventory reader count');
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
   const balance = balancePredictions(root);
@@ -279,7 +280,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null) 
       readers.delete(dataset);
       cache.clear();
     }
-    const reader = openInventory(dataset, root);
+    const reader = openInventory(dataset, root, listingReaders);
     readers.set(dataset, reader);
     return reader;
   }
@@ -331,7 +332,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null) 
         else {
           misses++;
           data = decorate(views.read(reader, q.store, q.date));
-          if (cache.size >= 6) cache.delete(cache.keys().next().value);
+          if (cache.size >= 6 / listingReaders) cache.delete(cache.keys().next().value);
           cache.set(key, data);
         }
         if (review) return ok(inspection(data, review, Number(q.budget ?? 10)));
@@ -403,5 +404,5 @@ export async function serveInventory(api, request, response, path, raw) {
       input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     } catch { return send(failure(400, 'INVALID_BODY')); }
   }
-  if (!response.destroyed) send(api.query(path, raw, input));
+  if (!response.destroyed) send(await api.query(path, raw, input, () => response.destroyed));
 }

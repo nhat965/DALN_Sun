@@ -175,7 +175,7 @@
     "packages/contracts/inventory_observation.mjs": "44e60a1b9fde04737694aa0040688a1caa92ed5ebcf07a0b79f3b61c2a67fc7d",
     "packages/contracts/inventory_source.mjs": "8217046f97302a21f692527dbe81ec2911f8cd5dcc0d65148dec2bb41e39cb78",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
-    "packages/dataset_manifest/inventory_reader.mjs": "de6ebb015a107a83d5d86971d8269c725a049b570dcff98162c13b392ed50202",
+    "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
     "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
     "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
@@ -302,7 +302,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1671116,
+    "wallSeconds": 0.1932713,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",

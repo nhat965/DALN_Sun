@@ -54,6 +54,11 @@ test('real public garment movements replay at the prior cutoff with anonymized l
   const full = api.query(route, selected).body;
   const { state, movements, timeline, simulation } = full.data;
   assert.equal(full.release, 'NONCOMMERCIAL_RESEARCH_ONLY');
+  const catalog = api.query(inventoryBase + 'apparel-catalog.json', 'dataset=apparel&date=2026-08-18').body;
+  assert.equal(full.license, 'CC-BY-NC-SA-4.0');
+  assert.match(full.source, /\/versions\/2$/);
+  assert.match(full.attribution, /Tayyab\.1805.*masked garment codes/);
+  for (const key of ['source', 'attribution', 'license', 'licenseUrl']) assert.equal(full[key], catalog[key]);
   assert.equal(movements.length, 34);
   assert.ok(!/customer|purchased_by|purchase_date|reserved_on/i.test(JSON.stringify(full)));
   assert.equal(state.inventoryStatus, 'UNKNOWN_INVENTORY');

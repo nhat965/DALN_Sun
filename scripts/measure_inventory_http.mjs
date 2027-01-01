@@ -1,21 +1,27 @@
 // Measured on production assets and the immutable public indexes. Uses a private loopback listener.
 import assert from 'node:assert/strict';
 import { writeStudy } from './inventory_output.mjs';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
-import { cpus, totalmem } from 'node:os';
+import { availableParallelism, cpus, totalmem } from 'node:os';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
 import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 
+const flags = process.argv.slice(2);
+assert.ok(flags.length === 0 || flags.length === 1 && flags[0] === '--serial', 'Use --serial or no arguments');
+const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
-const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
-const report = { version: 'inventory.http.3', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
-  logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', bootMs: performance.now() - start,
+const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
+  SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
+const report = { version: 'inventory.http.4', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+  logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
-const memory = [];
+const memory = [], checksums = [];
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const summary = a => {
   const sorted = a.toSorted((x,y) => x-y);
   const percentile = p => sorted[Math.ceil(sorted.length*p)-1];
@@ -37,6 +43,8 @@ const direct = createInventoryQuery(defaultStudy(), (route, error) => {
 });
 async function request(route, query, payload) {
   const target = new URL(name(route) + '?' + new URLSearchParams(query), app.url);
+  // Keep input order independent of the completion order of simultaneous HTTP requests.
+  const position = checksums.push(null) - 1;
   const begin = performance.now();
   const response = await fetch(target, payload ? {
     method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'application/json' },
@@ -46,6 +54,7 @@ async function request(route, query, payload) {
   const ms = performance.now()-begin;
   assert.equal(response.status, 200, route + ' ' + result.code + ' ' + target.search);
   assert.equal(result.version, 'inventory.api.1');
+  checksums[position] = hash(JSON.stringify([route, query, payload, body]));
   if (result.index) {
     const key = query.window ?? query.dataset;
     report.indexes[key] ??= result.index;
@@ -147,6 +156,11 @@ try {
     mode: 'CYCLE', snapshot: profile.snapshot, initial: 10, firstDelivery: 5, review: false,
   });
   await measure('RestockCheck_replay', 'pickup-replay', () => pickup);
+  if (existsSync(join(defaultStudy(), 'apparel.json'))) {
+    await measure('Apparel_replay', 'apparel-replay', () => ({
+      dataset: 'apparel', date: '2026-08-18', sku: 'A-69734DB71B9115',
+    }));
+  } else report.skipped.push('Apparel_replay');
   if (existsSync(join(defaultStudy(), 'agrishelf.json'))) {
     await measure('AgriShelf_annotation', 'shelf-annotation', () => ({ dataset: 'agrishelf', sample: 'tray-apple' }));
   } else report.skipped.push('AgriShelf_annotation');
@@ -188,7 +202,12 @@ try {
   report.process = { seconds: (performance.now()-start)/1000, cpuSeconds: (spent.user+spent.system)/1e6,
     meanSampledRss: Math.round(memory.reduce((s, x) => s+x, 0)/memory.length), rssSamples: memory.length,
     peakRss: process.resourceUsage().maxRSS*1024 };
-  writeStudy('http-metrics', report);
+  assert.equal(report.requests, checksums.length);
+  assert.ok(checksums.every(Boolean));
+  report.requestResponseSha256 = hash(checksums.join(''));
+  report.serverCounters = app.server.inventoryStats();
+  if (!serial) assert.ok(report.serverCounters.offloaded > 0, 'Concurrent worker unavailable');
+  writeStudy(serial ? 'http-metrics-serial' : 'http-metrics', report);
   console.log(report.requests, report.process);
 } finally {
   direct.close();

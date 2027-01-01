@@ -17,7 +17,8 @@ const digest = z.string().regex(/^[0-9a-f]{64}$/);
 const code = z.string().regex(/^A-[A-F0-9]{14}$/);
 const header = z.object({ version: z.literal('inventory.api.1'), dataset: z.literal('apparel'),
   evidence: z.literal('PUBLIC_RESEARCH_DATA'), release: z.literal('NONCOMMERCIAL_RESEARCH_ONLY'),
-  revision: z.literal('kaggle-11707071-v2'), model: z.literal('inventory.apparel.1'), precision: z.literal('DAY'), index: digest });
+  license: z.literal('CC-BY-NC-SA-4.0'), licenseUrl: z.literal('https://creativecommons.org/licenses/by-nc-sa/4.0/'),
+  attribution: z.string().min(1), source: z.url(), revision: z.literal('kaggle-11707071-v2'), model: z.literal('inventory.apparel.1'), precision: z.literal('DAY'), index: digest });
 const catalog = header.extend({ data: z.object({
   first: z.literal(first), last: z.literal(last), store: z.literal('APPAREL'), license: z.literal('CC-BY-NC-SA-4.0'),
   date: day, page: count.positive(), size: z.literal(20), total: count, items: z.array(z.object({
@@ -139,8 +140,23 @@ function Journal({ data, index, select }: { data: Frame; index: string; select: 
   </section>;
 }
 
-export default function ApparelReplay({ params, navigate }: { params: Query; navigate: Navigate }) {
-  const date = day.safeParse(params.apDate).data ?? last;
+type Props = { params: Query; navigate: Navigate };
+
+export default function ApparelReplay(props: Props) {
+  const { params, navigate } = props;
+  const parsed = day.safeParse(params.apDate ?? last);
+  if (!parsed.success) return <section className="iv-panel">
+    <h2>Ngày chốt trong liên kết không hợp lệ</h2>
+    <p>Chọn ngày từ {asDate(first)} đến {asDate(last)} để xem lại sổ mua bán theo cỡ.</p>
+    <div className="iv-fields iv-anomaly">
+      <ClosingDate day="" first={first} last={last} weekly={false} select={apDate => navigate({ apDate })}/>
+    </div>
+    <button className="iv-link" onClick={() => navigate({ tab: 'overview', apDate: undefined }, true)}>Về sổ tồn kho</button>
+  </section>;
+  return <ApparelAtDate {...props} date={parsed.data}/>;
+}
+
+function ApparelAtDate({ params, navigate, date }: Props & { date: string }) {
   const page = /^[1-9]\d{0,2}$/.test(params.apPage ?? '') ? Number(params.apPage) : 1;
   const query = params.apQ ?? (params.apPage ? '' : params.apSku) ?? '';
   const list = useMovements('apparel-catalog', { date, page: String(page), q: query }, catalog,

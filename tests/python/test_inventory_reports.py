@@ -77,6 +77,25 @@ class ResearchIntegrity(unittest.TestCase):
         for name in ("day1", "day3", "day7"):
             self.assertEqual(cases[name]["lower"], 0)
 
+    def test_http_comparison_covers_identical_inputs_and_ordered_responses(self):
+        performance = report("performance_metrics")
+        for name, sig in performance["comparison"]["files"].items():
+            self.assertEqual(hashlib.sha256((REPO/name).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), sig)
+        serial, parallel = (performance["http"][n] for n in ("serial", "parallel"))
+        for key in ("indexes", "requests", "bytes", "version", "requestResponseSha256", "host"):
+            self.assertEqual(serial[key], parallel[key], key)
+        self.assertEqual(serial["dispatch"], "SERIAL")
+        self.assertEqual(parallel["dispatch"], "BOUNDED_PARALLEL")
+        self.assertGreater(parallel["serverCounters"]["offloaded"], 0)
+        self.assertEqual(parallel["serverCounters"]["busy"], 0)
+        indexes = report("study_inputs")["indexes"]
+        for key in ("set-c", "set-d", "set-a", "test-shop", "bhagwati", "restockcheck"):
+            self.assertEqual(parallel["indexes"][key], indexes[key])
+        self.assertEqual(parallel["indexes"]["apparel"], report("apparel_study")["index"])
+        self.assertEqual(parallel["indexes"]["validation"], indexes["policy-validation"])
+        for group in ("concurrent", "crossStore", "distinctStores"):
+            self.assertEqual(parallel[group]["ms"]["n"], serial[group]["ms"]["n"])
+
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature
         result = report("forecasting_results")["intervalRisk"]

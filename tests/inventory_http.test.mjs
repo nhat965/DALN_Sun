@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
+import { inventoryHttpQuery } from '../packages/retail_dashboard/inventory_http.mjs';
+import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
 
 const build = existsSync(new URL('../frontend/dist/index.html', import.meta.url));
 test('inventory HTTP uses loopback opt-in, bounded bodies, disabled source and busy port handling',
@@ -42,3 +44,46 @@ test('inventory HTTP uses loopback opt-in, bounded bodies, disabled source and b
       version: 'inventory.api.1', status: 'UNAVAILABLE', code: 'INDEX_NOT_READY',
     });
   });
+
+const hasWorkers = availableParallelism() >= 2;
+const overview = inventoryBase + 'overview.json';
+const selection = 'dataset=set-d&store=STR-1006&date=2026-03-21';
+
+test('concurrent Set D requests have a hard queue cap and canceled reads never touch the index',
+  { skip: hasWorkers ? false : 'Single-core fallback' }, async t => {
+    const api = inventoryHttpQuery(join(tmpdir(), 'study'));
+    t.after(() => api.close());
+    let gone = false;
+    const calls = Array.from({ length: 10 }, () => api.query(overview, selection, null, () => gone));
+    gone = true;
+    assert.equal((await api.query(overview, selection)).body.code, 'INVENTORY_BUSY');
+    const cancelled = await Promise.all(calls);
+    assert.ok(cancelled.every(r => r.status === 503 && r.body.code === 'CANCELLED'));
+    assert.deepEqual(api.stats(), { local: 0, starts: 0, offloaded: 0, directOnly: false, busy: 1, cancelled: 10 });
+    assert.equal((await api.query(overview, selection + '&path=bad')).status, 400);
+  });
+
+test('concurrent listings keep the requested source, date and page, including stale-index failures', {
+  skip: hasWorkers && existsSync(join(defaultStudy(), 'set-d.json')) ? false : 'External inventory and multiple cores required',
+}, async t => {
+  const parallel = inventoryHttpQuery(defaultStudy());
+  const serial = inventoryHttpQuery(defaultStudy(), true);
+  t.after(() => { parallel.close(); serial.close(); });
+  const start = await parallel.query(overview, selection);
+  assert.equal(start.status, 200);
+  const cases = [
+    [inventoryBase + 'work-queue.json', selection + '&page=2&budget=20'],
+    [overview, selection.replace('STR-1006', 'STR-1198')],
+    [overview, selection.replace('2026-03-21', '2026-01-19')],
+    [overview, selection + '&index=' + '0'.repeat(64)],
+  ];
+  const expected = cases.map(([path, query]) => serial.query(path, query));
+  assert.deepEqual(expected.map(r => r.status), [200, 200, 200, 409]);
+  await new Promise(resolve => setImmediate(resolve));
+  for (const order of [[0,1,2,3], [2,0,3,1], [3,2,1,0]]) {
+    const fresh = await Promise.all(order.map(i => parallel.query(...cases[i])));
+    for (const [p,i] of order.entries()) assert.equal(JSON.stringify(fresh[p]), JSON.stringify(expected[i]));
+  }
+  assert.ok(parallel.stats().offloaded > 0);
+  assert.equal(parallel.stats().busy, 0);
+});

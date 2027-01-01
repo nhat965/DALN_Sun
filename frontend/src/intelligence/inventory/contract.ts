@@ -186,6 +186,7 @@ const header = z.object({ version: z.literal('inventory.api.1'), dataset: Datase
   release: z.literal('RESEARCH_ONLY'), evidence: z.literal('PUBLIC_RESEARCH_DATA'), model: z.literal('inventory.ledger.1') });
 const errors: Record<string, string> = {
   INDEX_NOT_READY: 'Chưa đọc được chỉ mục. Kiểm tra nguồn rồi chạy npm run retail:inventory:build.',
+  INVENTORY_BUSY: 'Đang có nhiều yêu cầu xem cửa hàng. Hãy thử lại sau giây lát.',
   INVENTORY_DISABLED: 'Mở SmartStore bằng lệnh npm run retail:inventory:dev để dùng nguồn tồn kho.',
   CHANNEL_REQUIRED: 'Mã hàng này có nhiều kênh. Chọn dòng có kênh tương ứng trong danh sách sản phẩm.',
   STORE_NOT_FOUND: 'Mã cửa hàng không có trong nguồn này.', PRODUCT_NOT_FOUND: 'Chưa thấy mã hàng ở cửa hàng và ngày đã chọn.',

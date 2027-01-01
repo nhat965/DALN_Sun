@@ -16,7 +16,7 @@ const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot, policyRoot, inventoryRoot } = {}) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot, policyRoot, inventoryRoot, serialInventory = false } = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -31,13 +31,19 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
   const intelligence = createIntelligenceQuery(retailRoot, policyRoot);
   let inventory;
+  // Local measurement only. No endpoint or counters identifying a store or product.
+  if (inventoryRoot) server.inventoryStats = () => inventory?.stats();
   server.once('close', () => inventory?.close());
   async function inventoryRequest(request, response, route, query) {
     try {
       if (inventoryRoot) {
         const api = await import('../packages/retail_dashboard/inventory_api.mjs');
         if (response.destroyed) return;
-        inventory ??= api.createInventoryQuery(inventoryRoot);
+        if (!inventory) {
+          const { inventoryHttpQuery } = await import('../packages/retail_dashboard/inventory_http.mjs');
+          if (response.destroyed) return;
+          inventory ??= inventoryHttpQuery(inventoryRoot, serialInventory);
+        }
         return await api.serveInventory(inventory, request, response, route, query);
       }
     } catch { /* Local source errors must not expose their paths or affect other workspaces. */ }
@@ -115,6 +121,7 @@ export async function startModernFrontend({ env = process.env, args = process.ar
     server = createModernFrontendServer(retail ? repoRoot : env.SMARTSTORE_DATA_ROOT ?? repoRoot, distRoot, {}, retail ? {
       retailRoot: env.SMARTSTORE_PUBLIC_RETAIL_ROOT ?? 'D:/SmartStore_Datasets/FreshRetailNet-50K',
       policyRoot: env.SMARTSTORE_POLICY_ROOT,
+      serialInventory: env.SMARTSTORE_INVENTORY_SERIAL === '1',
       inventoryRoot: inventory ? env.SMARTSTORE_INVENTORY_ROOT ?? 'D:/SmartStore_Runs/inventory-digital-twin-v1/study' : undefined,
     } : {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,

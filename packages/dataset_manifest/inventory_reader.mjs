@@ -72,15 +72,16 @@ export function openInventoryArtifact(root, name, verify, build, maxBytes = 400_
   } catch (e) { db.close(); throw e; }
 }
 
-export function openInventory(dataset, root = defaultStudy()) {
+export function openInventory(dataset, root = defaultStudy(), listingReaders = 1) {
+  check(listingReaders === 1 || listingReaders === 2);
   check(inventorySources.includes(dataset), 'SOURCE_UNAVAILABLE');
   return openInventoryArtifact(root, dataset, meta => same(meta.contract, contractFor(dataset)),
-    (db, meta) => inventoryReader(db, dataset, meta.summary));
+    (db, meta) => inventoryReader(db, dataset, meta.summary, listingReaders));
 }
 
 const origin = new WeakMap();
 export const isSourceRow = (row, dataset) => origin.get(row) === dataset;
-function inventoryReader(db, dataset, summary) {
+function inventoryReader(db, dataset, summary, listingReaders) {
   function pin(row) {
     origin.set(row, dataset);
     return Object.freeze(row);
@@ -148,6 +149,8 @@ function inventoryReader(db, dataset, summary) {
   // combined. Evict the least recently used store first. Each request still cuts
   // the catalog, lines, spans and prior balance at its own historical boundaries.
   // Other sources and all point lookups continue to use the exact SQL range.
+  // Both readers in the HTTP server divide the same source budget even when one is idle.
+  const maxRows = 32000 / listingReaders, maxStores = 4 / listingReaders;
   const prefixes = new Map();
   let resident = 0;
   function forget(store) {
@@ -172,8 +175,8 @@ function inventoryReader(db, dataset, summary) {
       const size = groups.reduce((n, g) => n + 1 + g.lines.length + g.intervals.length, 0);
       range = { first: start, last, groups, size };
     }
-    if (range.size <= 32000) {
-      while (prefixes.size >= 4 || resident + range.size > 32000) forget(prefixes.keys().next().value);
+    if (range.size <= maxRows) {
+      while (prefixes.size >= maxStores || resident + range.size > maxRows) forget(prefixes.keys().next().value);
       prefixes.set(store, range);
       resident += range.size;
     }

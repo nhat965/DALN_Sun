@@ -127,6 +127,7 @@ export function apparelReader(root) {
       const data = catalog ? { ...reader.products(date, q, Number(page ?? 1)), first: reader.summary.first,
         last: reader.summary.last, source: source.source, license: source.license, store } : replayApparel(reader, sku, date);
       return { dataset, revision: source.revision, index: reader.sha256, model: source.schema, precision: 'DAY',
+        source: source.source, license: source.license, licenseUrl: source.licenseUrl, attribution: source.attribution,
         release: source.release, evidence: source.evidence, data };
     },
     close() { reader?.close(); reader = null; },
