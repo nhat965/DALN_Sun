@@ -71,6 +71,24 @@ class InventoryRegistry(unittest.TestCase):
         discovery = read("dataset_discovery")
         self.assertEqual(included, {r["source"]: r["gate"] for r in discovery["included"]})
         self.assertEqual({r["group"] for r in discovery["screened"]}, set("ABCD"))
+        validation = registry["sourceValidation"]
+        digest = sha(REPO / validation["manifest"])
+        self.assertEqual(validation["manifestSha256"], digest)
+        self.assertEqual(validation["incrementalTrainingRows"], 0)
+        linked = {entry["source"]: entry["reuses"] for entry in discovery["sourceValidation"]}
+        original_bytes = 0
+        for src in validation["sources"]:
+            self.assertIn(linked[src["datasetId"]], included)
+            self.assertNotIn(src["datasetId"], included)
+            self.assertEqual(public[src["registryId"]]["local_record_sha256"], digest)
+            self.assertEqual(rights[src["registryId"]]["local_record"], validation["manifest"])
+            self.assertEqual(src["storageBytes"], sum(r["bytes"] for r in src["files"]))
+            for row in src["files"]:
+                item = read("source_validation")["files"][row["converted"]]
+                self.assertTrue(set(row["auditedColumns"]) <= set(row["columns"]))
+                self.assertEqual((item["bytes"], item["originalSha256"]), (row["bytes"], row["sha256"]))
+                original_bytes += item["bytes"]
+        self.assertEqual(validation["retainedBytes"], original_bytes)
         for row in discovery["screened"]:
             for item in row["sources"]:
                 self.assertTrue(item["url"].startswith("https://"))

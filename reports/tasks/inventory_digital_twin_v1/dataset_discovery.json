@@ -7,11 +7,16 @@
   "default": "P0",
   "qualification": "Integrate only pinned material with attributable terms and a defined use. Never join SKU/site IDs by numeric similarity. Exclude synthetic sources from empirical evidence. Search or screening does not grant rights or a release.",
   "revisedFindings": [
+    "Zenodo 19784493 and Mendeley 27x8mjm8k4 v1 are the original publications for C and D. The three files match all 902,363 projected records in the conversion. The unexplained stock scale in C is already present upstream. See source_validation.json. Original bytes are tracked separately under sourceValidation in the registry.",
     "VN2 input and reference CSVs verified at the official tag and matched to Set A. One demand history. No second independent test.",
     "Bhagwati sheet called Opening Stock provides static lot and cycle settings. No observed opening balances or dated receipts were found. Simulations require initial assumptions.",
     "Apparel v2 optional noncommercial protocol. Acquired through a bounded in-memory projection that discards party columns. Verify purchased sizes, never treat purchase dates as receipt times. No raw party data redistributed.",
     "RestockCheck offers time-stamped pickup-channel changes. No hourly normalized sales or compatible labels for P5.",
     "No compatible untouched post-2025-07-20 panel identified in these checks. This leaves confirmation blocked."
+  ],
+  "sourceValidation": [
+    {"group": "A", "source": "set-c-original", "url": "https://doi.org/10.5281/zenodo.19784493", "gate": "SOURCE_VALIDATION_ONLY", "reuses": "set-c"},
+    {"group": "A", "source": "set-d-original", "url": "https://doi.org/10.17632/27x8mjm8k4.1", "gate": "SOURCE_VALIDATION_ONLY", "reuses": "set-d"}
   ],
   "included": [
     {
