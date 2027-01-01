@@ -1,7 +1,8 @@
 import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { buildSpatialExercise } from './inventory_spatial.mjs';
-import { inventorySources, defaultStudy, openInventory, replayProduct, storeSnapshot } from './inventory_store.mjs';
+import { inventorySources, defaultStudy, openInventory, replayProduct } from './inventory_store.mjs';
 import { createRequire } from 'node:module';
+import { inventoryViews } from './inventory_views.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
@@ -61,7 +62,7 @@ const bySKU = (x, y) => compareText(x.productId, y.productId) || compareText(x.c
 const shortage = r => r.shortfallShare ?? -1;
 function decorate(data) {
   const categories = new Set(), issues = new Set();
-  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0 };
+  const counts = { products: 0, observed: 0, missing: 0, zero: 0, risk: 0, assessable: 0, negative: 0, stale: 0, alerts: 0, work: 0, due: 0, monitoring: 0, urgent: 0 };
   for (const row of data.products) {
     categories.add(row.categoryId);
     row.issues.forEach(code => issues.add(code));
@@ -77,6 +78,7 @@ function decorate(data) {
     if (row.review) {
       counts.alerts++;
       counts.work++;
+      if (['REVIEW', 'HIGH'].includes(row.review.priority)) counts.urgent++;
       if (row.review.due) counts.due++;
       else counts.monitoring++;
     }
@@ -89,7 +91,7 @@ function decorate(data) {
 function listing(data, q, route) {
   const budget = Number(q.budget ?? 10);
   const { counts, trend, categories, issues } = data;
-  const capped = { budget, proposed: Math.min(budget, counts.due), deferred: Math.max(0, counts.due - budget) };
+  const capped = { budget, urgentAboveCapacity: Math.max(0, counts.urgent - budget), proposed: Math.min(budget, counts.due), deferred: Math.max(0, counts.due - budget) };
   const items = data.products.filter(r => {
     if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
     if (q.q && !r.productId.toUpperCase().includes(q.q.toUpperCase())) return false;
@@ -147,6 +149,7 @@ const failure = (status, code) => output(status, { status: 'UNAVAILABLE', code }
 export function createInventoryQuery(root = defaultStudy()) {
   const readers = new Map(), cache = new Map();
   const predictions = inventoryPredictions(root);
+  const views = inventoryViews(root);
   let policy;
   let hits = 0, misses = 0;
   function source(dataset) {
@@ -197,7 +200,7 @@ export function createInventoryQuery(root = defaultStudy()) {
         if (data) hits++;
         else {
           misses++;
-          data = decorate(storeSnapshot(reader, q.store, q.date));
+          data = decorate(views.read(reader, q.store, q.date));
           if (cache.size >= 6) cache.delete(cache.keys().next().value);
           cache.set(key, data);
         }
@@ -227,7 +230,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { policy?.close(); predictions.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { policy?.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

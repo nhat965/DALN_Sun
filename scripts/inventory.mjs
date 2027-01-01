@@ -112,9 +112,11 @@ try {
   if (Object.hasOwn(studies, task)) {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
+    if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
   } else if (task === 'dev') await dev();
   else if (task === 'case' || task === 'simulate') await inspect();
   else if (task === 'experiment') {
+    run(python, ['-B', '-m', 'packages.dataset_validation.inventory_source_audit']);
     run(process.execPath, ['scripts/inventory_experiment.mjs']);
     run(process.execPath, ['scripts/inventory_sensitivity.mjs']);
     run(process.execPath, ['scripts/measure_inventory_projection.mjs']);

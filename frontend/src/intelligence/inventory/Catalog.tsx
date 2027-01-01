@@ -79,6 +79,7 @@ function Overview({ data, navigate }: { data: Listing; navigate: Navigate }) {
         <div className="iv-pair"><span>Cảnh báo mở</span><b>{fmt(c.alerts)}</b></div>
         <div className="iv-pair"><span>Đến kỳ kiểm tra</span><b>{fmt(c.due)} việc</b></div>
         <div className="iv-pair"><span>Lượt đề xuất</span><b>{data.proposed} / {data.budget}</b></div>
+        {data.urgentAboveCapacity > 0 && <p className="iv-warning">{fmt(data.urgentAboveCapacity)} việc ưu tiên cao vượt hạn mức.</p>}
         <button className="iv-link" onClick={() => navigate({ tab: 'queue', ...resetFilters }, true)}>Xem thứ tự kiểm tra <ArrowRight size={16}/></button>
       </section>
     </div>
@@ -123,6 +124,9 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
         {queue && <>
           <p className="iv-note">Đề xuất {data.proposed} việc, còn {data.deferred} việc đến hạn ngoài ngân sách.
             Có {data.counts.monitoring} việc đang theo dõi định kỳ. Chưa phân công.</p>
+          {data.urgentAboveCapacity > 0 && <p className="iv-warning" role="status">
+            Còn {fmt(data.urgentAboveCapacity)} việc ưu tiên cao vượt hạn mức của cửa hàng. Xem lại số lượt hoặc kiểm tra nguồn dữ liệu chung.
+          </p>}
           <details><summary>Cách xếp việc</summary>
             <p>Trong nhóm đến hạn, xem mâu thuẫn trước, sau đó theo mức ưu tiên, tỷ lệ thiếu dự kiến và mã hàng.
               Tỷ lệ thiếu là tổng lượng vượt số tồn hiện tại chia tổng lượng bán trong các cửa sổ lịch sử đủ dữ liệu.</p>

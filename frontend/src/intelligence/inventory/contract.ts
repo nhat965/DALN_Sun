@@ -49,9 +49,9 @@ const product = z.object({
 export type Product = z.infer<typeof product>;
 export const listing = z.object({
   store: id, date: day, page: number, size: number, total: number, items: z.array(product).max(50),
-  categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number,
+  categories: z.array(id), issues: z.array(id), budget: number, proposed: number, deferred: number, urgentAboveCapacity: number,
   counts: z.object({ products: number, observed: number, zero: number, risk: number, assessable: number, negative: number,
-    missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number }),
+    missing: number, stale: number, alerts: number, work: number, due: number, monitoring: number, urgent: number }),
   trend: z.array(z.object({ date: day, products: number, observed: number, zero: number })),
 });
 export type Listing = z.infer<typeof listing>;

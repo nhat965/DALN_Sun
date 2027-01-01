@@ -128,3 +128,30 @@ test('LT prefix agrees with sealed daily totals at every K, no outcomes outside 
   assert.deepEqual(reviewed.spend, at11.spend);
   assert.equal(reviewed.items[0].postReview.lead, 2);
 });
+
+test('weekly materialization matches a full SKU replay, excludes later periods and reports open capacity', {
+  skip: present('view-test-shop') ? false : 'External materialized weekly view required',
+}, async t => {
+  const { openInventory } = await import('../packages/dataset_manifest/inventory_reader.mjs');
+  const { openShopView, listingFields } = await import('../packages/retail_dashboard/inventory_views.mjs');
+  const api = createInventoryQuery();
+  const source = openInventory('test-shop');
+  const view = openShopView(defaultStudy(), source);
+  t.after(() => { view.close(); source.close(); api.close(); });
+  for (const day of ['2020-10-04', '2021-02-21', '2022-12-25', '2023-04-23']) {
+    const params = 'dataset=test-shop&store=SHOP&date=' + day;
+    const data = view.at(day);
+    assert.equal(data.trend.at(-1).date, day);
+    assert.equal(data.products.length, 2904);
+    const listing = api.query(route('work-queue'), params + '&budget=10').body.data;
+    assert.equal(listing.counts.due + listing.counts.monitoring, listing.counts.work);
+    assert.equal(listing.urgentAboveCapacity, Math.max(listing.counts.urgent - 10, 0));
+    assert.equal(listing.proposed + listing.deferred, listing.counts.due);
+    for (const sku of ['A203032', 'A159343', 'A297738']) {
+      const actual = data.products.find(p => p.productId === sku);
+      const state = api.query(route('snapshot'), params + '&sku=' + sku).body.data;
+      assert.deepEqual(actual, listingFields(state));
+    }
+  }
+  assert.throws(() => view.at('2023-04-24'), { code: 'DATE_OUT_OF_RANGE' });
+});

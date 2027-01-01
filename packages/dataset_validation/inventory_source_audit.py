@@ -1,0 +1,143 @@
+"""Source semantics audit. Publisher hindsight fields never enter the inventory reducer."""
+from __future__ import annotations
+
+from contextlib import closing
+import json
+import sqlite3
+import time
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
+import pyarrow.parquet as pq
+
+from packages.dataset_manifest.inventory import FILES, REVISION, inputs, require, reserve, study_root
+from .inventory_index import checked_artifact, contract, publish
+
+
+def array(t, name):
+    col = t[name]
+    if pa.types.is_date(col.type):
+        col = pc.cast(col, pa.int32())
+    if pa.types.is_decimal(col.type):
+        col = pc.cast(col, pa.float64())
+    return col.to_numpy(zero_copy_only=False)
+
+
+def count(v):
+    return int(np.count_nonzero(v))
+
+
+def basics(t, time, name):
+    days = pc.min_max(t[time]).as_py() if time else None
+    return {**FILES[name], "first": str(days["min"]) if days else None,
+            "last": str(days["max"]) if days else None,
+            "stores": pc.count_distinct(t["store_id"]).as_py() if "store_id" in t.column_names else 1,
+            "skus": pc.count_distinct(t["article_id"]).as_py(), "clock": time,
+            "columns": t.column_names, "nulls": {k: v.null_count for k, v in zip(t.column_names, t.columns)
+                                                if v.null_count}}
+
+
+def daily(t):
+    keys = ["store_id", "article_id", "date"]
+    t = t.sort_by([(k, "ascending") for k in keys])
+    same = np.ones(len(t)-1, dtype=bool)
+    for key in keys[:2]:
+        values = array(t, key)
+        same &= values[1:] == values[:-1]
+    days = array(t, "date")
+    require((np.diff(days)[same] > 0).all(), "Nonunique daily key")
+    adjacent = same & (np.diff(days) == 1)
+    latest, price = array(t, "latest_on_hand"), array(t, "unit_price")
+    out = dict(duplicateKeys=0, adjacentPairs=count(adjacent),
+               latestDisagrees=count(latest != array(t, "on_hand")),
+               latestChangesWithinPair=count(same & (np.diff(latest) != 0)),
+               priceZero=count(price == 0), adjacentPriceChanges=count(adjacent & (np.diff(price) != 0)),
+               positivePriceChanges=count(adjacent & (np.diff(price) != 0) & (price[:-1] > 0) & (price[1:] > 0)),
+               zeroCost=count(array(t, "unit_cost") == 0), phasingOut=count(array(t, "is_phasing_out")),
+               excludedFromReplay=["latest_on_hand", "last_receipt_date", "last_sold_date", "is_phasing_out",
+                                   "is_audit_anomaly", "stock_status", "unit_price", "unit_cost"])
+    for key, field in (("receipt", "last_receipt_date"), ("sale", "last_sold_date")):
+        stamps = array(t, field)
+        elapsed = array(t, "days_since_"+key)
+        known = np.isfinite(stamps)
+        out[key] = dict(missing=count(~known), inFuture=count(stamps > days),
+                        knownAgeDifferences=count(known & (days - stamps != elapsed)),
+                        mismatchedNulls=count(known != np.isfinite(elapsed)),
+                        adjacentChanges=count(adjacent & known[1:] & known[:-1] & (np.diff(stamps) != 0)))
+    return out
+
+
+def independent_join():
+    # Independently compare SQLite point coverage, without expanding intervals, to the JS sweep.
+    doc, path = checked_artifact(study_root(), "set-d", {"contract": contract("set-d")})
+    query = """
+    WITH grouped AS (
+      SELECT store, sku, channel, day, count(*) AS lines FROM activity GROUP BY store,sku,channel,day
+    ), joined AS (
+      SELECT a.store, a.sku, a.channel, a.day, a.lines, count(s.line) AS n, min(s.stock) AS stock
+      FROM grouped a LEFT JOIN spans s ON a.store=s.store AND a.sku=s.sku AND a.channel=s.channel
+        AND a.day BETWEEN s.start AND s.end
+      GROUP BY a.store, a.sku, a.channel, a.day
+    )
+    SELECT count(*), sum(lines), sum(n=0), sum(n>1), sum(n=1 AND stock<0), sum(n=1 AND stock=0),
+           sum(n=1 AND stock>0) FROM joined
+    """
+    with closing(sqlite3.connect(path.as_uri()+"?mode=ro&immutable=1", uri=True)) as db:
+        db.execute("PRAGMA temp_store=MEMORY")
+        db.execute("PRAGMA trusted_schema=OFF")
+        names = ("keys", "lines", "missing", "overlap", "negative", "zero", "positive")
+        inclusive = dict(zip(names, db.execute(query).fetchone(), strict=True))
+        # Sensitivity only. The adapter and frozen v3 use inclusive endpoints.
+        exclusive = dict(zip(names, db.execute(query.replace("a.day BETWEEN s.start AND s.end",
+                                                             "s.start<=a.day AND a.day<s.end")).fetchone(), strict=True))
+    require(inclusive["lines"] == exclusive["lines"] == FILES["set-d/sales.parquet"]["rows"], "Join multiplication")
+    return dict(index=doc["sha256"], inclusive=inclusive, exclusiveSensitivity=exclusive)
+
+
+def weekly(t):
+    sales = array(t, "units")
+    if "on_hand" not in t.column_names:
+        return dict(negative=count(sales < 0), unavailable=count(~array(t, "in_stock")))
+    t = t.sort_by([("article_id", "ascending"), ("week_start", "ascending")])
+    sales, balance = array(t, "units"), array(t, "on_hand")
+    sku = array(t, "article_id")
+    same = sku[1:] == sku[:-1]
+    require((np.diff(array(t, "week_start"))[same] == 7).all(), "Irregular shop panel")
+    known = np.isfinite(balance)
+    return dict(missing=count(~known), negative=count(balance < 0), zero=count(balance == 0),
+                zeroWithSales=count((balance == 0) & (sales > 0)),
+                missingWithSales=count(~known & (sales > 0)), fractions=count(np.floor(sales) != sales),
+                missingAfterObserved=count(known[:-1] & ~known[1:] & same),
+                unchangedWithoutSales=count((np.diff(balance) == 0) & same & (sales[1:] == 0)))
+
+
+def audit():
+    start = time.perf_counter()
+    reserve(2_000_000)
+    paths = inputs()
+    info = {"revision": REVISION, "mode": "PUBLIC_RESEARCH_DATA", "files": {}, "semantics": {}}
+    for name, path in paths.items():
+        t = pq.read_table(path)
+        require(t.num_rows == FILES[name]["rows"], "Source row count")
+        clock = next((key for key in ["date", "week_start", "start_date"] if key in t.column_names), None)
+        info["files"][name] = basics(t, clock, name)
+        if name.startswith("set-c"):
+            info["semantics"]["set-c"] = daily(t)
+        elif name == "set-d/sales.parquet":
+            info["semantics"]["set-d"] = dict(exactDuplicateSalesLines=t.num_rows-t.group_by(
+                t.column_names, use_threads=False).aggregate([]).num_rows, negativeReturns=count(array(t, "units") < 0))
+        elif name == "set-d/stock.parquet":
+            info["semantics"]["set-d"].update(negativeUnitCost=count(array(t, "unit_cost") < 0),
+                                              zeroPrices=count(array(t, "unit_price") == 0))
+        elif name in ("set-a/weekly.parquet", "test-shop/history.parquet"):
+            info["semantics"][name.split("/")[0]] = weekly(t)
+        del t
+    info["join"] = independent_join()
+    info["wallSeconds"] = time.perf_counter()-start
+    publish(study_root()/"source-audit.json", info)
+    return info
+
+
+if __name__ == "__main__":
+    print(json.dumps(audit()["semantics"], indent=2))

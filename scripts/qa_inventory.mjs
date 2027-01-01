@@ -198,6 +198,17 @@ try {
   await iv.getByText(/Có cờ thiếu hàng/).first().waitFor();
   await shot('weekly');
   mark('Daily and weekly forecast, lineage, play, pause, keyboard seek and explicit outcomes');
+  await example('Sổ tuần thiếu tồn');
+  await heading('A159343');
+  await heading('Lịch sử kiểm tra');
+  assert.deepEqual((await iv.locator('.iv-detail-stats b').allTextContents()).slice(0,2), ['—','4']);
+  assert.equal(await review.isChecked(), false);
+  await shot('shop-ledger');
+  await tab('Công việc');
+  await heading('Công việc đang mở');
+  await iv.getByText(/việc ưu tiên cao vượt hạn mức của cửa hàng/).waitFor();
+  await fit('large-queue');
+  mark('Shifted weekly book, explicit unknown, independent review and overload warning');
   await example('Thử nhập hàng');
   await field('B · Thay đổi thứ nhất').selectOption('custom');
   await field('C · Thay đổi thứ hai').selectOption('custom');
