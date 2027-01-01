@@ -17,7 +17,7 @@ const serial = flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
-const report = { version: 'inventory.http.10', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
+const report = { version: 'inventory.http.11', host: { os: process.platform, node: process.version, cpu: cpus()[0].model,
   logicalProcessors: cpus().length, ram: totalmem() }, mode: 'real', dispatch: serial ? 'SERIAL' : 'BOUNDED_PARALLEL', bootMs: performance.now() - start,
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
@@ -68,14 +68,16 @@ async function request(route, query, payload) {
   report.requests++;
   report.bytes += bytes;
   memory.push(process.memoryUsage.rss());
-  return { ms, bytes, data: result.data };
+  return { ms, bytes, data: result.data, revision: result.revision };
 }
-async function measure(label, route, params, n = 100, payload) {
+async function measure(label, route, params, n = 100, payload, verify) {
   const before = process.cpuUsage(), clock = performance.now();
   const cold = await request(route, params(0), payload);
+  verify?.(cold, 0);
   const samples = [], sizes = [];
   for (let i = 1; i <= n; i++) {
     const r = await request(route, params(i), payload);
+    verify?.(r, i);
     samples.push(r.ms);
     sizes.push(r.bytes);
     if (route === 'replay') {
@@ -295,6 +297,29 @@ try {
     await measure('NHI_April_as_of', 'intraday-replay', i => ({ ...cut, step: i % 61 }), 122);
     await measure('NHI_April_session', 'intraday-replay', i => ({ ...cut, step: i % 61, review: 1, session: 1 }), 122);
   } else report.skipped.push('NHI_transfer');
+  report.beforeCommercial = { requests: report.requests, bytes: report.bytes, requestResponseSha256: hash(checksums.join('')) };
+  if (existsSync(join(defaultStudy(), 'cgc-primary.json'))) {
+    const scopes = i => ({ dataset: 'cgc-primary', region: ['CA-MB','CA-SK','CA-AB','CA-BC'][i % 4],
+      week: i ? (i-1) % 52 + 1 : 20, combined: i === 104 ? 1 : 0, review: 1 });
+    const selections = [];
+    await measure('CGC_catalog', 'commercial-catalog', scopes, 104, undefined, ({ data, revision }, i) => {
+      assert.equal(data.mode, 'POST_REVIEW');
+      assert.equal(data.items.length, 15);
+      const { commodity, snapshot } = data.items[i ? i%15 : 14];
+      selections.push({ ...scopes(i), commodity, snapshot, revision, index: report.indexes['cgc-primary'] });
+    });
+    await measure('CGC_replay', 'commercial-replay', i => selections[i], 104, undefined, ({ data }, i) => {
+      const q = selections[i];
+      assert.equal(data.mode, 'POST_REVIEW');
+      assert.equal(data.state.checksum, q.snapshot);
+      assert.equal(data.history.length, q.week);
+      assert.equal(data.history.at(-1).combined, !!q.combined);
+      assert.equal(data.state.storeId, null);
+      assert.equal(data.state.knownSales, null);
+      assert.equal(!!data.scenario, data.state.ledger.unexplainedNetFlow !== null);
+      if (data.scenario) assert.equal(data.scenario.observedSnapshotChecksum, q.snapshot);
+    });
+  } else report.skipped.push('CGC_archive');
   // Separate in-process cache sample, no substitution for the end-to-end HTTP measurements.
   for (let i = 0; i < 10; i++) {
     for (const route of ['overview','products','anomalies','work-queue']) {

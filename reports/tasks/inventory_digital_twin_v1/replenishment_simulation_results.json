@@ -7,7 +7,7 @@
       "scripts/inventory_sensitivity.mjs": "ea8cc894598681f6e6a66c4b81ceb3009e7ebf9b729bd54db9574cc97f469dfb",
       "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869"
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989"
     },
     "indexSha256": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
     "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
@@ -1684,8 +1684,8 @@
       "scripts/inventory_cycle.mjs": "a208f78a57f8a1aceb62d19325970fa73464e5cdd32c417474cba6ca82ed590b",
       "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
-      "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+      "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
       "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
       "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
       "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1"

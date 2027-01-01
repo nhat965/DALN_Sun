@@ -16,11 +16,12 @@
   "implementations": {
     "configs/research/inventory-nhi-reminders-v1.json": "c614f6271650f82b0a37f9933a3c4998a5f1854e7daca49e0a2ec566bdd1b968",
     "configs/research/inventory-nhi-v1.json": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
-    "frontend/src/intelligence/inventory/reminders.ts": "893f411601dcba772a7d82d819c6c0271d695379a06bdf42e6d028432c8894d0",
-    "packages/dataset_manifest/inventory_nhi.mjs": "8bfe33657492396e7b8bc0489ce89451949a28f84e238a0d073b360d50c67b91",
-    "packages/retail_dashboard/inventory_intraday_api.mjs": "1f5526ecb0bdc68573cbee79dd7bf556d53cbb00e4e1218eb2ad26bd5aae3655",
-    "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
-    "scripts/measure_inventory_reminders.mjs": "044d3929da9c54d8f80196dac26017db3d0b6f3a7aae65e6b7130ec32974788a",
+    "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
+    "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
+    "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+    "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
     "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111"
   },
   "scheduleSha256": "6bb59c4063ba23378a43c4b2baac15b41ba8e0c5a115164ec91948ec7254aea0",
@@ -731,11 +732,11 @@
       "rising": {"skippedShare": [0.0687167153410067, 0.08168599901976802], "lossPerEvent": [0.0018501387604070306, 0.01085883514313919]}
     }
   },
-  "performance": {"asOfSeconds": 0.8275666999999999, "reviewSeconds": 14.7536944, "cpuSeconds": 13.203, "peakRss": 257118208},
+  "performance": {"asOfSeconds": 0.8176140000000001, "reviewSeconds": 14.8866444, "cpuSeconds": 13.249, "peakRss": 269139968},
   "gate": "No deployment, real reminder, altered decision, P5 confirmation or promotion. A published zero is not a confirmed physical stockout. No observation of sales, receipts, staff actions or treatment effects. Results describe only this archived window.",
   "protocolCommit": "1e17a9c5043592f121b60366e48ce769a0b1c895",
   "implementationCommit": "af98e1a33f40a63bb04130e57b9f29762408f02d",
   "protocolPath": "configs/research/inventory-nhi-reminders-v1.json",
-  "localReportSha256": "ff65b7ef624eed5e3100c95c5335cad0a1740fc531e09650c19b4724e841d315",
+  "localReportSha256": "d1428fe5657186c7fb49a12fa3f7ccb36f84a5db232c9bbeb00838bbecf40a12",
   "verification": "Independent check against both read-only SQLite files. NumPy six-column sliding windows and cumulative count differences matched the issued totals and eligible and covered transitions for each method, both clocks and each product group, including pooled. No tuning or substitutions."
 }

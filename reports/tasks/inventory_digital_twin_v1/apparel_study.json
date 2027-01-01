@@ -11,12 +11,12 @@
     "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
     "packages/dataset_validation/inventory_apparel.py": "815048c2ebd6152b5f5b08c7bac8a1530f84205ae726c427b99770d5a275c9fd",
     "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
-    "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+    "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
     "packages/retail_dashboard/inventory_apparel.mjs": "f3a7af14836f24e330aa677e8436ac9780d30b45e596462690e0018d1686960b",
-    "packages/retail_dashboard/inventory_decision.mjs": "465a0460c921c728c339335afeb574d007304b4d491c0085cb3a333a06d502f7",
-    "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
-    "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
-    "packages/retail_dashboard/evidence_state_engine.mjs": "a49a55f4c4008a3e67448040b8a5867f2db9005919bf334223aaf94999b6e826"
+    "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
+    "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+    "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
+    "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144"
   },
   "input": "PUBLIC_RESEARCH_DATA",
   "scope": "PUBLISHER_REPORTED",
@@ -128,5 +128,5 @@
   "index": "b70cac33bbd5836754210236b9e787d17bfb16f3a461f0ace347c2593198866e",
   "coverage": {"first": "2022-09-01", "last": "2026-08-18", "products": 819, "rows": 2577, "maxRows": 34, "repeatedRows": 2, "observedBalances": 0, "confirmedReceipts": 0},
   "outputChecksum": "6cf7d793d6449c0008cf6849a05d7ee4180e12ec1f0faceaa85f7a04d74f7761",
-  "performance": {"seconds": 3.1456531, "cpuSeconds": 2.344, "peakRss": 112672768, "meanPageRss": 98441336.47058824}
+  "performance": {"seconds": 3.0766810999999996, "cpuSeconds": 1.282, "peakRss": 112160768, "meanPageRss": 97556359.52941176}
 }

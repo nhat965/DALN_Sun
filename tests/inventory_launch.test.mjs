@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,6 +12,32 @@ import { planReplays, replayDigest } from '../scripts/replay_inventory_cases.mjs
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const built = existsSync(join(root, 'frontend/dist/index.html'));
+
+test('the archived case list can be recovered from the four new index references and three review cases', () => {
+  const report = name => JSON.parse(readFileSync(join(root, 'reports/tasks/inventory_digital_twin_v1', name + '.json')));
+  const { cases } = report('test_evidence');
+  const digest = rows => createHash('sha256').update(JSON.stringify(rows, null, 2)).digest('hex');
+  assert.equal(digest(cases.runs), cases.sha256);
+  const last = cases.appended.at(-1);
+  assert.equal(last.tag, 'commercial-v1');
+  assert.deepEqual(cases.runs.slice(-last.added).map(r => r.command),
+    ['flows', 'flows-dates', 'flows-combined'].map(name => 'node scripts/inventory.mjs case ' + name + ' --review'));
+  const prior = cases.runs.slice(0, -last.added);
+  assert.equal(digest(prior), last.previousSha256);
+  const before = report('performance_metrics').transferHTTP.extensions;
+  const after = report('performance_metrics').comparison.extensions;
+  for (const change of cases.projectionReplay.changes) {
+    const { source, previous, matched } = change;
+    assert.equal(change.prior, before[source]);
+    assert.equal(change.current, after[source]);
+    assert.equal(matched, previous.sha256);
+    const ix = prior.findIndex(r => r.command === previous.command);
+    assert.ok(ix >= 0);
+    assert.notEqual(prior[ix].sha256, matched);
+    prior[ix] = previous;
+  }
+  assert.equal(digest(prior), cases.projectionReplay.before);
+});
 
 test('published replay commands need explicit outcome access and only dispatch local read-only cases', () => {
   const { cases } = JSON.parse(readFileSync(join(root, 'reports/tasks/inventory_digital_twin_v1/test_evidence.json')));

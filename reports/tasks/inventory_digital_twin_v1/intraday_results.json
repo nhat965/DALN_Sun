@@ -1149,7 +1149,7 @@
     "tw-nhi": "736e849dfab60cd6b31bfdb6ed14a6db4db29c41dd265a7c8f5d5911488c87e5",
     "tw-nhi-build": "99cf483701ee6d2565dc18260d4b2305f9e8365c605ff6690042db8efcadcbb1",
     "risk-tw-nhi": "f8395b4830cc014e8c26738d9e9757b91390dbf7fdbf9ae5fb884a141f39dfc7",
-    "nhi-work": "5f54cb5aa6f72dad516f4dfccab90219401818f4e53d1500b9ad944c51ccfec6"
+    "nhi-work": "7c82987edef26a95f584a279ea7e932c2b77234cd6ef88305f88cec78766af70"
   },
   "work": {
     "schema": "inventory.nhi.work.1",
@@ -1162,13 +1162,13 @@
     "implementations": {
       "scripts/measure_inventory_intraday.mjs": "262f751e3cd99c5b97ca5a91858500ca7e5206b9f93d7fea4afa3f804f098460",
       "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
-      "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+      "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
       "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-      "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
-      "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
-      "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
-      "packages/retail_dashboard/evidence_state_engine.mjs": "a49a55f4c4008a3e67448040b8a5867f2db9005919bf334223aaf94999b6e826",
-      "packages/retail_dashboard/inventory_decision.mjs": "465a0460c921c728c339335afeb574d007304b4d491c0085cb3a333a06d502f7",
+      "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+      "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+      "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
+      "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
+      "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
       "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
       "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586"
     },
@@ -1198,7 +1198,7 @@
       "03 UTC": {"issued": 96, "verified": 0, "zero": 0, "positive": 0, "missing": 0, "outside": 96}
     },
     "guardedEveryFifth": {"current": 6009, "stillPositive": 2852, "falseZero": 4, "tooOld": 3153, "missing": 0, "staleQuantity": 1049},
-    "performance": {"asOfSeconds": 12.8041581, "postReviewSeconds": 19.272965600000003, "cpuSeconds": 26.343, "peakRss": 223047680},
+    "performance": {"asOfSeconds": 12.8573261, "postReviewSeconds": 19.125286399999997, "cpuSeconds": 26.171, "peakRss": 220123136},
     "sessionVerification": {
       "publicationOutputChecksums": [
         "5be6aad178e27b01f6ef0737d029a0f4cbe32a1725171338f7503ca02def9fef",

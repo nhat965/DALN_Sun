@@ -65,7 +65,7 @@ function main() {
   if (matched !== runs.length) process.exitCode = 1;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && process.argv[1] !== '-' && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try { main(); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

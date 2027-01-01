@@ -7,13 +7,13 @@
     "scripts/measure_inventory_decisions.mjs": "6140d695e6a588d1ca53234db2f99e0aa120ff4662729804dccc9e0dfe86ce35",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
     "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
-    "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+    "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
     "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
-    "packages/retail_dashboard/evidence_state_engine.mjs": "a49a55f4c4008a3e67448040b8a5867f2db9005919bf334223aaf94999b6e826",
-    "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
+    "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
+    "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-    "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
-    "packages/retail_dashboard/inventory_decision.mjs": "465a0460c921c728c339335afeb574d007304b4d491c0085cb3a333a06d502f7",
+    "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+    "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
     "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146"
   },
   "studies": [
@@ -406,7 +406,7 @@
         }
       },
       "orderedStateDigest": "c9018ce29e16b099ac79800415f6055344d993f2ba0987db8b980353634e3233",
-      "performance": {"seconds": 26.812679, "cpuSeconds": 22.593, "storeEndSamples": 29, "meanRss": 449080355, "processPeakRss": 679133184}
+      "performance": {"seconds": 25.538266, "cpuSeconds": 22.172, "storeEndSamples": 29, "meanRss": 352711362, "processPeakRss": 438075392}
     },
     {
       "id": "set-d",
@@ -679,7 +679,7 @@
         }
       },
       "orderedStateDigest": "e464457149d95d04fdbe4a78e3b4eeb8186aae9e5f041399a7d621d320915797",
-      "performance": {"seconds": 19.274670099999998, "cpuSeconds": 16.391, "storeEndSamples": 40, "meanRss": 664509850, "processPeakRss": 679133184}
+      "performance": {"seconds": 19.3888062, "cpuSeconds": 17.296, "storeEndSamples": 40, "meanRss": 435255603, "processPeakRss": 441061376}
     }
   ]
 }

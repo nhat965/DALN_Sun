@@ -154,11 +154,33 @@ class ResearchIntegrity(unittest.TestCase):
         self.assertIn(study["protocol"], study["implementations"])
         for filename, signature in study["implementations"].items():
             self.assertEqual(hashlib.sha256((REPO/filename).read_bytes().replace(b"\r\n", b"\n")).hexdigest(), signature)
-        indexes = report("performance_metrics")["http"]["parallel"]["indexes"]
+        performance = report("performance_metrics")
+        indexes = performance["transferHTTP"]["parallel"]["indexes"]
+        proof = report("projection_replay")
+        self.assertEqual(proof["commit"], performance["transferHTTP"]["commit"])
+        self.assertEqual(proof["rotationReportSha256"], sha(REPORTS/"queue_rotation.json"))
+        weekly = proof["results"]["view-test-shop"]
+        self.assertEqual(weekly["reference"], performance["transferHTTP"]["extensions"]["view-test-shop"])
+        self.assertEqual(weekly["current"], report("study_inputs")["indexes"]["view-test-shop"])
+        self.assertEqual(weekly["source"], indexes["test-shop"])
         self.assertEqual(set(study["results"]), {"set-c", "set-d"})
         for dataset, panel in study["results"].items():
             self.assertEqual(panel["source"], indexes[dataset])
             self.assertEqual(panel["view"], indexes["queue-"+dataset])
+            verified = proof["results"]["queue-"+dataset]
+            self.assertEqual(verified["priorBuilder"], panel["builder"])
+            self.assertEqual(verified["reference"], panel["view"])
+            self.assertEqual(verified["builder"], verified["rotation"]["builder"])
+            self.assertEqual(verified["source"], panel["source"])
+            self.assertEqual(verified["due"], panel["jobs"])
+            self.assertEqual(verified["current"], verified["rotation"]["view"])
+            for key in ("rebuilt", "reused"):
+                self.assertEqual(verified["current"], verified[key]["sha256"])
+            frames = report("queue_build")["results"][dataset]["frames"]
+            for key in ("days", "due", "stores"):
+                self.assertEqual(verified[key], frames[key])
+            self.assertEqual(verified["commonDigest"], frames["actualDigest"])
+            self.assertEqual(verified["matchedPayloadBytes"], frames["payloadBytes"])
             self.assertEqual(panel["build"]["node"]["tasks"], panel["jobs"])
             self.assertEqual(set(panel["budgets"]), {"5", "10", "20"})
             for k, arms in panel["budgets"].items():
@@ -201,6 +223,8 @@ class ResearchIntegrity(unittest.TestCase):
         for group in ("concurrent", "crossStore", "distinctStores"):
             self.assertEqual(parallel[group]["ms"]["n"], serial[group]["ms"]["n"])
         self.assertEqual(parallel["beforeTransfer"], serial["beforeTransfer"])
+        self.assertEqual(parallel["beforeCommercial"], serial["beforeCommercial"])
+        self.assertEqual(parallel["indexes"]["cgc-primary"], report("commercial_flows")["reduction"]["index"])
         self.assertEqual(parallel["skipped"], [])
         self.assertEqual(serial["skipped"], [])
         for date, panel in report("intraday_transfer")["days"].items():
@@ -209,14 +233,20 @@ class ResearchIntegrity(unittest.TestCase):
         for group in ("serial", "parallel"):
             run = performance["http"][group]
             previous = performance["priorHTTP"][group]
+            transfer = performance["transferHTTP"][group]
             for key in ("requests", "bytes"):
                 self.assertEqual(run["beforeTransfer"][key], previous[key])
+                self.assertEqual(run["beforeCommercial"][key], transfer[key])
             for dataset, panel in report("queue_build")["results"].items():
                 self.assertEqual(previous["indexes"]["queue-"+dataset], panel["frames"]["reference"])
-                self.assertEqual(run["indexes"]["queue-"+dataset], panel["frames"]["actual"])
+                self.assertEqual(transfer["indexes"]["queue-"+dataset], panel["frames"]["actual"])
+                proof = report("projection_replay")["results"]["queue-"+dataset]
+                self.assertEqual(run["indexes"]["queue-"+dataset], proof["current"])
             additional = sum(1 + run["routes"][key]["ms"]["n"] for key in
                              ("NHI_switch_morning", "NHI_April_as_of", "NHI_April_session"))
-            self.assertEqual(run["requests"], run["beforeTransfer"]["requests"] + additional)
+            self.assertEqual(run["beforeCommercial"]["requests"], run["beforeTransfer"]["requests"] + additional)
+            archived = sum(1 + run["routes"][key]["ms"]["n"] for key in ("CGC_catalog", "CGC_replay"))
+            self.assertEqual(run["requests"], run["beforeCommercial"]["requests"] + archived)
 
     def test_interval_risk_has_a_different_target_and_an_unseen_outcome_denominator(self):
         from packages.dataset_validation.inventory_balance import signature

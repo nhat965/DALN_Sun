@@ -266,7 +266,7 @@
         "proposals": 5998,
         "postReviewIdentical": 5998,
         "guardedEveryFifth": {"current": 5998, "stillPositive": 2846, "falseZero": 6, "tooOld": 3146, "missing": 0, "staleQuantity": 1034},
-        "performance": {"asOfSeconds": 13.1107259, "postReviewSeconds": 20.9158418, "cpuSeconds": 27.578, "peakRss": 221356032},
+        "performance": {"asOfSeconds": 12.1717158, "postReviewSeconds": 17.9907157, "cpuSeconds": 25.39, "peakRss": 222822400},
         "cohorts": {
           "all": {"issued": 5998, "verified": 5229, "zero": 2011, "positive": 3218, "missing": 289, "outside": 480},
           "MASK-A": {"issued": 5711, "verified": 5015, "zero": 1934, "positive": 3081, "missing": 241, "outside": 455},
@@ -789,7 +789,7 @@
         "proposals": 6656,
         "postReviewIdentical": 6656,
         "guardedEveryFifth": {"current": 6656, "stillPositive": 3160, "falseZero": 4, "tooOld": 3492, "missing": 0, "staleQuantity": 861},
-        "performance": {"asOfSeconds": 14.3043456, "postReviewSeconds": 18.0390097, "cpuSeconds": 27.641, "peakRss": 220307456},
+        "performance": {"asOfSeconds": 14.2661874, "postReviewSeconds": 18.0065918, "cpuSeconds": 27.125, "peakRss": 222547968},
         "cohorts": {
           "all": {"issued": 6656, "verified": 5944, "zero": 1559, "positive": 4385, "missing": 172, "outside": 540},
           "MASK-A": {"issued": 5818, "verified": 5218, "zero": 1381, "positive": 3837, "missing": 128, "outside": 472},
@@ -1312,7 +1312,7 @@
         "proposals": 6762,
         "postReviewIdentical": 6762,
         "guardedEveryFifth": {"current": 6762, "stillPositive": 3207, "falseZero": 3, "tooOld": 3547, "missing": 5, "staleQuantity": 429},
-        "performance": {"asOfSeconds": 15.6353228, "postReviewSeconds": 18.7647726, "cpuSeconds": 28.718, "peakRss": 220745728},
+        "performance": {"asOfSeconds": 14.9035573, "postReviewSeconds": 18.4390066, "cpuSeconds": 27.079, "peakRss": 220053504},
         "cohorts": {
           "all": {"issued": 6762, "verified": 6034, "zero": 702, "positive": 5332, "missing": 168, "outside": 560},
           "MASK-A": {"issued": 5578, "verified": 5022, "zero": 461, "positive": 4561, "missing": 118, "outside": 438},
@@ -1849,7 +1849,7 @@
         "proposals": 4748,
         "postReviewIdentical": 4748,
         "guardedEveryFifth": {"current": 4748, "stillPositive": 2255, "falseZero": 1, "tooOld": 2491, "missing": 1, "staleQuantity": 589},
-        "performance": {"asOfSeconds": 9.0291103, "postReviewSeconds": 14.0287417, "cpuSeconds": 18.999, "peakRss": 215302144},
+        "performance": {"asOfSeconds": 9.6488124, "postReviewSeconds": 14.8517171, "cpuSeconds": 20.469, "peakRss": 212811776},
         "cohorts": {
           "all": {"issued": 4748, "verified": 3583, "zero": 691, "positive": 2892, "missing": 787, "outside": 378},
           "MASK-A": {"issued": 3716, "verified": 2654, "zero": 458, "positive": 2196, "missing": 741, "outside": 321},
@@ -2371,7 +2371,7 @@
         "proposals": 6392,
         "postReviewIdentical": 6392,
         "guardedEveryFifth": {"current": 6392, "stillPositive": 3011, "falseZero": 25, "tooOld": 3354, "missing": 2, "staleQuantity": 362},
-        "performance": {"asOfSeconds": 13.4968763, "postReviewSeconds": 15.9591678, "cpuSeconds": 24.922, "peakRss": 216346624},
+        "performance": {"asOfSeconds": 14.2631093, "postReviewSeconds": 16.3553862, "cpuSeconds": 24.812, "peakRss": 216936448},
         "cohorts": {
           "all": {"issued": 6392, "verified": 5829, "zero": 636, "positive": 5193, "missing": 38, "outside": 525},
           "MASK-A": {"issued": 3002, "verified": 2713, "zero": 12, "positive": 2701, "missing": 33, "outside": 256},
@@ -2885,7 +2885,7 @@
         "proposals": 7181,
         "postReviewIdentical": 7181,
         "guardedEveryFifth": {"current": 7181, "stillPositive": 3408, "falseZero": 7, "tooOld": 3766, "missing": 0, "staleQuantity": 453},
-        "performance": {"asOfSeconds": 15.8474342, "postReviewSeconds": 18.2794749, "cpuSeconds": 28.594, "peakRss": 216444928},
+        "performance": {"asOfSeconds": 16.1313692, "postReviewSeconds": 18.2005499, "cpuSeconds": 28.75, "peakRss": 213770240},
         "cohorts": {
           "all": {"issued": 7181, "verified": 6433, "zero": 707, "positive": 5726, "missing": 168, "outside": 580},
           "MASK-A": {"issued": 4201, "verified": 3663, "zero": 233, "positive": 3430, "missing": 138, "outside": 400},
@@ -3188,9 +3188,9 @@
     "configs/research/inventory-nhi-v1.json": "6a4ba9562c4cf0410cc994c070f5f98140676640ed0abed3a032c2c6834440bc",
     "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
     "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586",
-    "packages/dataset_manifest/inventory_nhi.mjs": "c90a4639595e89a59d2c11aacbd5e2a5a75909323ec7ffe8687971576e4d4748",
-    "packages/retail_dashboard/inventory_intraday_api.mjs": "8c2af7961dd878c07909ad7d21b2cc07292c709a69c5d57736b491cd2d8498ce",
-    "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
+    "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
+    "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
+    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
     "scripts/measure_inventory_reminders.mjs": "9357e89909668166725e473c2d7f788107aca4fe7df73ce9f3d900a535583cea",
     "scripts/inventory_reminder_metrics.mjs": "9cce0594a88625914dbbb1c06181b67f9370d4268ca26cabdb3beecc9fbce111",
     "configs/research/inventory-nhi-transfer-protocol-v1.json": "51f56dca7e5ae35c086b26183e2c800ca0a1d6c7c422ceac15992c5fe99056aa",
@@ -3199,26 +3199,26 @@
   "workCode": {
     "scripts/measure_inventory_intraday.mjs": "262f751e3cd99c5b97ca5a91858500ca7e5206b9f93d7fea4afa3f804f098460",
     "packages/dataset_manifest/inventory_nhi.mjs": "e3f86492d690dab1f89b4d0d41afd5a2254a0068142665f61222add0224e5ae3",
-    "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
+    "packages/contracts/inventory_observation.mjs": "162d50899ea5bde7134931bbaedd8cdda995861b4bcffc649ed4adcd6fb413e7",
     "packages/retail_dashboard/inventory_intraday_api.mjs": "94c7ba61bb7d41dd4293ce36b18776e0ea288b88f9b177f2c95027dd4ffc6e44",
-    "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
-    "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
-    "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
-    "packages/retail_dashboard/evidence_state_engine.mjs": "a49a55f4c4008a3e67448040b8a5867f2db9005919bf334223aaf94999b6e826",
-    "packages/retail_dashboard/inventory_decision.mjs": "465a0460c921c728c339335afeb574d007304b4d491c0085cb3a333a06d502f7",
+    "packages/retail_dashboard/inventory_api.mjs": "d2986091cbcf5814e533b12532280e41fcd5b9905f4c860961a134d4f5c34d98",
+    "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+    "packages/retail_dashboard/evidence_state_reducer.mjs": "01fb7799c0e22cee73bf1f230ba771ae7ba86662121c26a6074ac8150f286211",
+    "packages/retail_dashboard/evidence_state_engine.mjs": "c6c5c14a32a6c29ef4ab8e02288def2d53aa96d9e48275356b9e054bb28a8144",
+    "packages/retail_dashboard/inventory_decision.mjs": "08e00145ccd8a6e1d241f36bfe9acc57c6a83322be4245d0e5475f4329c3bf6b",
     "frontend/src/intelligence/inventory/reminders.ts": "9dc878eac6dc22a95c342dc0c2a038715f754196bd79b1d663f8eb220c5c4e72",
     "frontend/src/intelligence/inventory/intradayCalendar.ts": "2d6648dbd7b1e532b6cd8affe67e4c836f6480633296e61dbff1a4f962d4b586"
   },
   "externalSha256": {
     "nhi-transfer-build": "549a71d15cca5011454482005105ee128c748f90294ebfc8c664900b7a46dfef",
     "nhi-transfer-evaluation": "4f972e548b45dedd5d254ad1fce70d40a7ded41cc0f8daa86d5cccadd3a43a20",
-    "nhi-reminders-transfer": "08387fa3beb132a0cb248f353c5c8d381126cca1800fc2681f6b5ac46381bdcf",
-    "nhi-work-2020-03-30": "fa292ed7df141aa753a10e9c95cc2e6e81cb55cf9b0603a7283c176d81812a01",
-    "nhi-work-2020-04-04": "e7ac275bf69a91fd99d5577ce5bb330172943b20a470d3d98914c5c520db1a26",
-    "nhi-work-2020-04-06": "cc1e357ab53ad4217d5f65999984fa404f250751ff7d60906ad90cfb1ade0ec0",
-    "nhi-work-2020-04-11": "5d7aacb3094c7ec220a2b22a82a7a4e198ed232dfd41320ad725ff8204aa0dba",
-    "nhi-work-2020-04-20": "a87222853b8116041076a114561a0588da6483afc92a5269ba2671fa020fae1a",
-    "nhi-work-2020-04-25": "300b10d4de10977834fb36b9c41e5f2008b40d050c1a2576e87fdc63e645416d"
+    "nhi-reminders-transfer": "28515a65162e90d0519f9061c085a6e5dc066b84e9bed195d24fd1b4b022f481",
+    "nhi-work-2020-03-30": "35cc07ded0e9b318fa8fae6eb61bd214f4b4a96a5f9ac2d76cd55db124bb9b9d",
+    "nhi-work-2020-04-04": "47a8bdb25bd8d6314a81eaf91c831ba13236363a9e5379eff2cf5ae72ebab927",
+    "nhi-work-2020-04-06": "befccf785ae2f4214986c12261cf244e226f820faea2a36987d25140c9b5b23b",
+    "nhi-work-2020-04-11": "6794c2c0ab5a63d63dae0699c66c16e036c5cecf2b718693e01e74566362b461",
+    "nhi-work-2020-04-20": "80906cc71e608c79c184e3664e96c96b35a64088525940b78487e781fbde7cb1",
+    "nhi-work-2020-04-25": "63e0c7baca7909fd8fb430b2ca38de1df248703f34a191499c7159423c57367d"
   },
   "verifier": "e41b79794df0c1b7eda6270d16a22e5a14db72874b864732b061dbc0311d3dc2",
   "verification": "Independent SQL ranking, AP with tied thresholds, Brier, ten-bin ECE, resolved and missing counts, selected pairs and single-label checks against post-review. Recreated all five schedules with NumPy masks. Checked issuance, eligibility, hits, losses and shorter leads by source clock, publication clock, item and pooled. All as-of comparisons match the work replay.",
@@ -3226,8 +3226,8 @@
   "performance": {
     "build": {"wallSeconds": 27.4516626, "cpuSeconds": 27.953125, "peakWorkingSet": 322564096},
     "forecastReview": {"wallSeconds": 12.5433191, "cpuSeconds": 11.21875, "peakWorkingSet": 225898496},
-    "reminderReview": {"asOfSeconds": 4.8855526, "reviewSeconds": 81.2267706, "cpuSeconds": 71.687, "peakRss": 419860480},
-    "verificationSeconds": 7.6418496
+    "reminderReview": {"asOfSeconds": 4.7495138, "reviewSeconds": 83.8916199, "cpuSeconds": 73.016, "peakRss": 430137344},
+    "verificationSeconds": 7.5057004
   },
   "qualification": {
     "protocol": "configs/research/inventory-nhi-transfer-protocol-v1.json",

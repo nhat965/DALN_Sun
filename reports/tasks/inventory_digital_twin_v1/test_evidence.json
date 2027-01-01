@@ -7,82 +7,93 @@
     "core": "public data in the studies, CLI, HTTP benchmark and browser replay. Offline tests use fixtures for controlled faults.",
     "legacy": "Earlier public retail tests enable SMARTSTORE_TEST_PUBLIC, EXPLANATIONS and the ALLOCATION family including TIMING, CONTENTION and CAPACITY. SS03, SS04 and SS07 used the local public CITIC source.",
     "commands": "Run commands from the feature worktree. Local paths and environment values omitted. Log hashes refer to original files under the run directory.",
-    "timing": "Measurements are separate. The UI run and shared-workspace browser checks cover the deferred-map production build. The recording predates that loading change and the NHI revision recovery correction."
+    "timing": "Measurements are separate. The UI run and shared-workspace browser checks cover the deferred-map production build. The recording predates that loading change and the NHI revision recovery correction. HTTP v11 and commercialFlows use the production build from flow-checked-frontend-1. Earlier browser, opening and long replay measurements remain scoped to their original builds."
   },
   "tests": [
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "inventory",
       "command": "npm run test:inventory",
-      "started": "2027-01-01T14:38:13.4305577Z",
+      "started": "2027-01-01T15:38:34.4255349Z",
       "exitCode": 0,
-      "seconds": 6.4671,
-      "logSha256": "ec754e9effbb70afa965db6d08991f9dcd7d757b39e97ff5a4f5bb2a1ad73547",
+      "seconds": 6.7881,
+      "logSha256": "40df2819fd516e259f93a9e927c7f93636b7c203d6f27057b27c73d692620d75",
       "result": "PASS",
-      "checks": {"tests": 83, "pass": 83, "fail": 0, "cancelled": 0, "skipped": 0}
+      "checks": {"tests": 87, "pass": 87, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
+      "name": "python-inventory",
+      "command": "$env:SMARTSTORE_TEST_CGC='1'; .venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
+      "started": "2027-01-01T15:38:41.2321228Z",
+      "exitCode": 0,
+      "seconds": 3.6289,
+      "logSha256": "c0067692f490623df1b3e9e6c1d69692ebdd5a0e8c27cb0f2ab035b6533ff24d",
+      "result": "PASS",
+      "tests": 81
+    },
+    {
+      "batch": "flow-integration-checkpoint-1",
       "name": "morning",
       "command": "npm run test:retail-morning",
-      "started": "2027-01-01T14:38:23.0408537Z",
+      "started": "2027-01-01T15:38:44.8680569Z",
       "exitCode": 0,
-      "seconds": 0.6569,
-      "logSha256": "58d9db74e06cc13edf9840d48cbd1652a580216874a8f55a2c3a4100b5f977c4",
+      "seconds": 0.6745,
+      "logSha256": "6728bc52802d60b3a4007bfe290ad028c5ffc7b3651ca1a758b4b1540309d32a",
       "result": "PASS",
       "checks": {"tests": 4, "pass": 4, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "python-morning",
       "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests -p test_retail_morning.py",
-      "started": "2027-01-01T14:38:23.7060671Z",
+      "started": "2027-01-01T15:38:45.5495542Z",
       "exitCode": 0,
-      "seconds": 1.5319,
-      "logSha256": "c660c811f40747fc6b588448afeb78ec33ca207233c07f90d7fced8196669cbc",
+      "seconds": 1.3931,
+      "logSha256": "638d287c0b0a39696192d173099f90dfd19c0b1b2df974802576f431e7c9eb0b",
       "result": "PASS",
       "tests": 4
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "allocation",
       "command": "npm run test:retail-allocation",
-      "started": "2027-01-01T14:38:25.2448624Z",
+      "started": "2027-01-01T15:38:46.9513592Z",
       "exitCode": 0,
-      "seconds": 5.0498,
-      "logSha256": "d780e36c1f3f3bf75ef29e0e157531ccd631a9b34e3018e9429c6bd1e39958dd",
+      "seconds": 5.0696,
+      "logSha256": "f9410c0677eb0807d6a72507ef51649b0157664a78b5ed8e14073e3c9816dc5e",
       "result": "PASS",
       "checks": {"tests": 48, "pass": 48, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "intelligence",
       "command": "npm run test:retail-intelligence",
-      "started": "2027-01-01T14:38:30.3006174Z",
+      "started": "2027-01-01T15:38:52.0276731Z",
       "exitCode": 0,
-      "seconds": 2.6316,
-      "logSha256": "c9c3138be080edf2b206048b03bd1e2e10ded6fa624875cbca0cf45a9f56925d",
+      "seconds": 2.741,
+      "logSha256": "ceaa2674908d668f1bc0a75dd8b55cc04a6681f172711cb361bb6b7af821635d",
       "result": "PASS",
       "checks": {"tests": 24, "pass": 24, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "contracts",
       "command": "npm run test:contracts",
-      "started": "2027-01-01T14:38:32.9379112Z",
+      "started": "2027-01-01T15:38:54.7697695Z",
       "exitCode": 0,
-      "seconds": 1.0438,
-      "logSha256": "9d67e45a176ba187ecfc885559cb4b83023b096b6fd03e5fa2c6c4ff3598c654",
+      "seconds": 1.062,
+      "logSha256": "3d100764593bb64697143aeefa998af84c74d313d2956e5eff7d9d9d698043dd",
       "result": "PASS",
       "suitesSummary": {"passed": 19, "total": 19, "failed": 0, "skipped": 0, "blocked": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "manifests",
       "command": "npm run validate:manifests",
-      "started": "2027-01-01T14:38:33.9882977Z",
+      "started": "2027-01-01T15:38:55.8389808Z",
       "exitCode": 0,
-      "seconds": 0.545,
+      "seconds": 0.5494,
       "logSha256": "b324f26959118398b1c620c7ca1aed9a4953e2a3c88ecca0fac53e636cc8a84b",
       "result": "PASS",
       "semanticStatus": "WARNING",
@@ -90,100 +101,68 @@
       "warnings": {"perceive-site03-scenario007.json": 12, "synthetic-monocular.json": 1, "synthetic-multicamera.json": 2, "synthetic-stereo.json": 2, "physicalai-smartspaces-scene041.json": 1}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "evidence",
       "command": "npm run test:evidence-state-engine",
-      "started": "2027-01-01T14:38:34.5410037Z",
+      "started": "2027-01-01T15:38:56.3966220Z",
       "exitCode": 0,
-      "seconds": 3.424,
-      "logSha256": "b174b6cd02f93281a3349ea7b80c3207bfb0b83ce070ae73c9df69b7d49ec188",
+      "seconds": 3.5989,
+      "logSha256": "a11da118f1d2a9ae5835c748e7debe1245890440a7ff9201bce080ec51cd1167",
       "result": "PASS",
       "checks": {"tests": 85, "pass": 85, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "frontend",
       "command": "npm --prefix frontend test",
-      "started": "2027-01-01T14:38:37.9716779Z",
+      "started": "2027-01-01T15:39:00.0040253Z",
       "exitCode": 0,
-      "seconds": 4.81,
-      "logSha256": "012668f22a3c46e8eebb982a6c3d22e9d8a455361167337f70273157847370f7",
+      "seconds": 4.8051,
+      "logSha256": "68b0bcdc8254347ef38ffc20756279297e0230bb27ab93490f788779cbd1a823",
       "result": "PASS",
       "checks": {"tests": 74, "pass": 74, "fail": 0, "cancelled": 0, "skipped": 0}
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "doctor",
       "command": "npm run retail:inventory:doctor",
-      "started": "2027-01-01T14:38:42.7884974Z",
+      "started": "2027-01-01T15:39:04.8158732Z",
       "exitCode": 0,
-      "seconds": 2.0069,
-      "logSha256": "09f50a5a8d83d3feca06393162eb739f44d606fa5756f7f8d293b630cab7a4c9",
+      "seconds": 2.0045,
+      "logSha256": "f99b289b773af68449ad0f32d4f9b9181a8f69a56450d70c52c8ac6ce0813e4e",
       "result": "PASS"
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "windows",
       "command": "Mo_SmartStore_Inventory_v1.cmd --check",
-      "started": "2027-01-01T14:38:44.8021186Z",
+      "started": "2027-01-01T15:39:06.8270980Z",
       "exitCode": 0,
-      "seconds": 1.6555,
-      "logSha256": "213bf1975a46c2d5dca86c67fe825bc4f329d8fe82fc67f37d61c360f5958b1c",
+      "seconds": 1.6969,
+      "logSha256": "f057d6a2c3d783cdbd4ca56ccea782d09ea945e884864bdc1b76827158140143",
       "result": "PASS"
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "node-syntax",
       "command": "node --check on each changed JavaScript file relative to 6c84985",
-      "started": "2027-01-01T14:38:46.4636857Z",
+      "started": "2027-01-01T15:39:08.5311191Z",
       "exitCode": 0,
-      "seconds": 3.429,
-      "logSha256": "026034e6324726451b94092e8078ff85750908c728161de3c0430a2166c28d33",
+      "seconds": 3.6064,
+      "logSha256": "885c5ca8906ec95b7ce2f71665463209bf10713a500b93eca3850db7c478670d",
       "result": "PASS",
-      "files": 77
+      "files": 81
     },
     {
-      "batch": "inventory-transfer-checkpoint-1",
+      "batch": "flow-integration-checkpoint-1",
       "name": "python-syntax",
       "command": "Python compile(source, path, \"exec\") on each changed Python file relative to 6c84985",
-      "started": "2027-01-01T14:38:49.8989418Z",
+      "started": "2027-01-01T15:39:12.1435394Z",
       "exitCode": 0,
-      "seconds": 0.214,
-      "logSha256": "82d9668bc8dbb81dec2db6c078678bc92ce05fc47d0ce81585ab752e332c0541",
+      "seconds": 0.2249,
+      "logSha256": "2bfc5add9e52ee6fb477980418d770da0534d236afab1fdb8df86af5fa0f4bd5",
       "result": "PASS",
-      "files": 56
-    },
-    {
-      "batch": "transfer-http-linked-1",
-      "name": "python-inventory",
-      "command": ".venv/Scripts/python.exe -B -m unittest discover -s tests/python -p \"test_inventory*.py\"",
-      "started": "2027-01-01T14:44:38.5635130Z",
-      "exitCode": 0,
-      "seconds": 3.6317,
-      "logSha256": "7a3432adbd3fd90a3e0ef89bce321de27282466201e71a33b2256b9daed8de24",
-      "result": "PASS",
-      "tests": 77
-    },
-    {
-      "batch": "transfer-http-linked-1",
-      "name": "node-syntax",
-      "command": "node --check scripts/measure_inventory_http.mjs",
-      "started": "2027-01-01T14:44:42.2194789Z",
-      "exitCode": 0,
-      "seconds": 0.0549,
-      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "result": "PASS"
-    },
-    {
-      "batch": "transfer-http-linked-1",
-      "name": "rotation",
-      "command": "node --test tests/inventory_rotation.test.mjs",
-      "started": "2027-01-01T14:44:42.2813947Z",
-      "exitCode": 0,
-      "seconds": 4.7439,
-      "logSha256": "869aaac94df52c5b27de5e4d5ff1a82cdae8c0cc074b3bdb72b1331532232a3a",
-      "result": "PASS",
-      "checks": {"tests": 6, "pass": 6, "fail": 0, "cancelled": 0, "skipped": 0}
+      "files": 60
     }
   ],
   "sharedRoutes": [
@@ -374,6 +353,166 @@
       "seconds": 22.3498,
       "logSha256": "589d20a77f84083458e9a2888776ebd8b697c0ff832a60c6e5f38fb5ccc54570",
       "result": "PASS"
+    },
+    {
+      "batch": "flow-study-1",
+      "name": "study",
+      "command": "npm run retail:inventory:flows -- study",
+      "started": "2027-01-01T15:19:08.3002447Z",
+      "exitCode": 0,
+      "seconds": 2.147,
+      "logSha256": "6f2cb273d51779e8a9f216afdcc7cb4bfa9a5586c3acf76fd569411e2ad0ae5e",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "view",
+      "command": ".venv/Scripts/python.exe -B -m packages.dataset_validation.inventory_view",
+      "started": "2027-01-01T15:19:34.7436932Z",
+      "exitCode": 0,
+      "seconds": 38.1786,
+      "logSha256": "a949b46746c231e732c6900c62a836fe5bb2f44bc278ad79703fb8b1bf1a62a6",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "balance",
+      "command": "npm run retail:inventory:balance",
+      "started": "2027-01-01T15:20:12.9545601Z",
+      "exitCode": 0,
+      "seconds": 97.7508,
+      "logSha256": "e7b79ed4ee80c869be3ba3cabfbbca8f2c15345e38c51ead95a644f2d3b1d646",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "bounds",
+      "command": "npm run retail:inventory:bounds",
+      "started": "2027-01-01T15:21:50.7073797Z",
+      "exitCode": 0,
+      "seconds": 3.611,
+      "logSha256": "af8f03272118de72f036e8e3e4783a2cc9ee4b14f5ca949470453bf089dd3704",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "queue",
+      "command": "npm run retail:inventory:queue",
+      "started": "2027-01-01T15:21:54.3257941Z",
+      "exitCode": 0,
+      "seconds": 145.0825,
+      "logSha256": "5526f06cf60d01ebc8dee9d5ed7b9b800baa5da848aab0adec75bafd0e1a949c",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "queue-reuse",
+      "command": "npm run retail:inventory:queue",
+      "started": "2027-01-01T15:24:19.4093658Z",
+      "exitCode": 0,
+      "seconds": 1.3742,
+      "logSha256": "66035a2827048f27fdea3624db0887b740e4cf1e72f06cc166f6ac15021be456",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "rotation",
+      "command": "npm run retail:inventory:rotation",
+      "started": "2027-01-01T15:24:20.7893066Z",
+      "exitCode": 0,
+      "seconds": 22.8719,
+      "logSha256": "589d20a77f84083458e9a2888776ebd8b697c0ff832a60c6e5f38fb5ccc54570",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "experiment",
+      "command": "npm run retail:inventory:experiment",
+      "started": "2027-01-01T15:24:43.6673017Z",
+      "exitCode": 0,
+      "seconds": 156.4575,
+      "logSha256": "fd8a68affa8e5ad7c9301e275d7702572ac7a58f4e29acf80fda6d6baf59ccf9",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "resilience",
+      "command": "npm run retail:inventory:resilience",
+      "started": "2027-01-01T15:27:20.1259331Z",
+      "exitCode": 0,
+      "seconds": 45.9998,
+      "logSha256": "19d0a6222796936331e91e68ea21083a1f3748bb8fbeb7955d964a618c0bb656",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "apparel",
+      "command": "npm run retail:inventory:apparel",
+      "started": "2027-01-01T15:28:06.1268309Z",
+      "exitCode": 0,
+      "seconds": 4.707,
+      "logSha256": "23d923f9ce300f0aa7673c510bf2e5b74801c44a81cd1004517ebe41913d8b2f",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "intraday",
+      "command": "npm run retail:inventory:intraday -- replay",
+      "started": "2027-01-01T15:28:10.8398154Z",
+      "exitCode": 0,
+      "seconds": 33.1561,
+      "logSha256": "612f28e0e1024322a1a67848698aaae235cad6cc7b1ca7226b786be5e7a0a9e5",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "reminders",
+      "command": "npm run retail:inventory:reminders",
+      "started": "2027-01-01T15:28:43.9999313Z",
+      "exitCode": 0,
+      "seconds": 16.8169,
+      "logSha256": "d53f5180f03dcff9911ceb26bb2ed1e5f7ecb5df3ae8d41bd68edddef528d524",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "transfer",
+      "command": "npm run retail:inventory:transfer -- replay",
+      "started": "2027-01-01T15:29:00.8177787Z",
+      "exitCode": 0,
+      "seconds": 190.6067,
+      "logSha256": "c2b884c6d0e721a696b6d87965d0096ce119ea9b8c0103af33f4d54b2edaae60",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "reminders-transfer",
+      "command": "npm run retail:inventory:reminders -- --transfer",
+      "started": "2027-01-01T15:32:11.4255813Z",
+      "exitCode": 0,
+      "seconds": 89.8153,
+      "logSha256": "3eeeda8c765372284418592174645047aa88565879e87dc7fc7fff3590873528",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "transfer-verify",
+      "command": "npm run retail:inventory:transfer -- verify",
+      "started": "2027-01-01T15:33:41.2418461Z",
+      "exitCode": 0,
+      "seconds": 9.8297,
+      "logSha256": "0f3750f34b84c1b0c288cfb5670a5a3ba8d9ddaf07d2ff2a3a08a88757853701",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-shared-rebuild-2",
+      "name": "report",
+      "command": "npm run retail:inventory:report",
+      "started": "2027-01-01T15:33:51.0724512Z",
+      "exitCode": 0,
+      "seconds": 4.1514,
+      "logSha256": "b14cacc9e79e4a90daf385337149f84550c787cea7272c91f03af63fd1b20cca",
+      "result": "PASS"
     }
   ],
   "measurement": [
@@ -426,6 +565,36 @@
       "seconds": 31.3953,
       "logSha256": "53b53c6a5ed18e0c0a1d5fdcb0e9a6e30e43020fceacaac55b43e737c1866c60",
       "result": "PASS"
+    },
+    {
+      "batch": "flow-http-v11-baseline",
+      "name": "serial",
+      "command": "npm run retail:inventory:benchmark -- --serial",
+      "started": "2027-01-01T15:34:08.8801545Z",
+      "exitCode": 0,
+      "seconds": 34.1894,
+      "logSha256": "1ecd2bafa35632cb719bada5054bc06996126d4772d5bd96f15e38ec91a927e3",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-http-v11-baseline",
+      "name": "parallel",
+      "command": "npm run retail:inventory:benchmark",
+      "started": "2027-01-01T15:34:43.0885964Z",
+      "exitCode": 0,
+      "seconds": 32.4794,
+      "logSha256": "5d9de6aee8eb1504eacb9249eab5ee37a1ad60a79f1a2fcdae2c6fc784ecf0a7",
+      "result": "PASS"
+    },
+    {
+      "batch": "flow-browser-1",
+      "name": "browser",
+      "command": "npm run retail:inventory:browser",
+      "started": "2027-01-01T15:35:15.9783673Z",
+      "exitCode": 0,
+      "seconds": 60.5657,
+      "logSha256": "b1e48df17bbbb12aa5ee0334aed66b0bb07c2453bdd0b430834f864a6025e746",
+      "result": "PASS"
     }
   ],
   "productionBuild": {
@@ -434,8 +603,12 @@
     "result": "PASS",
     "typecheck": "tsc -b",
     "bundler": "Vite 7.3.8",
-    "logSha256": "df18b211de998bb7d310bc28920a27c3237c79a5244fc075af970aafba3693d5",
-    "warning": "Entry and charts bundles approximately 710 kB minified each. Lazy spatial route 569 kB. No chunk limit increased."
+    "logSha256": "d26f09bdfb49c67d09620f73f04d9f2c83fb41d3b50274c2672a1ad282f5e7fb",
+    "warning": "Entry and charts bundles approximately 710 kB minified each. Lazy spatial route 569 kB. No chunk limit increased.",
+    "batch": "flow-checked-frontend-1",
+    "name": "build",
+    "started": "2027-01-01T15:32:36.5751427Z",
+    "seconds": 18.513
   },
   "browser": {
     "run": "2027-01-01T12-52-18-756Z",
@@ -463,8 +636,8 @@
     "failures": []
   },
   "cases": {
-    "commands": 49,
-    "sha256": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
+    "commands": 52,
+    "sha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -473,11 +646,11 @@
       {"command": "node scripts/inventory.mjs case apparel", "seconds": 0.4689, "exit": 0, "sha256": "fafb99fa0079af69af313b1aed6da3707ec8e4149d88582c0082fd4745ad415b"},
       {"command": "node scripts/inventory.mjs case cycle", "seconds": 0.3511, "exit": 0, "sha256": "f431d347b3e25169ba0df70b3ffa9928ad55c74cb7cc451d27606d632027d090"},
       {"command": "node scripts/inventory.mjs case negative", "seconds": 0.3365, "exit": 0, "sha256": "8e6b3e913a639d7506a4b2aca8b776c3eac07ace13da09c6dfe763e6385a7612"},
-      {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3475, "exit": 0, "sha256": "86afaf6662499a26fc7eb5f201eb37eb5825cff365acf218fb2f5cc40c3308f2"},
+      {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3737, "exit": 0, "sha256": "86481481dad1fbdb6c4300cf1bc1229a3b0a1a8efd5a1a35467d827ae090ae82"},
       {"command": "node scripts/inventory.mjs case missing", "seconds": 0.3289, "exit": 0, "sha256": "1955a820f6357721eacbf4695f1f8c345e7ad6c23c56df98f049f19219389cbf"},
       {"command": "node scripts/inventory.mjs case gap", "seconds": 0.3393, "exit": 0, "sha256": "6b6d8f6bcaac1d010e1adefd3a1c515b0b29cce34cfe2dad59f6e411ca02273c"},
-      {"command": "node scripts/inventory.mjs case interval", "seconds": 0.3367, "exit": 0, "sha256": "c0a6dac0e1c27713a8dbc7565e10d3bbcff547566ee1f80b16d7c4c9ef837f45"},
-      {"command": "node scripts/inventory.mjs case transition", "seconds": 0.338, "exit": 0, "sha256": "13f442f9f2466e0c2277a0b2df7c2c8896fcd07411b09a7c157f1c9239e0e7dd"},
+      {"command": "node scripts/inventory.mjs case interval", "seconds": 0.3812, "exit": 0, "sha256": "feb7f9616b34b531317edee8b6503b1e65e527a8e6124fd962dba2c8549f5903"},
+      {"command": "node scripts/inventory.mjs case transition", "seconds": 0.3839, "exit": 0, "sha256": "b9d0f9ce71e66a33f2f98fa84c601bec644c3221fe0477029a71bf97b33bba64"},
       {"command": "node scripts/inventory.mjs case closing", "seconds": 0.3521, "exit": 0, "sha256": "4268272035807c7d5cbba4f8b87cfc84d39ff78232e98ef11f2f9eeb2f0e95d4"},
       {"command": "node scripts/inventory.mjs case stale", "seconds": 0.3525, "exit": 0, "sha256": "b1c637ce20165597962e6c805325c9fe72d68e62bbba353f85daaf900dd55931"},
       {"command": "node scripts/inventory.mjs case risk", "seconds": 0.3545, "exit": 0, "sha256": "0035a9a540b13f0129697836e53151390ae0df73427b9e1ec0dcda70a06ab70f"},
@@ -498,7 +671,7 @@
       {"command": "node scripts/inventory.mjs case intraday --review", "seconds": 0.3142, "exit": 0, "sha256": "b4a1a67287573b065d70532539b1b13067f13bff1c5ba1b805154e46c862ebc1"},
       {"command": "node scripts/inventory.mjs case intraday-miss --review", "seconds": 0.3191, "exit": 0, "sha256": "f909717b3acd754ad47763f2f54fa4befec07a647f4c78c9c48ae92f1bd1b491"},
       {"command": "node scripts/inventory.mjs case gap --review", "seconds": 0.3449, "exit": 0, "sha256": "d26d476135eca1816ba7fa1e4ec5100493ecccae7133983c463bc38ac017c512"},
-      {"command": "node scripts/inventory.mjs case transition --review", "seconds": 0.3442, "exit": 0, "sha256": "60aebe9cb26512697e44d4336aae672b469acf12d95f5401f90f6e64554284d9"},
+      {"command": "node scripts/inventory.mjs case transition --review", "seconds": 0.3905, "exit": 0, "sha256": "68c3dbb8ba4da10390cb740d7de1f62ea909975a60df1bfc6de693606a374f10"},
       {"command": "node scripts/inventory.mjs case pickup --review", "seconds": 0.2729, "exit": 0, "sha256": "a5c137f850b0ce307e187217d7992fa7b55277e6a5c3c5e979663f08df8c247e"},
       {"command": "node scripts/inventory.mjs simulate simulate", "seconds": 0.3435, "exit": 0, "sha256": "e73c88c2ca1b2036c0f57505a3146da044add62c2117b77cbdc6ba6e6a03699f"},
       {"command": "node scripts/inventory.mjs simulate interval", "seconds": 0.3343, "exit": 0, "sha256": "d293f3c49bf85a1f3621d2fbf34822d93a1f7db87f0c301331e8c29e91df0cf7"},
@@ -515,7 +688,10 @@
       {"command": "node scripts/inventory.mjs simulate cycle --review", "seconds": 0.3188, "exit": 0, "sha256": "e6bea1828accbefb48cd352ee04e59d50b9206b753a0ee90ea23326e035668c2"},
       {"command": "node scripts/inventory.mjs simulate --compare-leads", "seconds": 0.3393, "exit": 0, "sha256": "dbe3bc73d188462549ce575e400b2a748a07666c255fd1bf0da544b112fa04f2"},
       {"command": "node scripts/inventory.mjs case intraday-transfer", "seconds": 0.3125, "exit": 0, "sha256": "7009ca718c89aca8e6b5a1be5c79bd1fc706cc08bac5df7ac3e2d759cfd3210e"},
-      {"command": "node scripts/inventory.mjs case intraday-transfer --review", "seconds": 0.3229, "exit": 0, "sha256": "96190730787edc95f6b123a372cdd322efd6ba1359dba7b858914f045ad88fc3"}
+      {"command": "node scripts/inventory.mjs case intraday-transfer --review", "seconds": 0.3229, "exit": 0, "sha256": "96190730787edc95f6b123a372cdd322efd6ba1359dba7b858914f045ad88fc3"},
+      {"command": "node scripts/inventory.mjs case flows --review", "seconds": 0.3189, "exit": 0, "sha256": "126afbea3575b929f0b6bdb5e73af0a6954b4ef132fa9c7f7f445d5785f679f8"},
+      {"command": "node scripts/inventory.mjs case flows-dates --review", "seconds": 0.3419, "exit": 0, "sha256": "b2f94f3e3ea99dfe973c812ad31e3973da9e720e9776a8287107fb25251981d7"},
+      {"command": "node scripts/inventory.mjs case flows-combined --review", "seconds": 0.3141, "exit": 0, "sha256": "58e29227886c28d3cafee928c99124717b5501d2065397c4ec50086646dc97bf"}
     ],
     "revised": {
       "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
@@ -524,7 +700,44 @@
       "previousView": "9758e7fb1391a0db2da15028921acd75ed3f85f50a027a2a45d2d3d45eaf6a68",
       "currentView": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62"
     },
-    "appended": [{"previousSha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933", "tag": "nhi-transfer-v1", "added": 2}]
+    "appended": [
+      {"previousSha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933", "tag": "nhi-transfer-v1", "added": 2},
+      {"previousSha256": "8dc8ef44300ef737b4707fade06af85b7c2e9d18528190fbe0c4fc007574a8dc", "tag": "commercial-v1", "added": 3}
+    ],
+    "projectionReplay": {
+      "before": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
+      "changes": [
+        {
+          "source": "queue-set-d",
+          "prior": "f953c1cf7b851b512a3df3169abe4ad2d74f544356478c790c51c78ff74bfc62",
+          "current": "ee4d01a8139dc746ddeda0f177f48da433543817a4100e3a19923d53c3f818e4",
+          "previous": {"command": "node scripts/inventory.mjs case rotation", "seconds": 0.3475, "exit": 0, "sha256": "86afaf6662499a26fc7eb5f201eb37eb5825cff365acf218fb2f5cc40c3308f2"},
+          "matched": "86afaf6662499a26fc7eb5f201eb37eb5825cff365acf218fb2f5cc40c3308f2"
+        },
+        {
+          "source": "balance-set-d",
+          "prior": "999334793d030edb88fbeb3aefc596b974b6b551592b0f8222e39ee73d2ab39c",
+          "current": "4599dc6a9b501101737a99206dbbdb678569661dae7ff46c858df932e8bbfe17",
+          "previous": {"command": "node scripts/inventory.mjs case interval", "seconds": 0.3367, "exit": 0, "sha256": "c0a6dac0e1c27713a8dbc7565e10d3bbcff547566ee1f80b16d7c4c9ef837f45"},
+          "matched": "c0a6dac0e1c27713a8dbc7565e10d3bbcff547566ee1f80b16d7c4c9ef837f45"
+        },
+        {
+          "source": "balance-set-d",
+          "prior": "999334793d030edb88fbeb3aefc596b974b6b551592b0f8222e39ee73d2ab39c",
+          "current": "4599dc6a9b501101737a99206dbbdb678569661dae7ff46c858df932e8bbfe17",
+          "previous": {"command": "node scripts/inventory.mjs case transition", "seconds": 0.338, "exit": 0, "sha256": "13f442f9f2466e0c2277a0b2df7c2c8896fcd07411b09a7c157f1c9239e0e7dd"},
+          "matched": "13f442f9f2466e0c2277a0b2df7c2c8896fcd07411b09a7c157f1c9239e0e7dd"
+        },
+        {
+          "source": "balance-set-d",
+          "prior": "999334793d030edb88fbeb3aefc596b974b6b551592b0f8222e39ee73d2ab39c",
+          "current": "4599dc6a9b501101737a99206dbbdb678569661dae7ff46c858df932e8bbfe17",
+          "previous": {"command": "node scripts/inventory.mjs case transition --review", "seconds": 0.3442, "exit": 0, "sha256": "60aebe9cb26512697e44d4336aae672b469acf12d95f5401f90f6e64554284d9"},
+          "matched": "60aebe9cb26512697e44d4336aae672b469acf12d95f5401f90f6e64554284d9"
+        }
+      ],
+      "reason": "Each result differed only in one 64-character queue view or balance score index address. Replacing that single value in the measured stdout recovered the previous SHA-256 including all evidence and values. See projection_replay.json and study_inputs.json."
+    }
   },
   "exceptions": [
     {
@@ -609,6 +822,33 @@
         "tests": 77
       },
       "verification": "Retained both version 9 HTTP runs, measured both modes with the new readers, and restored the complete baseline rotation projection to verify the archived Git digest. All old comparison assertions are preserved."
+    },
+    {
+      "result": "FAIL",
+      "resolution": "VERIFIED",
+      "reason": "The first replay against 49 CLI examples from ace5ca067d3941fe3f8a95b76319f155dc3ae88f matched 45. Four addresses were outdated. Each old hash was recovered by substituting just the original SQLite hash in the measured JSON once. No change to observations, scores, explanations or decisions. Three new post-review cases were then added. See cases.projectionReplay.",
+      "initial": {
+        "batch": "flow-inherited-cases",
+        "name": "replay",
+        "command": "npm run retail:inventory:replay -- --all --review",
+        "started": "2027-01-01T15:31:10.2543518Z",
+        "exitCode": 1,
+        "seconds": 18.0977,
+        "logSha256": "1535eeead67d5d05c7e71aba39cbfe528f0fa3f4948044d2e6e3edd97effbca1",
+        "result": "FAIL"
+      },
+      "after": {
+        "batch": "flow-browser-1",
+        "name": "replay",
+        "command": "npm run retail:inventory:replay -- --all --review",
+        "started": "2027-01-01T15:36:16.5637954Z",
+        "exitCode": 0,
+        "seconds": 17.9569,
+        "logSha256": "f5d02db31647a6f86f1df62b02da86a6fe74558152c5397ecc790848411c9a3a",
+        "result": "PASS",
+        "matched": 52,
+        "requested": 52
+      }
     }
   ],
   "inspectionSheet": {
@@ -677,5 +917,28 @@
     "sourceDate": "2020-04-25",
     "matchedOutputChecksum": "8b9e6a6d30bf4e3d3eccc0c6280fefda2460571b30d310f32bf3156d6f989e8f",
     "scope": "The session was requested lazily in post-review. Mismatched score hash (synthetic response) isolated without losing the real reported balance. Restored the archived example and returned to the as-of view. No change to the 61 earlier exports on 28 March. All later morning checks are retrospective."
+  },
+  "commercialFlows": {
+    "browser": {
+      "run": "2027-01-01T15-35-17-223Z",
+      "result": "VERIFIED",
+      "checks": 39,
+      "requests": 356,
+      "screenshots": 70,
+      "errors": [],
+      "widths": [320, 375, 768, 1440],
+      "logSha256": "5a9d7c3fdbaabd47242b62c7b770357c67d7305d3881ac2f5cf6d6e80d0f8873",
+      "timings": {"firstOverviewMs": 391.5661, "storeSwitchMs": {"n": 20, "p50": 63.5, "p95": 88.8, "max": 94.2}, "productSwitchMs": {"n": 20, "p50": 99.9, "p95": 117.6, "max": 182.7}},
+      "screenshotSha256": "18353631d02dcc642651b28c9c59dc6bc6b11877f05d36aa667bcab0f36bc0f9",
+      "digestMethod": "SHA-256 over LF-terminated SHA-256, two spaces, file name, in file name order.",
+      "verified": [
+        "Commodity post-review gate, original lines, signed mass, conditional rounding, missing feeds and group filter",
+        "Hidden conflicting catalogue and masked movement values with unchanged checksums, retry recovered both",
+        "Regional date conflict, invalid opening, archived deferral, explicit 11-day contrast and reset before returning to retail"
+      ]
+    },
+    "report": "commercial_flows.json",
+    "projectionComparison": "projection_replay.json",
+    "scope": "Annual and weekly publications of one publisher. No live retail origin. Tests include all 53 pinned files with SMARTSTORE_TEST_CGC=1. The catalogue and scenario mismatch cases use injected local responses. No external action."
   }
 }
