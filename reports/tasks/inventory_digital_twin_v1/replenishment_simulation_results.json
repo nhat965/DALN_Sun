@@ -1546,7 +1546,7 @@
   },
   "supplyCycle": {
     "dataset": "bhagwati",
-    "source": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+    "source": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
     "version": "inventory.supply-cycle.1",
     "status": "SIMULATION_ONLY",
     "protocol": "0c46f0964114bbfb0cf16e3b8d13d836a3af3842373f6403bf6f4dfb88540f32",
@@ -1988,7 +1988,7 @@
     "pairedChecks": 918,
     "trajectories": 5508,
     "unchanged": 48,
-    "digest": "0fd53ec716013cb0bcdcd44c21d59d7d4a9d620a4dcd599312522a74b50c9301"
+    "digest": "1e5b6082259fbece6c699d1dffba02aed96cbc3ada080af042172c3125e90820"
   },
   "evidence": "SIMULATION_ONLY",
   "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."

@@ -15,6 +15,7 @@ import zipfile
 
 from packages.dataset_manifest.freshretail import REPO, require, sha
 from packages.dataset_manifest.inventory import _download_fixed, check, daily_root, guard, reserve, study_root
+from packages.dataset_manifest.inventory_output import require_measurement
 from .inventory_index import SQL, TRANSFORM, catalog, checked_artifact, install_database, key, publish
 
 MANIFEST = REPO / "configs/research/inventory-bhagwati-v1.json"
@@ -109,12 +110,24 @@ def normalize(master, profile, daily):
     return rows, list(terms.values())
 
 
+def build_report(root, doc, size):
+    return require_measurement(root / "bhagwati-build.json", {
+        "sha256": doc["sha256"], "bytes": size, **doc["summary"], "sales": FILE["rows"],
+        "salesZero": doc["salesZero"], "profiles": INFO["products"],
+        "balances": 0, "receipts": 0, "rejects": 0, "duplicateKeys": 0,
+    }, ("validationSeconds", "decodeSeconds", "normalizeSeconds", "indexSeconds", "cpuSeconds",
+        "wallSeconds"), nested=True)
+
+
 def build():
     start, cpu = time.perf_counter(), time.process_time()
     path, _ = verified()
     expected, root = contract(), study_root()
+    remeasured = False
     try:
         doc, index = checked_artifact(root, SOURCE, {"contract": expected})
+        remeasured = True
+        build_report(root, doc, index.stat().st_size)
         return dict(reused=True, sha256=doc["sha256"], bytes=index.stat().st_size)
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, RecursionError):
         reserve(8_000_000)
@@ -134,21 +147,22 @@ def build():
         summary = catalog(db, SOURCE)
         require(summary == {k: INFO[k] for k in ("first", "last", "stores", "products")} | {"pairs": 24},
                 "Grocery coverage changed")
-        meta = dict(contract=expected, summary=summary)
+        meta = dict(contract=expected, summary=summary, salesZero=sum(r[6] == 0 for r in rows))
         db.execute("INSERT INTO metadata VALUES(?)", (json.dumps(meta),))
         db.commit()
         require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Invalid sales index")
     check(path, FILE)
     require(contract() == expected, "Transformation changed")
     doc, dest = install_database(tmp, SOURCE, meta)
-    publish(root/(SOURCE+".json"), doc)
-    timing = dict(validationSeconds=read-start, decodeSeconds=decoded-read, normalizeSeconds=normalized-decoded,
-                  indexSeconds=time.perf_counter()-normalized, cpuSeconds=time.process_time()-cpu,
+    timing = dict(remeasured=remeasured, validationSeconds=read-start, decodeSeconds=decoded-read,
+                  normalizeSeconds=normalized-decoded, indexSeconds=time.perf_counter()-normalized, cpuSeconds=time.process_time()-cpu,
                   wallSeconds=time.perf_counter()-start)
     result = dict(reused=False, sha256=doc["sha256"], bytes=dest.stat().st_size, **summary, timing=timing,
-                  sales=len(rows), profiles=len(terms), salesZero=sum(r[6] == 0 for r in rows),
+                  sales=len(rows), profiles=len(terms), salesZero=doc["salesZero"],
                   balances=0, receipts=0, rejects=0, duplicateKeys=0)
+    # Commit the pointer last. A subsequent run also repairs interrupted earlier versions.
     publish(root/"bhagwati-build.json", result)
+    publish(root/(SOURCE+".json"), doc)
     return result
 
 

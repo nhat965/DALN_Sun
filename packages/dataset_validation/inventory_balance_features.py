@@ -14,6 +14,7 @@ import time
 
 from packages.dataset_manifest.freshretail import REPO, require, sha
 from packages.dataset_manifest.inventory import guard, reserve, study_root
+from packages.dataset_manifest.inventory_output import require_measurement
 from .inventory_index import checked_artifact, contract, install_database, publish
 
 PROTOCOL = REPO / "configs/research/inventory-balance-risk-v1.json"
@@ -93,8 +94,14 @@ def materialize():
     root = study_root()
     source, _ = checked_artifact(root, DATASET, {"contract": contract(DATASET)})
     expected = feature_contract(source["sha256"])
+    remeasured = False
     try:
         doc, path = checked_artifact(root, NAME, {"contract": expected})
+        remeasured = True
+        require_measurement(root / "balance-extraction.json", {
+            "index": doc["sha256"], "source": source["sha256"], "bytes": path.stat().st_size,
+            "accepted": doc["rows"], "keys": doc["businessKeys"],
+        }, ("wallSeconds", "cpuSeconds", "peakRss", "extractionSeconds"))
         return doc, path
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, RecursionError):
         reserve(245_000_000)
@@ -108,9 +115,9 @@ def materialize():
         db.commit()
         require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Invalid origin index")
     doc, path = install_database(path, NAME, doc)
-    publish(root / (NAME+".json"), doc)
     publish(root / "balance-extraction.json", dict(**measurement, index=doc["sha256"], bytes=path.stat().st_size,
-                                                   extractionSeconds=time.perf_counter()-started))
+                                                   remeasured=remeasured, extractionSeconds=time.perf_counter()-started))
+    publish(root / (NAME+".json"), doc)
     return doc, path
 
 

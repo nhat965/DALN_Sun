@@ -3,8 +3,8 @@
   "set-d": {"wallSeconds": 20.6496821, "cpuSeconds": 18.376, "processPeakRSS": 398143488, "averageSampledRSS": 364785152, "rssSamples": 40, "rowsPerSecond": 19879.531220483},
   "set-a": {"wallSeconds": 9.3562009, "cpuSeconds": 8.468, "processPeakRSS": 398143488, "averageSampledRSS": 387005117, "rssSamples": 599, "rowsPerSecond": 10563.582489983},
   "test-shop": {"wallSeconds": 41.5247472, "cpuSeconds": 36.578, "processPeakRSS": 398675968, "averageSampledRSS": 391760044, "rssSamples": 2904, "rowsPerSecond": 10000.590683909},
-  "bhagwati": {"wallSeconds": 0.1871033, "cpuSeconds": 0.172, "processPeakRSS": 398675968, "averageSampledRSS": 387203755, "rssSamples": 24, "rowsPerSecond": 11672.696312678},
-  "bhagwatiBuild": {"validationSeconds": 0.1356085, "decodeSeconds": 0.0403853, "normalizeSeconds": 0.0064908, "indexSeconds": 0.1582697, "cpuSeconds": 0.203125, "wallSeconds": 0.3407596},
+  "bhagwati": {"wallSeconds": 0.2217573, "cpuSeconds": 0.171, "processPeakRSS": 89448448, "averageSampledRSS": 86110891, "rssSamples": 24, "rowsPerSecond": 9848.604758445},
+  "bhagwatiBuild": {"remeasured": false, "validationSeconds": 0.1257283, "decodeSeconds": 0.0374079, "normalizeSeconds": 0.0063652, "indexSeconds": 0.0320328, "cpuSeconds": 0.125, "wallSeconds": 0.2015372},
   "sourceAuditSeconds": 3.8315237,
   "projection": [
     {
@@ -64,7 +64,7 @@
   "vn2Service": {"wallSeconds": 2.565675, "cpuSeconds": 1.781, "processPeakRSS": 290885632},
   "dailySimulation": {"wallSeconds": 1.0333713, "cpuSeconds": 0.765, "processPeakRSS": 110452736},
   "vn2": {"wallSeconds": 1.5126944, "cpuSeconds": 1.313, "primarySimulationMs": 257.5008, "processPeakRSS": 280870912},
-  "supplyCycle": {"wallSeconds": 11.2700576, "cpuSeconds": 5.062, "meanPerSkuRss": 137533184, "peakRss": 168132608},
+  "supplyCycle": {"wallSeconds": 11.095892, "cpuSeconds": 6.296, "meanPerSkuRss": 137446315, "peakRss": 167940096},
   "forecast": {
     "set-c": {
       "trainSeconds": 55.9598409,
@@ -107,23 +107,24 @@
     "keys": 123928,
     "accepted": 72630,
     "source": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
-    "wallSeconds": 110.3000268,
-    "cpuSeconds": 95.328,
-    "peakRss": 407908352,
-    "index": "23549091a6ddca6cd7e42f33f33afbfb530e8ddae0f4e47842889b422195fa93",
+    "wallSeconds": 109.9542375,
+    "cpuSeconds": 95.391,
+    "peakRss": 394055680,
+    "index": "4428441d428dbaea64113ebea1247994ce3a367616a35e9c73f1a24584f6786b",
     "bytes": 11849728,
-    "extractionSeconds": 110.9564305
+    "remeasured": false,
+    "extractionSeconds": 110.4323268
   },
   "balanceForecast": {
-    "trainingSeconds": 0.648633,
-    "inferenceSeconds": 0.046642,
-    "explanationSeconds": 1.3748602,
-    "insertSeconds": 0.1033366,
-    "loadSeconds": 1.3631069,
-    "wallSeconds": 4.0582935,
-    "cpuSeconds": 5.4375,
-    "peakRss": 208113664,
-    "meanFoldEndRss": 198718805,
+    "trainingSeconds": 0.4898504,
+    "inferenceSeconds": 0.0467022,
+    "explanationSeconds": 1.3435587,
+    "insertSeconds": 0.1020509,
+    "loadSeconds": 1.324006,
+    "wallSeconds": 3.7990635,
+    "cpuSeconds": 5.75,
+    "peakRss": 207937536,
+    "meanFoldEndRss": 198056619,
     "bytes": 6045696
   },
   "policy-development": {

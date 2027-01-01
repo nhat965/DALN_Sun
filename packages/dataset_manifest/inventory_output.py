@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import tempfile
@@ -12,6 +13,19 @@ REPORTS = {"metrics-set-a", "metrics-set-c", "metrics-set-d", "metrics-test-shop
            "projection", "vn2-study", "vn2-service", "simulation-study", "http-metrics"}
 MEDIA = {"browser": 40_000_000, "record": 650_000_000}
 LIMIT = 8_000_000
+
+
+def require_measurement(path, identity, fields, *, nested=False):
+    """A valid SQLite pointer alone cannot attest that the accompanying study finished."""
+    require(not path.is_symlink() and not path.is_junction() and path.is_file() and
+            path.stat().st_size <= 16_384, "Missing or invalid measurement")
+    doc = json.loads(path.read_bytes())
+    require(isinstance(doc, dict) and all(type(doc.get(k)) is type(v) and doc[k] == v
+                                         for k, v in identity.items()), "Unrelated measurement")
+    numbers = doc.get("timing") if nested else doc
+    require(isinstance(numbers, dict) and all(type(numbers.get(k)) in (int, float) and
+            0 <= numbers[k] < math.inf for k in fields), "Invalid measurement")
+    return doc
 
 
 def save(name, payload):

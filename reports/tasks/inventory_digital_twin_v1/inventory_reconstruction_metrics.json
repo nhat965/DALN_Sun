@@ -103,7 +103,7 @@
     },
     "bhagwati": {
       "dataset": "bhagwati",
-      "index": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+      "index": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
       "first": "2022-09-01",
       "last": "2022-11-30",
       "stores": 1,
@@ -153,7 +153,7 @@
       "orderedStatesSha256": "5d2c682b1c99b21fce51888909b8d4b8385546e61a959dc1d2bfe41cad9ccf5b",
       "workbook": {
         "reused": false,
-        "sha256": "b9a6fa3d5506437b22fda9d784869acce52890af6d70bfba55eb92a8668eb25d",
+        "sha256": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
         "bytes": 217088,
         "first": "2022-09-01",
         "last": "2022-11-30",
@@ -290,7 +290,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1470955,
+    "wallSeconds": 0.1404058,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",
