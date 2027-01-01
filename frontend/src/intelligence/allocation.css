@@ -107,6 +107,21 @@
 .al .al-decision[data-reason="EXHAUSTED"] { color: var(--color-danger); }
 .al .al-decision[data-reason="DEFERRED"] { color: var(--color-warn); }
 .al-why .al-next { min-height: 32px; text-align: left; white-space: normal; }
+.al-why > div { min-width: 0; flex: 1; }
+.al .al-peer summary { color: var(--color-accent-hover); font-size: 12px; padding: 6px 0; }
+.al .al-peer > div { padding: 8px 10px; border-radius: 6px; background: var(--color-bg); }
+.al .al-peer p { font-size: 12px; line-height: 1.5; margin: 2px 0 6px; }
+.al .al-peer button {
+  width: 100%; min-height: 36px; white-space: normal; text-align: left; flex-wrap: wrap;
+  border-bottom: var(--line); justify-content: space-between; gap: 4px 8px; padding: 6px 2px;
+  font-size: 12px; background: transparent; display: flex; font-variant-numeric: tabular-nums;
+}
+.al .al-peer button:hover { background: var(--color-tint); }
+.al .al-peer button span:first-child { color: var(--color-accent-hover); text-decoration: underline; text-underline-offset: 3px; }
+.al .al-peer b[data-result=FALSE] { color: var(--color-danger); }
+.al .al-peer b[data-result=EARLY] { color: var(--color-success); }
+.al .al-peer button + p { margin: 8px 0 0; color: var(--color-secondary); }
+.al .al-back-origin { font-size: 13px; min-height: 32px; white-space: normal; text-align: left; }
 .al-product .al-factors { margin-top: 12px; font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .al .al-factors summary { font-size: 12px; color: var(--color-accent-hover); }
 .al .al-terms { padding: 2px 12px 11px; margin-top: 6px; background: var(--color-bg); border-radius: 6px; }
@@ -446,6 +461,14 @@
 .al-timing { margin: 14px 0; padding-block: 10px; border-block: var(--line); }
 .al-timing .al-summary tbody th { white-space: normal; line-height: 1.4; }
 .al-timing tfoot { font-weight: 600; }
+.al-contend { margin: 12px 0; padding: 10px 12px; background: var(--color-bg); border-radius: 6px; }
+.al-contend table { margin: 10px 0; max-width: 640px; background: var(--color-surface); }
+.al-contend td[data-active=true] { font-weight: 600; background: var(--color-tint); }
+.al-contend p { max-width: 86ch; }
+@container (max-width: 480px) {
+  .al-contend { padding-inline: 5px; }
+  .al-contend .al-summary th { white-space: normal; line-height: 1.4; }
+}
 .al-timing summary { color: var(--color-accent-hover); }
 @container (max-width: 460px) {
   .al-timing .al-summary :is(td, th:not(:first-child)) { white-space: nowrap; }

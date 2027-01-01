@@ -15,12 +15,16 @@ export function historicalShare(mass: readonly number[], hour: number, released:
   return (value > edge ? 'hơn ' : 'dưới ') + formats[0].format(edge);
 }
 
+export function riskFormatter(values: readonly number[]) {
+  const unique = [...new Set(values.map(Math.fround))];
+  return formats.find(f => new Set(unique.map(f.format)).size === unique.length) ?? formats.at(-1)!;
+}
+
 type Compared = { score: number | null; decisions: ReadonlyArray<{ floor: number | null } | null> };
 export function allocationRates(row: Compared, threshold: number) {
   const floors = row.decisions.map(d => d?.floor ?? null);
   const values = [row.score, threshold, ...floors].filter((v): v is number => v !== null);
-  const unique = [...new Set(values.map(Math.fround))];
-  const formatter = formats.find(f => new Set(unique.map(f.format)).size === unique.length) ?? formats.at(-1)!;
+  const formatter = riskFormatter(values);
   const render = (v: number | null) => v === null ? '—' : formatter.format(Math.fround(v));
   return { score: render(row.score), threshold: render(threshold), floors: floors.map(render),
     expanded: formatter !== formats[0] };

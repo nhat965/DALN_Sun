@@ -5,9 +5,9 @@ import type { Evidence } from '../types-ui';
 import { AllocationFactors } from './AllocationFactors';
 import { Timeline } from './InventoryTimeline';
 import type { Slot } from './api';
-import { nextPlannedRelease, policyLabel, qualifiedOrigins, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
+import { checksBeforeDecision, nextPlannedRelease, policyLabel, qualifiedOrigins, reasons, type Allocation, type AllocationResult, type Decision, type Outcome } from './allocationApi';
 import { amount, availability, dateLabel, pad, pct } from './format';
-import { allocationRates, historicalShare } from './allocationRates';
+import { allocationRates, historicalShare, riskFormatter } from './allocationRates';
 
 export const slotLabel = (hour: number) => pad(hour) + '–' + pad(hour + 1) + 'h';
 export const reasonText = (d: Decision) => d ? reasons[d.reason] : 'Ngoài kỳ dự báo';
@@ -154,6 +154,38 @@ function explain(d: Decision, a: Allocation, data: AllocationResult, floor: stri
   }
 }
 
+function EarlierChecks({ data, side, inspect, pause }: {
+  data: AllocationResult; side: number; inspect: (sku: number, hour: number) => void; pause: () => void;
+}) {
+  const context = checksBeforeDecision(data, side);
+  if (!context) return null;
+  const { kind, checks } = context;
+  const { policy } = data.allocations[side];
+  const { product, hour } = data.scope;
+  const first = checks[0];
+  const title = kind === 'suppressed' ? 'Xem lượt đang chặn trùng' :
+    kind === 'same' ? 'Xem '+checks.length+' lượt đã cấp cùng ô' : 'Xem lượt gần nhất ở ô '+pad(first.hour)+'h';
+  const score = data.timeline[hour-6].score;
+  const formatScore = riskFormatter([...checks.map(w => w.score), ...(score === null ? [] : [score])]).format;
+  const tied = kind === 'same' && checks.some(w => w.score === score);
+  return <details className="al-peer" key={data.positionChecksum} onToggle={e => { if (e.currentTarget.open) pause(); }}>
+    <summary>{policy} · {title}</summary>
+    <div>
+      {kind === 'prior' && <p>Không cấp thêm lượt trong ô này. Lượt gần nhất đã dùng ở ô trước đó.</p>}
+      {kind === 'same' && score !== null && <p>Trước khi xét SKU {product} ({formatScore(score)}),
+        {' '}{policy} đã cấp các lượt dưới đây trong ô {pad(hour)}h.
+        {tied && ' Khi bằng điểm, mã SKU nhỏ hơn được xét trước.'}</p>}
+      {checks.map(w => <button type="button" key={w.workItemId}
+        onClick={() => inspect(w.product, w.hour)}>
+        <span>Lượt {w.used} · <b>SKU {w.product}</b> · {pad(w.hour)}h</span>
+        <span>{formatScore(w.score)}{data.review && w.outcome &&
+          <> · <b data-result={w.outcome.status}>{outcomeText(w.outcome)}</b></>}</span>
+      </button>)}
+      <p>Chọn lượt để mở căn cứ khi cấp.{kind === 'same' && data.review && ' Kết quả chỉ dùng khi hậu kiểm.'}</p>
+    </div>
+  </details>;
+}
+
 function ReleaseLink({ decision, allocation, hour, seek }: {
   decision: Decision; allocation: Allocation; hour: number; seek: (hour: number) => void;
 }) {
@@ -221,7 +253,9 @@ function ResultAtOrigin({ data, select }: {
   </div>;
 }
 
-export function ProductPanel({ data, select, evidence, toggleView, returnToChanges, pause }: {
+export function ProductPanel({ data, select, inspect, back, evidence, toggleView, returnToChanges, pause }: {
+  inspect: (sku: number, h: number) => void;
+  back?: { product: number; hour: number; visit: () => void };
   pause: () => void; toggleView: () => void; returnToChanges?: () => void;
   data: AllocationResult; select: (sku: number, h: number) => void; evidence: (item: Evidence) => void;
 }) {
@@ -242,6 +276,9 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       </div>
       <Button variant="ghost" onClick={() => evidence(detail(data))}><FileSearch size={15}/>Bằng chứng</Button>
     </header>
+    {back && <button type="button" className="ri-link al-back-origin" onClick={back.visit}>
+      Về SKU {back.product} · Ô {slotLabel(back.hour)}
+    </button>}
     <div className="al-context">{dateLabel(s.date)} · {slotLabel(s.hour)} · Biết tại {pad(s.hour+1)}h</div>
     <div className="ri-values" data-expanded={display.expanded}>
       <div><span>Mức bán</span><b>{amount(current.sale)}</b></div>
@@ -254,6 +291,7 @@ export function ProductPanel({ data, select, evidence, toggleView, returnToChang
       <div><DecisionLabel item={current.decisions[i]}/>
         {current.decisions[i]?.rank && <span> · Hạng {current.decisions[i]?.rank} trong ô</span>}
         <p>{explain(current.decisions[i], a, data, display.floors[i])}</p>
+        <EarlierChecks data={data} side={i} inspect={inspect} pause={pause}/>
         <ReleaseLink decision={current.decisions[i]} allocation={a} hour={s.hour} seek={h => select(s.product, h)}/>
       </div>
     </div>)}

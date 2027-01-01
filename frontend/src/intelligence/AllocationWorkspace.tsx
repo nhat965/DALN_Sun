@@ -194,6 +194,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
     daily.current?.focus({ preventScroll: true });
   }
   const [copied, setCopied] = useState('');
+  const [origin, setOrigin] = useState<{ product: number; hour: number; page: number }>();
   const moved = useRef(false);
   const focus = useRef<'sku' | 'controls' | 'daily' | 'ranking' | null>(null);
   const detail = useRef<HTMLDivElement>(null);
@@ -237,6 +238,7 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       move(firstChanges);
       setPanel('episodes');
     }
+    setOrigin(undefined);
     setCopied('');
     moved.current = true;
     // Once a store has loaded, hold the same SKU while playing or switching
@@ -406,6 +408,11 @@ function AllocationPage({ initial, onEvidence }: { initial: Initial; onEvidence:
       </details>
       <div className="al-analysis">
         <div tabIndex={-1} ref={detail}><ProductPanel data={data} select={select} pause={() => play(false)}
+          inspect={(sku, h) => {
+            select(sku, h);
+            setOrigin({ product: data.scope.product, hour, page });
+          }}
+          back={origin && { ...origin, visit: () => { focus.current = 'sku'; update(origin); } }}
           toggleView={() => { focus.current = 'sku'; update({ review: !review }); }}
           returnToChanges={review && panel === 'changes' ? () => showDaily('changes') : undefined}
           evidence={value => { play(false); onEvidence(value); }}/></div>

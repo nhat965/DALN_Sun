@@ -234,33 +234,83 @@ export function timingReview(root, result, original) {
   }
 }
 
+const contentionSpec = '04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43';
+const supplements = {
+  capacity: { spec: capacitySpec, columns: 16 },
+  contention: { spec: contentionSpec, columns: 10 },
+};
+
+// Bind every postmortem to the published decision trace, not just the week.
+// Both supplements refer to the same earlier-signal attribution.
+function* reviewWeeks(root, result, original, timing, kind) {
+  const { spec, columns } = supplements[kind];
+  const { population: group, weeks } = result;
+  check(['development','retrospective'].includes(group) && weeks.length === study.folds[group].length &&
+    timing.analysisSha256 === timingSpec && timing.receipts.length === weeks.length);
+  for (const [i,week] of weeks.entries()) {
+    check(study.folds[group][i] === week.fold);
+    const { checksum, ...doc } = readPublicJson(root, 'd'+week.fold+'-'+kind+'.json');
+    const { inputSha256, compared, mismatches, dailySha256, totals, ...binding } = doc;
+    check(evidenceChecksum(doc) === checksum && evidenceChecksum(binding) === inputSha256 &&
+      binding.schemaVersion === 'retail.allocation.'+kind+'.v1' && binding.scope === 'EXPLORATORY_RETROSPECTIVE_ONLY' &&
+      binding.analysisSha256 === spec && binding.protocolSha256 === protocolSha256 &&
+      binding.selectorSha256 === selectorSha256 && binding.timingChecksum === timing.receipts[i] &&
+      (kind !== 'contention' || binding.policy === 'P2') && compared === 898*7*columns &&
+      ['fold','foldSha256','traceSha256','modelSha256'].every(k => binding[k] === week[k]) &&
+      evidenceChecksum(binding.source) === evidenceChecksum(original) && mismatches === 0 &&
+      [binding.codeSha256,dailySha256].every(s => /^[a-f0-9]{64}$/.test(s)));
+    yield { week, checksum, totals };
+  }
+}
+
+export function contentionReview(root, result, original, timing) {
+  try {
+    if (timing.status !== 'AVAILABLE') return { status: timing.status };
+    const bucket = () => ({ noneIssued: 0, issuedAllHit: 0, issuedAnyFalse: 0 });
+    const totals = { near: bucket(), missed: bucket(), hours: bucket(), pairs: 0 };
+    const receipts = [];
+    const sum = obj => obj.noneIssued + obj.issuedAllHit + obj.issuedAnyFalse;
+    for (const { week, checksum, totals: x } of reviewWeeks(root, result, original, timing, 'contention')) {
+      for (const key of Object.keys(totals.hours)) {
+        for (const k of ['near','missed','hours']) {
+          check(Number.isSafeInteger(x[k][key]) && x[k][key] >= 0);
+          totals[k][key] += x[k][key];
+        }
+        const episodes = x.near[key]+x.missed[key];
+        check(x.hours[key] <= episodes && (x.hours[key] === 0) === (episodes === 0));
+      }
+      const p = week.policies.P2;
+      check(sum(x.hours) <= 898*7*13 && sum(x.near) <= p.near && sum(x.missed) <= p.missedReachable &&
+        Number.isSafeInteger(x.pairs) && x.hours.issuedAnyFalse <= x.pairs &&
+        x.pairs <= Math.min(p.false, x.near.issuedAnyFalse + x.missed.issuedAnyFalse));
+      totals.pairs += x.pairs;
+      receipts.push(checksum);
+    }
+    const p = timing.rows.find(x => x.policy === 'P2');
+    check(sum(totals.near) === p.near.DEFERRED && sum(totals.missed) === p.missed.DEFERRED);
+    return { status: 'AVAILABLE', scope: 'EXPLORATORY_RETROSPECTIVE_ONLY', analysisSha256: contentionSpec,
+      policy: 'P2', receipts, ...totals };
+  } catch (error) {
+    return { status: error.code === 'ENOENT' ? 'NOT_RUN' : 'UNAVAILABLE' };
+  }
+}
+
 // Use only postmortem counts verified against this exact model, trace and
 // timing analysis. Missing supplements do not invalidate ordinary replay.
 export function capacityReview(root, result, original, timing) {
   try {
     if (timing.status !== 'AVAILABLE') return { status: timing.status };
-    check(['development','retrospective'].includes(result.population) &&
-      result.weeks.length === study.folds[result.population].length);
     const empty = () => ({ ceiling: 0, additionalLoss: 0, affectedDays: 0 });
     const totals = { days: 0, qualified: 0, noSignalDays: 0, competingDays: 0, budgetBound: 0, budgetLoss: 0,
       P1: empty(), P2: empty() };
     const receipts = [];
     const integer = x => Number.isSafeInteger(x) && x >= 0;
-    for (const [i,week] of result.weeks.entries()) {
-      const { checksum, ...doc } = readPublicJson(root, 'd'+week.fold+'-capacity.json');
-      const { inputSha256, compared, mismatches, dailySha256, totals: x, ...binding } = doc;
-      check(evidenceChecksum(doc) === checksum && evidenceChecksum(binding) === inputSha256 &&
-        binding.schemaVersion === 'retail.allocation.capacity.v1' && binding.scope === 'EXPLORATORY_RETROSPECTIVE_ONLY' &&
-        binding.analysisSha256 === capacitySpec && binding.protocolSha256 === protocolSha256 &&
-        binding.selectorSha256 === selectorSha256 && binding.timingChecksum === timing.receipts[i] &&
-        ['fold','foldSha256','traceSha256','modelSha256'].every(k => binding[k] === week[k]) &&
-        evidenceChecksum(binding.source) === evidenceChecksum(original) && mismatches === 0 &&
-        [binding.codeSha256,dailySha256].every(s => /^[a-f0-9]{64}$/.test(s)));
+    for (const { week, checksum, totals: x } of reviewWeeks(root, result, original, timing, 'capacity')) {
       for (const key of ['days','qualified','noSignalDays','competingDays','budgetBound','budgetLoss']) {
         check(integer(x[key]));
         totals[key] += x[key];
       }
-      check(x.days === 898*7 && compared === x.days*16 && x.qualified <= week.policies.P0.reachable &&
+      check(x.days === 898*7 && x.qualified <= week.policies.P0.reachable &&
         x.budgetBound + x.budgetLoss === x.qualified && x.competingDays + x.noSignalDays <= x.days &&
         x.budgetBound <= 10*(x.days-x.noSignalDays) && x.budgetBound >= 10*x.competingDays &&
         x.competingDays <= x.budgetLoss && week.policies.P0.early <= x.budgetBound && week.policies.P3.early <= x.budgetBound);
@@ -296,6 +346,7 @@ export function allocationFindings(root, folds, store, group) {
   const original = folds.get(result.weeks[0].fold).publication.review;
   const timing = timingReview(root, result, original);
   return { group, examples, storeReview, timing, capacity: capacityReview(root, result, original, timing),
+    contention: contentionReview(root, result, original, timing),
     priorLoad: priorLoadReview(root, result, original), hourly: hourlyReview(root, result),
     transfer: transferResult(root), ...outcomeSummary(result) };
 }

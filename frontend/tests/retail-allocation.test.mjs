@@ -5,7 +5,7 @@ import { describeSlot, factors, pct } from '../src/intelligence/format.ts';
 import { createIntelligenceQuery, intelligenceBase } from '../../packages/retail_dashboard/intelligence_api.mjs';
 import {
   allocationCatalog, allocationExplanation, matchAllocationExplanation, allocationHref, allocationResult,
-  changePage, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition,
+  changePage, checksBeforeDecision, episodePage, findings, nextPlannedRelease, priorLoadBin, qualifiedOrigins, readAllocationPosition,
   storeComparison, verifyAllocationVersion,
 } from '../src/intelligence/allocationApi.ts';
 
@@ -28,6 +28,62 @@ test('percentage labels preserve float32 equality and distinguish history and ad
   assert.equal(ordinary.expanded, false);
   assert.equal(ordinary.score, pct(.31));
 });
+
+test('a blocked SKU links only to prior grants in its policy prefix and reveals outcomes only on review',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs published train forecasts' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    function frame(product, hour, compare, view) {
+      const args = { store: '0', date: '2024-05-02', product, hour, policy: 'P0', compare, view };
+      return allocationResult.parse(api.query(intelligenceBase+'allocation.json', new URLSearchParams(args).toString()).body);
+    }
+    for (const [product,hour,compare,side,kind] of [
+      [215,8,'P2',1,'prior'], [41,9,'P2',1,'same'], [215,9,'P2',0,'suppressed'],
+      [300,15,'P2',0,'prior'], [638,14,'P3',1,null],
+    ]) {
+      const replay = frame(product,hour,compare,'replay');
+      const review = frame(product,hour,compare,'review');
+      const prefix = checksBeforeDecision(replay,side);
+      const post = checksBeforeDecision(review,side);
+      if (!kind) {
+        assert.equal(replay.timeline.at(-1).decisions[side].reason,'DEFERRED');
+        assert.equal(prefix,null);
+        assert.equal(post,null);
+        continue;
+      }
+      assert.equal(prefix.kind,kind);
+      assert.equal(post.kind,kind);
+      assert.ok(prefix.checks.length && prefix.checks.every(w => w.outcome === null));
+      assert.ok(post.checks.every(w => w.outcome && w.hour <= hour && w.policy === (side ? compare : 'P0')));
+      assert.deepEqual(post.checks.map(w => ({ ...w, outcome: null })),prefix.checks);
+      const last = prefix.checks.at(-1);
+      if (kind === 'suppressed') {
+        assert.equal(last.product,product);
+        assert.ok(last.hour < hour && last.hour+3 > hour);
+      } else {
+        assert.equal(last.used,replay.timeline.at(-1).decisions[side].before);
+        assert.equal(last.hour === hour,kind === 'same');
+      }
+    }
+  });
+
+test('P2 same-hour review cannot reuse a false check for all competing episodes',
+  { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs published train forecasts' }, t => {
+    const api = createIntelligenceQuery('enabled');
+    t.after(() => api.close());
+    const group = findings.parse(api.query(intelligenceBase+'allocation-findings.json',
+      'view=review&date=2024-05-02&store=0').body);
+    if (group.contention.status !== 'AVAILABLE' && process.env.SMARTSTORE_TEST_ALLOCATION_CONTENTION !== '1') return;
+    assert.equal(group.contention.status,'AVAILABLE');
+    assert.equal(Object.hasOwn(group.transfer,'contention'),false);
+    for (const alter of [x => x.receipts.pop(), x => x.missed.noneIssued++, x => x.near.issuedAllHit++,
+      x => { x.pairs = x.near.issuedAnyFalse+x.missed.issuedAnyFalse+1; },
+      x => { x.pairs = x.hours.issuedAnyFalse-1; }, x => { x.policy='P1'; }]) {
+      const bad = structuredClone(group);
+      alter(bad.contention);
+      assert.equal(findings.safeParse(bad).success,false,alter.toString());
+    }
+  });
 
 test('early ceilings match paired counts and each fixed calendar on all pages',
   { skip: process.env.SMARTSTORE_TEST_ALLOCATION !== '1' && 'needs published train forecasts' }, t => {

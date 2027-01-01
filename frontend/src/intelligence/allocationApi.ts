@@ -400,6 +400,28 @@ function timingMatches(t: z.infer<typeof timing>, result: PairedResults) {
   });
 }
 
+const originBuckets = z.object({ noneIssued: count, issuedAllHit: count, issuedAnyFalse: count });
+const contention = z.union([z.object({
+  status: z.literal('AVAILABLE'), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'),
+  analysisSha256: z.literal('04ffaeb7385b2c8966a62f541710b6e8dfc16ddfc951396647037d1b6ac42c43'),
+  policy: z.literal('P2'), receipts: z.array(hash).min(2).max(3),
+  near: originBuckets, missed: originBuckets, hours: originBuckets, pairs: count,
+}), z.object({ status: z.enum(['NOT_RUN','UNAVAILABLE']) })]);
+
+function checkedContention(x: z.infer<typeof contention>, t: z.infer<typeof timing>, r: PairedResults) {
+  if (x.status !== 'AVAILABLE') return true;
+  if (t.status !== 'AVAILABLE' || t.receipts.length !== x.receipts.length) return false;
+  const p = t.rows[2];
+  const sum = (b: z.infer<typeof originBuckets>) => b.noneIssued + b.issuedAllHit + b.issuedAnyFalse;
+  return p?.policy === x.policy && sum(x.near) === p.near.DEFERRED && sum(x.missed) === p.missed.DEFERRED &&
+    sum(x.hours) <= r.summary[2].days*13 && x.pairs >= x.hours.issuedAnyFalse &&
+    x.pairs <= Math.min(r.summary[2].false, x.near.issuedAnyFalse+x.missed.issuedAnyFalse) &&
+    (['noneIssued','issuedAllHit','issuedAnyFalse'] as const).every(k => {
+      const n = x.near[k]+x.missed[k];
+      return x.hours[k] <= n && (n === 0) === (x.hours[k] === 0);
+    });
+}
+
 const calendarLimit = z.object({ ceiling: count, additionalLoss: count, affectedDays: count });
 const studyLimits = z.union([z.object({
   status: z.literal('AVAILABLE'), scope: z.literal('EXPLORATORY_RETROSPECTIVE_ONLY'), analysisSha256: capacityAnalysis,
@@ -421,7 +443,7 @@ function checkedLimits(x: z.infer<typeof studyLimits>, t: z.infer<typeof timing>
 }
 
 export const findings = base.extend({
-  capacity: studyLimits,
+  contention, capacity: studyLimits,
   timing, priorLoad,
   group: z.enum(['development', 'retrospective']), date, modelVersion: model,
   storeReview: z.object({ store: count, days: count, products: count, both: count, p2Only: count, p0Only: count,
@@ -436,7 +458,7 @@ export const findings = base.extend({
   ...pairedResults.shape,
 }).refine(x => x.storeReview.days === (x.group === 'development' ? 21 : 14) &&
   balanced(x, 898*x.storeReview.days) && loadMatches(x.priorLoad, x) && timingMatches(x.timing, x) &&
-  checkedLimits(x.capacity, x.timing, x));
+  checkedContention(x.contention, x.timing, x) && checkedLimits(x.capacity, x.timing, x));
 
 export type AllocationStudy = z.infer<typeof findings>;
 
@@ -447,6 +469,27 @@ export type Case = z.infer<typeof findings>['examples'][number];
 export type AllocationPosition = Pick<AllocationResult['scope'], 'store'|'product'|'date'|'hour'|'policy'|'compare'|'review'>;
 export type Decision = z.infer<typeof decision>;
 export type Outcome = z.infer<typeof outcome>;
+
+// Use the prefix that built the decision. An adaptive reserve is a score
+// requirement. No particular earlier job consumed that opportunity.
+export function checksBeforeDecision(data: AllocationResult, side: number) {
+  const { hour, product } = data.scope;
+  const row = data.timeline[hour-6];
+  const decision = row.decisions[side];
+  if (!decision?.before) return null;
+  const { work, plan } = data.allocations[side];
+  const previous = work.filter(w => w.used <= decision.before && w.hour <= hour);
+  if (decision.reason === 'COOLDOWN') {
+    const prior = previous.reverse().find(w => w.product === product && w.hour < hour && w.hour + 3 > hour);
+    return prior ? { kind: 'suppressed' as const, checks: [prior] } : null;
+  }
+  if (decision.reason !== 'EXHAUSTED' && !(decision.reason === 'DEFERRED' && plan)) return null;
+  const last = previous.at(-1);
+  if (!last) return null;
+  return last.hour === hour
+    ? { kind: 'same' as const, checks: previous.filter(w => w.hour === hour) }
+    : { kind: 'prior' as const, checks: [last] };
+}
 
 // A fixed plan is available before the store-day starts. Adaptive P3 has
 // no promised next opening. A P3 fallback follows the fixed P1 plan.

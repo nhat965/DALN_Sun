@@ -7,7 +7,7 @@ import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 import { allocationRoot, openAllocationIndex, verifyDescriptor } from '../packages/retail_dashboard/allocation_index.mjs';
 import { openTrainReasons } from '../packages/retail_dashboard/allocation_explanation.mjs';
-import { capacityReview, priorLoadReview, timingReview } from '../packages/retail_dashboard/allocation_findings.mjs';
+import { capacityReview, contentionReview, priorLoadReview, timingReview } from '../packages/retail_dashboard/allocation_findings.mjs';
 import { readPublicJson } from '../packages/retail_dashboard/retail_history.mjs';
 import { createAllocationQuery } from '../packages/retail_dashboard/allocation_api.mjs';
 import { afterFalseAlert, createAllocationStream } from '../packages/retail_dashboard/allocation_replay.mjs';
@@ -117,6 +117,34 @@ test('timing review needs a full train group, valid forecast hashes and unchange
     mutate(altered.weeks[0]);
     assert.equal(timingReview(root, altered, review).status, 'UNAVAILABLE');
   }
+});
+
+test('competing jobs are only counted on the matching P2 timing review', real, t => {
+  const root = allocationRoot();
+  const api = realQuery();
+  t.after(() => api.close());
+  const q = { store: 0, date: '2024-05-02' };
+  const replay = ask(api,'allocation',{...q,product:'focus',hour:8});
+  assert.equal(replay.status,200);
+  assert.doesNotMatch(JSON.stringify(replay.body),/contention|noneIssued|issuedAnyFalse|issuedAllHit/);
+  const result = readPublicJson(root,'development-results.json');
+  const { review } = readPublicJson(root,'development-published.json');
+  const timing = timingReview(root,result,review);
+  if (process.env.SMARTSTORE_TEST_ALLOCATION_CONTENTION !== '1' &&
+      !result.weeks.every(w => existsSync(path.join(root, 'd'+w.fold+'-contention.json')))) return;
+  const study = ask(api,'allocation-findings',{...q,view:'review'}).body;
+  assert.equal(study.contention.status,'AVAILABLE');
+  assert.deepEqual(study.contention,contentionReview(root,result,review,timing));
+  for (const k of ['missed','near']) assert.equal(Object.values(study.contention[k]).reduce((x,y)=>x+y,0),
+    timing.rows[2][k].DEFERRED);
+  assert.equal(contentionReview(root,{...result,population:'transfer'},review,timing).status,'UNAVAILABLE');
+  assert.equal(contentionReview(root,result,{...review,bytes:0},timing).status,'UNAVAILABLE');
+  const wrong = structuredClone(timing);
+  wrong.receipts.reverse();
+  assert.equal(contentionReview(root,result,review,wrong).status,'UNAVAILABLE');
+  const tmp = mkdtempSync(path.join(tmpdir(),'competing-'));
+  try { assert.equal(contentionReview(tmp,result,review,timing).status,'NOT_RUN'); }
+  finally { rmdirSync(tmp); }
 });
 
 test('calendar upper bounds stay in postmortems and bind every timing receipt and trace', real, t => {
