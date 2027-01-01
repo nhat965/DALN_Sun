@@ -11,8 +11,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "e0c073f6cf5307b0028815d6f265ca2dc44d03281faf3880fa8ebb097649e2d2",
-      "source": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+      "sha256": "bfb26f5517840fb00c7aa4f0df2f05aac4f7b29efa0e3105160178aaf701034d",
+      "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -1497,8 +1497,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "88ecb16d83d8925740005d761b66478224e6c4af2b480fe741f7f5af2781afe2",
-      "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+      "sha256": "c9b9c0c3ca440eebff218ea6b69ffa15c13d9e582c784c41518e175aeb768ead",
+      "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -3156,8 +3156,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "abb48d52a3b861494e7122e85940e1315ea5df6117e0675982a579f9b685a728",
-      "source": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
+      "sha256": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+      "source": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -4101,11 +4101,11 @@
       "bytes": 171094,
       "examples": 207551,
       "lastTrainingOutcome": "2023-04-23",
-      "source": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
+      "source": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
       "excludedShortHistory": 66960,
       "excludedZeroScale": 77649
     },
-    "target": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+    "target": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
     "folds": [
       {
         "firstOrigin": "2023-07-09",
@@ -4120,7 +4120,7 @@
           "bytes": 170348,
           "examples": 37639,
           "lastTrainingOutcome": "2023-07-09",
-          "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+          "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
           "excludedShortHistory": 12177,
           "excludedZeroScale": 2500
         },
@@ -4232,7 +4232,7 @@
           "bytes": 170510,
           "examples": 49365,
           "lastTrainingOutcome": "2024-01-07",
-          "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+          "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
           "excludedShortHistory": 12177,
           "excludedZeroScale": 2500
         },
@@ -4332,29 +4332,29 @@
         }
       }
     ],
-    "seconds": 1.9791768
+    "seconds": 2.0688371
   },
   "intervalRisk": {
     "contract": {
       "schema": "inventory.balance-risk.1",
       "inputs": {
         "schema": "inventory.balance-features.1",
-        "source": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+        "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
         "protocol": "41f3b1c6908e87a6dba86d440f8095ae2b3505b215c003b030a1a1862c6dcc82",
         "builders": {
           "scripts/stream_inventory_balance.mjs": "6aceb55b692e34fd21d820d8f6d55efdf029060fc060b0956d50e8cdcc5d5c8d",
           "packages/dataset_validation/inventory_balance_features.py": "f6d7125d02e978501f3fb120dec9dff3919b4a981eb79297928ce9ff4b61ea8c",
-          "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
-          "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
-          "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
+          "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
+          "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
+          "packages/contracts/inventory_observation.mjs": "b78004f764a1f8b24d1984aaf3507eca0e39ed74491a133731230ae329d6b449",
           "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
           "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-          "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
+          "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
           "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97"
         },
         "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee"
       },
-      "origins": "8b6fc18a09c15d28362ad7d196d4f2aa17a5afbdaa896d694671bdbf877e3472",
+      "origins": "e6f377c8ce8624002b5b6f96ff3ebe91e482583287757cad1f47541435596e7e",
       "builders": {
         "packages/dataset_validation/inventory_balance.py": "95005824b0aa6eb4cd2f37765275d27713d52da57c6683c1f48be72ceffefc42",
         "packages/dataset_validation/inventory_forecast.py": "afafc3610d9bf22de59f6e05da7e63fcc3ed7306f058010bd7a81a5c7dc57769",
@@ -4372,7 +4372,7 @@
       "c5eaa93fe754e563e43bb3ae6ab253618564ddeba9c47c149078e1814cb55b27",
       "8c5d6fd22fa8c710bfb2fa7fc6163b869231224e7fec0c911986c1cb4793d83c"
     ],
-    "sha256": "89645d3f159015ecb70db1f5bb83741d301885128a3df4792ddea276a508525f",
+    "sha256": "3ce8c12fcef1cd263ecd220b9f94da3dc34dd3e8aed5b27c3cf0d587ce858ec7",
     "support": {"keys": 123928, "eligible": 72630, "verifiedAgainstSQL": 72630, "missing": 1163, "negative": 4},
     "evidence": "EXPLORATORY",
     "release": "RESEARCH_ONLY",

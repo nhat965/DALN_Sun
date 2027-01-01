@@ -3,13 +3,14 @@
   "tables": {
     "set-c": {
       "dataset": "set-c",
-      "index": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+      "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
       "first": "2023-12-31",
       "last": "2026-04-20",
       "stores": 29,
       "products": 338,
       "pairs": 851,
-      "ledgerVersion": "inventory.ledger.1",
+      "ledgerVersion": "inventory.ledger.1.1",
+      "comparisonUnits": {"stockUnit": "reported-stock-unit", "salesUnit": "selling-unit", "conversion": null, "unitAssumption": "ONE_FOR_ONE_UNVERIFIED"},
       "mode": "RESEARCH_ONLY",
       "evidenceClass": "PUBLIC_RESEARCH_DATA",
       "rejected": {},
@@ -37,17 +38,17 @@
       "note": "Coverage between first and last source row of each series. Audit flags are retrospective only.",
       "ledgerCoverage": 0.839226118,
       "timelineCoverage": 0.839226118,
-      "orderedStatesSha256": "88d16bd7d942c5a72c72a6a3a59541b00ec4a9461a1a5f63c3b8ffdc14957416"
+      "orderedStatesSha256": "3139a5e33d79b345a72abf906f017bada43bbf55efa0a37d1843ecf57a140f51"
     },
     "set-a": {
       "dataset": "set-a",
-      "index": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+      "index": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
       "first": "2021-04-18",
       "last": "2024-06-09",
       "stores": 67,
       "products": 297,
       "pairs": 599,
-      "ledgerVersion": "inventory.ledger.1",
+      "ledgerVersion": "inventory.ledger.1.1",
       "mode": "RESEARCH_ONLY",
       "evidenceClass": "PUBLIC_RESEARCH_DATA",
       "rejected": {},
@@ -62,17 +63,17 @@
       "note": "Coverage between first and last source row of each series. Audit flags are retrospective only.",
       "ledgerCoverage": 0,
       "timelineCoverage": 1,
-      "orderedStatesSha256": "73facd2819d2eed91f64405a352d96bb53ff208134e2c4c488ffb7dcb098d504"
+      "orderedStatesSha256": "b26519b0b26710c0fae33da1772de7de2b5b4a0ece7a00ed3872ad6093b215bf"
     },
     "test-shop": {
       "dataset": "test-shop",
-      "index": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
+      "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
       "first": "2020-08-02",
       "last": "2023-04-23",
       "stores": 1,
       "products": 2904,
       "pairs": 2904,
-      "ledgerVersion": "inventory.ledger.1",
+      "ledgerVersion": "inventory.ledger.1.1",
       "mode": "RESEARCH_ONLY",
       "evidenceClass": "PUBLIC_RESEARCH_DATA",
       "rejected": {},
@@ -99,17 +100,17 @@
       "note": "Shifted public history only. A week-end ledger level can be carried forward. No warehouse receipts, hidden weeks or physical counts. SHOP is a local identifier.",
       "ledgerCoverage": 0.858437362,
       "timelineCoverage": 1,
-      "orderedStatesSha256": "fc156527dfe86dd180c471143a52e5c52353f2d0d432156efd17410aa95ed30e"
+      "orderedStatesSha256": "6e361da2b7f8a51dc3868e3ba404eebcbb7a84937c071e973375abf78a73cc74"
     },
     "bhagwati": {
       "dataset": "bhagwati",
-      "index": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
+      "index": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
       "first": "2022-09-01",
       "last": "2022-11-30",
       "stores": 1,
       "products": 24,
       "pairs": 24,
-      "ledgerVersion": "inventory.ledger.1",
+      "ledgerVersion": "inventory.ledger.1.1",
       "mode": "RESEARCH_ONLY",
       "evidenceClass": "PUBLIC_RESEARCH_DATA",
       "rejected": {},
@@ -126,7 +127,7 @@
         "candidatePeriods": 0,
         "episodeStarts": 0,
         "schedule": {
-          "version": "inventory.review.1.2",
+          "version": "inventory.review.1.3",
           "eligible": 0,
           "scheduledLater": 0,
           "urgent": 0,
@@ -150,10 +151,10 @@
       "note": "Daily volume only. No inventory series. Static lot profiles stay outside this ledger.",
       "ledgerCoverage": 0,
       "timelineCoverage": 1,
-      "orderedStatesSha256": "102fc8ad998062682da5b2045398bde3296fa36a420eccf5d1797e0b5f9209d6",
+      "orderedStatesSha256": "a8f483c7d264b0192c514eb214b87f841df4126a38d44170e62c6d12e381d217",
       "workbook": {
         "reused": false,
-        "sha256": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
+        "sha256": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
         "bytes": 217088,
         "first": "2022-09-01",
         "last": "2022-11-30",
@@ -171,16 +172,16 @@
     }
   },
   "implementations": {
-    "scripts/inventory_experiment.mjs": "fdaf3b6bc433b373296312082fae6e5b040fb5dcece30371bfce96ae91780180",
-    "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
-    "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
+    "scripts/inventory_experiment.mjs": "2c6ddf9e31d6eff205197c833f5ae8f4975659321c318c947b64a67e414d5fb7",
+    "packages/contracts/inventory_observation.mjs": "b78004f764a1f8b24d1984aaf3507eca0e39ed74491a133731230ae329d6b449",
+    "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
-    "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
+    "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
     "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
     "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-    "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
-    "packages/retail_dashboard/inventory_decision.mjs": "8a7f37b2985be97a7f23d0eb0824539b6eda0a02c65d9792cce8be728b948f50"
+    "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
+    "packages/retail_dashboard/inventory_decision.mjs": "f8b90a9a10a08d144f06254d5856f0efcceb1dde4356635ac3de4f33f61c6013"
   },
   "semantics": {
     "set-c": {
@@ -302,7 +303,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1853727,
+    "wallSeconds": 0.2077878,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",

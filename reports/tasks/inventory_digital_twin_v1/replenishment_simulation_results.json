@@ -7,9 +7,9 @@
       "scripts/inventory_sensitivity.mjs": "9e7f02c7881c9807fe60cad1dd0a88d3c4d5389ec80e98f7ae80685904c3a927",
       "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf"
+      "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95"
     },
-    "indexSha256": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+    "indexSha256": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
     "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
     "selection": "Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.",
     "interpretation": "Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.",
@@ -21,26 +21,26 @@
         "stock": 3,
         "velocity": 0.642857143,
         "seed": 2601,
-        "checksum": "d8ae07414322a0888d65d7d252eca700d56365fb1413a7f97120a4fb931f4204",
+        "checksum": "33998127dc4ca0c821c7a83d28911f5be0ec5bcabe4a926eca24c2185dc49c05",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "d660da411522c4f6de17564e542cb41e15f3aed570e15d2d1b6d2145e459b862",
-            "output": "2872e32b67baffd91a085e0a8482d8b2619a28e6587981267803fcc9eba3e7a5",
+            "input": "7b1b597b658da722608a37d8e6926a833d9e674d7d1c770a99421c58976a9e9a",
+            "output": "9ea1b17f40c543eec2be6b6362f8e97d2af7e5eee9166f43bc1b5ebe7f68f811",
             "lostMean": 0.005,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "370026d880ba9118f9c494be1f981ee8ec2023d592004ac169724663b51d3312",
-            "output": "d1adce191b4e926fdafa6e52ab50cd6048942312304d27e859e08218a9049c97",
+            "input": "e52187ee24d96f9ae22d92181e45123cdbe1b904ca48bad6d9e6eb30fed71c0c",
+            "output": "2d066bcbe54ba023494f0d074b0a1d71644edb9919100f6d8a1b7ea5ea3c9edd",
             "lostMean": 0.265,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 7,
-            "input": "d9eb83404a63879aa2e1a82e892c2d3647c8a223328ae8d1dc18d26541f8ba8e",
-            "output": "01687a0b602deb048c80119155f0e48bb7fd98b4bb6dfa1f2225084585e51e8a",
+            "input": "76094b147ee041fd8ed3582b8056d546784a8799d75b229e3d878db2256416f6",
+            "output": "d2a0ec57fc1a14a1c233b750bda65b6611faa4ab3a64c4ff6e79de7c11bd1ce1",
             "lostMean": 2.415,
             "lostPI95": [0, 7]
           }
@@ -53,26 +53,26 @@
         "stock": 1,
         "velocity": 0.678571429,
         "seed": 2602,
-        "checksum": "ca0dc32ad55dcebff5549d69d3a81c71e085af8c970f7aefd69b0d22fddcc547",
+        "checksum": "5af85c8bbd286a280e9bde9b8555ef431f696abc36184ce7be0b7dc71ddf198f",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "70525fa278688bc0269a5def90190d09041f2df0d9b4d575eba85fb55367211a",
-            "output": "cdf8a6c89bf416d9de3001d9f70b5a7f0c50049dc623a118bdd1b2489a877342",
+            "input": "7749548a99226bd1847f15440bb5a946dcb26d04a7f3f86e184204c2a46393b8",
+            "output": "575e21f507f644330143b81704072df3e5e10b08682cbb7e2ce1cb67b0c8867e",
             "lostMean": 0.22,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 3,
-            "input": "f417dc7dea6429247ffe26c7d6f3e34f7f7e6e7ff9a3059700b97fa33e810d73",
-            "output": "9ba9bb5be4ef98ffbc8bb183a801f544c2853cc4437da89040d91eeef077a27c",
+            "input": "89e879d24c2057debb5b41a72c29ce7a5cba38aa9a0320c6fd06ed29e1109131",
+            "output": "2e77fb0327172b9bfdbefa2ec65500911a82f6bb3c60f4f968575bb0d4033903",
             "lostMean": 1.235,
             "lostPI95": [0, 4]
           },
           {
             "leadTime": 7,
-            "input": "7ff0861c3ff3286859545d98fd087a81649d287c472b89b0522c1b0080f0b38b",
-            "output": "b6e0be5cd909a7a98de2056b4da1ccf57b2f81258f3d2da1ab78e54679ce2466",
+            "input": "80fbb28fafe49164bdbf991e42d32fb3a8933b7c94103d525d58b5d7fa86df34",
+            "output": "2c3d46074f98bb73d77d204e44057c04db7307945852667a46348ffd081fdd9f",
             "lostMean": 4.48,
             "lostPI95": [1, 10]
           }
@@ -85,26 +85,26 @@
         "stock": 6,
         "velocity": 0.428571429,
         "seed": 2603,
-        "checksum": "1f91c68db9f4a1e9690540b39144b5077e1b7fff7cff2f308a0e7962493b375d",
+        "checksum": "ebaa7a37b3715a874e51948180e53380641eedb345c1f1943e82a1900f3d951b",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "71857b48244e47ca30ac78325243b70106bddde3fbf1413d53a97e1a309c9ed7",
-            "output": "8c791949be4b8bbe8e5e3da9d997fc47eb042670ee0c756ed11544d8031ddfc2",
+            "input": "05cdffecb877935a8bdac42b492dd7a3a8e49fb3b14a3ebba2257fc561dc4a2e",
+            "output": "6aff51f898b5587aea898bff4ff103637a4acd136f8975f80b1c3a29815ff3f8",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "a8dd940b1f011b8ed85d81930527fae817a836d199db7f783a89c8c5bf926704",
-            "output": "d4eaf99860563c16a2790f48560ea34d52231eafd1f777fe6628e6e12df08230",
+            "input": "2d64ea818eff903b0585bb3aa4e666edde6b39ab5c6f12fa21358f941ae9a2e9",
+            "output": "14b6702e0cd49700869a4921756027ca396a0618a4220ba231d4322c07aa4e62",
             "lostMean": 0.01,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "de0f2bd3d92db4029f858240721cb144cbfe6ff2cfc6c82ca0b0c8a880526f50",
-            "output": "d3810bb8aad14cb68102c3ac03580d047838a7921a4d2912f20055b4a54065d3",
+            "input": "f6c199da1f08ea41a1c284a484a8f7266b126bc9933955c8a0509ae07895f542",
+            "output": "656da4eb5cc09812229e9bd84c1316e2157a09067eb78b1ff66d122de3db980d",
             "lostMean": 0.28,
             "lostPI95": [0, 3]
           }
@@ -117,26 +117,26 @@
         "stock": 8,
         "velocity": 0.5,
         "seed": 2604,
-        "checksum": "829ccb42f9774a630a215c60d8052db09e3e2e7bdfb40bdb077accda433c9104",
+        "checksum": "0e44ba1e374eac3f98d08dfe944bc4bcfbeaddb963cf18869e20a77396c576cb",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "2742faf3e9e573436eaa90ee536b4f01c16b4975d9c341431ece142a867707b8",
-            "output": "c266d87742b64d9ecacc450e29da6290f93ec7d43a87c6f7fa305863c3b4a7f5",
+            "input": "a127a1bc1fea688769d55e1b8c7d0ab8c07492953e244e51604ea008d3c262a1",
+            "output": "1b869d171812bb5ef65ee82db674f12110aa6fc985cbb79a8bba30e62362ef4e",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "74556dc79ac0d04ccdfd47eebecf568ba42e01fe2a9aed50074e95c60053f75b",
-            "output": "4b0badb2c27baf41862393f32e075188c502655b454aed5cf04af27effff7fc6",
+            "input": "ab5844932da59d25ef8c36e04d1bca595de3ea2b36022ea373610e7f60dc7543",
+            "output": "ad25b7cab454fddc3c6a6adb15cb55fe2685ccf683ac0c21905e3ebb78c35765",
             "lostMean": 0.075,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 7,
-            "input": "d4512f521f3913347ac6510b2c4e7fb279fd05f448695583db421febe230bb4c",
-            "output": "df0950e627e4616a5d1efb8d238ff87558e302b5c5fdb6d19e8503b900439f52",
+            "input": "729931ac79fb8d066a8009a15c92fbbf2aa917655040c62733c6e90b945f0300",
+            "output": "ae6d94d02a5f2f3e4ad2a3bd5facc4de53d375536c7e145741eafeaa7b4ceebe",
             "lostMean": 0.705,
             "lostPI95": [0, 4]
           }
@@ -149,26 +149,26 @@
         "stock": 10,
         "velocity": 0.607142857,
         "seed": 2605,
-        "checksum": "010836d029109287ec13ee75ad8b56497600d7677b05ba95827739a9aadd7e51",
+        "checksum": "1819b7b15bf98217aac4e063d6478df1e36de7c6f7280b767892294c9d2b5f8c",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "b6464d7749651d432cfa283353707bbe2fcf8f6d1802eee0ae3f24f85c921b89",
-            "output": "ea86e37222a64a1b9a9da0843941f556f0ae22951d2dbc40fed3ffadc42545bb",
+            "input": "6c592dad2e83667e6abc281e3783583cbb02081bb0fda23c704b08296a431654",
+            "output": "7f9b7f45cb56e12d82a8b601199f7fc6ca34316e4caa2bfadf080a60632399b1",
             "lostMean": 0.065,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 3,
-            "input": "862f9c901a9a2ae8f4ba96af5d4760ada5a5862678152857e3e64779bab99ec8",
-            "output": "60acc2b717eb8e62264707c150fd259a7134109103eb7af24b577811cfb2c272",
+            "input": "a04b28e9b0d5582fe3b15aa204eefa84c4033ee0ff4d43827a25c536ae672b6b",
+            "output": "f074ff1289f471c8b45f171171b63e6eb19ae10523caf47455bef741ff1114a1",
             "lostMean": 0.345,
             "lostPI95": [0, 3]
           },
           {
             "leadTime": 7,
-            "input": "6af8943cd454f59c5b4b3d72e850a50820af29d639404b05231667b8e4b64dfb",
-            "output": "09e7eff0a9b50d33da97a8ad8d6e797fa66b96087e9fa11b6812309c016a23ac",
+            "input": "a00856753b08a6249928cf61a972d8954abe33585cf67bc193e62250c5bcc107",
+            "output": "9e87b156013fdb4194149dce2126e4cd86e2648f008822ee98eb7574011d6ca3",
             "lostMean": 1.265,
             "lostPI95": [0, 6]
           }
@@ -181,26 +181,26 @@
         "stock": 3,
         "velocity": 0.571428571,
         "seed": 2606,
-        "checksum": "7fdfca001213380cd94772bb61df9b9be96878c9407076b960b932cad5f5cc12",
+        "checksum": "bcb8ce865b9b29c199535077b6fd97d1e471ff594de667246d44284ac7d18d06",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "c37d0584584dc0bd5f8013de39865acafd68aacf01460a94b3ba82299d5be935",
-            "output": "413a8a13f3b778c9ebced4c954a6709b29fabb4f7d4ddd05a3e28d39263e0979",
+            "input": "5d4fb07c4da14310346de5b92a12330fda1630b61ae7e6d19d110b380616e0f4",
+            "output": "a27e0b4ca4328df31e5cf19c8992f41f51fdda5af20197714fb73b7cc043701a",
             "lostMean": 0.035,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "e073327950d012dad2edd61f507573d905de552233fbf064776cfe48c718d968",
-            "output": "bc0df870aad1c5de6816b8fa7b93f6bd5d7562ea534a99d4329823b8c17d452a",
+            "input": "9ffd2094620f4c7f97c084cd38e47585832834c90684bd53dc2c6962a8f8e319",
+            "output": "e7f0540a5296ad0e4efb223f5fc1ed777a42a4b6b996ed04cf0d7e4f18beff21",
             "lostMean": 0.325,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 7,
-            "input": "630a3c3580afc1cdf4e0ecd468696ba0e83468b72bfb7f5cb43c70554b854e92",
-            "output": "a4c0b0afdd562f4d664a0f286cde42fd4a2366ad033f61d2eb74980de256f0f3",
+            "input": "eb531b0ef5e02a7f7a3514acb4e5276b567243274fd6373ecf200f364afcbae8",
+            "output": "0e1ad326472a9438fe80ef2fb40d588b76a71fd7ab3ecc81383057928e0fdeba",
             "lostMean": 1.69,
             "lostPI95": [0, 7]
           }
@@ -213,26 +213,26 @@
         "stock": 1,
         "velocity": 0.428571429,
         "seed": 2607,
-        "checksum": "688b25030b14bd4217faa68a739cc0a5785077c2c03c384941facd842f4332ae",
+        "checksum": "edbbf4cf32224ef828976d0c43a72c17fd11725d3a42dbf1bb2e06a0e29a51df",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "fd6d005f2d388fb5f645b297932d1420c83f31b1264fb44a029c4ec885af1e1b",
-            "output": "2d84e0c22066ca2d5116d86c94e5959b13b6ff3214efaea6d316fab431447ffa",
+            "input": "ee1178328fc260969839e346d4f2ebfe8325ed574bb29303815b944524a67902",
+            "output": "945538122f03a3a078c0945cdb5c38bfcb5cb02fe5dd211620531ff890bef528",
             "lostMean": 0.14,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 3,
-            "input": "01351d893836b2e169dbeb9854f93bf4b79e07be96b72fe66fcd79e6db106200",
-            "output": "e046da494cd22a08df684b2e2dbba096347f1e100329284fe76901a059593c43",
+            "input": "66192e11b12994a133f244df209f71d1ebce8d6e0cadb2e0ab4e6f676ab1fd8f",
+            "output": "98e9a42a9c3ae93c6b9528e36fc301071d655262e680e6b01f31e5b8ec8f9ae6",
             "lostMean": 0.65,
             "lostPI95": [0, 4]
           },
           {
             "leadTime": 7,
-            "input": "e35224d9c7a01d4ead679f4cf2db5d31abe9aa45d4f18a00eea69ecf0cebe7aa",
-            "output": "cdd5cd2ec51aeebf5f8bf2d392741c6c6af451a13a10cf5ded3ddfec0ccf9ddd",
+            "input": "a7874531f521a9e1cc3d7d475d60904092274f8598ffa6715423c40d9f2f1781",
+            "output": "797bfb05db52b474434ee647f0e7eb2eb91c878615f7ed1f38d4e1cb683c3d0a",
             "lostMean": 2.085,
             "lostPI95": [0, 6]
           }
@@ -245,26 +245,26 @@
         "stock": 7,
         "velocity": 0.428571429,
         "seed": 2608,
-        "checksum": "b2f8b64f64fc450cc7bfb30b1e02916b98623f3f69ef573f748fabc7a88e620f",
+        "checksum": "73427c3a86e3fed6e68326fe6a45cea47f53c3a787144653ae7ac1115d9802c4",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "9483b778c2b20bbd39cc1425b34917d3dd8a884723709c3c402de81eff7a495b",
-            "output": "049e229bad377824a3910c51ef879a8226e170946fc97cf93d0842f6d8d7c3c5",
+            "input": "9de934a77f93bf8ceac7a15cdd0b19972449f8e155e432cd29f7af8c4273ccc6",
+            "output": "4f44abb1cc62404555cf90653e5e247618984da3b66fe63e878ef9cbea77dcfc",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "2e8a924554a1d4070c389d4a2817d6b7916f8b0822bc14b056116fd52e7db193",
-            "output": "49b906ebea8832d578a24167b0310e50374ca43122ed993fad936f9388b11d57",
+            "input": "bca591bbcef573a0b8ed0cfcf6b6b486f6d3ad8db49e6837676636feb16a7a55",
+            "output": "1ee580be1256779ab5eaac27a0750cbbe23c34124ce7466c2d5818d6a4a93af6",
             "lostMean": 0.065,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 7,
-            "input": "704c784bfdce3d51eb72cd6e5402bef26a5b350c7cf8d4eb4f0c1d95c66e958d",
-            "output": "0ee9bf7abfe02762784b15b4ae24eee8d85c06e29823aadf2d01ca68e22141f1",
+            "input": "d9157eb706fbe86af7ee67fbe62aca747b6f24c4fc3e607308029d4ae3276f3b",
+            "output": "c3fd2aeb024db693a09f03d997a780e6b2329fdb98a93175a5aa83fc56d7bd6d",
             "lostMean": 0.595,
             "lostPI95": [0, 4]
           }
@@ -277,26 +277,26 @@
         "stock": 3,
         "velocity": 0.321428571,
         "seed": 2609,
-        "checksum": "75b7dc997d27bc9a81959aefc7cd8371b8b2ba54116b25c41fc10f9c35661b8c",
+        "checksum": "ab8f306bb59802ad1c78b49257af3ebe47e2cf0fface09213bddf51c33172f5a",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "0e36509ac6fc45d1a71994f577cd4c795263fdc5337c3375c92007aeaabf9cc9",
-            "output": "cf14565d13996deee0d6d0f01738e0240fb6532a1a8511afb4c4b6fd836177b6",
+            "input": "27b52fe79b29218da0fdc610debfcbb17b6a0ee9c30bfee4123b09eddd55e5a3",
+            "output": "c3418f160fcddfca4a3bbd939a6dee9b4ee01238ff1600a79e92657d597c01fb",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "92a6f0acf2d883ca27e9718d0b9b1065492aa1b761d8a1d847669b2388a92bd8",
-            "output": "eaab21458e53e41343fe109407d57f4bb0713687bbc9f4ed643ab19de5ea4643",
+            "input": "cb1ca2d78ab84f4d5c4eecc1d0606652c008d1cd492d50984ef240b13d3d3aaf",
+            "output": "1e58987b9eb3ec86eef90a501e8f60e2f98bd2452867b5489da69a1d77e58530",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "0510368d1c9006046159c7d529ec5cf01260e84322010890daaf058ea63cdae5",
-            "output": "058873540963c7566603e9ba8bbb82a6ab9290ad9b16d8c85b03f66a548e07d3",
+            "input": "f8fffa075b1d6862856a11d7f69b77c97d02c8e327ae2ab80d718b34c7d1ecd4",
+            "output": "f78f2fe7a127b4dc7aa3139a4ebafe1ad908200b41683325dbc7eaf8f8b05523",
             "lostMean": 0.225,
             "lostPI95": [0, 2]
           }
@@ -309,26 +309,26 @@
         "stock": 4,
         "velocity": 0.285714286,
         "seed": 2610,
-        "checksum": "affa3ed470b9955833402232415048d096c8a4161c66f6f52b6c138c18e66ff1",
+        "checksum": "29fa2bce0cf451a1ca9f9431bb78feb14b421a2a0d617489d1d16ac33c1a2501",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "ae61f39217cae50dc98ab8eb99eb666eafd68eee4bc89d9b98b994d023e93c32",
-            "output": "fd7c2f108b9155f06a699c0ed6c0fa522b684c1321c83f529051e1bac054229e",
+            "input": "54567fa74aed190b84111aa57f4551e41f949f46c6e674bd01110357ed7130ad",
+            "output": "73e2347cc792ba928f2858071036652020873dbd81f06926d89126f67f93ef6f",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "01a19a1de5961ef70444971e1eefcb3dd6e3bc07fa7476ed169dc6b872aec33f",
-            "output": "2f76ff073e98c3eed1e6829a22e2b8c9fb8827d8e25c47ca4a5272cc9b2ca0e0",
+            "input": "22f31ef1af4d7eeaeea7fc2a545985bd94992833324e7834048a40f5e0d717e3",
+            "output": "38d743c58ca84d3f9ef4feac8b5b9220b604b2c0aa2f0b0bec1d8ad063c810bb",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "1012fc18c69861b19b026202f06805f1abe069c483cb2c6bc9e5b7a74c5b94f6",
-            "output": "49e9b3d7e8634bf1fc2ecbca3bbcd92edff0b7f8e1ee8b4e73d3fe0117ccbc12",
+            "input": "04a934f443f9783713af804d52812f8cb6a4c45b39148810f37334f741fbd558",
+            "output": "e99ca28cffd1af80e18a7de36f294ac3516e3dd5e526955f5b02a06627cc0897",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           }
@@ -341,26 +341,26 @@
         "stock": 10,
         "velocity": 0.285714286,
         "seed": 2611,
-        "checksum": "80b0f49152d8f7ac564ab1212c3450fb733b81823245b763da7f041178c632c6",
+        "checksum": "e22540e258c2a6da7010903ebdb2047b4ddeed8f0c5b909a43b5a94cd1f57822",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "6b1ac2469f23dec46fc0fd7239fc462bd91ccbb3124c016acae81e1ec571b81a",
-            "output": "e3a7c534dce4f8a57b9a2ed6afaa4c4ebce9eb4b51c2bddc2fabd395720bd83f",
+            "input": "6326e57bd08a61fd1b7870a107b00bb2b58ffa051e5d3dcd56011a814d0a3f3c",
+            "output": "c2fe9a17877c12a90809af95717fc789eabf435025dadde486c52b033026bd9d",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "806a5c65f6ce4058eae8130fd8a8ff327aa5f32fcff4e39d0ec5539314d3ca0e",
-            "output": "fd1edc2064e189c1212dc2bcc088d2a71124bdb2228a23f259818b8871227fdf",
+            "input": "1004fe09c43423b2fafa3fcfe9c9f1d55aac080edf355f76f2ac1267d78342bf",
+            "output": "192d8acd6badc7ae2faa7f9fdd0690701c866c2361f389a970c49e9061784789",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "c65a3d205577120c5e8fe27c50ced4b9241dc457c05fa9f87615a7a2a8ff1726",
-            "output": "b32f41e3caebbece8543a46bc4ce999a526d9b4fa6794ec9efa80d9c5f773e25",
+            "input": "1392614855b7ea61f80152bcb163c68f500c2e0abc3e3e49493ae4b6806fd4f6",
+            "output": "e2d05007510ccf59db5a5ffd05b39dc3c7ddbbfe6436dcf9dae640cdf8e50bf8",
             "lostMean": 0,
             "lostPI95": [0, 0]
           }
@@ -373,26 +373,26 @@
         "stock": 7,
         "velocity": 0.285714286,
         "seed": 2612,
-        "checksum": "0226e4bd4dfe98b9d6f40125b3a50d8b331e4761e69109a6c621b17827008761",
+        "checksum": "41d608b42894c57dfc89e4f4012feee8a57cc4ecbfbe7c621d3e81d967d525df",
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "77a6cd00c82f7594e2c6bee60c63f0bcbdec9d9615ba0ad9dc9ce1a4e3bb0270",
-            "output": "3f16f0e56cfcf204b00d053734123defc0e5400d0adf270703f6de51c803223c",
+            "input": "e873d6bf71065bda060b5d2e95b3c1e0f7756694a7973dbf8f908c1448aff234",
+            "output": "9353c7f49094f1e7191d604c3667d74bd6490051b88ee0a14692e07d236e853e",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "e158da06da461d3d917fbf9b5101ecb3f30ca831d367fb030fdd9e17293fd8d4",
-            "output": "11f5d02a2b1f721dfa2b39ce6b84eb97ae5045207e2a0fa7db51dbfd243f5c1d",
+            "input": "4b236bb239272b5a7696f9ad11f9adfd7de31eb09effead0fe4f3558554a511d",
+            "output": "0c25ba61d8e7a27e65fd1c4def8d1d92f66f3af50df8f621692a5e73834c3623",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "1bb389378cd3cff5b76bb7e253247d3bba399660ae2f3110103a8de7511f89f8",
-            "output": "e7a06d30543969b6c2dd09adea22aa52236bdaf15f7e386082af3281d8f258e6",
+            "input": "9df8aaaa1a836b9553e099b43eb996a1c97733b60bedfcaea9f48ecc22a704cc",
+            "output": "0c1288ed7cacb764571b969b4cace1d2ce59fca53b851f7f5b61ccf84f497c94",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           }
@@ -867,7 +867,7 @@
         "meanHalfRunChange": 0.0225
       }
     },
-    "digest": "96f14a042641561d7f45c25deece7623a5f1d94ae566f03b43a5ebf53e68e44c",
+    "digest": "92999957076bcf1065eba8291568db07c2cce8589f83976a2661fcd649295187",
     "trajectories": 91200,
     "unchanged": 12
   },
@@ -877,8 +877,8 @@
     "scope": "RETROSPECTIVE_ONLY",
     "citation": "Vandeput, N. (2025). VN2 Inventory Planning Challenge. Organized by Nicolas Vandeput (SupChains). https://supchains.com/vn2-inventory-competition/ doi:10.5281/zenodo.23265416. SmartStore checks the LemeBase conversion, replays published orders and compares simulated policies. Independent implementation.",
     "revision": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
-    "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
-    "reference": "c751835421578c63a8d6d7ac173e61b19e10feb60fa565393c9cca3aba6ae8f4",
+    "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+    "reference": "129d3f4e6dc6b1498cb5676cbd380d3912d90885e077dddab036afb9c753d38a",
     "protocol": "629a78e2bc6f961c581bb66131ea87d9635718d11046c41da175d7a4c75f3f92",
     "observationEnd": "2024-04-14",
     "seed": 23017,
@@ -1183,8 +1183,8 @@
     "summaryChecksum": "264bb12aa18d2cb908026dcbe6627453b35f63cf6db3926a15cf21d74cdf9056"
   },
   "serviceSensitivity": {
-    "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
-    "reference": "c751835421578c63a8d6d7ac173e61b19e10feb60fa565393c9cca3aba6ae8f4",
+    "source": "1488d0a42c79c8bd7b83212c2857521bc67cbdb7aea9e84ed3272f670ea1750b",
+    "reference": "129d3f4e6dc6b1498cb5676cbd380d3912d90885e077dddab036afb9c753d38a",
     "protocol": "5258384b4477c1d488e216fd874972b8648a8466b017bb35aaf0514df054b2ea",
     "implementations": {
       "scripts/inventory_service.mjs": "5cecde11353c3475bd098e50e84718104711e182f80ed746ffdf13eafe12f74e",
@@ -1196,7 +1196,7 @@
     "resamples": 2000,
     "cutoff": "2024-04-14",
     "stores": 67,
-    "inputChecksum": "4921f4e86b3ed36eae5f792d487cb450df28c81518787ccf2ce8c17cc594c57b",
+    "inputChecksum": "0df453018901514b2065194f047bab76ae691c8699e0aafbfb40185c55a76866",
     "trace": "bce974812785f1bede8d0b135cd3955dfc4255cfbef563243f33a566cec311c0",
     "checks": 8562,
     "totals": {
@@ -1542,11 +1542,11 @@
       "Unit fill = fulfilled units / total assumed demand in scored weeks. Exclude zero denominators from rates. No claims about probability of a stockout or physical availability.",
       "Score all 599 pairs in the challenge with the exact registered start/transit and six orders. Report published and historical plus each target, with historical fallback on unsupported or infeasible pairs only in this offline comparison. Report conditional results on proposed pairs and by original demand group as well as the all-pair result."
     ],
-    "outputChecksum": "03fb550be5cc663414433e2d773a9bed1a23941e79d30496ff6f3d8fb67e5a97"
+    "outputChecksum": "64586e009985053cdd38a66eabb944dfc28fe994377ee2abb01fe49ac89ce311"
   },
   "supplyCycle": {
     "dataset": "bhagwati",
-    "source": "848e25ae4853f647b3b51baf64765d3497671534922c6c9d59d53c1662117f01",
+    "source": "068a02b7e4bb84cad735845d22e593ee16260217e6f2794281f7384dc7bcbaae",
     "version": "inventory.supply-cycle.1",
     "status": "SIMULATION_ONLY",
     "protocol": "0c46f0964114bbfb0cf16e3b8d13d836a3af3842373f6403bf6f4dfb88540f32",
@@ -1554,11 +1554,11 @@
       "scripts/inventory_cycle.mjs": "a208f78a57f8a1aceb62d19325970fa73464e5cdd32c417474cba6ca82ed590b",
       "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
-      "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
-      "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
+      "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
+      "packages/contracts/inventory_observation.mjs": "b78004f764a1f8b24d1984aaf3507eca0e39ed74491a133731230ae329d6b449",
+      "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
       "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-      "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9"
+      "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1"
     },
     "release": "RESEARCH_ONLY",
     "unit": "Average over possible phases for each SKU, then unweighted across all SKUs.",
@@ -1988,7 +1988,7 @@
     "pairedChecks": 918,
     "trajectories": 5508,
     "unchanged": 48,
-    "digest": "24442c7bbb76e04ffaa3a460a5c56e2c02660245d765df40f3a6c0823afac0cc"
+    "digest": "7a2bf4399d4fe79389cfb9f5380a8a7d55d2404c9d0587e292852b1e5a1fd9c4"
   },
   "evidence": "SIMULATION_ONLY",
   "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."

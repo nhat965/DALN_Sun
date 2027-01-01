@@ -36,7 +36,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0,
-          "checksum": "5204e4a9afc960e3c1943ad3c008df3775483ca9e67e2725da8e17d0b44f9f74"
+          "checksum": "c788852ee32ad1b757135376e0516671591823c86f823f6478b0385e609549d5"
         },
         "INVENTORY_INCREASE_UNEXPLAINED": {
           "dataset": "set-c",
@@ -53,7 +53,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0,
-          "checksum": "e20e8f4a5cffa229da042d8203fd44ed54dbd99aed15721cde8bcf933c60c720"
+          "checksum": "859e10a7a2a1683dffdfee272c137e448714629d574b36f617a506d60234bc19"
         },
         "INVENTORY_DROP_UNEXPLAINED": {
           "dataset": "set-c",
@@ -70,7 +70,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0.035714286,
-          "checksum": "6e51f3411d9ffad757e35ada9eff3fad3b9a6b64ba184f899704288a6f82bfe4"
+          "checksum": "f26c6cf1ab0c22f1a4a5d2c08f16b1fbd3750e9ddc153bdee55ad576680cd684"
         },
         "EXCESS_INVENTORY_CANDIDATE": {
           "dataset": "set-c",
@@ -87,7 +87,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0.035714286,
-          "checksum": "6e51f3411d9ffad757e35ada9eff3fad3b9a6b64ba184f899704288a6f82bfe4"
+          "checksum": "f26c6cf1ab0c22f1a4a5d2c08f16b1fbd3750e9ddc153bdee55ad576680cd684"
         },
         "ZERO_ON_HAND_WITH_SALES": {
           "dataset": "set-c",
@@ -104,7 +104,7 @@
           "linked": true,
           "threshold": null,
           "velocity": 0.111111111,
-          "checksum": "887d9010a6a1a2a9822ca1f239c5b54f1690816eb1a091dcbc8ba7a5de003657"
+          "checksum": "0757ea2712fe8787a98e1b9ac11228eeb1b0986dbbdeb3f7cbfbfa22d22a514b"
         },
         "RETURN_NET_AMBIGUOUS": {
           "dataset": "set-c",
@@ -121,7 +121,7 @@
           "linked": true,
           "threshold": null,
           "velocity": 0.055555556,
-          "checksum": "0560f4317be76f1e1e846d62497431f7fe9fd1d4fc7fc57d221a5042c53e850f"
+          "checksum": "bad87278f422735ea0e23adb01a4b2620a90d48a7eed0b0c49da9f2d2c5878cb"
         },
         "risk": {
           "dataset": "set-c",
@@ -138,7 +138,7 @@
           "linked": true,
           "threshold": 63,
           "velocity": 2.357142857,
-          "checksum": "9eb05aaa54954a97c3d9f7e74d5bfc0b126c73f5ced2020f40af22f61adf5c38"
+          "checksum": "13fe5d99191f8e7d1b0fb72aa1dd95d9fee7ab8ad00773610d6d3503121003e6"
         },
         "REPEATED_STOCKOUT": {
           "dataset": "set-c",
@@ -155,7 +155,7 @@
           "linked": true,
           "threshold": 62,
           "velocity": 2.285714286,
-          "checksum": "8bb09df7e2f13a736a2bb42c1f8d43707ebc5f9666cc36c83714543ed1bd16ef"
+          "checksum": "734d8d95fba60c8d4ea95c9161f99c5fe4ebf312492e8a8a260bfbcaedede87b"
         }
       },
       "audit": {
@@ -170,7 +170,7 @@
         "candidatePeriods": 510771,
         "episodeStarts": 76405,
         "schedule": {
-          "version": "inventory.review.1.2",
+          "version": "inventory.review.1.3",
           "eligible": 243452,
           "scheduledLater": 267319,
           "urgent": 19932,
@@ -204,7 +204,7 @@
           "linked": true,
           "threshold": null,
           "velocity": 2,
-          "checksum": "5ac03d9afa428b31252f22687cd901b760acf77870b90b345acb795749726778"
+          "checksum": "2f1ca794f71699e757ff90dfd5b88d511a21adaa695242d02c9bcc59d4f822d8"
         },
         "negative": {
           "dataset": "set-d",
@@ -221,7 +221,7 @@
           "linked": true,
           "threshold": null,
           "velocity": 1,
-          "checksum": "b5de3d4f860a93d2970ba189f6582f111ecdd1d7665f2b44dc912abbc8fafadf"
+          "checksum": "0543355cb619912ce11a951424b48afe5b7d0104027d2c085b6cd01fccdefb86"
         }
       }
     },
@@ -237,7 +237,7 @@
         "candidatePeriods": 10517,
         "episodeStarts": 1561,
         "schedule": {
-          "version": "inventory.review.1.2",
+          "version": "inventory.review.1.3",
           "eligible": 10517,
           "scheduledLater": 0,
           "urgent": 0,
@@ -290,7 +290,7 @@
           "linked": true,
           "threshold": 3,
           "velocity": 1.333333333,
-          "checksum": "658178c334109701249432801e469bd33bd7bc359992ed7120c59d75a828a75c"
+          "checksum": "eddd07f44be57934b480ce10b9d05753930601648f9426e9145e5ca38741e9b8"
         },
         "INVENTORY_DROP_UNEXPLAINED": {
           "dataset": "test-shop",
@@ -307,7 +307,7 @@
           "linked": true,
           "threshold": 3,
           "velocity": 1.444444444,
-          "checksum": "666b30254808fb7500c0d1d74d00e007fa85bd8b97025b71659dae2e469a5052"
+          "checksum": "200498bd2d036fe869e2b80fff0636c88b6da85443a553ac866e891ec55929c5"
         },
         "risk": {
           "dataset": "test-shop",
@@ -324,7 +324,7 @@
           "linked": true,
           "threshold": 30,
           "velocity": 9.285714286,
-          "checksum": "b3b05b49cf25832894eec302d4b3f97560be4f344ef7bce49d7dce9c84f5f3f3"
+          "checksum": "2890780c371aac3664f246bb73f451baded4e1032e6f4affdea30dab54cde53d"
         },
         "ZERO_ON_HAND_WITH_SALES": {
           "dataset": "test-shop",
@@ -341,7 +341,7 @@
           "linked": true,
           "threshold": 3,
           "velocity": 1.214285714,
-          "checksum": "fe7e9f8097407fc784483a9f77aa5a4d8d9f2a8eca52bcec02cbf2747a46f593"
+          "checksum": "f9c35bd6fa19477cdb088ed0f5dcd1d1d36b3ca89e1264eb2a2fd32be8b6af77"
         },
         "REPEATED_STOCKOUT": {
           "dataset": "test-shop",
@@ -358,7 +358,7 @@
           "linked": true,
           "threshold": 7,
           "velocity": 4.117647059,
-          "checksum": "b9ad94d4ccc3f4713dd04598498f81bfcb5e7e1897833aed1df64a9c0980a87b"
+          "checksum": "1ed3f6193a047b6eb0245a434b8d4d3d1c467caa5a16224528421afb8e113095"
         },
         "EXCESS_INVENTORY_CANDIDATE": {
           "dataset": "test-shop",
@@ -375,7 +375,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0.071428571,
-          "checksum": "b9246613b5413cbec0cebdc3061ac65f32926a42040908b02473d9bd1735bf8b"
+          "checksum": "c7a53e06c385ee5a95790069b6343f50c9edbce25083afe725965baa5cb9d145"
         },
         "SLOW_MOVING_PRODUCT_CANDIDATE": {
           "dataset": "test-shop",
@@ -392,7 +392,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0,
-          "checksum": "82f3118f63f90c61cdd5a591107d3abfd4ee247f0cde853b33667fddfb2a1068"
+          "checksum": "7b8e4a55afc2e2eba002f0f50f9d9bfdf38b0464e6370c701b24bfc7df1d8dfe"
         },
         "SALES_WITHOUT_INVENTORY_COVERAGE": {
           "dataset": "test-shop",
@@ -409,7 +409,7 @@
           "linked": true,
           "threshold": 0,
           "velocity": 0.142857143,
-          "checksum": "7ed23093044c8cfd0579f003e5ac750327fa302af944b4e742e8c0dd96fd3351"
+          "checksum": "5d2dd568ae1a4ae93d5d570806a1b9c6f2a54a88a1d99e655bcf9380cf5d86a7"
         },
         "NEGATIVE_INVENTORY": {
           "dataset": "test-shop",
@@ -426,7 +426,7 @@
           "linked": true,
           "threshold": 150,
           "velocity": 97.777777778,
-          "checksum": "a5d43b49df2102108b3c3d4c135f7c455724ddb16474edd95aaeddb443bcb956"
+          "checksum": "a6138649bf9d7ad3851f805df112b4fd6fdf6c4cdda567a007d43b3aa3613f7f"
         }
       },
       "audit": {"flagged": 0, "byIssue": {}, "withAny": 0},
@@ -445,7 +445,7 @@
         "candidatePeriods": 207934,
         "episodeStarts": 69392,
         "schedule": {
-          "version": "inventory.review.1.2",
+          "version": "inventory.review.1.3",
           "eligible": 198834,
           "scheduledLater": 9100,
           "urgent": 140979,

@@ -6,20 +6,20 @@
     "configs/research/inventory-decision-sensitivity-v1.json": "1a25a95201695fd620c8cf1f451881f0a1596480e27fcd5f4bc3211e09a11b93",
     "scripts/measure_inventory_decisions.mjs": "6140d695e6a588d1ca53234db2f99e0aa120ff4662729804dccc9e0dfe86ce35",
     "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
-    "packages/contracts/inventory_source.mjs": "b3172b4d46020728c4ed5e8cd26d306a5153335a41033a3a421e7f194f93f2e8",
-    "packages/contracts/inventory_observation.mjs": "c7a115872b7acdf3204e5ff1c877adfe77687deb4e752fd52c8c2a3f552f0a75",
-    "packages/dataset_manifest/inventory_reader.mjs": "71456ec5bcd8bbad56e2edc72f5671e58c3cb620e73e5c683080689ad59710b9",
+    "packages/contracts/inventory_source.mjs": "fd13f1c20717447dd9773a8ff53d39ab59f47fd5aaea1373c5244adc907da695",
+    "packages/contracts/inventory_observation.mjs": "b78004f764a1f8b24d1984aaf3507eca0e39ed74491a133731230ae329d6b449",
+    "packages/dataset_manifest/inventory_reader.mjs": "e4935f97deadbc77dabd3f9048ad00e02b03407c0a095bd56b346c9d1aa999e1",
     "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
     "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
-    "packages/retail_dashboard/inventory_ledger.mjs": "ce456b8a747a5d59c98071832802ef36c7badd62266664696d0e253becce32bf",
-    "packages/retail_dashboard/inventory_decision.mjs": "8a7f37b2985be97a7f23d0eb0824539b6eda0a02c65d9792cce8be728b948f50",
+    "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
+    "packages/retail_dashboard/inventory_decision.mjs": "f8b90a9a10a08d144f06254d5856f0efcceb1dde4356635ac3de4f33f61c6013",
     "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4"
   },
   "studies": [
     {
       "id": "set-c",
-      "index": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+      "index": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
       "allKeys": 491857,
       "firstKeys": 851,
       "excludedMovements": 985,
@@ -62,7 +62,7 @@
                 "sales": 2,
                 "residual": null,
                 "threshold": 1,
-                "checksum": "d7c9bed003a3316c246f835b9ae5e5e462261dc7cca6057740fa27bf20dc01ad"
+                "checksum": "e710acfb12b17edf3a5e54fafa1a6eeb814ed71ef31c46a12da5b830f6f6b84e"
               },
               "contrast": {
                 "status": "STALE_INVENTORY",
@@ -74,7 +74,7 @@
                 "sales": 2,
                 "residual": null,
                 "threshold": 1,
-                "checksum": "cce7daa6356b4e0a1e55b7f6258d91be4450cf901d0669a9a46f698dad6a2f8f"
+                "checksum": "e5a5dd37702dc6533d166c8f249639666b46c7a854de02faa67bf6a0f7d0ed3e"
               }
             },
             "oneBatchLate": {
@@ -92,7 +92,7 @@
                 "sales": 2,
                 "residual": null,
                 "threshold": 1,
-                "checksum": "d7c9bed003a3316c246f835b9ae5e5e462261dc7cca6057740fa27bf20dc01ad"
+                "checksum": "e710acfb12b17edf3a5e54fafa1a6eeb814ed71ef31c46a12da5b830f6f6b84e"
               },
               "contrast": {
                 "status": "STALE_INVENTORY",
@@ -104,7 +104,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "cb70835abb19e37c86a213d87cb04b0017a179b2a7c37943ea0b9fcfc0171198"
+                "checksum": "4cfa1098f391691b4855a52f5868f1c19b22af551902a0597557c7cae801a6af"
               }
             },
             "salesUnavailable": {
@@ -122,7 +122,7 @@
                 "sales": 1,
                 "residual": -24,
                 "threshold": 5,
-                "checksum": "a271643403f02eaa82dbf3d0250d55411204bef36505782e936022b765e145df"
+                "checksum": "99548113ac37cb1bb10e5aa02294878b33665f049e1776cc0e0b4a29b17bae7a"
               },
               "contrast": {
                 "status": "IN_STOCK",
@@ -134,7 +134,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "6945c59f299292f15c1e08c9d1aa1a7c79fbb001938db0961ba56acd7735b53f"
+                "checksum": "8edb424719c9f6e45271d290693dcb77fc7e78c120c0d7208db4bf5764e55c30"
               }
             }
           },
@@ -248,7 +248,7 @@
                 "sales": 0,
                 "residual": 0,
                 "threshold": null,
-                "checksum": "e38f67bdccda5ecdc8c3ffa3e05917bd358db06071a2ba281c79cf2b363b0716"
+                "checksum": "a8207313dbd1a63534510be9b9b1e802c210feedd249932a4530fbfd506f10f2"
               },
               "contrast": {
                 "status": "STALE_INVENTORY",
@@ -260,7 +260,7 @@
                 "sales": 0,
                 "residual": null,
                 "threshold": null,
-                "checksum": "1339d23bff58a07aed68c024399d91c6f62aba9c5f8e154958c2cd89d41d1581"
+                "checksum": "80626da2fc513427ccbb33314be465f26169b886620bf65207b123eabc2ca3ac"
               }
             },
             "oneBatchLate": {
@@ -278,7 +278,7 @@
                 "sales": 0,
                 "residual": 0,
                 "threshold": null,
-                "checksum": "e38f67bdccda5ecdc8c3ffa3e05917bd358db06071a2ba281c79cf2b363b0716"
+                "checksum": "a8207313dbd1a63534510be9b9b1e802c210feedd249932a4530fbfd506f10f2"
               },
               "contrast": {
                 "status": "STALE_INVENTORY",
@@ -290,7 +290,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "dfef2e9d8a0484f86d811075411f6f364b6078d15dd7bd4d4ea8c363cbfef9ca"
+                "checksum": "cfe13a529ce5b0018747d434f595e99c7fec1f24e975ad48fee5f72cbf090723"
               }
             },
             "salesUnavailable": {
@@ -308,7 +308,7 @@
                 "sales": 0,
                 "residual": 0,
                 "threshold": 5,
-                "checksum": "a8a3330b05db4f170dd2014bb90ed2360765e05d343836c3289aceeeec4d9cc8"
+                "checksum": "5a2c22242c2a61663ca2be3d53f5b447132f4b95df92c05140cc85f8719cde64"
               },
               "contrast": {
                 "status": "IN_STOCK",
@@ -320,7 +320,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "4be9de4c720aaf9e888f94c1170eecba68c2d4acc74e8d14c9ef363eab1955c1"
+                "checksum": "a744a9c6696f02be02f891a9af3123c7fb51a6c351b989ce857a7af2f722e8ff"
               }
             }
           },
@@ -405,12 +405,12 @@
           }
         }
       },
-      "orderedStateDigest": "3c054f9561a4c20f2dd4491a978d12efccc6f04d783150ac7b8df525819d05d2",
-      "performance": {"seconds": 24.434703, "cpuSeconds": 20.921, "storeEndSamples": 29, "meanRss": 422544066, "processPeakRss": 588697600}
+      "orderedStateDigest": "c9018ce29e16b099ac79800415f6055344d993f2ba0987db8b980353634e3233",
+      "performance": {"seconds": 26.1561871, "cpuSeconds": 22.39, "storeEndSamples": 29, "meanRss": 439835542, "processPeakRss": 669843456}
     },
     {
       "id": "set-d",
-      "index": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+      "index": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
       "allKeys": 123928,
       "firstKeys": 13917,
       "excludedMovements": 6962,
@@ -453,7 +453,7 @@
                 "sales": 1,
                 "residual": 0,
                 "threshold": null,
-                "checksum": "038f139e182876bf50c8553e60526f4453b0e0fe24ff30b81d95a805c5f91574"
+                "checksum": "a6c3586f792da9c59a24b8c9d3466e4b1104ddc75970fcd8c424f036bd98ed40"
               },
               "contrast": {
                 "status": "UNKNOWN_INVENTORY",
@@ -465,7 +465,7 @@
                 "sales": 1,
                 "residual": null,
                 "threshold": null,
-                "checksum": "c10b0fb460abcf67a6330ef1b6672f3c5f64c9ab00c2db212d8090cb5a49d7fc"
+                "checksum": "44ddbc020c01bd76dc8e01443aee0011689035883f68d9ad0afee849b98a9cc1"
               }
             },
             "oneBatchLate": {
@@ -483,7 +483,7 @@
                 "sales": 1,
                 "residual": 0,
                 "threshold": null,
-                "checksum": "038f139e182876bf50c8553e60526f4453b0e0fe24ff30b81d95a805c5f91574"
+                "checksum": "a6c3586f792da9c59a24b8c9d3466e4b1104ddc75970fcd8c424f036bd98ed40"
               },
               "contrast": {
                 "status": "UNKNOWN_INVENTORY",
@@ -495,7 +495,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "8edec5328a786218fddcc3f77423dd2d347760c6141fb8b0022efc818d8bd62d"
+                "checksum": "1982b41f7b497f65f5aede3a24640ed82ed0f984eb7aaf2c5a23b21abcb262c4"
               }
             },
             "salesUnavailable": {
@@ -513,7 +513,7 @@
                 "sales": 1,
                 "residual": 0,
                 "threshold": null,
-                "checksum": "0461259e4bc5dceb4abde057189253d3a65eb45d306ffd178ba56e46e1ec272c"
+                "checksum": "1ee630a522688f365a4e8dc2979387683ff192664b183a2f2434a3bec9904266"
               },
               "contrast": {
                 "status": "OUT_OF_STOCK_OBSERVED",
@@ -525,7 +525,7 @@
                 "sales": null,
                 "residual": null,
                 "threshold": null,
-                "checksum": "aef60ceddbbb2f19383c1ac37a4b08366006b782681a22751f3aea6a439a6cb7"
+                "checksum": "07b06acc44d02ccbb1f57406f8444191c37e7f8ce1dd598242fd2ebcec3af9c2"
               }
             }
           },
@@ -678,8 +678,8 @@
           }
         }
       },
-      "orderedStateDigest": "ce0e108cdc058e8f9a46812b3d6f3e9d202fc228bd75d8925c1b13bdb848eee8",
-      "performance": {"seconds": 19.0813315, "cpuSeconds": 15.75, "storeEndSamples": 40, "meanRss": 582769664, "processPeakRss": 588697600}
+      "orderedStateDigest": "e464457149d95d04fdbe4a78e3b4eeb8186aae9e5f041399a7d621d320915797",
+      "performance": {"seconds": 19.5055213, "cpuSeconds": 16.625, "storeEndSamples": 40, "meanRss": 655344742, "processPeakRss": 669843456}
     }
   ]
 }

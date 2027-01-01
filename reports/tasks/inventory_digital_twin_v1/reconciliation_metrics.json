@@ -1,13 +1,13 @@
 {
   "intervals": {
     "dataset": "set-d",
-    "index": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+    "index": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
     "first": "2025-06-01",
     "last": "2026-04-24",
     "stores": 40,
     "products": 2326,
     "pairs": 63556,
-    "ledgerVersion": "inventory.ledger.1",
+    "ledgerVersion": "inventory.ledger.1.1",
     "mode": "RESEARCH_ONLY",
     "evidenceClass": "PUBLIC_RESEARCH_DATA",
     "rejected": {},
@@ -26,7 +26,7 @@
     "joinCoverage": 0.734797624
   },
   "independentSQL": {
-    "index": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+    "index": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
     "inclusive": {"keys": 123928, "lines": 125751, "missing": 32866, "overlap": 0, "negative": 867, "zero": 10530, "positive": 79665},
     "exclusiveSensitivity": {"keys": 123928, "lines": 125751, "missing": 39914, "overlap": 0, "negative": 809, "zero": 10217, "positive": 72988},
     "byChannel": {"CH-1": {"multilineKeys": 1823, "keys": 123928, "lines": 125751, "missing": 32866, "overlap": 0, "negative": 867, "zero": 10530, "positive": 79665}},

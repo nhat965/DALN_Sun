@@ -9,12 +9,12 @@
         "schema": "inventory.stock-comparison.1",
         "protocol": "ff919f6e88d9ca911bedf3d67fba26284fa5d6b6339fd908625a6db1c5b5f92b",
         "dataset": "set-c",
-        "source": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
+        "source": "14450a0fc484189ae068684f124478c26a1ecf06909fe252160f2bfccc07538d",
         "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
         "transform": "d71397238b0bd16829d3ab798126a52fbd196e7dc72da6356c9f9300360382c9"
       },
       "rows": 28309,
-      "sha256": "02031fc7f3849a11b9177c1c8483763a4a47ff93a65a1812b474adf84852ef60",
+      "sha256": "cea0df43d5c769658bc2c3ba5a46665bd7fc26e1efc8720856361c134b820369",
       "bytes": 1515520,
       "totals": {
         "dailyPanels": {"daysWithSales": 837, "majority": 796, "aboveOne": 769, "consecutive": 757, "unchanged": 0, "afterAboveOne": 757, "downByOne": 757},
@@ -537,12 +537,12 @@
         "schema": "inventory.stock-comparison.1",
         "protocol": "ff919f6e88d9ca911bedf3d67fba26284fa5d6b6339fd908625a6db1c5b5f92b",
         "dataset": "set-d",
-        "source": "712819955edeed497a2a174c17a3f695341b13291c243221ae6240b543b60963",
+        "source": "cf1b4c8be6f549ecc5664a996b72da7a13e2212dbc21c88ea3fbcb35bc1ffbfb",
         "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
         "transform": "d71397238b0bd16829d3ab798126a52fbd196e7dc72da6356c9f9300360382c9"
       },
       "rows": 73252,
-      "sha256": "871011c2d1b2d200adfeacc6cc7c067c3d9585e77c970ad6ada0e9f682d99249",
+      "sha256": "46d78f937aecaac0095342d0570304ba80d52f8ae476104112729ca179c52ba4",
       "bytes": 4177920,
       "totals": {
         "dailyPanels": {"daysWithSales": 325, "majority": 324, "aboveOne": 0, "consecutive": 320, "unchanged": 320},
