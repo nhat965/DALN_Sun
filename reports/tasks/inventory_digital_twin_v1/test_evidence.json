@@ -636,8 +636,8 @@
     "failures": []
   },
   "cases": {
-    "commands": 52,
-    "sha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4",
+    "commands": 54,
+    "sha256": "bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -691,7 +691,9 @@
       {"command": "node scripts/inventory.mjs case intraday-transfer --review", "seconds": 0.3229, "exit": 0, "sha256": "96190730787edc95f6b123a372cdd322efd6ba1359dba7b858914f045ad88fc3"},
       {"command": "node scripts/inventory.mjs case flows --review", "seconds": 0.3189, "exit": 0, "sha256": "126afbea3575b929f0b6bdb5e73af0a6954b4ef132fa9c7f7f445d5785f679f8"},
       {"command": "node scripts/inventory.mjs case flows-dates --review", "seconds": 0.3419, "exit": 0, "sha256": "b2f94f3e3ea99dfe973c812ad31e3973da9e720e9776a8287107fb25251981d7"},
-      {"command": "node scripts/inventory.mjs case flows-combined --review", "seconds": 0.3141, "exit": 0, "sha256": "58e29227886c28d3cafee928c99124717b5501d2065397c4ec50086646dc97bf"}
+      {"command": "node scripts/inventory.mjs case flows-combined --review", "seconds": 0.3141, "exit": 0, "sha256": "58e29227886c28d3cafee928c99124717b5501d2065397c4ec50086646dc97bf"},
+      {"command": "node scripts/inventory.mjs case followup", "seconds": 0.5484, "exit": 0, "sha256": "6b309c213567915da283164159d141372184cc6d7a1f49b0f2e6edea55f6d9fa"},
+      {"command": "node scripts/inventory.mjs case followup --review", "seconds": 0.5369, "exit": 0, "sha256": "53493a2038a881d175c9864e18718c4e34372be61076b31fbc8792c5b60a5f58"}
     ],
     "revised": {
       "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
@@ -702,7 +704,8 @@
     },
     "appended": [
       {"previousSha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933", "tag": "nhi-transfer-v1", "added": 2},
-      {"previousSha256": "8dc8ef44300ef737b4707fade06af85b7c2e9d18528190fbe0c4fc007574a8dc", "tag": "commercial-v1", "added": 3}
+      {"previousSha256": "8dc8ef44300ef737b4707fade06af85b7c2e9d18528190fbe0c4fc007574a8dc", "tag": "commercial-v1", "added": 3},
+      {"previousSha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4", "tag": "inspection-review-v1", "added": 2}
     ],
     "projectionReplay": {
       "before": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
@@ -940,5 +943,50 @@
     "report": "commercial_flows.json",
     "projectionComparison": "projection_replay.json",
     "scope": "Annual and weekly publications of one publisher. No live retail origin. Tests include all 53 pinned files with SMARTSTORE_TEST_CGC=1. The catalogue and scenario mismatch cases use injected local responses. No external action."
+  },
+  "workReview": {
+    "browser": {
+      "run": "2027-01-01T16-01-39-730Z",
+      "result": "VERIFIED",
+      "checks": 43,
+      "requests": 372,
+      "screenshots": 73,
+      "errors": [],
+      "widths": [
+        320,
+        375,
+        768,
+        1440
+      ],
+      "logSha256": "69be8493554e61f31ede12df784c154d3022740c8f737e0dcd8e9519756ad0f7",
+      "timings": {
+        "firstOverviewMs": 403.0407,
+        "storeSwitchMs": {
+          "n": 20,
+          "p50": 63.8,
+          "p95": 80.3,
+          "max": 87.4
+        },
+        "productSwitchMs": {
+          "n": 20,
+          "p50": 113.1,
+          "p95": 134.6,
+          "max": 181
+        }
+      },
+      "screenshotSha256": "6ac4c7f49100444e2b11fe2d321ae09ce8baf3e3276a1beec48fea6de0cf9741",
+      "digestMethod": "SHA-256 over LF-terminated SHA-256, two spaces, file name, in file name order.",
+      "verified": [
+        "Post-review requires opening, keeps matched local marks outside budget, refuses future rows at the panel end",
+        "A repeated negative interval is one reported balance, changed post-review payload rejected, retry verified",
+        "Whole-store horizons day 1, 3 and 7, rank selection, budget change clears retrospective content",
+        "Missing stays unknown on all seven dates. Selecting a day opens ordinary as-of replay without future outcomes"
+      ]
+    },
+    "protocol": "configs/research/inventory-work-review-v1.json",
+    "report": "work_review.json",
+    "study": "npm run retail:inventory:followup",
+    "scope": "Read-only proposal follow-up. One row per origin before outcomes. Confirmed real-store actions, completion and attribution remain unavailable.",
+    "independentCheck": "Checked rank, reason, store and budget counts against six archived combinations. Added return to the originating queue in regular replay after the review."
   }
 }

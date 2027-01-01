@@ -231,7 +231,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
             <ProductHistory key={[dataset, store, params.sku, params.channel].join('/')} selection={selection} params={{ ...params, tab }} last={data.last} navigate={navigate}/> :
             <>
               {isProduct && <p className="iv-note">Chọn sản phẩm để {tab === 'simulation' ? 'mô phỏng nhập hàng' : 'bắt đầu phát lại'}.</p>}
-              <Catalog key={dataset + '/' + store + '/' + tab} scope={scope} params={{ ...params, tab: isProduct ? 'products' : tab }}
+              <Catalog key={dataset + '/' + store + '/' + tab} scope={scope} last={data.last} params={{ ...params, tab: isProduct ? 'products' : tab }}
                 navigate={(change, push) => navigate(isProduct && change.sku ? { ...change, tab } : change, push)}/>
             </>}
           <footer>Chỉ dùng cho nghiên cứu · {dataset === 'bhagwati' ? 'Puneet (2025), Zenodo · 10.5281/zenodo.15206458' :

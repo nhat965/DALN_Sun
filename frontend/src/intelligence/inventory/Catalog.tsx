@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { readMark, scopeKey, useMarks } from './inspectionNotes';
 import { InspectionSheet } from './InspectionSheet';
+import { WorkFollowUp } from './WorkReview';
 import { ArrowRight, ArrowUpRight, Boxes, ChevronLeft, ChevronRight, CircleAlert, ClipboardList, PackageX, Search, SlidersHorizontal, ShieldQuestion, TriangleAlert } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
 import { InventoryPlot } from './InventoryPlot';
@@ -225,7 +226,7 @@ function StaleReview({ data, params, navigate }: { data: Listing; params: Query;
   </section>;
 }
 
-export function Catalog({ scope, params, navigate }: { scope: Selection; params: Query; navigate: Navigate }) {
+export function Catalog({ scope, last, params, navigate }: { scope: Selection; last: string; params: Query; navigate: Navigate }) {
   const overview = params.tab === 'overview', queue = params.tab === 'queue', anomalies = params.tab === 'anomalies';
   const notes = useMarks(queue ? scope : undefined);
   const route = overview ? 'overview' : queue ? 'work-queue' : anomalies ? 'anomalies' : 'products';
@@ -255,6 +256,8 @@ export function Catalog({ scope, params, navigate }: { scope: Selection; params:
             Còn {fmt(data.urgentAboveCapacity)} việc ưu tiên cao vượt hạn mức của cửa hàng. Xem lại số lượt hoặc kiểm tra nguồn dữ liệu chung.
           </p>}
           <InspectionSheet key={scopeKey(scope)} entries={notes} scope={scope} navigate={navigate}/>
+          <WorkFollowUp key={scopeKey(scope) + '/' + data.budget} scope={scope} last={last} budget={String(data.budget)}
+            listing={data} notes={notes} navigate={(change, push) => navigate({ ...change, origin: 'queue' }, push)}/>
           {data.workGroups.length > 0 && <details className="iv-workgroups"><summary>Phân bổ theo loại việc của cả cửa hàng</summary>
             <div className="iv-scroll"><table>
               <thead><tr><th>Nhóm</th><th>Trong hạn mức</th><th>Chờ lượt</th><th>Theo dõi</th><th>Tổng</th></tr></thead>

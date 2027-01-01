@@ -33,6 +33,7 @@ const modes = {
   rotation: ['set-d', 'STR-1006', '2026-03-21', 'queue', '10', '1'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   gap: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'replay'],
+  followup: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'product'],
   interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
   transition: ['set-d', 'STR-1222', 'PROD-100805', '2026-04-02', 'replay'],
   closing: ['set-c', 'STR-006', 'PROD-0000202', '2025-01-26', 'product'],
@@ -170,6 +171,26 @@ async function inspect() {
           scenario.observedSnapshotChecksum !== state.checksum) throw Error('Trạng thái thay đổi khi thử nhịp đọc.');
       console.log(JSON.stringify({ mode, state, scoreStatus, score, action: decision?.action, workItem, scenario,
         unchanged: true, review: outcome, attribution: result.body.attribution, archive: result.body.archive }, null, 2));
+      return;
+    }
+    if (name === 'followup') {
+      const key = { dataset, store, date, sku, channel: 'CH-1', budget: '10' };
+      const read = (route, args) => {
+        const r = api.query(inventoryBase + route + '.json', new URLSearchParams(args).toString());
+        if (r.status !== 200) throw Error(r.body.code);
+        return r.body;
+      };
+      const { data, index, revision } = read('inspection', key);
+      if (!data.review) throw Error('Chưa có công việc ở mốc đã chọn.');
+      const result = { dataset, revision, index, mode: 'AS_OF', inspection: data };
+      if (review) {
+        result.mode = 'POST_REVIEW';
+        result.review = read('inspection-review', { ...key, index, revision, review: '1',
+          snapshot: data.snapshot, work: data.review.workItemId }).data;
+        const after = read('inspection', { ...key, index, revision });
+        if (JSON.stringify(after.data) !== JSON.stringify(data)) throw Error('Công việc thay đổi sau hậu kiểm.');
+      }
+      console.log(JSON.stringify(result, null, 2));
       return;
     }
     if (name === 'rotation') {

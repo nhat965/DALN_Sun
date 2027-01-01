@@ -35,6 +35,23 @@
 .iv .iv-sheet .iv-scroll { max-height: 320px; margin-top: 8px; }
 .iv .iv-sheet td:last-child { font-weight: 600; }
 .iv .iv-sheet [role=status] { margin-top: 8px; }
+.iv .iv-panel.iv-follow { padding-block: 4px; }
+.iv .iv-follow { min-width: 0; overflow-wrap: anywhere; }
+.iv .iv-follow label { width: min(100%, 480px); }
+.iv .iv-follow-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-block: 8px 16px; }
+.iv .iv-follow-body .iv-warning { padding: 10px 12px; border-radius: 6px; color: var(--color-ink); }
+.iv .iv-follow-body .iv-bar span { font-size: 13px; color: var(--iv-note); }
+.iv .iv-follow-body details p { margin-bottom: 8px; }
+.iv .iv-follow-horizons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+.iv .iv-follow-horizons > div { display: grid; align-content: start; gap: 4px; font-size: 13px; padding: 12px;
+  background: var(--color-canvas); border: var(--iv-line); border-radius: 8px; }
+.iv .iv-follow-horizons span { display: flex; justify-content: space-between; gap: 6px; color: var(--iv-note); }
+.iv .iv-follow-horizons strong { color: var(--color-accent-hover); font-size: 15px; }
+.iv .iv-follow-body th .iv-link { white-space: nowrap; }
+.iv .iv-follow-body .iv-scroll tbody tr:first-child { background: var(--color-tint); }
+.iv .iv-follow-body .iv-scroll tbody th { position: sticky; left: 0; background: var(--color-bg); }
+.iv .iv-follow-body .iv-scroll thead th:first-child { position: sticky; left: 0; z-index: 1; }
+.iv .iv-follow-body .iv-scroll td:nth-child(n+3) { min-width: 124px; }
 .iv label { display: grid; align-content: start; min-width: 0; gap: 5px; color: var(--iv-note); font-weight: 500; }
 .iv :is(select, input:not([type=range], [type=checkbox])) {
   padding: 8px 11px;

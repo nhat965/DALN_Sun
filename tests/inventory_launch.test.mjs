@@ -13,16 +13,23 @@ import { planReplays, replayDigest } from '../scripts/replay_inventory_cases.mjs
 const root = fileURLToPath(new URL('../', import.meta.url));
 const built = existsSync(join(root, 'frontend/dist/index.html'));
 
-test('the archived case list can be recovered from the four new index references and three review cases', () => {
+test('the archived cases remain reproducible after adding inspection follow-up and commercial review', () => {
   const report = name => JSON.parse(readFileSync(join(root, 'reports/tasks/inventory_digital_twin_v1', name + '.json')));
   const { cases } = report('test_evidence');
   const digest = rows => createHash('sha256').update(JSON.stringify(rows, null, 2)).digest('hex');
   assert.equal(digest(cases.runs), cases.sha256);
-  const last = cases.appended.at(-1);
+  const follow = cases.appended.at(-1);
+  assert.equal(follow.tag, 'inspection-review-v1');
+  assert.deepEqual(cases.runs.slice(-follow.added).map(r => r.command),
+    ['node scripts/inventory.mjs case followup', 'node scripts/inventory.mjs case followup --review']);
+  const commercial = cases.runs.slice(0, -follow.added);
+  assert.equal(digest(commercial), follow.previousSha256);
+  assert.equal(follow.previousSha256, 'e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4');
+  const last = cases.appended.at(-2);
   assert.equal(last.tag, 'commercial-v1');
-  assert.deepEqual(cases.runs.slice(-last.added).map(r => r.command),
+  assert.deepEqual(commercial.slice(-last.added).map(r => r.command),
     ['flows', 'flows-dates', 'flows-combined'].map(name => 'node scripts/inventory.mjs case ' + name + ' --review'));
-  const prior = cases.runs.slice(0, -last.added);
+  const prior = commercial.slice(0, -last.added);
   assert.equal(digest(prior), last.previousSha256);
   const before = report('performance_metrics').transferHTTP.extensions;
   const after = report('performance_metrics').comparison.extensions;

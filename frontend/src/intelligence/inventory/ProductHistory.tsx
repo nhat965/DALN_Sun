@@ -1,5 +1,6 @@
 import { EvidenceWindow } from './EvidenceWindow';
 import { Inspection } from './Inspection';
+import { WorkFollowUp } from './WorkReview';
 import { SalesAlignment } from './SalesAlignment';
 import { ForecastPanel } from './ForecastPanel';
 import { useEffect, useState } from 'react';
@@ -106,8 +107,8 @@ function ReviewOutcome({ data }: { data: Detail }) {
     <p>{review.outcomes.map(r => asDate(r.day) + ' bán ' + fmt(r.sales) + ', tồn ' + fmt(r.stock)).join(' · ') || 'Nguồn chưa có kỳ tiếp theo.'}</p>
   </section>;
 }
-function Analysis({ data, navigate, selection, params }: {
-  data: Detail; navigate: Navigate; selection: Selection; params: Query;
+function Analysis({ data, navigate, selection, params, last }: {
+  data: Detail; navigate: Navigate; selection: Selection; params: Query; last: string;
 }) {
   const { state: s, history, decision, workItem } = data;
   const { ledger: l, forecast: f } = s;
@@ -152,6 +153,10 @@ function Analysis({ data, navigate, selection, params }: {
     <GapReview data={data} navigate={navigate}/>
     {decision && workItem && params.tab === 'product' && <Inspection key={s.checksum} state={s} decision={decision}
       workItem={workItem} selection={selection} budget={params.budget ?? '10'} navigate={navigate}/>}
+    {decision && workItem && params.tab === 'product' && <WorkFollowUp key={s.checksum + '/' + params.budget}
+      scope={selection} last={last} navigate={navigate} budget={params.budget ?? '10'}
+      ticket={{ sku: s.productId, channel: s.channelId, snapshot: s.checksum, action: decision.action,
+        reason: decision.reasonCode, decisionId: decision.decisionId, workItemId: workItem.workItemId }}/>}
     <div className="iv-grid">
       <section className="iv-panel"><h2>Đối chiếu số dư</h2>
         <div className="iv-pair"><span>Tồn kỳ trước</span><b>{fmt(l.previousOnHand)}</b></div>
@@ -228,6 +233,6 @@ export function ProductHistory({ selection, params, last, navigate }: {
     {replay && first && <HistoryControls first={first} date={selection.date} last={last} cadence={cadence} navigate={navigate}
       review={review} ready={Boolean(data)}/>}
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> :
-      data ? <Analysis data={data} navigate={navigate} selection={selection} params={params}/> : <Loading label="Đang dựng trạng thái theo ngày…"/>}
+      data ? <Analysis data={data} navigate={navigate} selection={selection} params={params} last={last}/> : <Loading label="Đang dựng trạng thái theo ngày…"/>}
   </>;
 }
