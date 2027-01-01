@@ -45,12 +45,14 @@ try {
   const draw = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   const origin = new URL(app.url).origin;
   const followReads = [];
+  const planReads = [];
   page.on('request', req => {
     const url = new URL(req.url());
     if (url.protocol === 'http:' || url.protocol === 'https:') {
       if (url.origin !== origin) log.consoleErrors.push('unexpected-origin');
       if (url.pathname.includes('/inventory/v1/')) log.requests++;
       if (url.pathname.endsWith('/inspection-review.json')) followReads.push(url.searchParams.get('review'));
+      if (url.pathname.endsWith('/inspection-plan.json')) planReads.push(url.searchParams);
     }
   });
   page.on('pageerror', e => log.consoleErrors.push(e.message.slice(0, 130)));
@@ -78,7 +80,8 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup'].includes(panel)) {
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning','flows','followup','plan'].includes(panel)) {
+        if (panel === 'plan') await reveal(iv.locator('.iv-plan'));
         if (panel === 'followup') await reveal(iv.locator('.iv-follow'));
         if (panel === 'morning') await reveal(iv.locator('.iv-morning'));
         if (panel === 'flows') await reveal(iv.locator('.iv-flow-mass'));
@@ -383,6 +386,92 @@ try {
   await reveal(rotation);
   await shot('weekly-rotation');
   await fit('rotation');
+  const planPanel = rotation.getByRole('region', { name: 'Ưu tiên mã có bán' });
+  const planButton = planPanel.getByRole('button', { name: 'So sánh ưu tiên mã có bán' });
+  const planEndpoint = '**/inventory/v1/inspection-plan.json?*';
+  const planTarget = name => planPanel.getByRole('button', { name, exact: true });
+  const missingTarget = planTarget('#63 · PROD-168855 · CH-1');
+  const negativeTarget = planTarget('#46 · PROD-165956 · CH-1');
+  const planRows = planPanel.getByRole('group', { name: 'Lượt đối chiếu có thể thay' });
+  const damagedPlan = async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data.days.at(-1).sale.redirects[0].target.onHand = -100;
+    await route.fulfill({ response, json });
+  };
+  assert.deepEqual(planReads, []);
+  await page.route(planEndpoint, damagedPlan);
+  await planButton.focus();
+  await planButton.press('Enter');
+  await planPanel.getByText(/Lượt mô phỏng không khớp/).waitFor();
+  assert.equal(await planRows.count(), 0);
+  await page.unroute(planEndpoint, damagedPlan);
+  await planPanel.getByRole('button', { name: 'Thử tải lại' }).click();
+  await negativeTarget.waitFor();
+  await planTarget('#34 · PROD-141953 · CH-1').waitFor();
+  await planTarget('#52 · PROD-166362 · CH-1').waitFor();
+  await planTarget('#30 · PROD-138995 · CH-1').waitFor();
+  await planPanel.getByText('1 việc có số tồn âm hơn.').waitFor();
+  await planPanel.getByText(/Tồn từ -1 đến -2/).waitFor();
+  const reads = planReads.length;
+  await reveal(planPanel);
+  await shot('sale-priority');
+  await fit('plan');
+  await field('Ưu tiên khi đổi lượt').selectOption('gap');
+  await missingTarget.waitFor();
+  await planTarget('#70 · PROD-175923 · CH-1').waitFor();
+  assert.equal(await planRows.getByText('Bán 1 · Tồn chưa rõ', { exact: true }).count(), 2);
+  assert.equal(await negativeTarget.count(),0);
+  assert.equal(planReads.length,reads);
+  await planPanel.getByText('Vì sao có thể đổi lượt 2?').click();
+  await planPanel.getByText(/set-d\/stock.parquet#90255/).waitFor();
+  await planTarget('#2 · PROD-100364 · CH-1').waitFor();
+  await reveal(planPanel);
+  await shot('gap-priority');
+  await missingTarget.click();
+  await heading('PROD-168855');
+  await iv.getByText('Vì sao xếp việc này?').click();
+  await inspection.getByText(/Hạng 63 \/ 92/).waitFor();
+  assert.equal(await reviewTable.count(),0);
+  await link('Công việc đang mở').click();
+  await missingTarget.waitFor();
+  assert.equal(await field('Ưu tiên khi đổi lượt').inputValue(),'gap');
+  assert.deepEqual(await iv.locator('button.iv-row').allTextContents(),watched);
+  mark('Sale priority shows both displaced zeros, flags a changed negative and opens missing rank 63 without modifying the queue');
+  const shortPlan = Promise.withResolvers();
+  const barrier = Promise.withResolvers();
+  const settled = Promise.withResolvers();
+  const deferPlan = async route => {
+    if (new URL(route.request().url()).searchParams.get('budget') !== '5') return route.continue();
+    const response = await route.fetch();
+    shortPlan.resolve();
+    await barrier.promise;
+    try {
+      await route.fulfill({ response });
+      settled.resolve('delivered');
+    } catch (error) {
+      // Chrome may have cancelled the intercepted request when its observer unmounted.
+      if (route.request().failure() && /Route is already handled|aborted/i.test(error.message)) {
+        settled.resolve('cancelled');
+      } else settled.reject(error);
+    }
+  };
+  await page.route(planEndpoint, deferPlan);
+  await field('Lượt kiểm tra').selectOption('5');
+  await Promise.race([shortPlan.promise, wait(7000).then(() => { throw Error('No five-slot plan'); })]);
+  assert.equal(await missingTarget.count(),0);
+  await field('Lượt kiểm tra').selectOption('10');
+  await missingTarget.waitFor();
+  barrier.resolve();
+  const latePlanStatus = await settled.promise;
+  await page.unroute(planEndpoint, deferPlan);
+  await draw();
+  await planPanel.getByText('21/03/2026 · Mô phỏng 10 lượt').waitFor();
+  assert.ok(planReads.every(p => p.get('dataset') === 'set-d' && !p.has('review') &&
+    /^[a-f0-9]{64}$/.test(p.get('comparison')) && p.has('revision') && p.has('index')));
+  await planButton.click();
+  assert.equal(await planRows.count(),0);
+  mark('Sale priority rejects a damaged value, preserves the comparison after navigation and ignores an older budget request (' + latePlanStatus + ')');
   await toggleFollow.click();
   await follow.getByText('Đối chiếu 10 lượt đề xuất toàn cửa hàng').waitFor();
   assert.equal(await follow.getByText('10/10 cùng việc đến hạn', { exact: true }).count(), 3);

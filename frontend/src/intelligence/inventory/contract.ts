@@ -80,12 +80,14 @@ const queueMember = z.object({
   priority: reviewFields.priority, action: id, reason: id, shortfallShare: probability.nullable(),
 });
 const reach = z.object({ cases: nonnegative, pairs: nonnegative }).refine(r => r.pairs <= r.cases);
-const dueJob = queueMember.extend({ rank: number.int().positive(), inventoryStatus: status, onHand: optionalNumber,
+export const dueJob = queueMember.extend({ rank: number.int().positive(), inventoryStatus: status, onHand: optionalNumber,
   sales: optionalNumber, issues: z.array(id), threshold: optionalNumber });
 export const rotation = z.object({
   version: z.literal('inventory.rotation.1'), reference: z.literal('inventory.review.1.3'),
   dataset: z.enum(['set-c', 'set-d']), store: id, date: day, from: day, week: day, index: digest,
   view: digest.nullable(), inputChecksum: digest, outputChecksum: digest, replayReference: z.string(),
+  assumptions: z.tuple([z.literal('PERIOD_CLOSE_ASSUMED'), z.literal('MONDAY_RESET'),
+    z.literal('PROPOSALS_ONLY'), z.literal('NO_CONFIRMATION')]),
   budget: z.union([z.literal(5), z.literal(10), z.literal(20)]), slots: nonnegative, dueCases: nonnegative,
   status: z.literal('SIMULATION_ONLY'), changesPriority: z.literal(false), assigned: z.literal(false),
   arm: z.literal('guarded'), deterministic: z.literal(true), seed: z.null(),
@@ -107,6 +109,7 @@ export const rotation = z.object({
   }
   return slots === r.slots;
 });
+export type Rotation = z.infer<typeof rotation>;
 export const inspection = z.object({
   version: z.literal('inventory.inspection.1'), store: id, date: day, sku: id, channel: id, snapshot: digest,
   budget: z.union([z.literal(5), z.literal(10), z.literal(20)]), due: nonnegative, monitoring: nonnegative,

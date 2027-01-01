@@ -636,8 +636,8 @@
     "failures": []
   },
   "cases": {
-    "commands": 54,
-    "sha256": "bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043",
+    "commands": 55,
+    "sha256": "e21fb351154e996ca99265af3575590f6245a13db1bd7e29e8f792e9edd63b74",
     "interpretation": "All executed via node scripts/inventory.mjs. SHA-256 of the JSON block and optional launcher hint with LF and final newline. No diagnostic or review prefix.",
     "runs": [
       {"command": "node scripts/inventory.mjs case intraday", "seconds": 0.327, "exit": 0, "sha256": "9be5178fe63ab799de363d63117a5fc298a11a8ecba4a7bb439d4815c0ab163f"},
@@ -693,7 +693,8 @@
       {"command": "node scripts/inventory.mjs case flows-dates --review", "seconds": 0.3419, "exit": 0, "sha256": "b2f94f3e3ea99dfe973c812ad31e3973da9e720e9776a8287107fb25251981d7"},
       {"command": "node scripts/inventory.mjs case flows-combined --review", "seconds": 0.3141, "exit": 0, "sha256": "58e29227886c28d3cafee928c99124717b5501d2065397c4ec50086646dc97bf"},
       {"command": "node scripts/inventory.mjs case followup", "seconds": 0.5484, "exit": 0, "sha256": "6b309c213567915da283164159d141372184cc6d7a1f49b0f2e6edea55f6d9fa"},
-      {"command": "node scripts/inventory.mjs case followup --review", "seconds": 0.5369, "exit": 0, "sha256": "53493a2038a881d175c9864e18718c4e34372be61076b31fbc8792c5b60a5f58"}
+      {"command": "node scripts/inventory.mjs case followup --review", "seconds": 0.5369, "exit": 0, "sha256": "53493a2038a881d175c9864e18718c4e34372be61076b31fbc8792c5b60a5f58"},
+      {"command": "node scripts/inventory.mjs case priority", "seconds": 0.4079, "exit": 0, "sha256": "1ab6f5f1bb3adebdc1b9d2577b46f899fffdfe5c68a6c6aa66aa22ec53946a89"}
     ],
     "revised": {
       "originalRunSha256": "7a56cc1cbe3f28296bd03d603ccba77aad9bfe8352b7071b1263387467f552c7",
@@ -705,7 +706,8 @@
     "appended": [
       {"previousSha256": "30b2bb001b3aef39cae313490bd223ecac1beb1ac82e9d725c87a12675c8e933", "tag": "nhi-transfer-v1", "added": 2},
       {"previousSha256": "8dc8ef44300ef737b4707fade06af85b7c2e9d18528190fbe0c4fc007574a8dc", "tag": "commercial-v1", "added": 3},
-      {"previousSha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4", "tag": "inspection-review-v1", "added": 2}
+      {"previousSha256": "e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4", "tag": "inspection-review-v1", "added": 2},
+      {"previousSha256": "bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043", "tag": "inspection-priority-v1", "added": 1}
     ],
     "projectionReplay": {
       "before": "e51bb28cae945287dec7134fbe0be26fd330da5846c4535f85fb107978570d68",
@@ -988,5 +990,45 @@
     "study": "npm run retail:inventory:followup",
     "scope": "Read-only proposal follow-up. One row per origin before outcomes. Confirmed real-store actions, completion and attribution remain unavailable.",
     "independentCheck": "Checked rank, reason, store and budget counts against six archived combinations. Added return to the originating queue in regular replay after the review."
+  },
+  "salePriority": {
+    "browser": {
+      "run": "2027-01-01T16-20-16-107Z",
+      "result": "VERIFIED",
+      "checks": 45,
+      "requests": 385,
+      "screenshots": 76,
+      "errors": [],
+      "widths": [
+        320,
+        375,
+        768,
+        1440
+      ],
+      "logSha256": "88956416afd195d34cc2902c2c2c8683355eb54d9645e83a6be51c615e87558f",
+      "timings": {
+        "firstOverviewMs": 377.1728000000003,
+        "storeSwitchMs": {
+          "n": 20,
+          "p50": 63.9,
+          "p95": 79.7,
+          "max": 86.7
+        },
+        "productSwitchMs": {
+          "n": 20,
+          "p50": 115.9,
+          "p95": 132.8,
+          "max": 166
+        }
+      },
+      "screenshotSha256": "c1536ccbc75f6fe64a797a5a823a6e4d91b030df9792828455ce785a29494cea",
+      "digestMethod": "SHA-256 over LF-terminated SHA-256, two spaces, file name, in file name order.",
+      "verified": [
+        "Sale priority shows both displaced zeros, flags a changed negative and opens missing rank 63 without modifying the queue",
+        "Sale priority rejects a damaged value, preserves the comparison after navigation and ignores an older budget request (delivered)"
+      ]
+    },
+    "report": "inspection_priority.json",
+    "scope": "Queue view STR-1006 2026-03-21. Compare sale and gap. Counts remeasured after requiring unflagged prior-day zeros. Both samples and all 41 served checksums matched before and after correction."
   }
 }

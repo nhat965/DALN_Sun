@@ -31,6 +31,7 @@ const modes = {
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   rotation: ['set-d', 'STR-1006', '2026-03-21', 'queue', '10', '1'],
+  priority: ['set-d', 'STR-1006', '2026-03-21', 'queue', '10', 'sale'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
   gap: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'replay'],
   followup: ['set-d', 'STR-1006', 'PROD-100435', '2026-01-16', 'product'],
@@ -92,7 +93,7 @@ async function dev() {
     const params = modes[selected][0] === 'commercial' ? ['tab', 'cgRegion', 'cgCommodity', 'cgWeek', 'cgCombined'] :
       modes[selected][0] === 'intraday' ? ['tab', 'twStore', 'twSku', 'twDate', 'twStep'] :
       selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
-      selected === 'rotation' ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
+      ['rotation','priority'].includes(selected) ? ['dataset', 'store', 'date', 'tab', 'budget', 'rotation'] :
       selected === 'spatial' ? ['tab'] : modes[selected][6] === 'policy' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab', 'ltSku'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
@@ -134,7 +135,7 @@ async function inspect() {
     throw Error('Chạy npm run retail:inventory:simulate -- --compare-leads cho ca Set C.');
   }
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
-    (review && (['apparel', 'shelf', 'spatial', 'rotation'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
+    (review && (['apparel', 'shelf', 'spatial', 'rotation', 'priority'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service', 'cycle'].includes(name))))) throw Error(help);
   if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
     throw Error('Chọn simulate, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
@@ -193,11 +194,21 @@ async function inspect() {
       console.log(JSON.stringify(result, null, 2));
       return;
     }
-    if (name === 'rotation') {
-      const [dataset, store, date, , budget] = modes.rotation;
+    if (name === 'rotation' || name === 'priority') {
+      const [dataset, store, date, , budget] = modes[name];
       const result = api.query(inventoryBase + 'queue-comparison.json',
         new URLSearchParams({ dataset, store, date, budget }).toString());
       if (result.status !== 200) throw Error(result.body.code);
+      if (name === 'priority') {
+        const { data, index, revision } = result.body;
+        if (!data.view) throw Error('Cần lập chỉ mục bằng npm run retail:inventory:queue.');
+        const plan = api.query(inventoryBase + 'inspection-plan.json', new URLSearchParams({
+          dataset, store, date, budget, index, revision, comparison: data.outputChecksum,
+        }).toString());
+        if (plan.status !== 200) throw Error(plan.body.code);
+        console.log(JSON.stringify(plan.body.data, null, 2));
+        return;
+      }
       console.log(JSON.stringify(result.body.data, null, 2));
       return;
     }

@@ -140,6 +140,24 @@
 .iv-rotation-bars progress::-webkit-progress-value { background: var(--bar); border-radius: 8px; }
 .iv-rotation-bars progress::-moz-progress-bar { background: var(--bar); border-radius: 8px; }
 .iv .iv-rotation-result { color: inherit; padding: 10px 12px; border-inline-start: 3px solid var(--color-accent); background: var(--color-canvas); }
+.iv-plan { border-block: var(--iv-line); min-width: 0; overflow-wrap: anywhere; }
+.iv-plan > button[aria-expanded=true] svg { transform: rotate(180deg); }
+.iv-plan .iv-bar label { width: min(100%, 292px); }
+.iv-plan-counts, .iv-plan-rows { display: grid; gap: 10px; margin-block: 12px; font-size: 13px; }
+.iv-plan-counts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.iv-plan-counts > div { display: grid; gap: 3px; background: var(--color-canvas); padding: 12px; border-radius: 8px; }
+.iv-plan-counts b { font-size: 19px; line-height: 1.3; }
+.iv-plan-rows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
+.iv-plan-rows > div { display: grid; gap: 10px; padding: 12px; border: var(--iv-line); border-radius: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 198px), 1fr)); }
+.iv-plan-rows > div > div > p { margin: 0; }
+.iv-plan-rows > div > div > span { font-weight: 550; }
+.iv-plan-rows details { grid-column: 1/-1; border-top: var(--iv-line); }
+.iv-plan-rows > div > details:last-child { margin-bottom: -8px; }
+.iv-plan-reminders { padding: 12px; border-inline-start: 3px solid var(--color-warn); background: var(--color-canvas); font-size: 13px; }
+.iv-plan-reminders > div { display: flex; gap: 4px 18px; align-items: center; flex-wrap: wrap; }
+.iv-plan-reminders p { color: inherit; margin-block: 4px; }
+.iv-plan .iv-link { max-width: 100%; text-align: left; }
 @media (max-width: 760px) {
   .iv-rotation-bars > div { grid-template-columns: 1fr; gap: 2px; }
   .iv-rotation > button.iv-link { display: grid; grid-template-columns: auto minmax(0,1fr) auto; text-align: left; }

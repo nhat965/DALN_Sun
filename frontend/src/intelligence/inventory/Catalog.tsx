@@ -276,7 +276,7 @@ export function Catalog({ scope, last, params, navigate }: { scope: Selection; l
               Nguồn chậm cập nhật được kiểm tra từ kỳ đầu và nhắc lại theo lịch. Các việc này vẫn mở.</p>
           </details>
           {['set-c', 'set-d'].includes(scope.dataset) && <QueueRotation scope={scope} listing={data}
-            expanded={params.rotation === '1'} navigate={navigate}/>}
+            mode={params.rotation} navigate={navigate}/>}
         </>}
         {anomalies && <p className="iv-note">Chọn sản phẩm để xem nguyên nhân có thể, nguồn dữ liệu và cách xác minh. Một mã có thể có nhiều dấu hiệu.</p>}
         {data.items.length && (!overview || salesOnly || data.counts.work) ?

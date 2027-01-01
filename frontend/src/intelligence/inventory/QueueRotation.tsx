@@ -1,13 +1,17 @@
-import { useId } from 'react';
+import { lazy, Suspense, useId } from 'react';
 import { ArrowRightLeft, ChevronDown } from 'lucide-react';
 import { ErrorState, Loading } from '../../ui/primitives';
 import { asDate, fmt, priorities, issueLabels, statusLabels, rotation, useInventory,
   type Listing, type Selection, type Navigate } from './contract';
 
-export function QueueRotation({ scope, listing, expanded, navigate }: {
-  scope: Selection; listing: Listing; expanded: boolean; navigate: Navigate;
+const Plan = lazy(() => import('./InspectionPlan'));
+
+export function QueueRotation({ scope, listing, mode, navigate }: {
+  scope: Selection; listing: Listing; mode?: string; navigate: Navigate;
 }) {
   const panel = useId();
+  const compare = mode === 'sale' || mode === 'gap';
+  const expanded = mode === '1' || compare;
   const query = useInventory('queue-comparison', { ...scope, budget: String(listing.budget) }, rotation, expanded);
   const report = query.data;
   const today = report?.days.at(-1);
@@ -45,6 +49,18 @@ export function QueueRotation({ scope, listing, expanded, navigate }: {
             </p>
             <p className="iv-note">Đây là số việc có tên trong đề xuất từ đầu tuần. Chưa có xác nhận đã kiểm tra.
               Việc bị thay có thể không được nhắc lại trước cuối tuần. Danh sách mặc định vẫn giữ nguyên.</p>
+            {report.dataset === 'set-d' && (report.view && scope.index && scope.revision ?
+              <section className="iv-plan" aria-label="Ưu tiên mã có bán">
+                <button type="button" className="iv-link" aria-expanded={compare} aria-controls={panel+'-plan'}
+                  onClick={() => navigate({ rotation: compare ? '1' : 'sale' })}>
+                  So sánh ưu tiên mã có bán <ChevronDown size={16}/>
+                </button>
+                <div id={panel+'-plan'} hidden={!compare}>
+                  {compare && <Suspense fallback={<Loading label="Đang mở phương án đối chiếu…"/>}>
+                    <Plan scope={scope} list={report} mode={mode} navigate={navigate}/>
+                  </Suspense>}
+                </div>
+              </section> : <p>Để so sánh ưu tiên mã có bán, cần lập chỉ mục công việc bằng <code>npm run retail:inventory:queue</code>.</p>)}
             <details>
               <summary>Điều kiện đổi lượt và bằng chứng</summary>
               <p>Giữ lần đầu một việc có tên trong danh sách mặc định. Chỉ đổi khi cả hai phương án đã đề xuất

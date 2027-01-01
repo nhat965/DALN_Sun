@@ -13,19 +13,25 @@ import { planReplays, replayDigest } from '../scripts/replay_inventory_cases.mjs
 const root = fileURLToPath(new URL('../', import.meta.url));
 const built = existsSync(join(root, 'frontend/dist/index.html'));
 
-test('the archived cases remain reproducible after adding inspection follow-up and commercial review', () => {
+test('the archived cases remain reproducible after adding inspection planning, follow-up and commercial review', () => {
   const report = name => JSON.parse(readFileSync(join(root, 'reports/tasks/inventory_digital_twin_v1', name + '.json')));
   const { cases } = report('test_evidence');
   const digest = rows => createHash('sha256').update(JSON.stringify(rows, null, 2)).digest('hex');
   assert.equal(digest(cases.runs), cases.sha256);
-  const follow = cases.appended.at(-1);
+  const plan = cases.appended.at(-1);
+  assert.equal(plan.tag,'inspection-priority-v1');
+  assert.deepEqual(cases.runs.slice(-plan.added).map(r => r.command), ['node scripts/inventory.mjs case priority']);
+  const afterFollow = cases.runs.slice(0,-plan.added);
+  assert.equal(digest(afterFollow),plan.previousSha256);
+  assert.equal(plan.previousSha256,'bfe81aac40b71589ea1ea7a5a478f74e228ea80106a72586fd36c601cd026043');
+  const follow = cases.appended.at(-2);
   assert.equal(follow.tag, 'inspection-review-v1');
-  assert.deepEqual(cases.runs.slice(-follow.added).map(r => r.command),
+  assert.deepEqual(afterFollow.slice(-follow.added).map(r => r.command),
     ['node scripts/inventory.mjs case followup', 'node scripts/inventory.mjs case followup --review']);
-  const commercial = cases.runs.slice(0, -follow.added);
+  const commercial = afterFollow.slice(0, -follow.added);
   assert.equal(digest(commercial), follow.previousSha256);
   assert.equal(follow.previousSha256, 'e3e8d3dc6e947b78d0e93ebecbd8835af28ef5605b1f2dbe39c62545394a3be4');
-  const last = cases.appended.at(-2);
+  const last = cases.appended.at(-3);
   assert.equal(last.tag, 'commercial-v1');
   assert.deepEqual(commercial.slice(-last.added).map(r => r.command),
     ['flows', 'flows-dates', 'flows-combined'].map(name => 'node scripts/inventory.mjs case ' + name + ' --review'));

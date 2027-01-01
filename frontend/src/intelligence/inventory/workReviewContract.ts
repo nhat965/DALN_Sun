@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { actionLabels, fetchInventory, issueLabels, offset, priorities, span, statusLabels, type Query } from './contract';
 import type { Note } from './inspectionNotes';
+import { evidenceDigest as digest } from './evidenceDigest';
 
 export type WorkLink = Omit<Note, 'note'>;
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,48}$/);
@@ -38,14 +39,6 @@ const report = z.strictObject({
 });
 export type WorkReview = z.infer<typeof report>;
 export type Followed = z.infer<typeof item>;
-
-// Verify the server's canonical evidence envelope, never use its later labels to rank work.
-async function digest(value: unknown) {
-  const text = JSON.stringify(value, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ?
-    Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function expectMatch(value: unknown): asserts value {
   if (!value) throw Error('Hậu kiểm không khớp số tồn, ngày chốt hoặc công việc. Hãy tải lại nguồn.');
