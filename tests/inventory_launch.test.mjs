@@ -7,9 +7,27 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
 import { installLauncher, launch, opening, requireDashboard, shortcut } from '../scripts/inventory_launch.mjs';
+import { planReplays, replayDigest } from '../scripts/replay_inventory_cases.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const built = existsSync(join(root, 'frontend/dist/index.html'));
+
+test('published replay commands need explicit outcome access and only dispatch local read-only cases', () => {
+  const { cases } = JSON.parse(readFileSync(join(root, 'reports/tasks/inventory_digital_twin_v1/test_evidence.json')));
+  const ordinary = planReplays(cases, ['--all']);
+  assert.ok(ordinary.length > 0 && ordinary.length < cases.commands);
+  assert.ok(ordinary.every(run => !run.args.includes('--review')));
+  assert.equal(planReplays(cases, ['--all', '--review']).length, cases.commands);
+  assert.throws(() => planReplays(cases, ['--review']), /npm run/);
+  assert.throws(() => planReplays(cases, ['unknown-case']), /npm run/);
+  const bad = { ...cases.runs[0], command: 'node scripts/inventory.mjs prepare' };
+  assert.throws(() => planReplays({ commands: 1, runs: [bad] }, ['--all']), /không hợp lệ/);
+  const review = 'HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.\n';
+  const payload = '{\n  "value": null\n}\n';
+  assert.equal(replayDigest(review + payload, true), replayDigest(payload.replaceAll('\n', '\r\n'), false));
+  assert.throws(() => replayDigest(review + payload, false), /hậu kiểm/);
+  assert.throws(() => replayDigest(payload, true), /hậu kiểm/);
+});
 
 test('first ready partition is a fallback only when no demo is pinned', () => {
   const sources = [{ dataset: 'set-d', available: true }, { dataset: 'set-c', available: true }];

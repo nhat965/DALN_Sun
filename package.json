@@ -34,6 +34,7 @@
     "retail:inventory:launcher": "node scripts/inventory.mjs launcher",
     "retail:inventory:experiment": "node scripts/inventory.mjs experiment",
     "retail:inventory:case": "node scripts/inventory.mjs case",
+    "retail:inventory:replay": "node scripts/replay_inventory_cases.mjs",
     "retail:inventory:simulate": "node scripts/inventory.mjs simulate",
     "retail:inventory:benchmark": "node --expose-gc scripts/measure_inventory_http.mjs",
     "retail:inventory:record": "node scripts/record_inventory.mjs",
