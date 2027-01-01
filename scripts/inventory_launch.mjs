@@ -91,7 +91,7 @@ export function opening(sources, requested) {
   return sources.some(s => s.dataset === 'set-c' && s.available) ? 'set-c' : first.dataset;
 }
 
-export function probeStudies(read, modes) {
+export function probeStudies(read, modes, transferDates = []) {
   const probe = (route, args, payload) => {
     const r = read(route, new URLSearchParams(args).toString(), payload);
     if (r.status === 200) return r.body.data;
@@ -109,6 +109,10 @@ export function probeStudies(read, modes) {
   const intraday = probe('intraday-replay', { dataset: 'tw-nhi', store, sku, date, step });
   check('tw-nhi', intraday?.state, 'intraday -- prepare rồi npm run retail:inventory:intraday -- build');
   check('risk-tw-nhi', intraday?.score?.explanation, 'intraday -- study');
+  for (const date of transferDates) {
+    const list = probe('intraday-catalog', { dataset: 'tw-nhi', date, step: 0, sku });
+    check('tw-nhi · ' + date, list?.watch && list.scoreIndex, 'transfer -- prepare rồi npm run retail:inventory:transfer -- build');
+  }
   check('apparel · nghiên cứu phi thương mại', probe('apparel-catalog', { dataset: 'apparel', date: modes.apparel[2] }), 'apparel -- --fetch');
   const select = key => {
     const [dataset, store, sku, date] = modes[key];

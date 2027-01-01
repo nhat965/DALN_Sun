@@ -30,7 +30,11 @@ def require_measurement(path, identity, fields, *, nested=False):
 
 
 def save(name, payload):
-    require(name in REPORTS and len(payload) <= LIMIT, "Unknown or oversized local report")
+    allowed = name in REPORTS
+    if name.startswith("nhi-work-"):
+        from .inventory_nhi_transfer import plan
+        allowed = name in {"nhi-work-"+s["date"] for s in plan()["dates"]}
+    require(allowed and len(payload) <= LIMIT, "Unknown or oversized local report")
     require(isinstance(json.loads(payload), (dict, list)), "Invalid aggregate")
     reserve(len(payload))
     target = study_root()/(name+".json")

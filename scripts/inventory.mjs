@@ -22,6 +22,7 @@ const modes = {
   intraday: ['intraday', 'TW-DB85B762D3F7DA', 'MASK-A', '2020-03-28', '41'],
   'intraday-miss': ['intraday', 'TW-C338900CB09965', 'MASK-A', '2020-03-28', '17'],
   'intraday-gap': ['intraday', 'TW-977084CDE4167C', 'MASK-A', '2020-03-28', '48'],
+  'intraday-transfer': ['intraday', 'TW-24F48F0D58430B', 'MASK-C', '2020-04-25', '40'],
   apparel: ['apparel', 'A-69734DB71B9115', '2026-08-18'],
   cycle: ['bhagwati', 'BHAGWATI', 'B01', '2022-10-31', 'simulation'],
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
@@ -68,7 +69,8 @@ async function dev() {
       console.log('Node ' + process.version + ' · Đã kiểm tra các tệp giao diện.');
       for (const s of sources) console.log(s.dataset + ' · ' + (s.available ?
         s.stores + ' cửa hàng · ' + s.products + ' mã · ' + s.first + ' – ' + s.last : 'Chưa sẵn sàng'));
-      const probes = probeStudies((route, q, body) => api.query(inventoryBase + route + '.json', q, body), modes);
+      const { transferDates } = await import('../packages/dataset_manifest/inventory_nhi.mjs');
+      const probes = probeStudies((route, q, body) => api.query(inventoryBase + route + '.json', q, body), modes, transferDates);
       for (const p of probes) console.log(p.id + ' · ' + (p.available ? 'Sẵn sàng' : 'Tuỳ chọn chưa sẵn sàng · ' + p.command));
       console.log(existsSync(python) ? 'Có .venv để chạy nghiên cứu.' : 'Thiếu .venv cho nghiên cứu. Vẫn có thể xem các chỉ mục đã dựng.');
     }
@@ -139,7 +141,9 @@ async function inspect() {
       const base = { dataset: 'tw-nhi', store, sku, date, step: modes[name][4] };
       const read = extra => api.query(inventoryBase + 'intraday-replay.json', new URLSearchParams({ ...base, ...extra }).toString());
       const result = read({ review: review ? '1' : '0' });
-      if (result.status !== 200) throw Error('Thiếu dữ liệu theo phút. Dùng retail:inventory:intraday lần lượt với prepare, build và study.');
+      if (result.status !== 200) throw Error(name === 'intraday-transfer' ?
+        'Thiếu buổi bổ sung. Dùng retail:inventory:transfer lần lượt với prepare và build sau khi dựng mô hình tháng 3.' :
+        'Thiếu dữ liệu theo phút. Dùng retail:inventory:intraday lần lượt với prepare, build và study.');
       const { state, mode, score, scoreStatus, decision, workItem, scenario, review: outcome } = result.body.data;
       const check = read({ stride: '1' });
       if (check.status !== 200 || check.body.data.state.checksum !== state.checksum ||
@@ -276,6 +280,12 @@ async function inspect() {
 try {
   if (task === 'intraday' && args.length === 1 && args[0] === 'replay') {
     run(process.execPath, ['scripts/measure_inventory_intraday.mjs']);
+  } else if (task === 'transfer' && args[0] === 'replay') {
+    const { transferDates } = await import('../packages/dataset_manifest/inventory_nhi.mjs');
+    if (args.length > 2 || (args.length === 2 && !transferDates.includes(args[1]))) throw Error('Buổi chưa đăng ký.');
+    for (const date of args.length === 2 ? [args[1]] : transferDates) {
+      run(process.execPath, ['scripts/measure_inventory_intraday.mjs', date]);
+    }
   } else if (Object.hasOwn(studies, task)) {
     if (!existsSync(python)) throw Error('Cần .venv và requirements/retail-intelligence.lock.txt.');
     run(python, ['-B', '-m', studies[task], ...args]);
