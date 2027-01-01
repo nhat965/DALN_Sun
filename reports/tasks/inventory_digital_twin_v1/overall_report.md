@@ -131,6 +131,19 @@ Một việc chính gắn với nguồn, cửa hàng, mã, kênh, ngày và ản
 
 [Thử luân phiên](queue_rotation.json) tính 692.978 ngày–cặp C và 14.635.042 ngày–mã–kênh D trong phạm vi có hạn. K = 10, chỉ tuần đủ bảy ngày, giữ ưu tiên và mọi lần xuất hiện đầu trong danh sách gốc. C tăng số việc riêng biệt cộng theo tuần–cửa hàng từ 81.047 lên 82.856, D từ 27.982 lên 64.465. Trong 37.074 lượt nhắc D bị thay, 34.414 trở lại hôm sau, 257 trở lại muộn hơn, 1.077 chưa trở lại trước cuối tuần và 1.326 ở ngày biên. Chưa biết nhân viên đã xử lý gì. Không tự đổi thứ tự mặc định.
 
+### Hậu kiểm công việc sau bảy ngày
+
+**RETROSPECTIVE_ONLY.** Đã đối chiếu số tồn tại 259.126 lượt việc đến hạn ở C và 884.177 ở D. Thứ tự toàn bộ 37.081 ngày–cửa hàng khớp danh sách đã lưu, kể cả 1.471 ngày không có việc. Một mã có thể góp nhiều lượt. Không coi các cửa sổ chồng nhau là các mẫu độc lập. [Giao thức](../../../configs/research/inventory-work-review-v1.json) · [Kết quả theo hạn mức, hạng, cửa hàng và lý do](work_review.json).
+
+| Nguồn, K = 10 | Lượt đề xuất | Đủ bảy ngày | Có dòng tồn khác hoặc lần đầu có số | Cùng việc lại đến hạn | Lại đến hạn mà không có dòng khác | Cả tuần thiếu số |
+|---|---:|---:|---:|---:|---:|---:|
+| C | 139.701 | 138.730 | 117.211 | 113.464 | 21.070 | 21.519 |
+| D | 122.555 | 119.755 | 9.259 | 110.007 | 102.823 | 5.621 |
+
+Bốn cột cuối tính trên cửa sổ đủ bảy ngày, có thể trùng nhau. Mỗi cột chỉ đếm một lần mỗi mốc gốc. Ở C, cả 21.070 lượt lặp chưa có dòng mới đều liên quan dữ liệu cũ. Ngay ngày sau mốc, 104.866/116.635 dòng thay thế vẫn ghi cùng số. Ở D, 102.566/102.823 lượt lặp chưa có dòng mới còn đọc được số dư từ chính khoảng cũ ở ít nhất một ngày. 257 lượt còn lại thiếu số suốt tuần. Cần xem thời điểm ghi nhận và chứng từ mới trước khi coi một lượt nhắc là lần kiểm đếm khác.
+
+Đã so 148 danh sách và 10 việc được chọn riêng với số liệu ở đúng ngày, gồm 6.360 trạng thái. Một ví dụ dự báo chuyển trạng thái không sinh việc tại mốc. Không gán kết quả cho ca này. Phép kiểm trên Chrome gồm 43 nhóm thao tác, 372 yêu cầu và 73 ảnh. Màn hình từ chối phản hồi thử đổi số dư, chuyển lại đúng hàng đợi sau khi mở một ngày và giữ trạng thái việc mở. [Dùng hậu kiểm](demo_guide.md) · [Bằng chứng](test_evidence.json).
+
 ## 4. Thực nghiệm 4 · Dự báo và chuyển tập
 
 [Giao thức](../../../configs/research/inventory-forecast-v1.json) · [Kết quả theo thời gian, nhóm hàng và mức đầy đủ](forecasting_results.json)

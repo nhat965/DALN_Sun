@@ -29,6 +29,19 @@ Các lựa chọn có thể lưu bằng địa chỉ hiện hành. Đổi cửa 
 
 Phiếu gom cả các việc đang bị bộ lọc ẩn. Nếu chưa lưu ra tệp, dấu sẽ mất khi tải lại. Ảnh `inspection-sheet.png` ở lần kiểm tra `2027-01-01T13-29-52-374Z` trong thư mục Playwright trên máy cục bộ.
 
+## Xem lại công việc sau tối đa bảy ngày
+
+```powershell
+npm run retail:inventory:dev -- --open followup
+npm run retail:inventory:case -- followup --review
+```
+
+Mở **Hậu kiểm 7 ngày của công việc**. Tại STR-1006, Set D, PROD-100435, CH-1 ngày 16/01/2026, việc kiểm tra nguồn tồn xếp đầu. Cần thấy thiếu số cả sáu ngày sau đó. Ngày 23/01, nguồn lần đầu báo lại 1. Đã xác minh trên sổ và bằng lệnh. Kết quả không chứng minh nguồn đã được sửa hoặc đã nhập một đơn vị. Bỏ `--review` để xem lại riêng mốc gốc.
+
+- Trong **Tình huống → Tồn âm**, PROD-138995 ở hạng 30 ngày 21/03/2026. Cả tuần sau vẫn là −2 từ cùng một dòng, trùng việc đến hạn cả bảy ngày. Chọn ngày để mở đúng bản phát lại khi đó, với hậu kiểm tắt.
+- Chọn **Công việc → Hậu kiểm 7 ngày sau đề xuất** ở cùng ngày và K = 10. Toàn bộ mười lượt đầu đều trỏ tới cùng dòng tồn của từng mã ở ngày 1, 3 và 7. Thử thay đổi mã trong danh sách. Nếu đã ghi dấu, chọn một dòng trên phiếu để xem cả các việc ngoài hạn mức.
+- Ở Set C, STR-016 ngày 20/04/2026, hai dấu trên phiếu ở ví dụ trước đều vượt cuối kỳ hậu kiểm. Các ngày chưa được quan sát không được tính là 0. Đã thử các đường đi này trong Chrome. Ảnh `work-followup.png`, `followup-320.png` và `negative-followup.png` nằm dưới `output/playwright/2027-01-01T16-01-39-730Z` tại vùng kết quả. Không có bước tự đóng công việc.
+
 ## Tình huống có thể mở lại
 
 Mỗi lệnh `dev` mở một phiên. Có thể dùng menu **Tình huống** trong phiên hiện tại hoặc đóng phiên này trước khi chạy lệnh kế tiếp. Để kiểm tra ngay trên dòng lệnh, thay `dev -- --open` bằng `case --`. Thêm `--review` ở các ca hỗ trợ hậu kiểm. Kết quả dưới đây được đối chiếu với lần chạy thực tế. Các ca được chọn sau khi xem lịch sử nên chỉ dùng để kiểm tra cách đọc hệ thống.

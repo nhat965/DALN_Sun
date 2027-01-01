@@ -83,7 +83,8 @@ Các đường dẫn dưới `/retail/inventory/v1/` kết thúc bằng `.json`.
 | Khả dụng | `readiness`, `stores` | Trạng thái chỉ mục nguồn chính. Chỉ mục bổ sung có kiểm tra riêng. |
 | Cửa hàng | `overview`, `catalog`, `products`, `anomalies`, `work-queue` | Cửa hàng, ngày, bộ lọc, phân trang tối đa 50 dòng. Thống kê toàn cửa hàng tách khỏi số dòng sau lọc. |
 | Kiểm tra đồng hạng | `queue-comparison` | Set C và D. Cần `store`, `date`. Hạn mức `budget` là 5, 10 hoặc 20 mỗi ngày. Từ thứ Hai đến ngày chọn. Chỉ `SIMULATION_ONLY`, luôn xét toàn cửa hàng. |
-| SKU | `snapshot`, `history`, `ledger`, `reconciliation`, `forecast`, `decisions`, `inspection`, `evidence`, `replay` | Cần SKU và kênh nếu có nhiều kênh. Lịch sử tối đa 180 kỳ, cửa sổ bằng chứng tối đa 28. Chỉ `replay?review=1` mở phần kết quả của nguồn ngày hoặc tuần. |
+| SKU | `snapshot`, `history`, `ledger`, `reconciliation`, `forecast`, `decisions`, `inspection`, `evidence`, `replay` | Cần SKU và kênh nếu có nhiều kênh. Lịch sử tối đa 180 kỳ, cửa sổ bằng chứng tối đa 28. Chỉ `replay?review=1` mở kết quả sau mốc trong luồng phát lại. |
+| Hậu kiểm công việc | `inspection-review` | Chỉ C và D. Bắt buộc `review=1`, `dataset`, `store`, `date`, `revision`, `index`, `budget` 5, 10 hoặc 20. Để xem một việc, truyền đủ `sku`, `channel`, `snapshot`, `work`. Khác phiên bản hoặc liên kết trả 409. |
 | Theo giờ | `policy-catalog`, `allocation`, `policy-comparison` | Chỉ FreshRetailNet-LT. Không gửi kết quả tương lai trong chế độ tại thời điểm. |
 | Theo phút | `intraday-catalog`, `intraday-replay` | NHI, tham số `date`, `step` từ 0 đến 60 và `sku`. Chi tiết cần `store`, có thể chốt cả `index` và `scoreIndex`. `review=1` mở kết quả sau năm bản tin. |
 | Vị trí | `spatial-binding`, `spatial-exercise`, `shelf-catalog`, `shelf-annotation` | Cửa hàng công khai chưa gắn bản đồ. Tách ảnh và dữ liệu tổng hợp. |
@@ -102,6 +103,14 @@ Ví dụ trong cùng cửa sổ trình duyệt đang mở SmartStore, thay đư�
 ```
 
 Phiên bản phản hồi `inventory.api.1`. Body tối đa 8 KiB, phản hồi tối đa 512 KiB. Lỗi trả mã thay cho đường dẫn nội bộ. Mã 400 báo sai yêu cầu, 404 báo thiếu thực thể, 409 báo lựa chọn cũ, 413 báo vượt kích thước, 422 báo thiếu bằng chứng và 503 báo chỉ mục chưa sẵn sàng hoặc tài nguyên bận. React kiểm tra cấu trúc và phạm vi phản hồi, hủy yêu cầu khi thay đổi nhanh.
+
+### Hậu kiểm từng đề xuất
+
+[`inventory.inspection-review.1`](../../../packages/retail_dashboard/inventory_work_review.mjs) chốt lượt đầu của danh sách toàn cửa hàng hoặc đối chiếu một việc cụ thể với sổ, kể cả ngoài hạn mức và chưa đến kỳ. Hệ thống dựng lại mốc gốc trước, tính mã đầu vào từ phạm vi và các liên kết gốc, sau đó mới đọc tối đa bảy ngày kế tiếp. Mỗi ngày dùng đúng bộ giảm trạng thái và công việc của ngày đó. Cùng `caseReference` theo mã, kênh, hành động và lý do không đòi hỏi cùng `workItemId`. Việc theo dõi chưa đến hạn không được tính là nhắc lại.
+
+So sánh theo tệp và thứ tự dòng trong cùng phiên bản. Một dòng mới vẫn có thể ghi cùng số. Tổng hợp tại ngày 1, 3, 7 dùng đúng ngày. Nếu vượt cuối kỳ, `censored=true` và `counts=null`. Khi ngày còn trong kỳ nhưng không có bản ghi, giữ tồn chưa biết. Trang chỉ yêu cầu và hiển thị kết quả khi mở mục hậu kiểm, kiểm lại ngày, tổng, mã đầu vào và đầu ra, hủy yêu cầu cũ khi đóng. Chọn ngày trong bảng quay lại phát lại thông thường. Các dấu của phiếu, kết quả về sau và trạng thái việc thực tế không tham gia xếp hạng.
+
+Để đo trên toàn kỳ, dựng `npm run retail:inventory:queue` trước `npm run retail:inventory:followup`. Giao diện không phụ thuộc vào chỉ mục danh sách tuần cho hậu kiểm. Phép đo quét tối đa tám khung việc liên tiếp, dùng tìm kiếm nhị phân trong các khoảng không chồng lấn đã kiểm tra. Báo cáo nằm ở `study/work-review.json` trong vùng kết quả riêng.
 
 ## 5. Hiệu năng và phục hồi
 
