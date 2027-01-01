@@ -11,6 +11,7 @@ const studies = { queue: 'packages.dataset_validation.inventory_queue', original
   storage: 'packages.dataset_manifest.inventory_storage',
   'weekly-check': 'packages.dataset_validation.inventory_weekly_ledger',
   'capacity-index': 'packages.dataset_validation.inventory_capacity_index',
+  'capacity-check': 'packages.dataset_validation.inventory_capacity',
   intraday: 'packages.dataset_validation.inventory_intraday',
   transfer: 'packages.dataset_validation.inventory_nhi_transfer',
   flows: 'packages.dataset_validation.inventory_commercial',
