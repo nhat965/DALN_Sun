@@ -13,7 +13,7 @@
     "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
     "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
-    "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543"
+    "packages/retail_dashboard/inventory_api.mjs": "eac362d0ded5ce795bd2cf519bc0971a2cc26e1d67848a05c53e614e24d308df"
   },
   "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
   "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
@@ -809,10 +809,10 @@
     "eligibilityDigest": "a283b3c9a3b8ebc723367158ad8825450fcd4ab74c715223e254b0372fd7ff66",
     "panelDigest": "a960ab275c7799b15eeb806d4bb250da99c420888bcb6ec5677b4d6cd1a18586"
   },
-  "timing": {"wallSeconds": 635.7604002, "cpuSeconds": 483.265, "meanWeeklyRss": 328833182, "peakRSS": 340193280},
+  "timing": {"wallSeconds": 608.5409599, "cpuSeconds": 514.937, "meanWeeklyRss": 325628954, "peakRSS": 333164544},
   "verification": {
     "verifier": "fd503e7b619c1c9d5df4d714994960fde404d958623379d7e1baa6794264b321",
-    "report": "c63b1704253de04dd57a9ec706feddf227c904214e2788c82e8451ce47758caa",
+    "report": "5e2b9113ec32f412d161355dd8c1b2bd93509a96465fb05747b52b16a22f9f8d",
     "protocol": "4e106521ffb46444751a98a1885134661e22cced60519eda257c9f208c595445",
     "schema": "inventory.weekly-ledger-check.1",
     "rawRows": 415272,
@@ -847,7 +847,7 @@
       }
     },
     "limits": "Pinned estimates reused. This checks sales, decisions, balances, aggregates and paired intervals. It cannot establish physical availability or the effect of a real order.",
-    "wallSeconds": 7.54973010008689
+    "wallSeconds": 7.758360899984837
   },
   "provenance": {
     "initial": "fdc1b8dc0a399da02a0c0834cedb20fad88dfa57",
@@ -857,6 +857,16 @@
     "verifier": "04e2ec22e6e06723e36ab3f6ffbafc449cb778d8",
     "method": "Node snapshots, as-of plans, simulation and later outcomes checked as ordered. Python reads only raw Parquet and the frozen one-step forecast table before computing the entire comparison independently. Panel covers all 3 settings x 5 policies x 2 delivery times. Metrics are units except order and origin counts. One source, shifted business weeks, no observed receipt timestamps.",
     "attempts": "First reduction stopped during aggregation when one baseline was converted to units before comparison in tenths. Moved every conversion after all validations. Second full run retains the same population and protocol. Concurrent intraday replay and browser work affected timing.",
-    "resampling": "Read articles in order of first eligible appearance. Draw 2000 replicas of each block with replacement, 32-bit LCG with seed 11801, multiplier 1664525, increment 1013904223. Bootstrap week and article groups separately. No independence claim across groups."
+    "resampling": "Read articles in order of first eligible appearance. Draw 2000 replicas of each block with replacement, 32-bit LCG with seed 11801, multiplier 1664525, increment 1013904223. Bootstrap week and article groups separately. No independence claim across groups.",
+    "capacityReplay": {
+      "previous": "77bd2122cbcc320376a73f6003c4db872ae88d91",
+      "priorReport": "082c83553530e0fddccc1275d3af11dc4e27baeb090e0ed61cdc55e1130bafd4",
+      "priorFile": "c63b1704253de04dd57a9ec706feddf227c904214e2788c82e8451ce47758caa",
+      "priorTimings": {"wallSeconds": 635.7604002, "cpuSeconds": 483.265, "meanWeeklyRss": 328833182, "peakRSS": 340193280},
+      "priorVerification": 7.54973010008689,
+      "priorApi": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543",
+      "apiCommit": "d95514fce484ac1d42c587eb0c0431b4bf019884",
+      "compared": "All keys of the original local study except timings and the changed API hash are equal, including the 3,230,220 outcomes and API examples. Independent original-Parquet check repeated. Timing includes concurrent development."
+    }
   }
 }

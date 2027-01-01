@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { createInventoryQuery,inventoryBase,inventoryHistory } from '../packages/retail_dashboard/inventory_api.mjs';
@@ -11,6 +12,38 @@ import { capacityMethods, planCapacity, reviewCapacity, maximumCoveredTenths }
   from '../packages/retail_dashboard/inventory_capacity.mjs';
 
 const settings={units:16,slots:2,pack:3,usablePercent:50};
+test('capacity evidence pins the population, ledger replay, prior requests and independent original-source check',()=>{
+  const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8').replaceAll('\r\n','\n');
+  const digest=f=>createHash('sha256').update(read(f)).digest('hex');
+  const report=key=>JSON.parse(read('reports/tasks/inventory_digital_twin_v1/weekly_'+key+'.json'));
+  const result=report('capacity'), prior=report('ledger'), p=JSON.parse(read(result.protocol));
+  const {audit,verification:v}=result;
+  for(const [path,sha] of Object.entries(result.hashes)) assert.equal(digest(path),sha,path);
+  assert.equal(v.verifier,digest('packages/dataset_validation/inventory_capacity.py'));
+  assert.equal(v.status,'VERIFIED');
+  assert.equal(v.protocol,digest(result.protocol));
+  assert.equal(audit.openingDigest,prior.audit.openingDigest);
+  assert.equal(audit.eligibilityDigest,prior.audit.eligibilityDigest);
+  assert.equal(audit.panelDigest,v.panelDigest);
+  assert.equal(audit.skuAllocations,v.skuAllocations);
+  assert.equal(audit.skuAllocations,p.settings.length*p.policies.length*prior.support.complete);
+  assert.deepEqual(result.weekly.map(r=>r.date),p.foldStart.flatMap(first=>Array.from({length:p.weeksPerFold},
+    (_,j)=>new Date(Date.parse(first)+j*604800000).toISOString().slice(0,10))));
+  for(const {name,units,slots,pack} of p.settings) {
+    const t=result.totals[name];
+    const control=prior.total[name==='six'?'packSix':name==='half'?'halfUsable':'reference'];
+    assert.deepEqual([t.sales,t.eligible,t.opening],[control.sales,control.n,control.opening]);
+    for(const [method,row] of Object.entries(t.byRule)) {
+      assert.equal(row.allocated+row.spareUnits,units*result.weekCount);
+      assert.equal(row.receivedSkus+row.spareSlots,slots*result.weekCount);
+      assert.equal(row.lots*pack,row.allocated);
+      assert.equal(row.capacityLoss*10+row.requestLoss*10+row.allocationLoss*10,row.short*10);
+      assert.equal(t.opening*10+row.allocated*10+row.short*10,t.sales*10+row.ending*10);
+      const original=control.byRule[method==='MARGINAL_Q90'?'Q90':method];
+      if(original) assert.deepEqual([row.requested,row.uncappedShort],[original.quantity,original.short]);
+    }
+  }
+});
 const product=(sku,book,history,point=100)=>({
   sku,book,history:Array.from({length:13},(_,i)=>history[i%history.length]),point,q50:point,q90:point,
 });
