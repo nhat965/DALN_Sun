@@ -21,6 +21,8 @@ const report = { version: 'inventory.http.4', host: { os: process.platform, node
   scope: 'Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.',
   routes: {}, indexes: {}, requests: 0, bytes: 0, skipped: [] };
 const memory = [], checksums = [];
+const comparisons = new Set(['set-c', 'set-d']
+  .filter(id => existsSync(join(defaultStudy(), 'alignment-' + id + '.json'))));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const summary = a => {
   const sorted = a.toSorted((x,y) => x-y);
@@ -74,7 +76,15 @@ async function measure(label, route, params, n = 100, payload) {
     const r = await request(route, params(i), payload);
     samples.push(r.ms);
     sizes.push(r.bytes);
-    if (route === 'replay') assert.equal(r.data.asOf, params(i).date);
+    if (route === 'replay') {
+      assert.equal(r.data.asOf, params(i).date);
+      if (comparisons.has(params(i).dataset)) {
+        const { comparison } = r.data.alignment;
+        assert.equal(comparison.status, 'DIAGNOSTIC');
+        assert.equal(comparison.snapshot, r.data.state.checksum);
+        assert.ok(comparison.examples.every(row => row.day <= r.data.asOf));
+      }
+    }
     if (route === 'allocation') assert.equal(r.data.curve.length, Number(params(i).hour)-5);
     if (route === 'simulation') {
       assert.ok(cold.data.outputChecksum);

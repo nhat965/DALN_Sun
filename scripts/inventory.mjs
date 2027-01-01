@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
+const studies = { alignment: 'packages.dataset_validation.inventory_alignment', apparel: 'packages.dataset_validation.inventory_apparel', grocery: 'packages.dataset_validation.inventory_grocery', balance: 'packages.dataset_validation.inventory_balance', report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
@@ -187,7 +187,10 @@ try {
     run(python, ['-B', '-m', studies[task], ...args]);
     if (task === 'apparel') run(process.execPath, ['scripts/measure_inventory_apparel.mjs']);
     if (task === 'forecast' && !args.length) run(python, ['-B', '-m', studies.balance]);
-    if (task === 'build') run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
+    if (task === 'build') {
+      run(python, ['-B', '-m', 'packages.dataset_validation.inventory_view']);
+      run(python, ['-B', '-m', studies.alignment]);
+    }
     if (task === 'prepare' || task === 'build') {
       for (const step of [studies.pickup, studies.vn2, studies.grocery]) run(python, ['-B', '-m', step, task]);
     }

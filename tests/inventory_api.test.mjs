@@ -14,6 +14,36 @@ const lt = 'dataset=freshretailnet-lt&window=validation&store=16&budget=10';
 const date = '&date=2024-10-17';
 const present = name => existsSync(join(defaultStudy(), name + '.json'));
 
+test('daily peer evidence stops at the selected close and never changes the ledger or the selected store', {
+  skip: ['alignment-set-c', 'alignment-set-d', 'set-c', 'set-d'].every(present) ? false : 'External comparisons required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const read = (r, q) => {
+    const result = api.query(route(r), q);
+    assert.equal(result.status, 200);
+    return result.body.data;
+  };
+  const q = 'dataset=set-c&store=STR-026&sku=PROD-0000116&date=2024-10-28';
+  const snapshot = read('snapshot', q);
+  const { comparison } = read('reconciliation', q).alignment;
+  assert.equal(comparison.status, 'DIAGNOSTIC');
+  assert.equal(comparison.conversion, null);
+  assert.equal(comparison.snapshot, snapshot.checksum);
+  assert.deepEqual(comparison.examples.at(-1), { day: '2024-10-28', peers: 17, multiple: 27,
+    supporting: 17, stores: 7, sales: 1, drop: 27, matches: true });
+  assert.equal(comparison.examples.at(-2).multiple, null);
+  assert.equal(comparison.examples.at(-2).matches, null);
+  const past = read('replay', q.replace('10-28','10-26')+'&from=2024-10-01');
+  assert.deepEqual(past.alignment.comparison.examples, comparison.examples.slice(0,-2));
+  assert.deepEqual(read('replay', q+'&review=1').alignment.comparison, comparison);
+  assert.equal(snapshot.ledger.unexplainedNetFlow, -26);
+  assert.deepEqual(read('snapshot', q), snapshot);
+  const other = read('history', 'dataset=set-d&store=STR-1006&sku=PROD-138995&date=2026-03-21');
+  assert.equal(other.alignment.comparison.examples.at(-1).multiple, 1);
+  assert.notEqual(other.alignment.comparison.source, comparison.source);
+});
+
 test('a changed legacy runtime input cannot silently alter LT replay on an old study', () => {
   verifyPolicyRuntime();
   assert.throws(() => verifyPolicyRuntime(() => '0'.repeat(64)), { code: 'INCOMPATIBLE_INDEX' });

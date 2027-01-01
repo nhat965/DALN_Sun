@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { weeklyReader } from './inventory_weekly_api.mjs';
 import { pickupReader } from './inventory_pickup_api.mjs';
 import { inventoryViews } from './inventory_views.mjs';
+import { alignmentReader } from './inventory_alignment.mjs';
 import { balancePredictions } from './inventory_balance.mjs';
 import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
@@ -268,6 +269,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
   const predictions = inventoryPredictions(root);
   const balance = balancePredictions(root);
   const views = inventoryViews(root);
+  const alignment = alignmentReader(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
   let policy, shelf, apparel;
@@ -341,6 +343,10 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       if (route === 'evidence') return ok(inventoryEvidence(reader, q));
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
+      if (detail.alignment && ['history', 'replay', 'reconciliation'].includes(route)) {
+        const comparison = alignment.read(reader, detail);
+        if (comparison) detail.alignment.comparison = comparison;
+      }
       if (route === 'replay') {
         const fullHistory = detail.history.length >= state.forecast.periods ? detail :
           inventoryHistory(reader, { ...q, from: undefined, review: '0' });
@@ -375,7 +381,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { apparel?.close(); shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { alignment.close(); apparel?.close(); shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); balance.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

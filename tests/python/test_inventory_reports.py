@@ -50,6 +50,24 @@ class ResearchIntegrity(unittest.TestCase):
                     self.assertEqual(delta["highPriority"]-row["baseline"]["highPriority"],
                                      delta["addedUrgent"]-delta["lostUrgent"])
 
+    def test_daily_comparisons_have_the_same_support_as_the_ledger_audit(self):
+        from packages.dataset_validation.inventory_alignment import signature
+        data = report("sales_alignment")
+        sources = report("study_inputs")["indexes"]
+        daily = report("inventory_reconstruction_metrics")
+        intervals = report("reconciliation_metrics")
+        for dataset, row in data["sources"].items():
+            self.assertEqual(row["contract"], signature(dataset, sources[dataset]))
+            totals = row["totals"]
+            combined = totals["total"]
+            check = (daily["semantics"]["set-c"] if dataset == "set-c"
+                     else intervals["independentSQL"])["salesIdentity"]
+            self.assertEqual(combined["eligible"], check["adjacent"])
+            self.assertEqual(combined["oneToOne"], check["matched"])
+            self.assertEqual(combined["supported"] + combined["abstentions"], row["rows"])
+            self.assertEqual(combined["sameDay"] - combined["oneSupported"], combined["gained"] - combined["lost"])
+            self.assertEqual(sum(r["eligible"] for k, r in totals.items() if k[0].isdigit()), combined["eligible"])
+
     def test_size_bounds_are_conditional_and_every_published_movement_is_counted(self):
         result = report("apparel_study")
         manifest = REPO/"configs/research/inventory-apparel-v1.json"
