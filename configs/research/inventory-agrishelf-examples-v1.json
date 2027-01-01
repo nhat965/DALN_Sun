@@ -1,0 +1,151 @@
+{
+  "schema": "inventory.shelf.review.1",
+  "manifest": "cf1c8ae2d1c3c973dfe0255c340568f55830b7fe2459fcc4da1b90eb08e0008d",
+  "evidence": "PUBLIC_RESEARCH_DATA",
+  "binding": "UNBOUND",
+  "scope": "14 visually reviewed produce-only examples. One per camera group and category. No person, shop, clock or inventory identifiers. No sale or availability inference.",
+  "selection": "Nearest median centroid count among unique image, label and companion preview candidates passing strict checks, then lexical stem. An unobstructed IntelSense orange example replaces a hand-occluded view. This non-random subset is for visualization only.",
+  "coordinateConvention": "Assume 0-based x,y pixel indices, left to right, top to bottom in the 128x128 publisher frame. No world transform.",
+  "examples": [
+    {
+      "id": "tray-apple",
+      "source": "IntelSense",
+      "category": "Apple",
+      "stem": "preprocessed_frame_1120",
+      "frameSha256": "a98c8cf01193007037adf3d94efaf238feb6c822f0b11abb8185e7ff9e43045a",
+      "textSha256": "21662d711e1b2a2ca9472e67efd354fcca38bfdf7897a27a2954ffb99f32d1e7",
+      "rgbSha256": "a17d89b59843fd4eb21f3e57f4c3ef22e9081d69b0baffa56a7a7175d4e00f39",
+      "pointsSha256": "be502bced596339e33c81db2d8ee126cbf12ae47186aee21691688fb8f27a410"
+    },
+    {
+      "id": "tray-carrot",
+      "source": "IntelSense",
+      "category": "Carrot",
+      "stem": "preprocessed_frame_2012",
+      "frameSha256": "78fe3764c5679568c3270313ef51cda421b3e0e03532297bdea105dc81abdbd7",
+      "textSha256": "cc38a4ba689c5f51fe088373bf4583a7bec1a6718dccb67825299b3ef3648566",
+      "rgbSha256": "1ee897e9082d00f2ed3fea1de80d5282d0ae679eb5fb14c9cdb95a7de36664c2",
+      "pointsSha256": "7b13617f9ea43211f231994480ce202107d27b3f129117718b64f03f2c455fc2"
+    },
+    {
+      "id": "tray-cucumber",
+      "source": "IntelSense",
+      "category": "Cucumber",
+      "stem": "preprocessed_frame_3412",
+      "frameSha256": "491a03395aa11259cd93e489560d5e9b2267c96277cb21e4658bd1eb79acc140",
+      "textSha256": "3cc10603a45fb2ca2f244b3558df6fbcec1251ca1e683da2fbb88ebe9b7c2160",
+      "rgbSha256": "76242b961985ba12c37eb706f1872b2f1b2b786a58322092055107b7d14500a8",
+      "pointsSha256": "7b6e1776f0ce67273909edd692bc31be67c90859d853c5070beabb73423fa01a"
+    },
+    {
+      "id": "tray-orange",
+      "source": "IntelSense",
+      "category": "Orange",
+      "stem": "preprocessed_frame_128",
+      "frameSha256": "baee9ac6d05d27e449c93a240e5ead696db12d393297558c7753945cae8f20e1",
+      "textSha256": "caf29151cd2fdcb7ee3160911b0c08d8cbead69d11bc2a08f118aa2443b62769",
+      "rgbSha256": "b86745f9a230f4d49f8ce317cf31c527557a09e155a3afa0671e3f1a3fade539",
+      "pointsSha256": "e5da10ab7cee1c754d693d80d7e19e0fa30e9369ef1ae73ca45c6d64ddedef99"
+    },
+    {
+      "id": "tray-pepper",
+      "source": "IntelSense",
+      "category": "Pepper",
+      "stem": "preprocessed_frame_1030",
+      "frameSha256": "f6f837708aefcc6adb68f5c4e97b23d325d4dd475853ed920e996023372c0d4f",
+      "textSha256": "b78d2c436d05ddb02415cb57ef0222d0579cec0a299f72701cec5148c462e3d7",
+      "rgbSha256": "ef53d5355e3257c2ebd8f90cc1aa29e3c3c8fba0ad1bc536f00874c42e60ce0d",
+      "pointsSha256": "ade095a7f8c30ac026f617e1d01c3fa3f5bdac21ab5ad230cd6d3103913d1c25"
+    },
+    {
+      "id": "tray-potato",
+      "source": "IntelSense",
+      "category": "Potato",
+      "stem": "IMG_1744450075",
+      "frameSha256": "f49030939f95fa2a4e6a6386d8175a193e18a46eef7afe54299f38d93ec7b923",
+      "textSha256": "d43217aadd7dc7b257ffba58132c88f009349d5bdf528e3563c149e5c735c98d",
+      "rgbSha256": "62626d16fc70044eec3c4fb8a9a8e0feaa94631108b320c900ef3af265893f12",
+      "pointsSha256": "136db5d95ecf56d9ca09067dd1558898ec60eaeabb82e0a87046aa54561c292f"
+    },
+    {
+      "id": "tray-tomato",
+      "source": "IntelSense",
+      "category": "Tomato",
+      "stem": "preprocessed_frame_13484",
+      "frameSha256": "965f764a7a9e423dcf031e6be931c66d01072729897041236d93aa62126a6c7c",
+      "textSha256": "a38fd69d7147410ac5649cdbb36e3cca5efe6c261e095850fc69148a0c226021",
+      "rgbSha256": "34caf664c6e6d290dd0153dc4f471da03ce6797f75fcb51eefb89e2796e8b720",
+      "pointsSha256": "bf5733ed1a709c39e41bc8fd20d14d1e2e6a8cf229717e800ea2c300190bfcc2"
+    },
+    {
+      "id": "phone-apple",
+      "source": "Smartphone",
+      "category": "Apple",
+      "stem": "IMG_2654_024",
+      "frameSha256": "9f513af384a914c9bfa9952f3649998e14f390e31f2bc319ca4984f125fe0b53",
+      "textSha256": "d00eae54a847fb6fcd76d05b2e1f3cec5f583cbd56b226c4a934e7168e43e5e0",
+      "rgbSha256": "5f6298caf8afb3685b6c80ec95a6e2b3dcfef84f0b4959be932c8960d482615f",
+      "pointsSha256": "89f550d4557344f89c1499c362d82fc4df42c32729a5c5ae2eb385d63805a97c"
+    },
+    {
+      "id": "phone-carrot",
+      "source": "Smartphone",
+      "category": "Carrot",
+      "stem": "IMG_1097 2_089",
+      "frameSha256": "3bab53a4e9bfe2877eab103f91113c1d5bc49eb2a42136e24cbbfe9734da447f",
+      "textSha256": "c0c83f8fb98f2d594d52f17c80a2ae2f5c8be48bebd1c18d3d7310d8d93bb67c",
+      "rgbSha256": "deaf384b4076fe71639f3d4ad32f6820f707f330322bb14cae27c40f8d83f4a4",
+      "pointsSha256": "3c78c2a951949acd87a35f4f8b36a92df2de57e9000c52865971f3bfb4e2f7bb"
+    },
+    {
+      "id": "phone-cucumber",
+      "source": "Smartphone",
+      "category": "Cucumber",
+      "stem": "IMG_2695_097",
+      "frameSha256": "05a92023ece00c42760ff489c57dcbb1516da99bd5eea47e7dc32a941a51c959",
+      "textSha256": "3c5243fafda40abce3ab90f9c3251d9ffa58f3a11037de3b5c0f77cb1b12760b",
+      "rgbSha256": "48431812692aa12ba0808279e12bdda86e3e7f299a60fab28b2a2ca20439ae71",
+      "pointsSha256": "1e98fdab985354e0218aed007e95f73fa271d2bb3f6da58af93ce2ce2fbbceea"
+    },
+    {
+      "id": "phone-orange",
+      "source": "Smartphone",
+      "category": "Orange",
+      "stem": "IMG_1095 3_009",
+      "frameSha256": "e85e3ef7d65ae1e09aa0a93e6ccf2dce7c6f9bedb8869974f280110f500b3e2b",
+      "textSha256": "116d9dab45144b6060521d7eed1ff109904e9e49b2e6d74b51bbea542ca3af26",
+      "rgbSha256": "521cb579bd605f3e5c3af243394115ef03c43a886f46e380990c037e092ef1a5",
+      "pointsSha256": "b7d5e7a8244f064912edd694363e432a835fe27d57cafa92d2c08a60b3fb0e3d"
+    },
+    {
+      "id": "phone-pepper",
+      "source": "Smartphone",
+      "category": "Pepper",
+      "stem": "IMG_2298_113",
+      "frameSha256": "a71dc583d36167bc7b9de4bcc19762416e39bead99102feaae63c95d3995b1c7",
+      "textSha256": "170fd7a10d9ba36e75c260721c9628880b78921a1fb7288c0d52bf55efbd90b6",
+      "rgbSha256": "519a38617388cdd4e9b2ac178d20a865cab80143a7822bf88d67d2c1a47be508",
+      "pointsSha256": "ffb82273da6d1d010c7c865161b22c2b02888f70c4581b1a5a6e13dd010ca493"
+    },
+    {
+      "id": "phone-potato",
+      "source": "Smartphone",
+      "category": "Potato",
+      "stem": "IMG_1101 3_133",
+      "frameSha256": "2348c0ba7c288df51d0014a8b060d0634aea56810b834524984866b31468a73f",
+      "textSha256": "807d3a3b779a8bd2c977e4a0fae8c4876e5e35f518a9cc5f6fdc13c4919c0d7b",
+      "rgbSha256": "c47afe54aa8b6454258d54b1d48680bfa12a519e82b7938c7cc39df5b1635e98",
+      "pointsSha256": "3ba21d16e1cbdc89a67b6c76dbcb3cfcf12e5aaa904d1d60b730bcf2f0ec854c"
+    },
+    {
+      "id": "phone-tomato",
+      "source": "Smartphone",
+      "category": "Tomato",
+      "stem": "IMG_2289_175",
+      "frameSha256": "c79b041474e4a6ba84658c2ba4a4112c52919042143397a6cabe326faa306c4d",
+      "textSha256": "af9988d0e0f2a7135c3d67aa1a24a10b897961f0a7e2505aa4a32fdb36c179f1",
+      "rgbSha256": "9c48ca0c982596e671831138273a50f03236ed087f8fe92ac883cc4a6fafd5e0",
+      "pointsSha256": "c797bc2e9ed505212eba3b97b74d958109231d4e05fe5eb52d75d3ba03bf6630"
+    }
+  ]
+}

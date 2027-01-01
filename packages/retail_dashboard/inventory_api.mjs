@@ -191,7 +191,7 @@ export function createInventoryQuery(root = defaultStudy()) {
   const views = inventoryViews(root);
   const pickup = pickupReader(root);
   const weekly = weeklyReader(root);
-  let policy;
+  let policy, shelf;
   let hits = 0, misses = 0;
   function source(dataset) {
     const current = readers.get(dataset);
@@ -209,6 +209,10 @@ export function createInventoryQuery(root = defaultStudy()) {
     if (!path.startsWith(inventoryBase) || !path.endsWith('.json')) return failure(404, 'NOT_FOUND');
     const route = path.slice(inventoryBase.length, -5);
     try {
+      if (route === 'shelf-catalog' || route === 'shelf-annotation') {
+        shelf ??= createRequire(import.meta.url)('./inventory_shelf_api.mjs').shelfReader(root);
+        return output(200, shelf.query(route, raw));
+      }
       if (route === 'pickup-catalog' || route === 'pickup-replay') return output(200, pickup.query(route, raw));
       if (route === 'spatial-exercise') {
         if (raw !== 'inspect=0' && raw !== 'inspect=1') bad();
@@ -275,7 +279,7 @@ export function createInventoryQuery(root = defaultStudy()) {
     }
   }
   return { query, stats: () => ({ hits, misses, cacheEntries: cache.size }),
-    close() { policy?.close(); pickup.close(); weekly.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
+    close() { shelf?.close(); policy?.close(); pickup.close(); weekly.close(); predictions.close(); views.close(); for (const r of readers.values()) r.close(); readers.clear(); cache.clear(); } };
 }
 
 export async function serveInventory(api, request, response, path, raw) {

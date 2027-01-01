@@ -9,6 +9,7 @@ from unittest.mock import patch
 from zipfile import ZipInfo
 
 from packages.dataset_manifest import inventory as source, inventory_shelf as shelf
+from packages.dataset_validation.inventory_shelf import contract, parse_name, parse_points
 
 
 class ShelfTransfer(unittest.TestCase):
@@ -62,6 +63,22 @@ class ShelfTransfer(unittest.TestCase):
                 self.transfer()
         self.assertEqual(self.dest.read_bytes(), b"other")
         self.assertEqual(self.partial.read_bytes(), b"abcde")
+
+    def test_pairing_is_scoped_and_never_repairs_labels_or_uses_marked_images(self):
+        self.assertEqual(contract()["configuration"]["binding"], "UNBOUND")
+        frame = "AgriShelf /Labeled/IntelSense/Apple/A.png"
+        marked = "AgriShelf /Labeled/IntelSense/Apple Centroids/A_centroids_with_boxes.jpg"
+        label = "AgriShelf /Labeled/IntelSense/Apple Centroids/A_centroids.txt"
+        group, role = parse_name(frame)
+        self.assertEqual(role, "frame")
+        self.assertEqual(parse_name(marked), (group, "overlay"))
+        self.assertEqual(parse_name(label), (group, "text"))
+        self.assertNotEqual(parse_name(label.replace("Apple", "Orange"))[0], group)
+        self.assertNotEqual(parse_name(label.replace("IntelSense", "Smartphone"))[0], group)
+        self.assertEqual(parse_points(b"0, 127\n2, 3\n"), ([(0,127), (2,3)], None))
+        for raw, reason in [(b"11, 0\n11, 0", "repeated"), (b"20, 1\n43, ", "malformed"),
+                            (b"", "empty"), (b"128, 96", "outside")]:
+            self.assertEqual(parse_points(raw), (None, reason))
 
     def test_directory_bombs_and_unsafe_paths(self):
         self.assertEqual(source.sha(shelf.MANIFEST), shelf.PIN)

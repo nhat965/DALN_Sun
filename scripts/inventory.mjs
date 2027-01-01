@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 const [task, ...args] = process.argv.slice(2);
-const studies = { report: 'packages.dataset_validation.inventory_summary',
+const studies = { report: 'packages.dataset_validation.inventory_summary', shelf: 'packages.dataset_validation.inventory_shelf',
   vn2: 'packages.dataset_validation.inventory_vn2', pickup: 'packages.dataset_validation.inventory_pickup', policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
   recovery: 'packages.dataset_validation.inventory_recovery',
