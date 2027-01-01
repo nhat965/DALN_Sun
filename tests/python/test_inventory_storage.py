@@ -9,6 +9,19 @@ from packages.dataset_manifest import inventory_storage as storage
 
 
 class InventoryStorageTest(unittest.TestCase):
+    def test_staged_indexes_and_model_files_are_not_counted_twice_as_public_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d).resolve()
+            for name, n in (("train.parquet", 7), ("eval.parquet", 2), ("models.json", 3),
+                            ("observations.sqlite", 11), ("failed.part", 13)):
+                (root/name).write_bytes(b"x"*n)
+            row = storage.scan(root, set(), lambda *_: 4096)
+            roles = storage.by_role({"50K": row, "models": {"logical": 17}, "staging": {"logical": 4}})
+            self.assertEqual((roles["publicDatasetAreas"], roles["generatedAndProcessed"]), (9, 27))
+            self.assertEqual((row["model"], row["staging"], sum(roles.values())), (3, 13, 57))
+            with self.assertRaisesRegex(ValueError, "accounting role"):
+                storage.by_role({"unassigned": row})
+
     def test_multiple_links_are_charged_per_path_but_allocated_once(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()

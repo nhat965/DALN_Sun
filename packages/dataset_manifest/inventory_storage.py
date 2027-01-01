@@ -60,7 +60,8 @@ def _linked(info):
 def scan(folder, seen, allocate, allow=None):
     """Charge each logical file. Count a known physical file only once across hard links."""
     row = dict(files=0, logical=0, allocated=0, staging=0, model=0, missing=False,
-               blocked=0, skipped=0, allocUnknown=0, unknownLogical=0, sharedEntries=0)
+               blocked=0, skipped=0, allocUnknown=0, unknownLogical=0, sharedEntries=0,
+               trainEvalParquet=0)
     if not folder.exists():
         row["missing"] = True
         return row
@@ -87,6 +88,10 @@ def scan(folder, seen, allocate, allow=None):
                         continue
                     row["files"] += 1
                     row["logical"] += info.st_size
+                    # The FreshRetail roots mix the two input splits with derived
+                    # SQLite stores, model bundles and evaluation summaries.
+                    if key in ("train.parquet", "eval.parquet"):
+                        row["trainEvalParquet"] += info.st_size
                     if key.endswith(_TEMP):
                         row["staging"] += info.st_size
                     if key.endswith(_MODELS):
@@ -112,6 +117,33 @@ def scan(folder, seen, allocate, allow=None):
                     row["blocked"] += 1
     walk(folder, allow)
     return row
+
+
+def by_role(roots):
+    """Partition the charged logical bytes. Suffix-based counters remain overlays."""
+    roles = dict(publicDatasetAreas=0, generatedAndProcessed=0, modelsDirectory=0,
+                 legacyStaging=0, legacyArtifactStore=0)
+    for name, row in roots.items():
+        size = row["logical"]
+        if name in ("50K", "LT"):
+            raw = row["trainEvalParquet"]
+            roles["publicDatasetAreas"] += raw
+            roles["generatedAndProcessed"] += size - raw
+        elif name in ("physicalAI", "otherPublicRaw", "daily", "site03", "supplement"):
+            roles["publicDatasetAreas"] += size
+        elif name in ("generated", "processed", "priorRuns", "priorV3", "current"):
+            roles["generatedAndProcessed"] += size
+        elif name == "models":
+            roles["modelsDirectory"] += size
+        elif name == "staging":
+            roles["legacyStaging"] += size
+        elif name == "artifactStore":
+            roles["legacyArtifactStore"] += size
+        else:
+            raise ValueError("Storage root needs an accounting role")
+    require(sum(roles.values()) == sum(row["logical"] for row in roots.values()) and min(roles.values()) >= 0,
+            "Inconsistent usage totals")
+    return roles
 
 
 def usage():
@@ -157,7 +189,7 @@ def usage():
     prior = max(prior_floor(), logical - charged)
     return dict(timestamp=dt.datetime.now(dt.timezone.utc).isoformat(), roots=roots,
                 allocationMethod="FILE_STANDARD_INFO.AllocationSize" if os.name == "nt" else "st_blocks * 512",
-                logical=logical, allocated=sum(r["allocated"] for r in roots.values()),
+                logical=logical, logicalByRole=by_role(roots), allocated=sum(r["allocated"] for r in roots.values()),
                 allocationUnavailableFiles=sum(r["allocUnknown"] for r in roots.values()),
                 allocationUnavailableLogical=sum(r["unknownLogical"] for r in roots.values()),
                 modelFileBytes=sum(r["model"] for r in roots.values()),
