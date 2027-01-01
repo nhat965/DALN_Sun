@@ -44,6 +44,35 @@ test('invalid and mismatched filters fail before data access, broken metadata is
   assert.equal(JSON.stringify(get('readiness', '')).includes(directory), false);
 });
 
+test('window evidence resolves previous balances, including gaps, without post-review labels or future boundaries', {
+  skip: !present('set-d') || !present('set-c') ? 'External public index required' : false,
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  for (const q of [selected, 'dataset=set-d&store=STR-1006&sku=PROD-100353&date=2026-01-19']) {
+    const { state } = api.query(route('replay'), q).body.data;
+    const evidence = api.query(route('evidence'), q).body.data;
+    assert.equal(evidence.checksum, state.checksum);
+    assert.equal(evidence.windowDigest, state.windowDigest);
+    assert.equal(evidence.actualAvailabilityTimes, null);
+    assert.equal(evidence.periods.length, state.sourceCoverage.periods);
+    assert.equal(evidence.periods[0].day, state.windowStart);
+    assert.equal(evidence.periods.at(-2).stock, state.ledger.previousOnHand);
+    assert.equal(evidence.periods.at(-1).stock, state.onHand);
+    for (const p of evidence.periods) {
+      assert.ok(p.day <= state.knownAt);
+      for (const r of p.sources) {
+        assert.ok(r.effectiveFrom <= p.day && r.availableAt <= p.day);
+        assert.match(evidence.files[r.sourceRecordReference.split('#')[0]], /^[a-f0-9]{64}$/);
+        assert.equal(r.effectiveTo, undefined);
+        assert.equal(r.audit, undefined);
+      }
+    }
+    assert.equal(api.query(route('evidence'), q+'&review=1').status, 400);
+    assert.ok(!JSON.stringify(evidence).includes('9999-12-31'));
+  }
+});
+
 test('indexed historical replay separates observed, predicted and post-review data', {
   skip: !present('forecast-set-c') || !present('set-d') ? 'External public index required' : false,
 }, t => {

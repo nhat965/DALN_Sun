@@ -1,6 +1,6 @@
 import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
 import { buildSpatialExercise } from './inventory_spatial.mjs';
-import { inventorySources, defaultStudy, openInventory, replayProduct } from './inventory_store.mjs';
+import { inventorySources, defaultStudy, openInventory, replayProduct, startOfWindow } from './inventory_store.mjs';
 import { createRequire } from 'node:module';
 import { weeklyReader } from './inventory_weekly_api.mjs';
 import { pickupReader } from './inventory_pickup_api.mjs';
@@ -202,6 +202,27 @@ export function salesAlignment(rows) {
     from, through: state.businessDate, eligible, exact, larger, smaller, latest };
 }
 
+// Return a compact, ordered reference to each source line without disclosing retrospective
+// flags or the end of a still-effective stock interval. Only the evidence route pays for it.
+function inventoryEvidence(reader, q) {
+  const record = reader.product(q.store, q.sku, q.channel, q.date);
+  const rows = [...replayProduct(reader, record, startOfWindow(record, q.date, reader.cadence), q.date)];
+  const { state, rows: observations } = rows.at(-1);
+  const periods = rows.map(({ state: s, rows: records }) => ({
+    day: s.businessDate, stock: s.onHand, sales: s.knownSales, status: s.inventoryStatus,
+    sources: records.map(r => ({
+      observationId: r.observationId, sourceRecordReference: r.sourceRecordReference, kind: r.kind,
+      availableAt: r.availableAt, effectiveFrom: r.effectiveFrom, checksum: r.checksum,
+      valueStatus: r.valueStatus, quantity: r.quantity, quantityUnit: r.quantityUnit,
+    })),
+  }));
+  return { observations, checksum: state.checksum, version: 'inventory.evidence.1',
+    store: state.storeId, sku: state.productId, channel: state.channelId, date: state.businessDate,
+    mode: 'AS_OF', windowDigest: state.windowDigest, periods, clock: 'PERIOD_CLOSE_ASSUMED',
+    actualAvailabilityTimes: null, timezone: null,
+    files: Object.fromEntries(rows.flatMap(r => r.rows.map(item => [item.sourceId, item.lineage.fileSha256]))) };
+}
+
 export function inventoryHistory(reader, q) {
   const record = reader.product(q.store, q.sku, q.channel, q.date);
   const width = reader.cadence;
@@ -310,6 +331,7 @@ export function createInventoryQuery(root = defaultStudy()) {
         if (review) return ok(inspection(data, review, Number(q.budget ?? 10)));
         return ok(listing(data, q, route));
       }
+      if (route === 'evidence') return ok(inventoryEvidence(reader, q));
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
       if (route === 'replay') {
@@ -328,7 +350,6 @@ export function createInventoryQuery(root = defaultStudy()) {
       if (route === 'ledger' || route === 'reconciliation') return ok({ snapshotId: state.snapshotId, ...state.ledger,
         ...(route === 'reconciliation' && { alignment: detail.alignment }) });
       if (route === 'snapshot') return ok(state);
-      if (route === 'evidence') return ok({ observations: detail.observations, checksum: state.checksum });
       if (route === 'decisions') return ok({ decision: detail.decision, alert: detail.alert, workItem: detail.workItem });
       if (['forecast', 'replay', 'history'].includes(route)) {
         detail.predictions = predictions.read(reader, q, detail.history[0].day);

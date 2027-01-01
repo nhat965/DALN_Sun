@@ -4,7 +4,7 @@ import unittest
 
 from packages.dataset_manifest.freshretail import REPO, sha, digest
 from packages.dataset_validation import inventory_policy as policy
-from packages.dataset_validation.inventory_summary import daily_signatures
+from packages.dataset_validation.inventory_summary import daily_signatures, reconstruction_signatures
 
 REPORTS = REPO / "reports/tasks/inventory_digital_twin_v1"
 
@@ -21,6 +21,7 @@ class ResearchIntegrity(unittest.TestCase):
             "stage_timings", "policy_p5_results", "forecasting_results", "replenishment_simulation_results")})
         for name, signature in marker["outputs"].items():
             self.assertEqual(sha(REPORTS/name), signature, name)
+        self.assertEqual(report("inventory_reconstruction_metrics")["implementations"], reconstruction_signatures())
         for key, item in report("forecasting_results")["panels"].items():
             self.assertEqual(item["source"], marker["indexes"][key])
             self.assertEqual(item["sha256"], marker["indexes"]["forecast-"+key])

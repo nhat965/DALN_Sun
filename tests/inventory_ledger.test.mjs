@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { fixtureInventoryObservation, inventoryScope, shiftDay } from '../packages/contracts/inventory_observation.mjs';
+import { reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
 import { indexedPeriods } from '../packages/retail_dashboard/inventory_store.mjs';
 
 const scope = { datasetId: 'synthetic', storeId: '1', productId: '2' };
@@ -67,6 +68,30 @@ test('explicit stock balance, return-to-stock distinct from returns, idempotence
   assert.equal(noSales.ledger.observedDelta, 1);
   assert.equal(noSales.ledger.unexplainedNetFlow, null);
   assert.equal(noSales.knownSales, null);
+});
+
+test('residual evidence is confined to two closes while repeat checks use the observed prefix', () => {
+  const history = session();
+  let state;
+  for (const [i, n] of [5, 0, 3, 0, 2, 5].entries()) {
+    const day = shiftDay(a, i);
+    state = history.step(day, [stock(n, day), row('Sales', 1, 2, day)]);
+  }
+  const { decision, anomalies } = buildInventoryBundle(state);
+  const { timeWindow, windowDigest, observedValue } = anomalies.find(x => x.anomalyType === 'INVENTORY_INCREASE_UNEXPLAINED');
+  assert.equal(observedValue, 4);
+  assert.deepEqual(timeWindow, [shiftDay(a, 4), shiftDay(a, 5)]);
+  assert.deepEqual(decision.timeWindow, timeWindow);
+  assert.equal(windowDigest, state.windowDigest);
+  assert.deepEqual(anomalies.find(x => x.anomalyType === 'REPEATED_STOCKOUT').timeWindow, [a, shiftDay(a, 5)]);
+  const stale = history.step(shiftDay(a, 6), []);
+  const bundle = buildInventoryBundle(stale);
+  assert.equal(bundle.decision.action, 'CHECK_INVENTORY_RECORD');
+  assert.match(bundle.anomalies.find(x => x.anomalyType === 'REPEATED_STOCKOUT').recommendedVerification, /Xác minh số tồn/);
+  // Missing intervals do not carry stale balances. Only the historical reason remains.
+  const gap = reviewSummary({ ...stale, inventoryStatus: 'UNKNOWN_INVENTORY', issues: ['REPEATED_STOCKOUT'] });
+  assert.equal(gap.action, 'CHECK_INVENTORY_RECORD');
+  assert.equal(gap.eligibility, 'DIAGNOSTIC');
 });
 
 test('late observation, calendar holes, future mutation and trusted local checkpoint restore', () => {

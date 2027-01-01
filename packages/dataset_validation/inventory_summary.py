@@ -20,6 +20,22 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def reconstruction_signatures():
+    sources = (
+        "scripts/inventory_experiment.mjs",
+        "packages/contracts/inventory_observation.mjs",
+        "packages/contracts/inventory_source.mjs",
+        "packages/contracts/evidence_state.mjs",
+        "packages/dataset_manifest/inventory_reader.mjs",
+        "packages/retail_dashboard/evidence_state_engine.mjs",
+        "packages/retail_dashboard/evidence_state_reducer.mjs",
+        "packages/retail_dashboard/inventory_store.mjs",
+        "packages/retail_dashboard/inventory_ledger.mjs",
+        "packages/retail_dashboard/inventory_decision.mjs",
+    )
+    return {f: hashlib.sha256((REPO/f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() for f in sources}
+
+
 def daily_signatures():
     sources = ("scripts/inventory_sensitivity.mjs", "packages/retail_dashboard/inventory_simulation.mjs",
                "packages/retail_dashboard/whatif_operations.mjs", "packages/retail_dashboard/inventory_ledger.mjs")
@@ -91,12 +107,14 @@ class Export:
         self.outputs[path.name] = checksum(path)
 
     def reconstruction(self):
+        implementations = reconstruction_signatures()
         stats = {}
         events = {}
         audit = self.read("source-audit")
         for key in DATASETS:
             part = self.verify_index(key, contract=contract(key))
             row = self.read("metrics-"+key)
+            require(row.pop("implementations") == implementations, "Reconstruction code changed")
             require(row["index"] == part["sha256"] and row["dataset"] == key and not row["rejected"],
                     "Metrics and verified partition differ")
             self.measured[key] = row.pop("performance")
@@ -118,6 +136,7 @@ class Export:
         grocery = self.verify_index("bhagwati", contract=grocery_contract())
         build = self.read("bhagwati-build")
         sales = self.read("metrics-bhagwati")
+        require(sales.pop("implementations") == implementations, "Grocery replay code changed")
         require(grocery["sha256"] == build["sha256"] == sales["index"] and build["profiles"] == 24 and
                 build["sales"] == sales["states"] == sales["rows"] == sales["status"]["UNKNOWN_INVENTORY"] == 2184 and
                 sales["raw"]["zeroSales"] == build["salesZero"] and not sales["issues"] and
@@ -127,6 +146,7 @@ class Export:
         self.measured["bhagwatiBuild"] = build.pop("timing")
         stats["bhagwati"] = {**sales, "workbook": build}
         self.save("inventory_reconstruction_metrics", dict(classification="RESEARCH_ONLY", tables=stats,
+                  implementations=implementations,
                   semantics=audit["semantics"], pickup=pickup))
         self.save("reconciliation_metrics", dict(intervals=d, independentSQL=join,
                   definition="Closed business-day intervals, 9999-12-31 open end, no calendar expansion. "

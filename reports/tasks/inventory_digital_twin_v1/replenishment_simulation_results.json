@@ -7,7 +7,7 @@
       "scripts/inventory_sensitivity.mjs": "9e7f02c7881c9807fe60cad1dd0a88d3c4d5389ec80e98f7ae80685904c3a927",
       "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "d0f4e99a7adeae32b075951ddc67b75889d0a58a43a918048b31d43e3e76d2da"
+      "packages/retail_dashboard/inventory_ledger.mjs": "97bdd4ae5166ce61b0cfccac9cacae418569bc166363a606e4c9d7f7e714a3b6"
     },
     "indexSha256": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
     "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
@@ -1554,11 +1554,11 @@
       "scripts/inventory_cycle.mjs": "a208f78a57f8a1aceb62d19325970fa73464e5cdd32c417474cba6ca82ed590b",
       "packages/retail_dashboard/inventory_cycle.mjs": "e2d59c869b7dd81759ddc03953dca794007fd7bf73d916d50903b1cb06facd56",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
-      "packages/retail_dashboard/inventory_ledger.mjs": "d0f4e99a7adeae32b075951ddc67b75889d0a58a43a918048b31d43e3e76d2da",
+      "packages/retail_dashboard/inventory_ledger.mjs": "97bdd4ae5166ce61b0cfccac9cacae418569bc166363a606e4c9d7f7e714a3b6",
       "packages/contracts/inventory_observation.mjs": "4a1aa0015b1adfd6ccbe6697273f04d804bea71abdc1cf72479096f23f9a6720",
-      "packages/contracts/inventory_source.mjs": "8fa7eca19721a08518cb8bbad1c1d984c3a0de03396ded546d864243cb296caf",
-      "packages/retail_dashboard/inventory_store.mjs": "6e70000504c65f0b97754e04eb9257c4353b0d05afa1116f9db8af17237f15c7",
-      "packages/dataset_manifest/inventory_reader.mjs": "505e3192982c280518c2255fd34e8de12988803ab911cc3f476a3b2fe6c441c1"
+      "packages/contracts/inventory_source.mjs": "41511a57f37d458809483fe87f01e42754bde3e6a6705bc77d7212d60182bbee",
+      "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+      "packages/dataset_manifest/inventory_reader.mjs": "94ac3e1cbd784ca905848f23b89cb719c36b47225b8ecd176d6bdb6023d87e12"
     },
     "release": "RESEARCH_ONLY",
     "unit": "Average over possible phases for each SKU, then unweighted across all SKUs.",

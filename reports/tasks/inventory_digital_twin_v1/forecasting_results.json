@@ -4344,17 +4344,17 @@
         "builders": {
           "scripts/stream_inventory_balance.mjs": "6aceb55b692e34fd21d820d8f6d55efdf029060fc060b0956d50e8cdcc5d5c8d",
           "packages/dataset_validation/inventory_balance_features.py": "f6d7125d02e978501f3fb120dec9dff3919b4a981eb79297928ce9ff4b61ea8c",
-          "packages/dataset_manifest/inventory_reader.mjs": "505e3192982c280518c2255fd34e8de12988803ab911cc3f476a3b2fe6c441c1",
-          "packages/contracts/inventory_source.mjs": "8fa7eca19721a08518cb8bbad1c1d984c3a0de03396ded546d864243cb296caf",
+          "packages/dataset_manifest/inventory_reader.mjs": "94ac3e1cbd784ca905848f23b89cb719c36b47225b8ecd176d6bdb6023d87e12",
+          "packages/contracts/inventory_source.mjs": "41511a57f37d458809483fe87f01e42754bde3e6a6705bc77d7212d60182bbee",
           "packages/contracts/inventory_observation.mjs": "4a1aa0015b1adfd6ccbe6697273f04d804bea71abdc1cf72479096f23f9a6720",
           "packages/contracts/evidence_state.mjs": "8c1b9b6b74eb4595e4db516c80bcf0a213a566d364ae960ff573af2267fe8c19",
-          "packages/retail_dashboard/inventory_store.mjs": "6e70000504c65f0b97754e04eb9257c4353b0d05afa1116f9db8af17237f15c7",
-          "packages/retail_dashboard/inventory_ledger.mjs": "d0f4e99a7adeae32b075951ddc67b75889d0a58a43a918048b31d43e3e76d2da",
+          "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+          "packages/retail_dashboard/inventory_ledger.mjs": "97bdd4ae5166ce61b0cfccac9cacae418569bc166363a606e4c9d7f7e714a3b6",
           "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97"
         },
         "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee"
       },
-      "origins": "4428441d428dbaea64113ebea1247994ce3a367616a35e9c73f1a24584f6786b",
+      "origins": "d6da804bb3a7446916c94980b89b64bbfbf5ef340ba60affd7e28247bc8f56ea",
       "builders": {
         "packages/dataset_validation/inventory_balance.py": "95005824b0aa6eb4cd2f37765275d27713d52da57c6683c1f48be72ceffefc42",
         "packages/dataset_validation/inventory_forecast.py": "afafc3610d9bf22de59f6e05da7e63fcc3ed7306f058010bd7a81a5c7dc57769",
@@ -4372,7 +4372,7 @@
       "c5eaa93fe754e563e43bb3ae6ab253618564ddeba9c47c149078e1814cb55b27",
       "8c5d6fd22fa8c710bfb2fa7fc6163b869231224e7fec0c911986c1cb4793d83c"
     ],
-    "sha256": "a2ebb4c3927f3ec5df647130d2aa5dc57d4e560fb21717e8266c34fd346b4b79",
+    "sha256": "856fa5a7971d25cbae5e514532ee673ace39465be2b42b5ebc4f080ad9d57c7a",
     "support": {"keys": 123928, "eligible": 72630, "verifiedAgainstSQL": 72630, "missing": 1163, "negative": 4},
     "evidence": "EXPLORATORY",
     "release": "RESEARCH_ONLY",

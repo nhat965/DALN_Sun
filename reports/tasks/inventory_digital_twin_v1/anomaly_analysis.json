@@ -170,7 +170,7 @@
         "candidatePeriods": 510771,
         "episodeStarts": 76405,
         "schedule": {
-          "version": "inventory.review.1.1",
+          "version": "inventory.review.1.2",
           "eligible": 243452,
           "scheduledLater": 267319,
           "urgent": 19932,
@@ -237,7 +237,7 @@
         "candidatePeriods": 10517,
         "episodeStarts": 1561,
         "schedule": {
-          "version": "inventory.review.1.1",
+          "version": "inventory.review.1.2",
           "eligible": 10517,
           "scheduledLater": 0,
           "urgent": 0,
@@ -445,7 +445,7 @@
         "candidatePeriods": 207934,
         "episodeStarts": 69392,
         "schedule": {
-          "version": "inventory.review.1.1",
+          "version": "inventory.review.1.2",
           "eligible": 198834,
           "scheduledLater": 9100,
           "urgent": 140979,

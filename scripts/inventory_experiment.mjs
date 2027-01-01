@@ -1,15 +1,30 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { writeStudy } from './inventory_output.mjs';
 import { openInventory, scopeOf, indexedPeriods, replayProduct } from '../packages/retail_dashboard/inventory_store.mjs';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { groceryInventory, inventoryFiles, dayDistance, shiftDay } from '../packages/contracts/inventory_observation.mjs';
-import { reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
+import { inventoryReviewVersion, reviewSummary } from '../packages/retail_dashboard/inventory_decision.mjs';
 import { ledgerVersion } from '../packages/retail_dashboard/inventory_ledger.mjs';
+
+const implementations = Object.fromEntries([
+  'scripts/inventory_experiment.mjs',
+  'packages/contracts/inventory_observation.mjs',
+  'packages/contracts/inventory_source.mjs',
+  'packages/contracts/evidence_state.mjs',
+  'packages/dataset_manifest/inventory_reader.mjs',
+  'packages/retail_dashboard/evidence_state_engine.mjs',
+  'packages/retail_dashboard/evidence_state_reducer.mjs',
+  'packages/retail_dashboard/inventory_store.mjs',
+  'packages/retail_dashboard/inventory_ledger.mjs',
+  'packages/retail_dashboard/inventory_decision.mjs',
+].map(name => [name, createHash('sha256').update(readFileSync(new URL('../' + name, import.meta.url), 'utf8')
+  .replaceAll('\r\n', '\n')).digest('hex')]));
 
 const inc = (object, key, amount = 1) => { object[key] = (object[key] ?? 0) + amount; };
 const base = r => ({ dataset: r.dataset, index: r.sha256, ...r.summary, ledgerVersion,
-  mode: 'RESEARCH_ONLY', evidenceClass: 'PUBLIC_RESEARCH_DATA', rejected: {}, examples: {} });
+  implementations, mode: 'RESEARCH_ONLY', evidenceClass: 'PUBLIC_RESEARCH_DATA', rejected: {}, examples: {} });
 const timing = () => {
   const start = performance.now(), cpu = process.cpuUsage(), samples = [];
   return {
@@ -42,7 +57,7 @@ function reconstruct(reader) {
   const clock = timing();
   const hash = createHash('sha256');
   const workloads = new Map();
-  const schedule = { version: 'inventory.review.1.1', eligible: 0, scheduledLater: 0, urgent: 0,
+  const schedule = { version: inventoryReviewVersion, eligible: 0, scheduledLater: 0, urgent: 0,
     urgentDeferredByCadence: 0, byReason: {}, budgets: {} };
   let best = 0;
   for (const { store } of reader.stores) {

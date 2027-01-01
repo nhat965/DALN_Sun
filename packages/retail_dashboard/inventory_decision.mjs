@@ -37,7 +37,19 @@ const rules = {
   SHELF_STOCK_CONFLICT: ['OPERATIONAL_REVIEW', 'HIGH', 'CHECK_SHELF_AVAILABILITY',
     'Kho cửa hàng có hàng nhưng vị trí đã xác minh báo trống.', 'Kiểm tra kệ, kho sau và vị trí trưng bày khác.'],
 };
+export const inventoryReviewVersion = 'inventory.review.1.2';
 const low = 'LOW_STOCK_CANDIDATE';
+const windowed = new Set(['REPEATED_STOCKOUT', 'SLOW_MOVING_PRODUCT_CANDIDATE', 'EXCESS_INVENTORY_CANDIDATE', low]);
+function evidenceWindow(state, reason) {
+  if (state.timePrecision === 'SECOND') return [state.eventTime, state.eventTime];
+  const day = state.businessDate;
+  // The residual uses exactly one movement period between consecutive closing balances.
+  const start = reason.endsWith('_UNEXPLAINED') ? shiftDay(day, -state.cadenceDays) :
+    windowed.has(reason) ? state.windowStart : day;
+  return [start, day];
+}
+const verifyCoverage = 'Xác minh số tồn hiện tại trước khi xem lại lịch bổ sung.';
+const missingNow = row => ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(row.inventoryStatus);
 
 export function inventoryAnomalies(state, binding) {
   checkInventory(verifiedInventory(state));
@@ -46,16 +58,17 @@ export function inventoryAnomalies(state, binding) {
   return issues.map(type => {
     const spatial = type === 'SHELF_STOCK_CONFLICT';
     const [group, severity, , explanation, check] = rules[type];
-    const window = type.includes('UNEXPLAINED') || type.includes('REPEATED') || type.endsWith('_CANDIDATE');
+    const timeWindow = evidenceWindow(state, type);
     return {
       ...(spatial ? { bindingId: binding.bindingId, shelfId: conflict.shelfId, shelfAvailable: false } : {}),
       anomalyId: evidenceId('anomaly', spatial ? [state.checksum, type, binding.bindingId] : [state.checksum, type]), anomalyType: type, group, severity,
       storeId: state.storeId, productId: state.productId, channelId: state.channelId,
-      timeWindow: state.timePrecision === 'SECOND' ? [state.eventTime, state.eventTime] :
-        [window ? state.windowStart : state.businessDate, state.businessDate], affectedState: state.snapshotId,
+      timeWindow, affectedState: state.snapshotId, knowledgeCutoff: state.knownAt,
+      ...(state.windowDigest ? { windowDigest: state.windowDigest } : {}),
       observedValue: type === 'PICKUP_CLOSED' ? state.lastSignal : type.includes('UNEXPLAINED') ? state.ledger.unexplainedNetFlow : state.onHand,
       expectedRange: null, uncertainty: state.timePrecision === 'SECOND' ? 'DISCRETE_POLLING' : 'BUSINESS_PERIOD_ONLY', evidenceReferences: state.evidenceReferences,
-      reasonCodes: [type, ...state.conflictReasons], possibleExplanations: [explanation], recommendedVerification: check,
+      reasonCodes: [type, ...state.conflictReasons], possibleExplanations: [explanation],
+      recommendedVerification: type === 'REPEATED_STOCKOUT' && missingNow(state) ? verifyCoverage : check,
       dataQuality: state.sourceQuality, status: 'OPEN', evidenceStatus: 'DIAGNOSTIC',
     };
   });
@@ -79,7 +92,7 @@ function schedule(row, priority, reasonCode) {
 export function reviewSummary(row) {
   const { inventoryStatus, issues } = row;
   const hold = inventoryStatus === 'CONFLICTED_INVENTORY';
-  const missing = ['UNKNOWN_INVENTORY', 'STALE_INVENTORY'].includes(inventoryStatus);
+  const missing = missingNow(row);
   const risky = inventoryStatus === low;
   const zero = inventoryStatus === 'OUT_OF_STOCK_OBSERVED';
   const dataIssue = issues.find(type => rules[type][0] === 'DATA' && rules[type][1] === 'HIGH') ??
@@ -88,9 +101,10 @@ export function reviewSummary(row) {
   if (!primary && !risky && !zero && inventoryStatus !== 'OUT_OF_STOCK_CANDIDATE') return null;
   const rule = rules[primary];
   const reasonCode = primary ?? inventoryStatus;
-  const action = hold ? 'INSPECT_DATA_CONFLICT' : rule?.[2] ??
+  const verifyFirst = missing && primary === 'REPEATED_STOCKOUT';
+  const action = verifyFirst ? 'CHECK_INVENTORY_RECORD' : hold ? 'INSPECT_DATA_CONFLICT' : rule?.[2] ??
     (risky ? 'MONITOR_STOCKOUT_RISK' : 'VERIFY_STOCK_LEVEL');
-  const recommendation = rule?.[4] ?? (risky ?
+  const recommendation = verifyFirst ? verifyCoverage : rule?.[4] ?? (risky ?
     'Kiểm đếm và đối chiếu lịch giao trước khi xem xét bổ sung.' :
     'Xác minh tồn thực tế, hàng đang chuyển và thời điểm chốt.');
   const priority = hold ? 'REVIEW' : dataIssue ? rule[1] : zero || risky ? 'HIGH' : rule?.[1] ?? 'MEDIUM';
@@ -123,7 +137,7 @@ export function inventoryDecision(state, binding) {
     reviewSummary(state);
   if (!summary) return null;
   const { action, priority, recommendation, reasonCode, eligibility } = summary;
-  const version = 'inventory.review.1.1';
+  const version = inventoryReviewVersion;
   const { cadence = 'IMMEDIATE', nextReview: historicalReview = businessDate } = summary;
   const nextReview = historicalReview < state.knownAt ? state.knownAt : historicalReview;
   const due = nextReview === state.knownAt;
@@ -137,6 +151,7 @@ export function inventoryDecision(state, binding) {
     ranking: { rule: 'DUE_THEN_REVIEW_THEN_SEVERITY_THEN_SHORTFALL_SHARE_THEN_SKU',
       shortfallShare: forecast.shortfallShare, expectedShortfall: forecast.expectedShortfall,
       threshold: forecast.threshold, velocity: forecast.velocity, version },
+    timeWindow: evidenceWindow(state, reasonCode), windowDigest: state.windowDigest,
     observed: state.onHand, missingFlows: state.ledger.missingFlows, sourceQuality: state.sourceQuality,
     blockedBy: ['NO_PHYSICAL_VERIFICATION', 'NO_PURCHASE_AUTHORITY', 'UNKNOWN_RECEIPT_COVERAGE'],
     confidence: null, objectReference: state.namespace, stateReference: snapshotId, snapshotChecksum: checksum,
