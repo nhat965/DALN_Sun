@@ -1,0 +1,333 @@
+{
+  "schema": "inventory.spatial.review.1",
+  "date": "2027-01-01",
+  "gate": "BLOCKED_EVIDENCE",
+  "physicalValidation": "NOT_EVALUATED",
+  "release": "RESEARCH_ONLY",
+  "features": "GET spatial-binding, spatial-exercise, shelf-catalog from the existing /retail/inventory/v1/ server. Each public check matches the snapshot queried separately.",
+  "publicCases": [
+    {
+      "version": "inventory.binding.1",
+      "snapshotId": "snapshot:0543355cb619912ce11a951424b48afe",
+      "storeId": "STR-1006",
+      "productId": "PROD-138995",
+      "businessDate": "2026-03-21",
+      "datasetId": "set-d",
+      "sourceRevision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+      "physicalValidation": "NOT_EVALUATED",
+      "status": "UNBOUND",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "version": "inventory.binding.1",
+      "snapshotId": "snapshot:13fe5d99191f8e7d1b0fb72aa1dd95d9",
+      "storeId": "STR-006",
+      "productId": "PROD-0000202",
+      "businessDate": "2025-02-04",
+      "datasetId": "set-c",
+      "sourceRevision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+      "physicalValidation": "NOT_EVALUATED",
+      "status": "UNBOUND",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "version": "inventory.binding.1",
+      "snapshotId": "snapshot:c16f359e78583f799ebe83f8737c5111",
+      "storeId": "61",
+      "productId": "23",
+      "businessDate": "2024-04-14",
+      "datasetId": "set-a",
+      "sourceRevision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+      "physicalValidation": "NOT_EVALUATED",
+      "status": "UNBOUND",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "version": "inventory.binding.1",
+      "snapshotId": "snapshot:5d2dd568ae1a4ae93d5d570806a1b9c6",
+      "storeId": "SHOP",
+      "productId": "A159343",
+      "businessDate": "2021-02-21",
+      "datasetId": "test-shop",
+      "sourceRevision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+      "physicalValidation": "NOT_EVALUATED",
+      "status": "UNBOUND",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    },
+    {
+      "version": "inventory.binding.1",
+      "snapshotId": "snapshot:76bf1127b0333d4550083365733dcd6c",
+      "storeId": "BHAGWATI",
+      "productId": "B01",
+      "businessDate": "2022-10-31",
+      "datasetId": "bhagwati",
+      "sourceRevision": "zenodo-15206458",
+      "physicalValidation": "NOT_EVALUATED",
+      "status": "UNBOUND",
+      "reason": "NO_SAME_STORE_AUTHORITY",
+      "placements": []
+    }
+  ],
+  "synthetic": [
+    {
+      "inspect": false,
+      "source": "synthetic-state-engine-v1",
+      "scope": {
+        "mode": "SIMULATION",
+        "classification": "SIMULATED_DATA",
+        "storeId": "r12-synthetic-store",
+        "floorId": "floor-main",
+        "layoutVersion": "r11-graph-v1",
+        "clockId": "sim-clock-v1",
+        "startSeconds": 0,
+        "endSeconds": 240
+      },
+      "release": "SIMULATION_ONLY",
+      "mode": "SIMULATION",
+      "evidence": "SYNTHETIC_GEOMETRY",
+      "product": "VN-GAO-01",
+      "storeOnHand": 2,
+      "signal": null,
+      "binding": {
+        "version": "inventory.binding.1",
+        "snapshotId": "snapshot:4388999acce585273898992f41d15acb",
+        "storeId": "r12-synthetic-store",
+        "productId": "VN-GAO-01",
+        "businessDate": "2026-12-01",
+        "datasetId": "synthetic",
+        "sourceRevision": "fixture-1",
+        "physicalValidation": "NOT_EVALUATED",
+        "status": "BOUND_SYNTHETIC",
+        "placements": [
+          {
+            "storeId": "r12-synthetic-store",
+            "floorId": "floor-main",
+            "geometryVersion": "r11-graph-v1",
+            "calibrationVersion": "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+            "mappingVersion": "r12-static-placements-v1",
+            "sourceAuthority": "synthetic-state-engine-v1",
+            "sessionId": "r11-graph-v1-seed-2026-front",
+            "clockId": "sim-clock-v1",
+            "coordinateFrame": "synthetic_store_floor",
+            "placementId": "display-VN-GAO-01",
+            "zoneId": "product-essentials",
+            "shelfId": "essentials-shelf",
+            "compartmentId": "display",
+            "productId": "VN-GAO-01",
+            "effectiveFrom": "2026-12-01",
+            "effectiveTo": "2026-12-02",
+            "availableAt": "2026-12-01",
+            "confidence": null,
+            "evidenceStatus": "SYNTHETIC_GEOMETRY",
+            "authorizationStatus": "AUTHORIZED_SIMULATION",
+            "shelfAvailable": null,
+            "shelfOnHand": null,
+            "evidenceReferences": [],
+            "conflict": false
+          }
+        ],
+        "mappingVersion": "r12-static-placements-v1",
+        "geometryVersion": "r11-graph-v1",
+        "evidenceStatus": "SYNTHETIC_GEOMETRY",
+        "authorizationStatus": "AUTHORIZED_SIMULATION",
+        "bindingId": "binding:92ba73300befdec058c6776d9907dcda"
+      },
+      "decision": null,
+      "work": null,
+      "scenario": {
+        "status": "SIMULATION_ONLY",
+        "checksum": "a9dd1f0962ea3405219e7576484ac13c7e35d8f751eab38dc235fd62c5c4947f",
+        "snapshotChecksum": "4388999acce585273898992f41d15acbf33853a0547dfbdc1ac05f8d436f8d93",
+        "config": {
+          "policy": "fixed",
+          "days": 7,
+          "leadTime": 1,
+          "variability": 0,
+          "quantity": 6,
+          "minimum": 1,
+          "safety": 1,
+          "point": 3,
+          "maximum": 20,
+          "period": 7,
+          "seed": 2601,
+          "samples": 1,
+          "scenarios": [
+            "S0",
+            "S3"
+          ],
+          "dailyDemand": 1
+        },
+        "runs": [
+          {
+            "id": "S0",
+            "lead": 1,
+            "endingStock": 1,
+            "unmet": 0
+          },
+          {
+            "id": "S3",
+            "lead": 3,
+            "endingStock": 1,
+            "unmet": 0
+          }
+        ]
+      }
+    },
+    {
+      "inspect": true,
+      "source": "synthetic-state-engine-v1",
+      "scope": {
+        "mode": "SIMULATION",
+        "classification": "SIMULATED_DATA",
+        "storeId": "r12-synthetic-store",
+        "floorId": "floor-main",
+        "layoutVersion": "r11-graph-v1",
+        "clockId": "sim-clock-v1",
+        "startSeconds": 0,
+        "endSeconds": 240
+      },
+      "release": "SIMULATION_ONLY",
+      "mode": "SIMULATION",
+      "evidence": "SYNTHETIC_GEOMETRY",
+      "product": "VN-GAO-01",
+      "storeOnHand": 2,
+      "signal": "assumed-shelf-check",
+      "binding": {
+        "version": "inventory.binding.1",
+        "snapshotId": "snapshot:acd56b35e0c8416bf28c84aa9e7a4fae",
+        "storeId": "r12-synthetic-store",
+        "productId": "VN-GAO-01",
+        "businessDate": "2026-12-01",
+        "datasetId": "synthetic",
+        "sourceRevision": "fixture-1",
+        "physicalValidation": "NOT_EVALUATED",
+        "status": "BOUND_SYNTHETIC",
+        "placements": [
+          {
+            "storeId": "r12-synthetic-store",
+            "floorId": "floor-main",
+            "geometryVersion": "r11-graph-v1",
+            "calibrationVersion": "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+            "mappingVersion": "r12-static-placements-v1",
+            "sourceAuthority": "synthetic-state-engine-v1",
+            "sessionId": "r11-graph-v1-seed-2026-front",
+            "clockId": "sim-clock-v1",
+            "coordinateFrame": "synthetic_store_floor",
+            "placementId": "display-VN-GAO-01",
+            "zoneId": "product-essentials",
+            "shelfId": "essentials-shelf",
+            "compartmentId": "display",
+            "productId": "VN-GAO-01",
+            "effectiveFrom": "2026-12-01",
+            "effectiveTo": "2026-12-02",
+            "availableAt": "2026-12-01",
+            "confidence": null,
+            "evidenceStatus": "SYNTHETIC_GEOMETRY",
+            "authorizationStatus": "AUTHORIZED_SIMULATION",
+            "shelfAvailable": false,
+            "shelfOnHand": null,
+            "evidenceReferences": [
+              "obs:cf3b0a1b422d1decde49d1fc4944ebed"
+            ],
+            "conflict": true
+          }
+        ],
+        "mappingVersion": "r12-static-placements-v1",
+        "geometryVersion": "r11-graph-v1",
+        "evidenceStatus": "SYNTHETIC_GEOMETRY",
+        "authorizationStatus": "AUTHORIZED_SIMULATION",
+        "bindingId": "binding:6a1fbfd87127ec0112f527070d5b539f"
+      },
+      "decision": "CHECK_SHELF_AVAILABILITY",
+      "work": {
+        "workItemId": "work:f49ea1b64b2527991efb905bfdcc90fe",
+        "decisionReference": "decision:5a1b18cb29cb31193ad99da412cd0b98",
+        "snapshotReference": "snapshot:acd56b35e0c8416bf28c84aa9e7a4fae",
+        "floorId": "floor-main",
+        "zoneId": "product-essentials",
+        "sku": "VN-GAO-01",
+        "caseReference": "review:d5f203020324ad1fa4289ccf6dfddf7a",
+        "due": true,
+        "nextReview": "2026-12-01",
+        "bindingId": "binding:6a1fbfd87127ec0112f527070d5b539f",
+        "shelfId": "essentials-shelf",
+        "state": "HOLD_FOR_REVIEW",
+        "evidenceStatus": "DIAGNOSTIC",
+        "simulationOnly": true,
+        "alertReference": "alert:728faa8ca9131bab4c858e325e7b248a",
+        "priority": "REVIEW",
+        "ownerGroup": null,
+        "status": "OPEN",
+        "replayReference": "synthetic:fixture-1:r12-synthetic-store:VN-GAO-01:-:STORE/2026-12-01/2026-12-01/horizon=7|serviceLevel=0.9|categoryId=-|version=coverage-1|assumptions=REVIEW_HORIZON_AND_SERVICE_TARGET|unit=DAY"
+      },
+      "scenario": {
+        "status": "SIMULATION_ONLY",
+        "checksum": "b2fc28bd468e481c74fc9b15e2f1f1dd615376584c7a814a2aaca122aa03e818",
+        "snapshotChecksum": "acd56b35e0c8416bf28c84aa9e7a4faea56cbaba8c3505e546748ba9de8bd8d4",
+        "config": {
+          "policy": "fixed",
+          "days": 7,
+          "leadTime": 1,
+          "variability": 0,
+          "quantity": 6,
+          "minimum": 1,
+          "safety": 1,
+          "point": 3,
+          "maximum": 20,
+          "period": 7,
+          "seed": 2601,
+          "samples": 1,
+          "scenarios": [
+            "S0",
+            "S3"
+          ],
+          "dailyDemand": 1
+        },
+        "runs": [
+          {
+            "id": "S0",
+            "lead": 1,
+            "endingStock": 1,
+            "unmet": 0
+          },
+          {
+            "id": "S3",
+            "lead": 3,
+            "endingStock": 1,
+            "unmet": 0
+          }
+        ]
+      }
+    }
+  ],
+  "shelf": {
+    "validPairs": 2318,
+    "excluded": {
+      "empty": 2,
+      "noFrame": 36,
+      "repeated": 85,
+      "ambiguousFrame": 1,
+      "malformed": 1,
+      "outside": 11
+    },
+    "points": 21383,
+    "overlap": 1979,
+    "uncontested": 2314,
+    "conflicting": 2,
+    "source": "https://data.mendeley.com/datasets/s3vc2552sf/4",
+    "license": "CC-BY-4.0",
+    "examples": 14,
+    "binding": "UNBOUND",
+    "geometry": "IMAGE_PIXELS_ONLY",
+    "task": "Human review of released point annotations. No trained detector, availability labels or physical inventory inferred."
+  },
+  "limits": [
+    "ShopMap reconstructed views remain read-only. No Site03 join or trajectory scope change.",
+    "An empty-shelf exercise is an assumed inspection at the synthetic close. Store inventory is not copied to the compartment.",
+    "Real binding needs authorized matching store, SKU placement, geometry, calibration, clock, session and signal evidence. No such handoff was found."
+  ]
+}

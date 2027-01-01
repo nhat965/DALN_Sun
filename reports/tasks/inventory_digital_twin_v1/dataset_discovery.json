@@ -675,6 +675,138 @@
       "gate": "SYNTHETIC",
       "publisherSize": 149655,
       "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "A",
+      "title": "Bibitor LLC Inventory Records Analysis",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/abioduntiamiyu/bibitor-llc-inventory-records-analysis",
+          "utc": "2027-01-01T11:09:12.990034+00:00",
+          "metadataSha256": "bb85b2167c914947ed3dca3af4dcc471e181594a65e9f3662088a5bacff90f84",
+          "metadataBytes": 2763
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/abioduntiamiyu/bibitor-llc-inventory-records-analysis",
+          "utc": "2027-01-01T11:09:12.957660+00:00",
+          "metadataSha256": "51b28a720486f25f63d1bacaf4b139fda73460bc13735e43f67b2ae97424f7cf",
+          "metadataBytes": 1297
+        }
+      ],
+      "licenseSignal": "Apache 2.0 per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 40901519,
+      "assessment": "The public listing contains beginning and ending inventory snapshots and vendor invoices. No matched SKU-level sales or receipts in this version. No primary record attesting to a real retailer."
+    },
+    {
+      "group": "A",
+      "title": "Supply Chain Inventory Management Grocery Industry",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/mustofaahmad/inventory-management-grocery-industry",
+          "utc": "2027-01-01T11:09:13.060109+00:00",
+          "metadataSha256": "fa3b7ffc8a24074b1f5cd55d188b7858c932324b17e066913152bea61ded1796",
+          "metadataBytes": 24767
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/mustofaahmad/inventory-management-grocery-industry",
+          "utc": "2027-01-01T11:09:12.962659+00:00",
+          "metadataSha256": "af76640e49a8ebce5a9a1445a31a9bfb55c28f7dae65e970f65fadebd7c2cfdc",
+          "metadataBytes": 892
+        }
+      ],
+      "licenseSignal": "Other (specified in description) per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 555491,
+      "assessment": "Role-play e-grocery dashboard sample. License and primary physical observations not established."
+    },
+    {
+      "group": "A",
+      "title": "Stock Ledger",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/ayushmehrotra307/stock-ledger",
+          "utc": "2027-01-01T11:09:13.393247+00:00",
+          "metadataSha256": "e5c3dbd3b99539aef365e1397917a2375461842d09605d9b8d19e73952264fc2",
+          "metadataBytes": 2656
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/ayushmehrotra307/stock-ledger",
+          "utc": "2027-01-01T11:09:13.356289+00:00",
+          "metadataSha256": "29fcef7ec910bc16ddd35e84d09ae9c6370e552890959713b4f6595c97746550",
+          "metadataBytes": 453
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 35311,
+      "assessment": "Only a Power BI file. No qualifying provenance, evidence or tabular records established."
+    },
+    {
+      "group": "A",
+      "title": "Inventory Stock Dataset - Power BI and Excel",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/findi360/inventory-stock-dataset-power-bi-excel",
+          "utc": "2027-01-01T11:09:13.451260+00:00",
+          "metadataSha256": "3402ed68a23ff0d728a0915ea9befeeccd6a2554125269124ef1961239c91ea6",
+          "metadataBytes": 16914
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/findi360/inventory-stock-dataset-power-bi-excel",
+          "utc": "2027-01-01T11:09:13.446604+00:00",
+          "metadataSha256": "02d2ceecd164b25d700a177afcc478cf587667d6301144a3c2d897e1a2969a26",
+          "metadataBytes": 2748
+        }
+      ],
+      "licenseSignal": "Attribution 4.0 International (CC BY 4.0) per uploader",
+      "gate": "SYNTHETIC",
+      "publisherSize": 579398,
+      "assessment": "Publisher explicitly describes a fully synthetic stock ledger. Six months with opening, received, issued, count differences and closing balances. Excluded from real-source validation."
+    },
+    {
+      "group": "A",
+      "title": "Comprehensive Dataset for Retail Data Analysis",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/shelendata/comprehensive-dataset-for-retail-data-analysis",
+          "utc": "2027-01-01T11:09:13.798916+00:00",
+          "metadataSha256": "729bbe2e1dee5220ec1e96e783f093f25dafc5620afe3beabf5a6410173eee23",
+          "metadataBytes": 5269
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/shelendata/comprehensive-dataset-for-retail-data-analysis",
+          "utc": "2027-01-01T11:09:13.803187+00:00",
+          "metadataSha256": "98ab55ebe1561d8efffd790d9b6b229a7fed100ef222a33924e0f816bb9c31a0",
+          "metadataBytes": 1067
+        }
+      ],
+      "licenseSignal": "Attribution 4.0 International (CC BY 4.0) per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 33489,
+      "assessment": "Doe Shoe monthly sales and end stock are described. A dated real flow ledger and receipts were not established."
+    },
+    {
+      "group": "A",
+      "title": "Walmart Retail Sales & Inventory Data",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/oliviabennettvinnn/walmart-retail-sales-and-inventory-data",
+          "utc": "2027-01-01T11:09:13.876481+00:00",
+          "metadataSha256": "8bac4ada5de80636293446f18c0f096473a22769b7fc382f46001b83d45923a7",
+          "metadataBytes": 8402
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/oliviabennettvinnn/walmart-retail-sales-and-inventory-data",
+          "utc": "2027-01-01T11:09:13.834861+00:00",
+          "metadataSha256": "0fbf51554a0b5e1fea587c27d38a65e7cb21929c2a070fdfc47ff7e319ec49e7",
+          "metadataBytes": 449
+        }
+      ],
+      "licenseSignal": "Attribution 4.0 International (CC BY 4.0) per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 284907,
+      "assessment": "Uploader disclaimer says the figures are not internal Walmart records. The presence of opening balances and receipts does not establish observed retailer flows."
     }
   ],
   "queryEvidence": [
@@ -821,12 +953,54 @@
       "utc": "2027-01-01T06:43:00.965733+00:00",
       "metadataSha256": "8f0139b3cf09d3bb6a9f7ba4899568232531247d0309d95c5a6f549eb8a5d01b",
       "metadataBytes": 211
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=bibitor",
+      "utc": "2027-01-01T11:08:26.539361+00:00",
+      "metadataSha256": "b436a78468a6de458af1f12628180f1552c4fbbaddec7720995d06cca8173ccf",
+      "metadataBytes": 4208
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=liquor%20purchases",
+      "utc": "2027-01-01T11:08:26.602422+00:00",
+      "metadataSha256": "e521bc31f02978d1c883e95078240a6bb77a2c57e20ea10b07a100ec21f0cd4a",
+      "metadataBytes": 14008
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=stock%20on%20hand%20received",
+      "utc": "2027-01-01T11:08:26.982781+00:00",
+      "metadataSha256": "46280e97a2f179d7a95e36c8d0cae00b382165d66bd14befc0a5b9d0fa23cf7f",
+      "metadataBytes": 10445
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=stock%20ledger",
+      "utc": "2027-01-01T11:08:27.316711+00:00",
+      "metadataSha256": "f66c7cebbcf6c714ef7cf9c210ed15a1f8102999a6e65a4e961f90a6dc397cb5",
+      "metadataBytes": 82419
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=stock%20movement%20pharmacy",
+      "utc": "2027-01-01T11:08:27.036212+00:00",
+      "metadataSha256": "308cdb49bf424d74a07829c882b62f6cb6939f098c1f1d1dc0a1d81908dc460e",
+      "metadataBytes": 4177
+    },
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=sales%20beginning%20inventory",
+      "utc": "2027-01-01T11:08:27.204040+00:00",
+      "metadataSha256": "36ceb64573b66f4519ceb27a8510d80ebe835a4c444030f56125502b1ba9fb2a",
+      "metadataBytes": 28997
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22Bibitor%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T11:08:45.685090+00:00",
+      "metadataSha256": "5c47848b368104340d2bb5745bcaf83fdfe917eff4c814ad60ecf26dd417024b",
+      "metadataBytes": 176
     }
   ],
   "incomplete": [
     {"name": "GroZi", "url": "https://grozi.calit2.net/grozi.html", "result": "URLError at project root and project page. Rights and annotations unverified."},
     {"name": "Harvard Dataverse", "url": "https://dataverse.harvard.edu/api/search", "result": "HTTP 429 on the bounded search batch. No further requests."},
     {"name": "OpenML", "url": "https://www.openml.org/api/v1/json/data/list/data_name/retail/limit/30", "result": "HTTP 412. No conclusion about availability."},
-    {"name": "DataCite", "url": "https://api.datacite.org/dois", "result": "Six additional searches timed out. Only separately completed records support these findings."}
+    {"name": "DataCite", "url": "https://api.datacite.org/dois", "result": "Nine additional searches timed out. Only separately completed records support these findings."}
   ]
 }
