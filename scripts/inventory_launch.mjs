@@ -1,5 +1,5 @@
 // Read-only preflight for the existing SmartStore server. No model or acquisition jobs.
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const shortcut = 'Mo_SmartStore_Inventory_v1.cmd';
@@ -44,27 +44,48 @@ export function requireDashboard(root) {
   const build = () => { throw Error('Thiếu giao diện tồn kho hoặc bản dựng không đầy đủ. Chạy npm run frontend:build.'); };
   if (!existsSync(assets) || !statSync(assets).isDirectory() || !existsSync(index) || !statSync(index).isFile()) build();
   const required = Array.from(readFileSync(index, 'utf8').matchAll(/(?:src|href)="\/app\/assets\/([\w.-]+\.(?:js|css))"/g), m => m[1]);
-  const chunks = readdirSync(assets);
-  for (const module of ['InventoryTwin', 'PolicyAllocation', 'Replenishment', 'SpatialInventory', 'ApparelReplay', 'PickupReplay', 'ShelfReview']) {
-    const chunk = chunks.find(file => file.startsWith(module + '-') && file.endsWith('.js'));
-    if (!chunk) build();
-    required.push(chunk);
+  let manifest;
+  try { manifest = JSON.parse(readFileSync(join(dist, '.vite/manifest.json'), 'utf8')); }
+  catch { build(); }
+  const entry = manifest?.['index.html'];
+  if (!entry?.isEntry || !required.some(file => 'assets/' + file === entry.file)) build();
+  const seen = new Set();
+  const files = new Set(required.map(file => 'assets/' + file));
+  const visit = (key, dynamic) => {
+    if (seen.has(key)) return;
+    const chunk = manifest[key];
+    if (!chunk?.file) build();
+    seen.add(key);
+    files.add(chunk.file);
+    for (const name of [...(chunk.css ?? []), ...(chunk.assets ?? [])]) files.add(name);
+    for (const dep of chunk.imports ?? []) visit(dep, dynamic);
+    if (dynamic) for (const dep of chunk.dynamicImports ?? []) visit(dep, true);
+  };
+  // Follow every lazy dependency of inventory, including nested simulation
+  // and evidence modules. Unrelated workspaces may load their own features.
+  visit('index.html', false);
+  // Rollup can give the shared InventoryTwin bundle a generated manifest key.
+  const workspace = [...seen].flatMap(key => manifest[key].dynamicImports ?? [])
+    .find(key => manifest[key]?.name === 'InventoryTwin' || key === 'src/intelligence/inventory/InventoryTwin.tsx');
+  if (!workspace) build();
+  visit(workspace, true);
+  for (const file of files) {
+    if (!/^assets\/[\w.-]+$/.test(file)) build();
+    const path = join(dist, file);
+    const info = existsSync(path) && statSync(path);
+    if (!info || !info.isFile() || !info.size) build();
   }
-  if (!required.some(n => n.startsWith('index-') && n.endsWith('.js')) ||
-      !required.every(file => {
-        const path = join(assets, file);
-        const info = existsSync(path) && statSync(path);
-        return info && info.isFile() && info.size > 0;
-      })) build();
 }
 
-// An explicit request must never land on a different data source.
+// Return the main ledger for the header and the Back button. Standalone
+// modes keep their own explicitly selected source in the tab parameters.
 export function opening(sources, requested) {
   const first = sources.find(s => s.available);
   if (requested !== undefined) {
     const selected = sources.find(s => s.dataset === requested);
     if (selected && !selected.available) throw Error('Thiếu chỉ mục của ' + requested + '. Giữ nguyên nguồn đã chọn.');
-    return requested;
+    if (selected) return requested;
+    if (!first) return undefined;
   }
   if (!first) throw Error('Không có chỉ mục hợp lệ. Không tự tải hay huấn luyện.');
   return sources.some(s => s.dataset === 'set-c' && s.available) ? 'set-c' : first.dataset;

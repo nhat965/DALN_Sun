@@ -16,10 +16,12 @@ test('first ready partition is a fallback only when no demo is pinned', () => {
   assert.equal(opening(sources), 'set-c');
   sources[1].available = false;
   assert.equal(opening(sources), 'set-d');
+  assert.equal(opening(sources, 'pickup'), 'set-d');
+  assert.equal(opening(sources, 'validation'), 'set-d');
   assert.throws(() => opening(sources, 'set-c'), /set-c/);
   sources[0].available = false;
   assert.throws(() => opening(sources), /chỉ mục/);
-  assert.equal(opening(sources, 'exercise'), 'exercise');
+  assert.equal(opening(sources, 'exercise'), undefined);
 });
 
 test('an occupied port stays usable while a verified build launches on another loopback port',
@@ -38,6 +40,32 @@ test('an occupied port stays usable while a verified build launches on another l
     }
     await assert.rejects(launch(startModernFrontend, { SMARTSTORE_FRONTEND_PORT: '-1' }), /Invalid/);
   });
+
+test('doctor checks nested lazy imports by exact asset name and rejects an unrelated stale copy', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'inventory-build-'));
+  t.after(() => rmSync(dir, { recursive: true }));
+  const save = (name, data = 'test') => {
+    const path = join(dir, name);
+    mkdirSync(join(path, '..'), { recursive: true });
+    writeFileSync(path, data);
+  };
+  const workspace = 'src/intelligence/inventory/InventoryTwin.tsx';
+  save('node_modules/ajv/package.json');
+  save('frontend/node_modules/react/package.json');
+  save('frontend/dist/index.html', '<script src="/app/assets/index-1.js"></script>');
+  save('frontend/dist/.vite/manifest.json', JSON.stringify({
+    'index.html': { isEntry: true, file: 'assets/index-1.js', dynamicImports: [workspace] },
+    [workspace]: { file: 'assets/InventoryTwin-1.js', dynamicImports: ['plans'] },
+    plans: { file: 'assets/Replenishment-1.js', dynamicImports: ['cycle'] },
+    cycle: { file: 'assets/DeliveryCycle-2.js' },
+  }));
+  for (const module of ['index', 'InventoryTwin', 'Replenishment', 'DeliveryCycle']) {
+    save('frontend/dist/assets/' + module + '-1.js');
+  }
+  assert.throws(() => requireDashboard(dir), /frontend:build/);
+  save('frontend/dist/assets/DeliveryCycle-2.js');
+  requireDashboard(dir);
+});
 
 test('Windows installer pins a spaced path, respects explicit overrides and preserves files',
   { skip: process.platform !== 'win32' && 'Windows only' }, t => {

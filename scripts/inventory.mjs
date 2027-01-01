@@ -78,7 +78,8 @@ async function dev() {
       selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
-  } else if (initial !== 'set-c') {
+  }
+  if (initial && initial !== 'set-c' && !url.searchParams.has('iv.dataset')) {
     console.info('Mở nguồn sẵn sàng đầu tiên · ' + initial);
     url.searchParams.set('iv.dataset', initial);
   }
