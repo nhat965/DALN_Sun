@@ -33,6 +33,9 @@ test('invalid and mismatched filters fail before data access, broken metadata is
   assert.equal(get('policy-comparison', lt + '&week=2024-10-14').status, 400);
   assert.equal(get('policy-catalog', 'dataset=set-c&window=validation').status, 400);
   assert.equal(get('products', 'dataset=set-c&store=S&date=2025-01-01&size=200').status, 400);
+  for (const rejected of ['&page=1', '&budget=9', '&review=1', '&issue=STALE_INVENTORY']) {
+    assert.equal(get('inspection', selected + rejected).status, 400);
+  }
   assert.equal(get('toString', '').status, 404);
   assert.equal(get('replay', selected).status, 503);
   writeFileSync(join(folder, 'set-c.json'), '{"sha256":"../other"}');
@@ -101,6 +104,40 @@ test('indexed historical replay separates observed, predicted and post-review da
   assert.equal(get('replay', selected.replace('STR-010', 'invalid')).status, 404);
   assert.equal(get('replay', selected.replace('PROD-0000148', 'invalid')).status, 404);
   assert.equal(get('spatial-binding', selected).body.data.status, 'UNBOUND');
+});
+
+test('inspection explains the cutoff on the full queue and reads previous reasons only', {
+  skip: present('set-d') && present('set-c') ? false : 'External daily indexes required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const query = (k, params) => api.query(route(k), new URLSearchParams(params).toString()).body.data;
+  const scope = { dataset: 'set-d', store: 'STR-1006', date: '2026-03-21' };
+  const product = { ...scope, sku: 'PROD-138995', channel: 'CH-1' };
+  const history = query('replay', product);
+  const select = budget => query('inspection', { ...product, budget });
+  const first = select(5);
+  const wider = select(20);
+  assert.equal(first.snapshot, history.state.checksum);
+  assert.equal(first.review.workItemId, history.workItem.workItemId);
+  assert.equal(first.review.decisionId, history.decision.decisionId);
+  assert.equal(first.review.position, 'deferred');
+  assert.equal(first.review.reason, 'STABLE_ORDER');
+  assert.deepEqual(wider.review.selected, first.review.selected);
+  assert.deepEqual(first.review.previous, { from: '2026-02-22', periods: 27, sameReason: 2, last: '2026-03-20' });
+  assert.equal(Object.values(first.review.ahead).reduce((s, v) => s+v, 0), first.review.selected.rank-1);
+  assert.equal(first.review.selected.rank, query('work-queue', { ...scope, q: product.sku }).items[0].rank);
+  assert.equal(first.review.peer.productId, query('work-queue', { ...scope, budget: 5, size: 5 }).items[4].productId);
+  assert.equal(wider.review.peer.rank, 20);
+  const proposed = query('inspection', { dataset: 'set-c', store: 'STR-006', date: '2025-02-04', sku: 'PROD-0000202' });
+  assert.equal(proposed.review.position, 'proposed');
+  assert.equal(proposed.review.peer.rank, 11);
+  assert.equal(proposed.review.reason, 'PRIORITY');
+  const later = api.query(route('inspection'), selected).body.data.review;
+  assert.equal(later.position, 'monitoring');
+  assert.equal(later.selected.rank, null);
+  assert.equal(later.peer, null);
+  assert.deepEqual(query('replay', product), history);
 });
 
 test('Set D requires an explicit rate and preserves the underlying open review after simulation', {

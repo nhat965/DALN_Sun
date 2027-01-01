@@ -21,7 +21,7 @@ const list = ['store', 'date', 'page', 'size', 'q', 'category', 'quality', 'stat
 const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
-  reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
+  inspection: [...product, 'budget'], reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
   replay: [...product, 'from', 'review'], simulation: product, 'delivery-profile': product, 'spatial-binding': product,
 };
 const allowedStatus = ['IN_STOCK', 'NEGATIVE_INVENTORY', 'UNKNOWN_INVENTORY', 'STALE_INVENTORY',
@@ -99,6 +99,51 @@ function decorate(data) {
   return { products: sorted, trend: data.trend, counts, categories: [...categories].sort(), issues: [...issues].sort() };
 }
 
+function allocation(row, budget) {
+  if (!row.review) return null;
+  return !row.review.due ? 'monitoring' : row.rank <= budget ? 'proposed' : 'deferred';
+}
+
+const member = row => ({
+  productId: row.productId, channelId: row.channelId, rank: row.rank,
+  priority: row.review.priority, action: row.review.action, reason: row.review.reasonCode,
+  shortfallShare: row.shortfallShare,
+});
+
+// Read the same unfiltered queue that drives the store list. Never re-rank the visible page.
+function inspection(data, detail, budget) {
+  const { state, decision, history, workItem } = detail;
+  const row = data.products.find(r => r.productId === state.productId && r.channelId === state.channelId);
+  if (!row || Boolean(row.review) !== Boolean(decision) || decision && (
+    row.review.action !== decision.action || row.review.reasonCode !== decision.reasonCode ||
+    row.review.priority !== decision.priority || row.review.due !== decision.due ||
+    row.shortfallShare !== state.forecast.shortfallShare)) {
+    throw Object.assign(new Error('Review state mismatch'), { code: 'STALE_SELECTION' });
+  }
+  const { due, monitoring } = data.counts;
+  const scope = { version: 'inventory.inspection.1', store: state.storeId, date: state.businessDate,
+    sku: state.productId, channel: state.channelId, snapshot: state.checksum, budget, due, monitoring };
+  if (!decision) return { ...scope, review: null };
+  const ahead = { higherPriority: 0, largerShare: 0, stableOrder: 0 };
+  if (row.rank) for (let i = 0; i < row.rank - 1; i++) {
+    const prior = data.products[i];
+    if (priority(prior) < priority(row)) ahead.higherPriority++;
+    else if (shortage(prior) > shortage(row)) ahead.largerShare++;
+    else ahead.stableOrder++;
+  }
+  const position = allocation(row, budget);
+  const peer = !row.rank || due <= budget ? null : data.products[position === 'proposed' ? budget : budget - 1];
+  const reason = !peer ? null : priority(row) !== priority(peer) ? 'PRIORITY' :
+    shortage(row) !== shortage(peer) ? 'SHORTFALL_SHARE' : 'STABLE_ORDER';
+  const repeated = history.slice(0, -1).filter(h => h.action === decision.action && h.reasonCode === decision.reasonCode);
+  return { ...scope, review: {
+    decisionId: decision.decisionId, workItemId: workItem.workItemId, rule: decision.ranking.rule,
+    selected: member(row), position, ahead, peer: peer && member(peer), reason,
+    previous: { from: history[0].day, periods: history.length - 1, sameReason: repeated.length,
+      last: repeated.at(-1)?.day ?? null },
+  } };
+}
+
 function listing(data, q, route) {
   const budget = Number(q.budget ?? 10);
   const { counts, trend, categories, issues } = data;
@@ -106,15 +151,15 @@ function listing(data, q, route) {
   // Work is ranked across the entire store-day. Filters can never promote a deferred item.
   const groups = new Map();
   const items = data.products.filter(r => {
-    const allocation = !r.review ? null : !r.review.due ? 'monitoring' : r.rank <= budget ? 'proposed' : 'deferred';
-    if (allocation) {
+    const position = allocation(r, budget);
+    if (position) {
       const key = r.review.action;
       if (!groups.has(key)) groups.set(key, { action: key, proposed: 0, deferred: 0, monitoring: 0, total: 0 });
       const group = groups.get(key);
-      group[allocation]++;
+      group[position]++;
       group.total++;
     }
-    if (q.action && r.review?.action !== q.action || q.allocation && allocation !== q.allocation) return false;
+    if (q.action && r.review?.action !== q.action || q.allocation && position !== q.allocation) return false;
     if (route === 'anomalies' && !r.issues.length || route === 'work-queue' && !r.review) return false;
     if (q.q && !r.productId.toUpperCase().includes(q.q.toUpperCase())) return false;
     if (q.quality && r.sourceQuality !== q.quality || q.category && r.categoryId !== q.category ||
@@ -167,11 +212,15 @@ export function inventoryHistory(reader, q) {
   const rows = [...replayProduct(reader, record, first < record.first ? record.first : first, q.date)];
   const { state, rows: observations } = rows.at(-1);
   const work = buildInventoryBundle(state);
-  const history = rows.map(({ state: s }) => ({
-    day: s.businessDate, stock: s.onHand, sales: s.knownSales, returns: s.knownReturns, status: s.inventoryStatus,
-    delta: s.ledger.observedDelta, residual: s.ledger.unexplainedNetFlow, issues: s.issues, availability: s.availabilityFlag,
-    forecast: s.forecast.salesEstimate, threshold: s.forecast.threshold, action: reviewSummary(s)?.action ?? null,
-  }));
+  const history = rows.map(({ state: s }) => {
+    const summary = reviewSummary(s);
+    return {
+      day: s.businessDate, stock: s.onHand, sales: s.knownSales, returns: s.knownReturns, status: s.inventoryStatus,
+      delta: s.ledger.observedDelta, residual: s.ledger.unexplainedNetFlow, issues: s.issues, availability: s.availabilityFlag,
+      forecast: s.forecast.salesEstimate, threshold: s.forecast.threshold, action: summary?.action ?? null,
+      reasonCode: summary?.reasonCode ?? null,
+    };
+  });
   const result = { state, history, alignment: salesAlignment(rows), observations, ...work, first: record.first, asOf: q.date, mode: 'AS_OF' };
   if (q.review === '1') {
     const horizon = state.forecast.policy.horizon;
@@ -247,7 +296,8 @@ export function createInventoryQuery(root = defaultStudy()) {
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
       if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });
-      if (rules[route].includes('page') || route === 'overview') {
+      if (rules[route].includes('page') || route === 'overview' || route === 'inspection') {
+        const review = route === 'inspection' && inventoryHistory(reader, q);
         const key = [reader.sha256, ledgerVersion, q.store, q.date].join('|');
         let data = cache.get(key);
         if (data) hits++;
@@ -257,6 +307,7 @@ export function createInventoryQuery(root = defaultStudy()) {
           if (cache.size >= 6) cache.delete(cache.keys().next().value);
           cache.set(key, data);
         }
+        if (review) return ok(inspection(data, review, Number(q.budget ?? 10)));
         return ok(listing(data, q, route));
       }
       const detail = inventoryHistory(reader, q);
