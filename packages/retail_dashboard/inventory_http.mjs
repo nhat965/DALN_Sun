@@ -4,7 +4,7 @@ import { availableParallelism } from 'node:os';
 import { Worker, parentPort, workerData } from 'node:worker_threads';
 import { createInventoryQuery, inventoryBase } from './inventory_api.mjs';
 
-const paths = new Set(['overview', 'catalog', 'products', 'anomalies', 'work-queue', 'inspection', 'inspection-review', 'queue-comparison']
+const paths = new Set(['overview', 'catalog', 'products', 'anomalies', 'work-queue', 'inspection', 'inspection-review', 'queue-comparison', 'inspection-plan']
   .map(route => inventoryBase + route + '.json'));
 const unavailable = code => ({ status: 503, body: { version: 'inventory.api.1', status: 'UNAVAILABLE', code } });
 

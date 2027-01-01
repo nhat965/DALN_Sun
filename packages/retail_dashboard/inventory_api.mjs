@@ -14,6 +14,7 @@ import { bySKU, decorate, member, priority, shortage } from './inventory_queue.m
 import { queueViews } from './inventory_queue_view.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
 import { inspectionReview } from './inventory_work_review.mjs';
+import { inspectionPlan } from './inventory_inspection_plan.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
 import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
@@ -26,6 +27,7 @@ const rules = {
   readiness: [], stores: [], catalog: list, products: list, overview: ['store', 'date', 'budget'],
   'queue-comparison': ['store', 'date', 'budget'],
   'inspection-review': [...product, 'budget', 'review', 'snapshot', 'work'],
+  'inspection-plan': ['store', 'date', 'budget', 'comparison'],
   history: [...product, 'from'], snapshot: product, ledger: product, evidence: product, anomalies: list,
   inspection: [...product, 'budget'], reconciliation: product, forecast: [...product, 'from'], decisions: product, 'work-queue': list,
   replay: [...product, 'from', 'review'], simulation: product, 'delivery-profile': product, 'spatial-binding': product,
@@ -42,7 +44,7 @@ function parse(route, raw) {
   const q = Object.create(null);
   for (const [k, v] of new URLSearchParams(raw)) {
     if (Object.hasOwn(q, k) || !['dataset', 'revision', 'model', 'index', ...rules[route]].includes(k)) bad();
-    if (k === 'index' || k === 'snapshot') { if (!/^[a-f0-9]{64}$/.test(v)) bad(); }
+    if (k === 'index' || k === 'snapshot' || k === 'comparison') { if (!/^[a-f0-9]{64}$/.test(v)) bad(); }
     else if (k === 'work') { if (!/^work:[a-f0-9]{32}$/.test(v)) bad(); }
     else if (k === 'model') { if (!/^[a-z0-9.]{1,48}$/.test(v)) bad(); }
     else identifier(v);
@@ -71,6 +73,7 @@ function parse(route, raw) {
   if (q.order) one(q.order, ['sku', 'priority', 'balance', 'sales']);
   if (q.budget) one(q.budget, ['5', '10', '20']);
   if (route === 'queue-comparison') one(q.dataset, ['set-c', 'set-d']);
+  if (route === 'inspection-plan' && (q.dataset !== 'set-d' || !q.index || !q.revision || !q.comparison || !q.budget)) bad();
   if (q.size) number(q.size, 50);
   if (q.page) number(q.page, 10000);
   return q;
@@ -383,6 +386,7 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
         evidence: 'PUBLIC_RESEARCH_DATA', release: 'RESEARCH_ONLY', precision: reader.cadence === 1 ? 'DAY' : 'WEEK' };
       const ok = data => output(200, { ...metadata, data });
       if (route === 'queue-comparison') return ok(queues.compare(reader, q));
+      if (route === 'inspection-plan') return ok(inspectionPlan(root, reader, q));
       if (route === 'stores') return ok({ ...reader.summary, index: reader.sha256, revision, stores: reader.stores });
       if (rules[route].includes('page') || route === 'overview' || route === 'inspection' || route === 'inspection-review') {
         const review = route === 'inspection' && inventoryHistory(reader, q);
