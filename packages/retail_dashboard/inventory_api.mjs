@@ -17,6 +17,7 @@ import { inspectionReview } from './inventory_work_review.mjs';
 import { inspectionAccess } from './inventory_inspection_access.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { reviewSimulation } from './inventory_simulation_review.mjs';
+import { simulateWeeklyLedger } from './inventory_weekly_ledger.mjs';
 import { deliveryProfile, simulateDeliveryCycle } from './inventory_cycle.mjs';
 import { inventoryRevision, revisionFor, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
 
@@ -76,7 +77,7 @@ function parse(route, raw) {
   if (q.budget) one(q.budget, ['5', '10', '20']);
   if (route === 'queue-comparison') one(q.dataset, ['set-c', 'set-d']);
   if (route === 'inspection-plan' && (q.dataset !== 'set-d' || !q.index || !q.revision || !q.comparison || !q.budget)) bad();
-  if (route === 'simulation-review' && (!['set-c','set-d'].includes(q.dataset) || !q.index ||
+  if (route === 'simulation-review' && (!['set-c','set-d','test-shop'].includes(q.dataset) || !q.index ||
     !q.revision || !q.channel || q.review !== '1')) bad();
   if (q.size) number(q.size, 50);
   if (q.page) number(q.page, 10000);
@@ -415,6 +416,9 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       if (route === 'evidence') return ok(inventoryEvidence(reader, q));
       if (route === 'simulation-review') {
         const origin = inventoryHistory(reader, { ...q, review:'0' });
+        if (reader.dataset === 'test-shop') {
+          return ok(simulateWeeklyLedger(reader,origin.state,predictions,body,true));
+        }
         if (body?.scenario?.forecastInput) origin.predictions = predictions.read(reader, q, q.date);
         return ok(reviewSimulation(reader,origin,body));
       }
@@ -448,6 +452,10 @@ export function createInventoryQuery(root = defaultStudy(), diagnostics = null, 
       }
       if (route === 'delivery-profile') return ok(deliveryProfile(reader, state));
       if (route === 'simulation') {
+        if (body?.mode === 'WEEKLY_LEDGER') {
+          if (q.dataset !== 'test-shop' || !q.index || !q.revision || !q.channel) bad();
+          return ok(simulateWeeklyLedger(reader,state,predictions,body,false));
+        }
         if (body?.mode === 'CYCLE') return ok(simulateDeliveryCycle(reader, state, body));
         if (body?.mode === 'VN2') return ok(weekly.simulate(reader, state, body));
         if (body?.forecastInput) detail.predictions = predictions.read(reader, q, q.date);
