@@ -134,13 +134,17 @@ def usage():
                        **{"50K": datasets/"FreshRetailNet-50K", "LT": datasets/"FreshRetailNet-LT"},
                        site03=datasets/"Perceive-Site03", priorRuns=runs.parent/"retail-alert-policy-v2",
                        priorV3=runs.parent/"retail-morning-policy-v3", supplement=datasets/"SmartStore-Inventory")
-        staging = os.getenv("SMARTSTORE_STORAGE_STAGING")
-        if staging:
-            folder = Path(staging)
-            require(folder.is_absolute() and folder.name == "staging" and
+        for key, variable, leaf in (("staging", "SMARTSTORE_STORAGE_STAGING", "staging"),
+                                    ("artifactStore", "SMARTSTORE_STORAGE_ARTIFACTS", "v1")):
+            selected = os.getenv(variable)
+            if not selected:
+                continue
+            folder = Path(selected)
+            require(folder.is_absolute() and folder.name == leaf and
+                    (key != "artifactStore" or folder.parent.name == "smartstore_artifact_store") and
                     all(not folder.is_relative_to(p) and not p.is_relative_to(folder)
-                        for p in [data, runs, *folders.values()]), "Invalid staging root")
-            folders["staging"] = folder
+                        for p in [data, runs, *folders.values()]), "Invalid shared storage root")
+            folders[key] = folder
     folders.update(daily=data, current=runs)
     seen = set()
     allocate = _allocation()
