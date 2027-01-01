@@ -79,11 +79,12 @@ export function stopModernFrontendServer(server, timeoutMs = 5000) {
 }
 
 export async function startModernFrontend({ env = process.env, args = process.argv.slice(2), distRoot = dist } = {}) {
-  if (args.length && !(args.length === 1 && ['--citic', '--public-retail'].includes(args[0]))) {
-    throw new Error('Usage: node frontend/start.mjs [--citic|--public-retail]');
+  if (args.length && !(args.length === 1 && ['--citic', '--public-retail', '--public-morning'].includes(args[0]))) {
+    throw new Error('Usage: node frontend/start.mjs [--citic|--public-retail|--public-morning]');
   }
-  const retail = args[0] === '--public-retail';
-  const requested = env.SMARTSTORE_FRONTEND_PORT ?? (retail ? '18769' : '18767');
+  const morning = args[0] === '--public-morning';
+  const retail = morning || args[0] === '--public-retail';
+  const requested = env.SMARTSTORE_FRONTEND_PORT ?? (morning ? '18789' : retail ? '18769' : '18767');
   const port = Number(requested);
   if (!/^(?:0|[1-9][0-9]{0,4})$/u.test(requested) || port > 65535) {
     throw new Error('Invalid SMARTSTORE_FRONTEND_PORT; expected 0–65535');
@@ -121,7 +122,7 @@ export async function startModernFrontend({ env = process.env, args = process.ar
     }
     throw error;
   });
-  const route = retail ? '/app/?source=RESEARCH#intelligence' :
+  const route = morning ? '/app/?source=RESEARCH&morning=v3#intelligence' : retail ? '/app/?source=RESEARCH#intelligence' :
     args[0] === '--citic' ? '/app/?source=RESEARCH&dataset=citic#twin' : '/app/';
   return { server, url: 'http://127.0.0.1:' + server.address().port + route };
 }

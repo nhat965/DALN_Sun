@@ -1,0 +1,12 @@
+.ri-morning .ri-sheet { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.ri-morning-stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.ri-morning-stats div { color: var(--color-secondary); background: var(--color-bg); border-radius: 8px; padding: 12px; }
+.ri-morning-stats strong { display: block; font-size: 24px; color: var(--color-ink); }
+.ri-morning .ri-week { display: grid; grid-template-columns: 46px 1fr 52px; align-items: center; gap: 10px; min-height: 32px; padding: 4px; border-radius: 4px; }
+.ri-morning .ri-week b { text-align: right; }
+.ri-morning .ri-week:is(:hover,[aria-pressed="true"]) { background: var(--color-tint); }
+.ri-morning .ri-track { background: var(--color-rule); }
+.ri-morning .ri-track span { display: block; height: 9px; background: var(--color-accent); }
+.ri-morning details p { margin-top: 8px; }
+.ri-morning a { text-decoration: underline; }
+.ri-morning label { display: flex; gap: 8px; align-items: center; min-width: 0; flex-wrap: wrap; }

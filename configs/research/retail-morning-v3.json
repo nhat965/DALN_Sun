@@ -1,0 +1,63 @@
+{
+  "version": "retail.morning.v3",
+  "status": "RETROSPECTIVE_ONLY",
+  "base": "b2165761bf815231166334334f4150d429e4b341",
+  "mode": "RESEARCH_ONLY",
+  "trainFold": 77,
+  "primarySha256": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+  "data": "FreshRetailNet-LT train only. No 50K or LT eval access. Use the 50K d77 model without a cross-dataset key join.",
+  "historyStart": "2025-03-10",
+  "start": "2025-04-14",
+  "endInclusive": "2025-06-08",
+  "weeks": 8,
+  "daysInContext": 28,
+  "calibrationDays": 7,
+  "thresholdStores": "store_id % 13 == 3",
+  "threshold": "Fixed v2 F1 rule per Monday on previous 7 days only. Re-score prior and current days with at least 28 consecutive prior days, plus a row in the current day. Never require future catalog membership.",
+  "history": "Count a prior SKU-day once if any of its 13 scores reaches the cutoff. Include SKUs that disappear. Group by mean per day, at most K, (K,2K], above 2K.",
+  "policies": [
+    "P0",
+    "P1",
+    "P2",
+    "P3",
+    "P4"
+  ],
+  "primary": "P4-P0",
+  "secondaries": [
+    "P4-P2",
+    "P4-P3"
+  ],
+  "horizon": 3,
+  "budget": 10,
+  "priorSkuDaysCutoffs": [
+    70,
+    140
+  ],
+  "openingFloors": [
+    10,
+    4,
+    2
+  ],
+  "rule": "P4 cumulative cap = max(P2 cap, opening floor). With no full prior week for a store, use P0. No reset within the day. Same eligibility, cooldown and float32 ranking in all arms.",
+  "morningOrigins": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "morningGuard": "Gross losses of P0 early morning episodes which P4 fails to catch early at any hour. Upper 95% CI per paired store-day must not exceed 0.02 (one per 50 store-days). Also report gains separately.",
+  "morningMaxLostPerDay": 0.02,
+  "gate": "Lower paired CI for P4-P0 early/day > 0, upper for false/day <= 0 and morning guard satisfied. Zero duplicates, over-budget and parity errors required. No promotion.",
+  "bootstrap": {
+    "seed": 23017,
+    "draws": 2000,
+    "cluster": "store",
+    "interval": [
+      0.025,
+      0.975
+    ]
+  },
+  "eligibility": "Hour-end in-stock origins 06..18. First onset at +1 late, +2/+3 early. Repeated hits forbidden. Retain zero-work days. No inference about physical time or financial impact."
+}

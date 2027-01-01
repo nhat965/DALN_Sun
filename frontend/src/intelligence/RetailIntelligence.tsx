@@ -14,6 +14,7 @@ import './intelligence.css';
 
 type OpenEvidence = (value: Evidence) => void;
 const prefix = 'retail-intelligence';
+const MorningReview = lazy(() => import('./MorningReview'));
 const AllocationWorkspace = lazy(() => import('./AllocationWorkspace'));
 const hours = Array.from({ length: 16 }, (_, i) => i + 6);
 const horizons: Horizon[] = ['1', '3', '6', '16'];
@@ -48,15 +49,21 @@ function InvalidPosition() {
 }
 
 export default function RetailIntelligence({ onEvidence }: { onEvidence: OpenEvidence }) {
-  const allocation = new URLSearchParams(location.search).has('allocation');
+  const params = new URLSearchParams(location.search);
+  const allocation = params.has('allocation');
+  const morning = !allocation && params.get('morning') === 'v3';
   return <>
     <nav className="ri-pages" aria-label="Rủi ro hết hàng">
-      <a href="?source=RESEARCH#intelligence" aria-current={!allocation ? 'page' : undefined}>Diễn biến và dự báo</a>
+      <a href="?source=RESEARCH#intelligence" aria-current={!allocation && !morning ? 'page' : undefined}>Diễn biến và dự báo</a>
       <a href="?source=RESEARCH&allocation=v2#intelligence" aria-current={allocation ? 'page' : undefined}>
         Phân bổ lượt kiểm tra
       </a>
+      <a href="?source=RESEARCH&morning=v3#intelligence" aria-current={morning ? 'page' : undefined}>
+        Đánh giá buổi sáng
+      </a>
     </nav>
-    {allocation ? <Suspense fallback={<Loading label="Đang mở lịch phân bổ…"/>}><AllocationWorkspace onEvidence={onEvidence}/></Suspense>
+    {morning ? <Suspense fallback={<Loading label="Đang mở kết quả…"/>}><MorningReview/></Suspense>
+      : allocation ? <Suspense fallback={<Loading label="Đang mở lịch phân bổ…"/>}><AllocationWorkspace onEvidence={onEvidence}/></Suspense>
       : <ForecastWorkspace onEvidence={onEvidence}/>}
   </>;
 }

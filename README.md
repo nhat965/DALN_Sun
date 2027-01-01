@@ -44,6 +44,10 @@ Mở thẳng tình huống bằng `npm run retail:allocation:dev -- --open --cas
 
 Hạn mức nghiên cứu là 10 lượt mỗi ngày. P2 giảm báo sai trên cả hai nguồn công khai. Mức tăng báo sớm chưa rõ trên kỳ mới của FreshRetailNet-LT, nên P0 vẫn là đối chứng mặc định. Chỉ các tuần train 50K có phát lại theo SKU. Kết quả LT được trình bày riêng trong Hậu kiểm.
 
+### Đánh giá buổi sáng trên FreshRetailNet-LT
+
+Sau khi cài gói và build frontend, chạy `npm run retail:morning:dev` rồi vào [Đánh giá buổi sáng](http://127.0.0.1:18789/app/?source=RESEARCH&morning=v3#intelligence). Xem P0–P4 theo tuần và nhóm tải, cùng bảng đối chiếu tồn kho C và D. Trang dùng kết quả tổng hợp đã lưu, mở được khi chưa có dữ liệu cục bộ. P4 chưa đạt giới hạn mất cơ hội sáng. [Báo cáo, nguồn và lệnh tái lập](reports/tasks/retail_morning_v3/README.md).
+
 ## Ba chế độ dữ liệu
 
 | Chế độ | Chức năng hiện có | Giới hạn |

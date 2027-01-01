@@ -81,6 +81,8 @@ export function App() {
   const normal = mode === 'SIMULATION';
   const retailAction = route === 'retailaction';
   const intelligence = route === 'intelligence';
+  const queryParams = new URLSearchParams(location.search);
+  const morning = intelligence && queryParams.get('morning') === 'v3' && !queryParams.has('allocation');
   const researchDataset = view.dataset ?? 'site03';
   const legacyResearch = mode === 'RESEARCH' && view.dataset !== undefined;
 
@@ -258,6 +260,10 @@ export function App() {
     title: 'Nguồn cửa hàng mô phỏng', source: 'R11/R12/R13', classification: 'synthetic',
     summary: 'Hành trình và biên lai là nguồn tổng hợp độc lập. Tồn kho dùng mốc 240 giây. Lịch dự báo theo ngày nghiệp vụ riêng.',
     scope: context?.scope, raw: { scope: context?.scope, sources: context?.sources, limits: context?.limitedBy },
+  } : morning ? {
+    title: 'Phân bổ buổi sáng', classification: 'real', source: 'Dingdong-Inc · Jimmy Smith · LemeBase · CC BY 4.0',
+    summary: 'Hồi cứu trên tập train FreshRetailNet-LT. Bảng tồn kho C và D được tổng hợp riêng. Chưa có xác nhận tại cửa hàng thực địa.',
+    facts: [{ label: 'Phạm vi', value: 'RESEARCH_ONLY' }],
   } : intelligence ? {
     title: 'FreshRetailNet-50K', classification: 'real', source: 'Dingdong-Inc · CC BY 4.0',
     summary: 'Nghiên cứu lịch sử từ các tổng hợp theo giờ. Mức bán đã chuẩn hóa. Nhãn của nhà phát hành chỉ cho biết trạng thái hàng, không cho biết lượng tồn hoặc thời điểm nhập hàng.',
@@ -356,7 +362,7 @@ export function App() {
   const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
+  const scopedWindow = morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
     : normal && key === 'whatif' && decisionKind === 'inventory' ? 'Lịch tồn theo ngày'
       : normal ? '[0, 240) giây mô phỏng' : view.dataset === 'citic' ? 'CITIC · phát lại offline' : 'Phạm vi riêng theo nguồn';
