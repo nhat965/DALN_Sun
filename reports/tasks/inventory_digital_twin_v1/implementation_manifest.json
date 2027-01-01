@@ -1,0 +1,198 @@
+{
+  "schema": "inventory.implementation.1",
+  "scope": "RESEARCH_ONLY",
+  "git": {
+    "branch": "feature/inventory-digital-twin-v1",
+    "base": "feature/retail-morning-policy-v3",
+    "baseSha": "6c84985cfd29af35e787baecee9758976231ba45",
+    "pr": "https://github.com/nhat965/DALN_Sun/pull/19",
+    "kind": "STACKED_DRAFT",
+    "verifiedParent": "619f00bdbe852fe1b0ce467607e640fcc426de5c",
+    "ci": "https://github.com/nhat965/DALN_Sun/pull/19/checks",
+    "workflow": ".github/workflows/inventory-digital-twin-v1-ci.yml",
+    "ciScope": "Read the run associated with the PR head. Offline CI excludes external data, browser studies and field validation."
+  },
+  "integrity": {
+    "scope": "Changed tracked files against baseSha at verifiedParent, excluding this manifest. SHA-256 of exact Git blobs before checkout filters. Aggregate hashes use sorted UTF-8 lines of lower-case blob SHA-256, two spaces, repository-relative path and LF.",
+    "all": {"count": 227, "sha256": "225bf07d41145e248a23461a0622f4228a62e0fc71dcfa7d10a0f172895f5648"},
+    "byRole": {
+      "cliAndRoot": {"count": 27, "sha256": "6c5c116f969c8934f8e251842242b01e17a6d3dc3da55730c706ea93d0df54b2"},
+      "docs": {"count": 6, "sha256": "4bec2e5544dccd86d8396388dfd08738e94f621fa0c66b018bbc2f3073125840"},
+      "frontend": {"count": 36, "sha256": "eb1296bf476e8025745094b0c85f193df657e1d5cf91729850aa141656462e11"},
+      "packages": {"count": 67, "sha256": "d0befdb43e7c4840d265841ce45d10837d340777c8848343d0a78dc9a4ba1e6d"},
+      "reports": {"count": 29, "sha256": "9d4a560437527fa995d2aff47b864103e5f5d519bb48016e574a2009fcd462d9"},
+      "sourcesProtocolsAndDependencies": {"count": 28, "sha256": "190fa246325f9164eed0b8e3c8a23fb96f374049da129bbf3a5f47ea0273eab5"},
+      "verification": {"count": 34, "sha256": "2309928a9e3b6daa246b95d71196fcfe7414dc8ffcba51edf871356bf13233b7"}
+    },
+    "reportSha256": {
+      "anomaly_analysis.json": "f4d3b18702386c357fa1e7892676b94815c0285cb759705fd59f1f1740f0cba9",
+      "apparel_study.json": "081036ea05168a8de6a793e0ae9e909ce98aee27a3989e8a3d738dbd03492940",
+      "architecture_decisions.md": "511dd00548a56a5368dd175696259f0f96f32e7a04ff713509b5120655cedec5",
+      "balance_sensitivity.json": "c31c7551570a4781348b46d7a731a5d2ba0211cdd6eb1c7dc14ddf8ba57c4331",
+      "calendar_check.json": "0be2eebe4269ed6c6dd88d8fd0690c06eb8965ac822ceacc1b1e4c36363f0709",
+      "dataset_discovery.json": "be2af09541498da688039949cb690b485cd0478b0b12aa348ef761df075ed9fd",
+      "dataset_inventory.json": "b44503126b4b8e127235c86701d1715f6ee9408e0b91ec295f10d83239e761c0",
+      "decision_sensitivity.json": "f4bea11f2b5d1d3f8513c6117a3d573a14c59d5c7ad427ecc7bf8936f17b7d49",
+      "demo_guide.md": "f90600764c00adfda97dfc76efb574906e98567d08bf2cf165ed574faa9d8f75",
+      "forecasting_results.json": "168c7b65e17295170230599867bcff1e744d1f77350b2d1d38b27681d7ea17a3",
+      "intraday_results.json": "3e209a79bdde1949cbf0bd9e144578b6590c6cc6ae98ef88af05deee5f7d6bba",
+      "inventory_reconstruction_metrics.json": "84546a9cca0a66a48c16d9ed6fe5001d561110095675229203a9a2dc39d67176",
+      "overall_report.md": "00486e8531f9b905e9675754de4f0073870e5446a246a04f1d7ed999686f05b6",
+      "performance_metrics.json": "f48d92f05c0a7a1ede8586e40bc572b32eef8cd0f20af6cd0fd99b402cad96b9",
+      "policy_calls.json": "eca7152aa6079a9b2bc9b023475d644dcede48b39bcfc0a118c6c5ac7137b377",
+      "policy_p5_results.json": "bec735f0f45d26d0b8e983cd69aef522fdfd8eba7da6b0fd6f720a81b9b65c8c",
+      "queue_rotation.json": "8ef95c9d31d554176758a1c052f62d79818ec6f8179d94ea4bc1619605cbdc02",
+      "reconciliation_metrics.json": "3dba44c07de6e27a563e78e5560c51b448ab4e8657599b11cd8140fb9c014721",
+      "recovery.json": "a88dae4a5d237f28e1368ae1c77bd5dcf2222f6b69d26ae03ebd31c1240aa508",
+      "replenishment_simulation_results.json": "c2a1776605c0b5ec978a9f2a63304d0173de4233118105f23944397661b8954d",
+      "sales_alignment.json": "3384fc6dc0fb44deba50d42b21c6a6e18dde730d22c8bbeb85669158a1086cdc",
+      "source_validation.json": "38cdbac549efef0457fc85331a4db00987725935a0b886eacaa8977248d85c6a",
+      "spatial_binding_status.json": "123394193a208a46c85fb455e6c49714fe89a07137853a16a62ffcae402da431",
+      "stage_timings.json": "2de69bc32e8fa1d2766c048740d791261a53345dde3899cb702b674fb8136321",
+      "staleness.json": "0a65932a46aca8fe42f62d85e9bcd1d234cc2e4c111dfa48e10ea596b0bdf5d3",
+      "storage.md": "b0b12d329262c02a2e08443c65104ac6889d20631e2e7b288b511209ee95c52f",
+      "storage_usage.json": "8ef4347bc80a26c8a85ac2f8c857da65ba416313f4468b7635dbeedd9cb68215",
+      "study_inputs.json": "0124cec8d15cf29f537c3bf22e4e6502f95344986495be95b6734019b00245fb",
+      "test_evidence.json": "84c5563953a0cf00c55aeb415b744c28f28614b724605cab0681ec3353239ce1"
+    }
+  },
+  "api": "/retail/inventory/v1/",
+  "runtime": {"node": "24.16.0", "python": "3.12.10", "host": "Windows x64"},
+  "sources": {
+    "set-c": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "set-d": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "set-a": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "test-shop": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+    "vn2": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
+    "restockcheck": "24523167",
+    "agrishelf": "s3vc2552sf.4",
+    "bhagwati": "zenodo-15206458",
+    "apparel": "kaggle-11707071-v2",
+    "freshretailnet-50k": "c374e85975c82816c495acfa904cc55ab14a47d3",
+    "freshretailnet-lt": "dcf724623c45d4b0029521297618eff1a95668ec",
+    "tw-nhi": "nhi-116285-20200323-28-v1"
+  },
+  "capabilities": [
+    {
+      "capability": "Ingest and index",
+      "entry": ["packages/dataset_manifest/inventory.py", "packages/dataset_validation/inventory_index.py", "packages/dataset_manifest/inventory_reader.mjs", "packages/dataset_manifest/inventory_storage.py"],
+      "commands": ["retail:inventory:storage", "retail:inventory:prepare", "retail:inventory:build", "retail:inventory:originals"],
+      "evidence": ["dataset_inventory.json", "source_validation.json", "storage_usage.json", "dataset_discovery.json"],
+      "status": ["IMPLEMENTED", "EXECUTED", "VERIFIED"],
+      "boundary": "Pinned public inputs, separate revisions and read-only partitions. Cost cap applies to the existing project plus current inputs and runs."
+    },
+    {
+      "capability": "Evidence-aware inventory and temporal ledger",
+      "entry": ["packages/contracts/inventory_observation.mjs", "packages/retail_dashboard/evidence_state_reducer.mjs", "packages/retail_dashboard/inventory_ledger.mjs"],
+      "commands": ["retail:inventory:experiment", "retail:inventory:case", "retail:inventory:alignment", "retail:inventory:calendar", "retail:inventory:staleness"],
+      "evidence": ["inventory_reconstruction_metrics.json", "reconciliation_metrics.json", "anomaly_analysis.json", "calendar_check.json", "staleness.json", "sales_alignment.json"],
+      "status": ["IMPLEMENTED", "EXECUTED", "MEASURED"],
+      "boundary": "Partial reconciliation. Missing is unknown. The 1:1 selling unit assumption in Set C is unverified. Intervals in D have inclusive dates."
+    },
+    {
+      "capability": "Inspection, alerts and work",
+      "entry": ["packages/retail_dashboard/inventory_decision.mjs", "packages/retail_dashboard/inventory_queue.mjs", "packages/retail_dashboard/inventory_rotation.mjs"],
+      "commands": ["retail:inventory:queue", "retail:inventory:rotation", "retail:inventory:resilience"],
+      "evidence": ["queue_rotation.json", "decision_sensitivity.json"],
+      "status": ["IMPLEMENTED", "EXECUTED", "SIMULATION_ONLY"],
+      "boundary": "Read-only review candidates. Queue rescheduling has no field outcomes."
+    },
+    {
+      "capability": "Forecasting",
+      "entry": ["packages/dataset_validation/inventory_forecast.py", "packages/dataset_validation/inventory_balance.py", "packages/retail_dashboard/inventory_predictions.mjs"],
+      "commands": ["retail:inventory:forecast", "retail:inventory:balance", "retail:inventory:bounds"],
+      "evidence": ["forecasting_results.json", "balance_sensitivity.json", "study_inputs.json"],
+      "status": ["EXECUTED", "MEASURED", "EXPLORATORY"],
+      "boundary": "Sales, recorded balances and hourly labels have different targets. Latent demand is unlabelled."
+    },
+    {
+      "capability": "Hourly allocation",
+      "entry": [
+        "configs/research/inventory-policy-p5-v1.json",
+        "configs/research/inventory-policy-p5-selection.json",
+        "packages/dataset_validation/inventory_policy.py",
+        "packages/retail_dashboard/inventory_policy.mjs"
+      ],
+      "commands": ["retail:inventory:policy", "retail:inventory:policy:review"],
+      "evidence": ["policy_p5_results.json", "policy_calls.json"],
+      "status": ["IMPLEMENTED", "MEASURED", "RETROSPECTIVE_ONLY"],
+      "boundary": "P5D is locked. P0 is the default. Untouched confirmation data are missing."
+    },
+    {
+      "capability": "Short-interval source replay",
+      "entry": ["packages/dataset_validation/inventory_intraday.py", "packages/retail_dashboard/inventory_intraday_api.mjs", "packages/retail_dashboard/inventory_pickup_api.mjs"],
+      "commands": ["retail:inventory:intraday", "retail:inventory:pickup"],
+      "evidence": ["intraday_results.json", "inventory_reconstruction_metrics.json"],
+      "status": ["EXECUTED", "MEASURED", "EXPLORATORY"],
+      "boundary": "A published zero and a pickup availability window are separate from physical shelf availability."
+    },
+    {
+      "capability": "Replenishment comparison",
+      "entry": [
+        "packages/retail_dashboard/inventory_simulation.mjs",
+        "packages/retail_dashboard/inventory_weekly.mjs",
+        "packages/retail_dashboard/inventory_cycle.mjs",
+        "packages/retail_dashboard/inventory_apparel.mjs"
+      ],
+      "commands": ["retail:inventory:simulate", "retail:inventory:service", "retail:inventory:vn2", "retail:inventory:cycle", "retail:inventory:apparel"],
+      "evidence": ["replenishment_simulation_results.json", "apparel_study.json"],
+      "status": ["EXECUTED", "MEASURED", "SIMULATION_ONLY"],
+      "boundary": "Conditioned on selected scenarios. No live orders, causal effect or ROI. Apparel requires noncommercial use."
+    },
+    {
+      "capability": "ShopMap and placement",
+      "entry": ["packages/contracts/spatial_inventory.mjs", "packages/retail_dashboard/inventory_spatial.mjs", "frontend/src/intelligence/inventory/SpatialInventory.tsx"],
+      "commands": ["retail:inventory:shelf"],
+      "evidence": ["spatial_binding_status.json"],
+      "status": ["IMPLEMENTED", "VERIFIED", "BLOCKED_EVIDENCE"],
+      "boundary": "Synthetic R12 exercise only. Public inventory is UNBOUND. No physical validation."
+    },
+    {
+      "capability": "Dashboard and API",
+      "entry": [
+        "frontend/start.mjs",
+        "packages/retail_dashboard/inventory_http.mjs",
+        "packages/retail_dashboard/inventory_api.mjs",
+        "frontend/src/intelligence/inventory/InventoryTwin.tsx",
+        "frontend/src/intelligence/inventory/contract.ts"
+      ],
+      "commands": ["retail:inventory:doctor", "retail:inventory:dev", "retail:inventory:browser"],
+      "evidence": ["architecture_decisions.md", "performance_metrics.json", "test_evidence.json"],
+      "status": ["IMPLEMENTED", "EXECUTED", "VERIFIED"],
+      "boundary": "Loopback, Vietnamese research workspace. Outcome access requires explicit review."
+    },
+    {
+      "capability": "Reproducible launch and replay",
+      "entry": ["scripts/Mo_SmartStore_Inventory_v1.cmd", "scripts/inventory.mjs", "scripts/inventory_launch.mjs", "scripts/replay_inventory_cases.mjs"],
+      "commands": ["retail:inventory:launcher", "retail:inventory:case", "retail:inventory:replay", "retail:inventory:record"],
+      "evidence": ["demo_guide.md", "test_evidence.json"],
+      "status": ["IMPLEMENTED", "EXECUTED", "VERIFIED"],
+      "boundary": "External indexes and browser captures remain local. Input equivalence is separate from physical correctness."
+    },
+    {
+      "capability": "Performance and recovery",
+      "entry": ["scripts/measure_inventory_http.mjs", "scripts/measure_inventory_replay.mjs", "packages/dataset_validation/inventory_recovery.py"],
+      "commands": ["retail:inventory:benchmark", "retail:inventory:browser:replay", "retail:inventory:browser:open", "retail:inventory:recovery"],
+      "evidence": ["performance_metrics.json", "recovery.json", "stage_timings.json"],
+      "status": ["EXECUTED", "MEASURED"],
+      "boundary": "Single Windows computer. No production throughput claim."
+    }
+  ],
+  "handoff": {
+    "report": "overall_report.md",
+    "guide": "demo_guide.md",
+    "start": "npm run retail:inventory:dev -- --open",
+    "check": "npm run retail:inventory:doctor",
+    "replay": "npm run retail:inventory:replay -- --all --review",
+    "commandsChecked": 47,
+    "replayMatch": "VERIFIED",
+    "blocked": {
+      "BLOCKED_DATA": ["independent post-LT confirmation", "complete inventory movements", "uncensored demand"],
+      "BLOCKED_EVIDENCE": ["approved same-site physical binding and clock", "operational outcomes"],
+      "BLOCKED_INFRASTRUCTURE": ["inherited ShopMap test files require unpublished sources"],
+      "NOT_RUN": ["deployment, assignment, notification or business transaction"]
+    },
+    "defaults": {"alertPolicy": "P0", "forecastBaseline": "d77", "publicBinding": "UNBOUND", "realOrders": false, "stageChanged": false},
+    "rollback": "Stop only the launched process. Use a separate clean checkout at baseSha. Retain study data. Revert dependent changes newest first on a repair branch if integrated."
+  }
+}
