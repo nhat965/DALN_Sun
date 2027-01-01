@@ -618,155 +618,155 @@
       "host": {"os": "win32", "node": "v24.16.0", "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ", "logicalProcessors": 12, "ram": 16312721408},
       "mode": "real",
       "dispatch": "SERIAL",
-      "bootMs": 54.6931,
+      "bootMs": 59.2322,
       "scope": "Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.",
       "routes": {
         "C_history": {
-          "firstMs": 102.6097,
-          "ms": {"n": 100, "p50": 8.0139, "p95": 10.5732, "p99": 11.4458, "max": 13.4143},
+          "firstMs": 110.1671,
+          "ms": {"n": 100, "p50": 8.3448, "p95": 11.7354, "p99": 13.776, "max": 16.113},
           "wireBytes": {"n": 100, "p50": 16796, "p95": 22955, "p99": 23434, "max": 23793},
-          "elapsedMs": 914.5352,
-          "processCpuMs": 484
+          "elapsedMs": 951.7972,
+          "processCpuMs": 765
         },
         "D_interval_history": {
-          "firstMs": 51.2387,
-          "ms": {"n": 100, "p50": 5.2182, "p95": 6.9287, "p99": 7.5539, "max": 9.1345},
+          "firstMs": 51.4773,
+          "ms": {"n": 100, "p50": 5.249, "p95": 7.1169, "p99": 8.8682, "max": 10.7169},
           "wireBytes": {"n": 100, "p50": 14476, "p95": 17300, "p99": 17300, "max": 17300},
-          "elapsedMs": 608.451,
-          "processCpuMs": 484
+          "elapsedMs": 612.2073,
+          "processCpuMs": 531
         },
         "VN2_weekly_history": {
-          "firstMs": 21.4219,
-          "ms": {"n": 100, "p50": 5.9414, "p95": 7.9162, "p99": 8.2144, "max": 8.3352},
+          "firstMs": 24.0323,
+          "ms": {"n": 100, "p50": 6.0317, "p95": 7.7443, "p99": 8.681, "max": 12.7106},
           "wireBytes": {"n": 100, "p50": 12464, "p95": 16913, "p99": 17136, "max": 17136},
-          "elapsedMs": 654.9538,
-          "processCpuMs": 438
+          "elapsedMs": 665.9194,
+          "processCpuMs": 547
         },
         "shop_weekly_history": {
-          "firstMs": 55.5034,
-          "ms": {"n": 100, "p50": 6.1725, "p95": 7.9859, "p99": 8.631, "max": 8.7208},
+          "firstMs": 56.5664,
+          "ms": {"n": 100, "p50": 6.1943, "p95": 7.9497, "p99": 8.5664, "max": 9.1123},
           "wireBytes": {"n": 100, "p50": 20283, "p95": 21936, "p99": 21987, "max": 21988},
-          "elapsedMs": 710.1742,
-          "processCpuMs": 625
+          "elapsedMs": 713.548,
+          "processCpuMs": 626
         },
         "shop_uncached": {
-          "firstMs": 22.1621,
-          "ms": {"n": 40, "p50": 8.1798, "p95": 14.3044, "p99": null, "max": 14.8113},
+          "firstMs": 20.0654,
+          "ms": {"n": 40, "p50": 8.0048, "p95": 14.4378, "p99": null, "max": 15.9401},
           "wireBytes": {"n": 40, "p50": 7305, "p95": 7356, "p99": null, "max": 7388},
-          "elapsedMs": 390.2336,
-          "processCpuMs": 281
-        },
-        "D_filter_cached": {
-          "firstMs": 101.315,
-          "ms": {"n": 100, "p50": 0.7818, "p95": 1.254, "p99": 1.3815, "max": 3.0719},
-          "wireBytes": {"n": 100, "p50": 8896, "p95": 12888, "p99": 12945, "max": 12945},
-          "elapsedMs": 197.6379,
-          "processCpuMs": 141
-        },
-        "D_store_day_uncached": {
-          "firstMs": 42.7462,
-          "ms": {"n": 40, "p50": 34.6638, "p95": 41.47, "p99": null, "max": 43.0922},
-          "wireBytes": {"n": 40, "p50": 7170, "p95": 7291, "p99": null, "max": 7305},
-          "elapsedMs": 1477.0604,
-          "processCpuMs": 1031
-        },
-        "C_inspection": {
-          "firstMs": 17.2473,
-          "ms": {"n": 100, "p50": 5.4624, "p95": 7.99, "p99": 8.3008, "max": 8.8109},
-          "wireBytes": {"n": 100, "p50": 1395, "p95": 1398, "p99": 1398, "max": 1398},
-          "elapsedMs": 591.9923,
-          "processCpuMs": 437
-        },
-        "D_inspection": {
-          "firstMs": 62.0394,
-          "ms": {"n": 100, "p50": 4.2826, "p95": 6.3969, "p99": 8.0054, "max": 9.5705},
-          "wireBytes": {"n": 100, "p50": 1240, "p95": 1240, "p99": 1240, "max": 1240},
-          "elapsedMs": 527.5359,
+          "elapsedMs": 382.3538,
           "processCpuMs": 375
         },
+        "D_filter_cached": {
+          "firstMs": 88.3475,
+          "ms": {"n": 100, "p50": 0.8357, "p95": 1.2506, "p99": 2.0652, "max": 3.347},
+          "wireBytes": {"n": 100, "p50": 8896, "p95": 12888, "p99": 12945, "max": 12945},
+          "elapsedMs": 188.3532,
+          "processCpuMs": 171
+        },
+        "D_store_day_uncached": {
+          "firstMs": 45.3208,
+          "ms": {"n": 40, "p50": 34.7793, "p95": 38.9807, "p99": null, "max": 41.2699},
+          "wireBytes": {"n": 40, "p50": 7170, "p95": 7291, "p99": null, "max": 7305},
+          "elapsedMs": 1455.1203,
+          "processCpuMs": 1266
+        },
+        "C_inspection": {
+          "firstMs": 17.3736,
+          "ms": {"n": 100, "p50": 5.4273, "p95": 7.484, "p99": 8.9275, "max": 9.2039},
+          "wireBytes": {"n": 100, "p50": 1395, "p95": 1398, "p99": 1398, "max": 1398},
+          "elapsedMs": 590.56,
+          "processCpuMs": 516
+        },
+        "D_inspection": {
+          "firstMs": 65.4942,
+          "ms": {"n": 100, "p50": 4.2112, "p95": 6.4098, "p99": 7.374, "max": 7.8841},
+          "wireBytes": {"n": 100, "p50": 1240, "p95": 1240, "p99": 1240, "max": 1240},
+          "elapsedMs": 511.4111,
+          "processCpuMs": 454
+        },
         "D_balance_risk": {
-          "firstMs": 14.0664,
-          "ms": {"n": 100, "p50": 4.6781, "p95": 6.8784, "p99": 8.5217, "max": 12.5741},
+          "firstMs": 12.4443,
+          "ms": {"n": 100, "p50": 4.6873, "p95": 6.7037, "p99": 7.5761, "max": 13.1027},
           "wireBytes": {"n": 100, "p50": 14438, "p95": 14438, "p99": 14438, "max": 14438},
-          "elapsedMs": 535.8533,
+          "elapsedMs": 520.9143,
           "processCpuMs": 453
         },
         "VN2_simulation": {
-          "firstMs": 19.9173,
-          "ms": {"n": 100, "p50": 9.1746, "p95": 13.4757, "p99": 14.8708, "max": 15.5203},
+          "firstMs": 22.7018,
+          "ms": {"n": 100, "p50": 9.0215, "p95": 11.7752, "p99": 13.0433, "max": 15.8431},
           "wireBytes": {"n": 100, "p50": 4974, "p95": 4974, "p99": 4974, "max": 4974},
-          "elapsedMs": 1013.8155,
-          "processCpuMs": 861
-        },
-        "Bhagwati_simulation": {
-          "firstMs": 11.0557,
-          "ms": {"n": 100, "p50": 9.6069, "p95": 14.079, "p99": 16.1301, "max": 19.2778},
-          "wireBytes": {"n": 100, "p50": 9392, "p95": 9392, "p99": 9392, "max": 9392},
-          "elapsedMs": 1048.2364,
-          "processCpuMs": 796
-        },
-        "RestockCheck_replay": {
-          "firstMs": 3.5241,
-          "ms": {"n": 100, "p50": 0.5838, "p95": 0.7039, "p99": 0.7944, "max": 0.8228},
-          "wireBytes": {"n": 100, "p50": 3189, "p95": 3189, "p99": 3189, "max": 3189},
-          "elapsedMs": 67.3691,
-          "processCpuMs": 63
-        },
-        "Apparel_replay": {
-          "firstMs": 24.1998,
-          "ms": {"n": 100, "p50": 15.7997, "p95": 18.9715, "p99": 20.4517, "max": 26.7501},
-          "wireBytes": {"n": 100, "p50": 26151, "p95": 26151, "p99": 26151, "max": 26151},
-          "elapsedMs": 1669.2588,
-          "processCpuMs": 1437
-        },
-        "AgriShelf_annotation": {
-          "firstMs": 6.876,
-          "ms": {"n": 100, "p50": 1.02, "p95": 1.4775, "p99": 4.5071, "max": 5.0746},
-          "wireBytes": {"n": 100, "p50": 66388, "p95": 66388, "p99": 66388, "max": 66388},
-          "elapsedMs": 137.7882,
-          "processCpuMs": 79
-        },
-        "LT_hourly": {
-          "firstMs": 39.7408,
-          "ms": {"n": 100, "p50": 1.4131, "p95": 1.8163, "p99": 2.1006, "max": 2.4372},
-          "wireBytes": {"n": 100, "p50": 12266, "p95": 13060, "p99": 13060, "max": 13060},
-          "elapsedMs": 192.9146,
-          "processCpuMs": 187
-        },
-        "simulation_3x100": {
-          "firstMs": 15.9646,
-          "ms": {"n": 100, "p50": 10.0598, "p95": 13.2666, "p99": 15.1072, "max": 15.6502},
-          "wireBytes": {"n": 100, "p50": 23242, "p95": 23242, "p99": 23242, "max": 23242},
-          "elapsedMs": 1085.7972,
+          "elapsedMs": 979.2281,
           "processCpuMs": 844
         },
+        "Bhagwati_simulation": {
+          "firstMs": 10.9755,
+          "ms": {"n": 100, "p50": 9.0628, "p95": 11.7979, "p99": 12.5443, "max": 12.7078},
+          "wireBytes": {"n": 100, "p50": 9392, "p95": 9392, "p99": 9392, "max": 9392},
+          "elapsedMs": 967.8144,
+          "processCpuMs": 843
+        },
+        "RestockCheck_replay": {
+          "firstMs": 3.9077,
+          "ms": {"n": 100, "p50": 0.5775, "p95": 0.7241, "p99": 0.8016, "max": 0.95},
+          "wireBytes": {"n": 100, "p50": 3189, "p95": 3189, "p99": 3189, "max": 3189},
+          "elapsedMs": 67.5404,
+          "processCpuMs": 94
+        },
+        "Apparel_replay": {
+          "firstMs": 25.8153,
+          "ms": {"n": 100, "p50": 15.4903, "p95": 17.9158, "p99": 19.6254, "max": 27.2259},
+          "wireBytes": {"n": 100, "p50": 26151, "p95": 26151, "p99": 26151, "max": 26151},
+          "elapsedMs": 1646.408,
+          "processCpuMs": 1374
+        },
+        "AgriShelf_annotation": {
+          "firstMs": 7.8803,
+          "ms": {"n": 100, "p50": 0.9436, "p95": 1.2701, "p99": 1.6094, "max": 5.1893},
+          "wireBytes": {"n": 100, "p50": 66388, "p95": 66388, "p99": 66388, "max": 66388},
+          "elapsedMs": 123.2827,
+          "processCpuMs": 110
+        },
+        "LT_hourly": {
+          "firstMs": 35.2153,
+          "ms": {"n": 100, "p50": 1.3619, "p95": 2.4167, "p99": 3.418, "max": 6.1592},
+          "wireBytes": {"n": 100, "p50": 12266, "p95": 13060, "p99": 13060, "max": 13060},
+          "elapsedMs": 191.7626,
+          "processCpuMs": 188
+        },
+        "simulation_3x100": {
+          "firstMs": 16.1948,
+          "ms": {"n": 100, "p50": 10.0816, "p95": 13.2437, "p99": 13.7308, "max": 16.7447},
+          "wireBytes": {"n": 100, "p50": 23242, "p95": 23242, "p99": 23242, "max": 23242},
+          "elapsedMs": 1092.7654,
+          "processCpuMs": 827
+        },
         "spatial_synthetic": {
-          "firstMs": 13.5857,
-          "ms": {"n": 25, "p50": 6.2792, "p95": 10.4983, "p99": null, "max": 12.0208},
+          "firstMs": 13.1578,
+          "ms": {"n": 25, "p50": 5.8304, "p95": 7.6556, "p99": null, "max": 9.6538},
           "wireBytes": {"n": 25, "p50": 34773, "p95": 34773, "p99": null, "max": 34773},
-          "elapsedMs": 197.9119,
-          "processCpuMs": 171
+          "elapsedMs": 169.5577,
+          "processCpuMs": 110
         },
         "C_evidence": {
-          "firstMs": 7.4418,
-          "ms": {"n": 100, "p50": 5.7929, "p95": 8.8606, "p99": 10.0341, "max": 10.1508},
+          "firstMs": 7.0877,
+          "ms": {"n": 100, "p50": 5.7328, "p95": 8.5637, "p99": 9.7913, "max": 9.925},
           "wireBytes": {"n": 100, "p50": 23916, "p95": 31987, "p99": 32031, "max": 33599},
-          "elapsedMs": 617.2198,
-          "processCpuMs": 563
+          "elapsedMs": 606.2745,
+          "processCpuMs": 547
         },
         "C_stale_prior": {
-          "firstMs": 10.5714,
-          "ms": {"n": 100, "p50": 7.2392, "p95": 9.8907, "p99": 10.3885, "max": 11.6732},
+          "firstMs": 7.4879,
+          "ms": {"n": 100, "p50": 7.2467, "p95": 9.8228, "p99": 10.7596, "max": 12.6707},
           "wireBytes": {"n": 100, "p50": 16524, "p95": 16537, "p99": 16974, "max": 16976},
-          "elapsedMs": 788.9245,
-          "processCpuMs": 719
+          "elapsedMs": 787.321,
+          "processCpuMs": 656
         },
         "C_stale_group": {
-          "firstMs": 15.7732,
-          "ms": {"n": 100, "p50": 0.6434, "p95": 0.7701, "p99": 0.8858, "max": 1.0163},
+          "firstMs": 20.6149,
+          "ms": {"n": 100, "p50": 0.6241, "p95": 0.7282, "p99": 0.8865, "max": 0.9759},
           "wireBytes": {"n": 100, "p50": 7294, "p95": 16636, "p99": 16636, "max": 16636},
-          "elapsedMs": 89.6142,
-          "processCpuMs": 78
+          "elapsedMs": 91.8798,
+          "processCpuMs": 94
         }
       },
       "indexes": {
@@ -788,41 +788,41 @@
         "stores": ["STR-1010"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 135.3737, "p95": 155.4843, "p99": null, "max": 155.7909},
-        "firstBatch": {"n": 4, "p50": 118.6337, "p95": 118.7941, "p99": null, "max": 118.7941},
-        "subsequentBatches": {"n": 36, "p50": 135.7582, "p95": 155.6303, "p99": null, "max": 155.7909},
-        "elapsedMs": 1365.3718,
-        "processCpuMs": 1141
+        "ms": {"n": 40, "p50": 137.8793, "p95": 151.3, "p99": null, "max": 151.4951},
+        "firstBatch": {"n": 4, "p50": 137.829, "p95": 138.0296, "p99": null, "max": 138.0296},
+        "subsequentBatches": {"n": 36, "p50": 137.8793, "p95": 151.4005, "p99": null, "max": 151.4951},
+        "elapsedMs": 1385.1147,
+        "processCpuMs": 1296
       },
       "crossStore": {
         "label": "D_4_stores",
         "stores": ["STR-1010", "STR-1198", "STR-1006", "STR-1044"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 140.0198, "p95": 234.3126, "p99": null, "max": 234.7744},
-        "firstBatch": {"n": 4, "p50": 234.3126, "p95": 234.7744, "p99": null, "max": 234.7744},
-        "subsequentBatches": {"n": 36, "p50": 139.9487, "p95": 175.2641, "p99": null, "max": 175.4172},
-        "elapsedMs": 1552.3009,
-        "processCpuMs": 1376
+        "ms": {"n": 40, "p50": 141.3988, "p95": 245.0263, "p99": null, "max": 245.1492},
+        "firstBatch": {"n": 4, "p50": 245.0263, "p95": 245.1492, "p99": null, "max": 245.1492},
+        "subsequentBatches": {"n": 36, "p50": 141.044, "p95": 149.1735, "p99": null, "max": 149.2689},
+        "elapsedMs": 1524.4057,
+        "processCpuMs": 1282
       },
-      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 215.7207, "p95": 248.9848, "p99": null, "max": 249.3724}, "elapsedMs": 2101.3675, "processCpuMs": 1703},
+      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 207.8983, "p95": 257.1712, "p99": null, "max": 257.7598}, "elapsedMs": 2079.6623, "processCpuMs": 1656},
       "longReplay": {
         "source": "set-c",
         "repeatedDays": 125,
         "phases": [
-          {"cumulative": 125, "heapUsed": 43586208, "rss": 510955520, "external": 7966691},
-          {"cumulative": 250, "heapUsed": 42837568, "rss": 511369216, "external": 8026574},
-          {"cumulative": 375, "heapUsed": 42770256, "rss": 511385600, "external": 8026574},
-          {"cumulative": 500, "heapUsed": 42408064, "rss": 510955520, "external": 7917424},
-          {"cumulative": 625, "heapUsed": 42479192, "rss": 511205376, "external": 7809042},
-          {"cumulative": 750, "heapUsed": 42497208, "rss": 511586304, "external": 7809042},
-          {"cumulative": 875, "heapUsed": 42517080, "rss": 511598592, "external": 7809042},
-          {"cumulative": 1000, "heapUsed": 42513480, "rss": 511049728, "external": 7917424}
+          {"cumulative": 125, "heapUsed": 43558584, "rss": 430858240, "external": 8603705},
+          {"cumulative": 250, "heapUsed": 42844704, "rss": 430657536, "external": 8026574},
+          {"cumulative": 375, "heapUsed": 42764208, "rss": 430739456, "external": 8026574},
+          {"cumulative": 500, "heapUsed": 42411040, "rss": 432611328, "external": 7917424},
+          {"cumulative": 625, "heapUsed": 42468960, "rss": 431460352, "external": 7809042},
+          {"cumulative": 750, "heapUsed": 42494312, "rss": 431906816, "external": 7809042},
+          {"cumulative": 875, "heapUsed": 42513216, "rss": 431996928, "external": 7809042},
+          {"cumulative": 1000, "heapUsed": 42521360, "rss": 431566848, "external": 7917424}
         ],
         "explicitGC": true
       },
       "lookupCache": {"hits": 30, "misses": 10, "cacheEntries": 6, "rate": 0.75, "pattern": "10 unique Set C store-days, four consecutive listing endpoints each, separate in-process test"},
-      "process": {"seconds": 26.1774, "cpuSeconds": 21.39, "meanSampledRss": 385763343, "rssSamples": 3050, "peakRss": 514433024},
+      "process": {"seconds": 25.8799, "cpuSeconds": 22.062, "meanSampledRss": 350077500, "rssSamples": 3050, "peakRss": 434577408},
       "requestResponseSha256": "a0d2e03368a7a2727a4e85fd8e2a7a5201789532be0ba07b659c95a6a5ee2278",
       "serverCounters": {"hits": 400, "misses": 206, "cacheEntries": 6}
     },
@@ -831,155 +831,155 @@
       "host": {"os": "win32", "node": "v24.16.0", "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ", "logicalProcessors": 12, "ram": 16312721408},
       "mode": "real",
       "dispatch": "BOUNDED_PARALLEL",
-      "bootMs": 55.4901,
+      "bootMs": 55.0862,
       "scope": "Single-server loopback through body parse, sequential except contention. First call per group, OS caches intact. Uncached listings can reuse bounded same-store source rows. Cross-store batches rotate across four stores.",
       "routes": {
         "C_history": {
-          "firstMs": 105.5156,
-          "ms": {"n": 100, "p50": 8.2143, "p95": 10.5895, "p99": 12.0012, "max": 12.3091},
+          "firstMs": 103.4567,
+          "ms": {"n": 100, "p50": 8.2273, "p95": 10.5421, "p99": 11.7992, "max": 13.6296},
           "wireBytes": {"n": 100, "p50": 16796, "p95": 22955, "p99": 23434, "max": 23793},
-          "elapsedMs": 909.0194,
-          "processCpuMs": 641
+          "elapsedMs": 915.1694,
+          "processCpuMs": 531
         },
         "D_interval_history": {
-          "firstMs": 51.8505,
-          "ms": {"n": 100, "p50": 5.2089, "p95": 6.7925, "p99": 7.6865, "max": 8.8097},
+          "firstMs": 53.1813,
+          "ms": {"n": 100, "p50": 5.249, "p95": 6.483, "p99": 9.0528, "max": 9.2378},
           "wireBytes": {"n": 100, "p50": 14476, "p95": 17300, "p99": 17300, "max": 17300},
-          "elapsedMs": 607.1492,
-          "processCpuMs": 530
+          "elapsedMs": 608.9176,
+          "processCpuMs": 453
         },
         "VN2_weekly_history": {
-          "firstMs": 21.0474,
-          "ms": {"n": 100, "p50": 5.8066, "p95": 7.5525, "p99": 8.1732, "max": 9.1309},
+          "firstMs": 28.5683,
+          "ms": {"n": 100, "p50": 5.8565, "p95": 7.5102, "p99": 7.6941, "max": 8.8536},
           "wireBytes": {"n": 100, "p50": 12464, "p95": 16913, "p99": 17136, "max": 17136},
-          "elapsedMs": 643.6325,
-          "processCpuMs": 485
+          "elapsedMs": 643.9093,
+          "processCpuMs": 531
         },
         "shop_weekly_history": {
-          "firstMs": 56.3519,
-          "ms": {"n": 100, "p50": 5.9158, "p95": 7.5961, "p99": 8.108, "max": 8.3189},
+          "firstMs": 56.8752,
+          "ms": {"n": 100, "p50": 6.1097, "p95": 7.9344, "p99": 8.6199, "max": 12.8048},
           "wireBytes": {"n": 100, "p50": 20283, "p95": 21936, "p99": 21987, "max": 21988},
-          "elapsedMs": 681.2242,
-          "processCpuMs": 593
+          "elapsedMs": 708.6081,
+          "processCpuMs": 563
         },
         "shop_uncached": {
-          "firstMs": 21.3957,
-          "ms": {"n": 40, "p50": 7.9602, "p95": 14.1848, "p99": null, "max": 19.1194},
+          "firstMs": 21.3646,
+          "ms": {"n": 40, "p50": 8.2187, "p95": 14.0354, "p99": null, "max": 15.1754},
           "wireBytes": {"n": 40, "p50": 7305, "p95": 7356, "p99": null, "max": 7388},
-          "elapsedMs": 392.7177,
-          "processCpuMs": 266
+          "elapsedMs": 384.4151,
+          "processCpuMs": 421
         },
         "D_filter_cached": {
-          "firstMs": 100.5069,
-          "ms": {"n": 100, "p50": 0.9992, "p95": 1.6376, "p99": 3.3475, "max": 4.4886},
+          "firstMs": 100.4307,
+          "ms": {"n": 100, "p50": 0.9005, "p95": 1.8189, "p99": 3.8313, "max": 6.8508},
           "wireBytes": {"n": 100, "p50": 8896, "p95": 12888, "p99": 12945, "max": 12945},
-          "elapsedMs": 223.3713,
-          "processCpuMs": 250
+          "elapsedMs": 223.093,
+          "processCpuMs": 173
         },
         "D_store_day_uncached": {
-          "firstMs": 49.5463,
-          "ms": {"n": 40, "p50": 37.7415, "p95": 42.8615, "p99": null, "max": 62.7564},
+          "firstMs": 49.2942,
+          "ms": {"n": 40, "p50": 35.1674, "p95": 38.3689, "p99": null, "max": 43.2136},
           "wireBytes": {"n": 40, "p50": 7170, "p95": 7291, "p99": null, "max": 7305},
-          "elapsedMs": 1596.3721,
-          "processCpuMs": 1391
+          "elapsedMs": 1469.8671,
+          "processCpuMs": 1437
         },
         "C_inspection": {
-          "firstMs": 17.8694,
-          "ms": {"n": 100, "p50": 5.5236, "p95": 7.7358, "p99": 9.1083, "max": 9.1941},
+          "firstMs": 17.5827,
+          "ms": {"n": 100, "p50": 5.4665, "p95": 7.8181, "p99": 9.0692, "max": 9.4422},
           "wireBytes": {"n": 100, "p50": 1395, "p95": 1398, "p99": 1398, "max": 1398},
-          "elapsedMs": 606.511,
-          "processCpuMs": 484
+          "elapsedMs": 604.6488,
+          "processCpuMs": 563
         },
         "D_inspection": {
-          "firstMs": 65.8578,
-          "ms": {"n": 100, "p50": 4.1512, "p95": 5.8257, "p99": 7.8764, "max": 8.3442},
+          "firstMs": 64.1326,
+          "ms": {"n": 100, "p50": 4.2286, "p95": 6.3058, "p99": 6.9553, "max": 8.1598},
           "wireBytes": {"n": 100, "p50": 1240, "p95": 1240, "p99": 1240, "max": 1240},
-          "elapsedMs": 505.9851,
-          "processCpuMs": 407
+          "elapsedMs": 513.2187,
+          "processCpuMs": 438
         },
         "D_balance_risk": {
-          "firstMs": 12.4521,
-          "ms": {"n": 100, "p50": 4.5883, "p95": 6.4895, "p99": 7.0042, "max": 7.2238},
+          "firstMs": 14.1571,
+          "ms": {"n": 100, "p50": 5.0333, "p95": 7.4558, "p99": 8.4135, "max": 11.349},
           "wireBytes": {"n": 100, "p50": 14438, "p95": 14438, "p99": 14438, "max": 14438},
-          "elapsedMs": 497.7827,
-          "processCpuMs": 406
+          "elapsedMs": 553.2983,
+          "processCpuMs": 484
         },
         "VN2_simulation": {
-          "firstMs": 23.5167,
-          "ms": {"n": 100, "p50": 8.826, "p95": 11.7385, "p99": 13.3669, "max": 16.4962},
+          "firstMs": 19.4387,
+          "ms": {"n": 100, "p50": 9.0275, "p95": 12.3825, "p99": 13.8411, "max": 13.9751},
           "wireBytes": {"n": 100, "p50": 4974, "p95": 4974, "p99": 4974, "max": 4974},
-          "elapsedMs": 961.2291,
-          "processCpuMs": 766
+          "elapsedMs": 973.4688,
+          "processCpuMs": 828
         },
         "Bhagwati_simulation": {
-          "firstMs": 10.3489,
-          "ms": {"n": 100, "p50": 8.97, "p95": 11.1808, "p99": 12.9131, "max": 17.992},
+          "firstMs": 10.0296,
+          "ms": {"n": 100, "p50": 8.8942, "p95": 11.4461, "p99": 12.5258, "max": 14.3364},
           "wireBytes": {"n": 100, "p50": 9392, "p95": 9392, "p99": 9392, "max": 9392},
-          "elapsedMs": 962.6989,
-          "processCpuMs": 796
+          "elapsedMs": 957.9323,
+          "processCpuMs": 812
         },
         "RestockCheck_replay": {
-          "firstMs": 3.7025,
-          "ms": {"n": 100, "p50": 0.5748, "p95": 0.6849, "p99": 2.7586, "max": 3.0004},
+          "firstMs": 3.8467,
+          "ms": {"n": 100, "p50": 0.5728, "p95": 0.6634, "p99": 0.8028, "max": 0.8574},
           "wireBytes": {"n": 100, "p50": 3189, "p95": 3189, "p99": 3189, "max": 3189},
-          "elapsedMs": 70.8047,
-          "processCpuMs": 47
+          "elapsedMs": 66.3108,
+          "processCpuMs": 63
         },
         "Apparel_replay": {
-          "firstMs": 23.2386,
-          "ms": {"n": 100, "p50": 15.1988, "p95": 17.5588, "p99": 19.0401, "max": 19.9751},
+          "firstMs": 25.3989,
+          "ms": {"n": 100, "p50": 15.2875, "p95": 17.7485, "p99": 18.7568, "max": 19.7037},
           "wireBytes": {"n": 100, "p50": 26151, "p95": 26151, "p99": 26151, "max": 26151},
-          "elapsedMs": 1600.5939,
-          "processCpuMs": 1484
+          "elapsedMs": 1610.793,
+          "processCpuMs": 1328
         },
         "AgriShelf_annotation": {
-          "firstMs": 7.964,
-          "ms": {"n": 100, "p50": 0.8724, "p95": 1.5983, "p99": 4.0246, "max": 4.3084},
+          "firstMs": 5.4043,
+          "ms": {"n": 100, "p50": 0.8303, "p95": 1.3774, "p99": 1.7332, "max": 4.0482},
           "wireBytes": {"n": 100, "p50": 66388, "p95": 66388, "p99": 66388, "max": 66388},
-          "elapsedMs": 127.0542,
-          "processCpuMs": 79
+          "elapsedMs": 114.7778,
+          "processCpuMs": 78
         },
         "LT_hourly": {
-          "firstMs": 39.4212,
-          "ms": {"n": 100, "p50": 1.4035, "p95": 1.9125, "p99": 2.4117, "max": 3.1023},
+          "firstMs": 40.5248,
+          "ms": {"n": 100, "p50": 1.3776, "p95": 2.0593, "p99": 2.5145, "max": 2.5375},
           "wireBytes": {"n": 100, "p50": 12266, "p95": 13060, "p99": 13060, "max": 13060},
-          "elapsedMs": 191.7523,
-          "processCpuMs": 187
+          "elapsedMs": 193.4022,
+          "processCpuMs": 203
         },
         "simulation_3x100": {
-          "firstMs": 15.3452,
-          "ms": {"n": 100, "p50": 9.6485, "p95": 12.2459, "p99": 13.7542, "max": 15.6982},
+          "firstMs": 15.5121,
+          "ms": {"n": 100, "p50": 9.7339, "p95": 12.2304, "p99": 12.9395, "max": 13.6623},
           "wireBytes": {"n": 100, "p50": 23242, "p95": 23242, "p99": 23242, "max": 23242},
-          "elapsedMs": 1038.622,
-          "processCpuMs": 1031
+          "elapsedMs": 1038.7782,
+          "processCpuMs": 734
         },
         "spatial_synthetic": {
-          "firstMs": 12.947,
-          "ms": {"n": 25, "p50": 5.7788, "p95": 7.9827, "p99": null, "max": 9.6137},
+          "firstMs": 13.1001,
+          "ms": {"n": 25, "p50": 5.9062, "p95": 7.6863, "p99": null, "max": 9.6362},
           "wireBytes": {"n": 25, "p50": 34773, "p95": 34773, "p99": null, "max": 34773},
-          "elapsedMs": 168.3246,
-          "processCpuMs": 16
+          "elapsedMs": 171.3439,
+          "processCpuMs": 157
         },
         "C_evidence": {
-          "firstMs": 6.6776,
-          "ms": {"n": 100, "p50": 5.5296, "p95": 8.5318, "p99": 10.0521, "max": 10.7751},
+          "firstMs": 6.9927,
+          "ms": {"n": 100, "p50": 5.8553, "p95": 8.5842, "p99": 9.877, "max": 11.1734},
           "wireBytes": {"n": 100, "p50": 23916, "p95": 31987, "p99": 32031, "max": 33599},
-          "elapsedMs": 600.6037,
-          "processCpuMs": 454
-        },
-        "C_stale_prior": {
-          "firstMs": 7.7768,
-          "ms": {"n": 100, "p50": 7.0388, "p95": 9.2829, "p99": 10.5285, "max": 12.9919},
-          "wireBytes": {"n": 100, "p50": 16524, "p95": 16537, "p99": 16974, "max": 16976},
-          "elapsedMs": 763.4812,
+          "elapsedMs": 615.5314,
           "processCpuMs": 547
         },
+        "C_stale_prior": {
+          "firstMs": 7.6572,
+          "ms": {"n": 100, "p50": 7.2565, "p95": 9.1181, "p99": 10.688, "max": 11.0959},
+          "wireBytes": {"n": 100, "p50": 16524, "p95": 16537, "p99": 16974, "max": 16976},
+          "elapsedMs": 775.608,
+          "processCpuMs": 640
+        },
         "C_stale_group": {
-          "firstMs": 15.8695,
-          "ms": {"n": 100, "p50": 0.6274, "p95": 0.795, "p99": 0.8745, "max": 0.9373},
+          "firstMs": 15.8564,
+          "ms": {"n": 100, "p50": 0.6354, "p95": 0.7746, "p99": 0.8631, "max": 0.9642},
           "wireBytes": {"n": 100, "p50": 7294, "p95": 16636, "p99": 16636, "max": 16636},
-          "elapsedMs": 87.9134,
-          "processCpuMs": 62
+          "elapsedMs": 88.8035,
+          "processCpuMs": 79
         }
       },
       "indexes": {
@@ -1001,43 +1001,43 @@
         "stores": ["STR-1010"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 78.2066, "p95": 127.8834, "p99": null, "max": 134.8317},
-        "firstBatch": {"n": 4, "p50": 113.8193, "p95": 134.1699, "p99": null, "max": 134.1699},
-        "subsequentBatches": {"n": 36, "p50": 78.1383, "p95": 127.8834, "p99": null, "max": 134.8317},
-        "elapsedMs": 1222.0239,
-        "processCpuMs": 1125
+        "ms": {"n": 40, "p50": 71.9737, "p95": 106.1348, "p99": null, "max": 139.7102},
+        "firstBatch": {"n": 4, "p50": 70.5594, "p95": 139.7102, "p99": null, "max": 139.7102},
+        "subsequentBatches": {"n": 36, "p50": 71.9737, "p95": 98.6857, "p99": null, "max": 117.3986},
+        "elapsedMs": 936.9194,
+        "processCpuMs": 937
       },
       "crossStore": {
         "label": "D_4_stores",
         "stores": ["STR-1010", "STR-1198", "STR-1006", "STR-1044"],
         "clients": 4,
         "batches": 10,
-        "ms": {"n": 40, "p50": 82.1776, "p95": 201.0152, "p99": null, "max": 201.6979},
-        "firstBatch": {"n": 4, "p50": 201.0152, "p95": 201.6979, "p99": null, "max": 201.6979},
-        "subsequentBatches": {"n": 36, "p50": 78.0356, "p95": 137.2263, "p99": null, "max": 191.9855},
-        "elapsedMs": 1255.2807,
-        "processCpuMs": 1281
+        "ms": {"n": 40, "p50": 79.1432, "p95": 189.4898, "p99": null, "max": 202.2228},
+        "firstBatch": {"n": 4, "p50": 123.2449, "p95": 202.2228, "p99": null, "max": 202.2228},
+        "subsequentBatches": {"n": 36, "p50": 79.0759, "p95": 189.3565, "p99": null, "max": 189.4898},
+        "elapsedMs": 1089.6727,
+        "processCpuMs": 1078
       },
-      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 124.8142, "p95": 174.2976, "p99": null, "max": 201.844}, "elapsedMs": 1640.7071, "processCpuMs": 1609},
+      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 114.4954, "p95": 142.7077, "p99": null, "max": 148.3799}, "elapsedMs": 1225.5618, "processCpuMs": 1187},
       "longReplay": {
         "source": "set-c",
         "repeatedDays": 125,
         "phases": [
-          {"cumulative": 125, "heapUsed": 33910920, "rss": 520814592, "external": 7975279},
-          {"cumulative": 250, "heapUsed": 33174920, "rss": 520814592, "external": 8026574},
-          {"cumulative": 375, "heapUsed": 33098672, "rss": 520544256, "external": 8026574},
-          {"cumulative": 500, "heapUsed": 32759768, "rss": 521318400, "external": 7917424},
-          {"cumulative": 625, "heapUsed": 32813096, "rss": 520736768, "external": 7809042},
-          {"cumulative": 750, "heapUsed": 32836368, "rss": 517931008, "external": 7809042},
-          {"cumulative": 875, "heapUsed": 32857032, "rss": 518209536, "external": 7809042},
-          {"cumulative": 1000, "heapUsed": 32864216, "rss": 443322368, "external": 7917424}
+          {"cumulative": 125, "heapUsed": 36256520, "rss": 501211136, "external": 7995025},
+          {"cumulative": 250, "heapUsed": 35481816, "rss": 501215232, "external": 8026574},
+          {"cumulative": 375, "heapUsed": 35398312, "rss": 501215232, "external": 8026574},
+          {"cumulative": 500, "heapUsed": 35062552, "rss": 501780480, "external": 7917424},
+          {"cumulative": 625, "heapUsed": 35110968, "rss": 500580352, "external": 7809042},
+          {"cumulative": 750, "heapUsed": 35137016, "rss": 500867072, "external": 7809042},
+          {"cumulative": 875, "heapUsed": 35162600, "rss": 500555776, "external": 7809042},
+          {"cumulative": 1000, "heapUsed": 35166248, "rss": 462536704, "external": 7917424}
         ],
         "explicitGC": true
       },
       "lookupCache": {"hits": 30, "misses": 10, "cacheEntries": 6, "rate": 0.75, "pattern": "10 unique Set C store-days, four consecutive listing endpoints each, separate in-process test"},
-      "process": {"seconds": 24.7547, "cpuSeconds": 21.437, "meanSampledRss": 442322827, "rssSamples": 3050, "peakRss": 522035200},
+      "process": {"seconds": 24.0137, "cpuSeconds": 20.781, "meanSampledRss": 394629476, "rssSamples": 3050, "peakRss": 504684544},
       "requestResponseSha256": "a0d2e03368a7a2727a4e85fd8e2a7a5201789532be0ba07b659c95a6a5ee2278",
-      "serverCounters": {"local": 305, "offloaded": 58, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false}
+      "serverCounters": {"local": 306, "offloaded": 57, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false}
     }
   },
   "limitations": [
@@ -1062,12 +1062,12 @@
       "packages/retail_dashboard/evidence_state_engine.mjs": "170c7fa178f6b71edfd5459799a95c0eb901c2f1db0b6f85f8dbc68d65e25c4f",
       "packages/retail_dashboard/evidence_state_reducer.mjs": "84c1b04bfbcc99a6f1f8eb315edbf74ced3d1446f3d7b908ddd2cbdf69053d97",
       "packages/retail_dashboard/inventory_alignment.mjs": "6e288d622eebae392ff8b590d600d2891ac1d2d1f970ffb3070fa01db427fd54",
-      "packages/retail_dashboard/inventory_api.mjs": "e5c8cd31296cf599e56d367765e777d65a00cb5a05ce70b3d406fc99d797785c",
+      "packages/retail_dashboard/inventory_api.mjs": "1b580d117ab233a5021a936217230307071048ead5a5a0e71182e3fcfc81af48",
       "packages/retail_dashboard/inventory_apparel.mjs": "f3a7af14836f24e330aa677e8436ac9780d30b45e596462690e0018d1686960b",
       "packages/retail_dashboard/inventory_balance.mjs": "f200f2061a625d153badce776d998b9334711d9c1bafcf603f3d3e8bb5375eba",
       "packages/retail_dashboard/inventory_cycle.mjs": "0661938c9712a1d0cb2671d7e0b6452938d6f325bd7b0921309d9f3291da9018",
       "packages/retail_dashboard/inventory_decision.mjs": "f8b90a9a10a08d144f06254d5856f0efcceb1dde4356635ac3de4f33f61c6013",
-      "packages/retail_dashboard/inventory_http.mjs": "562a71627fb3b99ef2f8d891ba535377a0abe5555209aa787cb31630e7ad46d1",
+      "packages/retail_dashboard/inventory_http.mjs": "0a7fd17c4a66accd89ea7f2dcf605ad774b82806abcbf436f586d4b7f21c6bd2",
       "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
       "packages/retail_dashboard/inventory_pickup_api.mjs": "1e954cc42dfc729ee6d516e974cc50d138301c832f8ee7335846785aa06b9c17",
       "packages/retail_dashboard/inventory_policy.mjs": "42eb6a56f4c2c06c6bebfaa3923b5e43bd0e6c1fd29ef3d8f1e2233a00778d07",
@@ -1083,8 +1083,8 @@
       "packages/retail_dashboard/inventory_weekly_api.mjs": "2a35eb42d466b073e809c7929935171d82f83d917b30ca04fec58d49fecf3955",
       "scripts/measure_inventory_http.mjs": "e6e53fb2b2e3eeca58c7ce55e1ff0f963e02783103a71058d3830dd4b266f64d"
     },
-    "decision": "One optional helper thread for contended Set D listings. Keep first request on main reader. Split at most 32000 rows, 4 store ranges and 6 completed listings. Bounded queue 10, 60s idle expiry. Serial fallback available.",
-    "tradeoff": "Extra startup work and two SQLite handles on Set D. Only one active query per helper. Cancel queued reads at dispatch. No throughput guarantee on lower-memory or single-core machines.",
+    "decision": "One optional helper thread for contended Set D listings with a single cancellable successor. Keep first request on main reader. Split at most 32,000 rows, 4 store ranges and 6 completed listings. Bounded queue 10, 60s idle expiry. Serial fallback available.",
+    "tradeoff": "Extra startup work and two SQLite handles on Set D. The active synchronous read completes. Recheck cancellation before dispatch or before starting an enqueued read. No throughput guarantee on lower-memory or single-core machines.",
     "extensions": {
       "calendar-set-c": "6a72617cee63e5031ef1cf7688de22d28be65569e86ac18481d3eaf0c68903f0",
       "alignment-set-c": "cea0df43d5c769658bc2c3ba5a46665bd7fc26e1efc8720856361c134b820369",
@@ -1171,5 +1171,79 @@
     "run": "2027-01-01T10-37-50-994Z",
     "command": "npm run retail:inventory:browser",
     "artifactSha256": "57ea4a1f66cc1556baca49bfa470a264355ce51233ab5c26dcd56f3f282b8c3e"
+  },
+  "dispatchProfile": {
+    "baseline": "36e46b7",
+    "method": "Direct API diagnostic after opening Set D at STR-1010 on 2026-04-24 and waiting for the helper. Bursts of four. First the four crossStore stores on 2026-04-24, then every store ordered by ID on 2026-01-19, then the first four again on 2026-04-23. Milliseconds per batch to helper post and response resolution. The SHA-256 covers 48 response bodies in issue order. No HTTP or cancellation in this diagnostic.",
+    "findings": "The helper waited for both synchronous local reads to complete before receiving its second request. A local queue allowing a poll phase alone took 2334 ms and still delayed the second post to 154.2 ms. Allow at most one successor behind the active worker query with a close notification and a shared cancellation flag. Keep callback-only callers on the main queue until the helper is free.",
+    "before": {
+      "observations": [
+        {"send": [0.2, 111.5], "done": [1.2, 111.6, 66.9, 198.8]},
+        {"send": [0.1, 123.7], "done": [78.5, 123.8, 123.6, 170.4]},
+        {"send": [0.1, 140.7], "done": [85.4, 140.8, 140.6, 203.2]},
+        {"send": [0.1, 98.9], "done": [42.1, 99, 98.5, 140.1]},
+        {"send": [0.1, 134], "done": [64.5, 134.1, 133.9, 200.4]},
+        {"send": [0.1, 121.3], "done": [64, 121.3, 116.5, 165.3]},
+        {"send": [0.1, 112.5], "done": [61.8, 112.6, 112.4, 162.2]},
+        {"send": [0.1, 101.6], "done": [68, 101.7, 101.5, 156.7]},
+        {"send": [0.1, 115.6], "done": [64.5, 115.6, 111, 165.6]},
+        {"send": [0.1, 90.4], "done": [48.8, 90.5, 90.3, 133.7]},
+        {"send": [0, 86], "done": [48.3, 86, 85.9, 127.1]},
+        {"send": [0.1, 111], "done": [59.3, 111, 110.9, 167.1]}
+      ],
+      "stats": {"local": 25, "offloaded": 24, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false},
+      "elapsedMs": 2466,
+      "sha256": "8038a6a663367724f2e60d871b376754e0e6c12527f441bce0b962807d524286"
+    },
+    "after": {
+      "observations": [
+        {"send": [0.2, 0.4], "done": [1.2, 113.7, 71.8, 180.5]},
+        {"send": [0.1, 0.2], "done": [80.5, 128.6, 128.5, 153.3]},
+        {"send": [0.1, 0.2], "done": [83.1, 83.2, 142.2, 142.4]},
+        {"send": [0.1, 0.1], "done": [40.9, 115.1, 115, 115.2]},
+        {"send": [0.1, 0.1], "done": [67.5, 140.8, 140.7, 140.9]},
+        {"send": [0, 0.1], "done": [55.5, 55.6, 113.8, 113.9]},
+        {"send": [0, 0.1], "done": [69.1, 121, 120.9, 128.7]},
+        {"send": [0.1, 0.1], "done": [61.4, 61.5, 110.9, 111.1]},
+        {"send": [0.1, 0.1], "done": [49.8, 103.9, 103.8, 135.1]},
+        {"send": [0.1, 0.1], "done": [52.2, 52.3, 90.5, 90.6]},
+        {"send": [0, 0.1], "done": [51.2, 51.3, 88.3, 88.8]},
+        {"send": [0.1, 0.2], "done": [76.8, 76.9, 135.3, 138.2]}
+      ],
+      "stats": {"local": 25, "offloaded": 24, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false},
+      "elapsedMs": 2018,
+      "sha256": "8038a6a663367724f2e60d871b376754e0e6c12527f441bce0b962807d524286"
+    },
+    "priorHttp": {
+      "requests": 3050,
+      "bytes": 49750487,
+      "requestResponseSha256": "a0d2e03368a7a2727a4e85fd8e2a7a5201789532be0ba07b659c95a6a5ee2278",
+      "process": {"seconds": 24.7547, "cpuSeconds": 21.437, "meanSampledRss": 442322827, "rssSamples": 3050, "peakRss": 522035200},
+      "concurrent": {
+        "label": "D_4_concurrent_uncached",
+        "stores": ["STR-1010"],
+        "clients": 4,
+        "batches": 10,
+        "ms": {"n": 40, "p50": 78.2066, "p95": 127.8834, "p99": null, "max": 134.8317},
+        "firstBatch": {"n": 4, "p50": 113.8193, "p95": 134.1699, "p99": null, "max": 134.1699},
+        "subsequentBatches": {"n": 36, "p50": 78.1383, "p95": 127.8834, "p99": null, "max": 134.8317},
+        "elapsedMs": 1222.0239,
+        "processCpuMs": 1125
+      },
+      "crossStore": {
+        "label": "D_4_stores",
+        "stores": ["STR-1010", "STR-1198", "STR-1006", "STR-1044"],
+        "clients": 4,
+        "batches": 10,
+        "ms": {"n": 40, "p50": 82.1776, "p95": 201.0152, "p99": null, "max": 201.6979},
+        "firstBatch": {"n": 4, "p50": 201.0152, "p95": 201.6979, "p99": null, "max": 201.6979},
+        "subsequentBatches": {"n": 36, "p50": 78.0356, "p95": 137.2263, "p99": null, "max": 191.9855},
+        "elapsedMs": 1255.2807,
+        "processCpuMs": 1281
+      },
+      "distinctStores": {"clients": 4, "date": "2026-01-19", "stores": 40, "ms": {"n": 40, "p50": 124.8142, "p95": 174.2976, "p99": null, "max": 201.844}, "elapsedMs": 1640.7071, "processCpuMs": 1609},
+      "serverCounters": {"local": 305, "offloaded": 58, "starts": 1, "busy": 0, "cancelled": 0, "directOnly": false}
+    },
+    "limitations": "Single machine, one run per change, no inference on tail guarantees. Compare with http.parallel for matched loopback timings including the queue and response parsing."
   }
 }

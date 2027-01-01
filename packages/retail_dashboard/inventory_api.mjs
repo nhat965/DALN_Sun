@@ -510,5 +510,8 @@ export async function serveInventory(api, request, response, path, raw) {
       input = JSON.parse(Buffer.concat(chunks).toString('utf8'));
     } catch { return send(failure(400, 'INVALID_BODY')); }
   }
-  if (!response.destroyed) send(await api.query(path, raw, input, () => response.destroyed));
+  if (!response.destroyed) send(await api.query(path, raw, input, () => response.destroyed, onClose => {
+    response.once('close', onClose);
+    return () => response.off('close', onClose);
+  }));
 }

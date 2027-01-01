@@ -99,4 +99,20 @@ test('concurrent listings keep the requested source, date and page, including st
   }
   assert.ok(parallel.stats().offloaded > 0);
   assert.equal(parallel.stats().busy, 0);
+  // A successor is allowed into the worker's queue only with a close
+  // notification. Disconnect at subscription, before postMessage.
+  let subscriptions = 0, detached = 0;
+  const queue = disconnect => Promise.all(cases.map(([path, raw]) =>
+    parallel.query(path, raw, null, () => false, abort => {
+      subscriptions++;
+      if (disconnect) abort();
+      return () => { detached++; };
+    })));
+  const canceled = await queue(true);
+  assert.deepEqual(canceled.map(r => r.status), [200, 200, 200, 503]);
+  assert.equal(canceled[3].body.code, 'CANCELLED');
+  assert.equal(parallel.stats().cancelled, previous.cancelled + 2);
+  assert.equal(JSON.stringify(await queue(false)), JSON.stringify(expected));
+  assert.equal(subscriptions, 2);
+  assert.equal(detached, subscriptions);
 });
