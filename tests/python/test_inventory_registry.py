@@ -1,0 +1,77 @@
+"""Validate source, attribution and byte accounting without accessing external payloads."""
+import csv
+import json
+import unittest
+
+from packages.dataset_manifest.freshretail import REPO, sha
+
+REPORTS = REPO / "reports/tasks/inventory_digital_twin_v1"
+
+
+def read(name):
+    return json.loads((REPORTS / (name + ".json")).read_bytes())
+
+
+class InventoryRegistry(unittest.TestCase):
+    def register(self, name):
+        with (REPO / "research_library" / (name + ".csv")).open(encoding="utf-8-sig", newline="") as source:
+            rows = list(csv.DictReader(source))
+        self.assertTrue(all(None not in row and None not in row.values() for row in rows))
+        by_id = {row["dataset_id"]: row for row in rows}
+        self.assertEqual(len(rows), len(by_id))
+        return by_id
+
+    def test_pinned_files_match_attribution_indexes_and_stored_byte_totals(self):
+        registry = read("dataset_inventory")
+        public = self.register("DATASET_INVENTORY")
+        rights = self.register("LICENSE_REGISTER")
+        indexes = {**read("study_inputs")["indexes"], **read("performance_metrics")["http"]["parallel"]["indexes"]}
+        included = {}
+        retained = acquired = training = unused = 0
+        for src in registry["sources"]:
+            dataset, record = src["datasetId"], src["registryId"]
+            self.assertNotIn(dataset, included)
+            included[dataset] = src["gate"]
+            path = REPO / src["manifest"]
+            self.assertEqual(src["manifestSha256"], sha(path))
+            self.assertEqual(public[record]["local_record_sha256"], sha(path))
+            self.assertEqual(public[record]["local_record"], src["manifest"])
+            self.assertEqual(rights[record]["local_record"], src["manifest"])
+            manifest = json.loads(path.read_bytes())
+            self.assertEqual(str(manifest["revision"]), src["revision"])
+            self.assertEqual(src["license"], manifest["license"])
+            self.assertEqual(rights[record]["license"].replace(" ", "-"), src["license"])
+            pinned = {f["sha256"]: f for f in manifest.get("files", []) or [manifest["file"]]}
+            self.assertTrue(src["files"] and src["metadata"])
+            self.assertEqual(src["storage"]["pinnedBytes"], sum(f["bytes"] for f in src["files"]))
+            self.assertEqual(src["storage"]["retainedBytes"], sum(f["retainedBytes"] for f in src["files"]))
+            for f in src["files"]:
+                part = pinned[f["sha256"]]
+                self.assertTrue(f["url"].startswith("https://"))
+                if f.get("split") == "eval":
+                    self.assertNotIn("columns", f)  # Only metadata from the previous study was retained.
+                else:
+                    self.assertTrue(f["columns"])
+                self.assertEqual(part["bytes"], f["bytes"])
+                self.assertEqual(f["retainedBytes"], part.get("projection", part)["bytes"])
+                if src["access"] == "ACQUIRED":
+                    acquired += f["bytes"]
+                    retained += f["retainedBytes"]
+                    ref = src.get("observationIndex") or src["referenceIndex"]
+                    self.assertEqual(ref["fileSha256"], indexes[dataset])
+                elif f["split"] == "train":
+                    training += f["bytes"]
+                else:
+                    self.assertEqual(f["split"], "eval")
+                    self.assertIn("PINNED_PRIOR_STUDY_ONLY", f["verification"])
+                    unused += f["bytes"]
+        self.assertEqual(registry["totals"], dict(pinnedAcquiredBytes=acquired, retainedAcquiredBytes=retained,
+                                                  sharedTrainBytes=training, unreadEvalBytes=unused))
+        self.assertEqual(included["apparel"], "NONCOMMERCIAL_RESEARCH_ONLY")
+        discovery = read("dataset_discovery")
+        self.assertEqual(included, {r["source"]: r["gate"] for r in discovery["included"]})
+        self.assertEqual({r["group"] for r in discovery["screened"]}, set("ABCD"))
+        for row in discovery["screened"]:
+            for item in row["sources"]:
+                self.assertTrue(item["url"].startswith("https://"))
+                self.assertRegex(item["metadataSha256"], "^[0-9a-f]{64}$")

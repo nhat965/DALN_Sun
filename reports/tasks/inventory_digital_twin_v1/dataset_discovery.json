@@ -1,0 +1,827 @@
+{
+  "schema": "inventory.discovery.1",
+  "checked": "2027-01-01",
+  "scope": "Bounded public searches. A inventory and replenishment, B high-frequency stockouts, C observed sales and D computer vision and spatial sources. Numeric sizes are publisher bytes unless a unit is supplied. Null means unknown. Metadata hashes cover response bodies, never substitute for payload hashes. Licenses of excluded entries are publisher signals, not legal clearance. No assertion of global absence.",
+  "registry": "dataset_inventory.json",
+  "decision": "RESEARCH_ONLY",
+  "default": "P0",
+  "qualification": "Integrate only pinned material with attributable terms and a defined use. Never join SKU/site IDs by numeric similarity. Exclude synthetic sources from empirical evidence. Search or screening does not grant rights or a release.",
+  "revisedFindings": [
+    "VN2 input and reference CSVs verified at the official tag and matched to Set A. One demand history. No second independent test.",
+    "Bhagwati sheet called Opening Stock provides static lot and cycle settings. No observed opening balances or dated receipts were found. Simulations require initial assumptions.",
+    "Apparel v2 optional noncommercial protocol. Acquired through a bounded in-memory projection that discards party columns. Verify purchased sizes, never treat purchase dates as receipt times. No raw party data redistributed.",
+    "RestockCheck offers time-stamped pickup-channel changes. No hourly normalized sales or compatible labels for P5.",
+    "No compatible untouched post-2025-07-20 panel identified in these checks. This leaves confirmation blocked."
+  ],
+  "included": [
+    {
+      "source": "set-c",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Sales and on_hand may not have the same scale. A common changing daily multiple was detected. No conversion is authorized. Audit flags are for retrospective overlap only. Latest and recency fields excluded from decisions.",
+      "manifest": "configs/research/retail-stock-daily-v1.json"
+    },
+    {
+      "source": "set-d",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Missing transactions are not zero. The open-end sentinel is only a coverage bound. No inferred restocking for returns.",
+      "manifest": "configs/research/retail-stock-daily-v1.json"
+    },
+    {
+      "source": "set-a",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "599 article records and 599 starting positions are ancillary. A single starting stock is part of the competition. The score cannot indicate actual impact.",
+      "manifest": "configs/research/inventory-weekly-v1.json"
+    },
+    {
+      "source": "test-shop",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Carry-forward balances, gaps and negatives are possible. One fractional selling observation is preserved.",
+      "manifest": "configs/research/inventory-test-shop-v1.json"
+    },
+    {
+      "source": "vn2",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Historical series overlap Set A. Initial balances, in-transit units, published orders, assessed costs and unmet demand are competition data. Records are CSV rows, with time along columns in two files.",
+      "manifest": "configs/research/inventory-vn2-v1.json"
+    },
+    {
+      "source": "restockcheck",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "There were 31 monitored stores, 22 with events and eight right-censored windows. Discrete channel availability is observed only at a signal instant.",
+      "manifest": "configs/research/inventory-pickup-v1.json"
+    },
+    {
+      "source": "agrishelf",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Record unit is a text file. Seven produce classes are not seven store SKUs. Repeated images and conflicting labels require separation before a split. No extraction to disk.",
+      "manifest": "configs/research/inventory-agrishelf-v1.json"
+    },
+    {
+      "source": "bhagwati",
+      "access": "ACQUIRED",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Opening Stock contains lot size and interval only. Sales Data is a complete grid. Static profiles are scenario assumptions only. Record count excludes master and profile rows.",
+      "manifest": "configs/research/inventory-bhagwati-v1.json"
+    },
+    {
+      "source": "apparel",
+      "access": "ACQUIRED",
+      "gate": "NONCOMMERCIAL_RESEARCH_ONLY",
+      "evidence": "Optional and noncommercial. Only masked projections retained under CC BY-NC-SA 4.0. Store count unverified. Traceability, party and reservation columns excluded. A purchase is not a confirmed receipt.",
+      "manifest": "configs/research/inventory-apparel-v1.json"
+    },
+    {
+      "source": "freshretailnet-50k",
+      "access": "EXISTING_TRAIN_ONLY",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Normalized sales. Counts and range are train only. No eval access for this study. Publisher stock status is not a direct measurement of latent demand or the physical shelf. The two releases share a publisher.",
+      "manifest": "datasets/manifests/freshretailnet-50k.json"
+    },
+    {
+      "source": "freshretailnet-lt",
+      "access": "EXISTING_TRAIN_ONLY",
+      "gate": "RESEARCH_ONLY",
+      "evidence": "Normalized sales. Counts and range are train only. No eval access for this study. Publisher stock status is not a direct measurement of latent demand or the physical shelf. The two releases share a publisher.",
+      "manifest": "configs/research/retail-alert-policy-v2-lt.json"
+    }
+  ],
+  "screened": [
+    {
+      "group": "A",
+      "title": "Robins Hypermarket",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/lifnindanishj/robins-inventory-and-sales",
+          "utc": "2027-01-01T08:13:09.493790+00:00",
+          "metadataSha256": "2d7c91de367abaa0c71d14fa7f6cf4284c0da5113576864b93cedac1e0a9228c",
+          "metadataBytes": 14161
+        }
+      ],
+      "licenseSignal": "CC0 per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 126600257,
+      "assessment": "4,154 batches with dates, remaining quantities, adjustments and sales. Uploader describes a study of supermarket scenarios. No verified real origin or timing of balances. Supplier contact fields outside task. No acquisition."
+    },
+    {
+      "group": "A",
+      "title": "Star Schema Retail Inventory & Sales",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/ahmedealtwy/fmcg-raw-data",
+          "utc": "2027-01-01T08:13:09.969412+00:00",
+          "metadataSha256": "5170487a95e77ece58222c7df767aa5b8164659dc1c390034a943d3b599a6534",
+          "metadataBytes": 23327
+        }
+      ],
+      "licenseSignal": "MIT per uploader",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": 120687701,
+      "assessment": "Branch, SKU, batch, received date and quantity, current balance, sales. Provenance and completeness unverified. A current balance cannot supply a historical series."
+    },
+    {
+      "group": "A",
+      "title": "Retail Inventory Data",
+      "sources": [
+        {
+          "url": "https://data.mendeley.com/public-api/datasets/9pn955p5vj?version=1",
+          "utc": "2027-01-01T09:49:43.805545+00:00",
+          "metadataSha256": "efc761403434ed5612aaec02e59e1f627191d32366711b72e9a1962f1661c1c2",
+          "metadataBytes": 2052
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Mendeley 9pn955p5vj.1. Method describes columns combined from Kaggle. Costs, prices, quantities, SKUs. No primary receipt provenance or temporal key established."
+    },
+    {
+      "group": "A",
+      "title": "Supply Chain Demand Forecasting & Inventory Optimization",
+      "sources": [
+        {
+          "url": "https://api.datacite.org/dois/10.17632/kfzvv8bfgr.1",
+          "utc": "2027-01-01T05:59:52.202738+00:00",
+          "metadataSha256": "32494c95507ad3159244251628a47e477b0acb45310a01892e3e5aba6140c0fa",
+          "metadataBytes": 7972
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "BLOCKED_EVIDENCE",
+      "publisherSize": null,
+      "assessment": "Mendeley kfzvv8bfgr.1 describes an analysis project. An independent source of dated receipt, adjustment and store balances could not be established."
+    },
+    {
+      "group": "A",
+      "title": "Perishable inventory policies",
+      "sources": [
+        {
+          "url": "https://data.mendeley.com/public-api/datasets/dg6n8mbypm?version=1",
+          "utc": "2027-01-01T09:49:43.878008+00:00",
+          "metadataSha256": "4ca064f1f0431ca538f921b77f5b68a2fb22e01d62c4cdbb0f5075a8142f760a",
+          "metadataBytes": 3178
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "MODEL_RESULTS_ONLY",
+      "publisherSize": null,
+      "assessment": "273 experimental configurations for cost and service levels. No observed store ledger."
+    },
+    {
+      "group": "A",
+      "title": "Inventory disclosure and retail waste",
+      "sources": [
+        {
+          "url": "https://api.datacite.org/dois/10.17632/rxx856wsts.1",
+          "utc": "2027-01-01T09:49:44.363688+00:00",
+          "metadataSha256": "f3a134d72d3c7d61790588f3dba84fb1fd142135d28c18ceb63c4b08e7a0af71",
+          "metadataBytes": 4518
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "SIMULATION_ONLY",
+      "publisherSize": null,
+      "assessment": "Panel analysis and simulation code. No empirical stock flows established."
+    },
+    {
+      "group": "A",
+      "title": "Dealer-level replenishment",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25544629",
+          "utc": "2027-01-01T09:49:42.670462+00:00",
+          "metadataSha256": "352022f504407d90626a6fc1b3fe530882f8a5e37177029382c7f5bd980a260b",
+          "metadataBytes": 6266
+        }
+      ],
+      "licenseSignal": "Apache 2.0 record",
+      "gate": "SYNTHETIC",
+      "publisherSize": 120737,
+      "assessment": "Dealer data in the release is explicitly synthetic. No access to proprietary originals sought."
+    },
+    {
+      "group": "A",
+      "title": "Class-conditional model allocation, FERRETODO",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/23029677",
+          "utc": "2027-01-01T09:49:43.471133+00:00",
+          "metadataSha256": "a896ddb0e121d9b49f6b553d58ee101554217dc54f6ad467f2d7c9edc898d613",
+          "metadataBytes": 11671
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "RESULTS_ONLY",
+      "publisherSize": null,
+      "assessment": "Transaction counts are described. Available artifacts are method and summary files. A matched daily balance and delivery table was not established."
+    },
+    {
+      "group": "B",
+      "title": "FreshRetailNet publisher releases",
+      "sources": [
+        {
+          "url": "https://huggingface.co/api/datasets?author=Dingdong-Inc&full=true",
+          "utc": "2027-01-01T05:59:52.378787+00:00",
+          "metadataSha256": "66fbc7118530d98487d931d3819fad5680ce07634e23874dc486871606a69310",
+          "metadataBytes": 3354
+        },
+        {
+          "url": "https://huggingface.co/api/datasets/Dingdong-Inc/FreshRetailNet-LT",
+          "utc": "2027-01-01T05:59:52.086182+00:00",
+          "metadataSha256": "0253cf1feb5032cb5c421c82e8e35729e9da3eba2b45ae3daa8268012d336999",
+          "metadataBytes": 1868
+        },
+        {
+          "url": "https://huggingface.co/api/datasets/Dingdong-Inc/FreshRetailNet-50K",
+          "utc": "2027-01-01T05:59:52.296809+00:00",
+          "metadataSha256": "3a4c0d13774a62d2f018b77ae465b1a446371766f18b7bcf05cc14c736bcd930",
+          "metadataBytes": 1893
+        },
+        {
+          "url": "https://huggingface.co/api/datasets?search=freshretail&limit=100",
+          "utc": "2027-01-01T03:39:05.693589+00:00",
+          "metadataSha256": "c47b28381ec4a6a22af154e8094bff750007e849e37cb80daaa68f7cee31a73c",
+          "metadataBytes": 70317
+        }
+      ],
+      "licenseSignal": "CC BY 4.0 on official datasets",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": null,
+      "assessment": "The author listing contains the existing 50K and LT releases. Mirrors do not prove independence. No later untouched eligible hourly panel identified."
+    },
+    {
+      "group": "B",
+      "title": "Stockout and shelf-availability dataset search",
+      "sources": [
+        {
+          "url": "https://huggingface.co/api/datasets?search=stockout&full=true",
+          "utc": "2027-01-01T09:53:15.758354+00:00",
+          "metadataSha256": "bf0ab60030503af1ae0056b5ba74a8f842250c37ceba079d681d2ad348ded743",
+          "metadataBytes": 1560
+        },
+        {
+          "url": "https://huggingface.co/api/datasets?search=on-shelf%20availability",
+          "utc": "2027-01-01T09:53:12.943209+00:00",
+          "metadataSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "metadataBytes": 2
+        },
+        {
+          "url": "https://huggingface.co/api/datasets?search=retail%20inventory&full=true",
+          "utc": "2027-01-01T09:53:13.729233+00:00",
+          "metadataSha256": "95ca8184322b0ede09abfa76195f1a630d62e228a505bbea4d740a9616839d49",
+          "metadataBytes": 3883
+        }
+      ],
+      "licenseSignal": "Varies by record",
+      "gate": "BLOCKED_DATA",
+      "publisherSize": null,
+      "assessment": "No qualified store-SKU hourly sales with stockout labels and timing independent from used windows. Search terms and results are bounded snapshots."
+    },
+    {
+      "group": "B",
+      "title": "Inventory Reconstruction and the Stability of Policy Comparisons",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25426810",
+          "utc": "2027-01-01T09:49:42.648691+00:00",
+          "metadataSha256": "d6da5eba2f191aa3c1fa3eba5acd3a05eaa08adbaa0c3160dfa86ac05154e21f",
+          "metadataBytes": 6302
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "STUDY_ONLY",
+      "publisherSize": null,
+      "assessment": "Report and supplement use FreshRetailNet-50K. Illustrates sensitivity to inventory assumptions. Not independent for P5."
+    },
+    {
+      "group": "B",
+      "title": "Category-referenced Poisson model",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25500424",
+          "utc": "2027-01-01T09:49:43.278556+00:00",
+          "metadataSha256": "7277872253a6e8579212f09dadee16c465a58195abc9e405223ae5bda0738d86",
+          "metadataBytes": 6343
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "STUDY_ONLY",
+      "publisherSize": 1149747,
+      "assessment": "Article on 38 cosmetics stores. Daily artificial censoring exercise. No accessible hourly events."
+    },
+    {
+      "group": "B",
+      "title": "Daily sales and inventory censoring analysis",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/25766210",
+          "utc": "2027-01-01T03:40:18.131516+00:00",
+          "metadataSha256": "e75e0577a8eb0f59af13eca3fa5bb54f281752bdc70c22f35ddefdb92a18f39f",
+          "metadataBytes": 8502
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "STUDY_ONLY",
+      "publisherSize": 1497449,
+      "assessment": "Daily 40-store 2,326-SKU study. Similar support to Set D. Not counted as independent evidence or imported ground truth."
+    },
+    {
+      "group": "B",
+      "title": "Predictive Intelligence for Pharmacy Inventory",
+      "sources": [
+        {
+          "url": "https://zenodo.org/api/records/23449520",
+          "utc": "2027-01-01T09:49:43.338075+00:00",
+          "metadataSha256": "b86b67cb71ff3c4fbfdea5f3445cdbedab4eca1ffbb02b68191af52cca88012e",
+          "metadataBytes": 5501
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "STUDY_ONLY",
+      "publisherSize": 459700,
+      "assessment": "Publication. No qualifying independent hourly retail observations established."
+    },
+    {
+      "group": "C",
+      "title": "M5 Forecasting",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data",
+          "utc": "2027-01-01T03:48:34.997911+00:00",
+          "metadataSha256": "2daee307afb024b3609daafa02f214d3146658cd062d474e809906a2600ea208",
+          "metadataBytes": 5890
+        },
+        {
+          "url": "https://raw.githubusercontent.com/Mcompetitions/M5-methods/master/README.md",
+          "utc": "2027-01-01T06:41:30.267450+00:00",
+          "metadataSha256": "a554e04f9a7596404ccffc739680726bb8cdc753069cfd6d1335a0b0980933e1",
+          "metadataBytes": 1887
+        }
+      ],
+      "licenseSignal": "Competition terms not cleared",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "Authors describe unit sales, calendar, promotions and prices. Suitable for sales benchmarks subject to terms. No observed shelf or store depletion label established."
+    },
+    {
+      "group": "C",
+      "title": "Corporación Favorita Grocery Sales Forecasting",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/competitions/favorita-grocery-sales-forecasting/data",
+          "utc": "2027-01-01T03:48:35.010207+00:00",
+          "metadataSha256": "fbc6dec0de80b1ed50c9c61d02d8428d26b58e1792bbe3cee5f90eba7dfbbd8a",
+          "metadataBytes": 6051
+        }
+      ],
+      "licenseSignal": "Competition terms not cleared",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "Competition landing page only. Potential sales benchmark. File schema and stockout labels unverified."
+    },
+    {
+      "group": "C",
+      "title": "Rossmann Store Sales",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/competitions/rossmann-store-sales/data",
+          "utc": "2027-01-01T03:48:35.008152+00:00",
+          "metadataSha256": "bd5774fc7d5bc818f6e5edf9dde60ff0f9d7e5a0cb68391b674877eefdee7618",
+          "metadataBytes": 5892
+        }
+      ],
+      "licenseSignal": "Competition terms not cleared",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "Competition landing page only. Candidate for store sales. No qualified SKU stock history."
+    },
+    {
+      "group": "C",
+      "title": "UCI Online Retail",
+      "sources": [
+        {
+          "url": "https://archive.ics.uci.edu/api/dataset?id=352",
+          "utc": "2027-01-01T03:39:46.173102+00:00",
+          "metadataSha256": "9b1a75b4ee044da8b2f108c31acf6ebf3fe5eddce75a1fe03032c6781b80f2e1",
+          "metadataBytes": 4101
+        },
+        {
+          "url": "https://archive.ics.uci.edu/dataset/352/online+retail",
+          "utc": "2027-01-01T03:50:23.999109+00:00",
+          "metadataSha256": "588089cf0c33b0ff95377a573537276477ace418ea4c437e077fa667e4a4f007",
+          "metadataBytes": 174303
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "10.24432/C5BW33, 541,909 invoice lines. Useful for returns and sales. No stock or receipt table, no need for customer identifiers."
+    },
+    {
+      "group": "C",
+      "title": "UCI Online Retail II",
+      "sources": [
+        {
+          "url": "https://archive.ics.uci.edu/api/dataset?id=502",
+          "utc": "2027-01-01T03:39:45.185063+00:00",
+          "metadataSha256": "ada567e65f3d9481518ad7228da51860c2d5f45dfa6c7efebee8196853735c78",
+          "metadataBytes": 2832
+        },
+        {
+          "url": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+          "utc": "2027-01-01T03:50:23.713310+00:00",
+          "metadataSha256": "96b9452a2708029b118a90e250417a6b3660dbebde2c18ad728b774b0e488350",
+          "metadataBytes": 85212
+        }
+      ],
+      "licenseSignal": "CC BY 4.0",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "10.24432/C5CG6D, 1,067,371 transaction rows. Contains overlapping history with Online Retail. No inventory or hourly availability labels."
+    },
+    {
+      "group": "C",
+      "title": "Montgomery County Warehouse and Retail Sales",
+      "sources": [
+        {
+          "url": "https://catalog.data.gov/dataset/warehouse-and-retail-sales",
+          "utc": "2027-01-01T05:41:52.351480+00:00",
+          "metadataSha256": "540cb6d885ac7b60d3a548c1697083427944baf68ef143ea3b949c100d2915ab",
+          "metadataBytes": 140407
+        }
+      ],
+      "licenseSignal": "Reuse conditions not cleared",
+      "gate": "SALES_ONLY",
+      "publisherSize": null,
+      "assessment": "Public monthly item and department movement series. Transfers and sales aggregates cannot establish daily on-hand or receipt clocks."
+    },
+    {
+      "group": "D",
+      "title": "SKU-110K",
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/eg4000/SKU110K_CVPR19/1fb83d6d0e5fd0fef8d53d25940ebd6f8d027020/README.md",
+          "utc": "2027-01-01T09:53:09.545781+00:00",
+          "metadataSha256": "a430018fa6417379e1713e319d9a1ca173f9c40451cb38fc11a91c0075847326",
+          "metadataBytes": 7542
+        },
+        {
+          "url": "https://api.github.com/repos/eg4000/SKU110K_CVPR19/commits/master",
+          "utc": "2027-01-01T09:49:44.309842+00:00",
+          "metadataSha256": "943b19dac5559764e2cfa84c281981ff984bb5d3e741fd0d57334c4f60f1c51b",
+          "metadataBytes": 5179
+        }
+      ],
+      "licenseSignal": "Academic noncommercial only",
+      "gate": "IMAGE_ONLY",
+      "publisherSize": null,
+      "assessment": "Authors' dense retail shelf images and item localization benchmark at 1fb83d6. Candidate for facing counts. No audited gap, per-store count or world coordinates."
+    },
+    {
+      "group": "D",
+      "title": "RPC",
+      "sources": [
+        {"url": "https://rpc-dataset.github.io/", "utc": "2027-01-01T06:41:29.345787+00:00", "metadataSha256": "533b83ea6bae5c47e2993c2a146cadf2925f4afd74b70237b7f878cb9690be5f", "metadataBytes": 16513}
+      ],
+      "licenseSignal": "CC BY-NC-SA 4.0",
+      "gate": "IMAGE_ONLY",
+      "publisherSize": "15 GB publisher estimate",
+      "assessment": "Exemplar and multi-product checkout images, counts and localization. Different camera domain from fixed shelves. Exceeds remaining allocation."
+    },
+    {
+      "group": "D",
+      "title": "Products-10K",
+      "sources": [
+        {"url": "https://products-10k.github.io/", "utc": "2027-01-01T06:20:39.027188+00:00", "metadataSha256": "88ad00563eb920ae81afd9bb8765c4cdb98e0debe50d3addd51aae3a82eb7b78", "metadataBytes": 7830}
+      ],
+      "licenseSignal": "Challenge terms not cleared",
+      "gate": "IMAGE_ONLY",
+      "publisherSize": null,
+      "assessment": "Recognition of 10,000 online products. Product appearance does not locate a shelf or a missing facing."
+    },
+    {
+      "group": "D",
+      "title": "MVTec D2S",
+      "sources": [
+        {
+          "url": "https://www.mvtec.com/company/research/datasets/mvtec-d2s",
+          "utc": "2027-01-01T06:20:38.295626+00:00",
+          "metadataSha256": "6fc4d8797fb6992c4689780016cd6135211ac36f279fece9dcbefc76a7765e2b",
+          "metadataBytes": 72326
+        }
+      ],
+      "licenseSignal": "CC BY-NC-SA 4.0",
+      "gate": "IMAGE_ONLY",
+      "publisherSize": null,
+      "assessment": "21,000 high-resolution industrial and checkout images with instance masks. Segmentation benchmark. No shelf layout, gap labels or chronological stock events."
+    },
+    {
+      "group": "D",
+      "title": "Retail Shelf Void Detection",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/aminefaris/retail-shelf-void-detection-dataset",
+          "utc": "2027-01-01T08:13:09.470790+00:00",
+          "metadataSha256": "5887cca40c84a5fe90f3cafeeed3bbf60840522b5e81c20a7275163107376908",
+          "metadataBytes": 7278
+        },
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/list/aminefaris/retail-shelf-void-detection-dataset?datasetVersionNumber=1",
+          "utc": "2027-01-01T08:14:03.879226+00:00",
+          "metadataSha256": "e4d10988def48e62c252bfd4bcae8ebd59f85856e1fc9063687a436e5f3ed14b",
+          "metadataBytes": 10792
+        }
+      ],
+      "licenseSignal": "Conflict between CC BY-NC-SA 4.0 in the license field and CC BY 4.0 in the description",
+      "gate": "BLOCKED_LICENSE",
+      "publisherSize": 44647868,
+      "assessment": "536 images claimed, YOLO void boxes. Relevant to image-level gaps. Hold until the license and annotation rights agree. No item, site or clock correspondence assumed."
+    },
+    {
+      "group": "D",
+      "title": "MMPTRACK",
+      "sources": [
+        {
+          "url": "https://iccv2021-mmp.github.io/subpage/dataset.html",
+          "utc": "2027-01-01T06:20:38.478623+00:00",
+          "metadataSha256": "3d5299a0815de03fd102fdeec1602377e6b8ccb15334a43f8455b0c715395608",
+          "metadataBytes": 10344
+        }
+      ],
+      "licenseSignal": "Terms and application required",
+      "gate": "SPATIAL_ONLY",
+      "publisherSize": null,
+      "assessment": "Five staged indoor environments, person boxes, footpoints and camera calibration. No SKU or shelf stock. No application, footage or tracking here."
+    },
+    {
+      "group": "D",
+      "title": "Perceive",
+      "sources": [
+        {
+          "url": "https://huggingface.co/datasets/prcvlabs/multiview-retail-tracking/raw/6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5/README.md",
+          "utc": "2027-01-01T06:20:42.749832+00:00",
+          "metadataSha256": "4c88ac43a5ed54e55b6c8348cf95b69bfdbeaf713ff5bc6b2cc6145580e55186",
+          "metadataBytes": 13956
+        }
+      ],
+      "licenseSignal": "CC BY-NC 4.0",
+      "gate": "SPATIAL_ONLY",
+      "publisherSize": null,
+      "assessment": "Publisher describes 527 MP4 files, overhead stereo, calibration and CAD. Existing Site03 kept separate. No SKU placement, same-store link, physical time or geometry approval inferred."
+    },
+    {
+      "group": "A",
+      "title": "Inventory Demand Forecasting and Stockout Risk",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/jayjoshi37/inventory-demand-forecasting-and-stockout-risk",
+          "utc": "2027-01-01T09:54:59.343593+00:00",
+          "metadataSha256": "290a16e40f484135261195f11f3524fc89bac325edd672c9af2fadf51a36030a",
+          "metadataBytes": 6297
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain",
+      "gate": "SYNTHETIC",
+      "publisherSize": 125494,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "B",
+      "title": "Shelf Gap: Retail Stockouts and Hidden Demand",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/labring/shelf-gap-retail-stockouts-and-hidden-demand",
+          "utc": "2027-01-01T09:54:59.347593+00:00",
+          "metadataSha256": "0172198c87c200bca082b1aed1bbf1f4b9f4dbc41f4ec7e717f8f6f0c1fad7ea",
+          "metadataBytes": 9926
+        }
+      ],
+      "licenseSignal": "Attribution 4.0 International (CC BY 4.0)",
+      "gate": "SYNTHETIC",
+      "publisherSize": 8770727,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "A",
+      "title": "Retail Sales, Inventory & Purchases Data (2024)",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/surajs17/retail-sales-inventory-and-purchases-data-2024",
+          "utc": "2027-01-01T09:54:59.344593+00:00",
+          "metadataSha256": "534de03eaad0ba96152eee39a0dc90e719b122b01cba5514e9fee81fbfe4f606",
+          "metadataBytes": 7193
+        }
+      ],
+      "licenseSignal": "MIT",
+      "gate": "SYNTHETIC",
+      "publisherSize": 1996298508,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "B",
+      "title": "Indian Pharmacy Demand & Stockout Forecasting",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/algozenith/indian-pharmacy-demand-and-stockout-forecasting",
+          "utc": "2027-01-01T09:54:59.922030+00:00",
+          "metadataSha256": "3663cc450f11602585c0f878f57ef03f259b7296d76f163e654877287ef04608",
+          "metadataBytes": 40808
+        }
+      ],
+      "licenseSignal": "Attribution 4.0 International (CC BY 4.0)",
+      "gate": "SYNTHETIC",
+      "publisherSize": 8671275,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "C",
+      "title": "India Quick Commerce Orders 2025-2026",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/abirambharathisa/india-quick-commerce-orders-2025-2026",
+          "utc": "2027-01-01T09:54:59.808267+00:00",
+          "metadataSha256": "54d8a11bbdae42b59b3ef1f4c4a472064c9f8c8647c5749d41e410e3b7dd69f5",
+          "metadataBytes": 10568
+        }
+      ],
+      "licenseSignal": "CC0: Public Domain",
+      "gate": "SYNTHETIC",
+      "publisherSize": 61141217,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    },
+    {
+      "group": "C",
+      "title": "Retail Sales Dataset: 12 Grocery Stores",
+      "sources": [
+        {
+          "url": "https://www.kaggle.com/api/v1/datasets/view/theworkgym/retail-sales-dataset-12-grocery-stores",
+          "utc": "2027-01-01T09:54:59.809264+00:00",
+          "metadataSha256": "18863fb8e85a25b33dd44a5cf29d8be9108d3fa6c28542647c5254eaa0dd3609",
+          "metadataBytes": 12657
+        }
+      ],
+      "licenseSignal": "Other (specified in description)",
+      "gate": "SYNTHETIC",
+      "publisherSize": 149655,
+      "assessment": "The v1 description marks simulated operations, synthetic data or a fictional retailer. Excluded from real studies."
+    }
+  ],
+  "queryEvidence": [
+    {
+      "url": "https://www.kaggle.com/api/v1/datasets/list?search=stockout",
+      "utc": "2027-01-01T03:48:35.346750+00:00",
+      "metadataSha256": "de5e978fba497e0b4003b1e64b8031c6f5b0646f9be3d83542ee90ab38896ed7",
+      "metadataBytes": 71618
+    },
+    {
+      "url": "https://huggingface.co/api/datasets?search=inventory",
+      "utc": "2027-01-01T03:49:39.507969+00:00",
+      "metadataSha256": "cdb0906d89fb3768fe47cd913b90e8e3b7c6a1ab26fb777f959209f4c1b8440e",
+      "metadataBytes": 136233
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22replenishment%22%20AND%20%22retail%22%20AND%20resource_type.type:dataset",
+      "utc": "2027-01-01T03:50:49.770803+00:00",
+      "metadataSha256": "a35e31a686c5549e95181912e03e025a2f106edfe4e16b344e8cfae0b871ede8",
+      "metadataBytes": 493
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22replenishment%22%20AND%20%22stock%22&size=12",
+      "utc": "2027-01-01T05:41:43.409224+00:00",
+      "metadataSha256": "bee5a5a5445623930ef635d2f14052028c510d2aa968f34f675546b94e88e3fc",
+      "metadataBytes": 99882
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22retail%22%20AND%20%22replenishment%22&size=12",
+      "utc": "2027-01-01T05:41:45.089179+00:00",
+      "metadataSha256": "3e55344915df772864b2a38508c8438937c5e74df09e274f197a70dc0df06ab9",
+      "metadataBytes": 89520
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22stockout%22%20AND%20%22stores%22&size=12",
+      "utc": "2027-01-01T05:41:46.034723+00:00",
+      "metadataSha256": "de8744d97131fd4c2f3fa216e3a2ef7bac8d73eaac344540fae91fe0ceff50d0",
+      "metadataBytes": 96415
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22on%20hand%22%20AND%20%22units%20sold%22&size=12",
+      "utc": "2027-01-01T05:41:46.749827+00:00",
+      "metadataSha256": "ebbe9a09a98479f8882d2b5ae05b5a2a1e2c1f8d43f9fdb10f761975d4fc0f15",
+      "metadataBytes": 7282
+    },
+    {
+      "url": "https://zenodo.org/api/records?q=%22inventory%20balance%22&size=12",
+      "utc": "2027-01-01T05:41:47.398733+00:00",
+      "metadataSha256": "54635962ea68dd0b6449c753304e513f2814f2153b60166b5f71136f505140fc",
+      "metadataBytes": 104711
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22inventory%20balance%22%20AND%20%22sales%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T05:41:29.313889+00:00",
+      "metadataSha256": "2d66df71b15354309b0da5a38f72fd91f2854677386de74c6b9666444906fe4e",
+      "metadataBytes": 9567
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22stock%20levels%22%20AND%20%22retail%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T05:41:42.199010+00:00",
+      "metadataSha256": "8ae0ef9eb41bae059a715fbe91e02ea4852ea4ff53bb90cbd0463e19ed22d898",
+      "metadataBytes": 22450
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22shelf%20availability%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T05:41:43.009990+00:00",
+      "metadataSha256": "3bb6afd46147e649628e5655a16e432087180d6f990c789470a74075244dcd09",
+      "metadataBytes": 26595
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22pharmacy%20inventory%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T05:41:46.181306+00:00",
+      "metadataSha256": "3e707db95da92814cf82c18bc2cfb2201731e580dea69e94b371605a6a16cb01",
+      "metadataBytes": 189
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22retail%20inventory%22&resource-type-id=dataset&page%5Bsize%5D=20",
+      "utc": "2027-01-01T05:41:44.858017+00:00",
+      "metadataSha256": "fe931827d1565a4e3058563e77ab4fe24a96807cd6913e6e2be41c7d9953cf62",
+      "metadataBytes": 72416
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22inventory%20transactions%22%20AND%20(shop%20OR%20retail%20OR%20stores)&resource-type-id=dataset&page%5Bsize%5D=50",
+      "utc": "2027-01-01T06:19:18.535272+00:00",
+      "metadataSha256": "bd94cc90ca6d531d8962be869657457272678d7a30ebb42926151af28ac140b9",
+      "metadataBytes": 236
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22goods%20receipts%22%20AND%20(sales%20OR%20replenishment)&resource-type-id=dataset&page%5Bsize%5D=50",
+      "utc": "2027-01-01T06:19:36.728880+00:00",
+      "metadataSha256": "395cbaadc2143ca33fecc10dc4d549ebea67de12a4c464bcac782efcb85280e3",
+      "metadataBytes": 222
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22stock%20movements%22%20AND%20(store%20OR%20retail%20OR%20grocery%20OR%20pharmacy)&resource-type-id=dataset&page%5Bsize%5D=50",
+      "utc": "2027-01-01T06:19:37.798259+00:00",
+      "metadataSha256": "e989f66e78a7d04e38d9c5897694a8048bc298f5d2a87ed5092e96469e749283",
+      "metadataBytes": 23577
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22replenishment%22%20AND%20(grocery%20OR%20supermarket%20OR%20retailer)&resource-type-id=dataset&page%5Bsize%5D=50",
+      "utc": "2027-01-01T06:19:34.827148+00:00",
+      "metadataSha256": "61e28094d0c155442899988daaec8f5498d0530aea52c32592909b7254f3e2c5",
+      "metadataBytes": 33006
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22inventory%20records%22%20AND%20%22sales%22&resource-type-id=dataset&page%5Bsize%5D=50",
+      "utc": "2027-01-01T06:19:52.050757+00:00",
+      "metadataSha256": "534542b5c653fc86867f3267e78a230d9ae5a179e71bd160efd2d2ad1ddbf705",
+      "metadataBytes": 38764
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22ending%20inventory%22%20AND%20%22purchases%22&resource-type-id=dataset&page%5Bsize%5D=40",
+      "utc": "2027-01-01T07:52:19.211846+00:00",
+      "metadataSha256": "5082114590bdb17d139c47326eafbdf08cf7a321ed6f49ecd069afd98ed4425d",
+      "metadataBytes": 211
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22stock%20receipts%22%20AND%20sales&resource-type-id=dataset&page%5Bsize%5D=40",
+      "utc": "2027-01-01T07:52:19.359798+00:00",
+      "metadataSha256": "7f883955505bd081e4d13d9fbae274ac8e2a56c5acf254fd3578c70b9a56d7b4",
+      "metadataBytes": 199
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22shelf%20stock%22%20AND%20%22retail%22&resource-type-id=dataset&page%5Bsize%5D=40",
+      "utc": "2027-01-01T07:52:29.683249+00:00",
+      "metadataSha256": "7d9effd4e04c4a303b15e3b1a9e5987ed59cd24fc04e119ce4e656dd32fd998c",
+      "metadataBytes": 203
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22daily%20orders%22%20AND%20(bakery%20OR%20pharmacy%20OR%20grocery)&resource-type-id=dataset&page%5Bsize%5D=25",
+      "utc": "2027-01-01T06:42:03.357183+00:00",
+      "metadataSha256": "bd6ef8a72ddf12768749c685cafa410bdf00a7954e020afbb1fa692fdaf82671",
+      "metadataBytes": 231
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22initial%20stock%22%20AND%20%22purchases%22%20AND%20%22sales%22&resource-type-id=dataset&page%5Bsize%5D=25",
+      "utc": "2027-01-01T06:42:21.532248+00:00",
+      "metadataSha256": "f3bf9dd07af02fa54d029cedaaa3c854bbbc6536915818545539c57ffa8b5db3",
+      "metadataBytes": 228
+    },
+    {
+      "url": "https://api.datacite.org/dois?query=%22retail%22%20AND%20%22inventory%20movements%22&resource-type-id=dataset&page%5Bsize%5D=25",
+      "utc": "2027-01-01T06:43:00.965733+00:00",
+      "metadataSha256": "8f0139b3cf09d3bb6a9f7ba4899568232531247d0309d95c5a6f549eb8a5d01b",
+      "metadataBytes": 211
+    }
+  ],
+  "incomplete": [
+    {"name": "GroZi", "url": "https://grozi.calit2.net/grozi.html", "result": "URLError at project root and project page. Rights and annotations unverified."},
+    {"name": "Harvard Dataverse", "url": "https://dataverse.harvard.edu/api/search", "result": "HTTP 429 on the bounded search batch. No further requests."},
+    {"name": "OpenML", "url": "https://www.openml.org/api/v1/json/data/list/data_name/retail/limit/30", "result": "HTTP 412. No conclusion about availability."},
+    {"name": "DataCite", "url": "https://api.datacite.org/dois", "result": "Six additional searches timed out. Only separately completed records support these findings."}
+  ]
+}
