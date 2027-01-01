@@ -3,7 +3,7 @@ import { asDate, type Detail } from './contract';
 
 export const policies = { fixed: 'Đặt một lần hôm nay', reorder: 'Theo điểm đặt lại', minmax: 'Tối thiểu – tối đa',
   periodic: 'Kiểm tra định kỳ', safety: 'Dự trữ an toàn', forecast: 'Theo dự báo', quantile: 'Theo phân vị', none: 'Không bổ sung' };
-export const options = { custom: 'Tự chọn chính sách và ngày giao', S1: 'Dùng điểm đặt lại cao hơn', S2: 'Tăng lượng đặt 50%', S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%',
+export const options = { custom: 'Tự chọn chính sách và ngày giao', S1: 'Đặt theo ngưỡng cao hơn', S2: 'Tăng lượng đặt 50%', S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%',
   S5: 'Khuyến mại 3 ngày', S6: 'Nguồn cung giảm 30%', S7: 'Dùng chính sách dự trữ an toàn cao hơn', S8: 'Đặt theo dự báo', S9: 'Tăng cầu và trễ giao' };
 export const fields = {
   days: ['Thời gian (ngày)', 1, 90, '21'], leadTime: ['Giao sau (ngày)', 1, 30, '3'], quantity: ['Lượng đặt', 1, 100000, '10'],
@@ -17,7 +17,9 @@ export const fields = {
 } as const;
 export const defaults = () => Object.fromEntries(Object.entries(fields).map(([name, rules]) => [name, rules[3] as string]));
 
-export const variantsFor = (policy: string) => Object.fromEntries(Object.entries(options).filter(([key]) =>
+export const variantsFor = (policy: string) => Object.fromEntries(Object.entries({
+  ...options, ...(policy === 'reorder' ? {} : { S1: 'Chuyển sang đặt theo ngưỡng cao hơn' }),
+}).filter(([key]) =>
   (key !== 'S2' || ['fixed', 'safety', 'reorder'].includes(policy)) &&
   (policy !== 'none' || !['S3', 'S6', 'S9'].includes(key))));
 

@@ -27,7 +27,8 @@ const result = z.object({ unitAssumption: z.literal('ONE_FOR_ONE_UNVERIFIED'), s
     id: z.string(), title: z.string(), firstSample: metrics, policy: z.object({ policy: z.enum(Object.keys(policies) as (keyof typeof policies)[]),
       leadTime: n, delay: n, quantity: n, point: n, safety: n, maximum: n, period: n }),
     distribution: z.object({ mean: z.object({ lostDemandUnits: n, endingStock: n, averageInventory: n, serviceLevel: n,
-      orderedUnits: n, confirmedUnits: n }), range95: z.tuple([n, n]).nullable(),
+      orderedUnits: n, confirmedUnits: n, holdingCost: n.nullable(), shortageCost: n.nullable(),
+      orderingCost: n.nullable() }), range95: z.tuple([n, n]).nullable(),
       pairedLoss: z.object({ estimate: n, mc95: z.tuple([n, n]).nullable() }),
       halfRunMeanDifference: n.nullable() }),
     openingOrder: z.object({ orderedUnits: n, confirmedUnits: n, lead: n }),
@@ -45,6 +46,8 @@ const metricNames = {
 } as const;
 function Sensitivity({ run }: { run: Result }) {
   const stress = run.scenarios.some(s => ['S4', 'S5', 'S9'].includes(s.id));
+  const costs = (['holdingCost', 'orderingCost', 'shortageCost'] as const)
+    .filter(key => run.scenarios.some(s => s.distribution.mean[key] !== null));
   return <section className="iv-panel" aria-label="So sánh trung bình">
     <h2>Trung bình qua {run.configuration.samples} lần lấy mẫu</h2>
     <p>Kết quả mô phỏng {run.configuration.days} ngày, tính theo đơn vị bán. A là phương án tham chiếu.
@@ -66,6 +69,17 @@ function Sensitivity({ run }: { run: Result }) {
       </table>
     </div>
     <p>Đối chiếu lượng thiếu với lượng tồn phải giữ và lượng đặt. Quy đổi 1:1 giữa tồn và bán là giả định.</p>
+    {costs.length > 0 && <>
+      <h3>Chi phí trung bình theo giả định</h3>
+      <p>Chỉ hiển thị thành phần đã nhập, cùng một đơn vị tiền cho cả ba phương án.</p>
+      <div className="iv-scroll" tabIndex={0} role="region" aria-label="Chi phí mô phỏng trung bình">
+        <table><thead><tr><th>Thành phần</th><th>A</th><th>B</th><th>C</th></tr></thead>
+          <tbody>{costs.map(key => <tr key={key}><th scope="row">{metricNames[key]}</th>
+            {run.scenarios.map(row => <td key={row.id}>{fmt(row.distribution.mean[key])}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>}
     <details><summary>Độ nhạy và sai số lấy mẫu</summary>
       <p>Khoảng phân vị 95% cho biết mức biến động của số đơn vị thiếu trong mô phỏng.
         Từ 30 mẫu, khoảng 95% của chênh lệch trung bình chỉ đo sai số lấy mẫu.</p>

@@ -62,7 +62,7 @@
     }
   ],
   "vn2Service": {"wallSeconds": 2.8754898, "cpuSeconds": 1.766, "processPeakRSS": 298573824},
-  "dailySimulation": {"wallSeconds": 1.0658805, "cpuSeconds": 0.25, "processPeakRSS": 110784512},
+  "dailySimulation": {"wallSeconds": 1.08352, "cpuSeconds": 1.047, "processPeakRSS": 148189184},
   "vn2": {"wallSeconds": 1.6868615, "cpuSeconds": 1.218, "primarySimulationMs": 293.1465, "processPeakRSS": 280985600},
   "supplyCycle": {"wallSeconds": 9.6850276, "cpuSeconds": 6.593, "meanPerSkuRss": 145837995, "peakRss": 177315840},
   "forecast": {

@@ -107,3 +107,48 @@ test('late corrections cannot initiate a simulation from a date before they were
     { kind: 'InventorySnapshot', quantity: 3, businessDate: '2024-02-28', availableAt: '2024-03-01', line: 1 })], '2024-03-01');
   assert.throws(() => simulateReplenishment({ state, history: [] }, { dailyDemand: 1 }), { code: 'BLOCKED_EVIDENCE' });
 });
+
+test('decimal demand rounds half-up on the cumulative total without moving order thresholds', () => {
+  const empty = snapshot(0);
+  const supply = { policy: 'none', days: 10, dailyDemand: 0.05, shortageCost: 100, scenarios: ['S0'] };
+  const [base] = simulateReplenishment(empty, supply).scenarios;
+  assert.deepEqual(base.daily.map(event => event.demandUnits), [0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  assert.equal(base.firstSample.shortageCost, 100);
+  assert.equal(simulateReplenishment(empty, { ...supply, dailyDemand: 0.049999999999999996 })
+    .scenarios[0].firstSample.demandUnits, 0, 'do not apply an indiscriminate rounding tolerance');
+  const settings = { days: 7, policy: 'safety', leadTime: 25, safety: 0, dailyDemand: 0.28,
+    scenarios: ['S0', 'S7'], samples: 30, variability: 2 };
+  const detail = snapshot(8);
+  const result = simulateReplenishment(detail, settings);
+  assert.equal(result.scenarios[0].openingOrder.orderedUnits, 0);
+  assert.equal(result.scenarios[0].daily[1].orderedUnits, 10);
+  assert.equal(result.scenarios[1].openingOrder.orderedUnits, 10);
+  assert.equal(result.outputChecksum, simulateReplenishment(detail, settings).outputChecksum);
+});
+
+test('promotional demand, holding charges and safety levels use exact source totals', () => {
+  const [base, promo] = simulateReplenishment(snapshot(1), { days: 7, policy: 'none',
+    holdingCost: 0.1, dailyDemand: 0.06, scenarios: ['S0', 'S5'] }).scenarios;
+  assert.equal(base.firstSample.holdingCost, 0.7);
+  assert.equal(base.distribution.mean.shortageCost, null);
+  assert.equal(base.distribution.mean.holdingCost, 0.7);
+  assert.equal(promo.firstSample.demandUnits, 1);
+  const detail = snapshot(8);
+  const history = detail.history.slice(-25).map((r, i) => ({ ...r, sales: i < 7 ? 1 : 0 }));
+  const [safety] = simulateReplenishment({ ...detail, history }, { policy: 'safety', safety: 0,
+    leadTime: 25, days: 25, scenarios: ['S0'] }).scenarios;
+  assert.equal(safety.openingOrder.orderedUnits, 0);
+  assert.equal(safety.firstSample.demandUnits, 7);
+});
+
+test('variants disclose when they replace the chosen policy, preserving missing cost components', () => {
+  const [a, b, c] = simulateReplenishment(snapshot(0), { days: 2, samples: 30, policy: 'none',
+    shortageCost: 0, orderCost: 5, dailyDemand: 0, scenarios: ['S0', 'S1', 'S7'] }).scenarios;
+  assert.equal(a.distribution.mean.orderingCost, 0);
+  for (const row of [b, c]) {
+    assert.match(row.title, /Chuyển sang/);
+    assert.equal(row.distribution.mean.orderingCost, 5);
+    assert.equal(row.distribution.mean.shortageCost, 0);
+    assert.equal(row.distribution.mean.holdingCost, null);
+  }
+});

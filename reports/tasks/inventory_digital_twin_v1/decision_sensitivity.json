@@ -14,7 +14,7 @@
     "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
     "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95",
     "packages/retail_dashboard/inventory_decision.mjs": "f8b90a9a10a08d144f06254d5856f0efcceb1dde4356635ac3de4f33f61c6013",
-    "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4"
+    "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146"
   },
   "studies": [
     {
@@ -406,7 +406,7 @@
         }
       },
       "orderedStateDigest": "c9018ce29e16b099ac79800415f6055344d993f2ba0987db8b980353634e3233",
-      "performance": {"seconds": 26.1561871, "cpuSeconds": 22.39, "storeEndSamples": 29, "meanRss": 439835542, "processPeakRss": 669843456}
+      "performance": {"seconds": 26.4291176, "cpuSeconds": 22.624, "storeEndSamples": 29, "meanRss": 445777567, "processPeakRss": 676245504}
     },
     {
       "id": "set-d",
@@ -679,7 +679,7 @@
         }
       },
       "orderedStateDigest": "e464457149d95d04fdbe4a78e3b4eeb8186aae9e5f041399a7d621d320915797",
-      "performance": {"seconds": 19.5055213, "cpuSeconds": 16.625, "storeEndSamples": 40, "meanRss": 655344742, "processPeakRss": 669843456}
+      "performance": {"seconds": 19.4835315, "cpuSeconds": 16.875, "storeEndSamples": 40, "meanRss": 662024294, "processPeakRss": 676245504}
     }
   ]
 }

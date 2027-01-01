@@ -2,10 +2,10 @@
   "daily": {
     "mode": "SIMULATION_ONLY",
     "source": "set-c",
-    "version": "inventory.replenishment.1.3",
+    "version": "inventory.replenishment.1.4",
     "implementations": {
-      "scripts/inventory_sensitivity.mjs": "9e7f02c7881c9807fe60cad1dd0a88d3c4d5389ec80e98f7ae80685904c3a927",
-      "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
+      "scripts/inventory_sensitivity.mjs": "ea8cc894598681f6e6a66c4b81ceb3009e7ebf9b729bd54db9574cc97f469dfb",
+      "packages/retail_dashboard/inventory_simulation.mjs": "78fff283142895093eaa5acb975c9e4f806c4c22e9e391de3d180f849deea146",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
       "packages/retail_dashboard/inventory_ledger.mjs": "4edc0722be390d6e7ab498853d2e59a43702e10289027b21471b6d69a03efb95"
     },
@@ -25,22 +25,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "7b1b597b658da722608a37d8e6926a833d9e674d7d1c770a99421c58976a9e9a",
-            "output": "9ea1b17f40c543eec2be6b6362f8e97d2af7e5eee9166f43bc1b5ebe7f68f811",
+            "input": "5bfba0e9aad1306c9c3ef6ab977f2c45df0d5ab9e58e9ca3706da1e26eee6dbb",
+            "output": "b9536abcdab2527171be003424fcd3015af357a9c7572737ddeea1379630e812",
             "lostMean": 0.005,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "e52187ee24d96f9ae22d92181e45123cdbe1b904ca48bad6d9e6eb30fed71c0c",
-            "output": "2d066bcbe54ba023494f0d074b0a1d71644edb9919100f6d8a1b7ea5ea3c9edd",
+            "input": "d19a6fe04d10d390020ef44a5b8e787068cc0f1b993e029c97306d74a37c5c6a",
+            "output": "5c3aa947f3e1538c920182d289788b0b0d4e1e5eeed19c561b81cffb211f2378",
             "lostMean": 0.265,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 7,
-            "input": "76094b147ee041fd8ed3582b8056d546784a8799d75b229e3d878db2256416f6",
-            "output": "d2a0ec57fc1a14a1c233b750bda65b6611faa4ab3a64c4ff6e79de7c11bd1ce1",
+            "input": "aee6ac16ea8aaa3e2e6eaa4765bb184f3edd643c14a5e2103a59e60afc952ae1",
+            "output": "e788b0f0462750bcd0bf885d1c50fa870a509b4dff8196ba1c1c7f2e5f5a8d8d",
             "lostMean": 2.415,
             "lostPI95": [0, 7]
           }
@@ -57,22 +57,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "7749548a99226bd1847f15440bb5a946dcb26d04a7f3f86e184204c2a46393b8",
-            "output": "575e21f507f644330143b81704072df3e5e10b08682cbb7e2ce1cb67b0c8867e",
+            "input": "0f15a8082a594b3d51eb03570c0198b7bf6eda26266ec374396f3c0777cb6090",
+            "output": "7d119c49376a0b787a71f6611e72f03ff9acedf2070de2b33a575153bd8edb3c",
             "lostMean": 0.22,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 3,
-            "input": "89e879d24c2057debb5b41a72c29ce7a5cba38aa9a0320c6fd06ed29e1109131",
-            "output": "2e77fb0327172b9bfdbefa2ec65500911a82f6bb3c60f4f968575bb0d4033903",
+            "input": "343006b1e6689673e8c938dbcb21cdef6db3fc9a4801e11317c9e010c5f62c12",
+            "output": "4b781b80e0998659165fb7b932e70c4c5a31139531f6695d8d7f9fd3843a346c",
             "lostMean": 1.235,
             "lostPI95": [0, 4]
           },
           {
             "leadTime": 7,
-            "input": "80fbb28fafe49164bdbf991e42d32fb3a8933b7c94103d525d58b5d7fa86df34",
-            "output": "2c3d46074f98bb73d77d204e44057c04db7307945852667a46348ffd081fdd9f",
+            "input": "9d7752c818f948b0a7d462c35c04c810436e5795d9ec7f71dcba316aa0bee14a",
+            "output": "75c2dc37e30593fabdded92bf8b8f672be5b423e3cfe1f4f7a45c44d9b97db7c",
             "lostMean": 4.48,
             "lostPI95": [1, 10]
           }
@@ -89,22 +89,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "05cdffecb877935a8bdac42b492dd7a3a8e49fb3b14a3ebba2257fc561dc4a2e",
-            "output": "6aff51f898b5587aea898bff4ff103637a4acd136f8975f80b1c3a29815ff3f8",
+            "input": "844aa4cba2458e77fe26c48f83b6ba393de9b2f60fc772aa07f6f21ad4cfe870",
+            "output": "a0c7eb9361ddde9300ad4e17c17d0d8dd7c8638a37a784c1010d768b0ca46dee",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "2d64ea818eff903b0585bb3aa4e666edde6b39ab5c6f12fa21358f941ae9a2e9",
-            "output": "14b6702e0cd49700869a4921756027ca396a0618a4220ba231d4322c07aa4e62",
+            "input": "de089a2a2b7ee51f205aa0102facae216925e39461b1ade59b89c08776615d41",
+            "output": "4dac7c6881b8a65013c08b8cd6f7d484fdca0821c5c08d5530aded07a33827b1",
             "lostMean": 0.01,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "f6c199da1f08ea41a1c284a484a8f7266b126bc9933955c8a0509ae07895f542",
-            "output": "656da4eb5cc09812229e9bd84c1316e2157a09067eb78b1ff66d122de3db980d",
+            "input": "eab4bdff3722049d64c139ab5b7d7e60044d6fba772122b7ac548377605da9f1",
+            "output": "9e01355524e9ad5fd239721d05546d29d057eb4e8324b35b1f459725214cfb5b",
             "lostMean": 0.28,
             "lostPI95": [0, 3]
           }
@@ -121,22 +121,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "a127a1bc1fea688769d55e1b8c7d0ab8c07492953e244e51604ea008d3c262a1",
-            "output": "1b869d171812bb5ef65ee82db674f12110aa6fc985cbb79a8bba30e62362ef4e",
+            "input": "70dfa2e8e43e8a21ee225dd1561dc2254e19c2a57c2cb1c4d66ff06b34023265",
+            "output": "1d781310649a4abe19aa9a7706b25b59c30548c8aef9a9c87f81a416ff3c8d79",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "ab5844932da59d25ef8c36e04d1bca595de3ea2b36022ea373610e7f60dc7543",
-            "output": "ad25b7cab454fddc3c6a6adb15cb55fe2685ccf683ac0c21905e3ebb78c35765",
+            "input": "e0715bd4e524d3c00b6722e98c5ebde0ec91009b42288559da13f2fb42ce6b5f",
+            "output": "2f59bfbde4e7e7f659953edfd265b4dc54a2227cebaff67e2203b1f2f0e860a3",
             "lostMean": 0.075,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 7,
-            "input": "729931ac79fb8d066a8009a15c92fbbf2aa917655040c62733c6e90b945f0300",
-            "output": "ae6d94d02a5f2f3e4ad2a3bd5facc4de53d375536c7e145741eafeaa7b4ceebe",
+            "input": "9f24548fd701ed2185b079513137ee2eb4bfa13f37429ed9307828b57ffe0ddf",
+            "output": "81b7323ed098f8589c2faa66c46c9b51eadb3d2ab3d2e35b066d79d395b94ae6",
             "lostMean": 0.705,
             "lostPI95": [0, 4]
           }
@@ -153,22 +153,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "6c592dad2e83667e6abc281e3783583cbb02081bb0fda23c704b08296a431654",
-            "output": "7f9b7f45cb56e12d82a8b601199f7fc6ca34316e4caa2bfadf080a60632399b1",
+            "input": "18723f0493d04a0904e822b52f0e42a9169014fe1a5227a83c6f4bc2fbcd2ce3",
+            "output": "78dc128bff315ff05615092d7c6f4075fcadc34f83dd817d0593fdf9bf890bd0",
             "lostMean": 0.065,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 3,
-            "input": "a04b28e9b0d5582fe3b15aa204eefa84c4033ee0ff4d43827a25c536ae672b6b",
-            "output": "f074ff1289f471c8b45f171171b63e6eb19ae10523caf47455bef741ff1114a1",
+            "input": "00a2d3fd837a5db9c05e580872eacf59b959593c49e33a6fdaa4d02a415112f1",
+            "output": "858aac4fcd8e06b1e555381be382f2fe91483b1195c66d86aacbcc89540dfd92",
             "lostMean": 0.345,
             "lostPI95": [0, 3]
           },
           {
             "leadTime": 7,
-            "input": "a00856753b08a6249928cf61a972d8954abe33585cf67bc193e62250c5bcc107",
-            "output": "9e87b156013fdb4194149dce2126e4cd86e2648f008822ee98eb7574011d6ca3",
+            "input": "89b0cd77ac24e0c3ac15939beb66e0299f6e413ac2375a39af4dca1366a7865a",
+            "output": "5ca5ebcea540c4132a9cc733f134758d9d618314bdd34d4873d58ac24db60c61",
             "lostMean": 1.265,
             "lostPI95": [0, 6]
           }
@@ -185,22 +185,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "5d4fb07c4da14310346de5b92a12330fda1630b61ae7e6d19d110b380616e0f4",
-            "output": "a27e0b4ca4328df31e5cf19c8992f41f51fdda5af20197714fb73b7cc043701a",
+            "input": "d1600cb890a0da109cfe9e2c700ac7de8018b814ec94f75c5dc86d295482fec2",
+            "output": "03241a7811a4523ea9a4571b4f4515c3d1d09b752233258304ae0d0b75b06cbd",
             "lostMean": 0.035,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "9ffd2094620f4c7f97c084cd38e47585832834c90684bd53dc2c6962a8f8e319",
-            "output": "e7f0540a5296ad0e4efb223f5fc1ed777a42a4b6b996ed04cf0d7e4f18beff21",
+            "input": "0181f1b7321cc159145c935f785d5dc3b476e48902b3ac6237e887ba1302f52b",
+            "output": "041512ce8d491207d5a7ceeea4656dcb87aa3003489ba24524786b7c450e02f2",
             "lostMean": 0.325,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 7,
-            "input": "eb531b0ef5e02a7f7a3514acb4e5276b567243274fd6373ecf200f364afcbae8",
-            "output": "0e1ad326472a9438fe80ef2fb40d588b76a71fd7ab3ecc81383057928e0fdeba",
+            "input": "ca3847f6b9271548a5ac96ec42b99aa2b81a5b85453fd87347c344b7809181f5",
+            "output": "75f40e1f7717533894824cfd5034f8191af85912745dac872a934a30f94b2b70",
             "lostMean": 1.69,
             "lostPI95": [0, 7]
           }
@@ -217,22 +217,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "ee1178328fc260969839e346d4f2ebfe8325ed574bb29303815b944524a67902",
-            "output": "945538122f03a3a078c0945cdb5c38bfcb5cb02fe5dd211620531ff890bef528",
+            "input": "8242f753af64e8188ec4990393ba8f15702773f23291cd8de5f3c8bb4afa6b38",
+            "output": "535d229980669fe7097602c64e68a2288d25ce01552c95f0451fe6a4cb2264bb",
             "lostMean": 0.14,
             "lostPI95": [0, 2]
           },
           {
             "leadTime": 3,
-            "input": "66192e11b12994a133f244df209f71d1ebce8d6e0cadb2e0ab4e6f676ab1fd8f",
-            "output": "98e9a42a9c3ae93c6b9528e36fc301071d655262e680e6b01f31e5b8ec8f9ae6",
+            "input": "a91c6f6c84f7ae45a16043f58823a4abd264b86848c62cd8d9b79bb4ed20fa07",
+            "output": "e6853b9038a2995efbd60783034271c330293dff3f82ec9a237232f2be54be6d",
             "lostMean": 0.65,
             "lostPI95": [0, 4]
           },
           {
             "leadTime": 7,
-            "input": "a7874531f521a9e1cc3d7d475d60904092274f8598ffa6715423c40d9f2f1781",
-            "output": "797bfb05db52b474434ee647f0e7eb2eb91c878615f7ed1f38d4e1cb683c3d0a",
+            "input": "5095b233ad391f8f49bfb9ade192ed428f0488a5a3319d6e8f02bda4abf779e4",
+            "output": "9305e7d831f6ec25d9255d2ea1a8148a22385881c5f13ceaf2c1bc31afd627b7",
             "lostMean": 2.085,
             "lostPI95": [0, 6]
           }
@@ -249,22 +249,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "9de934a77f93bf8ceac7a15cdd0b19972449f8e155e432cd29f7af8c4273ccc6",
-            "output": "4f44abb1cc62404555cf90653e5e247618984da3b66fe63e878ef9cbea77dcfc",
+            "input": "8a04b355df62721a434d35d8cd824d874a7542f00dbac0d7400b3ede1f746cf1",
+            "output": "cc35f43721cf58fadc9ee5102e5d6423b88810a7cf9bcca5d6b67eabb232693c",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "bca591bbcef573a0b8ed0cfcf6b6b486f6d3ad8db49e6837676636feb16a7a55",
-            "output": "1ee580be1256779ab5eaac27a0750cbbe23c34124ce7466c2d5818d6a4a93af6",
+            "input": "06d749ecd35f318ff53fde9362a95228b5ac01a02dbde0e41307e73d82b24333",
+            "output": "7621b8a81bd4be7e5d77719045720039c981b1c3453f53c1ca8572166bdb947c",
             "lostMean": 0.065,
             "lostPI95": [0, 1]
           },
           {
             "leadTime": 7,
-            "input": "d9157eb706fbe86af7ee67fbe62aca747b6f24c4fc3e607308029d4ae3276f3b",
-            "output": "c3fd2aeb024db693a09f03d997a780e6b2329fdb98a93175a5aa83fc56d7bd6d",
+            "input": "c80719abce35ca23e3a48f0645ae174c04ca914324df85724fc1a6911d9133a1",
+            "output": "5c96c91b976bfa22884aee642efa029e42a373f251bd85b1238a3bdb3759894f",
             "lostMean": 0.595,
             "lostPI95": [0, 4]
           }
@@ -281,22 +281,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "27b52fe79b29218da0fdc610debfcbb17b6a0ee9c30bfee4123b09eddd55e5a3",
-            "output": "c3418f160fcddfca4a3bbd939a6dee9b4ee01238ff1600a79e92657d597c01fb",
+            "input": "155ba7584373c548a6b66fb7bee0034ea6cf79da1d3f0a8a16470205a2264b7e",
+            "output": "697346310530773be4330dff7b2ddd3fef52cb8ca2d6e4ffacfd6f2961f30dab",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "cb1ca2d78ab84f4d5c4eecc1d0606652c008d1cd492d50984ef240b13d3d3aaf",
-            "output": "1e58987b9eb3ec86eef90a501e8f60e2f98bd2452867b5489da69a1d77e58530",
+            "input": "e409e1295216207094a22a9c2b3d862d2a1c4812b4a3ef0e61e50d27f99d3926",
+            "output": "82dc61e66fa4a9146ac5e38e26cb96360fb710443e548940ac0e3dc9b7ff6fb4",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "f8fffa075b1d6862856a11d7f69b77c97d02c8e327ae2ab80d718b34c7d1ecd4",
-            "output": "f78f2fe7a127b4dc7aa3139a4ebafe1ad908200b41683325dbc7eaf8f8b05523",
+            "input": "44708fef3d11d86d0a7e2a7810d0c8cad4fc4213c805a31eaba3830a61424399",
+            "output": "a217954a2f3b674dae8128c91bc721f328d35cf9f6a2ccdfcd7857496cb21e65",
             "lostMean": 0.225,
             "lostPI95": [0, 2]
           }
@@ -313,22 +313,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "54567fa74aed190b84111aa57f4551e41f949f46c6e674bd01110357ed7130ad",
-            "output": "73e2347cc792ba928f2858071036652020873dbd81f06926d89126f67f93ef6f",
+            "input": "0b4b6c2ef414a1e5ddfd457d36698f819bf351061bb6d88f74029dec9a566098",
+            "output": "3a966cac92922d9fb71e3f2332566c8a36ba0df6503cd441bbdb36c0ce8f649b",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "22f31ef1af4d7eeaeea7fc2a545985bd94992833324e7834048a40f5e0d717e3",
-            "output": "38d743c58ca84d3f9ef4feac8b5b9220b604b2c0aa2f0b0bec1d8ad063c810bb",
+            "input": "6141ebd9fc975a2c7bb900b6221f238041bd979cc13742a144850b1c4ecf94a2",
+            "output": "6e5d28798d6f2be3bb28af48f4060f3d86cd5ea69f85160fac5e28e3b8cc6736",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "04a934f443f9783713af804d52812f8cb6a4c45b39148810f37334f741fbd558",
-            "output": "e99ca28cffd1af80e18a7de36f294ac3516e3dd5e526955f5b02a06627cc0897",
+            "input": "1a700fc132965e72838cb73e886b18278ce1b05b2fb51440cc5407bfea5a805c",
+            "output": "453396a5923a92aff70623df74c1b76e980891abc2087ebaf0c4de3be84daec8",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           }
@@ -345,22 +345,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "6326e57bd08a61fd1b7870a107b00bb2b58ffa051e5d3dcd56011a814d0a3f3c",
-            "output": "c2fe9a17877c12a90809af95717fc789eabf435025dadde486c52b033026bd9d",
+            "input": "1ff2d4e9f25d784df2d0f8bba8add096fe8a344af5d5b46bcfdd0c7b6f796c0e",
+            "output": "934c36f66fbbb585d6760f6f71a647c467767de297e18791cad615e098e37eb5",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "1004fe09c43423b2fafa3fcfe9c9f1d55aac080edf355f76f2ac1267d78342bf",
-            "output": "192d8acd6badc7ae2faa7f9fdd0690701c866c2361f389a970c49e9061784789",
+            "input": "ccd4a7b28c054bf1dc39d32efaa6c714c53ebede9fa9b3706d1af072d55d5ef4",
+            "output": "bcdea29ddeee1fa6e14fde6226bb898859713437a3a874714489d44e2f89e91b",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "1392614855b7ea61f80152bcb163c68f500c2e0abc3e3e49493ae4b6806fd4f6",
-            "output": "e2d05007510ccf59db5a5ffd05b39dc3c7ddbbfe6436dcf9dae640cdf8e50bf8",
+            "input": "9682b7b6d7a82638c3cf57b377d92b915eae8f2fec6aabbeb8067f9f76e6e840",
+            "output": "e1148f5a537a670910748d284dc90a8fd793d9afbe5577534340bb48d2ac52a5",
             "lostMean": 0,
             "lostPI95": [0, 0]
           }
@@ -377,22 +377,22 @@
         "comparisons": [
           {
             "leadTime": 1,
-            "input": "e873d6bf71065bda060b5d2e95b3c1e0f7756694a7973dbf8f908c1448aff234",
-            "output": "9353c7f49094f1e7191d604c3667d74bd6490051b88ee0a14692e07d236e853e",
+            "input": "ab261f928bee9eff68c4aae3bb11daa89115ecd4e7f1c7815aefc5c4583a9bbc",
+            "output": "737d48c36ecc896a78579e4277290681c15b524d872854fbe274733968b90986",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 3,
-            "input": "4b236bb239272b5a7696f9ad11f9adfd7de31eb09effead0fe4f3558554a511d",
-            "output": "0c25ba61d8e7a27e65fd1c4def8d1d92f66f3af50df8f621692a5e73834c3623",
+            "input": "acabaf8b078be2fd150a897d690f4082f619edd77ff4b7334ee1e0b53ee752ea",
+            "output": "25dededb30be94c96cdc1ab61da36c0525aec553de85238058466dba1cc84087",
             "lostMean": 0,
             "lostPI95": [0, 0]
           },
           {
             "leadTime": 7,
-            "input": "9df8aaaa1a836b9553e099b43eb996a1c97733b60bedfcaea9f48ecc22a704cc",
-            "output": "0c1288ed7cacb764571b969b4cace1d2ce59fca53b851f7f5b61ccf84f497c94",
+            "input": "af63bbc6fdad574ce61858d6102404c250f4e3cf09a3be2168491cb938672e0f",
+            "output": "ea80920beb700f3f2186005be2a50dbbe2260bd50c70f9924d501beea2240a41",
             "lostMean": 0.015,
             "lostPI95": [0, 0]
           }
@@ -420,6 +420,9 @@
           "averageInventory": 8.490873016,
           "orderedUnits": 13.725,
           "confirmedUnits": 13.725,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.009583333,
           "pairedLossDelta": 0,
           "pairedMonteCarlo95": [0, 0],
@@ -433,6 +436,9 @@
           "averageInventory": 9.631765873,
           "orderedUnits": 15.0375,
           "confirmedUnits": 15.0375,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.0075,
           "pairedLossDelta": -0.007083333,
           "pairedMonteCarlo95": [-0.011438333, -0.002728334],
@@ -446,6 +452,9 @@
           "averageInventory": 11.306428571,
           "orderedUnits": 16.575,
           "confirmedUnits": 16.575,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.0075,
           "pairedLossDelta": -0.002083333,
           "pairedMonteCarlo95": [-0.00524521, 0.001078543],
@@ -459,6 +468,9 @@
           "averageInventory": 7.326706349,
           "orderedUnits": 13.5,
           "confirmedUnits": 13.5,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.025416667,
           "pairedLossDelta": 0.21,
           "pairedMonteCarlo95": [0.187283323, 0.232716677],
@@ -472,6 +484,9 @@
           "averageInventory": 8.223154762,
           "orderedUnits": 15.5125,
           "confirmedUnits": 15.5125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.020833333,
           "pairedLossDelta": 0.039583333,
           "pairedMonteCarlo95": [0.029266699, 0.049899967],
@@ -485,6 +500,9 @@
           "averageInventory": 8.444563492,
           "orderedUnits": 14.520833333,
           "confirmedUnits": 14.520833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.029583333,
           "pairedLossDelta": 0.0975,
           "pairedMonteCarlo95": [0.083725118, 0.111274882],
@@ -498,6 +516,9 @@
           "averageInventory": 7.00359127,
           "orderedUnits": 17.433333333,
           "confirmedUnits": 12.203333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.009583333,
           "pairedLossDelta": 0.001666667,
           "pairedMonteCarlo95": [-0.000643215, 0.003976549],
@@ -511,6 +532,9 @@
           "averageInventory": 8.490873016,
           "orderedUnits": 13.725,
           "confirmedUnits": 13.725,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.009583333,
           "pairedLossDelta": 0,
           "pairedMonteCarlo95": [0, 0],
@@ -524,6 +548,9 @@
           "averageInventory": 4.079920635,
           "orderedUnits": 8.300416667,
           "confirmedUnits": 8.300416667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.01375,
           "pairedLossDelta": 0.16,
           "pairedMonteCarlo95": [0.138051691, 0.181948309],
@@ -537,6 +564,9 @@
           "averageInventory": 6.993412698,
           "orderedUnits": 15.15,
           "confirmedUnits": 15.15,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.058333333,
           "pairedLossDelta": 0.414583333,
           "pairedMonteCarlo95": [0.377588556, 0.451578111],
@@ -552,6 +582,9 @@
           "averageInventory": 7.326706349,
           "orderedUnits": 13.5,
           "confirmedUnits": 13.5,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.025416667,
           "pairedLossDelta": 0,
           "pairedMonteCarlo95": [0, 0],
@@ -565,6 +598,9 @@
           "averageInventory": 8.32343254,
           "orderedUnits": 14.875,
           "confirmedUnits": 14.875,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.022916667,
           "pairedLossDelta": -0.059166667,
           "pairedMonteCarlo95": [-0.072606583, -0.045726751],
@@ -578,6 +614,9 @@
           "averageInventory": 9.938730159,
           "orderedUnits": 16.30625,
           "confirmedUnits": 16.30625,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.02,
           "pairedLossDelta": -0.02125,
           "pairedMonteCarlo95": [-0.031756554, -0.010743446],
@@ -591,6 +630,9 @@
           "averageInventory": 6.351547619,
           "orderedUnits": 13.095833333,
           "confirmedUnits": 13.095833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.037916667,
           "pairedLossDelta": 0.395833333,
           "pairedMonteCarlo95": [0.365489769, 0.426176898],
@@ -604,6 +646,9 @@
           "averageInventory": 6.993412698,
           "orderedUnits": 15.15,
           "confirmedUnits": 15.15,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.058333333,
           "pairedLossDelta": 0.204583333,
           "pairedMonteCarlo95": [0.179419101, 0.229747566],
@@ -617,6 +662,9 @@
           "averageInventory": 7.242321429,
           "orderedUnits": 14.158333333,
           "confirmedUnits": 14.158333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.051666667,
           "pairedLossDelta": 0.274583333,
           "pairedMonteCarlo95": [0.251972315, 0.297194352],
@@ -630,6 +678,9 @@
           "averageInventory": 5.987738095,
           "orderedUnits": 17.0875,
           "confirmedUnits": 11.96125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.033333333,
           "pairedLossDelta": 0.025416667,
           "pairedMonteCarlo95": [0.011882446, 0.038950887],
@@ -643,6 +694,9 @@
           "averageInventory": 7.933849206,
           "orderedUnits": 14.245833333,
           "confirmedUnits": 14.245833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.02625,
           "pairedLossDelta": -0.045,
           "pairedMonteCarlo95": [-0.056784961, -0.033215039],
@@ -656,6 +710,9 @@
           "averageInventory": 3.981686508,
           "orderedUnits": 8.795416667,
           "confirmedUnits": 8.795416667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.03625,
           "pairedLossDelta": 0.225833333,
           "pairedMonteCarlo95": [0.198042054, 0.253624612],
@@ -669,6 +726,9 @@
           "averageInventory": 5.995436508,
           "orderedUnits": 14.533333333,
           "confirmedUnits": 14.533333333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.0625,
           "pairedLossDelta": 0.850416667,
           "pairedMonteCarlo95": [0.800681201, 0.900152132],
@@ -684,6 +744,9 @@
           "averageInventory": 5.578035714,
           "orderedUnits": 12.645833333,
           "confirmedUnits": 12.645833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.041666667,
           "pairedLossDelta": 0,
           "pairedMonteCarlo95": [0, 0],
@@ -697,6 +760,9 @@
           "averageInventory": 6.157996032,
           "orderedUnits": 14.0375,
           "confirmedUnits": 14.0375,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.040416667,
           "pairedLossDelta": -0.20375,
           "pairedMonteCarlo95": [-0.233457379, -0.174042621],
@@ -710,6 +776,9 @@
           "averageInventory": 7.757361111,
           "orderedUnits": 15.425,
           "confirmedUnits": 15.425,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.035833333,
           "pairedLossDelta": -0.14,
           "pairedMonteCarlo95": [-0.164119213, -0.115880787],
@@ -723,6 +792,9 @@
           "averageInventory": 4.993412698,
           "orderedUnits": 12.091666667,
           "confirmedUnits": 12.091666667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.057083333,
           "pairedLossDelta": 0.48875,
           "pairedMonteCarlo95": [0.455457892, 0.522042108],
@@ -736,6 +808,9 @@
           "averageInventory": 5.201190476,
           "orderedUnits": 13.870833333,
           "confirmedUnits": 13.870833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.065,
           "pairedLossDelta": 0.701666667,
           "pairedMonteCarlo95": [0.662266686, 0.741066647],
@@ -749,6 +824,9 @@
           "averageInventory": 5.46031746,
           "orderedUnits": 13.095833333,
           "confirmedUnits": 13.095833333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.059166667,
           "pairedLossDelta": 0.429166667,
           "pairedMonteCarlo95": [0.39931686, 0.459016473],
@@ -762,6 +840,9 @@
           "averageInventory": 4.45577381,
           "orderedUnits": 15.491666667,
           "confirmedUnits": 10.844166667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.042916667,
           "pairedLossDelta": 0.157916667,
           "pairedMonteCarlo95": [0.13148564, 0.184347693],
@@ -775,6 +856,9 @@
           "averageInventory": 6.817599206,
           "orderedUnits": 15.3125,
           "confirmedUnits": 15.3125,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.032083333,
           "pairedLossDelta": -0.31375,
           "pairedMonteCarlo95": [-0.349464275, -0.278035725],
@@ -788,6 +872,9 @@
           "averageInventory": 3.810793651,
           "orderedUnits": 9.644583333,
           "confirmedUnits": 9.644583333,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.052083333,
           "pairedLossDelta": 0.030416667,
           "pairedMonteCarlo95": [-0.000993179, 0.061826512],
@@ -801,6 +888,9 @@
           "averageInventory": 4.629424603,
           "orderedUnits": 13.279166667,
           "confirmedUnits": 13.279166667,
+          "holdingCost": null,
+          "orderingCost": null,
+          "shortageCost": null,
           "meanHalfRunChange": 0.103333333,
           "pairedLossDelta": 1.3875,
           "pairedMonteCarlo95": [1.332175814, 1.442824186],
@@ -810,8 +900,30 @@
       }
     },
     "policiesAtThreeDays": {
-      "none": {"lostDemandUnits": 4.87625, "serviceLevel": 0.819087302, "endingStock": 0.631666667, "averageInventory": 2.235376984, "orderedUnits": 0, "confirmedUnits": 0, "meanHalfRunChange": 0.11875},
-      "fixed": {"lostDemandUnits": 0.6525, "serviceLevel": 0.976865079, "endingStock": 6.407916667, "averageInventory": 9.11640873, "orderedUnits": 10, "confirmedUnits": 10, "meanHalfRunChange": 0.043333333},
+      "none": {
+        "lostDemandUnits": 4.87625,
+        "serviceLevel": 0.819087302,
+        "endingStock": 0.631666667,
+        "averageInventory": 2.235376984,
+        "orderedUnits": 0,
+        "confirmedUnits": 0,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.11875
+      },
+      "fixed": {
+        "lostDemandUnits": 0.6525,
+        "serviceLevel": 0.976865079,
+        "endingStock": 6.407916667,
+        "averageInventory": 9.11640873,
+        "orderedUnits": 10,
+        "confirmedUnits": 10,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
+        "meanHalfRunChange": 0.043333333
+      },
       "reorder": {
         "lostDemandUnits": 0.24875,
         "serviceLevel": 0.990853175,
@@ -819,6 +931,9 @@
         "averageInventory": 7.326706349,
         "orderedUnits": 13.5,
         "confirmedUnits": 13.5,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.025416667
       },
       "minmax": {
@@ -828,6 +943,9 @@
         "averageInventory": 10.392619048,
         "orderedUnits": 16.928333333,
         "confirmedUnits": 16.928333333,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.024583333
       },
       "periodic": {
@@ -837,6 +955,9 @@
         "averageInventory": 15.250218254,
         "orderedUnits": 24.069166667,
         "confirmedUnits": 24.069166667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.01875
       },
       "safety": {
@@ -846,6 +967,9 @@
         "averageInventory": 6.230277778,
         "orderedUnits": 12.191666667,
         "confirmedUnits": 12.191666667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.02125
       },
       "forecast": {
@@ -855,6 +979,9 @@
         "averageInventory": 3.981686508,
         "orderedUnits": 8.795416667,
         "confirmedUnits": 8.795416667,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.03625
       },
       "quantile": {
@@ -864,10 +991,13 @@
         "averageInventory": 10.392956349,
         "orderedUnits": 18.39625,
         "confirmedUnits": 18.39625,
+        "holdingCost": null,
+        "orderingCost": null,
+        "shortageCost": null,
         "meanHalfRunChange": 0.0225
       }
     },
-    "digest": "92999957076bcf1065eba8291568db07c2cce8589f83976a2661fcd649295187",
+    "digest": "3172be25e9b741472bddf15162cf0d4aea1d02a81ce745b660ae00233e3468f8",
     "trajectories": 91200,
     "unchanged": 12
   },

@@ -28,7 +28,7 @@ const average = a => a.reduce((s, x) => s + x, 0) / a.length;
 function describe(results) {
   const paired = results.map(r => r.distribution.mean);
   const fields = Object.keys(paired[0]);
-  return { ...Object.fromEntries(fields.map(f => [f, average(paired.map(r => r[f]))])),
+  return { ...Object.fromEntries(fields.map(f => [f, paired.some(r => r[f] === null) ? null : average(paired.map(r => r[f]))])),
     meanHalfRunChange: average(results.map(r => r.distribution.halfRunMeanDifference)) };
 }
 

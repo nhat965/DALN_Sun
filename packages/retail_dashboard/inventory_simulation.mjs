@@ -4,7 +4,7 @@ import { verifiedInventory } from './inventory_ledger.mjs';
 import { forecastAssumption } from './inventory_predictions.mjs';
 import { simulateInventory } from './whatif_operations.mjs';
 
-export const simulationVersion = 'inventory.replenishment.1.3';
+export const simulationVersion = 'inventory.replenishment.1.4';
 export const scenarioNames = Object.freeze({
   S0: 'Phương án tham chiếu', S1: 'Nâng điểm đặt lại', S2: 'Tăng lượng đặt 50%',
   S3: 'Giao trễ 2 ngày', S4: 'Nhu cầu tăng 20%', S5: 'Khuyến mại 3 ngày',
@@ -22,6 +22,40 @@ const fractional = new Set(['dailyDemand', 'holdingCost', 'shortageCost', 'order
 const validate = ok => checkInventory(ok, 'INVALID_SCENARIO');
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const quantile = (a, q) => a.toSorted((x, y) => x - y)[Math.max(0, Math.ceil(q * a.length) - 1)];
+// Interpret the JSON number as a decimal. Keep the original sales total and divisor
+// for empirical means and seven-day forecasts so rounding a rate cannot move an order.
+function decimal(value) {
+  const [mantissa, exponent = '0'] = String(value).split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  return { units: BigInt(whole + fraction), scale: fraction.length - Number(exponent) };
+}
+function rateOf(total, days = 1) {
+  const { units, scale } = decimal(total);
+  return { units, divisor: BigInt(days) * 10n ** BigInt(scale) };
+}
+function ceilUnits({ units, divisor }, days) {
+  return Number((units * BigInt(days) + divisor - 1n) / divisor);
+}
+function cost(rate, count) {
+  if (rate === undefined) return null;
+  const { units, scale } = decimal(rate);
+  return Number(String(units * BigInt(count)) + 'e-' + scale);
+}
+
+function demandPath(c, draws, rates) {
+  // All daily historical draws are integer sales. A single run uses the mean.
+  const sampled = c.samples > 1 && rates.empirical;
+  const denominator = sampled ? 100n : 100n * rates.mean.divisor;
+  let cumulative = 0n, assigned = 0;
+  return draws.map((units, i) => {
+    const percent = i < c.promotionDays ? 150n : c.growth === 1.2 ? 120n : 100n;
+    cumulative += (sampled ? BigInt(units) : rates.mean.units) * percent;
+    const rounded = Number((cumulative + denominator / 2n) / denominator);
+    const daily = rounded - assigned;
+    assigned = rounded;
+    return daily;
+  });
+}
 const random = seed => {
   let value = seed;
   return () => {
@@ -91,6 +125,10 @@ function setup(detail, raw) {
   const estimated = config.dailyDemand === undefined;
   const rate = estimated ? mean(uncensoredProxy) : config.dailyDemand;
   const values = estimated ? uncensoredProxy : [rate];
+  const quantileDaily = quantile(values, state.forecast.policy.serviceLevel);
+  const exactRate = estimated ? rateOf(values.reduce((sum, units) => sum + units, 0), values.length) :
+    forecast ? rateOf(forecast.units, forecast.horizon) : rateOf(rate);
+  const rates = { empirical: estimated, mean: exactRate, high: estimated ? rateOf(quantileDaily) : exactRate };
   config.dailyDemand = rate;
   const origins = Object.fromEntries(Object.keys(config).map(k =>
     [k, Object.hasOwn(raw, k) ? 'USER_ASSUMPTION' : 'SCENARIO_ASSUMPTION']));
@@ -100,7 +138,7 @@ function setup(detail, raw) {
     if (!Object.hasOwn(origins, key)) origins[key] = 'UNAVAILABLE';
   }
   return { config, origins: { ...origins, initial: state.evidenceClass === 'SYNTHETIC' ? 'SYNTHETIC' : 'OBSERVED' }, forecast, values, eligibleHistory: uncensoredProxy.length,
-    totalHistory: availability.totalHistory, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
+    totalHistory: availability.totalHistory, quantileDaily, rates };
 }
 
 function scenario(id, setup) {
@@ -111,7 +149,7 @@ function scenario(id, setup) {
   delete params.scenarios;
   delete params.alternatives;
   if (id === 'B' || id === 'C') Object.assign(params, c.alternatives[id]);
-  if (id === 'S1') { params.policy = 'reorder'; params.point += Math.max(1, Math.ceil(c.dailyDemand * 2)); }
+  if (id === 'S1') { params.policy = 'reorder'; params.point += Math.max(1, ceilUnits(setup.rates.mean, 2)); }
   if (id === 'S2') params.quantity = Math.ceil(c.quantity * 1.5);
   if (id === 'S3' || id === 'S9') params.delay = 2;
   if (id === 'S4' || id === 'S9') params.growth = 1.2;
@@ -122,17 +160,11 @@ function scenario(id, setup) {
   return params;
 }
 
-function trajectory(initial, c, demandSample, delays) {
-  let cumulative = 0, assigned = 0;
-  const demand = demandSample.map((units, i) => {
-    cumulative += units * c.growth * (i < c.promotionDays ? 1.5 : 1);
-    const daily = Math.round(cumulative) - assigned;
-    assigned += daily;
-    return daily;
-  });
-  const level = Math.ceil(c.dailyDemand * c.leadTime) + c.safety;
-  const target = Math.ceil(c.dailyDemand * (c.period + c.leadTime)) + c.safety;
-  const high = Math.ceil(c.quantileDaily * (c.period + c.leadTime)) + c.safety;
+function trajectory(initial, c, demandSample, delays, rates) {
+  const demand = demandPath(c, demandSample, rates);
+  const level = ceilUnits(rates.mean, c.leadTime) + c.safety;
+  const target = ceilUnits(rates.mean, c.period + c.leadTime) + c.safety;
+  const high = ceilUnits(rates.high, c.period + c.leadTime) + c.safety;
   const requests = [];
   const review = (day, position) => {
     const lead = c.leadTime + c.delay + Math.floor(delays[day + 1] * (c.variability + 1));
@@ -169,7 +201,7 @@ function trajectory(initial, c, demandSample, delays) {
     event.confirmedUnits = event.orderedUnits;
     event.orderedUnits = requests[i];
   }
-  const cost = (rate, count) => rate === undefined ? null : rate * count;
+  const unitDays = events.reduce((sum, event) => sum + event.closingStock, 0);
   const metrics = {
     ...m, ordersPlaced: orders, orderedUnits: requested,
     confirmedUnits: dispatched, unconfirmedUnits: requested - dispatched,
@@ -178,7 +210,7 @@ function trajectory(initial, c, demandSample, delays) {
     maximumInventory: Math.max(initial, ...events.map(r => r.openingStock + r.receivedUnits)),
     coverageDays: m.demandUnits > 0 ? m.endingStock * c.days / m.demandUnits : null,
     turnover: m.averageInventory > 0 ? m.fulfilledUnits / m.averageInventory : null,
-    holdingCost: cost(c.holdingCost, m.averageInventory * c.days), orderingCost: cost(c.orderCost, orders),
+    holdingCost: cost(c.holdingCost, unitDays), orderingCost: cost(c.orderCost, orders),
     shortageCost: cost(c.shortageCost, m.lostDemandUnits), waste: null,
   };
   checkInventory(initial + m.receivedUnits - m.fulfilledUnits === m.endingStock &&
@@ -200,6 +232,9 @@ function distribution(runs, reference) {
   const lost = runs.map(r => r.lostDemandUnits);
   const fields = ['lostDemandUnits', 'serviceLevel', 'endingStock', 'averageInventory', 'orderedUnits', 'confirmedUnits'];
   const avg = Object.fromEntries(fields.map(k => [k, mean(runs.map(r => r[k]))]));
+  for (const key of ['holdingCost', 'orderingCost', 'shortageCost']) {
+    avg[key] = runs[0][key] === null ? null : mean(runs.map(r => r[key]));
+  }
   const pairedLoss = simulationMean(lost.map((x, i) => x - reference[i]));
   if (lost.length === 1) return { mean: avg, pairedLoss, range95: null, halfRunMeanDifference: null };
   const half = mean(lost.slice(0, Math.floor(lost.length / 2)));
@@ -233,7 +268,7 @@ export function simulateReplenishment(detail, raw) {
     const outcomes = [], daily = [];
     let opening;
     for (const [i, sample] of samples.entries()) {
-      const run = trajectory(state.onHand, policy, sample.demand, sample.delays);
+      const run = trajectory(state.onHand, policy, sample.demand, sample.delays, setupResult.rates);
       outcomes.push(run.metrics);
       if (!i) {
         opening = run.openingOrder;
@@ -241,7 +276,9 @@ export function simulateReplenishment(detail, raw) {
       }
     }
     if (id === 'S0') reference = outcomes.map(r => r.lostDemandUnits);
-    const title = scenarioNames[id] ?? 'Chính sách tùy chọn';
+    const title = id === 'S1' && config.policy !== 'reorder' ? 'Chuyển sang đặt theo ngưỡng cao hơn' :
+      id === 'S7' && config.policy !== 'safety' ? 'Chuyển sang chính sách dự trữ an toàn cao hơn' :
+        scenarioNames[id] ?? 'Chính sách tùy chọn';
     const output = { id, title, policy, openingOrder: opening, firstSample: outcomes[0],
       daily, distribution: distribution(outcomes, reference) };
     return { ...output, outputChecksum: evidenceChecksum([inputChecksum, output]) };
@@ -253,6 +290,7 @@ export function simulateReplenishment(detail, raw) {
       ...(forecast ? ['Tổng bán dự báo cho 7 ngày được dàn đều và làm tròn lũy kế. Đây là giả định về nhu cầu. Biến thiên giữa các lần lấy mẫu chỉ đến từ trễ giao nếu có.'] : []),
       'Quy ước một đơn vị bán làm giảm một đơn vị tồn. Cần đối chiếu quy cách đóng gói, quy đổi đơn vị và thời điểm chốt trước khi áp dụng.',
       'Nhận hàng trước khi bán, kiểm tra sau khi chốt. Phần thiếu tính là nhu cầu chưa đáp ứng.',
+      'Làm tròn nhu cầu lũy kế tới đơn vị gần nhất, từ nửa đơn vị làm tròn lên. Ngưỡng theo tốc độ bán làm tròn lên sau khi nhân đủ số ngày.',
       'Lượng tối thiểu và phí đặt tính theo yêu cầu. Chỉ phần nhà cung cấp xác nhận mới được tính vào hàng đang chuyển. Phần còn lại không tự đặt bù.',
       'Không giả định có lô hàng thực đang chuyển. Không dùng phiếu nhập tương lai hoặc tồn trên kệ.',
       'Số bán lúc tồn dương là tín hiệu tham khảo. Chưa đo được nhu cầu bị che khuất.',

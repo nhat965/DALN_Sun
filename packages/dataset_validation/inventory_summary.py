@@ -178,7 +178,7 @@ class Export:
         daily = self.read("simulation-study")
         weekly = self.read("vn2-study")
         require(daily["indexSha256"] == self.indexes["set-c"] and
-                daily["mode"] == "SIMULATION_ONLY" and daily["version"] == "inventory.replenishment.1.3"
+                daily["mode"] == "SIMULATION_ONLY" and daily["version"] == "inventory.replenishment.1.4"
                 and daily["unchanged"] == len(daily["examples"]) == 12 and daily["trajectories"] == 91_200 and
                 daily["implementations"] == daily_signatures(), "Unknown simulation reference")
         reference = self.verify_index("vn2", contract=planning_contract(self.indexes["set-a"]))

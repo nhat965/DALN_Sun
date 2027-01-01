@@ -697,6 +697,17 @@ try {
   assert.equal(await matched.count(), 0);
   assert.equal(await link('Lưu kịch bản').count(), 0);
   mark('Local scenario file, source and output mismatches, exact recomputation, edit detaches prior plan');
+  await field('A · Chính sách tham chiếu').selectOption('none');
+  await field('B · Thay đổi thứ nhất').selectOption('S1');
+  await iv.getByText('Chu kỳ, giới hạn, độ trễ và chi phí giả định').click();
+  await field('Chi phí / đơn vị thiếu').fill('100');
+  await link('So sánh 3 phương án').click();
+  await averages.getByText('B · Chuyển sang đặt theo ngưỡng cao hơn').waitFor();
+  const costs = averages.getByRole('region', { name: 'Chi phí mô phỏng trung bình' });
+  await costs.getByText('Chi phí thiếu hàng').waitFor();
+  assert.equal(await costs.locator('tbody tr').count(), 1);
+  await fit('costs', [320, 768, 1440]);
+  mark('Policy switch is explicit and the mean charge excludes unavailable planning costs');
   await link('Khôi phục').click();
   assert.equal(await field('B · Thay đổi thứ nhất').inputValue(), 'S3');
   await link('Xem số liệu đã ghi nhận').click();
