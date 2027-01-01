@@ -1,0 +1,34 @@
+{
+  "schema": "inventory.inspection-priority.1",
+  "status": "SIMULATION_ONLY",
+  "study": "EXPLORATORY",
+  "question": "When two reviews tie, how many more sales with no corresponding inventory interval could a manager see today by reserving a small part of the rotation for current sales? How many alternative verifications of zero balances would not be proposed?",
+  "motivation": "After examining the rotation and the seven-day post-review. At K=10, 27491 of 32796 due Set D sales-coverage reviews fall outside the daily list. 27479 have an equally ranked zero without a sales amount in the list. This is not a count of replaceable slots. The example STR-1006 on 2026-03-21 was inspected before registration.",
+  "dataset": "set-d",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "orderedInput": "98cff3b3acda65ff05593654fb7731a89f2fdbfdb15743df8f64f1a276b26ac7",
+  "panel": "All 40 Set D stores, from each first known date through 2026-04-24 inclusive. All store-days including empty ones. Reset Monday as in the original rotation. Complete weeks primary. Partial weeks separate. No assumption of staff resolution.",
+  "reference": "inventory.review.1.3",
+  "rotation": "inventory.rotation.1",
+  "budgets": [5, 10, 20],
+  "primaryBudget": 10,
+  "limits": [1, 2, 4],
+  "comparisons": ["default", "guarded", "spread", "sale", "gap"],
+  "primary": "sale minus guarded at K=10, same-day proposals for SALES_WITHOUT_INVENTORY_COVERAGE. Compare separately to default and spread. Report gap variant, other reasons and sensitivity without selecting a replacement from these data.",
+  "arms": {
+    "default": "Current unfiltered due list, first K.",
+    "guarded": "Existing guarded rotation over the same prefix.",
+    "spread": "Existing less restrictive rotation over the same prefix.",
+    "sale": "Within guarded replacements only, consider a current positive sale with a missing balance, a negative balance or a zero balance. Select in original rank order. Never override priority or shortfall share.",
+    "gap": "As sale, but only SALES_WITHOUT_INVENTORY_COVERAGE is eligible."
+  },
+  "slot": "Walk guarded replacements in original slot order. Only redirect an original repeated zero with no other issues or recorded activity today or yesterday and one and the same zero interval across both dates. Check the same two-day evidence for the guarded alternative zero that would lose the slot. Both must share the same priority and shortfall share with the new target (null only ties null). Keep every original first proposal on its date. At most K/5 redirections per day. Keep all guarded slots with no qualifying target.",
+  "target": "One due work item per SKU and channel. Positive sales and a compatible issue. Exclude all current default and guarded selections and any case already proposed this week by this variant. Use the original eligible order, no knowledge of later events. No action claims, no new scores, no P0-P5 changes.",
+  "pairedOutcomes": [
+    "Daily slots, store-days, unique cases and unique pairs per store-week. Paired wins, ties and losses at store and full-week levels. Count per-reason due and selected opportunities with ranks, including same-day sales with negative balances.",
+    "Track how many alternative zero verifications removed from guarded are still reached earlier or later in the same week. Other additions may also appear later under guarded. Report net differences, not just gross gains.",
+    "Distance in days to the first later return of the same proposal when it happens within the week. Report week-end truncation separately. Missing a proposal does not imply failure to verify a store.",
+    "Check the example and one fixed weekday per store against the served prefix. Check all prefixes for invariance to removing later frames. Require ordered input parity and exact equality to archived guarded and spread counts including complete and partial weeks."
+  ],
+  "release": "Remain SIMULATION_ONLY regardless of counts. No promotion without independent evidence on actual completion, delay, inspection duration and the cost of missing each type of check. A changed proposal can delay review of a physical shortage."
+}
