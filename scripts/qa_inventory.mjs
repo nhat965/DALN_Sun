@@ -960,7 +960,10 @@ try {
     await fit('weekly-review');
     await field('Phần số dư dùng được').selectOption('50');
     await follow.waitFor({state:'detached'});
+    assert.ok(await submit.isDisabled());
+    assert.equal(await accept.isChecked(),false);
     await field('Đơn vị mỗi lô').fill('6');
+    await accept.check();
     await submit.click();
     await forecast.waitFor();
     assert.deepEqual((await cells(forecast,'POISSON')).slice(0,3),['168','0','3,4']);

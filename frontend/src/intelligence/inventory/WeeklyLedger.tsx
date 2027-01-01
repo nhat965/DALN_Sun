@@ -175,7 +175,11 @@ export default function WeeklyLedger({ data, selection, navigate }: Props) {
           {' '}Chỉ so sánh không bổ sung với cách dùng bình quân 13 tuần.</p>}
         <div className="iv-fields">
           <label>Phần số dư dùng được
-            <select value={usable} onChange={e => { clear(); setUsable(Number(e.target.value) as 0 | 50 | 100); }}>
+            <select value={usable} onChange={e => {
+              clear();
+              setAcknowledged(false);
+              setUsable(Number(e.target.value) as 0 | 50 | 100);
+            }}>
               {[100,50,0].map(n => <option key={n} value={n}>{n}%</option>)}
             </select>
           </label>

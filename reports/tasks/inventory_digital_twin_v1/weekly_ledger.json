@@ -1,0 +1,862 @@
+{
+  "schema": "inventory.weekly-ledger-study.1",
+  "status": "EXPLORATORY",
+  "scope": ["PUBLIC_RESEARCH_DATA", "RETROSPECTIVE_ONLY", "SIMULATION_ONLY"],
+  "boundary": "Week-shifted book may carry stale quantities. Sales may be censored. Stock and sales units, lead times, pack sizes and usable fractions are assumptions. Measured differences are conditional on the recorded sales path, not business impact or physical shelf availability.",
+  "protocol": "configs/research/inventory-weekly-ledger-v1.json",
+  "hashes": {
+    "configs/research/inventory-weekly-ledger-v1.json": "4e106521ffb46444751a98a1885134661e22cced60519eda257c9f208c595445",
+    "configs/research/inventory-forecast-v1.json": "bc8de1b802761d1e9f05f7bced2df3372f2706b0951498e131fbe8cb959b6d37",
+    "scripts/measure_inventory_weekly_ledger.mjs": "7cf6f109f1358a9de50b20e90b41ab6e1b46d164907f3941545d0b5df505165c",
+    "packages/retail_dashboard/inventory_weekly_ledger.mjs": "2e9fb4fbd9a3b3f50f54760e0bea07ff335dfbd1d5e544a55ee9fb877803bfd9",
+    "packages/retail_dashboard/inventory_predictions.mjs": "6e540bdc1e32aa4c0f5f789f2b2a5cc110f6039954c361fb610c6073dcdf1447",
+    "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
+    "packages/retail_dashboard/inventory_store.mjs": "6f61418cf089728661376507851d9be024874b4c0f51971009a75851333a6852",
+    "packages/retail_dashboard/inventory_ledger.mjs": "342c1288f4b8ae4cb8f48e36afcc705a05ae25466ce44a356c7fe977763ce989",
+    "packages/retail_dashboard/inventory_api.mjs": "d83176438223a035ba301e3f644ddd95b5311b3fc2af4ca4f137c7f9ac493543"
+  },
+  "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "forecastIndex": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+  "version": "inventory.weekly-ledger.1",
+  "support": {"origins": 113256, "negative": 1, "missing": 5581, "limit": 0, "conflict": 0, "unverified": 0, "noHistory": 0, "noForecast": 0, "planned": 107674, "noOutcome": 0, "complete": 107674},
+  "uniqueArticles": 2875,
+  "weeks": 39,
+  "total": {
+    "reference": {
+      "n": 107674,
+      "sales": 1079651,
+      "opening": 5058405,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 124862, "shortWeeks": 3240, "ending": 4103616, "shortIfLate": 124862, "moreShortIfLate": 0, "filledFraction": 0.8843496648453991},
+        "MEAN_13": {"quantity": 139381, "orders": 10368, "short": 49425, "shortWeeks": 1957, "ending": 4167560, "shortIfLate": 124862, "moreShortIfLate": 2355, "filledFraction": 0.9542213178147383},
+        "POISSON": {"quantity": 123862, "orders": 32071, "short": 61288, "shortWeeks": 2115, "ending": 4163904, "shortIfLate": 124862, "moreShortIfLate": 2402, "filledFraction": 0.9432335078650416},
+        "Q50": {"quantity": 82566, "orders": 2601, "short": 65344, "shortWeeks": 2616, "ending": 4126664, "shortIfLate": 124862, "moreShortIfLate": 1584, "filledFraction": 0.9394767383163634},
+        "Q90": {"quantity": 298110, "orders": 36560, "short": 23294, "shortWeeks": 1060, "ending": 4300158, "shortIfLate": 124862, "moreShortIfLate": 2936, "filledFraction": 0.9784245094016493}
+      }
+    },
+    "halfUsable": {
+      "n": 107674,
+      "sales": 1079651,
+      "opening": 2529202.5,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 249358.5, "shortWeeks": 9652, "ending": 1698910, "shortIfLate": 249358.5, "moreShortIfLate": 0, "filledFraction": 0.7690378650137869},
+        "MEAN_13": {"quantity": 244111, "orders": 15064, "short": 101307, "shortWeeks": 6720, "ending": 1794969.5, "shortIfLate": 249358.5, "moreShortIfLate": 5327, "filledFraction": 0.9061669002297965},
+        "POISSON": {"quantity": 224792, "orders": 44543, "short": 117764, "shortWeeks": 6018, "ending": 1792107.5, "shortIfLate": 249358.5, "moreShortIfLate": 6453, "filledFraction": 0.890924011555586},
+        "Q50": {"quantity": 165799, "orders": 5850, "short": 126729.5, "shortWeeks": 7986, "ending": 1742080, "shortIfLate": 249358.5, "moreShortIfLate": 3855, "filledFraction": 0.8826199392211002},
+        "Q90": {"quantity": 557029, "orders": 55349, "short": 42287, "shortWeeks": 2955, "ending": 2048867.5, "shortIfLate": 249358.5, "moreShortIfLate": 8528, "filledFraction": 0.960832713534281}
+      }
+    },
+    "packSix": {
+      "n": 107674,
+      "sales": 1079651,
+      "opening": 5058405,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 124862, "shortWeeks": 3240, "ending": 4103616, "shortIfLate": 124862, "moreShortIfLate": 0, "filledFraction": 0.8843496648453991},
+        "MEAN_13": {"quantity": 181458, "orders": 10368, "short": 47000, "shortWeeks": 1568, "ending": 4207212, "shortIfLate": 124862, "moreShortIfLate": 2355, "filledFraction": 0.9564674140069337},
+        "POISSON": {"quantity": 274698, "orders": 32071, "short": 58339, "shortWeeks": 1687, "ending": 4311791, "shortIfLate": 124862, "moreShortIfLate": 2402, "filledFraction": 0.945964946079798},
+        "Q50": {"quantity": 91110, "orders": 2601, "short": 63112, "shortWeeks": 2342, "ending": 4132976, "shortIfLate": 124862, "moreShortIfLate": 1584, "filledFraction": 0.941544073038417},
+        "Q90": {"quantity": 461058, "orders": 36560, "short": 21679, "shortWeeks": 756, "ending": 4461491, "shortIfLate": 124862, "moreShortIfLate": 2936, "filledFraction": 0.9799203631543897}
+      }
+    }
+  },
+  "folds": {
+    "2022-03-06": {
+      "support": {"origins": 37752, "negative": 1, "missing": 3167, "limit": 0, "conflict": 0, "unverified": 0, "noHistory": 0, "noForecast": 0, "planned": 34584, "noOutcome": 0, "complete": 34584},
+      "scenarios": {
+        "reference": {
+          "n": 34584,
+          "sales": 340282,
+          "opening": 1402934,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 58851, "shortWeeks": 1108, "ending": 1121503, "shortIfLate": 58851, "moreShortIfLate": 0, "filledFraction": 0.8270522684126695},
+            "MEAN_13": {"quantity": 60829, "orders": 3167, "short": 21951, "shortWeeks": 681, "ending": 1145432, "shortIfLate": 58851, "moreShortIfLate": 791, "filledFraction": 0.9354917392045421},
+            "POISSON": {"quantity": 53165, "orders": 10009, "short": 27818, "shortWeeks": 764, "ending": 1143635, "shortIfLate": 58851, "moreShortIfLate": 788, "filledFraction": 0.918250157222539},
+            "Q50": {"quantity": 38824, "orders": 945, "short": 29618, "shortWeeks": 859, "ending": 1131094, "shortIfLate": 58851, "moreShortIfLate": 599, "filledFraction": 0.9129604269400086},
+            "Q90": {"quantity": 129601, "orders": 11583, "short": 10213, "shortWeeks": 355, "ending": 1202466, "shortIfLate": 58851, "moreShortIfLate": 1006, "filledFraction": 0.9699866581247318}
+          }
+        },
+        "halfUsable": {
+          "n": 34584,
+          "sales": 340282,
+          "opening": 701467,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 107562.5, "shortWeeks": 3249, "ending": 468747.5, "shortIfLate": 107562.5, "moreShortIfLate": 0, "filledFraction": 0.6839018813807372},
+            "MEAN_13": {"quantity": 107782, "orders": 4842, "short": 37238.5, "shortWeeks": 2201, "ending": 506205.5, "shortIfLate": 107562.5, "moreShortIfLate": 1896, "filledFraction": 0.890565766041107},
+            "POISSON": {"quantity": 98156, "orders": 14150, "short": 44524, "shortWeeks": 2035, "ending": 503865, "shortIfLate": 107562.5, "moreShortIfLate": 2233, "filledFraction": 0.8691555827225654},
+            "Q50": {"quantity": 77420, "orders": 2143, "short": 48240, "shortWeeks": 2607, "ending": 486845, "shortIfLate": 107562.5, "moreShortIfLate": 1475, "filledFraction": 0.858235228428186},
+            "Q90": {"quantity": 231336, "orders": 17791, "short": 14604, "shortWeeks": 918, "ending": 607125, "shortIfLate": 107562.5, "moreShortIfLate": 2892, "filledFraction": 0.9570826549744036}
+          }
+        },
+        "packSix": {
+          "n": 34584,
+          "sales": 340282,
+          "opening": 1402934,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 58851, "shortWeeks": 1108, "ending": 1121503, "shortIfLate": 58851, "moreShortIfLate": 0, "filledFraction": 0.8270522684126695},
+            "MEAN_13": {"quantity": 73320, "orders": 3167, "short": 21078, "shortWeeks": 575, "ending": 1157050, "shortIfLate": 58851, "moreShortIfLate": 791, "filledFraction": 0.9380572583915694},
+            "POISSON": {"quantity": 100002, "orders": 10009, "short": 26788, "shortWeeks": 637, "ending": 1189442, "shortIfLate": 58851, "moreShortIfLate": 788, "filledFraction": 0.9212770584397647},
+            "Q50": {"quantity": 41844, "orders": 945, "short": 28856, "shortWeeks": 777, "ending": 1133352, "shortIfLate": 58851, "moreShortIfLate": 599, "filledFraction": 0.9151997460929464},
+            "Q90": {"quantity": 180618, "orders": 11583, "short": 9662, "shortWeeks": 265, "ending": 1252932, "shortIfLate": 58851, "moreShortIfLate": 1006, "filledFraction": 0.9716059033389953}
+          }
+        }
+      }
+    },
+    "2022-07-31": {
+      "support": {"origins": 37752, "negative": 0, "missing": 1773, "limit": 0, "conflict": 0, "unverified": 0, "noHistory": 0, "noForecast": 0, "planned": 35979, "noOutcome": 0, "complete": 35979},
+      "scenarios": {
+        "reference": {
+          "n": 35979,
+          "sales": 387430,
+          "opening": 1591659,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 43164, "shortWeeks": 1027, "ending": 1247393, "shortIfLate": 43164, "moreShortIfLate": 0, "filledFraction": 0.8885889063830885},
+            "MEAN_13": {"quantity": 42057, "orders": 3193, "short": 18551, "shortWeeks": 666, "ending": 1264837, "shortIfLate": 43164, "moreShortIfLate": 726, "filledFraction": 0.9521178019255091},
+            "POISSON": {"quantity": 38907, "orders": 10162, "short": 22450, "shortWeeks": 727, "ending": 1265586, "shortIfLate": 43164, "moreShortIfLate": 734, "filledFraction": 0.9420540484732726},
+            "Q50": {"quantity": 26570, "orders": 796, "short": 23220, "shortWeeks": 852, "ending": 1254019, "shortIfLate": 43164, "moreShortIfLate": 493, "filledFraction": 0.9400665926748057},
+            "Q90": {"quantity": 93833, "orders": 11686, "short": 8724, "shortWeeks": 371, "ending": 1306786, "shortIfLate": 43164, "moreShortIfLate": 917, "filledFraction": 0.9774823839145136}
+          }
+        },
+        "halfUsable": {
+          "n": 35979,
+          "sales": 387430,
+          "opening": 795829.5,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 92224, "shortWeeks": 3289, "ending": 500623.5, "shortIfLate": 92224, "moreShortIfLate": 0, "filledFraction": 0.7619595797950598},
+            "MEAN_13": {"quantity": 77331, "orders": 4662, "short": 41636, "shortWeeks": 2421, "ending": 527366.5, "shortIfLate": 92224, "moreShortIfLate": 1699, "filledFraction": 0.8925328446429033},
+            "POISSON": {"quantity": 73330, "orders": 14419, "short": 47947.5, "shortWeeks": 2142, "ending": 529677, "shortIfLate": 92224, "moreShortIfLate": 2101, "filledFraction": 0.8762421598740417},
+            "Q50": {"quantity": 55365, "orders": 1841, "short": 49905.5, "shortWeeks": 2783, "ending": 513670, "shortIfLate": 92224, "moreShortIfLate": 1237, "filledFraction": 0.8711883437007976},
+            "Q90": {"quantity": 183438, "orders": 18064, "short": 17886.5, "shortWeeks": 1067, "ending": 609724, "shortIfLate": 92224, "moreShortIfLate": 2897, "filledFraction": 0.9538329504684717}
+          }
+        },
+        "packSix": {
+          "n": 35979,
+          "sales": 387430,
+          "opening": 1591659,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 43164, "shortWeeks": 1027, "ending": 1247393, "shortIfLate": 43164, "moreShortIfLate": 0, "filledFraction": 0.8885889063830885},
+            "MEAN_13": {"quantity": 54930, "orders": 3193, "short": 17710, "shortWeeks": 543, "ending": 1276869, "shortIfLate": 43164, "moreShortIfLate": 726, "filledFraction": 0.9542885166352632},
+            "POISSON": {"quantity": 86826, "orders": 10162, "short": 21401, "shortWeeks": 586, "ending": 1312456, "shortIfLate": 43164, "moreShortIfLate": 734, "filledFraction": 0.9447616343597554},
+            "Q50": {"quantity": 29052, "orders": 796, "short": 22507, "shortWeeks": 771, "ending": 1255788, "shortIfLate": 43164, "moreShortIfLate": 493, "filledFraction": 0.9419069251219575},
+            "Q90": {"quantity": 145830, "orders": 11686, "short": 8148, "shortWeeks": 273, "ending": 1358207, "shortIfLate": 43164, "moreShortIfLate": 917, "filledFraction": 0.9789691040962238}
+          }
+        }
+      }
+    },
+    "2022-12-25": {
+      "support": {"origins": 37752, "negative": 0, "missing": 641, "limit": 0, "conflict": 0, "unverified": 0, "noHistory": 0, "noForecast": 0, "planned": 37111, "noOutcome": 0, "complete": 37111},
+      "scenarios": {
+        "reference": {
+          "n": 37111,
+          "sales": 351939,
+          "opening": 2063812,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 22847, "shortWeeks": 1105, "ending": 1734720, "shortIfLate": 22847, "moreShortIfLate": 0, "filledFraction": 0.9350825000923455},
+            "MEAN_13": {"quantity": 36495, "orders": 4008, "short": 8923, "shortWeeks": 610, "ending": 1757291, "shortIfLate": 22847, "moreShortIfLate": 838, "filledFraction": 0.9746461744791001},
+            "POISSON": {"quantity": 31790, "orders": 11900, "short": 11020, "shortWeeks": 624, "ending": 1754683, "shortIfLate": 22847, "moreShortIfLate": 880, "filledFraction": 0.9686877555485468},
+            "Q50": {"quantity": 17172, "orders": 860, "short": 12506, "shortWeeks": 905, "ending": 1741551, "shortIfLate": 22847, "moreShortIfLate": 492, "filledFraction": 0.9644654329301384},
+            "Q90": {"quantity": 74676, "orders": 13291, "short": 4357, "shortWeeks": 334, "ending": 1790906, "shortIfLate": 22847, "moreShortIfLate": 1013, "filledFraction": 0.9876200136955552}
+          }
+        },
+        "halfUsable": {
+          "n": 37111,
+          "sales": 351939,
+          "opening": 1031906,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 49572, "shortWeeks": 3114, "ending": 729539, "shortIfLate": 49572, "moreShortIfLate": 0, "filledFraction": 0.8591460451953321},
+            "MEAN_13": {"quantity": 58998, "orders": 5560, "short": 22432.5, "shortWeeks": 2098, "ending": 761397.5, "shortIfLate": 49572, "moreShortIfLate": 1732, "filledFraction": 0.9362602610111411},
+            "POISSON": {"quantity": 53306, "orders": 15974, "short": 25292.5, "shortWeeks": 1841, "ending": 758565.5, "shortIfLate": 49572, "moreShortIfLate": 2119, "filledFraction": 0.9281338527415263},
+            "Q50": {"quantity": 33014, "orders": 1866, "short": 28584, "shortWeeks": 2596, "ending": 741565, "shortIfLate": 49572, "moreShortIfLate": 1143, "filledFraction": 0.9187813797277369},
+            "Q90": {"quantity": 142255, "orders": 19494, "short": 9796.5, "shortWeeks": 970, "ending": 832018.5, "shortIfLate": 49572, "moreShortIfLate": 2739, "filledFraction": 0.972164210275076}
+          }
+        },
+        "packSix": {
+          "n": 37111,
+          "sales": 351939,
+          "opening": 2063812,
+          "byRule": {
+            "NONE": {"quantity": 0, "orders": 0, "short": 22847, "shortWeeks": 1105, "ending": 1734720, "shortIfLate": 22847, "moreShortIfLate": 0, "filledFraction": 0.9350825000923455},
+            "MEAN_13": {"quantity": 53208, "orders": 4008, "short": 8212, "shortWeeks": 450, "ending": 1773293, "shortIfLate": 22847, "moreShortIfLate": 838, "filledFraction": 0.9766664109405323},
+            "POISSON": {"quantity": 87870, "orders": 11900, "short": 10150, "shortWeeks": 464, "ending": 1809893, "shortIfLate": 22847, "moreShortIfLate": 880, "filledFraction": 0.9711597748473457},
+            "Q50": {"quantity": 20214, "orders": 860, "short": 11749, "shortWeeks": 794, "ending": 1743836, "shortIfLate": 22847, "moreShortIfLate": 492, "filledFraction": 0.9666163738602428},
+            "Q90": {"quantity": 134610, "orders": 13291, "short": 3869, "shortWeeks": 218, "ending": 1850352, "shortIfLate": 22847, "moreShortIfLate": 1013, "filledFraction": 0.9890066176240769}
+          }
+        }
+      }
+    }
+  },
+  "strata": {
+    "openingZero": {
+      "n": 28853,
+      "sales": 15837,
+      "opening": 0,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 15837, "shortWeeks": 1062, "ending": 0, "shortIfLate": 15837, "moreShortIfLate": 0, "filledFraction": 0},
+        "MEAN_13": {"quantity": 38550, "orders": 7550, "short": 5220, "shortWeeks": 439, "ending": 27933, "shortIfLate": 15837, "moreShortIfLate": 1001, "filledFraction": 0.6703921197196439},
+        "POISSON": {"quantity": 45200, "orders": 28853, "short": 7134, "shortWeeks": 456, "ending": 36497, "shortIfLate": 15837, "moreShortIfLate": 1062, "filledFraction": 0.5495358969501799},
+        "Q50": {"quantity": 9632, "orders": 863, "short": 9312, "shortWeeks": 878, "ending": 3107, "shortIfLate": 15837, "moreShortIfLate": 486, "filledFraction": 0.4120098503504452},
+        "Q90": {"quantity": 69230, "orders": 28853, "short": 3602, "shortWeeks": 283, "ending": 56995, "shortIfLate": 15837, "moreShortIfLate": 1062, "filledFraction": 0.7725579339521375}
+      }
+    },
+    "openingPositive": {
+      "n": 78821,
+      "sales": 1063814,
+      "opening": 5058405,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 109025, "shortWeeks": 2178, "ending": 4103616, "shortIfLate": 109025, "moreShortIfLate": 0, "filledFraction": 0.8975149791222902},
+        "MEAN_13": {"quantity": 100831, "orders": 2818, "short": 44205, "shortWeeks": 1518, "ending": 4139627, "shortIfLate": 109025, "moreShortIfLate": 1354, "filledFraction": 0.9584466833487809},
+        "POISSON": {"quantity": 78662, "orders": 3218, "short": 54154, "shortWeeks": 1659, "ending": 4127407, "shortIfLate": 109025, "moreShortIfLate": 1340, "filledFraction": 0.949094484562151},
+        "Q50": {"quantity": 72934, "orders": 1738, "short": 56032, "shortWeeks": 1738, "ending": 4123557, "shortIfLate": 109025, "moreShortIfLate": 1098, "filledFraction": 0.9473291383644133},
+        "Q90": {"quantity": 228880, "orders": 7707, "short": 19692, "shortWeeks": 777, "ending": 4243163, "shortIfLate": 109025, "moreShortIfLate": 1874, "filledFraction": 0.9814892453004003}
+      }
+    },
+    "below13": {
+      "n": 66061,
+      "sales": 21080,
+      "opening": 448029,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 1956, "shortWeeks": 574, "ending": 428905, "shortIfLate": 1956, "moreShortIfLate": 0, "filledFraction": 0.9072106261859583},
+        "MEAN_13": {"quantity": 5281, "orders": 5281, "short": 1571, "shortWeeks": 313, "ending": 433801, "shortIfLate": 1956, "moreShortIfLate": 385, "filledFraction": 0.9254743833017077},
+        "POISSON": {"quantity": 28199, "orders": 27206, "short": 1404, "shortWeeks": 212, "ending": 456552, "shortIfLate": 1956, "moreShortIfLate": 484, "filledFraction": 0.9333965844402277},
+        "Q50": {"quantity": 138, "orders": 138, "short": 1905, "shortWeeks": 543, "ending": 428992, "shortIfLate": 1956, "moreShortIfLate": 51, "filledFraction": 0.909629981024668},
+        "Q90": {"quantity": 31256, "orders": 28125, "short": 1338, "shortWeeks": 192, "ending": 459543, "shortIfLate": 1956, "moreShortIfLate": 509, "filledFraction": 0.936527514231499}
+      }
+    },
+    "atLeast13": {
+      "n": 41613,
+      "sales": 1058571,
+      "opening": 4610376,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 122906, "shortWeeks": 2666, "ending": 3674711, "shortIfLate": 122906, "moreShortIfLate": 0, "filledFraction": 0.8838944199302645},
+        "MEAN_13": {"quantity": 134100, "orders": 5087, "short": 47854, "shortWeeks": 1644, "ending": 3733759, "shortIfLate": 122906, "moreShortIfLate": 1970, "filledFraction": 0.9547937738706237},
+        "POISSON": {"quantity": 95663, "orders": 4865, "short": 59884, "shortWeeks": 1903, "ending": 3707352, "shortIfLate": 122906, "moreShortIfLate": 1918, "filledFraction": 0.9434293968000257},
+        "Q50": {"quantity": 82428, "orders": 2463, "short": 63439, "shortWeeks": 2073, "ending": 3697672, "shortIfLate": 122906, "moreShortIfLate": 1533, "filledFraction": 0.940071095845248},
+        "Q90": {"quantity": 266854, "orders": 8435, "short": 21956, "shortWeeks": 868, "ending": 3840615, "shortIfLate": 122906, "moreShortIfLate": 2427, "filledFraction": 0.9792588310089734}
+      }
+    },
+    "unchangedWithSales": {
+      "n": 355,
+      "sales": 854,
+      "opening": 4436,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 33, "shortWeeks": 4, "ending": 3615, "shortIfLate": 33, "moreShortIfLate": 0, "filledFraction": 0.9613583138173302},
+        "MEAN_13": {"quantity": 12, "orders": 4, "short": 33, "shortWeeks": 4, "ending": 3627, "shortIfLate": 33, "moreShortIfLate": 0, "filledFraction": 0.9613583138173302},
+        "POISSON": {"quantity": 20, "orders": 18, "short": 33, "shortWeeks": 4, "ending": 3635, "shortIfLate": 33, "moreShortIfLate": 0, "filledFraction": 0.9613583138173302},
+        "Q50": {"quantity": 0, "orders": 0, "short": 33, "shortWeeks": 4, "ending": 3615, "shortIfLate": 33, "moreShortIfLate": 0, "filledFraction": 0.9613583138173302},
+        "Q90": {"quantity": 129, "orders": 69, "short": 31, "shortWeeks": 2, "ending": 3742, "shortIfLate": 33, "moreShortIfLate": 2, "filledFraction": 0.9637002341920374}
+      }
+    },
+    "otherHistory": {
+      "n": 107319,
+      "sales": 1078797,
+      "opening": 5053969,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 124829, "shortWeeks": 3236, "ending": 4100001, "shortIfLate": 124829, "moreShortIfLate": 0, "filledFraction": 0.8842887030646174},
+        "MEAN_13": {"quantity": 139369, "orders": 10364, "short": 49392, "shortWeeks": 1953, "ending": 4163933, "shortIfLate": 124829, "moreShortIfLate": 2355, "filledFraction": 0.9542156680079755},
+        "POISSON": {"quantity": 123842, "orders": 32053, "short": 61255, "shortWeeks": 2111, "ending": 4160269, "shortIfLate": 124829, "moreShortIfLate": 2402, "filledFraction": 0.9432191598604742},
+        "Q50": {"quantity": 82566, "orders": 2601, "short": 65311, "shortWeeks": 2612, "ending": 4123049, "shortIfLate": 124829, "moreShortIfLate": 1584, "filledFraction": 0.9394594163684178},
+        "Q90": {"quantity": 297981, "orders": 36491, "short": 23263, "shortWeeks": 1058, "ending": 4296416, "shortIfLate": 124829, "moreShortIfLate": 2934, "filledFraction": 0.9784361654694999}
+      }
+    },
+    "nextMissing": {
+      "n": 0,
+      "sales": 0,
+      "opening": 0,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "MEAN_13": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "POISSON": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "Q50": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "Q90": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null}
+      }
+    },
+    "nextNegative": {
+      "n": 0,
+      "sales": 0,
+      "opening": 0,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "MEAN_13": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "POISSON": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "Q50": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null},
+        "Q90": {"quantity": 0, "orders": 0, "short": 0, "shortWeeks": 0, "ending": 0, "shortIfLate": 0, "moreShortIfLate": 0, "filledFraction": null}
+      }
+    },
+    "nextZero": {
+      "n": 29469,
+      "sales": 22186,
+      "opening": 45717,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 4301, "shortWeeks": 235, "ending": 27832, "shortIfLate": 4301, "moreShortIfLate": 0, "filledFraction": 0.8061390065807266},
+        "MEAN_13": {"quantity": 26585, "orders": 6141, "short": 2516, "shortWeeks": 157, "ending": 52632, "shortIfLate": 4301, "moreShortIfLate": 162, "filledFraction": 0.8865951500946543},
+        "POISSON": {"quantity": 36437, "orders": 27335, "short": 2891, "shortWeeks": 141, "ending": 62859, "shortIfLate": 4301, "moreShortIfLate": 183, "filledFraction": 0.8696925989362662},
+        "Q50": {"quantity": 4545, "orders": 422, "short": 3149, "shortWeeks": 211, "ending": 31225, "shortIfLate": 4301, "moreShortIfLate": 71, "filledFraction": 0.858063643739295},
+        "Q90": {"quantity": 57604, "orders": 27755, "short": 1690, "shortWeeks": 93, "ending": 82825, "shortIfLate": 4301, "moreShortIfLate": 207, "filledFraction": 0.923825836112864}
+      }
+    },
+    "nextPositive": {
+      "n": 78205,
+      "sales": 1057465,
+      "opening": 5012688,
+      "byRule": {
+        "NONE": {"quantity": 0, "orders": 0, "short": 120561, "shortWeeks": 3005, "ending": 4075784, "shortIfLate": 120561, "moreShortIfLate": 0, "filledFraction": 0.8859905528788187},
+        "MEAN_13": {"quantity": 112796, "orders": 4227, "short": 46909, "shortWeeks": 1800, "ending": 4114928, "shortIfLate": 120561, "moreShortIfLate": 2193, "filledFraction": 0.9556401393899562},
+        "POISSON": {"quantity": 87425, "orders": 4736, "short": 58397, "shortWeeks": 1974, "ending": 4101045, "shortIfLate": 120561, "moreShortIfLate": 2219, "filledFraction": 0.944776422860331},
+        "Q50": {"quantity": 78021, "orders": 2179, "short": 62195, "shortWeeks": 2405, "ending": 4095439, "shortIfLate": 120561, "moreShortIfLate": 1513, "filledFraction": 0.9411848146274345},
+        "Q90": {"quantity": 240506, "orders": 8805, "short": 21604, "shortWeeks": 967, "ending": 4217333, "shortIfLate": 120561, "moreShortIfLate": 2729, "filledFraction": 0.9795700094092948}
+      }
+    }
+  },
+  "contrasts": {
+    "Q90-POISSON": {
+      "short": {
+        "difference": -37994,
+        "perOrigin": -0.3528614150119806,
+        "article95": [-0.4367660049281696, -0.27380167667783833],
+        "weekWithinFold95": [-0.41202326964537955, -0.30571168019057543],
+        "articlesLower": 663,
+        "articlesTied": 2199,
+        "articlesHigher": 13
+      },
+      "ending": {
+        "difference": 136254,
+        "perOrigin": 1.265430837528094,
+        "article95": [1.0643457943925232, 1.4732352531674944],
+        "weekWithinFold95": [1.1403539790069233, 1.4176500579374276],
+        "articlesLower": 78,
+        "articlesTied": 1278,
+        "articlesHigher": 1519
+      },
+      "quantity": {
+        "difference": 174248,
+        "perOrigin": 1.6182922525400747,
+        "article95": [1.3468878504672896, 1.9031609516363228],
+        "weekWithinFold95": [1.4558000018573378, 1.8206959231368476],
+        "articlesLower": 80,
+        "articlesTied": 1248,
+        "articlesHigher": 1547
+      },
+      "orders": {
+        "difference": 4489,
+        "perOrigin": 0.041690658840574324,
+        "article95": [0.0393153970585501, 0.04415695697933257],
+        "weekWithinFold95": [0.04009913397009273, 0.04355146272266406],
+        "articlesLower": 8,
+        "articlesTied": 1528,
+        "articlesHigher": 1339
+      }
+    },
+    "POISSON-MEAN_13": {
+      "short": {
+        "difference": 11863,
+        "perOrigin": 0.11017515834834779,
+        "article95": [0.0764164352002378, 0.1530806651499177],
+        "weekWithinFold95": [0.08966589400582754, 0.134160811286824],
+        "articlesLower": 198,
+        "articlesTied": 2293,
+        "articlesHigher": 384
+      },
+      "ending": {
+        "difference": -3656,
+        "perOrigin": -0.03395434366699482,
+        "article95": [-0.10113972061468497, 0.019545851853229438],
+        "weekWithinFold95": [-0.06023749617016536, -0.007925741470304021],
+        "articlesLower": 561,
+        "articlesTied": 876,
+        "articlesHigher": 1438
+      },
+      "quantity": {
+        "difference": -15519,
+        "perOrigin": -0.1441295020153426,
+        "article95": [-0.2360642323821213, -0.06811641141905335],
+        "weekWithinFold95": [-0.1885105750288072, -0.10085249673008598],
+        "articlesLower": 636,
+        "articlesTied": 762,
+        "articlesHigher": 1477
+      },
+      "orders": {
+        "difference": 21703,
+        "perOrigin": 0.20156212270371676,
+        "article95": [0.18804886652680047, 0.2151514028390349],
+        "weekWithinFold95": [0.1973252539521743, 0.2071850164985825],
+        "articlesLower": 214,
+        "articlesTied": 1254,
+        "articlesHigher": 1407
+      }
+    },
+    "Q50-POISSON": {
+      "short": {
+        "difference": 4056,
+        "perOrigin": 0.03766926091721307,
+        "article95": [0.01391794271051237, 0.06861074583742337],
+        "weekWithinFold95": [0.023492110581647598, 0.05340048975957258],
+        "articlesLower": 102,
+        "articlesTied": 1959,
+        "articlesHigher": 814
+      },
+      "ending": {
+        "difference": -37240,
+        "perOrigin": -0.3458587959953192,
+        "article95": [-0.3818750058134668, -0.31761052924274724],
+        "weekWithinFold95": [-0.3741361373262986, -0.3223624929167944],
+        "articlesLower": 2202,
+        "articlesTied": 546,
+        "articlesHigher": 127
+      },
+      "quantity": {
+        "difference": -41296,
+        "perOrigin": -0.3835280569125323,
+        "article95": [-0.4483046833644443, -0.3366399733990967],
+        "weekWithinFold95": [-0.4192883599602685, -0.35574567589636996],
+        "articlesLower": 2334,
+        "articlesTied": 413,
+        "articlesHigher": 128
+      },
+      "orders": {
+        "difference": -29470,
+        "perOrigin": -0.27369652840982966,
+        "article95": [-0.28732116795106577, -0.2600035254715318],
+        "weekWithinFold95": [-0.2898616698098308, -0.26180245561608495],
+        "articlesLower": 2174,
+        "articlesTied": 659,
+        "articlesHigher": 42
+      }
+    }
+  },
+  "groupDefinition": "Unchanged with sales = four equal positive closing balances and at least one recorded sale over the last three transitions through the origin. Next balance groups are diagnostic only.",
+  "units": "Units across independent one-week scenarios. Orders are counts of nonzero top-ups. Delayed stock is pending at the next close.",
+  "examples": {
+    "first-2022-03-06": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A100181",
+      "channel": "-",
+      "date": "2022-03-06",
+      "book": 4,
+      "trailing": 14,
+      "record": "test-shop/history.parquet#84",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 1.7195462395706376,
+        "q10": 0,
+        "q50": 0.9471434921489993,
+        "q90": 2.264276594636981
+      },
+      "snapshot": "069c43b1fc4e5fbcaacdaf0b3c2e690338ea30d56b22d65228a7cebb05a18882",
+      "planChecksum": "fa2651441324b63ed88113debe00d460b7806348127354f3b952fbe385c9cc2d",
+      "reviewChecksum": "32e6c423d8f320ed1fe74dd516ab9e11b98f81af0759b6d166241f0b5dbe118e",
+      "outcome": {
+        "origin": "069c43b1fc4e5fbcaacdaf0b3c2e690338ea30d56b22d65228a7cebb05a18882",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-03-13",
+        "status": "OBSERVED",
+        "sales": 1,
+        "book": 3,
+        "snapshot": "e63831dc673b95f4ac19b91e0b4109ff1d26eb57f0323cb695a544cf4c9c26b4",
+        "record": "test-shop/history.parquet#85",
+        "netUnexplained": 0
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}},
+        {"id": "MEAN_13", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}},
+        {"id": "POISSON", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}},
+        {"id": "Q50", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}},
+        {"id": "Q90", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 1, "ending": 3}}
+      ]
+    },
+    "extra": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A100303",
+      "channel": "-",
+      "date": "2022-03-06",
+      "book": 6,
+      "trailing": 87,
+      "record": "test-shop/history.parquet#227",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 6.11408905695468,
+        "q10": 3.6808603248514875,
+        "q50": 6.556986934661463,
+        "q90": 8.846991932818685
+      },
+      "snapshot": "86c80483ad0aa767156f22e3378ab122a798d606c6f1fbdaa027cb9cad839190",
+      "planChecksum": "482927911e66bcd2b7bc84d8df02fcca513076d1eeee7c09f97f08f862b203d6",
+      "reviewChecksum": "b6874d6d5693b9f43cc68d20ef97717956f22bb63f186bb351ceda6fd8c1d1b0",
+      "outcome": {
+        "origin": "86c80483ad0aa767156f22e3378ab122a798d606c6f1fbdaa027cb9cad839190",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-03-13",
+        "status": "OBSERVED",
+        "sales": 4,
+        "book": 13,
+        "snapshot": "3ac27bc53b00c50755600bf8ba083c0ee53d7d13d6d8c48e1f5fb0575a640036",
+        "record": "test-shop/history.parquet#228",
+        "netUnexplained": 11
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "MEAN_13", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 0, "filled": 4, "ending": 3}, "delayed": {"received": 0, "pending": 1, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "POISSON", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 0, "filled": 4, "ending": 3}, "delayed": {"received": 0, "pending": 1, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "Q50", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 0, "filled": 4, "ending": 3}, "delayed": {"received": 0, "pending": 1, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "Q90", "amount": 3, "onTime": {"received": 3, "pending": 0, "short": 0, "filled": 4, "ending": 5}, "delayed": {"received": 0, "pending": 3, "short": 0, "filled": 4, "ending": 2}}
+      ]
+    },
+    "trade": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A101554",
+      "channel": "-",
+      "date": "2022-03-06",
+      "book": 65,
+      "trailing": 3347,
+      "record": "test-shop/history.parquet#656",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 197.12573746540625,
+        "q10": 54.17428448563457,
+        "q50": 232.778333673453,
+        "q90": 345.17474513302756
+      },
+      "snapshot": "2a16e15ba2d07c00c7d1653280fb74ef603579c54c5ccc47a0dc1d7fd432d180",
+      "planChecksum": "14627ab2a13752cd4594dbcb83393c995c712699475dc4990b3288bd33807c34",
+      "reviewChecksum": "6707e9fc89ef6d7403bc93b2c5c60efe958cead50f7acf0cb615e653b4cbb699",
+      "outcome": {
+        "origin": "2a16e15ba2d07c00c7d1653280fb74ef603579c54c5ccc47a0dc1d7fd432d180",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-03-13",
+        "status": "OBSERVED",
+        "sales": 279,
+        "book": 186,
+        "snapshot": "e6de6091288458a24431b5700a7b234264827e275889a27a12df76d170641baa",
+        "record": "test-shop/history.parquet#657",
+        "netUnexplained": 400
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 214, "filled": 65, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 214, "filled": 65, "ending": 0}},
+        {
+          "id": "MEAN_13",
+          "amount": 193,
+          "onTime": {"received": 193, "pending": 0, "short": 21, "filled": 258, "ending": 0},
+          "delayed": {"received": 0, "pending": 193, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "POISSON",
+          "amount": 133,
+          "onTime": {"received": 133, "pending": 0, "short": 81, "filled": 198, "ending": 0},
+          "delayed": {"received": 0, "pending": 133, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "Q50",
+          "amount": 168,
+          "onTime": {"received": 168, "pending": 0, "short": 46, "filled": 233, "ending": 0},
+          "delayed": {"received": 0, "pending": 168, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "Q90",
+          "amount": 281,
+          "onTime": {"received": 281, "pending": 0, "short": 0, "filled": 279, "ending": 67},
+          "delayed": {"received": 0, "pending": 281, "short": 214, "filled": 65, "ending": 0}
+        }
+      ]
+    },
+    "average": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A101554",
+      "channel": "-",
+      "date": "2022-03-06",
+      "book": 65,
+      "trailing": 3347,
+      "record": "test-shop/history.parquet#656",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 197.12573746540625,
+        "q10": 54.17428448563457,
+        "q50": 232.778333673453,
+        "q90": 345.17474513302756
+      },
+      "snapshot": "2a16e15ba2d07c00c7d1653280fb74ef603579c54c5ccc47a0dc1d7fd432d180",
+      "planChecksum": "14627ab2a13752cd4594dbcb83393c995c712699475dc4990b3288bd33807c34",
+      "reviewChecksum": "6707e9fc89ef6d7403bc93b2c5c60efe958cead50f7acf0cb615e653b4cbb699",
+      "outcome": {
+        "origin": "2a16e15ba2d07c00c7d1653280fb74ef603579c54c5ccc47a0dc1d7fd432d180",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-03-13",
+        "status": "OBSERVED",
+        "sales": 279,
+        "book": 186,
+        "snapshot": "e6de6091288458a24431b5700a7b234264827e275889a27a12df76d170641baa",
+        "record": "test-shop/history.parquet#657",
+        "netUnexplained": 400
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 214, "filled": 65, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 214, "filled": 65, "ending": 0}},
+        {
+          "id": "MEAN_13",
+          "amount": 193,
+          "onTime": {"received": 193, "pending": 0, "short": 21, "filled": 258, "ending": 0},
+          "delayed": {"received": 0, "pending": 193, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "POISSON",
+          "amount": 133,
+          "onTime": {"received": 133, "pending": 0, "short": 81, "filled": 198, "ending": 0},
+          "delayed": {"received": 0, "pending": 133, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "Q50",
+          "amount": 168,
+          "onTime": {"received": 168, "pending": 0, "short": 46, "filled": 233, "ending": 0},
+          "delayed": {"received": 0, "pending": 168, "short": 214, "filled": 65, "ending": 0}
+        },
+        {
+          "id": "Q90",
+          "amount": 281,
+          "onTime": {"received": 281, "pending": 0, "short": 0, "filled": 279, "ending": 67},
+          "delayed": {"received": 0, "pending": 281, "short": 214, "filled": 65, "ending": 0}
+        }
+      ]
+    },
+    "zero": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A172536",
+      "channel": "-",
+      "date": "2022-03-06",
+      "book": 0,
+      "trailing": 6,
+      "record": "test-shop/history.parquet#32402",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 1.0194387148379853,
+        "q10": 0,
+        "q50": 0,
+        "q90": 0.46894748422093047
+      },
+      "snapshot": "8c333b660a2a7c2fc9b37bbb1969061a697fb35c2ad712a8c44f8cc8bc767d6b",
+      "planChecksum": "b277c7d2514ad10cbe8563d320787c5685479bf9d237cac993f39469c634cff9",
+      "reviewChecksum": "96e207e12b3371c79152be92566e82b65d242e997d09f31f8126b1ef75ca07cf",
+      "outcome": {
+        "origin": "8c333b660a2a7c2fc9b37bbb1969061a697fb35c2ad712a8c44f8cc8bc767d6b",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-03-13",
+        "status": "OBSERVED",
+        "sales": 1,
+        "book": 0,
+        "snapshot": "d034a7c84f571c88618e43614dc4186f37e6e11021d703ad17698f3116597bb8",
+        "record": "test-shop/history.parquet#32403",
+        "netUnexplained": 1
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 1, "filled": 0, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 1, "filled": 0, "ending": 0}},
+        {"id": "MEAN_13", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 0, "filled": 1, "ending": 0}, "delayed": {"received": 0, "pending": 1, "short": 1, "filled": 0, "ending": 0}},
+        {"id": "POISSON", "amount": 2, "onTime": {"received": 2, "pending": 0, "short": 0, "filled": 1, "ending": 1}, "delayed": {"received": 0, "pending": 2, "short": 1, "filled": 0, "ending": 0}},
+        {"id": "Q50", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 1, "filled": 0, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 1, "filled": 0, "ending": 0}},
+        {"id": "Q90", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 0, "filled": 1, "ending": 0}, "delayed": {"received": 0, "pending": 1, "short": 1, "filled": 0, "ending": 0}}
+      ]
+    },
+    "worse": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A159673",
+      "channel": "-",
+      "date": "2022-04-03",
+      "book": 0,
+      "trailing": 10,
+      "record": "test-shop/history.parquet#27544",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "2521341816aae6f005e75a5e5395b1408f2271aa54d559296f3207e1fea139c5",
+        "cutoff": "2022-03-06",
+        "point": 1.0531210471815666,
+        "q10": 0,
+        "q50": 0,
+        "q90": 0.8314435951022613
+      },
+      "snapshot": "d6ba1adb08ac72fcf9d7b686ad83503a2847d91c1316b594f61118b57741fcb6",
+      "planChecksum": "a027858f1bff6516986012d39d64c4404354fdab7509173c8aea2f2ea35c206e",
+      "reviewChecksum": "0af312676776de35e23bd2e4c6b92278ff847c4cb31903ce56438255e778d562",
+      "outcome": {
+        "origin": "d6ba1adb08ac72fcf9d7b686ad83503a2847d91c1316b594f61118b57741fcb6",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-04-10",
+        "status": "OBSERVED",
+        "sales": 2,
+        "book": 1,
+        "snapshot": "7d3db339f000c7ac9ed6c8af8b35581843c168cb6f2af1d56d56e5def9300c30",
+        "record": "test-shop/history.parquet#27545",
+        "netUnexplained": 3
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 2, "filled": 0, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 2, "filled": 0, "ending": 0}},
+        {"id": "MEAN_13", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 1, "filled": 1, "ending": 0}, "delayed": {"received": 0, "pending": 1, "short": 2, "filled": 0, "ending": 0}},
+        {"id": "POISSON", "amount": 2, "onTime": {"received": 2, "pending": 0, "short": 0, "filled": 2, "ending": 0}, "delayed": {"received": 0, "pending": 2, "short": 2, "filled": 0, "ending": 0}},
+        {"id": "Q50", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 2, "filled": 0, "ending": 0}, "delayed": {"received": 0, "pending": 0, "short": 2, "filled": 0, "ending": 0}},
+        {"id": "Q90", "amount": 1, "onTime": {"received": 1, "pending": 0, "short": 1, "filled": 1, "ending": 0}, "delayed": {"received": 0, "pending": 1, "short": 2, "filled": 0, "ending": 0}}
+      ]
+    },
+    "first-2022-07-31": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A100181",
+      "channel": "-",
+      "date": "2022-07-31",
+      "book": 6,
+      "trailing": 17,
+      "record": "test-shop/history.parquet#105",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "46a28d861870d491e729305acadd8b50318f6bf2d62411d55dcb90834d58b3fc",
+        "cutoff": "2022-07-31",
+        "point": 1.7870330782288437,
+        "q10": 0,
+        "q50": 0.957173450624378,
+        "q90": 2.609856752036524
+      },
+      "snapshot": "b377b49ec2c83d62de41a36d833edbd49dc69eef26f40015471d9e57c8f3a8f3",
+      "planChecksum": "a13db81b0933f110d00f1b0f702d374f0bc364657a60efa76d8e780f2478bd09",
+      "reviewChecksum": "b3e1e36a34549f37734b0c0f05b6fc1861ca082c3bed9cd172476f392d6f8268",
+      "outcome": {
+        "origin": "b377b49ec2c83d62de41a36d833edbd49dc69eef26f40015471d9e57c8f3a8f3",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2022-08-07",
+        "status": "OBSERVED",
+        "sales": 4,
+        "book": 2,
+        "snapshot": "5e94b7434ad7b6e7005a09221b15eea0404bdc8537dfb2ba1c28610d35a9bec7",
+        "record": "test-shop/history.parquet#106",
+        "netUnexplained": 0
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "MEAN_13", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "POISSON", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "Q50", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}},
+        {"id": "Q90", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 4, "ending": 2}}
+      ]
+    },
+    "first-2022-12-25": {
+      "dataset": "test-shop",
+      "store": "SHOP",
+      "sku": "A100181",
+      "channel": "-",
+      "date": "2022-12-25",
+      "book": 13,
+      "trailing": 13,
+      "record": "test-shop/history.parquet#126",
+      "forecast": {
+        "index": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+        "version": "inventory.forecast.1",
+        "model": "c528ed327401b0bd4979d4c9f6951d47820be6a0e83effaf026f29bf080f9e67",
+        "cutoff": "2022-12-25",
+        "point": 1.662106814081726,
+        "q10": 0,
+        "q50": 0.8685643838432198,
+        "q90": 2.417507576676119
+      },
+      "snapshot": "05a6efc8f78c94d78bacd861de11aff67179915936b94b5b23b1c3a44bef3ec2",
+      "planChecksum": "afe6c6d09b7576aa5dbcf18ca0ad63b1d95a91b86f2219816f378595dac1250f",
+      "reviewChecksum": "262b67d96e07fe2c28f8c35b007061c0810e217a63202019c795b489c0615c0d",
+      "outcome": {
+        "origin": "05a6efc8f78c94d78bacd861de11aff67179915936b94b5b23b1c3a44bef3ec2",
+        "index": "5d12b67debc86b07761e8efa7d3f528bd97d32f5504a865fbb5cc0cde77f4557",
+        "date": "2023-01-01",
+        "status": "OBSERVED",
+        "sales": 0,
+        "book": 13,
+        "snapshot": "dddf5318cd3336a4ca6803f0148704d213d63d44ac0034a125d7a199ead50c93",
+        "record": "test-shop/history.parquet#127",
+        "netUnexplained": 0
+      },
+      "results": [
+        {"id": "NONE", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}},
+        {"id": "MEAN_13", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}},
+        {"id": "POISSON", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}},
+        {"id": "Q50", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}},
+        {"id": "Q90", "amount": 0, "onTime": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}, "delayed": {"received": 0, "pending": 0, "short": 0, "filled": 0, "ending": 13}}
+      ]
+    }
+  },
+  "audit": {
+    "origins": 113256,
+    "planned": 323022,
+    "reviews": 323022,
+    "calculated": 3230220,
+    "apiPlans": 7,
+    "apiReviews": 7,
+    "responseBytesMax": 5335,
+    "openingDigest": "58c7f6555dfee3d61532498f2d32ae9116ff98e051e69899bd29b3661b831d29",
+    "plansDigest": "45b62b0be993c967a8773fbba55a789378f776faa4072c8be2207621adad2ecc",
+    "reviewsDigest": "85d1d89a619a9ab91e31b573713bf481a32c273ab9962476ebe2ccb2b18e02ed",
+    "eligibilityDigest": "a283b3c9a3b8ebc723367158ad8825450fcd4ab74c715223e254b0372fd7ff66",
+    "panelDigest": "a960ab275c7799b15eeb806d4bb250da99c420888bcb6ec5677b4d6cd1a18586"
+  },
+  "timing": {"wallSeconds": 635.7604002, "cpuSeconds": 483.265, "meanWeeklyRss": 328833182, "peakRSS": 340193280},
+  "verification": {
+    "verifier": "fd503e7b619c1c9d5df4d714994960fde404d958623379d7e1baa6794264b321",
+    "report": "c63b1704253de04dd57a9ec706feddf227c904214e2788c82e8451ce47758caa",
+    "protocol": "4e106521ffb46444751a98a1885134661e22cced60519eda257c9f208c595445",
+    "schema": "inventory.weekly-ledger-check.1",
+    "rawRows": 415272,
+    "raw": "f509a1985f7a7d754325ad82efa579cb7dd2cd250b3ec15cb12ed2ce99145ee7",
+    "forecastIndex": "2aeed6a181860f9067bb683c435c275362f0c8a27a9707dd12c1231eec88dddb",
+    "status": "VERIFIED",
+    "scope": ["PUBLIC_RESEARCH_DATA", "RETROSPECTIVE_ONLY", "SIMULATION_ONLY"],
+    "verified": ["support", "uniqueArticles", "weeks", "total", "strata", "folds", "contrasts", "panelDigest", "eligibilityDigest"],
+    "support": {"origins": 113256, "negative": 1, "missing": 5581, "limit": 0, "conflict": 0, "unverified": 0, "noHistory": 0, "noForecast": 0, "planned": 107674, "noOutcome": 0, "complete": 107674},
+    "panelDigest": "a960ab275c7799b15eeb806d4bb250da99c420888bcb6ec5677b4d6cd1a18586",
+    "eligibilityDigest": "a283b3c9a3b8ebc723367158ad8825450fcd4ab74c715223e254b0372fd7ff66",
+    "calculated": 3230220,
+    "clusterOrder": "First eligible close, then SKU. Same membership, seed and method under both orders.",
+    "alphabeticalArticle95": {
+      "Q90-POISSON": {
+        "short": [-0.4413902112814373, -0.27439563199360056],
+        "ending": [1.0545462988761958, 1.4910489731144376],
+        "quantity": [1.335337551765349, 1.9305819987307278],
+        "orders": [0.039340923817458115, 0.04402767187993974]
+      },
+      "POISSON-MEAN_13": {
+        "short": [0.07549411884846403, 0.1502535511164654],
+        "ending": [-0.1007241237729088, 0.021948578150381835],
+        "quantity": [-0.2329528554431886, -0.064940253851443],
+        "orders": [0.18759056288315065, 0.21495500338285586]
+      },
+      "Q50-POISSON": {
+        "short": [0.013077400068487446, 0.06807930055131703],
+        "ending": [-0.3793767474586628, -0.3167156512790083],
+        "quantity": [-0.4431963189612615, -0.334538407066453],
+        "orders": [-0.287416910705155, -0.25944419509275884]
+      }
+    },
+    "limits": "Pinned estimates reused. This checks sales, decisions, balances, aggregates and paired intervals. It cannot establish physical availability or the effect of a real order.",
+    "wallSeconds": 7.54973010008689
+  },
+  "provenance": {
+    "initial": "fdc1b8dc0a399da02a0c0834cedb20fad88dfa57",
+    "calendarCorrection": "683fec414551760f18773a6823d132c6d4dbf399",
+    "runtime": "5b554dab21b85480500952ca32ad3912a6f979c6",
+    "measurement": "ad31c3bcce20438fd711b9e8a38740e941b34746",
+    "verifier": "04e2ec22e6e06723e36ab3f6ffbafc449cb778d8",
+    "method": "Node snapshots, as-of plans, simulation and later outcomes checked as ordered. Python reads only raw Parquet and the frozen one-step forecast table before computing the entire comparison independently. Panel covers all 3 settings x 5 policies x 2 delivery times. Metrics are units except order and origin counts. One source, shifted business weeks, no observed receipt timestamps.",
+    "attempts": "First reduction stopped during aggregation when one baseline was converted to units before comparison in tenths. Moved every conversion after all validations. Second full run retains the same population and protocol. Concurrent intraday replay and browser work affected timing.",
+    "resampling": "Read articles in order of first eligible appearance. Draw 2000 replicas of each block with replacement, 32-bit LCG with seed 11801, multiplier 1664525, increment 1013904223. Bootstrap week and article groups separately. No independence claim across groups."
+  }
+}

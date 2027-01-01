@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { defaultStudy, openInventory } from '../packages/dataset_manifest/inventory_reader.mjs';
 import { createInventoryQuery, inventoryBase, inventoryHistory } from '../packages/retail_dashboard/inventory_api.mjs';
@@ -18,6 +19,42 @@ const settings = { pack:6,safety:1,usablePercent:50 };
 const scenarioFor = (state,prediction) => ({
   mode:'WEEKLY_LEDGER',assumeBook:true,snapshot:state.checksum,
   forecast:prediction.current.length ? {index:prediction.checksum,model:prediction.current[0].model}:null,settings,
+});
+
+test('published weekly comparison matches the independently checked population, outcomes and local API examples',()=>{
+  const raw = file=>readFileSync(new URL('../'+file,import.meta.url),'utf8').replaceAll('\r\n','\n');
+  const hash = file=>createHash('sha256').update(raw(file)).digest('hex');
+  const report = name=>JSON.parse(raw('reports/tasks/inventory_digital_twin_v1/'+name+'.json'));
+  const {protocol,hashes,support,verification:v,audit,folds,total,examples,contrasts} = report('weekly_ledger');
+  const spec = JSON.parse(raw(protocol));
+  assert.equal(v.status,'VERIFIED');
+  assert.equal(v.verifier,hash('packages/dataset_validation/inventory_weekly_ledger.py'));
+  assert.equal(v.protocol,hash(protocol));
+  assert.equal(v.raw,spec.parquet);
+  assert.deepEqual(v.support,support);
+  for(const [path,sig] of Object.entries(hashes)) assert.equal(hash(path),sig,path);
+  for(const k of ['calculated','eligibilityDigest','panelDigest']) assert.equal(audit[k],v[k]);
+  assert.equal(audit.calculated,support.complete*spec.settings.length*spec.policies.length*2);
+  assert.deepEqual(Object.keys(folds),spec.foldStart);
+  for(const {name} of spec.settings) {
+    const t=total[name];
+    assert.equal(t.n,support.complete);
+    for(const id of spec.policies) {
+      const a=t.byRule[id];
+      assert.equal(t.opening+a.quantity+a.short,t.sales+a.ending);
+      assert.equal(a.shortIfLate,t.byRule.NONE.short);
+      for(const key of ['short','ending','orders','quantity','shortWeeks']) {
+        assert.equal(a[key],Object.values(folds).reduce((s,f)=>s+f.scenarios[name].byRule[id][key],0));
+      }
+    }
+  }
+  const base=total.reference.byRule;
+  assert.equal(contrasts['Q90-POISSON'].short.difference,base.Q90.short-base.POISSON.short);
+  const {weeklyHTTP:http}=report('performance_metrics');
+  for(const key of ['trade','extra']) {
+    assert.equal(http.routes[key+'_weekly_plan'].checksum,examples[key].planChecksum);
+    assert.equal(http.routes[key+'_weekly_review'].checksum,examples[key].reviewChecksum);
+  }
 });
 
 test('integer pack boundaries and arrival timing conserve fractional stock, pending units and unfilled sales',()=>{
