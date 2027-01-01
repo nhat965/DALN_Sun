@@ -6,7 +6,7 @@ import numpy as np
 
 from packages.dataset_validation.shelf_appearance import features, duplicate_components
 from packages.dataset_validation.shelf_count_audit import Sample, error, partition
-from packages.dataset_validation.shelf_category_transfer import scale_summary, split
+from packages.dataset_validation.shelf_category_transfer import scale_summary, split, paired_error, assignment
 
 
 class ShelfReview(unittest.TestCase):
@@ -49,3 +49,11 @@ class ShelfReview(unittest.TestCase):
         train, test = split([a, b, replace(b, component=8)], "apple")
         self.assertEqual(train.tolist(), [False, False, True])
         self.assertEqual(test.tolist(), [True, False, False])
+
+    def test_paired_uncertainty_preserves_groups_and_split_identity(self):
+        a = Sample("A", "apple", self.item, 4, "one", None, 5)
+        b = replace(a, appearance=replace(self.item, sha="1"*64))
+        self.assertNotEqual(assignment([a, b], [1, 0]), assignment([a, b], [0, 1]))
+        self.assertEqual(assignment([a, b], [1, 1]), assignment([b, a], [1, 1]))
+        r = paired_error([a, b], np.array([4, 4]), np.array([3, 5]), np.array([2, 8]))
+        self.assertEqual(r, dict(groups=1, maeDeltaVsMedian=-2., lower=-2., upper=-2.))

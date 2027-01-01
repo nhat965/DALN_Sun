@@ -1,7 +1,7 @@
 import { read } from './spatial_report.mjs';
 import { check } from '../shopmap/geometry.mjs';
 const counts=read('shelf_intelligence_results','afa01c3fef98c391ad16b4168e4d6bbd913a6f4621865d67ae818543975384bb');
-const categories=read('shelf_category_transfer','6e646a20aaf54d57b859f6d6b03ad8c07560fc3250f7054e480f63489c2976b9');
+const categories=read('shelf_category_transfer','bb628313733652da8e289e4b1d2fee93a90cd45213ebd0105fa4dde4a9c8ef03');
 check(counts.contract.source===categories.contract.source,'REVIEW_SCOPE');
 export function annotationResults(id){
   const row=counts.examples.find(e=>e.id===id);
