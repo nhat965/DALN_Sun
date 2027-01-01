@@ -32,7 +32,8 @@ function client(t) {
 test('require a verified intraday prefix, registered clock window, mask type, store and schedule', t => {
   const { api } = client(t);
   for (const bad of [{ review: 'true' }, { step: '-1' }, { step: '61' }, { step: '01' }, { store: 'STR-001' },
-    { sku: 'MASK' }, { stride: '10' }, { path: 'other' }, { date: '2020-03-27' }, { dataset: 'set-c' }, { index: '' }]) {
+    { sku: 'MASK' }, { stride: '10' }, { path: 'other' }, { date: '2020-03-27' }, { dataset: 'set-c' }, { index: '' },
+    { scoreIndex: 'any' }, { date: '2020-03-23', scoreIndex: 'absent' }]) {
     assert.equal(api.query(replay, q(bad)).status, 400);
   }
   assert.equal(api.query(replay, q({}) + '&step=42').status, 400);
@@ -85,6 +86,12 @@ test('a repeated publication cannot create a new observation or delta, and a mis
   assert.equal(missing.state.onHand, null);
   assert.equal(missing.decision.action, 'CHECK_INVENTORY_RECORD');
   assert.equal(missing.anomalies[0].anomalyType, 'FACILITY_REPORT_MISSING');
+  const repeatedGap = read({ ...gap, step: 49 });
+  assert.equal(repeatedGap.state.repeatedPublication, true);
+  assert.equal(repeatedGap.state.onHand, null);
+  assert.equal(repeatedGap.state.ledger.observedDelta, null);
+  assert.equal(repeatedGap.decision.action, 'CHECK_INVENTORY_RECORD');
+  assert.deepEqual(repeatedGap.observations, missing.observations);
   assert.equal(read({ ...gap, step: 56 }).state.inventoryStatus, 'STALE_INVENTORY');
   assert.equal(read({ ...gap, step: 48, review: 1 }).review.status, 'MISSING');
   const absent = api.query(catalog, new URLSearchParams({ ...key, step: 48, q: gap.store, filter: 'missing' }).toString());
@@ -105,6 +112,16 @@ test('rank without outcome filtering. Verify score provenance, additive explanat
   assert.equal(observed.decision.action, 'MONITOR_STOCKOUT_RISK');
   assert.equal(observed.alert.alertId, observed.workItem.alertReference);
   assert.equal(observed.workItem.ownerGroup, null);
+  assert.deepEqual(read({ scoreIndex: observed.scoreIndex }), observed);
+  for (const scoreIndex of ['absent', '0'.repeat(64)]) {
+    const changed = read({ scoreIndex });
+    assert.deepEqual(changed.state, observed.state);
+    assert.deepEqual(changed.scenario, observed.scenario);
+    assert.equal(changed.scoreStatus, 'UNAVAILABLE');
+    assert.equal(changed.scoreChanged, true);
+    for (const k of ['score', 'decision', 'alert', 'workItem']) assert.equal(changed[k], null);
+    assert.equal(read({ scoreIndex, step: 42 }).decision.action, 'VERIFY_STOCK_LEVEL');
+  }
   const later = read({ review: 1 });
   assert.equal(later.mode, 'POST_REVIEW');
   assert.equal(later.review.onHand, 0);

@@ -47,7 +47,8 @@ function Forecast({ frame }: { frame: MinuteFrame }) {
           </table></div>
         </details>
       </>}
-    </> : <p>{scoreStatus === 'TRAINING_WINDOW' ? 'Buổi này dùng để học. Chỉ đánh giá ở buổi 28/03.' :
+    </> : <p>{frame.scoreChanged ? 'Điểm dự báo và danh sách kiểm tra cần cùng phiên bản. Hãy đọc lại bảng điểm.' :
+      scoreStatus === 'TRAINING_WINDOW' ? 'Buổi này dùng để học. Chỉ đánh giá ở buổi 28/03.' :
       scoreStatus === 'UNAVAILABLE' ? 'Thiếu điểm phù hợp. Có thể dựng lại bằng npm run retail:inventory:intraday -- study.' :
         'Chỉ dự báo khi bản tin hiện tại có số dư dương.'}</p>}
     {decision ? <div className="iv-suggest">
@@ -145,9 +146,12 @@ function Report({ frame, change }: { frame: MinuteFrame; change: (q: Query) => v
         <div className="iv-bar"><h2>{frame.store} · {frame.sku}</h2>
           <Status tone={state.onHand === 0 ? 'warning' : 'neutral'}>{statusLabels[m]}</Status></div>
         <div className="iv-minute-main"><strong>{signal(state.onHand)}</strong>
-          <div>{state.repeatedPublication ? 'Đăng lại cùng số liệu' : delta === null ? 'Thiếu cặp số dư liền nhau' :
-            delta === 0 ? 'Không đổi' : (delta > 0 ? 'Tăng ' : 'Giảm ') + fmt(Math.abs(delta)) + ' chiếc'}
-            <small>So với lần cập nhật nguồn trước đó</small></div>
+          {state.onHand === null ? <div>{state.repeatedPublication
+            ? 'Bản tin đăng lại vẫn thiếu dòng của cơ sở' : 'Không có dòng của cơ sở trong bản tin này'}
+            <small>Chưa thể tính thay đổi số dư</small></div> :
+            <div>{state.repeatedPublication ? 'Đăng lại cùng số liệu' : delta === null ? 'Thiếu cặp số dư liền nhau' :
+              delta === 0 ? 'Không đổi' : (delta > 0 ? 'Tăng ' : 'Giảm ') + fmt(Math.abs(delta)) + ' chiếc'}
+              <small>So với lần cập nhật nguồn trước đó</small></div>}
         </div>
         <p>{state.onHand === null ? 'Lần gần nhất có số liệu lúc ' + clock(state.lastObservation) +
           ' là ' + signal(state.lastReported) + '. Không dùng làm tồn hiện tại.' :
@@ -208,7 +212,10 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
         <label className="iv-check"><input type="checkbox" checked={q.review === '1'} disabled={!store}
           onChange={e => move({ twReview: e.target.checked ? '1' : undefined })}/>Hậu kiểm sau 5 bản tin</label>
       </div>
-      {catalog?.watch && <Watch key={catalog.asOf} watch={catalog.watch} store={store} sku={q.sku} pause={() => setRunning(false)}
+      {list.isError || detail.isError ? null : frame?.scoreChanged ? <div className="iv-warning" role="status">
+        <p>Bảng điểm đã thay đổi. Vẫn xem được số dư, tạm ẩn xếp hạng và cảnh báo dự báo.</p>
+        <Button onClick={() => { setRunning(false); void list.refetch(); }}>Đọc lại bảng điểm</Button>
+      </div> : catalog?.watch && <Watch key={catalog.asOf + catalog.scoreIndex} watch={catalog.watch} store={store} sku={q.sku} pause={() => setRunning(false)}
         pick={(twStore, twSku) => move({ ...reset, twStore, twSku })}/>}
       <details onToggle={event => { if (event.currentTarget.open) setRunning(false); }}>
         <summary>Chọn cơ sở khác hoặc mở tình huống</summary>

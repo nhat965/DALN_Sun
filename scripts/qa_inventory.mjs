@@ -723,7 +723,17 @@ try {
     await shot('intraday-miss');
     await link('Bản 49 · Cơ sở 9770').click();
     await frame.getByText('Chưa rõ tồn', { exact: true }).waitFor();
+    await frame.getByText(/Không có dòng của cơ sở trong bản tin này/).waitFor();
     assert.equal(await audit.isChecked(), false);
+    await link('Bản tin tiếp').click();
+    await frame.getByText(/Bản tin đăng lại vẫn thiếu dòng của cơ sở/).waitFor();
+    assert.equal(await frame.getByText('Chưa rõ', { exact: true }).count(), 1);
+    assert.equal(await frame.getByText(/Đăng lại cùng số liệu/).count(), 0);
+    await reveal(frame);
+    await shot('intraday-gap');
+    await fit('intraday-gap');
+    await link('Bản tin trước').click();
+    await frame.getByText(/Không có dòng của cơ sở trong bản tin này/).waitFor();
     await field('Số dư bản tin').selectOption('missing');
     await field('Mã cơ sở').fill('977084');
     await link('Tìm cơ sở').click();
@@ -731,6 +741,24 @@ try {
     await fit('intraday-catalog');
     await field('Loại hàng').selectOption('MASK-C');
     await heading('TW-977084CDE4167C · MASK-C');
+    // Synthetic index turnover only. Never change the observed balance or model in storage.
+    const ranking = '**/retail/inventory/v1/intraday-catalog.json?*';
+    await page.route(ranking, async route => {
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data.scoreIndex = '0'.repeat(64);
+      await route.fulfill({ response, json });
+    });
+    await link('Bản 42 · Cơ sở DB85').click();
+    await iv.getByText(/Bảng điểm đã thay đổi/).waitFor();
+    await frame.getByText('3 chiếc', { exact: true }).waitFor();
+    assert.equal(await watch.count(), 0);
+    assert.equal(await iv.getByText('69,57%', { exact: true }).count(), 0);
+    await page.unroute(ranking);
+    await link('Đọc lại bảng điểm').click();
+    await iv.getByText('69,57%', { exact: true }).waitFor();
+    await watch.waitFor();
+    mark('Synthetic ranking revision mismatch keeps real balance, hides outdated forecast and recovers without reload');
     await link('Về sổ tồn kho').click();
     await heading('Độ phủ tồn kho');
     assert.ok(!Array.from(new URL(page.url()).searchParams.keys()).some(k => k.startsWith('iv.tw')));

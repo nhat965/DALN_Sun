@@ -59,7 +59,7 @@ const replay = header.extend({ data: scope.extend({ mode: z.enum(['AS_OF','POST_
   timeline: z.array(z.object({ step, at: clock, instant: clock, fresh: z.boolean(), remaining: n.nullable() })).min(1).max(61),
   observations: z.array(z.object({ quantity: n, sourceRecordReference: z.string(), eventTime: clock, availableAt: clock,
     storeId: facility, productId: sku, quantityUnit: z.literal('mask'), lineage: z.object({ fileSha256: checksum }) })).min(1).max(61),
-  score: score.nullable(), scoreIndex: checksum.optional(),
+  score: score.nullable(), scoreIndex: checksum.optional(), scoreChanged: z.literal(true).optional(),
   scoreStatus: z.enum(['TRAINING_WINDOW', 'NO_POSITIVE_BALANCE', 'EXPLORATORY', 'UNAVAILABLE']),
   decision: z.object({ action: z.string(), state: z.enum(['DIAGNOSTIC','HOLD_FOR_REVIEW']), snapshotChecksum: checksum,
     explanation: z.string(), recommendation: z.string(), knowledgeCutoff: clock, decisionId: z.string() }).nullable(),
@@ -95,7 +95,8 @@ export function useMinutes(q: z.infer<typeof request>) {
     d.sku === sku && d.step === Number(step) && d.date === date && d.instant <= d.asOf;
   const list = useArchive('intraday-catalog', { date, sku, step, page, q: q.q, filter }, catalog,
     ({ data: d }) => matchScope(d) && d.filter === filter && d.page === Number(page) && d.q === q.q &&
-      (d.scoreStatus === 'EXPLORATORY') === Boolean(d.watch) &&
+      (d.scoreStatus === 'EXPLORATORY') === Boolean(d.watch) && Boolean(d.watch) === !!d.scoreIndex &&
+      (date === '2020-03-23') === (d.scoreStatus === 'TRAINING_WINDOW') &&
       (!d.watch || date === '2020-03-28' && d.watch.budget === d.watch.items.length &&
         d.watch.repeats === d.watch.items.filter(r => r.previous !== null).length &&
         d.watch.items.every((r,i,a) => r.position === i+1 && (!i || a[i-1].risk >= r.risk) &&
@@ -104,20 +105,23 @@ export function useMinutes(q: z.infer<typeof request>) {
         filter === (i.remaining === null ? 'missing' : i.remaining > 0 ? 'positive' : 'zero'))));
   const store = q.store ?? list.data?.data.items[0]?.store;
   const index = list.data?.index;
-  const detail = useArchive('intraday-replay', { date, sku, step, store, review, stride, index }, replay,
+  const scoreIndex = list.data?.data.scoreStatus === 'UNAVAILABLE' ? 'absent' : list.data?.data.scoreIndex;
+  const detail = useArchive('intraday-replay', { date, sku, step, store, review, stride, index, scoreIndex }, replay,
     ({ index: actual, data: d }) => {
       const { state: s, scenario: sim, score, decision, alert, workItem, timeline } = d;
       return matchScope(d) && d.asOf === list.data?.data.asOf && actual === index &&
         d.store === store && s.storeId === store && s.productId === sku && s.businessDate === date &&
         s.knownAt === d.asOf && s.eventTime === d.instant && s.lastObservation <= d.instant &&
         d.observations.every(r => r.availableAt <= d.asOf && r.eventTime <= r.availableAt && r.storeId === store && r.productId === sku) &&
-        timeline.length === d.step + 1 && timeline.at(-1)?.at === d.asOf &&
+        timeline.length === d.step + 1 && timeline.at(-1)?.at === d.asOf && timeline.at(-1)?.remaining === s.onHand &&
         timeline.every((v,i) => v.step === i && v.instant <= v.at && v.at <= d.asOf && (!i || v.at > timeline[i-1].at)) &&
         sim.observedSnapshotChecksum === s.checksum && sim.configuration.stride === Number(stride) &&
         sim.readAt === timeline[sim.readStep]?.at && sim.carried === timeline[sim.readStep]?.remaining &&
         (d.mode === 'POST_REVIEW') === (review === '1') && !!d.review === (review === '1') &&
         (!d.review || d.review.status === 'OUTSIDE_WINDOW' || d.review.asOf > d.asOf) &&
-        (d.scoreStatus === 'EXPLORATORY') === Boolean(score) &&
+        (d.scoreStatus === 'EXPLORATORY') === Boolean(score) && Boolean(score) === !!d.scoreIndex &&
+        (!d.scoreChanged || d.scoreStatus === 'UNAVAILABLE') &&
+        (decision?.action !== 'MONITOR_STOCKOUT_RISK' || !!score && score.position <= score.budget) &&
         (!score || (score.namespace === s.namespace && score.asOf === d.asOf && score.cutoff < d.asOf &&
           d.scoreIndex === list.data?.data.scoreIndex && score.model === list.data?.data.watch?.model &&
           !!score.explanation === (score.position <= score.budget) && score.position <= score.total)) &&

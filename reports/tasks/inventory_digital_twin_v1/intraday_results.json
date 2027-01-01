@@ -1149,7 +1149,7 @@
     "tw-nhi": "736e849dfab60cd6b31bfdb6ed14a6db4db29c41dd265a7c8f5d5911488c87e5",
     "tw-nhi-build": "99cf483701ee6d2565dc18260d4b2305f9e8365c605ff6690042db8efcadcbb1",
     "risk-tw-nhi": "f8395b4830cc014e8c26738d9e9757b91390dbf7fdbf9ae5fb884a141f39dfc7",
-    "nhi-work": "bf38aae4a857e682dc0bcac82d74f0128a1ae6e1b9f8daba7ad36f220d0aa360"
+    "nhi-work": "fe213d70e59fbd42c4b146d9de2225c16235dd71085cbfe222badb71f69da1cc"
   },
   "work": {
     "schema": "inventory.nhi.work.1",
@@ -1160,10 +1160,10 @@
     "scores": "e443fdb0c866b7a0f3617aa01654d7f5ec4a42f463f0293e29525372d4fb84ca",
     "model": "dab69802c0579c7c882aed90af765fe976363a101637396a12d1fa9a3f1cba22",
     "implementations": {
-      "scripts/measure_inventory_intraday.mjs": "d43aeb6be17a573f7a303fa067a8d6139dd8cd4147b401109d3c6bfea63bc2d4",
+      "scripts/measure_inventory_intraday.mjs": "1f7367579f074d66795d1bc60d4dc88410e8788303186c54aab39d731c1b938f",
       "packages/dataset_manifest/inventory_nhi.mjs": "8bfe33657492396e7b8bc0489ce89451949a28f84e238a0d073b360d50c67b91",
       "packages/contracts/inventory_observation.mjs": "34bb1a09ab84156f053d5732823106d2d699097d3625e481d8561dfff25d4449",
-      "packages/retail_dashboard/inventory_intraday_api.mjs": "88040974dc03f72c6df1ec1cd96ad643b631b693ea4cba73be6ba572d7528575",
+      "packages/retail_dashboard/inventory_intraday_api.mjs": "1f5526ecb0bdc68573cbee79dd7bf556d53cbb00e4e1218eb2ad26bd5aae3655",
       "packages/retail_dashboard/inventory_api.mjs": "1b5b4f7138ae1ea161c2ddbe8bec329899847a707e74980e7a611739ae6f9049",
       "packages/retail_dashboard/inventory_ledger.mjs": "eb9105b2bad00b42066126d3aebc7037428781842cc00be2657d621a8d2a6869",
       "packages/retail_dashboard/evidence_state_reducer.mjs": "3369614ec958f2a064b1dedcbabd56e70e968a5996e18a3838d69e4648302526",
@@ -1196,6 +1196,6 @@
       "03 UTC": {"issued": 96, "verified": 0, "zero": 0, "positive": 0, "missing": 0, "outside": 96}
     },
     "guardedEveryFifth": {"current": 6009, "stillPositive": 2852, "falseZero": 4, "tooOld": 3153, "missing": 0, "staleQuantity": 1049},
-    "performance": {"asOfSeconds": 12.5537112, "postReviewSeconds": 11.982301300000001, "cpuSeconds": 21.406, "peakRss": 213118976}
+    "performance": {"asOfSeconds": 12.9958633, "postReviewSeconds": 12.244850399999999, "cpuSeconds": 20.234, "peakRss": 204382208}
   }
 }

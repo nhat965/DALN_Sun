@@ -24,7 +24,7 @@ const totals = { current: 0, stillPositive: 0, falseZero: 0, tooOld: 0, missing:
 let source, scores, model, protocol;
 function get(route, q) {
   const response = api.query(inventoryBase + 'intraday-' + route + '.json',
-    new URLSearchParams({ dataset, date, ...q }).toString());
+    new URLSearchParams({ dataset, date, ...q, ...(route === 'replay' && { index: source, scoreIndex: scores }) }).toString());
   assert.equal(response.status, 200);
   const { body: { index, protocol: hash, data } } = response;
   source ??= index; scores ??= data.scoreIndex; protocol ??= hash;

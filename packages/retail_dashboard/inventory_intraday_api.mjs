@@ -10,7 +10,7 @@ function parse(route, raw) {
   valid(typeof raw === 'string' && raw.length < 512);
   const q = Object.create(null);
   const replay = route === 'intraday-replay';
-  const keys = ['dataset', 'date', 'sku', 'step', 'index', ...(replay ? ['store', 'review', 'stride'] : ['q', 'filter', 'page'])];
+  const keys = ['dataset', 'date', 'sku', 'step', 'index', ...(replay ? ['store', 'review', 'stride', 'scoreIndex'] : ['q', 'filter', 'page'])];
   for (const [name, value] of new URLSearchParams(raw)) {
     valid(keys.includes(name) && !Object.hasOwn(q, name));
     q[name] = value;
@@ -20,6 +20,7 @@ function parse(route, raw) {
   q.step = Number(q.step);
   if (replay) {
     valid(/^TW-[A-F0-9]{14}$/.test(q.store) && ['0','1'].includes(q.review ?? '0') &&
+      (q.scoreIndex === undefined || q.date === intradayDates[1] && /^(?:[a-f0-9]{64}|absent)$/.test(q.scoreIndex)) &&
       ['1','5','15','30'].includes(q.stride ?? '5'));
     q.stride = Number(q.stride ?? '5');
   } else {
@@ -87,8 +88,14 @@ export function intradayReader(root) {
       const selection = reader.select(q);
       const observations = selection.rows.map(intradayObservation);
       const state = reduceInventorySignals(observations, selection.asOf, selection);
-      const risk = q.date === intradayDates[1] && !(state.onHand > 0) ?
+      let risk = q.date === intradayDates[1] && !(state.onHand > 0) ?
         { score: null, scoreStatus: 'NO_POSITIVE_BALANCE' } : forecast(q.date, 'score', model => model.read(selection));
+      // A publication can stay valid while its optional ranking is replaced.
+      // Never derive work from a different ranking than the one selected.
+      if (q.scoreIndex && risk.scoreStatus !== 'NO_POSITIVE_BALANCE' &&
+          q.scoreIndex !== (risk.scoreIndex ?? 'absent')) {
+        risk = { score: null, scoreStatus: 'UNAVAILABLE', scoreChanged: true };
+      }
       const work = buildInventoryBundle(state, null, risk.score);
       const scenario = pollingScenario(selection, state, q.stride);
       const review = q.review === '1';
