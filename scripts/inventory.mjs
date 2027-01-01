@@ -9,6 +9,7 @@ const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/pytho
 const [task, ...args] = process.argv.slice(2);
 const studies = { queue: 'packages.dataset_validation.inventory_queue', originals: 'packages.dataset_validation.inventory_originals',
   storage: 'packages.dataset_manifest.inventory_storage',
+  'weekly-check': 'packages.dataset_validation.inventory_weekly_ledger',
   intraday: 'packages.dataset_validation.inventory_intraday',
   transfer: 'packages.dataset_validation.inventory_nhi_transfer',
   flows: 'packages.dataset_validation.inventory_commercial',
@@ -50,6 +51,8 @@ const modes = {
   orders60: ['set-a', '60', '126', '2024-04-14', 'simulation'],
   weekly: ['set-a', '45', '17', '2023-02-19', 'replay'],
   ledger: ['test-shop', 'SHOP', 'A159343', '2021-02-21', 'replay'],
+  book: ['test-shop', 'SHOP', 'A101554', '2022-03-06', 'simulation'],
+  'book-extra': ['test-shop', 'SHOP', 'A100303', '2022-03-06', 'simulation'],
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
   delivery: ['set-c', 'STR-016', 'PROD-0000307', '2025-07-07', 'simulation'],
@@ -138,8 +141,8 @@ async function inspect() {
   }
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) + Number(leads) ||
     (review && ['apparel', 'shelf', 'spatial', 'rotation', 'priority'].includes(name))) throw Error(help);
-  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile', 'delivery', 'delivery-gap'].includes(name)) {
-    throw Error('Chọn simulate, delivery, delivery-gap, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+  if (task === 'simulate' && !['apparel', 'orders', 'orders60', 'service', 'cycle', 'simulate', 'interval', 'risk', 'volatile', 'delivery', 'delivery-gap', 'book', 'book-extra'].includes(name)) {
+    throw Error('Chọn simulate, delivery, delivery-gap, book, book-extra, interval, risk, volatile, apparel, cycle, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
   }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
@@ -320,6 +323,25 @@ async function inspect() {
       });
       if (response.status !== 200) throw Error(response.body.code);
       return response.body.data;
+    }
+    if (simulation && dataset === 'test-shop') {
+      const { data:state, index, revision } = before.body;
+      const origin = params + '&' + new URLSearchParams({ index, revision, channel:state.channelId });
+      const bundle = api.query(inventoryBase + 'replay.json',origin);
+      if (bundle.status !== 200) throw Error(bundle.body.code);
+      const { predictions } = bundle.body.data;
+      const row = predictions.current.find(r => r.horizon === 1);
+      if (!row) throw Error('Cần chỉ mục dự báo tuần của Test-shop. Xem hướng dẫn retail:inventory:forecast.');
+      const scenario = { mode:'WEEKLY_LEDGER', assumeBook:true, snapshot:state.checksum,
+        forecast:{ index:predictions.checksum, model:row.model }, settings:{ pack:1, safety:0, usablePercent:100 } };
+      const result = api.query(inventoryBase + 'simulation.json', origin, scenario);
+      if (result.status !== 200) throw Error(result.body.code);
+      const plan = result.body.data;
+      const post = review ? reviewPlan(result,scenario) : undefined;
+      console.log(JSON.stringify({ dataset,store,sku,date,mode:review?'POST_REVIEW':'AS_OF',
+        status:plan.status, ...verifySimulation(plan,state.checksum), plan, review:post },null,2));
+      console.log('npm run retail:inventory:dev -- --open ' + name);
+      return;
     }
     if (simulation && name === 'delivery') {
       const recipe = JSON.parse(readFileSync(join(root,'configs/research/inventory-simulation-review-v1.json'),'utf8'));

@@ -13,11 +13,12 @@ import { shiftDay } from '../packages/contracts/inventory_source.mjs';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 
 const flags = process.argv.slice(2);
-assert.ok(flags.length === 0 || flags.length === 1 && ['--serial','--inspections','--deliveries'].includes(flags[0]),
-  'Use --serial, --inspections, --deliveries or no arguments');
+assert.ok(flags.length === 0 || flags.length === 1 && ['--serial','--inspections','--deliveries','--weekly'].includes(flags[0]),
+  'Use --serial, --inspections, --deliveries, --weekly or no arguments');
+const book = flags.includes('--weekly');
 const inspections = flags.includes('--inspections');
 const deliveries = flags.includes('--deliveries');
-const serial = deliveries || inspections || flags.includes('--serial') || availableParallelism() < 2;
+const serial = book || deliveries || inspections || flags.includes('--serial') || availableParallelism() < 2;
 const start = performance.now(), cpu = process.cpuUsage();
 const app = await startModernFrontend({ args: ['--public-inventory'], env: { ...process.env,
   SMARTSTORE_FRONTEND_PORT: '0', SMARTSTORE_INVENTORY_SERIAL: serial ? '1' : '0' } });
@@ -172,6 +173,43 @@ async function measure(label, route, params, n = 100, payload, verify) {
     elapsedMs: performance.now() - clock, processCpuMs: (spent.user + spent.system) / 1000 };
   console.log(label, 'p95', report.routes[label].ms.p95.toFixed(2));
   return cold;
+}
+async function measureWeeklyLedger() {
+  report.version = 'inventory.http.weekly-ledger.1';
+  report.scope = 'Sequential loopback on Test-shop. Each group includes a separate first call, then 100 timed requests with JSON parsing. Checksums and setup reads outside the timed interval. Warm OS caches.';
+  for (const [caseName,sku,date,sales] of [['trade','A101554','2022-03-06',279],
+    ['extra','A100303','2022-03-06',4],['end','A100303','2023-04-23',null]]) {
+    const q = {dataset:'test-shop',store:'SHOP',sku,channel:'-',date};
+    const {data:{state,predictions},revision} = await request('replay',q);
+    const params = {...q,index:report.indexes[q.dataset],revision};
+    const target = predictions.current.find(x=>x.horizon===1);
+    assert.equal(Boolean(target),sales!==null);
+    const scenario = {mode:'WEEKLY_LEDGER',assumeBook:true,snapshot:state.checksum,settings:{pack:1,safety:0,usablePercent:100},
+      forecast:target?{index:predictions.checksum,model:target.model}:null};
+    const {data:plan} = await measure(caseName+'_weekly_plan','simulation',()=>params,100,scenario,({data})=>{
+      const {outputChecksum,...raw} = data;
+      assert.equal(outputChecksum,evidenceChecksum(raw));
+      assert.equal(data.observedSnapshotChecksum,state.checksum);
+      assert.equal(data.mode,'AS_OF');
+      assert.equal(data.orders.length,target?5:2);
+      assert.equal(data.realOrders,false);
+    });
+    const compare={scenario,snapshot:state.checksum,inputChecksum:plan.inputChecksum,outputChecksum:plan.outputChecksum};
+    let expected;
+    await measure(caseName+'_weekly_review','simulation-review',()=>({...params,review:'1'}),100,compare,({data})=>{
+      const {outputChecksum,...raw}=data;
+      assert.equal(outputChecksum,evidenceChecksum(raw));
+      expected??=outputChecksum;
+      assert.equal(outputChecksum,expected);
+      assert.equal(data.planChecksum,plan.outputChecksum);
+      assert.equal(data.outcome.sales,sales);
+      assert.equal(data.mode,'POST_REVIEW');
+      assert.equal(data.results===null,sales===null);
+    });
+    report.routes[caseName+'_weekly_plan'].checksum=plan.outputChecksum;
+    report.routes[caseName+'_weekly_review'].checksum=expected;
+    assert.equal((await request('snapshot',params)).data.checksum,state.checksum);
+  }
 }
 async function measureDeliveries() {
   report.version = 'inventory.http.deliveries.1';
@@ -430,7 +468,8 @@ async function measureCatalog() {
 }
 
 try {
-  if (deliveries) await measureDeliveries();
+  if (book) await measureWeeklyLedger();
+  else if (deliveries) await measureDeliveries();
   else if (inspections) await measureInspections();
   else await measureCatalog();
   const spent = process.cpuUsage(cpu);
@@ -442,7 +481,7 @@ try {
   report.requestResponseSha256 = hash(checksums.join(''));
   report.serverCounters = app.server.inventoryStats();
   if (!serial) assert.ok(report.serverCounters.offloaded > 0, 'Concurrent worker unavailable');
-  writeStudy(deliveries ? 'http-deliveries' : inspections ? 'http-inspections' : serial ? 'http-metrics-serial' : 'http-metrics', report);
+  writeStudy(book ? 'http-weekly' : deliveries ? 'http-deliveries' : inspections ? 'http-inspections' : serial ? 'http-metrics-serial' : 'http-metrics', report);
   console.log(report.requests, report.process);
 } finally {
   direct.close();
