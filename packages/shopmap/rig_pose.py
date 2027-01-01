@@ -84,12 +84,45 @@ def pnp(src, dst, x, y, z, cfg):
     return None
 
 
-def ratios(p, transform, z1, z2, valid):
-    """One vote per correspondence, even if both sensors yield a depth."""
-    a, b = p[:, 2], p @ transform[2, :3]+transform[2, 3]
-    eligible = valid & (a > 1e-8) & (b > 1e-8) & (np.isfinite(z1) | np.isfinite(z2))
-    values = np.nanmedian(np.stack([z1[eligible]/a[eligible], z2[eligible]/b[eligible]]), axis=0)
-    return values
+def depth_consensus(p, transform, z1, z2, valid, tolerance):
+    """A match has one vote. Every available optical depth must support that vote."""
+    require(0 < tolerance < 1, "DEPTH_TOLERANCE")
+    predicted = np.c_[p[:, 2], p @ transform[2, :3]+transform[2, 3]]
+    measured = np.c_[z1, z2]
+    present = ~np.isnan(measured)
+    usable = np.isfinite(measured) & (measured > 0)
+    optical = (predicted > 1e-8) & np.isfinite(predicted)
+    eligible = valid & optical.all(axis=1) & present.any(axis=1) & (~present | usable).all(axis=1)
+    ratios = np.divide(measured, predicted, out=np.zeros_like(predicted, dtype=float), where=usable & optical)
+    # A positive scale s fits one depth r iff r/(1+t) <= s <= r/(1-t).
+    # Disjoint intervals cannot be rescued by a median of two contradictory measurements.
+    lower = ratios.max(axis=1)/(1+tolerance)
+    upper = np.where(present, ratios, np.inf).min(axis=1)/(1-tolerance)
+    coherent = eligible & (lower <= upper)
+    agrees = coherent & (lower <= 1.) & (upper >= 1.)
+    paired = present.all(axis=1)
+    scales = ratios[coherent].sum(axis=1)/present[coherent].sum(axis=1)
+    return scales, agrees, dict(
+        eligible=int(eligible.sum()), incompatible=int((eligible & ~coherent).sum()),
+        invalid=int((valid & present.any(axis=1) & ~eligible).sum()),
+        outsideTolerance=int((coherent & ~agrees).sum()), missing=int((valid & ~present.any(axis=1)).sum()),
+        singleAgreement=int((agrees & ~paired).sum()), dualAgreement=int((agrees & paired).sum()))
+
+
+def assess_pose(a, b, x, y, pose, z1, z2, cfg):
+    """Same positive-depth, spread and complete per-match tests before and after optimization."""
+    pts, front, err, parallax = triangulate(a, b, np.eye(3, 4), pose, x, y)
+    ok = front & (err <= cfg["maxReprojectionPx"]) & (parallax >= cfg["minParallaxDeg"])
+    tolerance = cfg["depthRatioTolerance"]
+    scales, agrees, breakdown = depth_consensus(pts, pose, z1, z2, ok, tolerance)
+    hull = min(hull_fraction(x[ok], a), hull_fraction(y[ok], b))
+    record = dict(positive=int(front.sum()), usable=int(ok.sum()), hull=hull,
+                  reprojectionPx=stats(err[ok]), observedToPredictedDepthRatio=stats(scales),
+                  depthAgreement=int(agrees.sum()), depthChecks=breakdown)
+    record["accepted"] = (record["usable"] >= cfg["minDistinctInliers"] and hull >= cfg["minHullFraction"]
+                          and record["depthAgreement"] >= cfg["minScaleSamples"]
+                          and abs(record["observedToPredictedDepthRatio"]["p50"]-1) <= tolerance)
+    return record, ok, pts
 
 
 def estimate(first, pair, xy, lookups, cfg, parent):
@@ -110,8 +143,9 @@ def estimate(first, pair, xy, lookups, cfg, parent):
     report["essential"] = status
     if status == "CANDIDATE":
         pts, front, err, parallax = triangulate(a, b, np.eye(3, 4), base, x, y)
-        scales = ratios(pts, base, z1, z2, valid)
+        scales, _, details = depth_consensus(pts, base, z1, z2, valid, cfg["depthRatioTolerance"])
         report["essentialDepthScales"] = stats(scales)
+        report["incompatibleScalePairs"] = details["incompatible"]
         if len(scales) >= cfg["minScaleSamples"]:
             base[:, 3] *= np.median(scales)
             hypotheses["ESSENTIAL_STEREO"] = base
@@ -124,18 +158,8 @@ def estimate(first, pair, xy, lookups, cfg, parent):
     best = None
     report["status"] = "INSUFFICIENT_SUPPORT"
     for name, pose in hypotheses.items():
-        pts, front, err, parallax = triangulate(a, b, np.eye(3, 4), pose, x, y)
-        ok = front & (err <= cfg["maxReprojectionPx"]) & (parallax >= cfg["minParallaxDeg"])
-        # Require measured scale support, not merely triangulation that agrees with its own pose.
-        scales = ratios(pts, pose, z1, z2, ok)
-        hull = min(hull_fraction(x[ok], a), hull_fraction(y[ok], b))
-        tolerance = cfg["depthRatioTolerance"]
-        record = dict(method=name, positive=int(front.sum()), usable=int(ok.sum()), hull=hull,
-                      reprojectionPx=stats(err[ok]), observedToPredictedDepthRatio=stats(scales),
-                      depthAgreement=int((abs(scales-1) <= tolerance).sum()))
-        record["accepted"] = (record["usable"] >= cfg["minDistinctInliers"] and hull >= cfg["minHullFraction"]
-                              and record["depthAgreement"] >= cfg["minScaleSamples"]
-                              and abs(record["observedToPredictedDepthRatio"]["p50"]-1) <= tolerance)
+        record, ok, pts = assess_pose(a, b, x, y, pose, z1, z2, cfg)
+        record["method"] = name
         report["options"].append(record)
         if not record["accepted"]:
             continue

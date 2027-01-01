@@ -2,15 +2,16 @@
 from __future__ import annotations
 
 from itertools import combinations, product
+import json
 
 import cv2
 import numpy as np
 from scipy.optimize import least_squares
 
-from .capture import stats, require
+from .capture import PROTOCOL, stats, require
 from .multiview import triangulate, pose_difference
 from .rig_matching import affine_bank, unique_votes, votes
-from .rig_pose import points_at, relative
+from .rig_pose import assess_pose, points_at, relative
 from .sparse_sfm import reproject
 
 
@@ -37,13 +38,15 @@ def sampson(a, b, k1, k2, pose):
     return diff/np.maximum(1e-10, np.sqrt(denom))
 
 
-def fit_component(first, init, edges, lookups, cfg):
+def fit_component(first, init, edges, lookups, cfg, *, tree=None, criteria=None, weighted=False):
     """Preserve the anchor and graph connectivity. No observation from withheld times."""
     if len(init) < 3:
         return init, dict(status="NOT_RUN", reason="INSUFFICIENT_CAMERAS")
     root, *others = list(init)
+    if criteria is None:
+        criteria = json.loads(PROTOCOL.with_name("spatial-site03-rig-study-v1.json").read_bytes())["selection"]
     k_inv = [np.linalg.inv(v.k) for v in first]
-    pairs = []
+    pairs, checks = [], []
     for edge in edges:
         i, j = edge.i, edge.j
         if i not in init or j not in init:
@@ -51,13 +54,21 @@ def fit_component(first, init, edges, lookups, cfg):
         ax = edge.xy[:cfg["controlCapPerEdge"], :2]
         bx = edge.xy[:cfg["controlCapPerEdge"], 2:]
         depth = []
-        for src, dst, a, b in [(i, j, ax, bx), (j, i, bx, ax)]:
-            z = lookups[src](a)
-            valid = np.isfinite(z)
+        z1, z2 = lookups[i](ax), lookups[j](bx)
+        checks.append((i, j, np.ascontiguousarray(ax), np.ascontiguousarray(bx), z1, z2))
+        for src, dst, a, b, z in [(i, j, ax, bx, z1), (j, i, bx, ax, z2)]:
+            valid = np.isfinite(z) & (z > 0)
             if valid.any():
                 depth.append((src, dst, points_at(first[src], a[valid], z[valid]), b[valid]))
-        pairs.append((i, j, np.linalg.norm(edge.pose[:, 3]), ax, bx, depth))
+        count = 1
+        if weighted:
+            support, _, _ = assess_pose(first[i], first[j], checks[-1][2], checks[-1][3], edge.pose,
+                                        z1, z2, criteria)
+            count = max(1, support["depthAgreement"])
+        pairs.append((i, j, np.linalg.norm(edge.pose[:, 3]), ax, bx, count, depth))
     require(len(pairs) >= len(others), "DISCONNECTED_COMPONENT")
+    required = set(tree if tree is not None else [(i, j) for i, j, *_ in pairs])
+    require(len(required) >= len(others) and required <= {(i, j) for i, j, *_ in pairs}, "MISSING_TREE_EDGE")
     v = np.concatenate([np.r_[cv2.Rodrigues(init[i][:, :3])[0].ravel(), init[i][:, 3]] for i in others])
 
     def unpack(params):
@@ -69,12 +80,12 @@ def fit_component(first, init, edges, lookups, cfg):
     def cost(params):
         poses = unpack(params)
         output = []
-        for i, j, scale, x, y, support in pairs:
+        for i, j, scale, x, y, count, support in pairs:
             e = relative(poses[i], poses[j])
             epi = sampson(x, y, k_inv[i], k_inv[j], e)
             output.append(epi)
             baseline = np.linalg.norm(e[:, 3])
-            output.append([(baseline/scale-1.)/cfg["relativeScaleSigma"]])
+            output.append(np.full(count, (baseline/scale-1.)/cfg["relativeScaleSigma"]))
             for a, b, xyz, xy in support:
                 T = e if a == i else relative(poses[a], poses[b])
                 projection, front = reproject(xyz, first[b].k, T)
@@ -87,9 +98,24 @@ def fit_component(first, init, edges, lookups, cfg):
     before = np.sum(f_scale*f_scale*(np.sqrt(1.+(initial/f_scale)**2)-1.))
     result = least_squares(cost, v, loss=cfg["loss"], f_scale=f_scale, max_nfev=cfg["maxEvaluations"])
     poses = unpack(result.x)
-    valid = np.isfinite(result.cost) and result.cost < before and all(
-        np.linalg.norm(relative(poses[i], poses[j])[:, 3]) > 1e-6 for i, j in combinations(poses, 2))
+    reasons, depth_tests = [], []
+    if not result.success:
+        reasons.append("NO_CONVERGENCE")
+    if not np.isfinite(result.cost) or result.cost >= before:
+        reasons.append("NO_COST_IMPROVEMENT")
+    if not all(np.linalg.norm(relative(poses[i], poses[j])[:, 3]) > 1e-6 for i, j in combinations(poses, 2)):
+        reasons.append("DEGENERATE_COMPONENT")
+    else:
+        for i, j, ax, bx, z1, z2 in checks:
+            transform = relative(poses[i], poses[j])
+            record, _, _ = assess_pose(first[i], first[j], ax, bx, transform, z1, z2, criteria)
+            record.update(cameras=[first[i].camera_id, first[j].camera_id], spanning=(i, j) in required)
+            if record["spanning"] and not record["accepted"]:
+                reasons.append("LOST_STEREO_SUPPORT")
+            depth_tests.append(record)
+    valid = not reasons
     return poses if valid else init, dict(status="REFINED" if valid else "RETAINED_ORIGINAL",
+        rejectedBy=sorted(set(reasons)), proposedDepthTests=depth_tests, weightedScale=weighted,
         robustCostBefore=float(before), robustCostAfter=float(result.cost), evaluations=result.nfev,
         converged=bool(result.success), fitPairs=len(pairs), matchedPoints=sum(len(p[3]) for p in pairs),
         depthControls=sum(len(x[2]) for p in pairs for x in p[-1]))

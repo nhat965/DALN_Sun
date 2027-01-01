@@ -8,7 +8,8 @@ import numpy as np
 
 from packages.shopmap.capture import Capture, digest, protocol
 from packages.shopmap.rig_matching import affine_bank, plane_bank, unique_votes
-from packages.shopmap.rig_pose import Link, estimate, forest, relative, stereo_support
+from packages.shopmap.rig_consensus import CORRECTION, check_protocol, supported_points
+from packages.shopmap.rig_pose import Link, depth_consensus, estimate, forest, relative, stereo_support
 from packages.shopmap.rig_refinement import fit_component, diagnostics
 from packages.shopmap.stereo_depth import DepthEvidence
 from scripts.spatial_rig_study import STUDY
@@ -29,6 +30,37 @@ def view(i, rotation=None):
 
 
 class RegistrationStudy(unittest.TestCase):
+    def test_lineage_and_whole_time_groups(self):
+        policy = json.loads(CORRECTION.read_bytes())
+        _, _, frames = check_protocol(policy, protocol()["scope"])
+        self.assertEqual(len(set(frames)), 12)
+        with self.assertRaisesRegex(ValueError, "RIG_FRAME_OVERLAP"):
+            check_protocol({**policy, "additional": [45, 185, 321, 447]}, protocol()["scope"])
+        with self.assertRaisesRegex(ValueError, "RIG_STUDY_VERSION"):
+            check_protocol({**policy, "parentsLF": {"rig_registration": "a"*64}}, protocol()["scope"])
+
+    def test_optical_depth_votes_cannot_cancel(self):
+        p = np.tile([1., 2., 4.], (6, 1))
+        z1 = np.array([2., 4., np.nan, 4., 0., 4.])
+        z2 = np.array([6., 4., 4., np.nan, 4., 4.7])
+        ratios, votes, counts = depth_consensus(p, np.eye(3, 4), z1, z2, np.ones(6, bool), .15)
+        np.testing.assert_array_equal(votes, [False, True, True, True, False, False])
+        self.assertEqual(len(ratios), 4)
+        self.assertEqual(counts, dict(incompatible=1, eligible=5, outsideTolerance=1, singleAgreement=2,
+                                      dualAgreement=1, invalid=1, missing=0))
+
+    def test_incompatible_depth_is_rejected_even_for_a_perfect_2d_fit(self):
+        p = np.random.default_rng(34).uniform([-1.6, -1.4, 4.], [1.6, 1.4, 9.], (100, 3))
+        k = np.array([[500., 0., 320.], [0., 500., 240.], [0., 0., 1.]])
+        uv = lambda q: (q @ k.T)[:, :2]/q[:, 2:]
+        shape = (480, 640)
+        views = [replace(view(i), k=k, gray=np.zeros(shape, np.uint8), mask=np.ones(shape, bool)) for i in (0, 1)]
+        depths = [lambda x: .5*p[:, 2], lambda y: 1.5*p[:, 2]]
+        row, edge = estimate(views, (0, 1), np.c_[uv(p), uv(p-[.6, 0., 0.])], depths, CFG, protocol()["matching"])
+        self.assertIsNone(edge)
+        self.assertEqual(row["incompatibleScalePairs"], 100)
+        self.assertTrue(all(r["depthAgreement"] == 0 for r in row["options"]))
+
     def test_perturbed_component_after_stereo_optimization(self):
         views = [view(i) for i in range(3)]
         xyz = np.random.default_rng(7).uniform([-1., -1., 4.], [1., 1., 7.], (48, 3))
@@ -48,6 +80,19 @@ class RegistrationStudy(unittest.TestCase):
         diagnostics_rows, samples = diagnostics(views, poses, edges, protocol()["matching"])
         self.assertEqual(len(samples), 144)
         self.assertTrue(all(d["projectionPx"]["p95"] < 1e-6 for d in diagnostics_rows))
+        _, supported, residual = supported_points(views, poses, edges, [lambda x: xyz[:, 2]]*3, CFG,
+                                                  [(0, 1), (1, 2)])
+        self.assertEqual(len(supported), 144)
+        self.assertTrue(all(len(r) == 96 and max(r) < 1e-6 for r in residual.values()))
+        with self.assertRaisesRegex(ValueError, "UNSUPPORTED_TREE_POSE"):
+            supported_points(views, poses, edges, [lambda x: 2*xyz[:, 2]]*3, CFG, [(0, 1), (1, 2)])
+        # Stopping by budget can still reduce cost. No such update may replace the tree.
+        retained, result = fit_component(views, initial, edges, [lambda x: xyz[:, 2]]*3,
+                                         {**cfg, "maxEvaluations": 6}, weighted=True)
+        self.assertEqual(result["status"], "RETAINED_ORIGINAL")
+        self.assertGreater(result["robustCostBefore"], result["robustCostAfter"])
+        self.assertIn("NO_CONVERGENCE", result["rejectedBy"])
+        self.assertIs(retained, initial)
 
     def test_warps_never_add_cameras_or_duplicate_votes(self):
         v = view(0)
