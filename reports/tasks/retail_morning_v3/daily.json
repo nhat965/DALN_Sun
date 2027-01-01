@@ -1,0 +1,41 @@
+{
+  "mode": "RESEARCH_ONLY",
+  "source": "LemeBase/hackathon-retail-sets",
+  "revision": "f7168acf4b6445f95670f30ed3f27ee5357012ee",
+  "fileBytes": 14646325,
+  "rows": 902363,
+  "dailyC": {
+    "rows": 491857,
+    "stores": 29,
+    "articles": 338,
+    "first": "2023-12-31",
+    "last": "2026-04-20",
+    "auditFlags": 10049,
+    "zeroOnHand": 18129,
+    "zeroOnHandWithSales": 887
+  },
+  "salesD": {
+    "rows": 125751,
+    "stores": 40,
+    "articles": 2326,
+    "first": "2025-06-01",
+    "last": "2026-04-24"
+  },
+  "stockD": {
+    "rows": 284755,
+    "stores": 40,
+    "articles": 2326,
+    "first": "2025-06-01",
+    "last": "2026-04-24",
+    "negative": 1380,
+    "zero": 13869
+  },
+  "salesKeysD": 123928,
+  "intervalCoverageD": {
+    "missing": 32866,
+    "positive": 79665,
+    "zero": 10530,
+    "negative": 867
+  },
+  "hourlyLabels": false
+}

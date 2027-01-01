@@ -1,0 +1,854 @@
+{
+  "mode": "RESEARCH_ONLY",
+  "study": "RETROSPECTIVE_ONLY",
+  "protocol": "9e3e1cce433a8c9cf42cbafa3533d4bf3442e538b33269ca1871ba2cbe2571f8",
+  "model": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+  "source50K": {
+    "revision": "c374e85975c82816c495acfa904cc55ab14a47d3",
+    "train": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+    "rows": 4500000,
+    "eval": "NOT_READ"
+  },
+  "sourceLT": "e744c537ed16a8254c50f8456de7c5614866d4d8b6787e3cc3b67be02ea2f1e3",
+  "eval": "NOT_READ",
+  "traceSha256": "51500597ff292c02eb6b225eb2ead31e46d19b0204bd8fb90fa2db492fa240a4",
+  "scores": 5846133,
+  "eligibleSkuDays": 550510,
+  "observedSkuDays": 617521,
+  "total": {
+    "stores": 981,
+    "storeDays": 54498,
+    "episodes": 275833,
+    "morningLost": 3528,
+    "morningGained": 92,
+    "arms": {
+      "P0": {
+        "issued": 361194,
+        "early": 80464,
+        "near": 43888,
+        "false": 236842,
+        "exhausted": 64369,
+        "duplicates": 0,
+        "overBudget": 0,
+        "idleDays": 3393
+      },
+      "P1": {
+        "issued": 359554,
+        "early": 79888,
+        "near": 52074,
+        "false": 227592,
+        "exhausted": 10535,
+        "duplicates": 0,
+        "overBudget": 0,
+        "idleDays": 3393
+      },
+      "P2": {
+        "issued": 354014,
+        "early": 80593,
+        "near": 54385,
+        "false": 219036,
+        "exhausted": 8695,
+        "duplicates": 0,
+        "overBudget": 0,
+        "idleDays": 3393
+      },
+      "P3": {
+        "issued": 354635,
+        "early": 82247,
+        "near": 53984,
+        "false": 218404,
+        "exhausted": 15301,
+        "duplicates": 0,
+        "overBudget": 0,
+        "idleDays": 3393
+      },
+      "P4": {
+        "issued": 360569,
+        "early": 80837,
+        "near": 48497,
+        "false": 231235,
+        "exhausted": 32299,
+        "duplicates": 0,
+        "overBudget": 0,
+        "idleDays": 3393
+      }
+    }
+  },
+  "weeks": [
+    {
+      "start": "2025-04-14",
+      "threshold": 0.19,
+      "stores": 969,
+      "storeDays": 6780,
+      "episodes": 31831,
+      "morningLost": 464,
+      "morningGained": 11,
+      "arms": {
+        "P0": {
+          "issued": 44726,
+          "early": 9562,
+          "near": 5116,
+          "false": 30048,
+          "exhausted": 7592,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 585
+        },
+        "P1": {
+          "issued": 44595,
+          "early": 9514,
+          "near": 6198,
+          "false": 28883,
+          "exhausted": 1315,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 585
+        },
+        "P2": {
+          "issued": 44125,
+          "early": 9739,
+          "near": 6564,
+          "false": 27822,
+          "exhausted": 1087,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 585
+        },
+        "P3": {
+          "issued": 43925,
+          "early": 9900,
+          "near": 6656,
+          "false": 27369,
+          "exhausted": 1362,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 585
+        },
+        "P4": {
+          "issued": 44665,
+          "early": 9664,
+          "near": 5918,
+          "false": 29083,
+          "exhausted": 2940,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 585
+        }
+      }
+    },
+    {
+      "start": "2025-04-21",
+      "threshold": 0.2,
+      "stores": 970,
+      "storeDays": 6777,
+      "episodes": 34315,
+      "morningLost": 323,
+      "morningGained": 8,
+      "arms": {
+        "P0": {
+          "issued": 43574,
+          "early": 10395,
+          "near": 5720,
+          "false": 27459,
+          "exhausted": 6797,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 554
+        },
+        "P1": {
+          "issued": 43443,
+          "early": 10317,
+          "near": 6598,
+          "false": 26528,
+          "exhausted": 1366,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 554
+        },
+        "P2": {
+          "issued": 42944,
+          "early": 10471,
+          "near": 6927,
+          "false": 25546,
+          "exhausted": 1083,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 554
+        },
+        "P3": {
+          "issued": 42852,
+          "early": 10512,
+          "near": 6978,
+          "false": 25362,
+          "exhausted": 1588,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 554
+        },
+        "P4": {
+          "issued": 43519,
+          "early": 10427,
+          "near": 6286,
+          "false": 26806,
+          "exhausted": 3394,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 554
+        }
+      }
+    },
+    {
+      "start": "2025-04-28",
+      "threshold": 0.2,
+      "stores": 972,
+      "storeDays": 6800,
+      "episodes": 28542,
+      "morningLost": 274,
+      "morningGained": 7,
+      "arms": {
+        "P0": {
+          "issued": 42426,
+          "early": 8195,
+          "near": 5271,
+          "false": 28960,
+          "exhausted": 4636,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 457
+        },
+        "P1": {
+          "issued": 42274,
+          "early": 8196,
+          "near": 5920,
+          "false": 28158,
+          "exhausted": 914,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 457
+        },
+        "P2": {
+          "issued": 41471,
+          "early": 8170,
+          "near": 6021,
+          "false": 27280,
+          "exhausted": 702,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 457
+        },
+        "P3": {
+          "issued": 41352,
+          "early": 8175,
+          "near": 6246,
+          "false": 26931,
+          "exhausted": 766,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 457
+        },
+        "P4": {
+          "issued": 42310,
+          "early": 8154,
+          "near": 5715,
+          "false": 28441,
+          "exhausted": 2189,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 457
+        }
+      }
+    },
+    {
+      "start": "2025-05-05",
+      "threshold": 0.2,
+      "stores": 973,
+      "storeDays": 6808,
+      "episodes": 36448,
+      "morningLost": 336,
+      "morningGained": 14,
+      "arms": {
+        "P0": {
+          "issued": 49259,
+          "early": 10226,
+          "near": 5177,
+          "false": 33856,
+          "exhausted": 11106,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 304
+        },
+        "P1": {
+          "issued": 49154,
+          "early": 10472,
+          "near": 6516,
+          "false": 32166,
+          "exhausted": 1867,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 304
+        },
+        "P2": {
+          "issued": 48631,
+          "early": 10803,
+          "near": 6967,
+          "false": 30861,
+          "exhausted": 1576,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 304
+        },
+        "P3": {
+          "issued": 49015,
+          "early": 11008,
+          "near": 6441,
+          "false": 31566,
+          "exhausted": 4265,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 304
+        },
+        "P4": {
+          "issued": 49246,
+          "early": 10389,
+          "near": 5678,
+          "false": 33179,
+          "exhausted": 7244,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 304
+        }
+      }
+    },
+    {
+      "start": "2025-05-12",
+      "threshold": 0.23,
+      "stores": 974,
+      "storeDays": 6814,
+      "episodes": 33147,
+      "morningLost": 256,
+      "morningGained": 12,
+      "arms": {
+        "P0": {
+          "issued": 41950,
+          "early": 9514,
+          "near": 5532,
+          "false": 26904,
+          "exhausted": 5086,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 467
+        },
+        "P1": {
+          "issued": 41809,
+          "early": 9427,
+          "near": 6122,
+          "false": 26260,
+          "exhausted": 1024,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 467
+        },
+        "P2": {
+          "issued": 41263,
+          "early": 9518,
+          "near": 6301,
+          "false": 25444,
+          "exhausted": 831,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 467
+        },
+        "P3": {
+          "issued": 40654,
+          "early": 9431,
+          "near": 6488,
+          "false": 24735,
+          "exhausted": 499,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 467
+        },
+        "P4": {
+          "issued": 41862,
+          "early": 9534,
+          "near": 5946,
+          "false": 26382,
+          "exhausted": 2247,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 467
+        }
+      }
+    },
+    {
+      "start": "2025-05-19",
+      "threshold": 0.21,
+      "stores": 978,
+      "storeDays": 6832,
+      "episodes": 35407,
+      "morningLost": 317,
+      "morningGained": 4,
+      "arms": {
+        "P0": {
+          "issued": 45043,
+          "early": 10522,
+          "near": 5773,
+          "false": 28748,
+          "exhausted": 7181,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 382
+        },
+        "P1": {
+          "issued": 44893,
+          "early": 10437,
+          "near": 6625,
+          "false": 27831,
+          "exhausted": 1338,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 382
+        },
+        "P2": {
+          "issued": 44270,
+          "early": 10472,
+          "near": 6895,
+          "false": 26903,
+          "exhausted": 1130,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 382
+        },
+        "P3": {
+          "issued": 44421,
+          "early": 10683,
+          "near": 6940,
+          "false": 26798,
+          "exhausted": 1745,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 382
+        },
+        "P4": {
+          "issued": 45006,
+          "early": 10600,
+          "near": 6247,
+          "false": 28159,
+          "exhausted": 3745,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 382
+        }
+      }
+    },
+    {
+      "start": "2025-05-26",
+      "threshold": 0.2,
+      "stores": 979,
+      "storeDays": 6845,
+      "episodes": 34266,
+      "morningLost": 613,
+      "morningGained": 15,
+      "arms": {
+        "P0": {
+          "issued": 44145,
+          "early": 9931,
+          "near": 5567,
+          "false": 28647,
+          "exhausted": 7166,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 416
+        },
+        "P1": {
+          "issued": 43832,
+          "early": 9658,
+          "near": 6479,
+          "false": 27695,
+          "exhausted": 1131,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 416
+        },
+        "P2": {
+          "issued": 42930,
+          "early": 9484,
+          "near": 6621,
+          "false": 26825,
+          "exhausted": 892,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 416
+        },
+        "P3": {
+          "issued": 42816,
+          "early": 9899,
+          "near": 6580,
+          "false": 26337,
+          "exhausted": 1046,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 416
+        },
+        "P4": {
+          "issued": 44000,
+          "early": 9918,
+          "near": 6095,
+          "false": 27987,
+          "exhausted": 2880,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 416
+        }
+      }
+    },
+    {
+      "start": "2025-06-02",
+      "threshold": 0.19,
+      "stores": 978,
+      "storeDays": 6842,
+      "episodes": 41877,
+      "morningLost": 945,
+      "morningGained": 21,
+      "arms": {
+        "P0": {
+          "issued": 50071,
+          "early": 12119,
+          "near": 5732,
+          "false": 32220,
+          "exhausted": 14805,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 228
+        },
+        "P1": {
+          "issued": 49554,
+          "early": 11867,
+          "near": 7616,
+          "false": 30071,
+          "exhausted": 1580,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 228
+        },
+        "P2": {
+          "issued": 48380,
+          "early": 11936,
+          "near": 8089,
+          "false": 28355,
+          "exhausted": 1394,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 228
+        },
+        "P3": {
+          "issued": 49600,
+          "early": 12639,
+          "near": 7655,
+          "false": 29306,
+          "exhausted": 4030,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 228
+        },
+        "P4": {
+          "issued": 49961,
+          "early": 12151,
+          "near": 6612,
+          "false": 31198,
+          "exhausted": 7660,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 228
+        }
+      }
+    }
+  ],
+  "groups": {
+    "fallback": {
+      "stores": 20,
+      "storeDays": 258,
+      "episodes": 393,
+      "morningLost": 0,
+      "morningGained": 0,
+      "arms": {
+        "P0": {
+          "issued": 630,
+          "early": 126,
+          "near": 71,
+          "false": 433,
+          "exhausted": 66,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 96
+        },
+        "P1": {
+          "issued": 630,
+          "early": 129,
+          "near": 79,
+          "false": 422,
+          "exhausted": 14,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 96
+        },
+        "P2": {
+          "issued": 630,
+          "early": 129,
+          "near": 79,
+          "false": 422,
+          "exhausted": 14,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 96
+        },
+        "P3": {
+          "issued": 630,
+          "early": 129,
+          "near": 79,
+          "false": 422,
+          "exhausted": 14,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 96
+        },
+        "P4": {
+          "issued": 630,
+          "early": 126,
+          "near": 71,
+          "false": 433,
+          "exhausted": 66,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 96
+        }
+      }
+    },
+    "floor10": {
+      "stores": 913,
+      "storeDays": 46680,
+      "episodes": 187664,
+      "morningLost": 0,
+      "morningGained": 0,
+      "arms": {
+        "P0": {
+          "issued": 285561,
+          "early": 62091,
+          "near": 35531,
+          "false": 187939,
+          "exhausted": 27909,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 3297
+        },
+        "P1": {
+          "issued": 284145,
+          "early": 61554,
+          "near": 39386,
+          "false": 183205,
+          "exhausted": 5840,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 3297
+        },
+        "P2": {
+          "issued": 279076,
+          "early": 61503,
+          "near": 40451,
+          "false": 177122,
+          "exhausted": 4309,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 3297
+        },
+        "P3": {
+          "issued": 281917,
+          "early": 62390,
+          "near": 39776,
+          "false": 179751,
+          "exhausted": 9406,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 3297
+        },
+        "P4": {
+          "issued": 285561,
+          "early": 62091,
+          "near": 35531,
+          "false": 187939,
+          "exhausted": 27909,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 3297
+        }
+      }
+    },
+    "floor2": {
+      "stores": 13,
+      "storeDays": 371,
+      "episodes": 8303,
+      "morningLost": 513,
+      "morningGained": 65,
+      "arms": {
+        "P0": {
+          "issued": 3710,
+          "early": 1002,
+          "near": 374,
+          "false": 2334,
+          "exhausted": 4691,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P1": {
+          "issued": 3707,
+          "early": 1027,
+          "near": 798,
+          "false": 1882,
+          "exhausted": 369,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P2": {
+          "issued": 3705,
+          "early": 1092,
+          "near": 910,
+          "false": 1703,
+          "exhausted": 423,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P3": {
+          "issued": 3632,
+          "early": 1145,
+          "near": 937,
+          "false": 1550,
+          "exhausted": 659,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P4": {
+          "issued": 3705,
+          "early": 1074,
+          "near": 883,
+          "false": 1748,
+          "exhausted": 423,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        }
+      }
+    },
+    "floor4": {
+      "stores": 225,
+      "storeDays": 7189,
+      "episodes": 79473,
+      "morningLost": 3015,
+      "morningGained": 27,
+      "arms": {
+        "P0": {
+          "issued": 71293,
+          "early": 17245,
+          "near": 7912,
+          "false": 46136,
+          "exhausted": 31703,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P1": {
+          "issued": 71072,
+          "early": 17178,
+          "near": 11811,
+          "false": 42083,
+          "exhausted": 4312,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P2": {
+          "issued": 70603,
+          "early": 17869,
+          "near": 12945,
+          "false": 39789,
+          "exhausted": 3949,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P3": {
+          "issued": 68456,
+          "early": 18583,
+          "near": 13192,
+          "false": 36681,
+          "exhausted": 5222,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        },
+        "P4": {
+          "issued": 70673,
+          "early": 17546,
+          "near": 12012,
+          "false": 41115,
+          "exhausted": 3901,
+          "duplicates": 0,
+          "overBudget": 0,
+          "idleDays": 0
+        }
+      }
+    }
+  },
+  "dailyIntervals": {
+    "morningLost": {
+      "mean": 0.06473632059892107,
+      "lower": 0.053141639894399594,
+      "upper": 0.07688528015249141
+    },
+    "morningGained": {
+      "mean": 0.001688135344416309,
+      "lower": 0.0007885976124248416,
+      "upper": 0.0028736581868828276
+    },
+    "P4-P0Early": {
+      "mean": 0.006844287863774817,
+      "lower": 0.0017238098482542073,
+      "upper": 0.012218439479972545
+    },
+    "P4-P0False": {
+      "mean": -0.10288450952328526,
+      "lower": -0.1207418074906174,
+      "upper": -0.08520241141238007
+    },
+    "P4-P2Early": {
+      "mean": 0.004477228522147602,
+      "lower": -0.002451428978431121,
+      "upper": 0.011432217993728082
+    },
+    "P4-P2False": {
+      "mean": 0.22384307681015816,
+      "lower": 0.21027720473423994,
+      "upper": 0.2365333137607532
+    },
+    "P4-P3Early": {
+      "mean": -0.025872509082902125,
+      "lower": -0.033468020953003344,
+      "upper": -0.01890419191821271
+    },
+    "P4-P3False": {
+      "mean": 0.23543983265440935,
+      "lower": 0.2165054192576677,
+      "upper": 0.25399603252556585
+    }
+  },
+  "gates": {
+    "early": true,
+    "false": true,
+    "morning": false
+  },
+  "passed": false,
+  "default": "P0"
+}
