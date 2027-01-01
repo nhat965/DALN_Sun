@@ -25,6 +25,8 @@
     "retail:inventory:resilience": "node scripts/measure_inventory_decisions.mjs",
     "retail:inventory:recovery": "node scripts/inventory.mjs recovery",
     "retail:inventory:dev": "node scripts/inventory.mjs dev",
+    "retail:inventory:doctor": "node scripts/inventory.mjs doctor",
+    "retail:inventory:launcher": "node scripts/inventory.mjs launcher",
     "retail:inventory:experiment": "node scripts/inventory.mjs experiment",
     "retail:inventory:case": "node scripts/inventory.mjs case",
     "retail:inventory:simulate": "node scripts/inventory.mjs simulate",

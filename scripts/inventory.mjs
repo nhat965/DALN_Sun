@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { installLauncher, launch, opening, probeStudies, requireDashboard } from './inventory_launch.mjs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -37,46 +38,60 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|gap|interval|transition|apparel|cycle|risk|closing|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [' + Object.keys(modes).join('|') + ']';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
   if (result.status !== 0 || result.error) throw Error('Lệnh không hoàn tất. Xem thông báo bên trên.');
 }
 async function dev() {
-  if (+process.versions.node.split('.')[0] < 24) throw Error('Cần Node.js 24 để đọc chỉ mục SQLite.');
-  const selected = args.find(a => a !== '--open');
-  if (args.some(a => a !== '--open' && !Object.hasOwn(modes, a))) throw Error(help);
-  if (!existsSync(join(root, 'node_modules/ajv')) || !existsSync(join(root, 'frontend/node_modules/react'))) {
-    throw Error('Chạy npm ci và npm --prefix frontend ci trong worktree trước khi mở.');
-  }
-  const index = join(root, 'frontend/dist/index.html');
-  if (!existsSync(index) || !statSync(index).isFile()) throw Error('Thiếu giao diện. Chạy npm run frontend:build.');
+  const doctor = task === 'doctor';
+  const names = args.filter(a => a !== '--open');
+  const selected = names[0];
+  if ((doctor && args.length) || names.length > 1 || args.length > names.length + 1 ||
+      (selected !== undefined && !Object.hasOwn(modes, selected))) throw Error(help);
+  requireDashboard(root);
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
   const api = createInventoryQuery();
+  let initial;
   try {
     const { sources } = api.query(inventoryBase + 'readiness.json').body;
+    if (doctor) {
+      console.log('Node ' + process.version + ' · Đã kiểm tra các tệp giao diện.');
+      for (const s of sources) console.log(s.dataset + ' · ' + (s.available ?
+        s.stores + ' cửa hàng · ' + s.products + ' mã · ' + s.first + ' – ' + s.last : 'Chưa sẵn sàng'));
+      const probes = probeStudies((route, q, body) => api.query(inventoryBase + route + '.json', q, body), modes);
+      for (const p of probes) console.log(p.id + ' · ' + (p.available ? 'Sẵn sàng' : 'Tuỳ chọn chưa sẵn sàng · ' + p.command));
+      console.log(existsSync(python) ? 'Có .venv để chạy nghiên cứu.' : 'Thiếu .venv cho nghiên cứu. Vẫn có thể xem các chỉ mục đã dựng.');
+    }
     if (!sources.every(s => s.available)) {
       console.warn('Nguồn chưa sẵn sàng:', sources.filter(s => !s.available).map(s => s.dataset).join(', '));
       console.warn('Chuẩn bị dữ liệu bằng npm run retail:inventory:prepare rồi npm run retail:inventory:build.');
-      if (!sources.some(s => s.available)) throw Error('Không có chỉ mục hợp lệ. Không tự tải hay huấn luyện.');
     }
+    initial = opening(sources, selected === undefined ? undefined : modes[selected][0]);
   } finally { api.close(); }
   const { startModernFrontend, stopModernFrontendServer } = await import('../frontend/start.mjs');
-  const options = { args: ['--public-inventory'] };
-  let app;
-  try { app = await startModernFrontend(options); }
-  catch (err) {
-    if (err.code !== 'EADDRINUSE') throw err;
-    console.info('Cổng đang dùng. Chuyển sang cổng cục bộ còn trống.');
-    app = await startModernFrontend({ ...options, env: { ...process.env, SMARTSTORE_FRONTEND_PORT: '0' } });
-  }
+  const app = await launch(startModernFrontend);
   const url = new URL(app.url);
   if (selected) {
     const params = selected === 'apparel' ? ['tab', 'apSku', 'apDate'] : selected === 'shelf' ? ['tab', 'photo'] : selected === 'pickup' ? ['tab', 'rcStore', 'rcSku', 'rcAt'] :
       selected === 'spatial' ? ['tab'] : selected === 'allocation' ? ['window', 'week', 'ltStore', 'ltDate', 'hour', 'k', 'tab'] :
       ['dataset', 'store', 'sku', 'date', 'tab'];
     modes[selected].forEach((v, i) => url.searchParams.set('iv.' + params[i], v));
+  } else if (initial !== 'set-c') {
+    console.info('Mở nguồn sẵn sàng đầu tiên · ' + initial);
+    url.searchParams.set('iv.dataset', initial);
+  }
+  if (doctor) {
+    try {
+      const get = target => fetch(target, { signal: AbortSignal.timeout(10000), redirect: 'error' });
+      const index = await get(url);
+      const stores = await get(new URL(inventoryBase + 'stores.json?dataset=' + initial, url));
+      if (!index.ok || !(await index.text()).includes('id="root"') ||
+          !stores.ok || (await stores.json()).dataset !== initial) throw Error('Chưa đọc được ứng dụng trên loopback.');
+      console.log('Đã kiểm tra phản hồi giao diện và danh mục ' + initial + ' tại cổng ' + url.port + '. Đóng máy chủ thử.');
+    } finally { await stopModernFrontendServer(app.server); }
+    return;
   }
   const shutdown = () => stopModernFrontendServer(app.server).catch(() => { process.exitCode = 1; });
   process.once('SIGINT', shutdown);
@@ -201,7 +216,9 @@ try {
     if (task === 'prepare' || task === 'build') {
       for (const step of [studies.pickup, studies.vn2, studies.grocery]) run(python, ['-B', '-m', step, task]);
     }
-  } else if (task === 'dev') await dev();
+  } else if (task === 'launcher' && !args.length) {
+    console.log('Trình mở SmartStore trên Windows · ' + installLauncher(root));
+  } else if (task === 'dev' || task === 'doctor') await dev();
   else if (task === 'case' || task === 'simulate') await inspect();
   else if (task === 'experiment') {
     run(python, ['-B', '-m', 'packages.dataset_validation.inventory_source_audit']);
