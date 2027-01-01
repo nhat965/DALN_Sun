@@ -414,4 +414,6 @@ Digital Twin mở Studio để dựng một cửa hàng từ số đo, theo ản
 
 Đã chạy P0–P3 trên 898 cửa hàng trong năm tuần train FreshRetailNet-50K, kiểm chéo lựa chọn giữa Node và Python và phát lại hai chính sách tại cùng mốc. So sánh chính trong hai tuần hồi cứu thêm 3.012 báo sớm và bớt 18.336 báo sai khi dùng P2 thay P0. Tuần 14–20/07/2025 của FreshRetailNet-LT trên 982 cửa hàng thêm 10 sớm và bớt 1.452 sai, chưa đạt cả hai tiêu chí. Đã đo riêng ảnh hưởng mất camera trên Site03. Giữ các cổng phát hành hiện hành.
 
+Đã bổ sung giải thích điểm cho 2.834.126 dự báo đạt ngưỡng. Hậu kiểm cho xem đợt từng có thể báo sớm, SKU nào đã nhận lượt cùng ô và điều gì thay đổi nếu ưu tiên điểm báo sớm. So khớp 363.749 lượt riêng theo cửa hàng, ngày, ô và SKU giữa hai cách xếp P2 với bản ghi đã kiểm độc lập. Kiểm tra thay đổi dữ liệu sau mốc chọn giữ nguyên 2.730 phản hồi phát lại ở 30 tình huống. Đã thử giao diện trong Chrome từ 320 đến 1.440 px.
+
 [Báo cáo và cách mở](../reports/tasks/retail_alert_policy_v2/morning_report.md) · [Kiểm tra theo commit](../reports/tasks/retail_alert_policy_v2/verification.json) · [Phép đo](../reports/tasks/retail_alert_policy_v2/performance.json)

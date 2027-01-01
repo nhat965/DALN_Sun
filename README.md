@@ -40,7 +40,9 @@ Mở nhanh [ví dụ có hết hàng](http://127.0.0.1:18769/app/?source=RESEARC
 
 Dùng [các bước chuẩn bị v2](reports/tasks/retail_alert_policy_v2/morning_report.md) cho các tuần train của FreshRetailNet-50K. Khi đã có chỉ mục, chạy `npm run retail:allocation:dev -- --open` để mở **Rủi ro hết hàng → Phân bổ lượt kiểm tra** trên cổng 18779. Không cần huấn luyện lại. Tại cửa hàng 0 ngày 06/06/2024, so sánh P0 và P2 ở SKU 500, ô 13–14h. Chuyển sang **Hậu kiểm** và chọn **Xem tình huống** để thử cả trường hợp bỏ lỡ và báo sát giờ.
 
-Hạn mức nghiên cứu là 10 lượt mỗi ngày. P2 giảm báo sai trên cả hai nguồn công khai. Mức tăng báo sớm chưa rõ trên kỳ mới của FreshRetailNet-LT, nên P0 vẫn là đối chứng mặc định.
+Mở thẳng tình huống bằng `npm run retail:allocation:dev -- --open --case saved` khi máy chủ chưa chạy. Tại SKU 500, mở phần giải thích điểm rồi chọn **Nếu P2 ưu tiên báo sớm khi xếp SKU?** để xem vì sao đổi thứ tự có thể làm mất một cảnh báo đúng. Đổi `saved` thành `lost` hoặc `near` để xem hai trường hợp còn lại. Nếu đã mở máy chủ, dùng `npm run retail:allocation:case -- --case saved` để lấy liên kết.
+
+Hạn mức nghiên cứu là 10 lượt mỗi ngày. P2 giảm báo sai trên cả hai nguồn công khai. Mức tăng báo sớm chưa rõ trên kỳ mới của FreshRetailNet-LT, nên P0 vẫn là đối chứng mặc định. Chỉ các tuần train 50K có phát lại theo SKU. Kết quả LT được trình bày riêng trong Hậu kiểm.
 
 ## Ba chế độ dữ liệu
 

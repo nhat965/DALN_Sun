@@ -23,7 +23,24 @@
     "cameraMask": "2027-01-01T05:05:34.815208+07:00",
     "clockCopy": "2027-01-01T06:08:41.083329+07:00",
     "clockRender": "2027-01-01T06:12:09.227292+07:00",
-    "profileRelease": "2027-01-01T06:13:24.977739+07:00"
+    "profileRelease": "2027-01-01T06:13:24.977739+07:00",
+    "displayretrospective": "2027-01-01T06:40:34.181867+07:00",
+    "missdevelopment": "2027-01-01T06:53:23.799493+07:00",
+    "pressureRefretrospective": "2027-01-01T07:01:46.246094+07:00",
+    "prefix77": "2027-01-01T07:09:16.151500+07:00",
+    "readWhy77": "2027-01-01T07:24:58.409414+07:00",
+    "timing77": "2027-01-01T07:31:45.267565+07:00",
+    "buildReviewTiming": "2027-01-01T07:37:28.471145+07:00",
+    "policyAndV1Checks": "2027-01-01T07:39:54.047210+07:00",
+    "measureTiming": "2027-01-01T07:42:47.353311+07:00",
+    "benchmarkReasons": "2027-01-01T07:44:28.353447+07:00",
+    "capacity77": "2027-01-01T07:50:14.536928+07:00",
+    "buildCentered": "2027-01-01T08:00:56.832075+07:00",
+    "gateLimits": "2027-01-01T08:02:11.007072+07:00",
+    "chromeCapacity": "2027-01-01T08:03:07.502088+07:00",
+    "httpReview": "2027-01-01T08:03:55.560917+07:00",
+    "captureReason": "2027-01-01T08:07:59.453901+07:00",
+    "renderReason": "2027-01-01T08:08:35.925500+07:00"
   },
   "firstDispatch": {
     "source": "FreshRetailNet-50K train, original pacing protocol, d56",
@@ -380,6 +397,163 @@
         "ℹ todo 0",
         "ℹ duration_ms 3337.9122"
       ]
+    },
+    {
+      "head": "0ea457f97467146836bb81771816c777e6358be7",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-allocation"
+      ],
+      "task": "allocationNode",
+      "exit": 0,
+      "elapsed": 4.328,
+      "sha256": "2399a2a3fceb0b8e6c1b2dabbb01b8c71650ae943cbfb6a6d28c4a5f73c6b7c9",
+      "result": [
+        "ℹ tests 41",
+        "ℹ pass 41",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 3915.7247"
+      ]
+    },
+    {
+      "head": "0ea457f97467146836bb81771816c777e6358be7",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_retail_allocation.py",
+        "-v"
+      ],
+      "task": "allocationPython",
+      "exit": 0,
+      "elapsed": 1.969,
+      "sha256": "acd8a1746ebc797f01fa2239480ebb2cc2bf95ded1dc5edce67458f6cb13357a",
+      "result": [
+        "Ran 11 tests in 0.606s",
+        "OK"
+      ]
+    },
+    {
+      "head": "0ea457f97467146836bb81771816c777e6358be7",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-intelligence"
+      ],
+      "task": "publicStudyV1",
+      "exit": 0,
+      "elapsed": 2.609,
+      "sha256": "60b504e6da011ac1fed209221ac16f1298ee8269d0406d49bfaf0f20f5caff45",
+      "result": [
+        "ℹ tests 24",
+        "ℹ pass 24",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 2194.217"
+      ]
+    },
+    {
+      "head": "fe049a0641133a2da80eb412f063e8a58571aac1",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-allocation"
+      ],
+      "task": "allocationNode",
+      "exit": 0,
+      "elapsed": 4.563,
+      "sha256": "56cdf214a532a578bcb97d526908d625b8cf475572a2915be029c56509dd5053",
+      "result": [
+        "ℹ tests 43",
+        "ℹ pass 43",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 4144.2255"
+      ]
+    },
+    {
+      "head": "fe049a0641133a2da80eb412f063e8a58571aac1",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_retail_allocation.py",
+        "-v"
+      ],
+      "task": "allocationPython",
+      "exit": 0,
+      "elapsed": 2.032,
+      "sha256": "ca391f6204e9bb3bf244e33f95939cf7fecb64a8a3afca6d41e0fd29535d799e",
+      "result": [
+        "Ran 13 tests in 0.642s",
+        "OK"
+      ]
+    },
+    {
+      "head": "fae584b58003075515f495a417a7042757949adc",
+      "command": [
+        "npm.cmd",
+        "run",
+        "test:retail-allocation"
+      ],
+      "protocol": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+      "index": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "task": "allocationNode",
+      "exit": 0,
+      "elapsed": 4.766,
+      "sha256": "66d4a1159b0c7941a2b0fc738c90071643890d96f70a2be7e363238e97bf7d61",
+      "result": [
+        "ℹ tests 48",
+        "ℹ pass 48",
+        "ℹ fail 0",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 4344.9484"
+      ]
+    },
+    {
+      "head": "fae584b58003075515f495a417a7042757949adc",
+      "command": [
+        ".venv/Scripts/python.exe",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_retail_allocation.py",
+        "-v"
+      ],
+      "protocol": "ef6b8bc4e696b8c187c34f38a7f85b092b5dc5f2d0e1de0c3af2df880cc7922b",
+      "index": "6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d",
+      "task": "allocationPython",
+      "exit": 0,
+      "elapsed": 2.016,
+      "sha256": "576c8696a8742270cd2a24b3fb831c2aa2985863590da5be789ebd48c5c0da8a",
+      "result": [
+        "Ran 16 tests in 0.607s",
+        "OK"
+      ]
     }
   ],
   "testEnvironment": {
@@ -442,5 +616,848 @@
     "fps": 25,
     "frames": 2981,
     "chapters": 20
+  },
+  "futureIntervention": {
+    "sourceCommit": "1d7ab19959d1b8ce737d808bbac49e32e30fabf0",
+    "scope": "50K train at stores 0 and 18, alter future publisher stock, normalized sales and activity in memory. Recompute features and risk, compare every page of both policy pairs up to cut.",
+    "cases": 30,
+    "responses": 2730,
+    "scored": 21821,
+    "comparedRows": 49980,
+    "futureReads": 0,
+    "weeks": [
+      {
+        "fold": 35,
+        "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+        "cases": [
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-02",
+            "cut": 6,
+            "responses": 8,
+            "scored": 71,
+            "comparedRows": 148
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-05",
+            "cut": 12,
+            "responses": 56,
+            "scored": 432,
+            "comparedRows": 1036
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-08",
+            "cut": 18,
+            "responses": 104,
+            "scored": 772,
+            "comparedRows": 1924
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-02",
+            "cut": 6,
+            "responses": 18,
+            "scored": 158,
+            "comparedRows": 328
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-05",
+            "cut": 12,
+            "responses": 126,
+            "scored": 1016,
+            "comparedRows": 2296
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-08",
+            "cut": 18,
+            "responses": 234,
+            "scored": 1815,
+            "comparedRows": 4264
+          }
+        ],
+        "futureReads": 0,
+        "responseSha256": "0096d18429e614e7ca5b18c283296629f968dadea23351f3d36bf77bf4303468"
+      },
+      {
+        "fold": 42,
+        "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+        "cases": [
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-09",
+            "cut": 6,
+            "responses": 8,
+            "scored": 67,
+            "comparedRows": 148
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-12",
+            "cut": 12,
+            "responses": 56,
+            "scored": 462,
+            "comparedRows": 1036
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-15",
+            "cut": 18,
+            "responses": 104,
+            "scored": 873,
+            "comparedRows": 1924
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-09",
+            "cut": 6,
+            "responses": 18,
+            "scored": 161,
+            "comparedRows": 328
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-12",
+            "cut": 12,
+            "responses": 126,
+            "scored": 1054,
+            "comparedRows": 2296
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-15",
+            "cut": 18,
+            "responses": 234,
+            "scored": 1796,
+            "comparedRows": 4264
+          }
+        ],
+        "futureReads": 0,
+        "responseSha256": "0559b045df5e22c1933b54a57ef5c86b5739240d6bdc1a4031ac0d89fc45d010"
+      },
+      {
+        "fold": 49,
+        "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+        "cases": [
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-16",
+            "cut": 6,
+            "responses": 8,
+            "scored": 69,
+            "comparedRows": 148
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-19",
+            "cut": 12,
+            "responses": 56,
+            "scored": 488,
+            "comparedRows": 1036
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-05-22",
+            "cut": 18,
+            "responses": 104,
+            "scored": 856,
+            "comparedRows": 1924
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-16",
+            "cut": 6,
+            "responses": 18,
+            "scored": 160,
+            "comparedRows": 328
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-19",
+            "cut": 12,
+            "responses": 126,
+            "scored": 1074,
+            "comparedRows": 2296
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-05-22",
+            "cut": 18,
+            "responses": 234,
+            "scored": 1769,
+            "comparedRows": 4264
+          }
+        ],
+        "futureReads": 0,
+        "responseSha256": "92a431d35fbbcab6cde66854036938a2b56a6f2a506d1502fa69bbe8d33798d4"
+      },
+      {
+        "fold": 70,
+        "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+        "cases": [
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-06",
+            "cut": 6,
+            "responses": 8,
+            "scored": 70,
+            "comparedRows": 148
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-09",
+            "cut": 12,
+            "responses": 56,
+            "scored": 469,
+            "comparedRows": 1036
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-12",
+            "cut": 18,
+            "responses": 104,
+            "scored": 862,
+            "comparedRows": 1924
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-06",
+            "cut": 6,
+            "responses": 18,
+            "scored": 158,
+            "comparedRows": 328
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-09",
+            "cut": 12,
+            "responses": 126,
+            "scored": 1064,
+            "comparedRows": 2296
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-12",
+            "cut": 18,
+            "responses": 234,
+            "scored": 1829,
+            "comparedRows": 4264
+          }
+        ],
+        "futureReads": 0,
+        "responseSha256": "8b094c74df473b4503b47864c6048ec125a2a7404717b6c8c2877209f9505eae"
+      },
+      {
+        "fold": 77,
+        "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+        "cases": [
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-13",
+            "cut": 6,
+            "responses": 8,
+            "scored": 72,
+            "comparedRows": 148
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-16",
+            "cut": 12,
+            "responses": 56,
+            "scored": 414,
+            "comparedRows": 1036
+          },
+          {
+            "store": 0,
+            "products": 74,
+            "date": "2024-06-19",
+            "cut": 18,
+            "responses": 104,
+            "scored": 797,
+            "comparedRows": 1924
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-13",
+            "cut": 6,
+            "responses": 18,
+            "scored": 162,
+            "comparedRows": 328
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-16",
+            "cut": 12,
+            "responses": 126,
+            "scored": 1065,
+            "comparedRows": 2296
+          },
+          {
+            "store": 18,
+            "products": 164,
+            "date": "2024-06-19",
+            "cut": 18,
+            "responses": 234,
+            "scored": 1766,
+            "comparedRows": 4264
+          }
+        ],
+        "futureReads": 0,
+        "responseSha256": "1382ea9af3724fceab11e4ca0861e0d16006090b27607b39cd35e2c5c8b05eff"
+      }
+    ]
+  },
+  "roundedLabels": {
+    "sourceCommit": "fb402b2a9f7bffc769cc6cd56ee68b96242e43f2",
+    "scope": "Counts hidden by one decimal place in percentages. Unresolved uses adaptive precision. Scores and decisions unchanged.",
+    "totals": {
+      "eligible": 19436546,
+      "hiddenBelow": 10081,
+      "hiddenAbove": 10012,
+      "exactAtThreshold": 0,
+      "hiddenAtP3": 2201,
+      "p3Deferred": 1084,
+      "scheduleSlots": 58370,
+      "roundedBoundary": 451,
+      "wrongImpliedReleases": 223,
+      "unresolved": 0
+    },
+    "weeks": [
+      {
+        "fold": 35,
+        "foldSha256": "220014f813d561a4aaa34877353c6355ec8640adc2b19c016df05b8d2512ecef",
+        "displayCodeSha256": "857c9af9a954ff0f1511e10a38d4ba853bd86b74bc0dce037fcf070744be17dd",
+        "eligible": 3738065,
+        "hiddenBelow": 1911,
+        "hiddenAbove": 1868,
+        "exactAtThreshold": 0,
+        "hiddenAtP3": 445,
+        "p3Deferred": 206,
+        "scheduleSlots": 11674,
+        "roundedBoundary": 78,
+        "wrongImpliedReleases": 38,
+        "unresolved": 0
+      },
+      {
+        "fold": 42,
+        "foldSha256": "468bfa192eba7ba3552665a7419ee584aa764344f57fcba1f1e4d543d8cc2f18",
+        "displayCodeSha256": "857c9af9a954ff0f1511e10a38d4ba853bd86b74bc0dce037fcf070744be17dd",
+        "eligible": 3902843,
+        "hiddenBelow": 1988,
+        "hiddenAbove": 2021,
+        "exactAtThreshold": 0,
+        "hiddenAtP3": 411,
+        "p3Deferred": 204,
+        "scheduleSlots": 11674,
+        "roundedBoundary": 89,
+        "wrongImpliedReleases": 49,
+        "unresolved": 0
+      },
+      {
+        "fold": 49,
+        "foldSha256": "583163947427297753140ccead3546b2db73b6daeba81e6f410fbc1933e40dd8",
+        "displayCodeSha256": "857c9af9a954ff0f1511e10a38d4ba853bd86b74bc0dce037fcf070744be17dd",
+        "eligible": 3981882,
+        "hiddenBelow": 2084,
+        "hiddenAbove": 2047,
+        "exactAtThreshold": 0,
+        "hiddenAtP3": 468,
+        "p3Deferred": 250,
+        "scheduleSlots": 11674,
+        "roundedBoundary": 96,
+        "wrongImpliedReleases": 44,
+        "unresolved": 0
+      },
+      {
+        "fold": 70,
+        "foldSha256": "54b5e121b0663e71bc36703a48ca0d3f20dd88492d359685e46391fd805a934c",
+        "displayCodeSha256": "857c9af9a954ff0f1511e10a38d4ba853bd86b74bc0dce037fcf070744be17dd",
+        "eligible": 3943834,
+        "hiddenBelow": 1961,
+        "hiddenAbove": 1964,
+        "exactAtThreshold": 0,
+        "hiddenAtP3": 426,
+        "p3Deferred": 206,
+        "scheduleSlots": 11674,
+        "roundedBoundary": 98,
+        "wrongImpliedReleases": 53,
+        "unresolved": 0
+      },
+      {
+        "fold": 77,
+        "foldSha256": "8916770ac817a549d6fe75c372c6dfb666e05671ad4f318108df5be50be11ab8",
+        "displayCodeSha256": "857c9af9a954ff0f1511e10a38d4ba853bd86b74bc0dce037fcf070744be17dd",
+        "eligible": 3869922,
+        "hiddenBelow": 2137,
+        "hiddenAbove": 2112,
+        "exactAtThreshold": 0,
+        "hiddenAtP3": 451,
+        "p3Deferred": 218,
+        "scheduleSlots": 11674,
+        "roundedBoundary": 90,
+        "wrongImpliedReleases": 39,
+        "unresolved": 0
+      }
+    ]
+  },
+  "reconciledMisses": {
+    "sourceCommit": "c1162f39f70bf2e7adfb0e09c8272e9e21bcd724",
+    "groups": [
+      {
+        "group": "retrospective",
+        "days": 12572,
+        "all": 314509,
+        "reachable": 277537,
+        "stores": 898,
+        "missed": {
+          "P0": {
+            "below": 87304,
+            "cooldown": 619,
+            "deferred": 0,
+            "exhausted": 153341
+          },
+          "P1": {
+            "below": 87304,
+            "cooldown": 1545,
+            "deferred": 118088,
+            "exhausted": 21665
+          },
+          "P2": {
+            "below": 87304,
+            "cooldown": 1988,
+            "deferred": 114572,
+            "exhausted": 19519
+          },
+          "P3": {
+            "below": 87304,
+            "cooldown": 1734,
+            "deferred": 110314,
+            "exhausted": 20575
+          }
+        },
+        "pairedColumns": [
+          "p0Only",
+          "p2Only",
+          "both",
+          "neither",
+          "nearToEarly",
+          "earlyToNear"
+        ],
+        "mismatches": 0,
+        "maxBytes": 3095,
+        "positions": "78f9123247948f9b256ea56e640047d345c83ffdcfc0134326368bc3976a7ff5",
+        "table": "08ad87f6698d805316943aff172bf874c3d14d4f923d48ede55a4169e0793c53",
+        "wallMs": 16396.6357,
+        "peakBytes": 320012288
+      },
+      {
+        "group": "development",
+        "days": 18858,
+        "all": 483955,
+        "reachable": 420215,
+        "stores": 898,
+        "missed": {
+          "P0": {
+            "below": 136223,
+            "cooldown": 1029,
+            "deferred": 0,
+            "exhausted": 229767
+          },
+          "P1": {
+            "below": 136223,
+            "cooldown": 2384,
+            "deferred": 175656,
+            "exhausted": 32762
+          },
+          "P2": {
+            "below": 136223,
+            "cooldown": 3059,
+            "deferred": 169148,
+            "exhausted": 31452
+          },
+          "P3": {
+            "below": 136223,
+            "cooldown": 2889,
+            "deferred": 169138,
+            "exhausted": 26403
+          }
+        },
+        "pairedColumns": [
+          "p0Only",
+          "p2Only",
+          "both",
+          "neither",
+          "nearToEarly",
+          "earlyToNear"
+        ],
+        "mismatches": 0,
+        "maxBytes": 3230,
+        "positions": "79748034bdc80674a2d28567c10b146b8c6afefb3d1dfb6845d8b7aaddf9c282",
+        "table": "304fc657f3df740b9c1c3a9c50dc39bdafa4bfca0aa39db2bdbff4b88b678282",
+        "wallMs": 24158.9064,
+        "peakBytes": 320270336
+      }
+    ]
+  },
+  "trainTreeSHAP": {
+    "writer": "2c993768b8c23a599ee2ec5471441bd66faa5b57",
+    "reader": "d4e11762bab6a25ffa86286668c740d70e8b5a20",
+    "scope": "Every qualifying 50K train origin before capacity. Binary32 terms in log odds. Max error in reconstructed probability.",
+    "totals": {
+      "origins": 19436546,
+      "signals": 2834126,
+      "bytes": 163790848,
+      "maxError": 8.463500955624426e-08,
+      "byFirstTerm": {
+        "salesVsUsual": 2208047,
+        "slotRisk": 431455,
+        "priorDayOut": 162577,
+        "sinceOut": 11354,
+        "sale": 10312,
+        "slot": 8023,
+        "priorMean28": 1197,
+        "priorOutToday": 791,
+        "stockoutRate28": 266,
+        "priorMean7": 76,
+        "salesToDate": 28
+      }
+    },
+    "weeks": [
+      {
+        "fold": 35,
+        "origins": 3738065,
+        "signals": 578596,
+        "byFirstTerm": {
+          "salesVsUsual": 445361,
+          "priorDayOut": 34079,
+          "slotRisk": 92498,
+          "slot": 2543,
+          "sale": 2125,
+          "sinceOut": 1565,
+          "priorMean28": 337,
+          "priorMean7": 17,
+          "stockoutRate28": 64,
+          "priorOutToday": 7
+        },
+        "maxError": 7.11718677326445e-08,
+        "readerSha256": "8a17faeda39e25d7343ed8a9d05f37ed9174390bc9a0214242fe16c3fa7c0107",
+        "modelSha256": "902eb800179ddc03360c2e46cb166d1b83a234357aef7037f340e7785f681ff6",
+        "descriptorChecksum": "0d4cd2e335db8d3c3ff164977d56200dd4be074c73a13669c37a6b35ffde73b2",
+        "indexBytes": 33439744,
+        "indexSha256": "9225913e982f60b12de5c60753c2ca249edb91d8a774d3e000538dadd14632d7"
+      },
+      {
+        "fold": 42,
+        "origins": 3902843,
+        "signals": 565130,
+        "byFirstTerm": {
+          "slotRisk": 93054,
+          "salesVsUsual": 430140,
+          "priorDayOut": 34202,
+          "stockoutRate28": 64,
+          "sinceOut": 2889,
+          "slot": 1144,
+          "sale": 3154,
+          "priorMean28": 265,
+          "priorOutToday": 200,
+          "salesToDate": 17,
+          "priorMean7": 1
+        },
+        "maxError": 8.463500955624426e-08,
+        "readerSha256": "4d441521a80177576aea8c102a5cf482042b0ec3159302c080e8b162f1a249e6",
+        "modelSha256": "dac23762bfcd4aa11bb2192a06d839c7cc25bf1fe0b941f6bcff225e92d81906",
+        "descriptorChecksum": "c340f413c17df3753ded833e37204ddc73db3cc501823058157b4c3b81d5d34d",
+        "indexBytes": 32653312,
+        "indexSha256": "524fdb9d070d8e7cb0883e976cca20c6d694f119d55d4e553495f68682dca592"
+      },
+      {
+        "fold": 49,
+        "origins": 3981882,
+        "signals": 580695,
+        "byFirstTerm": {
+          "salesVsUsual": 451962,
+          "slotRisk": 84392,
+          "priorDayOut": 37970,
+          "sinceOut": 2936,
+          "sale": 1690,
+          "slot": 1330,
+          "priorMean28": 262,
+          "priorOutToday": 12,
+          "stockoutRate28": 72,
+          "priorMean7": 58,
+          "salesToDate": 11
+        },
+        "maxError": 5.860054264061887e-08,
+        "readerSha256": "38af7411129061f9d64dac467abb6692fdbceaee2a73722c2494d24a91f685c9",
+        "modelSha256": "de8eeb9e62e2154d5839ed4a7acb3ba20a0931091408b73ce57e95bec7a0c299",
+        "descriptorChecksum": "4cf0d608eac5ff69e6a413e8bada32ee28182afde069c09c1598c29c7705e3b9",
+        "indexBytes": 33554432,
+        "indexSha256": "bd63364016644df4b60da03cffe328ad9641ccb4b47def4ce27b53788077de33"
+      },
+      {
+        "fold": 70,
+        "origins": 3943834,
+        "signals": 535399,
+        "byFirstTerm": {
+          "sinceOut": 2365,
+          "salesVsUsual": 429495,
+          "slotRisk": 76868,
+          "priorDayOut": 23663,
+          "sale": 1567,
+          "slot": 1320,
+          "priorMean28": 104,
+          "stockoutRate28": 17
+        },
+        "maxError": 6.555843012900908e-08,
+        "readerSha256": "921838e42a1398c3b5907cede03241ae48a567d2ee38fdcfd10b9ad3bed2ff5c",
+        "modelSha256": "852c9adb99f5a13325e58b294cbd0419798c734fb6b3eafa898cd38cca77120c",
+        "descriptorChecksum": "660c213467996f09a0ded89e36193d30940d1e6d080664afd0b00d3eecac75ae",
+        "indexBytes": 30949376,
+        "indexSha256": "2f02aca8a6beee6d8f7ecee6fef25d935c8c24bf8f61a6f76f6e7e8d79a52940"
+      },
+      {
+        "fold": 77,
+        "origins": 3869922,
+        "signals": 574306,
+        "byFirstTerm": {
+          "salesVsUsual": 451089,
+          "priorDayOut": 32663,
+          "slotRisk": 84643,
+          "slot": 1686,
+          "sale": 1776,
+          "sinceOut": 1599,
+          "priorOutToday": 572,
+          "priorMean28": 229,
+          "stockoutRate28": 49
+        },
+        "maxError": 6.786782746903697e-08,
+        "readerSha256": "728c6b04dbea0adc6934b5cd7dbe48b48e2b41bd356a21bc5d3ef3015f0cba1b",
+        "modelSha256": "5cb0e8837856427c138e71db5e92890709c2cac76b905c780a02d31801e2fde2",
+        "descriptorChecksum": "8005bf9713b507c36cce70a11d43f619f57e46cbc611d4b6ddc06ccf3897e304",
+        "indexBytes": 33193984,
+        "indexSha256": "de35426bab51bf844640c1c4f465de60c6eee6ffddbe0e8ae49be98f50bc2c66"
+      }
+    ]
+  },
+  "frontendLatest": {
+    "sourceCommit": "0ea457f97467146836bb81771816c777e6358be7",
+    "command": "npm run frontend:build",
+    "exit": 0,
+    "warnings": [
+      "Zod annotation",
+      "large chunks"
+    ],
+    "browser": "Chrome on Windows, narrow widths are emulated viewports",
+    "viewports": [
+      1440,
+      1240,
+      768,
+      390,
+      320
+    ],
+    "verifiedViews": [
+      "Locate ranked SKU across pages and filters",
+      "Float32 display",
+      "Decision sequence and release link",
+      "Prior-week load",
+      "Four-way comparison, intervals and independent LT aggregates",
+      "Early signals and missed episodes",
+      "Post-window first label is still false",
+      "On-demand TreeSHAP, retry, abort and no review calls in replay"
+    ],
+    "screenshots": {
+      "load.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "6851dc4cb59eb3714b9655ccfddba90f802271b4fddf96169102281bd691266c",
+        "pixels": "lossless RGB"
+      },
+      "factors.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "e001e241ed6f0cb9998795084a773f2db3d3d8212a21c0db2be341a4223a4bda",
+        "pixels": "lossless RGB"
+      },
+      "opportunities.webp": {
+        "width": 1440,
+        "height": 980,
+        "sha256": "0973eb22b4e825df8994c455b69e2305aa55db9329ffb0b70957fe97a73fcc2c",
+        "pixels": "lossless RGB"
+      },
+      "later.webp": {
+        "width": 390,
+        "height": 880,
+        "sha256": "1c519803f87037b5a0623bdd2983c52231e940b524846ae01c5aff0d3e8613f1",
+        "pixels": "lossless RGB"
+      }
+    }
+  },
+  "frontendCapacity": {
+    "sourceCommit": "fe049a0641133a2da80eb412f063e8a58571aac1",
+    "command": "npm run frontend:build",
+    "exit": 0,
+    "warnings": [
+      "Zod annotation",
+      "large chunks"
+    ],
+    "browser": "Chrome 126.0.6478.127 on Windows, narrow widths are emulated viewports",
+    "viewports": [
+      1440,
+      1240,
+      768,
+      390,
+      320
+    ],
+    "maxLabelOffsetPx": 0.0078125,
+    "pageErrors": 0,
+    "horizontalOverflows": 0,
+    "verifiedViews": [
+      "CH 0 2024-06-08 P0 3 early P2 1 early, ceilings 10 and 8. At h14 due 8 and released 5, gap 3 still binding by h18.",
+      "13 keyboard and click targets, Home and End, return to largest deficit",
+      "CH 13 2024-06-10 no qualifying early alert",
+      "Transfer does not inherit 50K analysis. Switching to replay closes reviews without requesting outcomes."
+    ],
+    "screenshots": {
+      "capacity.webp": {
+        "width": 390,
+        "height": 880,
+        "sha256": "a87e1e6c7776d6af21d4c74b59c6f667355c073696b4dc2301adff4c4b710d91",
+        "pixels": "lossless RGB"
+      }
+    },
+    "extraTestEnvironment": {
+      "SMARTSTORE_TEST_ALLOCATION_CAPACITY": "1",
+      "SMARTSTORE_TEST_ALLOCATION_TIMING": "1",
+      "SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS": "1"
+    }
+  },
+  "additionalVideo": {
+    "file": "SmartStore_GiaiThich_v2.mp4",
+    "bytes": 7123202,
+    "sha256": "a3bcd6bb97bb7a61b671077202075dd039a3e5f06b4ebc9bad9e98bfa7eb9531",
+    "seconds": 84.32,
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "fps": 25,
+    "frames": 2108,
+    "chapters": 15,
+    "sourceCommit": "fe049a0641133a2da80eb412f063e8a58571aac1",
+    "guideSha256": "16cfecf6cf718e62ec738e3d90f72f5b63f53af03ab6319b99f96c4992545c92",
+    "playback": "Encoded from a Chrome screen recording at 1.25x. Inspected each of 15 chapter midpoints with its matching UI and labels."
+  },
+  "order": {
+    "sourceCommit": "69ffd27bf58877827d1d2f13fc8e17590cea94f2",
+    "replayUI": "fae584b58003075515f495a417a7042757949adc",
+    "registered": "7d01bd23c10117bf1b296403c951d1da2e8340f9",
+    "analysisSha256": "a149e70976b9a35f7eeef7637673f524b293cfcd230311a4395e410fd1cbd23e",
+    "folds": [
+      35,
+      42,
+      49,
+      70,
+      77
+    ],
+    "comparedOrigins": 363749,
+    "mismatches": 0,
+    "scope": "Union of P2 and P2_EARLY issued checks per store date hour and SKU on 50K train only",
+    "verification": "Rank, before, reason, score, early score, priority and first-onset lead on both sides. Full day with original cooldowns and shared release curve.",
+    "browser": "126.0.6478.127",
+    "viewports": [
+      1440,
+      1280,
+      1040,
+      390,
+      320
+    ],
+    "errors": [],
+    "activeRowOpacity": [
+      "1",
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "overflow": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "delayedReviewAfterReplay": "clean",
+    "delayedReviewAfterStoreChange": "clean",
+    "screenshots": {
+      "order.webp": {
+        "width": 1440,
+        "height": 1000,
+        "pixels": "lossless RGB",
+        "sha256": "c078e77deaa8cd6fb81a35d6d879ae328558f28b76e8a26c770bf9fbb32676db",
+        "sourceCommit": "fae584b58003075515f495a417a7042757949adc"
+      },
+      "order_loss.webp": {
+        "width": 390,
+        "height": 870,
+        "pixels": "lossless RGB",
+        "sha256": "0984e62b89bd0643594da1fb6f600143af11a0c96ffc50f8c6cbe18a09eb1eb0",
+        "sourceCommit": "fae584b58003075515f495a417a7042757949adc"
+      },
+      "peers.webp": {
+        "width": 390,
+        "height": 870,
+        "pixels": "lossless RGB",
+        "sha256": "a9bd5ca8cac1eaf983b76a1db476c0c4cad64aff9375ed28e285a22618467b77",
+        "sourceCommit": "ccdb9fcb6fb7ec93be49f58f3a47c852b088be25"
+      }
+    },
+    "build": "npm run frontend:build",
+    "exit": 0,
+    "warnings": [
+      "Zod annotation",
+      "large chunks"
+    ],
+    "scriptSha256": "70343c7dd3512fd581e0be67e5240c4dae8c4523127e298cfcb572a1f8a46920",
+    "extraTestEnvironment": {
+      "SMARTSTORE_TEST_ALLOCATION_CAPACITY": "1",
+      "SMARTSTORE_TEST_ALLOCATION_TIMING": "1",
+      "SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS": "1",
+      "SMARTSTORE_TEST_ALLOCATION_CONTENTION": "1"
+    },
+    "examples": [
+      "0/2024-06-08/11/631",
+      "0/2024-06-06/9/104",
+      "0/2024-06-06/16/19"
+    ]
   }
 }

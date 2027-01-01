@@ -135,4 +135,6 @@ Only synthetic frames, deterministic stubs and saved synthetic predictions exerc
 
 The research path reuses the temporal observation reducer, admission order, cooldown and decision, alert and work links. Both `selectWork` and hourly replay call `selectHour`. Python prepares a separate verified weekly index and checks the Node decisions independently. Replay requests expose the known prefix. Full-day outcomes and paired store analysis require explicit review. Cursor storage is local to the CLI and separate from the read-only weekly data and v1 evaluation. Site03 sensor coverage stays in its own spatial experiment.
 
+An optional weekly TreeSHAP index explains an eligible forecast at its own origin. The reader checks the model, score and source before returning feature contributions. The replay response can identify the SKUs that already took a slot at the selected hour. Only review can show their outcomes, calculate a bound using later labels or compare full-day P2 orders. Each ordering spends its own budget and maintains its own cooldown from opening time. The auxiliary model changes rank only. LT contributes a separate aggregate result and has no SKU replay route.
+
 [Data flow and rollback](../reports/tasks/retail_alert_policy_v2/morning_report.md) · [HTTP and publication checks](../packages/retail_dashboard/allocation_api.mjs)

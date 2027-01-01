@@ -6,6 +6,8 @@
 
 [Ứng dụng cục bộ](http://127.0.0.1:18779/app/?source=RESEARCH&allocation=v2#intelligence) · [Quy tắc đã đăng ký](protocol.md) · [Số liệu](metrics.json) · [Hiệu năng](performance.json) · [Kiểm tra](verification.json) · [Mã kiểm tra tệp](SHA256SUMS)
 
+**Gợi ý cho người xem.** Nếu chỉ có vài phút, chọn cửa hàng 0 ngày 06/06/2024, SKU 500, ô 13–14h. Chuyển từ Phát lại sang Hậu kiểm rồi chọn **Nếu P2 ưu tiên báo sớm khi xếp SKU?** Cùng 10 lượt, P2 theo điểm gốc bắt được đợt này. Cách xếp mới dành lượt đó cho SKU 633 và báo sai. Đây cũng là lý do cần xem cả số đợt bắt thêm lẫn số đợt đánh mất.
+
 ## Xem ngay trên máy Windows đã chuẩn bị
 
 Mở `Mo_SmartStore_v2.cmd` trong thư mục demo để khởi động trình duyệt. Hoặc chạy từ thư mục gốc của worktree v2 đã build. Các đường dẫn dưới đây dùng vị trí mặc định công khai của dự án.
@@ -22,6 +24,7 @@ Lệnh chỉ đọc các chỉ mục có sẵn, không huấn luyện. Máy ch�
 1. Trong **Rủi ro hết hàng → Phân bổ lượt kiểm tra**, chọn cửa hàng, ngày, sản phẩm, ô giờ và hai chính sách. Dùng phát, tạm dừng, tua hoặc bước từng ô. Đường đứt biểu diễn lượt đã mở, đường liền biểu diễn lượt đã dùng. P3 chỉ biết lượng cấp thực hiện đến mốc đang phát.
 2. Bấm một SKU trong các lượt đã cấp hoặc bảng xếp hạng để xem bán hàng chuẩn hóa, trạng thái, rủi ro, ngưỡng, thứ hạng và căn cứ. Bộ lọc nhóm hàng chỉ thu hẹp danh sách hiển thị. Toàn danh mục cửa hàng vẫn dùng chung 10 lượt.
 3. Chuyển **Hậu kiểm → Xem tình huống**. Mở **Đợt hết hàng** để biết đợt nào được báo, **Lượt đã cấp** để kiểm tra từng cảnh báo và **Cả kỳ** để truy từ chênh lệch của cửa hàng về đúng SKU, ngày và ô giờ. **Sao chép mốc** giữ liên kết có checksum. Khi tải lại, bộ lọc và tốc độ trở về mặc định.
+4. Mở **Vì sao mô hình cho điểm…** ở một dự báo đạt ngưỡng. Xem ba yếu tố quan trọng nhất, mức nền và mốc nguồn. Nếu SKU bị giữ lượt hoặc chặn trùng, bấm lượt liên quan rồi quay về bằng **Về SKU**. Video thứ hai `SmartStore_GiaiThich_v2.mp4` dài 84,32 giây, kèm trình xem HTML cùng tên và 15 chương. Hai bản ghi dùng Chrome thật ở hai mốc phát triển. Ảnh bên dưới bổ sung phần so sánh thứ tự vừa tích hợp sau khi quay.
 
 ![Phát lại ô 13–14h, cùng SKU 500 nhưng hai cách cấp lượt](desktop.webp)
 
@@ -194,6 +197,38 @@ Các nhóm có thể chồng lấn. Nhóm 76 cửa hàng ngoài cả hai tập t
 
 Ví dụ nhóm 60 thêm 1.704 sớm nhưng cũng thêm 571 sai. Kết luận toàn bộ cửa hàng không áp dụng đồng đều cho từng nhóm hàng. Cờ hoạt động và hệ số giảm giá chỉ dùng mô tả nhóm, không chứng minh khuyến mãi gây hết hàng.
 
+## Khi nào thiếu lượt và khi nào cần đổi thứ tự?
+
+**EXPLORATORY_RETROSPECTIVE_ONLY.** Các phân tích bổ sung dưới đây dùng các bản ghi đã khóa của 50K train. Câu hỏi từng phân tích được ghi trước khi tính bảng tương ứng, sau khi đã biết kết quả chính. Không chấm lại LT, không chọn lại lịch hay ngưỡng.
+
+### Trước khi mở cửa sổ dự báo
+
+Đếm mỗi SKU tối đa một lần mỗi ngày nếu đã có điểm đạt ngưỡng trong tuần trước. Chia tổng cho 7. Đây là thông tin có thể biết trước khi phát lượt. [Phân nhóm theo lịch sử](prior_load.json) tính lại mỗi tuần. Có 93 cửa hàng đổi nhóm, vì vậy không cộng số cửa hàng giữa các hàng.
+
+| SKU đạt ngưỡng mỗi ngày tuần trước | Cửa hàng | Ngày-CH | P0 dùng đủ lượt | Δ sớm/ngày P2−P0 [95%] | Δ sai/ngày P2−P0 [95%] |
+|---|---:|---:|---:|---:|---:|
+| Tối đa 10 | 169 | 2.065 | 57,92% | +0,042 [0,004 đến 0,081] | −0,459 [−0,512 đến −0,407] |
+| Trên 10 đến 20 | 275 | 3.199 | 95,78% | +0,198 [0,148 đến 0,246] | −1,061 [−1,125 đến −0,995] |
+| Trên 20 | 547 | 7.308 | 99,95% | +0,313 [0,274 đến 0,354] | −1,915 [−1,965 đến −1,864] |
+
+Mức tăng báo sớm của nhóm cao hơn nhóm thấp 0,271 đợt/ngày-cửa hàng [0,217 đến 0,326]. Chênh lệch mức thay đổi báo sai là −1,456 [−1,527 đến −1,383]. Đây là liên hệ với số tín hiệu trong lịch sử. Các cửa hàng khác nhau cả về danh mục và nhu cầu. [Ảnh phân nhóm](load.webp)
+
+### Cơ hội báo sớm trong một ngày
+
+[Đối chiếu mốc sớm](timing.json) cho thấy trong 277.537 đợt đủ điều kiện có 135.858 đợt từng đạt ngưỡng với ít nhất một ô trọn ở giữa. Trong 29.711 đợt P2 báo sát giờ, 1.074 không có cửa sổ sớm, 8.173 chưa đạt ngưỡng ở mốc sớm, 3.048 bị chặn trùng và 17.416 bị giữ lượt. Chỉ tính một nguyên nhân ở mốc sớm theo [thứ tự đã quy định](../../../configs/research/retail-alert-policy-v2-timing.json). Không đánh đồng với nguyên nhân bỏ sót trong cả ba ô. [Xem trên dashboard](opportunities.webp)
+
+Ngay cả nếu biết trước nhãn, [giới hạn 10 lượt](capacity.json) chỉ cho phép bao phủ tối đa 89.479 đợt sớm. 5.122 ngày-cửa hàng có hơn 10 cơ hội, 362 ngày-cửa hàng không có cơ hội nào. Khi xét thêm thời điểm mở lượt, trần P1 là 88.533 và trần P2 là 85.986. Riêng lịch P2 làm trần giảm thêm 3.493 đợt trên 2.271 ngày-cửa hàng. Phép tính dùng hạn cuối của từng cơ hội và bỏ qua xếp hạng, chặn trùng, cấp tự động và bất định. Không thể lấy trần trừ số đã báo để dự đoán số sẽ cứu được. [Biểu đồ giới hạn trong ngày](capacity.webp)
+
+Trong 67.148 báo sai của P2, 1.609 phát ở ô 18 nên không có nhãn thứ tư trong khung nghiên cứu. Với 65.539 lượt còn lại, 7.985 lần hết ngay ở ô +4, 16.931 ở các ô muộn hơn và 40.623 không hết đến cuối khung. Tất cả vẫn là báo sai theo kỳ ba ô. [Xem các lần hết sau kỳ dự báo](later.webp)
+
+### Những SKU cùng tranh một lượt
+
+[Bảng cùng ô](contention.json) đếm ở lần cuối P2 giữ lượt tại mốc đủ sớm. Có 38.559 đợt báo sát hoặc bị bỏ sót trùng ô với ít nhất một báo sai. Chỉ có thể ghép 20.316 cặp nếu mỗi đợt và mỗi báo sai trong ô chỉ được dùng một lần. Thay thứ tự còn làm thay đổi chặn trùng và ngân sách ở các ô sau.
+
+[SKU 19 ở ô 16–17h](http://127.0.0.1:18779/app/?source=RESEARCH&allocation=v2.0.19.2024-06-06.16.P0.P2.replay.8c8944e9ef32a97011ff68587cf593e3627344395a8792f4ab87d807fce5c04e#intelligence) có điểm 22,8%. P2 đã cấp lượt 7 và 8 cho SKU 300 và 190. Bấm **Xem 2 lượt đã cấp cùng ô** để thấy hai điểm cao hơn. Chuyển sang Hậu kiểm mới biết cả hai báo sai. SKU 19 lên từ hạng 10 đến hạng 8 khi đổi cách xếp, vẫn chưa được cấp ở ô 16.
+
+<img src="peers.webp" alt="Hậu kiểm hai lượt cạnh tranh với SKU 19" width="310"/>
+
 ## Thử mô hình phụ nhắm riêng báo sớm
 
 Giữ tập ứng viên, ngưỡng, lịch, định nghĩa đúng trong 3 ô và K bằng nhau. Huấn luyện thêm LightGBM cho lần hết đầu tiên ở +2 hoặc +3. Hiệu chỉnh logistic trên điểm ngoài thời gian fit của tuần trước. `EARLY` chỉ đổi thứ tự trong giờ bằng trung bình điểm gốc và xác suất sớm đã hiệu chỉnh. So sánh dưới đây dùng **cùng nhãn sớm** cho cả ba loại điểm.
@@ -218,6 +253,25 @@ AP cao hơn nghĩa là xếp hạng dương tính tốt hơn. Brier và sai số
 
 Dưới P2, đổi thứ tự giúp thêm 926 sớm nhưng giảm 1.517 sát, tăng 569 sai và bỏ thêm 591 đợt đủ điều kiện. Dưới P0, thay đổi nhỏ hơn, thêm 215 sớm và giảm 66 sai. Đây là nhánh phụ hồi cứu, chưa được chấm ở kỳ mới. Không thay LightGBM chính hoặc dùng LT chọn lại trọng số.
 
+### Đối chiếu toàn ngày sau khi đổi cách xếp
+
+[Đối chiếu P2_EARLY](order.json) dùng lại cả hai thứ tự từ đầu ngày, cùng 13 mốc và toàn danh mục. Trên 12.572 ngày-cửa hàng, 8.614 ngày thay đổi ít nhất một cặp SKU và giờ được chọn. Có 1.198 ngày đồng thời thêm sớm và bớt sai, 1.044 ngày đồng thời mất sớm và thêm sai. 10.330 ngày còn lại gồm cả hòa hoặc đánh đổi. Có 4.428 lần thêm sớm, 3.502 lần mất sớm, 12.117 lần tránh báo sai và 12.686 lần báo sai mới.
+
+| Cùng 277.537 đợt đủ điều kiện | Cách mới sớm | Cách mới sát | Cách mới bỏ |
+|---|---:|---:|---:|
+| P2 gốc sớm | 20.941 | 1.300 | 2.202 |
+| P2 gốc sát | 1.700 | 23.700 | 4.311 |
+| P2 gốc bỏ | 2.728 | 3.194 | 217.461 |
+
+Riêng 7.056 đợt báo sát từng bị giữ ở ô có báo sai, cách mới báo sớm 761 đợt, trong đó 604 ngay ở mốc giữ đã chọn. Vẫn còn 5.155 sát và 1.140 bỏ sót. Trong 31.503 đợt bị bỏ ở nhóm cùng điều kiện, cách mới báo sớm 1.185 đợt, báo sát 899 và bỏ 29.419. Đây là hai lát cắt hậu kiểm, không dùng để chọn SKU trước giờ.
+
+Hai liên kết dưới đây mở lượt khác nhau đầu tiên theo giờ rồi SKU của ngày đầu thỏa từng điều kiện, xét tuần rồi cửa hàng rồi ngày theo [quy tắc](../../../configs/research/retail-alert-policy-v2-order.json). Bấm **Nếu P2 ưu tiên báo sớm khi xếp SKU?**. Ngưỡng chỉ xét điểm gốc, điểm kết hợp chỉ quyết định thứ tự.
+
+- [Ngày tốt hơn, 08/06, ô 11, SKU 631](http://127.0.0.1:18779/app/?source=RESEARCH&allocation=v2.0.631.2024-06-08.11.P0.P2.review.49314a303e7759d559b7d63de608d0e16b49701fee8ad43c7c83c0c18657c058#intelligence). P2 đổi từ SKU 638 sang 631, cả hai đều sai. Khác biệt có ích nằm ở ô 13, khi chọn 166 thay cho 38. Cả ngày tăng từ 1 lên 2 sớm và giảm từ 7 xuống 6 sai.
+- [Ngày xấu đi, 06/06, ô 09, SKU 104](http://127.0.0.1:18779/app/?source=RESEARCH&allocation=v2.0.104.2024-06-06.9.P0.P2.review.52904ef14823c2306ebc11d9b995f72ab5764fd2b0515d9a01d9ef3de6a7065f#intelligence). Cả hai lựa chọn ở ô 09 đều sai. Ô 13 đổi từ SKU 500 báo sớm sang 633 báo sai. Cả ngày giảm từ 2 xuống 1 sớm và tăng từ 7 lên 8 sai. [Ảnh khung điện thoại](order_loss.webp)
+
+![Hai cách xếp dưới cùng một lịch, cửa hàng 0 ngày 08/06](order.webp)
+
 ## Tích hợp sản phẩm
 
 ```mermaid
@@ -234,11 +288,17 @@ flowchart LR
   I --> J[Hậu kiểm đợt và ngân sách]
   G --> J
   E --> K[Checkpoint từng giờ]
+  D --> L[TreeSHAP theo dự báo đạt ngưỡng]
+  L --> H
+  E --> M[Xếp theo điểm gốc và theo mô hình phụ]
+  M --> J
 ```
 
 - **Luồng quan sát.** Giữ reducer thời gian, `rank`, quy tắc chặn trùng và liên kết decision → alert → work của v1. `selectWork` và phát lại mới gọi cùng `selectHour`. Điểm train đi vào [bộ đọc riêng](../../../packages/retail_dashboard/allocation_index.mjs), không đi qua `openRiskStudy` hoặc `dayPrefix` chỉ dành cho eval v1. Máy chủ trả điểm và lịch đã biết vào cuối ô, mã lý do, lượt trước và sau, phiên bản cùng liên kết bằng chứng. Hàng đợi không thực thi.
 - **Giới hạn.** Một lần xét chỉ nhận một ô của cửa hàng, sắp xếp tối đa S SKU trong O(S log S). Kiểm tra lịch từ 7 ngày trước. P3 giữ bảng 13 × 10 sau khi tổng hợp các cực đại, không nhìn số ứng viên tương lai. Trạng thái ngày có tối đa 13 mốc và 10 việc. Không nâng giới hạn quan sát của State Engine.
-- **API.** Dưới `/retail/intelligence/`, `allocation-catalog.json` và `allocation.json` phục vụ danh mục và phát lại. `allocation-episodes.json`, `allocation-changes.json`, `allocation-stores.json` và `allocation-findings.json` yêu cầu `view=review`. Chỉ cho phép tham số đã khai báo. Tối đa 20 dòng mỗi trang, 128 KiB mỗi phản hồi, 48 phản hồi lưu tạm, 8 kết quả thay đổi và tối đa 3 chỉ mục tuần mở cùng lúc. Yêu cầu cũ bị hủy khi đổi lựa chọn. Sai phiên bản yêu cầu trả 409, chỉ mục chưa sẵn sàng trả 503. Không nhận đường dẫn từ client.
+- **API.** Dưới `/retail/intelligence/`, `allocation-catalog.json` và `allocation.json` phục vụ danh mục và phát lại. `allocation-explanation.json` giải thích đúng SKU, ô giờ và mô hình theo yêu cầu. `allocation-episodes.json`, `allocation-changes.json`, `allocation-stores.json`, `allocation-findings.json` và `allocation-order.json` yêu cầu `view=review`. Chỉ cho phép tham số đã khai báo. Tối đa 20 dòng mỗi trang kết quả, 128 KiB mỗi phản hồi, 48 phản hồi lưu tạm, 8 kết quả thay đổi và tối đa 3 chỉ mục tuần mở cùng lúc. Yêu cầu cũ bị hủy khi đổi lựa chọn. Sai phiên bản yêu cầu trả 409, chỉ mục chưa sẵn sàng trả 503. Không nhận đường dẫn từ client.
+- **Căn cứ của điểm.** TreeSHAP của LightGBM đã được tính trên toàn bộ 2.834.126 mốc đạt ngưỡng trước khi xét lượt. Ba thành phần lớn nhất theo trị tuyệt đối, mức nền và phần còn lại được lưu ở thang log-odds. Sai lệch tối đa sau khi dựng lại xác suất là 8,47 × 10⁻⁸. Yếu tố có đóng góp lớn nhất là mức bán tích lũy so với thông lệ tại 2.208.047 mốc. Đây là cách mô hình tính điểm, không xác định nguyên nhân thiếu hàng. [Ảnh giải thích](factors.webp)
+- **Làm tròn.** Nếu chỉ hiện một chữ số thập phân, 10.081 điểm dưới và 10.012 điểm trên ngưỡng sẽ trông như bằng ngưỡng. Có 223 mốc lịch sử mà phần trăm làm tròn gợi sai số lượt được mở. Giao diện tăng số chữ số khi cần hoặc diễn đạt mức trên hoặc dưới ranh giới. Quy tắc so sánh float32 và quyết định gốc được giữ nguyên. Xem `roundedLabels` trong [bằng chứng](verification.json).
 - **Phục hồi.** [Cursor](../../../packages/retail_dashboard/allocation_cursor.mjs) lưu tại SQLite riêng dùng WAL, giới hạn 32 MiB. Ghi sau từng ô kèm phiên bản, danh tính nghiên cứu của phiên, con trỏ, lượt còn lại, thời gian chặn, mã công việc và checksum. Khôi phục đọc lại tối đa 13 ô đã biết. Từ chối phiên có lịch, mô hình, dữ liệu, giao thức hoặc lịch sử không khớp. Thử mất luồng dự báo có chủ đích chỉ trên bản phát lại. Khung lặp hoặc đến trễ không được phát thêm việc.
 - **Giới hạn màn hình.** Có thể phát theo SKU trên 35 ngày train 50K. LT chỉ hiển thị tổng hợp hậu kiểm riêng. V2 chỉ mở K=10. K=5 và K=20 chưa kiểm chứng cho v2. Giữ nguyên chế độ và liên kết v1.
 
@@ -262,8 +322,10 @@ flowchart LR
 - HTTP mở lạnh một lần 131,48 ms. Toàn bộ phép đo Node gồm đọc chỉ mục, quét, lưu, khôi phục và HTTP mất 13,214 giây, CPU 7,421 giây, RSS đỉnh của tiến trình 337.547.264 byte. Tác vụ dự báo tuần d77 lấy mẫu tổng RSS cây tiến trình cao nhất 708.304.896 byte. Mức này phụ thuộc nhịp lấy mẫu và có thể đếm trùng trang chia sẻ.
 - Cùng dữ liệu d35, chuyển trang SQLite từ 4 KiB lên 16 KiB giảm từ 259.833.856 xuống 132.169.728 byte. Qua bốn vòng đọc 898 cửa hàng, P95 mỗi lần đọc từ 0,8221 xuống 0,4070 ms. Checksum vector giữ nguyên.
 - 160 phiên ghi rồi tiếp tục, cùng checksum công việc, giảm từ 9,798 giây xuống 4,940 giây sau khi tái sử dụng bằng chứng và ghi WAL. Bản kiểm tiền tố đầy đủ đo 4,739 giây. Chi phí bổ sung hiện rõ ở khôi phục trong RAM. P50 từ 0,0577 lên 0,1269 ms và tốc độ quét từ 1.756.442 xuống 1.478.395 ô/giây. Giữ kiểm tra để từ chối lịch sử bị sửa. Đây là các lượt đo đơn trên máy cục bộ.
-- Chrome 126 trên Windows tại `666a4cb`. Với khung 1440 px, P50/P95 đổi cửa hàng là 38,30/49,85 ms và đổi giờ 37,90/40,04 ms. Khung 390 px lần lượt 38,35/40,47 và 24,40/39,84 ms. Mỗi cỡ có 6 lần mở ngữ cảnh mới, 36 lần chuyển cửa hàng, 39 lần đổi giờ và 39 lần quay lại. Khung hẹp là mô phỏng kích thước trên desktop.
-- Tổng thư mục nghiên cứu v2 tại thời điểm đo là 977.213.603 byte. Thư mục so sánh chỉ mục cũ riêng 260.194.089 byte. Hai tệp Parquet LT 317.408.002 byte. Dữ liệu 50K dùng lại. Không thay trần 40.000.000.000 byte hoặc cách tính dung lượng. Các con số này không bao gồm môi trường cài đặt, cảnh quay tạm hoặc nhật ký.
+- Lần đo sau ở `0ea457f` trên cùng 4.550.000 ô đạt **1.490.917 ô/giây**, RSS đỉnh khi quét 312.102.912 byte, thời gian CPU 2,704 giây. HTTP phát lại 160 mốc có P50/P95/P99 lần lượt 3,025/5,236/10,211 ms. Cùng checksum lựa chọn, chênh lệch nhỏ giữa hai lần chạy không đủ kết luận đã tăng tốc.
+- HTTP giải thích tại `38287c2` có P50/P95/P99 là 0,574/0,953/1,500 ms. HTTP so sánh thứ tự tại `a5c0fc5` là 0,928/2,157/3,035 ms, kích thước lớn nhất 5.781 byte. Khi truy vấn lại đúng mốc, P50/P95/P99 là 0,481/0,714/1,283 ms cho thứ tự. Mỗi phép đo có 32 mốc khác nhau mỗi tuần, tổng 160 mốc, sau khi đã mở vị trí tương ứng trên localhost. Loại lần đầu mỗi tuần và ghi nó riêng.
+- Chrome 126 trên Windows tại `fae584b`. Với khung 1440 px, P50/P95 đổi cửa hàng là 38,40/50,03 ms và đổi giờ 37,80/39,52 ms. Khung 390 px lần lượt 37,25/51,88 và 37,30/39,53 ms. Mỗi cỡ có 6 lần mở ngữ cảnh mới, 36 lần chuyển cửa hàng, 39 lần đổi giờ và 39 lần quay lại. Đo đến lúc vị trí khớp và biểu đồ hiển thị qua hai khung vẽ. Khung hẹp là mô phỏng kích thước trên desktop.
+- Tổng thư mục nghiên cứu v2 tại lúc bàn giao là **1.141.093.300 byte** với 176 tệp, trong đó SQLite chiếm 850.358.272 byte. Năm chỉ mục giải thích chiếm 163.790.848 byte trong tổng này. Thư mục so sánh chỉ mục cũ riêng 260.194.089 byte. Hai tệp Parquet LT 317.408.002 byte. Dữ liệu 50K dùng lại. Không thay trần 40.000.000.000 byte hoặc cách tính dung lượng. Các con số này không bao gồm môi trường cài đặt, cảnh quay tạm hoặc nhật ký.
 
 ## Các bước tái lập
 
@@ -286,6 +348,27 @@ npm run retail:allocation -- summary --group retrospective
 npm run retail:allocation:dev -- --open --case saved
 ```
 
+Chỉ cần chuẩn bị các bảng bổ sung dưới đây khi muốn tái tạo chi tiết giải thích và hậu kiểm trên máy mới. Trên máy đã bàn giao chúng đã có sẵn. Các lệnh dùng dự báo đã khóa, ghi theo tuần và dừng khi gặp đầu vào khác phiên bản. Mở lại máy chủ sau khi tạo bảng.
+
+```powershell
+foreach ($group in 'development','retrospective') {
+    npm run retail:allocation -- pressure --group $group
+    if ($LASTEXITCODE) { throw "pressure $group" }
+}
+foreach ($d in 35,42,49,70,77) {
+    foreach ($step in 'explain','timing','capacity','contention','order','prefix') {
+        npm run retail:allocation -- $step --fold $d
+        if ($LASTEXITCODE) { throw "$step d$d" }
+    }
+    node scripts/check_allocation_explanations.mjs --fold $d
+    if ($LASTEXITCODE) { throw "explanations d$d" }
+}
+node scripts/benchmark_allocation_explanations.mjs --samples 32
+node scripts/benchmark_allocation_explanations.mjs --samples 32 --order
+```
+
+Tra nguồn phân tích tại [tần suất tuần trước](../../../configs/research/retail-alert-policy-v2-pressure.json), [mốc đủ sớm](../../../configs/research/retail-alert-policy-v2-timing.json), [giới hạn lượt](../../../configs/research/retail-alert-policy-v2-capacity.json), [tranh lượt trong ô](../../../configs/research/retail-alert-policy-v2-contention.json) và [thứ tự SKU](../../../configs/research/retail-alert-policy-v2-order.json). Năm tệp bổ sung không sửa [giao thức trước khi chấm](protocol.md).
+
 - Dùng thư mục `study` ngoài Git, không phải liên kết và không nằm trong nguồn. `prepare` chỉ tải train 50K nếu thiếu và kiểm SHA-256. `forecast` nhận một hoặc nhiều d đã đăng ký, lưu mô hình và từng batch. Chạy lại lệnh bị ngắt với cùng tham số. Khi đầu vào đã đổi, dùng thư mục khác. `compare` phát theo từng mốc, đối chiếu Python với Node và công bố các tuần đã kiểm. `check --fold 35` giới hạn kiểm chéo vào một tuần. `publish --group retrospective` kiểm lại chỉ mục đã chấm. `summary` không chấm lại mô hình.
 - LT đã có biên nhận một lần `lt-once.json`. Trong thư mục nghiên cứu đã chuẩn bị, dùng `npm run retail:allocation -- summary --group transfer` để đọc tổng hợp. `transfer-lock` và `transfer` là các bước của nghiên cứu đã khóa cho runtime Windows và đúng mô hình d77. Không cần chạy khi dùng dashboard. Không xóa khóa hoặc dùng kết quả kỳ mới để hiệu chỉnh.
 - `npm run retail:allocation:benchmark -- --fold 35 --stores 898 --rounds 4 --samples 160` đo trên chỉ mục phát triển. Chỉ thêm `--previous` khi đã chỉ định `SMARTSTORE_PREVIOUS_POLICY_ROOT` trỏ đến chỉ mục cùng d35, cùng vector và chữ ký. `node scripts/check_allocation_episodes.mjs --group retrospective` và `node scripts/check_allocation_changes.mjs --group retrospective` đối chiếu các trang hậu kiểm với bảng cửa hàng đã xác minh.
@@ -298,18 +381,34 @@ npm run retail:allocation:stream -- --session $session --through 18 --resume
 npm run retail:allocation:stream -- --continuous
 npm run retail:allocation:stream -- --simulate-gap 11
 $env:SMARTSTORE_TEST_ALLOCATION = '1'
+$env:SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS = '1'
+$env:SMARTSTORE_TEST_ALLOCATION_TIMING = '1'
+$env:SMARTSTORE_TEST_ALLOCATION_CAPACITY = '1'
+$env:SMARTSTORE_TEST_ALLOCATION_CONTENTION = '1'
 .\.venv\Scripts\python.exe -B -m unittest discover -s tests -p test_retail_allocation.py
 npm run test:retail-allocation
 ```
 
 ## Kiểm chứng, giới hạn và quay lại phiên bản cũ
 
-**EXECUTED · MEASURED.** Bắt đầu 03:47:14 ngày 01/01/2027, giờ Việt Nam, hạn 10:00 cùng ngày. Lần đầu thấy ba cách cấp khác nhau ở 03:55:12. Hoàn tất bảng phát triển lúc 04:12:36, hồi cứu lúc 04:15:20, khóa kỳ LT lúc 04:18:59 và chấm một lần xong lúc 04:19:35. [Dấu thời gian và chữ ký](verification.json) và [metrics.json](metrics.json) ghi SHA-256 dữ liệu, protocol, mô hình, tuần và dấu vết quyết định. Bản mã sản phẩm của các phép đo kết thúc ở `ab6dcf5ee701c93f9e9ad2419804174e511018c4`.
+| Trạng thái | Phạm vi |
+|---|---|
+| IMPLEMENTED · EXECUTED | Cấp lượt P0–P3, phát lại, API, liên kết quyết định và khôi phục giữa ngày trên 50K. |
+| MEASURED | Chấm ghép cặp trên 50K và một tuần LT mới theo thời gian. Đo tốc độ trên chỉ mục và phản hồi Chrome riêng. |
+| RESEARCH_ONLY | Cảnh báo và việc kiểm tra đều là mô phỏng. Các phân tích thêm về cơ hội, cạnh tranh và thay đổi thứ tự chỉ dùng train 50K. |
+| PARTIAL | LT chỉ có kết quả tổng hợp trên dashboard. Chưa xác nhận hai nguồn độc lập về cửa hàng vật lý. Site03 006 chỉ có phép đo tín hiệu và miền chiếu. |
+| NOT_RUN | K = 5, K = 20 trong v2 và mô hình xếp sớm trên LT. Không mở lại eval v1 để chấm v2. Không chạy dữ liệu cửa hàng riêng. |
+| BLOCKED | Chưa có bằng chứng độc lập để xác nhận hành vi thực hoặc lợi ích kinh doanh. Không đổi chính sách mặc định. |
 
+**EXECUTED · MEASURED.** Bắt đầu 03:47:14 ngày 01/01/2027, giờ Việt Nam, hạn 10:00 cùng ngày. Lần đầu thấy ba cách cấp khác nhau ở 03:55:12. Hoàn tất bảng phát triển lúc 04:12:36, hồi cứu lúc 04:15:20, khóa kỳ LT lúc 04:18:59 và chấm một lần xong lúc 04:19:35. [Dấu thời gian và chữ ký](verification.json) và [metrics.json](metrics.json) ghi SHA-256 dữ liệu, protocol, mô hình, tuần và dấu vết quyết định. Bản giao diện `fae584b58003075515f495a417a7042757949adc` được kiểm trên Chrome và build lúc 08:39. Mã đo chi tiết ở `a5c0fc588f0b51d95686b6126da41d701624ccc3`. Các commit tài liệu và bằng chứng theo sau.
+
+- **Kiểm thử cuối trên mã giao diện.** 48/48 Node, 16/16 Python, không bỏ qua. TypeScript và Vite thành công với cảnh báo kích thước chunk và chú thích Zod. Đã thử chặn phản hồi hậu kiểm trong Chrome, chuyển sang phát lại hoặc cửa hàng khác, rồi thả phản hồi. Không có dữ liệu cũ hiển thị. Không tràn ngang trên các khung 320, 390, 1.040, 1.280 và 1.440 px. Nên tải lại tab cũ sau khi đổi bản build vì tên tệp JS có mã băm.
+- **Kiểm tra dữ liệu tương lai.** Thay nhãn, mức bán và cờ hoạt động sau mốc đã chọn trong bộ nhớ ở cửa hàng 0 và 18. 30 trường hợp trên năm tuần, 21.821 mốc có điểm và 2.730 phản hồi so từng trang không đổi trong tiền tố. Không truy cập nhãn tương lai trong bộ cấp lượt. Không dùng kết quả mô hình phụ để cấp việc chính.
+- **Hậu kiểm thứ tự.** Đối chiếu 219.860 mốc SKU và ô giờ có cấp lượt theo ít nhất một trong hai cách trên nhóm phát triển và 143.889 trên nhóm hồi cứu. So cả thứ hạng, điểm, lý do, số lượt trước khi cấp và khoảng đến đợt hết đầu tiên với bản ghi đã kiểm chéo, không sai lệch. Không chấm lại tuần LT cho phân tích này.
 - Trình chấm độc lập Python dựng lịch, xếp hạng, mô phỏng chặn trùng rồi so sánh mã lý do và số lượt với Node cho từng cửa hàng, ngày, ô, SKU và nhánh. Năm tuần 50K có tổng cộng 136.500.000 ô so sánh trên sáu nhánh, LT có 3.640.000 ô trên bốn nhánh, **0 sai lệch**. Đây là các ô kiểm tra bao gồm cả mốc không thể dự báo. Số dự báo hợp lệ được nêu riêng. Không có đợt ghi công hai lần, không ngày nào vượt 10 lượt.
 - Đối chiếu truy vấn đợt hết hàng của toàn bộ 12.572 ngày-cửa hàng với sáu cột ghép cặp độc lập được 0 sai lệch. Kiểm tra thay dữ liệu sau mốc t giữ nguyên đặc trưng, điểm, thứ tự, lịch, quyết định và phản hồi phát lại đến t. Mô phỏng mất tín hiệu, gói đến trễ, tắt rồi khôi phục và phát liên tục không sửa bản ghi gốc. Các phép thử này giới hạn trong các trường hợp được kiểm tra.
 - `2b9c9b6` có 7/7 kiểm thử Python, 24/24 hồi quy retail v1, 85/85 State Engine, 19/19 contracts, 2/2 máy chủ, 2/2 mặt nạ camera. Năm manifest hợp lệ về schema với 18 cảnh báo hiện hữu. `pip check` không phát hiện xung đột. `666a4cb` có 27/27 kiểm thử phân bổ Node với dữ liệu bật, không bỏ qua. `ab6dcf5` chỉ sửa cách đọc ô giờ và đã kiểm tra build TypeScript/Vite cùng ba liên kết trong Chrome. Build có cảnh báo chunk lớn và chú thích Zod. 26 tệp lịch sử theo SHA256SUMS v1 giữ nguyên.
-- Nhánh `feature/retail-alert-policy-v2` trên PR [#16](https://github.com/nhat965/DALN_Sun/pull/16), base `73572e00b2abd577b0b8a1e635c06999ea69b345`. PR #16 dựa trên [#15](https://github.com/nhat965/DALN_Sun/pull/15). [Workflow v2](../../../.github/workflows/retail-alert-policy-v2-ci.yml) chỉ dành cho PR cùng repo đúng cặp nhánh, kiểm tra hai cha của bản ghép và ba tuần phát triển trên CPU. Nó không chấm lại LT hay eval v1. Tình trạng CI phải xem ở đúng SHA mới nhất bằng `gh pr checks feature/retail-alert-policy-v2` và đối chiếu `gh pr view feature/retail-alert-policy-v2 --json headRefOid,baseRefOid,isDraft,url`. Run lịch sử v1 không có giá trị xác nhận v2.
+- [PR nháp #17](https://github.com/nhat965/DALN_Sun/pull/17) dùng nhánh `feature/retail-alert-policy-v2` trên [#16](https://github.com/nhat965/DALN_Sun/pull/16), base `73572e00b2abd577b0b8a1e635c06999ea69b345`. PR #16 dựa trên [#15](https://github.com/nhat965/DALN_Sun/pull/15). [Workflow v2](../../../.github/workflows/retail-alert-policy-v2-ci.yml) chỉ dành cho PR cùng repo đúng cặp nhánh, kiểm tra hai cha của bản ghép và ba tuần phát triển trên CPU. Nó không chấm lại LT hay eval v1. Đối chiếu `gh pr checks 17` với `gh pr view 17 --json headRefOid,baseRefOid,isDraft,url` để xác nhận đúng SHA. Kết quả CI của bản trước không xác nhận bản mới.
 - **Quay lại v1.** Chuyển sang **Diễn biến và dự báo** trong Rủi ro hết hàng. Để dùng nguyên mã v1, đóng riêng phiên 18779 bằng Ctrl+C. Mở [ứng dụng cũ ở cổng 18769](http://127.0.0.1:18769/app/?source=RESEARCH#intelligence) nếu còn chạy hoặc dùng `npm run retail:dev` trong worktree `real-retail-intelligence-v1` với cổng 18769 khi trống. Không đổi nhánh dùng chung, không cần xóa dữ liệu hay hoàn tác cơ sở dữ liệu.
 - **RESEARCH_ONLY.** Tất cả lượt cấp, cảnh báo, thay đổi mức ưu tiên và thời điểm báo là mô phỏng sử dụng nhãn công khai. Không đặt hàng, giao việc hoặc gửi thông báo. Không đọc POS, tồn kho, PII, giao dịch hoặc handoff riêng. Không đồng nhất dữ liệu công khai với ShopMap. `realDataReplay = NOT_RUN` cho handoff riêng, `groundTruthRelease = BLOCKED`, `businessImpactRelease = CANDIDATE_OR_BLOCKED`. Hiệu quả tại cửa hàng và giá trị kinh doanh chưa được đo.
 
@@ -323,4 +422,4 @@ Chỉ phiên 007 có gói DT-02 đã niêm phong. Khi che 1055, còn 497 trong 7
 
 ## Việc đáng làm tiếp theo
 
-Đăng ký phép thử giữ một phần lượt đầu ngày theo áp lực ngân sách dự kiến từ **các ngày đã kết thúc**, đặc biệt ở cửa hàng có ít SKU. Đặt trước tiêu chí riêng cho báo sớm buổi sáng và cả ngày. Dùng kỳ tương lai chưa chấm để kiểm tra đồng thời cận tăng báo sớm và cận giảm báo sai. Giữ nguyên P0 khi chưa có bằng chứng mới.
+Đăng ký một phép thử điều chỉnh số lượt mở sớm theo số SKU đạt ngưỡng mỗi ngày trong tuần đã kết thúc. Đặt trước giới hạn mất báo sớm buổi sáng bên cạnh hai chỉ số cả ngày. Chấm một lần trên kỳ mới chưa xem, có đủ cửa hàng ít và nhiều SKU. Giữ P0 cho đến khi tăng báo sớm và giảm sai cùng có bằng chứng.
