@@ -30,14 +30,30 @@ const random = seed => {
   };
 };
 
+function planningInputs({ state, history }) {
+  const allowed = verifiedInventory(state) && state.knownAt === state.businessDate &&
+    state.onHand !== null && state.onHand >= 0 && state.onHand <= 1_000_000 &&
+    state.sourceQuality === 'OBSERVED' && state.timePrecision === 'DAY' && state.conflictStatus === 'NONE';
+  // Never treat an absent sale, negative balance or closing zero as a full day of demand.
+  const recent = history.filter(r => r.day >= state.windowStart && r.day <= state.businessDate);
+  const proxy = recent.filter(r => r.stock > 0 && r.sales !== null &&
+    !r.issues.includes('RETURN_NET_AMBIGUOUS')).map(r => r.sales);
+  const canEstimate = allowed && proxy.length >= 14 && state.forecast.status === 'ESTIMATED';
+  return { proxy, availability: { allowed, canEstimate, eligibleHistory: proxy.length, totalHistory: recent.length } };
+}
+
+// The form and simulator consult the same historical eligibility rule. A hypothetical
+// demand rate remains an explicit input, even when the current balance can be verified.
+export function planningAvailability(detail) {
+  return detail.state.timePrecision === 'DAY' ? planningInputs(detail).availability : null;
+}
+
 function setup(detail, raw) {
   try { assertEvidenceData(raw); } catch { validate(false); }
   validate(raw && !Array.isArray(raw) && typeof raw === 'object');
-  const { state, history } = detail;
-  checkInventory(verifiedInventory(state) && state.knownAt === state.businessDate &&
-    state.onHand !== null && state.onHand >= 0 && state.onHand <= 1_000_000 &&
-    state.sourceQuality === 'OBSERVED' && state.timePrecision === 'DAY' && state.conflictStatus === 'NONE',
-  'BLOCKED_EVIDENCE');
+  const { state } = detail;
+  const { proxy: uncensoredProxy, availability } = planningInputs(detail);
+  checkInventory(availability.allowed, 'BLOCKED_EVIDENCE');
   const config = { policy: 'reorder', days: 21, leadTime: 3, variability: 0, quantity: 10, minimum: 1,
     safety: 1, point: 3, maximum: 20, period: 7, seed: 2601, samples: 1, scenarios: ['S0', 'S3', 'S9'], ...raw };
   let forecast;
@@ -71,12 +87,7 @@ function setup(detail, raw) {
   }
   validate((config.capacity ?? Infinity) >= state.onHand && config.minimum <= config.quantity &&
     (config.policy !== 'minmax' || config.maximum >= config.point));
-  // Never bootstrap a missing, negative or closing-zero period as complete demand.
-  const recent = history.filter(r => r.day >= state.windowStart && r.day <= state.businessDate);
-  const uncensoredProxy = recent.filter(r => r.stock > 0 && r.sales !== null &&
-    !r.issues.includes('RETURN_NET_AMBIGUOUS')).map(r => r.sales);
-  checkInventory(config.dailyDemand !== undefined || (uncensoredProxy.length >= 14 &&
-    state.forecast.status === 'ESTIMATED'), 'NO_SALES_HISTORY');
+  checkInventory(config.dailyDemand !== undefined || availability.canEstimate, 'NO_SALES_HISTORY');
   const estimated = config.dailyDemand === undefined;
   const rate = estimated ? mean(uncensoredProxy) : config.dailyDemand;
   const values = estimated ? uncensoredProxy : [rate];
@@ -89,7 +100,7 @@ function setup(detail, raw) {
     if (!Object.hasOwn(origins, key)) origins[key] = 'UNAVAILABLE';
   }
   return { config, origins: { ...origins, initial: state.evidenceClass === 'SYNTHETIC' ? 'SYNTHETIC' : 'OBSERVED' }, forecast, values, eligibleHistory: uncensoredProxy.length,
-    totalHistory: recent.length, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
+    totalHistory: availability.totalHistory, quantileDaily: quantile(values, state.forecast.policy.serviceLevel) };
 }
 
 function scenario(id, setup) {

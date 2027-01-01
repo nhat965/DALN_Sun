@@ -14,6 +14,7 @@ const studies = { report: 'packages.dataset_validation.inventory_summary', shelf
 const modes = {
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],
   missing: ['set-d', 'STR-1006', 'PROD-100353', '2026-01-19', 'product'],
+  interval: ['set-d', 'STR-1198', 'PROD-159674', '2026-04-03', 'product'],
   risk: ['set-c', 'STR-006', 'PROD-0000202', '2025-02-04', 'product'],
   spatial: ['exercise'],
   shelf: ['shelf', 'tray-apple'],
@@ -27,7 +28,7 @@ const modes = {
   volatile: ['set-c', 'STR-010', 'PROD-0000148', '2025-07-26', 'replay'],
   simulate: ['set-c', 'STR-026', 'PROD-0000116', '2024-10-28', 'simulation'],
 };
-const help = 'npm run retail:inventory:dev -- --open [negative|missing|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
+const help = 'npm run retail:inventory:dev -- --open [negative|missing|interval|risk|volatile|weekly|ledger|allocation|simulate|spatial|shelf|pickup|orders|orders60|service]';
 function run(file, params) {
   const result = spawnSync(file, params, { cwd: root, stdio: 'inherit', windowsHide: true,
     env: { ...process.env, PYTHONUTF8: '1', OMP_NUM_THREADS: '3', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' } });
@@ -87,6 +88,9 @@ async function inspect() {
   const name = names[0] ?? (task === 'simulate' ? 'simulate' : 'negative');
   if (!Object.hasOwn(modes, name) || names.length > 1 || args.length > names.length + Number(review) ||
     (review && (['shelf', 'spatial'].includes(name) || (task === 'simulate' && !['orders', 'orders60', 'service'].includes(name))))) throw Error(help);
+  if (task === 'simulate' && !['orders', 'orders60', 'service', 'simulate', 'interval', 'risk', 'volatile'].includes(name)) {
+    throw Error('Chọn simulate, interval, risk, volatile, orders, orders60 hoặc service. Nguồn còn lại chưa đủ điều kiện mô phỏng.');
+  }
   if (review) console.log('HẬU KIỂM · Có sử dụng kết quả sau thời điểm chọn.');
   const [dataset, store, sku, date] = modes[name];
   const { createInventoryQuery, inventoryBase } = await import('../packages/retail_dashboard/inventory_api.mjs');
@@ -137,11 +141,14 @@ async function inspect() {
       return;
     }
     const simulation = task === 'simulate';
+    const assumption = name === 'interval' ? { dailyDemand: 1 } : {};
     const result = api.query(inventoryBase + (simulation ? 'simulation' : 'replay') + '.json',
-      review ? params + '&review=1' : params, simulation ? {} : null);
+      review ? params + '&review=1' : params, simulation ? assumption : null);
     if (result.status !== 200) throw Error(result.body.code + ' · kiểm tra dữ liệu bằng retail:inventory:build');
     const { state, decision, workItem, scenarios, inputChecksum, outputChecksum } = result.body.data;
     console.log(JSON.stringify(simulation ? { dataset, store, sku, date, inputChecksum, outputChecksum,
+      status: result.body.data.status, demandBasis: name === 'interval' ? 'DEMO_ASSUMPTION' : result.body.data.origins.dailyDemand,
+      dailyDemand: result.body.data.configuration.dailyDemand, observedSnapshot: result.body.data.observedSnapshotChecksum,
       simulated: scenarios.map(r => ({ id: r.id, title: r.title, ...r.firstSample })) } :
       { state, decision, workItem, mode: result.body.data.mode, review: result.body.data.review }, null, 2));
     console.log('npm run retail:inventory:dev -- --open ' + name);

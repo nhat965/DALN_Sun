@@ -80,6 +80,8 @@ const alignment = z.object({
 }).refine(v => v.eligible === v.exact + v.larger + v.smaller && (v.latest === null) === (v.eligible === v.exact) &&
   (!v.latest || v.from <= v.latest.day && v.latest.day <= v.through && v.latest.closing - v.latest.opening === v.latest.delta));
 export const detail = z.object({
+  dailyPlanning: z.object({ allowed: z.boolean(), canEstimate: z.boolean(), eligibleHistory: count, totalHistory: count })
+    .refine(p => p.eligibleHistory <= p.totalHistory && (!p.canEstimate || p.allowed)).nullable(),
   alignment: alignment.nullable(),
   predictions: predicted,
   mode: z.enum(['AS_OF', 'POST_REVIEW']), first: day, asOf: day, history: z.array(period).min(1).max(180),
@@ -148,9 +150,10 @@ export async function fetchInventory<T>(route: string, q: Query, schema: z.ZodTy
       (data.store !== q.store || data.date !== q.date || data.page !== Number(q.page ?? 1) ||
         data.trend.some((r: { date: string }) => r.date > q.date!))) mismatch();
   if (route === 'replay') {
-    const { state, mode, asOf, history, review, predictions, alignment } = payload.data as Detail;
+    const { state, mode, asOf, history, review, predictions, alignment, dailyPlanning } = payload.data as Detail;
     if (state.datasetId !== source.dataset || state.sourceRevision !== source.revision || state.storeId !== q.store ||
         state.productId !== q.sku || (q.channel && q.channel !== state.channelId) || asOf !== q.date ||
+        (dailyPlanning === null) !== (state.timePrecision !== 'DAY') ||
         (alignment === null) !== (state.datasetId === 'set-a') ||
         alignment && (alignment.through !== asOf || alignment.from !== history[0].day || alignment.eligible > history.length) ||
         state.businessDate !== asOf || history.at(-1)?.day !== asOf || history.some(r => r.day > asOf) ||

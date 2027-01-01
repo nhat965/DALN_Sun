@@ -113,10 +113,11 @@ function Analysis({ data, navigate }: { data: Detail; navigate: Navigate }) {
           <p>Hàng khách trả chỉ cộng lại khi xác nhận đã nhập kho.</p></details>
       </section>
       <section className="iv-panel"><h2>Dự báo bán quan sát được</h2>
-        <div className="iv-pair"><span>Tốc độ bán / {unit}</span><b>{fmt(f.velocity)}</b></div>
+        <div className="iv-pair"><span>Bán trung bình / {unit} có ghi nhận</span><b>{fmt(f.velocity)}</b></div>
         <div className="iv-pair"><span>Ước tính {f.policy.horizon} {unit} tới</span><b>{fmt(f.salesEstimate)}</b></div>
         <div className="iv-pair"><span>Ngưỡng cần kiểm tra</span><b>{fmt(f.threshold)}</b></div>
-        <p>{f.observations}/{f.periods} kỳ có lượng bán. {f.censoredPeriods} kỳ có dấu hiệu thiếu hàng.</p>
+        <p>{f.observations}/{f.periods} kỳ có số liệu bán. {f.censoredPeriods} kỳ có dấu hiệu thiếu hàng.</p>
+        {f.observations < f.periods && <p>Bình quân chỉ tính các kỳ có số liệu. Chưa biết mức bán ở các kỳ thiếu.</p>}
         <p>{f.status === 'UNAVAILABLE' ? 'Chưa đủ lịch sử liên tục để dự báo.' :
           'Dùng mức bán trung bình và phân vị ' + fmt(f.policy.serviceLevel * 100) + '% của ' + f.blocks + ' cửa sổ đủ dữ liệu.'}</p>
         <p className="iv-note">Chưa có xác suất hết hàng đã hiệu chỉnh. Thời gian giao thực chưa được cung cấp.</p>

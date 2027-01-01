@@ -5,11 +5,11 @@
     "version": "inventory.replenishment.1.3",
     "implementations": {
       "scripts/inventory_sensitivity.mjs": "9e7f02c7881c9807fe60cad1dd0a88d3c4d5389ec80e98f7ae80685904c3a927",
-      "packages/retail_dashboard/inventory_simulation.mjs": "b18077d97d551ba2e6fbd68a73f49757a3e6553e19891a9416aa649eeb229e7c",
+      "packages/retail_dashboard/inventory_simulation.mjs": "cf821fd4fbe1bece653f76625f86dab38e857120278587f9ad0497a23f3e02a4",
       "packages/retail_dashboard/whatif_operations.mjs": "82ce37a38e1ecaa0cf8f72fb1732bb0aaff9416452063d3b08e1b18106824271",
       "packages/retail_dashboard/inventory_ledger.mjs": "f7877ea2b6f0e867f87b3c4ec24f1ec492fae623b917eacf4cce49b7ede78778"
     },
-    "indexSha256": "ef8b3c368d0de00869a5ef76e34fa6ec5c8c3e382edecd544330ec05573badba",
+    "indexSha256": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
     "setup": {"days": 21, "variability": 2, "safety": 1, "point": 3, "minimum": 1, "quantity": 10, "maximum": 20, "period": 7, "samples": 200, "capacity": 30, "seed": 2601},
     "selection": "Purposive high-activity examples. 28 consecutive days of positive balances and 0–9 observed sales, >=8 days with sales, starting balance 1–12. Not representative.",
     "interpretation": "Mean per origin across paired empirical draws, then equal weight per series. Lost sales. Extra delay uniform 0–2 days. Paired Monte Carlo 95% normal intervals measure conditional simulation error for the fixed 12 origins. No costs, receipts, expiry or causal business outcomes observed. LostPI95 is a within-scenario predictive range, not a causal confidence interval.",
@@ -877,8 +877,8 @@
     "scope": "RETROSPECTIVE_ONLY",
     "citation": "Vandeput, N. (2025). VN2 Inventory Planning Challenge. Organized by Nicolas Vandeput (SupChains). https://supchains.com/vn2-inventory-competition/ doi:10.5281/zenodo.23265416. SmartStore checks the LemeBase conversion, replays published orders and compares simulated policies. Independent implementation.",
     "revision": "41058c56e6e981f97f2a584a563f51ae8434d6a3",
-    "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
-    "reference": "6524e913dfc66627826896a18387bc1893597ccb860ce91f72b9aa6e8c1a5639",
+    "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+    "reference": "c751835421578c63a8d6d7ac173e61b19e10feb60fa565393c9cca3aba6ae8f4",
     "protocol": "629a78e2bc6f961c581bb66131ea87d9635718d11046c41da175d7a4c75f3f92",
     "observationEnd": "2024-04-14",
     "seed": 23017,
@@ -1183,8 +1183,8 @@
     "summaryChecksum": "264bb12aa18d2cb908026dcbe6627453b35f63cf6db3926a15cf21d74cdf9056"
   },
   "serviceSensitivity": {
-    "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
-    "reference": "6524e913dfc66627826896a18387bc1893597ccb860ce91f72b9aa6e8c1a5639",
+    "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
+    "reference": "c751835421578c63a8d6d7ac173e61b19e10feb60fa565393c9cca3aba6ae8f4",
     "protocol": "5258384b4477c1d488e216fd874972b8648a8466b017bb35aaf0514df054b2ea",
     "implementations": {
       "scripts/inventory_service.mjs": "5cecde11353c3475bd098e50e84718104711e182f80ed746ffdf13eafe12f74e",
@@ -1196,7 +1196,7 @@
     "resamples": 2000,
     "cutoff": "2024-04-14",
     "stores": 67,
-    "inputChecksum": "ff138d26f73346f1e63e76b32af86828ca6decff5c9b7d98715505e9c0d89af3",
+    "inputChecksum": "4921f4e86b3ed36eae5f792d487cb450df28c81518787ccf2ce8c17cc594c57b",
     "trace": "bce974812785f1bede8d0b135cd3955dfc4255cfbef563243f33a566cec311c0",
     "checks": 8562,
     "totals": {
@@ -1542,7 +1542,7 @@
       "Unit fill = fulfilled units / total assumed demand in scored weeks. Exclude zero denominators from rates. No claims about probability of a stockout or physical availability.",
       "Score all 599 pairs in the challenge with the exact registered start/transit and six orders. Report published and historical plus each target, with historical fallback on unsupported or infeasible pairs only in this offline comparison. Report conditional results on proposed pairs and by original demand group as well as the all-pair result."
     ],
-    "outputChecksum": "3ecc1e7fb0c41ec0555f63053ff86e37386d941cd617d230f9f67b9860686e5a"
+    "outputChecksum": "03fb550be5cc663414433e2d773a9bed1a23941e79d30496ff6f3d8fb67e5a97"
   },
   "evidence": "SIMULATION_ONLY",
   "dailyStockBasis": "Assume one balance unit per selling unit. Unverified."

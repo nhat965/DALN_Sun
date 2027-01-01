@@ -9,7 +9,7 @@ import { inventoryPredictions } from './inventory_predictions.mjs';
 import { buildInventoryBundle } from './evidence_state_engine.mjs';
 import { ledgerVersion } from './inventory_ledger.mjs';
 import { reviewSummary } from './inventory_decision.mjs';
-import { simulateReplenishment } from './inventory_simulation.mjs';
+import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { inventoryRevision, isDay, dayDistance, shiftDay } from '../contracts/inventory_observation.mjs';
 
 export const inventoryBase = '/retail/inventory/v1/';
@@ -254,6 +254,11 @@ export function createInventoryQuery(root = defaultStudy()) {
       }
       const detail = inventoryHistory(reader, q);
       const { state } = detail;
+      if (route === 'replay') {
+        const fullHistory = detail.history.length >= state.forecast.periods ? detail :
+          inventoryHistory(reader, { ...q, from: undefined, review: '0' });
+        detail.dailyPlanning = planningAvailability(fullHistory);
+      }
       if (route === 'simulation') {
         if (body?.mode === 'VN2') return ok(weekly.simulate(reader, state, body));
         if (body?.forecastInput) detail.predictions = predictions.read(reader, q, q.date);

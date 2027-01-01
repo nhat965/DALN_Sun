@@ -11,8 +11,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "140ad2e52663feac3f22c039d491094879c24d0c9379c0154321a5ba84363ac9",
-      "source": "ef8b3c368d0de00869a5ef76e34fa6ec5c8c3e382edecd544330ec05573badba",
+      "sha256": "e0c073f6cf5307b0028815d6f265ca2dc44d03281faf3880fa8ebb097649e2d2",
+      "source": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -1497,8 +1497,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "26dec3c3a3261d8b68721f5d9ffcbe4d6d41e6e3ea3e45acf3c631c860c26a6c",
-      "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+      "sha256": "88ecb16d83d8925740005d761b66478224e6c4af2b480fe741f7f5af2781afe2",
+      "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -3156,8 +3156,8 @@
         "seed": 23017
       },
       "version": "inventory.forecast.1",
-      "sha256": "5d31500394dec34ca199001774df07eadca4ff13fe5ccab47dc82e7b7316869f",
-      "source": "c86534ebecdc956d98e976ba8eaf584f4f52d423edde74c74547ce9809765c24",
+      "sha256": "abb48d52a3b861494e7122e85940e1315ea5df6117e0675982a579f9b685a728",
+      "source": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
       "latentDemand": "BLOCKED_DATA",
       "horizons": {
         "1": {
@@ -4101,11 +4101,11 @@
       "bytes": 171094,
       "examples": 207551,
       "lastTrainingOutcome": "2023-04-23",
-      "source": "c86534ebecdc956d98e976ba8eaf584f4f52d423edde74c74547ce9809765c24",
+      "source": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
       "excludedShortHistory": 66960,
       "excludedZeroScale": 77649
     },
-    "target": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+    "target": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
     "folds": [
       {
         "firstOrigin": "2023-07-09",
@@ -4120,7 +4120,7 @@
           "bytes": 170348,
           "examples": 37639,
           "lastTrainingOutcome": "2023-07-09",
-          "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+          "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
           "excludedShortHistory": 12177,
           "excludedZeroScale": 2500
         },
@@ -4232,7 +4232,7 @@
           "bytes": 170510,
           "examples": 49365,
           "lastTrainingOutcome": "2024-01-07",
-          "source": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+          "source": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
           "excludedShortHistory": 12177,
           "excludedZeroScale": 2500
         },
@@ -4332,7 +4332,7 @@
         }
       }
     ],
-    "seconds": 1.9615121
+    "seconds": 1.9791768
   },
   "scope": "Observed sales and next-period proxy labels. Risk metrics by fold. No latent demand labels. Sales summary pools errors across folds on shared support. Cohorts use rolling-supported pairs per method and may overlap. See fold-level MASE scales, counts, quantiles and censoring."
 }

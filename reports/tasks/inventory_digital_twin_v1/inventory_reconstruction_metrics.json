@@ -3,7 +3,7 @@
   "tables": {
     "set-c": {
       "dataset": "set-c",
-      "index": "ef8b3c368d0de00869a5ef76e34fa6ec5c8c3e382edecd544330ec05573badba",
+      "index": "de64c5d2455dafc30325fcbf98d2f9517c3f7a73902e61d82c8a9ee05ec50ef4",
       "first": "2023-12-31",
       "last": "2026-04-20",
       "stores": 29,
@@ -41,7 +41,7 @@
     },
     "set-a": {
       "dataset": "set-a",
-      "index": "a574ca3ae3116acdcd400ad853400d0a19d8972db4ff7e9bb54dc18ce14077de",
+      "index": "a5c6c150b8e850d01d15803d5c4304de9ad26080ece094086f4b7a5d4b40d40d",
       "first": "2021-04-18",
       "last": "2024-06-09",
       "stores": 67,
@@ -66,7 +66,7 @@
     },
     "test-shop": {
       "dataset": "test-shop",
-      "index": "c86534ebecdc956d98e976ba8eaf584f4f52d423edde74c74547ce9809765c24",
+      "index": "1dcdcb344332506f978a8dbfc1a13f35b7caeb6b94946933beabf0fe95999f9e",
       "first": "2020-08-02",
       "last": "2023-04-23",
       "stores": 1,
@@ -222,7 +222,7 @@
     "limits": "Closed exported windows only. The event file is not a complete polling log. No confirmed transactions, stock quantities, shelf labels, d77 inputs or independent P5 test. Durations use integer UTC endpoints. Uniform phase and aligned UTC are simulations.",
     "index": "f947c645e3d4b137ef62d57a61d74afe000a17a16c4eaa097b15439f640a3e48",
     "bytes": 139264,
-    "wallSeconds": 0.1277366,
+    "wallSeconds": 0.1495475,
     "reused": true,
     "contract": {
       "schema": "inventory.pickup.1",

@@ -103,6 +103,30 @@ test('indexed historical replay separates observed, predicted and post-review da
   assert.equal(get('spatial-binding', selected).body.data.status, 'UNBOUND');
 });
 
+test('Set D requires an explicit rate and preserves the underlying open review after simulation', {
+  skip: present('set-d') ? false : 'External interval source required',
+}, t => {
+  const api = createInventoryQuery();
+  t.after(() => api.close());
+  const q = 'dataset=set-d&store=STR-1198&sku=PROD-159674&date=2026-04-03';
+  const replay = () => api.query(route('replay'), q).body.data;
+  const before = replay();
+  assert.deepEqual(before.dailyPlanning, { allowed: true, canEstimate: false, eligibleHistory: 10, totalHistory: 28 });
+  assert.deepEqual(api.query(route('replay'), q + '&from=2026-04-03').body.data.dailyPlanning, before.dailyPlanning);
+  assert.equal(before.state.ledger.unexplainedNetFlow, -1);
+  assert.equal(before.decision.action, 'CHECK_INVENTORY_RECORD');
+  assert.equal(before.workItem.alertReference, before.alert.alertId);
+  assert.equal(before.alert.decisionReference, before.decision.decisionId);
+  assert.equal(api.query(route('simulation'), q, {}).body.code, 'NO_SALES_HISTORY');
+  const input = { dailyDemand: 1 };
+  const result = api.query(route('simulation'), q, input).body.data;
+  assert.equal(result.origins.dailyDemand, 'USER_ASSUMPTION');
+  assert.equal(result.observedSnapshotChecksum, before.state.checksum);
+  assert.deepEqual(result.scenarios.map(r => r.firstSample.lostDemandUnits), [1, 3, 5]);
+  assert.equal(api.query(route('simulation'), q, input).body.data.outputChecksum, result.outputChecksum);
+  assert.deepEqual(replay(), before);
+});
+
 test('shifted weekly shop keeps fractional units, missing stock, negatives and exact tenths distinct', {
   skip: present('test-shop') ? false : 'External weekly shop history required',
 }, t => {

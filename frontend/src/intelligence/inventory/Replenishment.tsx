@@ -143,7 +143,8 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const [outcome, setOutcome] = useState<Result>();
   const [error, setError] = useState('');
   const controller = useRef<AbortController | null>(null);
-  const { state: s } = data;
+  const { state: s, dailyPlanning } = data;
+  const manualOnly = !useForecast && !dailyPlanning?.canEstimate;
   useEffect(() => () => controller.current?.abort(), []);
   function clear() {
     controller.current?.abort();
@@ -193,7 +194,8 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
   const field = (key: keyof typeof fields) => {
     const [label, min, max, initial] = fields[key];
     return <label key={key}>{label}<input type="number" min={min} max={max} step={key === 'dailyDemand' || key.endsWith('Cost') ? 0.01 : 1}
-      value={values[key]} required={initial !== ''} placeholder={key === 'dailyDemand' ? 'Ước tính nếu đủ dữ liệu' : 'Chưa có'}
+      value={values[key]} required={initial !== '' || (key === 'dailyDemand' && manualOnly)}
+      placeholder={key === 'dailyDemand' ? manualOnly ? 'Nhập giả định' : 'Ước tính nếu để trống' : 'Chưa có'}
       onChange={e => { clear(); setValues({ ...values, [key]: e.target.value }); }}/></label>;
   };
   function custom(id: 'B' | 'C') {
@@ -208,7 +210,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
         value={choice.leadTime} onChange={e => update({ leadTime: e.target.value })}/></label>
     </>;
   }
-  const allowed = s.timePrecision === 'DAY' && s.onHand !== null && s.onHand >= 0 && s.sourceQuality === 'OBSERVED';
+  const allowed = dailyPlanning?.allowed;
   return <>
     <section className="iv-panel">
       <div className="iv-bar"><h2>{s.productId} <StockLabel status={s.inventoryStatus}/></h2><Status tone="warning">Chỉ mô phỏng</Status></div>
@@ -217,6 +219,11 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
       {!allowed ? <p role="status">Chưa đủ số tồn theo ngày đã xác minh để chạy. Cần kiểm tra nguồn hoặc chọn một kỳ có số tồn không âm.</p> :
         <form className="iv-plan" onSubmit={submit}>
           <SalesAlignment data={data} planning/>
+          {manualOnly && <aside className="iv-alignment iv-warning" aria-label="Cần nhu cầu giả định">
+            <b>Nhập nhu cầu giả định để so sánh</b>
+            <p>Có {dailyPlanning.eligibleHistory}/{dailyPlanning.totalHistory} ngày vừa ghi nhận lượng bán vừa có tồn dương.
+              Chưa đủ lịch sử liên tục để ước tính. Ngày thiếu bản ghi không được tính là bán 0.</p>
+          </aside>}
           <div className="iv-fields">
             <Filter label="A · Chính sách tham chiếu" value={policy} values={policies} onChange={v => {
               clear(); setPolicy(v);
@@ -238,6 +245,7 @@ function Planning({ selection, data }: { selection: Selection; data: Detail }) {
           </div><p>Nhập chi phí cùng một đơn vị tiền giả định. Khi lấy nhiều mẫu, hệ thống lấy lại mức bán từ ngày có tồn dương hoặc giữ mức cầu đã nhập.</p></details>
           <p className="iv-note">B và C dùng chung các thông số của A trừ những mục đã chọn thay đổi. Quy tắc theo điểm đặt lại cộng thêm tồn an toàn vào ngưỡng.</p>
           <p className="iv-note">{useForecast ? 'Chỉ mô phỏng đúng 7 ngày sau mốc chốt. Dùng dự báo bán làm giả định và chia đều theo ngày. Khi lấy nhiều mẫu chỉ độ trễ giao có thể thay đổi.' :
+            manualOnly ? 'Mức cầu do bạn nhập chỉ dùng để thử, chưa có dự báo từ lịch sử.' :
             'Thông số lập kế hoạch là giả định. Bỏ trống nhu cầu để ước tính từ lịch sử.'} Không tạo đơn mua thật.</p>
           {error && <p role="alert">{error}</p>}
           <div className="iv-actions"><Button variant="primary" type="submit" disabled={running}><Play size={17}/>{running ? 'Đang tính…' : 'So sánh 3 phương án'}</Button>

@@ -21,6 +21,7 @@ const navigation = [
 const cases = [
   { title: 'Tồn âm', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-138995', date: '2026-03-21' },
   { title: 'Thiếu khoảng tồn', dataset: 'set-d', store: 'STR-1006', sku: 'PROD-100353', date: '2026-01-19' },
+  { title: 'Tồn giảm chưa rõ', dataset: 'set-d', store: 'STR-1198', sku: 'PROD-159674', date: '2026-04-03' },
   { title: 'Nguy cơ thiếu', dataset: 'set-c', store: 'STR-006', sku: 'PROD-0000202', date: '2025-02-04' },
   { title: 'Số dư biến động', dataset: 'set-c', store: 'STR-010', sku: 'PROD-0000148', date: '2025-07-26', tab: 'replay' },
   { title: 'Rủi ro theo tuần', dataset: 'set-a', store: '45', sku: '17', date: '2023-02-19', tab: 'replay' },
@@ -103,7 +104,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
           <small>{asDate(data.first)} – {asDate(data.last)}</small></div>
       </>}
       <details className="iv-examples"><summary><FolderOpen size={16}/> Tình huống</summary>
-        <div>{cases.map(({ title, ...value }) => <button key={title} onClick={e => {
+        <div><p className="iv-note">Ví dụ chọn sau khi xem lịch sử. Không đại diện cho toàn bộ cửa hàng.</p>{cases.map(({ title, ...value }) => <button key={title} onClick={e => {
           e.currentTarget.closest('details')?.removeAttribute('open');
           navigate({ ...clear, ...value, tab: value.tab ?? 'product' }, true);
         }}>{title}<small>{value.store} · {asDate(value.date)}</small></button>)}

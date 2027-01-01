@@ -94,8 +94,9 @@ function ServiceOptions({ data, choose, target, selectTarget }: { data: Scenario
   </section>;
 }
 
-function Outcome({ data, initial }: { data: Scenario; initial: string }) {
-  const [selected, setSelected] = useState(initial);
+function Outcome({ data, selected, setSelected }: {
+  data: Scenario; selected: string; setSelected: (method: string) => void;
+}) {
   const trials = data.trials;
   const chosen = trials.find(t => t.method === selected) ?? trials[0];
   const count = chosen.steps.length;
@@ -172,13 +173,22 @@ function Outcome({ data, initial }: { data: Scenario; initial: string }) {
   </>;
 }
 
-function Trial({ selection, state, navigate, percentile, setPercentile }: {
-  selection: Selection; state: Detail['state']; navigate: Navigate; percentile: string; setPercentile: (v: string) => void;
+const defaults = { target: '90', percentile: '80', focus: 'historical' };
+type Preferences = typeof defaults;
+
+function Trial({ selection, state, navigate, prefs, save }: {
+  selection: Selection; state: Detail['state']; navigate: Navigate;
+  prefs: Preferences; save: (preferences: Preferences) => void;
 }) {
+  // The parent preserves planning choices for one store and SKU. Hindsight is local to this snapshot.
   const [review, setReview] = useState(false);
-  const [target, selectTarget] = useState('90');
-  const [focus, setFocus] = useState('historical');
-  const choose = (p: string) => { setFocus('custom'); setPercentile(p); };
+  const [published, showPublished] = useState(false);
+  const { target, percentile, focus } = prefs;
+  const choose = (p: string) => { showPublished(false); save({ ...prefs, percentile: p, focus: 'custom' }); };
+  const select = (method: string) => {
+    showPublished(method === 'published');
+    if (method !== 'published') save({ ...prefs, focus: method });
+  };
   const date = selection.date;
   const completed = span(start, date) / 7;
   const through = review ? last : date;
@@ -203,23 +213,23 @@ function Trial({ selection, state, navigate, percentile, setPercentile }: {
       <div className="iv-replay">
         <Button aria-label="Tuần trước" disabled={completed === 0} onClick={() => navigate({ date: offset(date, -7) })}><ArrowLeft size={16}/></Button>
         <Button variant="primary" disabled={completed === 8} onClick={() => navigate({ date: offset(date, 7) })}>Chốt thêm một tuần <ArrowRight size={16}/></Button>
-        <Button onClick={() => { setReview(false); setPercentile('80'); selectTarget('90'); setFocus('historical'); navigate({ date: start }); }}><RotateCcw size={16}/> Về lúc đầu</Button>
+        <Button onClick={() => { setReview(false); showPublished(false); save(defaults); navigate({ date: start }); }}><RotateCcw size={16}/> Về lúc đầu</Button>
         <Filter label="Phân vị tự chọn" value={percentile} onChange={choose}
           values={{ 50: '50%', 60: '60%', 70: '70%', 75: '75%', 80: '80%', 85: '85%', 90: '90%', 95: '95%' }}/>
         <label className="iv-check"><input type="checkbox" checked={review}
-          onChange={e => setReview(e.target.checked)}/>Hậu kiểm cả tám tuần</label>
+          onChange={e => { showPublished(false); setReview(e.target.checked); }}/>Hậu kiểm cả tám tuần</label>
       </div>
     </section>
     {q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()}/> : q.data ?
       <>
-        <ServiceOptions data={q.data} target={target} selectTarget={selectTarget} choose={choose}/>
-        <Outcome data={q.data} initial={focus}/>
+        <ServiceOptions data={q.data} target={target} selectTarget={target => save({ ...prefs, target })} choose={choose}/>
+        <Outcome data={q.data} selected={review && published ? 'published' : focus} setSelected={select}/>
       </> : <Loading label="Đang tính lịch giao và tồn cuối tuần…"/>}
   </>;
 }
 
 export function WeeklyPlanning({ selection, navigate }: { selection: Selection; navigate: Navigate }) {
-  const [percentile, setPercentile] = useState('80');
+  const [prefs, save] = useState(defaults);
   const q = useInventory('replay', selection, detail);
   if (q.isError) return <ErrorState error={q.error} onRetry={() => void q.refetch()}/>;
   if (!q.data) return <Loading label="Đang xác minh sổ theo tuần…"/>;
@@ -230,5 +240,5 @@ export function WeeklyPlanning({ selection, navigate }: { selection: Selection; 
       <Button onClick={() => navigate({ date: start })}>Mở tuần khởi tạo</Button>
     </section> :
     <Trial key={data.state.checksum} selection={selection} state={data.state} navigate={navigate}
-      percentile={percentile} setPercentile={setPercentile}/>;
+      prefs={prefs} save={save}/>;
 }
