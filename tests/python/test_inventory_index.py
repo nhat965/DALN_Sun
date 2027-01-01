@@ -1,0 +1,98 @@
+"""Offline recovery checks on disposable synthetic files. Never open a project dataset."""
+import io
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from packages.dataset_manifest import inventory as source
+from packages.dataset_validation import inventory_index as idx
+
+
+def fixture(db, dataset, paths, stats):
+    meta = {"contract": idx.contract(dataset), "summary": {"stores": 1}}
+    db.execute("CREATE TABLE metadata(doc TEXT NOT NULL) STRICT")
+    db.execute("INSERT INTO metadata VALUES (?)", (json.dumps(meta),))
+    db.commit()
+    return meta
+
+
+class InventoryRecovery(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.marker = self.root / "set-a.json"
+        self.enterContext(patch.object(idx, "reserve"))
+        self.enterContext(patch.object(idx, "populate", side_effect=fixture))
+
+    def build(self):
+        return idx.partition("set-a", {}, self.root)
+
+    def read(self):
+        return idx.checked_artifact(self.root, "set-a", {"contract": idx.contract("set-a")})
+
+    def test_torn_marker_stale_metadata_and_interruption(self):
+        first = self.build()
+        self.assertTrue(self.build()["reused"])
+        file = self.read()[1]
+        original = file.read_bytes()
+        for corruption in ["summary", "contract", "sha256", "torn"]:
+            doc, _ = self.read()
+            doc[corruption] = {"stores": 99}
+            self.marker.write_text("{" if corruption == "torn" else json.dumps(doc), "utf8")
+            with self.assertRaises(ValueError):
+                self.read()
+            self.assertFalse(self.build()["reused"])
+            self.assertEqual(self.read()[0]["sha256"], first["sha256"])
+        self.marker.unlink()
+        with patch.object(idx, "populate", side_effect=TimeoutError("test interruption")):
+            with self.assertRaises(TimeoutError):
+                self.build()
+        self.assertFalse(self.marker.exists())
+        part = next(self.root.glob("*.part"))
+        self.assertEqual(self.build()["sha256"], first["sha256"])
+        self.assertTrue(part.exists())
+        self.assertEqual(file.read_bytes(), original)
+
+    def test_damage_at_deterministic_address_is_preserved(self):
+        first = self.build()
+        file = self.read()[1]
+        file.write_bytes(b"synthetic damaged index")
+        with self.assertRaisesRegex(ValueError, "Changed index"):
+            self.read()
+        result = self.build()
+        self.assertTrue(result["repaired"])
+        self.assertNotEqual(result["sha256"], first["sha256"])
+        doc, fresh = self.read()
+        self.assertEqual(doc["recovery"], [{"expected": first["sha256"], "damaged": idx.sha(file)}])
+        self.assertNotEqual(file, fresh)
+        self.assertEqual(file.read_bytes(), b"synthetic damaged index")
+        self.assertTrue(self.build()["reused"])
+
+    def test_linked_or_missing_storage_is_not_a_replacement_target(self):
+        with self.assertRaises(ValueError):
+            idx.checked_artifact(self.root, "../index", {})
+        with self.assertRaisesRegex(ValueError, "Invalid checkpoint"):
+            self.read()
+
+    def test_integrity_failure_quarantines_incomplete_payload(self):
+        spec = source.FILES["set-a/articles.parquet"]
+        path = self.root / "new.parquet"
+        def attempt(*args, **kwargs):
+            self.assertEqual(kwargs["timeout"], 45)
+            stream = io.BytesIO(b"truncated")
+            stream.url = "https://example.org/synthetic"
+            return stream
+        with patch.object(source, "reserve"), patch.object(source.time, "sleep"), \
+                patch.object(source.urllib.request, "urlopen", side_effect=attempt) as http:
+            with self.assertRaisesRegex(ValueError, "quarantine"):
+                source.download(path, spec)
+            self.assertEqual(http.call_count, 3)
+        self.assertFalse(path.exists())
+        self.assertEqual(len(list(self.root.glob("quarantine-*.part"))), 3)
+        path.write_bytes(b"unverified")
+        with self.assertRaises(ValueError):
+            source.check(path, spec)
+        self.assertEqual(path.read_bytes(), b"unverified")

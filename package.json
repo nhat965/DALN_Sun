@@ -9,6 +9,7 @@
     "retail:inventory:policy": "node scripts/inventory.mjs policy",
     "retail:inventory:forecast": "node scripts/inventory.mjs forecast",
     "retail:inventory:build": "node scripts/inventory.mjs build",
+    "retail:inventory:recovery": "node scripts/inventory.mjs recovery",
     "retail:inventory:dev": "node scripts/inventory.mjs dev",
     "retail:inventory:experiment": "node scripts/inventory.mjs experiment",
     "retail:inventory:case": "node scripts/inventory.mjs case",

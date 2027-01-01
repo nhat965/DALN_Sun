@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from contextlib import closing
 import json
-import os
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -14,8 +13,7 @@ import numpy as np
 
 from packages.dataset_manifest.freshretail import require, sha
 from packages.dataset_manifest.inventory import reserve, study_root
-from packages.dataset_manifest.retail_study import read_locked
-from .inventory_index import publish
+from .inventory_index import checked_artifact, install_database, publish
 from .inventory_policy import PLAN, BASE, ORDER, LOCK, MEASURES, study
 
 SCHEMA = 'inventory.allocation.1'
@@ -75,14 +73,10 @@ def build(name, choice):
                 budgets=PLAN['budgets'], arms=BASE+['P5'], measures=list(MEASURES), builder=sha(Path(__file__)))
     if marker.exists():
         try:
-            doc = read_locked(marker)
-            signature = doc['sha256']
-            require(len(signature) == 64 and all(x in '0123456789abcdef' for x in signature), 'Invalid digest')
-            db_path = root/('policy-'+name+'-'+signature+'.sqlite')
-            if all(doc[k] == v for k, v in meta.items()) and not db_path.is_symlink() and sha(db_path) == signature \
-                    and doc['reportSha256'] == sha(report_path):
-                return dict(window=name, reused=True, sha256=signature)
-        except (OSError, ValueError, TypeError, KeyError):
+            doc, _ = checked_artifact(root, 'policy-'+name, meta)
+            if not report_path.is_symlink() and doc['reportSha256'] == sha(report_path):
+                return dict(window=name, reused=True, sha256=doc['sha256'])
+        except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, RecursionError):
             pass
     with tempfile.NamedTemporaryFile(dir=root, suffix='.part', delete=False) as handle:
         temp = Path(handle.name)
@@ -92,14 +86,9 @@ def build(name, choice):
         meta.update(reportSha256=sha(report_path), blocks=recorder.count, scoreBlock=report['block']['sha256'],
                     model=PLAN['modelSha256'], trace={k: r['trace'] for k, r in report['budgets'].items()})
         recorder.finish(report, meta)
-    checksum = sha(temp)
-    target = root/('policy-'+name+'-'+checksum+'.sqlite')
-    if not target.exists():
-        os.link(temp, target)
-    require(not target.is_symlink() and sha(target) == checksum, 'Stored allocation index changed')
-    temp.unlink()
-    publish(marker, {**meta, 'sha256': checksum})
-    return dict(window=name, sha256=checksum, reused=False, wallSeconds=time.perf_counter()-started,
+    document, target = install_database(temp, 'policy-'+name, meta)
+    publish(marker, document)
+    return dict(window=name, sha256=document['sha256'], reused=False, wallSeconds=time.perf_counter()-started,
                 bytes=target.stat().st_size, blocks=recorder.count, reportSha256=meta['reportSha256'])
 
 

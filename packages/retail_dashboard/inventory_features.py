@@ -3,14 +3,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
-import json
 import sqlite3
 from contextlib import closing
 
 import numpy as np
 
-from packages.dataset_manifest.inventory import require, sha, study_root
-from packages.dataset_validation.inventory_index import contract
+from packages.dataset_manifest.inventory import require, study_root
+from packages.dataset_validation.inventory_index import checked_artifact, contract
 
 
 @dataclass
@@ -27,17 +26,8 @@ class History:
 
 
 def verified_partition(dataset):
-    root = study_root()
-    marker = root / (dataset + ".json")
-    require(dataset in ("set-a", "set-c") and not marker.is_symlink() and marker.stat().st_size <= 16384,
-            "Expected qualified partition")
-    doc = json.loads(marker.read_bytes())
-    require(doc["contract"] == contract(dataset), "Index transformation mismatch")
-    sig = doc["sha256"]
-    require(len(sig) == 64 and all(c in "0123456789abcdef" for c in sig), "Invalid checksum")
-    path = root / (dataset + "-" + sig + ".sqlite")
-    require(not path.is_symlink() and sha(path) == sig, "Changed index")
-    return doc, path
+    require(dataset in ("set-a", "set-c"), "Expected qualified partition")
+    return checked_artifact(study_root(), dataset, {"contract": contract(dataset)})
 
 
 def load_history(dataset, step):

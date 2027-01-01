@@ -19,7 +19,7 @@ from sklearn.metrics import average_precision_score, mean_pinball_loss
 
 from packages.dataset_manifest.freshretail import REPO, digest, require, sha
 from packages.dataset_manifest.inventory import reserve, study_root, guard
-from packages.dataset_validation.inventory_index import publish
+from packages.dataset_validation.inventory_index import install_database, publish
 from packages.retail_dashboard import inventory_features as features
 from packages.retail_dashboard.inventory_features import design, held, load_history, future, lag
 from packages.retail_dashboard.retail_metrics import calibration, choose_threshold, confusion
@@ -315,19 +315,14 @@ def experiment(dataset):
         db.execute("INSERT INTO metadata VALUES(?)", (json.dumps(metadata),))
         db.commit()
         require(db.execute("PRAGMA quick_check").fetchone() == ("ok",), "Invalid forecast index")
-    checksum = sha(temp)
     name = "forecast-" + dataset
-    index = root / (name + "-" + checksum + ".sqlite")
-    if not index.exists():
-        os.link(temp, index)
-    require(not index.is_symlink() and sha(index) == checksum, "Forecast drift")
-    temp.unlink()
+    marker, index = install_database(temp, name, metadata)
     memory = psutil.Process().memory_info()
     stats.update(peakRSS=getattr(memory, "peak_wset", None), meanFoldEndRSS=round(np.mean(stats.pop("rss"))),
                  wallSeconds=time.perf_counter()-clock, cpuSeconds=time.process_time()-cpu, databaseBytes=index.stat().st_size)
-    report = {**metadata, "sha256": checksum, "performance": stats, "folds": partitions, "latentDemand": "BLOCKED_DATA"}
+    report = {**marker, "performance": stats, "folds": partitions, "latentDemand": "BLOCKED_DATA"}
     publish(root/(name+"-results.json"), report)
-    publish(root/(name+".json"), {**metadata, "sha256": checksum})
+    publish(root/(name+".json"), marker)
 
 
 if __name__ == "__main__":

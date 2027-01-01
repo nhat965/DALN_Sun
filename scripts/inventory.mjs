@@ -8,6 +8,7 @@ const python = join(root, '.venv', process.platform === 'win32' ? 'Scripts/pytho
 const [task, ...args] = process.argv.slice(2);
 const studies = { policy: 'packages.dataset_validation.inventory_policy',
   forecast: 'packages.dataset_validation.inventory_forecast',
+  recovery: 'packages.dataset_validation.inventory_recovery',
   prepare: 'packages.dataset_manifest.inventory', build: 'packages.dataset_validation.inventory_index' };
 const modes = {
   negative: ['set-d', 'STR-1006', 'PROD-138995', '2026-03-21', 'product'],

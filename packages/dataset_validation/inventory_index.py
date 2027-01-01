@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import closing
 import datetime as dt
 import json
 import math
@@ -187,19 +188,69 @@ def publish(path, value):
     os.replace(f.name, path)
 
 
+def checked_artifact(root, name, expected):
+    """Require the marker, content address and embedded provenance to agree before reuse."""
+    require(re.fullmatch(r"[a-z0-9-]{1,48}", name), "Unknown index name")
+    marker = root / (name + ".json")
+    require(not marker.is_symlink() and not marker.is_junction() and marker.is_file()
+            and marker.stat().st_size <= 16_384, "Invalid checkpoint")
+    doc = json.loads(marker.read_bytes())
+    require(isinstance(doc, dict) and all(doc.get(k) == v for k, v in expected.items()),
+            "Index transformation mismatch")
+    signature = doc.pop("sha256", None)
+    require(isinstance(signature, str) and re.fullmatch("[0-9a-f]{64}", signature), "Invalid checkpoint")
+    path = root / (name + "-" + signature + ".sqlite")
+    require(not path.is_symlink() and not path.is_junction() and path.is_file()
+            and path.stat().st_size <= 500_000_000 and sha(path) == signature, "Changed index")
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 32_768)
+        rows = db.execute("SELECT doc FROM metadata LIMIT 2").fetchall()
+        require(len(rows) == 1 and digest(json.loads(rows[0][0])) == digest(doc), "Index metadata mismatch")
+    return {**doc, "sha256": signature}, path
+
+
+def install_database(path, name, metadata):
+    """Publish a fresh local SQLite build, never mutate an existing immutable partition.
+
+    On a damaged destination the ordinary deterministic build cannot be linked. Record both
+    digests in the new database to get a distinct address while retaining the damaged bytes.
+    """
+    require(re.fullmatch(r"[a-z0-9-]{1,48}", name) and path.suffix == ".part"
+            and path.is_file() and not path.is_symlink() and path.stat().st_nlink == 1, "Unsafe staging file")
+    for attempt in range(3):
+        signature = sha(path)
+        dest = path.with_name(name + "-" + signature + ".sqlite")
+        require(not dest.is_symlink() and not dest.is_junction(), "Linked database")
+        try:
+            os.link(path, dest)
+        except FileExistsError:
+            require(dest.is_file() and dest.stat().st_size <= 500_000_000, "Unsafe destination")
+            present = sha(dest)
+            if present != signature:
+                require(attempt < 2, "Repeated damaged partitions. Retain for review.")
+                recovery = [*metadata.get("recovery", []), dict(expected=signature, damaged=present)]
+                metadata = {**metadata, "recovery": recovery}
+                with closing(sqlite3.connect(path)) as db:
+                    with db:
+                        update = db.execute("UPDATE metadata SET doc=?", (json.dumps(metadata, allow_nan=False),))
+                        require(update.rowcount == 1, "Invalid repair metadata")
+                    require(db.execute("PRAGMA quick_check").fetchall() == [("ok",)], "Repaired SQLite integrity")
+                continue
+        path.unlink()  # Only our own temporary name. The verified immutable content remains.
+        return {**metadata, "sha256": signature}, dest
+    raise ValueError("No safe index destination")
+
+
 def partition(dataset, paths, root):
     expected = contract(dataset)
     marker = root / (dataset + ".json")
-    require(not marker.is_symlink(), "Linked metadata")
+    require(not marker.is_symlink() and not marker.is_junction(), "Linked metadata")
     if marker.exists():
         try:
-            info = json.loads(marker.read_bytes())
-            signature = info["sha256"]
-            require(re.fullmatch("[0-9a-f]{64}", signature), "Invalid checkpoint")
-            existing = root / (dataset + "-" + signature + ".sqlite")
-            if info["contract"] == expected and not existing.is_symlink() and sha(existing) == signature:
-                return dict(reused=True, sha256=signature, bytes=existing.stat().st_size)
-        except (OSError, ValueError, KeyError, TypeError):
+            doc, existing = checked_artifact(root, dataset, {"contract": expected})
+            return dict(reused=True, sha256=doc["sha256"], bytes=existing.stat().st_size)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error, RecursionError):
             pass  # Incompatible or torn checkpoint. Rebuild without touching the old partition.
     reserve(900_000_000)
     stats = Counter()
@@ -211,17 +262,10 @@ def partition(dataset, paths, root):
         meta = populate(db, dataset, paths, stats)
     finally:
         db.close()
-    signature = sha(path)
-    dest = root / (dataset + "-" + signature + ".sqlite")
-    require(not dest.is_symlink(), "Linked database")
-    try:
-        os.link(path, dest)
-    except FileExistsError:
-        require(sha(dest) == signature, "Published file damaged. Retain both copies for review.")
-    path.unlink()
-    publish(marker, {**meta, "sha256": signature})
+    document, dest = install_database(path, dataset, meta)
+    publish(marker, document)
     return dict(stats, seconds=time.perf_counter() - start, reused=False, bytes=dest.stat().st_size,
-                sha256=signature, **meta["summary"])
+                sha256=document["sha256"], repaired=bool(document.get("recovery")), **meta["summary"])
 
 
 def build():
