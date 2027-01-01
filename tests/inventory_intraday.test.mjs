@@ -37,6 +37,11 @@ test('require a verified intraday prefix, registered clock window, mask type, st
     assert.equal(api.query(replay, q(bad)).status, 400);
   }
   assert.equal(api.query(replay, q({}) + '&step=42').status, 400);
+  const post = { session: 1, review: 1, index: 'a'.repeat(64), scoreIndex: 'b'.repeat(64) };
+  for (const bad of [{ session: '0' }, { review: 0 }, { index: '' }, { scoreIndex: 'absent' }, { stride: 1 },
+    { date: '2020-03-23' }]) assert.equal(api.query(replay, q({ ...post, ...bad })).status, 400);
+  assert.equal(api.query(replay, q({ session: 1, review: 1 })).status, 400);
+  assert.equal(api.query(catalog, new URLSearchParams({ ...key, session: 1 }).toString()).status, 400);
   assert.equal(api.query(catalog, q({})).status, 400);
   assert.equal(api.query(inventoryBase + 'simulation.json', q({}), {}).status, 400);
   assert.throws(() => intradayObservation({ quantity: 0 }), { code: 'UNVERIFIED_RECORD' });
@@ -143,4 +148,71 @@ test('rank without outcome filtering. Verify score provenance, additive explanat
   const score = scores.read(past);
   assert.throws(() => buildInventoryBundle(state, null, { ...score }), { code: 'SCOPE_MISMATCH' });
   assert.equal(read({ date: '2020-03-23' }).scoreStatus, 'TRAINING_WINDOW');
+});
+
+test('a session requires explicit post-review and matching versions, including at missing origin rows', scored, t => {
+  const { api, read } = client(t);
+  const { body: list } = api.query(catalog, new URLSearchParams(key).toString());
+  const version = { index: list.index, scoreIndex: list.data.scoreIndex };
+  const request = { ...version, review: 1, session: 1 };
+  const observed = read(version);
+  assert.equal(observed.session, undefined);
+  assert.equal(read({ ...version, review: 1 }).session, undefined);
+  const post = read(request);
+  assert.equal(post.mode, 'POST_REVIEW');
+  assert.equal(post.session.rows.length, 61);
+  for (const k of ['state','decision','alert','workItem','scenario']) assert.equal(post[k], undefined);
+  const row = post.session.rows[key.step];
+  assert.equal(row.result, 'HIT');
+  assert.equal(row.targetBalance, 0);
+  assert.equal(row.targetAt, read({ review: 1 }).review.asOf);
+  assert.equal(row.risk, observed.score.risk);
+  assert.equal(row.selected, true);
+  assert.equal(post.session.rows[42].result, 'NO_FORECAST');
+  assert.deepEqual(read(version), observed);
+  for (const key of ['index','scoreIndex']) {
+    assert.equal(api.query(replay, q({ ...request, [key]: 'a'.repeat(64) })).status, 409);
+  }
+  const missing = read({ ...request, store: 'TW-977084CDE4167C', step: 48 }).session.rows;
+  assert.equal(missing[43].result, 'MISSING');
+  assert.equal(missing[43].targetBalance, null);
+  assert.equal(missing[48].result, 'NO_FORECAST');
+  assert.equal(missing[48].risk, null);
+  const end = read({ ...request, sku: 'MASK-C', step: 60 }).session.rows.at(-1);
+  assert.equal(end.result, 'OUTSIDE_WINDOW');
+  assert.equal(end.targetAt, null);
+});
+
+const transfer = { skip: existsSync(join(root, 'nhi-2020-04-25', 'study', 'risk-tw-nhi.json')) ?
+  false : 'Optional NHI transfer working partition required' };
+test('archived April decisions use only the same-day prefix and reproduce the morning comparison', transfer, t => {
+  const { api, read } = client(t);
+  const choice = { date: '2020-04-25', step: 40, store: 'TW-24F48F0D58430B', sku: 'MASK-C' };
+  const { body } = api.query(catalog, new URLSearchParams({ ...key, date: choice.date, step: choice.step }).toString());
+  assert.equal(body.revision, 'nhi-116285-transfer-20200330-0425-v1');
+  const params = { ...choice, index: body.index, scoreIndex: body.data.scoreIndex };
+  const initial = read(params);
+  assert.equal(initial.state.onHand, 2);
+  assert.equal(initial.score.position, 68);
+  assert.equal(initial.timeline.length, 41);
+  assert.equal(initial.state.repeatedPublication, true);
+  assert.ok(initial.observations.every(o => o.eventTime.startsWith(choice.date) && o.availableAt <= initial.asOf));
+  const post = read({ ...params, review: 1, session: 1 }).session;
+  assert.equal(JSON.stringify(initial).includes(post.end), false);
+  assert.equal(post.rows[40].result, 'HIT');
+  assert.equal(post.rows[40].targetBalance, 0);
+  assert.equal(post.rows.filter(r => r.result === 'MISSED_ZERO').length, 4);
+  assert.equal(post.rows.filter(r => r.result === 'FALSE_ALERT').length, 9);
+  for (const row of post.rows) {
+    const prefix = read({ ...params, review: 1, step: row.step });
+    assert.equal(row.remaining, prefix.state.onHand);
+    assert.equal(row.risk, prefix.score?.risk ?? null);
+    assert.equal(row.selected, prefix.decision?.action === 'MONITOR_STOCKOUT_RISK');
+    assert.equal(row.targetBalance, prefix.review.onHand ?? null);
+  }
+  if (!real.skip) {
+    assert.equal(api.query(replay, q({ index: body.index })).status, 409);
+    assert.equal(read({}).state.onHand, 3);
+    assert.deepEqual(read(params), initial);
+  }
 });

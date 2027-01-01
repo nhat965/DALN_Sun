@@ -76,12 +76,22 @@ const replay = header.extend({ data: scope.extend({ mode: z.enum(['AS_OF','POST_
 }) });
 export type MinuteFrame = z.infer<typeof replay>['data'];
 
+const sessionRow = z.object({ step, at: clock, instant: clock, fresh: z.boolean(), remaining: n.nullable(),
+  risk: chance.nullable(), baseline: chance.nullable(), selected: z.boolean(), targetAt: clock.nullable(),
+  targetBalance: n.nullable(), result: z.enum(['HIT','MISSED_ZERO','FALSE_ALERT','POSITIVE','MISSING','OUTSIDE_WINDOW','NO_FORECAST']) });
+export type SessionRow = z.infer<typeof sessionRow>;
+const session = header.extend({ data: scope.extend({ mode: z.literal('POST_REVIEW'), store: facility, scoreIndex: checksum,
+  scoreStatus: z.literal('EXPLORATORY'), session: z.object({ schema: z.literal('inventory.nhi.session.1'),
+    horizon: z.literal(5), model: checksum, target: z.literal('PUBLISHED_ZERO'), end: clock, rows: z.array(sessionRow).length(61) }) }) });
+
 function useArchive<T>(route: string, args: Query, shape: z.ZodType<T>, match: (d: T) => boolean, enabled = true) {
   const uri = resource + route + '.json?' + queryString({ dataset: 'tw-nhi', ...args });
   return useQuery({ queryKey: ['inventory-intraday', uri], retry: false, enabled, staleTime: 0, gcTime: 30000,
     queryFn: async ({ signal }) => {
       const response = await fetch(uri, { signal });
-      if (!response.ok) throw Error(response.status === 503 && isTransfer(args.date ?? '') ?
+      if (!response.ok) throw Error(response.status === 409 && args.session === '1' ?
+        'Phiên bản đã thay đổi. Hãy đọc lại bảng điểm trước khi hậu kiểm cả buổi.' :
+        response.status === 503 && isTransfer(args.date ?? '') ?
         'Thiếu chỉ mục buổi kiểm tra bổ sung. Chạy npm run retail:inventory:transfer lần lượt với prepare và build.' :
         response.status === 503 ?
         'Thiếu chỉ mục theo phút. Chạy npm run retail:inventory:intraday lần lượt với prepare và build.' :
@@ -91,6 +101,30 @@ function useArchive<T>(route: string, args: Query, shape: z.ZodType<T>, match: (
       if (!result.success || !match(result.data)) throw Error('Bản tin trả về không khớp lựa chọn hoặc thời điểm phát lại.');
       return result.data;
     } });
+}
+
+export function useMorningReview(now: MinuteCatalog, frame: MinuteFrame) {
+  const { store, date, sku, step, review, score } = frame;
+  const { index, data: { scoreIndex, watch } } = now;
+  return useArchive('intraday-replay', { date, store, sku, step: String(step), index, scoreIndex, review: '1', session: '1' },
+    session, ({ index: source, revision, data: d }) => {
+      const { rows, horizon, model, end } = d.session;
+      const current = rows[step];
+      return index === source && scoreIndex === d.scoreIndex && revision === now.revision && scopeMatches(date,revision) &&
+        store === d.store && date === d.date && sku === d.sku && step === d.step && watch?.model === model &&
+        d.asOf === frame.asOf && d.instant === frame.instant && rows[60].at === end &&
+        current.risk === (score?.risk ?? null) && current.baseline === (score?.baseline ?? null) &&
+        current.selected === !!score?.explanation && !!review &&
+        (review.status === 'OUTSIDE_WINDOW' ? current.targetAt === null :
+          current.targetAt === review.asOf && current.targetBalance === review.onHand) &&
+        frame.timeline.every((r,i) => r.at === rows[i].at && r.remaining === rows[i].remaining &&
+          r.instant === rows[i].instant && r.fresh === rows[i].fresh) &&
+        rows.every((r,i) => r.step === i && r.instant <= r.at && r.at.startsWith(date) && r.instant.startsWith(date) &&
+          (!i || r.at > rows[i-1].at && r.instant >= rows[i-1].instant) &&
+          r.targetAt === (rows[i+horizon]?.at ?? null) && r.targetBalance === (rows[i+horizon]?.remaining ?? null) &&
+          (r.risk !== null) === !!r.remaining && (r.risk === null) === (r.baseline === null) &&
+          (r.result === 'NO_FORECAST') === (r.risk === null) && (!r.selected || r.risk !== null));
+    }, frame.mode === 'POST_REVIEW' && !!review && !!scoreIndex && !frame.scoreChanged);
 }
 
 export function usePriorRanking(now: MinuteCatalog) {

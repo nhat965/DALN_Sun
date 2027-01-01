@@ -208,7 +208,29 @@ export function openIntradayForecast(root, reader) {
       return { model: model.sha256, total, budget, items, lookback: 5, target: 'PUBLISHED_ZERO',
         status: 'EXPLORATORY', repeats: items.filter(v => v.previous !== null).length };
     }
-    return { source: reader.sha256, watch, read(selection) {
+    // One morning and one pair, by primary key. The top-one-percent set is the
+    // set for which explanations were archived before any outcome was joined.
+    // A post-review row is never an issued score and cannot create a decision.
+    function reviewMorning(selection) {
+      invalid(isIntradaySelection(selection) && selection.date === day && selection.step === 60 &&
+        selection.scope.sourceRevision === reader.revision && selection.timeline.length === 61);
+      const { storeId, productId } = selection.scope;
+      const rows = selection.timeline.map(({ step, at, instant, fresh, remaining }, i) => {
+        const item = score.get(step, storeId, productId);
+        const selected = !!effects.get(step, storeId, productId);
+        invalid(step === i && at > model.cutoff && (remaining > 0) === Boolean(item) && (!selected || !!item) &&
+          (!item || [item.risk, item.baseline].every(p => Number.isFinite(p) && p >= 0 && p <= 1)));
+        const followUp = selection.timeline[step + model.horizon];
+        const result = !item ? 'NO_FORECAST' : !followUp ? 'OUTSIDE_WINDOW' :
+          followUp.remaining === null ? 'MISSING' : followUp.remaining === 0 ?
+            selected ? 'HIT' : 'MISSED_ZERO' : selected ? 'FALSE_ALERT' : 'POSITIVE';
+        return { step, at, instant, fresh, remaining, risk: item?.risk ?? null, baseline: item?.baseline ?? null,
+          selected, targetAt: followUp?.at ?? null, targetBalance: followUp?.remaining ?? null, result };
+      });
+      return { schema: 'inventory.nhi.session.1', horizon: model.horizon, model: model.sha256,
+        target: 'PUBLISHED_ZERO', end: selection.asOf, rows };
+    }
+    return { source: reader.sha256, watch, reviewMorning, read(selection) {
       invalid(isIntradaySelection(selection) && selection.date === day && selection.scope.sourceRevision === reader.revision &&
         selection.timeline.at(-1).remaining > 0 && model.cutoff < selection.asOf);
       const { storeId, productId } = selection.scope;

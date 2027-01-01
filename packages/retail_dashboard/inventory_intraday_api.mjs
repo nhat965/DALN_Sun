@@ -10,7 +10,7 @@ function parse(route, raw) {
   valid(typeof raw === 'string' && raw.length < 512);
   const q = Object.create(null);
   const replay = route === 'intraday-replay';
-  const keys = ['dataset', 'date', 'sku', 'step', 'index', ...(replay ? ['store', 'review', 'stride', 'scoreIndex'] : ['q', 'filter', 'page'])];
+  const keys = ['dataset', 'date', 'sku', 'step', 'index', ...(replay ? ['store', 'review', 'stride', 'scoreIndex', 'session'] : ['q', 'filter', 'page'])];
   for (const [name, value] of new URLSearchParams(raw)) {
     valid(keys.includes(name) && !Object.hasOwn(q, name));
     q[name] = value;
@@ -22,6 +22,8 @@ function parse(route, raw) {
     valid(/^TW-[A-F0-9]{14}$/.test(q.store) && ['0','1'].includes(q.review ?? '0') &&
       (q.scoreIndex === undefined || q.date !== intradayDates[0] && /^(?:[a-f0-9]{64}|absent)$/.test(q.scoreIndex)) &&
       ['1','5','15','30'].includes(q.stride ?? '5'));
+    if (q.session !== undefined) valid(q.session === '1' && q.review === '1' && q.index && q.scoreIndex &&
+      q.scoreIndex !== 'absent' && q.stride === undefined);
     q.stride = Number(q.stride ?? '5');
   } else {
     valid(/^[A-Za-z0-9-]{0,17}$/.test(q.q ?? '') && /^[1-9][0-9]{0,2}$/.test(q.page ?? '1') &&
@@ -67,9 +69,11 @@ export function intradayReader(root) {
       }
       scores ??= openIntradayForecast(root, reader);
       return { [key]: fetch(scores), scoreIndex: scores.sha256, scoreStatus: 'EXPLORATORY' };
-    } catch {
+    } catch (error) {
       // Missing or incompatible research scores must never hide a reported balance.
+      if (error.code === 'STALE_SELECTION') throw error;
       scores?.close(); scores = null;
+      if (key === 'session') throw error;
       return { [key]: null, scoreStatus: 'UNAVAILABLE' };
     }
   }
@@ -86,6 +90,17 @@ export function intradayReader(root) {
       if (route === 'intraday-catalog') return { ...meta, data: { ...reader.list(q),
         ...forecast(q.date, 'watch', model => model.watch(q.date, q.step)) } };
       const selection = reader.select(q);
+      if (q.session === '1') {
+        // Deliberately separate from the state, simulation and decision path.
+        // Require both hashes even when the selected frame was zero or missing.
+        const audit = forecast(q.date, 'session', model => {
+          check(q.scoreIndex === model.sha256, 'STALE_SELECTION');
+          return model.reviewMorning(reader.select({ ...q, step: 60 }));
+        });
+        check(audit.session, 'INVALID_INDEX');
+        return { ...meta, data: { mode: 'POST_REVIEW', store: q.store, sku: q.sku, date: q.date, step: q.step,
+          asOf: selection.asOf, instant: selection.instant, ...audit } };
+      }
       const observations = selection.rows.map(intradayObservation);
       const state = reduceInventorySignals(observations, selection.asOf, selection);
       let risk = q.date !== intradayDates[0] && !(state.onHand > 0) ?

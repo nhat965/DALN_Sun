@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Search, Timer } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../ui/primitives';
@@ -7,6 +7,7 @@ import { InventoryPlot } from './InventoryPlot';
 import { actionLabels, asDate, fmt, statusLabels, type Navigate, type Query } from './contract';
 import { drivers, request, useMinutes, type MinuteCatalog, type MinuteFrame } from './intradayContract';
 import { ReminderComparison } from './ReminderComparison';
+import { MorningReview } from './MorningReview';
 import { isTransfer, transferDates } from './intradayCalendar';
 
 type Props = { params: Query; navigate: Navigate };
@@ -143,7 +144,8 @@ function Watch({ now, store, sku, pick, pause }: { now: MinuteCatalog; store?: s
   </details>;
 }
 
-function Report({ frame, change }: { frame: MinuteFrame; change: (q: Query) => void }) {
+function Report({ frame, now, change, seek, refresh }: { frame: MinuteFrame; now: MinuteCatalog;
+  change: (q: Query) => void; seek: (step: number) => void; refresh: () => void }) {
   const { state, review, timeline, score } = frame;
   const delta = state.ledger.observedDelta;
   const m = state.inventoryStatus;
@@ -156,6 +158,7 @@ function Report({ frame, change }: { frame: MinuteFrame; change: (q: Query) => v
       {score && review.status === 'OBSERVED' && <p>{score.position <= score.budget ?
         review.onHand === 0 ? 'Báo trước đúng ở mốc đánh giá.' : 'Báo sai ở mốc đánh giá dù thuộc nhóm điểm cao nhất.' :
         review.onHand === 0 ? 'Bỏ lỡ trường hợp về 0 ở mốc đánh giá.' : 'Không phát cảnh báo và số dư vẫn dương.'}</p>}
+      <MorningReview key={state.checksum} now={now} frame={frame} seek={seek} refresh={refresh}/>
     </section>}
     <div className="iv-duo">
       <section className="iv-panel" aria-label="Số dư của cơ sở">
@@ -192,6 +195,7 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
   const step = Number(q.step);
   const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState('1');
+  const slider = useRef<HTMLInputElement>(null);
   const move = (next: Query) => {
     setRunning(false);
     navigate({ twStore: store, twReview: undefined, ...next });
@@ -216,7 +220,7 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
         <Filter label="Buổi công bố" value={q.date} values={sessions}
           onChange={twDate => move({ ...reset, twDate })}/>
         <Filter label="Loại hàng" value={q.sku} values={kinds} onChange={twSku => move({ twSku })}/>
-        <label>Bản tin {step+1} / 61<input type="range" min="0" max="60" step="1" value={step}
+        <label>Bản tin {step+1} / 61<input ref={slider} type="range" min="0" max="60" step="1" value={step}
           aria-valuetext={'Bản tin ' + (step+1)} onChange={e => seek(e.target.valueAsNumber)}/></label>
       </div>
       <div className="iv-actions">
@@ -241,6 +245,8 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
           <button className="iv-link" onClick={() => example('TW-977084CDE4167C', '48')}>Bản 49 · Cơ sở 9770</button>
           <button className="iv-link" onClick={() => example('TW-01838DDC95F139', '27')}>Bản 28 · Số dư vừa đổi</button>
           <button className="iv-link" onClick={() => example('TW-03B0BE582CB56E', '52')}>Bản 53 · Nhắc lại</button>
+          <button className="iv-link" onClick={() => move({ ...reset, twDate: '2020-04-25', twStep: '40',
+            twStore: 'TW-24F48F0D58430B', twSku: 'MASK-C' })}>25/04 · Bản 41 · Điểm tăng</button>
         </div>
         <div className="iv-grid iv-anomaly">
           <form onSubmit={e => {
@@ -277,8 +283,9 @@ function MinuteSelection({ q, navigate }: { q: Lookup; navigate: Navigate }) {
       detail.isError ? <>
         <ErrorState error={detail.error} onRetry={() => void list.refetch().then(() => detail.refetch())}/>
         <Button onClick={() => move(reset)}>Chọn từ đầu danh mục</Button>
-      </> : !frame ? <Loading label="Đang dựng lại số dư…"/> :
-        <Report frame={frame} change={move}/>}
+      </> : !frame || !list.data ? <Loading label="Đang dựng lại số dư…"/> :
+        <Report frame={frame} now={list.data} change={move} refresh={() => void list.refetch()}
+          seek={n => { seek(n); slider.current?.focus(); }}/>}
     {list.data && <footer><a href={list.data.source} target="_blank" rel="noreferrer">Nguồn dữ liệu</a> ·
       {' '}<a href={list.data.archive} target="_blank" rel="noreferrer">Lưu trữ bởi Kiang</a> ·
       {' '}<a href={list.data.licenseUrl} target="_blank" rel="noreferrer">{list.data.license}</a>

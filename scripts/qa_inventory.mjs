@@ -76,7 +76,10 @@ try {
         }).map(el => (el.getAttribute('aria-label') || el.innerText || el.tagName).slice(0, 60)));
       assert.deepEqual(clipped, [], panel + ' @ ' + width + ' clipped controls ' + JSON.stringify(clipped));
       log.widths[panel].push(width);
-      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders'].includes(panel)) await shot(panel + '-320');
+      if (width === 320 && ['overview','replay','policy','simulation','map','apparel','rotation','intraday','reminders','morning'].includes(panel)) {
+        if (panel === 'morning') await reveal(iv.locator('.iv-morning'));
+        await shot(panel + '-320');
+      }
     }
     if (widths.at(-1) !== 1440) await page.setViewportSize(viewport(1440));
   };
@@ -854,6 +857,72 @@ try {
     await watch.getByText('1–6 / 97').waitFor();
     await watch.locator('summary').click();
     mark('Five reminder schedules, changed balances, prior-only inputs, matched export, isolated hindsight and ranking mismatch recovery');
+    if (['tw-nhi','risk-tw-nhi'].every(k => existsSync(join(defaultStudy(),'nhi-2020-04-25','study',k+'.json')))) {
+      const requests = [];
+      const observe = r => { if (r.url().includes('/inventory/v1/intraday-')) requests.push(new URL(r.url()).searchParams); };
+      page.on('request', observe);
+      await link('25/04 · Bản 41 · Điểm tăng').click();
+      await heading('TW-24F48F0D58430B · MASK-C');
+      await frame.getByText('2 chiếc', { exact: true }).waitFor();
+      await iv.getByText('7,41%', { exact: true }).waitFor();
+      assert.equal(await field('Buổi công bố').inputValue(),'2020-04-25');
+      await watch.locator('summary').click();
+      await link('So sánh cách nhắc lại').press('Enter');
+      await preview.getByText(/Ẩn hạng 68 · Đăng lại cùng giờ nguồn/).waitFor();
+      await preview.getByRole('button',{name:/Nhắc thêm khi điểm tăng/}).click();
+      await preview.getByText(/Giữ hạng 68 · Điểm tăng/).waitFor();
+      const exported = page.waitForEvent('download');
+      await link('Lưu so sánh').click();
+      const data = JSON.parse(readFileSync(await (await exported).path(),'utf8'));
+      assert.equal(data.outputChecksum,'8b9e6a6d30bf4e3d3eccc0c6280fefda2460571b30d310f32bf3156d6f989e8f');
+      assert.ok(!data.rows[67].keep.republish && data.rows[67].keep.rising);
+      await watch.locator('summary').click();
+      assert.ok(requests.length >= 3 && requests.every(q => q.get('date') === '2020-04-25' &&
+        Number(q.get('step')) <= 40 && q.get('review') !== '1' && !q.has('session')));
+      await audit.check();
+      await known.getByText(/Số dư công bố 0 chiếc/).waitFor();
+      assert.ok(!requests.some(q => q.has('session')));
+      const full = iv.getByRole('region', { name: 'Đối chiếu cả buổi' });
+      const sessionRoute = '**/retail/inventory/v1/intraday-replay.json?*';
+      const staleSession = async route => {
+        const response = await route.fetch();
+        const json = await response.json();
+        if (json.data.session) json.data.scoreIndex = '0'.repeat(64);
+        await route.fulfill({ response, json });
+      };
+      await page.route(sessionRoute,staleSession);
+      await known.getByText(/Đối chiếu dự báo cả buổi/).press('Enter');
+      await known.getByText(/Bản tin trả về không khớp/).waitFor();
+      assert.equal(await full.count(),0);
+      await frame.getByText('2 chiếc', { exact: true }).waitFor();
+      await page.unroute(sessionRoute,staleSession);
+      await known.getByRole('button',{name:'Thử tải lại'}).click();
+      await full.getByText(/Chấm được 45 dự báo/).waitFor();
+      const table = full.getByRole('region',{name:'Bảng dự báo và kết quả'});
+      assert.equal(await table.locator('tbody tr').count(),61);
+      await full.getByRole('button',{name:/Bỏ lỡ mốc về 0/}).click();
+      assert.equal(await table.locator('tbody tr').count(),4);
+      await full.getByRole('button',{name:/Báo đúng/}).click();
+      assert.equal(await table.locator('tbody tr').count(),1);
+      await full.locator('.iv-plot svg').first().waitFor();
+      await reveal(full);
+      await shot('morning');
+      await fit('morning');
+      await full.getByRole('button',{name:/Báo sai/}).click();
+      assert.equal(await table.locator('tbody tr').count(),9);
+      await table.getByRole('button').first().press('Enter');
+      await known.waitFor({state:'detached'});
+      assert.equal(await audit.isChecked(),false);
+      assert.ok(requests.some(q => q.has('session')) && requests.filter(q => q.has('session')).every(q =>
+        q.get('review') === '1' && q.has('index') && q.has('scoreIndex')));
+      page.off('request',observe);
+      await field('Buổi công bố').selectOption('2020-03-23');
+      await iv.getByText(/Buổi này dùng để học/).waitFor();
+      assert.equal(await full.count(),0);
+      assert.equal(await watch.count(),0);
+      assert.equal(new URL(page.url()).searchParams.has('iv.twStore'),false);
+      mark('April calendar, frozen ranking export, review-only session, stale-score recovery, outcome filters and return to as-of');
+    }
     // Synthetic index turnover only. Never change the observed balance or model in storage.
     const ranking = '**/retail/inventory/v1/intraday-catalog.json?*';
     await page.route(ranking, async route => {
