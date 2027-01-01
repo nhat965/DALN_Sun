@@ -1,0 +1,31 @@
+{
+  "id": "agrishelf",
+  "title": "AgriShelf: A Multi-Class, Bi-Source Image Dataset for Smart Agri-Food Retailing Applications",
+  "publisher": "Mendeley Data",
+  "revision": "s3vc2552sf.4",
+  "source": "https://data.mendeley.com/datasets/s3vc2552sf/4",
+  "license": "CC-BY-4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Jano, Tala, Kharbeche, Mohamed and Hamila, Ridha (2025). AgriShelf. Mendeley Data v4. https://doi.org/10.17632/s3vc2552sf.4. SmartStore validates and projects annotation coordinates. No endorsement.",
+  "evidence": "PUBLIC_RESEARCH_DATA",
+  "scope": "Public image annotation review only. No detector, person tracking, world coordinates, stock level, shelf absence, business time, private site match or retail SKU mapping.",
+  "metadata": "https://data.mendeley.com/public-api/datasets/s3vc2552sf/files?folder_id=root&version=4",
+  "datasetDoi": "10.17632/s3vc2552sf.4",
+  "descriptionSha256": "aa626db019576054a1168fa301828cacf908045777b450bc548e2fb235c1d7cd",
+  "file": {
+    "name": "AgriShelf .zip",
+    "local": "agrishelf-v4.zip",
+    "url": "https://data.mendeley.com/public-files/datasets/s3vc2552sf/files/fc5d55a7-c06c-43fa-a12a-37ffb7fe49ff/file_downloaded",
+    "bytes": 1457289209,
+    "sha256": "183063f6ac5ed9d72c3999713c2ec3782377ec724d75bd7840da4edc39933dd1"
+  },
+  "archive": {
+    "maxEntries": 45000,
+    "maxTotalBytes": 1500000000,
+    "maxEntryBytes": 200000,
+    "maxTextBytes": 65536,
+    "readOnly": true,
+    "extractToDisk": false
+  },
+  "optional": true
+}

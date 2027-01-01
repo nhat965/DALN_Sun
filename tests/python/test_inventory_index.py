@@ -1,6 +1,7 @@
 """Offline recovery checks on disposable synthetic files. Never open a project dataset."""
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,6 +17,19 @@ def fixture(db, dataset, paths, stats):
     db.execute("INSERT INTO metadata VALUES (?)", (json.dumps(meta),))
     db.commit()
     return meta
+
+
+class SharedBudget(unittest.TestCase):
+    def test_prior_floor_cannot_be_lowered_or_consume_more_than_the_project_cap(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(source, "study_root", return_value=Path(temp)), \
+                patch.object(source, "daily_root", return_value=Path(temp).parent / "external"), \
+                patch.object(source, "reserve_addition", return_value=10):
+            with patch.dict(os.environ, SMARTSTORE_INVENTORY_PRIOR_BYTES="0"):
+                self.assertGreaterEqual(source.reserve(0)["prior"], 40_000_000_000)
+            with patch.dict(os.environ, SMARTSTORE_INVENTORY_PRIOR_BYTES="49999999980"):
+                self.assertEqual(source.reserve(10)["remaining"], 10)
+                with self.assertRaises(ValueError):
+                    source.reserve(11)
 
 
 class InventoryRecovery(unittest.TestCase):
