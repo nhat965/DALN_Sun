@@ -106,7 +106,7 @@ def run(workspace, shopmap, save):
     score_start = perf_counter()
     held = timed_views(site, policy["held"], stereo, criteria)
     flat = [f for group in held[0] for f in group]
-    require(not set(fit_pins.values()).intersection(f.source_hash for f in flat), "REPEATED_SENSOR_IMAGE")
+    require(len(site.rasters.by_slot) == 2*(len(fit_pins)+len(flat)), "CONDITIONAL_RASTER_SLOTS")
     pairs = evaluation_pairs(first, flat, parent)
     scores = {}
     for name, poses in models.items():
@@ -132,7 +132,7 @@ def run(workspace, shopmap, save):
                   physicalAccuracy=None, scaleVerified=False, protocolLF=PIN, parentLF=policy["parentLF"],
                   fit=policy["fit"], held=policy["held"], primaryImages=len(fit_pins)+len(flat), stereoPairs=48,
                   sourceChecksums={**fit_pins, **{f.image_id: f.source_hash for f in flat}},
-                  edges=len(links), component=[first[i].camera_id for i in sorted(local)],
+                  rectifiedGrayDigests=site.rasters.by_slot, edges=len(links), component=[first[i].camera_id for i in sorted(local)],
                   isolated=[f.camera_id for i, f in enumerate(first) if i not in local], selected=chosen,
                   optimization=records, scores=scores, geometry=asset, grids=grid_scores,
                   limitations=policy["limitations"], artifacts={k: dict(sha256=digest(v), bytes=len(v))

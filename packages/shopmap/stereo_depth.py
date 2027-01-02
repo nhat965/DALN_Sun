@@ -10,7 +10,7 @@ import numpy as np
 from .capture import require, stats
 
 
-@dataclass
+@dataclass(frozen=True)
 class DepthEvidence:
     scope: str
     image_id: str
@@ -18,6 +18,22 @@ class DepthEvidence:
     world: np.ndarray
     pixels: np.ndarray
     metrics: dict
+    world_to_camera: np.ndarray
+
+    def __post_init__(self):
+        e = np.array(self.world_to_camera, dtype=np.float64, copy=True)
+        require(e.shape == (3, 4) and np.isfinite(e).all() and
+                np.allclose(e[:, :3].T @ e[:, :3], np.eye(3), atol=1e-8, rtol=0)
+                and abs(np.linalg.det(e[:, :3])-1) <= 1e-8, "DEPTH_POSE")
+        require(self.world.shape == (len(self.pixels), 3) and self.pixels.shape == (len(self.world), 2)
+                and np.isfinite(self.world).all() and np.isfinite(self.pixels).all(), "DEPTH_RASTERS")
+        e.setflags(write=False)
+        object.__setattr__(self, "world_to_camera", e)
+
+    def matches(self, view):
+        return ((self.scope, self.image_id, self.camera_id) == (view.scope, view.image_id, view.camera_id)
+                and view.reference_e is not None and
+                np.allclose(self.world_to_camera, view.reference_e, atol=1e-9, rtol=0))
 
 
 def stereo_maps(rig):
@@ -71,7 +87,8 @@ def measure_depth(rig, cfg):
         metrics = dict(cameraId=rig.camera_id, imageId=key, supportPixels=int(mask_a.sum()),
                        candidatePixels=int(valid.sum()), consistentPixels=len(world), disparitySign=sign,
                        leftRightResidualPx=stats(consistency[keep]), depthMs=(perf_counter()-start)*1000)
-        yield DepthEvidence(rig.scope, key, rig.camera_id, world.astype(np.float32), pixels, metrics)
+        yield DepthEvidence(rig.scope, key, rig.camera_id, world.astype(np.float32), pixels, metrics,
+                            np.linalg.inv(rig.eye0_to_world)[:3])
 
 
 def plane_ransac(points, *, band, max_tilt=15, seed=37, limit=6000):

@@ -36,7 +36,7 @@ def solve_star(views, features, edges, depths, cfg):
         return dict(status="INSUFFICIENT_BASELINES", frame=first)
     root = views[anchor]
     source = next(d for group in depths for d in group if d.image_id == root.image_id)
-    require(source.scope == root.scope and source.camera_id == root.camera_id, "DEPTH_SCOPE")
+    require(source.matches(root), "DEPTH_SCOPE")
     z = source.world @ root.reference_e[2, :3] + root.reference_e[2, 3]
     tree = cKDTree(source.pixels)
     poses = {anchor: np.eye(3, 4)}

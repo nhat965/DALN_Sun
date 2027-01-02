@@ -34,7 +34,7 @@ def stereo_support(views, evidence, config):
     """Precompute per-eye optical depth lookup, undoing the dataset display transform."""
     trees = []
     for v, e in zip(views, evidence, strict=True):
-        require((v.image_id, v.camera_id, v.scope) == (e.image_id, e.camera_id, e.scope)
+        require(e.matches(v)
                 and v.camera_id == views[0].camera_id and np.array_equal(v.k, views[0].k), "DEPTH_SCOPE")
         z = e.world @ v.reference_e[2, :3] + v.reference_e[2, 3]
         if len(z) >= 3:

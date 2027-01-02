@@ -91,7 +91,7 @@ def run(workspace, shopmap, save):
         views, rig = site._decode(site.doc["cameras"][index], index, True, [sel["fitFrame"], sel["scoreFrame"]])
         fit, held = views
         e = np.array(c["worldToCamera"])
-        require(held.source_hash == pin and pin not in parent["sourceChecksums"].values() and
+        require(held.source_hash == pin and
                 fit.source_hash == parent["sourceChecksums"][fit.image_id] and
                 np.array_equal(c["intrinsicMatrix"], fit.k) and masks[key].shape == held.mask.shape,
                 "SCREEN_IMAGE")
@@ -101,7 +101,7 @@ def run(workspace, shopmap, save):
         params = fit_levels(transfer_depth(fit, train, e), masks[key], sel)
         rays = OpticalRays(replace(held, reference_e=e), transfer_depth(held, score, e))
         records[key] = (cid, params, rays)
-    require(set(matrices) == set(masks) and len(set(pins.values())) == len(pins), "SCREEN_SENSOR_LIST")
+    require(set(matrices) == set(masks) and len(site.rasters.by_slot) == 2*len(pins), "SCREEN_SENSOR_LIST")
     offsets = [p["medianZ"] for _, p, _ in records.values() if p["medianZ"] is not None]
     level = float(np.median(offsets)) if len(offsets) >= 3 else None
     cameras = {}
@@ -115,7 +115,8 @@ def run(workspace, shopmap, save):
                   evidenceStatus="MAP_ONLY", releaseState="RESEARCH_ONLY", bindingStatus="UNBOUND",
                   physicalAccuracy=None, scaleVerified=False, protocolLF=PIN, parentLF=plan["traceLF"],
                   fitFrame=sel["fitFrame"], scoreFrame=sel["scoreFrame"], stereoPairs=len(pins),
-                  sourceChecksums=pins, sourceMode="real", reviewedFrames=plan["labelScope"]["frames"],
+                  sourceChecksums=pins, rectifiedGrayDigests=site.rasters.by_slot,
+                  sourceMode="real", reviewedFrames=plan["labelScope"]["frames"],
                   sharedZ=level, cameras=cameras, totals=totals, review=review, limitations=sel["limits"],
                   runtime=dict(wallSeconds=perf_counter()-begin, cpuSeconds=process_time()-cpu, opencv=cv2.__version__,
                                peakRSS=getattr(psutil.Process().memory_info(), "peak_wset", None)))

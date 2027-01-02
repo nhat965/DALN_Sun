@@ -22,6 +22,7 @@ def lattice(bounds, cell_size):
 
 def depth_at_floor(view, evidence, grid, band, yaw_deg=0.):
     """Compare measured depth with the projection of the nominal floor in the same raster."""
+    require(evidence.matches(view), "FLOOR_DEPTH_SCOPE")
     e = view.reference_e.copy()
     if yaw_deg:
         e = cv2.Rodrigues(np.array([0., np.deg2rad(yaw_deg), 0.]))[0] @ e

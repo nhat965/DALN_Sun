@@ -40,7 +40,7 @@ def run(source, shopmap):
     held = [v for v in views if v.frame in split["evaluationOnly"]]
     first = [v for v in selected if v.frame == split["fitFrames"][0]]
     require(len(first) == 6 and len(selected) == 24 and len(held) == 12 and
-            not set(v.source_hash for v in held).intersection(v.source_hash for v in selected), "FRAME_SPLIT")
+            len(site.rasters.by_slot) == 2*len(views), "FRAME_SPLIT")
     timing = {"load": perf_counter()-start}
     mark = perf_counter()
     matches = match_rigs(first, stable_medians(selected), cfg)

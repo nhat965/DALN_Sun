@@ -30,13 +30,12 @@ def timed_views(site, order, stereo_cfg, criteria):
 def transfer_depth(view, evidence, target):
     """Re-express 3D support in the new frame through the same eye. Pixels and depth are invariant."""
     source = view.reference_e
-    require(source is not None and (view.scope, view.image_id, view.camera_id) ==
-            (evidence.scope, evidence.image_id, evidence.camera_id), "CONDITIONAL_DEPTH_SCOPE")
+    require(evidence.matches(view), "CONDITIONAL_DEPTH_SCOPE")
     optical = evidence.world @ source[:, :3].T + source[:, 3]
     world = (optical-target[:, 3]) @ target[:, :3]
     require(np.allclose(world @ target[2, :3]+target[2, 3], optical[:, 2], atol=1e-7),
             "CONDITIONAL_DEPTH_CHANGE")
-    return replace(evidence, world=world)
+    return replace(evidence, world=world, world_to_camera=target)
 
 
 def review_grid(sample, poses, stereo_cfg, bounds):

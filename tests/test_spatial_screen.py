@@ -25,7 +25,7 @@ class FloorScreenTest(unittest.TestCase):
         self.mask = np.where(v < 128, 1, 2).astype(np.uint8)
         z = np.where(self.mask.ravel() == 1, .2, 1.)
         world = np.column_stack(((uv[:, 0]-79.5)*(4-z)/90, (79.5-uv[:, 1])*(4-z)/90, z))
-        self.data = DepthEvidence(self.view.scope, "test", "cam", world, uv, {})
+        self.data = DepthEvidence(self.view.scope, "test", "cam", world, uv, {}, e)
 
     def test_held_pixels_never_enter_fit(self):
         data = self.data

@@ -111,7 +111,7 @@ class RegistrationStudy(unittest.TestCase):
         b = replace(a, image_id="second", frame=1)
         xyz = np.array([[1., 1., 2.], [0., 1., 2.], [0., 0., 2.]])
         pixel = np.array([[1., 0.], [1., 1.], [0., 0.]])
-        d = DepthEvidence(a.scope, a.image_id, a.camera_id, xyz, pixel, {})
+        d = DepthEvidence(a.scope, a.image_id, a.camera_id, xyz, pixel, {}, a.reference_e)
         with self.assertRaisesRegex(ValueError, "DEPTH_SCOPE"):
             stereo_support([a, b], [d, d], CFG)
         e = replace(d, image_id="second")

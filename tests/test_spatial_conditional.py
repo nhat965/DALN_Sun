@@ -71,10 +71,18 @@ class TestInstallation(unittest.TestCase):
         orig = x @ a.reference_e[:, :3].T + a.reference_e[:, 3]
         e = in_camera(a.reference_e, b.reference_e)
         np.testing.assert_allclose(orig @ e[:, :3].T+e[:, 3], x @ b.reference_e[:, :3].T+b.reference_e[:, 3])
-        row = DepthEvidence(a.scope, a.image_id, a.camera_id, x, np.zeros((2, 2)), {})
+        row = DepthEvidence(a.scope, a.image_id, a.camera_id, x, np.zeros((2, 2)), {}, a.reference_e)
         shifted = transfer_depth(a, row, b.reference_e)
         np.testing.assert_allclose(shifted.world @ b.reference_e[:, :3].T+b.reference_e[:, 3], orig)
         self.assertIs(shifted.pixels, row.pixels)
+        with self.assertRaisesRegex(ValueError, "DEPTH_SCOPE"):
+            transfer_depth(a, shifted, b.reference_e)
+        from packages.shopmap.floor_screen import OpticalRays
+        with self.assertRaisesRegex(ValueError, "SCREEN_SCOPE"):
+            OpticalRays(replace(a, reference_e=b.reference_e), row)
+        new_view = replace(a, reference_e=b.reference_e)
+        np.testing.assert_allclose(OpticalRays(new_view, shifted).z, orig[:, 2])
+        np.testing.assert_allclose(transfer_depth(new_view, shifted, a.reference_e).world, x)
         with self.assertRaisesRegex(ValueError, "DEPTH_SCOPE"):
             transfer_depth(b, row, a.reference_e)
         raw = np.array([-101., -1., 0., 2., 110.])
@@ -88,3 +96,22 @@ class TestInstallation(unittest.TestCase):
         self.assertEqual(repeat_cells(a, b), dict(fit=3, held=3, common=2, union=4, jaccard=.5))
         with self.assertRaisesRegex(ValueError, "DOMAIN"):
             repeat_cells(a, {**b, "cellSize": .25})
+
+    def test_decode_domain_independent_of_source_pin(self):
+        from packages.dataset_manifest.spatial_site import RasterIndex
+        import cv2
+        raw = np.full((9, 12, 3), 127, np.uint8)
+        ok, png = cv2.imencode(".png", raw)
+        self.assertTrue(ok)
+        self.assertNotEqual(digest(png.tobytes()), digest(raw.tobytes()))
+        cache = cv2.imdecode(png, cv2.IMREAD_GRAYSCALE)
+        video = cv2.cvtColor(raw, cv2.COLOR_BGR2GRAY)
+        seen = RasterIndex()
+        seen.add("C2", 45, 0, cache)
+        seen.add("C2", 45, 0, video)
+        with self.assertRaisesRegex(ValueError, "REPEATED_SENSOR_IMAGE"):
+            seen.add("C2", 337, 0, video)
+        with self.assertRaisesRegex(ValueError, "RASTER_CHANGED"):
+            seen.add("C2", 45, 0, video+1)
+        seen.add("C2", 337, 0, video.T)
+        self.assertEqual(len(seen.by_slot), 2)

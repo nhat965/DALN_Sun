@@ -47,6 +47,23 @@ def video_stamp(path):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
+class RasterIndex:
+    """Compare the same decoded representation for PNG-backed and video-only frames."""
+
+    def __init__(self):
+        self.by_slot = {}
+        self.by_raster = {}
+
+    def add(self, camera, frame, eye, gray):
+        require(gray.dtype == np.uint8 and gray.ndim == 2, "RASTER_DOMAIN")
+        slot = f"{camera}_f{frame:04}_eye{eye}"
+        raster = digest(f"gray8:{gray.shape[0]}:{gray.shape[1]}:".encode()+gray.tobytes())
+        require(self.by_slot.get(slot, raster) == raster, "RASTER_CHANGED")
+        require(self.by_raster.get(raster, slot) == slot, "REPEATED_SENSOR_IMAGE")
+        self.by_slot[slot] = raster
+        self.by_raster[raster] = slot
+
+
 def published_recipe(cfg):
     """Rebuild the six-camera recipe from the committed pins. No calibration is inferred."""
     plan = json.loads((ROOT / "configs/research/spatial-site03-image-only-v1.json").read_bytes())
@@ -129,6 +146,7 @@ class Site03:
                         and np.allclose(camera.pose.translation, view["xyz"], atol=1e-9, rtol=0), "POSE_DIRECTION")
         k = info["K"]
         self.k = np.array([[k["fx"], 0., k["cx"]], [0., k["fy"], k["cy"]], [0., 0., 1.]])
+        self.rasters = RasterIndex()
         self.metrics = dict(verifyMs=(perf_counter()-start)*1000, rectificationMs=[], decodeMs=[],
                             equalRectified=0, maxInversionResidualPx=0., cameraOrder=list(self.sources),
                             sceneCalibration=info["sceneCalibration"], manifest=info["manifest"],
@@ -187,6 +205,7 @@ class Site03:
                                 on_png(image_id, png)
                             self.metrics["equalRectified"] += 1
                     images.append(cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY))
+                    self.rasters.add(view["id"], frame, j, images[-1])
                 captures.append(Capture(self.info["manifest"], image_id, spec["id"], pin, images[0], maps[0][2], self.k,
                                         "PUBLISHER_RECTIFIED", frame, homogeneous(camera.inverse)[:3],
                                         dict(checksumDomain="rectified_png" if frame in self.select["existingFrames"]

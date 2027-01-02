@@ -90,8 +90,7 @@ class OpticalRays:
     """The depth estimate stays in the same sensor0 frame for all hypotheses."""
 
     def __init__(self, view, evidence):
-        require(view.reference_e is not None and (view.scope, view.camera_id, view.image_id) ==
-                (evidence.scope, evidence.camera_id, evidence.image_id), "SCREEN_SCOPE")
+        require(evidence.matches(view), "SCREEN_SCOPE")
         e = view.reference_e
         self.view = view
         self.centre = -e[:, :3].T @ e[:, 3]
