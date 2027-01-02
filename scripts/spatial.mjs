@@ -10,11 +10,11 @@ const root = resolve(fileURLToPath(new URL('../',import.meta.url)));
 const options = {cwd:root, windowsHide:true};
 const taskModules = {
   prepare:'scripts.spatial_prepare', reconstruct:'scripts.spatial_reconstruct',
-  rigs:'scripts.spatial_refine', surface:'scripts.spatial_surface',
+  rigs:'scripts.spatial_refine', surface:'scripts.spatial_surface', images:'scripts.spatial_images',
   shelf:'packages.dataset_validation.shelf_count_audit',
   transfer:'packages.dataset_validation.shelf_category_transfer', storage:'packages.dataset_manifest.inventory_storage',
 };
-const pages = {twin:'twin',spatial:'twin',shopmap:'shopmap',shelf:'shelf',collect:'collect'};
+const pages = {twin:'twin',spatial:'twin',shopmap:'shopmap',shelf:'shelf',collect:'collect',capture:'capture'};
 const assert = (ok,message) => { if (!ok) throw Error(message); };
 const git = (...args) => {
   const r = spawnSync('git',args,{...options,encoding:'utf8',timeout:5000});
@@ -45,7 +45,7 @@ function research(task,args) {
 }
 
 export function destination(base,name) {
-  assert(Object.hasOwn(pages,name),'Chọn twin, shopmap, shelf hoặc collect.');
+  assert(Object.hasOwn(pages,name),'Chọn twin, shopmap, shelf, capture hoặc collect.');
   const url=new URL(base);
   assert(url.protocol==='http:' && url.hostname==='127.0.0.1' && url.pathname==='/app/' &&
     url.searchParams.get('source')==='RESEARCH' && url.hash==='#inventory-twin','Địa chỉ SmartStore chưa đúng.');
@@ -140,7 +140,7 @@ export async function main([task,...args]) {
   const names=args.filter(x=>x!=='--open'), open=args.includes('--open');
   const name=names[0]??'twin';
   assert(task==='dev' && names.length<=1 && args.length===names.length+Number(open) && Object.hasOwn(pages,name),
-    'Dùng npm run retail:spatial:dev -- --open [twin|shopmap|shelf|collect].');
+    'Dùng npm run retail:spatial:dev -- --open [twin|shopmap|shelf|capture|collect].');
   await runApp(name,false,open);
 }
 if (import.meta.main) {

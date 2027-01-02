@@ -70,6 +70,7 @@ export default function PilotCollection({navigate}:{navigate:Navigate}){
       <div><h2><ClipboardCheck size={20}/> Chuẩn bị một cửa hàng <Status tone="warning">Chưa kết nối</Status></h2>
         <p>Chỉ nhập số tổng hợp. Không gửi ảnh, dữ liệu cá nhân hoặc giao dịch lên biểu mẫu này.</p></div>
       <div className="st-row"><Button onClick={()=>navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
+        <Button onClick={()=>navigate({tab:'capture'},true)}>Kiểm tra bộ ảnh</Button>
         <Button onClick={()=>navigate({tab:'twin'},true)}>Bản sao số R12</Button></div>
     </header>
     <div className="st-layout">

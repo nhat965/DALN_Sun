@@ -28,7 +28,7 @@ const routes={
   'evidence.json':[...temporal,'sku'], 'annotation.json':['sample','index'],
   'replenishment.json':[...temporal,'sku','quantity','leadTime','dailyDemand'],
   'simulation.json':['day','snapshot',...layoutParams],
-  'photo.png':['image','version'], 'maps.json':['version'],
+  'photo.png':['image','version'], 'maps.json':['version'], 'image-study.json':[],
   'site03.svg':['version'],'site03.gltf':['version'],
   'surface.json':['version'],'affine.svg':['version'],'affine.gltf':['version'],
 };
@@ -84,6 +84,14 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         const observation=centroidReview(reply.data);
         ensure(stats.example.annotated===observation.annotatedPointCount && stats.source===reply.data.archiveSha256);
         return respond({...observation,sourceMode:'real',evidenceStatus:'UNBOUND'},{observation,stats,index:reply.index});
+      }
+      if(name==='image-study.json'||q.source==='stills'){
+        const {stillInfo,stillSummary,stillGeometry}=await import('../dataset_manifest/spatial_stills.mjs');
+        if(name==='image-study.json')return respond(stillInfo,stillSummary);
+        ensure(name==='geometry.json' && q.version);
+        const g=await stillGeometry(inventoryRoot,q.version,signal);
+        return respond({...stillInfo,datasetId:g.datasetId,storeId:g.storeId,sessionId:g.sessionId,
+          geometryVersion:g.geometryVersion,calibrationVersion:g.calibrationVersion},g);
       }
       if(name==='geometry.json') ensure(['site03','r12','affine'].includes(q.source));
       if(q.source==='affine'||name==='surface.json'||opticalNames.includes(name)){
