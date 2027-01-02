@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evidenceChecksum as hash } from '../packages/contracts/evidence_state.mjs';
 import { fixtureInventoryObservation } from '../packages/contracts/inventory_observation.mjs';
-import { spatialInventoryBinding, evaluateReplayPlacement } from '../packages/contracts/spatial_inventory.mjs';
+import { spatialInventoryBinding, evaluateReplayPlacement, buildInventoryBundle } from '../packages/retail_dashboard/spatial_scope.mjs';
+import { spatialInventoryBinding as originalBinding } from '../packages/contracts/spatial_inventory.mjs';
 import { scenarioData } from '../packages/retail_dashboard/spatial_fixture.mjs';
 import { bindingReadiness, bindAtSnapshot, spatialLedger } from '../packages/retail_dashboard/spatial_binding.mjs';
-import { buildInventoryBundle, buildSpatialBundle, createInventorySession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import { buildInventoryBundle as legacyWork, createInventorySession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import { buildSpatialBundle } from '../packages/retail_dashboard/spatial_decision.mjs';
 import { indexedReplay, projectSpatialReplay, demandScenario } from '../packages/retail_dashboard/spatial_replay.mjs';
 
 const rice='VN-GAO-01', honey='VN-MAT-01', bread='VN-BANH-01';
@@ -19,6 +21,7 @@ test('A partial inspection, edited registry or copied ID cannot issue work via t
     const p=get(await indexedReplay(i)), scope=p.placements[0];
     const observation=p.observations.find(o=>o.kind==='ShelfAvailability' && o.quantity===0);
     const signals=[{observation,scope}];
+    assert.throws(()=>legacyWork(p.inventory,originalBinding(p.inventory,authority,[scope],signals)));
     const swapped={...p.inventory,snapshotId:off.inventory.snapshotId};
     for(const [input,target] of [[p.inventory,p.inventory],[swapped,off.inventory]]){
       const binding=spatialInventoryBinding(input,authority,[scope],signals);
@@ -152,6 +155,9 @@ test('No caller-provided authority, assessment, foreign IDs, state reissue or im
   const forged=createInventorySession(product.partition).step(input.day,altered);
   assert.throws(()=>bindAtSnapshot(forged,input),/BALANCE_MISMATCH/);
   const actual=bindAtSnapshot(state,input);
+  const diagnostic=evaluateReplayPlacement(state,input.authority,input.current);
+  assert.equal(diagnostic.status,'BOUND_SYNTHETIC');
+  assert.throws(()=>legacyWork(state,diagnostic),{code:'SCOPE_MISMATCH'});
   await assert.rejects(buildSpatialBundle({...actual.assessments[0],reason:'CONSISTENT'}),/Unverified/);
   for (const other of [{storeId:'other'},{datasetId:'set-c'},{channelId:'pickup'},{productId:honey},
     {calibrationVersion:'old'},{mappingVersion:'old'},{geometryVersion:'old'},{sessionId:'previous'}]){

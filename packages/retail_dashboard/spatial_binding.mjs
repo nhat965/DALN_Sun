@@ -1,7 +1,7 @@
 // A position is an effective-dated relation, never a second inventory balance.
 import { evidenceChecksum as hash, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { samePlacement } from '../contracts/shelf_observation.mjs';
-import { evaluateReplayPlacement } from '../contracts/spatial_inventory.mjs';
+import { evaluateReplayPlacement } from './spatial_scope.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 import { createInventorySession } from './evidence_state_reducer.mjs';
 import { isScenarioProduct, scenarioData } from './spatial_fixture.mjs';

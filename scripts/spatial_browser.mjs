@@ -1,7 +1,7 @@
 // Shared browser harness. Only the ephemeral listener returned here will be stopped.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {startModernFrontend,stopModernFrontendServer} from '../frontend/start.mjs';
+import {startModernFrontend,stopModernFrontendServer} from '../frontend/spatial-start.mjs';
 import {verifyBuild} from '../frontend/spatial-build.mjs';
 import {destination} from './spatial.mjs';
 

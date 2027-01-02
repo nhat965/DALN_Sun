@@ -2,18 +2,7 @@ import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence } from
 import { checkInventory, isDay, isInventoryObservation } from './inventory_observation.mjs';
 
 export const bindingVersion = 'inventory.binding.1';
-const accepted = new WeakMap();
-// R12 has two incompatible exercises. Only these four complete close-of-day
-// inputs from buildSpatialExercise(false/true) belong to the legacy decision path.
-// Each pin covers the ledger, registry, mappings and signals, before any decision.
-// Changes to that fixture must be reviewed together with its input provenance.
-const closingInputs = new Set([
-  '656305f69c0fe00551ee1b0d6b5d7a541255636acc2a695acc83683a47e9bbe1', // bread
-  '2d720204308036910a75627b3240665f412826ad2dc28d6080fb0139336b2cea', // rice
-  '537cc6c814d4cbb860d84df4287149218b206b023b07fa061d624712b35e35a8', // rice inspection
-  '741aaf4a4a3889fd0c96e0ffa082b13ab73d47e9e80f3b7b693c0cbbb5cc5523', // honey
-]);
-const replayRegistry = 'dda7ac8c9b07252901f5a5822e8213e6c8d19ccd6b34152291b3fa8837641b48';
+const accepted = new WeakSet();
 const code = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(value);
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const same = (a, b, fields) => fields.every(k => a[k] === b[k]);
@@ -48,16 +37,6 @@ export function shopMapInventoryScope(map, authority) {
 // Validity is [effectiveFrom, effectiveTo). A placement ID can move between shelves,
 // but cannot refer to two places at the same time. Other placements may share a shelf.
 export function spatialInventoryBinding(state, authority = null, mappings = [], signals = []) {
-  return evaluate(state, authority, mappings, signals, false);
-}
-
-// Non-actionable assessment for the sequential spatial ledger. Only the sealed
-// per-placement assessment from bindAtSnapshot can enter buildSpatialBundle.
-export function evaluateReplayPlacement(state, authority, mappings, signals = []) {
-  return evaluate(state, authority, mappings, signals, true);
-}
-
-function evaluate(state, authority, mappings, signals, replay) {
   const header = { version: bindingVersion, snapshotId: state.snapshotId, storeId: state.storeId,
     productId: state.productId, businessDate: state.businessDate, datasetId: state.datasetId,
     sourceRevision: state.sourceRevision, physicalValidation: 'NOT_EVALUATED' };
@@ -66,13 +45,6 @@ function evaluate(state, authority, mappings, signals, replay) {
       state.locationId !== 'STORE') return stop('NO_SAME_STORE_AUTHORITY');
   assertEvidenceData(authority);
   assertEvidenceData(mappings);
-  assertEvidenceData(signals);
-  if (replay) {
-    if (evidenceChecksum(authority) !== replayRegistry) return stop('UNAUTHORIZED_GEOMETRY');
-  } else if (state.storeId === 'r12-synthetic-store' &&
-      !closingInputs.has(evidenceChecksum([state, authority, mappings, signals]))) {
-    return stop('REQUIRE_SPATIAL_LEDGER');
-  }
   const a = authority;
   if (a.status !== 'SYNTHETIC_ONLY' || a.authorizationStatus !== 'AUTHORIZED_SIMULATION' ||
       a.storeId !== state.storeId || a.sourceRevision !== state.sourceRevision ||
@@ -123,13 +95,12 @@ function evaluate(state, authority, mappings, signals, replay) {
   const data = { ...header, status: 'BOUND_SYNTHETIC', placements, mappingVersion: a.mappingVersion,
     geometryVersion: a.geometryVersion, evidenceStatus: 'SYNTHETIC_GEOMETRY', authorizationStatus: a.authorizationStatus };
   const binding = freezeEvidence({ ...data, bindingId: evidenceId('binding', data) });
-  if (!replay) accepted.set(binding, state);
+  accepted.add(binding);
   return binding;
 }
 
 export function shelfConflict(state, binding) {
   if (!binding) return null;
-  checkInventory(accepted.has(binding) && accepted.get(binding) === state &&
-    binding.snapshotId === state.snapshotId, 'SCOPE_MISMATCH');
+  checkInventory(accepted.has(binding) && binding.snapshotId === state.snapshotId, 'SCOPE_MISMATCH');
   return binding.placements.find(p => p.conflict) ?? null;
 }

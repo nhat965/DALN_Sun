@@ -121,7 +121,7 @@ async function runApp(name,doctor,open) {
     {...options,encoding:'utf8',timeout:8000});
   console.log(py.status===0?'Python và OpenCV · '+py.stdout.trim():
     'Thiếu môi trường hình học ngoại tuyến. Vẫn có thể xem kết quả đã dựng.');
-  const {startModernFrontend,stopModernFrontendServer}=await import('../frontend/start.mjs');
+  const {startModernFrontend,stopModernFrontendServer}=await import('../frontend/spatial-start.mjs');
   const app=await launch(startModernFrontend,{...process.env,...(doctor && {SMARTSTORE_FRONTEND_PORT:'0'})});
   let keep=false;
   try {

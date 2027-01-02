@@ -10,14 +10,13 @@ import { createStudioHandler, isStudioRoute } from '../packages/spatial_foundati
 import { createDecisionContextQuery, decisionContextPath } from '../packages/retail_dashboard/decision_context.mjs';
 import { createIntelligenceQuery, intelligenceBase } from '../packages/retail_dashboard/intelligence_api.mjs';
 const inventoryBase = '/retail/inventory/v1/';
-const spatialBase = '/retail/spatial/v1/';
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url));
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
 const types = {'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 
-export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot, policyRoot, inventoryRoot, shopMapRoot, serialInventory = false } = {}) {
+export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist, retailActionOptions = {}, { dt01Bundle, dt02, retailRoot, policyRoot, inventoryRoot, serialInventory = false } = {}) {
   const index = [types['.html'], readFileSync(path.join(distRoot, 'index.html'))];
   const routes = new Map([['/app/', index], ['/app/index.html', index]]);
   for (const entry of readdirSync(path.join(distRoot, 'assets'), {withFileTypes:true})) {
@@ -32,19 +31,6 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
   const server = createRetailProductServer(dataRoot, { nativeCITIC: true, dt01Bundle, dt02 });
   const intelligence = createIntelligenceQuery(retailRoot, policyRoot);
   let inventory;
-  let spatial;
-  server.once('close', () => spatial?.close());
-  async function spatialRequest(request,response,route,query) {
-    try {
-      const api=await import('../packages/retail_dashboard/spatial_api.mjs');
-      if(response.destroyed) return;
-      if(inventoryRoot) spatial??=api.createSpatialApi(inventoryRoot,shopMapRoot);
-      await api.serveSpatial(spatial,request,response,route,query);
-    } catch {
-      if(!response.headersSent && !response.destroyed) response.writeHead(503,{'Content-Type':'application/json'}).end(
-        JSON.stringify({schemaVersion:'spatial.api.1',releaseState:'RESEARCH_ONLY',code:'UNAVAILABLE'}));
-    }
-  }
   // Local measurement only. No endpoint or counters identifying a store or product.
   if (inventoryRoot) server.inventoryStats = () => inventory?.stats();
   server.once('close', () => inventory?.close());
@@ -80,8 +66,7 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
     const isIntelligence = route.startsWith(intelligenceBase);
     const isModernData=isIntelligence||isStudio||isConfiguration||route===retailContextPath||route===decisionContextPath||modern.assets.has(route)||route==='/store/checkout.json'||route==='/store/scenario.json'||route==='/store/evidence-state.json';
     const isInventory = route.startsWith(inventoryBase);
-    const isSpatial = route.startsWith(spatialBase);
-    if (!isApp&&!isModernData&&!isInventory&&!isSpatial) {legacyRequest.call(server,request,response);return;}
+    if (!isApp&&!isModernData&&!isInventory) {legacyRequest.call(server,request,response);return;}
     const {host,origin,'sec-fetch-site':site}=request.headers;
     const hosts=['127.0.0.1:'+request.socket.localPort,'localhost:'+request.socket.localPort];
     response.setHeader('Cache-Control','no-store');
@@ -92,7 +77,6 @@ export function createModernFrontendServer(dataRoot = repoRoot, distRoot = dist,
       response.writeHead(403).end();return;
     }
     const query=question<0?'':request.url.slice(question+1);
-    if(isSpatial){void spatialRequest(request,response,route,query);return;}
     if(isInventory){void inventoryRequest(request,response,route,query);return;}
     if(isStudio){void studio(request,response,route,query);return;}
     if(isConfiguration){void handleStoreConfiguration(request,response,dataRoot,route,query);return;}
@@ -138,7 +122,6 @@ export async function startModernFrontend({ env = process.env, args = process.ar
       retailRoot: env.SMARTSTORE_PUBLIC_RETAIL_ROOT ?? 'D:/SmartStore_Datasets/FreshRetailNet-50K',
       policyRoot: env.SMARTSTORE_POLICY_ROOT,
       serialInventory: env.SMARTSTORE_INVENTORY_SERIAL === '1',
-      shopMapRoot: inventory ? env.SMARTSTORE_SHOPMAP_ROOT : undefined,
       inventoryRoot: inventory ? env.SMARTSTORE_INVENTORY_ROOT ?? 'D:/SmartStore_Runs/inventory-digital-twin-v1/study' : undefined,
     } : {
       dt01Bundle: env.SMARTSTORE_DT01_BUNDLE,

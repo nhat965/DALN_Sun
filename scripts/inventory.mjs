@@ -95,7 +95,7 @@ async function dev() {
     }
     initial = opening(sources, selected === undefined ? undefined : modes[selected][0]);
   } finally { api.close(); }
-  const { startModernFrontend, stopModernFrontendServer } = await import('../frontend/start.mjs');
+  const { startModernFrontend, stopModernFrontendServer } = await import('../frontend/spatial-start.mjs');
   const app = await launch(startModernFrontend);
   const url = new URL(app.url);
   if (selected) {

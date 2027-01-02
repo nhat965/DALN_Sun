@@ -97,17 +97,6 @@ export function buildResearchBundle(frame, candidate) {
   return researchBundle(frame, candidate, null);
 }
 
-// Use the same decision -> alert -> work identity chain for each scoped shelf assessment.
-export async function buildSpatialBundle(assessment) {
-  const { spatialDecision } = await import('./spatial_decision.mjs');
-  const { decision, explanation } = spatialDecision(assessment);
-  if (!decision) return freezeEvidence({ decision, explanation, alert: null, workItem: null });
-  const { storeId, floorId, zoneId, shelfId, compartmentId, sku, placementId, caseReference } = decision;
-  const work = linkedWork(decision, { storeId, floorId, zoneId, shelfId, compartmentId, sku, placementId,
-    caseReference }, assessment.state.replayReference);
-  return freezeEvidence({ ...work, explanation });
-}
-
 export function buildInventoryBundle(state, binding, intradayScore) {
   const decision = inventoryDecision(state, binding, intradayScore);
   const anomalies = inventoryAnomalies(state, binding);

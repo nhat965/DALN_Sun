@@ -1,7 +1,7 @@
 // Deterministic, read-only spatial projection of Inventory Ledger and Evidence State Engine.
 import { evidenceChecksum as hash, evidenceId, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { check } from '../shopmap/geometry.mjs';
-import { buildSpatialBundle } from './evidence_state_engine.mjs';
+import { buildSpatialBundle } from './spatial_decision.mjs';
 import { planningAvailability, simulateReplenishment } from './inventory_simulation.mjs';
 import { spatialLedger, bindAtSnapshot } from './spatial_binding.mjs';
 import { scenarioData } from './spatial_fixture.mjs';
@@ -9,14 +9,16 @@ import { scenarioData } from './spatial_fixture.mjs';
 const cache=new Map();
 const conflicts=new Set(['SHELF_STOCK_CONFLICT','VISIBLE_WITH_ZERO_BALANCE','SHELF_SOURCE_CONFLICT',
   'INVENTORY_SOURCE_CONFLICT','PLACEMENT_CONFLICT','UNAUTHORIZED_PLACEMENT']);
-const consumed=new WeakSet();
+// Retain original ledger capabilities privately for isolated planning. Neither the
+// response nor a copied snapshot can be used to re-issue a legacy decision.
+const consumed=new WeakMap();
 
 export function demandScenario(snapshot,sku,{quantity=6,dailyDemand=1,leadTime=1}={}){
   check(consumed.has(snapshot) && !snapshot.retrospective,'SPATIAL_SNAPSHOT');
   const target=snapshot.products.find(p=>p.sku===sku);
   check(target && Number.isInteger(quantity) && quantity>=1 && quantity<=100 && Number.isInteger(leadTime) &&
     leadTime>=1 && leadTime<=7 && Number.isInteger(dailyDemand) && dailyDemand>=0 && dailyDemand<=20,'SCENARIO_VALUES');
-  const detail={state:target.inventory,history:target.history};
+  const detail={state:consumed.get(snapshot).get(sku),history:target.history};
   if(!planningAvailability(detail).allowed) return {status:'BLOCKED_EVIDENCE',reason:'NEED_FRESH_BALANCE'};
   const result=simulateReplenishment(detail,{days:7,policy:'fixed',dailyDemand,quantity,leadTime,scenarios:['S0','S3']});
   return {status:result.status,evidenceStatus:'SIMULATION_ONLY',snapshotId:detail.state.snapshotId,
@@ -98,13 +100,14 @@ export async function projectSpatialReplay(index,{knownIndex=index,retrospective
     clockDomain:'SYNTHETIC_BUSINESS_DAY',sourceReferences:[checksum,...registry.sourceReferences],
     index,totalDays:dates.length,firstDay:dates[0],date:dates[index],timestamp:dates[index],knownAt:dates[knownIndex],
     retrospective,knowledgeMode:retrospective?'REVIEW':'AS_KNOWN',disconnected,timeline,
-    products:products.map((p,j)=>({...p,history:history[j]})),queue,
+    products:products.map((p,j)=>({...p,inventory:{...p.inventory},observations:p.observations.map(o=>({...o})),
+      history:history[j]})),queue,
     qualityFlags:['SYNTHETIC_ONLY','NO_PURCHASE_AUTHORITY','NO_PHYSICAL_VALIDATION',
       ...(retrospective?['RETROSPECTIVE']:[]),...(disconnected.length?['DEGRADED_COVERAGE']:[])],
     freshness:{inventory:products.map(p=>({sku:p.sku,status:p.inventory.sourceQuality,asOf:p.inventory.lastObservation})),
       cameras:disconnected.length?'DEGRADED':'SIMULATED'}};
   const result=freezeEvidence({...body,snapshotId:evidenceId('spatial',body),checksum:hash(body)});
-  consumed.add(result);
+  consumed.set(result,new Map(products.map(p=>[p.sku,p.inventory])));
   return result;
 }
 

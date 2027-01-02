@@ -60,3 +60,21 @@ export function spatialDecision(assessment){
     retrospective:state.knownAt>state.businessDate,confidence:null,blockedBy:['NO_PURCHASE_AUTHORITY','NO_PHYSICAL_VERIFICATION']};
   return freezeEvidence({decision,explanation});
 }
+
+// Project the v1 evidence IDs into the simulation queue for one compartment.
+// No assessment can write a physical work item, change a balance or accept an order.
+export async function buildSpatialBundle(assessment){
+  const {decision,explanation}=spatialDecision(assessment);
+  if(!decision)return freezeEvidence({decision,explanation,alert:null,workItem:null});
+  const {decisionId,stateReference,state,evidenceStatus,reasonCode,priority,storeId,floorId,zoneId,
+    shelfId,compartmentId,sku,placementId,caseReference}=decision;
+  requireEvidence(decision.mode==='SIMULATION' && evidenceStatus==='SIMULATION_ONLY',
+    'SCOPE_MISMATCH','Spatial work requires the synthetic evidence chain.');
+  const links={decisionReference:decisionId,snapshotReference:stateReference,storeId,floorId,zoneId,
+    shelfId,compartmentId,sku,placementId,caseReference,state,evidenceStatus,simulationOnly:true};
+  const alertId=evidenceId('alert',{decisionId});
+  return freezeEvidence({decision,explanation,
+    alert:{alertId,...links,lifecycle:'OPEN',reasonCode},
+    workItem:{workItemId:evidenceId('work',{alertId}),...links,alertReference:alertId,priority,ownerGroup:null,
+      status:'OPEN',replayReference:assessment.state.replayReference}});
+}

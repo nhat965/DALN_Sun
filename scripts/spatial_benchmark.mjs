@@ -1,13 +1,13 @@
 // Actual loopback HTTP. No training, browser or external index needed for the default run.
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
-import {startModernFrontend,stopModernFrontendServer} from '../frontend/start.mjs';
+import {startModernFrontend,stopModernFrontendServer} from '../frontend/spatial-start.mjs';
 import {verifyBuild} from '../frontend/spatial-build.mjs';
 import {spatialBase} from '../packages/retail_dashboard/spatial_api.mjs';
 import {bindAtSnapshot,spatialLedger} from '../packages/retail_dashboard/spatial_binding.mjs';
 import {scenarioData} from '../packages/retail_dashboard/spatial_fixture.mjs';
 import {indexedReplay,projectSpatialReplay} from '../packages/retail_dashboard/spatial_replay.mjs';
-import {buildSpatialBundle} from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import {buildSpatialBundle} from '../packages/retail_dashboard/spatial_decision.mjs';
 import {evidenceChecksum} from '../packages/contracts/evidence_state.mjs';
 import {clock,distribution,host,save} from './spatial_metrics.mjs';
 

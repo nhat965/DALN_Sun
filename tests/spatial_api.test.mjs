@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { createSpatialApi, spatialBase } from '../packages/retail_dashboard/spatial_api.mjs';
 import { evidenceChecksum } from '../packages/contracts/evidence_state.mjs';
 import { defaultStudy } from '../packages/dataset_manifest/inventory_reader.mjs';
-import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
+import { startModernFrontend, stopModernFrontendServer } from '../frontend/spatial-start.mjs';
 
 const valid = ({status,body}) => {
   assert.equal(status,200,body?.code);

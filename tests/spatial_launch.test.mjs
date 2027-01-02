@@ -3,7 +3,7 @@ import test from 'node:test';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startModernFrontend, stopModernFrontendServer } from '../frontend/start.mjs';
+import { startModernFrontend, stopModernFrontendServer } from '../frontend/spatial-start.mjs';
 import { buildIdentity, verifyBuild } from '../frontend/spatial-build.mjs';
 import { destination, pythonCommand, verifyRuntime } from '../scripts/spatial.mjs';
 import { installLauncher, spatialShortcut } from '../scripts/inventory_launch.mjs';
