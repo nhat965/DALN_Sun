@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "shopmap.optical.panels.study.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "MAP_ONLY",
+  "bindingStatus": "UNBOUND",
+  "reviewLF": "4f02309d501198e19d529d9069f98c014453b4045ac3e6cc555fe9f9a710cb7d",
+  "sampling": "Diagnostic only. Existing compact 384 landmark samples and real estimated poses from two previously examined continuous clips. Chosen before surface fitting for visible price rails. The two clips come from one video. Chiller has only eight adjacent estimated views during a blurred turn. Mexico masks out all shelves. No use of confirmation footage. No new video decodes needed to reproduce geometry. No images, names of products or stock labels exported.",
+  "scope": "Project a user-marked quadrilateral into a relative optical scene. This annotation denotes a visible portion of a display, not a physical shelf boundary. No metric scale, gravity, store binding, occlusion certification or verified calibration. Reject non-convex and unbounded projections. Never use the floor transform.",
+  "coordinates": "768x432 gray. Pixel centers at integers, u right, v down, top left (0,0). Marks placed visually on grayscale frames with grid guides by the implementing agent, before computing surface scores. Endcap has eight corresponding upper corners on four price rails. Aisle has four corresponding lower rail edges (endpoints do not imply point correspondence). Marks are approximate, no external ground truth.",
+  "methods": [
+    "FRONT: camera-facing constant median optical depth of projected landmarks in source region.",
+    "PLANE: region-only three-point RANSAC in optical XYZ, absolute orthogonal residual threshold equal to 1 percent of median depth, refit least squares. Score by support then squared inlier distance. No second-view annotation.",
+    "GUIDED: solve the plane-induced homography linear equations from points or line endpoints in source and one guidance view. Only the third view is held out from annotations used for fitting. Use all guidance marks, no inlier selection from evaluation. Camera poses were estimated using all solver pictures and can contain correlated features. No claim of unseen-view generalization."
+  ],
+  "guards": {
+    "minCandidates": 12,
+    "minSupport": 12,
+    "minHullFractionOfRoi": 0.15,
+    "minSupportFraction": 0.35,
+    "depthBand": 0.01,
+    "minimumProjectedAreaFraction": 0.005,
+    "seed": 20270102,
+    "iterations": 800,
+    "limitPx": 3
+  },
+  "evaluation": "For each method evaluate ONLY on check. Report every failure. Point error is Euclidean distance to the marked pixel. Line error is perpendicular distance to the marked line at each of two transferred endpoints, with out-of-segment or out-of-image endpoints excluded from median and retained in the denominator. Count within 3 px using the original motion tolerance. Never pool line and point errors. Compare variability under four leave-one-rail-out fits (GUIDED), or four interleaved leave-one-in-four-out samples by original compact index (FRONT and PLANE). Variability measures model sensitivity only. Always expose insufficient support. Negative regions on glossy tiles are separate support diagnostics, not a labeled validation set.",
+  "cases": [
+    {
+      "clip": "endcap",
+      "geometryVersion": "dddc86d03d677733b1e52c3e67823a81a5e20a573b2a13b4a145200ea00fca81",
+      "kind": "POINTS",
+      "roi": [[272,77],[491,72],[495,383],[288,369]],
+      "negative": [[611,292],[683,292],[695,419],[558,419]],
+      "anchor": {"frame":704,"rails":[[[276,95],[481,82]],[[281,166],[487,159]],[[282,214],[488,213]],[[287,283],[488,288]]]},
+      "guide": {"frame":728,"rails":[[[184,89],[411,71]],[[190,167],[418,157]],[[193,218],[419,216]],[[200,296],[422,294]]]},
+      "check": {"frame":752,"rails":[[[134,32],[440,12]],[[141,135],[446,124]],[[147,205],[444,211]],[[151,303],[444,315]]]}
+    },
+    {
+      "clip": "shelves",
+      "geometryVersion": "683c7a06bfeeb733105bf84abbe1053474803a98e27767563cd86fc7348770c8",
+      "kind": "LINES",
+      "roi": [[263,67],[594,8],[594,412],[264,251]],
+      "negative": [[99,250],[155,250],[186,415],[73,415]],
+      "anchor": {"frame":2528,"rails":[[[284,90],[515,63]],[[284,140],[515,168]],[[284,184],[515,273]],[[284,235],[515,370]]]},
+      "guide": {"frame":2544,"rails":[[[282,98],[746,53]],[[282,155],[746,200]],[[282,212],[746,353]],[[282,274],[602,431]]]},
+      "check": {"frame":2556,"rails":[[[312,111],[753,74]],[[312,179],[753,239]],[[312,244],[753,400]],[[312,322],[526,431]]]}
+    }
+  ]
+}
