@@ -110,7 +110,7 @@ async function runApp(name,doctor,open) {
     console.log('Đã kiểm tra máy chủ tại cổng '+url.port+' · R12 · '+ready.days+' ngày mô phỏng.');
     const caps=ready.capabilities;
     for (const [key,label] of Object.entries({reports:'Báo cáo Site03',photos:'Ảnh mẫu Site03',site03:'Mặt sàn stereo',
-      cached:'Hai bản ShopMap lưu sẵn',shelf:'Chỉ mục AgriShelf',counts:'Nghiên cứu đếm điểm'}))
+      cached:'Hai bản ShopMap lưu sẵn',affine:'Mặt kệ và cụm camera Site03',shelf:'Chỉ mục AgriShelf',counts:'Nghiên cứu đếm điểm'}))
       console.log(label+' · '+(caps[key]?'Sẵn sàng':'Chưa có dữ liệu cục bộ đúng phiên bản'));
     if (doctor) return;
     console.log('SmartStore · '+url.href);

@@ -25,7 +25,7 @@ export const readiness = synthetic.extend({ data: z.object({
   registry: hash, scenario: hash, firstDay: date, lastDay: date, days: count.min(1).max(366),
   scenarioNames:z.record(z.string().regex(/^S[0-9]$/),id),
   capabilities: z.object({ replay:z.literal(true), shopMap:z.literal(true), site03:z.boolean(), photos:z.boolean(),
-    cached:z.boolean(), reports:z.boolean(), shelf:z.boolean(), counts:z.boolean() }),
+    cached:z.boolean(), reports:z.boolean(), shelf:z.boolean(), counts:z.boolean(), affine:z.boolean() }),
   sources:z.array(z.object({source:id,status:z.literal('UNBOUND'),reason:id,evidenceStatus:id})),
 }) });
 export type Readiness = z.infer<typeof readiness>;

@@ -16,6 +16,7 @@ const releaseState='RESEARCH_ONLY';
 const integer=(s,low,high)=>typeof s==='string' && /^(0|[1-9][0-9]{0,4})$/.test(s) && +s>=low && +s<=high;
 const ensure=ok=>{if(!ok) throw Error('INVALID_QUERY');};
 const rawNames=['site03.svg','site03.gltf'];
+const opticalNames=['affine.svg','affine.gltf'];
 const temporal=['day','review','known','snapshot'];
 const numeric=['dx','dy','cx','cy','angle','quantity'];
 const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
@@ -29,6 +30,7 @@ const routes={
   'simulation.json':['day','snapshot',...layoutParams],
   'photo.png':['image','version'], 'maps.json':['version'],
   'site03.svg':['version'],'site03.gltf':['version'],
+  'surface.json':['version'],'affine.svg':['version'],'affine.gltf':['version'],
 };
 function parse(name,raw){
   const allowed=routes[name];
@@ -83,7 +85,15 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         ensure(stats.example.annotated===observation.annotatedPointCount && stats.source===reply.data.archiveSha256);
         return respond({...observation,sourceMode:'real',evidenceStatus:'UNBOUND'},{observation,stats,index:reply.index});
       }
-      if(name==='geometry.json') ensure(['site03','r12'].includes(q.source));
+      if(name==='geometry.json') ensure(['site03','r12','affine'].includes(q.source));
+      if(q.source==='affine'||name==='surface.json'||opticalNames.includes(name)){
+        const {affineInfo,surfaceAsset,surfaceSummary}=await import('../dataset_manifest/spatial_surface.mjs');
+        guardVersion(affineInfo.geometryVersion,q.version);
+        if(opticalNames.includes(name))return binary(await surfaceAsset(inventoryRoot,name,signal),
+          name.endsWith('svg')?'image/svg+xml':'model/gltf+json',name);
+        return respond(affineInfo,name==='geometry.json'?await surfaceAsset(inventoryRoot,'affine-review.json',signal):
+          surfaceSummary());
+      }
       if(q.source==='site03'||['reconstruction.json','photo.png','maps.json',...rawNames].includes(name)){
         const {researchFiles,siteInfo,siteSummary}=await import('../dataset_manifest/spatial_review.mjs');
         const files=researchFiles(inventoryRoot,shopMapRoot);
@@ -105,7 +115,7 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
       const meta={...a,sourceMode:'synthetic',evidenceStatus:'SIMULATION_ONLY',qualityFlags:['SYNTHETIC_ONLY']};
       guardVersion(a.geometryVersion,q.version);
       if(name==='readiness.json'){
-        let site03=false, photos=false, cached=false, shelf=false, reports=false, counts=false;
+        let site03=false, photos=false, cached=false, shelf=false, reports=false, counts=false, affine=false;
         try {
           const {researchFiles}=await import('../dataset_manifest/spatial_review.mjs');
           const files=researchFiles(inventoryRoot,shopMapRoot);
@@ -113,6 +123,10 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
           const items=await Promise.allSettled([files.geometry(signal),files.photo('C1_f0045',signal),files.maps(signal)]);
           [site03,photos,cached]=items.map(i=>i.status==='fulfilled');
         } catch { /* Optional sources are independent of the synthetic replay. */ }
+        try {
+          const {surfaceAsset}=await import('../dataset_manifest/spatial_surface.mjs');
+          affine=!!(await surfaceAsset(inventoryRoot,'affine-review.json',signal));
+        } catch { /* Summary remains available without the local point sample. */ }
         try {shelf=shelves.query('shelf-catalog','dataset=agrishelf').data.cases.length===14;} catch { /* unavailable */ }
         if(shelf) try {
           const {annotationResults}=await import('../dataset_manifest/spatial_counts.mjs');
@@ -121,7 +135,7 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         signal?.throwIfAborted();
         return respond(meta,{registry:a.manifestChecksum,scenario:checksum,sourceReferences:registry.sourceReferences,
           status:'RESEARCH_ONLY',firstDay:dates[0],lastDay:dates.at(-1),days:dates.length,scenarioNames,
-          capabilities:{replay:true,shopMap:true,site03,photos,cached,shelf,reports,counts},
+          capabilities:{replay:true,shopMap:true,site03,photos,cached,shelf,reports,counts,affine},
           sources:['agrishelf','site03','pilot','set-c','set-d','freshretailnet'].map(bindingReadiness)});
       }
       if(name==='geometry.json') return respond(meta,{...registry.geometry,

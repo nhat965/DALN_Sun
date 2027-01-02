@@ -27,21 +27,26 @@ export function siteSummary(){
 
 async function checkedFile(path,maxBytes,pin,signal){
   const info=await lstat(path);
-  check(info.isFile() && !info.isSymbolicLink() && info.size>0 && info.size<=maxBytes &&
+  check(info.isFile() && !info.isSymbolicLink() && info.nlink===1 && info.size>0 && info.size<=maxBytes &&
     resolve(await realpath(path))===resolve(path),'ASSET_PATH');
   const bytes=await readFile(path,{signal});
   check(bytes.length===info.size && digest(bytes)===pin,'ARTIFACT_CHANGED');
   return bytes;
 }
 
-export function researchFiles(inventoryRoot,shopMapRoot){
+export function reviewArtifact(inventoryRoot,name,spec,signal){
+  check(spec && /^[a-z0-9-]{1,48}\.(json|gltf|svg)$/.test(name) && /^[0-9a-f]{64}$/.test(spec.sha256) &&
+    Number.isSafeInteger(spec.bytes) && spec.bytes>0 && spec.bytes<=524288,'REPORT_ARTIFACT');
   const root=resolve(inventoryRoot);
   const runs=join(basename(dirname(root))==='inventory-digital-twin-v1'?dirname(root):root,'spatial-intelligence-v1');
+  return checkedFile(join(runs,spec.sha256+'-'+name),spec.bytes,spec.sha256,signal);
+}
+export function researchFiles(inventoryRoot,shopMapRoot){
   async function artifact(name,signal){
     const spec=run.artifacts[name];
     check(spec && ['site03-review.json','cached-maps.json','site03.svg','site03.gltf'].includes(name)
       && spec.bytes<=524288,'REPORT_ARTIFACT');
-    return checkedFile(join(runs,spec.sha256+'-'+name),spec.bytes,spec.sha256,signal);
+    return reviewArtifact(inventoryRoot,name,spec,signal);
   }
   async function photo(imageId,signal){
     const view=run.inputQuality.find(v=>v.imageId===imageId && v.checksumDomain==='rectified_png');

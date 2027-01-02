@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { header, count, hash, n, xy, xyz, id } from './api.ts';
 
-const source = header.extend({
+export const source = header.extend({
   datasetId:z.literal('perceive-multiview-retail-tracking'),sourceMode:z.literal('reconstructed'),
   evidenceStatus:z.literal('MAP_ONLY'),storeId:z.literal('site03'),sessionId:z.literal('007_site03_sparse_tracks'),
   mappingVersion:z.null(),snapshotId:z.null(),

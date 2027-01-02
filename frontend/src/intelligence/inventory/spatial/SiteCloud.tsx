@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
+import { Focus, Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { world } from '../../../scene/spatialModel';
 import { colors, type SiteProps, type V3 } from './siteScene';
 import { SitePlan } from './SitePlan';
 
-type Runtime = { zoom:(factor:number)=>void; rotate:()=>void; fit:()=>void; refresh:()=>void };
+type Runtime = { zoom:(factor:number)=>void; rotate:()=>void; fit:()=>void; refresh:()=>void; patch:()=>void };
 const vector=(p:V3)=>new T.Vector3(...world(...p));
 export default function SiteCloud(props:SiteProps) {
   const {scene,focus,frustum}=props;
@@ -24,22 +24,26 @@ export default function SiteCloud(props:SiteProps) {
     } catch {setFailed(true);return;}
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
     const canvas=renderer.domElement;
-    canvas.setAttribute('aria-label',scene.kind==='depth'?'Đám mây điểm Site03':'Vật thể tái dựng ShopMap');
+    canvas.setAttribute('aria-label',scene.kind==='optical'?'Khung quang học 3D':
+      scene.kind==='depth'?'Đám mây điểm Site03':'Vật thể tái dựng ShopMap');
     node.prepend(canvas);
     const group=new T.Scene();
     const [x,y,X,Y]=scene.bounds;
-    const span=Math.max(X-x,Y-y);
-    const center=vector([(x+X)/2,(y+Y)/2,1.4]);
+    const span=Math.max(X-x,Y-y,scene.kind==='optical'?scene.span:0);
+    const center=vector([(x+X)/2,(y+Y)/2,scene.kind==='optical'?scene.midZ:1.4]);
     const eye=new T.OrthographicCamera(-span,span,span,-span,.01,span*15);
     const orbit=new OrbitControls(eye,canvas);
     orbit.minZoom=.5;
     orbit.maxZoom=7;
     orbit.minPolarAngle=.01;
     orbit.maxPolarAngle=Math.PI*.85;
-    const grid=new T.GridHelper(1,Math.ceil(span),'#728599','#cfdae7');
-    grid.scale.set(X-x,1,Y-y);
-    grid.position.set(...world((x+X)/2,(y+Y)/2));
-    group.add(grid,new T.HemisphereLight(0xf5faff,0x647c8d,2.1));
+    if(scene.kind!=='optical'){
+      const grid=new T.GridHelper(1,Math.ceil(span),'#728599','#cfdae7');
+      grid.scale.set(X-x,1,Y-y);
+      grid.position.set(...world((x+X)/2,(y+Y)/2));
+      group.add(grid);
+    }
+    group.add(new T.HemisphereLight(0xf5faff,0x647c8d,2.1));
     const sun=new T.DirectionalLight(0xffedd3,2.3);
     sun.position.set(8,12,6);group.add(sun);
     const targets:T.Mesh[]=[];
@@ -50,26 +54,42 @@ export default function SiteCloud(props:SiteProps) {
     const border=new T.LineBasicMaterial({color:'#394a66'});
     const sphere=new T.SphereGeometry(span*.018,16,12);
     const materials=new Map<string,T.MeshStandardMaterial>();
-    function paint(color:string) {
-      let material=materials.get(color);
-      if(!material){material=new T.MeshStandardMaterial({color,roughness:.76});materials.set(color,material);}
+    function paint(color:string,patch=false) {
+      const key=color+(patch?'-patch':'');
+      let material=materials.get(key);
+      if(!material){
+        material=new T.MeshStandardMaterial({color,roughness:.76,...(patch?
+          {transparent:true,opacity:.65,side:T.DoubleSide,depthWrite:false}:{})});
+        materials.set(key,material);
+      }
       return material;
     }
-    if(scene.kind==='depth'){
-      const {samples}=scene.review.cloud;
+    if(scene.kind!=='cache'){
+      const samples=scene.kind==='optical'?scene.samples:scene.review.cloud.samples;
       const positions=new Float32Array(samples.length*3);
       const shades=new Float32Array(samples.length*3);
       const low=new T.Color('#256493'),high=new T.Color('#c25929');
       const tint=new T.Color();
       samples.forEach(([x,y,z,count],i)=>{
         positions.set(world(x,y,z),3*i);
-        tint.copy(low).lerp(high,T.MathUtils.clamp(z/3,0,1)).multiplyScalar(count>1?1.35:1).toArray(shades,3*i);
+        const value=scene.kind==='optical'?.5+(z-scene.midZ)/scene.span:z/3;
+        tint.copy(low).lerp(high,T.MathUtils.clamp(value,0,1)).multiplyScalar((count??1)>1?1.35:1).toArray(shades,3*i);
       });
       const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions,3))
         .setAttribute('color',new T.BufferAttribute(shades,3));
       const dots=new T.Points(geo,new T.PointsMaterial({size:3.2,sizeAttenuation:false,vertexColors:true}));
       dots.frustumCulled=false;
       group.add(dots);
+      if(scene.kind==='optical')for(const o of scene.regions){
+        const g=new T.BufferGeometry().setFromPoints(o.vertices.map(vector));
+        g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+        const panel=new T.Mesh(g,paint('#39a1ac',true));
+        panel.name='patch:'+o.id;
+        panel.userData={object:o.id};
+        panel.add(new T.LineSegments(new T.EdgesGeometry(g),border));
+        colorsById.set(panel.name,'#39a1ac');
+        targets.push(panel);group.add(panel);
+      }
     } else {
       for(const o of scene.map.obstacles){
         const [a,b,r,t]=o.rect;
@@ -103,14 +123,15 @@ export default function SiteCloud(props:SiteProps) {
       const {focus,frustum}=latest.current;
       for(const obj of targets) {
         const selected=obj.userData.camera?focus.camera===obj.userData.camera:focus.object===obj.userData.object;
-        obj.material=paint(selected?colors.selected:colorsById.get(obj.name)!);
+        obj.material=paint(selected?colors.selected:colorsById.get(obj.name)!,obj.name.startsWith('patch:'));
         if(obj.userData.camera)obj.scale.setScalar(selected?1.6:1);
       }
       for(const [id,line] of wire)line.visible=frustum && (!focus.camera||id===focus.camera);
       draw();
     }
     function fit(){
-      eye.position.copy(center).add(new T.Vector3(.68,1.07,1.3).multiplyScalar(span));
+      const offset=scene.kind==='optical'?new T.Vector3(.28,-.44,1.3):new T.Vector3(.68,1.07,1.3);
+      eye.position.copy(center).add(offset.multiplyScalar(span));
       eye.zoom=1;
       eye.updateProjectionMatrix();
       orbit.target.copy(center);orbit.update();draw();
@@ -123,7 +144,21 @@ export default function SiteCloud(props:SiteProps) {
       eye.left=-w*k;eye.right=w*k;eye.bottom=-h*k;eye.top=h*k;
       eye.updateProjectionMatrix();draw();
     }
-    runtime.current={fit,refresh,zoom:(factor)=>{
+    function patch(){
+      if(scene.kind!=='optical')return;
+      const panel=scene.regions.find(v=>v.id===latest.current.focus.object);
+      if(!panel)return;
+      const points=panel.vertices.map(vector);
+      const target=points.reduce((v,p)=>v.add(p),new T.Vector3()).multiplyScalar(.25);
+      const normal=new T.Triangle(points[0],points[1],points[2]).getNormal(new T.Vector3());
+      if(normal.z<0)normal.negate();
+      eye.position.copy(target).addScaledVector(normal,span);
+      const size=Math.max(...points.map(p=>p.distanceTo(target)));
+      eye.zoom=T.MathUtils.clamp(.38*span/Math.max(size,.01),1,orbit.maxZoom);
+      eye.updateProjectionMatrix();
+      orbit.target.copy(target);orbit.update();draw();
+    }
+    runtime.current={fit,refresh,patch,zoom:(factor)=>{
       eye.zoom=T.MathUtils.clamp(eye.zoom*factor,orbit.minZoom,orbit.maxZoom);eye.updateProjectionMatrix();draw();
     },rotate:()=>{
       eye.position.sub(orbit.target).applyAxisAngle(T.Object3D.DEFAULT_UP,Math.PI/6).add(orbit.target);
@@ -172,6 +207,8 @@ export default function SiteCloud(props:SiteProps) {
   if(failed)return <><p role="status">WebGL chưa khả dụng. Đang hiển thị hình chiếu 2D.</p><SitePlan {...props}/></>;
   return <div ref={host} className="st-visual">
     <div className="sc-map-tools">
+      {scene.kind==='optical' && !!focus.object && <button title="Nhìn gần vùng kệ" aria-label="Nhìn gần vùng kệ"
+        onClick={()=>runtime.current?.patch()}><Focus size={16}/></button>}
       <button aria-label="Phóng to 3D" onClick={()=>runtime.current?.zoom(1.25)}><Plus size={16}/></button>
       <button aria-label="Thu nhỏ 3D" onClick={()=>runtime.current?.zoom(.8)}><Minus size={16}/></button>
       <button aria-label="Xoay góc 3D" onClick={()=>runtime.current?.rotate()}><RotateCcw size={16}/></button>

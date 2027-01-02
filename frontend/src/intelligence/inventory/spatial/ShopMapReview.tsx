@@ -9,11 +9,13 @@ import { category, colors, depthScene, mapScene, type SiteSelection } from './si
 import { SitePlan } from './SitePlan';
 import { SiteImaging } from './SiteImaging';
 import { RegistrationStudy } from './RegistrationStudy';
+import { SurfaceReview } from './SurfaceReview';
+import '../../../scene/scene.css';
 import './spatial.css';
 import './site.css';
 
 const SiteCloud=lazy(()=>import('./SiteCloud'));
-const variants:Record<string,string>={depth:'Độ sâu stereo · Hệ công bố','Crop/VGGT-Height':'VGGT-Height · Bản lưu',
+const variants:Record<string,string>={depth:'Độ sâu stereo · Hệ công bố',affine:'Mặt kệ · Ghép camera','Crop/VGGT-Height':'VGGT-Height · Bản lưu',
   'Stereo-ShopMap':'Stereo-ShopMap · Bản lưu'};
 
 function StoredScene({r,variant}:{r:Report;variant:string}) {
@@ -157,7 +159,8 @@ export default function ShopMapReview({navigate}:{navigate:Navigate}) {
   return <div className="st-root st-site">
     <header className="st-row st-between st-heading">
       <div><h2><Images size={19}/> Site03 · Phiên 007 <Status>Chỉ xem</Status></h2>
-        <p>{r.data.inputs.length} ảnh chính · {r.data.coverage.cameras.length} góc cố định · Chưa xác minh tỷ lệ, đồng bộ hoặc vị trí vật lý</p></div>
+        <p>{variant==='affine'?'Ảnh thật · Mốc thủ công · Hệ quang học cục bộ':
+          r.data.inputs.length+' ảnh trong thí nghiệm · '+r.data.coverage.cameras.length+' góc cố định'} · Chưa xác minh tỷ lệ hoặc đồng bộ</p></div>
       <div className="st-row">
         <Filter label="Bản dựng" value={variant} values={variants} onChange={choose}/>
         <Button onClick={()=>navigate({tab:'twin'},true)}>Bản sao số R12</Button>
@@ -165,11 +168,12 @@ export default function ShopMapReview({navigate}:{navigate:Navigate}) {
         <Button onClick={()=>navigate({tab:'shelf',photo:'tray-apple'},true)}>Ảnh AgriShelf</Button>
       </div>
     </header>
-    {variant==='depth'?<DepthReview r={r}/>:<StoredScene key={variant} r={r} variant={variant}/>}
+    {variant==='depth'?<DepthReview r={r}/>:variant==='affine'?<SurfaceReview report={r}/>:
+      <StoredScene key={variant} r={r} variant={variant}/>}
     <footer className="st-trace">Perceive · Multiview Retail Tracking · CC BY-NC 4.0 · Nghiên cứu phi thương mại.
       Bản dựng chưa gắn với bất kỳ sổ tồn kho nào.
       <details><summary>Phiên bản thí nghiệm</summary>
-        <p>Nguồn <code>{r.sourceRevision}</code></p><p>Hình học độ sâu <code>{r.geometryVersion}</code></p>
+        <p>Nguồn <code>{r.sourceRevision}</code></p><p>Hình học của báo cáo độ sâu gốc <code>{r.geometryVersion}</code></p>
         <p>Hiệu chuẩn công bố <code>{r.calibrationVersion}</code></p>
       </details>
     </footer>

@@ -1,12 +1,15 @@
 // Render adapters only. A scene contains exactly one reconstruction frame.
 import type { Cached, Evidence } from './siteContract';
+import type { OpticalData, Region } from './opticalContract';
 export type V3=[number,number,number];
 export type ViewCamera = {
   id:string; name:string; center:V3; direction:V3; corners:V3[];
 };
 export type Scene = {
   version:string; bounds:[number,number,number,number]; cameras:ViewCamera[];
-} & ({kind:'depth';review:Evidence}|{kind:'cache';map:Cached});
+} & ({kind:'depth';review:Evidence}|{kind:'cache';map:Cached}|{
+  kind:'optical';samples:V3[];regions:{id:string;label:string;vertices:V3[]}[];midZ:number;span:number;
+});
 type Mat=number[][];
 function camera(id:string,name:string,center:V3,R:Mat,K:Mat,[w,h]:number[]):ViewCamera {
   // R is optical-from-world. Frustum rays use R transpose and the rectified pixel center convention.
@@ -25,6 +28,24 @@ export function depthScene(review:Evidence):Scene {
 export function mapScene(map:Cached):Scene {
   return {kind:'cache',version:map.map_version,bounds:[0,0,map.floor_geometry.width,map.floor_geometry.depth],map,
     cameras:map.cameras.map(({camera_id:id,camera_parameters:p})=>camera(id,id,p.center,p.E,p.K,p.resolution))};
+}
+// A local optical frame has X right, Y down, Z forward. Present as X,Z,-Y
+// in the existing Z-up viewer. Its horizontal slice has no measured ground.
+const upright=([x,y,z]:V3):V3=>[x,z,-y];
+export function opticalScene(review:OpticalData,order:string[],regions:Region[]=[]):Scene {
+  const cameras=review.cameras.map(({cameraId:id,cameraToWorld:M,intrinsicMatrix:K,resolution})=>{
+    const c=camera(id,'C'+(order.indexOf(id)+1),[M[0][3],M[1][3],M[2][3]],K.map((_,j)=>[M[0][j],M[1][j],M[2][j]]),K,resolution);
+    return {...c,center:upright(c.center),direction:upright(c.direction),corners:c.corners.map(upright)};
+  });
+  const samples=review.cloud.samples.map(upright);
+  const patches=regions.map(r=>({id:r.id,label:r.label,vertices:r.componentXYZ.map(upright)}));
+  const all=[...samples,...cameras.map(c=>c.center),...patches.flatMap(p=>p.vertices)];
+  const lo=[0,1,2].map(i=>Math.min(...all.map(p=>p[i])));
+  const hi=[0,1,2].map(i=>Math.max(...all.map(p=>p[i])));
+  const span=Math.max(.1,...hi.map((v,i)=>v-lo[i]));
+  const m=span*.09;
+  return {kind:'optical',version:review.geometryVersion,cameras,samples,regions:patches,span,midZ:(hi[2]+lo[2])/2,
+    bounds:[lo[0]-m,lo[1]-m,hi[0]+m,hi[1]+m]};
 }
 export function runsPath(rows:number[][]) {
   return rows.map(([y,a,b])=>'M'+a+' '+y+'h'+(b-a)+'v1H'+a+'Z').join('');
