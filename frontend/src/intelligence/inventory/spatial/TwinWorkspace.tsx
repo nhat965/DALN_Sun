@@ -88,6 +88,7 @@ function StoreWorkspace({params,navigate,ready,drawing:g}:R12) {
           review(null);play(false);navigate({spMode:simulation?undefined:'simulation'},true);
         }}>{simulation?'Về phát lại':'Thử bố trí'}</Button>
         <Button onClick={()=>navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
+        <Button onClick={()=>navigate({tab:'motion'},true)}>Góc quay thực</Button>
         <Button onClick={()=>navigate({tab:'collect'},true)}>Chuẩn bị pilot</Button>
         <Button onClick={()=>navigate({tab:'shelf',photo:'tray-apple'},true)}><Camera size={16}/> Ảnh AgriShelf</Button>
         <Button onClick={()=>navigate({tab:'spatial'},true)}>Về sổ công khai</Button>

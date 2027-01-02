@@ -23,7 +23,8 @@ const numeric=['dx','dy','cx','cy','angle','quantity'];
 const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
 const routes={
   'pilot.json':[...fields.map(([k])=>k),'zones'], 'templates.json':[],
-  'readiness.json':[], 'geometry.json':['source','version'], 'reconstruction.json':['version'],
+  'readiness.json':[], 'geometry.json':['source','version','clip'], 'reconstruction.json':['version'],
+  'motion.json':['clip'],
   'cameras.json':['camera','controls','version'], 'inventory.json':temporal,
   'replay.json':temporal, 'conflicts.json':[...temporal,'offset','limit'],
   'evidence.json':[...temporal,'sku'], 'annotation.json':['sample','index'],
@@ -70,6 +71,13 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
     try{
       const q=parse(name,raw);
       signal?.throwIfAborted();
+      if(name==='motion.json'||q.source==='motion'){
+        ensure(q.clip && (name==='motion.json'||/^[0-9a-f]{64}$/.test(q.version)));
+        const {motionStudy}=await import('../dataset_manifest/spatial_motion.mjs');
+        const item=motionStudy(q.clip,q.version);
+        return respond(item.info,name==='geometry.json'?item.sample:item.summary);
+      }
+      ensure(q.clip===undefined);
       if(name==='pilot.json'||name==='templates.json'){
         const meta={sourceMode:'metadata',datasetId:null,sourceRevision:pilotSchemaId,storeId:null,
           sessionId:null,geometryVersion:null,calibrationVersion:null,mappingVersion:null,evidenceStatus:'UNBOUND',

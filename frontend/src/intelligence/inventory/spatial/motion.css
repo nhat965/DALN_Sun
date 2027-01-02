@@ -1,0 +1,17 @@
+.st-motion-band { padding:10px 14px; border-radius:8px; background:#e8f1fa; color:#1a4167; font-size:14px; }
+.st-motion-score { display:grid; gap:5px; font-variant-numeric:tabular-nums; font-size:14px; }
+.st-motion-score small { color:var(--iv-note); }
+.st-motion-score meter { width:100%; height:10px; background:#ebeff4; border:0; border-radius:6px; }
+.st-motion-score meter::-webkit-meter-bar { border:0; background:#ebeff4; }
+.st-motion-score meter::-webkit-meter-optimum-value { background:#27689f; }
+.st-motion-score meter::-moz-meter-bar { background:#27689f; }
+.st-motion-frames { display:grid; grid-template-columns:repeat(10, minmax(26px,1fr)); gap:6px; }
+.st-motion-frames button { min-height:36px; color:#154775; background:#e3eef8; font-size:13px; border-radius:6px; }
+.st-motion-frames button[data-pnp=true] { color:#89410a; background:#ffebce; }
+.st-motion-frames button:disabled { color:#535f6c; background:#e8eaf0; opacity:1; }
+.st-motion-frames button[aria-pressed=true] { box-shadow:inset 0 0 0 2px currentColor; font-weight:bold; }
+.st-motion-frames button:focus-visible { outline:3px solid var(--color-accent); }
+.st-site .st-trace a { color:var(--st-link); text-decoration:underline; }
+@container (max-width:600px) {
+  .st-motion-frames { grid-template-columns:repeat(5,minmax(26px,1fr)); }
+}

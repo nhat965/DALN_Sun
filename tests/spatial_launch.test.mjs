@@ -36,6 +36,7 @@ test('spatial entry checks the active loopback process, an actual replay, and pi
   const result=await verifyRuntime(app);
   assert.equal(result.url.searchParams.get('iv.tab'),'twin');
   assert.equal(result.ready.capabilities.shelf,false);
+  assert.equal((await verifyRuntime(app,'motion')).url.searchParams.get('iv.tab'),'motion');
   assert.equal(destination(app.url,'shelf').searchParams.get('iv.photo'),'tray-apple');
   await assert.rejects(verifyRuntime(app,'shelf'),/AgriShelf/);
   await assert.rejects(verifyRuntime({...app,url:app.url.replace('127.0.0.1','example.invalid')}),/Địa chỉ/);

@@ -166,6 +166,7 @@ export default function ShopMapReview({navigate}:{navigate:Navigate}) {
       <div className="st-row">
         <Filter label="Bản dựng" value={variant} values={variants} onChange={choose}/>
         <Button onClick={()=>navigate({tab:'capture'},true)}>Mở bộ ảnh đã xử lý</Button>
+        <Button onClick={()=>navigate({tab:'motion'},true)}>Góc quay thực</Button>
         <Button onClick={()=>navigate({tab:'twin'},true)}>Bản sao số R12</Button>
         <Button onClick={()=>navigate({tab:'collect'},true)}>Chuẩn bị pilot</Button>
         <Button onClick={()=>navigate({tab:'shelf',photo:'tray-apple'},true)}>Ảnh AgriShelf</Button>

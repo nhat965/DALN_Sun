@@ -163,6 +163,7 @@ export default function CaptureReview({navigate}:{navigate:Navigate}){
         <p>Đọc JSON ngay trong thẻ này. Không tải ảnh hay tệp lên máy chủ.</p></div>
       <div className="st-row">
         <Button onClick={()=>navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
+        <Button onClick={()=>navigate({tab:'motion'},true)}>Góc quay thực</Button>
         <Button onClick={()=>navigate({tab:'collect'},true)}>Chuẩn bị pilot</Button>
         <Button onClick={()=>navigate({tab:'twin'},true)}>Bản sao số R12</Button>
       </div>

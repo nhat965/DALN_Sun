@@ -52,7 +52,7 @@ export default function SiteCloud(props:SiteProps) {
     const cube=new T.BoxGeometry(1,1,1);
     const outline=new T.EdgesGeometry(cube);
     const border=new T.LineBasicMaterial({color:'#394a66'});
-    const sphere=new T.SphereGeometry(span*.018,16,12);
+    const sphere=new T.SphereGeometry(span*(scene.kind==='optical'?.009:.018),16,12);
     let layer:T.InstancedMesh|undefined, pin:T.Mesh|undefined;
     const materials=new Map<string,T.MeshStandardMaterial>();
     function paint(color:string,patch=false) {
@@ -81,7 +81,8 @@ export default function SiteCloud(props:SiteProps) {
       });
       const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions,3))
         .setAttribute('color',new T.BufferAttribute(shades,3));
-      const dots=new T.Points(geo,new T.PointsMaterial({size:3.2,sizeAttenuation:false,vertexColors:true}));
+      const dots=new T.Points(geo,new T.PointsMaterial({size:scene.kind==='optical'&&samples.length<500?4.4:3.2,
+        sizeAttenuation:false,vertexColors:true}));
       dots.frustumCulled=false;
       group.add(dots);
       if(scene.kind==='optical')for(const o of scene.regions){
@@ -166,11 +167,26 @@ export default function SiteCloud(props:SiteProps) {
       draw();
     }
     function fit(){
-      const offset=scene.kind==='optical'?new T.Vector3(.28,-.44,1.3):new T.Vector3(.68,1.07,1.3);
+      const offset=scene.kind==='optical'?new T.Vector3(.67,.83,1.3):new T.Vector3(.68,1.07,1.3);
       eye.position.copy(center).add(offset.multiplyScalar(span));
       eye.zoom=1;
+      orbit.target.copy(center);orbit.update();
+      if(scene.kind==='optical'){
+        // Fit the full projected extent, including cameras and extreme points.
+        // Using 3D depth alone wastes most of the screen on long narrow captures.
+        eye.updateMatrixWorld();
+        const extent=new T.Box3(),v=new T.Vector3();
+        for(const p of [...scene.samples,...scene.cameras.map(c=>c.center),...scene.regions.flatMap(r=>r.vertices)])
+          extent.expandByPoint(v.set(...world(...p)).applyMatrix4(eye.matrixWorldInverse));
+        const mid=extent.getCenter(new T.Vector3());
+        mid.z=0;mid.applyQuaternion(eye.quaternion);
+        orbit.target.add(mid);eye.position.add(mid);
+        const size=extent.getSize(v);
+        eye.zoom=T.MathUtils.clamp(.86*Math.min((eye.right-eye.left)/Math.max(.01,size.x),
+          (eye.top-eye.bottom)/Math.max(.01,size.y)),orbit.minZoom,orbit.maxZoom);
+      }
       eye.updateProjectionMatrix();
-      orbit.target.copy(center);orbit.update();draw();
+      orbit.update();draw();
     }
     function resize() {
       const {clientWidth:w,clientHeight:h}=node!;
@@ -223,7 +239,7 @@ export default function SiteCloud(props:SiteProps) {
     const observer=new ResizeObserver(resize);
     observer.observe(node);
     orbit.addEventListener('change',draw);
-    fit();resize();refresh();
+    resize();fit();refresh();
     return ()=>{
       runtime.current=null;
       cancelAnimationFrame(frame);

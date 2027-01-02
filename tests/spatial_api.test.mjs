@@ -34,6 +34,30 @@ function workspace(t,external=false){
   };
 }
 
+test('motion clips never serve a different frame, grant binding or expose local videos',async t=>{
+  const call=workspace(t);
+  const summary=valid(await call('motion.json?clip=endcap'));
+  assert.equal(summary.storeId,null);
+  assert.equal(summary.mappingVersion,null);
+  assert.equal(summary.data.bindingStatus,'UNBOUND');
+  const query='geometry.json?source=motion&version='+summary.geometryVersion;
+  const geo=valid(await call(query+'&clip=endcap'));
+  assert.equal(geo.data.cameras.filter(c=>c.evidenceStatus==='RESECTED_REVIEW_ONLY').length,
+    summary.data.localized.length);
+  assert.equal(geo.data.evidenceStatus,'MAP_ONLY');
+  assert.equal(geo.data.cloud.samples.length,summary.data.displayed);
+  assert.doesNotMatch(JSON.stringify([summary,geo]),/upload\.wikimedia|\.webm|\.ogg|youtube\.com/i);
+  for(const clip of ['shelves','later-check','bins','ceiling'])
+    assert.equal((await call(query+'&clip='+clip)).status,409);
+  for(const path of [query,'motion.json','motion.json?clip=unknown','motion.json?clip=constructor',
+    'geometry.json?source=r12&clip=endcap','motion.json?clip=endcap&day=0',
+    'geometry.json?source=motion&clip=bins','motion.json?clip=endcap&path=video.webm'])
+    assert.equal((await call(path)).status,400,path);
+  const failed=valid(await call('motion.json?clip=later-check'));
+  assert.equal(failed.geometryVersion,null);
+  assert.ok(failed.data.refinements.every(m=>m.probes>0 && m.assessed===0&&m.p50===null));
+});
+
 test('scene and replay work without datasets, supply scoped geometry and never attach cached placements',async t=>{
   const call=workspace(t);
   const ready=valid(await call('readiness.json'));

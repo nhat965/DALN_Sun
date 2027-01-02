@@ -90,17 +90,21 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
       </g>}
       {scene.cameras.map(c=>{
         const active=focus.camera===c.id;
+        const compact=!active&&scene.kind==='optical'&&scene.cameras.length>7;
         const [x,y]=c.center;
         const [a,b]=c.direction;
         const len=Math.hypot(a,b);
-        return <g key={c.id} transform={'translate('+px(x)+' '+py(y)+')'}
+        return <g key={c.id} id={active?name+'-active':undefined} transform={'translate('+px(x)+' '+py(y)+')'}
           {...pick('Chọn góc '+c.name,active,()=>change({camera:c.id}))}>
-          {!!len && <path d="M0 -2H24V-8L38 0L24 8V2H0Z" transform={'rotate('+Math.atan2(-b,a)*180/Math.PI+')'}
+          <title>{c.name} · {c.id}</title>
+          {!!len && <path d="M0 -2H24V-8L38 0L24 8V2H0Z" transform={'rotate('+Math.atan2(-b,a)*180/Math.PI+') scale('+(compact?.47:1)+')'}
             fill={active?'#b65316':'#5e507f'}/>}
-          <circle r={active?15:13} fill={active?'#8d380d':'#283b58'} stroke="white" strokeWidth="2"/>
-          <text y="4" textAnchor="middle" fill="white" fontSize={12} fontWeight={600}>{c.name}</text>
+          <circle r={active?15:compact?6:13} fill={active?'#8d380d':'#283b58'} stroke="white" strokeWidth={compact?1:2}/>
+          {!compact&&<text y="4" textAnchor="middle" fill="white" fontSize={12} fontWeight={600}>{c.name}</text>}
         </g>;
       })}
+      {scene.kind==='optical'&&scene.cameras.length>7&&focus.camera&&
+        <use href={'#'+name+'-active'} aria-hidden="true" pointerEvents="none" focusable="false"/>}
       <path d="M20 66V28l-4 8m4-8 4 8M20 66H58l-8-4m8 4-8 4" stroke="#48596d" fill="none" strokeWidth="2"/>
       <g fill="#48596d" fontSize={13}><text x="15" y="21">{scene.kind==='optical'&&!scene.support?'Z':'Y'}</text><text x="63" y="71">X</text></g>
     </svg>

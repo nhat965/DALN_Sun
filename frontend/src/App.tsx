@@ -106,6 +106,7 @@ export function App() {
   const exercise = inventoryTwin && inventoryTab === 'exercise';
   const spatialTwin = inventoryTwin && inventoryTab === 'twin';
   const siteReview = inventoryTwin && inventoryTab === 'shopmap';
+  const motionReview = inventoryTwin && inventoryTab === 'motion';
   const localCapture = inventoryTwin && inventoryTab === 'capture';
   const pilotCollection = inventoryTwin && inventoryTab === 'collect';
   const apparel = inventoryTwin && inventoryTab === 'apparel';
@@ -300,6 +301,10 @@ export function App() {
     title:'Chuẩn bị pilot',source:'Biểu mẫu trống và số liệu tự khai',
     summary:'Chỉ kiểm tra số liệu tổng hợp. Chưa đọc hồ sơ, camera hoặc giao dịch của cửa hàng.',
     facts:[{label:'Quyền',value:'Cần thẩm định độc lập trước khi tiếp nhận dữ liệu.'}],
+  } : motionReview ? {
+    title:'ShopMap · Góc quay thực',classification:'reconstructed',source:'Video công khai · Mỗi đoạn một hệ tọa độ',
+    summary:'So sánh cách ghép 5 đến 20 ảnh, xem tư thế tương đối và độ nhất quán giữa các góc quay.',
+    facts:[{label:'Phạm vi',value:'MAP_ONLY · Chưa xác minh tỷ lệ, camera hoặc liên kết cửa hàng.'}],
   } : localCapture ? {
     title:'ShopMap · Ảnh cục bộ',source:'Báo cáo người dùng chọn trên máy',
     summary:'Xem độ nét, độ chồng lấn và hình học tương đối của bộ ảnh được xử lý ngoại tuyến.',
@@ -445,10 +450,10 @@ export function App() {
     content = <BusinessWorkspace key={key} route={key} {...props}/>;
   }
 
-  const heading = localCapture ? 'ShopMap · Kiểm tra bộ ảnh' : pilotCollection ? 'Chuẩn bị pilot' : siteReview ? 'ShopMap · Tái dựng từ ảnh' : spatialTwin ? 'Bản sao số cửa hàng' : !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
+  const heading = motionReview ? 'ShopMap · Góc quay thực' : localCapture ? 'ShopMap · Kiểm tra bộ ảnh' : pilotCollection ? 'Chuẩn bị pilot' : siteReview ? 'ShopMap · Tái dựng từ ảnh' : spatialTwin ? 'Bản sao số cửa hàng' : !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = localCapture ? 'Chỉ đọc trên máy' : pilotCollection ? 'Chỉ kiểm tra mô tả' : siteReview ? 'Site03 · Phi thương mại' : spatialTwin ? 'R12 · Chỉ mô phỏng' : photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+  const scopedWindow = motionReview ? 'Video công khai · Chỉ xem' : localCapture ? 'Chỉ đọc trên máy' : pilotCollection ? 'Chỉ kiểm tra mô tả' : siteReview ? 'Site03 · Phi thương mại' : spatialTwin ? 'R12 · Chỉ mô phỏng' : photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
     commercial ? 'CGC · Phi thương mại' :
     apparel ? 'CC BY-NC-SA 4.0' : intraday ? 'NHI · OGDL 1.0' : pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`
