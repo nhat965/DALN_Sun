@@ -134,6 +134,9 @@ def decode_photo(raw, image_id, scope, lens=None):
         oriented = ImageOps.exif_transpose(photo).convert("L")
         size = oriented.size
         oriented.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+        # A thin panorama may satisfy the source limit but collapse to a
+        # single column in the working raster, invalidating the ORB pyramid.
+        require(min(oriented.size) >= 64, "PHOTO_DIMENSIONS")
         gray, mask, k, source, meta = correct(np.asarray(oriented).copy(), size, lens)
         return Capture(scope, image_id, image_id, digest(raw), gray, mask, k, source,
                        metadata={"originalSize": list(photo.size), "orientation": orientation, **meta})

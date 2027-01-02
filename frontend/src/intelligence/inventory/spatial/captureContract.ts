@@ -31,6 +31,8 @@ export const capture=z.object({
     loadMs:n.nonnegative(),failed:z.array(z.object({imageId:key,error:key})).max(32)}),
   artifacts:z.record(z.string().regex(/^[a-z0-9.-]+$/),artifact),
   selected:method.optional(),candidates:z.partialRecord(method,z.object({prefixes:z.array(trial).length(1)})).optional(),
+  protocolWinner:method.optional(), walkProtocol:hash.optional(),
+  previewPolicy:z.enum(['PROTOCOL_WINNER','WALK_IF_EQUAL_REGISTRATION']).optional(),
   overlap:z.array(pair).max(496).default([]),graph:z.array(z.array(key).max(32)).max(32).default([]),
   coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/).nullable().optional(),
   calibrationVersion:hash.nullable().optional(),geometryVersion:hash.optional(),
@@ -59,6 +61,16 @@ export const capture=z.object({
   if(!r.selected||!r.candidates||r.scaleVerified!==false||r.scaleStatus!=='RELATIVE_SCALE'||
     r.status==='NO_VALID_IMAGES'||r.graph.some(g=>!g.length))return false;
   const choice=r.candidates[r.selected]?.prefixes[0];
+  if(r.previewPolicy||r.protocolWinner){
+    if(!r.protocolWinner||!r.previewPolicy||!choice)return false;
+    const winner=r.candidates[r.protocolWinner]?.prefixes[0];
+    if(!winner||choice.registeredCameras!==winner.registeredCameras)return false;
+    if(r.previewPolicy==='WALK_IF_EQUAL_REGISTRATION'){
+      if(!r.walkProtocol||!r.candidates.WALK_ROOTSIFT||keys.length>20)return false;
+      const tied=r.candidates.WALK_ROOTSIFT.prefixes[0].registeredCameras===winner.registeredCameras;
+      if(r.selected!==(tied?'WALK_ROOTSIFT':r.protocolWinner))return false;
+    }else if(r.selected!==r.protocolWinner)return false;
+  }
   const registered=r.images.filter(v=>v.registered).map(p=>p.imageId);
   return !!choice&&choice.registeredCameras===registered.length&&sameKeys(registered,choice.registeredImages)&&
     r.registrationPerSubmitted===registered.length/r.submitted&&hasCloud===(choice.pointCount>0)&&

@@ -111,11 +111,16 @@ function LocalWorkspace({result}:{result:LocalResult}){
       </div>
       {duplicates.map(p=><p key={p.imageId}>{p.imageId} trùng {p.duplicateOf}. Đã loại khỏi phép ghép.</p>)}
       {r.intake.failed.map(p=><p key={p.imageId}>{p.imageId} · {p.error}. Kiểm tra lại tệp hoặc chụp lại.</p>)}
+        {r.protocolWinner&&r.status==='SPARSE_CANDIDATE'&&<p>
+          {r.protocolWinner.replace('_',' ')} dẫn đầu theo số góc đã ghép, số điểm thấy từ ít nhất ba góc và tổng số điểm.
+          {r.protocolWinner!==r.selected&&' Đang xem WALK ROOTSIFT để kiểm tra mặt phẳng vì hai phương pháp ghép được cùng số góc.'}
+        </p>}
       {r.candidates&&<div className="st-capture-trials">{Object.entries(r.candidates).map(([method,trial])=>{
         const data=trial.prefixes[0];
         return <article key={method} data-selected={r.selected===method}>
           <b>{method.replace('_',' ')} {r.selected===method?'· Đang xem':''}</b>
           <div>{data.registeredCameras} góc · {data.pointCount} điểm</div>
+            {data.multiViewLandmarks!==undefined&&<div>{data.multiViewLandmarks} điểm từ ít nhất ba góc</div>}
           <div>Trung vị · {countLabel(data.reprojectionPx.p50)}</div>
           <div>P95 · {countLabel(data.reprojectionPx.p95)}</div>
         </article>;

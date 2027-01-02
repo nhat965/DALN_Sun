@@ -1,12 +1,14 @@
 """Independent checks of the moving-camera branch. Does not require external images."""
 from dataclasses import replace
+from io import BytesIO
 import unittest
 
 import cv2
 import numpy as np
+from PIL import Image
 
-from packages.shopmap.capture import Capture, protocol
-from packages.shopmap.experiment import summarize
+from packages.shopmap.capture import Capture, protocol, decode_photo
+from packages.shopmap.experiment import summarize, capture_selection, capture_report
 from packages.shopmap.multiview import Features
 from packages.shopmap.synthetic_walk import camera, layout, K, Renderer
 from packages.shopmap.walk_bundle import project, increment, refine
@@ -34,6 +36,34 @@ def fixture():
 
 
 class WalkTest(unittest.TestCase):
+    def test_tied_preview_is_separate_from_protocol_ranking(self):
+        def trial(registered, three_view, total):
+            return dict(solutions=[dict(registeredCameras=registered, multiViewLandmarks=three_view, pointCount=total)])
+        values = dict(SIFT=trial(20, 1385, 1500), WALK_ROOTSIFT=trial(20, 1314, 1500))
+        self.assertEqual(capture_selection(values), ("SIFT", "SIFT"))
+        self.assertEqual(capture_selection(values, "WALK_ROOTSIFT"), ("SIFT", "WALK_ROOTSIFT"))
+        values["WALK_ROOTSIFT"] = trial(19, 1500, 1500)
+        self.assertEqual(capture_selection(values, "WALK_ROOTSIFT"), ("SIFT", "SIFT"))
+        values["WALK_ROOTSIFT"] = trial(20, 1385, 1501)
+        self.assertEqual(capture_selection(values), ("WALK_ROOTSIFT", "WALK_ROOTSIFT"))
+
+    def test_walk_intake_bounds_and_unsolved_scope(self):
+        def photo(i, size=(64, 64)):
+            stream = BytesIO()
+            Image.new("L", size, i).save(stream, "PNG")
+            return decode_photo(stream.getvalue(), f"photo{i}", "f"*64)
+        with self.assertRaisesRegex(ValueError, "PHOTO_DIMENSIONS"):
+            photo(0, (64, 65535))
+        for views in ([], [photo(1), photo(2)]):
+            r, _, g = capture_report(views, protocol(), {}, walk=settings())
+            self.assertIn(r["status"], ("NO_VALID_IMAGES", "NO_VALID_BASELINE"))
+            self.assertEqual(len(r["walkProtocol"]), 64)
+            self.assertEqual(r["previewPolicy"], "WALK_IF_EQUAL_REGISTRATION")
+            self.assertIsNone(g)
+        # Empty config proves the image budget is checked before matching.
+        with self.assertRaisesRegex(ValueError, "WALK_LOCAL_IMAGES"):
+            capture_report([photo(i) for i in range(21)], {}, {}, walk=settings())
+
     def test_optical_derivatives_use_left_rotation(self):
         e = camera(8)
         xyz = np.array([[4., 7., 0.], [6., 6., 1.], [7., 6., .3]])

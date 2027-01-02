@@ -127,6 +127,17 @@ def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None)
     return methods, traces, sift
 
 
+def capture_selection(traces, preview=None):
+    """Return the protocol winner separately from the requested walk preview."""
+    def rank(method):
+        result = traces[method]["solutions"][0]
+        return result["registeredCameras"], result.get("multiViewLandmarks", 0), result["pointCount"]
+
+    winner = max(traces, key=rank)
+    selected = preview if preview and rank(preview)[0] == rank(winner)[0] else winner
+    return winner, selected
+
+
 def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None):
     rows = inspect_images(views)
     # Exact copies can otherwise join the seed through a third image in PnP.
@@ -141,18 +152,18 @@ def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None)
                   submitted=submitted, uniqueImages=len(views), duplicatesExcluded=len(rows)-len(views),
                   solverImageIds=[v.image_id for v in views], registrationPerSubmitted=0.,
                   evidenceStatus="LOCAL_REVIEW_ONLY", releaseState="RESEARCH_ONLY", cameraPosesVerified=False)
+    report.update(selection="most registered unique rasters, then three-view landmarks, then all landmarks, descriptive only",
+                  previewPolicy="PROTOCOL_WINNER")
+    if walk:
+        from .walk_tracks import PIN
+        require(len(views) <= walk["local"]["maxImages"], "WALK_LOCAL_IMAGES")
+        report.update(walkProtocol=PIN, previewPolicy="WALK_IF_EQUAL_REGISTRATION")
     if not views:
         report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
         return report, {}, None
     methods, traces, _ = method_analysis(views, cfg, [len(views)], affine=affine, controls=controls, walk=walk)
-    def rank(method):
-        result = traces[method]["solutions"][0]
-        return result["registeredCameras"], result.get("multiViewLandmarks", 0), result["pointCount"]
-
-    winner = max(traces, key=rank)
-    if walk and traces[walk["local"]["method"]]["solutions"][0]["registeredCameras"] >= rank(winner)[0]:
-        winner = walk["local"]["method"]
-    result = traces[winner]["solutions"][0]
+    winner, selected = capture_selection(traces, walk["local"]["method"] if walk else None)
+    result = traces[selected]["solutions"][0]
     advice = [f"{r['imageId']} · Trùng ảnh {r['duplicateOf']}. Bước sang bên để chụp một góc khác."
               for r in rows if r["duplicateOf"]]
     advice.extend(f"{r['imageId']} · Kiểm tra lại tệp nguồn." for r in intake.get("failed", []))
@@ -173,14 +184,13 @@ def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None)
     if result["registeredCameras"] < len(views):
         advice.append("Chụp hai đầu lối đi và góc chéo mặt kệ. Di chuyển máy giữa các ảnh.")
     links = [{k: p[k] for k in ("a", "b", "status", "matches", "eInliers", "hInliers", "usable",
-                                   "parallaxDeg", "hullFraction")} for p in traces[winner]["pairs"]]
+                                   "parallaxDeg", "hullFraction")} for p in traces[selected]["pairs"]]
     if any(e["status"] == "PLANAR_OR_ROTATION" for e in links):
         advice.append("Cảnh phẳng hoặc xoay máy tại chỗ. Chụp chéo để thấy mặt trước và cạnh kệ ở nhiều độ sâu.")
-    report.update(status=result["status"], candidates=methods, selected=winner, advice=advice,
+    report.update(status=result["status"], candidates=methods, protocolWinner=winner, selected=selected, advice=advice,
                   overlap=links, coordinateFrame=result["coordinateFrame"], scaleStatus="RELATIVE_SCALE",
                   scaleVerified=False, calibrationVersion=result.get("calibrationVersion"),
                   registrationPerSubmitted=result["registeredCameras"]/submitted,
-                  selection="most registered unique rasters, then three-view landmarks, then all landmarks, descriptive only",
                   graph=[[views[i].image_id for i in group] for group in result["graph"]],
                   missing="Không xác định biên cửa hàng, tỷ lệ hoặc vùng khuất khi thiếu mốc độc lập.")
     if not result["points"]:
@@ -194,10 +204,6 @@ def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None)
                           cloud, result["cameras"], [intake["manifestChecksum"]]+[v.source_hash for v in views],
                           result["coordinateFrame"], "RELATIVE_SCALE", result["calibrationVersion"])
     report["geometryVersion"] = review["geometryVersion"]
-    if walk:
-        report["selection"] += ". Explicit walk mode prefers the walk on a registration tie."
-        from .walk_tracks import PIN
-        report["walkProtocol"] = PIN
     return report, traces, review
 
 

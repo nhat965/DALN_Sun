@@ -46,7 +46,8 @@ def run(args):
         result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None, walk=walk)
         name = "capture"
         print(json.dumps(dict(sourceMode=result["sourceMode"], status=result["status"], images=len(views), invalid=len(intake["failed"]),
-                              advice=result["advice"]), ensure_ascii=False))
+                              protocolWinner=result.get("protocolWinner"), preview=result.get("selected"),
+                              previewPolicy=result["previewPolicy"], advice=result["advice"]), ensure_ascii=False))
     else:
         from packages.dataset_manifest.spatial_site import Site03
         site = Site03(args.source, args.shopmap)
