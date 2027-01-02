@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { Maximize, Minus, Plus } from 'lucide-react';
-import { category, colors, runsPath, type SiteProps } from './siteScene';
+import { category, colors, runsPath, cellColors, floorLayers, type SiteProps } from './siteScene';
 import type { Evidence } from './siteContract';
 
 function FloorLayer({grid:g,id}:{grid:Evidence['floorEvidence']; id?:string}) {
@@ -16,6 +16,7 @@ function FloorLayer({grid:g,id}:{grid:Evidence['floorEvidence']; id?:string}) {
 }
 export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteProps) {
   const [left,bottom,right,top]=scene.bounds;
+  const floor=scene.kind==='optical'?scene.displayGrid:undefined;
   const w=right-left,h=top-bottom;
   const name=useId();
   const [zoom,setZoom]=useState(1);
@@ -32,7 +33,7 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
     onKeyDown:(e:React.KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}},
   });
   return <div className="st-visual">
-    <svg viewBox={'0 0 '+W+' '+H} aria-label={scene.kind==='optical'?(scene.support?'Mặt phẳng ứng viên':'Hình chiếu XZ cục bộ'):'Bản vẽ nghiên cứu Site03'} onPointerDown={e=>{
+    <svg viewBox={'0 0 '+W+' '+H} aria-label={floor?'Sơ đồ sàn phía trước tủ':scene.kind==='optical'?(scene.support?'Mặt phẳng ứng viên':'Hình chiếu XZ cục bộ'):'Bản vẽ nghiên cứu Site03'} onPointerDown={e=>{
       if(e.button===0)drag.current={x:e.clientX,y:e.clientY,pan,moved:false};
     }} onPointerMove={e=>{
       const state=drag.current;
@@ -58,7 +59,13 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
           stroke="#326897" strokeWidth="3.5" strokeLinecap="round" opacity=".78"/>
         {scene.support&&<path d={Array.from(scene.support,i=>scene.samples[i]).map(([x,y])=>'M'+px(x)+' '+py(y)+'h.01').join(' ')}
           stroke="#d74612" strokeWidth="4.5" strokeLinecap="round"/>}
-        {scene.regions.map(o=><polygon key={o.id} points={o.vertices.map(([x,y])=>px(x)+','+py(y)).join(' ')}
+        {floor&&<g transform={'translate('+px(floor.origin[0])+' '+py(floor.origin[1])+') scale('+scale*floor.step+' '+(-scale*floor.step)+')'}>
+          {floorLayers.map(layer=><path key={layer} fill={cellColors[layer]} d={runsPath(floor.patches[layer])}/>)}
+        </g>}
+        {floor?scene.regions.filter(o=>o.id===focus.object||o.id.endsWith('-1')).map(o=>
+          <line key={o.id} x1={px(o.vertices[0][0])} x2={px(o.vertices[1][0])} y1={py(0)} y2={py(0)} strokeWidth={9}
+            stroke={focus.object===o.id?colors.selected:'#31676e'} pointerEvents="none"/>):
+        scene.regions.map(o=><polygon key={o.id} points={o.vertices.map(([x,y])=>px(x)+','+py(y)).join(' ')}
           {...pick(o.label,focus.object===o.id,()=>change({object:o.id}))}
           fill={focus.object===o.id?colors.selected:'#50b1b6'} fillOpacity=".52" stroke="#233e56" strokeWidth="1.5"/>)}
       </>:<>
@@ -106,7 +113,7 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
       {scene.kind==='optical'&&scene.cameras.length>7&&focus.camera&&
         <use href={'#'+name+'-active'} aria-hidden="true" pointerEvents="none" focusable="false"/>}
       <path d="M20 66V28l-4 8m4-8 4 8M20 66H58l-8-4m8 4-8 4" stroke="#48596d" fill="none" strokeWidth="2"/>
-      <g fill="#48596d" fontSize={13}><text x="15" y="21">{scene.kind==='optical'&&!scene.support?'Z':'Y'}</text><text x="63" y="71">X</text></g>
+      <g fill="#48596d" fontSize={13}><text x="15" y="21">{scene.kind==='optical'&&!floor&&!scene.support?'Z':'Y'}</text><text x="63" y="71">X</text></g>
     </svg>
     <div className="sc-map-tools">
       <button aria-label="Phóng to bản vẽ" onClick={()=>setZoom(Math.min(5,zoom*1.25))}><Plus size={16}/></button>

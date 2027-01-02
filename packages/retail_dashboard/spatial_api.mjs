@@ -33,6 +33,7 @@ const routes={
   'photo.png':['image','version'], 'maps.json':['version'], 'image-study.json':[],
   'site03.svg':['version'],'site03.gltf':['version'],
   'surface.json':['version'],'affine.svg':['version'],'affine.gltf':['version'],
+  'display.json':['version'],
   'floor.json':['version'],'conditional.svg':['version'],'conditional.gltf':['version'],
 };
 function parse(name,raw){
@@ -82,6 +83,11 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         return respond(item.info,name==='geometry.json'?item.sample:item.summary);
       }
       ensure(q.clip===undefined);
+      if(name==='display.json'){
+        const {displayInfo,displayReview}=await import('../dataset_manifest/spatial_display.mjs');
+        guardVersion(displayInfo.geometryVersion,q.version);
+        return respond(displayInfo,displayReview);
+      }
       if(name==='pilot.json'||name==='templates.json'){
         const meta={sourceMode:'metadata',datasetId:null,sourceRevision:pilotSchemaId,storeId:null,
           sessionId:null,geometryVersion:null,calibrationVersion:null,mappingVersion:null,evidenceStatus:'UNBOUND',

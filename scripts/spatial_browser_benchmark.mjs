@@ -176,7 +176,7 @@ async function measure({page,context,url,draw,btn,label,center,meta,warnings}){
   result.return2dMs=distribution(down);
   const toSite=[],toStore=[];
   for(let i=0;i<21;i++){
-    toSite.push(await timed(btn('ShopMap · Site03'),'.st-site svg[aria-label="Bản vẽ nghiên cứu Site03"]'));
+    toSite.push(await timed(btn('ShopMap · Site03'),'.st-site .st-display canvas',{newContext:true}));
     assert.equal(await ready.count(),0);
     toStore.push(await timed(btn('Bản sao số R12'),'.st-root[data-snapshot] .st-product'));
     assert.equal(await page.locator('.st-site').count(),0);
@@ -184,6 +184,8 @@ async function measure({page,context,url,draw,btn,label,center,meta,warnings}){
   result.switchMs={firstToSite:toSite.shift(),firstToStore:toStore.shift(),
     toSite:distribution(toSite),toStore:distribution(toStore)};
   result.afterSwitch=await retained(cdp);
+  result.buffersAfterSwitch=await buffers();
+  result.siteTarget='Site03 three-view cabinet. First submitted 3D frame, excluding optional image download.';
   result.contextsCreated=await contextCount();
   result.consoleWarnings=warnings.length;
   result.webglWarnings=warnings.filter(s=>/webgl/i.test(s)).length;

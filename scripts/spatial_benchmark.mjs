@@ -91,6 +91,9 @@ export async function benchmark({external=false}={}){
     await measure('simulation',i=>'simulation.json?day=1&scenario=S'+(i%10),30);
     await measure('pilot',()=> 'pilot.json',20);
     await measure('site03Report',()=> 'reconstruction.json',30);
+    await measure('displayReview',()=> 'display.json',30);
+    const endcap=await measure('handheld',()=> 'motion.json?clip=endcap',30);
+    await measure('localPanels',()=> 'panels.json?clip=endcap&version='+endcap.geometryVersion,30);
     const floor=await measure('floorReport',()=> 'floor.json',30);
     if(external){
       assert.ok(capabilities.site03&&capabilities.shelf&&capabilities.counts);

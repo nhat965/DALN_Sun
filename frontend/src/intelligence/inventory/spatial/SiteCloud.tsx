@@ -3,7 +3,7 @@ import { Focus, Maximize, Minus, Plus, RotateCcw } from 'lucide-react';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { world } from '../../../scene/spatialModel';
-import { colors, type SiteProps, type V3 } from './siteScene';
+import { colors, cellColors, floorLayers, type SiteProps, type V3 } from './siteScene';
 import { SitePlan } from './SitePlan';
 
 type Runtime = { zoom:(factor:number)=>void; rotate:()=>void; fit:()=>void; refresh:()=>void; patch:()=>void };
@@ -24,7 +24,8 @@ export default function SiteCloud(props:SiteProps) {
     } catch {setFailed(true);return;}
     renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
     const canvas=renderer.domElement;
-    canvas.setAttribute('aria-label',scene.kind==='optical'?'Khung quang học 3D':
+    const display=scene.kind==='optical'?scene.displayGrid:undefined;
+    canvas.setAttribute('aria-label',display?'Mặt tủ và mốc sàn 3D':scene.kind==='optical'?'Khung quang học 3D':
       scene.kind==='depth'?'Đám mây điểm Site03':'Vật thể tái dựng ShopMap');
     node.prepend(canvas);
     const group=new T.Scene();
@@ -109,6 +110,18 @@ export default function SiteCloud(props:SiteProps) {
         targets.push(block);group.add(block);
       }
     }
+    if(display){
+      const {step,origin:[a,b]}=display;
+      for(const layer of floorLayers){
+        const coords:number[]=[];
+        for(const [y,l,r] of display.patches[layer]){
+          for(const [i,j] of [[l,y],[r,y],[r,y+1],[l,y],[r,y+1],[l,y+1]])
+            coords.push(...world(a+i*step,b+j*step,0));
+        }
+        const mesh=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(coords,3));
+        group.add(new T.Mesh(mesh,new T.MeshBasicMaterial({color:cellColors[layer],side:T.DoubleSide})));
+      }
+    }
     if(scene.kind==='depth'){
       const grid=scene.review.floorEvidence;
       const vertices=[];
@@ -178,11 +191,18 @@ export default function SiteCloud(props:SiteProps) {
         const extent=new T.Box3(),v=new T.Vector3();
         for(const p of [...scene.samples,...scene.cameras.map(c=>c.center),...scene.regions.flatMap(r=>r.vertices)])
           extent.expandByPoint(v.set(...world(...p)).applyMatrix4(eye.matrixWorldInverse));
+        if(display){
+          const {step,origin:[a,b]}=display;
+          for(const rows of Object.values(display.patches))for(const [y,l,r] of rows){
+            for(const i of [l,r])for(const j of [y,y+1])
+              extent.expandByPoint(v.set(...world(a+i*step,b+j*step,0)).applyMatrix4(eye.matrixWorldInverse));
+          }
+        }
         const mid=extent.getCenter(new T.Vector3());
         mid.z=0;mid.applyQuaternion(eye.quaternion);
         orbit.target.add(mid);eye.position.add(mid);
         const size=extent.getSize(v);
-        eye.zoom=T.MathUtils.clamp(.86*Math.min((eye.right-eye.left)/Math.max(.01,size.x),
+        eye.zoom=T.MathUtils.clamp((display ? .78 : .86)*Math.min((eye.right-eye.left)/Math.max(.01,size.x),
           (eye.top-eye.bottom)/Math.max(.01,size.y)),orbit.minZoom,orbit.maxZoom);
       }
       eye.updateProjectionMatrix();

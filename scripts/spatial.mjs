@@ -92,6 +92,12 @@ export async function verifyRuntime(app, name='twin') {
     'Không khớp phiên bản cửa hàng, bố trí, kịch bản hoặc sổ.');
   if (name==='shelf') assert(r.data.capabilities.shelf,'Chưa có chỉ mục ảnh công khai AgriShelf trên máy này.');
   if (name==='shopmap') assert(r.data.capabilities.reports,'Thiếu báo cáo ShopMap hoặc sai phiên bản.');
+  if (r.data.capabilities.reports) {
+    const d=await body('display.json');
+    assert(d.evidenceStatus==='MAP_ONLY' && d.storeId==='site03' && d.data.geometry.bindingStatus==='UNBOUND' &&
+      d.data.geometry.geometryVersion===d.geometryVersion && d.data.geometry.scaleVerified===false &&
+      d.data.geometry.cameras.length===3,'Thiếu bản dựng mặt tủ Site03 hoặc sai phiên bản.');
+  }
   if (name==='motion') {
     const m=await body('motion.json?clip=endcap');
     assert(m.evidenceStatus==='MAP_ONLY' && m.storeId===null && m.geometryVersion &&

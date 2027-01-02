@@ -3,6 +3,7 @@ import type { Cached, Evidence } from './siteContract';
 import type { OpticalData, Region } from './opticalContract';
 import type { ConditionalGeometry } from './floorContract';
 import type { Support } from './captureContract';
+import type { Display, Grid } from './displayContract';
 export type V3=[number,number,number];
 export type DisplayRegion=Pick<Region,'id'|'label'|'componentXYZ'>;
 export type ViewCamera = {
@@ -12,7 +13,7 @@ export type Scene = {
   version:string; bounds:[number,number,number,number]; cameras:ViewCamera[];
 } & ({kind:'depth';review:Evidence|ConditionalGeometry}|{kind:'cache';map:Cached}|{
   kind:'optical';samples:V3[];regions:{id:string;label:string;vertices:V3[]}[];midZ:number;span:number;
-  support?:Set<number>;
+  support?:Set<number>; displayGrid?:Grid;
 });
 type Mat=number[][];
 function camera(id:string,name:string,center:V3,R:Mat,K:Mat,[w,h]:number[]):ViewCamera {
@@ -56,6 +57,21 @@ export function opticalScene(review:OpticalData,order:string[],regions:DisplayRe
 }
 export function runsPath(rows:number[][]) {
   return rows.map(([y,a,b])=>'M'+a+' '+y+'h'+(b-a)+'v1H'+a+'Z').join('');
+}
+export const cellColors={agreement:'#155194',single:'#72adbf',conflict:'#bc5032'};
+export const floorLayers=['agreement','single','conflict'] as const;
+export function displayScene(g:Display['data']['geometry']):Scene{
+  const cameras=g.cameras.map(({cameraId:id,label,cameraToWorld:m,worldToCamera:e,intrinsicMatrix:k,resolution})=>
+    camera(id,label,[m[0][3],m[1][3],m[2][3]],e,k,resolution));
+  const regions=g.faces.map(f=>({id:f.id,label:'Cột '+f.bay+' · Dải '+f.band,vertices:f.vertices}));
+  const {origin:[x,y],shape:[h,w],step}=g.floor;
+  const points=[...regions.flatMap(o=>o.vertices),...cameras.map(c=>c.center),
+    [x,y,0],[x+w*step,y+h*step,0]];
+  const lo=[0,1,2].map(i=>Math.min(...points.map(p=>p[i])));
+  const hi=[0,1,2].map(i=>Math.max(...points.map(p=>p[i])));
+  const span=Math.max(...hi.map((v,i)=>v-lo[i]));
+  return {kind:'optical',version:g.geometryVersion,cameras,regions,samples:[],displayGrid:g.floor,
+    span,midZ:(lo[2]+hi[2])/2,bounds:[lo[0]-.04,lo[1]-.04,hi[0]+.04,hi[1]+.04]};
 }
 export const category:Record<string,string>={shelf:'Kệ',table:'Bàn',chair:'Ghế',box:'Thùng',fixture:'Thiết bị'};
 export const colors = {unknown:'#c9d3df',near:'#bb7554',far:'#6e62a4',single:'#63acc6',multi:'#155194',
