@@ -9,7 +9,20 @@ const trial=z.object({method,separated:z.object({candidate:count,matches:count,r
 const header=source.extend({geometryVersion:hash,calibrationVersion:hash});
 const frame=z.string().regex(/^conditional:[a-f0-9]{64}$/);
 const pair=z.tuple([id,id]);
+const review=z.enum(['FURNITURE_VETO','DUAL_FLOOR_REGION','INCONCLUSIVE']);
+const counts=z.object({FURNITURE_VETO:count,DUAL_FLOOR_REGION:count,INCONCLUSIVE:count});
+const total=(c:z.infer<typeof counts>)=>c.DUAL_FLOOR_REGION+c.FURNITURE_VETO+c.INCONCLUSIVE;
+const stats=z.object({tested:count,assessed:count,unknown:count,near:count})
+  .refine(v=>v.assessed+v.unknown===v.tested&&v.near<=v.assessed);
+const trialStats=z.object({floor:stats,furniture:stats});
+const outlines=z.array(z.array(xy).min(3).max(32)).min(1).max(32);
+const screen=z.object({
+  review:counts,both:counts,fitFrame:count,scoreFrame:count,insetPx:count.max(16),frames:z.array(count),
+  regions:z.record(z.string().regex(/^C[1-6]$/),z.object({floor:outlines,furniture:outlines})),
+  methods:z.object({nominal:trialStats,shared:trialStats,local:trialStats,tilted:trialStats,context:trialStats}),
+});
 export const floorSummary=header.extend({data:z.object({
+  screen,
   selected:z.enum(['fixed','regularized']),coordinateFrame:frame,parentGeometryVersion:hash,
   bindingStatus:z.literal('UNBOUND'),sourceReferences:z.array(hash),cameras:z.array(id).min(3),isolated:z.array(id),
   order:z.array(id).length(6),fit:z.array(count).length(4),held:z.array(count).length(4),trials:z.array(trial).length(4),
@@ -26,6 +39,11 @@ export const floorSummary=header.extend({data:z.object({
     v.cameras.length+v.isolated.length===6&&new Set([...v.cameras,...v.isolated]).size===6&&
     v.order.every(id=>v.cameras.includes(id)||v.isolated.includes(id))&&v.edges.every(e=>!e.spanning||e.accepted)&&
     v.pairs.length===v.cameras.length*(v.cameras.length-1)/2&&
+    total(v.screen.review)===v.floor.pointCount&&total(v.screen.both)===v.floor.both&&
+    v.fit.includes(v.screen.fitFrame)&&![...v.fit,...v.held].includes(v.screen.scoreFrame)&&
+    v.cameras.every(c=>v.screen.regions['C'+(v.order.indexOf(c)+1)])&&
+    Object.values(v.screen.methods).every(m=>m.floor.tested===v.screen.methods.nominal.floor.tested&&
+      m.furniture.tested===v.screen.methods.nominal.furniture.tested)&&
     chosen?.repeat?.fit===v.floor.pointCount&&v.trials.every(t=>t.separated.matches===chosen.separated.matches)&&
     v.pairs.reduce((n,r)=>n+r.accepted,0)===chosen.separated.candidate&&
     v.pairs.reduce((n,r)=>n+r.matches,0)===chosen.separated.matches;
@@ -41,9 +59,9 @@ const geometry=depthRecord.extend({
 export type ConditionalGeometry=z.infer<typeof geometry>;
 const support=z.object({cameraId:id,pixel:xy,
   images:z.array(z.object({imageId:id,sourceChecksum:hash,photo:z.boolean(),frame:count,residual:n,
-    stable:z.boolean()})).min(1).max(4)});
+    stable:z.boolean(),region:z.enum(['FLOOR_REGION','FURNITURE_REGION','UNREVIEWED'])})).min(1).max(4)});
 export const floorAsset=header.extend({data:z.object({geometry,
-  cells:z.array(z.object({index:count,xy,repeatedViews:count,stableViews:count,support:z.array(support).min(2).max(6)}))
+  cells:z.array(z.object({index:count,xy,repeatedViews:count,stableViews:count,review,support:z.array(support).min(2).max(6)}))
     .min(1).max(512),
 })}).refine(r=>{
   const {geometry:g,cells}=r.data;
@@ -53,7 +71,10 @@ export const floorAsset=header.extend({data:z.object({geometry,
     g.storeId===r.storeId&&g.sessionId===r.sessionId&&
     g.cameras.every(c=>c.calibrationVersion===r.calibrationVersion&&c.coordinateFrame===g.coordinateFrame&&
       g.floorEvidence.cameras.some(v=>v.cameraId===c.cameraId))&&
-    cells.every(({index,xy:[a,b],support,repeatedViews,stableViews},i)=>i===index&&a>=x&&b>=y&&a<w&&b<h&&
+    cells.every(({index,xy:[a,b],support,repeatedViews,stableViews,review},i)=>i===index&&a>=x&&b>=y&&a<w&&b<h&&
+      (review==='FURNITURE_VETO')===support.some(v=>v.images.some(m=>m.region==='FURNITURE_REGION'))&&
+      (review==='FURNITURE_VETO'||(review==='DUAL_FLOOR_REGION')===(support.filter(v=>
+        v.images.some(m=>m.region==='FLOOR_REGION')).length>=2))&&
       new Set(support.map(v=>v.cameraId)).size===support.length&&
       support.filter(v=>v.images.length>1).length===repeatedViews&&
       support.filter(v=>v.images.some(m=>m.stable)).length===stableViews&&
@@ -74,7 +95,10 @@ export function linkedFloor(r:Report,s:FloorStudy,a:FloorResult){
     g.cameras.every((c,i)=>c.cameraId===s.data.cameras[i])&&cells.length===f.pointCount&&
     cells.filter(p=>p.repeatedViews>=2).length===f.repeated&&cells.filter(p=>p.stableViews>=2).length===f.stable&&
     cells.filter(p=>p.repeatedViews>=2&&p.stableViews>=2).length===f.both&&
+    review.options.every(k=>cells.filter(p=>p.review===k).length===s.data.screen.review[k]&&
+      cells.filter(p=>p.review===k&&p.repeatedViews>=2&&p.stableViews>=2).length===s.data.screen.both[k])&&
     cells.every(p=>p.support.every(v=>v.images.every(i=>s.data.fit.includes(i.frame)&&Math.abs(i.residual)<=f.band&&
+      (i.region==='UNREVIEWED'||(i.photo&&s.data.screen.frames.includes(i.frame)))&&
       r.data.inputs.some(photo=>photo.cameraId===v.cameraId&&i.imageId===photo.imageId&&i.sourceChecksum===photo.sourceChecksum&&
         i.frame===photo.frame&&i.photo===(photo.checksumDomain==='rectified_png')))));
 }

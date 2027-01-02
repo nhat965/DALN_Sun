@@ -12,12 +12,16 @@ const SiteCloud=lazy(()=>import('./SiteCloud'));
 type Cell=FloorResult['data']['cells'][number];
 type Sensor=Cell['support'][number];
 const labels={publisher:'Tư thế công bố',optical:'Ghép tương đối',fixed:'Cố định tâm',regularized:'Cho tâm dịch chuyển'};
-const filters={both:'Lặp và ít nhạy',stable:'Ít nhạy với góc',repeated:'Lặp theo thời gian',all:'Toàn bộ ô đa góc'};
+const verdict={FURNITURE_VETO:'Chạm vùng đồ đạc',DUAL_FLOOR_REGION:'Trong vùng sàn ở ≥ 2 góc',INCONCLUSIVE:'Chưa đủ bằng chứng'};
+const regions={FLOOR_REGION:'Vùng sàn hoặc thảm',FURNITURE_REGION:'Vùng đồ đạc',UNREVIEWED:'Chưa phân loại'};
+const filters={...verdict,both:'Lặp và ít nhạy',stable:'Ít nhạy với góc',repeated:'Lặp theo thời gian',all:'Toàn bộ ô đa góc'};
 const accept={both:(p:Cell)=>p.stableViews>=2&&p.repeatedViews>=2,stable:(p:Cell)=>p.stableViews>=2,
+  FURNITURE_VETO:(p:Cell)=>p.review==='FURNITURE_VETO',INCONCLUSIVE:(p:Cell)=>p.review==='INCONCLUSIVE',
+  DUAL_FLOOR_REGION:(p:Cell)=>p.review==='DUAL_FLOOR_REGION',
   repeated:(p:Cell)=>p.repeatedViews>=2,all:()=>true};
 const alias=(s:FloorStudy,id:string)=>'C'+(s.data.order.indexOf(id)+1);
 
-function Photo({s,v,active,choose,common}:{s:FloorStudy;v:Sensor;active:boolean;choose:()=>void;common?:number}){
+function Photo({s,v,active,choose,common,outline}:{s:FloorStudy;v:Sensor;active:boolean;choose:()=>void;common?:number;outline:boolean}){
   const [frame,select]=useState(()=>common??v.images.find(i=>i.photo)?.frame??v.images[0].frame);
   const [failed,fail]=useState(false);
   const [zoom,setZoom]=useState(false);
@@ -36,6 +40,11 @@ function Photo({s,v,active,choose,common}:{s:FloorStudy;v:Sensor;active:boolean;
       aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>
       <svg className="st-pair-image" viewBox={zoom?[x-76,y-57,152,114].join(' '):'-.5 -.5 640 480'}>
         <image key={url} width="640" height="480" x="-.5" y="-.5" href={url} onError={()=>fail(true)}/>
+        {outline&&s.data.screen.frames.includes(frame)&&(['floor','furniture'] as const).map(key=>
+          <g key={key} strokeWidth={zoom?1:2.5} stroke={key==='floor'?'#5eefff':'#ff87c5'}
+            fill={key==='floor'?'#5eefff':'#fe55ab'} fillOpacity={.21} strokeDasharray={key==='floor'?undefined:'6 3'}>
+            {s.data.screen.regions[cam][key].map((points,i)=><polygon key={i} points={points.join(' ')}/>)}
+          </g>)}
         <circle cx={x} cy={y} r={zoom?3:10} fill="none" stroke="#17243a" strokeWidth={zoom?2:7}/>
         <circle cx={x} cy={y} r={zoom?3:10} fill="none" stroke="#ffde70" strokeWidth={zoom?1:3}/>
         <circle cx={x} cy={y} r={zoom?.6:2} fill="white"/>
@@ -45,14 +54,15 @@ function Photo({s,v,active,choose,common}:{s:FloorStudy;v:Sensor;active:boolean;
       {shot.photo&&<Button onClick={()=>fail(false)}>Thử lại</Button>}</div>}
     <div className="st-row st-between"><span>({fmt(x,1)}, {fmt(y,1)}) px</span>
       <Status tone={shot.stable?'neutral':'warning'}>{shot.stable?'Ít nhạy':'Nhạy với góc'}</Status></div>
-    <p>Độ sâu quang học lệch {fmt(shot.residual,3)} đơn vị mô hình.</p>
+    <p><b>{regions[shot.region]}</b> · Độ sâu lệch {fmt(shot.residual,3)} đơn vị mô hình.</p>
   </article>;
 }
 
 function Explore({s,data}:{s:FloorStudy;data:FloorResult['data']}){
   const {geometry:g,cells}=data;
   const [mode,setMode]=useState<'2D'|'3D'>('2D');
-  const [filter,setFilter]=useState<keyof typeof filters>(s.data.floor.both?'both':'all');
+  const [filter,setFilter]=useState<keyof typeof filters>(s.data.screen.review.DUAL_FLOOR_REGION?'DUAL_FLOOR_REGION':'all');
+  const [outline,mark]=useState(true);
   const [index,select]=useState(-1);
   const [camera,focus]=useState('');
   const [frustum,toggle]=useState(false);
@@ -105,10 +115,15 @@ function Explore({s,data}:{s:FloorStudy;data:FloorResult['data']}){
             onChange={e=>onProbe(probes[+e.target.value].index)}/>
           <Button aria-label="Ô sau" disabled={pos===probes.length-1} onClick={()=>onProbe(probes[pos+1].index)}><ArrowRight size={16}/></Button>
         </div>
+        <div className="st-row st-between">
+          <Status tone={probe.review==='FURNITURE_VETO'?'warning':'neutral'}>{verdict[probe.review]}</Status>
+          <label className="iv-check"><input type="checkbox" checked={outline} onChange={e=>mark(e.target.checked)}/>Vùng đối chiếu</label>
+        </div>
         <p>Tâm ({probe.xy.map(n=>fmt(n,2)).join(', ')}) · Mặt giả định Z = 0. Bấm ảnh để phóng to. Khung giữa các góc có thể khác nhau.</p>
         <div className="st-cell-photos">{probe.support.map(v=><Photo key={probe.index+v.cameraId} v={v} s={s} common={common} active={selected===v.cameraId}
-          choose={()=>change({camera:v.cameraId})}/>)}</div>
-        <p>Vòng vàng là điểm chiếu thử. Một tín hiệu gần sàn vẫn có thể rơi vào chân kệ hoặc vật cản.</p>
+          outline={outline} choose={()=>change({camera:v.cameraId})}/>)}</div>
+        <p>Vòng vàng là điểm chiếu thử. {outline?'Viền liền màu lam khoanh sàn hoặc thảm, nét đứt màu hồng khoanh đồ đạc. ':''}
+          Các vùng được khoanh theo ảnh, bỏ qua dải biên {s.data.screen.insetPx} px. Chưa xác minh lối đi.</p>
       </>}
     </aside>
   </div>;
@@ -139,6 +154,27 @@ function Diagnostics({s}:{s:FloorStudy}){
     </details>
   </section>;
 }
+function Screening({s}:{s:FloorStudy}){
+  const {review:r,both:b,methods,fitFrame,scoreFrame}=s.data.screen;
+  const names={nominal:'Mặt Z = 0',context:'Thêm tia lân cận',shared:'Dịch mặt chung',local:'Dịch từng góc',tilted:'Mặt nghiêng từng góc'};
+  return <section className="iv-panel st-stack st-trace">
+    <h2>Đối chiếu vùng sàn và đồ đạc</h2>
+    <p>{r.DUAL_FLOOR_REGION} ô khớp vùng sàn ở ít nhất hai góc, {r.FURNITURE_VETO} ô chạm vùng đồ đạc, {r.INCONCLUSIVE} ô chưa rõ.
+      Trong {s.data.floor.both} ô vừa lặp vừa ít nhạy với góc, vẫn có {b.FURNITURE_VETO} ô chạm đồ đạc.</p>
+    <details><summary>So sánh độ sâu trên khung {scoreFrame}</summary>
+      <p>Ước lượng từ khung {fitFrame}, đối chiếu trên vùng ảnh tách biệt ở cùng camera.
+        Mỗi tỉ số đếm số điểm gần mặt phẳng trên số điểm đánh giá được trong vùng đã khoanh.
+        Ở vùng đồ đạc, đây là dấu hiệu nhận nhầm.</p>
+      {Object.entries(methods).map(([k,t])=><article className="st-pair-row" key={k}>
+        <b>{names[k as keyof typeof names]}</b>
+        <p>{!t.floor.assessed&&!t.furniture.assessed?'Thiếu vùng khớp để ước lượng.':
+          'Sàn '+t.floor.near+'/'+t.floor.assessed+' · Đồ đạc '+t.furniture.near+'/'+t.furniture.assessed}
+          {' '}· Chưa rõ {fmt(t.floor.unknown+t.furniture.unknown)} điểm</p>
+      </article>)}
+      <p>Khoanh vùng thủ công trong phiên nghiên cứu. Không có kiểm định độc lập. Các phương án dịch mặt chỉ dùng để đối chiếu.</p>
+    </details>
+  </section>;
+}
 function FloorWorkspace({r,s}:{r:Report;s:FloorStudy}){
   const {floor:f}=s.data;
   const g=useSpatial('geometry',{source:'conditional',version:s.geometryVersion},floorAsset,s.checksum,true,a=>linkedFloor(r,s,a));
@@ -154,6 +190,7 @@ function FloorWorkspace({r,s}:{r:Report;s:FloorStudy}){
       <p>Giữ tâm lắp đặt và ước lượng lại hướng camera. Mỗi tiêu chí cần ít nhất hai góc có độ sâu lệch tối đa
         {' '}{fmt(f.band,2)} đơn vị mô hình so với tia chiếu đến Z = 0. Chưa xác định ranh giới hoặc lối đi.</p>
     </div>
+    <Screening s={s}/>
     <Diagnostics s={s}/>
   </>;
 }

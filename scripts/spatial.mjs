@@ -14,6 +14,7 @@ const taskModules = {
   retail0:'scripts.spatial_retail0',
   centres:'scripts.spatial_conditional',
   floor:'scripts.spatial_floor',
+  screen:'scripts.spatial_screen',
   shelf:'packages.dataset_validation.shelf_count_audit',
   transfer:'packages.dataset_validation.shelf_category_transfer', storage:'packages.dataset_manifest.inventory_storage',
 };

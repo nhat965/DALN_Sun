@@ -17,6 +17,12 @@ test('conditional comparison uses one connected component and a separate frame',
   const r=report.parse((await get('reconstruction.json')).body);
   const s=floorSummary.parse((await get('floor.json')).body);
   assert.ok(sameStudy(r,s));
+  const {screen,floor}=s.data;
+  assert.equal(Object.values(screen.review).reduce((a,b)=>a+b,0),floor.pointCount);
+  assert.ok(screen.both.FURNITURE_VETO>0 && !s.data.fit.includes(screen.scoreFrame));
+  const shifted=structuredClone(s);
+  shifted.data.screen.scoreFrame=shifted.data.screen.fitFrame;
+  assert.equal(floorSummary.safeParse(shifted).success,false);
   assert.notEqual(r.calibrationVersion,s.calibrationVersion);
   assert.ok(s.data.edges.filter(e=>e.spanning).every(e=>e.accepted));
   assert.ok(s.data.trials.every(trial=>trial.depth.matches===s.data.trials[0].depth.matches));
@@ -42,6 +48,12 @@ test('all stereo cell traces independently reproject to the matching sensor and 
   assert.ok(Buffer.byteLength(JSON.stringify(raw))<524288);
   const a=floorAsset.parse(raw);
   assert.ok(linkedFloor(r,s,a));
+  const veto=a.data.cells[7];
+  assert.equal(veto.review,'FURNITURE_VETO');
+  assert.ok(veto.support.every(v=>v.images.every(i=>i.region===(i.frame===255?'UNREVIEWED':'FURNITURE_REGION'))));
+  const relabeled=structuredClone(a);
+  relabeled.data.cells[7].review='DUAL_FLOOR_REGION';
+  assert.equal(floorAsset.safeParse(relabeled).success,false);
   const g=a.data.geometry;
   const scene=depthScene(g,s.data.order);
   assert.ok(scene.cameras.every(c=>c.name==='C'+(s.data.order.indexOf(c.id)+1)));
