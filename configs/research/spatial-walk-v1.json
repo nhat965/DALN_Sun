@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "shopmap.walk.study.1",
+  "releaseState": "RESEARCH_ONLY",
+  "bindingStatus": "UNBOUND",
+  "prior": "spatial-site03-v1.json",
+  "intent": "Test the bounded local image path at 5, 10, 15 and 20 distinct centres. Study track growth and a tentative supporting plane. No image can assert authorisation, physical scale, walkability or a surveyed boundary.",
+  "benchmark": {
+    "sourceMode": "synthetic",
+    "status": "SIMULATION_ONLY",
+    "registry": "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+    "layout": "Use the exact R12 furnishings, wall segments and floor of spatialRegistry for test rendering only. Procedural grayscale texture. Two distinct textures, a varied floor and a deliberately repeated tile with no unique marks on the floor. Walls and furnishings remain fixed. Neither the room nor its texture represents a real shop.",
+    "images": "Project the planes analytically through an ideal pinhole with a depth buffer. JPEG quality 91, 640 x 480, fx=fy=512 and centered principal point. Independent noise from fixed seed 71. Encode and decode each view in memory only. Supply the true K in a separate run from estimated f = max(W,H). Never supply pose, object labels, scene shape, height or scale to the solver.",
+    "prefixes": [5,10,15,20],
+    "path": "Ordered left to right, t = i/19. Centre (3.6 + 4.7t, 3.7 + .45sin(2pi t), 1.55 + .06sin(4pi t)), target (5.7 + 1.8t,6.6,.52), zero roll. No skipping unfavourable frames or using later views to solve shorter prefixes.",
+    "score": "Compare all methods. Use first seed camera as rigid gauge and only seed separation for scale. No Procrustes fit using later poses. Report seed rotation, non-seed centre and orientation error, reprojection, registered ratio, landmark support. Include every failed attempt. Evaluate plane tilt, height and distance of selected landmarks to synthetic Z=0 only on eligible solutions. Relative model lengths or fractions of seed baseline, no real-world error. Test tied to this R12 path, not a phone benchmark."
+  },
+  "local": {
+    "method": "WALK_ROOTSIFT",
+    "maxImages": 20,
+    "maxSeeds": 3,
+    "maxPoints": 1500,
+    "initialCap": 320,
+    "newCap": 120,
+    "minSupport": 6,
+    "baseline": "Use the existing SIFT, ORB and AKAZE methods and geometric thresholds. The same intake and held-out rules apply.",
+    "candidate": "Use RootSIFT from the same SIFT features. Keep all-pairs verification. Order initializations by support, spatial extent and parallax. Distribute new landmarks over frames and a regular image grid. Check additional observations of existing tracks for reprojection and positive depth. Solve by PnP then optimize with fixed seed. Select by registration count, then multi-view landmarks then total landmarks. No threshold choice on the evaluation sets."
+  },
+  "plane": {
+    "hypothesis": "Camera held upright and looking approximately level while moving. Estimate rough up as the average of image -Y axes. Fit a support plane by RANSAC to sparse points seen by at least three cameras, with positive camera height, bounded tilt and no marked region used for fitting. Check spread, number of supporting cameras and depth distribution. Reject when underdetermined. Report disagreement with assumptions, including the possibility of a table instead of the floor. Only expose support points. No automatic hull, CAD or walkable area.",
+    "minCameras": 4,
+    "minPoints": 18,
+    "tiltLimitDeg": 35,
+    "minAlignment": 0.8,
+    "depthBandFraction": 0.025,
+    "minHeightOverRange": 0.12,
+    "minSecondSpreadOverRange": 0.035,
+    "maxBelowFraction": 0.12,
+    "iterations": 640,
+    "seed": 37
+  },
+  "real": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "storeId": "site03",
+    "sessionId": "007_site03_sparse_tracks",
+    "training": [45],
+    "diagnostic": [58, 182, 295, 412],
+    "note": "Same six fixed, strongly downward-looking cameras. Single-view inputs as in the image-only study. Use computed SIFT control exclusion for all four methods including RootSIFT, estimated and rectified K together. Same pair scorer and all 15 pair slots. Compare the new method with SIFT, ORB and AKAZE. No affine in this comparison. No tuning. Never infer that the upright-motion assumption is met or expose a verified floor on these inputs."
+  },
+  "limits": ["NO_PHYSICAL_CALIBRATION", "NO_SURVEY", "NO_SYNC", "NO_TRAJECTORIES", "NO_BINDING"]
+}
