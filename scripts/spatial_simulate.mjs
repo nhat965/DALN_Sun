@@ -24,7 +24,7 @@ if(import.meta.main){
   if(!flags.length || record){
     const r=await runScenarios();
     if(record)await writeFile(new URL('../reports/tasks/spatial_intelligence_digital_twin_v1/simulation_results.json',
-      import.meta.url),JSON.stringify(r,null,2)+'\n');
+      import.meta.url),JSON.stringify(r,null,2)+'\n',{flag:'wx'});
     console.table(r.study.map(x=>({scenario:x.input.scenario,collisions:x.collisions.length,
       lostShelves:x.unreachableShelves,exitReachable:x.exitAccessible,
       visibleCells:x.coverage.visibleCells,visibleFaces:x.coverage.visibleFaces,inventory:x.inventory?.status??'-'})));

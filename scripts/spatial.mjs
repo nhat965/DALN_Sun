@@ -110,7 +110,7 @@ async function runApp(name,doctor,open) {
   console.log('Giao diện '+stamp.bundle.slice(0,12)+' · Nguồn '+stamp.source.slice(0,12));
   const [binary,...flags]=pythonCommand();
   const py=spawnSync(binary,[...flags,'-B','-c',
-    'import sys,cv2,scipy,numpy,PIL,psutil; print(sys.version.split()[0], cv2.__version__)'],
+    'import sys,cv2,scipy,numpy,PIL,psutil,pyarrow; from packages.shopmap.experiment import capture_report; print(sys.version.split()[0], cv2.__version__)'],
     {...options,encoding:'utf8',timeout:8000});
   console.log(py.status===0?'Python và OpenCV · '+py.stdout.trim():
     'Thiếu môi trường hình học ngoại tuyến. Vẫn có thể xem kết quả đã dựng.');

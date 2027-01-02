@@ -1,0 +1,80 @@
+name: Spatial Intelligence Digital Twin v1
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [feature/inventory-digital-twin-v1]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.head_ref == 'feature/spatial-intelligence-digital-twin-v1' && github.event.pull_request.head.repo.full_name == github.repository
+    name: ShopMap, R12 replay, spatial UI and inventory boundaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 24.16.0
+          package-manager-cache: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: '3.12.10'
+      - name: Verify the stacked refs and the clean source
+        env:
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+          BASE_COMMIT: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test "$(git rev-parse HEAD^1)" = "$BASE_COMMIT"
+          test "$(git rev-parse HEAD^2)" = "$HEAD_COMMIT"
+          git diff --check HEAD^1 HEAD
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD -- '*.mjs' | xargs -0 -r -n 1 node --check
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD -- '*.py' | xargs -0 -r python -c 'import pathlib, sys; [compile(pathlib.Path(p).read_bytes(), p, "exec") for p in sys.argv[1:]]'
+          printf 'Spatial head %s on %s, merge %s\n' "$HEAD_COMMIT" "$BASE_COMMIT" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          npm ci
+          npm --prefix frontend ci
+          npm run frontend:build
+      - name: Reproduce the ShopMap bridge, R12 and optional-data behavior
+        env:
+          SMARTSTORE_INVENTORY_ROOT: ${{ runner.temp }}/study
+          SMARTSTORE_SHOPMAP_ROOT: ${{ runner.temp }}/no-shopmap
+        run: |
+          npm run test:spatial-twin
+          npm run test:inventory
+          npm run test:evidence-state-engine
+          npm run test:contracts
+          npm --prefix frontend test
+          npm run validate:manifests
+      - name: Geometry in a separate CPU environment
+        env:
+          SMARTSTORE_INVENTORY_ROOT: ${{ runner.temp }}/study
+          SMARTSTORE_SHOPMAP_ROOT: ${{ runner.temp }}/no-shopmap
+        run: |
+          python -m venv "$RUNNER_TEMP/geometry"
+          source "$RUNNER_TEMP/geometry/bin/activate"
+          python -m pip install --only-binary=:all: --require-hashes -r requirements/spatial-research.txt
+          mapfile -t modules < <(find tests -maxdepth 1 -name 'test_spatial_*.py' ! -name test_spatial_shelf.py -printf '%f\n' | sed 's/\.py$//' | sort)
+          test "${#modules[@]}" -gt 0
+          PYTHONPATH=tests python -m unittest "${modules[@]}"
+          SMARTSTORE_SPATIAL_PYTHON="$(command -v python)" npm run retail:spatial:doctor
+      - name: Shelf and ledger contracts in the inventory environment
+        env:
+          SMARTSTORE_INVENTORY_ROOT: ${{ runner.temp }}/study
+        run: |
+          python -m pip install --only-binary=:all: -r requirements/retail-intelligence.lock.txt
+          python -m pip install --only-binary=:all: --require-hashes -r requirements/inventory-shelf.lock.txt
+          python -m unittest discover -s tests -p test_spatial_shelf.py
+          python -m unittest discover -s tests/python -p 'test_inventory*.py'
+          git diff --exit-code
+          echo "External media and local browser runs are separate. No release gate is changed." >> "$GITHUB_STEP_SUMMARY"
