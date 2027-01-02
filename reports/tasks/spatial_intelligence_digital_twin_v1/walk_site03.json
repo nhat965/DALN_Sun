@@ -1,0 +1,664 @@
+{
+  "bindingStatus": "UNBOUND",
+  "checks": 24,
+  "evaluation": [
+    58,
+    182,
+    295,
+    412
+  ],
+  "evidenceStatus": "MAP_ONLY",
+  "limitations": [
+    "NO_PHYSICAL_CALIBRATION",
+    "NO_SURVEY",
+    "NO_SYNC",
+    "NO_TRAJECTORIES",
+    "NO_BINDING"
+  ],
+  "limits": "Same six fixed, strongly downward-looking cameras. Single-view inputs as in the image-only study. Use computed SIFT control exclusion for all four methods including RootSIFT, estimated and rectified K together. Same pair scorer and all 15 pair slots. Compare the new method with SIFT, ORB and AKAZE. No affine in this comparison. No tuning. Never infer that the upright-motion assumption is met or expose a verified floor on these inputs.",
+  "physicalAccuracy": null,
+  "primaryInputs": 6,
+  "priorAuditLF": "ef5cfd9a7be3ef9cefbd4d4c578fcabe29283dce963c00db18f85006a4e0c8d7",
+  "protocolLF": "e264bd7e8c0491d268eb27a4212ac2b564f21d55301e4285c0ce28b8bf2b1085",
+  "rectifiedGrayDigests": {
+    "C1_f0045_eye0": "4d604f9c716a4d698bd2ae624249070f3ec1292207484055e7695195f82fda1b",
+    "C1_f0058_eye0": "cf64894d5985f593cbe54bb78d25245d2c308e200657b446631a70283c6f1c67",
+    "C1_f0182_eye0": "8cd5ef1d2b4bd688506c7a6c5addc9dc360071c4ca56d0faa8be07b99028f1f4",
+    "C1_f0295_eye0": "cb2477a74536bfb74e3781c2df18a1700a94239eceb38de5d240e30335229e58",
+    "C1_f0412_eye0": "17ac5c42fc195201d5dab36de60fbd09532c46d57b3afe6afdf6b4e7fa41b615",
+    "C2_f0045_eye0": "11c155642d579d9c4bac5dcf47e95cb176e0b1d78cb1fccf46c2ab7d42f95c7f",
+    "C2_f0058_eye0": "114e00e058b984666564544f420850e8864e241370bcdf91b210d47828fbebb7",
+    "C2_f0182_eye0": "2bfd519480ae50ab3ffbb5093d55c3dc2f047205785c27cf8e9a7d7106f67f77",
+    "C2_f0295_eye0": "9ac43748e039a2cd11e84cb3a048f1ef19b50b0d4f4edf60ca24cd1f559b024f",
+    "C2_f0412_eye0": "4e7d0907f974441b538c66b03a4ea50531c2f11597bb7e629798bc31e5c4550b",
+    "C3_f0045_eye0": "de88d87214f0147c859926066acce162171641c41b5ba6d698a9f9933fc8b245",
+    "C3_f0058_eye0": "215ef27cc67230851992b7f93002a5edbe91706bcf4145cd3162e72dbb636250",
+    "C3_f0182_eye0": "bc0dc589cdff22d52147aa3e204e8bc1dcd7db07b1cbd90335eeee725b7604ce",
+    "C3_f0295_eye0": "b557f864ad9bcbdea0c5d378dd0f60cd9c52d5add92d7029c1285f054148de28",
+    "C3_f0412_eye0": "5d68f5de5c0956333f587f1d91adc88f13afc4630c32ae60316f858aa3c9f3ba",
+    "C4_f0045_eye0": "794d1ac77fd001e3d643dda8958c81a5c42263097c1478792756980964d5402f",
+    "C4_f0058_eye0": "8c99e8c140bbc2e201d8f88aa2fc17781e2cf6a08e150998339c774090bcd10f",
+    "C4_f0182_eye0": "f1fa15f30b756987e27f798e3fb23afc6da0810b2b20740473699b27c9245786",
+    "C4_f0295_eye0": "3e98c9ae6dbe59e654bd9c0eefdef2f604cba802af6776f219ec192081e91a9c",
+    "C4_f0412_eye0": "55ea7b38a86d4f01329ab10619ac32714f36a5b772fb786936088382857de7f6",
+    "C5_f0045_eye0": "cc6c287735a1ded8e30b07a473dc571dd1ec7cd763a0b9915dac9c9f8494be0e",
+    "C5_f0058_eye0": "d7fbea4bebc88ab2742aea33da3c4b6d6505df3edb44b70626b7c6bd4170771e",
+    "C5_f0182_eye0": "df903fa26cb86b6ba33efcd2ebcc875ce837268bd56607a3dd561f6706e0a1c6",
+    "C5_f0295_eye0": "ffc5380833cf1e800e089a486c03955dc9fabe329e0d0ba9b6c7e989a1c7ac58",
+    "C5_f0412_eye0": "0a0a1dd2778205208509f62fd33e11521d7cfeb81035f13c1f98f5c42bff7c92",
+    "C6_f0045_eye0": "98e4e1f9e6095add4856213f0620b8c599e26b7f740d3192cf62578486d4ec18",
+    "C6_f0058_eye0": "c105d4aeadb57cc33db409ab906995c9526ff17d9fe88d91242f1291bb6881d7",
+    "C6_f0182_eye0": "345b140a462389e95cc91fc3796ece75ed79db4c5cf3cdb88297ca9f41965329",
+    "C6_f0295_eye0": "4c1d43612b3a0fcfd764fb8096eef4664e20f4d8bec1ef927bc2c60955ba402a",
+    "C6_f0412_eye0": "70b5118465a3e85134de1fcc23013229e24b22842a5fb9dd435aa2f9d37ea325"
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "results": {
+    "estimated": {
+      "AKAZE": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 243,
+            "matches": 286,
+            "positive": 281,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 88,
+            "matches": 121,
+            "positive": 116,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 33,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 66,
+            "p50": 0.22656450900914699,
+            "p90": 0.898996404190203,
+            "p95": 0.9820094634529494,
+            "p99": 1.1089461572176804
+          },
+          "summedStageMs": 460.4582997271791,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 88,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "ORB": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 264,
+            "matches": 286,
+            "positive": 278,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 108,
+            "matches": 121,
+            "positive": 113,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 30,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 60,
+            "p50": 0.22279124816846807,
+            "p90": 0.7866454734591336,
+            "p95": 0.8316965953846588,
+            "p99": 0.8550813717152744
+          },
+          "summedStageMs": 1987.5475000590086,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 108,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "SIFT": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 263,
+            "matches": 286,
+            "positive": 281,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 107,
+            "matches": 121,
+            "positive": 116,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 54,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 108,
+            "p50": 0.1673936659150734,
+            "p90": 0.5961074664729455,
+            "p95": 0.8022174475516848,
+            "p99": 1.0187665906130232
+          },
+          "summedStageMs": 1354.8089999239892,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 107,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "WALK_ROOTSIFT": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 264,
+            "matches": 286,
+            "positive": 281,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 108,
+            "matches": 121,
+            "positive": 116,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "initializations": [
+            {
+              "multiView": 0,
+              "points": 66,
+              "registered": 2,
+              "seed": [
+                "C2_f0045",
+                "C4_f0045"
+              ]
+            },
+            {
+              "multiView": 0,
+              "points": 16,
+              "registered": 2,
+              "seed": [
+                "C5_f0045",
+                "C6_f0045"
+              ]
+            }
+          ],
+          "multiViewLandmarks": 0,
+          "pointCount": 66,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 132,
+            "p50": 0.23679932077487736,
+            "p90": 0.5436514236222606,
+            "p95": 0.6286695347591869,
+            "p99": 0.8345985277845549
+          },
+          "summedStageMs": 1258.410600014031,
+          "supportPlane": {
+            "reason": "INSUFFICIENT_MULTI_VIEW_SUPPORT",
+            "status": "UNAVAILABLE",
+            "usableAsFloor": false
+          },
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 108,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      }
+    },
+    "supplied": {
+      "AKAZE": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 263,
+            "matches": 286,
+            "positive": 275,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 107,
+            "matches": 121,
+            "positive": 112,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 34,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 68,
+            "p50": 0.22551357788121498,
+            "p90": 0.702569235528319,
+            "p95": 0.7494836633058561,
+            "p99": 0.7903069935265913
+          },
+          "summedStageMs": 513.3289999794215,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 107,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "ORB": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 266,
+            "matches": 286,
+            "positive": 276,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 109,
+            "matches": 121,
+            "positive": 112,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 29,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 58,
+            "p50": 0.15785656812115528,
+            "p90": 0.6961293502959646,
+            "p95": 0.9882939502758687,
+            "p99": 1.0471212990423655
+          },
+          "summedStageMs": 584.6930999541655,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 109,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "SIFT": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 244,
+            "matches": 286,
+            "positive": 276,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 88,
+            "matches": 121,
+            "positive": 112,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "multiViewLandmarks": 0,
+          "pointCount": 53,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 106,
+            "p50": 0.19192951417788412,
+            "p90": 0.511516291027968,
+            "p95": 0.5676207305648656,
+            "p99": 0.6750906951198646
+          },
+          "summedStageMs": 1551.5531991841272,
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 88,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      },
+      "WALK_ROOTSIFT": {
+        "agreement": {
+          "all": {
+            "allSlots": 838,
+            "candidate": 263,
+            "matches": 286,
+            "positive": 275,
+            "reference": 0,
+            "referenceAllSlots": 101
+          },
+          "allMatches": 838,
+          "allPairs": 15,
+          "comparablePairs": 1,
+          "separated": {
+            "allSlots": 421,
+            "candidate": 107,
+            "matches": 121,
+            "positive": 112,
+            "reference": 0,
+            "referenceAllSlots": 50
+          }
+        },
+        "allPairSlots": 15,
+        "fit": {
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "initializations": [
+            {
+              "multiView": 0,
+              "points": 65,
+              "registered": 2,
+              "seed": [
+                "C2_f0045",
+                "C4_f0045"
+              ]
+            },
+            {
+              "multiView": 0,
+              "points": 26,
+              "registered": 2,
+              "seed": [
+                "C3_f0045",
+                "C4_f0045"
+              ]
+            },
+            {
+              "multiView": 0,
+              "points": 17,
+              "registered": 2,
+              "seed": [
+                "C5_f0045",
+                "C6_f0045"
+              ]
+            }
+          ],
+          "multiViewLandmarks": 0,
+          "pointCount": 65,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "reprojectionPx": {
+            "n": 130,
+            "p50": 0.17689774905288108,
+            "p90": 0.46130719391380975,
+            "p95": 0.5136553978100895,
+            "p99": 0.7203560870463844
+          },
+          "summedStageMs": 1278.7335999310017,
+          "supportPlane": {
+            "reason": "INSUFFICIENT_MULTI_VIEW_SUPPORT",
+            "status": "UNAVAILABLE",
+            "usableAsFloor": false
+          },
+          "unregisteredCameras": [
+            "C1_f0045",
+            "C3_f0045",
+            "C5_f0045",
+            "C6_f0045"
+          ]
+        },
+        "supportedPairs": [
+          {
+            "accepted": 107,
+            "ids": [
+              "C2_f0045",
+              "C4_f0045"
+            ],
+            "matches": 121
+          }
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "cpuSeconds": 38.546875,
+    "opencv": "4.13.0",
+    "peakRSS": 337866752,
+    "wallSeconds": 47.89116090000607
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.walk.study.1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "sourceChecksums": {
+    "C1_f0045": "8f197e9ebcc474f68c23925c847e758bd40c8376b83c87327ee88fc9d04be444",
+    "C1_f0058": "2cb05056ae3d25a5188b1c02b912d4c3c165abba195e93fa24b6881f5f206b42",
+    "C1_f0182": "1f1716c4b9ae107a0481b544adc20c389eae6c9ab137e51078d152b2ffcc8de2",
+    "C1_f0295": "f2d6d6795c1d05e6213f5431af101c8cd971d381f244248983a751baabb66dac",
+    "C1_f0412": "0305e7c00750ec816c6d6cb55560716cb625bf00c5f8e499a066a33411e75eb0",
+    "C2_f0045": "1702dabd549377d376ab6f2a336895236e2220053c8cf0825c0f4d7078899aed",
+    "C2_f0058": "358f0f95a8da8f4ec6cba62bf1539b6ee1a2786948b7cf4a055834cb911c3d45",
+    "C2_f0182": "481f9f20472a775d95e0cc395fc8a35ff933633c1615e02c0d42cac9dfffc127",
+    "C2_f0295": "1cfeaa28ae40f2b3f8e8795c9dcb83cb0e255735331f1f5aa1117198a03b4df2",
+    "C2_f0412": "77e90c458a5f3a7b4a50a974fa2cd3a56b9b36b3121218717cc9199bd54db32c",
+    "C3_f0045": "d442278ec9df5097f020915e1b5ebd9705640f577fa6d3e17917262b9273aa0d",
+    "C3_f0058": "6595650a411fa939ed952e17d8e83097ec2f517bf318762bf08d520ee725f5a0",
+    "C3_f0182": "4e8c6a2ce766783a71b50636ae98db751f5124f55e3a5717b88bbe7322b846b4",
+    "C3_f0295": "54525a12256e50fd7da492e78ea39d99e3af92551ac34fa7a39b59992bc9dcd0",
+    "C3_f0412": "9639fb7730c8ab4ae4ff7f2d9ca82244fd920907ddcf25beaffcad91f3833600",
+    "C4_f0045": "22657c71d54c8c1db59b1a69e22d5ce39d2f3f452dce7cec3106a78541b03373",
+    "C4_f0058": "bca0b029e545b2866bdd6196f2d1d124641278a9189e3d424e16c0b3b44347af",
+    "C4_f0182": "4c898079cf398c5241b9c2ce67c7a51c35eb6f1d2308de609f93d5314092e622",
+    "C4_f0295": "65f2ae5ea05e18c3fb7ac4f8ab1b2c4e03794237dfc3ba31a26add6b2dcddecc",
+    "C4_f0412": "fb12a58a9e6e020c799866ac08c853e041516e23bfcf1c88b4071a495f25609d",
+    "C5_f0045": "4c7c9f586d99c37691dad1f3fe33d9ef66eb1cbd123d9387c7e83e112a2528d3",
+    "C5_f0058": "4a2d398787e1f2567e82d6f7ff6aea73cd14b1fccdb9c915293d206a9e740852",
+    "C5_f0182": "1b96caa8854b0c04747bc47cb7ac15390aa3c4b7697c828917649be60a4b5c86",
+    "C5_f0295": "968e86838d7a11fb89e46cbb7c850d83b1bea49f4c8a120d435da564020a6d73",
+    "C5_f0412": "b28ba3c7110ce692bf7d2ec49ad5667fee4e1edb2b34e20f2064f68e8cfdfb37",
+    "C6_f0045": "956e7b972421e150942bb9c14f27db32ccbb9fc66fc20bf2eb886fd374b65a97",
+    "C6_f0058": "a861ed0ce3c246a3735a5d5bf5560f9b8f258cac92897b2cc8f38d252cc4cff2",
+    "C6_f0182": "cbe95f1c5a8b08dde6b613788d4879657b4e4f14f4598c3bbb7197c410bd7ed8",
+    "C6_f0295": "61a9220e3b1e1e3e5c6212edf3be7ff2d6f76df1bcb6f74845a0a20f707f2dc0",
+    "C6_f0412": "dab901669f3aa39beb068ebdc88d943e844c3bcc162896c9d1cdec67b1665080"
+  },
+  "sourceMode": "real",
+  "training": [
+    45
+  ]
+}

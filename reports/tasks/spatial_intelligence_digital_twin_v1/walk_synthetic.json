@@ -1,0 +1,4425 @@
+{
+  "bindingStatus": "UNBOUND",
+  "datasetId": "synthetic",
+  "evidenceStatus": "SIMULATION_ONLY",
+  "geometryVersion": "r11-graph-v1",
+  "limitations": [
+    "NO_PHYSICAL_CALIBRATION",
+    "NO_SURVEY",
+    "NO_SYNC",
+    "NO_TRAJECTORIES",
+    "NO_BINDING"
+  ],
+  "physicalAccuracy": null,
+  "prefixes": [
+    5,
+    10,
+    15,
+    20
+  ],
+  "protocolLF": "e264bd7e8c0491d268eb27a4212ac2b564f21d55301e4285c0ce28b8bf2b1085",
+  "registryLF": "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+  "releaseState": "RESEARCH_ONLY",
+  "renderedImages": 40,
+  "results": {
+    "tiled": {
+      "estimated": {
+        "K": [
+          [
+            640.0,
+            0.0,
+            319.5
+          ],
+          [
+            0.0,
+            640.0,
+            239.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "collectionHash": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+        "inputChecksums": [
+          "6074f4d81a7508e47676e701719f847407a0ce33c1bff5f8bce6ebcadbe223f9",
+          "b84585d87599e69d71712bfb944119ef7e74c64d46d4a306dcfd416e184be8d3",
+          "0481c934c7d85cae27a4e77890ef292c182045f95a45e463af8ee365c86a249f",
+          "ab6e94dbcfbc7c9f95df84d1aa635c4220e0a158318c38eadc0b6edcca0198e1",
+          "5322502c54f7e48597bc2d251a4cbf20fb591ea9cd43a16a1bcd74e4a74d0452",
+          "a4a286794545b622158780041fab955bb5af3291b1233b509a2827c3258c6b59",
+          "0fe59d8cf36d7df8e6dc22c7ceb9e9134a0b9ac43bf893e924df2e6f12c02771",
+          "314bf3b6bcffa8a999386b973bc99460e7c0969e4a39f93a8b7951812b90ded3",
+          "03fbab1dc25ec7451875e78518af87a7b28117d9a78e277e0b9a263d4c82313f",
+          "803daa4ec1d99407ade371ebc917edaf5b30a69969a9d26e06065e58ad3d1055",
+          "838f0f3e9b866f54dfec58ea423976a165065f8e72a69dcd3ccbda1b4dda5d2d",
+          "600452938cc018ae00f20aa49469e0f73d0b3e9741069b022b2717d952ed052a",
+          "7729d47e8470ab1d0dd43ebf5b0a4fb81a4199cf7a3e4940b6c62e4a881793b4",
+          "aa3c5419a5cac38bbda5de2465e91e955baed69886b3d8cec457218e4105f850",
+          "58cc8d18d9d9a5dd0fd5de975a8b1414ab8ba984a3d87334ad91fe39d1a86afd",
+          "6705d320c195a13e16638ded6f3a73c582509768ca04ae07a354d0fc91e0c4a9",
+          "0c2fa7e4ff11aa1facc7390e572f71007bc7643521d135bee4fbaf4a079a9a33",
+          "0316acfaaa1a0d600035c4d9349a6498c2f461ae038e9643e39aba06395bec6d",
+          "e67822fddc5eafb3db61937bd800d3ec6e1bf7d3a82f088aa8accb50e3cae328",
+          "919d0a2675e67c11308c46f0a608443148f8f306eb8997e20c1bb7763eccd364"
+        ],
+        "intrinsics": "ESTIMATED_INTRINSICS",
+        "methods": {
+          "AKAZE": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 34.71332580508922,
+                "fixedSeed": true,
+                "initialL2": 34.775555920266136,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7459252157238735,
+              "multiViewLandmarks": 551,
+              "plane": null,
+              "pointCount": 1174,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.4292725152088535,
+                  "p90": 0.6435503755259254,
+                  "p95": 0.6703351080655594,
+                  "p99": 0.6917628940972665
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 1.9265530944431621,
+                  "p90": 2.5218286017532803,
+                  "p95": 2.596238040167045,
+                  "p99": 2.655765590898057
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.16155996975531745,
+                  "orientationDeg": 1.3476233717772828
+                }
+              },
+              "reconstructionMs": 518.0581000167876,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3333,
+                "p50": 0.22736688933489688,
+                "p90": 0.98244994419111,
+                "p95": 1.3426713938715986,
+                "p99": 2.2555701722539325
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1383.3246004069224,
+              "unregistered": [],
+              "usableEdges": 9
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 61.53684441830094,
+                "fixedSeed": true,
+                "initialL2": 61.61155698010246,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7729760429574556,
+              "multiViewLandmarks": 1111,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.3477056809286304,
+                  "p90": 0.9064778217539322,
+                  "p95": 0.9958704010641987,
+                  "p99": 1.067384464512412
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 2.815072098044568,
+                  "p90": 4.113288724645759,
+                  "p95": 4.182707249318445,
+                  "p99": 4.238242069056593
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.030045931829800775,
+                  "orientationDeg": 1.1746611016363153
+                }
+              },
+              "reconstructionMs": 1147.1751999342814,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6679,
+                "p50": 0.30422766632400683,
+                "p90": 1.2684400758110181,
+                "p95": 1.7400891268352883,
+                "p99": 2.5490496048267848
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 4802.842100383714,
+              "unregistered": [],
+              "usableEdges": 42
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 85.75089070878822,
+                "fixedSeed": true,
+                "initialL2": 86.13313563442823,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.785806920163926,
+              "multiViewLandmarks": 1127,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.8298556109165609,
+                  "p90": 2.1161421607151425,
+                  "p95": 2.375174675582353,
+                  "p99": 2.6311481936493046
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 4.053787132069171,
+                  "p90": 9.455488357350898,
+                  "p95": 10.16083778941143,
+                  "p99": 10.822162883696658
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.030045931829800775,
+                  "orientationDeg": 1.1746611016363153
+                }
+              },
+              "reconstructionMs": 2137.542699929327,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8497,
+                "p50": 0.4404971191116998,
+                "p90": 1.6560029985213574,
+                "p95": 2.1178171954864515,
+                "p99": 2.755747638557559
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 10441.173299448565,
+              "unregistered": [],
+              "usableEdges": 91
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 102.49691796995823,
+                "fixedSeed": true,
+                "initialL2": 103.04458986823894,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7949971022664974,
+              "multiViewLandmarks": 1127,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 1.2328393718729176,
+                  "p90": 3.157906376185912,
+                  "p95": 3.451523168903818,
+                  "p99": 3.509165336425708
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 7.108594849050631,
+                  "p90": 9.80588386098053,
+                  "p95": 10.108190650143431,
+                  "p99": 10.811633455843058
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.030045931829800775,
+                  "orientationDeg": 1.1746611016363153
+                }
+              },
+              "reconstructionMs": 3829.1321999859065,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 9583,
+                "p50": 0.5299356447920115,
+                "p90": 1.9076698553479774,
+                "p95": 2.3397697705746774,
+                "p99": 2.8222221343993947
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 18736.80669965688,
+              "unregistered": [],
+              "usableEdges": 155
+            }
+          ],
+          "ORB": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 40.727488567749425,
+                "fixedSeed": true,
+                "initialL2": 41.13476078702375,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8637873754152824,
+              "multiViewLandmarks": 437,
+              "plane": null,
+              "pointCount": 1323,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.20508897326058562,
+                  "p90": 0.36923361579145303,
+                  "p95": 0.38975169610781146,
+                  "p99": 0.4061661603608982
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.7242083351754431,
+                  "p90": 0.8193607325915179,
+                  "p95": 0.8312547822685272,
+                  "p99": 0.8407700220101347
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.03852665181825972,
+                  "orientationDeg": 0.7123863466953865
+                }
+              },
+              "reconstructionMs": 748.9424999803305,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3268,
+                "p50": 0.38718070042258296,
+                "p90": 1.120650570794552,
+                "p95": 1.5146007711398173,
+                "p99": 2.38993636895236
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1330.0698997918516,
+              "unregistered": [],
+              "usableEdges": 8
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 79.7863651592459,
+                "fixedSeed": true,
+                "initialL2": 80.31712766142944,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8370559038662487,
+              "multiViewLandmarks": 943,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.4373149471428624,
+                  "p90": 1.1232188477846428,
+                  "p95": 1.3652763238924837,
+                  "p99": 1.5589223047787568
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 7.92823285990559,
+                  "p90": 20.5089539622802,
+                  "p95": 21.522198685186176,
+                  "p99": 22.332794463510957
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.3369723914236768,
+                  "orientationDeg": 7.806550154111366
+                }
+              },
+              "reconstructionMs": 1545.4336000839248,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5170,
+                "p50": 0.641136587577392,
+                "p90": 1.993216042329647,
+                "p95": 2.3677353027554724,
+                "p99": 2.8315817365888485
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 4181.572198984213,
+              "unregistered": [],
+              "usableEdges": 36
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 81.9829904497749,
+                "fixedSeed": true,
+                "initialL2": 82.5243622854945,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8462433123982321,
+              "multiViewLandmarks": 952,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 12,
+                  "p50": 0.6518109683522002,
+                  "p90": 1.565761163445783,
+                  "p95": 1.9742084962928494,
+                  "p99": 2.3329304215566524
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 12,
+                  "p50": 16.6450113702895,
+                  "p90": 22.515079779850314,
+                  "p95": 22.899312031792185,
+                  "p99": 23.255094686076664
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.3369723914236768,
+                  "orientationDeg": 7.806550154111366
+                }
+              },
+              "reconstructionMs": 3370.5541999079287,
+              "registeredCameras": 14,
+              "registeredRatio": 0.9333333333333333,
+              "reprojectionPx": {
+                "n": 5285,
+                "p50": 0.6549604102498566,
+                "p90": 2.0313431280757723,
+                "p95": 2.3951005768293387,
+                "p99": 2.840605328193899
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 9730.99809908308,
+              "unregistered": [
+                "simulation-14"
+              ],
+              "usableEdges": 61
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 81.9829904497749,
+                "fixedSeed": true,
+                "initialL2": 82.5243622854945,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8522055391317878,
+              "multiViewLandmarks": 952,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 12,
+                  "p50": 0.6518109683522002,
+                  "p90": 1.565761163445783,
+                  "p95": 1.9742084962928494,
+                  "p99": 2.3329304215566524
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 12,
+                  "p50": 16.6450113702895,
+                  "p90": 22.515079779850314,
+                  "p95": 22.899312031792185,
+                  "p99": 23.255094686076664
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.3369723914236768,
+                  "orientationDeg": 7.806550154111366
+                }
+              },
+              "reconstructionMs": 6094.029700034298,
+              "registeredCameras": 14,
+              "registeredRatio": 0.7,
+              "reprojectionPx": {
+                "n": 5285,
+                "p50": 0.6549604102498566,
+                "p90": 2.0313431280757723,
+                "p95": 2.3951005768293387,
+                "p99": 2.840605328193899
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 17614.595899009146,
+              "unregistered": [
+                "simulation-14",
+                "simulation-15",
+                "simulation-16",
+                "simulation-17",
+                "simulation-18",
+                "simulation-19"
+              ],
+              "usableEdges": 89
+            }
+          ],
+          "SIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 40.66850502398825,
+                "fixedSeed": true,
+                "initialL2": 40.87880664596207,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7751280692457163,
+              "multiViewLandmarks": 564,
+              "plane": null,
+              "pointCount": 1080,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.6162360041398796,
+                  "p90": 0.8926466261176732,
+                  "p95": 0.9271979538648973,
+                  "p99": 0.9548390160626767
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 3.115079095611675,
+                  "p90": 4.06700875739392,
+                  "p95": 4.185999965116701,
+                  "p99": 4.2811929312949255
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.190483349750388,
+                  "orientationDeg": 2.1120756760972355
+                }
+              },
+              "reconstructionMs": 481.5041000256315,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3219,
+                "p50": 0.3366242173265625,
+                "p90": 1.1287247803481264,
+                "p95": 1.6113966552320937,
+                "p99": 2.4077926637613642
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1664.107299875468,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 61.398102107960554,
+                "fixedSeed": true,
+                "initialL2": 61.5443045533908,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7295368482376929,
+              "multiViewLandmarks": 903,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.15158532746606876,
+                  "p90": 0.2963103214408111,
+                  "p95": 0.3440632067885545,
+                  "p99": 0.38226551506674933
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.8517401108703011,
+                  "p90": 1.588754130038501,
+                  "p95": 1.7199657744116015,
+                  "p99": 1.8249350899100818
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.06117399812039776,
+                  "orientationDeg": 0.44428918805462575
+                }
+              },
+              "reconstructionMs": 1121.489700046368,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6400,
+                "p50": 0.3947493661706621,
+                "p90": 1.3064696843164672,
+                "p95": 1.6859113140441786,
+                "p99": 2.384551128358484
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5864.807099103928,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 84.09587723606101,
+                "fixedSeed": true,
+                "initialL2": 84.22955877956062,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.6988907718379295,
+              "multiViewLandmarks": 924,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.255379276857031,
+                  "p90": 1.5756157403850697,
+                  "p95": 1.8320511830729047,
+                  "p99": 1.9084947591688548
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 1.4762870062901292,
+                  "p90": 5.59033570650252,
+                  "p95": 6.656244802501811,
+                  "p99": 6.813588231385621
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.06117399812039776,
+                  "orientationDeg": 0.44428918805462575
+                }
+              },
+              "reconstructionMs": 1940.8110999502242,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7757,
+                "p50": 0.4858712321066371,
+                "p90": 1.6979542550304334,
+                "p95": 2.073795635628551,
+                "p99": 2.678095111126843
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 13153.648499283008,
+              "unregistered": [],
+              "usableEdges": 105
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 98.0238081240916,
+                "fixedSeed": true,
+                "initialL2": 98.19934428990595,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.6973656851297964,
+              "multiViewLandmarks": 927,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.6219385027291859,
+                  "p90": 2.31057385095065,
+                  "p95": 2.3932818996563494,
+                  "p99": 2.4073504285324474
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 1.7606520600829247,
+                  "p90": 6.566328381690556,
+                  "p95": 6.691037225857487,
+                  "p99": 6.820546716056755
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.06117399812039776,
+                  "orientationDeg": 0.44428918805462575
+                }
+              },
+              "reconstructionMs": 4156.760900048539,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8673,
+                "p50": 0.5565393522476416,
+                "p90": 1.883876480465802,
+                "p95": 2.26699050478301,
+                "p99": 2.804205858538004
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 24697.07079930231,
+              "unregistered": [],
+              "usableEdges": 189
+            }
+          ],
+          "WALK_ROOTSIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "accepted": 13,
+                "converged": true,
+                "evaluations": 13,
+                "finalCost": 63.653902634646784,
+                "finalL2": 11.50502474528583,
+                "fixedSeed": true,
+                "initialCost": 89.5412006933474,
+                "initialL2": 13.701743124079062,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.7897196261682243,
+              "initializations": [
+                {
+                  "multiView": 314,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 305,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-03",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 408,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-04"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 408,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 147,
+                  "p50": 0.2364520712281717,
+                  "p90": 0.3765909355554895,
+                  "p95": 0.3911402134732084,
+                  "p99": 0.43155695435126684
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.7211564658739689,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 408,
+                "tiltDeg": 7.201386018287823
+              },
+              "pointCount": 680,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.028840111600136352,
+                  "p90": 0.041571879019569914,
+                  "p95": 0.04316334994699911,
+                  "p99": 0.04443652668894246
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.22550231908815943,
+                  "p90": 0.34951504821136026,
+                  "p95": 0.3650166393517603,
+                  "p99": 0.3774179122640804
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.055681611235065945,
+                  "orientationDeg": 0.43111198638953696
+                }
+              },
+              "reconstructionMs": 268.28279986511916,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 2197,
+                "p50": 0.12465458988733383,
+                "p90": 0.3631358749707575,
+                "p95": 0.44944843657382927,
+                "p99": 0.8279522180951103
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1401.0371996555477,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 688.404492213928,
+                "finalL2": 38.84239144060294,
+                "fixedSeed": true,
+                "initialCost": 1169.6900374250117,
+                "initialL2": 51.19334449430785,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7410525279377739,
+              "initializations": [
+                {
+                  "multiView": 565,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-06"
+                  ]
+                },
+                {
+                  "multiView": 629,
+                  "points": 1257,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 578,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-05"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 629,
+              "plane": {
+                "reason": "UNSTABLE_PLANE",
+                "status": "UNAVAILABLE",
+                "supportCandidates": 629
+              },
+              "pointCount": 1257,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.05360452195932304,
+                  "p90": 0.17719424464602668,
+                  "p95": 0.19559559051702438,
+                  "p99": 0.21031666721382258
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 1.0061900049396444,
+                  "p90": 1.7398455358807219,
+                  "p95": 2.2966546976415034,
+                  "p99": 2.7421020270501293
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02340999469249749,
+                  "orientationDeg": 2.0475233468591094
+                }
+              },
+              "reconstructionMs": 1324.657499906607,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5299,
+                "p50": 0.3776394763053592,
+                "p90": 1.162787233692829,
+                "p95": 1.4881331511601077,
+                "p99": 2.1847503733024825
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-08"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5973.075099405833,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 759.1899355996502,
+                "finalL2": 41.31578649192633,
+                "fixedSeed": true,
+                "initialCost": 2671.061899346977,
+                "initialL2": 81.79382166647899,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7078639966624948,
+              "initializations": [
+                {
+                  "multiView": 811,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-12",
+                    "simulation-14"
+                  ]
+                },
+                {
+                  "multiView": 701,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-06"
+                  ]
+                },
+                {
+                  "multiView": 778,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-08"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 811,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 178,
+                  "p50": 0.6137390229868909,
+                  "p90": 0.8360895400428282,
+                  "p95": 0.8679491871607166,
+                  "p99": 0.9025819557969751
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.08894586236390012,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 811,
+                "tiltDeg": 6.824078259395981
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.31286362013903307,
+                  "p90": 0.6127066984401766,
+                  "p95": 0.6735721677869279,
+                  "p99": 0.7307842952795367
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 3.9364638767702282,
+                  "p90": 4.144272105840643,
+                  "p95": 4.24209589445183,
+                  "p99": 4.3501389322111645
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.03218750460624241,
+                  "orientationDeg": 1.554548923994838
+                }
+              },
+              "reconstructionMs": 3477.974900160916,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7109,
+                "p50": 0.41441730312889985,
+                "p90": 1.7476496010015152,
+                "p95": 2.1881837261792096,
+                "p99": 2.7471541769275487
+              },
+              "seedImages": [
+                "simulation-12",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 14658.8080994552,
+              "unregistered": [],
+              "usableEdges": 105
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 977.2640270743829,
+                "finalL2": 46.12372958601053,
+                "fixedSeed": true,
+                "initialCost": 1990.3917045667818,
+                "initialL2": 68.84993840708343,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7049097295972552,
+              "initializations": [
+                {
+                  "multiView": 778,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-13",
+                    "simulation-17"
+                  ]
+                },
+                {
+                  "multiView": 764,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-14",
+                    "simulation-17"
+                  ]
+                },
+                {
+                  "multiView": 683,
+                  "points": 1500,
+                  "registered": 19,
+                  "seed": [
+                    "simulation-14",
+                    "simulation-16"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 778,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 170,
+                  "p50": 0.10328086260061631,
+                  "p90": 0.21370410108237348,
+                  "p95": 0.22534609084201082,
+                  "p99": 0.23444907499037224
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.0664474374202988,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 778,
+                "tiltDeg": 3.0047653335766937
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.03821230310500227,
+                  "p90": 0.18699480387244577,
+                  "p95": 0.2029049043856775,
+                  "p99": 0.2216009998164165
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 1.597105230851201,
+                  "p90": 4.245814468991121,
+                  "p95": 4.30474922712862,
+                  "p99": 4.5119182392459205
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.023318268777348387,
+                  "orientationDeg": 1.0790555322332032
+                }
+              },
+              "reconstructionMs": 11151.357699884102,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 9049,
+                "p50": 0.2819676055791022,
+                "p90": 1.2197453486932188,
+                "p95": 1.6474881252118112,
+                "p99": 2.532504470799223
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-17"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 31271.139898337424,
+              "unregistered": [],
+              "usableEdges": 189
+            }
+          ]
+        }
+      },
+      "supplied": {
+        "K": [
+          [
+            512.0,
+            0.0,
+            319.5
+          ],
+          [
+            0.0,
+            512.0,
+            239.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "collectionHash": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+        "inputChecksums": [
+          "6074f4d81a7508e47676e701719f847407a0ce33c1bff5f8bce6ebcadbe223f9",
+          "b84585d87599e69d71712bfb944119ef7e74c64d46d4a306dcfd416e184be8d3",
+          "0481c934c7d85cae27a4e77890ef292c182045f95a45e463af8ee365c86a249f",
+          "ab6e94dbcfbc7c9f95df84d1aa635c4220e0a158318c38eadc0b6edcca0198e1",
+          "5322502c54f7e48597bc2d251a4cbf20fb591ea9cd43a16a1bcd74e4a74d0452",
+          "a4a286794545b622158780041fab955bb5af3291b1233b509a2827c3258c6b59",
+          "0fe59d8cf36d7df8e6dc22c7ceb9e9134a0b9ac43bf893e924df2e6f12c02771",
+          "314bf3b6bcffa8a999386b973bc99460e7c0969e4a39f93a8b7951812b90ded3",
+          "03fbab1dc25ec7451875e78518af87a7b28117d9a78e277e0b9a263d4c82313f",
+          "803daa4ec1d99407ade371ebc917edaf5b30a69969a9d26e06065e58ad3d1055",
+          "838f0f3e9b866f54dfec58ea423976a165065f8e72a69dcd3ccbda1b4dda5d2d",
+          "600452938cc018ae00f20aa49469e0f73d0b3e9741069b022b2717d952ed052a",
+          "7729d47e8470ab1d0dd43ebf5b0a4fb81a4199cf7a3e4940b6c62e4a881793b4",
+          "aa3c5419a5cac38bbda5de2465e91e955baed69886b3d8cec457218e4105f850",
+          "58cc8d18d9d9a5dd0fd5de975a8b1414ab8ba984a3d87334ad91fe39d1a86afd",
+          "6705d320c195a13e16638ded6f3a73c582509768ca04ae07a354d0fc91e0c4a9",
+          "0c2fa7e4ff11aa1facc7390e572f71007bc7643521d135bee4fbaf4a079a9a33",
+          "0316acfaaa1a0d600035c4d9349a6498c2f461ae038e9643e39aba06395bec6d",
+          "e67822fddc5eafb3db61937bd800d3ec6e1bf7d3a82f088aa8accb50e3cae328",
+          "919d0a2675e67c11308c46f0a608443148f8f306eb8997e20c1bb7763eccd364"
+        ],
+        "intrinsics": "SUPPLIED_INTRINSICS_UNVERIFIED",
+        "methods": {
+          "AKAZE": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 45.01293475382418,
+                "fixedSeed": true,
+                "initialL2": 45.07777360405338,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7369127516778523,
+              "multiViewLandmarks": 524,
+              "plane": null,
+              "pointCount": 1105,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.47667355624622876,
+                  "p90": 0.6634175609391345,
+                  "p95": 0.6867605615257477,
+                  "p99": 0.7054349619950383
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 1.3695506839380815,
+                  "p90": 1.720557205250325,
+                  "p95": 1.7644330204143555,
+                  "p99": 1.7995336725455797
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.25987815736587255,
+                  "orientationDeg": 0.847100384157911
+                }
+              },
+              "reconstructionMs": 446.1808999767527,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3135,
+                "p50": 0.38682714474956476,
+                "p90": 1.3549330247074352,
+                "p95": 1.872008674430296,
+                "p99": 2.5492725948687194
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1287.2761997859925,
+              "unregistered": [],
+              "usableEdges": 8
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 54.270572065354955,
+                "fixedSeed": true,
+                "initialL2": 54.30273462463778,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7740086741016109,
+              "multiViewLandmarks": 1027,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.10028565796139627,
+                  "p90": 0.183521776396908,
+                  "p95": 0.19837210182884413,
+                  "p99": 0.21025236217439303
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.5585745045866201,
+                  "p90": 0.7514142825102212,
+                  "p95": 0.7532975916269252,
+                  "p99": 0.7548042389202884
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.046641094910422065,
+                  "orientationDeg": 0.2537791913646607
+                }
+              },
+              "reconstructionMs": 1146.5980999637395,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6557,
+                "p50": 0.32254698760403505,
+                "p90": 1.0942480163499182,
+                "p95": 1.4794155953087578,
+                "p99": 2.3277587485321614
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 4531.993699143641,
+              "unregistered": [],
+              "usableEdges": 42
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 85.31953959071065,
+                "fixedSeed": true,
+                "initialL2": 85.81374199878569,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.788530372983348,
+              "multiViewLandmarks": 1136,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.17079292602667703,
+                  "p90": 1.015918197477146,
+                  "p95": 1.2065526703887248,
+                  "p99": 1.3319187763554625
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 0.7285967730093933,
+                  "p90": 3.9820323704288216,
+                  "p95": 4.420590877074581,
+                  "p99": 4.599407474487333
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.046641094910422065,
+                  "orientationDeg": 0.2537791913646607
+                }
+              },
+              "reconstructionMs": 1839.9358000606298,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8806,
+                "p50": 0.4536066568641196,
+                "p90": 1.6140740630970822,
+                "p95": 2.0204463461801425,
+                "p99": 2.683354307766509
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 9325.820699799806,
+              "unregistered": [],
+              "usableEdges": 92
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 97.26357777193657,
+                "fixedSeed": true,
+                "initialL2": 98.13395283049283,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7987719875319143,
+              "multiViewLandmarks": 1137,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.3556288632885414,
+                  "p90": 8.837986738980906,
+                  "p95": 9.840106578122295,
+                  "p99": 10.548109407398634
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 0.9943328863567242,
+                  "p90": 40.20371015863527,
+                  "p95": 46.86278682326684,
+                  "p99": 50.697363608499614
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.046641094910422065,
+                  "orientationDeg": 0.2537791913646607
+                }
+              },
+              "reconstructionMs": 3174.313799943775,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 9598,
+                "p50": 0.5041042854302968,
+                "p90": 1.7805563383164462,
+                "p95": 2.23362848263525,
+                "p99": 2.7983603639087575
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 16646.229599951766,
+              "unregistered": [],
+              "usableEdges": 161
+            }
+          ],
+          "ORB": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 40.7780345742743,
+                "fixedSeed": true,
+                "initialL2": 40.98691147155754,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8691029900332226,
+              "multiViewLandmarks": 401,
+              "plane": null,
+              "pointCount": 1361,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.40315745855299134,
+                  "p90": 0.6127608086454046,
+                  "p95": 0.6389612274069563,
+                  "p99": 0.6599215624161976
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 1.8163586285236328,
+                  "p90": 2.204235230310633,
+                  "p95": 2.252719805534008,
+                  "p99": 2.2915074657127077
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.1118551523371638,
+                  "orientationDeg": 1.3407627561700188
+                }
+              },
+              "reconstructionMs": 424.36710000038147,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3305,
+                "p50": 0.36189663622522433,
+                "p90": 1.1181922858796427,
+                "p95": 1.5727545053962952,
+                "p99": 2.437579090740289
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 960.4884999571368,
+              "unregistered": [],
+              "usableEdges": 8
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 72.83528156058125,
+                "fixedSeed": true,
+                "initialL2": 73.02332368793974,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8411050156739812,
+              "multiViewLandmarks": 939,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.12343398064328137,
+                  "p90": 0.23623665646095054,
+                  "p95": 0.2502961327327592,
+                  "p99": 0.26154371375020613
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.7031545111995519,
+                  "p90": 1.6408523612600152,
+                  "p95": 1.8936294115986758,
+                  "p99": 2.0958510518696047
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.10249415093712518,
+                  "orientationDeg": 0.6134275674797064
+                }
+              },
+              "reconstructionMs": 899.6706999605522,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5272,
+                "p50": 0.5310793000698351,
+                "p90": 1.797735292878619,
+                "p95": 2.2312462246951807,
+                "p99": 2.793923938203904
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 3221.0139994276688,
+              "unregistered": [],
+              "usableEdges": 33
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 75.92872314437471,
+                "fixedSeed": true,
+                "initialL2": 76.14887572659119,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8480709799621174,
+              "multiViewLandmarks": 951,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 12,
+                  "p50": 0.1977429387384532,
+                  "p90": 0.3867327721562051,
+                  "p95": 0.4245144039092841,
+                  "p99": 0.4601150850108193
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 12,
+                  "p50": 1.234566874609397,
+                  "p90": 3.0648155143924742,
+                  "p95": 3.4916457163729664,
+                  "p99": 3.8604243555202378
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.10249415093712518,
+                  "orientationDeg": 0.6134275674797064
+                }
+              },
+              "reconstructionMs": 2276.290300069377,
+              "registeredCameras": 14,
+              "registeredRatio": 0.9333333333333333,
+              "reprojectionPx": {
+                "n": 5424,
+                "p50": 0.5447913505141717,
+                "p90": 1.8469149200410653,
+                "p95": 2.277606110121166,
+                "p99": 2.8205803715444397
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 7729.761400027201,
+              "unregistered": [
+                "simulation-13"
+              ],
+              "usableEdges": 58
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 76.1719145699773,
+                "fixedSeed": true,
+                "initialL2": 76.38907081269123,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8526528707017271,
+              "multiViewLandmarks": 951,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.22418567679940027,
+                  "p90": 0.38536092789333254,
+                  "p95": 0.42046887196592775,
+                  "p99": 0.45930597862214795
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 1.4241863181125918,
+                  "p90": 3.1051340957045017,
+                  "p95": 3.449739052833503,
+                  "p99": 3.852043022812344
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.10249415093712518,
+                  "orientationDeg": 0.6134275674797064
+                }
+              },
+              "reconstructionMs": 4593.939900049008,
+              "registeredCameras": 15,
+              "registeredRatio": 0.75,
+              "reprojectionPx": {
+                "n": 5441,
+                "p50": 0.5464359485360792,
+                "p90": 1.8500249635244717,
+                "p95": 2.2777202068932665,
+                "p99": 2.820520843882788
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-05"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 14259.894699556753,
+              "unregistered": [
+                "simulation-13",
+                "simulation-16",
+                "simulation-17",
+                "simulation-18",
+                "simulation-19"
+              ],
+              "usableEdges": 83
+            }
+          ],
+          "SIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 18.1214089482409,
+                "fixedSeed": true,
+                "initialL2": 18.157037066320328,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7770711888358948,
+              "multiViewLandmarks": 539,
+              "plane": null,
+              "pointCount": 1074,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.07412759357425616,
+                  "p90": 0.10731340976050462,
+                  "p95": 0.11146163678378566,
+                  "p99": 0.11478021840241051
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.2397675852255784,
+                  "p90": 0.310731374228989,
+                  "p95": 0.31960184785441537,
+                  "p99": 0.3266982267547564
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.03784990030695092,
+                  "orientationDeg": 0.1771109022700216
+                }
+              },
+              "reconstructionMs": 394.32120008859783,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 3168,
+                "p50": 0.11162071909397554,
+                "p90": 0.48134620600011824,
+                "p95": 0.6727959833218219,
+                "p99": 1.21972414750383
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1659.2067003948614,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 48.685325483487254,
+                "fixedSeed": true,
+                "initialL2": 48.80564439976517,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7276434605301486,
+              "multiViewLandmarks": 923,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.11270056089415588,
+                  "p90": 0.20127620313772354,
+                  "p95": 0.20395277153972854,
+                  "p99": 0.20609402626133255
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.4069821460108457,
+                  "p90": 0.5862318687993381,
+                  "p95": 0.6137188350662914,
+                  "p99": 0.6357084080798543
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.05504664437544978,
+                  "orientationDeg": 0.2851447888273544
+                }
+              },
+              "reconstructionMs": 965.2545000426471,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6450,
+                "p50": 0.29459903634869755,
+                "p90": 0.962641990986768,
+                "p95": 1.3376311358597779,
+                "p99": 2.130965268085172
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 6046.236100257374,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 74.8029873381826,
+                "fixedSeed": true,
+                "initialL2": 75.13871403706871,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.6981461510809839,
+              "multiViewLandmarks": 950,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.19898200165029067,
+                  "p90": 0.6069247612678497,
+                  "p95": 0.658437620373336,
+                  "p99": 0.6919654943411374
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 0.5626716119990922,
+                  "p90": 0.9507009709814854,
+                  "p95": 0.9551762608751728,
+                  "p99": 0.9568886010540708
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.05504664437544978,
+                  "orientationDeg": 0.2851447888273544
+                }
+              },
+              "reconstructionMs": 1415.5526000540704,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8017,
+                "p50": 0.37013737166586724,
+                "p90": 1.4863234078458072,
+                "p95": 1.9111993855616713,
+                "p99": 2.6218717284232955
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 13339.342700899579,
+              "unregistered": [],
+              "usableEdges": 105
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 82.3718852268857,
+                "fixedSeed": true,
+                "initialL2": 83.3036176779755,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.6974136690072136,
+              "multiViewLandmarks": 951,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 17,
+                  "p50": 0.3122972421604772,
+                  "p90": 9.058702878137973,
+                  "p95": 9.752131928862513,
+                  "p99": 10.955653602675131
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 17,
+                  "p50": 0.7458524995761358,
+                  "p90": 41.15066136890218,
+                  "p95": 44.545984795936775,
+                  "p99": 50.58975535240499
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.05504664437544978,
+                  "orientationDeg": 0.2851447888273544
+                }
+              },
+              "reconstructionMs": 2711.495399940759,
+              "registeredCameras": 19,
+              "registeredRatio": 0.95,
+              "reprojectionPx": {
+                "n": 8394,
+                "p50": 0.3895831370671821,
+                "p90": 1.648016251543127,
+                "p95": 2.0910381798046855,
+                "p99": 2.7335259410619397
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 24364.934200886637,
+              "unregistered": [
+                "simulation-18"
+              ],
+              "usableEdges": 188
+            }
+          ],
+          "WALK_ROOTSIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "accepted": 6,
+                "converged": true,
+                "evaluations": 6,
+                "finalCost": 37.68441114282609,
+                "finalL2": 8.783555096923086,
+                "fixedSeed": true,
+                "initialCost": 60.47077813171636,
+                "initialL2": 11.24704911208368,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.7875629043853343,
+              "initializations": [
+                {
+                  "multiView": 309,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-03",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 404,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 378,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-04"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 404,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 123,
+                  "p50": 0.31240008379541306,
+                  "p90": 0.44590471943297555,
+                  "p95": 0.4535075444303242,
+                  "p99": 0.48427466545374076
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.6419851929139795,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 404,
+                "tiltDeg": 6.3258889291666005
+              },
+              "pointCount": 680,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.0012914078682288463,
+                  "p90": 0.003130170686677956,
+                  "p95": 0.0033600160389840946,
+                  "p99": 0.0035438923208290056
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.03546952599188143,
+                  "p90": 0.04842698544231406,
+                  "p95": 0.05004666787361813,
+                  "p99": 0.0513424138186614
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.0011696272930655212,
+                  "orientationDeg": 0.08769994975616097
+                }
+              },
+              "reconstructionMs": 210.54390002973378,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 2207,
+                "p50": 0.09387241821588621,
+                "p90": 0.29368056368093665,
+                "p95": 0.3825240939584023,
+                "p99": 0.5726524676531668
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1353.8166999351233,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 288.4998631474008,
+                "finalL2": 25.21900648237739,
+                "fixedSeed": true,
+                "initialCost": 572.7053692246366,
+                "initialL2": 35.669220981388264,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7358341948505883,
+              "initializations": [
+                {
+                  "multiView": 622,
+                  "points": 1255,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 656,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-07"
+                  ]
+                },
+                {
+                  "multiView": 663,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 663,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 122,
+                  "p50": 0.11931924217920753,
+                  "p90": 0.18560406253583991,
+                  "p95": 0.21244120673111175,
+                  "p99": 0.2389925920510041
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.17343873977872581,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 663,
+                "tiltDeg": 0.5760434698489314
+              },
+              "pointCount": 1280,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.06484412783980259,
+                  "p90": 0.18374802331243653,
+                  "p95": 0.20136530356792723,
+                  "p99": 0.21545912777231982
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.5581280239385813,
+                  "p90": 0.7113581944120706,
+                  "p95": 0.714464742506487,
+                  "p99": 0.7169499809820201
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.007884986122761353,
+                  "orientationDeg": 0.48013457712261015
+                }
+              },
+              "reconstructionMs": 1224.5261000934988,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5426,
+                "p50": 0.19673508647121335,
+                "p90": 0.727427535321757,
+                "p95": 1.0010260490056,
+                "p99": 1.887228293259943
+              },
+              "seedImages": [
+                "simulation-06",
+                "simulation-08"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5930.188599508256,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 387.03033128235404,
+                "finalL2": 28.60425067496921,
+                "fixedSeed": true,
+                "initialCost": 1129.8804079111296,
+                "initialL2": 51.47500953790589,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.7035095953274927,
+              "initializations": [
+                {
+                  "multiView": 876,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-11",
+                    "simulation-14"
+                  ]
+                },
+                {
+                  "multiView": 864,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-12",
+                    "simulation-14"
+                  ]
+                },
+                {
+                  "multiView": 849,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-08",
+                    "simulation-11"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 876,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 199,
+                  "p50": 0.022122684912590174,
+                  "p90": 0.13505697075172318,
+                  "p95": 0.16201597559746095,
+                  "p99": 0.18301213281209883
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.10777165063831129,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 876,
+                "tiltDeg": 1.8557344114679997
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.018342900471847105,
+                  "p90": 0.047394813452497346,
+                  "p95": 0.054111099740662395,
+                  "p99": 0.06022482981539222
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 0.46984268638984217,
+                  "p90": 0.7177028220034608,
+                  "p95": 0.7410780157984737,
+                  "p99": 0.7663495968268301
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02134849930351913,
+                  "orientationDeg": 0.2181680110676477
+                }
+              },
+              "reconstructionMs": 2559.2109001008794,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7925,
+                "p50": 0.1732609015144163,
+                "p90": 0.9126991052710361,
+                "p95": 1.3674421594178674,
+                "p99": 2.2210383826037883
+              },
+              "seedImages": [
+                "simulation-11",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 13904.62459961418,
+              "unregistered": [],
+              "usableEdges": 104
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "accepted": 32,
+                "converged": false,
+                "evaluations": 32,
+                "finalCost": 874.7514468394663,
+                "finalL2": 43.858302145345,
+                "fixedSeed": true,
+                "initialCost": 2768.5190341632238,
+                "initialL2": 83.91280962966141,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.701576668572829,
+              "initializations": [
+                {
+                  "multiView": 738,
+                  "points": 1500,
+                  "registered": 19,
+                  "seed": [
+                    "simulation-14",
+                    "simulation-17"
+                  ]
+                },
+                {
+                  "multiView": 848,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-13",
+                    "simulation-17"
+                  ]
+                },
+                {
+                  "multiView": 840,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-12",
+                    "simulation-15"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 848,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 181,
+                  "p50": 0.10655354760796154,
+                  "p90": 0.15045868981146748,
+                  "p95": 0.16744244547528364,
+                  "p99": 0.2038232738434843
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.09807086787770047,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 848,
+                "tiltDeg": 0.6151852329913273
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.04477994266763837,
+                  "p90": 0.36369004034258945,
+                  "p95": 0.4306316320104457,
+                  "p99": 0.49163605338293687
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 1.4904978142989007,
+                  "p90": 2.041945422278037,
+                  "p95": 2.2438749535363995,
+                  "p99": 2.4958075171363343
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.015272216930473584,
+                  "orientationDeg": 1.222919039100575
+                }
+              },
+              "reconstructionMs": 7225.851000053808,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 9128,
+                "p50": 0.31886628241476017,
+                "p90": 1.6106616834959249,
+                "p95": 2.126059024467158,
+                "p99": 2.7664126221044736
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-17"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 27700.71229885798,
+              "unregistered": [],
+              "usableEdges": 187
+            }
+          ]
+        }
+      }
+    },
+    "varied": {
+      "estimated": {
+        "K": [
+          [
+            640.0,
+            0.0,
+            319.5
+          ],
+          [
+            0.0,
+            640.0,
+            239.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "collectionHash": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+        "inputChecksums": [
+          "8436f034c7b6c08e3cc75985ea2a6e174a56938ef96b4fc8970540e79c939c69",
+          "d4d31ad9c5db798c239a46211206ba8de205674d3d35b95b7eec7fd8b0740a28",
+          "b9ae7cd68230e2600397db6a0daac5ee08457066c60db1dd7cd10d3554f0d8b1",
+          "0fa56fae530387f473008d5ae2f06e2f12ca449cf1aaccda9dac0af19131fe39",
+          "fb516b4e576de897f84b72defea786c82e87fe98f618c5c2140fc9790323e534",
+          "c24163bfa9cf80c1c97e1c9e92a70c6c807aaaefc4892c35f668c2aafcee23b1",
+          "56edcab7ae99298288c07477103193451f7dacfbe2b8934bb69158b8f4e735ba",
+          "818994a3a41e81239ea45144d93f1437d397449d208082ae0bb2466cce5c06e9",
+          "cbe4ba0328a3388818a0a2ccb7fdcab51a34f39f7994b7fe83bd5e4468c0a9bf",
+          "de8f03251a86ceff633474f091aa8583d69d06b276aa2e058e3e07dd8ff98301",
+          "85b9f1e4809524c7663515f539f73c7d573aecaf4f1c9bbe2fe8ba87a54bbf02",
+          "e57ab4540b81debc498a6998b53be91941f59cded5f717bcac82d13648c5eafe",
+          "87351832f78a75a08751598c6883c706fb6c36176d50d0dfe548daee29b001ca",
+          "0f0784a80862241a3b1aa4c895e32665c0dcf69e1e8a97d86825585f5fd67047",
+          "bd308a61b258f816cfb3f6c971e5ef7dc43d14f9c993bd7cf3053167157b8362",
+          "142b0ecfad75d9e920d7bf182f74511a3667ec3236da7278c7319d6656b29d20",
+          "a942b1a2e4ad7654b4ec95c82f77a1a9cb3d68b5c8eecc891a9eda75a5a23f3c",
+          "f0d45f86e168e36a06e21e5c7bf133256a68015341ecd04ac5883c349f88776a",
+          "d4f2970d77ef8256aea305d7a0f1fd3700b2dfaac05198b0edaa9fcfa496f283",
+          "5a20ed43248da91eb74eb9b5009427a3e04b7dc03d0039109a12ba1da774abe7"
+        ],
+        "intrinsics": "ESTIMATED_INTRINSICS",
+        "methods": {
+          "AKAZE": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 31.291721459671518,
+                "fixedSeed": true,
+                "initialL2": 31.311113230915335,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9856850715746421,
+              "multiViewLandmarks": 899,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.039614040482366525,
+                  "p90": 0.047901906130854766,
+                  "p95": 0.04893788933691579,
+                  "p99": 0.04976667590176462
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.33179372900786935,
+                  "p90": 0.42540380317573406,
+                  "p95": 0.43710506244671715,
+                  "p99": 0.4464660698635036
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.028243567731620085,
+                  "orientationDeg": 0.21309277940327662
+                }
+              },
+              "reconstructionMs": 499.53010003082454,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 4557,
+                "p50": 0.18316072512502818,
+                "p90": 0.7165108225525226,
+                "p95": 0.9980452086541798,
+                "p99": 1.7462218773801659
+              },
+              "seedImages": [
+                "simulation-02",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1169.1438999259844,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 77.09259800008894,
+                "fixedSeed": true,
+                "initialL2": 77.42041860845912,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9816358654462776,
+              "multiViewLandmarks": 1202,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 7,
+                  "p50": 0.43379803072792583,
+                  "p90": 1.070937626875403,
+                  "p95": 1.2091421719957274,
+                  "p99": 1.3197058080919872
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 7,
+                  "p50": 4.039577166879263,
+                  "p90": 5.350681010510468,
+                  "p95": 5.538999434780524,
+                  "p99": 5.689654174196569
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.0381881276807777,
+                  "orientationDeg": 0.9749055301259358
+                }
+              },
+              "reconstructionMs": 903.9394001010805,
+              "registeredCameras": 9,
+              "registeredRatio": 0.9,
+              "reprojectionPx": {
+                "n": 6705,
+                "p50": 0.24987612014238977,
+                "p90": 1.8047428623338722,
+                "p95": 2.2281742658274455,
+                "p99": 2.79132008222868
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 3441.1465007578954,
+              "unregistered": [
+                "simulation-01"
+              ],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 102.31931035856651,
+                "fixedSeed": true,
+                "initialL2": 102.59935362032583,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9765567332959343,
+              "multiViewLandmarks": 1368,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.38241070127161736,
+                  "p90": 0.8403535801326005,
+                  "p95": 0.9819677251022036,
+                  "p99": 1.0951350843131948
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 3.6868549001620483,
+                  "p90": 4.820997195488272,
+                  "p95": 5.056857536244179,
+                  "p99": 5.219351550563765
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.0381881276807777,
+                  "orientationDeg": 0.9749055301259358
+                }
+              },
+              "reconstructionMs": 1622.4636000115424,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 10308,
+                "p50": 0.4438887187377555,
+                "p90": 1.8549816531188699,
+                "p95": 2.2599615308339844,
+                "p99": 2.7763949893629287
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 7086.312201688997,
+              "unregistered": [],
+              "usableEdges": 83
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 117.53212850508186,
+                "fixedSeed": true,
+                "initialL2": 117.87226453369094,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9743952130979039,
+              "multiViewLandmarks": 1368,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.5812383737652598,
+                  "p90": 1.408789442969622,
+                  "p95": 1.4929703139792778,
+                  "p99": 1.5733553232069755
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 3.960357386321461,
+                  "p90": 4.9885619802334045,
+                  "p95": 5.034678440080197,
+                  "p99": 5.214915731330969
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.0381881276807777,
+                  "orientationDeg": 0.9749055301259358
+                }
+              },
+              "reconstructionMs": 2312.8182000946254,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 11972,
+                "p50": 0.5436396061854034,
+                "p90": 1.9584247832852781,
+                "p95": 2.3260270569678383,
+                "p99": 2.7942958044971697
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 11825.854502385482,
+              "unregistered": [],
+              "usableEdges": 105
+            }
+          ],
+          "ORB": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 27.504913560227365,
+                "fixedSeed": true,
+                "initialL2": 27.900893203926433,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9270172257479601,
+              "multiViewLandmarks": 203,
+              "plane": null,
+              "pointCount": 867,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 1,
+                  "p50": 0.18136782686071481,
+                  "p90": 0.18136782686071481,
+                  "p95": 0.18136782686071481,
+                  "p99": 0.18136782686071481
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 1,
+                  "p50": 1.7257454948245707,
+                  "p90": 1.7257454948245707,
+                  "p95": 1.7257454948245707,
+                  "p99": 1.7257454948245707
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.1316994534479629,
+                  "orientationDeg": 1.1411795742844026
+                }
+              },
+              "reconstructionMs": 247.19120003283024,
+              "registeredCameras": 3,
+              "registeredRatio": 0.6,
+              "reprojectionPx": {
+                "n": 1937,
+                "p50": 0.3366068958706124,
+                "p90": 0.9954391266182665,
+                "p95": 1.3284342726009266,
+                "p99": 2.0464990121831463
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 2484.6021997509524,
+              "unregistered": [
+                "simulation-00",
+                "simulation-02"
+              ],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 70.41841925176985,
+                "fixedSeed": true,
+                "initialL2": 70.67909965055861,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8987235823394015,
+              "multiViewLandmarks": 1035,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.04276228834806771,
+                  "p90": 0.11252272119269005,
+                  "p95": 0.12747341276198268,
+                  "p99": 0.1394339660174168
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.7413084944048536,
+                  "p90": 2.0625835203461964,
+                  "p95": 2.3060111284540676,
+                  "p99": 2.500753214940365
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02411019199990514,
+                  "orientationDeg": 0.9532782401396762
+                }
+              },
+              "reconstructionMs": 830.0548000261188,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5546,
+                "p50": 0.47795285036282853,
+                "p90": 1.67011640825877,
+                "p95": 2.1453422852010258,
+                "p99": 2.770860942287945
+              },
+              "seedImages": [
+                "simulation-04",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 4669.793999637477,
+              "unregistered": [],
+              "usableEdges": 36
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 73.76732333280049,
+                "fixedSeed": true,
+                "initialL2": 74.04510648657272,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8953442948968359,
+              "multiViewLandmarks": 1043,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.07443477123377013,
+                  "p90": 0.3941888507787475,
+                  "p95": 0.5165181953220074,
+                  "p99": 0.5877839848396783
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 1.8539312848251637,
+                  "p90": 4.3600927246292995,
+                  "p95": 4.949617369149547,
+                  "p99": 5.291744479212542
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02411019199990514,
+                  "orientationDeg": 0.9532782401396762
+                }
+              },
+              "reconstructionMs": 1818.8441999955103,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5721,
+                "p50": 0.49594721858157215,
+                "p90": 1.7425796693247095,
+                "p95": 2.184062707175168,
+                "p99": 2.789677360687114
+              },
+              "seedImages": [
+                "simulation-04",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 8368.779399432242,
+              "unregistered": [],
+              "usableEdges": 57
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 74.0306213464051,
+                "fixedSeed": true,
+                "initialL2": 74.29788479509108,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8959363846972638,
+              "multiViewLandmarks": 1043,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 14,
+                  "p50": 0.08707130696924753,
+                  "p90": 0.42869719262295947,
+                  "p95": 0.5090946755805835,
+                  "p99": 0.5862992808913936
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 14,
+                  "p50": 2.0748872493960953,
+                  "p90": 4.253806279370301,
+                  "p95": 4.913979128517986,
+                  "p99": 5.28461683108623
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02411019199990514,
+                  "orientationDeg": 0.9532782401396762
+                }
+              },
+              "reconstructionMs": 2519.584499998018,
+              "registeredCameras": 16,
+              "registeredRatio": 0.8,
+              "reprojectionPx": {
+                "n": 5735,
+                "p50": 0.4969497179380171,
+                "p90": 1.7483579638063014,
+                "p95": 2.187443140791076,
+                "p99": 2.7890182926486444
+              },
+              "seedImages": [
+                "simulation-04",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 12718.002699431963,
+              "unregistered": [
+                "simulation-16",
+                "simulation-17",
+                "simulation-18",
+                "simulation-19"
+              ],
+              "usableEdges": 63
+            }
+          ],
+          "SIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 34.586834613375686,
+                "fixedSeed": true,
+                "initialL2": 34.58814977452778,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9749968108177064,
+              "multiViewLandmarks": 1138,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.19076912928636708,
+                  "p90": 0.27480848260372476,
+                  "p95": 0.2853134017683944,
+                  "p99": 0.2937173371001302
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.38396042830702276,
+                  "p90": 0.5476716386591152,
+                  "p95": 0.5681355399531267,
+                  "p99": 0.5845066609883359
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.09280168579528834,
+                  "orientationDeg": 0.29354869357685065
+                }
+              },
+              "reconstructionMs": 647.6263999938965,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5115,
+                "p50": 0.23711592638230974,
+                "p90": 0.751244939099333,
+                "p95": 0.9759109185353805,
+                "p99": 1.6272767096347234
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1842.4534995574504,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 74.88305090673329,
+                "fixedSeed": true,
+                "initialL2": 75.03099404355525,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9648186744476865,
+              "multiViewLandmarks": 1367,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.1066381026587756,
+                  "p90": 0.35231637167130625,
+                  "p95": 0.3850972145636097,
+                  "p99": 0.4113218888774525
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.24322163656431459,
+                  "p90": 0.37945726352176157,
+                  "p95": 0.4240617822411174,
+                  "p99": 0.4597453972166021
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.0349711094033832,
+                  "orientationDeg": 0.11802300309802409
+                }
+              },
+              "reconstructionMs": 1244.7671999689192,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8738,
+                "p50": 0.4122459950983428,
+                "p90": 1.3599672084679475,
+                "p95": 1.7551211282163175,
+                "p99": 2.4884442097870316
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-06"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5512.77529890649,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 90.88693554425672,
+                "fixedSeed": true,
+                "initialL2": 91.17693167029982,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9655853658536585,
+              "multiViewLandmarks": 1177,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 12,
+                  "p50": 1.5758893508951934,
+                  "p90": 2.6628028087225797,
+                  "p95": 2.879494482992931,
+                  "p99": 3.0762172355012614
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 12,
+                  "p50": 4.097347090980568,
+                  "p90": 4.763426711952242,
+                  "p95": 5.224075194146754,
+                  "p99": 5.660488130869876
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.010809882297952267,
+                  "orientationDeg": 1.2678289856947933
+                }
+              },
+              "reconstructionMs": 2365.182299981825,
+              "registeredCameras": 14,
+              "registeredRatio": 0.9333333333333333,
+              "reprojectionPx": {
+                "n": 7251,
+                "p50": 0.4702328777219706,
+                "p90": 1.9602393597054457,
+                "p95": 2.356681513564471,
+                "p99": 2.852083035434693
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 11189.81469841674,
+              "unregistered": [
+                "simulation-01"
+              ],
+              "usableEdges": 103
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 112.76132853345223,
+                "fixedSeed": true,
+                "initialL2": 113.3813625966146,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9651675914208767,
+              "multiViewLandmarks": 1387,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 16,
+                  "p50": 0.6187922143387796,
+                  "p90": 2.318273901097605,
+                  "p95": 2.489001481788039,
+                  "p99": 2.651733269823492
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 16,
+                  "p50": 4.288223412501327,
+                  "p90": 5.800066380420878,
+                  "p95": 6.18443542204144,
+                  "p99": 6.884380381862376
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.010809882297952267,
+                  "orientationDeg": 1.2678289856947933
+                }
+              },
+              "reconstructionMs": 3570.225700037554,
+              "registeredCameras": 18,
+              "registeredRatio": 0.9,
+              "reprojectionPx": {
+                "n": 10654,
+                "p50": 0.5684948457681882,
+                "p90": 1.9714184943326436,
+                "p95": 2.383288431977669,
+                "p99": 2.826177896542782
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 18557.391398237087,
+              "unregistered": [
+                "simulation-00",
+                "simulation-01"
+              ],
+              "usableEdges": 177
+            }
+          ],
+          "WALK_ROOTSIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "accepted": 8,
+                "converged": true,
+                "evaluations": 8,
+                "finalCost": 148.87658847156055,
+                "finalL2": 17.2821949857931,
+                "fixedSeed": true,
+                "initialCost": 194.45152159829496,
+                "initialL2": 19.984637435888306,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9913370998116761,
+              "initializations": [
+                {
+                  "multiView": 419,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 459,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-03"
+                  ]
+                },
+                {
+                  "multiView": 461,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-04"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 461,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 301,
+                  "p50": 0.07928850199273096,
+                  "p90": 0.13343445597334003,
+                  "p95": 0.1444177381562486,
+                  "p99": 0.16228404140306418
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.21735938669113786,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 461,
+                "tiltDeg": 3.1955989228148676
+              },
+              "pointCount": 680,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.03777952677996285,
+                  "p90": 0.0670745868975323,
+                  "p95": 0.07073646941222848,
+                  "p99": 0.07366597542398542
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.3505730071528991,
+                  "p90": 0.5492921526377805,
+                  "p95": 0.5741320458233906,
+                  "p99": 0.5940039603718787
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.11567646447455868,
+                  "orientationDeg": 0.8510986468968005
+                }
+              },
+              "reconstructionMs": 322.13419990148395,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 2361,
+                "p50": 0.2149983633354214,
+                "p90": 0.576780728641174,
+                "p95": 0.7711979538829408,
+                "p99": 1.0675827288510404
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1434.879400068894,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "accepted": 15,
+                "converged": true,
+                "evaluations": 15,
+                "finalCost": 953.0449451720614,
+                "finalL2": 45.222018867127765,
+                "fixedSeed": true,
+                "initialCost": 1931.4297122424966,
+                "initialL2": 68.17979218007618,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9777150801439319,
+              "initializations": [
+                {
+                  "multiView": 846,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 860,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 879,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-07"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 879,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 513,
+                  "p50": 0.5064295793985805,
+                  "p90": 0.5871150247435084,
+                  "p95": 0.6495103373833088,
+                  "p99": 0.7678325913144776
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.21926063010826224,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 879,
+                "tiltDeg": 4.11314786079144
+              },
+              "pointCount": 1280,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.11386215581131032,
+                  "p90": 0.26408550676558,
+                  "p95": 0.2906655870199917,
+                  "p99": 0.31192965122352106
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 1.4564794384160238,
+                  "p90": 2.67437080082641,
+                  "p95": 2.8815991280151363,
+                  "p99": 3.047381789766118
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.03159200824518895,
+                  "orientationDeg": 2.050826198251495
+                }
+              },
+              "reconstructionMs": 1574.417999945581,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6222,
+                "p50": 0.35712542583707785,
+                "p90": 0.8498631210648262,
+                "p95": 1.0971250286350962,
+                "p99": 1.8194238360447552
+              },
+              "seedImages": [
+                "simulation-05",
+                "simulation-07"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5624.452800722793,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "accepted": 13,
+                "converged": true,
+                "evaluations": 13,
+                "finalCost": 1317.1278998027174,
+                "finalL2": 52.75586379708413,
+                "fixedSeed": true,
+                "initialCost": 3459.0212177827016,
+                "initialL2": 93.39481579853299,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9767748114449898,
+              "initializations": [
+                {
+                  "multiView": 1054,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 1119,
+                  "points": 1500,
+                  "registered": 14,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 1102,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-09",
+                    "simulation-11"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 1102,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 617,
+                  "p50": 0.5412350145434437,
+                  "p90": 0.6471527696011041,
+                  "p95": 0.7099139243656228,
+                  "p99": 0.8103602941491289
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.23104393358452802,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 1102,
+                "tiltDeg": 5.313982353423051
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.23287584293753494,
+                  "p90": 0.498357310510252,
+                  "p95": 0.539303575480365,
+                  "p99": 0.5722892112384184
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 2.688121189551996,
+                  "p90": 4.0827553476114335,
+                  "p95": 4.5878820791955555,
+                  "p99": 4.978547243339558
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.06925328275712733,
+                  "orientationDeg": 2.7433510665739904
+                }
+              },
+              "reconstructionMs": 3817.8167999722064,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8607,
+                "p50": 0.36890970720079036,
+                "p90": 0.8618673426101348,
+                "p95": 1.1150967286592028,
+                "p99": 1.754186840136965
+              },
+              "seedImages": [
+                "simulation-09",
+                "simulation-11"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 12384.17500036303,
+              "unregistered": [],
+              "usableEdges": 103
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "accepted": 22,
+                "converged": true,
+                "evaluations": 22,
+                "finalCost": 2069.217951664023,
+                "finalL2": 70.08899853364775,
+                "fixedSeed": true,
+                "initialCost": 4470.722762279507,
+                "initialL2": 107.2657398107326,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9757778810855869,
+              "initializations": [
+                {
+                  "multiView": 1060,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 1212,
+                  "points": 1500,
+                  "registered": 19,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 1237,
+                  "points": 1500,
+                  "registered": 19,
+                  "seed": [
+                    "simulation-09",
+                    "simulation-11"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 1060,
+              "plane": {
+                "reason": "NO_SUPPORT_PLANE",
+                "status": "UNAVAILABLE",
+                "supportCandidates": 1060
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.5147994558747817,
+                  "p90": 1.2509657295452925,
+                  "p95": 1.9173175035302528,
+                  "p99": 4.531153135492451
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 4.980597442926742,
+                  "p90": 6.623197814397999,
+                  "p95": 13.603936087803259,
+                  "p99": 43.74378546129033
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.08550432481593224,
+                  "orientationDeg": 4.084563110741243
+                }
+              },
+              "reconstructionMs": 6757.942900061607,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 8569,
+                "p50": 0.44413875770102024,
+                "p90": 1.1258034508444483,
+                "p95": 1.463598238838033,
+                "p99": 2.416249035881418
+              },
+              "seedImages": [
+                "simulation-07",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 21451.245999662206,
+              "unregistered": [],
+              "usableEdges": 179
+            }
+          ]
+        }
+      },
+      "supplied": {
+        "K": [
+          [
+            512.0,
+            0.0,
+            319.5
+          ],
+          [
+            0.0,
+            512.0,
+            239.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "collectionHash": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+        "inputChecksums": [
+          "8436f034c7b6c08e3cc75985ea2a6e174a56938ef96b4fc8970540e79c939c69",
+          "d4d31ad9c5db798c239a46211206ba8de205674d3d35b95b7eec7fd8b0740a28",
+          "b9ae7cd68230e2600397db6a0daac5ee08457066c60db1dd7cd10d3554f0d8b1",
+          "0fa56fae530387f473008d5ae2f06e2f12ca449cf1aaccda9dac0af19131fe39",
+          "fb516b4e576de897f84b72defea786c82e87fe98f618c5c2140fc9790323e534",
+          "c24163bfa9cf80c1c97e1c9e92a70c6c807aaaefc4892c35f668c2aafcee23b1",
+          "56edcab7ae99298288c07477103193451f7dacfbe2b8934bb69158b8f4e735ba",
+          "818994a3a41e81239ea45144d93f1437d397449d208082ae0bb2466cce5c06e9",
+          "cbe4ba0328a3388818a0a2ccb7fdcab51a34f39f7994b7fe83bd5e4468c0a9bf",
+          "de8f03251a86ceff633474f091aa8583d69d06b276aa2e058e3e07dd8ff98301",
+          "85b9f1e4809524c7663515f539f73c7d573aecaf4f1c9bbe2fe8ba87a54bbf02",
+          "e57ab4540b81debc498a6998b53be91941f59cded5f717bcac82d13648c5eafe",
+          "87351832f78a75a08751598c6883c706fb6c36176d50d0dfe548daee29b001ca",
+          "0f0784a80862241a3b1aa4c895e32665c0dcf69e1e8a97d86825585f5fd67047",
+          "bd308a61b258f816cfb3f6c971e5ef7dc43d14f9c993bd7cf3053167157b8362",
+          "142b0ecfad75d9e920d7bf182f74511a3667ec3236da7278c7319d6656b29d20",
+          "a942b1a2e4ad7654b4ec95c82f77a1a9cb3d68b5c8eecc891a9eda75a5a23f3c",
+          "f0d45f86e168e36a06e21e5c7bf133256a68015341ecd04ac5883c349f88776a",
+          "d4f2970d77ef8256aea305d7a0f1fd3700b2dfaac05198b0edaa9fcfa496f283",
+          "5a20ed43248da91eb74eb9b5009427a3e04b7dc03d0039109a12ba1da774abe7"
+        ],
+        "intrinsics": "SUPPLIED_INTRINSICS_UNVERIFIED",
+        "methods": {
+          "AKAZE": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 34.42711190562001,
+                "fixedSeed": true,
+                "initialL2": 34.44577055995428,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9938650306748467,
+              "multiViewLandmarks": 897,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.053875855287546154,
+                  "p90": 0.0709565834997693,
+                  "p95": 0.07309167452629718,
+                  "p99": 0.0747997473475195
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.23513219287179848,
+                  "p90": 0.2998344556008418,
+                  "p95": 0.3079222384419722,
+                  "p99": 0.31439246471487653
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.02076836599299252,
+                  "orientationDeg": 0.16047217283388882
+                }
+              },
+              "reconstructionMs": 554.8870000056922,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 4567,
+                "p50": 0.2591148580438347,
+                "p90": 0.7871813871544447,
+                "p95": 1.056842688318599,
+                "p99": 1.7936423349171724
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1199.272100115195,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 61.10149260942906,
+                "fixedSeed": true,
+                "initialL2": 61.23452157402252,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9875823471112924,
+              "multiViewLandmarks": 1203,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.028538023080915943,
+                  "p90": 0.06547416507731517,
+                  "p95": 0.07474202542337766,
+                  "p99": 0.08215631370022766
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.19883997444977583,
+                  "p90": 0.27614346349802454,
+                  "p95": 0.2905141108754633,
+                  "p99": 0.30201062877741436
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.008492512129307813,
+                  "orientationDeg": 0.06361940871657076
+                }
+              },
+              "reconstructionMs": 1034.4385999487713,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7474,
+                "p50": 0.213519372056744,
+                "p90": 1.1964912237229255,
+                "p95": 1.6881985878483179,
+                "p99": 2.5138259282722513
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 3509.163500042632,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 76.1663662415912,
+                "fixedSeed": true,
+                "initialL2": 76.27862162212618,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.980719832295019,
+              "multiViewLandmarks": 1368,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.028659447059103265,
+                  "p90": 0.06583342636935208,
+                  "p95": 0.08249157199413265,
+                  "p99": 0.10156564531811602
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 0.17224021543801596,
+                  "p90": 0.28208389647522975,
+                  "p95": 0.28990713442837024,
+                  "p99": 0.29735553000220727
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.008492512129307813,
+                  "orientationDeg": 0.06361940871657076
+                }
+              },
+              "reconstructionMs": 1596.9346999190748,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 10889,
+                "p50": 0.29778488861219626,
+                "p90": 1.2112819854913635,
+                "p95": 1.6978031877515019,
+                "p99": 2.5169466953958612
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 6995.422099833377,
+              "unregistered": [],
+              "usableEdges": 83
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 92.6409866048748,
+                "fixedSeed": true,
+                "initialL2": 92.84127917335469,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9763775191806469,
+              "multiViewLandmarks": 1368,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.04738589600785019,
+                  "p90": 0.11294978441710588,
+                  "p95": 0.13227769366064748,
+                  "p99": 0.14991898255214461
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 0.2172898315532442,
+                  "p90": 0.3503928815510341,
+                  "p95": 0.4092403745940659,
+                  "p99": 0.4231558540132752
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.008492512129307813,
+                  "orientationDeg": 0.06361940871657076
+                }
+              },
+              "reconstructionMs": 2035.535900038667,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 12751,
+                "p50": 0.3640237862955112,
+                "p90": 1.4227337960362731,
+                "p95": 1.8957359099337188,
+                "p99": 2.638203812891335
+              },
+              "seedImages": [
+                "simulation-08",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 11610.550399054773,
+              "unregistered": [],
+              "usableEdges": 105
+            }
+          ],
+          "ORB": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 48.98503759018951,
+                "fixedSeed": true,
+                "initialL2": 49.06921116837565,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.927470534904805,
+              "multiViewLandmarks": 699,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.02795715932401078,
+                  "p90": 0.03222914109668417,
+                  "p95": 0.03276313881826834,
+                  "p99": 0.03319033699553568
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.32305371983336534,
+                  "p90": 0.6595820932002744,
+                  "p95": 0.7016481398711379,
+                  "p99": 0.7353009772078288
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.019884200886666467,
+                  "orientationDeg": 0.6315824672247742
+                }
+              },
+              "reconstructionMs": 482.35700000077486,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 4082,
+                "p50": 0.39112387006234095,
+                "p90": 1.2392888166427334,
+                "p95": 1.747569723252231,
+                "p99": 2.5508156355869036
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1004.151499713771,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 74.19608999867043,
+                "fixedSeed": true,
+                "initialL2": 74.45628219414867,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9030480574736696,
+              "multiViewLandmarks": 936,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.07827920245238164,
+                  "p90": 0.29701773411563615,
+                  "p95": 0.3244423662016884,
+                  "p99": 0.3463820718705303
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.5769834725740666,
+                  "p90": 0.8522314838480397,
+                  "p95": 0.8582952876751824,
+                  "p99": 0.8631463307368966
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.019884200886666467,
+                  "orientationDeg": 0.6315824672247742
+                }
+              },
+              "reconstructionMs": 1467.383100069128,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5087,
+                "p50": 0.5025203098195598,
+                "p90": 1.920454269672838,
+                "p95": 2.3681832037987993,
+                "p99": 2.8540750845837057
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 3600.2177990740165,
+              "unregistered": [],
+              "usableEdges": 36
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 75.84193521743566,
+                "fixedSeed": true,
+                "initialL2": 76.11298071639794,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8971909513832167,
+              "multiViewLandmarks": 943,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 11,
+                  "p50": 0.16662337375204142,
+                  "p90": 0.6078717131281285,
+                  "p95": 0.610346110874419,
+                  "p99": 0.6123256290714514
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 11,
+                  "p50": 0.7437141865420016,
+                  "p90": 1.8477943093753721,
+                  "p95": 2.3308233726934358,
+                  "p99": 2.717246623347887
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.019884200886666467,
+                  "orientationDeg": 0.6315824672247742
+                }
+              },
+              "reconstructionMs": 3311.521099996753,
+              "registeredCameras": 13,
+              "registeredRatio": 0.8666666666666667,
+              "reprojectionPx": {
+                "n": 5169,
+                "p50": 0.5100655419413079,
+                "p90": 1.9474836984501642,
+                "p95": 2.3849593404736744,
+                "p99": 2.856904088489151
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 8131.814898806624,
+              "unregistered": [
+                "simulation-13",
+                "simulation-14"
+              ],
+              "usableEdges": 57
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 75.84193521743566,
+                "fixedSeed": true,
+                "initialL2": 76.11298071639794,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.8959155135349488,
+              "multiViewLandmarks": 943,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 11,
+                  "p50": 0.16662337375204142,
+                  "p90": 0.6078717131281285,
+                  "p95": 0.610346110874419,
+                  "p99": 0.6123256290714514
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 11,
+                  "p50": 0.7437141865420016,
+                  "p90": 1.8477943093753721,
+                  "p95": 2.3308233726934358,
+                  "p99": 2.717246623347887
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.019884200886666467,
+                  "orientationDeg": 0.6315824672247742
+                }
+              },
+              "reconstructionMs": 3989.1487000277266,
+              "registeredCameras": 13,
+              "registeredRatio": 0.65,
+              "reprojectionPx": {
+                "n": 5169,
+                "p50": 0.5100655419413079,
+                "p90": 1.9474836984501642,
+                "p95": 2.3849593404736744,
+                "p99": 2.856904088489151
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 12439.79619932361,
+              "unregistered": [
+                "simulation-13",
+                "simulation-14",
+                "simulation-15",
+                "simulation-16",
+                "simulation-17",
+                "simulation-18",
+                "simulation-19"
+              ],
+              "usableEdges": 64
+            }
+          ],
+          "SIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 21.77945553335688,
+                "fixedSeed": true,
+                "initialL2": 21.78882842025923,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9910702895777522,
+              "multiViewLandmarks": 1140,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.00650455213884463,
+                  "p90": 0.009924895614243059,
+                  "p95": 0.010352438548667861,
+                  "p99": 0.010694472896207705
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.04608177205783502,
+                  "p90": 0.0607694210541439,
+                  "p95": 0.0626053771786825,
+                  "p99": 0.0640741420783134
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.008682574547414368,
+                  "orientationDeg": 0.02628168707762374
+                }
+              },
+              "reconstructionMs": 591.6552999988198,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 5143,
+                "p50": 0.09903889568422415,
+                "p90": 0.4550393282837959,
+                "p95": 0.643680219321882,
+                "p99": 1.188965991404359
+              },
+              "seedImages": [
+                "simulation-03",
+                "simulation-04"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1715.7770998310298,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 52.866606848528214,
+                "fixedSeed": true,
+                "initialL2": 52.92749201330372,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.981825760733639,
+              "multiViewLandmarks": 1195,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.050196454871105016,
+                  "p90": 0.12359835950923036,
+                  "p95": 0.13484273023866034,
+                  "p99": 0.14383822682220432
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.16729204576975581,
+                  "p90": 0.22867777146713816,
+                  "p95": 0.24194831987330762,
+                  "p99": 0.2525647585982432
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.01571849790558049,
+                  "orientationDeg": 0.12580345230334528
+                }
+              },
+              "reconstructionMs": 1152.4117999942973,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7930,
+                "p50": 0.24661418454811013,
+                "p90": 0.9404371881057322,
+                "p95": 1.3618595469542114,
+                "p99": 2.1176805302290718
+              },
+              "seedImages": [
+                "simulation-07",
+                "simulation-08"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5220.603899215348,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 90.53896651010669,
+                "fixedSeed": true,
+                "initialL2": 90.73482915741918,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9764878048780488,
+              "multiViewLandmarks": 1192,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.9939739341171613,
+                  "p90": 1.9665588278721182,
+                  "p95": 2.0971972777100234,
+                  "p99": 2.2002213417656455
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 2.352642691389107,
+                  "p90": 3.79901811406403,
+                  "p95": 4.038126138314049,
+                  "p99": 4.281159437710906
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.07604168755123096,
+                  "orientationDeg": 0.8451554908253418
+                }
+              },
+              "reconstructionMs": 2004.2640999890864,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 7776,
+                "p50": 0.41323770487763445,
+                "p90": 1.907055892810341,
+                "p95": 2.310624960994708,
+                "p99": 2.8198713961476924
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 10574.009700678289,
+              "unregistered": [],
+              "usableEdges": 104
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "converged": false,
+                "evaluations": 25,
+                "finalL2": 113.61160530211396,
+                "fixedSeed": true,
+                "initialL2": 114.05550786228305,
+                "status": "RETAINED_ORIGINAL"
+              },
+              "eInlierFraction": 0.9738959732632467,
+              "multiViewLandmarks": 1385,
+              "plane": null,
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.778094817010527,
+                  "p90": 1.9053248507170548,
+                  "p95": 2.0840075987469895,
+                  "p99": 2.210485954746152
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 2.816613348745721,
+                  "p90": 3.6322709059722,
+                  "p95": 3.715377600744541,
+                  "p99": 4.050321296611195
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.07604168755123096,
+                  "orientationDeg": 0.8451554908253418
+                }
+              },
+              "reconstructionMs": 3129.8998999409378,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 11220,
+                "p50": 0.5553859444588413,
+                "p90": 1.9202153029210138,
+                "p95": 2.333339827322884,
+                "p99": 2.8088277961123356
+              },
+              "seedImages": [
+                "simulation-13",
+                "simulation-14"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 17855.092601384968,
+              "unregistered": [],
+              "usableEdges": 178
+            }
+          ],
+          "WALK_ROOTSIFT": [
+            {
+              "attempted": 5,
+              "bundleAdjustment": {
+                "accepted": 6,
+                "converged": true,
+                "evaluations": 6,
+                "finalCost": 75.13174655371691,
+                "finalL2": 12.25855174067498,
+                "fixedSeed": true,
+                "initialCost": 128.09196127149607,
+                "initialL2": 16.150978439012288,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9902071563088513,
+              "initializations": [
+                {
+                  "multiView": 441,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-02",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 458,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-04"
+                  ]
+                },
+                {
+                  "multiView": 464,
+                  "points": 680,
+                  "registered": 5,
+                  "seed": [
+                    "simulation-01",
+                    "simulation-03"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 464,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 297,
+                  "p50": 0.028137685990967665,
+                  "p90": 0.04591534958434913,
+                  "p95": 0.0554362705644551,
+                  "p99": 0.07479617588197741
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.02939702076517614,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 464,
+                "tiltDeg": 0.6534086173787457
+              },
+              "pointCount": 680,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 3,
+                  "p50": 0.02037621044022779,
+                  "p90": 0.022352734899231872,
+                  "p95": 0.02259980045660738,
+                  "p99": 0.02279745290250779
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 3,
+                  "p50": 0.20965618107046846,
+                  "p90": 0.267463772167677,
+                  "p95": 0.2746897210548281,
+                  "p99": 0.28047048016454895
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.034390161633220506,
+                  "orientationDeg": 0.3843459533618351
+                }
+              },
+              "reconstructionMs": 291.60029988270253,
+              "registeredCameras": 5,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 2355,
+                "p50": 0.13983358249269523,
+                "p90": 0.4060331188289079,
+                "p95": 0.5600324789974757,
+                "p99": 0.7683462580123
+              },
+              "seedImages": [
+                "simulation-01",
+                "simulation-03"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 1398.002800066024,
+              "unregistered": [],
+              "usableEdges": 10
+            },
+            {
+              "attempted": 10,
+              "bundleAdjustment": {
+                "accepted": 6,
+                "converged": true,
+                "evaluations": 6,
+                "finalCost": 173.74398086474184,
+                "finalL2": 18.658220545845932,
+                "fixedSeed": true,
+                "initialCost": 479.9581289371533,
+                "initialL2": 31.75034553054872,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9835214262348708,
+              "initializations": [
+                {
+                  "multiView": 909,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 917,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 913,
+                  "points": 1280,
+                  "registered": 10,
+                  "seed": [
+                    "simulation-05",
+                    "simulation-08"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 917,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 506,
+                  "p50": 0.055817229609772756,
+                  "p90": 0.06939256001377392,
+                  "p95": 0.07421511734493513,
+                  "p99": 0.09731062811003151
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.07250242264911488,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 917,
+                "tiltDeg": 0.2685845862238335
+              },
+              "pointCount": 1280,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 8,
+                  "p50": 0.02685581126642561,
+                  "p90": 0.05429080329976796,
+                  "p95": 0.057587069812192804,
+                  "p99": 0.06022408302213269
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 8,
+                  "p50": 0.07911811429029278,
+                  "p90": 0.0971038508749727,
+                  "p95": 0.10017118418134609,
+                  "p99": 0.10262505082644481
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.011057891811739549,
+                  "orientationDeg": 0.22676377433707678
+                }
+              },
+              "reconstructionMs": 1071.6673000715673,
+              "registeredCameras": 10,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 6428,
+                "p50": 0.1294152930289412,
+                "p90": 0.3638383604543412,
+                "p95": 0.47543362106081455,
+                "p99": 0.7494936807673696
+              },
+              "seedImages": [
+                "simulation-07",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 5107.7200004365295,
+              "unregistered": [],
+              "usableEdges": 45
+            },
+            {
+              "attempted": 15,
+              "bundleAdjustment": {
+                "accepted": 29,
+                "converged": true,
+                "evaluations": 29,
+                "finalCost": 458.2210526560094,
+                "finalL2": 30.59442188306317,
+                "fixedSeed": true,
+                "initialCost": 1076.9733987784007,
+                "initialL2": 48.32679779178092,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9818987190231054,
+              "initializations": [
+                {
+                  "multiView": 1176,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 1194,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 1190,
+                  "points": 1500,
+                  "registered": 15,
+                  "seed": [
+                    "simulation-09",
+                    "simulation-11"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 1194,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 674,
+                  "p50": 0.056829460703886614,
+                  "p90": 0.06753924709360787,
+                  "p95": 0.07341639291534932,
+                  "p99": 0.09074466857104413
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.07272332558387218,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 1194,
+                "tiltDeg": 0.2511479075250389
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 13,
+                  "p50": 0.03393865882166717,
+                  "p90": 0.054705420250358544,
+                  "p95": 0.058356048319844395,
+                  "p99": 0.0626853135683681
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 13,
+                  "p50": 0.06614042926036322,
+                  "p90": 0.24789829909710032,
+                  "p95": 0.25845487141904394,
+                  "p99": 0.26669057136204327
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.011057891811739549,
+                  "orientationDeg": 0.22676377433707678
+                }
+              },
+              "reconstructionMs": 2422.895099851303,
+              "registeredCameras": 15,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 9914,
+                "p50": 0.16449484540284848,
+                "p90": 0.47094014531003087,
+                "p95": 0.6160670450087804,
+                "p99": 1.0094661017158926
+              },
+              "seedImages": [
+                "simulation-07",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 10983.391500543803,
+              "unregistered": [],
+              "usableEdges": 103
+            },
+            {
+              "attempted": 20,
+              "bundleAdjustment": {
+                "accepted": 31,
+                "converged": true,
+                "evaluations": 31,
+                "finalCost": 784.872428605925,
+                "finalL2": 40.39691203052079,
+                "fixedSeed": true,
+                "initialCost": 2104.6888538256617,
+                "initialL2": 69.49513934919052,
+                "optimizer": "DAMPED_SCHUR_HUBER",
+                "status": "REFINED"
+              },
+              "eInlierFraction": 0.9798816947467979,
+              "initializations": [
+                {
+                  "multiView": 1310,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-06",
+                    "simulation-08"
+                  ]
+                },
+                {
+                  "multiView": 1314,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-07",
+                    "simulation-09"
+                  ]
+                },
+                {
+                  "multiView": 1205,
+                  "points": 1500,
+                  "registered": 20,
+                  "seed": [
+                    "simulation-12",
+                    "simulation-15"
+                  ]
+                }
+              ],
+              "multiViewLandmarks": 1314,
+              "plane": {
+                "distanceToZ0BaselineUnits": {
+                  "n": 767,
+                  "p50": 0.057006851991594054,
+                  "p90": 0.06697247261478942,
+                  "p95": 0.07177892954785905,
+                  "p99": 0.09759140171092706
+                },
+                "reason": null,
+                "seedHeightErrorBaselineUnits": 0.08355421100561067,
+                "status": "SUPPORT_CANDIDATE",
+                "supportCandidates": 1314,
+                "tiltDeg": 0.4235531172645525
+              },
+              "pointCount": 1500,
+              "poseError": {
+                "nonSeedCentreBaselineUnits": {
+                  "n": 18,
+                  "p50": 0.046328836483855995,
+                  "p90": 0.08161096845443475,
+                  "p95": 0.08852084468072917,
+                  "p99": 0.09465043140434985
+                },
+                "nonSeedOrientationDeg": {
+                  "n": 18,
+                  "p50": 0.1749300901210895,
+                  "p90": 0.2369501722960266,
+                  "p95": 0.24440279541065615,
+                  "p99": 0.25077176792952666
+                },
+                "seedSecond": {
+                  "centreBaselineUnits": 0.011057891811739549,
+                  "orientationDeg": 0.22676377433707678
+                }
+              },
+              "reconstructionMs": 3902.4967999430373,
+              "registeredCameras": 20,
+              "registeredRatio": 1.0,
+              "reprojectionPx": {
+                "n": 12414,
+                "p50": 0.18178735781064442,
+                "p90": 0.5505732629596152,
+                "p95": 0.7404120258226637,
+                "p99": 1.2611396358695153
+              },
+              "seedImages": [
+                "simulation-07",
+                "simulation-09"
+              ],
+              "status": "SPARSE_CANDIDATE",
+              "summedStageMs": 18560.234800563194,
+              "unregistered": [],
+              "usableEdges": 178
+            }
+          ]
+        }
+      }
+    }
+  },
+  "runtime": {
+    "baselineWallSeconds": [
+      53.3314199000597,
+      54.16102310002316,
+      74.13519739999902,
+      65.14615279994905
+    ],
+    "candidateWallSeconds": [
+      27.205406799912453,
+      22.389517899951898,
+      36.38142109999899,
+      31.738259499892592
+    ],
+    "opencv": "4.13.0",
+    "order": [
+      "variedEstimated",
+      "variedSupplied",
+      "tiledEstimated",
+      "tiledSupplied"
+    ],
+    "peakRSS": null,
+    "scope": "Separate calls of method_analysis on the same twenty encoded inputs per domain, four prefixes each. Candidate includes SIFT extraction. Scripts can share this extraction on rerun. No rendering, validation, writing or scoring time included."
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.walk.study.1",
+  "score": "Compare all methods. Use first seed camera as rigid gauge and only seed separation for scale. No Procrustes fit using later poses. Report seed rotation, non-seed centre and orientation error, reprojection, registered ratio, landmark support. Include every failed attempt. Evaluate plane tilt, height and distance of selected landmarks to synthetic Z=0 only on eligible solutions. Relative model lengths or fractions of seed baseline, no real-world error. Test tied to this R12 path, not a phone benchmark.",
+  "sourceMode": "synthetic",
+  "storeId": "r12-synthetic-store"
+}

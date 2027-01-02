@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "spatial.public.motion.1",
+  "releaseState": "RESEARCH_ONLY",
+  "bindingStatus": "UNBOUND",
+  "purpose": "Measure free SfM on real handheld and nearly stationary retail images. No camera pose, synchronized feeds, floor, inventory or ground truth is supplied.",
+  "sources": {
+    "tokyo": {
+      "schemaVersion": "spatial.public.video.1",
+      "datasetId": "commons-hanzomon-146179974",
+      "sourceMode": "real",
+      "releaseState": "RESEARCH_ONLY",
+      "bindingStatus": "UNBOUND",
+      "title": "Daily Life in Tokyo in 2013 – Supermarket in Hanzomon Station Area",
+      "author": "Arkascha",
+      "source": "https://commons.wikimedia.org/wiki/File:Daily_Life_in_Tokyo_in_2013_%E2%80%93_Supermarket_in_Hanzomon_Station_Area.webm",
+      "original": "https://www.youtube.com/watch?v=GYc5qEV9vIc",
+      "provenance": "https://commons.wikimedia.org/w/index.php?oldid=1164087951",
+      "license": "CC-BY-3.0",
+      "licenseReference": "https://creativecommons.org/licenses/by/3.0/",
+      "review": "Wikimedia Commons file page and structured metadata declare CC BY 3.0. Uploaded by Prototyperspective, transfer review pending. Attribution to Arkascha. Only local, noncommercial geometry assessment, no redistribution of source footage. Cannot independently confirm the original listing.",
+      "revision": "2024-03-08T12:54:29Z",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Daily_Life_in_Tokyo_in_2013_%E2%80%93_Supermarket_in_Hanzomon_Station_Area.webm",
+      "sha1": "6aabdd72aa5f587b7400f7750ee7653449d342e4",
+      "bytes": 49110853,
+      "expectedDimensions": [
+        1920,
+        1080
+      ],
+      "temporaryDownloadDiskBytes": 49110853,
+      "peakExtractionDiskBytes": 0,
+      "storage": "One metered temporary file, same-directory rename after matching the exact length and digest. No extraction.",
+      "permitted": "Grayscale samples for local geometry only. No audio processing, person analysis, identification, profiling, products, sales or physical calibration. No media or direct links to playback in the UI.",
+      "sha256": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    },
+    "bodega": {
+      "schemaVersion": "spatial.public.video.1",
+      "datasetId": "commons-bodega-119156682",
+      "sourceMode": "real",
+      "releaseState": "RESEARCH_ONLY",
+      "bindingStatus": "UNBOUND",
+      "title": "Adentro de un Bodega Aurrera",
+      "author": "Salvadormello30",
+      "source": "https://commons.wikimedia.org/wiki/File:Adentro_de_un_Bodega_Aurrera.ogg",
+      "provenance": "https://commons.wikimedia.org/w/index.php?oldid=1300949459",
+      "license": "CC0-1.0",
+      "licenseReference": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "review": "Original work by the uploader. File page explicitly marks self|cc-zero. A retail interior in Mexico. The store branch, surveying, camera intrinsics and operational times are unknown.",
+      "revision": "2022-06-10T22:08:25Z",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Adentro_de_un_Bodega_Aurrera.ogg",
+      "sha1": "a85b81e33ba725ed9fb71d67c8fc5c8ad9421ce2",
+      "bytes": 225216393,
+      "expectedDimensions": [
+        1920,
+        1080
+      ],
+      "temporaryDownloadDiskBytes": 225216393,
+      "peakExtractionDiskBytes": 0,
+      "storage": "Use one metered temporary file and publish by same-directory rename only after matching the exact length and publisher digest. Sequential read, no extraction. No persistent frame copies.",
+      "permitted": "Visual inspection and retail geometry from the video stream only. No audio processing, person analysis, identification, profiling, SKU, sales, camera certification or physical scale.",
+      "sha256": "b5b8ba9671a8a1da50269c1399208d36178f30d078ff01d44637153cef76a2ce"
+    },
+    "fairfax": {
+      "schemaVersion": "spatial.public.video.1",
+      "datasetId": "usda-fairfax-13083756734",
+      "sourceMode": "real",
+      "releaseState": "RESEARCH_ONLY",
+      "bindingStatus": "UNBOUND",
+      "title": "Supermarket Grocery Products (13083756734)",
+      "author": "USDA Multimedia, Lance Cheung",
+      "source": "https://www.flickr.com/photos/usdagov/13083756734",
+      "provenance": "https://commons.wikimedia.org/w/index.php?oldid=1183718951",
+      "license": "PD-USGov-USDA",
+      "licenseReference": "https://commons.wikimedia.org/wiki/Template:PD-USGov-USDA",
+      "review": "Federal agency creator and Flickr source, Commons marks the work Public Domain. The Flickr transfer review on Commons is pending. Use only for noncommercial study, retain credit, no agency endorsement. Date fields differ between the description and metadata. Do not use either as an operational time.",
+      "revision": "2026-03-19T22:33:43Z",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Supermarket_Grocery_Products_%2813083756734%29.webm",
+      "sha1": "7f4950dffe591a2eece04a3543b9b66e3fded92a",
+      "bytes": 20585916,
+      "expectedDimensions": [
+        1920,
+        1080
+      ],
+      "temporaryDownloadDiskBytes": 0,
+      "peakExtractionDiskBytes": 0,
+      "storage": "Check shared remaining bytes. Bounded HTTP response in memory. Verify publisher digest before writing the only cache file. Decode in sequence and keep sampled frames in memory only.",
+      "permitted": "Image quality, fixed-shot diagnostics and reconstruction within a single continuous shot. No audio, identities, personal data, sales, product binding, camera certification or physical scale.",
+      "sha256": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c"
+    }
+  },
+  "protocols": {
+    "matching": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
+    "walk": "e264bd7e8c0491d268eb27a4212ac2b564f21d55301e4285c0ce28b8bf2b1085"
+  },
+  "decode": {
+    "tool": "FFmpeg CLI, video stream 0 only, no autorotate. Select by zero-based decoded index. AREA downsample to 768 x 432 grayscale, no audio, no extraction or original frame export. Supply no calibration or known motion.",
+    "width": 768,
+    "height": 432,
+    "intrinsics": "ESTIMATED_INTRINSICS",
+    "focal": 768,
+    "selection": "Intervals selected after inspecting small contact sheets for continuous shots and suitable background, before computing registration. Main images first + i*step, i=0..19. Every midpoint is kept out of reconstruction. Use all prefixes and expose every failure. No selection by feature count, blur or registration. For Bodega restrict to top 30 percent to isolate static upper structure. Each interval is an independent scene and local frame.",
+    "prefixes": [
+      5,
+      10,
+      15,
+      20
+    ]
+  },
+  "clips": [
+    {
+      "id": "endcap",
+      "source": "tokyo",
+      "first": 704,
+      "step": 4,
+      "fps": [
+        24000,
+        1001
+      ],
+      "keepTop": 1,
+      "split": "diagnostic",
+      "role": "moving camera beside an end display"
+    },
+    {
+      "id": "shelves",
+      "source": "tokyo",
+      "first": 2480,
+      "step": 4,
+      "fps": [
+        24000,
+        1001
+      ],
+      "keepTop": 1,
+      "split": "diagnostic",
+      "role": "oblique shelves and repeated price labels"
+    },
+    {
+      "id": "chiller",
+      "source": "tokyo",
+      "first": 3704,
+      "step": 4,
+      "fps": [
+        24000,
+        1001
+      ],
+      "keepTop": 1,
+      "split": "diagnostic",
+      "role": "turn near a refrigerated display"
+    },
+    {
+      "id": "ceiling",
+      "source": "bodega",
+      "first": 0,
+      "step": 30,
+      "fps": [
+        30,
+        1
+      ],
+      "keepTop": 0.3,
+      "split": "diagnostic",
+      "role": "mainly rotation, moving foreground excluded by fixed crop, no position reference"
+    },
+    {
+      "id": "bins",
+      "source": "fairfax",
+      "first": 2352,
+      "step": 12,
+      "fps": [
+        24,
+        1
+      ],
+      "keepTop": 1,
+      "split": "diagnostic",
+      "role": "apparently fixed view of dry goods. Check for spurious reconstruction, no known pose"
+    },
+    {
+      "id": "later-check",
+      "source": "tokyo",
+      "first": 2304,
+      "step": 4,
+      "fps": [
+        24000,
+        1001
+      ],
+      "keepTop": 1,
+      "split": "confirmation",
+      "role": "Separate time interval, one evaluation after inspection of development results and freezing any change. A portion appeared on a thumbnail contact sheet. Same recording, correlated with other aisles, no independence or generalization claim."
+    }
+  ],
+  "assessment": {
+    "baseline": "Run SIFT, ORB, AKAZE, WALK_ROOTSIFT (3 seeds and robust plane) for every clip. Use existing thresholds as published. Compare all per-method pose counts, residuals, observed pairs, three-view support, coverage, CPU and memory. Exact raster duplicates cannot vote for poses. Rank solutions solely by registered views then landmarks seen at least three times then total points. Do not rank by diagnostics. Report failures and attempted count.",
+    "independentCheck": "Spatial and temporal consistency probe, not accuracy. For each consecutive triple i,i+1,i+2, seed an offset grid on the withheld frame at i+0.5. Bidirectional pyramidal Lucas-Kanade to each of the three solver images. Retain only flow within the image masks, at least 8 px from a border, returning within 1 px and with matching-patch L1 error at most 15 gray levels in both directions. For the spatially separated subset, also exclude probes within 4 px of ANY keypoint from ANY of the four matchers on ANY of the three frames. The same probes and denominators for all methods. The temporal midpoint never enters SfM. Nearby scene content, video compression and optical flow are correlated and can be wrong.",
+    "gridStepPx": 12,
+    "marginPx": 8,
+    "exclusionPx": 4,
+    "maxRoundTripPx": 1,
+    "maxMeanDifference": 15,
+    "windowPx": 21,
+    "pyramidLevels": 3,
+    "score": "Triangulate from the outer pair. Report positive depth for all three, minimum outer parallax 1.5 deg, max 3 px error in either outer camera and in the withheld middle projection. Count missing triples as no support in the all-slot denominator, not zero error. Also report the error on conditionally assessable central views. Report the full probe pool and the spatially separated subset. No thresholds tuned to this material.",
+    "review": "Expose bounded point samples and pose estimates only in separate frames with provenance. A support plane is tentative and could be furniture. No inferred metric size, full boundary, shelf state or walkability. Never use raw media in the shipped UI.",
+    "limitations": [
+      "UNVERIFIED_INTRINSICS",
+      "UNVERIFIED_DISTORTION",
+      "VIDEO_SUBSAMPLES_NOT_PHONE_DATASET",
+      "NO_TIME_SYNC",
+      "NO_PHYSICAL_SCALE",
+      "NO_REFERENCE_POSES",
+      "NO_SURVEY",
+      "NO_BINDING"
+    ]
+  }
+}

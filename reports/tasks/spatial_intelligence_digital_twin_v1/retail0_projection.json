@@ -1,0 +1,823 @@
+{
+  "binding": "UNBOUND",
+  "comparison": {
+    "common": {
+      "all": {
+        "AFFINE_ROOTSIFT": 331,
+        "AKAZE": 337,
+        "ORB": 238,
+        "SIFT": 339,
+        "matches": 368,
+        "reference": 337
+      },
+      "separated": {
+        "AFFINE_ROOTSIFT": 65,
+        "AKAZE": 73,
+        "ORB": 53,
+        "SIFT": 71,
+        "matches": 82,
+        "reference": 70
+      }
+    },
+    "commonSlots": [
+      12
+    ],
+    "slots": [
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 31,
+          "reference": 18
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 9,
+          "reference": 2
+        },
+        "slot": 1
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 13,
+          "reference": 0
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 5,
+          "reference": 0
+        },
+        "slot": 2
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 20,
+          "reference": 3
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 11,
+          "reference": 0
+        },
+        "slot": 3
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 66,
+          "reference": 41
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 17,
+          "reference": 10
+        },
+        "slot": 4
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 17,
+          "reference": 0
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 10,
+          "reference": 0
+        },
+        "slot": 5
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 20,
+          "reference": 4
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 10,
+          "reference": 1
+        },
+        "slot": 6
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 22,
+          "reference": 0
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 14,
+          "reference": 0
+        },
+        "slot": 7
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 60,
+          "reference": 36
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 18,
+          "reference": 9
+        },
+        "slot": 8
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 8,
+          "reference": 1
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 6,
+          "reference": 1
+        },
+        "slot": 9
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": 12,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 29,
+          "reference": 11
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": 0,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 8,
+          "reference": 0
+        },
+        "slot": 10
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 22,
+          "reference": 0
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 6,
+          "reference": 0
+        },
+        "slot": 11
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": 331,
+          "AKAZE": 337,
+          "ORB": 238,
+          "SIFT": 339,
+          "matches": 368,
+          "reference": 337
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": 65,
+          "AKAZE": 73,
+          "ORB": 53,
+          "SIFT": 71,
+          "matches": 82,
+          "reference": 70
+        },
+        "slot": 12
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 27,
+          "reference": 1
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 11,
+          "reference": 0
+        },
+        "slot": 13
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": 9,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 22,
+          "reference": 9
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": 0,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 7,
+          "reference": 0
+        },
+        "slot": 14
+      },
+      {
+        "all": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 17,
+          "reference": 1
+        },
+        "separated": {
+          "AFFINE_ROOTSIFT": null,
+          "AKAZE": null,
+          "ORB": null,
+          "SIFT": null,
+          "matches": 6,
+          "reference": 1
+        },
+        "slot": 15
+      }
+    ]
+  },
+  "datasetId": "MMPTRACK",
+  "distinctViews": 6,
+  "evidenceStatus": "MAP_ONLY",
+  "frames": [
+    0,
+    939,
+    1878,
+    2817,
+    469,
+    1409,
+    2348
+  ],
+  "groundTruthRead": false,
+  "imagesForFreeSfM": 6,
+  "lens": "PUBLISHER_DISTORTION_UNKNOWN",
+  "limitations": [
+    "NO_PHYSICAL_ACCURACY",
+    "NO_SYNC_CLAIM",
+    "NO_CROSS_CAMERA_TRAJECTORIES",
+    "UNBOUND",
+    "NO_INVENTORY",
+    "NO_LABELS",
+    "NO_MEDIA_EXPORT"
+  ],
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "primaryImages": 42,
+  "protocolLF": "fd1356ec60352b2e83e93667f8cf3d01e37c5a95fea194d70e3e1cdeea00155d",
+  "rawMediaExported": 0,
+  "reconstruction": {
+    "AFFINE_ROOTSIFT": {
+      "agreement": {
+        "all": {
+          "allSlots": 742,
+          "candidate": 352,
+          "matches": 419,
+          "positive": 406,
+          "reference": 357,
+          "referenceAllSlots": 462
+        },
+        "allMatches": 742,
+        "allPairs": 15,
+        "comparablePairs": 3,
+        "separated": {
+          "allSlots": 220,
+          "candidate": 65,
+          "matches": 97,
+          "positive": 90,
+          "reference": 70,
+          "referenceAllSlots": 94
+        }
+      },
+      "bundle": "RETAINED_ORIGINAL",
+      "edges": 7,
+      "landmarks": 673,
+      "multiView": 23,
+      "registered": 3,
+      "reprojectionPx": {
+        "n": 1369,
+        "p50": 0.309584552040566,
+        "p90": 0.8276548465867314,
+        "p95": 0.9683112640562933,
+        "p99": 1.278304507900814
+      },
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 41483.95979986526,
+      "supportedPairStats": [
+        {
+          "all": {
+            "accepted": 12,
+            "positive": 26,
+            "symmetricEpipolarPx": {
+              "n": 29,
+              "p50": 17.256435160899603,
+              "p90": 186.05006973813718,
+              "p95": 225.75076565633503,
+              "p99": 242.1116515292881
+            }
+          },
+          "separated": {
+            "accepted": 0,
+            "positive": 5,
+            "symmetricEpipolarPx": {
+              "n": 8,
+              "p50": 165.2596405104082,
+              "p90": 199.9958591367914,
+              "p95": 221.34681652591516,
+              "p99": 238.4275824372142
+            }
+          },
+          "slot": 10
+        },
+        {
+          "all": {
+            "accepted": 331,
+            "positive": 361,
+            "symmetricEpipolarPx": {
+              "n": 368,
+              "p50": 0.7112738692237303,
+              "p90": 3.3278148854686167,
+              "p95": 10.621074525858944,
+              "p99": 59.053785763533185
+            }
+          },
+          "separated": {
+            "accepted": 65,
+            "positive": 81,
+            "symmetricEpipolarPx": {
+              "n": 82,
+              "p50": 1.1329086580530836,
+              "p90": 9.509619555499631,
+              "p95": 11.588168902289912,
+              "p99": 13.478054175330596
+            }
+          },
+          "slot": 12
+        },
+        {
+          "all": {
+            "accepted": 9,
+            "positive": 19,
+            "symmetricEpipolarPx": {
+              "n": 22,
+              "p50": 53.85769676632434,
+              "p90": 312.93314123216646,
+              "p95": 324.6910772300938,
+              "p99": 490.9233607098248
+            }
+          },
+          "separated": {
+            "accepted": 0,
+            "positive": 4,
+            "symmetricEpipolarPx": {
+              "n": 7,
+              "p50": 137.91730338996484,
+              "p90": 338.3117060423923,
+              "p95": 436.71169763607264,
+              "p99": 515.4316909110172
+            }
+          },
+          "slot": 14
+        }
+      ]
+    },
+    "AKAZE": {
+      "agreement": {
+        "all": {
+          "allSlots": 742,
+          "candidate": 337,
+          "matches": 368,
+          "positive": 361,
+          "reference": 337,
+          "referenceAllSlots": 462
+        },
+        "allMatches": 742,
+        "allPairs": 15,
+        "comparablePairs": 1,
+        "separated": {
+          "allSlots": 220,
+          "candidate": 73,
+          "matches": 82,
+          "positive": 81,
+          "reference": 70,
+          "referenceAllSlots": 94
+        }
+      },
+      "bundle": "NOT_RUN",
+      "edges": 1,
+      "landmarks": 23,
+      "multiView": 0,
+      "registered": 2,
+      "reprojectionPx": {
+        "n": 46,
+        "p50": 0.16091060755141587,
+        "p90": 0.43523196662284075,
+        "p95": 0.6072441130813907,
+        "p99": 0.7609895595328106
+      },
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 453.21690000128,
+      "supportedPairStats": [
+        {
+          "all": {
+            "accepted": 337,
+            "positive": 361,
+            "symmetricEpipolarPx": {
+              "n": 368,
+              "p50": 1.3123850710610796,
+              "p90": 5.0520235151502675,
+              "p95": 5.85919343012703,
+              "p99": 54.97349166740679
+            }
+          },
+          "separated": {
+            "accepted": 73,
+            "positive": 81,
+            "symmetricEpipolarPx": {
+              "n": 82,
+              "p50": 1.0081762956055906,
+              "p90": 4.131341797703846,
+              "p95": 5.77289939243949,
+              "p99": 13.482625038025791
+            }
+          },
+          "slot": 12
+        }
+      ]
+    },
+    "ORB": {
+      "agreement": {
+        "all": {
+          "allSlots": 742,
+          "candidate": 238,
+          "matches": 368,
+          "positive": 362,
+          "reference": 337,
+          "referenceAllSlots": 462
+        },
+        "allMatches": 742,
+        "allPairs": 15,
+        "comparablePairs": 1,
+        "separated": {
+          "allSlots": 220,
+          "candidate": 53,
+          "matches": 82,
+          "positive": 81,
+          "reference": 70,
+          "referenceAllSlots": 94
+        }
+      },
+      "bundle": "NOT_RUN",
+      "edges": 1,
+      "landmarks": 52,
+      "multiView": 0,
+      "registered": 2,
+      "reprojectionPx": {
+        "n": 104,
+        "p50": 0.4016748222878389,
+        "p90": 0.6890533184567568,
+        "p95": 0.8333180153647173,
+        "p99": 1.0722612329498453
+      },
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 2005.2944996859878,
+      "supportedPairStats": [
+        {
+          "all": {
+            "accepted": 238,
+            "positive": 362,
+            "symmetricEpipolarPx": {
+              "n": 368,
+              "p50": 3.2071469518372733,
+              "p90": 11.30592564371234,
+              "p95": 14.959841418847574,
+              "p99": 84.69290782264943
+            }
+          },
+          "separated": {
+            "accepted": 53,
+            "positive": 81,
+            "symmetricEpipolarPx": {
+              "n": 82,
+              "p50": 3.010398953971485,
+              "p90": 11.087013721149017,
+              "p95": 11.894999953420257,
+              "p99": 30.937601320886213
+            }
+          },
+          "slot": 12
+        }
+      ]
+    },
+    "SIFT": {
+      "agreement": {
+        "all": {
+          "allSlots": 742,
+          "candidate": 339,
+          "matches": 368,
+          "positive": 361,
+          "reference": 337,
+          "referenceAllSlots": 462
+        },
+        "allMatches": 742,
+        "allPairs": 15,
+        "comparablePairs": 1,
+        "separated": {
+          "allSlots": 220,
+          "candidate": 71,
+          "matches": 82,
+          "positive": 81,
+          "reference": 70,
+          "referenceAllSlots": 94
+        }
+      },
+      "bundle": "NOT_RUN",
+      "edges": 2,
+      "landmarks": 126,
+      "multiView": 0,
+      "registered": 2,
+      "reprojectionPx": {
+        "n": 252,
+        "p50": 0.22950731452729614,
+        "p90": 0.7034549527698829,
+        "p95": 0.8015759865468861,
+        "p99": 0.9443375207387383
+      },
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 1130.6324998149648,
+      "supportedPairStats": [
+        {
+          "all": {
+            "accepted": 339,
+            "positive": 361,
+            "symmetricEpipolarPx": {
+              "n": 368,
+              "p50": 0.644181099154324,
+              "p90": 3.3351145330674044,
+              "p95": 6.648282830761281,
+              "p99": 60.446838241938686
+            }
+          },
+          "separated": {
+            "accepted": 71,
+            "positive": 81,
+            "symmetricEpipolarPx": {
+              "n": 82,
+              "p50": 0.8659399789051343,
+              "p90": 5.801559327391771,
+              "p95": 6.995742639445719,
+              "p99": 11.25864833587038
+            }
+          },
+          "slot": 12
+        }
+      ]
+    }
+  },
+  "referenceProjection": {
+    "basis": "PUBLISHER_REFERENCE_WINDOW",
+    "cameras": [
+      {
+        "behind": 729,
+        "camera": "camera-1",
+        "changed": 849,
+        "inside": 96944,
+        "outside": 42055,
+        "positive": 138999,
+        "shiftPx": {
+          "n": 96848,
+          "p50": 5.889369024485392,
+          "p90": 8.55123536468243,
+          "p95": 9.395862047305332,
+          "p99": 10.6392926880817
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 139728
+        }
+      },
+      {
+        "behind": 8,
+        "camera": "camera-2",
+        "changed": 881,
+        "inside": 99405,
+        "outside": 40315,
+        "positive": 139720,
+        "shiftPx": {
+          "n": 99381,
+          "p50": 5.804309546386321,
+          "p90": 7.99884067674492,
+          "p95": 9.15965265744887,
+          "p99": 10.607573848610308
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 139728
+        }
+      },
+      {
+        "behind": 0,
+        "camera": "camera-3",
+        "changed": 791,
+        "inside": 119967,
+        "outside": 19761,
+        "positive": 139728,
+        "shiftPx": {
+          "n": 119217,
+          "p50": 5.9185715624522475,
+          "p90": 8.556650141607998,
+          "p95": 9.255502329807854,
+          "p99": 10.423181351150596
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 134256
+        }
+      },
+      {
+        "behind": 0,
+        "camera": "camera-4",
+        "changed": 762,
+        "inside": 110164,
+        "outside": 29564,
+        "positive": 139728,
+        "shiftPx": {
+          "n": 109715,
+          "p50": 5.998935644162579,
+          "p90": 8.103988501702986,
+          "p95": 9.059178365550695,
+          "p99": 10.511801512632864
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 134256
+        }
+      },
+      {
+        "behind": 0,
+        "camera": "camera-5",
+        "changed": 1394,
+        "inside": 116300,
+        "outside": 23428,
+        "positive": 139728,
+        "shiftPx": {
+          "n": 116267,
+          "p50": 5.759960242628842,
+          "p90": 8.3216310078134,
+          "p95": 9.359164273040445,
+          "p99": 10.67690720352196
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 139728
+        }
+      },
+      {
+        "behind": 0,
+        "camera": "camera-6",
+        "changed": 2642,
+        "inside": 121240,
+        "outside": 18488,
+        "positive": 139728,
+        "shiftPx": {
+          "n": 121230,
+          "p50": 5.996303108273119,
+          "p90": 8.94053338604872,
+          "p95": 9.95412773817594,
+          "p99": 10.956936183659838
+        },
+        "withoutCamera": {
+          "oneOrMore": 139728,
+          "twoOrMore": 139728
+        }
+      }
+    ],
+    "invalid": 174348,
+    "missing": 0,
+    "nodes": 139728,
+    "occluded": null,
+    "occlusionReason": "NO_VERIFIED_DEPTH_OR_OCCLUDER_LABELS",
+    "oneOrMore": 139728,
+    "physicalAccuracy": null,
+    "provenance": "synthetic",
+    "totalRays": 838368,
+    "twoOrMore": 139728,
+    "valid": 664020,
+    "validRatio": 0.7920388182755067,
+    "yawDeg": 1
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "repeatedEvidence": {
+    "accepted": 621,
+    "anySupport": 529,
+    "blockPx": 16,
+    "blockSlots": 5520,
+    "leaveOneFrameOut": {
+      "0": 162,
+      "1878": 175,
+      "2817": 188,
+      "939": 187
+    },
+    "matches": 985,
+    "repeated": 235,
+    "repeatedByCamera": [
+      22,
+      19,
+      84,
+      6,
+      21,
+      83
+    ]
+  },
+  "runtime": {
+    "cpuSeconds": 47.1875,
+    "evaluationSeconds": 3.446235900046304,
+    "fitSeconds": 46.646830199984834,
+    "opencv": "4.13.0",
+    "peakRSS": 340512768,
+    "projectionSeconds": 4.522266700048931,
+    "threads": 2,
+    "trainingReadSeconds": 0.024889899999834597,
+    "verificationSeconds": 1.9623797999229282,
+    "wallSeconds": 56.60260029998608
+  },
+  "scaleVerified": false,
+  "schemaVersion": "spatial.retail0.projection.1",
+  "scoringImages": 18,
+  "sessionId": "mmptrack-retail-63am-retail-0",
+  "sourceManifest": "2c8c982bade1474dd445eca92e56a5c46d259d75ecf0ed14f2fb8214be5c2993",
+  "sourceMode": "real"
+}

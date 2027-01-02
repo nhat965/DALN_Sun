@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "agrishelf.cross-category.v1",
+  "parentProtocol": "3075e54",
+  "rationale": "Exploratory follow-up on source shift. The Smartphone device has a higher count distribution than IntelSense. Cross-device models often regress outside the target range. Evaluate a different task with both devices in training and unseen produce categories held out.",
+  "method": "For each of seven categories independently hold out all its eligible images across both devices. Purge every training member in a near-duplicate component shared with a held-out image. Do not train or tune on any held-out annotation. No feature contains a category or device ID.",
+  "data": "s3vc2552sf.4; same 2314 unique uncontested decoded images and grouping parameters as annotation-audit.v1.",
+  "metrics": "MAE, RMSE, signed count bias, positive MAPE, category, density and device subgroups. Zero rate checks for extrapolation. Unconditional zero is only an error diagnostic, not a model or shelf status.",
+  "methods": [
+    "TRAIN_MEDIAN",
+    "PIXEL_RIDGE",
+    "PIXEL_EXTRA_TREES",
+    "SCALE_SPACE_EXTRA_TREES"
+  ],
+  "additionalFeatures": "Aggregate scale-normalized Laplacian response and local extrema density at sigma 1.5, 3, 5, 8, 12 in luminance. No centers, masks or boxes produced. Same ExtraTrees configuration. Separate evaluation from source-held-out transfers.",
+  "releaseState": "RESEARCH_ONLY"
+}

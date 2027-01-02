@@ -1,0 +1,1332 @@
+{
+  "schemaVersion": "spatial.simulation.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "SIMULATION_ONLY",
+  "sourceMode": "synthetic",
+  "physicalValidation": "NOT_EVALUATED",
+  "observedStateChanged": false,
+  "storeId": "r12-synthetic-store",
+  "datasetId": "synthetic",
+  "sessionId": "r11-graph-v1-seed-2026-front",
+  "geometryVersion": "r11-graph-v1",
+  "mappingVersion": "r12-static-placements-v1",
+  "calibrationVersion": "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+  "sourceReferences": [
+    "ac17b14fdd12f74144673540264394f7134ce3494bf552ec7e25c865870e8441",
+    "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+    "f894898bac79fe3a9b38efd324f6e33913e51307d0d878f42a4837071dca3b0f",
+    "9c13d71e577e91f1968def90b9dd1f8095db81f0069a7372464fafcd0cfa512f",
+    "75d53edd92e6ff5fe0607dba975c962c302e050f04f011bae633b42d96d45738",
+    "da4ea27b3f4c97d36c0d702d6133797c2ff64245ddafd16e56a1bf1963640e5a"
+  ],
+  "replay": {
+    "day": 1,
+    "date": "2026-12-02",
+    "snapshotId": "spatial:b6af01ad5c5f8148d5704fda40f1b6db",
+    "snapshotChecksum": "b6af01ad5c5f8148d5704fda40f1b6dbdb3871bdef3bebbe30f339943f1b13d8"
+  },
+  "assumptions": {
+    "grid": 0.1,
+    "clearance": 0.2,
+    "approach": 0.4,
+    "method": "FOUR_NEIGHBOUR_BFS",
+    "origin": "ALL_FREE_CELLS_AT_WEST_ENTRANCE",
+    "visibility": "FLOOR_CELL_CENTER_AND_FRONT_FACING_DISPLAY_CENTER",
+    "measurementUnit": "model_unit",
+    "scaleVerified": false
+  },
+  "limits": [
+    "MODEL_UNITS_ONLY",
+    "STATIC_BOXES",
+    "NO_SAFETY_OR_SALES_CLAIM",
+    "NO_OBSERVATION_TRANSFER",
+    "NO_REAL_CALIBRATION_CHANGE"
+  ],
+  "baselineGeometryChecksum": "7ea353bed3f6f5a230e3327c0516a5b612596c675ad01838e9c84e4bbac282a6",
+  "baselineCalibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+  "study": [
+    {
+      "input": {
+        "scenario": "S0"
+      },
+      "name": "Bố trí tham chiếu",
+      "geometryChecksum": "7ea353bed3f6f5a230e3327c0516a5b612596c675ad01838e9c84e4bbac282a6",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6764,
+        "freeCells": 9294,
+        "unknown": 2400,
+        "visibleFraction": 0.72778136,
+        "occluded": 130,
+        "occlusionAmongInFov": 0.01885698,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": 0,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": 0
+      },
+      "inventory": null,
+      "checksum": "75fa6be8fb9cd5fb6587f860b6ddbc2715add900547360020df15d9893f13066"
+    },
+    {
+      "input": {
+        "scenario": "S1",
+        "shelf": "essentials-shelf",
+        "dx": 0,
+        "dy": 2.5
+      },
+      "name": "Di chuyển kệ",
+      "geometryChecksum": "88ee2d1dcbdb9d6f5b33c20a7d36fea0b274d032a220ae891f9e21d8cfce7d5d",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "essentials-shelf"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            4.45
+          ],
+          "reachable": true,
+          "distance": 6.7,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6784,
+        "freeCells": 9294,
+        "unknown": 2400,
+        "visibleFraction": 0.72993329,
+        "occluded": 110,
+        "occlusionAmongInFov": 0.0159559,
+        "visibleFaces": 2
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": 20,
+        "visibleFaces": -1,
+        "unreachableShelves": 0,
+        "occludedCells": -20
+      },
+      "inventory": null,
+      "checksum": "1bd0c4002ca425ba8dd7997f03e7ed2232fb8fddaee6c7d9a82242bd744d0447"
+    },
+    {
+      "input": {
+        "scenario": "S2",
+        "shelf": "essentials-shelf",
+        "angle": 90
+      },
+      "name": "Xoay kệ",
+      "geometryChecksum": "e89a3e623108e6bae621443064ad12f1c9b4f3bb17adbcefdb69b6efa95f0d2a",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "essentials-shelf"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.15,
+            1.375
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6821,
+        "freeCells": 9294,
+        "unknown": 2376,
+        "visibleFraction": 0.73391435,
+        "occluded": 97,
+        "occlusionAmongInFov": 0.01402139,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": 57,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": -33
+      },
+      "inventory": null,
+      "checksum": "33e11164a3fd41792560eff1294a4930b968f91c089564e8b7e5fc0adf94d5c7"
+    },
+    {
+      "input": {
+        "scenario": "S3",
+        "shelf": "featured-display",
+        "sku": "VN-BANH-01",
+        "target": "essentials-shelf"
+      },
+      "name": "Đổi vị trí SKU",
+      "geometryChecksum": "7ea353bed3f6f5a230e3327c0516a5b612596c675ad01838e9c84e4bbac282a6",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "VN-BANH-01"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6764,
+        "freeCells": 9294,
+        "unknown": 2400,
+        "visibleFraction": 0.72778136,
+        "occluded": 130,
+        "occlusionAmongInFov": 0.01885698,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": 0,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": 0
+      },
+      "inventory": {
+        "sku": "VN-BANH-01",
+        "sourceShelf": "featured-display",
+        "storeOnHand": 2,
+        "shelfOnHand": null,
+        "ledgerSnapshot": "snapshot:4164f48ad68d30ee24383e62da05516a",
+        "observedStateChanged": false,
+        "status": "SIMULATION_ONLY",
+        "targetShelf": "essentials-shelf",
+        "before": [
+          "featured-display"
+        ],
+        "after": [
+          "essentials-shelf"
+        ],
+        "placementId": "bread",
+        "observationCarried": false,
+        "authorizationStatus": "NO_WRITEBACK"
+      },
+      "checksum": "e77ec7942c1d17b8cef9d1e2a0b508ade96fe648f0fe679c3c37169f3423a791"
+    },
+    {
+      "input": {
+        "scenario": "S4",
+        "camera": "synthetic-camera-b",
+        "cx": -2,
+        "cy": 0.5
+      },
+      "name": "Di chuyển camera",
+      "geometryChecksum": "4806ea55b4ae027d0830d648f10d7aaa47ced5ff9241466633af844cd9f15423",
+      "calibrationChecksum": "c04f94910f38b7a0a9925b5751e6caa2cbeaacf64eeacaae14496cfc0c7c89c7",
+      "changedObjects": [
+        "synthetic-camera-b"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 5777,
+        "freeCells": 9294,
+        "unknown": 3329,
+        "visibleFraction": 0.62158382,
+        "occluded": 188,
+        "occlusionAmongInFov": 0.03151718,
+        "visibleFaces": 2
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": -987,
+        "visibleFaces": -1,
+        "unreachableShelves": 0,
+        "occludedCells": 58
+      },
+      "inventory": null,
+      "checksum": "ca033698b20c7f2fcc8837e02dd3e8953e49a56b1acb1816944697076aa6069d"
+    },
+    {
+      "input": {
+        "scenario": "S5",
+        "camera": "synthetic-camera-b"
+      },
+      "name": "Mất camera",
+      "geometryChecksum": "7ea353bed3f6f5a230e3327c0516a5b612596c675ad01838e9c84e4bbac282a6",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "synthetic-camera-b"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OFFLINE"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OFFLINE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OFFLINE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 1,
+        "visibleCells": 3962,
+        "freeCells": 9294,
+        "unknown": 5258,
+        "visibleFraction": 0.42629654,
+        "occluded": 74,
+        "occlusionAmongInFov": 0.01833499,
+        "visibleFaces": 1
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": -2802,
+        "visibleFaces": -2,
+        "unreachableShelves": 0,
+        "occludedCells": -56
+      },
+      "inventory": null,
+      "checksum": "b784c23dce0dbca073f9a2c80a741b48c52784b740bd84c5f2b5dccdbee836f0"
+    },
+    {
+      "input": {
+        "scenario": "S6"
+      },
+      "name": "Chắn một phần lối giữa",
+      "geometryChecksum": "332fe83cf2292ac59598b4628312ccdf1f76b59241d227c39797a3b72538f9b2",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "temporary-barrier"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 78.69,
+      "walkableArea": 78.69,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6669,
+        "freeCells": 9201,
+        "unknown": 2400,
+        "visibleFraction": 0.72481252,
+        "occluded": 132,
+        "occlusionAmongInFov": 0.01940891,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": -2.45,
+        "reachableArea": -2.45,
+        "visibleCells": -95,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": 2
+      },
+      "inventory": null,
+      "checksum": "f95652f8fe8bae485b1581ad3f5fd52ea54cc94800285d5ea0958ee971912cef"
+    },
+    {
+      "input": {
+        "scenario": "S7"
+      },
+      "name": "Chia cắt lối đi",
+      "geometryChecksum": "6007c2b1ea686102cd7d8a4d5f709d27ec6215dfada9e4dbd6bff331dcaf276c",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "temporary-barrier"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 34.36,
+      "walkableArea": 75.82,
+      "exitAccessible": false,
+      "unreachableShelves": 2,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": false,
+          "distance": null,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": false,
+          "distance": null,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6546,
+        "freeCells": 9054,
+        "unknown": 2340,
+        "visibleFraction": 0.72299536,
+        "occluded": 168,
+        "occlusionAmongInFov": 0.02502234,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": -5.32,
+        "reachableArea": -46.78,
+        "visibleCells": -218,
+        "visibleFaces": 0,
+        "unreachableShelves": 2,
+        "occludedCells": 38
+      },
+      "inventory": null,
+      "checksum": "8a9df4b5633b275f4fe051aa98ffda035f890aaac48ecc3bbf9fd5d1ea712981"
+    },
+    {
+      "input": {
+        "scenario": "S8",
+        "shelf": "essentials-shelf",
+        "sku": "VN-GAO-01",
+        "quantity": 3
+      },
+      "name": "Bổ sung từ kho lên kệ",
+      "geometryChecksum": "7ea353bed3f6f5a230e3327c0516a5b612596c675ad01838e9c84e4bbac282a6",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "VN-GAO-01"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 8,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6764,
+        "freeCells": 9294,
+        "unknown": 2400,
+        "visibleFraction": 0.72778136,
+        "occluded": 130,
+        "occlusionAmongInFov": 0.01885698,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": 0,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": 0
+      },
+      "inventory": {
+        "sku": "VN-GAO-01",
+        "sourceShelf": "essentials-shelf",
+        "storeOnHand": 20,
+        "shelfOnHand": null,
+        "ledgerSnapshot": "snapshot:4c111a040ac747fe61f32044510e9da4",
+        "observedStateChanged": false,
+        "status": "SIMULATION_ONLY",
+        "assumption": "AT_LEAST_REQUESTED_UNITS_IN_BACKROOM_AND_ROOM_ON_SHELF",
+        "backroomDelta": -3,
+        "displayDelta": 3,
+        "storeDelta": 0,
+        "afterStoreOnHand": 20,
+        "afterShelfOnHand": null,
+        "observationCarried": false,
+        "authorizationStatus": "NO_WRITEBACK"
+      },
+      "checksum": "0d371d165c94d789fcc8d4f51c7ef761c46f5f77a46c15f700f26d8b86635e6f"
+    },
+    {
+      "input": {
+        "scenario": "S9",
+        "shelf": "essentials-shelf",
+        "dx": 0,
+        "dy": 2.5,
+        "camera": "synthetic-camera-b",
+        "cx": -2,
+        "cy": 0.5
+      },
+      "name": "Đổi kệ và camera",
+      "geometryChecksum": "2b05090b85250b56c12cb1a66c053e810f243f5fa10a46e763acf2a25374858b",
+      "calibrationChecksum": "c04f94910f38b7a0a9925b5751e6caa2cbeaacf64eeacaae14496cfc0c7c89c7",
+      "changedObjects": [
+        "essentials-shelf",
+        "synthetic-camera-b"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [],
+      "reachableArea": 81.14,
+      "walkableArea": 81.14,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            6.725,
+            4.45
+          ],
+          "reachable": true,
+          "distance": 6.7,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 5741,
+        "freeCells": 9294,
+        "unknown": 3350,
+        "visibleFraction": 0.61771035,
+        "occluded": 203,
+        "occlusionAmongInFov": 0.03415209,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0,
+        "reachableArea": 0,
+        "visibleCells": -1023,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": 73
+      },
+      "inventory": null,
+      "checksum": "5ea195475f1171ee27c9dede64928c6be270c8fb3f014eea8a9dda0fdd0c15a1"
+    },
+    {
+      "input": {
+        "scenario": "S1",
+        "shelf": "essentials-shelf",
+        "dx": 2.5,
+        "dy": 2.1
+      },
+      "name": "Di chuyển kệ",
+      "geometryChecksum": "58a9abdcb7bc6aeb0f244d8389cff9e0810e650becfffa5535b571d8b3d2d6c9",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "essentials-shelf"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [
+        {
+          "type": "OVERLAP",
+          "objects": [
+            "essentials-shelf",
+            "checkout-counter-2"
+          ]
+        }
+      ],
+      "reachableArea": 82.12,
+      "walkableArea": 82.12,
+      "exitAccessible": true,
+      "unreachableShelves": 0,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            9.225,
+            4.05
+          ],
+          "reachable": true,
+          "distance": 9.2,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6814,
+        "freeCells": 9324,
+        "unknown": 2400,
+        "visibleFraction": 0.73080223,
+        "occluded": 110,
+        "occlusionAmongInFov": 0.01588677,
+        "visibleFaces": 3
+      },
+      "comparison": {
+        "walkableArea": 0.98,
+        "reachableArea": 0.98,
+        "visibleCells": 50,
+        "visibleFaces": 0,
+        "unreachableShelves": 0,
+        "occludedCells": -20
+      },
+      "inventory": null,
+      "checksum": "e3ef13710ca4c005636bd322d6db068931da79831de6b74684887d1c4a0360b5"
+    },
+    {
+      "input": {
+        "scenario": "S1",
+        "shelf": "essentials-shelf",
+        "dx": -7,
+        "dy": 0
+      },
+      "name": "Di chuyển kệ",
+      "geometryChecksum": "240ee160b1bd936af90559676718f191aa608368fb74f9ad1f00df510be75e61",
+      "calibrationChecksum": "bf7b9bb7bfe81bdefcb7e9f077ded2752429a1ff85eca8537be671caf271df8e",
+      "changedObjects": [
+        "essentials-shelf"
+      ],
+      "grid": {
+        "rows": 80,
+        "columns": 120,
+        "step": 0.1
+      },
+      "collisions": [
+        {
+          "type": "OUTSIDE",
+          "objects": [
+            "essentials-shelf"
+          ]
+        },
+        {
+          "type": "WALL",
+          "objects": [
+            "essentials-shelf",
+            "wall-west-south"
+          ]
+        }
+      ],
+      "reachableArea": 82.42,
+      "walkableArea": 82.42,
+      "exitAccessible": true,
+      "unreachableShelves": 1,
+      "locations": [
+        {
+          "shelfId": "featured-display",
+          "goal": [
+            3.775,
+            1.95
+          ],
+          "reachable": true,
+          "distance": 5,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "VISIBLE_CANDIDATE"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_RASTER"
+            }
+          ]
+        },
+        {
+          "shelfId": "essentials-shelf",
+          "goal": [
+            -0.275,
+            1.95
+          ],
+          "reachable": false,
+          "distance": null,
+          "reason": "OUTSIDE_MODEL",
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_MODEL"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "OUTSIDE_MODEL"
+            }
+          ]
+        },
+        {
+          "shelfId": "specialty-shelf",
+          "goal": [
+            6.7,
+            6.1
+          ],
+          "reachable": true,
+          "distance": 8.1,
+          "visibility": [
+            {
+              "cameraId": "synthetic-camera-a",
+              "status": "OUTSIDE_RASTER"
+            },
+            {
+              "cameraId": "synthetic-camera-b",
+              "status": "VISIBLE_CANDIDATE"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "online": 2,
+        "visibleCells": 6834,
+        "freeCells": 9342,
+        "unknown": 2400,
+        "visibleFraction": 0.731535,
+        "occluded": 108,
+        "occlusionAmongInFov": 0.01555748,
+        "visibleFaces": 2
+      },
+      "comparison": {
+        "walkableArea": 1.28,
+        "reachableArea": 1.28,
+        "visibleCells": 70,
+        "visibleFaces": -1,
+        "unreachableShelves": 1,
+        "occludedCells": -22
+      },
+      "inventory": null,
+      "checksum": "53077a04ec3c51be9d37f95e02d2962e69da4c4cfeb371e6536307d0d133c51d"
+    }
+  ]
+}

@@ -158,7 +158,9 @@ export default function SpatialInventory({ selection, navigate }: { selection: S
     <div className="iv-bar iv-map-actions">
       <Button onClick={() => navigate({ tab: 'products' }, true)}>Chọn sản phẩm</Button>
       <Button onClick={() => navigate({ tab: 'shelf' }, true)}>Xem ảnh kệ công khai</Button>
-      <Button variant="primary" onClick={() => navigate({ tab: 'exercise' }, true)}>Xem cửa hàng tổng hợp 2D/3D</Button>
+      <Button onClick={() => navigate({tab:'shopmap'},true)}>ShopMap · Site03</Button>
+      <Button onClick={() => navigate({ tab: 'exercise' }, true)}>Xem cửa hàng tổng hợp 2D/3D</Button>
+      <Button variant="primary" onClick={() => navigate({tab:'twin'},true)}>Mở bản sao số cửa hàng</Button>
     </div>
   </section>;
 }

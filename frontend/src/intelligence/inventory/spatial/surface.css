@@ -1,0 +1,21 @@
+.st-pair-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.st-pair-grid figure {margin:0;min-width:0}
+.st-pair-grid figcaption {margin:0 0 8px}
+.st-pair-image {display:block;width:100%;aspect-ratio:4/3;background:#142235;border-radius:9px}
+.st-pair-image [role=button] {cursor:pointer}
+.st-pair-image [role=button]:hover polygon,.st-pair-image [role=button]:focus-visible polygon {stroke:white;stroke-width:4}
+.st-pair-image [role=button]:focus-visible {outline:2px solid #fff;outline-offset:4px}
+.st-pair-actions {align-items:end}
+.st-pair-actions .iv-check {min-height:44px}
+.st-root .st-cam-buttons button[aria-pressed=true] {border-color:var(--st-link);background:#eaf2fe;color:#17418f}
+.st-pair-row {padding:5px 0;border-top:var(--iv-line)}
+.st-root .st-surface-values {grid-template-columns:repeat(3,minmax(0,1fr))}
+@container (max-width:790px) {
+  .st-pair-grid {grid-template-columns:1fr}
+  .st-pair-actions label:first-child {width:100%;min-width:0}
+  .st-pair-actions .iv-check {min-height:34px}
+}
+@container (max-width:555px) {
+  .st-root .st-surface-values {grid-template-columns:1fr}
+  .st-pair-grid figcaption small {font-size:12px}
+}

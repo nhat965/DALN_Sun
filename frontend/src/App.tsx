@@ -104,6 +104,11 @@ export function App() {
   const [inventoryTab, setInventoryTab] = useState(() => queryParams.get('iv.tab') ?? 'overview');
   const photoReview = inventoryTwin && inventoryTab === 'shelf';
   const exercise = inventoryTwin && inventoryTab === 'exercise';
+  const spatialTwin = inventoryTwin && inventoryTab === 'twin';
+  const siteReview = inventoryTwin && inventoryTab === 'shopmap';
+  const motionReview = inventoryTwin && inventoryTab === 'motion';
+  const localCapture = inventoryTwin && inventoryTab === 'capture';
+  const pilotCollection = inventoryTwin && inventoryTab === 'collect';
   const apparel = inventoryTwin && inventoryTab === 'apparel';
   const pickup = inventoryTwin && inventoryTab === 'pickup';
   const intraday = inventoryTwin && inventoryTab === 'intraday';
@@ -292,6 +297,26 @@ export function App() {
     title: 'Chú thích trên ảnh kệ', classification: 'real', source: 'AgriShelf v4 · Jano, Kharbeche, Hamila · CC BY 4.0',
     summary: 'Vị trí do tác giả đánh dấu trong ảnh công khai. Chưa có liên kết đến cửa hàng, mặt bằng hoặc SKU.',
     facts: [{ label: 'Phạm vi', value: 'Kiểm tra chú thích. Không dùng làm số tồn hoặc tín hiệu kệ trống.' }],
+  } : pilotCollection ? {
+    title:'Chuẩn bị pilot',source:'Biểu mẫu trống và số liệu tự khai',
+    summary:'Chỉ kiểm tra số liệu tổng hợp. Chưa đọc hồ sơ, camera hoặc giao dịch của cửa hàng.',
+    facts:[{label:'Quyền',value:'Cần thẩm định độc lập trước khi tiếp nhận dữ liệu.'}],
+  } : motionReview ? {
+    title:'ShopMap · Góc quay thực',classification:'reconstructed',source:'Video công khai · Mỗi đoạn một hệ tọa độ',
+    summary:'So sánh cách ghép 5 đến 20 ảnh, xem tư thế tương đối và độ nhất quán giữa các góc quay.',
+    facts:[{label:'Phạm vi',value:'MAP_ONLY · Chưa xác minh tỷ lệ, camera hoặc liên kết cửa hàng.'}],
+  } : localCapture ? {
+    title:'ShopMap · Ảnh cục bộ',source:'Báo cáo người dùng chọn trên máy',
+    summary:'Xem độ nét, độ chồng lấn và hình học tương đối của bộ ảnh được xử lý ngoại tuyến.',
+    facts:[{label:'Phạm vi',value:'Chỉ xem · Chưa xác minh nguồn, tỷ lệ hoặc quyền liên kết với cửa hàng.'}],
+  } : siteReview ? {
+    title:'ShopMap · Site03',classification:'reconstructed',source:'Perceive Site03 · CC BY-NC 4.0',
+    summary:'Ảnh thật, độ sâu stereo, tư thế thử nghiệm và các bản dựng cục bộ. Chưa kiểm chứng vật lý hoặc đồng bộ.',
+    facts:[{label:'Phạm vi',value:'MAP_ONLY · Không có liên kết tồn kho.'}],
+  } : spatialTwin ? {
+    title:'Bản sao số cửa hàng R12',classification:'synthetic',source:'R12 · Kịch bản theo ngày',
+    summary:'Ngày đầu lấy số dư cuối phiên R12. Các ngày tiếp theo mô phỏng vị trí, sổ hàng và quan sát. Chưa kiểm chứng vật lý.',
+    facts:[{label:'Phạm vi',value:'SIMULATION_ONLY · Không dùng để đặt hàng.'}],
   } : exercise ? {
     title: 'Cửa hàng tổng hợp R12', classification: 'synthetic', source: 'R11/R12 · Hình học hiển thị R14',
     summary: 'Chỉ dùng hóa đơn, vị trí và tín hiệu mô phỏng từ cùng một phiên 240 giây. Số lượng ở cấp cửa hàng. Không có chứng cứ đồng bộ hoặc độ chính xác vật lý.',
@@ -425,10 +450,10 @@ export function App() {
     content = <BusinessWorkspace key={key} route={key} {...props}/>;
   }
 
-  const heading = !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
+  const heading = motionReview ? 'ShopMap · Góc quay thực' : localCapture ? 'ShopMap · Kiểm tra bộ ảnh' : pilotCollection ? 'Chuẩn bị pilot' : siteReview ? 'ShopMap · Tái dựng từ ảnh' : spatialTwin ? 'Bản sao số cửa hàng' : !knownRoute(route) ? 'Liên kết SmartStore' : key === 'overview'
     ? mode === 'SIMULATION' ? 'Tổng quan vận hành' : mode === 'RESEARCH' ? 'Tổng quan nghiên cứu' : 'Chuẩn bị triển khai'
     : titles[key];
-  const scopedWindow = photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
+  const scopedWindow = motionReview ? 'Video công khai · Chỉ xem' : localCapture ? 'Chỉ đọc trên máy' : pilotCollection ? 'Chỉ kiểm tra mô tả' : siteReview ? 'Site03 · Phi thương mại' : spatialTwin ? 'R12 · Chỉ mô phỏng' : photoReview ? 'AgriShelf · Ảnh công khai' : exercise ? 'R12 · Hình học tổng hợp' : planning ? 'Chỉ mô phỏng' :
     commercial ? 'CGC · Phi thương mại' :
     apparel ? 'CC BY-NC-SA 4.0' : intraday ? 'NHI · OGDL 1.0' : pickup ? 'Tín hiệu theo giây · UTC' : hourly ? 'LT · Hồi cứu theo giờ' : inventoryTwin ? 'Dữ liệu công khai · CC BY 4.0' : morning ? 'LT · C · D · CC BY 4.0' : intelligence ? 'FreshRetailNet-50K · CC BY 4.0' : normal && ['retail', 'behavior'].includes(key)
     ? `[${analytics.start}, ${analytics.end}) giây mô phỏng`

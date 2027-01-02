@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "shopmap.site03.conditional.1",
+  "datasetId": "perceive-multiview-retail-tracking",
+  "storeId": "site03",
+  "sessionId": "007_site03_sparse_tracks",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "MAP_ONLY",
+  "parentLF": "c98bba2e1556af671bbcf3d0cb6b8a9386f64356a2f7d70f16ff95e0f7a90473",
+  "hypothesis": "The optical graph has weak loops. Known installation centres can constrain relative orientations independently of stereo scale drift. Test a derived pose model. Never write or certify a calibration.",
+  "fit": [45, 89, 255, 400],
+  "otherStudies": [137, 363, 12, 478, 66, 185, 321, 447, 101, 212, 308, 454, 31, 154, 282, 425],
+  "held": [22, 162, 271, 468],
+  "selection": "One new timestamp per quarter for all six rigs, both eyes. Solve first on the four previous training times only. No correction from scoring, users, image annotations, objects, floor labels or CAD.",
+  "match": "Use the complete affine RootSIFT and stereo edge protocol in spatial-site03-rig-study-v1 with corrected depth consensus. Score the original publisher poses, local spanning tree and the two candidates on the same largest connected optical component. No isolated camera enters any comparison or candidate geometry. Also report all 15 reference slots.",
+  "ablation": {
+    "controls": "All geometric inliers on accepted edges, bounded by 600 per edge. Do not sample observations from the score frames. Model input includes the published poses. Initial rotations from the stereo chain anchored in the root optical pose. Start centres at publisher positions.",
+    "objective": "Joint signed Sampson residual, two-way stereo projection at weight 0.12, and soft orientation and optional centre priors in model units. Compare fixed centres with softly constrained centres. Robust loss applied to image terms only. Keep training priors quadratic. Fixed seed.",
+    "sigmaRotationDeg": 5,
+    "sigmaCentre": 0.075,
+    "lossScalePx": 2,
+    "depthWeight": 0.12,
+    "controlCapPerEdge": 600,
+    "maxEvaluations": 150,
+    "eligibility": "Require convergence, cost reduction, noncoincident centres and the unchanged original stereo and geometric criteria on every spanning edge after fitting. Rejected proposals remain diagnostics with no review geometry. Prefer fixed centres for review if eligible. Otherwise use eligible regularized centres. Never choose by scoring data."
+  },
+  "metrics": "Same held mutual SIFT, cheirality/parallax/reprojection and 4 px separation from every affine matching input in both cameras. Include the per-pair reference and supported slots. Separately use the same calibrated optical depths from both eyes and fixed Z=0 analysis grid in the conditional frame. Compare count of near-plane cells, multi-view support, unknown and nearer rays on fit and held sets and intersection over union of repeated support, never accuracy. Evaluate projected depth compatibility per pair. Geometry exports only from fitting images.",
+  "limitations": ["SAME_FIXED_CAMERAS", "DEPENDENT_TEXTURE", "PUBLISHER_PRIOR", "MISSING_VIEWS_UNKNOWN", "NO_CAD", "NO_PHYSICAL_ACCURACY", "NO_VERIFIED_SCALE", "NO_SYNC_CLAIM", "NO_TRAJECTORIES", "UNBOUND"]
+}

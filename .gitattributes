@@ -106,3 +106,11 @@ packages/contracts/inventory*.mjs text eol=lf
 packages/retail_dashboard/inventory*.mjs text eol=lf
 packages/retail_dashboard/inventory*.py text eol=lf
 scripts/Mo_SmartStore_Inventory_v1.cmd text eol=crlf
+
+# Spatial v1 compares raw protocol bytes and content-addressed artifacts on both platforms.
+configs/research/spatial-*.json text eol=lf
+reports/tasks/spatial_intelligence_digital_twin_v1/*.json text eol=lf
+packages/dataset_manifest/spatial*.py text eol=lf
+packages/shopmap/*.py text eol=lf
+scripts/spatial*.py text eol=lf
+scripts/Mo_SmartStore_Spatial_Twin_v1.cmd text eol=crlf

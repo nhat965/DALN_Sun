@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "experiment": "site03-exploratory-after-fixed-baseline",
+  "parent": "ca00f69",
+  "scope": "Site03 scenario 007. Never overwrite source camera poses or upgrade measurement status.",
+  "reason": "Across all prefixes, SIFT, ORB and AKAZE grew a two-view seed only. C2/C4 have small fitted residual but disagree with the published relative transform.",
+  "features": "Use one temporal median per camera from the selected frames. Require calibrated support and per-pixel spread <= 24. Erode 3x3. Compare RootSIFT and affine-view pooled RootSIFT (tilts 1 and 1.7, rotations 0,45,90,135 deg at tilt 1.7). Synthetic warps are descriptor sampling transforms, not additional observations. Collapse duplicate coordinates before matching, reuse ratio and geometric filters.",
+  "consistency": "Fit relative pose from SIFT candidates on frame 45 per pair. Score all mutual pairs in frames 89/255/400 for that camera pair with symmetric epipolar error in pixels and positive-depth rate. Compare to immutable publisher pose. Show subset excluding points within 4 px of fit matches in either view. Same fixed scene, exploratory temporal repeatability, no physical validation.",
+  "coverage": "Compare stereo hits at publisher z=0 to z-conditioned near-horizontal hypothesis fixed using first frame. Evaluate remaining frames separately. Compare coverage per camera, never replace Z=0.",
+  "releaseState": "RESEARCH_ONLY"
+}

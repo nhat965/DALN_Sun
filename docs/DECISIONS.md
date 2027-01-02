@@ -1,5 +1,11 @@
 # Decision Log
 
+## 2027-01-02 · Spatial review and replay
+
+Keep the measured Inventory inputs byte-identical. Attach the spatial read API to the same listener and scope actionable assessments to the original synthetic ledger and pinned placements. Preserve unknown shelf balances and open work through replay. Separate image-space notes, local optical frames, publisher calibration and synthetic geometry. A successful fit or completed pilot form cannot grant physical authority. P0, d77, P0-09 and release gates remain unchanged.
+
+[Evidence and integration decisions](../reports/tasks/spatial_intelligence_digital_twin_v1/architecture_decisions.md)
+
 ## 2027-01-01 · Inventory projections and review decisions
 
 Use the selected LT day's opening score slice for both the catalog and direct allocation lookup. Keep the whole-week roster behind explicit review. For Test-shop, apply unit and receiving-SKU limits to all eligible products before paging. Seal the weekly plan before reading subsequent sales. Keep hindsight bounds outside ranking. [Protocol and limits](../reports/tasks/inventory_digital_twin_v1/architecture_decisions.md).

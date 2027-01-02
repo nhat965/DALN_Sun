@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "spatial.rig.refinement.v1",
+  "parent": "f74bb10657e775353261faa65c935a798a11a45a2678f0f42a4f4040b2795d4f",
+  "releaseState": "RESEARCH_ONLY",
+  "status": "EXPLORATORY_FOLLOWUP",
+  "rationale": "Affine stereo tree connects 5/6 cameras. Loops disagree and edge C3-C5 has poor held-out consistency. C1 has no accepted edge. The plane and affine variant yielded fewer accepted observations than affine alone. Keep both parent results.",
+  "train": [45, 89, 255, 400],
+  "evaluation": [12, 478],
+  "evaluationRule": "Use previously unscored frame numbers for every rig. Compare all 15 pair slots and report common support on exactly the same unwarped mutual SIFT correspondences. No refinement on these frames. No threshold or physical pass gate.",
+  "fitRule": "Reproduce affine training inputs. Optimize world-to-optical poses only in each component. Root fixed. Robust signed Sampson residuals of all accepted pair observations with symmetric stereo point transfer and a relative baseline scale penalty. Never optimize scene extrinsics or import the local solution into publisher coordinates.",
+  "ablation": "Try a wider baseline search for disconnected fixed views only, on stable content with tilts up to 3.6. Use the parent acceptance and depth checks. Keep failures and report the fit-time cost.",
+  "augmentation": {
+    "affineTilts": [1, 1.6, 2.4, 3.6],
+    "affineAzimuthStepDeg": 30
+  },
+  "refinement": {
+    "loss": "soft_l1",
+    "lossScalePx": 2.0,
+    "maxEvaluations": 60,
+    "relativeScaleSigma": 0.08,
+    "depthWeight": 0.12,
+    "controlCapPerEdge": 600
+  },
+  "limits": "New frame, same scene. No independent calibration or appearance shift. Unsupported areas and unobserved shelves remain unknown."
+}

@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "spatial.retail0.projection.1",
+  "releaseState": "RESEARCH_ONLY",
+  "datasetId": "MMPTRACK",
+  "sessionId": "mmptrack-retail-63am-retail-0",
+  "source": "https://iccv2021-mmp.github.io/subpage/dataset.html",
+  "use": "Owner-local noncommercial academic camera geometry for localization. No images, per-point labels, camera payloads, appearance embeddings or retail imagery in downstream products. Output aggregate diagnostics only.",
+  "authority": {
+    "reports/research/mmptrack/SOURCE_MANIFEST.json": "2c8c982bade1474dd445eca92e56a5c46d259d75ecf0ed14f2fb8214be5c2993",
+    "configs/research/mmptrack-local-authorization.json": "74d001aaebc08edb0ea8d5a407d503786a8c219c2427bb6e1d50aab1f18f6e7e",
+    "reports/research/mmptrack/AUTHORIZATION_MATRIX.md": "98442276f28d52e892a4c40a08817dea4678ace478b5e15e32dfaf866cbe26a5",
+    "reports/research/mmptrack/CALIBRATION_PROJECTION_COMPARISON.md": "dd5fa26ee3e644ed00d92971224dbe828d1ba1b6f1f500245178d70554400c06"
+  },
+  "calibration": "9af1e609c9d2243680dadc58065149a4ab93b1b6f96c52bc87ce2900c6558f9b",
+  "rgb": "3f18303e55896629cf285ad473212c7a57980a502c6c26fcfba120e8cc235f2a",
+  "cameraIds": [1, 2, 3, 4, 5, 6],
+  "alignment": "Common frame index at nominal 15 fps only. No physically verified clock.",
+  "training": [0, 939, 1878, 2817],
+  "evaluation": [469, 1409, 2348],
+  "selection": "One frame at each end and thirds of 2817. Check at the midpoints. These are development data. Some times were examined in prior research. No ground truth, poses or held frames enter the free SfM fit.",
+  "convention": "Read cameras by CameraId. R is row-major optical-to-world. C is the camera center. E = [R^T|-R^T C]. World axes U,V,W. Reference W=MinW, zero skew, distortion unknown. Projection starts at positive depth and uses [0,width) x [0,height). Source unit mm describes metadata, never accuracy.",
+  "projection": {
+    "method": "All synthetic publisher lattice nodes including both in-range endpoints. Count support from one and at least two image rasters. Omit each camera separately. Perturb the orientation of each camera separately by +1 degree about optical Y. Report changed visibility and in-raster pixel displacement. No claim of physical visibility.",
+    "yawDegrees": 1
+  },
+  "photo": {
+    "baseline": "Use existing study protocols spatial-site03-v1 and spatial-site03-image-only-v1 for settings only. Six distinct views at the first frame and supplied K. Test affine RootSIFT and three conventional matchers. Separately score the supplied transforms at all 15 camera pairs. No scene-specific thresholds.",
+    "support": "Use unwarped mutual SIFT on the three other frame indices. Evaluate cheirality, parallax, symmetric epipolar residuals and registration on all matches and a common subset over 4 pixels from all fitting controls in both images. Compare the identical supported pairs only. Independently measure loss of repeated support when a frame is omitted.",
+    "repeat": "For each view quantize the valid projected sensor positions into 16 pixel blocks. Count blocks supported on at least two separate training frame indices by publisher-pose triangulation. Also report the four leave-one-frame-out counts. Unsupported is unknown.",
+    "blockPx": 16
+  },
+  "limits": ["NO_PHYSICAL_ACCURACY", "NO_SYNC_CLAIM", "NO_CROSS_CAMERA_TRAJECTORIES", "UNBOUND", "NO_INVENTORY", "NO_LABELS", "NO_MEDIA_EXPORT"]
+}

@@ -1,0 +1,2010 @@
+{
+  "artifacts": {
+    "cached-maps.json": {
+      "bytes": 20518,
+      "sha256": "23e1eb74a8c828655da8fa430c002c5c148ea0621433e7a5f2c90bd0cdb49d28"
+    },
+    "camera-registration.json": {
+      "bytes": 46443,
+      "sha256": "90019c1dc4ab47ad8eb6bc34a3d6e0dd9b73b9d6ae6d7e0b0c308fbd4c923f57"
+    },
+    "geometry-quality.json": {
+      "bytes": 4551,
+      "sha256": "b762b14ecb671daa2e1b86b5f64831d4222513e4ed925e83e99a4cafd1b2fb2e"
+    },
+    "site03-diagnostics.json": {
+      "bytes": 573449,
+      "sha256": "1e40300a7c99aaf3ba26a3b2883bf2b6c6d6c666b076b33e6363b0b806cf1ff7"
+    },
+    "site03-review.json": {
+      "bytes": 250175,
+      "sha256": "0ec4cf7e976cbe1b5d58f89f1b07ed7afe5d2b05923def9cc485de32930be6d4"
+    },
+    "site03.gltf": {
+      "bytes": 153375,
+      "sha256": "2f82a80b0974ae0347a816969fdc668c71446907fc5e8c62b6d7912edfe52b87"
+    },
+    "site03.svg": {
+      "bytes": 148677,
+      "sha256": "78d4a9abb8e86ea0d8cd0eebbcb7d2bc245b4691bc3b8e3172b39991b17a7a7a"
+    }
+  },
+  "auxiliaryEyeFrames": 24,
+  "calibrationVersion": "489c5f2cc2f777d02069ba9e644c99fb0228f1915852ce369b3cd41cfdf95531",
+  "code": {
+    "configs/research/spatial-site03-followup-v1.json": "11e903d4046015e6d040bf3468f3c0aa11f07db341078ee16043bfe24c59c982",
+    "configs/research/spatial-site03-v1.json": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
+    "packages/dataset_manifest/spatial_outputs.py": "98d8a965734fbea6177ea270bdd69bd4fd9bf0716b41531624c57c5561dbee47",
+    "packages/dataset_manifest/spatial_site.py": "f351d4b14687e6ee337ac25c63e343fd7d7fed14205ece84bcf87c9b733bbf7a",
+    "packages/shopmap/capture.py": "18bd9ec59aa16e6fe50915cd0db831fde0c6bdac320b465910e64280aaf06701",
+    "packages/shopmap/coverage.py": "5cd71b8f6e771f9b928b4f6fdd88799ba1b3446c123b697e0e3c911e4b0eae1d",
+    "packages/shopmap/experiment.py": "da853dcb273ef782b2e284772e00f68f0fe766da756078a087ef1c4f1b791d29",
+    "packages/shopmap/multiview.py": "c30d87fad0cd8c9efd1ccce10d1af08ae42ded4c76c2ca10d0ddf6ff03920927",
+    "packages/shopmap/photo_lens.py": "1b620a8ad8dfb02a93fad8469bf664492b82e476d10137b3f6594bcaeb2b1c23",
+    "packages/shopmap/repeatability.py": "f3ed04b0aab4150ada0095a6039cc9bc30986232fbc7193b7b5e5550edb1c6af",
+    "packages/shopmap/review_export.py": "52356ccdf5500ad2a41d8c274670058e8132d43007161767f7cd7231ab29bfd0",
+    "packages/shopmap/sparse_sfm.py": "43b5c6478072587af3921fa378d6a41635dbe7cac1bd13d10320ca7565c04ce8",
+    "packages/shopmap/stereo_depth.py": "95547780c642228c34ef8f58da23c29c3f1c8c09cf4dc1ba7a176a9e67cd79a1",
+    "packages/shopmap/stereo_graph.py": "c9c9949f54f069421f1ef4f35ffd0734df5316df4f14a7d432a16154a00291e3",
+    "scripts/spatial_reconstruct.py": "ca4ba411a1aec0d386e1ab80ecd8fb0793da2f41561af6b191d0f6f0458510ce"
+  },
+  "geometryVersion": "85138ca8817ae63151cd88e8d7d989ae9d1b6feb5523d3d0ee2582f7a2296ee2",
+  "imageLoadMs": 30073.790200054646,
+  "inputQuality": [
+    {
+      "cameraId": "C0001020_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.016735100627894083,
+      "clippedLight": 0.010778348893317947,
+      "contrast": 62.89097912983566,
+      "duplicateOf": null,
+      "edgeFraction": 0.11553850534234464,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C1_f0045",
+      "laplacianVariance": 821.0884399414062,
+      "rasterChecksum": "38afde339ae833109ded51db06b189b749215b07076f86872d0b4625283df718",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "8f197e9ebcc474f68c23925c847e758bd40c8376b83c87327ee88fc9d04be444",
+      "validFraction": 0.8832779947916667
+    },
+    {
+      "cameraId": "C0001025_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.0549237374264328,
+      "clippedLight": 0.005008173060202414,
+      "contrast": 57.51956538105881,
+      "duplicateOf": null,
+      "edgeFraction": 0.09638414542250663,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C2_f0045",
+      "laplacianVariance": 312.5943298339844,
+      "rasterChecksum": "2421d7dc64a593579f855567d5b5286af21bc091f04a68f334b9566a16c0d3f8",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "1702dabd549377d376ab6f2a336895236e2220053c8cf0825c0f4d7078899aed",
+      "validFraction": 0.8537369791666667
+    },
+    {
+      "cameraId": "C0001029_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.0007075499982011441,
+      "clippedLight": 0.044383771921058204,
+      "contrast": 65.04356518406762,
+      "duplicateOf": null,
+      "edgeFraction": 0.1106736115830332,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C3_f0045",
+      "laplacianVariance": 740.9237060546875,
+      "rasterChecksum": "75d78140c25b5a803aebbdd4d590d707279a0373d3e8174068a3ffff2e3519fa",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "d442278ec9df5097f020915e1b5ebd9705640f577fa6d3e17917262b9273aa0d",
+      "validFraction": 0.828232421875
+    },
+    {
+      "cameraId": "C0001053_v5",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.035739000470896544,
+      "clippedLight": 0.0012693732981184612,
+      "contrast": 54.58549658471789,
+      "duplicateOf": null,
+      "edgeFraction": 0.13255123559158938,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C4_f0045",
+      "laplacianVariance": 686.9257202148438,
+      "rasterChecksum": "3555d57dc9cdb3ce19aa6a5a8e0f87b890ce45bfff322f218546977835730c03",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "22657c71d54c8c1db59b1a69e22d5ce39d2f3f452dce7cec3106a78541b03373",
+      "validFraction": 0.8085807291666667
+    },
+    {
+      "cameraId": "C0001055_v4",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.00617011216271733,
+      "clippedLight": 0.03319923416195769,
+      "contrast": 56.78473458511256,
+      "duplicateOf": null,
+      "edgeFraction": 0.14261408118813415,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C5_f0045",
+      "laplacianVariance": 1251.7781982421875,
+      "rasterChecksum": "08aa838a3173902d506d7ec5ac01f43bb5c692a50883d212924aaa9f07f71a0d",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "4c7c9f586d99c37691dad1f3fe33d9ef66eb1cbd123d9387c7e83e112a2528d3",
+      "validFraction": 0.8539225260416666
+    },
+    {
+      "cameraId": "C0001056_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.003953317709442985,
+      "clippedLight": 0.0454355356706042,
+      "contrast": 60.95706087307522,
+      "duplicateOf": null,
+      "edgeFraction": 0.12127453069147551,
+      "flags": [],
+      "frame": 45,
+      "imageId": "C6_f0045",
+      "laplacianVariance": 1023.0938110351562,
+      "rasterChecksum": "191155e4b2e738110406381404caeaa9162448e7dde016623fbb7e7ff90b7adb",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "956e7b972421e150942bb9c14f27db32ccbb9fc66fc20bf2eb886fd374b65a97",
+      "validFraction": 0.8388313802083334
+    },
+    {
+      "cameraId": "C0001020_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.015674873746834305,
+      "clippedLight": 0.012411772639402976,
+      "contrast": 63.49425469036581,
+      "duplicateOf": null,
+      "edgeFraction": 0.11302842756739746,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C1_f0089",
+      "laplacianVariance": 784.3095703125,
+      "rasterChecksum": "4f3db2109fd3eb893ca60f51dfd48aa56eb2ace0f9060de9a60a2863c6cd2383",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "a83b69d70acf04509ce1411062b50174cccfe24f0285c5f14327259e7b9ebcd5",
+      "validFraction": 0.8832779947916667
+    },
+    {
+      "cameraId": "C0001025_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.052156876383913565,
+      "clippedLight": 0.006414789567851857,
+      "contrast": 57.833445965210004,
+      "duplicateOf": null,
+      "edgeFraction": 0.09902348353988183,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C2_f0089",
+      "laplacianVariance": 326.3880615234375,
+      "rasterChecksum": "37b003a43a56d04211c0cc7246c2e59a49af321e37d375f6b2a4f35e80a8db64",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "bfdca1749dfb7e75ef7e91f5ce2cfc21b44362d73ee48b4870a1ab1e9ac29e61",
+      "validFraction": 0.8537369791666667
+    },
+    {
+      "cameraId": "C0001029_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.0008474610147945907,
+      "clippedLight": 0.046834213440252,
+      "contrast": 63.430691784151065,
+      "duplicateOf": null,
+      "edgeFraction": 0.11108135225996266,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C3_f0089",
+      "laplacianVariance": 769.796630859375,
+      "rasterChecksum": "c1247dec6411ce555ade291223ff39aadc9d4ca8fe011d1dc763b3c4c6fc376f",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "864fc036ae0a000d40460087ffcf920289f3b85af516e03a2fc76cc43eb4d8f5",
+      "validFraction": 0.828232421875
+    },
+    {
+      "cameraId": "C0001053_v5",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.03125524640173617,
+      "clippedLight": 0.004700775955612882,
+      "contrast": 57.58681955134706,
+      "duplicateOf": null,
+      "edgeFraction": 0.14106422619413223,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C4_f0089",
+      "laplacianVariance": 816.9613647460938,
+      "rasterChecksum": "0753e7093cf9045ac5d2506e73e5dbbd444027809c9b00bb5ec0cc074bd03bd7",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "ba3149695be9fa21c5e5fc27c67a9cefa36f85d94063798f524f6a1d216ef552",
+      "validFraction": 0.8085807291666667
+    },
+    {
+      "cameraId": "C0001055_v4",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.006456913858723034,
+      "clippedLight": 0.033121720190064256,
+      "contrast": 56.72064825648396,
+      "duplicateOf": null,
+      "edgeFraction": 0.1416102752521142,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C5_f0089",
+      "laplacianVariance": 1235.1492919921875,
+      "rasterChecksum": "eaab5c645b1138c7d50997e03c36db1b88786615186c3e3d8d5f9f698f1a8fed",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "9b7019a0fdb2a9be09af32460fb4293de5c4a2ab0bb66fb64b9d5273bc32e4a8",
+      "validFraction": 0.8539225260416666
+    },
+    {
+      "cameraId": "C0001056_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.004766075641723678,
+      "clippedLight": 0.04703343354717547,
+      "contrast": 61.692253486327324,
+      "duplicateOf": null,
+      "edgeFraction": 0.12028817397754263,
+      "flags": [],
+      "frame": 89,
+      "imageId": "C6_f0089",
+      "laplacianVariance": 1039.48095703125,
+      "rasterChecksum": "54350cb48d49edf6d0a6015ae6aa57a8e7c5678af193f666a1d3ac72acf172f4",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "e2bbe9face79862df3e5cdb02f2cad7e705f3a754af652bf80733ec8580505f8",
+      "validFraction": 0.8388313802083334
+    },
+    {
+      "cameraId": "C0001020_v1",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.012437997332574066,
+      "clippedLight": 0.012591599106861879,
+      "contrast": 63.56952964102627,
+      "duplicateOf": null,
+      "edgeFraction": 0.11261257886139875,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C1_f0255",
+      "laplacianVariance": 805.1148071289062,
+      "rasterChecksum": "1dec0a3a801eb6942e71fda18ac13b3e38ef4123b022798fff83a917f72c6ebb",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "a0f915a80736c98961776a6303391e786c5e78dc58f307a67281759bbd2bf3cf",
+      "validFraction": 0.8832779947916667
+    },
+    {
+      "cameraId": "C0001025_v1",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.033183010854905964,
+      "clippedLight": 0.013830440881531203,
+      "contrast": 58.93779624369128,
+      "duplicateOf": null,
+      "edgeFraction": 0.09422398435718785,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C2_f0255",
+      "laplacianVariance": 327.7131042480469,
+      "rasterChecksum": "74536f1a2c547ed7ae774b4049a71aff9b94017a690e5e792ba7592acba987fd",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "b50e0ed6f1e04ff4399b7c36da410683be1ae2ff98c2a4a2e9208c5a0db430db",
+      "validFraction": 0.8537369791666667
+    },
+    {
+      "cameraId": "C0001029_v2",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.0009633872856863035,
+      "clippedLight": 0.030988291446639938,
+      "contrast": 62.36531210481446,
+      "duplicateOf": null,
+      "edgeFraction": 0.11553452004525122,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C3_f0255",
+      "laplacianVariance": 749.4694213867188,
+      "rasterChecksum": "548a59563d8fffd3f4e55abb6628c084359822a7404cb8496dcd8a6fa479d416",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "dd9f299ef60a7fec647d83194b495c89300604b89e2b013aa84e98a35fcc58c0",
+      "validFraction": 0.828232421875
+    },
+    {
+      "cameraId": "C0001053_v5",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.026419343611162296,
+      "clippedLight": 0.0018835861843048134,
+      "contrast": 55.77625615011776,
+      "duplicateOf": null,
+      "edgeFraction": 0.1395041254632189,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C4_f0255",
+      "laplacianVariance": 820.1741943359375,
+      "rasterChecksum": "46600cfc91fd24e43d8621baf7efd9f1f0b2e0049c3b6397041e653d35059b8a",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "43d516cd8eb7ec71c74b632cd15eb3c756974ad6eea0bbab21c5da4875f0cc26",
+      "validFraction": 0.8085807291666667
+    },
+    {
+      "cameraId": "C0001055_v4",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.006553806323589827,
+      "clippedLight": 0.032738026029191764,
+      "contrast": 56.79650447282979,
+      "duplicateOf": null,
+      "edgeFraction": 0.13911044965855096,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C5_f0255",
+      "laplacianVariance": 1213.3387451171875,
+      "rasterChecksum": "d2fe8fae05cf956c7d53f267b386275bbe1d2c5e8905a9f09806dda92b918efc",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "4aa36d8513e59acb4cc55dae1950ff1a994971de3b286651e2f3234936c7b236",
+      "validFraction": 0.8539225260416666
+    },
+    {
+      "cameraId": "C0001056_v2",
+      "checksumDomain": "decoded_sensor0_bgr",
+      "clippedDark": 0.002785471360146454,
+      "clippedLight": 0.04541975396318128,
+      "contrast": 60.231081547990726,
+      "duplicateOf": null,
+      "edgeFraction": 0.11985023159655643,
+      "flags": [],
+      "frame": 255,
+      "imageId": "C6_f0255",
+      "laplacianVariance": 1047.857177734375,
+      "rasterChecksum": "7aeb85141b2a1af8cf561a9d219661febea87ea2f6be2ba598c942d39520521b",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "35a5482f7ccd778ee221fb4fb7d72b7b00cd20f3c9f766404a7484588c179b35",
+      "validFraction": 0.8388313802083334
+    },
+    {
+      "cameraId": "C0001020_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.014513494477828895,
+      "clippedLight": 0.01162503184427028,
+      "contrast": 63.65294856107273,
+      "duplicateOf": null,
+      "edgeFraction": 0.11262381801561493,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C1_f0400",
+      "laplacianVariance": 820.9699096679688,
+      "rasterChecksum": "2c2a370bbb494eb6a1c2175b6216eb5fab75884571af33ec3b6a745f8781cbe9",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "a30a8460b67bd57edb0de327cec18b96322be815a0566be86e9372669264b5d2",
+      "validFraction": 0.8832779947916667
+    },
+    {
+      "cameraId": "C0001025_v1",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.03498378913118245,
+      "clippedLight": 0.012964830722977699,
+      "contrast": 57.33976363616186,
+      "duplicateOf": null,
+      "edgeFraction": 0.0988805032904779,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C2_f0400",
+      "laplacianVariance": 353.57537841796875,
+      "rasterChecksum": "0c572bfe33d1caff7a6e7b3b6a532bdd43af949a1a6638ca64a2f027fdfbddf0",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "b460f306f7a2f51689ed6e4d1b666570985f25a1b78e8405eac8f1a8cf8323a6",
+      "validFraction": 0.8537369791666667
+    },
+    {
+      "cameraId": "C0001029_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.003393841516795318,
+      "clippedLight": 0.042349065994027796,
+      "contrast": 61.9572432529893,
+      "duplicateOf": null,
+      "edgeFraction": 0.10576473362941169,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C3_f0400",
+      "laplacianVariance": 661.2100830078125,
+      "rasterChecksum": "a02bba3ebae677633cffdbf721316e66a55cad3e8c5dc25e0976f42da1f2dd98",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "a06eb5dc57aafe962674961c7f9477cf85fd504372603c1efc70c25e93f17f62",
+      "validFraction": 0.828232421875
+    },
+    {
+      "cameraId": "C0001053_v5",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.026820629363470714,
+      "clippedLight": 0.004188931883790922,
+      "contrast": 54.55266766024108,
+      "duplicateOf": null,
+      "edgeFraction": 0.14289867534754214,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C4_f0400",
+      "laplacianVariance": 843.1369018554688,
+      "rasterChecksum": "4985b539362137cfa7d6baf6136d1fff2d5bba5b4f49a688d56de4cde7531212",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "0b10cdd67f1c12b260a462f40882938af97c802545309a828f61513b52abd567",
+      "validFraction": 0.8085807291666667
+    },
+    {
+      "cameraId": "C0001055_v4",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.009623359610569805,
+      "clippedLight": 0.02119619561425947,
+      "contrast": 56.03430898895667,
+      "duplicateOf": null,
+      "edgeFraction": 0.14250556162748335,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C5_f0400",
+      "laplacianVariance": 1179.4298095703125,
+      "rasterChecksum": "1cb9387298308647b53251da2834e00baca9cd8bc8726735df8b94ae1ce45acb",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "36ee620d711d09744cf28bb3b4a23e28b5949bae28b0d0ebd22f03d58285808e",
+      "validFraction": 0.8539225260416666
+    },
+    {
+      "cameraId": "C0001056_v2",
+      "checksumDomain": "rectified_png",
+      "clippedDark": 0.0047976390565695306,
+      "clippedLight": 0.04234232101571069,
+      "contrast": 60.30838851547714,
+      "duplicateOf": null,
+      "edgeFraction": 0.11908876421340024,
+      "flags": [],
+      "frame": 400,
+      "imageId": "C6_f0400",
+      "laplacianVariance": 967.8087768554688,
+      "rasterChecksum": "a5b0185858af18a7bfcc3043a5633532761331c64cfa37890b1137b13170ded7",
+      "resolution": [
+        640,
+        480
+      ],
+      "sensor": 0,
+      "sourceChecksum": "e4f3ced36a827d3369338f78e40f0c2c03f542d591ebe1455e3d52940ef52d35",
+      "validFraction": 0.8388313802083334
+    }
+  ],
+  "intake": {
+    "calibrationPins": {
+      "C0001020_v1": "8e1c652dcdea1fb220f38fe3003fc1bd671196622d9cca679f3727a0a57d2c55",
+      "C0001025_v1": "ba2f6a1321e2eba3e7f255743f7ca7cbab1ac32c4d7e201e070ffcbcf6880ba5",
+      "C0001029_v2": "94ddeb271a97b4c93001cb09f7b5072c07c522036d2d2513e27409621a2ad1eb",
+      "C0001053_v5": "78c41826a34bfb5e78bbfae402d27864742994fd6ab57ade4822b1bac26f6546",
+      "C0001055_v4": "1083c5520cbd910d0391023ddbb5486722c673940431ba858e173c6e275dae13",
+      "C0001056_v2": "80958186d2addb698e5c9ade2cad09ace7939cae149f6d45560e978684f5ff0c"
+    },
+    "cameraOrder": [
+      "C0001020_v1",
+      "C0001025_v1",
+      "C0001029_v2",
+      "C0001053_v5",
+      "C0001055_v4",
+      "C0001056_v2"
+    ],
+    "decodeMs": [
+      94.47650006040931,
+      107.66979993786663,
+      248.78070002887398,
+      163.14630000852048,
+      80.5071999784559,
+      92.59790007490665,
+      220.39809997659177,
+      149.08749994356185,
+      108.2197999348864,
+      105.94429995398968,
+      229.0389999980107,
+      144.4035000167787,
+      110.3803999722004,
+      106.42089997418225,
+      246.07490003108978,
+      156.56659996602684,
+      92.58820000104606,
+      92.22689992748201,
+      217.86850003991276,
+      156.61349997390062,
+      86.63539995905012,
+      101.77950002253056,
+      232.30549995787442,
+      155.68139997776598
+    ],
+    "equalRectified": 18,
+    "manifest": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "maxInversionResidualPx": 1.2962016899669004e-10,
+    "rectificationMs": [
+      4355.364299961366,
+      4396.40980004333,
+      4340.878500021063,
+      4326.707300031558,
+      4359.738900093362,
+      4418.17170009017
+    ],
+    "sceneCalibration": "32a986770ecccca5e15225f62d52ce1b3ca21bbd592d2cb02a5c7deef5ec047b",
+    "verifyMs": 53.54959995020181,
+    "videos": {
+      "C0001020_v1": "3ce02f470a7e4cf8d4d73ed75cbdd7b66775bd775bf866ea9c23ce2e100dc3fa",
+      "C0001025_v1": "ce5d35e27598e0fa8ea3750d3dc675316c3a5c0d4322cf41de5d982639f2f7df",
+      "C0001029_v2": "8a09eb5260e537a5d3a1bebdb7b47b3fbb7cbfa105578e901ea7b51227b78f68",
+      "C0001053_v5": "5df5daa8b3991752396d0c26ff2f44df9fd97ed212c1a48fd1ab0b3cb850b4b6",
+      "C0001055_v4": "8647aa78461c1abcaf28dfe8b046fc7fd94730d5cec1f273e304665fb8691d28",
+      "C0001056_v2": "f761eba90c9a470618a85032d0245a9b883609b882a35e3c1f2b4c42d667e048"
+    }
+  },
+  "limitations": [
+    "FIXED_VIEWS",
+    "NO_CAD",
+    "NO_SURVEY",
+    "STATIC_FOREGROUND_POSSIBLE",
+    "RANSAC_REPEATABILITY_IS_NOT_GROUND_TRUTH",
+    "NOT_A_PHONE_CAPTURE"
+  ],
+  "methodResults": {
+    "AKAZE": {
+      "extractionMs": {
+        "n": 24,
+        "p50": 36.42250003758818,
+        "p90": 37.92982003651559,
+        "p95": 38.646805071039125,
+        "p99": 40.545647086109966
+      },
+      "matchingMs": {
+        "n": 276,
+        "p50": 15.059550001751631,
+        "p90": 21.794450003653765,
+        "p95": 22.466625057859346,
+        "p99": 23.348100046860054
+      },
+      "perImageFeatures": [
+        909,
+        919,
+        1022,
+        1190,
+        1378,
+        1325,
+        827,
+        939,
+        1024,
+        1316,
+        1375,
+        1395,
+        846,
+        912,
+        999,
+        1245,
+        1338,
+        1317,
+        832,
+        969,
+        909,
+        1247,
+        1337,
+        1282
+      ],
+      "poseMs": {
+        "n": 276,
+        "p50": 0.019250030163675547,
+        "p90": 13.923950027674437,
+        "p95": 17.467199941165745,
+        "p99": 19.068349996814504
+      },
+      "prefixes": [
+        {
+          "attemptedImages": 5,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:3a82535803bde5bcc102500c2231554b6ebbebe3b6e5cefe6d6a799377c1e49d",
+          "crossPoseEInliers": 34,
+          "crossPoseMatches": 61,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 5,
+          "eInlierFraction": 0.5573770491803278,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 5418,
+          "pairCounts": {
+            "CANDIDATE": 1,
+            "FEW_MATCHES": 9
+          },
+          "physicalAccuracy": null,
+          "pointCount": 34,
+          "reconstructionMs": 1.1793000157922506,
+          "referenceAccepted": 2,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "registeredRatio": 0.4,
+          "registrationPerInput": 0.4,
+          "reprojectionPx": {
+            "n": 68,
+            "p50": 0.20937491069619857,
+            "p90": 0.7271221575950381,
+            "p95": 0.9689596171196051,
+            "p99": 1.0629615089670397
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 329.2766000377014,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "usableEdges": 1
+        },
+        {
+          "attemptedImages": 10,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:fdc243a4212878a96553c122a1aed435e5e9e618a075377a080d63b1d9a31355",
+          "crossPoseEInliers": 125,
+          "crossPoseMatches": 230,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5434782608695652,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 10849,
+          "pairCounts": {
+            "CANDIDATE": 4,
+            "FEW_MATCHES": 37,
+            "REPEATED_POSE": 4
+          },
+          "physicalAccuracy": null,
+          "pointCount": 39,
+          "reconstructionMs": 1.2343000853434205,
+          "referenceAccepted": 8,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C4_f0045",
+            "C2_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.2,
+          "reprojectionPx": {
+            "n": 78,
+            "p50": 0.23316388183589357,
+            "p90": 0.5745351198256409,
+            "p95": 0.7397627630134154,
+            "p99": 0.8794030994220587
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C4_f0045",
+            "C2_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 1100.2093001734465,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 4
+        },
+        {
+          "attemptedImages": 15,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:54efdff840d767a91706b171323732c2f1642cbb9c2a5b859346dde49fad7047",
+          "crossPoseEInliers": 201,
+          "crossPoseMatches": 457,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.43982494529540483,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 16376,
+          "pairCounts": {
+            "CANDIDATE": 6,
+            "FEW_MATCHES": 86,
+            "REPEATED_POSE": 12,
+            "WEAK_GEOMETRY": 1
+          },
+          "physicalAccuracy": null,
+          "pointCount": 39,
+          "reconstructionMs": 1.2104000197723508,
+          "referenceAccepted": 35,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C4_f0045",
+            "C2_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.13333333333333333,
+          "reprojectionPx": {
+            "n": 78,
+            "p50": 0.23316388183589357,
+            "p90": 0.5745351198256409,
+            "p95": 0.7397627630134154,
+            "p99": 0.8794030994220587
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C4_f0045",
+            "C2_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 2318.3430997887626,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 6
+        },
+        {
+          "attemptedImages": 20,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:0668022f209c8ec1de93cb050c2974f07242dc67d195457bf25ded0442543784",
+          "crossPoseEInliers": 429,
+          "crossPoseMatches": 871,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.4925373134328358,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 22077,
+          "pairCounts": {
+            "CANDIDATE": 12,
+            "FEW_MATCHES": 152,
+            "REPEATED_POSE": 24,
+            "WEAK_GEOMETRY": 2
+          },
+          "physicalAccuracy": null,
+          "pointCount": 43,
+          "reconstructionMs": 1.2498999712988734,
+          "referenceAccepted": 58,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C4_f0045",
+            "C2_f0400"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.1,
+          "reprojectionPx": {
+            "n": 86,
+            "p50": 0.30654518281275345,
+            "p90": 0.6441284294222118,
+            "p95": 0.7019539249916141,
+            "p99": 0.8754411287485039
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C4_f0045",
+            "C2_f0400"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 4051.307600340806,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 12
+        },
+        {
+          "attemptedImages": 24,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:80b2b4a16a39632fc15a4f6e0d87a6fbe4dd7614d04c3be82dd886c57acf8724",
+          "crossPoseEInliers": 602,
+          "crossPoseMatches": 1277,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.47141738449490994,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 26852,
+          "pairCounts": {
+            "CANDIDATE": 16,
+            "FEW_MATCHES": 220,
+            "REPEATED_POSE": 36,
+            "WEAK_GEOMETRY": 4
+          },
+          "physicalAccuracy": null,
+          "pointCount": 45,
+          "reconstructionMs": 1.3018000172451138,
+          "referenceAccepted": 100,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0400",
+            "C4_f0400"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.08333333333333333,
+          "reprojectionPx": {
+            "n": 90,
+            "p50": 0.35136360653318605,
+            "p90": 0.7422732509695037,
+            "p95": 0.7958410062138447,
+            "p99": 0.8629844642289024
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0400",
+            "C4_f0400"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 5874.221400707029,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 16
+        }
+      ]
+    },
+    "ORB": {
+      "extractionMs": {
+        "n": 24,
+        "p50": 8.794149965979159,
+        "p90": 10.799469996709377,
+        "p95": 12.327644973993298,
+        "p99": 1121.536334078991
+      },
+      "matchingMs": {
+        "n": 276,
+        "p50": 32.997600035741925,
+        "p90": 35.17235000617802,
+        "p95": 36.05157500714995,
+        "p99": 40.55169995990582
+      },
+      "perImageFeatures": [
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1799,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800,
+        1800
+      ],
+      "poseMs": {
+        "n": 276,
+        "p50": 0.028099981136620045,
+        "p90": 0.1896499888971448,
+        "p95": 5.251174996374175,
+        "p99": 10.67092505400069
+      },
+      "prefixes": [
+        {
+          "attemptedImages": 5,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:434815d82058a9b17cf099dce554644ee08588c1ec5626c5dfe85dad7bca11ae",
+          "crossPoseEInliers": 29,
+          "crossPoseMatches": 56,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 5,
+          "eInlierFraction": 0.5178571428571429,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 9000,
+          "pairCounts": {
+            "CANDIDATE": 1,
+            "FEW_MATCHES": 9
+          },
+          "physicalAccuracy": null,
+          "pointCount": 29,
+          "reconstructionMs": 1.4356999890878797,
+          "referenceAccepted": 2,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "registeredRatio": 0.4,
+          "registrationPerInput": 0.4,
+          "reprojectionPx": {
+            "n": 58,
+            "p50": 0.18844242165762695,
+            "p90": 0.7791848780205706,
+            "p95": 0.8379492356121262,
+            "p99": 0.9992420313501617
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 1822.177899768576,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "usableEdges": 1
+        },
+        {
+          "attemptedImages": 10,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:349fc377f2b53ac7fa840e1ba153186bad737a4c4ed1399426012ee4525ab04e",
+          "crossPoseEInliers": 166,
+          "crossPoseMatches": 276,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.6014492753623188,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 17999,
+          "pairCounts": {
+            "CANDIDATE": 4,
+            "FEW_MATCHES": 36,
+            "REPEATED_POSE": 4,
+            "WEAK_GEOMETRY": 1
+          },
+          "physicalAccuracy": null,
+          "pointCount": 51,
+          "reconstructionMs": 1.3128999853506684,
+          "referenceAccepted": 9,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.2,
+          "reprojectionPx": {
+            "n": 102,
+            "p50": 0.2826054111941787,
+            "p90": 0.8170466340514936,
+            "p95": 0.8891221382376755,
+            "p99": 1.0067530189301928
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 3091.215499676764,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 4
+        },
+        {
+          "attemptedImages": 15,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:e7324d76d32ab8f63491246a869e71a00d061f2621815ba5f752c10cda7f6456",
+          "crossPoseEInliers": 239,
+          "crossPoseMatches": 480,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.4979166666666667,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 26999,
+          "pairCounts": {
+            "CANDIDATE": 6,
+            "FEW_MATCHES": 86,
+            "REPEATED_POSE": 12,
+            "WEAK_GEOMETRY": 1
+          },
+          "physicalAccuracy": null,
+          "pointCount": 51,
+          "reconstructionMs": 1.7811000579968095,
+          "referenceAccepted": 21,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.13333333333333333,
+          "reprojectionPx": {
+            "n": 102,
+            "p50": 0.2826054111941787,
+            "p90": 0.8170466340514936,
+            "p95": 0.8891221382376755,
+            "p99": 1.0067530189301928
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 5169.602599809878,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 6
+        },
+        {
+          "attemptedImages": 20,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:3e2ac9f1061cc1ee404a50c7d287a57b93b31a464e2a96076b55f64214b806a8",
+          "crossPoseEInliers": 475,
+          "crossPoseMatches": 916,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5185589519650655,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 35999,
+          "pairCounts": {
+            "CANDIDATE": 12,
+            "FEW_MATCHES": 153,
+            "REPEATED_POSE": 24,
+            "WEAK_GEOMETRY": 1
+          },
+          "physicalAccuracy": null,
+          "pointCount": 51,
+          "reconstructionMs": 1.4406000263988972,
+          "referenceAccepted": 42,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.1,
+          "reprojectionPx": {
+            "n": 102,
+            "p50": 0.2826054111941787,
+            "p90": 0.8170466340514936,
+            "p95": 0.8891221382376755,
+            "p99": 1.0067530189301928
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 8079.078900045715,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 12
+        },
+        {
+          "attemptedImages": 24,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:b7a253f1ff80bf2be945b89d1ecb09dcfe084f633efacfad6c00d0e608a1707e",
+          "crossPoseEInliers": 701,
+          "crossPoseMatches": 1353,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5181079083518108,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 43199,
+          "pairCounts": {
+            "CANDIDATE": 16,
+            "FEW_MATCHES": 222,
+            "REPEATED_POSE": 36,
+            "WEAK_GEOMETRY": 2
+          },
+          "physicalAccuracy": null,
+          "pointCount": 60,
+          "reconstructionMs": 1.613499945960939,
+          "referenceAccepted": 81,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0400"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.08333333333333333,
+          "reprojectionPx": {
+            "n": 120,
+            "p50": 0.2679071083694708,
+            "p90": 0.782466423768055,
+            "p95": 0.8944065292951713,
+            "p99": 0.999515727106631
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0400"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 11074.54920001328,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 16
+        }
+      ]
+    },
+    "SIFT": {
+      "extractionMs": {
+        "n": 24,
+        "p50": 54.19390002498403,
+        "p90": 60.14064004411921,
+        "p95": 60.2459900372196,
+        "p99": 65.99018903449178
+      },
+      "matchingMs": {
+        "n": 276,
+        "p50": 45.23094999603927,
+        "p90": 50.437400001101196,
+        "p95": 51.59532502875663,
+        "p99": 57.61702507152222
+      },
+      "perImageFeatures": [
+        1610,
+        1331,
+        1522,
+        1641,
+        1582,
+        1662,
+        1576,
+        1364,
+        1438,
+        1635,
+        1595,
+        1659,
+        1622,
+        1281,
+        1506,
+        1644,
+        1584,
+        1664,
+        1579,
+        1329,
+        1454,
+        1624,
+        1597,
+        1641
+      ],
+      "poseMs": {
+        "n": 276,
+        "p50": 0.03309996100142598,
+        "p90": 17.120499978773296,
+        "p95": 18.591050000395626,
+        "p99": 33.88957504648715
+      },
+      "prefixes": [
+        {
+          "attemptedImages": 5,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:b00c568b4595f49c3758a1203024ca950def1f2c1060d4f4d6f3cb396857e4f9",
+          "crossPoseEInliers": 96,
+          "crossPoseMatches": 159,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 5,
+          "eInlierFraction": 0.6037735849056604,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 7686,
+          "pairCounts": {
+            "CANDIDATE": 2,
+            "FEW_MATCHES": 6,
+            "WEAK_GEOMETRY": 2
+          },
+          "physicalAccuracy": null,
+          "pointCount": 54,
+          "reconstructionMs": 1.3774000108242035,
+          "referenceAccepted": 7,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "registeredRatio": 0.4,
+          "registrationPerInput": 0.4,
+          "reprojectionPx": {
+            "n": 108,
+            "p50": 0.10994786620608922,
+            "p90": 0.5031560845119498,
+            "p95": 0.6577776050878288,
+            "p99": 0.8688182686355602
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0045",
+            "C4_f0045"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 747.6226000580937,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4"
+          ],
+          "usableEdges": 2
+        },
+        {
+          "attemptedImages": 10,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:5a5e6d2a5889c2d7cc1095f08330bfe9c41e6a4ef5eaaed79d5d72a671a6dc00",
+          "crossPoseEInliers": 387,
+          "crossPoseMatches": 655,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5908396946564886,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 15361,
+          "pairCounts": {
+            "CANDIDATE": 8,
+            "FEW_MATCHES": 29,
+            "PLANAR_OR_ROTATION": 1,
+            "REPEATED_POSE": 4,
+            "WEAK_GEOMETRY": 3
+          },
+          "physicalAccuracy": null,
+          "pointCount": 74,
+          "reconstructionMs": 1.5872999792918563,
+          "referenceAccepted": 30,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.2,
+          "reprojectionPx": {
+            "n": 148,
+            "p50": 0.2665463797235318,
+            "p90": 0.8825176226909238,
+            "p95": 0.9885633332528553,
+            "p99": 1.0481960803640982
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 2692.140600294806,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 8
+        },
+        {
+          "attemptedImages": 15,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:59273dfb05a62407656893352113a1c562f1f65e03e6cd08573d747d525646b8",
+          "crossPoseEInliers": 610,
+          "crossPoseMatches": 1191,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ],
+            [
+              "C0001055_v4",
+              "C0001056_v2"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5121746431570109,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 23024,
+          "pairCounts": {
+            "CANDIDATE": 13,
+            "CHEIRALITY_OR_PARALLAX": 1,
+            "FEW_MATCHES": 71,
+            "PLANAR_OR_ROTATION": 1,
+            "REPEATED_POSE": 12,
+            "WEAK_GEOMETRY": 7
+          },
+          "physicalAccuracy": null,
+          "pointCount": 74,
+          "reconstructionMs": 1.5242000808939338,
+          "referenceAccepted": 102,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.13333333333333333,
+          "reprojectionPx": {
+            "n": 148,
+            "p50": 0.2665463797235318,
+            "p90": 0.8825176226909238,
+            "p95": 0.9885633332528553,
+            "p99": 1.0481960803640982
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 5921.234900830314,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 13
+        },
+        {
+          "attemptedImages": 20,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:f7760bca574f7f0f029878e603362e8a82517ef5bdbbad85afa0d190f63338dc",
+          "crossPoseEInliers": 1214,
+          "crossPoseMatches": 2201,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ],
+            [
+              "C0001055_v4",
+              "C0001056_v2"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5515674693321218,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 30824,
+          "pairCounts": {
+            "CANDIDATE": 23,
+            "CHEIRALITY_OR_PARALLAX": 1,
+            "FEW_MATCHES": 124,
+            "LOCALIZED_MATCHES": 2,
+            "PLANAR_OR_ROTATION": 1,
+            "REPEATED_POSE": 24,
+            "WEAK_GEOMETRY": 15
+          },
+          "physicalAccuracy": null,
+          "pointCount": 74,
+          "reconstructionMs": 1.5223999507725239,
+          "referenceAccepted": 209,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.1,
+          "reprojectionPx": {
+            "n": 148,
+            "p50": 0.2665463797235318,
+            "p90": 0.8825176226909238,
+            "p95": 0.9885633332528553,
+            "p99": 1.0481960803640982
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0089",
+            "C4_f0089"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 10459.334100363776,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 23
+        },
+        {
+          "attemptedImages": 24,
+          "bundleAdjustment": {
+            "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+            "status": "NOT_RUN"
+          },
+          "coordinateFrame": "sfm:fb7370ef03cb62dc40754407d9a6029bb069b096ab19af1b50d2891920d2e018",
+          "crossPoseEInliers": 1820,
+          "crossPoseMatches": 3270,
+          "distinctEdges": [
+            [
+              "C0001025_v1",
+              "C0001053_v5"
+            ],
+            [
+              "C0001029_v2",
+              "C0001053_v5"
+            ],
+            [
+              "C0001055_v4",
+              "C0001056_v2"
+            ]
+          ],
+          "distinctViews": 6,
+          "eInlierFraction": 0.5565749235474006,
+          "evidenceStatus": "MAP_ONLY",
+          "featureCount": 37140,
+          "pairCounts": {
+            "CANDIDATE": 37,
+            "CHEIRALITY_OR_PARALLAX": 1,
+            "FEW_MATCHES": 178,
+            "LOCALIZED_MATCHES": 3,
+            "PLANAR_OR_ROTATION": 2,
+            "REPEATED_POSE": 36,
+            "WEAK_GEOMETRY": 19
+          },
+          "physicalAccuracy": null,
+          "pointCount": 83,
+          "reconstructionMs": 1.658200053498149,
+          "referenceAccepted": 370,
+          "registeredCameras": 2,
+          "registeredImages": [
+            "C2_f0400",
+            "C4_f0400"
+          ],
+          "registeredRatio": 0.3333333333333333,
+          "registrationPerInput": 0.08333333333333333,
+          "reprojectionPx": {
+            "n": 166,
+            "p50": 0.15609871823545202,
+            "p90": 0.5669146974489536,
+            "p95": 0.6376619497885979,
+            "p99": 0.8539822505598877
+          },
+          "scaleStatus": "RELATIVE_SCALE",
+          "scaleVerified": false,
+          "seedImages": [
+            "C2_f0400",
+            "C4_f0400"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "summedStageMs": 14992.088999832049,
+          "unregisteredCameras": [
+            "C0001020_v1",
+            "C0001029_v2",
+            "C0001055_v4",
+            "C0001056_v2"
+          ],
+          "usableEdges": 37
+        }
+      ]
+    }
+  },
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 51.25,
+    "gpu": null,
+    "numpy": "2.4.4",
+    "opencv": "4.13.0",
+    "parallelism": 2,
+    "peakRSS": 374362112,
+    "pillow": "11.3.0",
+    "psutil": "6.1.0",
+    "python": "3.12.10",
+    "rss": 227909632,
+    "scipy": "1.15.3",
+    "wallSeconds": 71.21340210002381
+  },
+  "scaleVerified": false,
+  "schemaVersion": "spatial.experiment.v1",
+  "scope": {
+    "datasetId": "perceive-multiview-retail-tracking",
+    "license": "CC-BY-NC-4.0",
+    "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+    "physicalSyncVerified": false,
+    "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+    "scaleVerified": false,
+    "sessionId": "007_site03_sparse_tracks",
+    "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+    "siteId": "site03"
+  },
+  "secondaryUse": "MAP_ONLY",
+  "selection": {
+    "decodeInMemory": [
+      255
+    ],
+    "existingFrames": [
+      45,
+      89,
+      400
+    ],
+    "frames": [
+      45,
+      89,
+      255,
+      400
+    ],
+    "order": "frame then manifest camera order, sensor0. Prefixes include repeated poses. No extra images generated.",
+    "prefixSizes": [
+      5,
+      10,
+      15,
+      20,
+      24
+    ],
+    "seed": 37,
+    "stereo": "sensor1 at the same selected frame indices is an auxiliary modality only. Do not increase the sensor0 prefix denominator.",
+    "threads": 2
+  },
+  "sourceMode": "real",
+  "stereoGraph": {
+    "anchor": "C0001053_v5",
+    "binding": "MAP_ONLY",
+    "coordinateFrame": "stereo-star:fcbfa2f4a6af59003a9ef9d5c05adf4f6ae2fd8765852a6839b7fdced71ae526",
+    "frame": 45,
+    "links": [
+      {
+        "matches": 46,
+        "scaleMedianAbsoluteDeviation": 0.036554430845555874,
+        "stereoScale": {
+          "n": 33,
+          "p50": 1.0574416066925891,
+          "p90": 1.1051847069105465,
+          "p95": 1.1082016498569311,
+          "p99": 1.1341798932047362
+        },
+        "to": "C0001025_v1"
+      },
+      {
+        "matches": 21,
+        "scaleMedianAbsoluteDeviation": 0.047333317842527145,
+        "stereoScale": {
+          "n": 12,
+          "p50": 1.35431596146011,
+          "p90": 1.4084091122382931,
+          "p95": 1.4203446645577713,
+          "p99": 1.431289117563161
+        },
+        "to": "C0001029_v2"
+      }
+    ],
+    "physicalAccuracy": null,
+    "scaleSource": "SINGLE_EYE_STEREO_DEPTH",
+    "scaleStatus": "ASSUMED_SCALE",
+    "scaleVerified": false,
+    "status": "SPARSE_STEREO_CANDIDATE",
+    "unusedPairDiagnostics": [
+      {
+        "cameras": [
+          "C0001025_v1",
+          "C0001029_v2"
+        ],
+        "candidate": {
+          "accepted": 6,
+          "positive": 7,
+          "symmetricEpipolarPx": {
+            "n": 9,
+            "p50": 1.2023861403440446,
+            "p90": 35.87020470164128,
+            "p95": 69.58141555023253,
+            "p99": 96.5503842291056
+          }
+        },
+        "frame": 89,
+        "publisher": {
+          "accepted": 0,
+          "positive": 7,
+          "symmetricEpipolarPx": {
+            "n": 9,
+            "p50": 135.5080133776558,
+            "p90": 142.1812551603159,
+            "p95": 142.4971150332091,
+            "p99": 142.74980293152365
+          }
+        }
+      },
+      {
+        "cameras": [
+          "C0001025_v1",
+          "C0001029_v2"
+        ],
+        "candidate": {
+          "accepted": 7,
+          "positive": 7,
+          "symmetricEpipolarPx": {
+            "n": 8,
+            "p50": 1.0741513733511479,
+            "p90": 9.756006998450173,
+            "p95": 17.870308580186432,
+            "p99": 24.36174984557545
+          }
+        },
+        "frame": 255,
+        "publisher": {
+          "accepted": 0,
+          "positive": 7,
+          "symmetricEpipolarPx": {
+            "n": 8,
+            "p50": 140.05204005044644,
+            "p90": 142.56167849197922,
+            "p95": 143.0057480479539,
+            "p99": 143.3610036927336
+          }
+        }
+      },
+      {
+        "cameras": [
+          "C0001025_v1",
+          "C0001029_v2"
+        ],
+        "candidate": {
+          "accepted": 7,
+          "positive": 8,
+          "symmetricEpipolarPx": {
+            "n": 13,
+            "p50": 1.4431404897445776,
+            "p90": 93.81167469947064,
+            "p95": 188.789120416892,
+            "p99": 288.58566532106806
+          }
+        },
+        "frame": 400,
+        "publisher": {
+          "accepted": 0,
+          "positive": 8,
+          "symmetricEpipolarPx": {
+            "n": 13,
+            "p50": 139.28560038576998,
+            "p90": 183.29736696689483,
+            "p95": 197.04015752502912,
+            "p99": 202.15971963965734
+          }
+        }
+      }
+    ]
+  },
+  "stereoGraphCameras": 3,
+  "stereoGraphPoints": 67,
+  "temporalMedianExperiments": {
+    "AFFINE_ROOT_SIFT": {
+      "attemptedImages": 6,
+      "bundleAdjustment": {
+        "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+        "status": "NOT_RUN"
+      },
+      "coordinateFrame": "sfm:68f30d0adc2abbae35576dddd23b1114ae92e86470df024cc332e5ddd29a098c",
+      "crossPoseEInliers": 75,
+      "crossPoseMatches": 135,
+      "distinctEdges": [
+        [
+          "C0001025_v1",
+          "C0001053_v5"
+        ]
+      ],
+      "distinctViews": 6,
+      "eInlierFraction": 0.5555555555555556,
+      "evidenceStatus": "MAP_ONLY",
+      "featureCount": 10800,
+      "pairCounts": {
+        "CANDIDATE": 1,
+        "FEW_MATCHES": 12,
+        "PLANAR_OR_ROTATION": 1,
+        "WEAK_GEOMETRY": 1
+      },
+      "physicalAccuracy": null,
+      "pointCount": 52,
+      "reconstructionMs": 1.3319000136107206,
+      "referenceAccepted": 19,
+      "registeredCameras": 2,
+      "registeredImages": [
+        "C0001025_v1_median",
+        "C0001053_v5_median"
+      ],
+      "registeredRatio": 0.3333333333333333,
+      "registrationPerInput": 0.3333333333333333,
+      "reprojectionPx": {
+        "n": 104,
+        "p50": 0.16765090094270968,
+        "p90": 0.5795151644627686,
+        "p95": 0.7976742449301214,
+        "p99": 0.8739199461906692
+      },
+      "scaleStatus": "RELATIVE_SCALE",
+      "scaleVerified": false,
+      "seedImages": [
+        "C0001025_v1_median",
+        "C0001053_v5_median"
+      ],
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 2410.8966001076624,
+      "unregisteredCameras": [
+        "C0001020_v1",
+        "C0001029_v2",
+        "C0001055_v4",
+        "C0001056_v2"
+      ],
+      "usableEdges": 1
+    },
+    "ROOT_SIFT": {
+      "attemptedImages": 6,
+      "bundleAdjustment": {
+        "reason": "NEED_THIRD_VIEW_AND_12_POINTS",
+        "status": "NOT_RUN"
+      },
+      "coordinateFrame": "sfm:1b66394ac49d39f09f8365f044e40f74c7a44b353de63a55caed6d393ed9ee7b",
+      "crossPoseEInliers": 40,
+      "crossPoseMatches": 98,
+      "distinctEdges": [
+        [
+          "C0001025_v1",
+          "C0001053_v5"
+        ]
+      ],
+      "distinctViews": 6,
+      "eInlierFraction": 0.40816326530612246,
+      "evidenceStatus": "MAP_ONLY",
+      "featureCount": 6091,
+      "pairCounts": {
+        "CANDIDATE": 1,
+        "FEW_MATCHES": 13,
+        "WEAK_GEOMETRY": 1
+      },
+      "physicalAccuracy": null,
+      "pointCount": 31,
+      "reconstructionMs": 1.1677999282255769,
+      "referenceAccepted": 11,
+      "registeredCameras": 2,
+      "registeredImages": [
+        "C0001025_v1_median",
+        "C0001053_v5_median"
+      ],
+      "registeredRatio": 0.3333333333333333,
+      "registrationPerInput": 0.3333333333333333,
+      "reprojectionPx": {
+        "n": 62,
+        "p50": 0.20833543278135683,
+        "p90": 0.4861322824347165,
+        "p95": 0.9000962998460159,
+        "p99": 0.9346295682178912
+      },
+      "scaleStatus": "RELATIVE_SCALE",
+      "scaleVerified": false,
+      "seedImages": [
+        "C0001025_v1_median",
+        "C0001053_v5_median"
+      ],
+      "status": "SPARSE_CANDIDATE",
+      "summedStageMs": 707.2563001420349,
+      "unregisteredCameras": [
+        "C0001020_v1",
+        "C0001029_v2",
+        "C0001055_v4",
+        "C0001056_v2"
+      ],
+      "usableEdges": 1
+    }
+  }
+}

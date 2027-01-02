@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "shopmap.walk.focus.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "MAP_ONLY",
+  "bindingStatus": "UNBOUND",
+  "sourceMode": "real",
+  "motionLF": "81bed355e4c779b01527e84cdf07de96db350fd2ca3ac07315a937a0409b9ca4",
+  "motivation": "The initial diagnostics on the endcap walk registered 18 of 20 but excluded two similar views. The original Schur fit reduced Huber cost from 3251.2 to 2094.9 over 32 iterations without converging. Geometric hypotheses can be biased by fixing a noisy relative rotation and by treating image width as focal length.",
+  "splits": {
+    "diagnostic": [
+      "endcap",
+      "shelves",
+      "chiller",
+      "ceiling",
+      "bins"
+    ],
+    "confirmation": [
+      "later-check"
+    ],
+    "method": "Do not change original evaluator, keypoint settings, dominant-plane gates, landmark rules or official baselines. Compare on every full 20-image diagnostic. Later-check is a reserved interval in the same movie, not an independent store. Evaluate there once on 5,10,15,20 with the original four methods and the frozen extensions. Retain failures. Do not use the checks for fitting, clipping, ranking or early stopping."
+  },
+  "baseline": "Published WALK_ROOTSIFT. For diagnostics reuse exact selected seed and identical initial tracks, do not spend compute repeating SIFT, ORB or AKAZE pose sweeps.",
+  "alternatives": [
+    {
+      "id": "GAUGE",
+      "model": "Robust Schur least squares in local camera axes. Hold first camera fixed. Free second rotation and translation direction but fix the length of the first baseline. Keep focal equal to image width as for the baseline."
+    },
+    {
+      "id": "FOCAL",
+      "model": "Also estimate a single log focal length with a prior centered at image width. Square pixels, centered principal point, zero lens correction. Identical resolution and one uncalibrated camera with fixed zoom assumed. No calibrated inputs.",
+      "minFactor": 0.5,
+      "maxFactor": 1.75,
+      "priorSigma": 0.35
+    }
+  ],
+  "adjustment": {
+    "minViews": 4,
+    "maxViews": 20,
+    "minPoints": 24,
+    "minThreeView": 12,
+    "maxIterations": 80,
+    "huberPx": 1,
+    "relativeCostTolerance": 0.000001,
+    "guard": "Only use a converged fit improving robust objective and ordinary L2 reprojection, with positive depths, unchanged gauge and no solution at a focal bound. Otherwise retain the input and give a reason. Log pre and post costs."
+  },
+  "resection": {
+    "id": "RESECTION",
+    "source": "FOCAL or its unchanged initial fallback. Try to localize unused views by mutual descriptor correspondences from at least two existing triangulation views. No new 3D points and no new solver-to-solver edges. Never feed resection-only poses back into fitting. Reject duplicate images and near-coincident centers. Report resection-only count separately from SfM camera count.",
+    "minAnchors": 2,
+    "minFit": 12,
+    "minCheck": 6,
+    "holdout": "Reserve a deterministic 1 in 4 landmark IDs before PnP. Require at least 6 positive, well-reprojected reserved points and at least 70 percent of reserved matches, in addition to 12 fit inliers. Use the original 3 px bound and 2.5 percent hull. Median bearing parallax above 0.3 deg to every registered camera for localized views. The 1.5 degree threshold remains for new triangulation and the consistency score.",
+    "minFraction": 0.7,
+    "minimumDeg": 0.3
+  },
+  "evaluation": "Use the exact motion protocol for deferring every other frame and removing controls within 4 px of any extracted center. Same temporal grid, same primary images, same pool. Change K only when the candidate returned a new shared focal. Compare probe transfers across the full pool, missing triples, conditional median and P95. Count new localizations separately. No claim of metric scale, on-site accuracy, physical proximity or count correctness."
+}

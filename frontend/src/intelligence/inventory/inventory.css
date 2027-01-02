@@ -411,6 +411,9 @@
 .iv-photo-filters { display: grid; gap: 12px; margin-block: 16px; }
 .iv-annotation { display: grid; gap: 12px; overflow-wrap: anywhere; }
 .iv-annotation .iv-check { display: flex; align-items: center; }
+.iv .iv-count-review { border-top:var(--iv-line); padding-top:15px; display:grid; gap:9px; min-width:0; grid-template-columns:minmax(0,1fr); }
+.iv .iv-count-review :is(th,td) { padding:8px 5px; white-space:normal; font-size:12px; }
+.iv .iv-count-review code { overflow-wrap:anywhere; }
 .iv-annotation input[type=range] { width: 100%; margin: 0; }
 .iv-annotation figcaption { font-size: 13px; color: var(--iv-note); text-align: center; margin-top: 10px; }
 .iv-photo { position: relative; width: min(100%, 360px); aspect-ratio: 1; margin: auto; border-radius: var(--radius-sm); overflow: hidden; }

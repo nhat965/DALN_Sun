@@ -1,0 +1,948 @@
+{
+  "additionalFeatureMs": {
+    "max": 13.362499885261059,
+    "mean": 7.744275107802992,
+    "min": 7.259399979375303,
+    "n": 2318,
+    "p25": 7.544249965576455,
+    "p50": 7.640699972398579,
+    "p75": 7.762649969663471,
+    "p95": 8.301384979858996,
+    "p99": 10.013135012704877
+  },
+  "attribution": "Jano, Tala, Kharbeche, Mohamed and Hamila, Ridha (2025). AgriShelf. Mendeley Data v4. https://doi.org/10.17632/s3vc2552sf.4. SmartStore validates and projects annotation coordinates. No endorsement.",
+  "binding": "UNBOUND",
+  "code": {
+    "configs/research/spatial-agrishelf-audit-v1.json": "9cfaa215c481fb208c0053a26c3babdf6e880a3047339f2fc7418423e1e97120",
+    "configs/research/spatial-agrishelf-transfer-v1.json": "efefd8338b30b318a57dd3fdb84d62a6cfb290a9cf70aaa7bd0a3fbd004e54e2",
+    "packages/dataset_manifest/inventory_shelf.py": "dc609acd20ce2e7d745c74ab757f0e4539f4b23a3c8adca582913f54d4fffb64",
+    "packages/dataset_validation/inventory_shelf.py": "9a9a1fe21c9b04473ffc0438ed43468bb0ff82a047b7f75645622b9549fcd64a",
+    "packages/dataset_validation/shelf_appearance.py": "2d6ba3a954aa92deb3768dfa9a50ae645f2a95f4d4d4522c38dae2c28f1dcafc",
+    "packages/dataset_validation/shelf_category_transfer.py": "fdcfe50fd478b532c78bf72200e065be08ff9bffb0625f81beae34af40acece0",
+    "packages/dataset_validation/shelf_count_audit.py": "c105412b4be43c8cb17bdf350c43d91975c7cb66784cd90273f278ce9500ab09"
+  },
+  "contract": {
+    "configuration": {
+      "binding": "UNBOUND",
+      "order": "xy",
+      "origin": "top-left",
+      "side": 128
+    },
+    "decoder": "Pillow 13.0.0",
+    "manifest": "cf1c8ae2d1c3c973dfe0255c340568f55830b7fe2459fcc4da1b90eb08e0008d",
+    "revision": "s3vc2552sf.4",
+    "schema": "inventory.shelf.review.1",
+    "selection": "4e0a907e16e1e85b0a0dcd1e07888c6dc2dac30bcd6c1c6dbf9053d244de55e8",
+    "source": "183063f6ac5ed9d72c3999713c2ec3782377ec724d75bd7840da4edc39933dd1",
+    "transformation": "9a9a1fe21c9b04473ffc0438ed43468bb0ff82a047b7f75645622b9549fcd64a"
+  },
+  "evidenceStatus": "ANNOTATION_REVIEW_ONLY",
+  "folds": [
+    {
+      "heldOut": "Apple",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 5.300399963743985,
+          "bias": -0.0625727311003242,
+          "mae": 1.3675434177391252,
+          "modelBytes": 2949510,
+          "n": 422,
+          "positiveMapePct": 23.611710175373616,
+          "positiveN": 422,
+          "rmse": 2.765996793303235,
+          "totalMs": 802.4179999483749,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.7526000263169408,
+          "bias": -1.6023038473174471,
+          "mae": 2.641242141407248,
+          "modelBytes": 5058,
+          "n": 422,
+          "positiveMapePct": 57.75431597085725,
+          "positiveN": 422,
+          "rmse": 3.5700205401617033,
+          "totalMs": 15.663899946957827,
+          "zero": 41
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 5.076700006611645,
+          "bias": 0.04222488649571639,
+          "mae": 1.096622926018649,
+          "modelBytes": 2898669,
+          "n": 422,
+          "positiveMapePct": 19.958867037454738,
+          "positiveN": 422,
+          "rmse": 2.1650356518359586,
+          "totalMs": 1017.8467000368983,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -1.2630331753554502,
+          "mae": 5.760663507109005,
+          "modelBytes": 8,
+          "n": 422,
+          "positiveMapePct": 137.50882012561178,
+          "positiveN": 422,
+          "rmse": 10.748635976506518,
+          "totalMs": 0.9475999977439642,
+          "zero": 0
+        }
+      },
+      "purged": 554,
+      "purgedSHA": "9296d4acce3a7d8027812186fe20c14f560ac19acfa490eb6e3391bc408fe817",
+      "test": 422,
+      "testSHA": "34a6d8dcfa0c3c588cd1213b00efb3eb10782f3e22689e5f7e0a635b3becd008",
+      "train": 1338,
+      "trainSHA": "267f9b60c7558cf1d8696f72558044b6501e8f6a0cd3519deaa3a04b42240b11"
+    },
+    {
+      "heldOut": "Carrot",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.556400002911687,
+          "bias": -1.0954599318225293,
+          "mae": 2.180023835660186,
+          "modelBytes": 2849259,
+          "n": 276,
+          "positiveMapePct": 36.124315356899835,
+          "positiveN": 276,
+          "rmse": 3.128239596995518,
+          "totalMs": 749.8108999570832,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.3996000159531832,
+          "bias": 1.3767627771349922,
+          "mae": 2.1386698294376982,
+          "modelBytes": 5058,
+          "n": 276,
+          "positiveMapePct": 35.68816329022158,
+          "positiveN": 276,
+          "rmse": 3.83734053478377,
+          "totalMs": 4.555799998342991,
+          "zero": 0
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.852899932302535,
+          "bias": -1.3637330009934938,
+          "mae": 2.028205812628635,
+          "modelBytes": 2859195,
+          "n": 276,
+          "positiveMapePct": 26.062913316208412,
+          "positiveN": 276,
+          "rmse": 3.0901867744772153,
+          "totalMs": 987.0488999877125,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -2.0615942028985508,
+          "mae": 5.467391304347826,
+          "modelBytes": 8,
+          "n": 276,
+          "positiveMapePct": 122.1804701853922,
+          "positiveN": 276,
+          "rmse": 8.314253519962143,
+          "totalMs": 0.11600006837397814,
+          "zero": 0
+        }
+      },
+      "purged": 762,
+      "purgedSHA": "dae302e53858d53a2f9d6f0f4cf273fc67f10e7ba98499387ea06e9e99bcd7e7",
+      "test": 276,
+      "testSHA": "ec7cbd4bc69ba1e13a609e253abd5568dc4ad0ed715d211447562e7b19b256a1",
+      "train": 1276,
+      "trainSHA": "ea448d1d264ac4f6624ad1db1f62f803207c17830586f0abd87e656273c158bc"
+    },
+    {
+      "heldOut": "Cucumber",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.477799986489117,
+          "bias": -5.993868893798766,
+          "mae": 6.1105531752613,
+          "modelBytes": 2523387,
+          "n": 299,
+          "positiveMapePct": 36.01805007880099,
+          "positiveN": 299,
+          "rmse": 8.889442491187364,
+          "totalMs": 694.1031999886036,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.33540010917931795,
+          "bias": -4.657714283984641,
+          "mae": 5.938960938150667,
+          "modelBytes": 5058,
+          "n": 299,
+          "positiveMapePct": 58.90380570058051,
+          "positiveN": 299,
+          "rmse": 7.4729452233041,
+          "totalMs": 4.486399935558438,
+          "zero": 44
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.77080000564456,
+          "bias": -5.7757687731920875,
+          "mae": 6.325199655132361,
+          "modelBytes": 2460891,
+          "n": 299,
+          "positiveMapePct": 38.66103793021335,
+          "positiveN": 299,
+          "rmse": 8.288538476366275,
+          "totalMs": 947.9544999776408,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -10.695652173913043,
+          "mae": 11.993311036789297,
+          "modelBytes": 8,
+          "n": 299,
+          "positiveMapePct": 82.93763609052624,
+          "positiveN": 299,
+          "rmse": 17.60681686165901,
+          "totalMs": 0.1330999657511711,
+          "zero": 0
+        }
+      },
+      "purged": 813,
+      "purgedSHA": "c3d879206e21ccc249ccda334112521030e3fe8a880402db84c83e122e1636a3",
+      "test": 299,
+      "testSHA": "e6cadfb3d5545e442d4d3a931237902bd4db31cf8596fcbeb0a2d623478137cc",
+      "train": 1202,
+      "trainSHA": "6bfcee4ec4d2070a65c2e845546d631d66804ad54526c3b30a460ba6f39a712b"
+    },
+    {
+      "heldOut": "Orange",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.285900038667023,
+          "bias": -0.062097450661932396,
+          "mae": 1.2265066942101137,
+          "modelBytes": 3073098,
+          "n": 354,
+          "positiveMapePct": 21.70798320813682,
+          "positiveN": 354,
+          "rmse": 2.986456272936134,
+          "totalMs": 900.0645000487566,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.49910007510334253,
+          "bias": -2.0713748069806286,
+          "mae": 2.1527594226901816,
+          "modelBytes": 5058,
+          "n": 354,
+          "positiveMapePct": 64.0940953177675,
+          "positiveN": 354,
+          "rmse": 3.2665811730688254,
+          "totalMs": 5.777799990028143,
+          "zero": 128
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.408100037835538,
+          "bias": -0.48472549042830015,
+          "mae": 1.3316981440486415,
+          "modelBytes": 3030177,
+          "n": 354,
+          "positiveMapePct": 26.248741278993716,
+          "positiveN": 354,
+          "rmse": 3.0453364034252983,
+          "totalMs": 1092.272900044918,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": 1.0197740112994351,
+          "mae": 4.754237288135593,
+          "modelBytes": 8,
+          "n": 354,
+          "positiveMapePct": 171.60391419590331,
+          "positiveN": 354,
+          "rmse": 6.88587352754087,
+          "totalMs": 0.977399991825223,
+          "zero": 0
+        }
+      },
+      "purged": 535,
+      "purgedSHA": "2d90d3e9e092308e6c6ee925dbbf3a2359565393f1ff2d36e43ad42b1e8b63da",
+      "test": 354,
+      "testSHA": "2f04bd607afb70b371fad0c4deeb52d777cefe1bf49084950aef17d3b16b1549",
+      "train": 1425,
+      "trainSHA": "47ec936780ed3c51523d7a6e4a3f3d731a80cdc9066587188856a123ef04bd30"
+    },
+    {
+      "heldOut": "Pepper",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 4.9977999879047275,
+          "bias": 7.098810340508042,
+          "mae": 7.149653564958973,
+          "modelBytes": 2804763,
+          "n": 306,
+          "positiveMapePct": 113.63372482341214,
+          "positiveN": 306,
+          "rmse": 8.7483031360587,
+          "totalMs": 734.2904000543058,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.41370000690221786,
+          "bias": 6.051271387175018,
+          "mae": 6.1321162289264155,
+          "modelBytes": 5058,
+          "n": 306,
+          "positiveMapePct": 113.12981901678472,
+          "positiveN": 306,
+          "rmse": 7.242194910268713,
+          "totalMs": 4.499300033785403,
+          "zero": 0
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 5.0709000788629055,
+          "bias": 6.721505359226214,
+          "mae": 6.772669287380683,
+          "modelBytes": 2771211,
+          "n": 306,
+          "positiveMapePct": 111.40287117228675,
+          "positiveN": 306,
+          "rmse": 8.130825914061411,
+          "totalMs": 968.4958000434563,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -1.2124183006535947,
+          "mae": 4.271241830065359,
+          "modelBytes": 8,
+          "n": 306,
+          "positiveMapePct": 100.05683627433446,
+          "positiveN": 306,
+          "rmse": 7.4502708640500055,
+          "totalMs": 0.11370005086064339,
+          "zero": 0
+        }
+      },
+      "purged": 785,
+      "purgedSHA": "a1a57111671596250356e068276825cdd0b0cf6ee1734b3bd6f3cd2c1d75ab0c",
+      "test": 306,
+      "testSHA": "146c9f0dc6e3c63a5420f6f6a38e6bcae10a7716b9afd6a91a43f9bfd96651df",
+      "train": 1223,
+      "trainSHA": "d36d03c1d2561c6ceaf945acfb74de74f67299cfab54e579032aa24ae6f71487"
+    },
+    {
+      "heldOut": "Potato",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 6.682699895463884,
+          "bias": 0.16754403680753127,
+          "mae": 1.675893963030223,
+          "modelBytes": 2844516,
+          "n": 274,
+          "positiveMapePct": 28.630868104275404,
+          "positiveN": 274,
+          "rmse": 2.7488253627327923,
+          "totalMs": 763.112600077875,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.4005000228062272,
+          "bias": -1.9113289996655318,
+          "mae": 3.026473436912481,
+          "modelBytes": 5058,
+          "n": 274,
+          "positiveMapePct": 66.21456735035667,
+          "positiveN": 274,
+          "rmse": 3.825058681130664,
+          "totalMs": 4.644899978302419,
+          "zero": 56
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.766699974425137,
+          "bias": 0.03176177575160129,
+          "mae": 1.4075403916320197,
+          "modelBytes": 2816283,
+          "n": 274,
+          "positiveMapePct": 28.32643674976894,
+          "positiveN": 274,
+          "rmse": 2.2134641112324642,
+          "totalMs": 1015.9102000761777,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -3.9817518248175183,
+          "mae": 7.791970802919708,
+          "modelBytes": 8,
+          "n": 274,
+          "positiveMapePct": 141.5586553759838,
+          "positiveN": 274,
+          "rmse": 13.459997505449818,
+          "totalMs": 0.13529998250305653,
+          "zero": 0
+        }
+      },
+      "purged": 721,
+      "purgedSHA": "a934facba99d2c80f49999af3a567af0eb68420a7a8b07bb962bf72e6bfda779",
+      "test": 274,
+      "testSHA": "63ee373dc2b474267823f562bdbea9d7e16684f54a18c4faf4b20c4cf0cb14f7",
+      "train": 1319,
+      "trainSHA": "cf401b089510c43b0399b9f52771d8441509d0e4d07aeeff090d28f827b111f4"
+    },
+    {
+      "heldOut": "Tomato",
+      "methods": {
+        "PIXEL_EXTRA_TREES": {
+          "batchMs": 5.154999904334545,
+          "bias": -3.5720054982386062,
+          "mae": 3.80136785474317,
+          "modelBytes": 2749611,
+          "n": 383,
+          "positiveMapePct": 24.8677797364945,
+          "positiveN": 383,
+          "rmse": 8.706279821160306,
+          "totalMs": 729.618199984543,
+          "zero": 0
+        },
+        "PIXEL_RIDGE": {
+          "batchMs": 0.6118000019341707,
+          "bias": -1.9887747963788305,
+          "mae": 3.53178630734237,
+          "modelBytes": 5058,
+          "n": 383,
+          "positiveMapePct": 46.15545666763566,
+          "positiveN": 383,
+          "rmse": 6.867270774131684,
+          "totalMs": 4.838400054723024,
+          "zero": 15
+        },
+        "SCALE_SPACE_EXTRA_TREES": {
+          "batchMs": 4.903100081719458,
+          "bias": -3.0674284824037295,
+          "mae": 3.36255036033574,
+          "modelBytes": 2717643,
+          "n": 383,
+          "positiveMapePct": 23.86754867102734,
+          "positiveN": 383,
+          "rmse": 7.71077241953523,
+          "totalMs": 933.4859999362379,
+          "zero": 0
+        },
+        "TRAIN_MEDIAN": {
+          "batchMs": null,
+          "bias": -5.206266318537859,
+          "mae": 9.754569190600522,
+          "modelBytes": 8,
+          "n": 383,
+          "positiveMapePct": 141.50143914829388,
+          "positiveN": 383,
+          "rmse": 19.21773006431991,
+          "totalMs": 0.12420001439750195,
+          "zero": 0
+        }
+      },
+      "purged": 737,
+      "purgedSHA": "b244e276c2a311ea92a7d18f928c615969e32077bcc9bd146d0b366b105f6acd",
+      "test": 383,
+      "testSHA": "cdd060049b8b597866c83549998fd61048d23eac1906d42f3455ce177382db9f",
+      "train": 1194,
+      "trainSHA": "53300080faeb4de684c8016c314505cdee56a47f0cb4c8329698841b9df406e8"
+    }
+  ],
+  "license": "CC-BY-4.0",
+  "partitionHash": "Sorted decoded RGB SHA-256 list per role, compact UTF-8 JSON and final LF.",
+  "physicalValidation": "NOT_EVALUATED",
+  "pooled": {
+    "PIXEL_EXTRA_TREES": {
+      "bias": -0.558702249797827,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.13955265168784314,
+          "mae": 2.02605979467049,
+          "n": 1979,
+          "positiveMapePct": 40.01464235711104,
+          "positiveN": 1979,
+          "rmse": 3.5199145682538666
+        },
+        "Smartphone": {
+          "bias": -3.0348128607221794,
+          "mae": 10.547370631471917,
+          "n": 335,
+          "positiveMapePct": 33.85264427654978,
+          "positiveN": 335,
+          "rmse": 13.682494050882859
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -0.0625727311003242,
+          "mae": 1.3675434177391252,
+          "n": 422,
+          "positiveMapePct": 23.611710175373616,
+          "positiveN": 422,
+          "rmse": 2.765996793303235
+        },
+        "Carrot": {
+          "bias": -1.0954599318225293,
+          "mae": 2.180023835660186,
+          "n": 276,
+          "positiveMapePct": 36.124315356899835,
+          "positiveN": 276,
+          "rmse": 3.128239596995518
+        },
+        "Cucumber": {
+          "bias": -5.993868893798766,
+          "mae": 6.1105531752613,
+          "n": 299,
+          "positiveMapePct": 36.01805007880099,
+          "positiveN": 299,
+          "rmse": 8.889442491187364
+        },
+        "Orange": {
+          "bias": -0.062097450661932396,
+          "mae": 1.2265066942101137,
+          "n": 354,
+          "positiveMapePct": 21.70798320813682,
+          "positiveN": 354,
+          "rmse": 2.986456272936134
+        },
+        "Pepper": {
+          "bias": 7.098810340508042,
+          "mae": 7.149653564958973,
+          "n": 306,
+          "positiveMapePct": 113.63372482341214,
+          "positiveN": 306,
+          "rmse": 8.7483031360587
+        },
+        "Potato": {
+          "bias": 0.16754403680753127,
+          "mae": 1.675893963030223,
+          "n": 274,
+          "positiveMapePct": 28.630868104275404,
+          "positiveN": 274,
+          "rmse": 2.7488253627327923
+        },
+        "Tomato": {
+          "bias": -3.5720054982386062,
+          "mae": 3.80136785474317,
+          "n": 383,
+          "positiveMapePct": 24.8677797364945,
+          "positiveN": 383,
+          "rmse": 8.706279821160306
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -4.459891229187281,
+          "mae": 9.253891250908724,
+          "n": 521,
+          "positiveMapePct": 36.3010057051388,
+          "positiveN": 521,
+          "rmse": 11.89324348561039
+        },
+        "low": {
+          "bias": 0.37405016096992605,
+          "mae": 0.9098069171609902,
+          "n": 1444,
+          "positiveMapePct": 35.40396900300056,
+          "positiveN": 1444,
+          "rmse": 1.578901977964906
+        },
+        "medium": {
+          "bias": 1.4058392319020883,
+          "mae": 4.034105917169274,
+          "n": 349,
+          "positiveMapePct": 58.72050958354382,
+          "positiveN": 349,
+          "rmse": 5.3368292591676845
+        }
+      },
+      "mae": 3.2596981396698324,
+      "n": 2314,
+      "occlusion": null,
+      "paired": {
+        "groups": 502,
+        "lower": -5.187568375938311,
+        "maeDeltaVsMedian": -3.821978610546244,
+        "upper": -3.1983591701989633
+      },
+      "positiveMapePct": 39.12256398330463,
+      "positiveN": 2314,
+      "rmse": 6.139933224472008,
+      "zero": 0
+    },
+    "PIXEL_RIDGE": {
+      "bias": -0.8019986162952235,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.5394396945766393,
+          "mae": 2.765053355615509,
+          "n": 1979,
+          "positiveMapePct": 68.72738030997758,
+          "positiveN": 1979,
+          "rmse": 3.8262781435312285
+        },
+        "Smartphone": {
+          "bias": -2.3530556493730685,
+          "mae": 8.444830046127091,
+          "n": 335,
+          "positiveMapePct": 26.717529546742895,
+          "positiveN": 335,
+          "rmse": 10.798657099456367
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -1.6023038473174471,
+          "mae": 2.641242141407248,
+          "n": 422,
+          "positiveMapePct": 57.75431597085725,
+          "positiveN": 422,
+          "rmse": 3.5700205401617033
+        },
+        "Carrot": {
+          "bias": 1.3767627771349922,
+          "mae": 2.1386698294376982,
+          "n": 276,
+          "positiveMapePct": 35.68816329022158,
+          "positiveN": 276,
+          "rmse": 3.83734053478377
+        },
+        "Cucumber": {
+          "bias": -4.657714283984641,
+          "mae": 5.938960938150667,
+          "n": 299,
+          "positiveMapePct": 58.90380570058051,
+          "positiveN": 299,
+          "rmse": 7.4729452233041
+        },
+        "Orange": {
+          "bias": -2.0713748069806286,
+          "mae": 2.1527594226901816,
+          "n": 354,
+          "positiveMapePct": 64.0940953177675,
+          "positiveN": 354,
+          "rmse": 3.2665811730688254
+        },
+        "Pepper": {
+          "bias": 6.051271387175018,
+          "mae": 6.1321162289264155,
+          "n": 306,
+          "positiveMapePct": 113.12981901678472,
+          "positiveN": 306,
+          "rmse": 7.242194910268713
+        },
+        "Potato": {
+          "bias": -1.9113289996655318,
+          "mae": 3.026473436912481,
+          "n": 274,
+          "positiveMapePct": 66.21456735035667,
+          "positiveN": 274,
+          "rmse": 3.825058681130664
+        },
+        "Tomato": {
+          "bias": -1.9887747963788305,
+          "mae": 3.53178630734237,
+          "n": 383,
+          "positiveMapePct": 46.15545666763566,
+          "positiveN": 383,
+          "rmse": 6.867270774131684
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -3.332355204562079,
+          "mae": 7.53393702772437,
+          "n": 521,
+          "positiveMapePct": 28.70976944179084,
+          "positiveN": 521,
+          "rmse": 9.68820711827342
+        },
+        "low": {
+          "bias": -0.3032034645450412,
+          "mae": 1.9597525418300048,
+          "n": 1444,
+          "positiveMapePct": 74.2221114042173,
+          "positiveN": 1444,
+          "rmse": 2.4771078157881554
+        },
+        "medium": {
+          "bias": 0.911627697056549,
+          "mae": 4.429784511085226,
+          "n": 349,
+          "positiveMapePct": 65.4078489534146,
+          "positiveN": 349,
+          "rmse": 5.426191787030685
+        }
+      },
+      "mae": 3.587320076151974,
+      "n": 2314,
+      "occlusion": null,
+      "paired": {
+        "groups": 502,
+        "lower": -5.438622406723199,
+        "maeDeltaVsMedian": -3.494356674064102,
+        "upper": -2.559340081556691
+      },
+      "positiveMapePct": 62.64557391167005,
+      "positiveN": 2314,
+      "rmse": 5.422433464645407,
+      "zero": 284
+    },
+    "SCALE_SPACE_EXTRA_TREES": {
+      "bias": -0.590518943496341,
+      "byDevice": {
+        "IntelSense": {
+          "bias": -0.26191711891560016,
+          "mae": 2.1034452985722454,
+          "n": 1979,
+          "positiveMapePct": 39.34845627563219,
+          "positiveN": 1979,
+          "rmse": 3.759283425132138
+        },
+        "Smartphone": {
+          "bias": -2.531721960944954,
+          "mae": 8.861065463650585,
+          "n": 335,
+          "positiveMapePct": 28.624206384062077,
+          "positiveN": 335,
+          "rmse": 11.566054242725027
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": 0.04222488649571639,
+          "mae": 1.096622926018649,
+          "n": 422,
+          "positiveMapePct": 19.958867037454738,
+          "positiveN": 422,
+          "rmse": 2.1650356518359586
+        },
+        "Carrot": {
+          "bias": -1.3637330009934938,
+          "mae": 2.028205812628635,
+          "n": 276,
+          "positiveMapePct": 26.062913316208412,
+          "positiveN": 276,
+          "rmse": 3.0901867744772153
+        },
+        "Cucumber": {
+          "bias": -5.7757687731920875,
+          "mae": 6.325199655132361,
+          "n": 299,
+          "positiveMapePct": 38.66103793021335,
+          "positiveN": 299,
+          "rmse": 8.288538476366275
+        },
+        "Orange": {
+          "bias": -0.48472549042830015,
+          "mae": 1.3316981440486415,
+          "n": 354,
+          "positiveMapePct": 26.248741278993716,
+          "positiveN": 354,
+          "rmse": 3.0453364034252983
+        },
+        "Pepper": {
+          "bias": 6.721505359226214,
+          "mae": 6.772669287380683,
+          "n": 306,
+          "positiveMapePct": 111.40287117228675,
+          "positiveN": 306,
+          "rmse": 8.130825914061411
+        },
+        "Potato": {
+          "bias": 0.03176177575160129,
+          "mae": 1.4075403916320197,
+          "n": 274,
+          "positiveMapePct": 28.32643674976894,
+          "positiveN": 274,
+          "rmse": 2.2134641112324642
+        },
+        "Tomato": {
+          "bias": -3.0674284824037295,
+          "mae": 3.36255036033574,
+          "n": 383,
+          "positiveMapePct": 23.86754867102734,
+          "positiveN": 383,
+          "rmse": 7.71077241953523
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -4.50180710442972,
+          "mae": 8.542375863367122,
+          "n": 521,
+          "positiveMapePct": 35.00003589078251,
+          "positiveN": 521,
+          "rmse": 10.677970525564957
+        },
+        "low": {
+          "bias": 0.3104516468057438,
+          "mae": 0.8878813437290269,
+          "n": 1444,
+          "positiveMapePct": 33.8729882332248,
+          "positiveN": 1444,
+          "rmse": 1.5477575138715722
+        },
+        "medium": {
+          "bias": 1.520597387306183,
+          "mae": 4.007153842517001,
+          "n": 349,
+          "positiveMapePct": 58.20083209244294,
+          "positiveN": 349,
+          "rmse": 5.3310735510129685
+        }
+      },
+      "mae": 3.081752452980734,
+      "n": 2314,
+      "occlusion": null,
+      "paired": {
+        "groups": 502,
+        "lower": -5.534366963576979,
+        "maeDeltaVsMedian": -3.9999242972353417,
+        "upper": -3.3094094984364113
+      },
+      "positiveMapePct": 37.79589633022337,
+      "positiveN": 2314,
+      "rmse": 5.6082806604987105,
+      "zero": 0
+    },
+    "TRAIN_MEDIAN": {
+      "bias": -3.195764909248055,
+      "byDevice": {
+        "IntelSense": {
+          "bias": 1.1278423446184942,
+          "mae": 3.413845376452754,
+          "n": 1979,
+          "positiveMapePct": 138.60841973346018,
+          "positiveN": 1979,
+          "rmse": 4.480376617389811
+        },
+        "Smartphone": {
+          "bias": -28.737313432835823,
+          "mae": 28.749253731343284,
+          "n": 335,
+          "positiveMapePct": 79.37350058160672,
+          "positiveN": 335,
+          "rmse": 32.12192258330378
+        }
+      },
+      "categories": {
+        "Apple": {
+          "bias": -1.2630331753554502,
+          "mae": 5.760663507109005,
+          "n": 422,
+          "positiveMapePct": 137.50882012561178,
+          "positiveN": 422,
+          "rmse": 10.748635976506518
+        },
+        "Carrot": {
+          "bias": -2.0615942028985508,
+          "mae": 5.467391304347826,
+          "n": 276,
+          "positiveMapePct": 122.1804701853922,
+          "positiveN": 276,
+          "rmse": 8.314253519962143
+        },
+        "Cucumber": {
+          "bias": -10.695652173913043,
+          "mae": 11.993311036789297,
+          "n": 299,
+          "positiveMapePct": 82.93763609052624,
+          "positiveN": 299,
+          "rmse": 17.60681686165901
+        },
+        "Orange": {
+          "bias": 1.0197740112994351,
+          "mae": 4.754237288135593,
+          "n": 354,
+          "positiveMapePct": 171.60391419590331,
+          "positiveN": 354,
+          "rmse": 6.88587352754087
+        },
+        "Pepper": {
+          "bias": -1.2124183006535947,
+          "mae": 4.271241830065359,
+          "n": 306,
+          "positiveMapePct": 100.05683627433446,
+          "positiveN": 306,
+          "rmse": 7.4502708640500055
+        },
+        "Potato": {
+          "bias": -3.9817518248175183,
+          "mae": 7.791970802919708,
+          "n": 274,
+          "positiveMapePct": 141.5586553759838,
+          "positiveN": 274,
+          "rmse": 13.459997505449818
+        },
+        "Tomato": {
+          "bias": -5.206266318537859,
+          "mae": 9.754569190600522,
+          "n": 383,
+          "positiveMapePct": 141.50143914829388,
+          "positiveN": 383,
+          "rmse": 19.21773006431991
+        }
+      },
+      "density": {
+        "high": {
+          "bias": -22.051823416506718,
+          "mae": 22.051823416506718,
+          "n": 521,
+          "positiveMapePct": 72.26623638556589,
+          "positiveN": 521,
+          "rmse": 26.565133803034545
+        },
+        "low": {
+          "bias": 3.113573407202216,
+          "mae": 3.113573407202216,
+          "n": 1444,
+          "positiveMapePct": 179.09279778393352,
+          "positiveN": 1444,
+          "rmse": 3.3895308919657343
+        },
+        "medium": {
+          "bias": -1.151862464183381,
+          "mae": 1.151862464183381,
+          "n": 349,
+          "positiveMapePct": 13.282166734888797,
+          "positiveN": 349,
+          "rmse": 1.7930141420153518
+        }
+      },
+      "mae": 7.081676750216076,
+      "n": 2314,
+      "occlusion": null,
+      "paired": {
+        "groups": 502,
+        "lower": 0.0,
+        "maeDeltaVsMedian": 0.0,
+        "upper": 0.0
+      },
+      "positiveMapePct": 130.03292365918583,
+      "positiveN": 2314,
+      "rmse": 12.905229320714325,
+      "zero": 0
+    }
+  },
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 41.34375,
+    "numpy": "2.2.6",
+    "peakRSS": 185708544,
+    "pillow": "13.0.0",
+    "psutil": "7.1.3",
+    "python": "3.12.10",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "wallSeconds": 47.842691499972716
+  },
+  "schemaVersion": "agrishelf.cross-category.v1",
+  "scope": "Annotation counts only. Exploratory cross-category transfer. No real-time availability.",
+  "sourceMode": "real",
+  "uncertainty": "Exploratory paired MAE minus training median. 2000 resamples of component groups, seed 37, percentile 95% interval conditional on fixed folds. Not new-store uncertainty."
+}

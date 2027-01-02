@@ -1,0 +1,29 @@
+# CPython 3.12.10 x64, Windows and Linux. Use --only-binary=:all: --require-hashes.
+# PyPI wheel digests, including both manylinux platform alternatives where available.
+# No detector, ML weights or display backend required by the pipeline.
+# OpenCV https://pypi.org/project/opencv-python/4.13.0.92/ (Apache 2.0, wheel includes third-party notices)
+opencv-python==4.13.0.92 \
+    --hash=sha256:402033cddf9d294693094de5ef532339f14ce821da3ad7df7c9f6e8316da32cf \
+    --hash=sha256:620d602b8f7d8b8dab5f4b99c6eb353e78d3fb8b0f53db1bd258bb1aa001c1d5 \
+    --hash=sha256:423d934c9fafb91aad38edf26efb46da91ffbc05f3f59c4b0c72e699720706f5
+# https://pypi.org/project/numpy/2.4.4/ and https://pypi.org/project/scipy/1.15.3/ (BSD and bundled notices)
+numpy==2.4.4 \
+    --hash=sha256:81f4a14bee47aec54f883e0cad2d73986640c1590eb9bfaaba7ad17394481e6e \
+    --hash=sha256:b5f0362dc928a6ecd9db58868fca5e48485205e3855957bdedea308f8672ea4a
+scipy==1.15.3 \
+    --hash=sha256:271e3713e645149ea5ea3e97b57fdab61ce61333f97cfae392c28ba786f9bb49 \
+    --hash=sha256:52092bc0472cfd17df49ff17e70624345efece4e1a12b23783a1ac59a1b728ed
+# https://pypi.org/project/pillow/11.3.0/ (MIT-CMU). The AgriShelf reader has a separate Pillow environment.
+Pillow==11.3.0 \
+    --hash=sha256:67172f2944ebba3d4a7b54f2e95c786a3a50c21b88456329314caaa28cda70f6 \
+    --hash=sha256:676b2815362456b5b3216b4fd5bd89d362100dc6f4945154ff172e206a22c024 \
+    --hash=sha256:a6444696fce635783440b7f7a9fc24b3ad10a9ea3f0ab66c5905be1c19ccf17d
+# https://pypi.org/project/psutil/6.1.0/ (BSD-3-Clause)
+psutil==6.1.0 \
+    --hash=sha256:498c6979f9c6637ebc3a73b3f87f9eb1ec24e1ce53a7c5173b8508981614a90b \
+    --hash=sha256:a8fb3752b491d246034fa4d279ff076501588ce8cbcdbb62c32fd7a377d996be
+# Existing shared storage guard imports the Parquet adapter. No POS data required.
+# https://pypi.org/project/pyarrow/24.0.0/ (Apache 2.0)
+pyarrow==24.0.0 \
+    --hash=sha256:6165461f55ef6314f026de6638d661188e3455d3ec49834556a0ebbdbace18bb \
+    --hash=sha256:295f0a7f2e242dabd513737cf076007dc5b2d59237e3eca37b05c0c6446f3826

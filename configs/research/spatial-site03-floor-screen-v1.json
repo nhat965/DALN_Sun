@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "shopmap.site03.floor-screen.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "MAP_ONLY",
+  "binding": "UNBOUND",
+  "datasetId": "perceive-multiview-retail-tracking",
+  "storeId": "site03",
+  "sessionId": "007_site03_sparse_tracks",
+  "geometryParentLF": "266704d6660e8eb4aa4d88df33305ed4f80b7dcde7c15ec6a2be983693b36606",
+  "traceLF": "8ae8d0ff623201e93dfb7553ffc8e24c3188f1deb12d8e29e098b3ae4eea620f",
+  "hypothesis": "A sparse depth match near the Z prior can also hit low furniture. Test contextual depth, a common floor datum, and per-camera deviations from this plane. No replacement of poses or physical floor claims.",
+  "annotationBy": "Assistant visual review of pinned rectified sensor0 frames. Coarse visible rug or floor and furniture interiors only. Boundaries, ambiguous areas and unreviewed times are unknown. No independent annotations or person labels.",
+  "labelScope": {
+    "resolution": [640,480],
+    "origin": "upper left (u right, v down)",
+    "frames": [
+      45,
+      89,
+      400,
+      337
+    ],
+    "insetPx": 3,
+    "omitted": [
+      255
+    ],
+    "note": "Cell 8 was inspected before annotation. Cell review is retrospective. Only the separate frame 337 is used for the depth test, seen in grayscale for drawing the masks before scoring. Same static cameras and scene."
+  },
+  "evaluation": {
+    "fitFrame": 45,
+    "scoreFrame": 337,
+    "scoreFrameDecodedBGR": [
+      "7e7758509017b2d6aec1972952e1e3d9dc07c0e9bf97c0f8b6714318a36fa510",
+      "9e1e79a9bcca8ee4b5f84ee52a47d93f5cce27f568def214dc13881a5b0437ac",
+      "dbef0444334f25329183529386ca6612ba8ddea71e5d84fb7868c8f29cc934fd",
+      "863493c5822f4cad861e76d97bfa28104248460dc8e06ac41e4cefa0e3ca59a3",
+      "e7787f51a6108f981fddf41fb9647ea9aa3512ef5d69478f4ca908280cfcb05a"
+    ],
+    "separation": "Within each view use odd 64 px checkerboard tiles to fit only from rough floor regions in frame 45. Score even tiles from both regions sampled on a 4 px lattice in frame 337. Remove 8 px on either side of tile boundaries. Static textures may recur across views. This is a site-local diagnosis.",
+    "tilePx": 64,
+    "marginPx": 8,
+    "stepPx": 4,
+    "band": 0.15,
+    "minTilePoints": 24,
+    "minTiles": 2,
+    "tiltTiles": 5,
+    "tiltLimitDeg": 15,
+    "prior": "Nominal conditional Z = 0, sample median optical depth of three stereo points within 3 px. Use the same near-plane optical depth band for all models. Report coverage, hits, furniture errors and unknown with all denominators. Do not pool unmeasured points as negatives.",
+    "variants": {
+      "context": "No guidance. Nominal hit plus a majority of the eight neighbouring rays at offsets 8 px in x and/or y in the same band. Insufficient neighbour depth is unknown unless a majority has already voted against.",
+      "shared": "Median Z over eligible camera medians, one vote per camera and one vote per odd tile within each camera. At least three cameras required.",
+      "local": "Use that camera's median floor Z in the conditional frame as a per-view depth offset diagnostic. No multi-camera grid or fusion from local variants.",
+      "tilted": "Fit a robust plane to per-tile median coordinates, initialized at local Z, soft-L1 loss of point height with scale equal to half the band. Require rank, convergence and tilt within 15 degrees. No fallback if unsupported."
+    },
+    "cells": "For the original 160 cells, only review images with supporting stereo evidence at an annotated time. Any furniture vote is a veto. Require floor votes from two distinct cameras for dual support. Preserve the full set and mark everything else inconclusive.",
+    "limits": [
+      "ASSISTANT_ROUGH_REGIONS",
+      "DEPENDENT_VIEWS",
+      "NO_SURVEY",
+      "NO_METRIC_ACCURACY",
+      "NO_SEMANTIC_TRAINING",
+      "NO_WALKABILITY",
+      "NO_BINDING"
+    ]
+  },
+  "regions": {
+    "C2": {
+      "floor": [
+        [[249,335],[309,336],[400,351],[399,441],[306,440],[239,421]],
+        [[201,318],[238,323],[235,354],[205,354]]
+      ],
+      "furniture": [
+        [[49,64],[511,101],[472,280],[442,328],[324,313],[125,276],[55,217]],
+        [[504,349],[535,349],[554,438],[501,438]]
+      ]
+    },
+    "C3": {
+      "floor": [
+        [[240,298],[303,254],[333,287],[337,391],[240,391]],
+        [[111,388],[187,346],[217,348],[221,433],[107,430]],
+        [[57,400],[89,395],[89,427],[57,427]]
+      ],
+      "furniture": [
+        [[450,54],[616,86],[501,238],[417,217]],
+        [[410,228],[482,256],[456,278],[395,251]]
+      ]
+    },
+    "C4": {
+      "floor": [
+        [[74,324],[111,327],[169,329],[160,369],[75,376]],
+        [[327,258],[449,271],[451,295],[362,311],[342,345],[325,342]]
+      ],
+      "furniture": [
+        [[141,52],[513,61],[499,234],[414,234],[261,212],[152,203]],
+        [[222,359],[343,367],[337,406],[216,410]],
+        [[395,346],[442,337],[478,389],[461,424],[399,410]]
+      ]
+    },
+    "C5": {
+      "floor": [
+        [[228,154],[244,152],[244,197],[214,205]],
+        [[175,229],[242,226],[249,300],[187,306],[170,273]],
+        [[271,343],[303,343],[289,400],[275,401]],
+        [[481,239],[542,237],[529,279],[481,279]],
+        [[332,377],[432,389],[432,405],[324,399]]
+      ],
+      "furniture": [
+        [[370,23],[493,26],[471,131],[380,126]],
+        [[333,250],[385,252],[389,348],[326,344]],
+        [[321,151],[456,153],[460,176],[315,170]],
+        [[509,365],[610,365],[604,428],[518,425]],
+        [[270,212],[304,214],[309,243],[271,248]]
+      ]
+    },
+    "C6": {
+      "floor": [
+        [[467,157],[492,157],[508,216],[559,241],[544,254],[420,264],[419,223],[458,205]],
+        [[354,248],[410,251],[414,314],[382,395],[352,386]]
+      ],
+      "furniture": [
+        [[228,341],[295,342],[281,423],[191,424]],
+        [[340,115],[385,117],[385,170],[338,165]],
+        [[71,71],[138,53],[156,90],[72,104]],
+        [[496,34],[538,35],[518,116],[487,117]]
+      ]
+    }
+  }
+}

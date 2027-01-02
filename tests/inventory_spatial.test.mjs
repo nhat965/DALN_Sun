@@ -5,6 +5,7 @@ import { fixtureInventoryObservation } from '../packages/contracts/inventory_obs
 import { spatialInventoryBinding as bind, shopMapInventoryScope } from '../packages/contracts/spatial_inventory.mjs';
 import { createInventorySession, buildInventoryBundle } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { createInventoryQuery, inventoryBase } from '../packages/retail_dashboard/inventory_api.mjs';
+import * as guarded from '../packages/retail_dashboard/spatial_scope.mjs';
 
 const scope = { datasetId: 'synthetic', storeId: 'shop', productId: 'SKU' };
 const day = '2026-01-01';
@@ -56,6 +57,13 @@ test('an empty shelf needs the same evidence, session and shelf. No work for a s
   assert.equal(buildInventoryBundle(state).decision, null);
   assert.throws(() => buildInventoryBundle(state, structuredClone(binding)), { code: 'SCOPE_MISMATCH' });
   assert.throws(() => buildInventoryBundle(project(), binding), { code: 'SCOPE_MISMATCH' });
+  const evaluate = s => guarded.spatialInventoryBinding(s, authority, [first], [{ observation: empty, scope: first }]);
+  const authorized = evaluate(state);
+  assert.deepEqual(guarded.buildInventoryBundle(state, authorized), work);
+  const swapped = evaluate({ ...state, snapshotId: project().snapshotId });
+  assert.throws(() => buildInventoryBundle(project(), swapped), { code: 'SCOPE_MISMATCH' });
+  assert.throws(() => buildInventoryBundle(project(empty), authorized), { code: 'SCOPE_MISMATCH' });
+  assert.throws(() => guarded.buildInventoryBundle(project(empty), authorized), { code: 'SCOPE_MISMATCH' });
 });
 test('ShopMap version handshake never authorizes reconstructed or mismatched maps', () => {
   const map = { schema_version: '1.0.0', provenance: 'synthetic', store_id: 'shop', map_version: 'a'.repeat(64),

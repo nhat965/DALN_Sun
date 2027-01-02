@@ -2,16 +2,27 @@ import type { StoreContext, StoreGeometry, StoreSpatial } from '../types';
 import { sameStoreScope } from '../api';
 
 export type Selection = { kind: 'zone' | 'camera' | 'sku' | 'fixture' | 'track'; id: string; source?: 'synthetic' | 'real' };
-export type ShelfMarkers = Record<string, { symbol: '!' | '?'; label: string; color: string }>;
+export type SceneContext = Pick<StoreContext,'schemaVersion'|'scope'|'layout'|'geometry'>;
+export type ShelfMarkers = Record<string, { symbol: string; label: string; color: string }>;
 export type Layers = { coverage: boolean; routes: boolean; people: boolean; heat: boolean; flow?: boolean };
+export type SceneLayers = Layers & { offline?: readonly string[]; modelUnits?: boolean };
+// Display primitives for an isolated counterfactual. They cannot stand in for registered geometry.
+export type LayoutPreview = {
+  cameras:{id:string;label:string;position:number[];footprint:Point[]}[];
+  furnishings:{id:string;kind:string;label:string;bounds:number[]}[];
+  masks:{color:string;runs:number[][]}[];
+  gridStep:number;
+  route:Point[];
+  collisionIds:string[];
+};
 export type Heatmap = { cellSize: number; cells: { x: number; y: number; personSeconds?: number; count?:number }[]; maxValue?:number; unit?:string };
 export type Point = [number, number];
 export const defaultLayers: Layers = { coverage: false, routes: false, people: true, heat: false };
 export const world = (x: number, y: number, height = 0): [number, number, number] => [x, height, -y];
 export const box = ([x0,y0,x1,y1]: readonly number[]): Point[] => [[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-export const scopedGeometry = (context: StoreContext, geometry: StoreGeometry | undefined) =>
+export const scopedGeometry = (context: SceneContext, geometry: StoreGeometry | undefined) =>
   geometry && sameStoreScope(context.scope, geometry.scope) ? geometry : undefined;
-export const scopedSpatial = (context: StoreContext, spatial: StoreSpatial | undefined) =>
+export const scopedSpatial = (context: SceneContext, spatial: StoreSpatial | undefined) =>
   spatial && sameStoreScope(context.scope, spatial.scope) ? spatial : undefined;
 export const fmt = (value: number) => new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value);
 export const clock = (seconds: number) => [Math.floor(seconds / 60), Math.floor(seconds % 60)].map(value => String(value).padStart(2, '0')).join(':');

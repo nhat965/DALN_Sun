@@ -1,5 +1,11 @@
 # System Architecture
 
+## Spatial v1 · research mode
+
+The Inventory and Spatial CLI launchers use `frontend/spatial-start.mjs` to mount `/retail/spatial/v1/` on the existing loopback listener. `frontend/start.mjs` retains its measured Inventory behavior when invoked directly. Offline reconstruction publishes bounded review files. The server reads qualified artifacts, serves the R12 geometry and projects its ledger by effective day and knowledge day. The dashboard displays selected products, evidence, decisions and derived layout comparisons in the Inventory workspace. It never sends a filesystem path or a placement approval.
+
+[Route examples and coordinate frames](../reports/tasks/spatial_intelligence_digital_twin_v1/architecture_decisions.md) · [Reproduction](../reports/tasks/spatial_intelligence_digital_twin_v1/demo_guide.md)
+
 ## Inventory Digital Twin v1 · research mode
 
 The `--public-inventory` mode of `frontend/start.mjs` serves the existing React app and `/retail/inventory/v1/`. Offline Python jobs validate pinned files, publish partitioned SQLite indexes and produce time-bounded model outputs. Node reads the selected store, SKU, channel and period, projects observations through the evidence reducer and links the resulting review decision, alert and work item. An isolated POST computes scenarios against an observed snapshot. Outcome data is available only through explicit post-review. No real order or assignment endpoint is exposed.

@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "shopmap.shelf.surface.1",
+  "releaseState": "RESEARCH_ONLY",
+  "status": "EXPLORATORY",
+  "sourceMode": "real",
+  "annotationOrigin": "MANUAL_IMAGE_REVIEW",
+  "datasetId": "perceive-multiview-retail-tracking",
+  "siteId": "site03",
+  "sessionId": "007_site03_sparse_tracks",
+  "license": "CC-BY-NC-4.0",
+  "sensor": 0,
+  "frame": 45,
+  "resolution": [640, 480],
+  "fitCamera": "C0001025_v1",
+  "checkCamera": "C0001053_v5",
+  "fitImage": "C2_f0045",
+  "checkImage": "C4_f0045",
+  "fitImagePin": "1702dabd549377d376ab6f2a336895236e2220053c8cf0825c0f4d7078899aed",
+  "checkImagePin": "22657c71d54c8c1db59b1a69e22d5ce39d2f3f452dce7cec3106a78541b03373",
+  "consensusLF": "c98bba2e1556af671bbcf3d0cb6b8a9386f64356a2f7d70f16ff95e0f7a90473",
+  "reason": "An overlapping pair looking at the same fixture, chosen after the rig comparison. C1 has no reliable link. This experiment estimates transfer of image regions, not an independent pose score, a store map or inventory.",
+  "protocol": {
+    "train": "Use the corrected affine tree (no weighted refinement) unchanged. Triangulate unique mutual RootSIFT votes on rectified frame 45 in the annotated C2 region. Require the established cheirality, parallax and reprojection gates. Fit two alternative maps to C4, appearance homography RANSAC and a 3D plane fit using symmetric transfer residuals. No floor extrapolation. Compute a separate display cloud from the original tree, verified by both available stereo depths.",
+    "evaluation": "All unwarped mutual SIFT correspondences beginning in the same source region. Score unmodified transforms on all four additional nominal times. Report all observations, also those more than four pixels from all original matching inputs in both cameras. Not independent of scene or textures. Do not use check marks or additional frames to adjust ROI or fit.",
+    "fitTolerancePx": 3,
+    "seed": 37,
+    "hypotheses": 1200,
+    "minimumSupports": 12,
+    "minHullFraction": 0.025,
+    "evaluationFrames": [
+      101,
+      212,
+      308,
+      454
+    ],
+    "diagnostic": "All hand marks from frame 45 are rough visual checks, not surveyed ground truth. Some are at different depths. Report each discrepancy, including failed transfers. No threshold selected from these checks.",
+    "limits": [
+      "MANUAL_SOURCE_REGIONS",
+      "SHELF_PLANE_CANDIDATE",
+      "NO_SKU",
+      "NO_COUNT",
+      "NO_METRIC_SCALE",
+      "NO_PHYSICAL_SYNC",
+      "NO_PRODUCT_AVAILABILITY"
+    ],
+    "marksExclusion": "Do not use any source or destination feature within 4 px of the ten manual marks when fitting either shelf transfer. They were not excluded from the previous camera study.",
+    "privacy": "No person annotations. The manually indicated shelf patches are illustrative regions on this frame only. No object identity or business mapping."
+  },
+  "roi": [
+    [34, 99],
+    [582, 135],
+    [455, 341],
+    [85, 284],
+    [43, 223]
+  ],
+  "regions": [
+    {
+      "id": "A",
+      "label": "Khoang trái",
+      "corners": [
+        [42, 110],
+        [145, 118],
+        [201, 248],
+        [131, 238]
+      ]
+    },
+    {
+      "id": "B",
+      "label": "Khoang giữa trái",
+      "corners": [
+        [155, 120],
+        [275, 132],
+        [292, 263],
+        [212, 253]
+      ]
+    },
+    {
+      "id": "C",
+      "label": "Khoang giữa phải",
+      "corners": [
+        [293, 134],
+        [417, 146],
+        [385, 280],
+        [304, 268]
+      ]
+    },
+    {
+      "id": "D",
+      "label": "Khoang phải",
+      "corners": [
+        [435, 147],
+        [558, 157],
+        [481, 292],
+        [395, 280]
+      ]
+    }
+  ],
+  "marks": [
+    [
+      "J1",
+      "Nối thanh ngang bên trái",
+      [60, 233],
+      [88, 174]
+    ],
+    [
+      "J2",
+      "Trụ trái trên thanh ngang",
+      [134, 247],
+      [185, 186]
+    ],
+    [
+      "J3",
+      "Trụ giữa trái trên thanh ngang",
+      [207, 259],
+      [276, 191]
+    ],
+    [
+      "J4",
+      "Trụ phải trên thanh ngang",
+      [390, 283],
+      [452, 205]
+    ],
+    [
+      "J5",
+      "Đầu thanh ngang bên phải",
+      [483, 299],
+      [544, 213]
+    ],
+    [
+      "J6",
+      "Chân ngoài bên trái",
+      [91, 280],
+      [123, 220]
+    ],
+    [
+      "J7",
+      "Chân ngoài bên phải",
+      [453, 335],
+      [500, 249]
+    ],
+    [
+      "D1",
+      "Ô vuông trên hộp sáng",
+      [257, 254],
+      [328, 183]
+    ],
+    [
+      "D2",
+      "Nhãn sáng trên vật tối",
+      [376, 264],
+      [446, 186]
+    ],
+    [
+      "D3",
+      "Góc trên trái tấm tựa dưới kệ",
+      [283, 294],
+      [341, 225]
+    ]
+  ]
+}
