@@ -34,6 +34,32 @@ def homogeneous(pose):
     return t
 
 
+def published_recipe(cfg):
+    """Rebuild the six-camera recipe from the committed pins. No calibration is inferred."""
+    plan = json.loads((ROOT / "configs/research/spatial-site03-image-only-v1.json").read_bytes())
+    payload = (ROOT / "reports/tasks/spatial_intelligence_digital_twin_v1/reconstruction_results.json"
+               ).read_bytes().replace(b"\r\n", b"\n")
+    require(digest(payload) == plan["parentLF"], "RECTIFICATION_REPORT_PIN")
+    data = json.loads(payload)
+    scope, selection, source = data["scope"], data["selection"], data["intake"]
+    require(cfg["scope"] == scope and cfg["selection"] == selection
+            and len(set(source["cameraOrder"])) == 6, "RECTIFICATION_SCOPE")
+    views = []
+    for i, key in enumerate(source["cameraOrder"], 1):
+        rows = [r for r in data["inputQuality"] if r["cameraId"] == key and r["checksumDomain"] == "rectified_png"]
+        require([r["frame"] for r in rows] == selection["existingFrames"] and
+                all(r["sensor"] == 0 and r["resolution"] == [640, 480] and
+                    r["imageId"] == f"C{i}_f{r['frame']:04}" for r in rows), "RECTIFIED_RASTER_SCOPE")
+        images = {f"frame{r['frame']:04}_{i}.png": r["sourceChecksum"] for r in rows}
+        views.append(dict(id=f"C{i}", source=key, sha256=source["videos"][key],
+                          calibration=source["calibrationPins"][key], images=images,
+                          validFraction=rows[0]["validFraction"]))
+    return dict(manifest=scope["manifestLF"], revision=scope["revision"][:7], license=scope["license"],
+                K=dict(width=640, height=480, fx=360, fy=360, cx=319.5, cy=239.5), sensor=0,
+                physicalSyncVerified=False, frames=selection["existingFrames"], fps=15,
+                sceneCalibration=source["sceneCalibration"], views=views)
+
+
 class Site03:
     def __init__(self, source: Path, shopmap: Path):
         start = perf_counter()
@@ -45,8 +71,14 @@ class Site03:
         self.doc = doc = json.loads(manifest)
         self.dataset = source / doc["root"]
         self.site = shopmap / "Site03"
-        require(file_sha(self.site / "input.json") == scope["shopMapInput"], "SHOPMAP_SOURCE")
-        self.info = info = json.loads((self.site / "input.json").read_bytes())
+        cached = self.site / "input.json"
+        self.video_only = not cached.exists() and not cached.is_symlink()
+        if self.video_only:
+            info = published_recipe(cfg)
+        else:
+            require(file_sha(cached) == scope["shopMapInput"], "SHOPMAP_SOURCE")
+            info = json.loads(cached.read_bytes())
+        self.info = info
         require(doc["site_id"] == scope["siteId"] and doc["session_id"] == scope["sessionId"] and
                 doc["dataset_id"] == scope["datasetId"] and doc["license"] == info["license"] == scope["license"]
                 and doc["dataset_revision"] == info["revision"] == scope["revision"][:7]
@@ -68,7 +100,7 @@ class Site03:
                     and file_sha(self.dataset / spec["video"]) == spec["sha256"] == view["sha256"], "SENSOR_PIN")
             cal = json.loads(path.read_bytes())
             calibrations.append(dict(camera_id=key, payload=cal))
-            for f in self.select["existingFrames"]:
+            for f in ([] if self.video_only else self.select["existingFrames"]):
                 name = f"frame{f:04}_{i+1}.png"
                 require(file_sha(self.site / "Inputs" / name) == view["images"][name], "RECTIFIED_IMAGE_PIN")
             self.sources[key] = view
@@ -76,17 +108,21 @@ class Site03:
         self.contract = dict(scene=dict(payload=scene), calibrations=calibrations)
         self.cameras = [recovery_camera.Camera(self.contract, key) for key in self.sources]
         for camera, view in zip(self.cameras, self.sources.values(), strict=True):
-            require(np.allclose(camera.pose.rotation, view["R"], atol=1e-9, rtol=0)
-                    and np.allclose(camera.pose.translation, view["xyz"], atol=1e-9, rtol=0), "POSE_DIRECTION")
+            require(np.allclose(homogeneous(camera.pose) @ homogeneous(camera.inverse), np.eye(4),
+                                atol=1e-9, rtol=0), "POSE_INVERSE")
+            if not self.video_only:
+                require(np.allclose(camera.pose.rotation, view["R"], atol=1e-9, rtol=0)
+                        and np.allclose(camera.pose.translation, view["xyz"], atol=1e-9, rtol=0), "POSE_DIRECTION")
         k = info["K"]
         self.k = np.array([[k["fx"], 0., k["cx"]], [0., k["fy"], k["cy"]], [0., 0., 1.]])
         self.metrics = dict(verifyMs=(perf_counter()-start)*1000, rectificationMs=[], decodeMs=[],
                             equalRectified=0, maxInversionResidualPx=0., cameraOrder=list(self.sources),
                             sceneCalibration=info["sceneCalibration"], manifest=info["manifest"],
                             calibrationPins={k: v["calibration"] for k, v in self.sources.items()},
-                            videos={k: v["sha256"] for k, v in self.sources.items()})
+                            videos={k: v["sha256"] for k, v in self.sources.items()},
+                            inputPath="VIDEO_ONLY" if self.video_only else "VIDEO_AND_CACHE")
 
-    def _decode(self, spec, i, stereo, frame_order):
+    def _decode(self, spec, i, stereo, frame_order, *, on_png=None):
         view = self.sources[spec["id"]]
         camera = self.cameras[i]
         calibration = self.contract["calibrations"][i]["payload"]
@@ -118,10 +154,18 @@ class Site03:
                         pin = digest(raw[:, :896].tobytes())
                         if frame in self.select["existingFrames"]:
                             name = f"frame{frame:04}_{i+1}.png"
-                            existing = cv2.imdecode(np.frombuffer((self.site / "Inputs" / name).read_bytes(),
-                                                                  np.uint8), cv2.IMREAD_COLOR)
-                            require(np.array_equal(rect, existing), "RECTIFIED_IMAGE_DISAGREEMENT")
                             pin = view["images"][name]
+                            if self.video_only:
+                                ok, encoded = cv2.imencode(".png", rect)
+                                require(ok and digest(encoded) == pin, "RECTIFIED_IMAGE_PIN")
+                                png = encoded.tobytes()
+                            else:
+                                png = (self.site / "Inputs" / name).read_bytes()
+                                require(digest(png) == pin, "RECTIFIED_IMAGE_PIN")
+                                existing = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
+                                require(np.array_equal(rect, existing), "RECTIFIED_IMAGE_DISAGREEMENT")
+                            if on_png is not None:
+                                on_png(image_id, png)
                             self.metrics["equalRectified"] += 1
                     images.append(cv2.cvtColor(rect, cv2.COLOR_BGR2GRAY))
                 captures.append(Capture(self.info["manifest"], image_id, spec["id"], pin, images[0], maps[0][2], self.k,

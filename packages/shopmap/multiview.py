@@ -151,12 +151,12 @@ def solve_pair(a, b, x, y, cfg):
     return result, rel, valid, status
 
 
-def match_pair(i, j, views, features, cfg, seed):
+def match_pair(i, j, views, features, cfg, seed, *, matches=None):
     begin = perf_counter()
     a, b = views[i], views[j]
     p, q = features[i], features[j]
     require(a.key == p.key and b.key == q.key and a.scope == b.scope and p.method == q.method, "FEATURE_SCOPE")
-    pairs = mutual(p.desc, q.desc, cfg["ratio"])
+    pairs = mutual(p.desc, q.desc, cfg["ratio"]) if matches is None else matches
     x, y = p.xy[pairs[:, 0]], q.xy[pairs[:, 1]]
     elapsed = (perf_counter()-begin)*1000
     cv2.setRNGSeed(seed+i*100+j)

@@ -16,6 +16,7 @@ import scipy
 
 from packages.dataset_manifest.spatial_outputs import encode_json, publish
 from packages.shopmap.capture import ROOT, PROTOCOL, digest, protocol, read_capture
+from packages.shopmap.affine_sfm import settings
 from packages.shopmap.experiment import evaluate_site, capture_report
 from packages.shopmap.review_export import svg, gltf
 
@@ -25,9 +26,13 @@ def run(args):
     cfg = protocol()
     cv2.setNumThreads(cfg["selection"]["threads"])
     payloads = {}
-    if args.capture is not None:
-        views, intake = read_capture(args.capture)
-        result, trace, review = capture_report(views, cfg, intake)
+    if args.capture is not None or args.example:
+        if args.example:
+            from packages.dataset_manifest.spatial_stills import photo_example
+            views, intake = photo_example(args.source, args.shopmap, args.example == "site03-k")
+        else:
+            views, intake = read_capture(args.capture)
+        result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None)
         name = "capture"
         print(json.dumps(dict(status=result["status"], images=len(views), invalid=len(intake["failed"]),
                               advice=result["advice"]), ensure_ascii=False))
@@ -56,11 +61,13 @@ def run(args):
     result["code"] = {str(p.relative_to(ROOT).as_posix()): digest(p.read_bytes().replace(b"\r\n", b"\n"))
                       for p in [Path(__file__).resolve(), PROTOCOL,
                                 PROTOCOL.with_name("spatial-site03-followup-v1.json"),
+                                PROTOCOL.with_name("spatial-site03-image-only-v1.json"),
                                 ROOT / "packages/dataset_manifest/spatial_site.py",
+                                ROOT / "packages/dataset_manifest/spatial_stills.py",
                                 ROOT / "packages/dataset_manifest/spatial_outputs.py",
                                 *[ROOT / ("packages/shopmap/"+k+".py") for k in
                                   ("capture", "photo_lens", "coverage", "experiment", "multiview", "repeatability", "review_export",
-                                   "sparse_sfm", "stereo_depth", "stereo_graph")]]}
+                                   "affine_sfm", "rig_matching", "sparse_sfm", "stereo_depth", "stereo_graph")]]}
     result["artifacts"] = {k: dict(sha256=digest(data), bytes=len(data)) for k, data in payloads.items()}
     payloads[name+"-results.json"] = encode_json(result, pretty=True)
     if not args.no_save:
@@ -70,11 +77,17 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--capture", type=Path, help="Folder containing capture.json for image-only offline review.")
+    collection = parser.add_mutually_exclusive_group()
+    collection.add_argument("--capture", type=Path, help="Folder containing capture.json for image-only offline review.")
+    collection.add_argument("--example", choices=("site03", "site03-k"), help="Six images, estimated or supplied K.")
+    parser.add_argument("--affine", action="store_true", help="Also try multi-seed affine RootSIFT on up to 20 images.")
     parser.add_argument("--source", type=Path, default=Path(os.getenv("SMARTSTORE_STORAGE_WORKSPACE", ROOT)))
     parser.add_argument("--shopmap", type=Path, default=Path(os.getenv("SMARTSTORE_SHOPMAP_ROOT", "D:/ShopMap")))
     parser.add_argument("--no-save", action="store_true", help="Measure in memory without writing research artifacts.")
-    run(parser.parse_args())
+    args = parser.parse_args()
+    if args.affine and not (args.capture or args.example):
+        parser.error("--affine requires --capture or --example")
+    run(args)
 
 
 if __name__ == "__main__":

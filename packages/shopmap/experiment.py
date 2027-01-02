@@ -30,7 +30,7 @@ def existing_review(site):
     summaries, maps = [], {}
     for variant, pin in CACHES.items():
         file = site.site / variant / "scene.json"
-        if not file.exists():
+        if site.video_only or not file.exists():
             summaries.append(dict(variant=variant, status="BLOCKED_DATA"))
             continue
         require(file_sha(file) == pin, "CACHED_SCENE_PIN")
@@ -57,8 +57,16 @@ def existing_review(site):
     return summaries, maps
 
 
-def summarize(views, features, edges, cfg):
-    result = reconstruct(views, features, edges, cfg)
+def summarize(views, features, edges, cfg, *, seed_trials=1):
+    usable = sum(e.relative is not None for e in edges)
+    trials = [reconstruct(views, features, edges, cfg, seed_index=i)
+              for i in range(min(seed_trials, max(1, usable)))]
+    result = max(trials, key=lambda r: (r["registeredCameras"], r.get("multiViewLandmarks", 0), len(r["points"])))
+    if seed_trials > 1:
+        result["initializations"] = [dict(seed=r.get("seedImages", []), registered=r["registeredCameras"],
+                                         multiView=r.get("multiViewLandmarks", 0), points=len(r["points"]))
+                                     for r in trials]
+        result["reconstructionMs"] = sum(r["reconstructionMs"] for r in trials)
     solved = {c["cameraId"] for c in result["cameras"]}
     cross = [e for e in edges if views[e.i].camera_id != views[e.j].camera_id]
     matches = sum(e.report["matches"] for e in cross)
@@ -79,13 +87,25 @@ def compact(result):
     return {k: v for k, v in result.items() if k not in ("cameras", "points", "graph", "calibrationVersion")}
 
 
-def method_analysis(views, cfg, sizes):
+def method_analysis(views, cfg, sizes, *, affine=None, controls=None):
     methods, traces, sift = {}, {}, None
-    for method in cfg["matching"]["methods"]:
-        f, edges = match_sequence(views, method, cfg)
+    for method in [*cfg["matching"]["methods"], *([affine["method"]] if affine else [])]:
+        seeds = 1
+        if method == "AFFINE_ROOTSIFT":
+            from .affine_sfm import affine_sequence
+            f, edges, xy = affine_sequence(views, cfg, affine)
+            seeds = affine["maxSeedTrials"]
+            if controls is not None:
+                controls[method] = xy
+        else:
+            f, edges = match_sequence(views, method, cfg)
+            if controls is not None:
+                from .affine_sfm import raw_controls
+                controls[method] = raw_controls(f, cfg["matching"]["ratio"])
         if method == "SIFT":
             sift = f, edges
-        results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"]) for n in sizes]
+        results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"], seed_trials=seeds)
+                   for n in sizes]
         methods[method] = dict(prefixes=[compact(record) for record in results],
                                perImageFeatures=[len(item.xy) for item in f],
                                extractionMs=stats([item.ms for item in f]),
@@ -95,7 +115,7 @@ def method_analysis(views, cfg, sizes):
     return methods, traces, sift
 
 
-def capture_report(views, cfg, intake):
+def capture_report(views, cfg, intake, *, affine=None, controls=None):
     rows = inspect_images(views)
     # Exact copies can otherwise join the seed through a third image in PnP.
     # Retain all attempts for audit and only give unique decoded rasters a vote.
@@ -109,9 +129,12 @@ def capture_report(views, cfg, intake):
     if not views:
         report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
         return report, {}, None
-    methods, traces, _ = method_analysis(views, cfg, [len(views)])
-    winner = max(traces, key=lambda method: (traces[method]["solutions"][0]["registeredCameras"],
-                                             traces[method]["solutions"][0]["pointCount"]))
+    methods, traces, _ = method_analysis(views, cfg, [len(views)], affine=affine, controls=controls)
+    def rank(method):
+        result = traces[method]["solutions"][0]
+        return result["registeredCameras"], result.get("multiViewLandmarks", 0), result["pointCount"]
+
+    winner = max(traces, key=rank)
     result = traces[winner]["solutions"][0]
     advice = [f"{r['imageId']} · Trùng ảnh {r['duplicateOf']}. Bước sang bên để chụp một góc khác."
               for r in rows if r["duplicateOf"]]
@@ -140,7 +163,7 @@ def capture_report(views, cfg, intake):
                   overlap=links, coordinateFrame=result["coordinateFrame"], scaleStatus="RELATIVE_SCALE",
                   scaleVerified=False, calibrationVersion=result.get("calibrationVersion"),
                   registrationPerSubmitted=result["registeredCameras"]/submitted,
-                  selection="most registered unique rasters then most landmarks, descriptive only",
+                  selection="most registered unique rasters, then three-view landmarks, then all landmarks, descriptive only",
                   graph=[[views[i].image_id for i in group] for group in result["graph"]],
                   missing="Không xác định biên cửa hàng, tỷ lệ hoặc vùng khuất khi thiếu mốc độc lập.")
     if not result["points"]:

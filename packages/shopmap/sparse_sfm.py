@@ -134,7 +134,7 @@ def bundle(views, features, poses, points, indices):
     before = float(np.linalg.norm(fun(parameters)))
     outcome = least_squares(fun, parameters, jac_sparsity=pattern.tocsr(), max_nfev=25, loss="huber", f_scale=1.)
     after = float(np.linalg.norm(outcome.fun))
-    take = np.isfinite(after) and after < before and np.max(np.abs(outcome.fun)) < 1000
+    take = outcome.success and np.isfinite(after) and after < before and np.max(np.abs(outcome.fun)) < 1000
     meta = dict(status="REFINED" if take else "RETAINED_ORIGINAL", evaluations=outcome.nfev,
                 converged=outcome.success, initialL2=before, finalL2=after, fixedSeed=True)
     return (*unpack(outcome.x), meta) if take else (poses, points, meta)
@@ -155,7 +155,7 @@ def camera_record(view, pose, errors, frame, calibration, origin):
                 evidenceStatus=origin)
 
 
-def reconstruct(views, features, edges, cfg):
+def reconstruct(views, features, edges, cfg, *, seed_index=0):
     start = perf_counter()
     validate_sequence(views)
     require(len(views) == len(features) and len({f.method for f in features}) == 1 and
@@ -174,7 +174,8 @@ def reconstruct(views, features, edges, cfg):
     if not valid:
         return {**report, "reconstructionMs": (perf_counter()-start)*1000}
     valid.sort(key=lambda e: -len(e.pairs))
-    seed = valid[0]
+    require(0 <= seed_index < len(valid), "SEED_ORDER")
+    seed = valid[seed_index]
     poses = {seed.i: np.eye(3, 4), seed.j: seed.relative}
     indices, landmarks = {}, []
     add_landmarks(seed, views, features, poses, landmarks, indices, cfg)
@@ -202,7 +203,9 @@ def reconstruct(views, features, edges, cfg):
     report["coordinateFrame"] = "sfm:"+digest(json.dumps(frame, separators=(",", ":")).encode())
     cameras = [camera_record(views[i], p, errors[i], report["coordinateFrame"], calibration,
                              "ESTIMATED_RELATIVE_POSE") for i, p in poses.items()]
+    seen = np.bincount(list(indices.values()), minlength=len(points))
     report.update(status="SPARSE_CANDIDATE", seedImages=[views[i].image_id for i in [seed.i, seed.j]],
+                  multiViewLandmarks=int(np.count_nonzero(seen >= 3)),
                   cameras=cameras, registeredCameras=len(poses), registeredRatio=len(poses)/len(unique),
                   points=points.tolist(), bundleAdjustment=adjustment, calibrationVersion=calibration,
                   reprojectionPx=stats(np.concatenate(list(errors.values()))), reconstructionMs=(perf_counter()-start)*1000)
