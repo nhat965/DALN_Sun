@@ -2,6 +2,21 @@
 
 Đồ án liên ngành hỗ trợ quản lý cửa hàng: xem bằng chứng camera, theo dõi nghiệp vụ trong mô phỏng và so sánh phương án vận hành trong một ứng dụng.
 
+## Bản sao số cửa hàng · Spatial v1
+
+Mở bản đồ R12, chọn **Kệ hàng thiết yếu** và xem **Gạo thơm** ngày 02/12/2026. Sổ cửa hàng còn 20, một ngăn được báo trống. Kiểm tra bằng chứng, đổi ngày hoặc thử bố trí khác. Chuỗi này dùng dữ liệu tổng hợp. ShopMap và AgriShelf dùng dữ liệu thật để xem xét riêng.
+
+Sau khi cài phụ thuộc và build theo hướng dẫn bên dưới, dùng hai lệnh sau trong checkout của nhánh Spatial.
+
+```powershell
+npm run retail:spatial:doctor
+npm run retail:spatial:dev -- --open twin
+```
+
+Đổi `twin` thành `shopmap`, `motion`, `capture`, `shelf` hoặc `collect` để mở từng phần. R12 và báo cáo hình học gọn hoạt động trên checkout sạch. Ảnh và chỉ mục ngoài Git cần đúng phiên bản. Giữ **RESEARCH_ONLY**.
+
+[Báo cáo Spatial](reports/tasks/spatial_intelligence_digital_twin_v1/overall_report.md) · [Hướng dẫn demo](reports/tasks/spatial_intelligence_digital_twin_v1/demo_guide.md) · [Thu thập ảnh và pilot](reports/tasks/spatial_intelligence_digital_twin_v1/pilot_capture_guide.md)
+
 ## Chạy ứng dụng
 
 Dùng **Node.js 24** (phiên bản đã kiểm chứng) và Git. Chạy từ thư mục repository:

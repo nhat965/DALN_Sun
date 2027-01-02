@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "smartstore.spatial.test-evidence.1",
+  "releaseState": "RESEARCH_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "dateUTC": "2027-01-02",
+  "handoffChecks": {
+    "documentedRoutes": {
+      "source": "architecture_decisions.md",
+      "servedOnLoopback": 21,
+      "http200": 21,
+      "releaseState": "RESEARCH_ONLY",
+      "physicalValidation": "NOT_EVALUATED",
+      "allWithChecksum": true,
+      "exitCode": 0
+    },
+    "inventoryDoctor": {
+      "command": "npm run retail:inventory:doctor",
+      "setCCatalog": "AVAILABLE",
+      "agrishelf": "AVAILABLE",
+      "localInventoryVenv": false,
+      "note": "Existing indexes available. Separate Inventory interpreter selected for the Python runs.",
+      "exitCode": 0
+    }
+  },
+  "runtimeRevision": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3",
+  "recordingToolsRevision": "602064fe3ebf98a4238b74ed67f6428972c25290",
+  "base": "5dd5dd67e99b3c2b7b5f3d8f8b0625310d9c1af0",
+  "scope": "Local suites were run at integration checkpoints before committing, including the inventory digest correction. Counts describe groups, not unique requirements. Remote CI uses a separate clean Linux environment without research media.",
+  "platform": {
+    "os": "Windows x64",
+    "node": "24.16.0",
+    "python": "3.12.10",
+    "opencv": "4.13.0",
+    "browser": "126.0.6478.127"
+  },
+  "externalTestFlags": [
+    "SMARTSTORE_SPATIAL_EXTERNAL",
+    "SMARTSTORE_TEST_CGC",
+    "SMARTSTORE_TEST_PUBLIC",
+    "SMARTSTORE_TEST_EXPLANATIONS",
+    "SMARTSTORE_TEST_ALLOCATION",
+    "SMARTSTORE_TEST_ALLOCATION_EXPLANATIONS",
+    "SMARTSTORE_TEST_ALLOCATION_TIMING",
+    "SMARTSTORE_TEST_ALLOCATION_CONTENTION",
+    "SMARTSTORE_TEST_ALLOCATION_CAPACITY"
+  ],
+  "suites": [
+    {
+      "group": "spatial",
+      "command": "npm run test:spatial-twin",
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "881ef40046bc65b0bd4d5b385d62a0ae125c1d3a352ac1667fecaf6a578527d9"
+    },
+    {
+      "group": "inventory",
+      "command": "npm run test:inventory",
+      "passed": 113,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "2d4576f3ace8fed985046f9d120221ec22c3bb5a496b09d43700285c72aaa1fa"
+    },
+    {
+      "group": "state",
+      "command": "npm run test:evidence-state-engine",
+      "passed": 85,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "32d31a86061902fdd0ecbd802c3a3130a54f5500f1ca50302b9f278d649c8338"
+    },
+    {
+      "group": "frontend",
+      "command": "npm --prefix frontend test",
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "8a6e6858f01805b2679dd471fea34d7f8309e8d444d622cac52996ff97387b8f"
+    },
+    {
+      "group": "contracts",
+      "command": "npm run test:contracts",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "9e27680d9a109a28e0776ec13b172b46673e8454660217bc2cfb279e7a6d44ca"
+    },
+    {
+      "group": "geometry",
+      "command": "PYTHONPATH=tests python -B -m unittest test_spatial_conditional test_spatial_display test_spatial_focus test_spatial_images test_spatial_motion test_spatial_projection_support test_spatial_reconstruction test_spatial_rig test_spatial_screen test_spatial_surface test_spatial_walk",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "20fd9c4c931ad51b3ecc422253f39a8d05fe15365b1a19091f7dc4be9e6387dd"
+    },
+    {
+      "group": "shelf",
+      "command": "python -B -m unittest discover -s tests -p test_spatial_shelf.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "727a40cad1fe5864882b85fa36e6d7fc7c50eddb94b4b21d25854026cf03aeae"
+    },
+    {
+      "group": "ledgerpy",
+      "command": "python -B -m unittest discover -s tests/python -p 'test_inventory*.py'",
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "logSha256": "bccee8f145802aaf87be84bee579e2a84397b1af63436230ced0d0c1cb554a28"
+    },
+    {
+      "group": "movie",
+      "command": "py -3.12 -B -m unittest discover -s tests -p test_spatial_movie.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    }
+  ],
+  "order": "ShopMap 7 first, then 68 related tests in test:spatial-twin. The two movie tests were run separately after adding the recording tool.",
+  "manifests": {
+    "command": "npm run validate:manifests",
+    "exitCode": 0,
+    "results": [
+      {
+        "file": "perceive-site03-scenario007.json",
+        "validation": "WARNING",
+        "layers": {
+          "structural": "PASS",
+          "semantic": "WARNING",
+          "physical": "NOT EVALUATED"
+        },
+        "summary": {
+          "fail": 0,
+          "blocked": 0,
+          "warning": 12,
+          "not_evaluated": 0,
+          "exit_code": 0
+        }
+      },
+      {
+        "file": "synthetic-monocular.json",
+        "validation": "WARNING",
+        "layers": {
+          "structural": "PASS",
+          "semantic": "WARNING",
+          "physical": "NOT EVALUATED"
+        },
+        "summary": {
+          "fail": 0,
+          "blocked": 0,
+          "warning": 1,
+          "not_evaluated": 0,
+          "exit_code": 0
+        }
+      },
+      {
+        "file": "synthetic-multicamera.json",
+        "validation": "WARNING",
+        "layers": {
+          "structural": "PASS",
+          "semantic": "WARNING",
+          "physical": "NOT EVALUATED"
+        },
+        "summary": {
+          "fail": 0,
+          "blocked": 0,
+          "warning": 2,
+          "not_evaluated": 0,
+          "exit_code": 0
+        }
+      },
+      {
+        "file": "synthetic-stereo.json",
+        "validation": "WARNING",
+        "layers": {
+          "structural": "PASS",
+          "semantic": "WARNING",
+          "physical": "NOT EVALUATED"
+        },
+        "summary": {
+          "fail": 0,
+          "blocked": 0,
+          "warning": 2,
+          "not_evaluated": 0,
+          "exit_code": 0
+        }
+      },
+      {
+        "file": "physicalai-smartspaces-scene041.json",
+        "validation": "WARNING",
+        "layers": {
+          "structural": "PASS",
+          "semantic": "WARNING",
+          "physical": "NOT EVALUATED"
+        },
+        "summary": {
+          "fail": 0,
+          "blocked": 0,
+          "warning": 1,
+          "not_evaluated": 0,
+          "exit_code": 0
+        }
+      }
+    ]
+  },
+  "build": {
+    "command": "npm run frontend:build",
+    "exitCode": 0,
+    "stamp": {
+      "version": "smartstore.spatial.build.1",
+      "source": "b500848e720e572ec4c4d873a4f539264f1c35f2f8bf6512ba20d3ce16a3b26f",
+      "bundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594"
+    },
+    "largeChunksKB": {
+      "charts": 710.41,
+      "index": 713.03
+    }
+  },
+  "cleanCheckout": {
+    "revision": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3",
+    "status": "VERIFIED",
+    "externalInventory": false,
+    "externalShopMap": false,
+    "commands": [
+      "npm run frontend:build",
+      "npm run retail:spatial:doctor"
+    ],
+    "browser": [
+      "R12 essentials-shelf selection 2D to 3D to 2D",
+      "motion report without video",
+      "Site03 cabinet 3D and 2D without photo files"
+    ],
+    "exitCode": 0,
+    "cleanAfter": true,
+    "buildBundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594",
+    "note": "Temporary detached worktree with offline-installed dependencies. Source byte stamps differ with line endings. Production output hash matches."
+  },
+  "windows": {
+    "launcher": "Mo_SmartStore_Spatial_Twin_v1.cmd --check",
+    "revision": "602064fe3ebf98a4238b74ed67f6428972c25290",
+    "exitCode": 0,
+    "available": [
+      "R12",
+      "Site03 report",
+      "Site03 photos",
+      "stereo",
+      "cached maps",
+      "affine surface",
+      "AgriShelf index",
+      "count study"
+    ]
+  },
+  "browserQA": {
+    "viewportWidths": [
+      320,
+      375,
+      768,
+      1280
+    ],
+    "scope": "Focused interactions and overflow checks by feature, not a complete walkthrough at all sizes.",
+    "tour": {
+      "command": "npm run retail:spatial:demo -- 5c70b618ff8177549247f4dfbfe52f452ec45582eed78d0a4e3e2e8fef5d973d",
+      "completedSteps": 28,
+      "exitCode": 0,
+      "blockedExternalTraffic": true,
+      "meta": {
+        "build": {
+          "version": "smartstore.spatial.build.1",
+          "source": "b500848e720e572ec4c4d873a4f539264f1c35f2f8bf6512ba20d3ce16a3b26f",
+          "bundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594"
+        },
+        "chrome": "126.0.6478.127",
+        "playwright": "1.67.0-alpha-2026-12-17",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "deviceScaleFactor": 1,
+        "headless": true
+      }
+    },
+    "localRecording": {
+      "filename": "SmartStore_Spatial_Twin_v1.mp4",
+      "sha256": "0cbd5ef636dc0c4604ffd3b440a32ee3a2250be77f216f4639afd1ad53d90b98",
+      "recordedSha256": "21ebe3256221231046ca8b5747ae5dd940535c9c91773789d42d60a1cd28e68b",
+      "size": 9725931,
+      "durationMs": 111720,
+      "chapters": 28,
+      "codec": "h264",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "takeSha256": "efcfe0115b3216927dd4eefe04673d6e9cec1656c265cab7cb8701b1c631092a",
+      "screenshots": {
+        "01-site03.png": "6a3eeeb68f44a6634acb1ff6b5917c1fb36a06b2fcba8a54de2d3e615d393631",
+        "02-projection.png": "253b50ba8f051c2b49b71248f57bf75629878d351a7558bc70b6fad9117d3dad",
+        "03-floor.png": "8c67acdbaf756d42bb3b7f2e8025694e0adbf1f7d8fb5adf170530a09630d5c5",
+        "04-capture.png": "9e6f91d7d4aa8661f2957b78b14405646ffa63592d789b153099469b757b58cd",
+        "05-motion.png": "230c20acfb6cacff3dd338340e2d0d4a17ed1cd827cfe1af29a3e0cd82a6aba4",
+        "06-limit.png": "acee6df8b0d61c32f486f37805b4dc0d9e3d8e7b47aa30d66e9d4ef1ce000871",
+        "07-r12.png": "05ffcc2def84775812be894e19c010ec9a03b2f35c494706339d0948419de5d3",
+        "08-r12-3d.png": "d9544aad0e1e7845e42f5ca68d73c3aa2395e716fd5be8ed21be647cb8ce4185",
+        "09-camera.png": "19e58b782d2f458447b57bc4722d43fe143dfb90bb74b9e05fe262e2b5d399a5",
+        "10-agrishelf.png": "3ab3f974294b3e64a725250ee3ab08b3d1215b3d24e742ce9041dfecb1050c6a",
+        "11-points.png": "06eb41df2f33b6d99afa60c310a225f69f31ab18c67ce4865581968a02084896",
+        "12-count.png": "2b3a81b6f464668f2004a4809013b577f9e2b17d89ce8b4ddf383e68d9d0acb8",
+        "13-conflict.png": "2f1c6ca8692b09eb0f9541332348ddd4f49004b77591d281ed2d2647987a5310",
+        "14-evidence.png": "102bbe2da9fb80f7d82c3914d7331f949df74083757a2784af96085474148bde",
+        "15-placements.png": "9f303ee1150bc6ad80ef404031a8b7d48616856d99f675d16209d57a162494ed",
+        "16-queue.png": "55420fc390aac827ca488d1110e42ae039da9ae6f2ffa87c702e40ac075d454a",
+        "17-offline.png": "8c771da305c10abd0c8400ef132616510f8151728126a3c41da157c10d6ec5f8",
+        "18-review.png": "5ff65a190e2d3717210d4381996a17c42a09bcb1fd02caf5b46cd39ea68d8d23",
+        "19-layout.png": "fc698357429635ed42e0143b778d8a000bc4e65823fa582ba640ac8a942bdb9a",
+        "20-coverage.png": "9bf9f0e5f1a112fbdd7b42d4c0b9a77b552e161adfcd4eee523cbc9b449f08d4",
+        "21-barrier.png": "b1f6df0dd98c36b81cce7c9f061b15f1be06f88c7b840d4f8afc8976c1e4e15a",
+        "22-supply.png": "5f3f689f21fcfc2880f3f44ccf6f02052a14b20fa4f9beb9e180283c4bba6d8c",
+        "23-pilot.png": "11b05021f23576008d1b0a726150e1d9fd8a9c09aae8283f25fbf4b65be3d7ae"
+      },
+      "decoded": "ffmpeg -xerror complete, 28 frames sampled, 23 Full HD PNGs verified",
+      "recovery": "First Playwright lacked its matching FFmpeg. With a second installed build the take completed, but the initial encoder rejected page@ names and VP9. The saved take was encoded separately with the corrected Python module, exit 0. Verified both hashes, display, subtitles and chapters. Removed the WebM intermediate. The final combined --record path was not rerun after the receipt change."
+    }
+  },
+  "resolved": [
+    "Seven inventory Python failures from changes to three archived HTTP inputs. Restored exact base bytes, retained the 63 original checks and isolated the extension on the same listener.",
+    "Reject camera outages and contradictory inspections before issuing actionable spatial decisions. Do not expose the original ledger capabilities through replay.",
+    "Detect invalid scene and raster frames, image dimensions before full decode, and camera transforms behind the lens."
+  ],
+  "ci": {
+    "pr": "https://github.com/nhat965/DALN_Sun/pull/20",
+    "verifiedRevision": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3",
+    "run": "https://github.com/nhat965/DALN_Sun/actions/runs/53274652640",
+    "conclusion": "SUCCESS",
+    "latest": "https://github.com/nhat965/DALN_Sun/pull/20/checks"
+  },
+  "notVerified": [
+    "physical metric scale",
+    "real-world synchronization",
+    "same-store POS and shelf authority",
+    "real camera or detector integration",
+    "GPU memory",
+    "physical store switching",
+    "commercial deployment"
+  ]
+}

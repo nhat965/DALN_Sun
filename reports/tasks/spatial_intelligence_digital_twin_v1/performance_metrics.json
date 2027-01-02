@@ -1,0 +1,1114 @@
+{
+  "schemaVersion": "smartstore.spatial.performance.1",
+  "releaseState": "RESEARCH_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "status": "MEASURED",
+  "artifactSha256": {
+    "http": "f9ba44d534b1bc28dd67c85f3405ebe80044a00c78647af305ba76cf7d7f0538",
+    "browser": "59cf80fb427fde54f67ff30257a5768d3b830eca3745b5abdcc4cf65ba1e31cc"
+  },
+  "http": {
+    "bootMs": 82.16489999999999,
+    "build": {
+      "bundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594",
+      "source": "b500848e720e572ec4c4d873a4f539264f1c35f2f8bf6512ba20d3ce16a3b26f",
+      "version": "smartstore.spatial.build.1"
+    },
+    "bytes": 36337742,
+    "distinctQueries": 80,
+    "evidence": "R12 SIMULATION_ONLY, Site03 MAP_ONLY, AgriShelf UNBOUND",
+    "external": true,
+    "host": {
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+      "logical": 12,
+      "node": "v24.16.0",
+      "os": "win32",
+      "ram": 16312721408,
+      "revision": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3"
+    },
+    "internal": {
+      "runtime": {
+        "cpuMs": 250,
+        "nodeRSS": 263282688,
+        "peakNodeRSS": 273211392,
+        "wallMs": 301.72609999999986
+      },
+      "samples": {
+        "bindingAndConflict": {
+          "max": 3.121100000000297,
+          "mean": 0.19171726190477112,
+          "n": 168,
+          "p50": 0.1657999999997628,
+          "p95": 0.27599999999983993,
+          "p99": 0.4565999999995256,
+          "total": 32.20850000000155
+        },
+        "decisionAlertWork": {
+          "max": 0.04699999999957072,
+          "mean": 0.013411931818232213,
+          "n": 176,
+          "p50": 0.003899999999703141,
+          "p95": 0.028999999999541615,
+          "p99": 0.04539999999997235,
+          "total": 2.3605000000088694
+        },
+        "indexedReplay": {
+          "max": 0.030400000000554428,
+          "mean": 0.009590625000015507,
+          "n": 32,
+          "p50": 0.00830000000041764,
+          "p95": 0.014500000000225555,
+          "p99": null,
+          "total": 0.3069000000004962
+        },
+        "ledgerAndInput": {
+          "max": 0.25870000000031723,
+          "mean": 0.12980416666669908,
+          "n": 168,
+          "p50": 0.12420000000020082,
+          "p95": 0.18209999999999127,
+          "p99": 0.2537000000002081,
+          "total": 21.80710000000545
+        },
+        "replayFromStart": {
+          "max": 14.426800000000185,
+          "mean": 7.637256250000064,
+          "n": 32,
+          "p50": 6.918999999999869,
+          "p95": 14.070800000000418,
+          "p99": null,
+          "total": 244.39220000000205
+        }
+      },
+      "units": "ms per product-day, per placement assessment or per whole replay to varying day"
+    },
+    "method": "Sequential loopback through response body parse. First call per route then warm requests. OS cache intact. Includes checksum validation only in wall throughput. Node CPU and peak RSS cover client and server. No GPU work.",
+    "physicalValidation": "NOT_EVALUATED",
+    "queryResults": "21ca71a34323ae4dab4904e6bd5eb82749de3747c449b05d996b399a6db49d85",
+    "registry": "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+    "releaseState": "RESEARCH_ONLY",
+    "requests": 997,
+    "routes": {
+      "agrishelfAnnotations": {
+        "bytes": {
+          "max": 3026,
+          "mean": 2898.5,
+          "n": 100,
+          "p50": 2771,
+          "p95": 3026,
+          "p99": 3026,
+          "total": 289850
+        },
+        "firstMs": 1.9904000000005908,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 3.9885999999996784,
+          "mean": 0.8996830000000046,
+          "n": 100,
+          "p50": 0.8614999999999782,
+          "p95": 0.9977000000008047,
+          "p99": 2.2856999999994514,
+          "total": 89.96830000000045
+        },
+        "requestsPerWallSecond": 1024.510386486305,
+        "runtime": {
+          "cpuMs": 78,
+          "nodeRSS": 266199040,
+          "peakNodeRSS": 266801152,
+          "wallMs": 97.60759999999937
+        }
+      },
+      "conflicts": {
+        "bytes": {
+          "max": 10366,
+          "mean": 3336.79,
+          "n": 100,
+          "p50": 978,
+          "p95": 10366,
+          "p99": 10366,
+          "total": 333679
+        },
+        "firstMs": 0.5348000000001321,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 3.433999999999969,
+          "mean": 0.4827089999999839,
+          "n": 100,
+          "p50": 0.4132999999999356,
+          "p95": 0.5939999999998236,
+          "p99": 0.6722000000002026,
+          "total": 48.27089999999839
+        },
+        "requestsPerWallSecond": 1870.1026686365096,
+        "runtime": {
+          "cpuMs": 62,
+          "nodeRSS": 173404160,
+          "peakNodeRSS": 183242752,
+          "wallMs": 53.472999999999956
+        }
+      },
+      "displayReview": {
+        "bytes": {
+          "max": 40932,
+          "mean": 40932,
+          "n": 30,
+          "p50": 40932,
+          "p95": 40932,
+          "p99": null,
+          "total": 1227960
+        },
+        "firstMs": 4.4254000000000815,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 2.412699999999859,
+          "mean": 1.4285799999999502,
+          "n": 30,
+          "p50": 1.344300000000203,
+          "p95": 2.089300000000094,
+          "p99": null,
+          "total": 42.857399999998506
+        },
+        "requestsPerWallSecond": 489.67120211015504,
+        "runtime": {
+          "cpuMs": 0,
+          "nodeRSS": 181280768,
+          "peakNodeRSS": 185905152,
+          "wallMs": 61.26560000000018
+        }
+      },
+      "evidence": {
+        "bytes": {
+          "max": 23307,
+          "mean": 13970.22,
+          "n": 100,
+          "p50": 13359,
+          "p95": 23307,
+          "p99": 23307,
+          "total": 1397022
+        },
+        "firstMs": 0.7094999999999345,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 5.919699999999921,
+          "mean": 0.8409260000000132,
+          "n": 100,
+          "p50": 0.6919000000000324,
+          "p95": 1.43320000000017,
+          "p99": 2.3990000000001146,
+          "total": 84.09260000000131
+        },
+        "requestsPerWallSecond": 967.1909486402262,
+        "runtime": {
+          "cpuMs": 47,
+          "nodeRSS": 175550464,
+          "peakNodeRSS": 185905152,
+          "wallMs": 103.3922
+        }
+      },
+      "floorGeometry": {
+        "bytes": {
+          "max": 412643,
+          "mean": 412643,
+          "n": 30,
+          "p50": 412643,
+          "p95": 412643,
+          "p99": null,
+          "total": 12379290
+        },
+        "firstMs": 20.60209999999961,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 28.56770000000006,
+          "mean": 19.815163333333356,
+          "n": 30,
+          "p50": 18.733099999999922,
+          "p95": 25.333599999999933,
+          "p99": null,
+          "total": 594.4549000000006
+        },
+        "requestsPerWallSecond": 34.978920536520654,
+        "runtime": {
+          "cpuMs": 250,
+          "nodeRSS": 265588736,
+          "peakNodeRSS": 266801152,
+          "wallMs": 857.6594000000005
+        }
+      },
+      "floorReport": {
+        "bytes": {
+          "max": 7950,
+          "mean": 7950,
+          "n": 30,
+          "p50": 7950,
+          "p95": 7950,
+          "p99": null,
+          "total": 238500
+        },
+        "firstMs": 4.259599999999864,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 0.6972000000000662,
+          "mean": 0.5215900000000147,
+          "n": 30,
+          "p50": 0.5075000000001637,
+          "p95": 0.6046999999998661,
+          "p99": null,
+          "total": 15.647700000000441
+        },
+        "requestsPerWallSecond": 1516.7371949462552,
+        "runtime": {
+          "cpuMs": 0,
+          "nodeRSS": 183119872,
+          "peakNodeRSS": 185905152,
+          "wallMs": 19.779299999999694
+        }
+      },
+      "handheld": {
+        "bytes": {
+          "max": 10611,
+          "mean": 10611,
+          "n": 30,
+          "p50": 10611,
+          "p95": 10611,
+          "p99": null,
+          "total": 318330
+        },
+        "firstMs": 8.820600000000013,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 0.7984999999998763,
+          "mean": 0.5913166666666712,
+          "n": 30,
+          "p50": 0.5695999999998094,
+          "p95": 0.7507000000000517,
+          "p99": null,
+          "total": 17.739500000000135
+        },
+        "requestsPerWallSecond": 1333.0489495574452,
+        "runtime": {
+          "cpuMs": 0,
+          "nodeRSS": 184430592,
+          "peakNodeRSS": 185905152,
+          "wallMs": 22.504799999999705
+        }
+      },
+      "historicalInventory": {
+        "bytes": {
+          "max": 94734,
+          "mean": 61483.14,
+          "n": 100,
+          "p50": 60588,
+          "p95": 94734,
+          "p99": 94734,
+          "total": 6148314
+        },
+        "firstMs": 9.10069999999996,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 20.128600000000006,
+          "mean": 3.2427430000000097,
+          "n": 100,
+          "p50": 1.8477000000000317,
+          "p95": 12.920200000000023,
+          "p99": 17.626899999999978,
+          "total": 324.27430000000095
+        },
+        "requestsPerWallSecond": 252.74902476788793,
+        "runtime": {
+          "cpuMs": 125,
+          "nodeRSS": 178847744,
+          "peakNodeRSS": 183242752,
+          "wallMs": 395.6494
+        }
+      },
+      "localPanels": {
+        "bytes": {
+          "max": 5163,
+          "mean": 5163,
+          "n": 30,
+          "p50": 5163,
+          "p95": 5163,
+          "p99": null,
+          "total": 154890
+        },
+        "firstMs": 4.1819000000000415,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 2.899800000000141,
+          "mean": 0.9896233333333081,
+          "n": 30,
+          "p50": 0.8587000000002263,
+          "p95": 2.2157999999999447,
+          "p99": null,
+          "total": 29.688699999999244
+        },
+        "requestsPerWallSecond": 929.1348825109011,
+        "runtime": {
+          "cpuMs": 47,
+          "nodeRSS": 181919744,
+          "peakNodeRSS": 185905152,
+          "wallMs": 32.28809999999976
+        }
+      },
+      "pilot": {
+        "bytes": {
+          "max": 5310,
+          "mean": 5310,
+          "n": 20,
+          "p50": 5310,
+          "p95": 5310,
+          "p99": null,
+          "total": 106200
+        },
+        "firstMs": 1.753099999999904,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 1.3548000000000684,
+          "mean": 0.6217400000000225,
+          "n": 20,
+          "p50": 0.5675000000001091,
+          "p95": 0.705000000000382,
+          "p99": null,
+          "total": 12.43480000000045
+        },
+        "requestsPerWallSecond": 1432.9727018700416,
+        "runtime": {
+          "cpuMs": 0,
+          "nodeRSS": 179503104,
+          "peakNodeRSS": 185905152,
+          "wallMs": 13.95699999999988
+        }
+      },
+      "r12Geometry": {
+        "bytes": {
+          "max": 21267,
+          "mean": 21267,
+          "n": 100,
+          "p50": 21267,
+          "p95": 21267,
+          "p99": 21267,
+          "total": 2126700
+        },
+        "firstMs": 2.396099999999933,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 6.651399999999967,
+          "mean": 1.4181690000000093,
+          "n": 100,
+          "p50": 1.2585999999998876,
+          "p95": 1.8867999999999938,
+          "p99": 3.8723999999999705,
+          "total": 141.81690000000094
+        },
+        "requestsPerWallSecond": 542.1103161966838,
+        "runtime": {
+          "cpuMs": 94,
+          "nodeRSS": 165478400,
+          "peakNodeRSS": 166268928,
+          "wallMs": 184.4643000000001
+        }
+      },
+      "readiness": {
+        "bytes": {
+          "max": 2744,
+          "mean": 2744,
+          "n": 20,
+          "p50": 2744,
+          "p95": 2744,
+          "p99": null,
+          "total": 54880
+        },
+        "firstMs": 53.24409999999989,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 8.85290000000009,
+          "mean": 5.597735000000023,
+          "n": 20,
+          "p50": 4.973400000000083,
+          "p95": 8.342899999999986,
+          "p99": null,
+          "total": 111.95470000000046
+        },
+        "requestsPerWallSecond": 176.67110994508178,
+        "runtime": {
+          "cpuMs": 63,
+          "nodeRSS": 140308480,
+          "peakNodeRSS": 162328576,
+          "wallMs": 113.2047
+        }
+      },
+      "registration": {
+        "bytes": {
+          "max": 6307,
+          "mean": 6300,
+          "n": 100,
+          "p50": 6293,
+          "p95": 6307,
+          "p99": 6307,
+          "total": 630000
+        },
+        "firstMs": 2.9532999999998992,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 2.592399999999998,
+          "mean": 1.2882770000000028,
+          "n": 100,
+          "p50": 1.1945000000000618,
+          "p95": 1.705699999999979,
+          "p99": 2.075700000000097,
+          "total": 128.82770000000028
+        },
+        "requestsPerWallSecond": 724.4413470552187,
+        "runtime": {
+          "cpuMs": 16,
+          "nodeRSS": 173981696,
+          "peakNodeRSS": 185905152,
+          "wallMs": 138.03739999999993
+        }
+      },
+      "replay": {
+        "bytes": {
+          "max": 2467,
+          "mean": 1814.14,
+          "n": 100,
+          "p50": 1817,
+          "p95": 2467,
+          "p99": 2467,
+          "total": 181414
+        },
+        "firstMs": 0.569400000000087,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 1.830500000000029,
+          "mean": 0.46998200000000223,
+          "n": 100,
+          "p50": 0.4311000000000149,
+          "p95": 0.6131000000000313,
+          "p99": 0.7617000000000189,
+          "total": 46.998200000000224
+        },
+        "requestsPerWallSecond": 1964.8334115991972,
+        "runtime": {
+          "cpuMs": 63,
+          "nodeRSS": 171298816,
+          "peakNodeRSS": 183242752,
+          "wallMs": 50.89490000000001
+        }
+      },
+      "simulation": {
+        "bytes": {
+          "max": 15251,
+          "mean": 13737.4,
+          "n": 30,
+          "p50": 13570,
+          "p95": 15251,
+          "p99": null,
+          "total": 412122
+        },
+        "firstMs": 38.79870000000005,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 38.71360000000004,
+          "mean": 8.754776666666658,
+          "n": 30,
+          "p50": 1.6223999999997432,
+          "p95": 34.00160000000005,
+          "p99": null,
+          "total": 262.6432999999997
+        },
+        "requestsPerWallSecond": 110.25816213609761,
+        "runtime": {
+          "cpuMs": 93,
+          "nodeRSS": 180301824,
+          "peakNodeRSS": 185905152,
+          "wallMs": 272.0886999999998
+        }
+      },
+      "site03Geometry": {
+        "bytes": {
+          "max": 250759,
+          "mean": 250759,
+          "n": 30,
+          "p50": 250759,
+          "p95": 250759,
+          "p99": null,
+          "total": 7522770
+        },
+        "firstMs": 15.450599999999667,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 20.971799999999803,
+          "mean": 14.440506666666716,
+          "n": 30,
+          "p50": 13.924600000000282,
+          "p95": 15.489799999999832,
+          "p99": null,
+          "total": 433.21520000000146
+        },
+        "requestsPerWallSecond": 46.30525722107333,
+        "runtime": {
+          "cpuMs": 32,
+          "nodeRSS": 241152000,
+          "peakNodeRSS": 248311808,
+          "wallMs": 647.8746000000001
+        }
+      },
+      "site03Report": {
+        "bytes": {
+          "max": 63497,
+          "mean": 63497,
+          "n": 30,
+          "p50": 63497,
+          "p95": 63497,
+          "p99": null,
+          "total": 1904910
+        },
+        "firstMs": 1.8702000000002954,
+        "measuredP95Under200": true,
+        "ms": {
+          "max": 2.574500000000171,
+          "mean": 1.6580833333333278,
+          "n": 30,
+          "p50": 1.5668000000000575,
+          "p95": 2.3727999999996428,
+          "p99": null,
+          "total": 49.742499999999836
+        },
+        "requestsPerWallSecond": 420.612243181175,
+        "runtime": {
+          "cpuMs": 0,
+          "nodeRSS": 181833728,
+          "peakNodeRSS": 185905152,
+          "wallMs": 71.32459999999992
+        }
+      }
+    },
+    "scenario": "ac17b14fdd12f74144673540264394f7134ce3494bf552ec7e25c865870e8441",
+    "schemaVersion": "spatial.performance.http.1",
+    "total": {
+      "cpuMs": 1220,
+      "nodeRSS": 263282688,
+      "peakNodeRSS": 273211392,
+      "wallMs": 3714.1353
+    }
+  },
+  "browser": {
+    "afterRemount": {
+      "created": 11359,
+      "deleted": 11359
+    },
+    "afterSelection": {
+      "created": 279,
+      "deleted": 0
+    },
+    "afterSwitch": {
+      "documents": 1,
+      "layoutSeconds": 0.678265,
+      "listeners": 311,
+      "nodes": 1153,
+      "rendererCpuSeconds": 6.539432,
+      "scriptSeconds": 5.325515,
+      "usedBytes": 14799976
+    },
+    "beforeSelection": {
+      "created": 277,
+      "deleted": 0
+    },
+    "buffersAfterSwitch": {
+      "created": 12388,
+      "deleted": 12388
+    },
+    "cold2dMs": 1032.851,
+    "cold3dMs": 196.10000002384186,
+    "consoleWarnings": 4,
+    "contextsCreated": 62,
+    "gpuMemory": null,
+    "host": {
+      "arch": "x64",
+      "cpu": "AMD Ryzen 5 6600H with Radeon Graphics         ",
+      "logical": 12,
+      "node": "v24.16.0",
+      "os": "win32",
+      "ram": 16312721408,
+      "revision": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3"
+    },
+    "limits": "Index and OS caches intact. Browser heap after explicit collection, separate from driver and server RSS. No two physically bound stores. Site switches measure R12 and Site03 workspace changes. Single host, no GPU memory counter.",
+    "meta": {
+      "build": {
+        "bundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594",
+        "source": "b500848e720e572ec4c4d873a4f539264f1c35f2f8bf6512ba20d3ce16a3b26f",
+        "version": "smartstore.spatial.build.1"
+      },
+      "chrome": "126.0.6478.127",
+      "deviceScaleFactor": 1,
+      "headless": true,
+      "playwright": "1.62.1",
+      "viewport": {
+        "height": 960,
+        "width": 1536
+      }
+    },
+    "mount3dMs": {
+      "max": 258.39999997615814,
+      "mean": 227.63249999284744,
+      "n": 40,
+      "p50": 224.80000007152557,
+      "p95": 253,
+      "p99": null,
+      "total": 9105.299999713898
+    },
+    "orbit": {
+      "averageFps": 58.066357126898765,
+      "drawCalls": {
+        "max": 97,
+        "mean": 96.99526066350711,
+        "n": 211,
+        "p50": 97,
+        "p95": 97,
+        "p99": 97,
+        "total": 20466
+      },
+      "frameTimeMs": {
+        "max": 33.34999999999991,
+        "mean": 17.22167619047619,
+        "n": 210,
+        "p50": 16.666000000000167,
+        "p95": 16.666000000000167,
+        "p99": 33.332000000000335,
+        "total": 3616.5520000000006
+      },
+      "inputMoves": 210,
+      "submitted": 211
+    },
+    "physicalStoreSwitchMs": null,
+    "releaseState": "RESEARCH_ONLY",
+    "replayKeptContext": true,
+    "retained": [
+      {
+        "cycles": 0,
+        "documents": 1,
+        "layoutSeconds": 0.356665,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 2.488077,
+        "scriptSeconds": 0.721566,
+        "usedBytes": 11535116
+      },
+      {
+        "cycles": 4,
+        "documents": 1,
+        "layoutSeconds": 0.370977,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 2.747784,
+        "scriptSeconds": 1.059969,
+        "usedBytes": 12017316
+      },
+      {
+        "cycles": 8,
+        "documents": 1,
+        "layoutSeconds": 0.384773,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 2.991811,
+        "scriptSeconds": 1.374687,
+        "usedBytes": 12102400
+      },
+      {
+        "cycles": 12,
+        "documents": 1,
+        "layoutSeconds": 0.398304,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 3.228116,
+        "scriptSeconds": 1.677481,
+        "usedBytes": 12314752
+      },
+      {
+        "cycles": 16,
+        "documents": 1,
+        "layoutSeconds": 0.412674,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 3.472571,
+        "scriptSeconds": 1.977111,
+        "usedBytes": 12392504
+      },
+      {
+        "cycles": 20,
+        "documents": 1,
+        "layoutSeconds": 0.426308,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 3.712753,
+        "scriptSeconds": 2.231367,
+        "usedBytes": 12403508
+      },
+      {
+        "cycles": 24,
+        "documents": 1,
+        "layoutSeconds": 0.440747,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 3.95284,
+        "scriptSeconds": 2.497222,
+        "usedBytes": 12438000
+      },
+      {
+        "cycles": 28,
+        "documents": 1,
+        "layoutSeconds": 0.454442,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 4.183828,
+        "scriptSeconds": 2.770716,
+        "usedBytes": 12489836
+      },
+      {
+        "cycles": 32,
+        "documents": 1,
+        "layoutSeconds": 0.467849,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 4.415338,
+        "scriptSeconds": 3.057012,
+        "usedBytes": 12481744
+      },
+      {
+        "cycles": 36,
+        "documents": 1,
+        "layoutSeconds": 0.481296,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 4.643855,
+        "scriptSeconds": 3.339048,
+        "usedBytes": 12468152
+      },
+      {
+        "cycles": 40,
+        "documents": 1,
+        "layoutSeconds": 0.495213,
+        "listeners": 307,
+        "nodes": 1148,
+        "rendererCpuSeconds": 4.876817,
+        "scriptSeconds": 3.624308,
+        "usedBytes": 12494708
+      }
+    ],
+    "return2dMs": {
+      "max": 30.899999976158142,
+      "mean": 29.269999998807908,
+      "n": 40,
+      "p50": 29.399999976158142,
+      "p95": 30.5,
+      "p99": null,
+      "total": 1170.7999999523163
+    },
+    "schemaVersion": "spatial.performance.browser.2",
+    "scope": "R12 synthetic replay and separate Site03 MAP_ONLY. Playwright isolated browser with external requests blocked. Capture-phase click or keydown to second RAF with matching DOM. Time measured inside page, excluding locator polling. WebGL submissions during pointer drag grouped by document timeline. Not scan-out, GPU time or field throughput.",
+    "shelf2dMs": {
+      "max": 28.200000047683716,
+      "mean": 26.40666666428248,
+      "n": 30,
+      "p50": 26.799999952316284,
+      "p95": 28.100000023841858,
+      "p99": null,
+      "total": 792.1999999284744
+    },
+    "shelf3dMs": {
+      "max": 31.100000023841858,
+      "mean": 29.55238095351628,
+      "n": 21,
+      "p50": 29.5,
+      "p95": 30.899999976158142,
+      "p99": null,
+      "total": 620.6000000238419
+    },
+    "siteTarget": "Site03 three-view cabinet. First submitted 3D frame, excluding optional image download.",
+    "stepMs": {
+      "max": 45.10000002384186,
+      "mean": 29.230000001192092,
+      "n": 20,
+      "p50": 28.5,
+      "p95": 30.299999952316284,
+      "p99": null,
+      "total": 584.6000000238419
+    },
+    "switchMs": {
+      "firstToSite": 1179,
+      "firstToStore": 29.699999928474426,
+      "toSite": {
+        "max": 267.2999999523163,
+        "mean": 246.0800000011921,
+        "n": 20,
+        "p50": 245.79999995231628,
+        "p95": 265.10000002384186,
+        "p99": null,
+        "total": 4921.600000023842
+      },
+      "toStore": {
+        "max": 30.800000071525574,
+        "mean": 29.325,
+        "n": 20,
+        "p50": 29.300000071525574,
+        "p95": 30.200000047683716,
+        "p99": null,
+        "total": 586.5
+      }
+    },
+    "total": {
+      "cpuMs": 280,
+      "nodeRSS": 169455616,
+      "peakNodeRSS": 214716416,
+      "wallMs": 30442.3767
+    },
+    "webgl": {
+      "height": 374,
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "width": 718
+    },
+    "webglWarnings": 4
+  },
+  "offlineRuns": {
+    "reconstruction_results": {
+      "cpuSeconds": 51.25,
+      "gpu": null,
+      "numpy": "2.4.4",
+      "opencv": "4.13.0",
+      "parallelism": 2,
+      "peakRSS": 374362112,
+      "pillow": "11.3.0",
+      "psutil": "6.1.0",
+      "python": "3.12.10",
+      "rss": 227909632,
+      "scipy": "1.15.3",
+      "wallSeconds": 71.21340210002381
+    },
+    "image_only": {
+      "cpuSeconds": 108.890625,
+      "inputPath": "VIDEO_ONLY",
+      "opencv": "4.13.0",
+      "parallelism": 2,
+      "peakRSS": 364756992,
+      "rss": 247025664,
+      "wallSeconds": 131.52962429996114
+    },
+    "rig_consensus": {
+      "cpuSeconds": 128.875,
+      "numpy": "2.4.4",
+      "opencv": "4.13.0",
+      "peakRSS": 594243584,
+      "python": "3.12.10",
+      "scipy": "1.15.3",
+      "threads": 2,
+      "wallSeconds": 151.21614120004233
+    },
+    "retail0_projection": {
+      "cpuSeconds": 47.1875,
+      "evaluationSeconds": 3.446235900046304,
+      "fitSeconds": 46.646830199984834,
+      "opencv": "4.13.0",
+      "peakRSS": 340512768,
+      "projectionSeconds": 4.522266700048931,
+      "threads": 2,
+      "trainingReadSeconds": 0.024889899999834597,
+      "verificationSeconds": 1.9623797999229282,
+      "wallSeconds": 56.60260029998608
+    },
+    "conditional_pose": {
+      "cpuSeconds": 128.953125,
+      "fitSeconds": 1.1317373999627307,
+      "loadSeconds": 40.92367789999116,
+      "matchSeconds": 57.33430830005091,
+      "opencv": "4.13.0",
+      "peakRSS": 476188672,
+      "projectionSeconds": 3.556402000016533,
+      "scoreSeconds": 46.78212740004528,
+      "wallSeconds": 149.72824660001788
+    },
+    "floor_screen": {
+      "cpuSeconds": 21.625,
+      "opencv": "4.13.0",
+      "peakRSS": 246136832,
+      "wallSeconds": 26.060422100010328
+    },
+    "display_review": {
+      "checksSeconds": 7.596916600014083,
+      "cpuSeconds": 15.328125,
+      "fitSeconds": 0.11892400006763637,
+      "loadSeconds": 8.473005200037733,
+      "opencv": "4.13.0",
+      "peakRSS": 208355328,
+      "sensitivitySeconds": 1.6407913999864832,
+      "wallSeconds": 17.829633100074716
+    },
+    "shelf_surface": {
+      "cpuSeconds": 81.796875,
+      "peakRSS": 411254784,
+      "reproduceSeconds": 89.40282350010239,
+      "surfaceSeconds": 0.28050409990828484,
+      "wallSeconds": 95.92208830011077
+    },
+    "motion_results": {
+      "cpuSeconds": 210.296875,
+      "gpu": null,
+      "numpy": "2.4.4",
+      "opencv": "4.13.0",
+      "peakRSS": 338128896,
+      "python": "3.12.10",
+      "rss": 243019776,
+      "script": "e00265560125a52aadc45631e4116ef717aac4a6c6d48a04d4cfd01ed50c8485",
+      "wallSeconds": 274.10755370010156
+    },
+    "motion_diagnostic": {
+      "cpuSeconds": 73.9375,
+      "gpu": null,
+      "peakRSS": 340930560,
+      "rss": 251994112,
+      "wallSeconds": 111.1506684999913
+    },
+    "motion_confirmation": {
+      "cpuSeconds": 52.59375,
+      "gpu": null,
+      "peakRSS": 321712128,
+      "rss": 242032640,
+      "wallSeconds": 71.61609369993676
+    },
+    "shelf_intelligence_results": {
+      "cpuSeconds": 16.953125,
+      "numpy": "2.2.6",
+      "peakRSS": 185090048,
+      "pillow": "13.0.0",
+      "psutil": "7.1.3",
+      "python": "3.12.10",
+      "rss": 155328512,
+      "scipy": "1.15.3",
+      "sklearn": "1.7.2",
+      "wallSeconds": 20.191383600002155
+    },
+    "shelf_category_transfer": {
+      "cpuSeconds": 41.34375,
+      "numpy": "2.2.6",
+      "peakRSS": 185708544,
+      "pillow": "13.0.0",
+      "psutil": "7.1.3",
+      "python": "3.12.10",
+      "scipy": "1.15.3",
+      "sklearn": "1.7.2",
+      "wallSeconds": 47.842691499972716
+    }
+  },
+  "stageDistributionsMs": {
+    "site03LoadTotal": 30073.790200054646,
+    "site03Stereo": {
+      "n": 24,
+      "p50": 86.5127999568358,
+      "p90": 90.57435006834567,
+      "p95": 92.09196503506973,
+      "p99": 92.85261995042674
+    },
+    "site03Geometry": 247.85819998942316,
+    "site03": {
+      "AKAZE": {
+        "extractionMs": {
+          "n": 24,
+          "p50": 36.42250003758818,
+          "p90": 37.92982003651559,
+          "p95": 38.646805071039125,
+          "p99": 40.545647086109966
+        },
+        "matchingMs": {
+          "n": 276,
+          "p50": 15.059550001751631,
+          "p90": 21.794450003653765,
+          "p95": 22.466625057859346,
+          "p99": 23.348100046860054
+        },
+        "poseMs": {
+          "n": 276,
+          "p50": 0.019250030163675547,
+          "p90": 13.923950027674437,
+          "p95": 17.467199941165745,
+          "p99": 19.068349996814504
+        }
+      },
+      "ORB": {
+        "extractionMs": {
+          "n": 24,
+          "p50": 8.794149965979159,
+          "p90": 10.799469996709377,
+          "p95": 12.327644973993298,
+          "p99": 1121.536334078991
+        },
+        "matchingMs": {
+          "n": 276,
+          "p50": 32.997600035741925,
+          "p90": 35.17235000617802,
+          "p95": 36.05157500714995,
+          "p99": 40.55169995990582
+        },
+        "poseMs": {
+          "n": 276,
+          "p50": 0.028099981136620045,
+          "p90": 0.1896499888971448,
+          "p95": 5.251174996374175,
+          "p99": 10.67092505400069
+        }
+      },
+      "SIFT": {
+        "extractionMs": {
+          "n": 24,
+          "p50": 54.19390002498403,
+          "p90": 60.14064004411921,
+          "p95": 60.2459900372196,
+          "p99": 65.99018903449178
+        },
+        "matchingMs": {
+          "n": 276,
+          "p50": 45.23094999603927,
+          "p90": 50.437400001101196,
+          "p95": 51.59532502875663,
+          "p99": 57.61702507152222
+        },
+        "poseMs": {
+          "n": 276,
+          "p50": 0.03309996100142598,
+          "p90": 17.120499978773296,
+          "p95": 18.591050000395626,
+          "p99": 33.88957504648715
+        }
+      }
+    },
+    "agriShelf": {
+      "imageLoadMs": {
+        "max": 49.529399955645204,
+        "mean": 0.432973641101062,
+        "min": 0.21389999892562628,
+        "n": 2318,
+        "p25": 0.27999994927085936,
+        "p50": 0.4660500562749803,
+        "p75": 0.521775014931336,
+        "p95": 0.5589300650171936,
+        "p99": 0.6323669455014166
+      },
+      "featureMs": {
+        "max": 18.291,
+        "mean": 5.863494391716998,
+        "min": 5.4937,
+        "n": 2318,
+        "p25": 5.6691,
+        "p50": 5.7483,
+        "p75": 5.854375,
+        "p95": 6.409835,
+        "p99": 8.252125999999999
+      }
+    }
+  },
+  "notes": [
+    "Metrics are from separate commands. Do not add runtimes across studies or infer capacity from a sequential loopback.",
+    "Offline distributions use per-study quantiles. HTTP and UI use nearest rank with at least 20 samples for p95 and 100 for p99.",
+    "Workspace changes between unlike sources are distinct from a physical store switch. First Site03 render exceeded 500 ms. No field SLA or dedicated GPU measurement."
+  ]
+}

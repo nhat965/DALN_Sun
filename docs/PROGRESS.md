@@ -1,5 +1,11 @@
 # Progress
 
+## 2027-01-02 · Spatial Intelligence and Digital Twin v1
+
+[Draft #20](https://github.com/nhat965/DALN_Sun/pull/20) adds a compatible ShopMap implementation, bounded image intake, sparse reconstruction and an integrated 2D/3D review. In the R12 simulation, the ledger and spatial queue reproduce 14 daily snapshots. Site03 supports a relative three-view display with manual marks. The separate handheld confirmation clip had no valid baseline. AgriShelf covers 2,318 pairs. A same-store physical handoff remains unavailable.
+
+[Results and limits](../reports/tasks/spatial_intelligence_digital_twin_v1/overall_report.md) · [Run the demo](../reports/tasks/spatial_intelligence_digital_twin_v1/demo_guide.md) · [Measured checks](../reports/tasks/spatial_intelligence_digital_twin_v1/test_evidence.json)
+
 ## 2027-01-01 · Inventory Digital Twin v1
 
 Use `npm run retail:inventory:dev -- --open capacity` or `capacity-cost` for the [weekly allocation comparison](../reports/tasks/inventory_digital_twin_v1/weekly_capacity.json). Independent verification covered 5,276,026 allocations. With 3,000 units and 125 receiving SKUs per week, splitting the same Q90 requests by historical coverage reduced simulated shortages in 34 weeks and increased them in five. The LT store selector now uses the selected day's opening eligibility. The [daily audit](../reports/tasks/inventory_digital_twin_v1/policy_calls.json) preserved all nine policy comparisons. Local browser checks covered 52 interaction groups and 67 CLI replays matched.

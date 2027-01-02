@@ -1,5 +1,11 @@
 # Architecture Alignment — Research-Integrated Hybrid Architecture v2.0
 
+## 2027-01-02 · ShopMap and the operational view
+
+Spatial v1 connects the existing ShopMap contract, Inventory Ledger, evidence reducer, simulation and React workspace. The R12 registry is the only enabled placement authority for the new replay. Public shelf images remain unbound. Geometry reconstructed from images has its own frame and review scope. The metadata-only pilot checks reuse the existing handoff schema. Physical validation awaits same-store evidence.
+
+[Module boundaries and APIs](../reports/tasks/spatial_intelligence_digital_twin_v1/architecture_decisions.md) · [Next handoff](../reports/tasks/spatial_intelligence_digital_twin_v1/teammate_handoff.md)
+
 ## 2027-01-01 · Inventory Digital Twin v1 alignment
 
 Inventory extends the existing evidence, research and simulation paths. It adds a typed observation family, bounded SQLite readers, a ledger projection, inspection decisions and a versioned API to the existing SmartStore server. The research workspace uses the existing application shell. The ShopMap adapter checks site, mapping validity, geometry, calibration, session and evidence. Only the synthetic exercise can bind. Public shelf images remain pixel annotations. This scope leaves the earlier spatial and tracking gates unchanged.

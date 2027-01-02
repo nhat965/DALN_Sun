@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "smartstore.spatial.manifest.1",
+  "releaseState": "RESEARCH_ONLY",
+  "physicalValidation": "NOT_EVALUATED",
+  "git": {
+    "repository": "https://github.com/nhat965/DALN_Sun",
+    "branch": "feature/spatial-intelligence-digital-twin-v1",
+    "draft": 20,
+    "baseBranch": "feature/inventory-digital-twin-v1",
+    "basePR": 19,
+    "baseRevision": "5dd5dd67e99b3c2b7b5f3d8f8b0625310d9c1af0",
+    "measuredApplication": "7608c57a5c8856d85caca1f34e5adf2aa69f8ce3",
+    "implementationThrough": "602064fe3ebf98a4238b74ed67f6428972c25290",
+    "implementationTree": "e4e4b336c3770e9d67056abca35ab551f3682e1f",
+    "changesThroughImplementation": 246,
+    "diffCommand": "git diff --name-status 5dd5dd67e99b3c2b7b5f3d8f8b0625310d9c1af0 602064fe3ebf98a4238b74ed67f6428972c25290"
+  },
+  "entryPoints": {
+    "shopMapBridge": [
+      "packages/shopmap/geometry.mjs",
+      "packages/shopmap/index.mjs",
+      "packages/shopmap/example.mjs",
+      "packages/shopmap/spatial.mjs",
+      "packages/shopmap/mot.mjs",
+      "packages/shopmap/viewer.mjs",
+      "scripts/shopmap.mjs",
+      "tests/shopmap.test.mjs"
+    ],
+    "imageIntakeAndReview": [
+      "scripts/spatial_prepare.py",
+      "scripts/spatial_reconstruct.py",
+      "packages/shopmap/capture.py",
+      "packages/shopmap/experiment.py",
+      "packages/shopmap/review_export.py"
+    ],
+    "registration": [
+      "packages/shopmap/registration.mjs",
+      "packages/retail_dashboard/spatial_registration.mjs",
+      "configs/research/spatial-r12-v1.json"
+    ],
+    "sparseAndStereo": [
+      "packages/shopmap/sparse_sfm.py",
+      "packages/shopmap/stereo_depth.py",
+      "packages/shopmap/rig_consensus.py",
+      "packages/shopmap/conditional_pose.py",
+      "packages/shopmap/walk_bundle.py",
+      "packages/shopmap/walk_resection.py"
+    ],
+    "planes": [
+      "packages/shopmap/shelf_plane.py",
+      "packages/shopmap/optical_panel.mjs",
+      "packages/shopmap/display_bundle.py",
+      "packages/shopmap/floor_screen.py"
+    ],
+    "shelfReview": [
+      "packages/contracts/shelf_observation.mjs",
+      "packages/contracts/shelf_image_note.mjs",
+      "packages/dataset_validation/shelf_count_audit.py",
+      "packages/dataset_validation/shelf_category_transfer.py"
+    ],
+    "replay": [
+      "configs/research/spatial-scenario-v1.json",
+      "packages/retail_dashboard/spatial_scope.mjs",
+      "packages/retail_dashboard/spatial_fixture.mjs",
+      "packages/retail_dashboard/spatial_binding.mjs",
+      "packages/retail_dashboard/spatial_decision.mjs",
+      "packages/retail_dashboard/spatial_replay.mjs",
+      "packages/retail_dashboard/spatial_layout.mjs",
+      "packages/retail_dashboard/spatial_access.mjs"
+    ],
+    "api": [
+      "frontend/spatial-start.mjs",
+      "packages/retail_dashboard/spatial_api.mjs"
+    ],
+    "workspace": [
+      "frontend/src/intelligence/inventory/InventoryTwin.tsx",
+      "frontend/src/intelligence/inventory/SpatialInventory.tsx",
+      "frontend/src/scene/StoreScene.tsx",
+      "frontend/src/scene/spatialModel.ts",
+      "frontend/src/intelligence/inventory/spatial/TwinWorkspace.tsx",
+      "frontend/src/intelligence/inventory/spatial/CaptureReview.tsx",
+      "frontend/src/intelligence/inventory/spatial/DisplayReview.tsx",
+      "frontend/src/intelligence/inventory/spatial/MotionReview.tsx",
+      "frontend/src/intelligence/inventory/spatial/CameraPanel.tsx",
+      "frontend/src/intelligence/inventory/spatial/LayoutComparison.tsx",
+      "frontend/src/intelligence/inventory/spatial/PilotCollection.tsx"
+    ],
+    "pilot": [
+      "scripts/spatial_pilot.mjs",
+      "packages/dataset_manifest/spatial_pilot.mjs",
+      "packages/retail_dashboard/spatial_pilot.mjs"
+    ],
+    "delivery": [
+      "scripts/spatial.mjs",
+      "scripts/Mo_SmartStore_Spatial_Twin_v1.cmd",
+      "scripts/spatial_demo.mjs",
+      "scripts/spatial_tour.mjs",
+      "scripts/spatial_movie.py",
+      "scripts/spatial_benchmark.mjs",
+      "scripts/spatial_browser_benchmark.mjs",
+      ".github/workflows/spatial-intelligence-v1-ci.yml"
+    ]
+  },
+  "inputs": {
+    "site03": {
+      "primary": 163,
+      "auxiliary": 101,
+      "uniqueRasterDigests": 264,
+      "frameIndices": 31,
+      "scope": {
+        "datasetId": "perceive-multiview-retail-tracking",
+        "license": "CC-BY-NC-4.0",
+        "manifestLF": "63c04ba70c5867a63b171001500c6ce59667a4e5f7de73261246425b322d091d",
+        "physicalSyncVerified": false,
+        "revision": "6cf0e1066653f7efe1d0aae5c49860b19ef9a6e5",
+        "scaleVerified": false,
+        "sessionId": "007_site03_sparse_tracks",
+        "shopMapInput": "f0b3df80b44c095b09e95175178077585c8faeaa2e0546ea34e746c3c945e888",
+        "siteId": "site03"
+      }
+    },
+    "retail0": {
+      "images": 42,
+      "scope": "LOCAL_GEOMETRY_ONLY"
+    },
+    "publicMotion": {
+      "diagnostic": [
+        "bins",
+        "ceiling",
+        "chiller",
+        "endcap",
+        "shelves"
+      ],
+      "confirmation": [
+        "later-check"
+      ],
+      "sources": 3,
+      "primary": 120,
+      "intermediate": 114,
+      "scope": "SEPARATE_CLIPS"
+    },
+    "agriShelf": {
+      "valid": 2318,
+      "points": 21383,
+      "excluded": 136,
+      "countBenchmark": 2314,
+      "scope": "IMAGE_PIXELS_ONLY"
+    },
+    "r12": {
+      "datasetId": "synthetic",
+      "storeId": "r12-synthetic-store",
+      "days": 14,
+      "physicalBinding": false
+    }
+  },
+  "status": {
+    "shopMapCompatibility": "VERIFIED",
+    "site03": "MAP_ONLY",
+    "handheld": "MAP_ONLY",
+    "agriShelf": "UNBOUND",
+    "inventoryReplay": "SIMULATION_ONLY",
+    "physicalPilot": "BLOCKED_EVIDENCE",
+    "sameStoreInputs": "BLOCKED_DATA",
+    "fieldValidation": "NOT_RUN",
+    "modelDeployment": "NOT_RUN"
+  },
+  "verification": "SHA-256 of file contents with CRLF normalized to LF. Read evidence from the same report directory and protocols from configs/research. Source tree uses the Git object ID above. Documentation and this index follow the implementation commit.",
+  "reportSHA256": {
+    "camera_registration_metrics.json": "90019c1dc4ab47ad8eb6bc34a3d6e0dd9b73b9d6ae6d7e0b0c308fbd4c923f57",
+    "conditional_pose.json": "266704d6660e8eb4aa4d88df33305ed4f80b7dcde7c15ec6a2be983693b36606",
+    "display_review.json": "cc9b53ac8417d8c205fb62ef6695e5d942855a29d159c0a1351106c6da93c230",
+    "floor_evidence.json": "8ae8d0ff623201e93dfb7553ffc8e24c3188f1deb12d8e29e098b3ae4eea620f",
+    "floor_screen.json": "f7bb03be572a291ec729d9d5d09330185707e2b998e1dadf10db0894b9465a79",
+    "geometry_quality.json": "b762b14ecb671daa2e1b86b5f64831d4222513e4ed925e83e99a4cafd1b2fb2e",
+    "image_only.json": "91c8bd84f94331b20e2a9ffb3cabd541083fbb4c146bdd14ddb0d08b7c96ed22",
+    "motion_confirmation.json": "b120b8affe70cab6e381e210ef26d27515ee02233f06ffca0fedbe32ddeb3506",
+    "motion_diagnostic.json": "e4790e6d4db441f49f875bbde5ef4ba63486e168cedfa8f40224291b9058996a",
+    "motion_results.json": "af140619af1206f451ec692babbc43278beadcb5c11d28c3bd78895bb3a78586",
+    "motion_review.json": "4f02309d501198e19d529d9069f98c014453b4045ac3e6cc555fe9f9a710cb7d",
+    "optical_panels.json": "64f89c01d01cb6f2c09834cc1e1eb7595122a1a87f43112e2936c4b410284b7f",
+    "performance_metrics.json": "75c1786282d7d92991902794fd455ecc6ca1bbe65c104441f57ee49584f12551",
+    "raster_audit.json": "ef5cfd9a7be3ef9cefbd4d4c578fcabe29283dce963c00db18f85006a4e0c8d7",
+    "reconstruction_results.json": "cd326ed62e5a0c916fe69acfc99eb7ba67a8d90db0a75738b641c2c5e2fdd427",
+    "retail0_projection.json": "0578dc2472e3a57ec979fa6ef50731689bc44498b9857d0a9b504c462e9c6016",
+    "rig_consensus.json": "c98bba2e1556af671bbcf3d0cb6b8a9386f64356a2f7d70f16ff95e0f7a90473",
+    "rig_refinement.json": "dac1171068847e1298db15959f7cee1e9bd175fabb9082d7eaa2a83016d3df40",
+    "rig_registration.json": "3f7fd5bb47e3289ed03f83aa8417ab715864abe42718e0435df06d103532a472",
+    "shelf_category_transfer.json": "bb628313733652da8e289e4b1d2fee93a90cd45213ebd0105fa4dde4a9c8ef03",
+    "shelf_intelligence_results.json": "afa01c3fef98c391ad16b4168e4d6bbd913a6f4621865d67ae818543975384bb",
+    "shelf_surface.json": "68287965c7592d7e8f4ab9f26390ba827ae2bb940a14b651190909f1e975f72b",
+    "simulation_results.json": "cdfc2012f541d3aca6ebfbdd42896132235ee0da4ddc08f3755cf69c2e287bf6",
+    "spatial_binding_results.json": "ee960b69b19ba6c98096abd71b36c1d6fbc35c2d91d13509893c709b7c34ae7f",
+    "spatial_conflict_results.json": "38f94d5be6b0af477b9e0b306c7659dbb1cf4bd803a706e261868d3b881ace4a",
+    "storage_usage.json": "9e6a0c91df7daec16d89f30dfa71b36220fee75aac88bc8e3e38435e6e8b3ec0",
+    "test_evidence.json": "85dbaca97f0f481f7f8c2282b57b2599982b5c706573efe37a1386364c299bcc",
+    "walk_planes.json": "79e7b1c966ad8f364264f08ce4e00e73a3442a142c34a1060a54328bcca1a73b",
+    "walk_site03.json": "32286e1e7b2aeb151c67fc8db773dd31a2b9b24ab872702e5c4655e60c4b2aa9",
+    "walk_synthetic.json": "49cd28a15f52dfab490b5c66a3317424ce859075f21ea34385cc4596e21c1667"
+  },
+  "protocolSHA256": {
+    "spatial-agrishelf-audit-v1.json": "9cfaa215c481fb208c0053a26c3babdf6e880a3047339f2fc7418423e1e97120",
+    "spatial-agrishelf-transfer-v1.json": "efefd8338b30b318a57dd3fdb84d62a6cfb290a9cf70aaa7bd0a3fbd004e54e2",
+    "spatial-optical-panels-v1.json": "0de397b3085e0a8be74ddfc4e768b2291dd4afcc1e9384a4f72968d3a19e7b85",
+    "spatial-public-motion-v1.json": "81bed355e4c779b01527e84cdf07de96db350fd2ca3ac07315a937a0409b9ca4",
+    "spatial-r12-v1.json": "fee9dc3be76b7eea25eb6a3c49052faffc8617ec94714ce340aef8616f04a856",
+    "spatial-retail0-projection-v1.json": "fd1356ec60352b2e83e93667f8cf3d01e37c5a95fea194d70e3e1cdeea00155d",
+    "spatial-scenario-v1.json": "52d5a6cc7bfb301a24d063f4a366e7ae87023115b5d79ab8c6853752e61bd88b",
+    "spatial-site03-centres-v1.json": "50c5097e8b78da0f796bbe5f7733a78bf35e3c0b602e3460b15e47aa57f09f28",
+    "spatial-site03-consensus-v1.json": "3120abac54cdfffb66884be60ad1b811696a1e9acfd60b61e9a9f74a7f73c109",
+    "spatial-site03-display-v1.json": "a07682d06c4bfc4cf270255d63d4c3aaa7694dc7c8b1f6dd44acb64536700512",
+    "spatial-site03-floor-screen-v1.json": "4820a918010c6c0e67c0a7cf6e5ceac4e7a32c1dcb0f80c401bd3b39b1f8377a",
+    "spatial-site03-followup-v1.json": "11e903d4046015e6d040bf3468f3c0aa11f07db341078ee16043bfe24c59c982",
+    "spatial-site03-image-only-v1.json": "4944b7680afca5414e3206bdaf30aefe8a2f560762365b9b5d8cf305eaee9ad2",
+    "spatial-site03-refinement-v1.json": "f5e0c885967d75b06a7f732d909ae500e05a1687256b6e08f6b74ec164fc5069",
+    "spatial-site03-rig-study-v1.json": "eb13fe7c349c882adcc091ffa533ae9110a5f8d264c12c88955a3ae467fc0ea5",
+    "spatial-site03-shelf-v1.json": "a09d4206a7e61a1aec063a139639cfcdb070deb0d09a236903bb543372094f5a",
+    "spatial-site03-v1.json": "6f9cfe06341cbe69550d87b8c428a76e66bb19740112d9f3aadee99fd02ea26e",
+    "spatial-walk-focus-v1.json": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+    "spatial-walk-v1.json": "e264bd7e8c0491d268eb27a4212ac2b564f21d55301e4285c0ce28b8bf2b1085"
+  },
+  "demoMedia": "Owner-local only. Refer to test_evidence.json for SHA-256 of the captioned export and 23 screenshots.",
+  "buildBundle": "bbbd31605c1236607774719aa91414615ff057e6703b0aaea04ecb9a34672594"
+}
