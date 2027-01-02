@@ -53,6 +53,7 @@ export default function SiteCloud(props:SiteProps) {
     const outline=new T.EdgesGeometry(cube);
     const border=new T.LineBasicMaterial({color:'#394a66'});
     const sphere=new T.SphereGeometry(span*.018,16,12);
+    let layer:T.InstancedMesh|undefined, pin:T.Mesh|undefined;
     const materials=new Map<string,T.MeshStandardMaterial>();
     function paint(color:string,patch=false) {
       const key=color+(patch?'-patch':'');
@@ -104,6 +105,26 @@ export default function SiteCloud(props:SiteProps) {
         targets.push(block);group.add(block);
       }
     }
+    if(scene.kind==='depth'){
+      const grid=scene.review.floorEvidence;
+      const vertices=[];
+      for(const [y,x1,x2] of grid.floor){
+        for(const [x,v] of [[x1,y],[x2,y],[x2,y+1],[x1,y],[x2,y+1],[x1,y+1]]){
+          vertices.push(...world(grid.bounds[0]+x*grid.cellSize,grid.bounds[1]+v*grid.cellSize));
+        }
+      }
+      if(vertices.length){
+        const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+        group.add(new T.Mesh(g,new T.MeshBasicMaterial({color:'#4381aa',side:T.DoubleSide})));
+      }
+      if(latest.current.probes){
+        layer=new T.InstancedMesh(cube,paint('#142c5b'),512);
+        layer.frustumCulled=false;
+        pin=new T.Mesh(sphere,new T.MeshBasicMaterial({color:'#ffae27',depthTest:false}));
+        pin.renderOrder=2;
+        group.add(layer,pin);
+      }
+    }
     for(const c of scene.cameras) {
       const marker=new T.Mesh(sphere,paint(colors.sensor));
       marker.position.copy(vector(c.center));
@@ -127,6 +148,18 @@ export default function SiteCloud(props:SiteProps) {
         if(obj.userData.camera)obj.scale.setScalar(selected?1.6:1);
       }
       for(const [id,line] of wire)line.visible=frustum && (!focus.camera||id===focus.camera);
+      if(layer && pin){
+        const {probe,probes=[]}=latest.current;
+        layer.count=probes.length;
+        const t=new T.Matrix4();
+        for(const [i,p] of probes.entries()){
+          layer.setMatrixAt(i,t.makeScale(.09,.025,.09).setPosition(...world(...p.xy,.018)));
+        }
+        layer.instanceMatrix.needsUpdate=true;
+        layer.computeBoundingSphere();
+        pin.visible=!!probe;
+        if(probe)pin.position.set(...world(...probe.xy,.08));
+      }
       draw();
     }
     function fit(){
@@ -175,6 +208,11 @@ export default function SiteCloud(props:SiteProps) {
       ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),eye);
       const item=ray.intersectObjects(targets,false)[0]?.object.userData;
       if(item)latest.current.change(item);
+      else if(layer){
+        const i=ray.intersectObject(layer,false)[0]?.instanceId;
+        const p=i===undefined?undefined:latest.current.probes?.[i];
+        if(p)latest.current.onProbe?.(p.index);
+      }
     };
     canvas.addEventListener('webglcontextlost',lost);
     canvas.addEventListener('pointerdown',down);
@@ -189,6 +227,7 @@ export default function SiteCloud(props:SiteProps) {
       observer.disconnect();
       orbit.removeEventListener('change',draw);
       orbit.dispose();
+      layer?.dispose();
       canvas.removeEventListener('webglcontextlost',lost);
       canvas.removeEventListener('pointerdown',down);
       canvas.removeEventListener('pointerup',up);
@@ -203,7 +242,7 @@ export default function SiteCloud(props:SiteProps) {
       renderer.dispose();renderer.forceContextLoss();canvas.remove();
     };
   },[scene,failed]);
-  useEffect(()=>{runtime.current?.refresh();},[focus,frustum]);
+  useEffect(()=>{runtime.current?.refresh();},[focus,frustum,props.probe,props.probes]);
   if(failed)return <><p role="status">WebGL chưa khả dụng. Đang hiển thị hình chiếu 2D.</p><SitePlan {...props}/></>;
   return <div ref={host} className="st-visual">
     <div className="sc-map-tools">

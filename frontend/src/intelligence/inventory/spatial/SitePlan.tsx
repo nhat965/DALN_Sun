@@ -14,7 +14,7 @@ function FloorLayer({grid:g,id}:{grid:Evidence['floorEvidence']; id?:string}) {
     {layers.map(({color,path})=><path key={color} fill={color} d={path}/>)}
   </g>;
 }
-export function SitePlan({scene,focus,change,frustum}:SiteProps) {
+export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteProps) {
   const [left,bottom,right,top]=scene.bounds;
   const w=right-left,h=top-bottom;
   const name=useId();
@@ -76,6 +76,16 @@ export function SitePlan({scene,focus,change,frustum}:SiteProps) {
           </g>;
         })}
       </>}
+      {probes?.map(p=><circle key={p.index} cx={px(p.xy[0])} cy={py(p.xy[1])} r={Math.max(3.5,scale*.045)}
+        style={{cursor:'pointer'}} fill="#083d69" stroke="white" strokeWidth=".9"
+        onClick={()=>{if(!drag.current?.moved)onProbe?.(p.index);}}><title>Ô {p.index+1}</title></circle>)}
+      {probe&&<g pointerEvents="none" transform={'translate('+px(probe.xy[0])+','+py(probe.xy[1])+')'}>
+        <circle r="11" fill="none" stroke="white" strokeWidth="6"/>
+        <circle r="11" fill="none" stroke="#b0391a" strokeWidth="3"/>
+        <path d="M0 -12v-19" stroke="#b0391a" strokeWidth="2"/>
+        <rect x="-22" y="-51" width="44" height="22" rx="6" fill="#952e16"/>
+        <text textAnchor="middle" y="-36" fontSize="12" fill="white" fontWeight="600">{probe.index+1}</text>
+      </g>}
       {scene.cameras.map(c=>{
         const active=focus.camera===c.id;
         const [x,y]=c.center;

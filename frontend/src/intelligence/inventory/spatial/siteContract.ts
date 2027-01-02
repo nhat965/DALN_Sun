@@ -58,7 +58,7 @@ const matrix = z.array(xyz).length(3);
 const runs = z.array(z.tuple([count,count,count])).max(12000);
 const grid = z.object({shape:xy,bounds:four,cellSize:n.positive(),floor:runs,single:runs,foreground:runs,unknown:runs,
   cameras:z.array(z.object({cameraId:id,occluded:runs,fov:runs,floor:runs,beyond:runs}))});
-export const review=source.extend({geometryVersion:hash,calibrationVersion:hash,data:z.object({
+export const depthRecord=z.object({
   schemaVersion:z.literal('spatial.review.v1'),sessionId:id,storeId:id,geometryVersion:hash,calibrationVersion:hash,
   coordinateFrame:z.literal('dataset_world'),scaleVerified:z.literal(false),boundaries:z.null(),walkableAreas:z.null(),
   bindingStatus:z.literal('UNBOUND'),evidenceStatus:z.literal('MAP_ONLY'),physicalSyncVerified:z.literal(false),
@@ -67,7 +67,9 @@ export const review=source.extend({geometryVersion:hash,calibrationVersion:hash,
     evidenceStatus:z.literal('PUBLISHER_PRIOR_UNVERIFIED'),poseConfidence:z.null()})),
   cloud:z.object({candidateVoxels:count,displayed:count,voxelSize:n.positive(),samples:z.array(four).max(9000)}),
   floorEvidence:grid,
-})}).refine(r=>r.data.geometryVersion===r.geometryVersion && r.data.calibrationVersion===r.calibrationVersion &&
+});
+export const review=source.extend({geometryVersion:hash,calibrationVersion:hash,data:depthRecord})
+  .refine(r=>r.data.geometryVersion===r.geometryVersion && r.data.calibrationVersion===r.calibrationVersion &&
   r.data.storeId===r.storeId && r.data.sessionId===r.sessionId && r.data.cloud.samples.length===r.data.cloud.displayed &&
   r.data.cameras.every(c=>c.calibrationVersion===r.calibrationVersion && r.data.floorEvidence.cameras.some(m=>m.cameraId===c.cameraId)));
 const cache=z.object({

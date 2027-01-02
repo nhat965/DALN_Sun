@@ -17,6 +17,7 @@ const integer=(s,low,high)=>typeof s==='string' && /^(0|[1-9][0-9]{0,4})$/.test(
 const ensure=ok=>{if(!ok) throw Error('INVALID_QUERY');};
 const rawNames=['site03.svg','site03.gltf'];
 const opticalNames=['affine.svg','affine.gltf'];
+const conditionalNames=['conditional.svg','conditional.gltf'];
 const temporal=['day','review','known','snapshot'];
 const numeric=['dx','dy','cx','cy','angle','quantity'];
 const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
@@ -31,6 +32,7 @@ const routes={
   'photo.png':['image','version'], 'maps.json':['version'], 'image-study.json':[],
   'site03.svg':['version'],'site03.gltf':['version'],
   'surface.json':['version'],'affine.svg':['version'],'affine.gltf':['version'],
+  'floor.json':['version'],'conditional.svg':['version'],'conditional.gltf':['version'],
 };
 function parse(name,raw){
   const allowed=routes[name];
@@ -92,6 +94,15 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         const g=await stillGeometry(inventoryRoot,q.version,signal);
         return respond({...stillInfo,datasetId:g.datasetId,storeId:g.storeId,sessionId:g.sessionId,
           geometryVersion:g.geometryVersion,calibrationVersion:g.calibrationVersion},g);
+      }
+      if(name==='floor.json'||q.source==='conditional'||conditionalNames.includes(name)){
+        const {conditionalInfo:info,conditionalSummary,conditionalAsset}=await import('../dataset_manifest/spatial_floor.mjs');
+        guardVersion(info.geometryVersion,q.version);
+        if(name==='floor.json')return respond(info,conditionalSummary);
+        ensure(q.version);
+        const bytes=await conditionalAsset(inventoryRoot,name==='geometry.json'?'conditional-review.json':name,signal);
+        return name==='geometry.json'?respond(info,bytes):
+          binary(bytes,name.endsWith('svg')?'image/svg+xml':'model/gltf+json',name);
       }
       if(name==='geometry.json') ensure(['site03','r12','affine'].includes(q.source));
       if(q.source==='affine'||name==='surface.json'||opticalNames.includes(name)){
