@@ -36,13 +36,20 @@ def loss(residual):
     return float(np.where(norm <= 1., .5*norm**2, norm-.5).sum())
 
 
-def step(batches, poses, points, damping):
+def step(batches, poses, points, damping, *, sphere=False, lens=None):
     """Schur complement of a damped positive-definite weighted least-squares step."""
-    n, m = len(poses)-2, len(points)
+    require(lens is None or sphere, "FOCAL_WITHOUT_GAUGE")
+    fixed = 1 if sphere else 2
+    n, m = len(poses)-fixed, len(points)
     camera = np.zeros((n*6, n*6))
     xyz = np.zeros((m, 3, 3))
     gc, gp = np.zeros(n*6), np.zeros((m, 3))
     pointers, columns, blocks = [0], [], []
+    if lens:
+        # One extra row for the shared log focal length and its weak prior.
+        log_f, ff = lens
+        gf = log_f*ff
+        cf, pf = np.zeros(n*6), np.zeros((m, 3))
     for i, (key, (ids, observed, k)) in enumerate(batches.items()):
         uv, jp, jc = project(points[ids], poses[key], k, derivatives=True)
         residual = uv-observed
@@ -50,13 +57,24 @@ def step(batches, poses, points, damping):
         weighted = jp.transpose(0, 2, 1)*w[:, None, None]
         xyz[ids] += weighted @ jp
         gp[ids] += np.einsum("ijk,ik->ij", weighted, residual)
-        if i < 2:
+        if lens:
+            jf = uv-k[:2, 2]
+            pf[ids] += np.einsum("ijk,ik->ij", weighted, jf)
+            ff += (w[:, None]*jf**2).sum()
+            gf += (w[:, None]*jf*residual).sum()
+        if i < fixed:
             continue
-        slot = slice((i-2)*6, (i-1)*6)
+        if sphere and i == 1:
+            # Only the component tangent to the baseline sphere can move.
+            t = poses[key][:, 3]
+            jc[:, :, 3:] = jc[:, :, 3:] @ (np.eye(3)-np.outer(t, t)/(t @ t))
+        slot = slice((i-fixed)*6, (i-fixed+1)*6)
         j = jc.reshape(-1, 6)
         weighted = jc.transpose(0, 2, 1)*w[:, None, None]
         camera[slot, slot] = j.T @ (jc*w[:, None, None]).reshape(-1, 6)
         gc[slot] = j.T @ (residual*w[:, None]).ravel()
+        if lens:
+            cf[slot] = j.T @ (w[:, None]*jf).ravel()
         columns.append(ids)
         blocks.append(weighted @ jp)
         pointers.append(pointers[-1]+len(ids))
@@ -69,15 +87,25 @@ def step(batches, poses, points, damping):
     cross = bsr_matrix((data, indices, pointers), shape=width)
     reduced = bsr_matrix((data @ inv[indices], indices, pointers), shape=width)
     schur = camera - (reduced @ cross.T).toarray()
-    dc = np.linalg.solve(schur, reduced @ gp.ravel()-gc)
+    rhs = reduced @ gp.ravel()-gc
+    df = 0.
+    if lens:
+        fp = np.einsum("ijk,ik->ij", inv, pf).ravel()
+        column = cf-reduced @ pf.ravel()
+        corner = ff*(1+damping)-fp @ pf.ravel()
+        system = np.block([[schur, column[:, None]], [column[None, :], np.array([[corner]])]])
+        delta = np.linalg.solve(system, np.r_[rhs, fp @ gp.ravel()-gf])
+        dc, df = delta[:-1], float(delta[-1])
+        gp += df*pf
+    else:
+        dc = np.linalg.solve(schur, rhs)
     dp = -np.einsum("ijk,ik->ij", inv, gp+(cross.T @ dc).reshape(m, 3))
+    if sphere:
+        return dc.reshape(n, 6), dp, df
     return dc.reshape(n, 6), dp
 
 
-def refine(views, features, initial, cloud, indices):
-    require(2 <= len(initial) <= 20 and 0 < len(cloud) <= 1500, "WALK_BUNDLE_SIZE")
-    if len(initial) == 2 or len(cloud) < 12:
-        return initial, cloud, dict(status="NOT_RUN", reason="NEED_THIRD_VIEW_AND_12_POINTS")
+def measurements(views, features, initial, cloud, indices):
     batches = {}
     for cam in initial:
         pairs = [(p, key) for (i, key), p in indices.items() if cam == i]
@@ -85,6 +113,14 @@ def refine(views, features, initial, cloud, indices):
         require(len(np.unique(ids)) == len(ids) and ids[0] >= 0 and ids[-1] < len(cloud), "TRACK_CONFLICT")
         batches[cam] = ids, features[cam].xy[keys], views[cam].k
     require(sum(len(ids) for ids, _, _ in batches.values()) == len(indices), "WALK_BUNDLE_SCOPE")
+    return batches
+
+
+def refine(views, features, initial, cloud, indices):
+    require(2 <= len(initial) <= 20 and 0 < len(cloud) <= 1500, "WALK_BUNDLE_SIZE")
+    if len(initial) == 2 or len(cloud) < 12:
+        return initial, cloud, dict(status="NOT_RUN", reason="NEED_THIRD_VIEW_AND_12_POINTS")
+    batches = measurements(views, features, initial, cloud, indices)
 
     def objective(poses, xyz):
         errors = []

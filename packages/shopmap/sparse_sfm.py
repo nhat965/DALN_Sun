@@ -155,8 +155,8 @@ def camera_record(view, pose, errors, frame, calibration, origin):
                 evidenceStatus=origin)
 
 
-def reconstruct(views, features, edges, cfg, *, seed_index=0, walk=None):
-    start = perf_counter()
+def initialize(views, features, edges, cfg, *, seed_index=0, walk=None):
+    """Construct the common tracks before adjustment. No evaluation images or priors."""
     validate_sequence(views)
     require(len(views) == len(features) and len({f.method for f in features}) == 1 and
             all(f.key == v.key for f, v in zip(features, views)), "FEATURE_SCOPE")
@@ -172,7 +172,7 @@ def reconstruct(views, features, edges, cfg, *, seed_index=0, walk=None):
                   bundleAdjustment=dict(status="NOT_RUN", reason="NO_SEED"), evidenceStatus="MAP_ONLY",
                   status="NO_VALID_BASELINE", coordinateFrame=None)
     if not valid:
-        return {**report, "reconstructionMs": (perf_counter()-start)*1000}
+        return report, None, {}, np.empty((0, 3)), {}
     if walk:
         from .walk_tracks import seed_score, distribute
         require(len(views) <= walk["local"]["maxImages"] and all(v.reference_e is None for v in views) and
@@ -207,28 +207,58 @@ def reconstruct(views, features, edges, cfg, *, seed_index=0, walk=None):
         else:
             for edge in connected:
                 add_landmarks(edge, views, features, poses, landmarks, indices, cfg)
-    if walk:
-        from .walk_bundle import refine
-        poses, points, adjustment = refine(views, features, poses, np.array(landmarks), indices)
-    else:
-        poses, points, adjustment = bundle(views, features, poses, np.array(landmarks), indices)
+    return report, seed, poses, np.array(landmarks), indices
+
+
+def finish_map(report, seed, views, features, poses, points, indices, adjustment, walk, start, *, extra=None):
+    """Package one map. Optional resected cameras provide neither landmarks nor plane support."""
+    if not seed:
+        return {**report, "reconstructionMs": (perf_counter()-start)*1000}
+    report = dict(report)
+    support_poses = poses
     errors = residuals(views, features, poses, points, indices)
+    if extra:
+        require(not (poses.keys() & extra.keys()), "RESECTION_OVERLAP")
+        poses = {**poses, **{i: pair[0] for i, pair in extra.items()}}
+        errors.update({i: pair[1] for i, pair in extra.items()})
     solved = [(views[i].key, views[i].k.tolist(), pose.tolist()) for i, pose in poses.items()]
     calibration = digest(json.dumps(solved, allow_nan=False, separators=(",", ":")).encode())
     frame = ["sfm-v1", [v.key for v in views], seed.key, calibration]
     report["coordinateFrame"] = "sfm:"+digest(json.dumps(frame, separators=(",", ":")).encode())
     if walk:
         from .walk_plane import candidate
-        report["supportPlane"] = candidate(poses, points, indices, walk["plane"], report["coordinateFrame"],
+        report["supportPlane"] = candidate(support_poses, points, indices, walk["plane"], report["coordinateFrame"],
                                            robust=walk.get("robustPlane", False))
         if walk.get("comparePlanes"):
-            report["robustPlane"] = candidate(poses, points, indices, walk["plane"], report["coordinateFrame"])
+            report["robustPlane"] = candidate(support_poses, points, indices, walk["plane"], report["coordinateFrame"])
     cameras = [camera_record(views[i], p, errors[i], report["coordinateFrame"], calibration,
-                             "ESTIMATED_RELATIVE_POSE") for i, p in poses.items()]
+                             "RESECTED_REVIEW_ONLY" if extra and i in extra else "ESTIMATED_RELATIVE_POSE")
+               for i, p in poses.items()]
     seen = np.bincount(list(indices.values()), minlength=len(points))
     report.update(status="SPARSE_CANDIDATE", seedImages=[views[i].image_id for i in [seed.i, seed.j]],
                   multiViewLandmarks=int(np.count_nonzero(seen >= 3)),
-                  cameras=cameras, registeredCameras=len(poses), registeredRatio=len(poses)/len(unique),
+                  cameras=cameras, registeredCameras=len(poses), registeredRatio=len(poses)/report["distinctViews"],
                   points=points.tolist(), bundleAdjustment=adjustment, calibrationVersion=calibration,
                   reprojectionPx=stats(np.concatenate(list(errors.values()))), reconstructionMs=(perf_counter()-start)*1000)
     return report
+
+
+def reconstruct(views, features, edges, cfg, *, seed_index=0, walk=None):
+    start = perf_counter()
+    report, seed, poses, points, indices = initialize(views, features, edges, cfg, seed_index=seed_index, walk=walk)
+    if not seed:
+        return {**report, "reconstructionMs": (perf_counter()-start)*1000}
+    if walk:
+        if walk.get("sharedFocal"):
+            from .walk_focus import refine_focus
+            from .walk_resection import resect
+            adjusted, new, points, info = refine_focus(views, features, poses, points, indices, focal=True)
+            extra, log = resect(adjusted, features, new, points, indices, cfg)
+            report.update(triangulatingCameras=len(poses), localizedOnly=[views[i].image_id for i in extra],
+                          resection=log)
+            return finish_map(report, seed, adjusted, features, new, points, indices, info, walk, start, extra=extra)
+        from .walk_bundle import refine
+        poses, points, adjustment = refine(views, features, poses, points, indices)
+    else:
+        poses, points, adjustment = bundle(views, features, poses, points, indices)
+    return finish_map(report, seed, views, features, poses, points, indices, adjustment, walk, start)

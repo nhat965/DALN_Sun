@@ -1,0 +1,1359 @@
+{
+  "bindingStatus": "UNBOUND",
+  "evidenceStatus": "MAP_ONLY",
+  "parentLF": "af140619af1206f451ec692babbc43278beadcb5c11d28c3bd78895bb3a78586",
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 73.9375,
+    "gpu": null,
+    "peakRSS": 340930560,
+    "rss": 251994112,
+    "wallSeconds": 111.1506684999913
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.motion.focus.1",
+  "sourceMode": "real",
+  "split": "diagnostic",
+  "storeId": null,
+  "trials": {
+    "bins": {
+      "artifacts": {},
+      "prefixes": [
+        {
+          "initialCameras": 0,
+          "models": {},
+          "n": 20,
+          "resection": [],
+          "seed": null,
+          "status": "NO_VALID_BASELINE",
+          "triangulatingCameras": []
+        }
+      ],
+      "scope": "044ca2b1af12ee397135af63938dcb9dd1ea030e0113259dd4ebcddbb4dee535",
+      "seconds": 24.162839600001462,
+      "sourceChecksum": "91ee40e2b71e9d36ca4df6c3e20ab86497390bb29aca3e10600a277d82d6021c"
+    },
+    "ceiling": {
+      "artifacts": {
+        "ceiling-refit.gltf": {
+          "bytes": 8558,
+          "sha256": "cc98ebd99959687fe72e194de4f46972944332762d9c084f6633eaa23a34b4ab"
+        },
+        "ceiling-refit.json": {
+          "bytes": 24203,
+          "sha256": "404e7162100d3a998223bf9d8f17c2b9733590390b878f697da7fe8594847131"
+        },
+        "ceiling-refit.svg": {
+          "bytes": 15639,
+          "sha256": "3a905798513c2950ba89bfb1c05c1a28cbd68496e59e7f21a5709116b0fd6244"
+        }
+      },
+      "calibrationVersion": "07ba8d67a3502b253ca13089bf65fb88504636ee031525c7010ef850227430f6",
+      "coordinateFrame": "sfm:5a5d5277b782dbe1283bee8307eb6849510b54ff2c71534214ecee4571c849cb",
+      "geometryVersion": "1045373063586e2ecbd09735512d76f002322b3ce79de89451d661655ff95c9e",
+      "prefixes": [
+        {
+          "initialCameras": 5,
+          "localizedOnly": [
+            "img-60",
+            "img-120"
+          ],
+          "models": {
+            "FOCAL": {
+              "adjustment": {
+                "accepted": 56,
+                "baselineNormFixed": true,
+                "converged": false,
+                "evaluations": 80,
+                "finalCost": 21.267579063659436,
+                "finalL2": 6.537307067101869,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 37.83910219653891,
+                "initialFocalPx": 768.0,
+                "initialL2": 8.820766426563255,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": "NOT_CONVERGED",
+                "selectedFocalPx": 768.0,
+                "status": "RETAINED_ORIGINAL",
+                "trialFocalPx": 782.5902817810255
+              },
+              "check": {
+                "all": {
+                  "assessed": 0,
+                  "available": 0,
+                  "fractionOfAssessed": null,
+                  "fractionOfPool": 0.0,
+                  "front": 0,
+                  "midReprojectionPx": {
+                    "n": 0,
+                    "p50": null,
+                    "p90": null,
+                    "p95": null,
+                    "p99": null
+                  },
+                  "probes": 484,
+                  "transferred": 0
+                },
+                "availableTriples": 0,
+                "grid": 10206,
+                "separated": {
+                  "assessed": 0,
+                  "available": 0,
+                  "fractionOfAssessed": null,
+                  "fractionOfPool": 0.0,
+                  "front": 0,
+                  "midReprojectionPx": {
+                    "n": 0,
+                    "p50": null,
+                    "p90": null,
+                    "p95": null,
+                    "p99": null
+                  },
+                  "probes": 221,
+                  "transferred": 0
+                },
+                "triples": 18
+              },
+              "multiView": 63,
+              "points": 193,
+              "registered": 5,
+              "residualPx": {
+                "n": 473,
+                "p50": 0.2087431575196847,
+                "p90": 0.6436706705577625,
+                "p95": 0.8703135497325583,
+                "p99": 1.370076114336461
+              },
+              "support": "UNAVAILABLE"
+            },
+            "GAUGE": {
+              "adjustment": {
+                "accepted": 58,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 80,
+                "finalCost": 21.078577653401414,
+                "finalL2": 6.51066467800353,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 37.83910219653891,
+                "initialFocalPx": 768.0,
+                "initialL2": 8.820766426563255,
+                "optimizer": "SCHUR_SPHERE",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 768.0,
+                "status": "REFINED",
+                "trialFocalPx": 768.0
+              },
+              "check": {
+                "all": {
+                  "assessed": 0,
+                  "available": 0,
+                  "fractionOfAssessed": null,
+                  "fractionOfPool": 0.0,
+                  "front": 0,
+                  "midReprojectionPx": {
+                    "n": 0,
+                    "p50": null,
+                    "p90": null,
+                    "p95": null,
+                    "p99": null
+                  },
+                  "probes": 484,
+                  "transferred": 0
+                },
+                "availableTriples": 0,
+                "grid": 10206,
+                "separated": {
+                  "assessed": 0,
+                  "available": 0,
+                  "fractionOfAssessed": null,
+                  "fractionOfPool": 0.0,
+                  "front": 0,
+                  "midReprojectionPx": {
+                    "n": 0,
+                    "p50": null,
+                    "p90": null,
+                    "p95": null,
+                    "p99": null
+                  },
+                  "probes": 221,
+                  "transferred": 0
+                },
+                "triples": 18
+              },
+              "multiView": 63,
+              "points": 193,
+              "registered": 5,
+              "residualPx": {
+                "n": 473,
+                "p50": 0.16771037606809314,
+                "p90": 0.46005013515230186,
+                "p95": 0.643495670854773,
+                "p99": 0.9466500225234341
+              },
+              "support": "UNAVAILABLE"
+            },
+            "RESECTION": {
+              "adjustment": {
+                "accepted": 56,
+                "baselineNormFixed": true,
+                "converged": false,
+                "evaluations": 80,
+                "finalCost": 21.267579063659436,
+                "finalL2": 6.537307067101869,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 37.83910219653891,
+                "initialFocalPx": 768.0,
+                "initialL2": 8.820766426563255,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": "NOT_CONVERGED",
+                "selectedFocalPx": 768.0,
+                "status": "RETAINED_ORIGINAL",
+                "trialFocalPx": 782.5902817810255
+              },
+              "check": {
+                "all": {
+                  "assessed": 29,
+                  "available": 29,
+                  "fractionOfAssessed": 1.0,
+                  "fractionOfPool": 0.05991735537190083,
+                  "front": 29,
+                  "midReprojectionPx": {
+                    "n": 29,
+                    "p50": 0.3841691885294153,
+                    "p90": 2.23091752736365,
+                    "p95": 2.8408140106971276,
+                    "p99": 2.9166482787560883
+                  },
+                  "probes": 484,
+                  "transferred": 29
+                },
+                "availableTriples": 5,
+                "grid": 10206,
+                "separated": {
+                  "assessed": 9,
+                  "available": 9,
+                  "fractionOfAssessed": 1.0,
+                  "fractionOfPool": 0.04072398190045249,
+                  "front": 9,
+                  "midReprojectionPx": {
+                    "n": 9,
+                    "p50": 1.5370926367866204,
+                    "p90": 2.8881010595088905,
+                    "p95": 2.910060458929812,
+                    "p99": 2.927627978466549
+                  },
+                  "probes": 221,
+                  "transferred": 9
+                },
+                "triples": 18
+              },
+              "multiView": 63,
+              "points": 193,
+              "registered": 7,
+              "residualPx": {
+                "n": 600,
+                "p50": 0.24394413303766066,
+                "p90": 0.8153470258910076,
+                "p95": 1.1162424700275024,
+                "p99": 1.6496922815679376
+              },
+              "support": "UNAVAILABLE"
+            }
+          },
+          "n": 20,
+          "resection": [
+            {
+              "heldInliers": 26,
+              "heldReprojectionPx": {
+                "n": 28,
+                "p50": 0.45129090843662983,
+                "p90": 1.8413238375898102,
+                "p95": 2.7492534973546006,
+                "p99": 327.01496765250613
+              },
+              "hullFraction": 0.13602718007848325,
+              "imageId": "img-60",
+              "inliers": 77,
+              "matches": 106,
+              "minimumMedianAngleDeg": 0.705807608756998,
+              "reserved": 28,
+              "status": "RESECTED_REVIEW_ONLY",
+              "train": 78
+            },
+            {
+              "heldInliers": 16,
+              "heldReprojectionPx": {
+                "n": 16,
+                "p50": 0.4714540633060333,
+                "p90": 1.1275673959307428,
+                "p95": 1.3590894210991369,
+                "p99": 1.3993440939134536
+              },
+              "hullFraction": 0.07505988002351277,
+              "imageId": "img-120",
+              "inliers": 50,
+              "matches": 67,
+              "minimumMedianAngleDeg": 1.3240572171431224,
+              "reserved": 16,
+              "status": "RESECTED_REVIEW_ONLY",
+              "train": 51
+            },
+            {
+              "imageId": "img-210",
+              "matches": 16,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 8,
+              "status": "UNAVAILABLE",
+              "train": 8
+            },
+            {
+              "imageId": "img-240",
+              "matches": 3,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 2,
+              "status": "UNAVAILABLE",
+              "train": 1
+            },
+            {
+              "imageId": "img-270",
+              "matches": 5,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 3,
+              "status": "UNAVAILABLE",
+              "train": 2
+            },
+            {
+              "imageId": "img-300",
+              "matches": 19,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 8,
+              "status": "UNAVAILABLE",
+              "train": 11
+            },
+            {
+              "imageId": "img-330",
+              "matches": 17,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 6,
+              "status": "UNAVAILABLE",
+              "train": 11
+            },
+            {
+              "imageId": "img-360",
+              "matches": 9,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 4,
+              "status": "UNAVAILABLE",
+              "train": 5
+            },
+            {
+              "imageId": "img-390",
+              "matches": 4,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 2,
+              "status": "UNAVAILABLE",
+              "train": 2
+            },
+            {
+              "imageId": "img-420",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-450",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-480",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-510",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-540",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-570",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            }
+          ],
+          "seconds": 0.8463403999339789,
+          "seed": [
+            "img-30",
+            "img-150"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "triangulatingCameras": [
+            "img-30",
+            "img-150",
+            "img-0",
+            "img-90",
+            "img-180"
+          ]
+        }
+      ],
+      "scope": "1c3ea452f2a56e368e9de9a40936eb5623231080c3c7a953e23eb53a4c344c8e",
+      "seconds": 8.172007199958898,
+      "sourceChecksum": "b5b8ba9671a8a1da50269c1399208d36178f30d078ff01d44637153cef76a2ce"
+    },
+    "chiller": {
+      "artifacts": {
+        "chiller-refit.gltf": {
+          "bytes": 14531,
+          "sha256": "a061d834fc4e40d6961caa8ad68476aa4238f6c6cd6f4223a4900e0d2f4b51d8"
+        },
+        "chiller-refit.json": {
+          "bytes": 47022,
+          "sha256": "3e411aa16c14d2ef7648012eeb319113a3a0aa45d9cb8562ea13e70c18811b7b"
+        },
+        "chiller-refit.svg": {
+          "bytes": 39138,
+          "sha256": "4e58f1675345402bfc8c58809bd47f13c064b332466d1a5751aad2e0f16a9fea"
+        }
+      },
+      "calibrationVersion": "0b55c5cd1acc8afe9a2b3c63898c3782edff7595c108930f4524523fb7473ec7",
+      "coordinateFrame": "sfm:65d4734e9cd22a629c1c913c0fda0d17d52dedb6b66ae03c5bcc3ba9c5ff7e85",
+      "geometryVersion": "fa52032ff84d2bf35343e38b0383c07ed37e4ab31fd781f5d9dcef38fef988e9",
+      "prefixes": [
+        {
+          "initialCameras": 8,
+          "localizedOnly": [],
+          "models": {
+            "FOCAL": {
+              "adjustment": {
+                "accepted": 55,
+                "baselineNormFixed": true,
+                "converged": false,
+                "evaluations": 80,
+                "finalCost": 273.29883086516907,
+                "finalL2": 24.449081724369083,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 464.3210644475969,
+                "initialFocalPx": 768.0,
+                "initialL2": 32.906576167143015,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": "NOT_CONVERGED",
+                "selectedFocalPx": 768.0,
+                "status": "RETAINED_ORIGINAL",
+                "trialFocalPx": 728.6406316663648
+              },
+              "check": {
+                "all": {
+                  "assessed": 229,
+                  "available": 319,
+                  "fractionOfAssessed": 0.7336244541484717,
+                  "fractionOfPool": 0.015394483643361129,
+                  "front": 317,
+                  "midReprojectionPx": {
+                    "n": 229,
+                    "p50": 0.9563221778687605,
+                    "p90": 9.957061870792868,
+                    "p95": 17.64213302256103,
+                    "p99": 19.450854161582907
+                  },
+                  "probes": 10913,
+                  "transferred": 168
+                },
+                "availableTriples": 6,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 116,
+                  "available": 178,
+                  "fractionOfAssessed": 0.7241379310344828,
+                  "fractionOfPool": 0.012818556386387915,
+                  "front": 176,
+                  "midReprojectionPx": {
+                    "n": 116,
+                    "p50": 1.124868175335751,
+                    "p90": 10.871545559161522,
+                    "p95": 17.4159444865777,
+                    "p99": 19.297460463495344
+                  },
+                  "probes": 6553,
+                  "transferred": 84
+                },
+                "triples": 18
+              },
+              "multiView": 201,
+              "points": 549,
+              "registered": 8,
+              "residualPx": {
+                "n": 1607,
+                "p50": 0.48334722366474475,
+                "p90": 1.348690683890657,
+                "p95": 1.746205646483921,
+                "p99": 2.477177771435324
+              },
+              "support": "UNAVAILABLE"
+            },
+            "GAUGE": {
+              "adjustment": {
+                "accepted": 21,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 25,
+                "finalCost": 303.53787986823306,
+                "finalL2": 25.825566821060402,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 464.3210644475969,
+                "initialFocalPx": 768.0,
+                "initialL2": 32.906576167143015,
+                "optimizer": "SCHUR_SPHERE",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 768.0,
+                "status": "REFINED",
+                "trialFocalPx": 768.0
+              },
+              "check": {
+                "all": {
+                  "assessed": 205,
+                  "available": 319,
+                  "fractionOfAssessed": 0.8097560975609757,
+                  "fractionOfPool": 0.015211215980940163,
+                  "front": 317,
+                  "midReprojectionPx": {
+                    "n": 205,
+                    "p50": 1.1564504262430664,
+                    "p90": 5.798267135716561,
+                    "p95": 6.581766922749156,
+                    "p99": 11.22217578792621
+                  },
+                  "probes": 10913,
+                  "transferred": 166
+                },
+                "availableTriples": 6,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 105,
+                  "available": 178,
+                  "fractionOfAssessed": 0.8285714285714286,
+                  "fractionOfPool": 0.013276361971616054,
+                  "front": 176,
+                  "midReprojectionPx": {
+                    "n": 105,
+                    "p50": 1.3618230111044318,
+                    "p90": 6.326758484405191,
+                    "p95": 8.925360572459988,
+                    "p99": 13.806900839204523
+                  },
+                  "probes": 6553,
+                  "transferred": 87
+                },
+                "triples": 18
+              },
+              "multiView": 201,
+              "points": 549,
+              "registered": 8,
+              "residualPx": {
+                "n": 1607,
+                "p50": 0.42400412449431835,
+                "p90": 0.9377393991660847,
+                "p95": 1.1604753837757578,
+                "p99": 1.9931715790480804
+              },
+              "support": "UNAVAILABLE"
+            },
+            "RESECTION": {
+              "adjustment": {
+                "accepted": 55,
+                "baselineNormFixed": true,
+                "converged": false,
+                "evaluations": 80,
+                "finalCost": 273.29883086516907,
+                "finalL2": 24.449081724369083,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 464.3210644475969,
+                "initialFocalPx": 768.0,
+                "initialL2": 32.906576167143015,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": "NOT_CONVERGED",
+                "selectedFocalPx": 768.0,
+                "status": "RETAINED_ORIGINAL",
+                "trialFocalPx": 728.6406316663648
+              },
+              "check": {
+                "all": {
+                  "assessed": 229,
+                  "available": 319,
+                  "fractionOfAssessed": 0.7336244541484717,
+                  "fractionOfPool": 0.015394483643361129,
+                  "front": 317,
+                  "midReprojectionPx": {
+                    "n": 229,
+                    "p50": 0.9563221778687605,
+                    "p90": 9.957061870792868,
+                    "p95": 17.64213302256103,
+                    "p99": 19.450854161582907
+                  },
+                  "probes": 10913,
+                  "transferred": 168
+                },
+                "availableTriples": 6,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 116,
+                  "available": 178,
+                  "fractionOfAssessed": 0.7241379310344828,
+                  "fractionOfPool": 0.012818556386387915,
+                  "front": 176,
+                  "midReprojectionPx": {
+                    "n": 116,
+                    "p50": 1.124868175335751,
+                    "p90": 10.871545559161522,
+                    "p95": 17.4159444865777,
+                    "p99": 19.297460463495344
+                  },
+                  "probes": 6553,
+                  "transferred": 84
+                },
+                "triples": 18
+              },
+              "multiView": 201,
+              "points": 549,
+              "registered": 8,
+              "residualPx": {
+                "n": 1607,
+                "p50": 0.48334722366474475,
+                "p90": 1.348690683890657,
+                "p95": 1.746205646483921,
+                "p99": 2.477177771435324
+              },
+              "support": "UNAVAILABLE"
+            }
+          },
+          "n": 20,
+          "resection": [
+            {
+              "imageId": "img-3704",
+              "matches": 1,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 1,
+              "status": "UNAVAILABLE",
+              "train": 0
+            },
+            {
+              "imageId": "img-3708",
+              "matches": 1,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 1,
+              "status": "UNAVAILABLE",
+              "train": 0
+            },
+            {
+              "imageId": "img-3712",
+              "matches": 1,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 1,
+              "status": "UNAVAILABLE",
+              "train": 0
+            },
+            {
+              "imageId": "img-3716",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3720",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3724",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3728",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3732",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3736",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3740",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3744",
+              "matches": 0,
+              "reason": "NO_CORROBORATED_POINTS",
+              "status": "UNAVAILABLE"
+            },
+            {
+              "imageId": "img-3748",
+              "matches": 15,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 1,
+              "status": "UNAVAILABLE",
+              "train": 14
+            }
+          ],
+          "seconds": 2.336073699989356,
+          "seed": [
+            "img-3764",
+            "img-3776"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "triangulatingCameras": [
+            "img-3764",
+            "img-3776",
+            "img-3780",
+            "img-3768",
+            "img-3772",
+            "img-3760",
+            "img-3756",
+            "img-3752"
+          ]
+        }
+      ],
+      "scope": "aad37aeef4f344ae7a0ca3d955255c11b6b7794c3c8ef4ac5f59ba92ad547a44",
+      "seconds": 22.30147109995596,
+      "sourceChecksum": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    },
+    "endcap": {
+      "artifacts": {
+        "endcap-refit.gltf": {
+          "bytes": 32822,
+          "sha256": "df469bd972eb3a27bae723c4d06df2722c14ea913b4bf4f688b9c21de4366560"
+        },
+        "endcap-refit.json": {
+          "bytes": 123425,
+          "sha256": "ab448232ced72f4f42484dd3398c4b79b73fb9ea185b62ec41056736400ca58c"
+        },
+        "endcap-refit.svg": {
+          "bytes": 101904,
+          "sha256": "a80640f75a8233278490629a3f36523e98200b516116733b9a7355e9ae6795e2"
+        }
+      },
+      "calibrationVersion": "7ec3875816d87afb92c3c27230cdaa5f9c802a5d2bc2d4ba37acfff0586c381c",
+      "coordinateFrame": "sfm:447a0ffa190f87880aec565966f5703c906ab13b80e7e36fe83029c737ad3892",
+      "geometryVersion": "5e56ac3e4598678bbd684fdae8626a9296e82951aff31ff029d522eaf9529253",
+      "prefixes": [
+        {
+          "initialCameras": 18,
+          "localizedOnly": [
+            "img-712",
+            "img-736"
+          ],
+          "models": {
+            "FOCAL": {
+              "adjustment": {
+                "accepted": 39,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 51,
+                "finalCost": 1966.7179568193362,
+                "finalL2": 69.01729978086543,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 3251.1992822120155,
+                "initialFocalPx": 768.0,
+                "initialL2": 90.86395011250264,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 920.1848246798409,
+                "status": "REFINED",
+                "trialFocalPx": 920.1848246798409
+              },
+              "check": {
+                "all": {
+                  "assessed": 6831,
+                  "available": 9153,
+                  "fractionOfAssessed": 0.8738105694627434,
+                  "fractionOfPool": 0.31320180501626615,
+                  "front": 9100,
+                  "midReprojectionPx": {
+                    "n": 6831,
+                    "p50": 0.6637888539861766,
+                    "p90": 3.6894427871150173,
+                    "p95": 5.21079593122487,
+                    "p99": 12.751369862097228
+                  },
+                  "probes": 19058,
+                  "transferred": 5969
+                },
+                "availableTriples": 12,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 3448,
+                  "available": 4615,
+                  "fractionOfAssessed": 0.8665893271461717,
+                  "fractionOfPool": 0.30427698574338086,
+                  "front": 4590,
+                  "midReprojectionPx": {
+                    "n": 3448,
+                    "p50": 0.7387103920701366,
+                    "p90": 3.6688094799663378,
+                    "p95": 5.203278130169232,
+                    "p99": 9.437941064754613
+                  },
+                  "probes": 9820,
+                  "transferred": 2988
+                },
+                "triples": 18
+              },
+              "multiView": 771,
+              "points": 1500,
+              "registered": 18,
+              "residualPx": {
+                "n": 6266,
+                "p50": 0.5541322416564173,
+                "p90": 1.3014258541521522,
+                "p95": 1.706381037409519,
+                "p99": 2.757514510086857
+              },
+              "support": "UNAVAILABLE"
+            },
+            "GAUGE": {
+              "adjustment": {
+                "accepted": 37,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 45,
+                "finalCost": 2039.989065193752,
+                "finalL2": 71.48083779780487,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 3251.1992822120155,
+                "initialFocalPx": 768.0,
+                "initialL2": 90.86395011250264,
+                "optimizer": "SCHUR_SPHERE",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 768.0,
+                "status": "REFINED",
+                "trialFocalPx": 768.0
+              },
+              "check": {
+                "all": {
+                  "assessed": 7074,
+                  "available": 9153,
+                  "fractionOfAssessed": 0.8903025162567147,
+                  "fractionOfPool": 0.33046489663133594,
+                  "front": 9072,
+                  "midReprojectionPx": {
+                    "n": 7074,
+                    "p50": 0.6837715601534079,
+                    "p90": 3.118906275611921,
+                    "p95": 4.2594506172732105,
+                    "p99": 14.438102802984066
+                  },
+                  "probes": 19058,
+                  "transferred": 6298
+                },
+                "availableTriples": 12,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 3563,
+                  "available": 4615,
+                  "fractionOfAssessed": 0.8857704181869211,
+                  "fractionOfPool": 0.3213849287169043,
+                  "front": 4580,
+                  "midReprojectionPx": {
+                    "n": 3563,
+                    "p50": 0.7553470947640364,
+                    "p90": 3.157078989214909,
+                    "p95": 4.112516728731236,
+                    "p99": 8.084495845648332
+                  },
+                  "probes": 9820,
+                  "transferred": 3156
+                },
+                "triples": 18
+              },
+              "multiView": 771,
+              "points": 1500,
+              "registered": 18,
+              "residualPx": {
+                "n": 6266,
+                "p50": 0.55174325109277,
+                "p90": 1.3787051639249608,
+                "p95": 1.7675202593123964,
+                "p99": 2.6856733278926614
+              },
+              "support": "UNAVAILABLE"
+            },
+            "RESECTION": {
+              "adjustment": {
+                "accepted": 39,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 51,
+                "finalCost": 1966.7179568193362,
+                "finalL2": 69.01729978086543,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 3251.1992822120155,
+                "initialFocalPx": 768.0,
+                "initialL2": 90.86395011250264,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 920.1848246798409,
+                "status": "REFINED",
+                "trialFocalPx": 920.1848246798409
+              },
+              "check": {
+                "all": {
+                  "assessed": 14527,
+                  "available": 19058,
+                  "fractionOfAssessed": 0.8963309699180836,
+                  "fractionOfPool": 0.6832301395739322,
+                  "front": 18958,
+                  "midReprojectionPx": {
+                    "n": 14527,
+                    "p50": 0.5806341192064954,
+                    "p90": 3.068690234378003,
+                    "p95": 4.7094131126172885,
+                    "p99": 11.61326975560538
+                  },
+                  "probes": 19058,
+                  "transferred": 13021
+                },
+                "availableTriples": 18,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 7281,
+                  "available": 9820,
+                  "fractionOfAssessed": 0.8868287323169894,
+                  "fractionOfPool": 0.6575356415478615,
+                  "front": 9763,
+                  "midReprojectionPx": {
+                    "n": 7281,
+                    "p50": 0.650264370654199,
+                    "p90": 3.2113541158485392,
+                    "p95": 4.63461325289276,
+                    "p99": 7.938943017320919
+                  },
+                  "probes": 9820,
+                  "transferred": 6457
+                },
+                "triples": 18
+              },
+              "multiView": 771,
+              "points": 1500,
+              "registered": 20,
+              "residualPx": {
+                "n": 6867,
+                "p50": 0.5786181354578613,
+                "p90": 1.3906918648537734,
+                "p95": 1.79844857512636,
+                "p99": 2.772673928726919
+              },
+              "support": "UNAVAILABLE"
+            }
+          },
+          "n": 20,
+          "resection": [
+            {
+              "heldInliers": 111,
+              "heldReprojectionPx": {
+                "n": 119,
+                "p50": 0.819008455282308,
+                "p90": 2.120381297516653,
+                "p95": 3.108525972797614,
+                "p99": 9.065481976019754
+              },
+              "hullFraction": 0.6302991434821164,
+              "imageId": "img-712",
+              "inliers": 313,
+              "matches": 463,
+              "minimumMedianAngleDeg": 1.7807539426842713,
+              "reserved": 119,
+              "status": "RESECTED_REVIEW_ONLY",
+              "train": 344
+            },
+            {
+              "heldInliers": 96,
+              "heldReprojectionPx": {
+                "n": 113,
+                "p50": 1.246809607457855,
+                "p90": 4.740884510012427,
+                "p95": 9.107342311857355,
+                "p99": 14.668403182861754
+              },
+              "hullFraction": 0.4533461240496152,
+              "imageId": "img-736",
+              "inliers": 288,
+              "matches": 456,
+              "minimumMedianAngleDeg": 1.2329757974480162,
+              "reserved": 113,
+              "status": "RESECTED_REVIEW_ONLY",
+              "train": 343
+            }
+          ],
+          "seconds": 6.858987899962813,
+          "seed": [
+            "img-708",
+            "img-732"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "triangulatingCameras": [
+            "img-708",
+            "img-732",
+            "img-716",
+            "img-704",
+            "img-728",
+            "img-724",
+            "img-752",
+            "img-740",
+            "img-720",
+            "img-748",
+            "img-756",
+            "img-744",
+            "img-760",
+            "img-772",
+            "img-764",
+            "img-768",
+            "img-776",
+            "img-780"
+          ]
+        }
+      ],
+      "scope": "88c07cd1b842ade50329f169e818db6b8fc0823dc47f3f369f19e5b761a80d62",
+      "seconds": 26.919569900026545,
+      "sourceChecksum": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    },
+    "shelves": {
+      "artifacts": {
+        "shelves-refit.gltf": {
+          "bytes": 32302,
+          "sha256": "21930c9e2fe991a3d7d8e3c000fa989adf7c35fc96781fbca6bf57426cc32817"
+        },
+        "shelves-refit.json": {
+          "bytes": 118708,
+          "sha256": "45e5395f261ec14715a0288f399e45cae1bb34d526c7931e7ea05d53d345953a"
+        },
+        "shelves-refit.svg": {
+          "bytes": 101900,
+          "sha256": "5bd538bc66eab1db8dd941a89a08ff14d045c838819c298ea488018acd974a51"
+        }
+      },
+      "calibrationVersion": "d6bd1c1bfff15b00b8796d507ec4883f93b66a4dec00b352faedebde3937b188",
+      "coordinateFrame": "sfm:4da72335770c49b264b195b992d6f896876366aaeed8145caa0198f61d84de27",
+      "geometryVersion": "3c4ae76c1b7d6f20bbdede4d0fc7ca9e8d5a738c4008fcd6ddebcb6b7187c40d",
+      "prefixes": [
+        {
+          "initialCameras": 18,
+          "localizedOnly": [],
+          "models": {
+            "FOCAL": {
+              "adjustment": {
+                "accepted": 36,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 39,
+                "finalCost": 1412.0161337400402,
+                "finalL2": 60.18722342028255,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 2678.650069704031,
+                "initialFocalPx": 768.0,
+                "initialL2": 84.11061962273786,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 976.6015336598239,
+                "status": "REFINED",
+                "trialFocalPx": 976.6015336598239
+              },
+              "check": {
+                "all": {
+                  "assessed": 9333,
+                  "available": 12909,
+                  "fractionOfAssessed": 0.8918889960355727,
+                  "fractionOfPool": 0.5991937805931471,
+                  "front": 12896,
+                  "midReprojectionPx": {
+                    "n": 9333,
+                    "p50": 0.7379374874607257,
+                    "p90": 3.2017770860284935,
+                    "p95": 6.6954535648732225,
+                    "p99": 19.471232044172957
+                  },
+                  "probes": 13892,
+                  "transferred": 8324
+                },
+                "availableTriples": 16,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 4102,
+                  "available": 6209,
+                  "fractionOfAssessed": 0.8812774256460263,
+                  "fractionOfPool": 0.5472297910990009,
+                  "front": 6205,
+                  "midReprojectionPx": {
+                    "n": 4102,
+                    "p50": 0.8292688968204163,
+                    "p90": 3.4160863950654474,
+                    "p95": 9.478221177977769,
+                    "p99": 22.666535735374264
+                  },
+                  "probes": 6606,
+                  "transferred": 3615
+                },
+                "triples": 18
+              },
+              "multiView": 642,
+              "points": 1500,
+              "registered": 18,
+              "residualPx": {
+                "n": 4377,
+                "p50": 0.5123726882127498,
+                "p90": 1.3810354380570082,
+                "p95": 1.9369374473364043,
+                "p99": 3.0756473367540713
+              },
+              "support": "UNAVAILABLE"
+            },
+            "GAUGE": {
+              "adjustment": {
+                "accepted": 34,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 39,
+                "finalCost": 1548.215002082275,
+                "finalL2": 63.883168162917535,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 2678.650069704031,
+                "initialFocalPx": 768.0,
+                "initialL2": 84.11061962273786,
+                "optimizer": "SCHUR_SPHERE",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 768.0,
+                "status": "REFINED",
+                "trialFocalPx": 768.0
+              },
+              "check": {
+                "all": {
+                  "assessed": 9189,
+                  "available": 12909,
+                  "fractionOfAssessed": 0.8849711611709653,
+                  "fractionOfPool": 0.5853728764756695,
+                  "front": 12893,
+                  "midReprojectionPx": {
+                    "n": 9189,
+                    "p50": 0.7579942683215631,
+                    "p90": 3.3362515962853037,
+                    "p95": 10.248907091060765,
+                    "p99": 22.334330214150093
+                  },
+                  "probes": 13892,
+                  "transferred": 8132
+                },
+                "availableTriples": 16,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 4007,
+                  "available": 6209,
+                  "fractionOfAssessed": 0.8699775393062141,
+                  "fractionOfPool": 0.5277020890099909,
+                  "front": 6202,
+                  "midReprojectionPx": {
+                    "n": 4007,
+                    "p50": 0.8537954146641967,
+                    "p90": 3.6579255438884495,
+                    "p95": 12.866617751717092,
+                    "p99": 25.711472198094338
+                  },
+                  "probes": 6606,
+                  "transferred": 3486
+                },
+                "triples": 18
+              },
+              "multiView": 642,
+              "points": 1500,
+              "registered": 18,
+              "residualPx": {
+                "n": 4377,
+                "p50": 0.5516122948256076,
+                "p90": 1.4771469978653227,
+                "p95": 2.027869604615184,
+                "p99": 3.4173081501894873
+              },
+              "support": "UNAVAILABLE"
+            },
+            "RESECTION": {
+              "adjustment": {
+                "accepted": 36,
+                "baselineNormFixed": true,
+                "converged": true,
+                "evaluations": 39,
+                "finalCost": 1412.0161337400402,
+                "finalL2": 60.18722342028255,
+                "firstCameraFixed": true,
+                "fixedSeed": false,
+                "initialCost": 2678.650069704031,
+                "initialFocalPx": 768.0,
+                "initialL2": 84.11061962273786,
+                "optimizer": "SCHUR_SPHERE_FOCAL",
+                "physicalAccuracy": null,
+                "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+                "reason": null,
+                "selectedFocalPx": 976.6015336598239,
+                "status": "REFINED",
+                "trialFocalPx": 976.6015336598239
+              },
+              "check": {
+                "all": {
+                  "assessed": 9333,
+                  "available": 12909,
+                  "fractionOfAssessed": 0.8918889960355727,
+                  "fractionOfPool": 0.5991937805931471,
+                  "front": 12896,
+                  "midReprojectionPx": {
+                    "n": 9333,
+                    "p50": 0.7379374874607257,
+                    "p90": 3.2017770860284935,
+                    "p95": 6.6954535648732225,
+                    "p99": 19.471232044172957
+                  },
+                  "probes": 13892,
+                  "transferred": 8324
+                },
+                "availableTriples": 16,
+                "grid": 39690,
+                "separated": {
+                  "assessed": 4102,
+                  "available": 6209,
+                  "fractionOfAssessed": 0.8812774256460263,
+                  "fractionOfPool": 0.5472297910990009,
+                  "front": 6205,
+                  "midReprojectionPx": {
+                    "n": 4102,
+                    "p50": 0.8292688968204163,
+                    "p90": 3.4160863950654474,
+                    "p95": 9.478221177977769,
+                    "p99": 22.666535735374264
+                  },
+                  "probes": 6606,
+                  "transferred": 3615
+                },
+                "triples": 18
+              },
+              "multiView": 642,
+              "points": 1500,
+              "registered": 18,
+              "residualPx": {
+                "n": 4377,
+                "p50": 0.5123726882127498,
+                "p90": 1.3810354380570082,
+                "p95": 1.9369374473364043,
+                "p99": 3.0756473367540713
+              },
+              "support": "UNAVAILABLE"
+            }
+          },
+          "n": 20,
+          "resection": [
+            {
+              "imageId": "img-2480",
+              "matches": 2,
+              "reason": "INSUFFICIENT_POINTS",
+              "reserved": 0,
+              "status": "UNAVAILABLE",
+              "train": 2
+            },
+            {
+              "imageId": "img-2484",
+              "matches": 21,
+              "reason": "PNP_SUPPORT",
+              "reserved": 7,
+              "status": "UNAVAILABLE",
+              "train": 14
+            }
+          ],
+          "seconds": 5.658572499989532,
+          "seed": [
+            "img-2504",
+            "img-2508"
+          ],
+          "status": "SPARSE_CANDIDATE",
+          "triangulatingCameras": [
+            "img-2504",
+            "img-2508",
+            "img-2500",
+            "img-2512",
+            "img-2516",
+            "img-2520",
+            "img-2524",
+            "img-2528",
+            "img-2532",
+            "img-2536",
+            "img-2540",
+            "img-2544",
+            "img-2548",
+            "img-2552",
+            "img-2556",
+            "img-2496",
+            "img-2488",
+            "img-2492"
+          ]
+        }
+      ],
+      "scope": "db86195e17c59372413a10f99bdb771f7bce31ea89cdf4a0919dd7c37b2bd10b",
+      "seconds": 29.594693699968047,
+      "sourceChecksum": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    }
+  }
+}

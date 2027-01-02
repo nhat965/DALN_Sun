@@ -43,6 +43,8 @@ def run(args):
             views, intake = read_capture(args.capture)
         from packages.shopmap.walk_tracks import settings as walk_settings
         walk = dict(walk_settings(), robustPlane=True) if args.walk or args.example == "r12-walk" else None
+        if args.shared_lens:
+            walk["sharedFocal"] = True
         result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None, walk=walk)
         name = "capture"
         print(json.dumps(dict(sourceMode=result["sourceMode"], status=result["status"], images=len(views), invalid=len(intake["failed"]),
@@ -74,13 +76,16 @@ def run(args):
                       for p in [Path(__file__).resolve(), PROTOCOL,
                                 PROTOCOL.with_name("spatial-site03-followup-v1.json"),
                                 PROTOCOL.with_name("spatial-site03-image-only-v1.json"),
+                                PROTOCOL.with_name("spatial-walk-v1.json"),
+                                PROTOCOL.with_name("spatial-walk-focus-v1.json"),
                                 ROOT / "packages/dataset_manifest/spatial_site.py",
                                 ROOT / "packages/dataset_manifest/spatial_stills.py",
                                 ROOT / "packages/dataset_manifest/spatial_outputs.py",
                                 *[ROOT / ("packages/shopmap/"+k+".py") for k in
                                   ("capture", "photo_lens", "coverage", "experiment", "multiview", "repeatability", "review_export",
                                    "affine_sfm", "rig_matching", "sparse_sfm", "stereo_depth", "stereo_graph",
-                                   "walk_bundle", "walk_tracks", "walk_plane", "synthetic_walk")]]}
+                                   "walk_bundle", "walk_tracks", "walk_plane", "synthetic_walk", "walk_focus",
+                                   "walk_resection")]]}
     result["artifacts"] = {k: dict(sha256=digest(data), bytes=len(data)) for k, data in payloads.items()}
     payloads[name+"-results.json"] = encode_json(result, pretty=True)
     if not args.no_save:
@@ -95,11 +100,15 @@ def main():
     collection.add_argument("--example", choices=("site03", "site03-k", "r12-walk"),
                             help="Six Site03 stills, estimated or supplied K, or a 20-view simulated R12 walk.")
     parser.add_argument("--walk", action="store_true", help="Upright image sequence. At most 20 distinct images.")
+    parser.add_argument("--shared-lens", action="store_true",
+                        help="With --capture --walk only. One uncalibrated camera, no zoom, same working raster.")
     parser.add_argument("--affine", action="store_true", help="Also try multi-seed affine RootSIFT on up to 20 images.")
     parser.add_argument("--source", type=Path, default=Path(os.getenv("SMARTSTORE_STORAGE_WORKSPACE", ROOT)))
     parser.add_argument("--shopmap", type=Path, default=Path(os.getenv("SMARTSTORE_SHOPMAP_ROOT", "D:/ShopMap")))
     parser.add_argument("--no-save", action="store_true", help="Measure in memory without writing research artifacts.")
     args = parser.parse_args()
+    if args.shared_lens and not (args.walk and args.capture):
+        parser.error("--shared-lens requires --walk and a selected --capture")
     if (args.walk or args.affine) and not (args.capture or args.example):
         parser.error("--affine and --walk require --capture or --example")
     if args.walk and args.example in ("site03", "site03-k"):
