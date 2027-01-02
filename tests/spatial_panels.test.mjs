@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fitPanel, panelScope, projectPanelPoints, transferPanel } from '../packages/shopmap/optical_panel.mjs';
+import { fitPanel, panelScope, pixelHull, projectPanelPoints, transferPanel } from '../packages/shopmap/optical_panel.mjs';
 import { measurePanels, panelMeasurement } from '../scripts/spatial_panels.mjs';
 import { motionStudy } from '../packages/dataset_manifest/spatial_motion.mjs';
 
@@ -57,6 +57,16 @@ test('the guidance plane accepts line correspondences without assuming matching 
     assert.ok(projected.every((v,i)=>v.every((n,j)=>Math.abs(n-offset(rails.flat()[i],.18,-.24)[j])<1e-7)));
     assert.ok(p.plane.every((x,i)=>Math.abs(x-q[i])<1e-8));
   }
+});
+test('four paired operator marks recover the optical plane while the support hull excludes the exterior',()=>{
+  const g=scene(),scope=panelScope(g);
+  const marks={guideId:'B',kind:'POINTS',anchor:roi.map(p=>[p]),guide:roi.map(p=>[offset(p,.4,.2)])};
+  const p=fitPanel(g,{scope,anchorId:'A',roi,method:'GUIDED',marks});
+  assert.equal(p.sensitivity.refits,4);
+  assert.ok(p.plane.every((x,i)=>Math.abs(x-q[i])<1e-8));
+  assert.deepEqual(pixelHull([...roi,[300,241],[220,119],roi[1]]),roi);
+  marks.guide[2]=marks.guide[0];
+  assert.throws(()=>fitPanel(g,{scope,anchorId:'A',roi,method:'GUIDED',marks}),/PANEL_MARKS/);
 });
 test('algebraic fits behind a reversed guide camera have no shelf surface',()=>{
   const g=scene();

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Aperture } from 'lucide-react';
 import { Button, ErrorState, Loading, Status } from '../../../ui/primitives';
 import { fmt } from '../contract';
@@ -7,9 +7,11 @@ import { OpticalViewer } from './OpticalViewer';
 import { sameImages, sameSolution, still, study, type Study } from './stillContract';
 import type { Report } from './siteContract';
 import './capture.css';
+const LocalPanel=lazy(()=>import('./LocalPanel'));
 
 function Compare({s}:{s:Study}){
   const [which,pick]=useState(0);
+  const [mark,edit]=useState(false);
   const d=s.data, t=d.trials[which];
   const [key,select]=useState(t.selected);
   const selected=t.methods.find(v=>v.method===key)!;
@@ -65,9 +67,17 @@ function Compare({s}:{s:Study}){
       </div>
     </section>
     <p>Bản dựng giữ lại · {label(t.selected)} · Tỷ lệ tương đối. Thẻ phương pháp phía trên chỉ thay đổi số liệu so sánh.</p>
+    {geo&&<div className="st-row">
+      <Button onClick={()=>edit(!mark)}>{mark?'Đóng công cụ mặt kệ':'Đánh dấu trên ảnh Site03'}</Button>
+      <span>Đổi giả định ống kính sẽ đóng các mốc tạm.</span>
+    </div>}
     {result.isError?<div className="iv-panel st-stack"><p>Máy chưa có bản dựng đúng phiên bản.
       Xem số liệu ở trên hoặc chạy <code>npm run retail:spatial:images</code> khi đã có nguồn Site03.</p>
       <Button onClick={()=>void result.refetch()}>Đọc lại bản dựng</Button></div>:
+      geo&&mark?<Suspense fallback={<Loading label="Đang nạp ảnh kệ…"/>}><LocalPanel g={geo} key={geo.geometryVersion}
+        media="site03" version={d.parent} r={{sourceMode:'real',solverImageIds:d.images.map(p=>p.id),
+          images:geo.cameras.map(c=>({imageId:c.imageId,resolution:c.resolution,
+            sourceChecksum:d.images.find(p=>p.id===c.imageId)!.checksum}))}}/></Suspense>:
       geo?<OpticalViewer key={geo.geometryVersion} review={geo} order={d.images.map(p=>p.id)}/>:
       <Loading label="Đang kiểm tra bản dựng…"/>}
   </>;

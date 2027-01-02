@@ -27,6 +27,10 @@ function fingerprint(root, keys) {
 export function buildIdentity(root = here) {
   const dist = join(root,'dist');
   const source = ['index.html','package-lock.json','package.json','vite.config.ts','spatial-build.mjs',...collect(root,'src')];
+  // These shared modules are bundled into the local annotation worker by Vite.
+  if(source.includes('src/intelligence/inventory/spatial/panel.worker.ts')){
+    for(const name of ['optical_panel','panel_fit','geometry'])source.push('../packages/shopmap/'+name+'.mjs');
+  }
   const bundles = ['index.html','.vite/manifest.json',...collect(dist,'assets')];
   return {version:'smartstore.spatial.build.1',source:fingerprint(root,source),bundle:fingerprint(dist,bundles)};
 }

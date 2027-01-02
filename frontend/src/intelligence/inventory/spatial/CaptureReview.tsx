@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Aperture, FileJson, GitFork } from 'lucide-react';
 import { Button, Loading, Status } from '../../../ui/primitives';
 import { fmt, type Navigate } from '../contract';
@@ -8,6 +8,7 @@ import '../../../scene/scene.css';
 import './spatial.css';
 import './site.css';
 import './capture.css';
+const LocalPanel=lazy(()=>import('./LocalPanel'));
 
 const flag:Record<string,string>={
   EXACT_GRAY_DUPLICATE:'Trùng ảnh',FEW_FEATURES:'Ít đặc trưng',CHECK_EXPOSURE:'Kiểm tra sáng tối',
@@ -97,11 +98,12 @@ function Intake({r}:{r:Capture}){
 }
 function LocalWorkspace({result}:{result:LocalResult}){
   const {report:r,review}=result;
+  const [editing,edit]=useState(false);
   const duplicates=r.images.filter(v=>v.duplicateOf);
   return <>
     <section className="iv-panel st-stack st-trace">
       <div className="st-row st-between"><h2><Aperture size={18}/>{r.intake.collectionId}</h2>
-        <Status tone="warning">{r.sourceMode==='synthetic'?'Ảnh mô phỏng R12':'Ảnh cục bộ · Chưa xác minh'}</Status>
+        <Status tone="warning">{r.sourceMode==='synthetic'?'Ảnh mô phỏng R12':r.intake.origin?'Tokyo · Ví dụ từ video':'Ảnh cục bộ · Chưa xác minh'}</Status>
         <Status tone="warning">{r.status==='SPARSE_CANDIDATE'?'Đám mây điểm thử nghiệm':'Chưa đủ góc chụp'}</Status></div>
       <div className="st-values">
         <div><span>Ước lượng được tư thế</span><b>{r.images.filter(v=>v.registered).length} / {r.submitted} ảnh</b>
@@ -131,14 +133,21 @@ function LocalWorkspace({result}:{result:LocalResult}){
         Chưa có xác nhận mặt sàn, tỷ lệ thật hoặc vị trí sản phẩm.</p>
     </section>
     <Intake r={r}/>
+    {review&&<div className="st-row">
+      <Button onClick={()=>edit(!editing)}>{editing?'Đóng công cụ mặt kệ':'Đánh dấu vùng kệ'}</Button>
+      <span>Chỉ dùng cho bản dựng này. Không liên kết tồn kho.</span>
+    </div>}
     {review?.supportPlane?.status==='UNAVAILABLE'&&<p className="st-advice">Chưa đủ dữ liệu để định hướng mặt phẳng.
       Chụp thêm phần sàn trong ít nhất bốn góc khác nhau, giữ máy thẳng và nhìn gần ngang.</p>}
-    {review?<OpticalViewer review={review} order={r.solverImageIds}
+    {review&&editing?<Suspense fallback={<Loading label="Đang mở công cụ mặt kệ…"/>}>
+      <LocalPanel g={review} r={r} media={r.intake.example?'example':'local'}/></Suspense>:review?<OpticalViewer review={review} order={r.solverImageIds}
       plane={review.supportPlane?.status==='SUPPORT_CANDIDATE'?review.supportPlane:undefined}/>:
       r.geometryVersion&&<p className="st-advice">Chọn cùng lúc báo cáo và tệp kết thúc bằng <code>-capture-review.json</code> để xem điểm 2D/3D.</p>}
     <details className="st-trace"><summary>Nguồn của báo cáo</summary>
       <p>SHA-256 <code>{result.digest}</code></p>
       <p>Danh sách ảnh <code>{r.intake.manifestChecksum}</code></p>
+      {r.intake.origin&&<p>{r.intake.origin.author} · {r.intake.origin.license} · {r.intake.origin.datasetId}.
+        Khung xám nén trong bộ nhớ. Wikimedia còn chờ rà soát chuyển nguồn. Mã video <code>{r.intake.origin.sourceChecksum}</code></p>}
       <p>Kết quả chỉ dùng để xem trên máy. Mã kiểm tra không xác nhận nguồn hoặc quyền sử dụng.</p>
     </details>
   </>;
@@ -191,6 +200,8 @@ export default function CaptureReview({navigate}:{navigate:Navigate}){
           Nếu ảnh dùng cùng máy, cùng độ phân giải, không đổi mức thu phóng và chưa có hiệu chuẩn, có thể thử thêm
           {' '}<code>--shared-lens</code> để ước lượng chung tiêu cự và định vị các góc còn thiếu.
           Dùng <code>npm run retail:spatial:reconstruct -- --example r12-walk</code> để thử 20 góc mô phỏng, không cần tải ảnh.</p>
+        <p>Nếu đã có video Tokyo đúng phiên bản trên máy, thử <code>npm run retail:spatial:reconstruct -- --example tokyo-walk --shared-lens</code>.
+          Lệnh không tự tải video. Chọn “Góc quay thực” để xem mẫu có sẵn.</p>
         <p>Nếu máy đã có video và hiệu chuẩn Site03, thử <code>npm run retail:spatial:reconstruct -- --example site03</code>.
           Kết quả nằm trong thư mục <code>spatial-intelligence-v1</code> của bộ nghiên cứu tồn kho.</p>
       </details>

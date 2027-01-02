@@ -11,6 +11,8 @@ const pair=z.object({a:key,b:key,matches:count,status:key,eInliers:count,hInlier
   .refine(p=>p.a!==p.b&&Math.max(p.eInliers,p.hInliers,p.usable)<=p.matches);
 const photo=z.object({
   imageId:key,sourceChecksum:hash,rasterChecksum:hash,resolution:xy.refine(v=>v.every(x=>x>0&&x<=1280)),
+  originalSize:xy.refine(v=>v.every(x=>Number.isInteger(x)&&x>=64)&&v[0]*v[1]<=32000000).optional(),
+  orientation:count.min(1).max(8).optional(),
   duplicateOf:key.nullable(),flags:z.array(key).max(16),registered:z.boolean().optional(),
   intrinsics:z.enum(['ESTIMATED_INTRINSICS','SUPPLIED_INTRINSICS_UNVERIFIED']).optional(),
   maxFeatures:count.optional(),clippedDark:frac,clippedLight:frac,edgeFraction:frac,laplacianVariance:n.nonnegative(),
@@ -29,7 +31,10 @@ export const capture=z.object({
   submitted:count.positive().max(32),uniqueImages:count.max(32),duplicatesExcluded:count.max(32),
   registrationPerSubmitted:frac,solverImageIds:z.array(key).max(32),images:z.array(photo).max(32),
   intake:z.object({collectionId:key,authorizationStatus:z.literal('LOCAL_REVIEW_ONLY'),manifestChecksum:hash,
-    example:z.enum(['R12_WALK','SITE03_FRAME_45']).optional(),
+    example:z.enum(['R12_WALK','SITE03_FRAME_45','TOKYO_ENDCAP']).optional(),
+    origin:z.object({datasetId:key,sourceChecksum:hash,revision:z.string().max(40),scope:hash,clip:z.literal('endcap'),
+      author:z.string().max(80),license:z.string().regex(/^[A-Z0-9.-]{1,32}$/),protocol:hash,frames:z.array(count).length(20),
+      checksumDomain:z.literal('IN_MEMORY_GRAYSCALE_PNG')}).optional(),
     loadMs:n.nonnegative(),failed:z.array(z.object({imageId:key,error:key})).max(32)}),
   artifacts:z.record(z.string().regex(/^[a-z0-9.-]+$/),artifact),
   selected:method.optional(),candidates:z.partialRecord(method,z.object({prefixes:z.array(trial).length(1)})).optional(),
@@ -43,6 +48,9 @@ export const capture=z.object({
   runtime:z.object({wallSeconds:n.nonnegative()}),
 }).refine(r=>{
   const ids=[...r.images,...r.intake.failed].map(v=>v.imageId);
+  if((r.intake.example==='TOKYO_ENDCAP')!==!!r.intake.origin)return false;
+  if(r.intake.origin&&(!r.walkProtocol||r.images.length!==20||ids.length!==20||
+    r.images.some((v,i)=>v.imageId!=='img-'+r.intake.origin!.frames[i]||v.intrinsics!=='ESTIMATED_INTRINSICS')))return false;
   if(!!r.focusProtocol!==!!r.lensAssumption||r.focusProtocol&&(!r.walkProtocol||r.sourceMode!=='real'||
     r.images.some(v=>!v.duplicateOf&&(v.intrinsics!=='ESTIMATED_INTRINSICS'||
       v.resolution.some((x,j)=>x!==r.images[0].resolution[j])))))return false;
@@ -128,7 +136,7 @@ export const relativeOptical=opticalData.extend({
   g.cameras.every(c=>c.worldToCamera.every((row,i)=>
   row.every((_,j)=>Math.abs(row.reduce((total,v,k)=>total+v*c.cameraToWorld[k][j],0)-Number(i===j))<1e-6))));
 export const geometry=relativeOptical.safeExtend({datasetId:z.enum(['local-capture','r12-image-walk'])});
-type Geometry=z.infer<typeof geometry>;
+export type Geometry=z.infer<typeof geometry>;
 
 export function fitsCapture(r:Capture,g:Geometry){
   const keys=r.images.filter(p=>p.registered).map(p=>p.imageId);

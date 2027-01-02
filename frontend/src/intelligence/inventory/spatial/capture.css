@@ -14,3 +14,12 @@
 .iv .st-files,.iv .st-files input { max-width:100%; min-width:0; }
 .st-files input::file-selector-button { border:0; background:#154f92; color:white; border-radius:5px; padding:8px 14px; cursor:pointer; }
 .st-files input:focus-visible { outline:3px solid #1a639e; }
+.st-frame-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.st-frame .st-row { align-items:end; }
+.st-frame .st-row label { width:84px; }
+.st-frame .st-row input { width:100%; min-width:0; }
+.st-frame-draw { position:relative; border-radius:8px; overflow:hidden; background:#122f4c; }
+.st-frame-draw canvas { display:block; width:100%; }
+.st-frame-draw svg { position:absolute; inset:0; height:100%; width:100%; }
+.st-frame-draw[data-mark=true] svg { cursor:crosshair; }
+@container (max-width:840px) { .st-frame-grid { grid-template-columns:minmax(0,1fr); } }

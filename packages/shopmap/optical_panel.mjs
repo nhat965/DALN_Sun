@@ -2,6 +2,7 @@
 // Never treats a point projected inside a photo as an observed, unoccluded feature.
 import { area, check, dot, inverse3, multiply, vector } from './geometry.mjs';
 import { apply, convex, estimate, guards, inside } from './panel_fit.mjs';
+export { pixelHull } from './panel_fit.mjs';
 
 export const panelVersion='shopmap.optical.panel.1';
 const matrix=(m,h,w)=>Array.isArray(m)&&m.length===h&&m.every(r=>vector(r,w)&&r.every(x=>Math.abs(x)<1e5));
@@ -75,9 +76,11 @@ export function transferPanel(g,panel,targetId,pixels){
   check(pixels.every(p=>inRaster(a,p)),'PANEL_RASTER');
   return lift(a,panel.roi,pixels,panel.plane).map(p=>p?project(b,p)?.pixel??null:null);
 }
-function checkMarks(rows,c){
+function checkMarks(rows,c,single){
   return Array.isArray(rows)&&rows.length>=3&&rows.length<=12&&rows.every(row=>Array.isArray(row)&&
-    row.length===2&&row.every(p=>inRaster(c,p))&&Math.hypot(row[0][0]-row[1][0],row[0][1]-row[1][1])>=2);
+    row.length===(single?1:2)&&row.every(p=>inRaster(c,p))&&(single||
+      Math.hypot(row[0][0]-row[1][0],row[0][1]-row[1][1])>=2))&&
+    (!single||rows.length===4&&convex(rows.flat()));
 }
 export function fitPanel(g,request){
   const scope=panelScope(g);
@@ -92,7 +95,8 @@ export function fitPanel(g,request){
   if(method==='GUIDED'){
     check(marks&&marks.guideId!==anchorId&&['POINTS','LINES'].includes(marks.kind),'PANEL_GUIDE');
     guide=camera(g,marks.guideId);
-    check(checkMarks(marks.anchor,anchor)&&checkMarks(marks.guide,guide)&&
+    const single=marks.kind==='POINTS'&&marks.anchor?.[0]?.length===1;
+    check(checkMarks(marks.anchor,anchor,single)&&checkMarks(marks.guide,guide,single)&&
       marks.anchor.length===marks.guide.length&&marks.anchor.flat().every(p=>inside(roi,p)),'PANEL_MARKS');
   }else check(marks===undefined,'PANEL_UNEXPECTED_GUIDE');
   const points=projectPanelPoints(g,anchorId).filter(v=>inside(roi,v.pixel));

@@ -15,6 +15,35 @@ def photo_example(source, shopmap, supplied=False):
     return load_stills(first, compressed, supplied)
 
 
+def public_walk_example():
+    """Validate the uncalibrated photo path on a diagnostic shot without copying frames to disk."""
+    import cv2
+    from .spatial_public_video import PIN, plan, sample
+    from ..shopmap.review_export import revision
+
+    begin = perf_counter()
+    first, _, source = sample("endcap")
+    spec = plan()["sources"]["tokyo"]
+    require(source["selection"]["split"] == "diagnostic" and source["datasetId"] == spec["datasetId"]
+            and len(first) == 20 and source["sourceChecksum"] == spec["sha256"], "WALK_PHOTO_SCOPE")
+    entries, compressed = [], []
+    for v in first:
+        ok, png = cv2.imencode(".png", v.gray)
+        require(ok and v.mask.all(), "WALK_GRAY")
+        compressed.append(png.tobytes())
+        entries.append(dict(imageId=v.image_id, sha256=digest(compressed[-1]), gray=v.source_hash))
+    origin = dict(datasetId=spec["datasetId"], sourceChecksum=spec["sha256"], revision=spec["revision"],
+                  scope=source["scope"], clip="endcap", author=spec["author"], license=spec["license"],
+                  protocol=PIN, frames=source["frames"][::2], checksumDomain="IN_MEMORY_GRAYSCALE_PNG")
+    collection = "tokyo-endcap-photos"
+    scope = revision([collection, origin, entries])
+    views = [decode_photo(raw, item["imageId"], scope) for raw, item in zip(compressed, entries, strict=True)]
+    require(all(digest(v.gray.tobytes()) == item["gray"] for v, item in zip(views, entries, strict=True)),
+            "WALK_RASTER_CHANGED")
+    return views, dict(collectionId=collection, manifestChecksum=scope, failed=[], example="TOKYO_ENDCAP",
+                       loadMs=1000*(perf_counter()-begin), authorizationStatus="LOCAL_REVIEW_ONLY", origin=origin)
+
+
 def single_time(site):
     data = json.loads(IMAGE_STUDY.read_bytes())["data"]
     require(data["dataset"] == site.doc["dataset_id"] and data["site"] == site.doc["site_id"]

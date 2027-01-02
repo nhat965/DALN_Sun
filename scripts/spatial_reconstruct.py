@@ -36,13 +36,16 @@ def run(args):
             intake = dict(collectionId="simulation-r12-walk", manifestChecksum=collection,
                           authorizationStatus="LOCAL_REVIEW_ONLY", failed=[], loadMs=(perf_counter()-start)*1000,
                           example="R12_WALK")
+        elif args.example == "tokyo-walk":
+            from packages.dataset_manifest.spatial_stills import public_walk_example
+            views, intake = public_walk_example()
         elif args.example:
             from packages.dataset_manifest.spatial_stills import photo_example
             views, intake = photo_example(args.source, args.shopmap, args.example == "site03-k")
         else:
             views, intake = read_capture(args.capture)
         from packages.shopmap.walk_tracks import settings as walk_settings
-        walk = dict(walk_settings(), robustPlane=True) if args.walk or args.example == "r12-walk" else None
+        walk = dict(walk_settings(), robustPlane=True) if args.walk or args.example in ("r12-walk", "tokyo-walk") else None
         if args.shared_lens:
             walk["sharedFocal"] = True
         result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None, walk=walk)
@@ -80,6 +83,7 @@ def run(args):
                                 PROTOCOL.with_name("spatial-walk-focus-v1.json"),
                                 ROOT / "packages/dataset_manifest/spatial_site.py",
                                 ROOT / "packages/dataset_manifest/spatial_stills.py",
+                                ROOT / "packages/dataset_manifest/spatial_public_video.py",
                                 ROOT / "packages/dataset_manifest/spatial_outputs.py",
                                 *[ROOT / ("packages/shopmap/"+k+".py") for k in
                                   ("capture", "photo_lens", "coverage", "experiment", "multiview", "repeatability", "review_export",
@@ -97,24 +101,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     collection = parser.add_mutually_exclusive_group()
     collection.add_argument("--capture", type=Path, help="Folder containing capture.json for image-only offline review.")
-    collection.add_argument("--example", choices=("site03", "site03-k", "r12-walk"),
-                            help="Six Site03 stills, estimated or supplied K, or a 20-view simulated R12 walk.")
+    collection.add_argument("--example", choices=("site03", "site03-k", "r12-walk", "tokyo-walk"),
+                            help="Six Site03 stills or a 20-photo R12 simulation or cached Tokyo diagnostic.")
     parser.add_argument("--walk", action="store_true", help="Upright image sequence. At most 20 distinct images.")
     parser.add_argument("--shared-lens", action="store_true",
-                        help="With --capture --walk only. One uncalibrated camera, no zoom, same working raster.")
+                        help="With --capture --walk or --example tokyo-walk. One camera and fixed zoom assumed.")
     parser.add_argument("--affine", action="store_true", help="Also try multi-seed affine RootSIFT on up to 20 images.")
     parser.add_argument("--source", type=Path, default=Path(os.getenv("SMARTSTORE_STORAGE_WORKSPACE", ROOT)))
     parser.add_argument("--shopmap", type=Path, default=Path(os.getenv("SMARTSTORE_SHOPMAP_ROOT", "D:/ShopMap")))
     parser.add_argument("--no-save", action="store_true", help="Measure in memory without writing research artifacts.")
     args = parser.parse_args()
-    if args.shared_lens and not (args.walk and args.capture):
-        parser.error("--shared-lens requires --walk and a selected --capture")
+    if args.shared_lens and not (args.walk and args.capture or args.example == "tokyo-walk"):
+        parser.error("--shared-lens requires --walk and --capture or --example tokyo-walk")
     if (args.walk or args.affine) and not (args.capture or args.example):
         parser.error("--affine and --walk require --capture or --example")
     if args.walk and args.example in ("site03", "site03-k"):
         parser.error("Site03 has no upright walk. Use retail:spatial:walk -- --site03 for the transfer experiment.")
-    if args.example == "r12-walk" and args.affine:
-        parser.error("The R12 walk example uses the bounded walk protocol.")
+    if args.example in ("r12-walk", "tokyo-walk") and args.affine:
+        parser.error("The walk examples use the bounded walk protocol.")
     run(args)
 
 

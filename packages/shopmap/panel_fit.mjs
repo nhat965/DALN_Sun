@@ -15,7 +15,7 @@ export function inside(polygon,pixel){
   const sign=Math.sign(turn(...polygon.slice(0,3)));
   return polygon.every((p,i)=>sign*turn(p,polygon[(i+1)%4],pixel)>=-1e-8);
 }
-function hullArea(points){
+export function pixelHull(points){
   const ordered=[...points].sort(([x,y],[u,v])=>x-u||y-v);
   function chain(seq){
     const result=[];
@@ -25,7 +25,7 @@ function hullArea(points){
     }
     return result.slice(0,-1);
   }
-  return area([...chain(ordered),...chain(ordered.reverse())]);
+  return [...chain(ordered),...chain(ordered.reverse())];
 }
 function leastSquares(rows,rhs){
   // 3x3 normal equations with column scaling. Do not accept a near-singular ray system.
@@ -115,7 +115,7 @@ export function estimate(points,roi,anchor,guide,marks,method,omit=-1){
   const q=method==='PLANE'?ransac(rows,band):method==='FRONT'?[0,0,1/median]:guided(anchor,guide,marks,omit);
   const fit=support(rows,q,band);
   if(!fit)return {...evidence,reason:'NO_STABLE_SOLUTION'};
-  const hullFraction=hullArea(fit.kept.map(p=>p.pixel))/area(roi);
+  const hullFraction=area(pixelHull(fit.kept.map(p=>p.pixel)))/area(roi);
   const enough=fit.kept.length>=guards.minSupport && fit.kept.length>=guards.minSupportFraction*rows.length &&
     hullFraction>=guards.minHullFractionOfRoi;
   return {candidates:rows.length,support:fit.kept.length,hullFraction,band,
