@@ -160,6 +160,12 @@ def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None)
         from .walk_tracks import PIN
         require(len(views) <= walk["local"]["maxImages"], "WALK_LOCAL_IMAGES")
         report.update(walkProtocol=PIN, previewPolicy="WALK_IF_EQUAL_REGISTRATION")
+        if walk.get("sharedFocal"):
+            from .walk_focus import PIN as focus_pin
+            require(not simulation and all(v.intrinsic_source == "ESTIMATED_INTRINSICS" and
+                    v.gray.shape == views[0].gray.shape and np.array_equal(v.k, views[0].k) and
+                    v.reference_e is None for v in views), "SHARED_LENS_REQUIRED")
+            report.update(focusProtocol=focus_pin, lensAssumption="SAME_CAMERA_NO_ZOOM")
     if not views:
         report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
         return report, {}, None

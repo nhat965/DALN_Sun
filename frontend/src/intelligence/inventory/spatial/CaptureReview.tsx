@@ -120,7 +120,9 @@ function LocalWorkspace({result}:{result:LocalResult}){
         return <article key={method} data-selected={r.selected===method}>
           <b>{method.replace('_',' ')} {r.selected===method?'· Đang xem':''}</b>
           <div>{data.registeredCameras} góc · {data.pointCount} điểm</div>
-            {data.multiViewLandmarks!==undefined&&<div>{data.multiViewLandmarks} điểm từ ít nhất ba góc</div>}
+          {data.multiViewLandmarks!==undefined&&<div>{data.multiViewLandmarks} điểm từ ít nhất ba góc</div>}
+          {data.localizedOnly&&<div>{data.triangulatingCameras} góc dựng điểm · {data.localizedOnly.length} chỉ định vị</div>}
+          {data.bundleAdjustment?.selectedFocalPx&&<div>Tiêu cự ước lượng {fmt(data.bundleAdjustment.selectedFocalPx,1)} px</div>}
           <div>Trung vị · {countLabel(data.reprojectionPx.p50)}</div>
           <div>P95 · {countLabel(data.reprojectionPx.p95)}</div>
         </article>;
@@ -185,6 +187,8 @@ export default function CaptureReview({navigate}:{navigate:Navigate}){
           <code>npm run retail:spatial:reconstruct -- --capture "D:\AnhCuaHang"</code>
         </div>
         <p>Với tối đa 20 ảnh chụp khi di chuyển, giữ máy thẳng và nhìn gần ngang, thêm <code>--walk</code> vào lệnh dựng.
+          Nếu ảnh dùng cùng máy, cùng độ phân giải, không đổi mức thu phóng và chưa có hiệu chuẩn, có thể thử thêm
+          {' '}<code>--shared-lens</code> để ước lượng chung tiêu cự và định vị các góc còn thiếu.
           Dùng <code>npm run retail:spatial:reconstruct -- --example r12-walk</code> để thử 20 góc mô phỏng, không cần tải ảnh.</p>
         <p>Nếu máy đã có video và hiệu chuẩn Site03, thử <code>npm run retail:spatial:reconstruct -- --example site03</code>.
           Kết quả nằm trong thư mục <code>spatial-intelligence-v1</code> của bộ nghiên cứu tồn kho.</p>

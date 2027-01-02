@@ -1,0 +1,1599 @@
+{
+  "bindingStatus": "UNBOUND",
+  "confirmation": {
+    "artifacts": {
+      "later-check-motion-trace.json": {
+        "bytes": 369412,
+        "sha256": "b9356d12b0930de6eb10f14477af8c180dcb6f88b4833972dfc399b6dcbed971"
+      }
+    },
+    "probeMs": 1452.984599978663,
+    "quality": [
+      {
+        "clippedDark": 0.0,
+        "clippedLight": 0.000871069637345679,
+        "duplicateOf": null,
+        "edgeFraction": 0.15760633680555555,
+        "flags": [],
+        "frame": 2304,
+        "imageId": "img-2304",
+        "laplacianVariance": 356.92620849609375
+      },
+      {
+        "clippedDark": 6.028163580246913e-06,
+        "clippedLight": 0.0008529851466049383,
+        "duplicateOf": null,
+        "edgeFraction": 0.13807207272376543,
+        "flags": [],
+        "frame": 2308,
+        "imageId": "img-2308",
+        "laplacianVariance": 194.4646453857422
+      },
+      {
+        "clippedDark": 3.0140817901234566e-06,
+        "clippedLight": 0.0007022810570987654,
+        "duplicateOf": null,
+        "edgeFraction": 0.14405201099537038,
+        "flags": [],
+        "frame": 2312,
+        "imageId": "img-2312",
+        "laplacianVariance": 218.18460083007812
+      },
+      {
+        "clippedDark": 0.0,
+        "clippedLight": 0.0008138020833333334,
+        "duplicateOf": null,
+        "edgeFraction": 0.15564416956018517,
+        "flags": [],
+        "frame": 2316,
+        "imageId": "img-2316",
+        "laplacianVariance": 348.40802001953125
+      },
+      {
+        "clippedDark": 6.028163580246913e-06,
+        "clippedLight": 0.0008198302469135802,
+        "duplicateOf": null,
+        "edgeFraction": 0.15349512924382716,
+        "flags": [],
+        "frame": 2320,
+        "imageId": "img-2320",
+        "laplacianVariance": 300.3515930175781
+      },
+      {
+        "clippedDark": 3.0140817901234566e-06,
+        "clippedLight": 0.0006902247299382716,
+        "duplicateOf": null,
+        "edgeFraction": 0.15052927276234568,
+        "flags": [],
+        "frame": 2324,
+        "imageId": "img-2324",
+        "laplacianVariance": 243.75216674804688
+      },
+      {
+        "clippedDark": 1.5070408950617283e-05,
+        "clippedLight": 0.0006389853395061729,
+        "duplicateOf": null,
+        "edgeFraction": 0.1520363136574074,
+        "flags": [],
+        "frame": 2328,
+        "imageId": "img-2328",
+        "laplacianVariance": 300.5671691894531
+      },
+      {
+        "clippedDark": 0.0,
+        "clippedLight": 0.0006992669753086419,
+        "duplicateOf": null,
+        "edgeFraction": 0.06419089988425926,
+        "flags": [
+          "CHECK_FOCUS"
+        ],
+        "frame": 2332,
+        "imageId": "img-2332",
+        "laplacianVariance": 48.159515380859375
+      },
+      {
+        "clippedDark": 0.00021098572530864196,
+        "clippedLight": 0.0005907600308641976,
+        "duplicateOf": null,
+        "edgeFraction": 0.05261983989197531,
+        "flags": [
+          "CHECK_FOCUS"
+        ],
+        "frame": 2336,
+        "imageId": "img-2336",
+        "laplacianVariance": 32.98878860473633
+      },
+      {
+        "clippedDark": 0.0008349006558641976,
+        "clippedLight": 0.0,
+        "duplicateOf": null,
+        "edgeFraction": 0.08197096836419752,
+        "flags": [],
+        "frame": 2340,
+        "imageId": "img-2340",
+        "laplacianVariance": 51.215965270996094
+      },
+      {
+        "clippedDark": 0.000910252700617284,
+        "clippedLight": 0.0005515769675925925,
+        "duplicateOf": null,
+        "edgeFraction": 0.14494116512345678,
+        "flags": [],
+        "frame": 2344,
+        "imageId": "img-2344",
+        "laplacianVariance": 249.3986358642578
+      },
+      {
+        "clippedDark": 0.0005998022762345679,
+        "clippedLight": 0.0006088445216049383,
+        "duplicateOf": null,
+        "edgeFraction": 0.14742778260030864,
+        "flags": [],
+        "frame": 2348,
+        "imageId": "img-2348",
+        "laplacianVariance": 244.88992309570312
+      },
+      {
+        "clippedDark": 0.0004732108410493827,
+        "clippedLight": 0.0006419994212962963,
+        "duplicateOf": null,
+        "edgeFraction": 0.1572657455632716,
+        "flags": [],
+        "frame": 2352,
+        "imageId": "img-2352",
+        "laplacianVariance": 251.01060485839844
+      },
+      {
+        "clippedDark": 0.0007444782021604939,
+        "clippedLight": 0.0012900270061728396,
+        "duplicateOf": null,
+        "edgeFraction": 0.15883005401234568,
+        "flags": [],
+        "frame": 2356,
+        "imageId": "img-2356",
+        "laplacianVariance": 235.29998779296875
+      },
+      {
+        "clippedDark": 0.001076027199074074,
+        "clippedLight": 0.0027156876929012347,
+        "duplicateOf": null,
+        "edgeFraction": 0.15782033661265432,
+        "flags": [],
+        "frame": 2360,
+        "imageId": "img-2360",
+        "laplacianVariance": 200.8444061279297
+      },
+      {
+        "clippedDark": 0.0010669849537037037,
+        "clippedLight": 0.003996672453703704,
+        "duplicateOf": null,
+        "edgeFraction": 0.16313416280864199,
+        "flags": [],
+        "frame": 2364,
+        "imageId": "img-2364",
+        "laplacianVariance": 236.04928588867188
+      },
+      {
+        "clippedDark": 0.00038580246913580245,
+        "clippedLight": 0.004298080632716049,
+        "duplicateOf": null,
+        "edgeFraction": 0.16218171296296297,
+        "flags": [],
+        "frame": 2368,
+        "imageId": "img-2368",
+        "laplacianVariance": 221.2493438720703
+      },
+      {
+        "clippedDark": 0.000277295524691358,
+        "clippedLight": 0.0040479118441358024,
+        "duplicateOf": null,
+        "edgeFraction": 0.16970184702932098,
+        "flags": [],
+        "frame": 2372,
+        "imageId": "img-2372",
+        "laplacianVariance": 251.05020141601562
+      },
+      {
+        "clippedDark": 0.0005334924768518518,
+        "clippedLight": 0.005422333140432099,
+        "duplicateOf": null,
+        "edgeFraction": 0.1569191261574074,
+        "flags": [],
+        "frame": 2376,
+        "imageId": "img-2376",
+        "laplacianVariance": 178.90444946289062
+      },
+      {
+        "clippedDark": 0.000626929012345679,
+        "clippedLight": 0.005289713541666667,
+        "duplicateOf": null,
+        "edgeFraction": 0.1620068962191358,
+        "flags": [],
+        "frame": 2380,
+        "imageId": "img-2380",
+        "laplacianVariance": 173.2664337158203
+      }
+    ],
+    "scores": {
+      "AKAZE": {
+        "extractionMs": {
+          "n": 20,
+          "p50": 40.2983000385575,
+          "p90": 43.03062001708895,
+          "p95": 44.5952650916297,
+          "p99": 46.47345306002535
+        },
+        "matchingMs": {
+          "n": 190,
+          "p50": 33.02994999103248,
+          "p90": 38.844639994204044,
+          "p95": 40.7799949753098,
+          "p99": 45.54611499654129
+        },
+        "poseMs": {
+          "n": 190,
+          "p50": 11.116300011053681,
+          "p90": 21.368199936114248,
+          "p95": 23.61959498375654,
+          "p99": 25.59570594574324
+        },
+        "prefixes": [
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 5778,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 6615,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 3476,
+                "transferred": 0
+              },
+              "triples": 3
+            },
+            "crossPoseMatches": 10629,
+            "eInlierFraction": 0.9931319973656976,
+            "multiViewLandmarks": null,
+            "n": 5,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 10
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.04650000482797623,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 743.7087998259813,
+            "unique": 5,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 11894,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 17640,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 7371,
+                "transferred": 0
+              },
+              "triples": 8
+            },
+            "crossPoseMatches": 38124,
+            "eInlierFraction": 0.9910817332913651,
+            "multiViewLandmarks": null,
+            "n": 10,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 45
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.03929995000362396,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 2293.804699438624,
+            "unique": 10,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 20030,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 28665,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 12133,
+                "transferred": 0
+              },
+              "triples": 13
+            },
+            "crossPoseMatches": 74607,
+            "eInlierFraction": 0.9874006460519791,
+            "multiViewLandmarks": null,
+            "n": 15,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 105
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.059699988923966885,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 5108.64049999509,
+            "unique": 15,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 29073,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 39690,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 17048,
+                "transferred": 0
+              },
+              "triples": 18
+            },
+            "crossPoseMatches": 104766,
+            "eInlierFraction": 0.9846896894030506,
+            "multiViewLandmarks": null,
+            "n": 20,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 190
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.08489994797855616,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 8939.371900865808,
+            "unique": 20,
+            "usableEdges": 0
+          }
+        ]
+      },
+      "ORB": {
+        "extractionMs": {
+          "n": 20,
+          "p50": 8.54440004331991,
+          "p90": 9.386509994510563,
+          "p95": 81.70579500147242,
+          "p99": 1166.3062790140957
+        },
+        "matchingMs": {
+          "n": 190,
+          "p50": 33.930899982806295,
+          "p90": 41.60040998831391,
+          "p95": 44.78356496547349,
+          "p99": 50.219899970106766
+        },
+        "poseMs": {
+          "n": 190,
+          "p50": 10.253799962811172,
+          "p90": 16.855599998962134,
+          "p95": 18.66286003496497,
+          "p99": 24.873403949895856
+        },
+        "prefixes": [
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 5778,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 6615,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 3476,
+                "transferred": 0
+              },
+              "triples": 3
+            },
+            "crossPoseMatches": 6857,
+            "eInlierFraction": 0.9581449613533616,
+            "multiViewLandmarks": null,
+            "n": 5,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 10
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.03890006337314844,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 1988.070600433275,
+            "unique": 5,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 11894,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 17640,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 7371,
+                "transferred": 0
+              },
+              "triples": 8
+            },
+            "crossPoseMatches": 27680,
+            "eInlierFraction": 0.8928106936416185,
+            "multiViewLandmarks": null,
+            "n": 10,
+            "pairCounts": {
+              "NUMERICAL_FAILURE": 1,
+              "PLANAR_OR_ROTATION": 44
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.04099996294826269,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 3801.4620007015765,
+            "unique": 10,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 20030,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 28665,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 12133,
+                "transferred": 0
+              },
+              "triples": 13
+            },
+            "crossPoseMatches": 57561,
+            "eInlierFraction": 0.9157763068744462,
+            "multiViewLandmarks": null,
+            "n": 15,
+            "pairCounts": {
+              "NUMERICAL_FAILURE": 1,
+              "PLANAR_OR_ROTATION": 104
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.06079999729990959,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 6710.051600937732,
+            "unique": 15,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 29073,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 39690,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 17048,
+                "transferred": 0
+              },
+              "triples": 18
+            },
+            "crossPoseMatches": 85766,
+            "eInlierFraction": 0.9280367511601334,
+            "multiViewLandmarks": null,
+            "n": 20,
+            "pairCounts": {
+              "NUMERICAL_FAILURE": 1,
+              "PLANAR_OR_ROTATION": 189
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.08459994569420815,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 10488.241800805554,
+            "unique": 20,
+            "usableEdges": 0
+          }
+        ]
+      },
+      "SIFT": {
+        "extractionMs": {
+          "n": 20,
+          "p50": 66.77380000473931,
+          "p90": 68.08069004910067,
+          "p95": 68.16516503458843,
+          "p99": 68.21935300482437
+        },
+        "matchingMs": {
+          "n": 190,
+          "p50": 59.170949971303344,
+          "p90": 64.10591995809227,
+          "p95": 65.75121001806109,
+          "p99": 73.24340998195109
+        },
+        "poseMs": {
+          "n": 190,
+          "p50": 10.659250023309141,
+          "p90": 20.308940019458532,
+          "p95": 21.88345001777634,
+          "p99": 24.700410994701084
+        },
+        "prefixes": [
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 5778,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 6615,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 3476,
+                "transferred": 0
+              },
+              "triples": 3
+            },
+            "crossPoseMatches": 8374,
+            "eInlierFraction": 0.9819679961786482,
+            "multiViewLandmarks": null,
+            "n": 5,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 10
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.05140004213899374,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 1118.0055001750588,
+            "unique": 5,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 11894,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 17640,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 7371,
+                "transferred": 0
+              },
+              "triples": 8
+            },
+            "crossPoseMatches": 27263,
+            "eInlierFraction": 0.980449693724095,
+            "multiViewLandmarks": null,
+            "n": 10,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 45
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.05000003147870302,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 3387.187799089588,
+            "unique": 10,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 20030,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 28665,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 12133,
+                "transferred": 0
+              },
+              "triples": 13
+            },
+            "crossPoseMatches": 63746,
+            "eInlierFraction": 0.9762024283876636,
+            "multiViewLandmarks": null,
+            "n": 15,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 105
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.06559991743415594,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 7818.873199168593,
+            "unique": 15,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 29073,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 39690,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 17048,
+                "transferred": 0
+              },
+              "triples": 18
+            },
+            "crossPoseMatches": 105327,
+            "eInlierFraction": 0.9794449666277403,
+            "multiViewLandmarks": null,
+            "n": 20,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 190
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.09550002869218588,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 13975.329098873772,
+            "unique": 20,
+            "usableEdges": 0
+          }
+        ]
+      },
+      "WALK_ROOTSIFT": {
+        "extractionMs": {
+          "n": 20,
+          "p50": 67.20089999726042,
+          "p90": 68.50899003911763,
+          "p95": 68.61279006698169,
+          "p99": 68.65975798224099
+        },
+        "matchingMs": {
+          "n": 190,
+          "p50": 60.38194999564439,
+          "p90": 66.2752699572593,
+          "p95": 70.01806492335162,
+          "p99": 77.9927829373627
+        },
+        "poseMs": {
+          "n": 190,
+          "p50": 10.959849983919412,
+          "p90": 20.585719996597618,
+          "p95": 21.781325008487325,
+          "p99": 24.447949054883782
+        },
+        "prefixes": [
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 5778,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 6615,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 3476,
+                "transferred": 0
+              },
+              "triples": 3
+            },
+            "crossPoseMatches": 8453,
+            "eInlierFraction": 0.9840293386963208,
+            "multiViewLandmarks": null,
+            "n": 5,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 10
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.045199994929134846,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 1119.6271001826972,
+            "unique": 5,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 11894,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 17640,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 7371,
+                "transferred": 0
+              },
+              "triples": 8
+            },
+            "crossPoseMatches": 27740,
+            "eInlierFraction": 0.9806416726748378,
+            "multiViewLandmarks": null,
+            "n": 10,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 45
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.04430010449141264,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 3422.879400081001,
+            "unique": 10,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 20030,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 28665,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 12133,
+                "transferred": 0
+              },
+              "triples": 13
+            },
+            "crossPoseMatches": 64752,
+            "eInlierFraction": 0.9778076352853966,
+            "multiViewLandmarks": null,
+            "n": 15,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 105
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.06480002775788307,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 7957.586200092919,
+            "unique": 15,
+            "usableEdges": 0
+          },
+          {
+            "bundleAdjustment": "NOT_RUN",
+            "check": {
+              "all": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 29073,
+                "transferred": 0
+              },
+              "availableTriples": 0,
+              "grid": 39690,
+              "separated": {
+                "assessed": 0,
+                "available": 0,
+                "fractionOfAssessed": null,
+                "fractionOfPool": 0.0,
+                "front": 0,
+                "midReprojectionPx": {
+                  "n": 0,
+                  "p50": null,
+                  "p90": null,
+                  "p95": null,
+                  "p99": null
+                },
+                "probes": 17048,
+                "transferred": 0
+              },
+              "triples": 18
+            },
+            "crossPoseMatches": 106781,
+            "eInlierFraction": 0.9818507037768891,
+            "multiViewLandmarks": null,
+            "n": 20,
+            "pairCounts": {
+              "PLANAR_OR_ROTATION": 190
+            },
+            "plane": null,
+            "pointCount": 0,
+            "reconstructionMs": 0.09220000356435776,
+            "registeredCameras": 0,
+            "reprojectionPx": {
+              "n": 0,
+              "p50": null,
+              "p90": null,
+              "p95": null,
+              "p99": null
+            },
+            "seedImages": null,
+            "status": "NO_VALID_BASELINE",
+            "summedStageMs": 14325.452499557287,
+            "unique": 20,
+            "usableEdges": 0
+          }
+        ]
+      }
+    },
+    "screen": {
+      "axis": "model_unit",
+      "calibrationVersion": null,
+      "frame": null,
+      "geometryVersion": null,
+      "graph": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ],
+        [
+          12
+        ],
+        [
+          13
+        ],
+        [
+          14
+        ],
+        [
+          15
+        ],
+        [
+          16
+        ],
+        [
+          17
+        ],
+        [
+          18
+        ],
+        [
+          19
+        ]
+      ],
+      "method": "SIFT",
+      "registered": [],
+      "status": "NO_VALID_BASELINE",
+      "support": null
+    },
+    "selection": [
+      "SIFT",
+      "SIFT",
+      "SIFT",
+      "SIFT"
+    ],
+    "solverIds": [
+      "img-2304",
+      "img-2308",
+      "img-2312",
+      "img-2316",
+      "img-2320",
+      "img-2324",
+      "img-2328",
+      "img-2332",
+      "img-2336",
+      "img-2340",
+      "img-2344",
+      "img-2348",
+      "img-2352",
+      "img-2356",
+      "img-2360",
+      "img-2364",
+      "img-2368",
+      "img-2372",
+      "img-2376",
+      "img-2380"
+    ],
+    "source": {
+      "datasetId": "commons-hanzomon-146179974",
+      "decoder": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "frames": [
+        2304,
+        2306,
+        2308,
+        2310,
+        2312,
+        2314,
+        2316,
+        2318,
+        2320,
+        2322,
+        2324,
+        2326,
+        2328,
+        2330,
+        2332,
+        2334,
+        2336,
+        2338,
+        2340,
+        2342,
+        2344,
+        2346,
+        2348,
+        2350,
+        2352,
+        2354,
+        2356,
+        2358,
+        2360,
+        2362,
+        2364,
+        2366,
+        2368,
+        2370,
+        2372,
+        2374,
+        2376,
+        2378,
+        2380
+      ],
+      "keptRows": 432,
+      "maskedGrayDigests": [
+        "29b6228e1a8f8ce19e7e2ab69f1ca904e7e15401d3bfd505ec31cbffef4a15f5",
+        "a633ceab50312a3f6c2294fb8beb6567cb0017a7c2f8ae0a19a5eddcf15a8fa9",
+        "c990f9d9ba80f0f98e5f30edfcde2456dad959fc7814208832b8eae91e0ff975",
+        "772b05182cdcf2388e57187a409cb4e00dc609e27d6da172b1874d901cc44bbe",
+        "f6c6a2e72a1952322153ea34519972284bd2fc976fa3998f902d5e2b203abfe9",
+        "a1ab021f2f91a876cfd366a74a546a3989fee635e57af35b1ba8801b4d3e46fb",
+        "2e15129b124cb6af1f6a7ee2a0b03f9a02dc15885b793e0f7b8030e98c1aaba4",
+        "5b48c9e4fe6c17fb264214c58328f478fe5d98e9089a9edfd547dd3384bbc6f2",
+        "2b40fb5aa7bb236fda60fbc0ba5b1425bc44ec80620f756fdaa28363dd799b37",
+        "0d6cb474dfaa02af91f309901c5239b22caaf305977626ca2b7fcf00e3b4d72e",
+        "e234cac4d5ad11d364271175460bbe5baf4837e084b792553b49118eefa852d2",
+        "a5d2d73d684d62fe101e1ce479dd2fadebef4aaa91a0131bf7a0901421f1575b",
+        "c410b04d6593813cb77d2133b0c32d379495dbccef7e5d7ba4c1c6c4e73f61c2",
+        "1e4f1f4c271877c5df067abc7f3e346e7bd0017a8288a94bfb5ff5f8044c2361",
+        "a110fce6d3ec8057ec2a4131c8ad9a3fe8c9edb48f4f35912c7047dad7acedfb",
+        "c3ad9f93edbe7c123dab6807a9856c0cdf798f133bf0acb8e6c623e092d14bd2",
+        "f935e71c4c56691ccfb3df1009f095369471c5899616631c4f075e74ece67de0",
+        "7710c4a13afcea237626f3f6f592b6b8cfd741524f445fda24684bc0b8a61f06",
+        "345089d1fa9b2e7cc599deda7dc0daed5e6c59ec99a15c149e197e01b52390da",
+        "23a2075151f198a266d9532f51c4ab5a3cc56872f68c4a7324bec2da7bfd605c",
+        "5e62acb988b002188bba778e17b8cbd6369abf9644106620ea4ae2b41adb1368",
+        "af3d13f77bdba63aed671556fa10f7233f30966cbf7ea83d225a223789e9683f",
+        "3973d49e4d15c6912805b5c005dccd0d1ac061afa07aa30d65291bda162f238f",
+        "84d7f1878d920459150fbc585474da3780139e81338a42fb0bd63f404b73c761",
+        "262d4f9aa0d654d3946256dbe650223b564bb2bda485f6eab37c19977004c7c4",
+        "bc605a7420a75e090270f6583e29e702c84afb4f84dfe2ede8c9c192ebda4115",
+        "b4954c7e390fc0f27343ec1df91aa3289f9f729409b1a33dbed1881bc0619187",
+        "88c8c3693a1c9deadf17844f5eecb51c6cc53b1a1b92eef91b63a80faaa896ac",
+        "cc100da915e41399d2127b247031340f63ebce92a7fea880bcef8903e7efbf95",
+        "46990a5cb800d63f53ea0690a05550857b40ca694c0a7b3276269cebd70fd15d",
+        "dac47684847b68b0aad953707561e62bcb27b0c7ff12c5419c0568aa1df9e96b",
+        "0a34462133bcc82886293e097850bf774f27ef1fc9ed1600fe5c7d8c9f0ca894",
+        "4efbe91e64431c18f56e589c82c7637b5438c81569445bb1503b092ab9c6d458",
+        "fe7baf50f6b9bc298d2003f89e23e6cf74bce807f9af67118127f62e8db4755d",
+        "5158a72215c617f6b1132be852fa2261e750d3401828aa14bf67cff8df9da889",
+        "76e43bdb0b3eb7e10f8b372c135a4ac589597a71d8818162a29d4a39dc08d4c1",
+        "5f13f9140a58bd98c27028c8d084af85d0448b90001d9e763e8f46d1e6ba0edc",
+        "9cca151a96968ebafc5f8dac73f5607c857f68d8f5d8ed637d95463160606c4b",
+        "1e8a5165bb9c10df07c19f8dadb6c9ca941af1ad7e10784bf96408e32f8e19d7"
+      ],
+      "revision": "2024-03-08T12:54:29Z",
+      "scope": "9bfad5b18d1e92fbaffff69206c3600d4baf9b66d6fa385b43b2dca20f1f7716",
+      "selection": {
+        "first": 2304,
+        "fps": [
+          24000,
+          1001
+        ],
+        "id": "later-check",
+        "keepTop": 1,
+        "role": "Separate time interval, one evaluation after inspection of development results and freezing any change. A portion appeared on a thumbnail contact sheet. Same recording, correlated with other aisles, no independence or generalization claim.",
+        "source": "tokyo",
+        "split": "confirmation",
+        "step": 4
+      },
+      "sessionId": "later-check",
+      "sourceChecksum": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    }
+  },
+  "evidenceStatus": "MAP_ONLY",
+  "parentLF": "af140619af1206f451ec692babbc43278beadcb5c11d28c3bd78895bb3a78586",
+  "physicalAccuracy": null,
+  "physicalSyncVerified": false,
+  "protocolLF": "8375b37fe5bcf368eb4651e6c295e9fcdfd133f29bec8053226a65b091f03dde",
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 52.59375,
+    "gpu": null,
+    "peakRSS": 321712128,
+    "rss": 242032640,
+    "wallSeconds": 71.61609369993676
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.motion.focus.1",
+  "sourceMode": "real",
+  "split": "confirmation",
+  "storeId": null,
+  "trials": {
+    "later-check": {
+      "artifacts": {},
+      "prefixes": [
+        {
+          "initialCameras": 0,
+          "models": {},
+          "n": 5,
+          "resection": [],
+          "seed": null,
+          "status": "NO_VALID_BASELINE",
+          "triangulatingCameras": []
+        },
+        {
+          "initialCameras": 0,
+          "models": {},
+          "n": 10,
+          "resection": [],
+          "seed": null,
+          "status": "NO_VALID_BASELINE",
+          "triangulatingCameras": []
+        },
+        {
+          "initialCameras": 0,
+          "models": {},
+          "n": 15,
+          "resection": [],
+          "seed": null,
+          "status": "NO_VALID_BASELINE",
+          "triangulatingCameras": []
+        },
+        {
+          "initialCameras": 0,
+          "models": {},
+          "n": 20,
+          "resection": [],
+          "seed": null,
+          "status": "NO_VALID_BASELINE",
+          "triangulatingCameras": []
+        }
+      ],
+      "scope": "9bfad5b18d1e92fbaffff69206c3600d4baf9b66d6fa385b43b2dca20f1f7716",
+      "seconds": 71.6160200999584,
+      "sourceChecksum": "0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5"
+    }
+  }
+}

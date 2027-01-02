@@ -23,7 +23,8 @@ def setup():
         pixels.append(xyz[:, :2]/xyz[:, 2:])
         key = f"img-{i}"
         views.append(Capture("a"*64, key, key, str(i)*64, gray, np.ones_like(gray, bool), k, "ESTIMATED_INTRINSICS"))
-        poses.append(dict(imageId=key, cameraId=key, intrinsicMatrix=k.tolist(), worldToCamera=cam.tolist()))
+        poses.append(dict(imageId=key, cameraId=key, resolution=[192, 128],
+                          intrinsicMatrix=k.tolist(), worldToCamera=cam.tolist()))
     return views, np.stack(pixels), poses
 
 
@@ -50,9 +51,30 @@ class MotionChecks(unittest.TestCase):
         self.assertEqual(lost["all"]["fractionOfPool"], 0.)
         self.assertIsNone(lost["separated"]["fractionOfAssessed"])
         self.assertIsNone(lost["all"]["midReprojectionPx"]["p50"])
-        views[0] = replace(views[0], scope="f"*64)
+        views[0] = replace(views[0], source_hash="f"*64)
         with self.assertRaisesRegex(ValueError, "PROBE_SCOPE"):
             score()
+
+    def test_projected_camera_identity_lens_and_seedless_trial_denominator(self):
+        from scripts.spatial_focus import compare
+        views, xy, cameras = setup()
+        check = Probe(tuple(v.key for v in views), xy, np.array([True, True, False, True]), 120)
+        cfg = protocol()["matching"]
+        for key, value in (("cameraId", "wrong"), ("resolution", [128, 192]),
+                           ("intrinsicMatrix", np.eye(3).tolist())):
+            altered = [{**cameras[0], key: value}, *cameras[1:]]
+            with self.assertRaisesRegex(ValueError, "PROBE_INTRINSICS"):
+                agreement(views, [check], dict(registeredCameras=3, cameras=altered), cfg)
+        from packages.shopmap.multiview import Features
+        features = [Features(v.key, "WALK_ROOTSIFT", pts, None, 0.) for v, pts in zip(views, xy)]
+        previous = dict(seedImages=None, registeredCameras=0, pointCount=0, usableEdges=0)
+        record, fit = compare(views, features, [], [check], previous, cfg)
+        self.assertIsNone(fit)
+        self.assertEqual(len(record["models"]), 3)
+        for summary in record["models"].values():
+            self.assertEqual(summary["adjustment"]["status"], "NOT_RUN")
+            self.assertEqual(summary["check"]["separated"]["probes"], 3)
+            self.assertEqual(summary["check"]["separated"]["transferred"], 0)
 
     def test_static_texture_is_not_a_baseline_and_nearby_keypoints_are_excluded(self):
         views, _, cameras = setup()

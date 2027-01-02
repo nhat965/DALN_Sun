@@ -67,6 +67,8 @@ def compare(views, features, edges, checks, previous, cfg):
                    models={}, resection=[], triangulatingCameras=[views[i].image_id for i in poses])
     if not seed:
         results["status"] = "NO_VALID_BASELINE"
+        missing = describe(report, checks, views, cfg)
+        results["models"] = {mode: missing for mode in ("GAUGE", "FOCAL", "RESECTION")}
         return results, None
     for mode in ("GAUGE", "FOCAL"):
         adjusted, new, points, info = refine_focus(views, features, poses, xyz, index, focal=mode == "FOCAL")
@@ -75,6 +77,7 @@ def compare(views, features, edges, checks, previous, cfg):
     extra, attempts = resect(adjusted, features, new, points, index, cfg)
     fitted = finish_map(report, seed, adjusted, features, new, points, index, info, walk, start, extra=extra)
     results["models"]["RESECTION"] = describe(fitted, checks, adjusted, cfg)
+    results["models"]["RESECTION"]["residualScope"] = "TRIANGULATION_OBSERVATIONS_PLUS_PNP_TRAIN_INLIERS"
     results.update(resection=attempts, localizedOnly=[views[i].image_id for i in extra],
                    status=fitted["status"], seconds=perf_counter()-start)
     for variant in results["models"].values():
@@ -119,7 +122,7 @@ def run(confirmation=False, save=False):
             print(key, n, result["status"], previous["check"]["separated"]["transferred"], flush=True)
             for method, m in result["models"].items():
                 s = m["check"]["separated"]
-                print(" ", method, m["adjustment"]["status"], round(m["adjustment"]["selectedFocalPx"], 2),
+                print(" ", method, m["adjustment"]["status"], m["adjustment"].get("selectedFocalPx"),
                       m["registered"], s["transferred"], "/", s["probes"], s["midReprojectionPx"]["p50"], flush=True)
         if fit is not None:
             # This is always the predeclared resection variant, never a choice using check outcomes.

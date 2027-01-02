@@ -16,6 +16,8 @@ const photo=z.object({
   maxFeatures:count.optional(),clippedDark:frac,clippedLight:frac,edgeFraction:frac,laplacianVariance:n.nonnegative(),
 });
 const trial=z.object({registeredImages:z.array(key).max(32),registeredCameras:count.max(32),
+  localizedOnly:z.array(key).max(18).optional(),triangulatingCameras:count.max(20).optional(),
+  bundleAdjustment:z.object({status:key,selectedFocalPx:n.positive().optional()}).optional(),
   pointCount:count.max(1500),multiViewLandmarks:count.optional(),usableEdges:count,
   reprojectionPx:z.object({p50:n.nullable(),p95:n.nullable()}),summedStageMs:n.nonnegative(),
   evidenceStatus:z.literal('MAP_ONLY'),physicalAccuracy:z.null(),scaleVerified:z.literal(false)});
@@ -32,6 +34,7 @@ export const capture=z.object({
   artifacts:z.record(z.string().regex(/^[a-z0-9.-]+$/),artifact),
   selected:method.optional(),candidates:z.partialRecord(method,z.object({prefixes:z.array(trial).length(1)})).optional(),
   protocolWinner:method.optional(), walkProtocol:hash.optional(),
+  focusProtocol:hash.optional(),lensAssumption:z.literal('SAME_CAMERA_NO_ZOOM').optional(),
   previewPolicy:z.enum(['PROTOCOL_WINNER','WALK_IF_EQUAL_REGISTRATION']).optional(),
   overlap:z.array(pair).max(496).default([]),graph:z.array(z.array(key).max(32)).max(32).default([]),
   coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/).nullable().optional(),
@@ -40,6 +43,9 @@ export const capture=z.object({
   runtime:z.object({wallSeconds:n.nonnegative()}),
 }).refine(r=>{
   const ids=[...r.images,...r.intake.failed].map(v=>v.imageId);
+  if(!!r.focusProtocol!==!!r.lensAssumption||r.focusProtocol&&(!r.walkProtocol||r.sourceMode!=='real'||
+    r.images.some(v=>!v.duplicateOf&&(v.intrinsics!=='ESTIMATED_INTRINSICS'||
+      v.resolution.some((x,j)=>x!==r.images[0].resolution[j])))))return false;
   if((r.sourceMode==='synthetic')!==(r.intake.example==='R12_WALK')||
     (r.sourceMode==='synthetic'&&(r.intake.collectionId!=='simulation-r12-walk'||ids.length!==20||
       !ids.every((k,i)=>k==='simulation-'+String(i).padStart(2,'0')))))return false;
@@ -72,6 +78,11 @@ export const capture=z.object({
     }else if(r.selected!==r.protocolWinner)return false;
   }
   const registered=r.images.filter(v=>v.registered).map(p=>p.imageId);
+  const walk=r.candidates.WALK_ROOTSIFT?.prefixes[0];
+  if(walk?.localizedOnly&&(!r.focusProtocol||!walk.triangulatingCameras||
+    walk.triangulatingCameras+walk.localizedOnly.length!==walk.registeredCameras||
+    new Set(walk.localizedOnly).size!==walk.localizedOnly.length||
+    !walk.localizedOnly.every(k=>walk.registeredImages.includes(k))))return false;
   return !!choice&&choice.registeredCameras===registered.length&&sameKeys(registered,choice.registeredImages)&&
     r.registrationPerSubmitted===registered.length/r.submitted&&hasCloud===(choice.pointCount>0)&&
     hasCloud===(registered.length>=2)&&r.images.every(p=>p.duplicateOf!==null||
@@ -105,21 +116,23 @@ export function planeMatches(p:Support,samples:number[][]){
     p.supportIndices.length<=p.supportCandidates&&new Set(p.supportIndices).size===p.supportIndices.length&&
     p.supportIndices.every(i=>i<samples.length&&Math.abs(c[0]*samples[i][0]+c[1]*samples[i][1]+c[2]*samples[i][2]+c[3])<=p.band+1e-8);
 }
-export const geometry=opticalData.extend({
+export const relativeOptical=opticalData.extend({
   scaleSource:z.literal('ESSENTIAL_BASELINE'),scaleStatus:z.literal('RELATIVE_SCALE'),
-  coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),datasetId:z.enum(['local-capture','r12-image-walk']),storeId:z.null(),
+  coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),storeId:z.null(),
   supportPlane:plane.optional(),
-  cameras:z.array(opticalData.shape.cameras.element.extend({evidenceStatus:z.literal('ESTIMATED_RELATIVE_POSE'),
+  cameras:z.array(opticalData.shape.cameras.element.extend({evidenceStatus:z.enum(['ESTIMATED_RELATIVE_POSE','RESECTED_REVIEW_ONLY']),
     intrinsicSource:z.enum(['ESTIMATED_INTRINSICS','SUPPLIED_INTRINSICS_UNVERIFIED']),
     worldToCamera:z.array(z.tuple([n,n,n,n])).length(3)})).min(2).max(32),
 }).refine(g=>coherentGeometry(g)&&(!g.supportPlane||g.supportPlane.sourceFrame===g.coordinateFrame&&
   (g.supportPlane.status==='UNAVAILABLE'||g.supportPlane.cameras<=g.cameras.length&&planeMatches(g.supportPlane,g.cloud.samples)))&&
   g.cameras.every(c=>c.worldToCamera.every((row,i)=>
   row.every((_,j)=>Math.abs(row.reduce((total,v,k)=>total+v*c.cameraToWorld[k][j],0)-Number(i===j))<1e-6))));
+export const geometry=relativeOptical.safeExtend({datasetId:z.enum(['local-capture','r12-image-walk'])});
 type Geometry=z.infer<typeof geometry>;
 
 export function fitsCapture(r:Capture,g:Geometry){
   const keys=r.images.filter(p=>p.registered).map(p=>p.imageId);
+  const selected=r.selected?r.candidates?.[r.selected]?.prefixes[0]:undefined;
   const expected=[r.intake.manifestChecksum,...r.images.filter(v=>!v.duplicateOf).map(v=>v.sourceChecksum)];
   return r.selected&&g.sessionId===r.intake.collectionId&&r.coordinateFrame===g.coordinateFrame&&
     (r.sourceMode==='synthetic')===(g.datasetId==='r12-image-walk')&&(!g.supportPlane||r.selected==='WALK_ROOTSIFT')&&
@@ -129,6 +142,9 @@ export function fitsCapture(r:Capture,g:Geometry){
     g.cameras.length===keys.length&&g.cameras.every(c=>{
       const image=r.images.find(p=>p.imageId===c.cameraId);
       return c.cameraId===c.imageId&&image?.registered&&image.intrinsics===c.intrinsicSource&&
+        (c.evidenceStatus==='RESECTED_REVIEW_ONLY')===!!selected?.localizedOnly?.includes(c.imageId)&&
+        (selected?.bundleAdjustment?.selectedFocalPx===undefined||
+          selected.bundleAdjustment.selectedFocalPx===c.intrinsicMatrix[0][0])&&
         image.resolution.every((n,i)=>c.resolution[i]===n);
     });
 }

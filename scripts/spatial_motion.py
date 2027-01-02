@@ -125,7 +125,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--fetch", choices=sorted(SUFFIX), help="Explicit opt-in. Verify or retrieve one pinned public clip.")
-    choice.add_argument("--clip", choices=[c["id"] for c in plan()["clips"]], help="Evaluate one specified clip only.")
+    choice.add_argument("--clip", choices=[c["id"] for c in plan()["clips"] if c["split"] == "diagnostic"],
+                        help="Evaluate one diagnostic clip only.")
     parser.add_argument("--no-save", action="store_true", help="Do not publish artifacts.")
     opts = parser.parse_args()
     if opts.fetch:

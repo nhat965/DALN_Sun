@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 from scipy.spatial import cKDTree
 
-from .capture import require, stats, validate_sequence
+from .capture import digest, require, stats, validate_sequence
 from .multiview import triangulate
 
 
@@ -90,10 +90,23 @@ def transfer_triplet(group, transforms, xy, cfg):
 
 
 def agreement(views, checks, result, cfg):
+    validate_sequence(views)
     ids = {v.image_id for v in views}
     poses = {c["imageId"]: np.array(c["worldToCamera"]) for c in result["cameras"]}
     require(len(poses) == result["registeredCameras"] and set(poses) <= ids and len(checks) == len(views)-2,
             "PROBE_SCOPE")
+    lookup = {v.image_id: v for v in views}
+    for camera in result["cameras"]:
+        view = lookup[camera["imageId"]]
+        require(camera["cameraId"] == view.camera_id and camera["resolution"] == list(view.gray.shape[::-1])
+                and np.array_equal(view.k, camera["intrinsicMatrix"])
+                and camera.get("calibrationVersion") == result.get("calibrationVersion")
+                and camera.get("coordinateFrame") == result.get("coordinateFrame"), "PROBE_INTRINSICS")
+    if result.get("calibrationVersion"):
+        import json
+        origin = [(lookup[c["imageId"]].key, c["intrinsicMatrix"], c["worldToCamera"]) for c in result["cameras"]]
+        require(digest(json.dumps(origin, allow_nan=False, separators=(",", ":")).encode()) ==
+                result["calibrationVersion"], "PROBE_CALIBRATION")
     groups = {k: dict(probes=0, available=0, front=0, assessed=0, transferred=0, errors=[])
               for k in ("all", "separated")}
     slots = []

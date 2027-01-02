@@ -129,6 +129,7 @@ def sample(name):
     mask = np.broadcast_to(mask, (h, w)).copy()
     gray[:, kept:, :] = 0
     checksums = [digest(x.tobytes()) for x in gray]
+    require(set(checksums[1::2]).isdisjoint(checksums[::2]), "REPEATED_EVALUATION_RASTER")
     scope = digest(json.dumps([PIN, name, source["sha256"], indices, checksums]).encode())
     focal = float(spec["decode"]["focal"])
     k = np.array([[focal, 0, (w-1)/2], [0, focal, (h-1)/2], [0, 0, 1.]])
