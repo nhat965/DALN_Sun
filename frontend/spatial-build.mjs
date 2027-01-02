@@ -30,6 +30,7 @@ export function buildIdentity(root = here) {
   // These shared modules are bundled into the local annotation worker by Vite.
   if(source.includes('src/intelligence/inventory/spatial/panel.worker.ts')){
     for(const name of ['optical_panel','panel_fit','geometry'])source.push('../packages/shopmap/'+name+'.mjs');
+    source.push('../packages/contracts/shelf_image_note.mjs');
   }
   const bundles = ['index.html','.vite/manifest.json',...collect(dist,'assets')];
   return {version:'smartstore.spatial.build.1',source:fingerprint(root,source),bundle:fingerprint(dist,bundles)};

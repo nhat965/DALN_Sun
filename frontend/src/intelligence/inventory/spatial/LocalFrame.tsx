@@ -5,7 +5,7 @@ import { base } from './api';
 import type { Capture, Geometry } from './captureContract';
 
 export type Shot=Pick<Capture['images'][number],'imageId'|'sourceChecksum'|'resolution'|'intrinsics'|'orientation'|'originalSize'>;
-type FrameProps={scene:Geometry;photo:Shot;role:string;local:boolean;siteVersion?:string;points:Pixel[];
+type FrameProps={scene:Geometry;photo:Shot;role:string;local:boolean;siteVersion?:string;points:Pixel[];ready?:(ok:boolean)=>void;
   mark?: (pixels:Pixel[])=>void;projected?:(Pixel|null)[];support?:number[]};
 const accepted=['image/jpeg','image/webp','image/png'];
 async function decode(file:File,p:Shot){
@@ -23,7 +23,7 @@ async function decode(file:File,p:Shot){
   return image;
 }
 const polygon=(a:Pixel[])=>a.map(p=>p.join(',')).join(' ');
-export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,projected=[],support=[]}:FrameProps){
+export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,ready,projected=[],support=[]}:FrameProps){
   const [w,h]=p.resolution;
   const [u,U]=useState(''),[v,V]=useState('');
   const [message,notify]=useState('');
@@ -41,6 +41,7 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,pro
   };
   const load=async(file?:File)=>{
     const id=++run.current;
+    ready?.(false);
     const ctx=canvas.current?.getContext('2d');
     ctx?.clearRect(0,0,w,h);
     notify('');
@@ -51,6 +52,7 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,pro
       bitmap=await decode(file,p);
       if(id!==run.current)return;
       ctx.drawImage(bitmap,0,0,w,h);
+      ready?.(true);
       notify('Ảnh khớp mã kiểm tra. Vị trí đã quy về kích thước ảnh dùng khi dựng.');
     }catch{
       if(id===run.current)notify('Tệp không khớp mã, kích thước hoặc chiều ảnh. Đã ẩn ảnh.');
@@ -59,6 +61,7 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,pro
   // Only a server-validated Site03 study may supply a photo URL. Local reports cannot trigger requests.
   useEffect(()=>{
     if(!siteVersion)return;
+    ready?.(false);
     const controller=new AbortController(),{signal}=controller;
     const ctx=canvas.current?.getContext('2d');
     ctx?.clearRect(0,0,w,h);notify('Đang kiểm tra ảnh…');
@@ -72,11 +75,12 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,pro
         {...p,originalSize:[w,h],orientation:1});
       try{
         if(signal.aborted)return;
-        ctx?.drawImage(bitmap,0,0);notify('');
+        if(!ctx)throw Error('CANVAS');
+        ctx.drawImage(bitmap,0,0);notify('');ready?.(true);
       }finally{bitmap.close();}
     })().catch(()=>{if(!signal.aborted)notify('Không có ảnh khớp phiên bản. Chỉ hiển thị điểm chiếu.');});
     return ()=>controller.abort();
-  },[p.imageId,p.sourceChecksum,w,h,siteVersion,attempt]);
+  },[p.imageId,p.sourceChecksum,w,h,siteVersion,attempt,ready]);
   const radius=Math.max(w,h)*.01;
   const valid=(s:string,max:number)=>/^\d{1,4}$/.test(s)&&Number(s)<max;
   return <section className="st-frame st-stack">

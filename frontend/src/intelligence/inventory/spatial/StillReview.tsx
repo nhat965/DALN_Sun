@@ -75,7 +75,7 @@ function Compare({s}:{s:Study}){
       Xem số liệu ở trên hoặc chạy <code>npm run retail:spatial:images</code> khi đã có nguồn Site03.</p>
       <Button onClick={()=>void result.refetch()}>Đọc lại bản dựng</Button></div>:
       geo&&mark?<Suspense fallback={<Loading label="Đang nạp ảnh kệ…"/>}><LocalPanel g={geo} key={geo.geometryVersion}
-        media="site03" version={d.parent} r={{sourceMode:'real',solverImageIds:d.images.map(p=>p.id),
+        media="site03" version={d.parent} r={{sourceMode:'real',sourceRevision:d.source,solverImageIds:d.images.map(p=>p.id),
           images:geo.cameras.map(c=>({imageId:c.imageId,resolution:c.resolution,
             sourceChecksum:d.images.find(p=>p.id===c.imageId)!.checksum}))}}/></Suspense>:
       geo?<OpticalViewer key={geo.geometryVersion} review={geo} order={d.images.map(p=>p.id)}/>:

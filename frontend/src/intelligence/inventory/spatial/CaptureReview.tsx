@@ -140,7 +140,8 @@ function LocalWorkspace({result}:{result:LocalResult}){
     {review?.supportPlane?.status==='UNAVAILABLE'&&<p className="st-advice">Chưa đủ dữ liệu để định hướng mặt phẳng.
       Chụp thêm phần sàn trong ít nhất bốn góc khác nhau, giữ máy thẳng và nhìn gần ngang.</p>}
     {review&&editing?<Suspense fallback={<Loading label="Đang mở công cụ mặt kệ…"/>}>
-      <LocalPanel g={review} r={r} media={r.intake.example?'example':'local'}/></Suspense>:review?<OpticalViewer review={review} order={r.solverImageIds}
+      <LocalPanel g={review} r={{...r,sourceRevision:r.intake.manifestChecksum}} media={r.intake.example?'example':'local'}/>
+    </Suspense>:review?<OpticalViewer review={review} order={r.solverImageIds}
       plane={review.supportPlane?.status==='SUPPORT_CANDIDATE'?review.supportPlane:undefined}/>:
       r.geometryVersion&&<p className="st-advice">Chọn cùng lúc báo cáo và tệp kết thúc bằng <code>-capture-review.json</code> để xem điểm 2D/3D.</p>}
     <details className="st-trace"><summary>Nguồn của báo cáo</summary>

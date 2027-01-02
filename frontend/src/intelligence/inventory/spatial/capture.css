@@ -22,4 +22,8 @@
 .st-frame-draw canvas { display:block; width:100%; }
 .st-frame-draw svg { position:absolute; inset:0; height:100%; width:100%; }
 .st-frame-draw[data-mark=true] svg { cursor:crosshair; }
+.iv .st-sheet { padding:12px; margin-top:8px; border-radius:9px; background:var(--st-soft); }
+.iv .st-sheet .st-row { align-items:end; }
+.iv .st-sheet .iv-check { min-height:44px; }
+.st-sheet label,.st-sheet label input { min-width:0; max-width:100%; }
 @container (max-width:840px) { .st-frame-grid { grid-template-columns:minmax(0,1fr); } }

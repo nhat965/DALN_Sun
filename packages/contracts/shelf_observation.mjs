@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { assertEvidenceData, evidenceChecksum, evidenceId, freezeEvidence, requireEvidence } from './evidence_state.mjs';
 import { isDay } from './inventory_source.mjs';
+import { validateImageNote } from './shelf_image_note.mjs';
 
 export const shelfObservationVersion='shelf.observation.1';
 export const availabilityStates=Object.freeze(['AVAILABLE_OBSERVED','EMPTY_OBSERVED','LOW_AVAILABILITY_CANDIDATE',
@@ -30,6 +31,22 @@ function finalize(record){
 }
 
 export function isShelfObservation(value){ return valid.has(value); }
+
+// Typed intake of an explicit local image note, never a pilot handoff or an inventory event.
+// Counts and visibility are reviewer assertions. No physical camera, SKU, shelf or clock is known.
+export function unboundImageReview(expected,note){
+  assertEvidenceData(expected);
+  assertEvidenceData(note);
+  const validated=validateImageNote(expected,note);
+  const {source,marks}=validated;
+  const {datasetId,sourceRevision,sessionId,imageId,sourceChecksum,geometryVersion,calibrationVersion}=source;
+  return finalize({datasetId,sourceRevision,sessionId,imageId,sourceChecksum,geometryVersion,calibrationVersion,
+    sourceId:'local-image-review',observationType:'REGION_REVIEW',bindingStatus:'UNBOUND',
+    evidenceClass:'UNVERIFIED_MANUAL',coordinateFrame:'IMAGE_XY',imageRegion:marks.polygon,
+    fullCompartmentClaim:marks.entireCompartment,visibilityClaim:marks.visibility,manualLabel:marks.label,
+    visibleObjectCount:marks.count,sourceReferences:[sourceRevision,sourceChecksum,evidenceChecksum(validated)],
+    qualityFlags:['UNVERIFIED_MANUAL','NO_CLOCK','NO_SKU','NO_PHYSICAL_PLACEMENT','NO_AVAILABILITY_INFERENCE']});
+}
 
 // Only the 14 reviewed pixel examples can cross into the interactive workspace.
 export function centroidReview(annotation){

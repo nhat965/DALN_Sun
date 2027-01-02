@@ -5,6 +5,7 @@ import { Button, Loading, Status } from '../../../ui/primitives';
 import { fmt } from '../contract';
 import type { Geometry } from './captureContract';
 import { LocalFrame, type Shot } from './LocalFrame';
+import ImageWorksheet from './ImageWorksheet';
 import { OpticalViewer } from './OpticalViewer';
 import type { Reply, Request } from './panel.worker';
 import type { SiteSelection } from './siteScene';
@@ -27,7 +28,7 @@ async function savePanel(p:Panel,sourceMode:string){
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-type Source={sourceMode:'real'|'synthetic';images:Shot[];solverImageIds:string[]};
+type Source={sourceMode:'real'|'synthetic';images:Shot[];solverImageIds:string[];sourceRevision:string};
 type Access={g:Geometry;r:Source;media:'local'|'example'}|{g:Geometry;r:Source;media:'site03';version:string};
 function Pair({g,r,anchor,target,media,siteVersion}:{g:Geometry;r:Source;anchor:string;target:string;
   media:Access['media'];siteVersion?:string}){
@@ -36,6 +37,7 @@ function Pair({g,r,anchor,target,media,siteVersion}:{g:Geometry;r:Source;anchor:
   const [method,choose]=useState<Panel['method']>('PLANE');
   const [busy,wait]=useState(false);
   const [focus,select]=useState<SiteSelection>({camera:anchor});
+  const [canRead,ready]=useState(false);
   const task=useRef<Worker|null>(null);
   function reset(){
     task.current?.terminate();task.current=null;set(undefined);wait(false);select({camera:anchor});
@@ -79,11 +81,18 @@ function Pair({g,r,anchor,target,media,siteVersion}:{g:Geometry;r:Source;anchor:
           local?' Ảnh gốc chỉ mở trong thẻ này khi chưa hiệu chỉnh méo và khớp SHA-256. Không gửi ảnh lên máy chủ.':
           ' Bộ ví dụ chỉ hiển thị điểm chiếu.'}</p>
       <div className="st-frame-grid">
-        <LocalFrame key={anchor} scene={g} photo={photo(anchor)} role="Ảnh đầu" local={local} siteVersion={siteVersion} points={roi} support={support}
+        <LocalFrame key={anchor} scene={g} photo={photo(anchor)} role="Ảnh đầu" local={local} siteVersion={siteVersion}
+          points={roi} support={support} ready={ready}
           mark={v=>{reset();region(v);control([]);}}/>
         <LocalFrame key={target} scene={g} photo={photo(target)} role="Ảnh đối chiếu" local={local} siteVersion={siteVersion} points={guide}
           support={support} projected={corners} mark={method==='GUIDED'?v=>{reset();control(v);}:undefined}/>
       </div>
+      {canRead&&r.sourceMode==='real'&&media!=='example'&&<ImageWorksheet source={{
+        datasetId:siteVersion?'perceive-multiview-retail-tracking':'local-capture',
+        sourceRevision:r.sourceRevision,sessionId:g.sessionId,imageId:anchor,
+        sourceChecksum:photo(anchor).sourceChecksum,resolution:photo(anchor).resolution,
+        geometryVersion:g.geometryVersion,calibrationVersion:g.calibrationVersion,
+      }} roi={roi} mark={v=>{reset();region(v);control([]);}}/>}
       <div className="st-row">
         <Button variant="primary" disabled={busy||roi.length!==4||(method==='GUIDED'&&guide.length!==4)}
           onClick={run}>Dựng mặt kệ</Button>
