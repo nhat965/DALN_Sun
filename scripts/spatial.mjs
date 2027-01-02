@@ -16,6 +16,7 @@ const taskModules = {
   floor:'scripts.spatial_floor',
   screen:'scripts.spatial_screen',
   walk:'scripts.spatial_walk',
+  motion:'scripts.spatial_motion',
   shelf:'packages.dataset_validation.shelf_count_audit',
   transfer:'packages.dataset_validation.shelf_category_transfer', storage:'packages.dataset_manifest.inventory_storage',
 };

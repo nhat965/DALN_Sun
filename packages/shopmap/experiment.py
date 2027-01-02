@@ -88,7 +88,7 @@ def compact(result):
     return {k: v for k, v in result.items() if k not in ("cameras", "points", "graph", "calibrationVersion")}
 
 
-def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None):
+def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None, probe_centers=None):
     methods, traces, sift = {}, {}, None
     selected = list(cfg["matching"]["methods"])
     if affine:
@@ -115,6 +115,8 @@ def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None)
                 controls[method] = raw_controls(f, cfg["matching"]["ratio"])
         if method == "SIFT":
             sift = f, edges
+        if probe_centers is not None:
+            probe_centers[method] = [feature.xy for feature in f]
         results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"], seed_trials=seeds,
                              walk=walk if method == "WALK_ROOTSIFT" else None)
                    for n in sizes]
@@ -127,10 +129,10 @@ def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None)
     return methods, traces, sift
 
 
-def capture_selection(traces, preview=None):
+def capture_selection(traces, preview=None, *, index=0):
     """Return the protocol winner separately from the requested walk preview."""
     def rank(method):
-        result = traces[method]["solutions"][0]
+        result = traces[method]["solutions"][index]
         return result["registeredCameras"], result.get("multiViewLandmarks", 0), result["pointCount"]
 
     winner = max(traces, key=rank)

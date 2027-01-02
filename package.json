@@ -73,6 +73,7 @@
     "retail:spatial:experiment": "node scripts/spatial_experiment.mjs",
     "retail:spatial:simulate": "node scripts/spatial_simulate.mjs",
     "retail:spatial:benchmark": "node scripts/spatial_benchmark.mjs",
+    "retail:spatial:motion": "node scripts/spatial.mjs motion",
     "retail:spatial:benchmark-ui": "node scripts/spatial_browser_benchmark.mjs",
     "retail:spatial:pilot": "node scripts/spatial_pilot.mjs",
     "test:spatial-twin": "node --test tests/shopmap.test.mjs && node --test tests/shopmap_source_review.test.mjs tests/shopmap_vertical.test.mjs tests/shopmap_vertical_observer.test.mjs tests/spatial_api.test.mjs tests/spatial_launch.test.mjs tests/spatial_layout.test.mjs tests/spatial_pilot.test.mjs tests/spatial_registration.test.mjs tests/spatial_replay.test.mjs tests/spatial_shelf.test.mjs",
