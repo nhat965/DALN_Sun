@@ -51,11 +51,13 @@ function compile(c){
     const row=method==='WALK_ROOTSIFT'?base.scores[method].prefixes.at(-1):last.models[method];
     if(!row){
       check(!sample && metric.status==='NOT_RUN' && metric.assessed===0 && metric.transferred===0,'MISSING_MODEL');
-      return {method,...metric,p50:null,p95:null,registered:null};
+      return {method,...metric,p50:null,p95:null,registered:null,adjustment:null};
     }
     const s=score(row);
     check(['probes','assessed','transferred','triples','availableTriples'].every(k=>s[k]===metric[k]),'SCORE_DRIFT');
-    return {method,status:metric.status,registered:row.registered??row.registeredCameras,...s};
+    const adjustment=row.adjustment?{status:row.adjustment.status,reason:row.adjustment.reason??null,
+      focalPx:row.adjustment.selectedFocalPx,initialPx:row.adjustment.initialFocalPx}:null;
+    return {method,status:metric.status,registered:row.registered??row.registeredCameras,adjustment,...s};
   });
   const localized=last.localizedOnly??[];
   if(sample){

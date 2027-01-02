@@ -2,22 +2,22 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { Focus } from 'lucide-react';
 import { Loading } from '../../../ui/primitives';
 import { fmt } from '../contract';
-import { opticalScene, type SiteSelection } from './siteScene';
-import type { OpticalData, Region } from './opticalContract';
+import { opticalScene, type DisplayRegion, type SiteSelection } from './siteScene';
+import type { OpticalData } from './opticalContract';
 import type { Support } from './captureContract';
 import { SitePlan } from './SitePlan';
 
 const Cloud=lazy(()=>import('./SiteCloud'));
-const empty:Region[]=[];
+const empty:DisplayRegion[]=[];
 export function OpticalViewer({review,order,regions=empty,selection,change,plane}:{
   plane?:Support;
-  review:OpticalData;order:string[];regions?:Region[];selection?:SiteSelection;change?:(value:SiteSelection)=>void;
+  review:OpticalData;order:string[];regions?:DisplayRegion[];selection?:SiteSelection;change?:(value:SiteSelection)=>void;
 }) {
   const [current,pick]=useState<SiteSelection>({camera:review.cameras[0].cameraId});
   const focus=selection??current;
   const select=change??pick;
   const [mode,view]=useState('3D');
-  const [frustum,show]=useState(true);
+  const [frustum,show]=useState(()=>!(selection?.object && review.cameras.length>7));
   const [audit,toggle]=useState(true);
   const active=audit?plane:undefined;
   const scene=useMemo(()=>opticalScene(review,order,regions,active),[review,order,regions,active]);

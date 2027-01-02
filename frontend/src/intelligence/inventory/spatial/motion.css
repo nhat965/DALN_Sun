@@ -12,6 +12,13 @@
 .st-motion-frames button[aria-pressed=true] { box-shadow:inset 0 0 0 2px currentColor; font-weight:bold; }
 .st-motion-frames button:focus-visible { outline:3px solid var(--color-accent); }
 .st-site .st-trace a { color:var(--st-link); text-decoration:underline; }
+.st-site>.view-toggle { justify-self:start; max-width:100%; flex-wrap:wrap; }
+.st-rail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:14px; }
+.st-rail-grid figure { margin:0; }
+.st-rail-grid figcaption { margin:0 0 6px; font-weight:600; }
+.st-marked { display:block; background:#18324d; width:100%; border-radius:8px; }
+.st-site .st-panel-trials { grid-template-columns:minmax(0,1fr); gap:7px; }
+.st-site .st-panel-trials button { line-height:1.45; }
 @container (max-width:600px) {
   .st-motion-frames { grid-template-columns:repeat(5,minmax(26px,1fr)); }
 }

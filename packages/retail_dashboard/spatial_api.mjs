@@ -24,7 +24,7 @@ const layoutParams=['scenario','shelf','target','camera','sku',...numeric];
 const routes={
   'pilot.json':[...fields.map(([k])=>k),'zones'], 'templates.json':[],
   'readiness.json':[], 'geometry.json':['source','version','clip'], 'reconstruction.json':['version'],
-  'motion.json':['clip'],
+  'motion.json':['clip'],'panels.json':['clip','version'],
   'cameras.json':['camera','controls','version'], 'inventory.json':temporal,
   'replay.json':temporal, 'conflicts.json':[...temporal,'offset','limit'],
   'evidence.json':[...temporal,'sku'], 'annotation.json':['sample','index'],
@@ -71,10 +71,14 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
     try{
       const q=parse(name,raw);
       signal?.throwIfAborted();
-      if(name==='motion.json'||q.source==='motion'){
+      if(name==='motion.json'||name==='panels.json'||q.source==='motion'){
         ensure(q.clip && (name==='motion.json'||/^[0-9a-f]{64}$/.test(q.version)));
         const {motionStudy}=await import('../dataset_manifest/spatial_motion.mjs');
         const item=motionStudy(q.clip,q.version);
+        if(name==='panels.json'){
+          const {opticalPanels}=await import('../dataset_manifest/spatial_panels.mjs');
+          return respond(item.info,opticalPanels(item));
+        }
         return respond(item.info,name==='geometry.json'?item.sample:item.summary);
       }
       ensure(q.clip===undefined);

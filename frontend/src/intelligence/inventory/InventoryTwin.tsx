@@ -88,7 +88,7 @@ export default function InventoryTwin({ onTabChange }: { onTabChange: (tab: stri
     }
     if (change.date && change.date !== date) delete next.lastSeen;
     if (next.tab !== 'pickup') delete next.rcReview;
-    if (next.tab !== 'motion') delete next.clip;
+    if (next.tab !== 'motion') {delete next.clip;delete next.panels;}
     if (next.tab !== 'commercial') {
       for (const key of Object.keys(params)) if (key.startsWith('cg')) delete next[key];
     }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createSpatialApi, spatialBase } from '../../packages/retail_dashboard/spatial_api.mjs';
-import { motion, motionGeometry, matchesMotion, clips } from '../src/intelligence/inventory/spatial/motionContract.ts';
+import { motion, motionGeometry, matchesMotion, clips, panels, matchesPanel } from '../src/intelligence/inventory/spatial/motionContract.ts';
 
 test('portable motion samples are isolated by clip and match each research summary, including missing slots',async t=>{
   const api=createSpatialApi('.');
@@ -21,6 +21,16 @@ test('portable motion samples are isolated by clip and match each research summa
     }
     const geometry=motionGeometry.parse((await get('geometry',{clip,source:'motion',version:study.geometryVersion})).body);
     assert.ok(matchesMotion(study,geometry));
+    const response=await get('panels',{clip,version:study.geometryVersion});
+    if(['endcap','shelves'].includes(clip)){
+      const p=panels.parse(response.body);
+      assert.ok(matchesPanel(study,p));
+      const wrong=structuredClone(p);
+      wrong.data.check.frame=wrong.data.anchor.frame;
+      assert.ok(!matchesPanel(study,wrong));
+      p.data.cases[0].stats.valid=0;
+      assert.ok(!panels.safeParse(p).success);
+    }else assert.equal(response.status,400);
     for(const other of samples)assert.equal(matchesMotion(other,geometry),false);
     samples.push(study);
     geometry.data.cameras[0].imageId='img-999999';

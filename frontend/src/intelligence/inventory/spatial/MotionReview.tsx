@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Aperture, ScanLine } from 'lucide-react';
 import { Button, Empty, ErrorState, Loading, Status } from '../../../ui/primitives';
 import { fmt, type Navigate, type Query } from '../contract';
@@ -12,6 +12,7 @@ import './site.css';
 import './capture.css';
 import './motion.css';
 
+const PanelStudy=lazy(()=>import('./PanelStudy'));
 const modes={WALK_ROOTSIFT:'RootSIFT',GAUGE:'Cố định tỷ lệ',FOCAL:'Chung tiêu cự',RESECTION:'Thêm góc PnP'};
 const percent=(x:number|null)=>x===null?'—':fmt(x*100,1)+'%';
 const error=(x:number|null)=>x===null?'Chưa đo':fmt(x,2)+' px';
@@ -70,6 +71,10 @@ function Support({s}:{s:Study}){
         <small>{m.registered} góc · Trung vị {error(m.p50)} · P95 {error(m.p95)}</small>
       </>}
     </div>)}
+    {last.adjustment&&<p className="st-advice" data-state={last.adjustment.reason?'action':undefined}>
+      {last.adjustment.status==='REFINED'?'Khớp tiêu cự từ '+fmt(last.adjustment.initialPx)+' lên mức ':
+        'Ước lượng tiêu cự chưa hội tụ. Giữ tiêu cự giả định '}{fmt(last.adjustment.focalPx,2)} px.
+    </p>}
     <p>Trung vị và P95 chỉ tính trên điểm đo được. Độ lệch trên ảnh chưa cho biết sai số ngoài thực địa.</p>
     <details><summary>Cách kiểm tra và giới hạn</summary>
       <p>Đo dịch chuyển từ khung xen giữa sang ba ảnh liên tiếp. Điểm kiểm tra cách đặc trưng của cả bốn cách ghép
@@ -129,7 +134,7 @@ function Reconstruction({s}:{s:Study}){
   </div>;
 }
 
-function Experiment({clip}:{clip:string}){
+function Experiment({clip,panels,view}:{clip:string;panels:boolean;view:(which:boolean)=>void}){
   const q=useSpatial('motion',{clip},motion,'',true,r=>r.sessionId===clip);
   const r=q.data;
   if(q.isError)return <ErrorState error={q.error} onRetry={()=>void q.refetch()}/>;
@@ -142,8 +147,12 @@ function Experiment({clip}:{clip:string}){
       <Status>{d.split==='confirmation'?'Kiểm tra riêng · Cùng video Tokyo':'Thử nghiệm ban đầu'}</Status>
     </div>
     {d.keptRows<432&&<p>Chỉ dùng {d.keptRows} dòng trên cùng trong ảnh cao 432 px để xem kết cấu phía trên.</p>}
-    <div className="st-layout"><Reconstruction s={r}/><Support s={r}/></div>
-    <Quality s={r}/>
+    {['endcap','shelves'].includes(clip)&&<div className="view-toggle" role="group" aria-label="Nội dung góc quay">
+      <button aria-pressed={!panels} onClick={()=>view(false)}>Ghép góc quay</button>
+      <button aria-pressed={panels} onClick={()=>view(true)}>Kiểm tra mặt kệ</button>
+    </div>}
+    {panels?<Suspense fallback={<Loading label="Đang mở mốc kệ…"/>}><PanelStudy s={r}/></Suspense>:
+      <><div className="st-layout"><Reconstruction s={r}/><Support s={r}/></div><Quality s={r}/></>}
     <footer className="st-trace">
       <p>{s.author} · <a href={s.provenance} target="_blank" rel="noreferrer">{s.title}</a> ·{' '}
         <a href={s.licenseReference} target="_blank" rel="noreferrer">{s.license}</a> · Bản {r.sourceRevision}</p>
@@ -159,14 +168,16 @@ function Experiment({clip}:{clip:string}){
 
 export default function MotionReview({navigate,params}:{navigate:Navigate;params:Query}){
   const clip=params.clip??'endcap';
-  if(!Object.hasOwn(clips,clip))return <Empty title="Đoạn quay không hợp lệ"
-    action={<Button onClick={()=>navigate({clip:undefined})}>Về đoạn đầu</Button>}/>;
+  if(!Object.hasOwn(clips,clip)||(params.panels!==undefined&&
+    (params.panels!=='1'||!['endcap','shelves'].includes(clip))))return <Empty title="Đoạn quay không hợp lệ"
+    action={<Button onClick={()=>navigate({clip:undefined,panels:undefined})}>Về đoạn đầu</Button>}/>;
   return <div className="st-root st-site">
     <header className="st-row st-between st-heading">
       <div><h2><Aperture size={19}/> Dựng từ 20 góc quay <Status>Chỉ xem</Status></h2>
         <p>Mỗi đoạn có hệ tọa độ riêng · Camera chưa hiệu chuẩn</p></div>
       <div className="st-row">
-        <label>Đoạn quay<select value={clip} onChange={e=>navigate({clip:e.target.value},true)}>
+        <label>Đoạn quay<select value={clip} onChange={e=>navigate({clip:e.target.value,
+          panels:['endcap','shelves'].includes(e.target.value)?params.panels:undefined},true)}>
           {Object.entries(clips).map(([k,label])=><option key={k} value={k}>{label}</option>)}
         </select></label>
         <Button onClick={()=>navigate({tab:'capture'},true)}>Mở bộ ảnh đã xử lý</Button>
@@ -174,6 +185,7 @@ export default function MotionReview({navigate,params}:{navigate:Navigate;params
         <Button onClick={()=>navigate({tab:'twin'},true)}>Bản sao số R12</Button>
       </div>
     </header>
-    <Experiment key={clip} clip={clip}/>
+    <Experiment key={clip} clip={clip} panels={params.panels==='1'}
+      view={which=>navigate({panels:which?'1':undefined},true)}/>
   </div>;
 }

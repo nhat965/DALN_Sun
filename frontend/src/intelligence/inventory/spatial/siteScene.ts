@@ -4,6 +4,7 @@ import type { OpticalData, Region } from './opticalContract';
 import type { ConditionalGeometry } from './floorContract';
 import type { Support } from './captureContract';
 export type V3=[number,number,number];
+export type DisplayRegion=Pick<Region,'id'|'label'|'componentXYZ'>;
 export type ViewCamera = {
   id:string; name:string; center:V3; direction:V3; corners:V3[];
 };
@@ -35,7 +36,7 @@ export function mapScene(map:Cached):Scene {
 // A local optical frame has X right, Y down, Z forward. Present as X,Z,-Y
 // in the existing Z-up viewer. Its horizontal slice has no measured ground.
 const upright=([x,y,z]:V3):V3=>[x,z,-y];
-export function opticalScene(review:OpticalData,order:string[],regions:Region[]=[],plane?:Support):Scene {
+export function opticalScene(review:OpticalData,order:string[],regions:DisplayRegion[]=[],plane?:Support):Scene {
   const mapped=([x,y,z]:V3,ray=false):V3=>plane?
     plane.sourceToSupport.map(([a,b,c,t])=>a*x+b*y+c*z+(ray?0:t)) as V3:upright([x,y,z]);
   const cameras=review.cameras.map(({cameraId:id,cameraToWorld:M,intrinsicMatrix:K,resolution})=>{
