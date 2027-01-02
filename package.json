@@ -64,6 +64,7 @@
     "retail:spatial:centres": "node scripts/spatial.mjs centres",
     "retail:spatial:floor": "node scripts/spatial.mjs floor",
     "retail:spatial:screen": "node scripts/spatial.mjs screen",
+    "retail:spatial:display": "node scripts/spatial.mjs display",
     "retail:spatial:walk": "node scripts/spatial.mjs walk",
     "retail:spatial:rigs": "node scripts/spatial.mjs rigs",
     "retail:spatial:surface": "node scripts/spatial.mjs surface",

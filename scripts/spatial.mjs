@@ -15,6 +15,7 @@ const taskModules = {
   centres:'scripts.spatial_conditional',
   floor:'scripts.spatial_floor',
   screen:'scripts.spatial_screen',
+  display:'scripts.spatial_display',
   walk:'scripts.spatial_walk',
   motion:'scripts.spatial_motion',
   focus:'scripts.spatial_focus',
