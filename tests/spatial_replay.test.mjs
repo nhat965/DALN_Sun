@@ -2,15 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { evidenceChecksum as hash } from '../packages/contracts/evidence_state.mjs';
 import { fixtureInventoryObservation } from '../packages/contracts/inventory_observation.mjs';
-import { spatialInventoryBinding } from '../packages/contracts/spatial_inventory.mjs';
+import { spatialInventoryBinding, evaluateReplayPlacement } from '../packages/contracts/spatial_inventory.mjs';
 import { scenarioData } from '../packages/retail_dashboard/spatial_fixture.mjs';
 import { bindingReadiness, bindAtSnapshot, spatialLedger } from '../packages/retail_dashboard/spatial_binding.mjs';
-import { buildSpatialBundle, createInventorySession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
+import { buildInventoryBundle, buildSpatialBundle, createInventorySession } from '../packages/retail_dashboard/evidence_state_engine.mjs';
 import { indexedReplay, projectSpatialReplay, demandScenario } from '../packages/retail_dashboard/spatial_replay.mjs';
 
 const rice='VN-GAO-01', honey='VN-MAT-01', bread='VN-BANH-01';
 const get=(snapshot,sku=rice)=>snapshot.products.find(p=>p.sku===sku);
 const loc=async(i,sku)=>get(await indexedReplay(i),sku).locations[0];
+
+test('A partial inspection, edited registry or copied ID cannot issue work via the legacy consumer',async()=>{
+  const {registry:{authority}}=await scenarioData();
+  const off=get(await indexedReplay(2));
+  for(const i of [1,5]){
+    const p=get(await indexedReplay(i)), scope=p.placements[0];
+    const observation=p.observations.find(o=>o.kind==='ShelfAvailability' && o.quantity===0);
+    const signals=[{observation,scope}];
+    const swapped={...p.inventory,snapshotId:off.inventory.snapshotId};
+    for(const [input,target] of [[p.inventory,p.inventory],[swapped,off.inventory]]){
+      const binding=spatialInventoryBinding(input,authority,[scope],signals);
+      assert.equal(binding.status,'UNBOUND');
+      assert.throws(()=>buildInventoryBundle(target,binding),{code:'SCOPE_MISMATCH'});
+      const diagnostic=evaluateReplayPlacement(input,authority,[scope],signals);
+      assert.throws(()=>buildInventoryBundle(target,diagnostic),{code:'SCOPE_MISMATCH'});
+    }
+    const foreign={floorId:'other-floor',sessionId:'later'};
+    const moved={...scope,...foreign};
+    for(const evaluate of [spatialInventoryBinding,evaluateReplayPlacement]){
+      const binding=evaluate(p.inventory,{...authority,...foreign},[moved],[{observation,scope:moved}]);
+      assert.equal(binding.status,'UNBOUND');
+    }
+  }
+  assert.equal((await loc(5)).reason,'SHELF_SOURCE_CONFLICT');
+  assert.notEqual((await loc(2)).reason,'SHELF_STOCK_CONFLICT');
+});
 
 test('One store balance, three placements, two products on a shelf and one scoped conflict',async()=>{
   const snapshot=await indexedReplay(1), item=get(snapshot);

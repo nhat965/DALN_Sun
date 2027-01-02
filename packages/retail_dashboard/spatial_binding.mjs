@@ -1,7 +1,7 @@
 // A position is an effective-dated relation, never a second inventory balance.
 import { evidenceChecksum as hash, freezeEvidence } from '../contracts/evidence_state.mjs';
 import { samePlacement } from '../contracts/shelf_observation.mjs';
-import { spatialInventoryBinding } from '../contracts/spatial_inventory.mjs';
+import { evaluateReplayPlacement } from '../contracts/spatial_inventory.mjs';
 import { verifiedInventory } from './inventory_ledger.mjs';
 import { createInventorySession } from './evidence_state_reducer.mjs';
 import { isScenarioProduct, scenarioData } from './spatial_fixture.mjs';
@@ -143,7 +143,7 @@ export function bindAtSnapshot(state,input){
   check(sealed.get(input)===state,'LEDGER_LINEAGE');
   const {authority,current,signals}=input;
   // First resolve mapping authority and overlaps across all shelves, before evaluating each shelf separately.
-  const relation=spatialInventoryBinding(state,authority,current);
+  const relation=evaluateReplayPlacement(state,authority,current);
   if(relation.status!=='BOUND_SYNTHETIC'){
     const reason=explainMissingBinding(input,relation.reason);
     const assessment=record(state,input,relation,null,null,reason);
@@ -152,7 +152,7 @@ export function bindAtSnapshot(state,input){
   const values=relation.placements.map(({placementId})=>{
     const placement=current.find(p=>p.placementId===placementId);
     const matches=signals.filter(r=>r.scope===placement);
-    const binding=spatialInventoryBinding(state,authority,[placement],matches.filter(r=>r.observation));
+    const binding=evaluateReplayPlacement(state,authority,[placement],matches.filter(r=>r.observation));
     const view=availability(input,placement,matches,binding);
     const reason=classify(state,view);
     check(binding.reason==='SHELF_SOURCE_CONFLICT' || binding.placements.length===1 &&

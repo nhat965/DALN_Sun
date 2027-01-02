@@ -72,8 +72,8 @@ export function createSpatialApi(inventoryRoot,shopMapRoot='D:/ShopMap'){
         const meta={sourceMode:'metadata',datasetId:null,sourceRevision:pilotSchemaId,storeId:null,
           sessionId:null,geometryVersion:null,calibrationVersion:null,mappingVersion:null,evidenceStatus:'UNBOUND',
           qualityFlags:['METADATA_ONLY','NO_PRIVATE_ROWS','NO_AUTHORIZATION']};
-        if(name==='pilot.json')return respond(meta,assessCollection(planFromQuery(q)));
-        return respond(meta,{manifest:blankManifest(),plan:planTemplate,guide:dictionary(),
+        if(name==='pilot.json')return respond(meta,structuredClone(assessCollection(planFromQuery(q))));
+        return respond(meta,{manifest:blankManifest(),plan:structuredClone(planTemplate),guide:dictionary(),
           csv:sheets.map(s=>({name:s.file.split('/').at(-1),header:headerOf(s),rule:s.rule}))});
       }
       if(name==='annotation.json'){

@@ -80,6 +80,11 @@ test('loopback pilot interface accepts bounded counts only and serves empty temp
   assert.equal(r.body.data.gate.status,'BLOCKED');
   const kit=await api.query(spatialBase+'templates.json');
   assert.equal(kit.body.data.csv.length,13);
+  const next=await api.query(spatialBase+'templates.json');
+  assert.notEqual(next.body.data.plan,kit.body.data.plan);
+  const isolated=await api.query(spatialBase+'pilot.json');
+  assert.notEqual(r.body.data.targets,isolated.body.data.targets);
+  assert.notEqual(r.body.data.validation[0].requires,isolated.body.data.validation[0].requires);
   assert.equal(kit.body.data.csv[0].header.trim().split('\n').length,1);
   for(const raw of ['approval=VERIFIED','root=D:','path=pilot','zones=2-9','zones=4','zones=0-1,1-1',
     'imageCount=2&zones=x-4','distinctImageCount=1&zones=2-2',

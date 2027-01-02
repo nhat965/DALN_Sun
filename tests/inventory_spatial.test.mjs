@@ -56,6 +56,9 @@ test('an empty shelf needs the same evidence, session and shelf. No work for a s
   assert.equal(buildInventoryBundle(state).decision, null);
   assert.throws(() => buildInventoryBundle(state, structuredClone(binding)), { code: 'SCOPE_MISMATCH' });
   assert.throws(() => buildInventoryBundle(project(), binding), { code: 'SCOPE_MISMATCH' });
+  const swapped = result(empty, first, { ...state, snapshotId: project().snapshotId });
+  assert.throws(() => buildInventoryBundle(project(), swapped), { code: 'SCOPE_MISMATCH' });
+  assert.throws(() => buildInventoryBundle(project(empty), binding), { code: 'SCOPE_MISMATCH' });
 });
 test('ShopMap version handshake never authorizes reconstructed or mismatched maps', () => {
   const map = { schema_version: '1.0.0', provenance: 'synthetic', store_id: 'shop', map_version: 'a'.repeat(64),
