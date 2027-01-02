@@ -78,6 +78,7 @@
     "retail:spatial:panels": "node scripts/spatial_panels.mjs",
     "retail:spatial:focus": "node scripts/spatial.mjs focus",
     "retail:spatial:benchmark-ui": "node scripts/spatial_browser_benchmark.mjs",
+    "retail:spatial:demo": "node scripts/spatial_demo.mjs",
     "retail:spatial:pilot": "node scripts/spatial_pilot.mjs",
     "test:spatial-twin": "node --test tests/shopmap.test.mjs && node --test tests/shopmap_source_review.test.mjs tests/shopmap_vertical.test.mjs tests/shopmap_vertical_observer.test.mjs tests/spatial_api.test.mjs tests/spatial_launch.test.mjs tests/spatial_layout.test.mjs tests/spatial_panels.test.mjs tests/spatial_pilot.test.mjs tests/spatial_registration.test.mjs tests/spatial_replay.test.mjs tests/spatial_reproducibility.test.mjs tests/spatial_shelf.test.mjs",
     "test:inventory": "node --test tests/inventory_*.test.mjs",
