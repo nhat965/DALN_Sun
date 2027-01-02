@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "shopmap.image.study.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidence": "MAP_ONLY",
+  "source": "spatial-site03-v1.json",
+  "parentLF": "cd326ed62e5a0c916fe69acfc99eb7ba67a8d90db0a75738b641c2c5e2fdd427",
+  "experiment": "Camera registration from a single set of six real images without stereo or pose priors",
+  "data": {
+    "dataset": "perceive-multiview-retail-tracking",
+    "site": "site03",
+    "session": "007_site03_sparse_tracks",
+    "sensor": 0,
+    "fit": [45],
+    "order": "All six sensors in manifest order. Pixels are the same rectified images as the earlier Site03 study. Ignore their known poses and the second eyes during model building.",
+    "additionalEvaluation": [31, 154, 282, 425],
+    "exclude": [45, 89, 255, 400, 137, 363, 12, 478, 66, 185, 321, 447, 101, 212, 308, 454]
+  },
+  "intake": "Use the local still-image reader on the same six PNGs. Use no valid support mask except the one produced by the generic loader. First use the default focal assumption and separately supply the published rectified pinhole K. Do not choose a focal length by looking at the evaluation set.",
+  "baseline": "Existing SIFT, ORB and AKAZE for both intrinsic assumptions, one best seed each, report all outcomes.",
+  "candidate": {
+    "method": "AFFINE_ROOTSIFT",
+    "maxFeaturesPerWarp": 1200,
+    "ratio": 0.75,
+    "minControlSeparationPx": 2,
+    "affineTilts": [1.0, 1.6, 2.4],
+    "affineAzimuthStepDeg": 45,
+    "maxSeedTrials": 6,
+    "maxPairEndpoints": 1800,
+    "joinRadiusPx": 2,
+    "verification": "Retain the parent SIFT geometric thresholds. Merge independently sampled affine descriptor positions in one image only within the join radius. Enforce one-to-one matches per pair. Try multiple seeds and add a view by PnP from already triangulated controls. Keep estimated scale strictly relative.",
+    "selection": "Most registered cameras, then most landmarks seen in at least three cameras, then most triangulated landmarks. Stable seed order by verified support. No held-out input used for selection."
+  },
+  "evaluation": "At four new nominal times use original mutually matched SIFT (ratio 0.75) on the same calibrated rasters without refitting. Use each reconstruction's K. Report all 15 pair slots, the supported denominator, positive and reprojection/parallax agreement. For paired comparisons also use a common subset more than four pixels in both views from all matching inputs of all methods for that camera. Never count disconnected pairs as measured. Compare publisher transforms separately. All inputs are previously rectified. This is an exploratory repeatability test on the same scene, not an independent survey or phone trial.",
+  "limits": ["NO_METRIC_SCALE", "NO_SYNC_CLAIM", "NO_SEMANTIC_FLOOR", "UNBOUND", "NO_EXTERNAL_MODEL"]
+}
