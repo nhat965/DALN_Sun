@@ -51,23 +51,36 @@ def build_review(scope, grid, cloud, cameras, source, frame, scale, calibration)
 
 
 def metadata(review):
-    return {k: review[k] for k in ("schemaVersion", "geometryVersion", "sourceMode", "scaleVerified",
+    values = {k: review[k] for k in ("schemaVersion", "geometryVersion", "sourceMode", "scaleVerified",
                                    "scaleSource", "coordinateFrame", "calibrationVersion", "sourceReferences",
                                    "evidenceStatus", "measurementUnit", "axes", "datasetId", "storeId", "sessionId")}
+    if "supportPlane" in review:
+        values["supportPlane"] = review["supportPlane"]
+    return values
 
 
 def svg(review):
     grid = review["floorEvidence"]
     samples = np.array(review["cloud"]["samples"])[:, :3] if review["cloud"]["samples"] else np.empty((0, 3))
+    plane = review.get("supportPlane")
+    aligned = plane and plane["status"] == "SUPPORT_CANDIDATE"
+    if aligned:
+        require(not grid and plane["sourceFrame"] == review["coordinateFrame"], "SUPPORT_FRAME")
+        transform = np.asarray(plane["sourceToSupport"])
+        samples = samples @ transform[:, :3].T + transform[:, 3]
+        cameras = np.array([transform @ np.asarray(c["cameraToWorld"])[:, 3] for c in review["cameras"]])
+    title = ("Mặt phẳng ứng viên · Chưa xác nhận sàn" if aligned else
+             "Hỗ trợ mặt sàn" if grid else "Chiếu đám mây lên XY cục bộ")
     if grid:
         x0, y0, x1, y1 = grid["bounds"]
     else:
         require(len(samples) > 0, "EMPTY_CLOUD")
-        x0, y0 = samples[:, :2].min(axis=0)-.1
-        x1, y1 = samples[:, :2].max(axis=0)+.1
+        visible = np.vstack([samples, cameras]) if aligned else samples
+        x0, y0 = visible[:, :2].min(axis=0)-.1
+        x1, y1 = visible[:, :2].max(axis=0)+.1
     size = max(x1-x0, y1-y0)
     body = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x1-x0:.6f} {y1-y0:.6f}">',
-            '<title>SmartStore · MAP_ONLY · '+('Hỗ trợ mặt sàn' if grid else 'Chiếu đám mây lên XY cục bộ')+'</title>',
+            '<title>SmartStore · MAP_ONLY · '+title+'</title>',
             '<metadata>'+escape(json.dumps(metadata(review), ensure_ascii=False))+'</metadata>',
             '<rect width="100%" height="100%" fill="#e8e7e4"/>']
     if grid:
@@ -79,6 +92,14 @@ def svg(review):
         for c in review["cameras"]:
             x, y, _ = np.array(c["cameraToWorld"])[:3, 3]
             body.append(f'<circle cx="{x-x0:.4f}" cy="{y1-y:.4f}" r="{size/110:.4f}" fill="#572f90">'
+                        f'<title>{escape(c["cameraId"])}</title></circle>')
+    elif aligned:
+        support = set(plane["supportIndices"])
+        for idx, (x, y, _) in enumerate(samples):
+            shade = "#d74612" if idx in support else "#668ca5"
+            body.append(f'<circle cx="{x-x0:.6f}" cy="{y1-y:.6f}" r="{size/260:.6f}" fill="{shade}"/>')
+        for c, (x, y, _) in zip(review["cameras"], cameras, strict=True):
+            body.append(f'<circle cx="{x-x0:.6f}" cy="{y1-y:.6f}" r="{size/110:.6f}" fill="#492583">'
                         f'<title>{escape(c["cameraId"])}</title></circle>')
     else:
         for x, y, _ in samples:

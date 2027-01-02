@@ -155,7 +155,7 @@ def camera_record(view, pose, errors, frame, calibration, origin):
                 evidenceStatus=origin)
 
 
-def reconstruct(views, features, edges, cfg, *, seed_index=0):
+def reconstruct(views, features, edges, cfg, *, seed_index=0, walk=None):
     start = perf_counter()
     validate_sequence(views)
     require(len(views) == len(features) and len({f.method for f in features}) == 1 and
@@ -173,12 +173,21 @@ def reconstruct(views, features, edges, cfg, *, seed_index=0):
                   status="NO_VALID_BASELINE", coordinateFrame=None)
     if not valid:
         return {**report, "reconstructionMs": (perf_counter()-start)*1000}
-    valid.sort(key=lambda e: -len(e.pairs))
+    if walk:
+        from .walk_tracks import seed_score, distribute
+        require(len(views) <= walk["local"]["maxImages"] and all(v.reference_e is None for v in views) and
+                features[0].method == walk["local"]["method"], "WALK_INPUTS")
+        valid.sort(key=seed_score, reverse=True)
+    else:
+        valid.sort(key=lambda e: -len(e.pairs))
     require(0 <= seed_index < len(valid), "SEED_ORDER")
     seed = valid[seed_index]
     poses = {seed.i: np.eye(3, 4), seed.j: seed.relative}
     indices, landmarks = {}, []
-    add_landmarks(seed, views, features, poses, landmarks, indices, cfg)
+    if walk:
+        distribute([seed], views, features, poses, landmarks, indices, cfg, walk["local"]["initialCap"])
+    else:
+        add_landmarks(seed, views, features, poses, landmarks, indices, cfg)
     while len(poses) < len(unique):
         known = {views[i].camera_id for i in poses}
         options = []
@@ -192,15 +201,28 @@ def reconstruct(views, features, edges, cfg, *, seed_index=0):
         i, pose, new = max(options, key=lambda item: len(item[2]))
         poses[i] = pose
         indices.update(new)
-        for edge in valid:
-            if i in (edge.i, edge.j) and edge.i in poses and edge.j in poses:
+        connected = [edge for edge in valid if i in (edge.i, edge.j) and edge.i in poses and edge.j in poses]
+        if walk:
+            distribute(connected, views, features, poses, landmarks, indices, cfg, walk["local"]["newCap"])
+        else:
+            for edge in connected:
                 add_landmarks(edge, views, features, poses, landmarks, indices, cfg)
-    poses, points, adjustment = bundle(views, features, poses, np.array(landmarks), indices)
+    if walk:
+        from .walk_bundle import refine
+        poses, points, adjustment = refine(views, features, poses, np.array(landmarks), indices)
+    else:
+        poses, points, adjustment = bundle(views, features, poses, np.array(landmarks), indices)
     errors = residuals(views, features, poses, points, indices)
     solved = [(views[i].key, views[i].k.tolist(), pose.tolist()) for i, pose in poses.items()]
     calibration = digest(json.dumps(solved, allow_nan=False, separators=(",", ":")).encode())
     frame = ["sfm-v1", [v.key for v in views], seed.key, calibration]
     report["coordinateFrame"] = "sfm:"+digest(json.dumps(frame, separators=(",", ":")).encode())
+    if walk:
+        from .walk_plane import candidate
+        report["supportPlane"] = candidate(poses, points, indices, walk["plane"], report["coordinateFrame"],
+                                           robust=walk.get("robustPlane", False))
+        if walk.get("comparePlanes"):
+            report["robustPlane"] = candidate(poses, points, indices, walk["plane"], report["coordinateFrame"])
     cameras = [camera_record(views[i], p, errors[i], report["coordinateFrame"], calibration,
                              "ESTIMATED_RELATIVE_POSE") for i, p in poses.items()]
     seen = np.bincount(list(indices.values()), minlength=len(points))

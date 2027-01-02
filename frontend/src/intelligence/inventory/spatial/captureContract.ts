@@ -5,7 +5,7 @@ import { coherentGeometry, opticalData } from './opticalContract.ts';
 
 const key=z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
 const frac=n.min(0).max(1);
-const method=z.enum(['SIFT','ORB','AKAZE','AFFINE_ROOTSIFT']);
+const method=z.enum(['SIFT','ORB','AKAZE','AFFINE_ROOTSIFT','WALK_ROOTSIFT']);
 const pair=z.object({a:key,b:key,matches:count,status:key,eInliers:count,hInliers:count,
   parallaxDeg:n.nonnegative().nullable(),hullFraction:frac,usable:count})
   .refine(p=>p.a!==p.b&&Math.max(p.eInliers,p.hInliers,p.usable)<=p.matches);
@@ -22,11 +22,12 @@ const trial=z.object({registeredImages:z.array(key).max(32),registeredCameras:co
 const artifact=z.object({sha256:hash,bytes:count.positive()});
 const status=z.enum(['NO_VALID_IMAGES','NO_VALID_BASELINE','SPARSE_CANDIDATE']);
 export const capture=z.object({
-  schemaVersion:z.literal('capture.quality.v1'),releaseState:z.literal('RESEARCH_ONLY'),sourceMode:z.literal('real'),
+  schemaVersion:z.literal('capture.quality.v1'),releaseState:z.literal('RESEARCH_ONLY'),sourceMode:z.enum(['real','synthetic']),
   cameraPosesVerified:z.literal(false),evidenceStatus:z.literal('LOCAL_REVIEW_ONLY'),status,
   submitted:count.positive().max(32),uniqueImages:count.max(32),duplicatesExcluded:count.max(32),
   registrationPerSubmitted:frac,solverImageIds:z.array(key).max(32),images:z.array(photo).max(32),
   intake:z.object({collectionId:key,authorizationStatus:z.literal('LOCAL_REVIEW_ONLY'),manifestChecksum:hash,
+    example:z.enum(['R12_WALK','SITE03_FRAME_45']).optional(),
     loadMs:n.nonnegative(),failed:z.array(z.object({imageId:key,error:key})).max(32)}),
   artifacts:z.record(z.string().regex(/^[a-z0-9.-]+$/),artifact),
   selected:method.optional(),candidates:z.partialRecord(method,z.object({prefixes:z.array(trial).length(1)})).optional(),
@@ -37,6 +38,9 @@ export const capture=z.object({
   runtime:z.object({wallSeconds:n.nonnegative()}),
 }).refine(r=>{
   const ids=[...r.images,...r.intake.failed].map(v=>v.imageId);
+  if((r.sourceMode==='synthetic')!==(r.intake.example==='R12_WALK')||
+    (r.sourceMode==='synthetic'&&(r.intake.collectionId!=='simulation-r12-walk'||ids.length!==20||
+      !ids.every((k,i)=>k==='simulation-'+String(i).padStart(2,'0')))))return false;
   const keys=r.images.filter(p=>p.duplicateOf===null).map(p=>p.imageId);
   const sameKeys=(a:string[],b:string[])=>b.length===a.length&&new Set(b).size===b.length&&b.every(k=>a.includes(k));
   if(ids.length!==r.submitted||new Set(ids).size!==ids.length||keys.length!==r.uniqueImages||
@@ -64,13 +68,41 @@ export const capture=z.object({
       t.prefixes[0].registeredImages.every(k=>keys.includes(k)));
 });
 export type Capture=z.infer<typeof capture>;
+const basePlane=z.object({
+  sourceFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),sourceMode:z.literal('reconstructed'),
+  assumption:z.literal('UPRIGHT_APPROXIMATELY_LEVEL_CAMERA'),scaleVerified:z.literal(false),
+  evidenceStatus:z.literal('MAP_ONLY'),measurementUnit:z.literal('model_unit'),
+  boundary:z.null(),walkableAreas:z.null(),supportCandidates:count.max(1500),
+});
+const row=z.tuple([n,n,n,n]);
+export const plane=z.discriminatedUnion('status',[
+  basePlane.extend({status:z.literal('UNAVAILABLE'),reason:key}),
+  basePlane.extend({status:z.literal('SUPPORT_CANDIDATE'),reason:z.null(),
+    sourceToSupport:z.tuple([row,row,row]),coordinateFrame:z.string().regex(/^support:[a-f0-9]{64}$/),
+    supportIndices:z.array(count.max(1499)).min(18).max(1500),cameras:count.min(4).max(20),band:n.positive(),
+    normal:z.tuple([n,n,n]),offset:n,warning:z.literal('MAY_BE_FURNITURE_OR_OTHER_SURFACE')}),
+]);
+export type Support=Extract<z.infer<typeof plane>,{status:'SUPPORT_CANDIDATE'}>;
+export function planeMatches(p:Support,samples:number[][]){
+  const [a,b,c]=p.sourceToSupport;
+  const near=(x:number,y:number)=>Math.abs(x-y)<1e-6;
+  const det=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+  return near(det,1)&&p.sourceToSupport.every((r,i)=>p.sourceToSupport.every((s,j)=>
+    near(r[0]*s[0]+r[1]*s[1]+r[2]*s[2],Number(i===j)))&&Math.abs(r[3])<1e5)&&
+    c.every((x,i)=>near(x,i===3?p.offset:p.normal[i]))&&p.supportCandidates<=samples.length&&
+    p.supportIndices.length<=p.supportCandidates&&new Set(p.supportIndices).size===p.supportIndices.length&&
+    p.supportIndices.every(i=>i<samples.length&&Math.abs(c[0]*samples[i][0]+c[1]*samples[i][1]+c[2]*samples[i][2]+c[3])<=p.band+1e-8);
+}
 export const geometry=opticalData.extend({
   scaleSource:z.literal('ESSENTIAL_BASELINE'),scaleStatus:z.literal('RELATIVE_SCALE'),
-  coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),datasetId:z.literal('local-capture'),storeId:z.null(),
+  coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),datasetId:z.enum(['local-capture','r12-image-walk']),storeId:z.null(),
+  supportPlane:plane.optional(),
   cameras:z.array(opticalData.shape.cameras.element.extend({evidenceStatus:z.literal('ESTIMATED_RELATIVE_POSE'),
     intrinsicSource:z.enum(['ESTIMATED_INTRINSICS','SUPPLIED_INTRINSICS_UNVERIFIED']),
     worldToCamera:z.array(z.tuple([n,n,n,n])).length(3)})).min(2).max(32),
-}).refine(g=>coherentGeometry(g)&&g.cameras.every(c=>c.worldToCamera.every((row,i)=>
+}).refine(g=>coherentGeometry(g)&&(!g.supportPlane||g.supportPlane.sourceFrame===g.coordinateFrame&&
+  (g.supportPlane.status==='UNAVAILABLE'||g.supportPlane.cameras<=g.cameras.length&&planeMatches(g.supportPlane,g.cloud.samples)))&&
+  g.cameras.every(c=>c.worldToCamera.every((row,i)=>
   row.every((_,j)=>Math.abs(row.reduce((total,v,k)=>total+v*c.cameraToWorld[k][j],0)-Number(i===j))<1e-6))));
 type Geometry=z.infer<typeof geometry>;
 
@@ -78,6 +110,7 @@ export function fitsCapture(r:Capture,g:Geometry){
   const keys=r.images.filter(p=>p.registered).map(p=>p.imageId);
   const expected=[r.intake.manifestChecksum,...r.images.filter(v=>!v.duplicateOf).map(v=>v.sourceChecksum)];
   return r.selected&&g.sessionId===r.intake.collectionId&&r.coordinateFrame===g.coordinateFrame&&
+    (r.sourceMode==='synthetic')===(g.datasetId==='r12-image-walk')&&(!g.supportPlane||r.selected==='WALK_ROOTSIFT')&&
     r.calibrationVersion===g.calibrationVersion&&r.geometryVersion===g.geometryVersion&&
     g.cloud.displayed===r.candidates?.[r.selected]?.prefixes[0].pointCount&&
     g.sourceReferences.length===expected.length&&expected.every((pin,i)=>pin===g.sourceReferences[i])&&

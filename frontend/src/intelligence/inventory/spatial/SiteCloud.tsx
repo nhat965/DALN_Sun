@@ -71,10 +71,13 @@ export default function SiteCloud(props:SiteProps) {
       const shades=new Float32Array(samples.length*3);
       const low=new T.Color('#256493'),high=new T.Color('#c25929');
       const tint=new T.Color();
+      const inlier=new T.Color('#d74612'),ordinary=new T.Color('#517696');
       samples.forEach(([x,y,z,count],i)=>{
         positions.set(world(x,y,z),3*i);
         const value=scene.kind==='optical'?.5+(z-scene.midZ)/scene.span:z/3;
-        tint.copy(low).lerp(high,T.MathUtils.clamp(value,0,1)).multiplyScalar((count??1)>1?1.35:1).toArray(shades,3*i);
+        if(scene.kind==='optical'&&scene.support)tint.copy(scene.support.has(i)?inlier:ordinary);
+        else tint.copy(low).lerp(high,T.MathUtils.clamp(value,0,1)).multiplyScalar((count??1)>1?1.35:1);
+        tint.toArray(shades,3*i);
       });
       const geo=new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(positions,3))
         .setAttribute('color',new T.BufferAttribute(shades,3));

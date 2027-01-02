@@ -35,7 +35,7 @@ function Network({r,active,select}:{r:Capture;active:string;select:(id:string)=>
         const [x,y]=coords(keys.indexOf(p.a)),[u,v]=coords(keys.indexOf(p.b));
         const hot=connected.includes(p);
         return <line key={p.a+'/'+p.b} x1={x} y1={y} x2={u} y2={v}
-          stroke={hot?'#1564b0':'#92a8bd'} strokeWidth={hot?3:1.25}/>;
+          stroke={hot?'#1564b0':'#92a8bd'} strokeWidth={hot?2.5:1.25} opacity={hot?1:Math.min(1,20/links.length)}/>;
       })}
       {keys.map((id,i)=>{
         const [x,y]=coords(i);
@@ -101,6 +101,7 @@ function LocalWorkspace({result}:{result:LocalResult}){
   return <>
     <section className="iv-panel st-stack st-trace">
       <div className="st-row st-between"><h2><Aperture size={18}/>{r.intake.collectionId}</h2>
+        <Status tone="warning">{r.sourceMode==='synthetic'?'Ảnh mô phỏng R12':'Ảnh cục bộ · Chưa xác minh'}</Status>
         <Status tone="warning">{r.status==='SPARSE_CANDIDATE'?'Đám mây điểm thử nghiệm':'Chưa đủ góc chụp'}</Status></div>
       <div className="st-values">
         <div><span>Ước lượng được tư thế</span><b>{r.images.filter(v=>v.registered).length} / {r.submitted} ảnh</b>
@@ -123,7 +124,10 @@ function LocalWorkspace({result}:{result:LocalResult}){
         Chưa có xác nhận mặt sàn, tỷ lệ thật hoặc vị trí sản phẩm.</p>
     </section>
     <Intake r={r}/>
-    {review?<OpticalViewer review={review} order={r.solverImageIds}/>:
+    {review?.supportPlane?.status==='UNAVAILABLE'&&<p className="st-advice">Chưa đủ dữ liệu để định hướng mặt phẳng.
+      Chụp thêm phần sàn trong ít nhất bốn góc khác nhau, giữ máy thẳng và nhìn gần ngang.</p>}
+    {review?<OpticalViewer review={review} order={r.solverImageIds}
+      plane={review.supportPlane?.status==='SUPPORT_CANDIDATE'?review.supportPlane:undefined}/>:
       r.geometryVersion&&<p className="st-advice">Chọn cùng lúc báo cáo và tệp kết thúc bằng <code>-capture-review.json</code> để xem điểm 2D/3D.</p>}
     <details className="st-trace"><summary>Nguồn của báo cáo</summary>
       <p>SHA-256 <code>{result.digest}</code></p>
@@ -175,6 +179,8 @@ export default function CaptureReview({navigate}:{navigate:Navigate}){
           <code>npm run retail:spatial:prepare -- --capture "D:\AnhCuaHang" --id cua-hang-01</code>
           <code>npm run retail:spatial:reconstruct -- --capture "D:\AnhCuaHang"</code>
         </div>
+        <p>Với tối đa 20 ảnh chụp khi di chuyển, giữ máy thẳng và nhìn gần ngang, thêm <code>--walk</code> vào lệnh dựng.
+          Dùng <code>npm run retail:spatial:reconstruct -- --example r12-walk</code> để thử 20 góc mô phỏng, không cần tải ảnh.</p>
         <p>Nếu máy đã có video và hiệu chuẩn Site03, thử <code>npm run retail:spatial:reconstruct -- --example site03</code>.
           Kết quả nằm trong thư mục <code>spatial-intelligence-v1</code> của bộ nghiên cứu tồn kho.</p>
       </details>

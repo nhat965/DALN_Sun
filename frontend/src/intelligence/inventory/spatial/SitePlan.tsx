@@ -32,7 +32,7 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
     onKeyDown:(e:React.KeyboardEvent)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click();}},
   });
   return <div className="st-visual">
-    <svg viewBox={'0 0 '+W+' '+H} aria-label={scene.kind==='optical'?'Hình chiếu XZ cục bộ':'Bản vẽ nghiên cứu Site03'} onPointerDown={e=>{
+    <svg viewBox={'0 0 '+W+' '+H} aria-label={scene.kind==='optical'?(scene.support?'Mặt phẳng ứng viên':'Hình chiếu XZ cục bộ'):'Bản vẽ nghiên cứu Site03'} onPointerDown={e=>{
       if(e.button===0)drag.current={x:e.clientX,y:e.clientY,pan,moved:false};
     }} onPointerMove={e=>{
       const state=drag.current;
@@ -56,6 +56,8 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
       </g>:scene.kind==='optical'?<>
         <path d={scene.samples.map(([x,y])=>'M'+px(x)+' '+py(y)+'h.01').join(' ')}
           stroke="#326897" strokeWidth="3.5" strokeLinecap="round" opacity=".78"/>
+        {scene.support&&<path d={Array.from(scene.support,i=>scene.samples[i]).map(([x,y])=>'M'+px(x)+' '+py(y)+'h.01').join(' ')}
+          stroke="#d74612" strokeWidth="4.5" strokeLinecap="round"/>}
         {scene.regions.map(o=><polygon key={o.id} points={o.vertices.map(([x,y])=>px(x)+','+py(y)).join(' ')}
           {...pick(o.label,focus.object===o.id,()=>change({object:o.id}))}
           fill={focus.object===o.id?colors.selected:'#50b1b6'} fillOpacity=".52" stroke="#233e56" strokeWidth="1.5"/>)}
@@ -100,7 +102,7 @@ export function SitePlan({scene,focus,change,frustum,probes,probe,onProbe}:SiteP
         </g>;
       })}
       <path d="M20 66V28l-4 8m4-8 4 8M20 66H58l-8-4m8 4-8 4" stroke="#48596d" fill="none" strokeWidth="2"/>
-      <g fill="#48596d" fontSize={13}><text x="15" y="21">{scene.kind==='optical'?'Z':'Y'}</text><text x="63" y="71">X</text></g>
+      <g fill="#48596d" fontSize={13}><text x="15" y="21">{scene.kind==='optical'&&!scene.support?'Z':'Y'}</text><text x="63" y="71">X</text></g>
     </svg>
     <div className="sc-map-tools">
       <button aria-label="Phóng to bản vẽ" onClick={()=>setZoom(Math.min(5,zoom*1.25))}><Plus size={16}/></button>

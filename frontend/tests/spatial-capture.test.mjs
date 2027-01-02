@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createSpatialApi, spatialBase } from '../../packages/retail_dashboard/spatial_api.mjs';
 import { defaultStudy } from '../../packages/dataset_manifest/inventory_reader.mjs';
-import { openCapture } from '../src/intelligence/inventory/spatial/captureContract.ts';
+import { openCapture,planeMatches } from '../src/intelligence/inventory/spatial/captureContract.ts';
 import { sameSolution,sameImages,still,study } from '../src/intelligence/inventory/spatial/stillContract.ts';
 import { report } from '../src/intelligence/inventory/spatial/siteContract.ts';
 
@@ -25,9 +25,21 @@ test('local reports have bounded size, integrity and scope even when no photos d
   assert.equal((await openCapture([file(empty)])).report.status,'NO_VALID_IMAGES');
   await assert.rejects(openCapture([file({...empty,submitted:2})]));
   await assert.rejects(openCapture([file({...empty,releaseState:'APPROVED'})]));
+  await assert.rejects(openCapture([file({...empty,sourceMode:'synthetic'})]));
   await assert.rejects(openCapture([new File(['{}'],file(empty).name)]));
   await assert.rejects(openCapture([file(empty),file(empty,'review')]));
   await assert.rejects(openCapture([file({...empty,garbage:'x'.repeat(1048576)})]));
+});
+
+test('a local support transform must preserve handedness and place distinct support samples in its band',()=>{
+  const m={sourceToSupport:[[1,0,0,0],[0,0,1,0],[0,-1,0,2]],normal:[0,-1,0],offset:2,band:.1,
+    supportCandidates:3,supportIndices:[0,1]};
+  const points=[[0,2,4],[1,2,5],[2,0,4]];
+  assert.equal(planeMatches(m,points),true);
+  assert.equal(planeMatches({...m,supportIndices:[0,0]},points),false);
+  assert.equal(planeMatches({...m,supportIndices:[0,2]},points),false);
+  assert.equal(planeMatches({...m,offset:-2},points),false);
+  assert.equal(planeMatches({...m,sourceToSupport:[[-1,0,0,0],...m.sourceToSupport.slice(1)]},points),false);
 });
 
 test('the same six images are compared at separate K and frames with common exclusion sets',async t=>{

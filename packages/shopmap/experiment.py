@@ -57,9 +57,9 @@ def existing_review(site):
     return summaries, maps
 
 
-def summarize(views, features, edges, cfg, *, seed_trials=1):
+def summarize(views, features, edges, cfg, *, seed_trials=1, walk=None):
     usable = sum(e.relative is not None for e in edges)
-    trials = [reconstruct(views, features, edges, cfg, seed_index=i)
+    trials = [reconstruct(views, features, edges, cfg, seed_index=i, walk=walk)
               for i in range(min(seed_trials, max(1, usable)))]
     result = max(trials, key=lambda r: (r["registeredCameras"], r.get("multiViewLandmarks", 0), len(r["points"])))
     if seed_trials > 1:
@@ -88,9 +88,14 @@ def compact(result):
     return {k: v for k, v in result.items() if k not in ("cameras", "points", "graph", "calibrationVersion")}
 
 
-def method_analysis(views, cfg, sizes, *, affine=None, controls=None):
+def method_analysis(views, cfg, sizes, *, affine=None, controls=None, walk=None):
     methods, traces, sift = {}, {}, None
-    for method in [*cfg["matching"]["methods"], *([affine["method"]] if affine else [])]:
+    selected = list(cfg["matching"]["methods"])
+    if affine:
+        selected.append(affine["method"])
+    if walk:
+        selected.append(walk["local"]["method"])
+    for method in selected:
         seeds = 1
         if method == "AFFINE_ROOTSIFT":
             from .affine_sfm import affine_sequence
@@ -99,13 +104,19 @@ def method_analysis(views, cfg, sizes, *, affine=None, controls=None):
             if controls is not None:
                 controls[method] = xy
         else:
-            f, edges = match_sequence(views, method, cfg)
+            if method == "WALK_ROOTSIFT":
+                from .walk_tracks import sequence
+                f, edges = sequence(views, cfg, sift[0] if sift else None)
+                seeds = walk["local"]["maxSeeds"]
+            else:
+                f, edges = match_sequence(views, method, cfg)
             if controls is not None:
                 from .affine_sfm import raw_controls
                 controls[method] = raw_controls(f, cfg["matching"]["ratio"])
         if method == "SIFT":
             sift = f, edges
-        results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"], seed_trials=seeds)
+        results = [summarize(views[:n], f[:n], [e for e in edges if e.j < n], cfg["matching"], seed_trials=seeds,
+                             walk=walk if method == "WALK_ROOTSIFT" else None)
                    for n in sizes]
         methods[method] = dict(prefixes=[compact(record) for record in results],
                                perImageFeatures=[len(item.xy) for item in f],
@@ -116,26 +127,31 @@ def method_analysis(views, cfg, sizes, *, affine=None, controls=None):
     return methods, traces, sift
 
 
-def capture_report(views, cfg, intake, *, affine=None, controls=None):
+def capture_report(views, cfg, intake, *, affine=None, controls=None, walk=None):
     rows = inspect_images(views)
     # Exact copies can otherwise join the seed through a third image in PnP.
     # Retain all attempts for audit and only give unique decoded rasters a vote.
     submitted = len(rows) + len(intake.get("failed", []))
     unique_rows = [row for row in rows if row["duplicateOf"] is None]
     views = [v for v, row in zip(views, rows, strict=True) if row["duplicateOf"] is None]
-    report = dict(schemaVersion="capture.quality.v1", intake=intake, images=rows, sourceMode="real",
+    simulation = intake.get("example") == "R12_WALK"
+    require(not simulation or (walk and len(views) == 20 and all(v.image_id == f"simulation-{i:02d}"
+            for i, v in enumerate(views))), "WALK_EXAMPLE")
+    report = dict(schemaVersion="capture.quality.v1", intake=intake, images=rows, sourceMode="synthetic" if simulation else "real",
                   submitted=submitted, uniqueImages=len(views), duplicatesExcluded=len(rows)-len(views),
                   solverImageIds=[v.image_id for v in views], registrationPerSubmitted=0.,
                   evidenceStatus="LOCAL_REVIEW_ONLY", releaseState="RESEARCH_ONLY", cameraPosesVerified=False)
     if not views:
         report.update(status="NO_VALID_IMAGES", advice=["Chụp lại ảnh hỏng hoặc thiếu."])
         return report, {}, None
-    methods, traces, _ = method_analysis(views, cfg, [len(views)], affine=affine, controls=controls)
+    methods, traces, _ = method_analysis(views, cfg, [len(views)], affine=affine, controls=controls, walk=walk)
     def rank(method):
         result = traces[method]["solutions"][0]
         return result["registeredCameras"], result.get("multiViewLandmarks", 0), result["pointCount"]
 
     winner = max(traces, key=rank)
+    if walk and traces[walk["local"]["method"]]["solutions"][0]["registeredCameras"] >= rank(winner)[0]:
+        winner = walk["local"]["method"]
     result = traces[winner]["solutions"][0]
     advice = [f"{r['imageId']} · Trùng ảnh {r['duplicateOf']}. Bước sang bên để chụp một góc khác."
               for r in rows if r["duplicateOf"]]
@@ -170,10 +186,18 @@ def capture_report(views, cfg, intake, *, affine=None, controls=None):
     if not result["points"]:
         return report, traces, None
     cloud = dict(displayed=len(result["points"]), samples=result["points"], columns=["x", "y", "z"])
-    review = build_review(dict(datasetId="local-capture", storeId=None, sessionId=intake["collectionId"]), None,
+    scope = dict(datasetId="r12-image-walk" if simulation else "local-capture", storeId=None,
+                 sessionId=intake["collectionId"])
+    if "supportPlane" in result:
+        scope["supportPlane"] = result["supportPlane"]
+    review = build_review(scope, None,
                           cloud, result["cameras"], [intake["manifestChecksum"]]+[v.source_hash for v in views],
                           result["coordinateFrame"], "RELATIVE_SCALE", result["calibrationVersion"])
     report["geometryVersion"] = review["geometryVersion"]
+    if walk:
+        report["selection"] += ". Explicit walk mode prefers the walk on a registration tie."
+        from .walk_tracks import PIN
+        report["walkProtocol"] = PIN
     return report, traces, review
 
 

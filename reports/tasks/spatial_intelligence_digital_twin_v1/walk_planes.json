@@ -1,0 +1,571 @@
+{
+  "bindingStatus": "UNBOUND",
+  "change": "Four TLS rounds vs eight Tukey TLS rounds. No new exposures, no change to registration, thresholds or survey status.",
+  "comparison": "POST_HOC_SAME_SPARSE_POINTS",
+  "datasetId": "synthetic",
+  "evidenceStatus": "SIMULATION_ONLY",
+  "geometryVersion": "r11-graph-v1",
+  "limitations": [
+    "NO_PHYSICAL_CALIBRATION",
+    "NO_SURVEY",
+    "NO_SYNC",
+    "NO_TRAJECTORIES",
+    "NO_BINDING"
+  ],
+  "manifestChecksum": "8c15c583751816327f09106439c64cbf9a0051e432e1b601c9137c5a06d31f69",
+  "pairs": [
+    {
+      "calibrationVersion": "a7830cb1aed0d574431918cb5a087481984a96e393ed648e583f8185fb89309e",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 5,
+      "registered": 5,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 301,
+          "p50": 0.07928850199273096,
+          "p90": 0.13343445597334003,
+          "p95": 0.1444177381562486,
+          "p99": 0.16228404140306418
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.21603769645441218,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 461,
+        "tiltDeg": 3.2820430743839455
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 301,
+          "p50": 0.07928850199273096,
+          "p90": 0.13343445597334003,
+          "p95": 0.1444177381562486,
+          "p99": 0.16228404140306418
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.21735938669113786,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 461,
+        "tiltDeg": 3.1955989228148676
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "1f998b1bcc69edd9342c5396e98bab769e46559bffcb8ea9100114212cb94770",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 10,
+      "registered": 10,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 507,
+          "p50": 0.5058476499300375,
+          "p90": 0.5818474920956821,
+          "p95": 0.6138358411078956,
+          "p99": 0.7527767313669174
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.2548775066186906,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 879,
+        "tiltDeg": 3.560289352014746
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 513,
+          "p50": 0.5064295793985805,
+          "p90": 0.5871150247435084,
+          "p95": 0.6495103373833088,
+          "p99": 0.7678325913144776
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.21926063010826224,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 879,
+        "tiltDeg": 4.11314786079144
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "605de457ba3e52db6b6c9579d7c4752c8260ef1573470cb4cf6ad40ab280b93b",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 15,
+      "registered": 15,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 617,
+          "p50": 0.5412350145434437,
+          "p90": 0.6471527696011041,
+          "p95": 0.7099139243656228,
+          "p99": 0.8103602941491289
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.24264164474254235,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1102,
+        "tiltDeg": 5.160550113757382
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 617,
+          "p50": 0.5412350145434437,
+          "p90": 0.6471527696011041,
+          "p95": 0.7099139243656228,
+          "p99": 0.8103602941491289
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.23104393358452802,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1102,
+        "tiltDeg": 5.313982353423051
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "1f8c5f3e7924a514fe4901bfb576eed1056eef5519a70b2a5c318e5b86a150bc",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 20,
+      "registered": 20,
+      "robustPlane": {
+        "reason": "NO_SUPPORT_PLANE",
+        "status": "UNAVAILABLE",
+        "supportCandidates": 1060
+      },
+      "supplied": false,
+      "supportPlane": {
+        "reason": "NO_SUPPORT_PLANE",
+        "status": "UNAVAILABLE",
+        "supportCandidates": 1060
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "17605f9c30a57a3a51ce716545eadb96a2e52cc3ca22d50fdf69193893ef2a74",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 5,
+      "registered": 5,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 296,
+          "p50": 0.02810021062226742,
+          "p90": 0.045783531428632784,
+          "p95": 0.05512489562159828,
+          "p99": 0.07424627460240557
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.004033606816479018,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 464,
+        "tiltDeg": 0.367092794231364
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 297,
+          "p50": 0.028137685990967665,
+          "p90": 0.04591534958434913,
+          "p95": 0.0554362705644551,
+          "p99": 0.07479617588197741
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.02939702076517614,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 464,
+        "tiltDeg": 0.6534086173787457
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "21340ab165193c3e9cbf6c3872f74fd989517a9ba9b688ead1994ea58248b221",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 10,
+      "registered": 10,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 501,
+          "p50": 0.05567409673419821,
+          "p90": 0.06900037897240319,
+          "p95": 0.07240084812929037,
+          "p99": 0.09749411335100255
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.03886212451747717,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 917,
+        "tiltDeg": 0.2619412123787186
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 506,
+          "p50": 0.055817229609772756,
+          "p90": 0.06939256001377392,
+          "p95": 0.07421511734493513,
+          "p99": 0.09731062811003151
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.07250242264911488,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 917,
+        "tiltDeg": 0.2685845862238335
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "7c49567409c5e4db75286c9320f2295ea4c8c84e16f611136edd77509a23c6cc",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 15,
+      "registered": 15,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 668,
+          "p50": 0.05673256114019831,
+          "p90": 0.06720087076629958,
+          "p95": 0.07198947554970447,
+          "p99": 0.08836183703393236
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.04151362517982493,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1194,
+        "tiltDeg": 0.22152529613036376
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 674,
+          "p50": 0.056829460703886614,
+          "p90": 0.06753924709360787,
+          "p95": 0.07341639291534932,
+          "p99": 0.09074466857104413
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.07272332558387218,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1194,
+        "tiltDeg": 0.2511479075250389
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "98207a4e067dca9393355c490694be986b57ba557c985088b7b18a0bd9f6dea0",
+      "collection": "3e072e0b2788256256f85967b701f885018168c1c54114996ca285ba13eee39f",
+      "prefix": 20,
+      "registered": 20,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 758,
+          "p50": 0.05697114685028448,
+          "p90": 0.06608881095120422,
+          "p95": 0.0705740042468804,
+          "p99": 0.08422517881655374
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.050647178164912265,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1314,
+        "tiltDeg": 0.1021016272616963
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 767,
+          "p50": 0.057006851991594054,
+          "p90": 0.06697247261478942,
+          "p95": 0.07177892954785905,
+          "p99": 0.09759140171092706
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.08355421100561067,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 1314,
+        "tiltDeg": 0.4235531172645525
+      },
+      "tiled": false
+    },
+    {
+      "calibrationVersion": "27de1841dfde4613159645b6be0849a5c42d1930ec294bc1cf0fe676bd0cbd38",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 5,
+      "registered": 5,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 147,
+          "p50": 0.2364520712281717,
+          "p90": 0.3765909355554895,
+          "p95": 0.3911402134732084,
+          "p99": 0.43155695435126684
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.7211083943570558,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 408,
+        "tiltDeg": 7.202290150594239
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 147,
+          "p50": 0.2364520712281717,
+          "p90": 0.3765909355554895,
+          "p95": 0.3911402134732084,
+          "p99": 0.43155695435126684
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.7211564658739689,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 408,
+        "tiltDeg": 7.201386018287823
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "ba9b6fc69999efeb79f83e92335d5f94193582a8f63072b50a6d599cb3b06fed",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 10,
+      "registered": 10,
+      "robustPlane": {
+        "reason": "UNSTABLE_PLANE",
+        "status": "UNAVAILABLE",
+        "supportCandidates": 629
+      },
+      "supplied": false,
+      "supportPlane": {
+        "reason": "UNSTABLE_PLANE",
+        "status": "UNAVAILABLE",
+        "supportCandidates": 629
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "b99ca83f0a818e068344c75ad7ba9aafc7d2af2c1707a3f8c5f91ea174a11437",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 15,
+      "registered": 15,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 176,
+          "p50": 0.612751036147436,
+          "p90": 0.8325147289565842,
+          "p95": 0.8628538927554589,
+          "p99": 0.8957597527027273
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.0746443923507818,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 811,
+        "tiltDeg": 6.625175530139018
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 178,
+          "p50": 0.6137390229868909,
+          "p90": 0.8360895400428282,
+          "p95": 0.8679491871607166,
+          "p99": 0.9025819557969751
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.08894586236390012,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 811,
+        "tiltDeg": 6.824078259395981
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "862bfaf586609adf604413c9544a8f2f9e99fc95f2cd44a1f3e35096a71fe142",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 20,
+      "registered": 20,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 168,
+          "p50": 0.10296129553706812,
+          "p90": 0.2126053482693965,
+          "p95": 0.2247836809919836,
+          "p99": 0.22836203265942856
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.05973104092873194,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 778,
+        "tiltDeg": 2.868474227270951
+      },
+      "supplied": false,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 170,
+          "p50": 0.10328086260061631,
+          "p90": 0.21370410108237348,
+          "p95": 0.22534609084201082,
+          "p99": 0.23444907499037224
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.0664474374202988,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 778,
+        "tiltDeg": 3.0047653335766937
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "667c9aed127d6245e61b0e4eefaff21070215922b05bf21ae85abc2e3da59d3e",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 5,
+      "registered": 5,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 123,
+          "p50": 0.31240008379541306,
+          "p90": 0.44590471943297555,
+          "p95": 0.4535075444303242,
+          "p99": 0.48427466545374076
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.6426487730339216,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 404,
+        "tiltDeg": 6.339707286331225
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 123,
+          "p50": 0.31240008379541306,
+          "p90": 0.44590471943297555,
+          "p95": 0.4535075444303242,
+          "p99": 0.48427466545374076
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.6419851929139795,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 404,
+        "tiltDeg": 6.3258889291666005
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "26228b42c71b8d41c0455bf320f195c22d5ff451650c6dd14d6cfe784cd6327e",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 10,
+      "registered": 10,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 122,
+          "p50": 0.11931924217920753,
+          "p90": 0.18560406253583991,
+          "p95": 0.21244120673111175,
+          "p99": 0.2389925920510041
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.16486968989559925,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 663,
+        "tiltDeg": 0.5253912802108561
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 122,
+          "p50": 0.11931924217920753,
+          "p90": 0.18560406253583991,
+          "p95": 0.21244120673111175,
+          "p99": 0.2389925920510041
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.17343873977872581,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 663,
+        "tiltDeg": 0.5760434698489314
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "c79ff30e5d89ebf4c7b7a71e1d34b43b0c3d3b48bde23721daf28cb60c8342fb",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 15,
+      "registered": 15,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 198,
+          "p50": 0.021782021009299823,
+          "p90": 0.1308812866897149,
+          "p95": 0.16018762507113413,
+          "p99": 0.18038063617462013
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.0948575145709114,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 876,
+        "tiltDeg": 1.6463928353998831
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 199,
+          "p50": 0.022122684912590174,
+          "p90": 0.13505697075172318,
+          "p95": 0.16201597559746095,
+          "p99": 0.18301213281209883
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.10777165063831129,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 876,
+        "tiltDeg": 1.8557344114679997
+      },
+      "tiled": true
+    },
+    {
+      "calibrationVersion": "9a07ac8310643f559d3ec4238c701dc666277c6f10d4d0ffc46de14333a2440f",
+      "collection": "5c4da67b642ffa7adf15a6938023db5045ca4de1db6471f1dda68f3e1f7d8b2e",
+      "prefix": 20,
+      "registered": 20,
+      "robustPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 178,
+          "p50": 0.11093532142226448,
+          "p90": 0.16768047811935965,
+          "p95": 0.18794268092830932,
+          "p99": 0.2065783835160159
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.06745917542898061,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 848,
+        "tiltDeg": 0.8793514563998874
+      },
+      "supplied": true,
+      "supportPlane": {
+        "distanceToZ0BaselineUnits": {
+          "n": 181,
+          "p50": 0.10655354760796154,
+          "p90": 0.15045868981146748,
+          "p95": 0.16744244547528364,
+          "p99": 0.2038232738434843
+        },
+        "reason": null,
+        "seedHeightErrorBaselineUnits": 0.09807086787770047,
+        "status": "SUPPORT_CANDIDATE",
+        "supportCandidates": 848,
+        "tiltDeg": 0.6151852329913273
+      },
+      "tiled": true
+    }
+  ],
+  "physicalAccuracy": null,
+  "protocolLF": "e264bd7e8c0491d268eb27a4212ac2b564f21d55301e4285c0ce28b8bf2b1085",
+  "releaseState": "RESEARCH_ONLY",
+  "runtime": {
+    "cpuSeconds": 114.765625,
+    "opencv": "4.13.0",
+    "peakRSS": 214446080,
+    "wallSeconds": 123.41286599996965
+  },
+  "scaleVerified": false,
+  "schemaVersion": "shopmap.walk.study.1",
+  "sourceMode": "synthetic",
+  "storeId": "r12-synthetic-store"
+}

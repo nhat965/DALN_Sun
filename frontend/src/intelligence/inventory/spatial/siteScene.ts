@@ -2,6 +2,7 @@
 import type { Cached, Evidence } from './siteContract';
 import type { OpticalData, Region } from './opticalContract';
 import type { ConditionalGeometry } from './floorContract';
+import type { Support } from './captureContract';
 export type V3=[number,number,number];
 export type ViewCamera = {
   id:string; name:string; center:V3; direction:V3; corners:V3[];
@@ -10,6 +11,7 @@ export type Scene = {
   version:string; bounds:[number,number,number,number]; cameras:ViewCamera[];
 } & ({kind:'depth';review:Evidence|ConditionalGeometry}|{kind:'cache';map:Cached}|{
   kind:'optical';samples:V3[];regions:{id:string;label:string;vertices:V3[]}[];midZ:number;span:number;
+  support?:Set<number>;
 });
 type Mat=number[][];
 function camera(id:string,name:string,center:V3,R:Mat,K:Mat,[w,h]:number[]):ViewCamera {
@@ -33,19 +35,22 @@ export function mapScene(map:Cached):Scene {
 // A local optical frame has X right, Y down, Z forward. Present as X,Z,-Y
 // in the existing Z-up viewer. Its horizontal slice has no measured ground.
 const upright=([x,y,z]:V3):V3=>[x,z,-y];
-export function opticalScene(review:OpticalData,order:string[],regions:Region[]=[]):Scene {
+export function opticalScene(review:OpticalData,order:string[],regions:Region[]=[],plane?:Support):Scene {
+  const mapped=([x,y,z]:V3,ray=false):V3=>plane?
+    plane.sourceToSupport.map(([a,b,c,t])=>a*x+b*y+c*z+(ray?0:t)) as V3:upright([x,y,z]);
   const cameras=review.cameras.map(({cameraId:id,cameraToWorld:M,intrinsicMatrix:K,resolution})=>{
     const c=camera(id,'C'+(order.indexOf(id)+1),[M[0][3],M[1][3],M[2][3]],K.map((_,j)=>[M[0][j],M[1][j],M[2][j]]),K,resolution);
-    return {...c,center:upright(c.center),direction:upright(c.direction),corners:c.corners.map(upright)};
+    return {...c,center:mapped(c.center),direction:mapped(c.direction,true),corners:c.corners.map(v=>mapped(v))};
   });
-  const samples=review.cloud.samples.map(upright);
-  const patches=regions.map(r=>({id:r.id,label:r.label,vertices:r.componentXYZ.map(upright)}));
+  const samples=review.cloud.samples.map(v=>mapped(v));
+  const patches=regions.map(r=>({id:r.id,label:r.label,vertices:r.componentXYZ.map(v=>mapped(v))}));
   const all=[...samples,...cameras.map(c=>c.center),...patches.flatMap(p=>p.vertices)];
   const lo=[0,1,2].map(i=>Math.min(...all.map(p=>p[i])));
   const hi=[0,1,2].map(i=>Math.max(...all.map(p=>p[i])));
   const span=Math.max(.1,...hi.map((v,i)=>v-lo[i]));
   const m=span*.09;
-  return {kind:'optical',version:review.geometryVersion,cameras,samples,regions:patches,span,midZ:(hi[2]+lo[2])/2,
+  return {kind:'optical',version:plane?.coordinateFrame??review.geometryVersion,cameras,samples,regions:patches,span,midZ:(hi[2]+lo[2])/2,
+    support:plane?new Set(plane.supportIndices):undefined,
     bounds:[lo[0]-m,lo[1]-m,hi[0]+m,hi[1]+m]};
 }
 export function runsPath(rows:number[][]) {

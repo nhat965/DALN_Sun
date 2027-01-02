@@ -27,14 +27,25 @@ def run(args):
     cv2.setNumThreads(cfg["selection"]["threads"])
     payloads = {}
     if args.capture is not None or args.example:
-        if args.example:
+        if args.example == "r12-walk":
+            from packages.shopmap.synthetic_walk import layout, render_walk, walk_inputs
+            from packages.shopmap.walk_tracks import PIN, settings as walk_settings
+            g = layout(walk_settings()["benchmark"]["registry"])
+            rasters, _, collection = render_walk(g, False, PIN)
+            views = walk_inputs(rasters, collection, True)
+            intake = dict(collectionId="simulation-r12-walk", manifestChecksum=collection,
+                          authorizationStatus="LOCAL_REVIEW_ONLY", failed=[], loadMs=(perf_counter()-start)*1000,
+                          example="R12_WALK")
+        elif args.example:
             from packages.dataset_manifest.spatial_stills import photo_example
             views, intake = photo_example(args.source, args.shopmap, args.example == "site03-k")
         else:
             views, intake = read_capture(args.capture)
-        result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None)
+        from packages.shopmap.walk_tracks import settings as walk_settings
+        walk = dict(walk_settings(), robustPlane=True) if args.walk or args.example == "r12-walk" else None
+        result, trace, review = capture_report(views, cfg, intake, affine=settings() if args.affine else None, walk=walk)
         name = "capture"
-        print(json.dumps(dict(status=result["status"], images=len(views), invalid=len(intake["failed"]),
+        print(json.dumps(dict(sourceMode=result["sourceMode"], status=result["status"], images=len(views), invalid=len(intake["failed"]),
                               advice=result["advice"]), ensure_ascii=False))
     else:
         from packages.dataset_manifest.spatial_site import Site03
@@ -67,7 +78,8 @@ def run(args):
                                 ROOT / "packages/dataset_manifest/spatial_outputs.py",
                                 *[ROOT / ("packages/shopmap/"+k+".py") for k in
                                   ("capture", "photo_lens", "coverage", "experiment", "multiview", "repeatability", "review_export",
-                                   "affine_sfm", "rig_matching", "sparse_sfm", "stereo_depth", "stereo_graph")]]}
+                                   "affine_sfm", "rig_matching", "sparse_sfm", "stereo_depth", "stereo_graph",
+                                   "walk_bundle", "walk_tracks", "walk_plane", "synthetic_walk")]]}
     result["artifacts"] = {k: dict(sha256=digest(data), bytes=len(data)) for k, data in payloads.items()}
     payloads[name+"-results.json"] = encode_json(result, pretty=True)
     if not args.no_save:
@@ -79,14 +91,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     collection = parser.add_mutually_exclusive_group()
     collection.add_argument("--capture", type=Path, help="Folder containing capture.json for image-only offline review.")
-    collection.add_argument("--example", choices=("site03", "site03-k"), help="Six images, estimated or supplied K.")
+    collection.add_argument("--example", choices=("site03", "site03-k", "r12-walk"),
+                            help="Six Site03 stills, estimated or supplied K, or a 20-view simulated R12 walk.")
+    parser.add_argument("--walk", action="store_true", help="Upright image sequence. At most 20 distinct images.")
     parser.add_argument("--affine", action="store_true", help="Also try multi-seed affine RootSIFT on up to 20 images.")
     parser.add_argument("--source", type=Path, default=Path(os.getenv("SMARTSTORE_STORAGE_WORKSPACE", ROOT)))
     parser.add_argument("--shopmap", type=Path, default=Path(os.getenv("SMARTSTORE_SHOPMAP_ROOT", "D:/ShopMap")))
     parser.add_argument("--no-save", action="store_true", help="Measure in memory without writing research artifacts.")
     args = parser.parse_args()
-    if args.affine and not (args.capture or args.example):
-        parser.error("--affine requires --capture or --example")
+    if (args.walk or args.affine) and not (args.capture or args.example):
+        parser.error("--affine and --walk require --capture or --example")
+    if args.walk and args.example in ("site03", "site03-k"):
+        parser.error("Site03 has no upright walk. Use retail:spatial:walk -- --site03 for the transfer experiment.")
+    if args.example == "r12-walk" and args.affine:
+        parser.error("The R12 walk example uses the bounded walk protocol.")
     run(args)
 
 
