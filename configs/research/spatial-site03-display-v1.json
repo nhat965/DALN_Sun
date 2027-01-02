@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "shopmap.site03.display.1",
+  "releaseState": "RESEARCH_ONLY",
+  "evidenceStatus": "MAP_ONLY",
+  "bindingStatus": "UNBOUND",
+  "datasetId": "perceive-multiview-retail-tracking",
+  "storeId": "site03",
+  "sessionId": "007_site03_sparse_tracks",
+  "license": "CC-BY-NC-4.0",
+  "parents": {
+    "reconstruction_results": "cd326ed62e5a0c916fe69acfc99eb7ba67a8d90db0a75738b641c2c5e2fdd427",
+    "conditional_pose": "266704d6660e8eb4aa4d88df33305ed4f80b7dcde7c15ec6a2be983693b36606",
+    "shelf_surface": "68287965c7592d7e8f4ab9f26390ba827ae2bb940a14b651190909f1e975f72b",
+    "floor_screen": "f7bb03be572a291ec729d9d5d09330185707e2b998e1dadf10db0894b9465a79"
+  },
+  "hypothesis": "Orthogonal constraints on a common display front may be more useful than raw stereo on weakly textured flooring. Check transfer into two other views and sensitivity to panel marks. Do not extend the fitted area into unobserved space.",
+  "scope": "Rectified sensor0, K from the checked publisher recipe. Fixed views of one static cabinet, nominal frame indices only. No time or physical scale certification. Computer-assisted annotations by the implementing agent, not surveyed controls.",
+  "fit": 400,
+  "temporalChecks": [117, 369],
+  "resolution": [640, 480],
+  "views": [
+    "C2",
+    "C4",
+    "C5"
+  ],
+  "annotation": "Vertical segments follow the estimated centres of six dividers, left to right. Horizontal 0 is the bottom contact line, horizontal 1 the broad lower rail. Horizontal 2 is the top face edge, visible only in C2. Estimates selected visually at frame 400 before fitting. Endpoints indicate visible extents of lines and are not homologous points.",
+  "segments": {
+    "C2": {
+      "uprights": [
+        [
+          [31, 210],
+          [87, 274]
+        ],
+        [
+          [39, 110],
+          [140, 263]
+        ],
+        [
+          [144, 97],
+          [214, 278]
+        ],
+        [
+          [278, 105],
+          [298, 269]
+        ],
+        [
+          [430, 127],
+          [383, 307]
+        ],
+        [
+          [595, 136],
+          [483, 296]
+        ]
+      ],
+      "rails": [
+        [
+          [96, 282],
+          [450, 339]
+        ],
+        [
+          [64, 234],
+          [475, 296]
+        ],
+        [
+          [36, 69],
+          [595, 117]
+        ]
+      ]
+    },
+    "C4": {
+      "uprights": [
+        [
+          [33, 109],
+          [119, 215]
+        ],
+        [
+          [119, 46],
+          [189, 198]
+        ],
+        [
+          [265, 46],
+          [277, 220]
+        ],
+        [
+          [419, 44],
+          [360, 221]
+        ],
+        [
+          [508, 139],
+          [433, 231]
+        ],
+        [
+          [543, 211],
+          [506, 244]
+        ]
+      ],
+      "rails": [
+        [
+          [125, 222],
+          [497, 250]
+        ],
+        [
+          [94, 175],
+          [538, 208]
+        ]
+      ]
+    },
+    "C5": {
+      "uprights": [
+        [
+          [258, 20],
+          [270, 121]
+        ],
+        [
+          [307, 22],
+          [310, 120]
+        ],
+        [
+          [356, 24],
+          [353, 119]
+        ],
+        [
+          [406, 22],
+          [397, 109]
+        ],
+        [
+          [464, 21],
+          [443, 126]
+        ],
+        [
+          [518, 21],
+          [493, 91]
+        ]
+      ],
+      "rails": [
+        [
+          [272, 128],
+          [475, 136]
+        ],
+        [
+          [269, 86],
+          [490, 92]
+        ]
+      ]
+    }
+  },
+  "methods": {
+    "fixed": "Two prior baselines using the publisher and the previous conditional extrinsics separately. Fit an upright plane through the two outside divider contact rays intersected with the prior ground Z=0. Average left and right separately over the three views.",
+    "free": "Initialize each orientation using two vanishing directions with known K. Optimize a shared cabinet with orthogonal straight lines, six ordered uprights with free internal positions, bottom and rail heights, and separate camera extrinsics. Soft L1 at 2 pixels. Gauge width=1 and depth unknown. All manual endpoints have equal weight per line.",
+    "edge": "Same optimization with intensity-supported upright centres at frame 400 in place of manual verticals where sufficient paired gradients exist. Each line keeps equal total weight. Compare, never choose the default by checking the residuals. Show the manual constrained fit if valid, otherwise show failure.",
+    "stability": "32 perturbations of manual line endpoints with independent uniform coordinate noise in [-2,2] px, seed 713. Refit poses and compare camera centres, shelf rail height and incoming wall transfer. Report failed fits explicitly, not probability intervals."
+  },
+  "limits": {
+    "softL1Px": 2,
+    "optimizerEvaluations": 180,
+    "noisyRefits": 32,
+    "jitterPx": 2,
+    "seed": 713,
+    "railSamples": 21,
+    "searchPx": 10,
+    "centerOffsetPx": 4,
+    "halfWidthRange": [1, 9],
+    "minContrast": 8,
+    "minSamples": 7,
+    "repeatabilityPx": 3
+  },
+  "checks": {
+    "board": "Reuse the ten earlier C2 to C4 shelf checks as a retrospective diagnostic. J1-J7 share the structure used for registration. D1-D3 lie on objects, are never fit, and may lie off the plane. No assertion of independent physical accuracy.",
+    "otherView": "Project the old C2 structure marks to the parallel C5 shot, compare with visual estimates below. Coordinates of the prior J checks and target marks are withheld as point correspondences, but the fitted lines can intersect at these same features.",
+    "c5": {
+      "J1": [266, 86],
+      "J2": [309, 87],
+      "J3": [354, 88],
+      "J4": [450, 91],
+      "J5": [492, 92],
+      "J6": [271, 128],
+      "J7": [476, 136]
+    },
+    "floor": "C2 to C4, two rear corners of the rug near the shelf and one partially visible front corner. Not used to fit any model. Sensitive to the assumed contact of the cabinet with the floor.",
+    "rug": [
+      [
+        [181, 304],
+        [230, 239]
+      ],
+      [
+        [411, 347],
+        [462, 261]
+      ],
+      [
+        [133, 403],
+        [209, 342]
+      ]
+    ],
+    "timing": "Only after fitting, look for upright support at 21 fixed positions per annotated line in sensor0 at two unused times, with the same search and contrast limits as the augmented fit. Each comparison includes all 378 locations per time across three cameras (756 overall). A missing or weak response has no assigned residual. Same static views, no independence.",
+    "comparison": "For all transfers report pool size, valid in-raster projections, median, p90, p95, count within 3 px. Report mean and extremes of camera centre changes in widths, no conversion to metres."
+  },
+  "floor": {
+    "origin": [
+      -0.5,
+      -1.2
+    ],
+    "shape": [120, 200],
+    "step": 0.01,
+    "method": "Intersect rays with a horizontal supporting plane through the observed base. Project the centres of a bounded diagnostic grid. Count only manual floor interiors at frame 400 using the earlier floor-screen polygons and 3px inset. Keep any conflicting furniture vote distinct. Everything else outside support is unknown. This is no walkability label or proof of a common physical plane."
+  },
+  "nonClaims": [
+    "NO_SURVEY",
+    "NO_GROUND_TRUTH",
+    "NO_COMPLETE_STORE",
+    "NO_VERIFIED_DIMENSIONS",
+    "NO_VERIFIED_CAMERA_POSE",
+    "NO_SYNCHRONIZATION",
+    "NO_IDENTITY_OR_TRAJECTORY",
+    "NO_OCCUPANCY",
+    "NO_PRODUCT",
+    "NO_INVENTORY"
+  ]
+}
