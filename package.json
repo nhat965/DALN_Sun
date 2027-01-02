@@ -60,6 +60,7 @@
     "retail:spatial:prepare": "node scripts/spatial.mjs prepare",
     "retail:spatial:reconstruct": "node scripts/spatial.mjs reconstruct",
     "retail:spatial:images": "node scripts/spatial.mjs images",
+    "retail:spatial:retail0": "node scripts/spatial.mjs retail0",
     "retail:spatial:rigs": "node scripts/spatial.mjs rigs",
     "retail:spatial:surface": "node scripts/spatial.mjs surface",
     "retail:spatial:storage": "node scripts/spatial.mjs storage",

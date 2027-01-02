@@ -2,15 +2,18 @@
 from dataclasses import replace
 from io import BytesIO
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 from PIL import Image
 
-from packages.dataset_manifest.spatial_site import published_recipe
+from packages.dataset_manifest.spatial_site import Site03, pinned_json, published_recipe, video_stamp
 from packages.dataset_manifest.spatial_stills import load_stills
 from packages.shopmap.capture import Capture, digest, protocol
 from packages.shopmap.affine_sfm import Endpoints, index_matches, settings, affine_sequence
 from scripts.spatial_images import exclusion
+from packages.shopmap.experiment import capture_report
 
 
 def sample():
@@ -25,6 +28,28 @@ def sample():
 
 
 class TestStills(unittest.TestCase):
+    def test_changed_video_is_rejected_before_decoding(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root/"metadata"
+            path.write_bytes(b'{"version":1}')
+            pin = digest(path.read_bytes())
+            self.assertEqual(pinned_json(path, pin, "PIN"), {"version": 1})
+            site = Site03.__new__(Site03)
+            site.dataset, site.sources, site.videos = root, {"A": {}}, {"A": (path, video_stamp(path))}
+            path.write_bytes(b'{"version":20}')
+            with self.assertRaisesRegex(ValueError, "PIN"):
+                pinned_json(path, pin, "PIN")
+            with self.assertRaisesRegex(ValueError, "SENSOR_CHANGED"):
+                site._decode({"id": "A", "video": path.name}, 0, False, [45])
+
+    def test_no_prior_is_unknown(self):
+        src, raw = sample()
+        views, intake = load_stills([src], raw, False)
+        report, _, _ = capture_report(views, protocol(), intake)
+        for data in report["candidates"].values():
+            self.assertIsNone(data["prefixes"][0]["referenceAccepted"])
+
     def test_direct_recipe_and_intrinsic_isolation(self):
         recipe = published_recipe(protocol())
         self.assertEqual(sum(len(v["images"]) for v in recipe["views"]), 18)

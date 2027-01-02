@@ -77,7 +77,8 @@ def summarize(views, features, edges, cfg, *, seed_trials=1):
                   registrationPerInput=len(solved)/len(views), featureCount=sum(len(f.xy) for f in features),
                   pairCounts=dict(Counter(e.report["status"] for e in edges)), distinctEdges=graph,
                   crossPoseMatches=matches, crossPoseEInliers=inliers, eInlierFraction=inliers/matches if matches else None,
-                  referenceAccepted=sum((e.report["reference"] or {}).get("accepted", 0) for e in edges),
+                  referenceAccepted=(sum(e.report["reference"]["accepted"] for e in edges if e.report["reference"])
+                                     if any(e.report["reference"] for e in edges) else None),
                   unregisteredCameras=sorted({v.camera_id for v in views} - solved),
                   summedStageMs=total+result["reconstructionMs"], pointCount=len(result["points"]))
     return result

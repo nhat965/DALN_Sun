@@ -11,6 +11,7 @@ const options = {cwd:root, windowsHide:true};
 const taskModules = {
   prepare:'scripts.spatial_prepare', reconstruct:'scripts.spatial_reconstruct',
   rigs:'scripts.spatial_refine', surface:'scripts.spatial_surface', images:'scripts.spatial_images',
+  retail0:'scripts.spatial_retail0',
   shelf:'packages.dataset_validation.shelf_count_audit',
   transfer:'packages.dataset_validation.shelf_category_transfer', storage:'packages.dataset_manifest.inventory_storage',
 };

@@ -46,7 +46,7 @@ def exclusion(groups, size):
     return masks
 
 
-def evaluate(views, parents, masks, pairs, solution, cfg):
+def evaluate(views, parents, masks, pairs, solution, cfg, *, all_slots=False):
     rows = []
     by_image = {c["imageId"]: np.asarray(c["worldToCamera"]) for c in solution["cameras"]}
     for i, j in combinations(range(len(views)), 2):
@@ -68,7 +68,7 @@ def evaluate(views, parents, masks, pairs, solution, cfg):
         stats[group]["allSlots"] = sum(r["reference"][group]["symmetricEpipolarPx"]["n"] for r in rows)
         stats[group]["positive"] = sum(r["candidate"][group]["positive"] for r in rows if r["candidate"])
         stats[group]["referenceAllSlots"] = sum(r["reference"][group]["accepted"] for r in rows)
-    return dict(agreement=stats, pairs=[r for r in rows if r["candidate"]])
+    return dict(agreement=stats, pairs=rows if all_slots else [r for r in rows if r["candidate"]])
 
 
 def experiment(source, shopmap, save):

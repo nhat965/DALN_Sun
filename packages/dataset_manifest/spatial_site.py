@@ -34,6 +34,19 @@ def homogeneous(pose):
     return t
 
 
+def pinned_json(path, pin, error):
+    # Parse the actual bytes that passed validation, never a second read of a path.
+    with path.open("rb") as stream:
+        raw = stream.read(4_000_001)
+    require(len(raw) <= 4_000_000 and digest(raw) == pin, error)
+    return json.loads(raw)
+
+
+def video_stamp(path):
+    info = path.stat()
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
 def published_recipe(cfg):
     """Rebuild the six-camera recipe from the committed pins. No calibration is inferred."""
     plan = json.loads((ROOT / "configs/research/spatial-site03-image-only-v1.json").read_bytes())
@@ -76,8 +89,7 @@ class Site03:
         if self.video_only:
             info = published_recipe(cfg)
         else:
-            require(file_sha(cached) == scope["shopMapInput"], "SHOPMAP_SOURCE")
-            info = json.loads(cached.read_bytes())
+            info = pinned_json(cached, scope["shopMapInput"], "SHOPMAP_SOURCE")
         self.info = info
         require(doc["site_id"] == scope["siteId"] and doc["session_id"] == scope["sessionId"] and
                 doc["dataset_id"] == scope["datasetId"] and doc["license"] == info["license"] == scope["license"]
@@ -89,16 +101,18 @@ class Site03:
                 and doc["timebase"]["expected_frames"] == 500 and all(0 <= f < 500 for f in self.select["frames"]),
                 "SITE_SCOPE")
         scene_path = self.dataset / doc["scene_calibration_file"]
-        require(file_sha(scene_path) == info["sceneCalibration"], "SCENE_CALIBRATION")
-        scene = json.loads(scene_path.read_bytes())
+        scene = pinned_json(scene_path, info["sceneCalibration"], "SCENE_CALIBRATION")
         require(scene["hist-aabb"] == doc["layout"]["floor_extent_m"], "DIAGNOSTIC_EXTENT")
-        calibrations, self.sources = [], {}
+        calibrations, self.sources, self.videos = [], {}, {}
         for i, (spec, view) in enumerate(zip(doc["cameras"], info["views"], strict=True)):
             key = spec["id"]
             path = self.dataset / spec["calibration"]
-            require(view["source"] == key and key not in self.sources and file_sha(path) == view["calibration"]
-                    and file_sha(self.dataset / spec["video"]) == spec["sha256"] == view["sha256"], "SENSOR_PIN")
-            cal = json.loads(path.read_bytes())
+            video = self.dataset / spec["video"]
+            stamp = video_stamp(video)
+            require(view["source"] == key and key not in self.sources and
+                    file_sha(video) == spec["sha256"] == view["sha256"] and stamp == video_stamp(video), "SENSOR_PIN")
+            self.videos[key] = video, stamp
+            cal = pinned_json(path, view["calibration"], "SENSOR_PIN")
             calibrations.append(dict(camera_id=key, payload=cal))
             for f in ([] if self.video_only else self.select["existingFrames"]):
                 name = f"frame{f:04}_{i+1}.png"
@@ -123,7 +137,12 @@ class Site03:
                             inputPath="VIDEO_ONLY" if self.video_only else "VIDEO_AND_CACHE")
 
     def _decode(self, spec, i, stereo, frame_order, *, on_png=None):
+        require(0 <= i < len(self.sources) and list(self.sources)[i] == spec["id"] and
+                0 < len(frame_order) <= 32 and len(set(frame_order)) == len(frame_order) and
+                all(type(f) is int and 0 <= f < 500 for f in frame_order), "DECODE_SCOPE")
         view = self.sources[spec["id"]]
+        path, stamp = self.videos[spec["id"]]
+        require(self.dataset / spec["video"] == path and video_stamp(path) == stamp, "SENSOR_CHANGED")
         camera = self.cameras[i]
         calibration = self.contract["calibrations"][i]["payload"]
         begin = perf_counter()
@@ -134,7 +153,7 @@ class Site03:
         require(abs(maps[0][2].mean()-view["validFraction"]) < 1e-9, "RASTER_SUPPORT")
         self.metrics["maxInversionResidualPx"] = max([self.metrics["maxInversionResidualPx"]] + [m[3] for m in maps])
         self.metrics["rectificationMs"].append((perf_counter()-begin)*1000)
-        video = cv2.VideoCapture(str(self.dataset / spec["video"]))
+        video = cv2.VideoCapture(str(path))
         captures, pairs = [], []
         try:
             require(video.isOpened() and [video.get(p) for p in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT,
@@ -177,6 +196,7 @@ class Site03:
                 self.metrics["decodeMs"].append((perf_counter()-begin)*1000)
         finally:
             video.release()
+        require(video_stamp(path) == stamp and file_sha(path) == view["sha256"], "SENSOR_CHANGED")
         rig = StereoView(self.info["manifest"], spec["id"], [v.image_id for v in captures], pairs, tuple(m[2] for m in maps),
                          self.k, homogeneous(camera.pose), homogeneous(_sensor1_from_sensor0(calibration))) if stereo else None
         return captures, rig
