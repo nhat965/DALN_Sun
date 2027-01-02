@@ -32,7 +32,7 @@ export default function ImageWorksheet({source,roi,mark}:{source:ImageScope;roi:
       const name=await digest(bytes.buffer)+suffix;
       const a=document.createElement('a');
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/json'}));a.download=name;
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);say('Đã tạo ghi chú cục bộ. Giữ nguyên tên tệp để mở lại.');
+      try{a.click();}finally{setTimeout(()=>URL.revokeObjectURL(a.href),1000);}say('Đã tạo ghi chú cục bộ. Giữ nguyên tên tệp để mở lại.');
     }catch{say('Kiểm tra bốn góc theo đúng thứ tự và số lượng đã nhập. Chỉ nhập số nguyên từ 0 đến 10.000.');}
   }
   async function restore(f:File){

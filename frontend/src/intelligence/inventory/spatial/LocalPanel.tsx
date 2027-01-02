@@ -25,7 +25,7 @@ async function savePanel(p:Panel,sourceMode:string){
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),v=>v.toString(16).padStart(2,'0')).join('');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=hash+'-optical-panel.json';
-  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  try{a.click();}finally{setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 }
 
 type Source={sourceMode:'real'|'synthetic';images:Shot[];solverImageIds:string[];sourceRevision:string};

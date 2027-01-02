@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { count, hash, n, xy } from './api.ts';
 import { coherentGeometry, opticalData } from './opticalContract.ts';
+import { canProjectPanels } from '../../../../../packages/shopmap/optical_panel.mjs';
 
 const key=z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/);
 const frac=n.min(0).max(1);
@@ -9,8 +10,10 @@ const method=z.enum(['SIFT','ORB','AKAZE','AFFINE_ROOTSIFT','WALK_ROOTSIFT']);
 const pair=z.object({a:key,b:key,matches:count,status:key,eInliers:count,hInliers:count,
   parallaxDeg:n.nonnegative().nullable(),hullFraction:frac,usable:count})
   .refine(p=>p.a!==p.b&&Math.max(p.eInliers,p.hInliers,p.usable)<=p.matches);
+const dimension=count.min(64).max(1280);
+const raster=z.tuple([dimension,dimension]);
 const photo=z.object({
-  imageId:key,sourceChecksum:hash,rasterChecksum:hash,resolution:xy.refine(v=>v.every(x=>x>0&&x<=1280)),
+  imageId:key,sourceChecksum:hash,rasterChecksum:hash,resolution:raster,
   originalSize:xy.refine(v=>v.every(x=>Number.isInteger(x)&&x>=64)&&v[0]*v[1]<=32000000).optional(),
   orientation:count.min(1).max(8).optional(),
   duplicateOf:key.nullable(),flags:z.array(key).max(16),registered:z.boolean().optional(),
@@ -49,8 +52,15 @@ export const capture=z.object({
 }).refine(r=>{
   const ids=[...r.images,...r.intake.failed].map(v=>v.imageId);
   if((r.intake.example==='TOKYO_ENDCAP')!==!!r.intake.origin)return false;
-  if(r.intake.origin&&(!r.walkProtocol||r.images.length!==20||ids.length!==20||
-    r.images.some((v,i)=>v.imageId!=='img-'+r.intake.origin!.frames[i]||v.intrinsics!=='ESTIMATED_INTRINSICS')))return false;
+  const o=r.intake.origin;
+  if(o&&(!r.walkProtocol||r.images.length!==20||ids.length!==20||r.intake.collectionId!=='tokyo-endcap-photos'||
+    o.datasetId!=='commons-hanzomon-146179974'||o.author!=='Arkascha'||o.license!=='CC-BY-3.0'||
+    o.revision!=='2024-03-08T12:54:29Z'||o.protocol!=='81bed355e4c779b01527e84cdf07de96db350fd2ca3ac07315a937a0409b9ca4'||
+    o.scope!=='88c07cd1b842ade50329f169e818db6b8fc0823dc47f3f369f19e5b761a80d62'||
+    o.sourceChecksum!=='0d044359ffebb7f26d2664c729e605bc449168b93b520df93c5b4f5357a465a5'||
+    r.images.some((v,i)=>o.frames[i]!==704+i*4||v.imageId!=='img-'+o.frames[i]||v.duplicateOf!==null||
+      v.resolution[0]!==768||v.resolution[1]!==432||v.orientation!==1||v.originalSize?.[0]!==768||
+      v.originalSize[1]!==432||v.intrinsics!=='ESTIMATED_INTRINSICS')))return false;
   if(!!r.focusProtocol!==!!r.lensAssumption||r.focusProtocol&&(!r.walkProtocol||r.sourceMode!=='real'||
     r.images.some(v=>!v.duplicateOf&&(v.intrinsics!=='ESTIMATED_INTRINSICS'||
       v.resolution.some((x,j)=>x!==r.images[0].resolution[j])))))return false;
@@ -129,12 +139,10 @@ export const relativeOptical=opticalData.extend({
   coordinateFrame:z.string().regex(/^sfm:[a-f0-9]{64}$/),storeId:z.null(),
   supportPlane:plane.optional(),
   cameras:z.array(opticalData.shape.cameras.element.extend({evidenceStatus:z.enum(['ESTIMATED_RELATIVE_POSE','RESECTED_REVIEW_ONLY']),
-    intrinsicSource:z.enum(['ESTIMATED_INTRINSICS','SUPPLIED_INTRINSICS_UNVERIFIED']),
+    resolution:raster,intrinsicSource:z.enum(['ESTIMATED_INTRINSICS','SUPPLIED_INTRINSICS_UNVERIFIED']),
     worldToCamera:z.array(z.tuple([n,n,n,n])).length(3)})).min(2).max(32),
-}).refine(g=>coherentGeometry(g)&&(!g.supportPlane||g.supportPlane.sourceFrame===g.coordinateFrame&&
-  (g.supportPlane.status==='UNAVAILABLE'||g.supportPlane.cameras<=g.cameras.length&&planeMatches(g.supportPlane,g.cloud.samples)))&&
-  g.cameras.every(c=>c.worldToCamera.every((row,i)=>
-  row.every((_,j)=>Math.abs(row.reduce((total,v,k)=>total+v*c.cameraToWorld[k][j],0)-Number(i===j))<1e-6))));
+}).refine(g=>coherentGeometry(g)&&canProjectPanels(g)&&(!g.supportPlane||g.supportPlane.sourceFrame===g.coordinateFrame&&
+  (g.supportPlane.status==='UNAVAILABLE'||g.supportPlane.cameras<=g.cameras.length&&planeMatches(g.supportPlane,g.cloud.samples))));
 export const geometry=relativeOptical.safeExtend({datasetId:z.enum(['local-capture','r12-image-walk'])});
 export type Geometry=z.infer<typeof geometry>;
 
@@ -158,10 +166,13 @@ export function fitsCapture(r:Capture,g:Geometry){
 }
 export type LocalResult={report:Capture;review?:Geometry;digest:string};
 const bad=()=>{throw Error('Chọn đúng tệp JSON do ShopMap xuất. Giữ nguyên tên chứa mã SHA-256 và dùng cùng một lần dựng.');};
+async function sha(bytes:ArrayBuffer){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+}
 async function readFile(file:File,role:string){
   if(!file.size||file.size>1048576||!file.name.endsWith('-capture-'+role+'.json'))return bad();
   const bytes=await file.arrayBuffer();
-  const pin=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+  const pin=await sha(bytes);
   if(file.name!==pin+'-capture-'+role+'.json')return bad();
   const json=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   return {pin,json};
@@ -172,6 +183,16 @@ export async function openCapture(files:File[]):Promise<LocalResult>{
   if(!main)return bad();
   const {pin,json}=await readFile(main,'results');
   const report=capture.parse(json);
+  if(report.intake.origin){
+    // Same ordered gray rasters as the published endcap study. PNG encoding can vary.
+    const bytes=(s:string)=>new TextEncoder().encode(s).buffer;
+    const rasters=report.images.map(v=>v.rasterChecksum).join('');
+    if(await sha(bytes(rasters))!=='6933f3de482df9b09a0b632d6e066e1e920a75466738302863e64bf3f271881a')return bad();
+    const origin=Object.fromEntries(Object.entries(report.intake.origin).sort(([a],[b])=>a<b?-1:a>b?1:0));
+    const entries=report.images.map(p=>({gray:p.rasterChecksum,imageId:p.imageId,sha256:p.sourceChecksum}));
+    const manifest=JSON.stringify([report.intake.collectionId,origin,entries]);
+    if(await sha(bytes(manifest))!==report.intake.manifestChecksum)return bad();
+  }
   if(files.length===1)return {report,digest:pin};
   const other=files.find(f=>f!==main);
   if(!other)return bad();

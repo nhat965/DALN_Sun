@@ -44,6 +44,14 @@ function camera(g,id){
       .every((r,i)=>r.every((v,j)=>close(v,Number(i===j)))),'OPTICAL_TRANSFORM');
   return c;
 }
+// Browser-boundary validation uses the same transform guards as projection.
+export function canProjectPanels(g){
+  try{
+    panelScope(g);
+    for(const c of g.cameras)camera(g,c.cameraId);
+    return true;
+  }catch{return false;}
+}
 function project(c,p){
   const optical=apply(c.worldToCamera,[...p,1]);
   if(optical[2]<=1e-8)return null;

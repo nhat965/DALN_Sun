@@ -2,26 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { pixelHull, projectPanelPoints, type Pixel } from '../../../../../packages/shopmap/optical_panel.mjs';
 import { Button } from '../../../ui/primitives';
 import { base } from './api';
+import { paintPhoto } from './localPhoto';
 import type { Capture, Geometry } from './captureContract';
 
 export type Shot=Pick<Capture['images'][number],'imageId'|'sourceChecksum'|'resolution'|'intrinsics'|'orientation'|'originalSize'>;
 type FrameProps={scene:Geometry;photo:Shot;role:string;local:boolean;siteVersion?:string;points:Pixel[];ready?:(ok:boolean)=>void;
   mark?: (pixels:Pixel[])=>void;projected?:(Pixel|null)[];support?:number[]};
-const accepted=['image/jpeg','image/webp','image/png'];
-async function decode(file:File,p:Shot){
-  if(!p.originalSize||!p.orientation||file.size<16||file.size>33554432||!accepted.includes(file.type))
-    throw Error('PHOTO');
-  const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
-  const pin=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
-  if(pin!==p.sourceChecksum)throw Error('CHECKSUM');
-  const image=await createImageBitmap(file,{imageOrientation:'from-image'});
-  const [w,h]=p.orientation>=5?[...p.originalSize].reverse():p.originalSize;
-  if(w!==image.width||h!==image.height){
-    image.close();
-    throw Error('IMAGE_ORIENTATION');
-  }
-  return image;
-}
 const polygon=(a:Pixel[])=>a.map(p=>p.join(',')).join(' ');
 export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,ready,projected=[],support=[]}:FrameProps){
   const [w,h]=p.resolution;
@@ -47,16 +33,15 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,rea
     notify('');
     if(!file||!ctx)return;
     notify('Đang kiểm tra ảnh…');
-    let bitmap;
     try{
-      bitmap=await decode(file,p);
-      if(id!==run.current)return;
-      ctx.drawImage(bitmap,0,0,w,h);
-      ready?.(true);
-      notify('Ảnh khớp mã kiểm tra. Vị trí đã quy về kích thước ảnh dùng khi dựng.');
+      await paintPhoto(file,p,()=>id===run.current,bitmap=>{
+        ctx.drawImage(bitmap,0,0,w,h);
+        ready?.(true);
+        notify('Ảnh khớp mã kiểm tra. Vị trí đã quy về kích thước ảnh dùng khi dựng.');
+      });
     }catch{
       if(id===run.current)notify('Tệp không khớp mã, kích thước hoặc chiều ảnh. Đã ẩn ảnh.');
-    }finally{bitmap?.close();}
+    }
   };
   // Only a server-validated Site03 study may supply a photo URL. Local reports cannot trigger requests.
   useEffect(()=>{
@@ -71,13 +56,11 @@ export function LocalFrame({scene,photo:p,role,local,siteVersion,points,mark,rea
       if(!response.ok||response.headers.get('content-type')!=='image/png')throw Error('SITE_PHOTO');
       const bytes=await response.arrayBuffer();
       if(bytes.byteLength>1500000)throw Error('SITE_SIZE');
-      const bitmap=await decode(new File([bytes],'frame.png',{type:'image/png'}),
-        {...p,originalSize:[w,h],orientation:1});
-      try{
-        if(signal.aborted)return;
-        if(!ctx)throw Error('CANVAS');
-        ctx.drawImage(bitmap,0,0);notify('');ready?.(true);
-      }finally{bitmap.close();}
+      await paintPhoto(new File([bytes],'frame.png',{type:'image/png'}),
+        {...p,originalSize:[w,h],orientation:1},()=>!signal.aborted,bitmap=>{
+          if(!ctx)throw Error('CANVAS');
+          ctx.drawImage(bitmap,0,0);notify('');ready?.(true);
+        });
     })().catch(()=>{if(!signal.aborted)notify('Không có ảnh khớp phiên bản. Chỉ hiển thị điểm chiếu.');});
     return ()=>controller.abort();
   },[p.imageId,p.sourceChecksum,w,h,siteVersion,attempt,ready]);

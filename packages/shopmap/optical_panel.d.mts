@@ -16,6 +16,7 @@ export type Candidate=Common&{status:'SURFACE_CANDIDATE';reason:null;plane:Verte
 export type Panel=Candidate|Common&{status:'UNAVAILABLE';reason:string;plane:null;vertices:null};
 export const panelVersion:'shopmap.optical.panel.1';
 export function panelScope(scene:unknown):PanelScope;
+export function canProjectPanels(scene:unknown):boolean;
 export function pixelHull(points:Pixel[]):Pixel[];
 export function fitPanel(scene:unknown,request:PanelInput):Panel;
 export function projectPanelPoints(scene:unknown,cameraId:string):{index:number;pixel:Pixel;optical:Vertex}[];

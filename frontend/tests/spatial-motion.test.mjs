@@ -21,6 +21,12 @@ test('portable motion samples are isolated by clip and match each research summa
     }
     const geometry=motionGeometry.parse((await get('geometry',{clip,source:'motion',version:study.geometryVersion})).body);
     assert.ok(matchesMotion(study,geometry));
+    const uneven=structuredClone(geometry);
+    uneven.data.cameras[0].resolution[0]+=.5;
+    assert.equal(motionGeometry.safeParse(uneven).success,false);
+    const almost=structuredClone(geometry);
+    almost.data.cameras[0].cameraToWorld[3][0]=1e-10;
+    assert.equal(motionGeometry.safeParse(almost).success,false);
     const response=await get('panels',{clip,version:study.geometryVersion});
     if(['endcap','shelves'].includes(clip)){
       const p=panels.parse(response.body);

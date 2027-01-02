@@ -103,7 +103,7 @@ function LocalWorkspace({result}:{result:LocalResult}){
   return <>
     <section className="iv-panel st-stack st-trace">
       <div className="st-row st-between"><h2><Aperture size={18}/>{r.intake.collectionId}</h2>
-        <Status tone="warning">{r.sourceMode==='synthetic'?'Ảnh mô phỏng R12':r.intake.origin?'Tokyo · Ví dụ từ video':'Ảnh cục bộ · Chưa xác minh'}</Status>
+        <Status tone="warning">{r.sourceMode==='synthetic'?'Khai báo mô phỏng R12':r.intake.origin?'Mẫu Tokyo · Báo cáo cục bộ':'Ảnh cục bộ · Chưa xác minh'}</Status>
         <Status tone="warning">{r.status==='SPARSE_CANDIDATE'?'Đám mây điểm thử nghiệm':'Chưa đủ góc chụp'}</Status></div>
       <div className="st-values">
         <div><span>Ước lượng được tư thế</span><b>{r.images.filter(v=>v.registered).length} / {r.submitted} ảnh</b>
